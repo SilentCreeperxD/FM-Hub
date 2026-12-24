@@ -391,6 +391,38 @@ teste('resumo do clube: classificação da liga mais recente, valor e emblema na
   await p.setInputFiles('#resumo input',{name:'e.png',mimeType:'image/png',buffer:fs.readFileSync(path.join(raiz,'icone-192.png'))});await p.waitForSelector('#resumo img.emblema');
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);await q.evaluate(()=>{location.hash='#plantel'});await q.waitForSelector('#resumo img.emblema');
 });
+teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor classificação',async p=>{
+  await gravar(p,[est('1',{Jogador:'Goleador-1',Gls:'9'}),est('2',{Jogador:'Outro-2',Gls:'3'})]);await p.evaluate(()=>{location.hash='#clube'});await p.waitForSelector('#vClube .cabeca');
+  const por=async(tipo,ep,nome,lug)=>{await p.selectOption('#hTipo',tipo);await p.fill('#hEpoca',ep);await p.fill('#hNome',nome);if(lug)await p.fill('#hLugar',lug);await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(n=>document.getElementById('msgHistoria').textContent.includes(n)&&!document.querySelector('#formHistoria button').disabled,nome+(lug?`: ${lug}`:'')+(lug?'.º lugar':'')+` (${ep})`)};
+  await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
+  await por('trofeu','2032/33','Taça');await por('trofeu','2033/34','taça');await por('epoca','2032/33','Liga',"5");await por('epoca','2033/34','Liga',"2");
+  await aba(p,'Visão geral');assert.equal(await p.locator('.vitrina li').count(),1);assert.match(await p.textContent('.vitrina li'),/×2.*2033\/34, 2032\/33/);
+  assert.match(await p.locator('.registo:visible',{hasText:'Melhor registo'}).innerText(),/2\.º[^]*2033\/34/);
+  await aba(p,'Cronologia');await p.getByRole('button',{name:'Editar Liga, 2032/33'}).click();assert.equal(await p.inputValue('#hLugar'),'5');
+  await p.click('#hCancelar');assert.ok(await p.isVisible('.cronologia'));
+  await p.getByRole('button',{name:'Editar Liga, 2032/33'}).click();await p.fill('#hLugar','4');await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(()=>historia.some(x=>x.lugar===4));assert.equal(await p.evaluate(()=>historia.length),4);
+  await aba(p,'Cronologia');await p.getByRole('button',{name:'Apagar taça, 2033/34'}).click();await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>historia.length===3);
+  assert.equal(await p.evaluate(async()=>(await todos('historia')).filter(x=>x.apagado).length),1);
+  await aba(p,'Recordes');assert.match(await p.locator('.aba:visible').innerText(),/Goleador-1\s+Mais golos · 2034\/35\s+9/);
+});
+teste('clube: melhores de sempre só com o que está nos prints, clube e carreira separados',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um-1'}),est('2',{Jogador:'Dois-2'}),est('3',{Jogador:'Tres-3'})]);
+  const c=(ano,equipa,jogos,golos)=>({ano,equipa,jogos,golos});
+  await comPrints(p,[print('1',{carreira:[c('34/35','Meu',20,5),c('33/34','Outro',30,40)],carreiraTotal:{jogos:50,golos:45}}),print('2',{carreira:[c('34/35','Meu',25,8)],carreiraTotal:{jogos:200,golos:60}})]);
+  await p.evaluate(()=>{location.hash='#clube'});await aba(p,'Recordes');const s=p.locator('#vClube section',{has:p.getByRole('heading',{name:'Melhores de sempre'})});
+  await s.getByRole('button',{name:'Golos'}).click();let l=await s.locator('li').allInnerTexts();
+  assert.equal(l.length,2);assert.match(l[0],/1\.º[^]*Dois-2[^]*faltam linhas[^]*pelo menos 8/);assert.match(l[1],/2\.º[^]*Um-1[^]*1 época\s+5$/);
+  await s.getByRole('button',{name:'Carreira toda'}).click();l=await s.locator('li').allInnerTexts();assert.match(l[0],/Dois-2[^]*60/);assert.match(l[1],/Um-1[^]*45/);
+  assert.match(await s.innerText(),/2 de 3 jogadores/);
+});
+teste('estatísticas: só o separador aberto tem conteúdo e os filtros mantêm-se; dados: estado da cópia',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um-1',Gls:'9'}),est('2',{Jogador:'Dois 23',Gls:'12'})]);await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('#vEst table');
+  assert.match(await p.textContent('.lideres'),/Um.*9/);await p.locator('#vEst').getByRole('button',{name:/^U-23/}).click();assert.match(await p.textContent('.lideres'),/Dois12/);
+  for(const n of ['Equipa','Posições','Individuais']){await aba(p,n);assert.equal(await p.evaluate(()=>[...document.querySelectorAll('#vEst .aba')].filter(x=>x.children.length).length),1);assert.equal(await p.locator('#vEst .fila [aria-pressed=true]').count(),2)}
+  await p.evaluate(()=>{location.hash='#dados'});assert.match(await p.textContent('#estadoCopia'),/Sem cópia guardada/);
+  await copia(p);await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>/Cópia em dia/.test(document.getElementById('estadoCopia').textContent));
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'x',quando:Date.now()}]);await mostrar()});assert.match(await p.textContent('#estadoCopia'),/por actualizar.*1 alteração/);
+});
 teste('nomes com letras estrangeiras ligam-se aos do ficheiro',async p=>{
   await gravar(p,[['1','2035-02-12',{Jogador:'Işıl Kaya'}],['2','2035-02-12',{Jogador:'Łukasz Bąk'}]]);
   assert.deepEqual(await p.evaluate(()=>[porNome('Isil Kaya'),porNome('Lukasz Bak')]),['1','2']);
