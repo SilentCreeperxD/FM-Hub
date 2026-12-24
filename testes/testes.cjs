@@ -240,8 +240,25 @@ teste('alertas: limites mudam a lista, adiar esconde 30 dias e tudo vai na cópi
 });
 teste('finanças: contratos por ano e gráfico que diz quem é ao tocar',async p=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#financas'});
-  assert.match(await p.textContent('#vFin'),/2035: 2 jogadores/);
+  assert.match(await p.textContent('#vFin'),/2035: 2 jogadores/);await aba(p,'Orçamentos');
+  // o balão fecha ao rolar: chega-se ao gráfico antes de tocar
+  await p.locator('.disp .alvo[aria-label*="mais"]').last().evaluate(async e=>{e.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200))});
   await p.locator('.disp .alvo[aria-label*="mais"]').last().click();const t=await p.textContent('#balao');assert.match(t,/por semana, nota .*minutos, índice .*\n.*minutos/);assert.match(t,/e mais \d/);assert.ok(await p.isVisible('#balao'));
+});
+teste('finanças: rótulos escritos, orçamento sem percentagem falsa, linha só com duas datas; ponto decimal nos milhões',async p=>{
+  assert.deepEqual(await p.evaluate(()=>['8.5M €','8,5M €','6.5m € p/s','10.000 € p/s','1.4M € - 1.6M €','1.250.000 €','1.500m €'].map(valorNum)),[8.5e6,8.5e6,6500,10000,1.5e6,1250000,1.5e6]);
+  const conta=async x=>{await p.evaluate(async x=>{await gravar([],[],[],x);await mostrar()},x);await p.evaluate(async()=>{location.hash='#financas';await new Promise(r=>setTimeout(r,60))})},c=(id,data,x)=>({id,tipo:'financas',data,quando:1,...x}),v=()=>p.locator('#vFin .aba:not([hidden])').innerText();
+  await gravar(p,[['1','2035-02-12',{'Salário':'10.000 € p/s'}]]);
+  await conta([c('f1','2035-02-07',{saldo:-186790000,lucroMes:-3370000,orcSalarial:0,gastoSalarial:5000})]);
+  assert.match(await v(),/Saldo global\s*−186,79 M€/);assert.match(await v(),/Resultado do mês\s*−3,37 M€/);assert.doesNotMatch(await v(),/Resultado da época|Este mês|%|NaN|Infinity/);
+  await p.click('.saldo');assert.equal(await p.textContent('#balao'),'Saldo global: −186\u00a0790\u00a0000 €');
+  await aba(p,'Evolução');assert.equal(await p.locator('.tempo').count(),0);assert.match(await v(),/Só há uma data/);assert.match(await v(),/2034\/35\s*10\s000 €/);
+  await conta([c('f2','2035-03-07',{saldo:-180000000,orcSalarial:100,gastoSalarial:110,aviso:'Risco',receitaMes:200,receitas:[['Prémios',50]],despesaMes:100})]);
+  assert.equal(await p.locator('.tempo .no').count(),2);await aba(p,'Orçamentos');assert.match(await v(),/110,0%[^]*Acima do orçamento em 10 €/);
+  await aba(p,'Visão geral');assert.match(await v(),/Mais 6,79 M€ do que em 7 fev/);await p.getByRole('button',{name:'Ver orçamentos'}).click();assert.match(await v(),/Ficha salarial/);
+  await aba(p,'Visão geral');await p.getByText('Ver por tipo').click();assert.match(await v(),/Prémios\s*50 €\s*25,0% do total/);
+  await conta([{id:'m1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'A',clube:'X',valor:'8.5M €',quando:1},{id:'m2',tipo:'transferencia',data:'2034-08-02',sentido:'saida',nome:'B',clube:'Y',valor:'2M €',quando:1}]);
+  await aba(p,'Mercado');assert.match(await v(),/Gasto em entradas\s*8,5 M€\s*Recebido em saídas\s*2 M€\s*Diferença\s*−6,5 M€/);
 });
 teste('sem estatísticas não há alertas de minutos nem de salário',async p=>{
   await gravar(p,['1','2','3'].map(i=>[i,'2035-02-12',{Jogador:'B-'+i,'Salário':'10.000 € p/s',Pas:'10'}]));assert.deepEqual(await dosTipos(p),{});
@@ -280,7 +297,7 @@ teste('várias equipas ao mesmo tempo em Plantel, Estatísticas, Procurar e grá
   await p.locator('#quem').getByRole('button',{name:/^U-23/}).click();assert.equal(await p.locator('.cartao').count(),4);
   await p.locator('#quem').getByRole('button',{name:/^Todas/}).click();assert.equal(await p.locator('.cartao').count(),5);
   for(const[h,sel,q]of [['#estatisticas','#vEst','tbody th[scope=row]'],['#financas','#vFin','.disp .alvo']]){
-    await p.evaluate(h=>{location.hash=h},h);assert.equal(await p.locator(`${sel} ${q}`).count()>=3,true);
+    await p.evaluate(h=>{location.hash=h},h);if(h==='#financas')await aba(p,'Orçamentos');assert.equal(await p.locator(`${sel} ${q}`).count()>=3,true);
     const antes=await p.locator(`${sel} ${q}`).count();await p.locator(sel).getByRole('button',{name:/^U-19/}).click();assert.equal(await p.locator(`${sel} ${q}`).count(),antes+1);
   }
   await p.evaluate(()=>{location.hash='#procurar';proc={pos:'',equipas:['U-23','U-19'],criterios:[]};paginaProcurar()});assert.equal(await p.locator('#vProcurar .cand').count(),2);
