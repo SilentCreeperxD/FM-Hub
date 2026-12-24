@@ -370,6 +370,7 @@ button.kpi small:first-child::after{content:"";display:inline-block;width:4px;he
 .dados-c{display:grid;grid-template-columns:repeat(3,1fr);margin-top:3cqi;padding-top:2.4cqi;border-top:1px solid color-mix(in srgb,var(--m) 40%,transparent)}.dados-c b{display:block;font-size:max(13px,7cqi);line-height:1.2}.dados-c small{display:block;font-size:max(10.5px,4.2cqi);line-height:1.3;color:#b9c6d6}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin-top:12px}.album button{padding:0;margin:0;background:none;border-radius:14px;min-width:0}
 .mostra{width:min(400px,calc(100vw - 24px));box-sizing:border-box;max-height:94dvh;padding:16px}.mostra .colecao{max-width:300px;margin:0 auto 10px}.mostra[open] .colecao{animation:surge .28s ease-out}@keyframes surge{from{transform:scale(.93);opacity:0}}
+.partilha{max-width:300px;margin:0 auto 6px;text-align:center}.partilhar{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin:0}.partilhar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.partilha small{display:block;overflow-wrap:anywhere}.partilha small:not(:empty){margin-top:6px}.fora-ecra{position:fixed;left:-9999px;top:0;width:300px}
 .marcos .icone{border:0}.mostra summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}.nova-bola{display:flex;gap:8px;margin:8px 0}.nova-bola input{margin:0}.nova-bola .sec{flex:none}.mostra .accoes{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--painel)}.mostra .accoes button{flex:1}
 .mini-moldura{flex:none;width:26px;height:36px;margin:0 6px;box-sizing:border-box;border:2.5px solid transparent;border-radius:6px;background:radial-gradient(circle at 50% 42%,var(--m) 4.5px,transparent 5px) padding-box,linear-gradient(color-mix(in srgb,var(--m) 18%,var(--claro)),color-mix(in srgb,var(--m) 18%,var(--claro))) padding-box,var(--liga) border-box}
 /* Estatísticas */
@@ -829,6 +830,7 @@ const icones={
   mais:'M5 12h.01M12 12h.01M19 12h.01',ajuda:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.700h.01',
   linhas:'M4 6h16M4 12h16M4 18h16',grelha:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   trofeu:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z',lapis:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+  partilhar:'M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1',
   lixo:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
 };
 const icone=n=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:icones[n]}));
@@ -1527,6 +1529,108 @@ function cartaoColecao(j,q=conquistas(j)){
     el('span',{className:'dados-c'},dado(q.epocas==null?'—':q.epocas+(q.falta?'+':''),q.epocas===1&&!q.falta?'Época':'Épocas'),dado(num(q.jogos),'Jogos'),gr?dado(dec(nota).replace(/^-$/,'—'),'Nota'):dado(num(q.golosClube),'Golos'))));
 }
 const resumoCartao=q=>[q.epocas==null?'Sem print da carreira':(q.falta?'Pelo menos ':'')+(q.epocas===1?'1 época':q.epocas+' épocas')+' no clube',q.golos.length&&q.golos.at(-1).n+' golos',q.bolas.length&&'Bola de Ouro'].filter(Boolean).join(' · ');
+/* Cartão em imagem (1080×1350), feito no aparelho: o cartão é montado fora do ecrã e copiado para um canvas
+   a partir dos estilos calculados. Assim a imagem segue o CSS e não precisa de rede nem de bibliotecas.
+   Só cobre o que os cartões usam: cores, gradientes, imagens, limites, sombras e texto centrado */
+const partes=t=>t.split(/,\s*(?![^()]*(?:\([^()]*\)[^()]*)*\))/); // vírgulas fora de parênteses
+const px=v=>parseFloat(v)||0;
+const carregar=src=>new Promise((ok,mau)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>mau(Error('imagem'));i.src=src});
+function gradiente(c,texto,x,y,w,h){
+  const[,tipo,dentro]=/^([a-z-]+)\((.*)\)$/s.exec(texto),p=partes(dentro),circular=tipo.includes('radial');
+  let tam,g,m=null;
+  if(circular){
+    const at=/at ([\d.]+)% ([\d.]+)%/.exec(p[0]),cx=w*(at?at[1]:50)/100,cy=h*(at?at[2]:50)/100,dx=Math.max(cx,w-cx),dy=Math.max(cy,h-cy);
+    const circulo=p[0].includes('circle');if(at||circulo)p.shift();
+    tam=circulo?Math.hypot(dx,dy):dx*Math.SQRT2;m=[x+cx,y+cy,circulo?1:dy/dx];g=c.createRadialGradient(0,0,0,0,0,tam);
+  }else{
+    const a=/^[\d.]+deg$/.test(p[0])?px(p.shift())*Math.PI/180:Math.PI,s=Math.sin(a),k=-Math.cos(a);
+    tam=Math.abs(w*s)+Math.abs(h*k);const X=x+w/2,Y=y+h/2;g=c.createLinearGradient(X-s*tam/2,Y-k*tam/2,X+s*tam/2,Y+k*tam/2);
+  }
+  const l=p.flatMap(q=>{const[,cor,pos]=/^(.*?)((?:\s-?[\d.]+(?:px|%))*)$/s.exec(q);
+    return pos?pos.trim().split(/\s+/).map(v=>[cor,v.endsWith('%')?px(v)/100:px(v)/tam]):[[cor,null]]});
+  l[0][1]??=0;l.at(-1)[1]??=1;
+  l.forEach((q,i)=>{if(q[1]===null){const f=l.findIndex((z,n)=>n>i&&z[1]!==null);q[1]=l[i-1][1]+(l[f][1]-l[i-1][1])/(f-i+1)}});
+  const passo=tipo.startsWith('repeating')?l.at(-1)[1]:0;
+  for(let d=0;d<=1;d+=passo||2)for(const[cor,v]of l)if(d+v<=1&&d+v>=0)g.addColorStop(d+v,cor);
+  c.save();if(m){c.translate(m[0],m[1]);c.scale(1,m[2]);x-=m[0];y=(y-m[1])/m[2];h/=m[2]}
+  c.fillStyle=g;c.fillRect(x,y,w,h);c.restore();
+}
+// Imagem ajustada à caixa, como object-fit
+function encaixar(c,i,x,y,w,h,modo,pos='50% 50%'){
+  const e=Math[modo==='contain'?'min':'max'](w/i.naturalWidth,h/i.naturalHeight),W=i.naturalWidth*e,H=i.naturalHeight*e,[a,b]=pos.split(' ').map(px);
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(i,x+(w-W)*a/100,y+(h-H)*b/100,W,H);c.restore();
+}
+async function pintarCaixa(c,s,x,y,w,h,e){
+  const b=px(s.borderTopWidth),igual=px(s.borderLeftWidth)>0,raio=/%/.test(s.borderTopLeftRadius)?w*px(s.borderTopLeftRadius)/100:px(s.borderTopLeftRadius);
+  const forma=d=>{c.beginPath();c.roundRect(x+d,y+d,w-2*d,h-2*d,Math.max(0,Math.min(raio,w/2,h/2)-d))};
+  const sombras=s.boxShadow==='none'?[]:partes(s.boxShadow).map(q=>{const[,cor,m]=/^(.*?)((?:\s-?[\d.]+px){4})/s.exec(q);return{cor,m:m.trim().split(' ').map(px),dentro:q.endsWith('inset')}});
+  for(const q of sombras.filter(q=>!q.dentro)){c.save();c.shadowColor=q.cor;c.shadowOffsetX=q.m[0]*e;c.shadowOffsetY=q.m[1]*e;c.shadowBlur=q.m[2]*e;c.fillStyle='#1e293a';forma(.5);c.fill();c.restore()}
+  c.save();forma(0);c.clip();c.fillStyle=s.backgroundColor;c.fillRect(x,y,w,h);c.restore();
+  const zonas=s.backgroundClip.split(', ');
+  for(const[n,f]of[...partes(s.backgroundImage).entries()].reverse()){
+    if(f==='none')continue;
+    const d=zonas[n%zonas.length]==='padding-box'?b:0;c.save();forma(d);c.clip();
+    if(f.startsWith('url('))encaixar(c,await carregar(f.slice(5,-2).replace(/\\(["'()])/g,'$1').replace(' viewBox'," width='1000' height='1400' viewBox")),x,y,w,h,'cover');
+    else gradiente(c,f,x+d,y+d,w-2*d,h-2*d);
+    c.restore();
+  }
+  for(const q of sombras.filter(q=>q.dentro)){c.strokeStyle=q.cor;c.lineWidth=q.m[3];forma(b+q.m[3]/2);c.stroke()}
+  if(b&&s.borderTopStyle!=='none'){c.strokeStyle=s.borderTopColor;c.lineWidth=b;if(igual)forma(b/2);else{c.beginPath();c.moveTo(x,y+b/2);c.lineTo(x+w,y+b/2)}c.stroke()}
+  return forma;
+}
+function pintarTexto(c,no,s,e,limite){
+  const r=document.createRange(),linhas=[];let i=0;
+  for(const l of no.data){
+    r.setStart(no,i);r.setEnd(no,i+=l.length);const q=r.getClientRects()[0];if(!q?.width)continue;
+    const u=linhas.at(-1);if(u&&Math.abs(u.y-q.top)<q.height/2){u.t+=l;u.f=q.right}else linhas.push({t:l,x:q.left,f:q.right,y:q.top});
+  }
+  c.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;c.letterSpacing=s.letterSpacing==='normal'?'0px':s.letterSpacing;
+  c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=s.color;
+  const sombra=/^(.*?) 0px 0px ([\d.]+)px$/.exec(s.textShadow);if(sombra){c.shadowColor=sombra[1];c.shadowBlur=sombra[2]*e}
+  const cabem=linhas.filter(l=>l.y<limite-4);if(cabem.length<linhas.length)cabem.at(-1).t=cabem.at(-1).t.trimEnd()+'…';
+  for(const l of cabem)c.fillText(l.t,(l.x+l.f)/2,l.y+c.measureText(l.t).fontBoundingBoxAscent);
+  c.shadowColor='transparent';c.shadowBlur=0;
+}
+async function pintarElemento(c,o,e,limite=1e6){
+  const s=getComputedStyle(o),q=o.getBoundingClientRect();if(s.display==='none'||!q.width)return;
+  const forma=await pintarCaixa(c,s,q.left,q.top,q.width,q.height,e),b=px(s.borderTopWidth);
+  c.save();if(s.overflow==='hidden'){if(px(s.borderTopLeftRadius)){forma(b);c.clip()}limite=Math.min(limite,q.bottom)}
+  for(const n of['::before','::after']){const z=getComputedStyle(o,n);if(z.content!=='none'&&z.position==='absolute')await pintarCaixa(c,z,q.left+b+px(z.left),q.top+b+px(z.top),o.clientWidth-px(z.left)-px(z.right),o.clientHeight-px(z.top)-px(z.bottom),e)}
+  if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition)}}
+  else for(const f of o.childNodes)if(f.nodeType===3)pintarTexto(c,f,s,e,limite);else await pintarElemento(c,f,e,limite);
+  c.restore();
+}
+async function imagemCartao(j){
+  const L=1080,A=1350,larg=300,e=850/larg,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
+  document.body.append(fora);
+  try{
+    await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    const tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d'),s=getComputedStyle(cartao),raiz=getComputedStyle(document.documentElement),q=cartao.getBoundingClientRect();
+    c.fillStyle=raiz.getPropertyValue('--fundo');c.fillRect(0,0,L,A);
+    c.globalAlpha=.3;gradiente(c,`radial-gradient(circle at 50% 42%, ${s.getPropertyValue('--m')}, transparent 72%)`,0,0,L,A);c.globalAlpha=1;
+    c.font=`650 34px ${s.fontFamily}`;c.textAlign='center';c.fillStyle=raiz.getPropertyValue('--texto');c.fillText([clubeBase,'FM HUB'].filter(Boolean).join(' · '),L/2,1312,850);
+    c.setTransform(e,0,0,e,(L-850)/2-q.left*e,52-q.top*e);
+    await pintarElemento(c,cartao,e);
+    return await new Promise((ok,mau)=>tela.toBlob(b=>b?ok(b):mau(Error('imagem')),'image/png'));
+  }finally{fora.remove()}
+}
+// Folha de partilha do aparelho; onde não existir, o ficheiro vai para as transferências
+async function entregarImagem(blob,nome){
+  const f=new File([blob],nome,{type:blob.type});
+  if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return''}catch(e){if(e.name==='AbortError')return''}
+  const a=el('a',{href:URL.createObjectURL(f),download:nome});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  return'Imagem criada: '+nome+'.';
+}
+function botaoPartilhar(id){
+  const texto=el('span',{textContent:'Partilhar imagem'}),b=el('button',{type:'button',className:'sec partilhar'},icone('partilhar'),texto),msg=el('small',{role:'status'});
+  b.onclick=async()=>{
+    const j=jogadores.get(id);b.disabled=true;texto.textContent='A criar a imagem…';msg.className=msg.textContent='';
+    try{msg.textContent=await entregarImagem(await imagemCartao(j),`fmhub-cartao-${simples(curtoNome(j)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'jogador'}.png`)}
+    catch{msg.className='mau';msg.textContent='Não consegui criar a imagem.'}
+    b.disabled=false;texto.textContent='Partilhar imagem';
+  };
+  return el('div',{className:'partilha'},b,msg);
+}
 // Cartão grande, com a origem de cada marco
 function abrirCartao(id,comPerfil){
   const d=el('dialog',{className:'pergunta mostra',ariaLabel:'Cartão de '+nomeDe(jogadores.get(id))});
@@ -1541,7 +1645,7 @@ function abrirCartao(id,comPerfil){
       guardarBolas([...q.bolas,a])};
     const tirar=a=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar Bola de Ouro '+a},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a Bola de Ouro de ${a}?`,'Apagar'))guardarBolas(q.bolas.filter(x=>x!==a))};return b};
     const aberto=d.querySelector('details')?.open||!!erro;
-    d.replaceChildren(...[cartaoColecao(j,q),
+    d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),
       el('ul',{className:'mov marcos'},
         q.epocas==null?marco('Sem print da carreira','A moldura e os golos aparecem quando importares um print da carreira.')
           :marco(`Moldura ${q.nivel[1]}`,`${resumoCartao({...q,golos:[],bolas:[]})}${q.anos.length?', '+(q.anos.length>1?q.anos[0]+' a '+q.anos.at(-1):q.anos[0]):''}${q.seguinte&&!q.falta?`. ${q.seguinte[1]} às ${q.seguinte[2]}`:''}`),

@@ -451,6 +451,21 @@ teste('cartões: Bola de Ouro só com ano registado, guarda a nota e vai na cóp
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>notas.get('1').bolas),['2034']);
   await p.evaluate(()=>{location.hash='#j/1'});await p.click('.atalho-cartao');await p.getByRole('button',{name:'Apagar Bola de Ouro 2034'}).click();await p.click('.pergunta:not(.mostra) button:not(.sec)');await p.waitForFunction(()=>!notas.get('1').bolas.length&&!document.querySelector('.mostra .bola'));
 });
+teste('cartões: a imagem tem 1080×1350, sai sem rede e vai para a partilha ou para as transferências',async p=>{
+  await gravar(p,[est('1',{Jogador:'Işıl Kaya-1'})]);await p.evaluate(()=>{location.hash='#j/1'});await p.click('.atalho-cartao');await p.context().setOffline(true);
+  const botao=p.getByRole('button',{name:'Partilhar imagem'}),pronto=()=>p.waitForFunction(()=>!document.querySelector('.partilhar').disabled);
+  await p.evaluate(()=>{navigator.canShare=()=>false});
+  const[d]=await Promise.all([p.waitForEvent('download'),botao.click()]);const b=fs.readFileSync(await d.path());
+  assert.equal(d.suggestedFilename(),'fmhub-cartao-isil-kaya.png');assert.deepEqual([b.toString('latin1',1,4),b.readUInt32BE(16),b.readUInt32BE(20)],['PNG',1080,1350]);
+  await pronto();assert.match(await p.textContent('.partilha small'),/Imagem criada/);
+  // com partilha: recebe o ficheiro; desistir não é erro nem descarrega nada
+  await p.evaluate(()=>{window.idas=[];navigator.canShare=()=>true;navigator.share=async x=>{idas.push(x.files[0].type+' '+x.files[0].name);throw new DOMException('','AbortError')}});
+  let extra=0;p.on('download',()=>extra++);await botao.click();await pronto();await p.waitForTimeout(200);
+  assert.deepEqual(await p.evaluate(()=>[idas,document.querySelector('.partilha small').textContent,document.querySelectorAll('.fora-ecra').length]),[['image/png fmhub-cartao-isil-kaya.png'],'',0]);assert.equal(extra,0);
+  // se a imagem falhar, diz e o botão volta
+  await p.evaluate(()=>{HTMLCanvasElement.prototype.toBlob=f=>f(null)});await botao.click();await pronto();assert.match(await p.textContent('.partilha .mau'),/Não consegui/);
+  await p.context().setOffline(false);
+});
 teste('nomes com letras estrangeiras ligam-se aos do ficheiro',async p=>{
   await gravar(p,[['1','2035-02-12',{Jogador:'Işıl Kaya'}],['2','2035-02-12',{Jogador:'Łukasz Bąk'}]]);
   assert.deepEqual(await p.evaluate(()=>[porNome('Isil Kaya'),porNome('Lukasz Bak')]),['1','2']);
