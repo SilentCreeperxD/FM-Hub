@@ -115,7 +115,7 @@ nav a{min-width:0;font-size:11.5px;font-weight:550}
 .duas+small{display:block}
 .duvida{color:var(--atencao)}
 .bandeira{border-radius:3px;object-fit:cover}
-.etiqueta{display:inline-block;position:relative;background:var(--activa);color:var(--texto);font-weight:700;line-height:1.35;padding:4px 16px 4px 26px;white-space:nowrap;border-radius:14px 8px 8px 14px}
+.etiqueta{display:inline-block;position:relative;background:#4a686f;color:var(--texto);font-weight:700;line-height:1.35;padding:4px 16px 4px 26px;white-space:nowrap;border-radius:14px 8px 8px 14px}
 .etiqueta::before{content:'';position:absolute;left:10px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--fundo)}
 td .etiqueta,.mov .etiqueta{font-size:12px;font-weight:600;padding:3px 9px 3px 20px}td .etiqueta::before,.mov .etiqueta::before{left:8px;width:6px;height:6px;margin-top:-3px}
 .mov b:has(.etiqueta){max-width:48%}.mov .etiqueta{white-space:normal}
@@ -1153,7 +1153,7 @@ function movimentosDe(sentido,titulo,cor,itens){
   const l=itens.filter(x=>x.sentido===sentido);
   if(!l.length)return null;
   const total=l.reduce((a,x)=>a+pago(x),0),comValor=l.filter(x=>pago(x)>0).length;
-  return el('section',{},el('h2',{className:'entre'},titulo,el('small',{textContent:l.length===1?'1 jogador':l.length+' jogadores'})),
+  return el('section',{},el('h2',{className:'entre'},el('span',{textContent:titulo,style:'color:'+cor}),el('small',{textContent:l.length===1?'1 jogador':l.length+' jogadores'})),
     comValor>1&&rosca(l,cor,total),
     ...comBarra(el('ul',{className:'mov'},...l.map(x=>{
       const j=donoDe(x);
@@ -1166,7 +1166,7 @@ function movimentosDe(sentido,titulo,cor,itens){
 // Montante curto para títulos; o completo aparece ao tocar
 const milhoes=n=>n==null?'':Math.abs(n)>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:2}).replace('-','−')+' M€':euros(n).replace('-','−');
 const inteiro=n=>euros(n).replace('-','−');
-const kpiConta=(rotulo,n,extra)=>{const k=n!=null&&kpi(rotulo,milhoes(n),inteiro(n),extra);if(k&&n<0)k.querySelector('b').classList.add('mau');return k};
+const kpiConta=(rotulo,n,extra)=>{const k=n!=null&&kpi(rotulo,milhoes(n),inteiro(n),extra);if(k&&n)k.querySelector('b').classList.add(n<0?'mau':'ok');return k};
 const diaCurto=d=>dataCurta(dataPt(d));
 let epocaMercado,metricaConta='saldo';
 const metricasConta=[['saldo','Saldo global'],['lucroMes','Resultado do mês'],['lucroEpoca','Resultado da época'],['receitaMes','Receita do mês'],['despesaMes','Despesa do mês']];
@@ -1231,7 +1231,7 @@ function financas(){
   const geral=!f?[semNada('Contas do clube','Ainda não há contas. '+falta)]:[
     el('section',{className:'conta'},el('div',{className:'entre'},el('h2',{textContent:'Contas do clube'}),el('small',{textContent:diaCurto(f.data)})),
       f.saldo!=null&&(()=>{
-        const b=el('button',{type:'button',className:'saldo'},el('small',{textContent:'Saldo global'}),el('b',{textContent:milhoes(f.saldo),className:f.saldo<0?'mau':''}),
+        const b=el('button',{type:'button',className:'saldo'},el('small',{textContent:'Saldo global'}),el('b',{textContent:milhoes(f.saldo),className:f.saldo<0?'mau':f.saldo>0?'ok':''}),
           antes?.saldo!=null&&el('small',{textContent:`${f.saldo>=antes.saldo?'Mais':'Menos'} ${milhoes(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}`}));
         b.dataset.dica='Saldo global: '+inteiro(f.saldo);return b})(),
       el('div',{className:'kpis'},...[kpiConta('Resultado do mês',f.lucroMes),kpiConta('Resultado da época',f.lucroEpoca),kpiConta('Resultado da última época',f.lucroUltima)].filter(Boolean)),
@@ -1258,7 +1258,7 @@ function financas(){
     transferencias=[el('section',{},el('label',{},'Transferências da época',sel),
       el('div',{className:'kpis'},kpi('Gasto em entradas',milhoes(sai),inteiro(sai)),kpi('Recebido em saídas',milhoes(entra),inteiro(entra)),kpiConta('Diferença',entra-sai)),
       el('small',{className:'pe-grupo',textContent:'Somas só das transferências registadas aqui, sem cláusulas; podem não bater com o total do FM.'})),
-      ...[movimentosDe('entrada','Entradas','var(--teal)',itens),movimentosDe('saida','Saídas','var(--teal)',itens)].filter(Boolean)];
+      ...[movimentosDe('entrada','Entradas','var(--positivo)',itens),movimentosDe('saida','Saídas','var(--negativo)',itens)].filter(Boolean)];
   }
   // evolução
   const evolucaoContas=el('section'),pintarContas=()=>{
