@@ -1,0 +1,13 @@
+# Repositório público: tudo é ignorado, menos os ficheiros da app.
+# Cópias JSON, prints, fotografias e exportações do FM nunca entram aqui.
+*
+!.gitignore
+!README.md
+!index.html
+!sw.js
+!manifest.webmanifest
+!icone-192.png
+!icone-512.png
+!icone-mascara.png
+!testes/
+!testes/testes.cjs
