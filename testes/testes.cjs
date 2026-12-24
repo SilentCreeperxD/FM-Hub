@@ -325,6 +325,24 @@ teste('atributos: comportamentos do guarda-redes ficam neutros; importância e c
   const l=n=>p.locator('.atributos li',{hasText:n}).evaluate(e=>[e.className,e.querySelector('b').className,!!e.querySelector('.selo')]);
   assert.deepEqual(await l('Excentricidade'),['','',false]);assert.deepEqual(await l('Reflexos'),['chave','e6',true]);
 });
+teste('comparar: idade, valor, minutos e comportamentos não têm vencedor; a diferença é para o primeiro',async p=>{
+  const g=(a)=>({'Posição':'GR',Idade:'20',Mins:'900',Jogos:'10','Cl Med':'7.00',Exc:'5',Ref:'16',Cmd:'13','Valor Estimado':'1M €',...a});
+  await gravar(p,[['1','2035-02-12',g({})],['2','2035-02-12',g({Idade:'30',Mins:'1800','Cl Med':'7.50',Exc:'9',Ref:'12',Cmd:'15','Valor Estimado':'9M €'})],['3','2035-02-12',g({Ref:'16'})],['4','2035-02-12',g({Ref:''})]]);
+  await p.evaluate(()=>{escolhidos=['1','2'];location.hash='#comparar'});await p.waitForSelector('.comparar');
+  const l=n=>p.locator('.comparar tr',{has:p.getByRole('rowheader',{name:n,exact:true})}).locator('td').evaluateAll(x=>x.map(c=>c.firstChild.textContent+(c.classList.contains('melhor')?'*':'')));
+  assert.deepEqual([await l('Idade'),await l('Minutos jogados'),await l('Valor estimado'),await l('Excentricidade')],[['20','30'],['900','1\u00a0800'],['1 M€','9 M€'],['5','9']]);
+  assert.deepEqual([await l('Nota média'),await l('Reflexos')],[['7,00','7,50*'],['16*','12']]);
+  await p.getByRole('button',{name:/^Diferença/}).click();assert.deepEqual([await l('Reflexos'),await l('Comando de área'),await l('Excentricidade')],[['16','−4'],['13','+2'],['5','+4']]);
+  await p.getByText('Juntar jogador',{exact:true}).click();await p.click('.mini');await p.getByText('Juntar jogador',{exact:true}).click();await p.click('.mini');
+  assert.equal(await p.locator('.escolhido').count(),4);assert.ok(await p.isHidden('#juntarMais'));assert.ok((await l('Reflexos')).includes('–'));
+  await p.evaluate(()=>scrollTo(0,900));assert.ok((await p.locator('.comparar thead th').nth(1).boundingBox()).y<=1);
+  await p.click('.escolhido .x');assert.equal(await p.locator('.escolhido').count(),3);assert.ok(await p.isVisible('#juntarMais'));
+});
+teste('plantel: a lista mostra os mesmos jogadores, fica lembrada e não entra na cópia',async p=>{
+  await gravar(p,[['1','2035-02-12',{Idade:'30'}],['2','2035-02-12',{Idade:'30'}]]);assert.equal(await p.locator('.cartoes.lista').count(),0);
+  await p.getByRole('button',{name:'Ver em lista'}).click();assert.equal(await p.locator('.cartoes.lista .cartao').count(),2);
+  await p.reload();await p.waitForSelector('.cartoes.lista .cartao');assert.doesNotMatch(String(await copia(p)),/lista/);
+});
 teste('menu inicial: só nome, versão e entrada; triângulo com o número de alertas',async p=>{
   const raizP=p.url().split('#')[0];await p.goto(raizP+'#inicio');assert.ok(await p.isVisible('#vInicio'));assert.ok(await p.isHidden('nav'));assert.match(await p.textContent('#save'),/Começar/);
   assert.match(await p.textContent('#versaoInicio'),/^Versão [\d.]+$/);await p.click('.idioma');assert.match(await p.textContent('#balao'),/português/);

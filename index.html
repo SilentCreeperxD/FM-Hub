@@ -48,9 +48,6 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .duas select{margin-bottom:6px}.com-sentido{align-items:end}
 p:empty{margin:0}p[role=status]{scroll-margin-bottom:90px}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
-.cartao{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px 12px;border-radius:var(--r-painel);background:var(--painel);border:1px solid #35465a83;color:inherit;text-decoration:none;text-align:center;min-width:0;overflow-wrap:anywhere}
-.cartao:active{border-color:var(--teal)}
-.cartao small{line-height:1.3}
 .retrato{width:72px;height:72px;border-radius:50%;object-fit:cover;background:radial-gradient(circle at 50% 25%,#3b5166,#243447);border:2px solid #35c2a866;color:#c5d6e5;letter-spacing:-.03em;display:grid;place-items:center;font-weight:650;font-size:22px;flex:none;margin-bottom:6px}
 .ficha{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
 .ficha li{flex-direction:column;gap:0}.ficha li.larga{grid-column:1/-1}
@@ -62,17 +59,6 @@ table{border-collapse:separate;border-spacing:2px;width:100%;font-size:14px}
 th,td{text-align:center;padding:5px 3px;border-radius:6px;overflow-wrap:anywhere}
 th[scope=row]{text-align:left;font-weight:400;position:sticky;left:0;background:var(--painel)}
 th[colspan]{text-align:left;padding-top:16px;font-size:14px;font-weight:650}
-.comparar{table-layout:fixed}
-.comparar .retrato{width:44px;height:44px;font-size:15px;margin:0 auto 4px}
-.comparar a{color:inherit;font-size:11.5px;text-decoration:none}.comparar .nomes{width:31%}
-.comparar td{border-bottom:1px solid #ffffff0a}
-.comparar td:is(.e1,.e2,.e3,.e4,.e5,.e6){color:var(--cor);font-weight:700;font-size:15px}
-td.melhor{background:#35c2a81f;font-weight:700}
-th.chave,th.desejavel,.marca{text-decoration:underline 2px var(--teal);text-underline-offset:4px}
-th.desejavel,.marca.desejavel{text-decoration-style:dotted}
-.sugestoes{margin-bottom:10px}
-.sugestoes button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--claro);margin-top:6px;font-weight:600}
-.sugestoes small{text-align:right;font-weight:400}
 td:is(.s1,.s2,.d1,.d2){font-weight:700}td.s1{background:#65c67926;color:var(--positivo)}td.s2{background:#65c67952;color:#c9f2d1}td.d1{background:#f38c8526;color:var(--negativo)}td.d2{background:#f38c8552;color:#ffdcd9}
 .sec{width:auto;background:none;border:1px solid var(--linha);font-weight:600;color:var(--teal)}
 .ficheiro{display:block;text-align:center;border:1px solid var(--linha);border-radius:10px;padding:9px 14px;margin-top:8px;cursor:pointer;color:var(--teal);font-weight:600}
@@ -90,11 +76,6 @@ svg{display:block;width:100%;height:auto;fill:currentColor}
 .area{grid-column:1/-1;margin:6px 2px -2px;display:flex;justify-content:space-between}.area small{letter-spacing:0;text-transform:none;font-weight:400}
 .icone{width:44px;height:44px;flex:none;border-radius:14px;background:none;border:1px solid var(--linha);display:grid;place-items:center;padding:0;margin:0;cursor:pointer;color:var(--teal)}
 .icone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
-.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;position:relative;background:var(--claro);padding:10px 4px;border-radius:12px;min-width:0;line-height:1.25;overflow-wrap:anywhere;text-align:center}
-.tiles .retrato{width:52px;height:52px;font-size:16px;margin-bottom:4px}
-.tiles strong{font-size:12.5px}.tiles small{font-size:11px;font-weight:400}
-.tiles .x{position:absolute;top:4px;right:8px;color:var(--suave)}
 .carreira{font-size:12.5px;font-variant-numeric:tabular-nums}.carreira td,.carreira th{white-space:nowrap;overflow-wrap:normal}
 .carreira th[scope=row]{line-height:1.25;white-space:normal;min-width:96px}.carreira tr.actual>*{background:#35c2a826}
 .numeros{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -129,9 +110,8 @@ li.coluna small{text-align:left}
 nav a{min-width:0;font-size:11.5px;font-weight:550}
 .filtros{gap:8px}.filtros:last-child{margin-bottom:0}
 .filtros button{font-size:13.5px;font-weight:550;padding:4px 12px}
-.com-sentido{display:grid;grid-template-columns:1fr 44px;gap:6px}.com-sentido button{margin:4px 0 6px;padding:0}
+.com-sentido{display:grid;grid-template-columns:1fr 44px;gap:6px}#vPlantel .com-sentido{grid-template-columns:1fr 44px 44px}.com-sentido button{margin:4px 0 6px;padding:0;display:grid;place-items:center}#vPlantel .com-sentido button{margin-bottom:10px}#vPlantel .com-sentido label{display:flex;align-items:center;gap:8px}#vPlantel .com-sentido select{padding:8px 4px 8px 10px;flex:1;min-width:0;width:0}.com-sentido svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .duas+small{display:block}
-.cartao small .bandeira{display:inline-block;width:18px;height:13.5px;vertical-align:-2px;margin-right:5px}
 .duvida{color:var(--atencao)}
 .bandeira{border-radius:3px;object-fit:cover}
 .etiqueta{display:inline-block;position:relative;background:var(--activa);color:var(--texto);font-weight:700;line-height:1.35;padding:4px 16px 4px 26px;white-space:nowrap;border-radius:14px 8px 8px 14px}
@@ -164,7 +144,6 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .grande-tab th[colspan] span{position:sticky;left:3px;display:inline-block}
 .grande-tab thead th:first-child .ord,.grande-tab thead th:nth-child(2) .ord{text-align:left}
 .alto{max-height:70vh;overflow:auto}.alto thead th{position:sticky;top:0;background:var(--painel);z-index:2}
-.comparar .nomes{width:35%}.comparar th[scope=row]{hyphens:auto}.comparar thead th{vertical-align:bottom}
 .entre{display:flex;justify-content:space-between;gap:8px}
 .ordenar{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
 .ordenar button{width:auto;position:relative;min-height:34px;padding:2px 12px;font-size:12.5px;font-weight:550;background:none;border:1px solid var(--linha);border-radius:999px;color:var(--suave)}
@@ -178,7 +157,6 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .duas:has(.com-sentido){grid-template-columns:1fr 1.45fr}
 .numeros div{min-width:0}.numeros b{white-space:nowrap}
 @media(max-width:480px){.numeros div:has(>.dica){padding:8px;column-gap:7px}.numeros .dica{width:28px;height:28px;min-height:28px;padding:5px}.numeros .dica svg{width:18px;height:18px}.numeros b{font-size:14px}}
-.comparar th[scope=row],.comparar thead th{overflow-wrap:anywhere}
 p.ok,p.mau,#estado.mau{white-space:normal}
 .pergunta{width:min(420px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:var(--painel);color:inherit;border:1px solid var(--linha);border-radius:var(--r-painel);padding:18px}
 .pergunta::backdrop{background:rgba(5,9,18,.7)}
@@ -232,13 +210,11 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 .factos{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;margin-top:2px}.factos::-webkit-scrollbar{display:none}
 .factos>*{flex:none;display:flex;flex-direction:column;line-height:1.3;color:inherit;text-decoration:none}.factos small{font-size:10.5px}.factos b{font-size:13.5px;white-space:nowrap}
 .factos .bandeira{width:18px;height:13.5px;display:inline-block;vertical-align:-1px;margin-right:4px}
-.cartao{position:relative}
 .indice{font-weight:700;font-variant-numeric:tabular-nums;color:var(--cor);border:1.5px solid var(--cor);border-radius:8px;padding:0 6px;line-height:1.5}
 .indice.parcial{border-style:dashed}
-.cartao .indice{position:absolute;top:8px;right:8px;font-size:12.5px}
 .nota-indice{display:flex;align-items:center;gap:14px;margin:4px 0 10px}.nota-indice .indice{font-size:26px;padding:2px 12px;border-radius:12px}
 .criterios li{display:grid;grid-template-columns:1fr auto 34px;align-items:center;gap:2px 8px}.criterios li b{text-align:right;color:var(--cor)}.criterios .barra{grid-column:1/-1;margin:2px 0 0;height:4px;opacity:.75}
-.recomenda{margin-bottom:12px;padding:10px 12px;border-radius:12px;background:#35c2a81c}.recomenda small{display:block}
+.recomenda{margin-bottom:12px;padding:12px 14px;border-radius:var(--r-cartao);background:var(--fundo2);border:1px solid #ffffff0a}.recomenda small{display:block;margin-top:3px}
 /* Perfil */
 .barra-perfil{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;margin:0 -12px;padding:8px 12px;background:var(--fundo)}
 .barra-perfil strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px;text-align:right;opacity:0;transition:opacity var(--tempo)}.barra-perfil.descida strong{opacity:1}
@@ -296,11 +272,49 @@ button.kpi small:first-child::after{content:"";display:inline-block;width:4px;he
 .hexa g[aria-pressed=true] .toque,.hexa g:focus-visible .toque{fill:#35c2a826}
 .aneis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:16px 0 2px}.aneis svg{max-width:68px;margin:0 auto 4px}
 .arco{fill:none;stroke:var(--claro);stroke-width:7}.cheio{stroke:var(--cor);stroke-linecap:round}
+/* Cartões pequenos em fila: evolução do mês e sugestões */
+.mini-lista,.grupo-mini{display:flex;gap:8px}.mini-lista{overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:4px 14px 0}.mini-lista::-webkit-scrollbar{display:none}.mini-lista>div:has(.grupo-mini){flex:none;margin-right:8px}.grupo-mini{margin-top:6px}
+.mini{flex:none;display:flex;align-items:center;gap:9px;width:auto;max-width:210px;min-height:52px;padding:7px 12px 7px 8px;text-align:left;text-decoration:none;color:var(--texto);background:var(--fundo2);border:1px solid #ffffff0a;border-radius:var(--r-cartao)}
+.mini .retrato{width:36px;height:36px;font-size:12.5px;margin:0;border-width:1.5px}.mini span{min-width:0}.mini strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:600;line-height:1.35}.mini small{display:block;font-weight:400;font-size:12px;line-height:1.35}.mini small span{font-weight:600}
+/* Plantel */
+.cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.cartao{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:16px 10px 12px;text-align:center;text-decoration:none;color:inherit;background:var(--painel);border:1px solid #35465a83;border-radius:var(--r-painel)}
+.cartao:active{border-color:var(--teal)}.cartao .retrato{margin-bottom:2px}.cartao small{display:block;font-size:12px;line-height:1.4}.cartao .bandeira{width:18px;height:13.5px;vertical-align:-2px;margin-right:6px}
+.cartao strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;font-weight:650;line-height:1.25;letter-spacing:-.01em;margin-bottom:3px;overflow-wrap:anywhere}.quem-e{width:100%;min-width:0}
+.quanto b{display:block;font-size:15px;line-height:1.35}.quanto .estrelas{font-size:13px;line-height:1.4}.quanto .destaque{font-size:18px}
+.sinais{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;margin-top:auto}.sinais small{font-weight:550}
+.cartao .indice{position:absolute;top:10px;right:10px;font-size:12.5px}
+#vPlantel .area{margin-top:12px}
+.cartoes.lista{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px}.lista .cartao{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:2px 12px;text-align:left;padding:9px 12px;border-radius:var(--r-cartao)}
+.lista .retrato{grid-row:1/3;width:44px;height:44px;font-size:15px;margin:0}.lista .retrato:not(:has(~.sinais)){grid-row:1}.lista strong{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:14.5px;margin:0}
+.lista .quem-e{grid-column:2}.lista .quem-e small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lista .quanto{grid-column:3;text-align:right}.lista .quanto b{font-size:13.5px}.lista .quanto .estrelas{font-size:11.5px;letter-spacing:0}.lista .cartao .indice{position:static;grid-column:4;grid-row:1}.lista .sinais{grid-column:2/-1;justify-content:flex-start}
+.contagem{display:flex;align-items:center;justify-content:space-between;min-height:36px}.contagem .dica{background:none}
+#quem .filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:0 14px}#quem .filtros::-webkit-scrollbar{display:none}
+#quem .filtros button{white-space:nowrap}
+/* Comparar */
+#escolhidos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}#escolhidos:empty{display:none}
+.escolhido{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:10px 8px;background:var(--fundo2);border:1px solid #ffffff0a;border-radius:var(--r-cartao)}
+.escolhido .retrato{width:38px;height:38px;font-size:13px;margin:0}.escolhido span:not(.retrato){min-width:0}.escolhido a{display:block;color:inherit;text-decoration:none;font-weight:600;font-size:13.5px;line-height:1.3;padding-right:12px;overflow:hidden;text-overflow:ellipsis}.escolhido small{display:block;font-size:12px;line-height:1.4}
+.escolhido .x{position:absolute;top:0;right:0;width:40px;height:44px;padding:0 0 10px 12px;background:none;color:var(--suave);font-size:12px}
+#juntarMais>summary{color:var(--teal);font-weight:600;font-size:14px}#juntarMais>summary::before{content:"+";font-size:20px;font-weight:400;margin-right:8px;line-height:1}#juntarMais[open]>summary::before{content:"−"}#juntarMais>summary{list-style:none}#juntarMais>summary::-webkit-details-marker{display:none}
+#avisoComparar{display:block}#avisoComparar:empty{display:none}#escolhidos:not(:empty)+#avisoComparar{margin-top:10px}
+#tabela .filtros{margin-bottom:8px}#tabela>.pe-grupo+.filtros{margin-top:12px}#tabela .filtros button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comparar{table-layout:fixed;border-spacing:0 2px;font-size:13.5px}.comparar .nomes{width:38%}.comparar:is(.n3,.n4) .nomes{width:32%}.comparar.n4{font-size:13px}.comparar.n4 .nomes{width:29%}.comparar.n4 thead a{font-size:11px;letter-spacing:-.02em}.comparar.n4 td i{right:3px;top:0}
+.comparar thead th{position:sticky;top:0;z-index:2;vertical-align:bottom;border-radius:0;padding:8px 2px 0;background:var(--painel);box-shadow:0 1px 0 var(--linha)}
+.comparar .retrato{width:40px;height:40px;font-size:13.5px;margin:0 auto 4px}.comparar a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;font-size:12.5px;font-weight:600;text-decoration:none}.comparar .ord{min-height:28px;line-height:28px}
+.comparar th[scope=row]{position:relative;padding:7px 4px 7px 11px;line-height:1.3;hyphens:auto;overflow-wrap:anywhere}
+.comparar th:is(.chave,.desejavel)::before{content:"";position:absolute;left:2px;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:3px;background:var(--teal)}.comparar th.desejavel::before{background:repeating-linear-gradient(var(--desejavel) 0 4px,transparent 4px 6px)}
+.comparar th.chave{font-weight:650}
+.comparar td{padding:7px 2px;border-radius:0;border-bottom:1px solid #ffffff0a;line-height:1.35;overflow-wrap:break-word}
+.comparar td[class*=e]:is(.e1,.e2,.e3,.e4,.e5,.e6),.comparar td:is(.ok,.mau,.neutro){font-weight:650;font-size:15px}.comparar td:is(.e1,.e2,.e3,.e4,.e5,.e6){color:var(--cor)}.comparar td.neutro{color:var(--suave)}
+.comparar td.melhor{position:relative;background:#35c2a81a;border-radius:var(--r-valor);font-weight:700}.comparar td i{position:absolute;margin-left:4px;font:600 11px/1.9 system-ui;color:var(--teal)}
 /* No perfil a barra própria substitui o topo da app */
 body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
 @media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}
 @media(min-width:1000px){
-body[data-vista=perfil]{max-width:1160px}
+body:is([data-vista=perfil],[data-vista=plantel]){max-width:1160px}
+body[data-vista=comparar]{max-width:900px}
+.cartoes:not(.lista){grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 #vPerfil:not([hidden]){display:grid;grid-template-columns:380px minmax(0,1fr);gap:0 20px;align-items:start}
 .barra-perfil{grid-column:1/-1;margin:0;padding:12px 0}.cabeca{position:sticky;top:72px}.separadores{top:68px;margin:0;padding:0 4px;gap:28px}
 .grupos{columns:2;column-gap:24px}.grupo{break-inside:avoid;margin-top:0}
@@ -331,8 +345,8 @@ body[data-vista=perfil]{max-width:1160px}
 <input id="pesquisa" type="search" placeholder="Pesquisar por nome" aria-label="Pesquisar por nome">
 <div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
 <div id="quem"></div>
-<div class="com-sentido"><label>Ordenar por<select id="ordem"></select></label><button type="button" class="sec" id="sentido" aria-label="Inverter a ordem" title="Inverter a ordem">↓</button></div>
-<small id="contagem" role="status"></small>
+<div class="com-sentido"><label>Ordenar<select id="ordem" aria-label="Ordenar por"></select></label><button type="button" class="sec" id="sentido" aria-label="Inverter a ordem" title="Inverter a ordem">↓</button><button type="button" class="sec" id="disposicao"></button></div>
+<div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
 </section>
 <div class="cartoes" id="cartoes"></div>
 </div>
@@ -342,10 +356,12 @@ body[data-vista=perfil]{max-width:1160px}
 <div id="vComparar" hidden>
 <section>
 <h2>Comparar jogadores</h2>
-<div class="tiles" id="escolhidos"></div>
-<div class="sugestoes" id="semelhantes"></div>
-<label for="juntar">Juntar jogador (2 a 4)</label><select id="juntar"></select>
+<div id="escolhidos"></div>
 <small id="avisoComparar" role="status"></small>
+<details id="juntarMais"><summary>Juntar jogador</summary>
+<select id="juntar" aria-label="Juntar jogador"></select>
+<div id="semelhantes"></div>
+</details>
 </section>
 <section id="tabela" hidden></section>
 </div>
@@ -572,7 +588,6 @@ async function mostrar(){
   ultimaData=datas[0];
   $('estado').textContent=datas.length?'':'Ainda não há dados guardados.';
   $('dataJogo').textContent=datas.length?dataPt(datas[0]):'';
-  ajustarData();
   const clubes={};
   for(const j of jogadores.values())if(j.campos.Clube&&j.campos.Clube!=='VIZ')clubes[j.campos.Clube]=(clubes[j.campos.Clube]||0)+1;
   clubeBase=Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'';
@@ -614,13 +629,12 @@ function destaques(){
   l=l.filter(x=>x.e.ate===ate).map(x=>({...x,s:x.e.sobe-x.e.desce}));
   $('destaques').hidden=!l.length;
   if(!l.length)return;
-  const grupo=(titulo,itens)=>itens.length?[el('small',{textContent:titulo}),el('ul',{},...itens.map(({j,e})=>
-    el('li',{},el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:nomeDe(j),style:'color:inherit'}),el('small',{},...setas(e)))))]:[];
+  const grupo=(titulo,itens)=>itens.length?[el('div',{},el('small',{textContent:titulo}),el('div',{className:'grupo-mini'},...itens.map(({j,e})=>
+    el('a',{className:'mini',href:'#j/'+encodeURIComponent(j.id),title:nomeDe(j)},retrato(j,fotos.get(j.id)),el('span',{},el('strong',{textContent:nomeDe(j)}),el('small',{},...setas(e)))))))]:[];
   const sobem=l.filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
   const descem=l.filter(x=>x.s<0).sort((a,b)=>a.s-b.s).slice(0,3);
-  $('destaques').replaceChildren(el('h2',{textContent:'Evolução dos atributos'}),el('small',{style:'display:block;margin-bottom:8px',textContent:`Até ${dataPt(ate)}, face à data anterior com atributos.`}),
-    ...grupo('Quem mais subiu',sobem),...grupo('Quem mais desceu',descem),
-    ...(sobem.length||descem.length?[]:[el('small',{textContent:'Sem alterações no total dos atributos.'})]));
+  $('destaques').replaceChildren(el('div',{className:'entre'},el('h2',{textContent:'Evolução dos atributos'}),el('small',{textContent:'até '+dataPt(ate)})),
+    sobem.length||descem.length?el('div',{className:'mini-lista'},...grupo('Mais subiram',sobem),...grupo('Mais desceram',descem)):el('small',{textContent:'Sem alterações no total dos atributos.'}));
 }
 
 // letras que a normalização não separa (o turco "ı", o polaco "ł"…)
@@ -647,7 +661,9 @@ const naEquipa=(sel,j)=>!sel.length||sel.includes(equipaDe(j).g);
 function filtroEquipa(){
   const l=[...jogadores.values()],n=g=>l.filter(j=>!g||equipaDe(j).g===g).length,actuais=l.filter(j=>j.ultima===ultimaData).length;
   if(l.length&&(actuais===l.length&&equipasSel[0]==='ultima'||equipasSel[0]!=='ultima'&&!equipasSel.some(n)))equipasSel=[];
+  const x0=$('quem').firstChild?.scrollLeft||0;
   $('quem').replaceChildren(escolheEquipas(equipasSel,n,x=>{equipasSel=x;plantel()},...actuais<l.length?[[`Última importação (${actuais})`,'ultima']]:[]));
+  $('quem').firstChild.scrollLeft=x0;
 }
 function plantel(){
   filtroEquipa();
@@ -682,7 +698,10 @@ function plantel(){
   lista.sort((a,b)=>ordemEquipa(a)-ordemEquipa(b)||(porArea?idx(a)-idx(b)
     ||(comEstrelas(bloco(a))?cmp(prints.get(a.id).capAtual,prints.get(b.id).capAtual,desce):0)||cmp(valor(a),valor(b),desce)
     :cmp(chave(a),chave(b),desce))||nomeDe(a).localeCompare(nomeDe(b),'pt'));
-  $('contagem').textContent=jogadores.size?`${lista.length} de ${jogadores.size} jogadores · dados de ${dataPt(ultimaData)}`+(lista.some(j=>equipaDe(j).duvida)?' · "?" = equipa por confirmar no perfil':'')+(lista.some(j=>indice(j))?' · No canto, o índice de 0 a 10, cálculo nosso (tracejado: falta print ou minutos)':''):'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).';
+  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} jogadores · ${dataPt(ultimaData)}`:'Nenhum jogador com estes filtros.';
+  const ajuda=[lista.some(j=>indice(j))&&'No canto, o índice de 0 a 10, cálculo nosso. Tracejado: falta print ou minutos.',lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Informação.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
+  $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
+  $('cartoes').classList.toggle('lista',emLista);
   let antes;
   const varias=new Set(lista.map(j=>equipaDe(j).g)).size>1;
   $('cartoes').replaceChildren(...lista.flatMap(j=>{
@@ -693,16 +712,16 @@ function plantel(){
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
     const cartao=el('a',{className:'cartao',href:'#j/'+encodeURIComponent(j.id)},
       retrato(j,fotos.get(j.id)),seloIndice(indice(j)),
-      el('strong',{textContent:nomeDe(j)}),
-      numero&&el('span',{className:'destaque',textContent:numero}),
-      estrelas(prints.get(j.id)?.capAtual),
-      el('small',{},bandeira(codigoPais(j))||'',c['Posição']||''),
-      el('small',{textContent:[c.Idade&&c.Idade+' anos',c['Valor Estimado']].filter(Boolean).join(' · ')}),
-      eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube}),
-      eq.duvida&&el('small',{className:'duvida',textContent:eq.g+'?'}),
-      lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
-      e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
-      j.ultima!==ultimaData&&el('small',{textContent:'visto em '+dataPt(j.ultima)}));
+      el('div',{className:'quem-e'},el('strong',{textContent:nomeDe(j),title:nomeDe(j)}),
+        el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
+        eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
+      el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual),
+        numero?el('b',{className:'destaque',textContent:numero}):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
+      (lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
+        lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
+        e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
+        eq.duvida&&el('small',{className:'duvida',textContent:eq.g+'?'}),
+        j.ultima!==ultimaData&&el('small',{textContent:'visto em '+dataPt(j.ultima)})));
     return titulo?[titulo,cartao]:[cartao];
   }));
 }
@@ -710,7 +729,8 @@ function plantel(){
 const icones={
   foto:'M4 5h9M4 5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8M3 17l5-5 4 4 2-2 4 4M8.5 9.5h.01M15 4h6l-2-2M21 7h-6l2 2',
   comparar:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
-  mais:'M5 12h.01M12 12h.01M19 12h.01',
+  mais:'M5 12h.01M12 12h.01M19 12h.01',ajuda:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.700h.01',
+  linhas:'M4 6h16M4 12h16M4 18h16',grelha:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   lixo:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
 };
 const icone=n=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:icones[n]}));
@@ -876,7 +896,7 @@ function perfil(j){
       minhas.length&&el('div',{className:'importancia'},el('span',{textContent:'Essencial'}),el('span',{className:'desejavel',textContent:'Desejável'})),
       el('div',{className:'grupos'},...blocos),
       el('small',{className:'pe-grupo',textContent:`1.º, 2.º e 3.º: lugar dentro de ${eq.g}.`+(Object.keys(d).length?' + e −: mudança entre as datas escolhidas em Evolução.':'')}),
-      el('div',{className:'escala',role:'img',ariaLabel:'Escala de cores de 1 a 20'},...escalaCores.map(([,classe,t])=>el('span',{className:classe,textContent:t.replace('-','–').replace('abaixo de ','< ')})))));
+      escala()));
   };
 
   let evo,mapa;
@@ -983,6 +1003,7 @@ const lista=l=>l.split('|');
 // Escala de cores (1 a 20), pelo valor arredondado que se vê no ecrã.
 const escalaCores=[[18,'e6','18-20'],[15,'e5','15-17,9'],[13,'e4','13-14,9'],[10,'e3','10-12,9'],[6,'e2','6-9,9'],[0,'e1','abaixo de 6']];
 const cor=v=>v===null||Number.isNaN(v)?'':escalaCores.find(([min])=>Math.round(v*10)/10>=min)[1];
+const escala=()=>el('div',{className:'escala',role:'img',ariaLabel:'Escala de cores de 1 a 20'},...escalaCores.map(([,classe,t])=>el('span',{className:classe,textContent:t.replace('-','–').replace('abaixo de ','< ')})));
 const eixosCampo=[['Ataque','Fnl|Rem Lo|SB|Cmp'],['Técnica','Téc|Pri|Fnt|Cruz'],['Criação','Pas|Vis|Decis|Tr Eq'],
   ['Defesa','Des|Mar|Pos|Cab'],['Físico','Acl|Vel|Agi|For|Res|Imp#2|Eql'],['Mental','Det|Cnc|Ant|Bra|In Tr']];
 const eixosGR=[['Defesas','Ref|1x1|Jg Mãos'],['Jogo aéreo','Aer|Cmd|Imp#2'],['Distribuição','Pont|Lan|Pas|Pri'],
@@ -1357,8 +1378,11 @@ function semelhantes(ref,outros){
   const dist=(x,y)=>x==null||y==null?Number.MAX_VALUE:Math.abs(x-y);
   const valor=valorNum(ref.campos['Valor Estimado']),cap=prints.get(ref.id)?.capAtual;
   return outros.map(j=>({j,p:posicao(j),v:dist(valor,valorNum(j.campos['Valor Estimado'])),c:dist(cap,prints.get(j.id)?.capAtual)}))
-    .filter(x=>x.p).sort((x,y)=>y.p-x.p||x.v-y.v||x.c-y.c||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt')).slice(0,6).map(x=>x.j);
+    .filter(x=>x.p).sort((x,y)=>y.p-x.p||x.v-y.v||x.c-y.c||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt')).slice(0,6)
+    .map(x=>({j:x.j,motivo:['','Mesmo sector','Posição em comum','Mesma posição'][x.p]}));
 }
+let verDiferenca=false;
+let nEscolhidos=0;
 const juntarJogador=id=>{if(id&&escolhidos.length<4){escolhidos.push(id);comparacao()}};
 function comparacao(){
   escolhidos=escolhidos.filter(id=>jogadores.has(id));
@@ -1366,26 +1390,27 @@ function comparacao(){
   const outros=[...jogadores.values()].filter(j=>!escolhidos.includes(j.id))
     .sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt'));
   const perto=js.length&&js.length<4?semelhantes(js[0],outros):[];
-  const quadrado=(j,extra)=>el('button',{type:'button'},retrato(j,fotos.get(j.id)),el('strong',{textContent:nomeDe(j)}),
-    el('small',{textContent:j.campos['Posição']||''}),el('small',{textContent:j.campos['Valor Estimado']||''}),extra);
   const opcao=j=>new Option(nomeDe(j),j.id);
   $('juntar').replaceChildren(new Option('Escolher jogador…',''),...perto.length?
-    [el('optgroup',{label:'Mais semelhantes'},...perto.map(opcao)),el('optgroup',{label:'Todos'},...outros.map(opcao))]:outros.map(opcao));
+    [el('optgroup',{label:'Mais semelhantes'},...perto.map(x=>opcao(x.j))),el('optgroup',{label:'Todos'},...outros.map(opcao))]:outros.map(opcao));
   $('juntar').value='';
-  $('semelhantes').replaceChildren(...perto.length?[el('small',{textContent:'Mais semelhantes a '+nomeDe(js[0])+' (toca para juntar)'}),
-    el('div',{className:'tiles'},...perto.map(j=>{
-      const b=quadrado(j);
-      b.onclick=()=>juntarJogador(j.id);
-      return b;
+  // com 3 ou 4, só o último nome nos cabeçalhos; se dois forem iguais, o nome todo
+  const ultimo=j=>curtoNome(j).split(/\s+/).at(-1),nomeTopo=j=>js.length<3||js.some(o=>o!==j&&ultimo(o)===ultimo(j))?curtoNome(j):ultimo(j);
+  $('semelhantes').replaceChildren(...perto.length?[el('small',{textContent:'Parecidos com '+nomeDe(js[0])+', pela posição e pelo valor'}),
+    el('div',{className:'mini-lista'},...perto.map(({j,motivo})=>{
+      const b=el('button',{type:'button',className:'mini'},retrato(j,fotos.get(j.id)),el('span',{},el('strong',{textContent:curtoNome(j)}),
+        el('small',{textContent:motivo}),el('small',{textContent:valorCurto(j.campos['Valor Estimado'])})));
+      b.ariaLabel='Juntar '+nomeDe(j);b.onclick=()=>juntarJogador(j.id);return b;
     }))]:[]);
-  $('juntar').disabled=js.length>=4;
+  $('juntarMais').hidden=js.length>=4||!jogadores.size;
+  if(js.length<2)$('juntarMais').open=true;else if(js.length!==nEscolhidos)$('juntarMais').open=false; // com 2 já se vê a tabela
+  nEscolhidos=js.length;
   $('escolhidos').replaceChildren(...js.map(j=>{
-    const b=quadrado(j,el('span',{className:'x',textContent:'✕'}));
-    b.ariaLabel='Retirar '+nomeDe(j);
-    b.onclick=()=>{escolhidos=escolhidos.filter(id=>id!==j.id);comparacao()};
-    return b;
+    const x=el('button',{type:'button',className:'x',textContent:'✕',ariaLabel:'Retirar '+nomeDe(j)});
+    x.onclick=()=>{escolhidos=escolhidos.filter(id=>id!==j.id);comparacao()};
+    return el('div',{className:'escolhido'},retrato(j,fotos.get(j.id)),el('span',{},Object.assign(ligacao(j),{textContent:nomeTopo(j),title:nomeDe(j)}),el('small',{textContent:[j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · ')}),el('small',{textContent:valorCurto(j.campos['Valor Estimado'])})),x);
   }));
-  $('avisoComparar').textContent=js.length<2?'Escolhe pelo menos 2 jogadores.':js.length===4?'Máximo de 4 jogadores.':'';
+  $('avisoComparar').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados.':!js.length?'Escolhe 2 a 4 jogadores.':js.length<2?'Escolhe mais um jogador.':'';
   $('tabela').hidden=js.length<2;
   if(js.length<2)return $('tabela').replaceChildren();
 
@@ -1399,33 +1424,42 @@ function comparacao(){
   if(comuns.length){
     const sel=el('select',{},...comuns.map(k=>new Option(chaves[k][0],k,k===pos,k===pos)));
     sel.onchange=()=>{posChave=sel.value;comparacao()};
-    escolhaPos=el('div',{},el('label',{},'Atributos-chave da posição',sel),
-      el('small',{},el('span',{className:'marca',textContent:'chave'}),' · ',el('span',{className:'marca desejavel',textContent:'desejável'})));
-  }else escolhaPos=el('small',{textContent:'Sem posição comum a todos: não há atributos-chave sublinhados.'});
+    escolhaPos=comuns.length>1?el('label',{className:'funcao'},'Atributos-chave da posição',sel):el('div',{className:'funcao'},'Atributos-chave da posição',el('b',{textContent:chaves[pos][0]}));
+  }else escolhaPos=el('small',{className:'pe-grupo',textContent:'Sem posição comum a todos: não há atributos essenciais assinalados.'});
   const titulo=t=>el('tr',{},el('th',{colSpan:js.length+1,textContent:t}));
-  // melhor: o maior valor da linha, se nem todos forem iguais
-  const fila=(nome,textos,numeros,cores,classe='')=>{
-    const validos=(numeros||[]).filter(Number.isFinite),max=Math.max(...validos),destacar=new Set(validos).size>1;
+  // cor do número = nível de 1 a 20; fundo e seta = o maior da linha. Idade, valor, minutos e comportamentos não têm vencedor.
+  const fila=(nome,textos,numeros,{cores,vence=true,atributo,classe=''}={})=>{
+    const validos=(numeros||[]).filter(Number.isFinite),max=Math.max(...validos),destacar=vence&&new Set(validos).size>1;
     return el('tr',{},el('th',{scope:'row',textContent:nome,className:classe}),...textos.map((t,i)=>{
-      const n=numeros?.[i];
-      return el('td',{textContent:t||'-',className:[cores&&cor(n??NaN),destacar&&n===max&&'melhor'].filter(Boolean).join(' ')});
+      const n=numeros?.[i]??NaN,base=numeros?.[0];
+      let c;
+      if(atributo&&verDiferenca&&i&&Number.isFinite(n)&&Number.isFinite(base)){
+        const d=n-base;c=el('td',{textContent:d?(d>0?'+':'−')+Math.abs(d):'=',className:!vence||!d?'neutro':d>0?'ok':'mau',title:t});
+      }else c=el('td',{className:[cores&&vence&&cor(n),!vence&&atributo&&'neutro'].filter(Boolean).join(' ')},el('span',{textContent:t&&t!=='-'?t:'–'}));
+      if(destacar&&n===max&&!(atributo&&verDiferenca)){c.classList.add('melhor');c.append(el('i',{textContent:'↑',role:'img',ariaLabel:'o maior'}))}
+      if(numeros)c.dataset.v=Number.isFinite(n)?n:'';
+      return c;
     }));
   };
   const campo=k=>js.map(j=>j.campos[k]);
   const soGR=js.every(j=>setoresDe(j.campos['Posição']).has('GR'));
   const ind=js.map(j=>indice(j,pos));
-  $('tabela').replaceChildren(recomendacao(js,ind,pos),escolhaPos,ordenavel(tabela('comparar',
-    el('tr',{},el('th',{textContent:'Atributo',className:'nomes'}),...js.map(j=>el('th',{},retrato(j,fotos.get(j.id)),
-      el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:nomeDe(j)})))),
-    [fila('Índice',ind.map(x=>x&&virgula(x.v)),ind.map(x=>x?x.v*2:NaN),true),
-    fila('Idade',campo('Idade')),
+  const modo=botoes([[false,'Valores'],[true,'Diferença para '+ultimo(js[0])]],verDiferenca,v=>{verDiferenca=v;comparacao()},'Como mostrar os atributos');
+  $('tabela').replaceChildren(...[recomendacao(js,ind,pos),escolhaPos,modo,
+    comuns.length&&el('div',{className:'importancia'},el('span',{textContent:'Essencial'}),el('span',{className:'desejavel',textContent:'Desejável'})),
+    ordenavel(tabela('comparar n'+js.length,
+    el('tr',{},el('th',{textContent:'Atributo',className:'nomes'}),...js.map(j=>{
+      const h=el('th',{},retrato(j,fotos.get(j.id)),el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:nomeTopo(j),title:nomeDe(j)}));h.dataset.nome=nomeDe(j);return h})),
+    [fila('Índice',ind.map(x=>x&&virgula(x.v)),ind.map(x=>x?x.v*2:NaN),{cores:true}),
+    fila('Idade',campo('Idade'),campo('Idade').map(v=>Number(v||NaN)),{vence:false}),
     fila('Posição',campo('Posição')),
-    fila('Valor estimado',campo('Valor Estimado'),campo('Valor Estimado').map(v=>valorNum(v)??NaN)),
-    ...['golos','assist','nota','min'].map(k=>metrica[k]).filter(m=>js.some(j=>m.f(j.campos)!==null)).map(m=>fila(m.n,js.map(j=>mostrarMetrica(m,j.campos)),js.map(j=>m.f(j.campos)??NaN)))].map(x=>fixa(x,'topo')),
+    fila('Valor estimado',campo('Valor Estimado').map(valorCurto),campo('Valor Estimado').map(v=>valorNum(v)??NaN),{vence:false}),
+    ...['golos','assist','nota','min'].map(k=>metrica[k]).filter(m=>js.some(j=>m.f(j.campos)!==null)&&!(soGR&&['golos','assist'].includes(m.k)&&js.every(j=>!m.f(j.campos))))
+      .map(m=>fila(m.n,js.map(j=>mostrarMetrica(m,j.campos)),js.map(j=>m.f(j.campos)??NaN),{vence:m.k!=='min'}))].map(x=>fixa(x,'topo')),
     ...(soGR?gruposGR:js.some(j=>setoresDe(j.campos['Posição']).has('GR'))?grupos:grupos.slice(0,3)).map(([t,l])=>[fixa(titulo(t),'topo'),
-      ...l.map(([k,nome])=>fila(nome,campo(k),campo(k).map(v=>Number(v||NaN)),true,marca(k)))]))),
-    el('small',{textContent:'O fundo verde marca o valor mais alto de cada linha. Valores atuais.'}),
-    el('small',{className:'legenda'},...escalaCores.map(([,classe,t])=>el('span',{className:classe,textContent:t}))));
+      ...l.map(([k,nome])=>fila(nome,campo(k),campo(k).map(v=>Number(v||NaN)),{cores:true,atributo:true,vence:!comportamentos.has(k),classe:marca(k)}))]))),
+    el('small',{className:'pe-grupo',textContent:(verDiferenca?`Diferença de cada um para ${nomeDe(js[0])}.`:'A cor é o nível do atributo. O fundo e a seta marcam o maior valor da linha.')+(js.some(j=>setoresDe(j.campos['Posição']).has('GR'))?' A cinzento, comportamentos: não têm melhor nem pior.':'')}),
+    !verDiferenca&&escala()].filter(Boolean));
 }
 $('juntar').onchange=()=>juntarJogador($('juntar').value);
 
@@ -1871,16 +1905,8 @@ function fichaSalarial(){
     vazio(`Exportação de ${dataPt(ultimaData)}. É o salário de contrato: o que os clubes dos emprestados pagam não vem no ficheiro. A vermelho, contratos a acabar em 12 meses.`))];
 }
 
-// A data por baixo do nome nunca passa do H de "HUB"
-function ajustarData(){
-  const d=$('dataJogo'),t=document.querySelector('h1 a').firstChild,r=document.createRange();
-  r.setStart(t,3);r.setEnd(t,4);d.style.fontSize='';
-  const cabe=r.getBoundingClientRect().right-d.getBoundingClientRect().left,larg=d.getBoundingClientRect().width;
-  if(larg>cabe)d.style.fontSize=10.5*cabe/larg+'px';
-}
-
 /* ---------- Onze e profundidade ---------- */
-const ecraPlantel=v=>Object.assign(botoes([['plantel','Cartões'],['onze','Onze'],['procurar','Procurar']],v,x=>{location.hash='#'+x},'Vista do plantel'),{className:'filtros camadas',style:'margin:12px 0 0'});
+const ecraPlantel=v=>Object.assign(botoes([['plantel','Jogadores'],['onze','Onze'],['procurar','Procurar']],v,x=>{location.hash='#'+x},'Vista do plantel'),{className:'filtros camadas',style:'margin:12px 0 0'});
 $('modoPlantel').replaceWith(ecraPlantel('plantel'));
 const idadeJovem=21,oz={tactica:'',camada:'titular'};
 const camadas=[['titular','Titulares'],['suplente','Suplentes'],['jovem','Jovens'],['sugestao','Sugestão']];
@@ -2457,7 +2483,7 @@ function navegar(){
   if(vista==='clube')clube();
   if(vista==='financas')financas();
   if(vista==='est')paginaEstatisticas();
-  ajustarData();esconderBalao();
+  esconderBalao();
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
   atual=vista;idPerfil=j?.id;
 }
@@ -2478,6 +2504,11 @@ $('ordem').append(
   ...grupos.map(([titulo,l])=>el('optgroup',{label:titulo},...l.map(([abr,nome])=>new Option(nome,'a:'+abr)))));
 $('pesquisa').oninput=plantel;
 $('ordem').onchange=()=>{inverter=false;plantel()};
+// Cartões ou lista: preferência deste telemóvel, fora da base de dados e da cópia
+let emLista=false;try{emLista=localStorage.getItem('fmhub.lista')==='1'}catch{}
+const pintarDisposicao=()=>{const b=$('disposicao');b.replaceChildren(icone(emLista?'grelha':'linhas'));b.title=b.ariaLabel=emLista?'Ver em cartões':'Ver em lista'};
+pintarDisposicao();
+$('disposicao').onclick=()=>{emLista=!emLista;try{localStorage.setItem('fmhub.lista',emLista?'1':'0')}catch{}pintarDisposicao();plantel()};
 $('sentido').onclick=()=>{inverter=!inverter;plantel()};
 
 // Vários ficheiros: cada um pode ter a sua data (por omissão, a de cima)
