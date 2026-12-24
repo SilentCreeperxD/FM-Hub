@@ -421,6 +421,11 @@ teste('clube: melhores de sempre só com o que está nos prints, clube e carreir
   await s.getByRole('button',{name:'Carreira toda'}).click();l=await s.locator('li').allInnerTexts();assert.match(l[0],/Dois-2[^]*60/);assert.match(l[1],/Um-1[^]*45/);
   assert.match(await s.innerText(),/2 de 3 jogadores/);
 });
+teste('perfil: ao voltar, o separador aberto fica à vista na barra',async p=>{
+  await gravar(p,[est('1',{})]);await p.setViewportSize({width:320,height:700});await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('.separadores');
+  await p.locator('.separadores [role=tab]').last().click();await p.evaluate(()=>{location.hash='#clube'});await p.waitForTimeout(100);await p.evaluate(()=>{location.hash='#j/1'});await p.waitForTimeout(200);
+  const[e,d,l]=await p.evaluate(()=>{const q=document.querySelector('#vPerfil [aria-selected=true]').getBoundingClientRect();return[q.left,q.right,innerWidth]});assert.ok(e>=0&&d<=l,[e,d,l].join());
+});
 teste('estatísticas: só o separador aberto tem conteúdo e os filtros mantêm-se; dados: estado da cópia',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1',Gls:'9'}),est('2',{Jogador:'Dois 23',Gls:'12'})]);await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('#vEst table');
   assert.match(await p.textContent('.lideres'),/Um.*9/);await p.locator('#vEst').getByRole('button',{name:/^U-23/}).click();assert.match(await p.textContent('.lideres'),/Dois12/);
@@ -450,6 +455,12 @@ teste('cartões: Bola de Ouro só com ano registado, guarda a nota e vai na cóp
   assert.deepEqual(await p.evaluate(()=>[notas.get('1').bolas,notas.get('1').grupos.length]),[['2034'],1]);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>notas.get('1').bolas),['2034']);
   await p.evaluate(()=>{location.hash='#j/1'});await p.click('.atalho-cartao');await p.getByRole('button',{name:'Apagar Bola de Ouro 2034'}).click();await p.click('.pergunta:not(.mostra) button:not(.sec)');await p.waitForFunction(()=>!notas.get('1').bolas.length&&!document.querySelector('.mostra .bola'));
+});
+teste('perfil: o cabeçalho leva a moldura do cartão, e a bola só com Bola de Ouro registada',async p=>{
+  await gravar(p,[est('1',{}),est('2',{})]);const cls=()=>p.evaluate(()=>document.querySelector('#vPerfil .cabeca').className);
+  await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');assert.equal(await cls(),'cabeca');
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',bolas:['2034'],quando:1}]);await mostrar()});await p.waitForSelector('#vPerfil .com-bola');assert.match(await cls(),/moldura-cartao normal com-bola/);
+  await p.evaluate(()=>{location.hash='#j/2'});await p.waitForFunction(()=>document.querySelector('#vPerfil .cabeca')?.className==='cabeca');
 });
 teste('cartões: a imagem tem 1080×1350, sai sem rede e vai para a partilha ou para as transferências',async p=>{
   await gravar(p,[est('1',{Jogador:'Işıl Kaya-1'})]);await p.evaluate(()=>{location.hash='#j/1'});await p.click('.atalho-cartao');await p.context().setOffline(true);
