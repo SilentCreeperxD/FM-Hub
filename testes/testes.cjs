@@ -27,10 +27,12 @@ async function copia(p){
   const[d]=await Promise.all([p.waitForEvent('download'),p.click('#exportar')]);
   return fs.readFileSync(await d.path());
 }
-async function repor(p,b){
+async function repor(p,b,escolhas={}){
   await p.evaluate(()=>{location.hash='#dados'});
   await p.setInputFiles('#copia',ficheiro('copia.json',b,'application/json'));
-  const t=await p.textContent('.pergunta p');await p.click('.pergunta button:not(.sec)');
+  let t=await p.textContent('.pergunta p');
+  if(/Não encontrei/.test(t)){for(const[n,v]of Object.entries(escolhas))await p.getByLabel(n).selectOption({index:v});await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>/Junta-se/.test(document.querySelector('.pergunta p')?.textContent));t=await p.textContent('.pergunta p')}
+  await p.click('.pergunta button:not(.sec)');
   await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));return t;
 }
 
@@ -196,6 +198,12 @@ teste('ficheiro com nomes: liga só quando há um único jogador; o resto é avi
     historia:[{id:'t',tipo:'tactica',nome:'T',onze:pos4231.map((pos,i)=>({pos,...i?{}:{nomeTitular:'Silva-SUB-7'}}))}]})));
   assert.match(t,/ficam de fora: Costa, Outro/);assert.match(await p.textContent('#msgCopia'),/não encontrei no plantel: Costa, Outro/);
   assert.deepEqual(await p.evaluate(()=>[[...prints.keys()],tacticas[0].onze[0].titular]),[['1'],'1']);
+});
+teste('nome diferente no plantel: escolhe-se o jogador, o mais parecido vem primeiro',async p=>{
+  await gravar(p,[['1','2035-02-12',{Jogador:'Zeca Lima'}],['2','2035-02-12',{Jogador:'Rui Montes-4'}],['3','2035-02-12',{Jogador:'Ana Reis'}]]);
+  const f={app:'fmclubhub',versao:1,registos:[],fotos:[],prints:[{nome:'Rui Mont-SUB-4',data:'2035-02-12',quando:1,posicoes:{},dados:{},funcoes:[],stats:[]}]};
+  await repor(p,Buffer.from(JSON.stringify(f)),{'Rui Mont-SUB-4':1});
+  assert.deepEqual(await p.evaluate(()=>[...prints.keys()]),['2']);assert.doesNotMatch(await p.textContent('#msgCopia'),/Atenção/);
 });
 
 (async()=>{

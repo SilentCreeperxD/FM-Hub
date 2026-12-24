@@ -300,7 +300,7 @@ p.ok,p.mau,#estado.mau{white-space:normal}
 <p id="msg" role="status"></p>
 </section>
 
-<p id="titulo"></p><small>FM HUB, versão 10.1</small>
+<p id="titulo"></p><small>FM HUB, versão 10.2</small>
 
 <section><h2>Histórico de importações</h2><ul id="historico"></ul></section>
 
@@ -1247,9 +1247,9 @@ async function reduzir(ficheiro){
 }
 
 // Pergunta dentro da página: há visualizadores que bloqueiam o confirm() do navegador e respondem "não"
-const perguntar=(texto,sim)=>new Promise(ok=>{
+const perguntar=(texto,sim,extra)=>new Promise(ok=>{
   const nao=el('button',{type:'button',className:'sec',textContent:'Cancelar'}),faz=el('button',{type:'button',textContent:sim});
-  const d=el('dialog',{className:'pergunta'},el('p',{textContent:texto}),el('div',{className:'accoes'},nao,faz));
+  const d=el('dialog',{className:'pergunta'},el('p',{textContent:texto}),extra,el('div',{className:'accoes'},nao,faz));
   nao.onclick=()=>d.close();faz.onclick=()=>d.close('sim');
   d.onclose=()=>{d.remove();ok(d.returnValue==='sim')};
   document.body.append(d);d.showModal();
@@ -2049,17 +2049,28 @@ function porNome(nome){
   const exactos=l.filter(x=>x[1]===k),perto=exactos.length?exactos:l.filter(x=>x[1].length>3&&(x[1].endsWith(k)||k.endsWith(x[1])));
   return perto.length===1?perto[0][0]:null;
 }
-function resolverNomes(c){
+function resolverNomes(c,escolhas){
   const falta=new Set();
-  const id=n=>{const x=porNome(n);if(!x)falta.add(n);return x};
+  const id=n=>{const x=porNome(n)||escolhas[n];if(!x)falta.add(n);return x};
   for(const k of ['fotos','prints'])if(Array.isArray(c?.[k]))c[k]=c[k].map(x=>x&&!x.id&&x.nome?{...x,id:id(x.nome)}:x).filter(x=>!x||x.id||!x.nome).map(x=>{if(!x)return x;const{nome,...y}=x;return y});
   if(Array.isArray(c?.historia))for(const t of c.historia)if(t?.tipo==='tactica'&&Array.isArray(t.onze))
     for(const v of t.onze)if(v?.nomeTitular){v.titular=id(v.nomeTitular);delete v.nomeTitular}
   return[...falta];
 }
-function lerCopia(texto){
+// Nomes que a app não encontrou: escolhe o utilizador, com os mais parecidos primeiro
+async function escolherNomes(nomes_){
+  const pares=t=>{const k=chaveNome(t).replace(/(sub|u)?\d+$/,'');return new Set(Array.from({length:Math.max(0,k.length-1)},(_,i)=>k.slice(i,i+2)))};
+  const listas=nomes_.map(n=>{
+    const a=pares(n),l=[...jogadores.values()].map(j=>{const b=pares(nomeDe(j));return{j,s:[...b].filter(x=>a.has(x)).length*2/(a.size+b.size||1)}})
+      .sort((x,y)=>y.s-x.s||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
+    return[n,el('select',{},new Option('Deixar de fora',''),...l.map(({j})=>new Option([nomeDe(j),j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · '),j.id)))];
+  });
+  if(!await perguntar('Não encontrei estes nomes no plantel. Escolhe o jogador de cada um; os mais parecidos vêm primeiro.','Continuar',el('div',{},...listas.map(([n,s])=>el('label',{},n,s)))))return null;
+  return Object.fromEntries(listas.filter(x=>x[1].value).map(([n,s])=>[n,s.value]));
+}
+function lerCopia(texto,escolhas={}){
   const c=JSON.parse(texto),objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
-  const semDono=resolverNomes(c);
+  const semDono=resolverNomes(c,escolhas);
   const registoOk=r=>objeto(r)&&typeof r.id==='string'&&r.id&&/^\d{4}-\d\d-\d\d$/.test(r.data)
     &&objeto(r.campos)&&Object.values(r.campos).every(v=>typeof v==='string');
   const fotoOk=f=>objeto(f)&&typeof f.id==='string'&&f.id&&typeof f.dados==='string'&&f.dados.startsWith('data:image/');
@@ -2108,7 +2119,14 @@ $('copia').onchange=async()=>{
   msg.className='';msg.textContent='A ler '+f.name+'…';
   msg.scrollIntoView({block:'nearest'});
   let c;
-  try{c=lerCopia(await f.text())}
+  try{
+    const texto=await f.text();c=lerCopia(texto);
+    if(c.semDono.length&&jogadores.size){
+      const e=await escolherNomes(c.semDono);
+      if(!e){$('copia').value='';msg.textContent='Nada foi alterado.';return}
+      c=lerCopia(texto,e);
+    }
+  }
   catch{$('copia').value='';msg.className='mau';return msg.textContent='Este ficheiro não é uma cópia válida do FM HUB.'}
   try{
     const vazia=!jogadores.size&&!historia.length&&!tacticas.length&&!mercado.length&&!contas.length&&!prints.size;
