@@ -139,7 +139,7 @@ teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
   assert.deepEqual(await p.evaluate(()=>caches.keys()),['fmhub-99.0']);
 });
 teste('todos os ecrãs abrem sem erros, com e sem dados',async p=>{
-  const ver=async()=>{for(const h of ['#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#dados','#j/1'])await p.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,60))},h)};
+  const ver=async()=>{for(const h of ['#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#alertas','#procurar','#dados','#j/1'])await p.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,60))},h)};
   await ver();await gravar(p,[['1','2035-02-12',{...atributos('10'),Jogos:'9',Mins:'800','Posição':'D (C)','Salário':'10m €',Expira:'30/06/2036'}],['1','2035-03-12',atributos('11')]]);await ver();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
@@ -204,6 +204,50 @@ teste('nome diferente no plantel: escolhe-se o jogador, o mais parecido vem prim
   const f={app:'fmclubhub',versao:1,registos:[],fotos:[],prints:[{nome:'Rui Mont-SUB-4',data:'2035-02-12',quando:1,posicoes:{},dados:{},funcoes:[],stats:[]}]};
   await repor(p,Buffer.from(JSON.stringify(f)),{'Rui Mont-SUB-4':1});
   assert.deepEqual(await p.evaluate(()=>[...prints.keys()]),['2']);assert.doesNotMatch(await p.textContent('#msgCopia'),/Atenção/);
+});
+
+// ---- Alertas e pesquisa
+const est=(id,x)=>[id,'2035-02-12',{Clube:'Meu',Idade:'25','Posição':'M (C)',Jogos:'20',Mins:'2.000','Cl Med':'6.90','Salário':'10.000 € p/s',Expira:'30/6/2039',...x}];
+const gente=[...['1','2','3','4','5','6'].map(i=>est(i,{Jogador:`Base ${i}-${i}`})),est('7',{Jogador:'Pouco Usado-7',Mins:'300','Salário':'90.000 € p/s'}),est('8',{Jogador:'Fim Perto-8',Expira:'30/6/2035'}),
+  est('9',{Jogador:'Fim Médio-9',Expira:'31/12/2035'}),est('10',{Jogador:'Fora Bem',Clube:'Outro','Cl Med':'7.20','Divisão':'Liga X'}),est('11',{Jogador:'Fora Mal',Clube:'Outro'}),est('12',{Jogador:'Magoado-12',Inf:'Les'})];
+const dosTipos=p=>p.evaluate(()=>{const r={};for(const a of alertas())if(!adiado(a))(r[a.k]??=[]).push(a.j.id);return r});
+teste('alertas: contratos, minutos, salário, destaque, lesão e promessa',async p=>{
+  await gravar(p,gente);await comTactica(p,{6:{titular:'12'}});
+  await p.evaluate(async()=>{await gravar([],[],[],[],[{id:'1',data:'2035-02-12',quando:1,posicoes:{},dados:{'Tempo de jogo actual':'Titular Regular','Tempo de jogo acordado':'Estrela'},funcoes:[],stats:[]}]);await mostrar()});
+  assert.deepEqual(await dosTipos(p),{lesao:['12'],contrato:['8','9'],promessa:['1'],salario:['7'],destaque:['10'],minutos:['7']});
+  assert.deepEqual(await p.evaluate(()=>alertas().filter(a=>a.k==='contrato').map(a=>a.urg)),[2,1]);
+  assert.match(await p.evaluate(()=>alertas().find(a=>a.k==='destaque').texto),/Liga X.*Titular em M \(C\)/);
+});
+teste('alertas: limites mudam a lista, adiar esconde 30 dias e tudo vai na cópia',async(p,novo)=>{
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#alertas'});
+  await p.getByText('Limites dos alertas').click();await p.getByLabel(/avisar a/).fill('6');await p.getByRole('button',{name:'Guardar limites'}).click();
+  await p.waitForFunction(()=>defs.limites);assert.deepEqual((await dosTipos(p)).contrato,['8']);
+  await p.locator('.alerta',{hasText:'Fim Perto'}).getByRole('button',{name:'Adiar'}).click();await p.waitForFunction(()=>defs.adiados);
+  assert.equal((await dosTipos(p)).contrato,undefined);
+  const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.equal((await dosTipos(q)).contrato,undefined);
+  await gravar(q,[['8','2035-03-20',{Expira:'30/6/2035'}]]);assert.deepEqual((await dosTipos(q)).contrato,['8']);
+});
+teste('finanças: contratos por ano e gráfico que diz quem é ao tocar',async p=>{
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#financas'});
+  assert.match(await p.textContent('#vFin'),/2035: 2 jogadores/);
+  await p.locator('.disp .alvo[aria-label*="mais"]').last().click();const t=await p.textContent('#balao');assert.match(t,/por semana, nota .*minutos\n.*minutos/);assert.match(t,/e mais \d/);assert.ok(await p.isVisible('#balao'));
+});
+teste('sem estatísticas não há alertas de minutos nem de salário',async p=>{
+  await gravar(p,['1','2','3'].map(i=>[i,'2035-02-12',{Jogador:'B-'+i,'Salário':'10.000 € p/s',Pas:'10'}]));assert.deepEqual(await dosTipos(p),{});
+});
+teste('procurar: DEF até 21 com Velocidade 14; guarda, reabre e apaga',async p=>{
+  const j=(id,P,Idade,Vel)=>[id,'2035-02-12',{'Posição':P,Idade,...(Vel?{Vel}:{})}];
+  await gravar(p,[j('1','D (C)','20','15'),j('2','D (C)','22','16'),j('3','D (E)','21','14'),j('4','M (C)','19','18'),j('5','D (D)','18')]);
+  await p.evaluate(()=>{location.hash='#procurar'});await p.locator('#vProcurar').getByLabel('Posição').selectOption('Defesas');await p.getByRole('button',{name:'Juntar critério'}).click();
+  const nomes=()=>p.locator('#vProcurar .cand a').allTextContents();
+  assert.deepEqual(await nomes(),['Teste 1','Teste 3']);assert.match(await p.textContent('#vProcurar'),/1 de fora por faltar/);
+  await p.getByRole('button',{name:'Guardar pesquisa'}).click();await p.locator('.pergunta input').fill('Rápidos');await p.click('.pergunta button:not(.sec)');
+  await p.waitForFunction(()=>pesquisas.length);await p.reload();await p.getByRole('button',{name:'Rápidos',exact:true}).click();assert.deepEqual(await nomes(),['Teste 1','Teste 3']);
+  await p.getByRole('button',{name:'Apagar Rápidos'}).click();await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>!pesquisas.length);
+});
+teste('nomes com letras estrangeiras ligam-se aos do ficheiro',async p=>{
+  await gravar(p,[['1','2035-02-12',{Jogador:'Işıl Kaya'}],['2','2035-02-12',{Jogador:'Łukasz Bąk'}]]);
+  assert.deepEqual(await p.evaluate(()=>[porNome('Isil Kaya'),porNome('Lukasz Bak')]),['1','2']);
 });
 
 (async()=>{
