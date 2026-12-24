@@ -52,22 +52,10 @@ p:empty{margin:0}p[role=status]{scroll-margin-bottom:90px}
 .cartao:active{border-color:var(--teal)}
 .cartao small{line-height:1.3}
 .retrato{width:72px;height:72px;border-radius:50%;object-fit:cover;background:radial-gradient(circle at 50% 25%,#3b5166,#243447);border:2px solid #35c2a866;color:#c5d6e5;letter-spacing:-.03em;display:grid;place-items:center;font-weight:650;font-size:22px;flex:none;margin-bottom:6px}
-.grande{width:128px;height:128px;font-size:34px}
-.cabeca{display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(180deg,#2b3d58,var(--painel) 75%)}
-.cabeca h2{font-size:20px;color:var(--texto);letter-spacing:.04em;margin-bottom:4px}
-.cabeca .sec{margin-top:8px}
-.tres{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin:6px 0 4px}
-.tres div{display:flex;flex-direction:column;align-items:center}
-.tres small{text-transform:uppercase;font-size:10.5px;letter-spacing:.06em}
 .ficha{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
 .ficha li{flex-direction:column;gap:0}.ficha li.larga{grid-column:1/-1}
 .ficha span{color:var(--suave);font-size:12.5px}.ficha small{text-align:left;color:var(--texto);font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
 .destaque{font-size:20px;font-weight:700}
-.atributos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:18px}
-.atributos li{align-items:center;padding:4px 0}
-.atributos b{min-width:32px;text-align:center;border-radius:6px;background:var(--claro)}
-.atributos b[class]{background:var(--cor);color:#101418}
-.atributos li>span{flex:1}
 .ok,.mau{white-space:nowrap}
 .rolar{overflow-x:auto}
 table{border-collapse:separate;border-spacing:2px;width:100%;font-size:14px}
@@ -96,32 +84,12 @@ li:last-child{border-bottom-color:transparent}
 li small{text-align:right}
 ul{list-style:none;padding:0;margin:0}small{color:var(--suave)}
 svg{display:block;width:100%;height:auto;fill:currentColor}
-.campo{max-width:460px;margin:0 auto}.estrelas{color:var(--ouro);white-space:nowrap;letter-spacing:1px}
-.campo .relva{fill:#182536}.campo .risco{fill:none;stroke:#52688a;stroke-width:.6}
-.campo .vazio{fill:#ffffff1f}.campo .joga{fill:var(--teal);stroke:#fff;stroke-width:.8}.campo .aro{fill:none;stroke:#ffd21f;stroke-width:1.4}
-.hexa{max-width:420px;margin:0 auto}
-.hexa .grelha{fill:none;stroke:var(--linha)}.hexa .area{fill:#35c2a84d;stroke:var(--teal);stroke-width:2}.hexa .ponto{fill:var(--cor);stroke:#101418}
-.hexa text{font-size:13px}.hexa .valor{font-weight:700;font-size:16px;fill:var(--cor)}
-.hexa g[role=button]{cursor:pointer;outline:none}.hexa .toque{fill:transparent}
-.hexa g[aria-pressed=true] .toque,.hexa g:focus-visible .toque{fill:#35c2a840}
-.aneis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.aneis svg{max-width:110px;margin:0 auto 4px}
-.arco{fill:none;stroke:var(--claro);stroke-width:9}.cheio{stroke:var(--cor)}
+.estrelas{color:var(--ouro);white-space:nowrap;letter-spacing:1px}
 .estrelas i{font-style:normal;color:#4d6078}.estrelas i.c{color:var(--ouro)}
 .estrelas i.m{background:linear-gradient(90deg,var(--ouro) 50%,#4d6078 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .area{grid-column:1/-1;margin:6px 2px -2px;display:flex;justify-content:space-between}.area small{letter-spacing:0;text-transform:none;font-weight:400}
-.cabeca{position:relative}
-.topo-perfil{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:360px}
-.topo-perfil .grande{margin:0}
-.icone{width:48px;height:48px;min-height:48px;flex:none;border-radius:50%;background:var(--claro);border:1px solid var(--linha);display:grid;place-items:center;padding:0;margin:0;cursor:pointer;color:var(--teal)}
-.icone svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.icone.lixo{position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:34px;background:none;border:0;color:var(--suave)}.lixo svg{width:18px;height:18px}
-.cabeca h2{margin:8px 0 0}
-.pilula{background:var(--claro);border-radius:8px;padding:3px 16px;font-weight:700;margin:6px 0}
-.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 6px;width:100%;margin-top:8px;align-items:center}
-.trio div{display:flex;flex-direction:column;line-height:1.35}
-.trio small{color:var(--teal);text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.05em}
-.trio .bandeira{font-size:40px;line-height:1.1}
+.icone{width:44px;height:44px;flex:none;border-radius:14px;background:none;border:1px solid var(--linha);display:grid;place-items:center;padding:0;margin:0;cursor:pointer;color:var(--teal)}
+.icone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
 .tiles button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;position:relative;background:var(--claro);padding:10px 4px;border-radius:12px;min-width:0;line-height:1.25;overflow-wrap:anywhere;text-align:center}
 .tiles .retrato{width:52px;height:52px;font-size:16px;margin-bottom:4px}
@@ -150,7 +118,7 @@ li a{color:inherit}
 .accoes{display:flex;gap:8px;margin-top:4px}
 li.coluna small{text-align:left}
 #cronologia>div+div{margin-top:16px}
-.aneis text{font-size:19px;font-weight:700;text-anchor:middle}
+.aneis text{font-size:20px;font-weight:700;text-anchor:middle}
 /* Versão 9: o aspeto da 7 (arredondado), com as peças novas na mesma linguagem */
 .topo h1{white-space:nowrap}
 #dataJogo{display:block;line-height:1.35;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;width:max-content}
@@ -166,13 +134,10 @@ nav a{min-width:0;font-size:11.5px;font-weight:550}
 .cartao small .bandeira{display:inline-block;width:18px;height:13.5px;vertical-align:-2px;margin-right:5px}
 .duvida{color:var(--atencao)}
 .bandeira{border-radius:3px;object-fit:cover}
-.trio .bandeira{width:52px;height:39px;border-radius:6px;margin-bottom:2px}
-.trio div{align-items:center}
 .etiqueta{display:inline-block;position:relative;background:var(--activa);color:var(--texto);font-weight:700;line-height:1.35;padding:4px 16px 4px 26px;white-space:nowrap;border-radius:14px 8px 8px 14px}
 .etiqueta::before{content:'';position:absolute;left:10px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--fundo)}
 td .etiqueta,.mov .etiqueta{font-size:12px;font-weight:600;padding:3px 9px 3px 20px}td .etiqueta::before,.mov .etiqueta::before{left:8px;width:6px;height:6px;margin-top:-3px}
 .mov b:has(.etiqueta){max-width:48%}.mov .etiqueta{white-space:normal}
-.cabeca .etiqueta{margin:8px 0 6px}
 .pes{background:none;width:64px;min-height:44px;padding:0;margin:0 auto}.pes svg{width:60px}
 .pe{fill:#4d6078}.pe.bom{fill:var(--botao)}.pes text{font-weight:700;font-size:16px;fill:#fff;text-anchor:middle}
 .dica{background:#35c2a81c;border:0;border-radius:50%;width:36px;height:36px;min-height:36px;padding:7px;color:var(--teal);flex:none;display:inline-grid;place-items:center;cursor:help}
@@ -184,7 +149,6 @@ td .etiqueta,.mov .etiqueta{font-size:12px;font-weight:600;padding:3px 9px 3px 2
 .blocos>div{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--fundo2);border-radius:var(--r-cartao);padding:10px 4px 8px;line-height:1.3;font-variant-numeric:tabular-nums}
 .blocos b{font-size:18px}.blocos small{font-size:11.5px}
 .selo{font-size:11.5px;font-weight:600;line-height:1;cursor:help;white-space:nowrap}
-.atributos li>.selo{flex:none}
 .m1{color:var(--ouro)}.m2{color:var(--prata)}.m3{color:var(--bronze)}
 .blocos .selo{position:absolute;right:8px;top:7px}
 td .selo{font-size:13px}
@@ -207,10 +171,6 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .ordenar button::after{content:"";position:absolute;inset:-5px 0}
 .ordenar button[aria-pressed=true]{color:var(--teal);border-color:#35c2a88c;background:#35c2a80e}
 .visto{display:flex;align-items:center;gap:8px;margin-top:8px}.visto input{width:20px;min-height:20px;margin:0;accent-color:var(--teal)}
-.atributos li.chave,.atributos li.desejavel{border-radius:8px;border-bottom-color:transparent;padding-left:8px;margin-left:-8px}
-.atributos li.chave{background:#35c2a82e}.atributos li.desejavel{background:#35c2a812}
-.atributos li.chave>span:first-child{font-weight:700}
-.legenda .kx::before{border-radius:4px;width:14px;height:14px;vertical-align:-2px}
 #vFin li{align-items:center}.com-dica{display:flex;align-items:center;gap:10px;margin-top:10px}
 .sub{margin:16px 0 2px;font-size:13px;font-weight:700;color:var(--texto)}.sub:first-of-type{margin-top:0}
 .porFicheiro label{display:block}
@@ -279,6 +239,72 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 .nota-indice{display:flex;align-items:center;gap:14px;margin:4px 0 10px}.nota-indice .indice{font-size:26px;padding:2px 12px;border-radius:12px}
 .criterios li{display:grid;grid-template-columns:1fr auto 34px;align-items:center;gap:2px 8px}.criterios li b{text-align:right;color:var(--cor)}.criterios .barra{grid-column:1/-1;margin:2px 0 0;height:4px;opacity:.75}
 .recomenda{margin-bottom:12px;padding:10px 12px;border-radius:12px;background:#35c2a81c}.recomenda small{display:block}
+/* Perfil */
+.barra-perfil{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;margin:0 -12px;padding:8px 12px;background:var(--fundo)}
+.barra-perfil strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px;text-align:right;opacity:0;transition:opacity var(--tempo)}.barra-perfil.descida strong{opacity:1}
+.voltar{display:flex;align-items:center;min-height:44px;padding-right:12px;color:var(--texto);text-decoration:none;font-weight:550}
+.voltar::before{content:"";width:9px;height:9px;margin:0 9px 0 4px;border:solid var(--teal);border-width:0 0 2px 2px;transform:rotate(45deg)}
+.com-menu{position:relative}.menu{position:absolute;right:0;top:50px;z-index:6;width:max-content;padding:6px;background:var(--claro);border:1px solid var(--linha);border-radius:var(--r-cartao);box-shadow:0 8px 24px #0006}
+.com-menu>.icone svg{stroke-width:3.2}
+.menu button{display:flex;align-items:center;gap:10px;background:none;font-weight:500;text-align:left;padding:8px 14px 8px 10px}.menu button:hover{background:#ffffff0d}
+.menu svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cabeca{margin-top:0;padding:16px 14px 12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%2335c2a8' stroke-opacity='.13' stroke-width='1.5'%3E%3Ccircle cx='214' cy='6' r='74'/%3E%3Ccircle cx='214' cy='6' r='112' stroke-opacity='.06'/%3E%3C/svg%3E") 100% 0 no-repeat,linear-gradient(135deg,#25384b,var(--painel) 75%)}
+.identidade{display:flex;align-items:center;gap:14px}.identidade>div{min-width:0}
+.grande{width:88px;height:88px;font-size:27px;margin:0;border-color:#35c2a87a}
+.cabeca h2{font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.14;margin:3px 0 4px;overflow-wrap:anywhere}
+.origem{display:block;line-height:1.4}.origem .bandeira{width:18px;height:13.5px;vertical-align:-2px;margin-right:6px}
+.descricao{margin:0;font-size:13px;line-height:1.35;color:#a9d8d1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.tag{font-size:12px;font-weight:550;line-height:1.3;padding:3px 9px;border-radius:999px;background:#ffffff12;color:var(--texto)}.tag.duvida{color:var(--atencao)}.tag.mau{color:var(--negativo);background:#f38c851f}
+.avaliacao{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px;margin-top:14px}.avaliacao small{display:block;line-height:1.3}.avaliacao .estrelas{font-size:14px;line-height:1.3;letter-spacing:.5px}.avaliacao div:first-child .estrelas{font-size:20px;line-height:1.1}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
+.kpi{display:block;width:100%;min-width:0;text-align:left;font-weight:400;padding:10px 12px;background:var(--fundo2);color:var(--texto);border:1px solid #ffffff0a;border-radius:var(--r-cartao)}
+.kpi small{display:block;line-height:1.35;font-size:12px}.kpi b{display:block;font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.025em;margin-top:2px}.kpi b.longo{font-size:16px;line-height:1.55}
+button.kpi small:first-child::after{content:"";display:inline-block;width:4px;height:4px;margin-left:6px;border-radius:50%;background:var(--teal);vertical-align:middle}
+.fisico{margin:10px 0 0;font-size:12.5px;color:var(--suave)}
+.separadores{position:sticky;top:60px;z-index:3;display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 14px;background:var(--fundo);border-bottom:1px solid var(--linha)}.separadores::-webkit-scrollbar{display:none}
+.separadores button{width:auto;flex:none;min-height:48px;padding:4px 0 2px;background:none;border-radius:0;border-bottom:2px solid transparent;color:var(--suave);font-size:14px;font-weight:550}
+.separadores button[aria-selected=true]{color:var(--teal);border-bottom-color:var(--teal)}.separadores button:focus-visible{outline-offset:-3px}
+.resumo-indice{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;text-align:left;background:var(--painel);border:1px solid #35465a83;border-radius:var(--r-painel)}
+.resumo-indice .indice{font-size:20px;padding:3px 10px}.resumo-indice>span:nth-child(2){flex:1;min-width:0}.resumo-indice strong{font-weight:600}.resumo-indice small{display:block;font-weight:400}.resumo-indice i{font:26px/1 system-ui;color:var(--teal)}
+.factos-lista li{align-items:center}.factos-lista span{color:var(--suave);font-size:13.5px}.factos-lista small{color:var(--texto);font-size:14px;font-weight:600}.factos-lista .pes{margin:0}
+/* Atributos: barra lateral = importância, cor do número = nível, lugar = comparação na equipa */
+.funcao{display:block;background:var(--activa);border:1px solid #35c2a844;border-radius:var(--r-cartao);padding:9px 12px;font-size:12px;color:var(--suave);margin-bottom:12px}
+.funcao b,.funcao select{display:block;color:var(--teal);font-size:15px;font-weight:650}.funcao select{width:calc(100% + 24px);margin:-24px -12px -9px;padding:24px 34px 4px 12px;min-height:58px;border:0;appearance:none;background:none}.funcao:is(label){position:relative}.funcao:is(label)::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}.funcao option{background:var(--painel);color:var(--texto)}
+.importancia{display:flex;gap:16px;font-size:12px;color:var(--suave);margin:4px 0}.importancia span::before{content:"";display:inline-block;width:3px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px;background:var(--teal)}.importancia .desejavel::before{background:repeating-linear-gradient(var(--desejavel) 0 4px,transparent 4px 6px)}
+.grupo{margin-top:6px}.grupo summary{display:flex;gap:8px;min-height:44px;list-style:none;border-radius:8px}.grupo summary::-webkit-details-marker{display:none}
+.grupo h3{margin:0;font-size:14px;font-weight:650;letter-spacing:-.01em}.grupo summary small{flex:1}
+.grupo summary::after,.origem-dados summary::after{content:"";width:8px;height:8px;margin:-4px 8px 0 auto;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--tempo)}:is(.grupo,.origem-dados)[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.atributos li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto 26px 38px;align-items:center;gap:8px;min-height:42px;padding:4px 5px 4px 13px;border-bottom:1px solid #ffffff0b;font-size:14px}
+.atributos li>small{font-size:12px;font-weight:600}.atributos .selo{text-align:right}
+.atributos b{text-align:center;padding:4px 0;line-height:1.35;border-radius:var(--r-valor);font-size:15px;font-weight:700;--c:var(--cor,var(--suave));color:var(--c);background:var(--fundo2);background:color-mix(in srgb,var(--c) 13%,var(--fundo2))}
+.atributos li.chave .m3{color:#d3a37d}
+.atributos li.chave{background:var(--activa);border-radius:8px;border-bottom-color:var(--painel)}.atributos li.chave>span:first-child{font-weight:650}
+.atributos li:is(.chave,.desejavel)::before{content:"";position:absolute;left:4px;top:50%;width:3px;height:22px;margin-top:-11px;border-radius:3px;background:var(--teal)}
+.atributos li.desejavel::before{background:repeating-linear-gradient(var(--desejavel) 0 4px,transparent 4px 6px)}
+.pe-grupo{display:block;margin-top:10px;font-size:12px;line-height:1.45}
+.escala{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.escala span{flex:1 0 auto;text-align:center;font-size:11.5px;font-weight:650;padding:3px 5px;border-radius:var(--r-valor);color:var(--cor);background:var(--fundo2);background:color-mix(in srgb,var(--cor) 13%,var(--fundo2))}
+#vPerfil h2 label{font:inherit;color:inherit}#vPerfil .calor+.sec{margin-top:12px}#vPerfil .ficha li{border-bottom:0;padding:6px 0}
+.origem-dados h2{margin:0}.origem-dados label{display:block;margin-top:10px}
+/* Campo e radar */
+.campo{max-width:460px;margin:0 auto}.campo .relva{fill:#132735}.campo .risco{fill:none;stroke:#587183;stroke-width:.5;stroke-opacity:.8}
+.campo .vazio{fill:#415463}.campo .joga{fill:var(--teal)}.campo .aro{fill:none;stroke:var(--ouro);stroke-width:.9}.campo .toque{fill:transparent}.campo g[data-dica]{cursor:help}
+.campo text{font-size:5px;font-weight:650;fill:#cfdae5;paint-order:stroke;stroke:#132735;stroke-width:1.6px}
+.hexa{max-width:380px;margin:0 auto}
+.hexa .grelha{fill:none;stroke:var(--linha);stroke-width:1}.hexa .area{fill:#35c2a826;stroke:var(--teal);stroke-width:2;stroke-linejoin:round}.hexa .ponto{fill:var(--cor);stroke:var(--fundo)}
+.hexa text{font-size:12.5px;font-weight:600}.hexa .marcas{font-size:8.5px;font-weight:400;fill:var(--suave)}.hexa .valor{font-weight:700;font-size:15px;fill:var(--cor)}
+.hexa g[role=button]{cursor:pointer;outline:none}.hexa .toque{fill:transparent}
+.hexa g[aria-pressed=true] .toque,.hexa g:focus-visible .toque{fill:#35c2a826}
+.aneis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:16px 0 2px}.aneis svg{max-width:68px;margin:0 auto 4px}
+.arco{fill:none;stroke:var(--claro);stroke-width:7}.cheio{stroke:var(--cor);stroke-linecap:round}
+/* No perfil a barra própria substitui o topo da app */
+body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
+@media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}
+@media(min-width:1000px){
+body[data-vista=perfil]{max-width:1160px}
+#vPerfil:not([hidden]){display:grid;grid-template-columns:380px minmax(0,1fr);gap:0 20px;align-items:start}
+.barra-perfil{grid-column:1/-1;margin:0;padding:12px 0}.cabeca{position:sticky;top:72px}.separadores{top:68px;margin:0;padding:0 4px;gap:28px}
+.grupos{columns:2;column-gap:24px}.grupo{break-inside:avoid;margin-top:0}
+.aba>.resumo-indice{max-width:none}}
 </style>
 </head>
 <body>
@@ -494,6 +520,10 @@ const semUsoGR=['Cab','Cnt','Cruz','Des','Fnl','Fnt','LnçL','Liv','Mar','Pen','
 const gruposGR=[grupos[3],...grupos.slice(0,3)].map(([t,l])=>[t,l.filter(x=>!semUsoGR.includes(x[0]))]);
 const gruposPara=p=>{const s=setoresDe(p);return s.has('GR')?gruposGR:s.size?grupos.slice(0,3):grupos};
 
+// Dizem como o jogador se comporta, não se é melhor: sem cor, sem lugar e sem vencedor
+const comportamentos=new Set(['Exc','Soc','TSB']);
+const gruposFechados=new Set(); // grupos recolhidos no perfil
+
 /* ---------- Posições e valor ---------- */
 const setores={GR:'GR',D:'Defesas',DA:'Defesas',MD:'Médios',M:'Médios',MO:'Médios',PL:'Avançados'};
 // "D/DA (DE), M (D)" -> Defesas e Médios
@@ -680,38 +710,101 @@ function plantel(){
 const icones={
   foto:'M4 5h9M4 5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8M3 17l5-5 4 4 2-2 4 4M8.5 9.5h.01M15 4h6l-2-2M21 7h-6l2 2',
   comparar:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
+  mais:'M5 12h.01M12 12h.01M19 12h.01',
   lixo:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
 };
 const icone=n=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:icones[n]}));
 const noCabecalho=['Nascimento','Altura','Peso','Salário','Contrato até','Selecção','Selecção sub-21','Nacionalidade','Pé esquerdo','Pé direito','Descrição da imprensa','Personalidade','Relação com a imprensa'];
 
-function cabecalho(j,pr,foto,escolher,tirar,juntar,msg){
-  const c=j.campos,d=pr?.dados||{};
+// "37M € - 41M €" -> "37–41 M€"; "105m € p/s" -> "105 mil €". O texto do FM fica ao tocar.
+function valorCurto(v){
+  const l=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)].map(([,n,u])=>[n.replace('.',','),{mM:'mil M€',M:'M€',m:'mil €'}[u]||'€']);
+  if(!l.length||l.length>2||l.some(x=>x[1]==='€'))return v||'';
+  const[a,b]=l;
+  if(b&&a[1]==='mil €'&&b[1]==='M€'){a[0]=String(+(parseFloat(a[0].replace(',','.'))/1000).toFixed(2)).replace('.',',');a[1]='M€'} // 900 mil a 1,4 M€ -> 0,9–1,4 M€
+  return !b?a.join(' '):a[1]===b[1]?`${a[0]}–${b[0]} ${b[1]}`:`${a.join(' ')} – ${b.join(' ')}`;
+}
+const meses3=['jan.','fev.','mar.','abr.','maio','jun.','jul.','ago.','set.','out.','nov.','dez.'];
+const dataCurta=t=>{const d=(t||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return d&&meses3[d[2]-1]?`${+d[1]} ${meses3[d[2]-1]} ${d[3]}`:t||''};
+// Número grande com rótulo; se o original disser mais, aparece ao tocar
+function kpi(rotulo,valor,original,extra){
+  if(!valor)return null;
+  const toca=original&&original!==valor,b=el(toca?'button':'div',{className:'kpi'},el('small',{textContent:rotulo}),el('b',{textContent:valor,className:valor.length>12?'longo':''}),extra&&el('small',{textContent:extra}));
+  if(toca){b.type='button';b.dataset.dica=`${rotulo}: ${original}`}
+  return b;
+}
+const selecao=(jg,g)=>jg&&jg!=='-'&&jg!=='0'?`${jg} ${jg==='1'?'jogo':'jogos'}, ${g&&g!=='-'?g:0} ${g==='1'?'golo':'golos'}`:'';
+function faltaContrato(j){
+  const m=mesesContrato(j);
+  return m===null?'':m<0?'terminado':m<1?'menos de um mês':[Math.floor(m/12)&&`${Math.floor(m/12)} ${m<24?'ano':'anos'}`,m%12&&`${m%12} ${m%12>1?'meses':'mês'}`].filter(Boolean).join(' e ');
+}
+function cabecalho(j,pr,foto,eq,msg){
   // a exportação mensal manda; o print completa o que faltar
-  const caixa=(t,...v)=>v.some(Boolean)?el('div',{},el('small',{textContent:t}),...v.filter(Boolean).map(x=>el('span',{textContent:x}))):el('div');
-  const trio=(...x)=>x.some(e=>e.childNodes.length)&&el('div',{className:'trio'},...x);
-  const trocar=el('label',{className:'icone',title:foto?'Mudar fotografia':'Escolher fotografia'},icone('foto'),escolher);
-  trocar.setAttribute('aria-label',trocar.title);trocar.tabIndex=0;
-  trocar.onkeydown=e=>{if(e.key==='Enter'){escolher.click()}};
-  const cod=codigoPais(j),b=bandeira(cod);
-  const pais=el('div',{},b,el('span',{textContent:paises[cod]?.[0]||d.Nacionalidade||cod||''}));
-  const nasc=(c['Data Nasc.']||'').split(' ')[0]||d.Nascimento;
-  const selec=(jg,g)=>jg&&jg!=='-'&&jg!=='0'?`${jg} ${jg==='1'?'jogo':'jogos'}, ${g&&g!=='-'?g:0} ${g==='1'?'golo':'golos'}`:'';
-  const p=pes(j);
+  const c=j.campos,d=pr?.dados||{},cod=codigoPais(j),pais=paises[cod]?.[0]||d.Nacionalidade||cod;
+  const ep=epocasComDados()[0],eu=ep&&linhasEpoca(ep).find(x=>x.id===j.id),jogos=eu&&jogosDe(eu.campos),nota=eu&&nEst(eu.campos['Cl Med']);
+  const sel=selecao(c['Internacionalizações'],c.Golos)||d['Selecção']||'',salario=c['Salário']||d['Salário']||'',fim=expiraDe(j);
+  const estrela=(t,n)=>n!=null&&el('div',{},el('small',{textContent:t}),estrelas(n));
+  const pe=c['Pé Preferido']||d['Pé preferido']||(n=>n&&(n[0]===n[1]?'Dois pés':n[0]>n[1]?'Pé esquerdo':'Pé direito'))(niveisPes(j));
+  const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
   return el('section',{className:'cabeca'},
-    tirar,
-    el('div',{className:'topo-perfil'},trocar,retrato(j,foto,'grande'),juntar),
-    el('h2',{textContent:nomeDe(j)}),
-    el('small',{textContent:[c['Posição'],c['Descrição da Imprensa']||d['Descrição da imprensa']].filter(Boolean).join(' · ')}),
-    c.Clube&&el('small',{textContent:[c.Clube,c['Divisão']].filter(Boolean).join(' · ')}),
-    [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'tres'},...[['Capacidade',pr.capAtual],['Reputação',pr.reputacao],['Potencial',pr.capPotencial]]
-      .map(([t,n])=>el('div',{},el('small',{textContent:t}),estrelas(n)||el('span',{textContent:'-'})))),
-    etiqueta(c['Valor Estimado']),
-    trio(caixa('Altura',c.Altura||d.Altura),caixa('Idade',c.Idade&&c.Idade+' anos',nasc),caixa('Peso',c.Peso||d.Peso)),
-    trio(caixa('Salário',c['Salário']||d['Salário']),pais,caixa('Expira',c.Expira||d['Contrato até'])),
-    trio(caixa('Selecção jovem',selec(c['Presenças For'],c['Gol For'])||d['Selecção sub-21']),el('div'),caixa('Selecção A',selec(c['Internacionalizações'],c.Golos)||d['Selecção'])),
-    trio(caixa('Pé esquerdo',c['Pé Esquerdo']||d['Pé esquerdo']),p?el('div',{},p):el('div'),caixa('Pé direito',c['Pé Direito']||d['Pé direito'])),
+    el('div',{className:'identidade'},retrato(j,foto,'grande'),el('div',{},
+      el('small',{className:'origem'},bandeira(cod)||'',[pais,c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
+      el('h2',{textContent:nomeDe(j)}),
+      (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
+      el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),lesionado(j)&&rotulo('Lesionado','mau')))),
+    [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade',pr.capAtual),estrela('Potencial',pr.capPotencial),estrela('Reputação',pr.reputacao)),
+    el('div',{className:'kpis'},...[
+      kpi('Valor estimado',valorCurto(c['Valor Estimado']),c['Valor Estimado']),
+      kpi(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',valorCurto(salario),salario),
+      kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
+      nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Selecção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
+    el('p',{className:'fisico',textContent:[c.Altura||d.Altura,c.Peso||d.Peso,pe].filter(Boolean).join(' · ')}),
     msg);
+}
+// Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
+const nomesVista={plantel:'Plantel',onze:'Onze',alertas:'Alertas',procurar:'Procurar',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
+function barraPerfil(j,foto,escolher,remover,comparar){
+  const de=history.state?.de||{vista:'plantel',passos:0},voltar=el('a',{className:'voltar',href:'#plantel',textContent:nomesVista[de.vista]||'Plantel'});
+  voltar.ariaLabel='Voltar: '+voltar.textContent;
+  if(de.passos)voltar.onclick=e=>{e.preventDefault();history.go(-de.passos)};
+  const mais=el('button',{type:'button',className:'icone',title:'Mais opções',ariaLabel:'Mais opções'},icone('mais'));
+  mais.setAttribute('aria-expanded','false');
+  const item=(t,ic,f)=>{const b=el('button',{type:'button'},icone(ic),t);b.onclick=()=>{fechar();f()};return b};
+  const menu=el('div',{className:'menu',hidden:true},item(foto?'Mudar fotografia':'Escolher fotografia','foto',()=>escolher.click()),foto&&Object.assign(item('Remover fotografia','lixo',remover),{className:'mau'}));
+  const fechar=()=>{menu.hidden=true;mais.setAttribute('aria-expanded','false')};
+  mais.onclick=()=>{menu.hidden=!menu.hidden;mais.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)menu.firstChild.focus()};
+  const caixa=el('div',{className:'com-menu'},mais,menu,escolher);
+  caixa.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){fechar();mais.focus()}};
+  caixa.addEventListener('focusout',e=>{if(!caixa.contains(e.relatedTarget))setTimeout(()=>{if(!caixa.contains(document.activeElement))fechar()},150)});
+  const juntar=el('button',{type:'button',className:'icone',title:'Comparar com outros',ariaLabel:'Comparar com outros'},icone('comparar'));
+  juntar.onclick=comparar;
+  return el('div',{className:'barra-perfil'},voltar,el('strong',{textContent:nomeDe(j),ariaHidden:'true'}),juntar,caixa);
+}
+// Separadores do perfil. Fica aberto o mesmo enquanto se está no mesmo jogador.
+let abaPerfil={id:'',nome:'Visão geral'},vigiaNome;
+function separadores(id,abas){
+  if(abaPerfil.id!==id)abaPerfil={id,nome:abas[0][0]};
+  const paineis=abas.map(([,...l],i)=>{const p=el('div',{className:'aba',role:'tabpanel',id:'aba'+i},...l);p.setAttribute('aria-labelledby','sep'+i);return p});
+  const barra=el('div',{className:'separadores',role:'tablist',ariaLabel:'Secções do perfil'});
+  const bots=abas.map(([nome],i)=>{const b=el('button',{type:'button',role:'tab',id:'sep'+i,textContent:nome});b.setAttribute('aria-controls','aba'+i);b.onclick=()=>abrir(nome,true);return b});
+  barra.append(...bots);
+  const abrir=(nome,mexe)=>{
+    abaPerfil.nome=nome;
+    abas.forEach(([n],i)=>{paineis[i].hidden=n!==nome;bots[i].ariaSelected=String(n===nome);bots[i].tabIndex=n===nome?0:-1});
+    if(!mexe)return;
+    const b=bots[abas.findIndex(a=>a[0]===nome)];barra.scrollTo({left:b.offsetLeft-barra.clientWidth/2+b.clientWidth/2});
+    // com o separador preso ao topo, o conteúdo novo começa do princípio
+    const topo=paineis[0].parentNode.getBoundingClientRect().top+scrollY-barra.offsetHeight-alturaBarra();
+    if(scrollY>topo)scrollTo(0,topo);
+    const calor=paineis[abas.findIndex(a=>a[0]===nome)].querySelector('.calor');if(calor)calor.scrollLeft=calor.scrollWidth; // as datas mais recentes à vista
+  };
+  const alturaBarra=()=>document.querySelector('.barra-perfil')?.offsetHeight||0;
+  barra.onkeydown=e=>{
+    const passo={ArrowRight:1,ArrowLeft:-1}[e.key];if(!passo)return;
+    const i=(bots.indexOf(document.activeElement)+passo+bots.length)%bots.length;e.preventDefault();abrir(abas[i][0],true);bots[i].focus();
+  };
+  abrir(abas.some(a=>a[0]===abaPerfil.nome)?abaPerfil.nome:abas[0][0]);
+  return{barra,corpo:el('div',{className:'abas'},...paineis),abrir:n=>abrir(n,true)};
 }
 
 function perfil(j){
@@ -724,8 +817,7 @@ function perfil(j){
     try{await gravar([],[{id,dados:await reduzir(f),quando:Date.now()}]);await mostrar()}
     catch{msg.textContent='Não consegui ler ou guardar essa imagem.'}
   };
-  const tirar=foto&&el('button',{className:'icone lixo',title:'Remover fotografia',ariaLabel:'Remover fotografia'},icone('lixo'));
-  if(tirar)tirar.onclick=async()=>{
+  const remover=async()=>{
     if(!await perguntar('Remover a fotografia deste jogador?','Remover'))return;
     const t=db.transaction('fotos','readwrite');t.objectStore('fotos').delete(id);
     await feito(t);marcarAlteracoes(['foto '+id]);await mostrar();
@@ -759,21 +851,32 @@ function perfil(j){
     ultimaD=d;
     if(!temAtributos)return atributos.replaceChildren(el('section',{},el('h2',{textContent:'Atributos'}),vazio('Ainda não há atributos deste jogador. Vêm na exportação do FM com as colunas de atributos.')));
     const[,ch='',de='']=listaDe(posA),uls=[];
-    const seccoes=ordem.map(([titulo,l])=>{
+    const blocos=ordem.map(([titulo,l])=>{
       const ul=el('ul',{className:'atributos'},...l.map(([abr,nome])=>{
-        const v=c[abr],n=Number(v),tipo=lista(ch).includes(abr)?'chave':lista(de).includes(abr)?'desejavel':'';
-        return comChaves(el('li',{className:tipo},el('span',{textContent:nome}),delta(d[abr]),
-          n&&selo(lugar(j,colegas,x=>x[abr]?Number(x[abr]):null),eq.g),
-          Object.assign(el('b',{textContent:v||'-'}),v&&cor(n)&&{className:cor(n)})),simples(nome),v?n:null,tipo==='chave'?2:tipo?1:0);
+        const v=c[abr],n=Number(v),neutro=comportamentos.has(abr),tipo=lista(ch).includes(abr)?'chave':lista(de).includes(abr)?'desejavel':'';
+        const nomeEl=el('span',{textContent:nome});if(tipo)nomeEl.title=tipo==='chave'?'Essencial':'Desejável';
+        return comChaves(el('li',{className:tipo},nomeEl,delta(d[abr])||el('i'),
+          n&&!neutro&&selo(lugar(j,colegas,x=>x[abr]?Number(x[abr]):null),eq.g)||el('i'),
+          el('b',{textContent:v||'–',className:v&&!neutro?cor(n):''})),simples(nome),v?n:null,tipo==='chave'?2:tipo?1:0);
       }));
       uls.push(ul);
-      return el('section',{},el('h2',{textContent:titulo}),ul);
+      const m=media(c,l.map(x=>x[0]));
+      const g=el('details',{className:'grupo',open:!gruposFechados.has(titulo)},el('summary',{},el('h3',{textContent:titulo}),m!==null&&el('small',{textContent:'média '+virgula(m)})),ul,
+        l.some(x=>comportamentos.has(x[0]))&&el('small',{className:'pe-grupo',textContent:'A cinzento, comportamentos: o número diz quanto o faz, não se é bom ou mau.'}));
+      g.ontoggle=()=>gruposFechados[g.open?'delete':'add'](titulo);
+      return g;
     });
-    atributos.replaceChildren(el('section',{},el('h2',{textContent:'Atributos'}),
-      minhas.length&&botoes(minhas.map(k=>[k,listaDe(k)[0]]),posA,k=>{posA=k;pintarAtributos(ultimaD)},'Posição dos atributos-chave'),
-      minhas.length&&el('small',{className:'legenda'},el('span',{className:'kx',style:'--cor:var(--teal)',textContent:'essencial na posição'}),el('span',{className:'kx',style:'--cor:#2fb8a066',textContent:'desejável'})),
-      el('small',{style:'display:block;margin:6px 0',textContent:`1.º, 2.º e 3.º: os três melhores em ${eq.g}.`}),
-      barraOrdem(uls,[['Valor',1,true],['Nome',0],['Importância',2,true]])),...seccoes);
+    let funcao;
+    if(minhas.length>1){
+      const sel=el('select',{},...minhas.map(k=>new Option(listaDe(k)[0],k,k===posA,k===posA)));
+      sel.onchange=()=>{posA=sel.value;pintarAtributos(ultimaD)};funcao=el('label',{className:'funcao'},'Destacar para',sel);
+    }else funcao=minhas.length&&el('div',{className:'funcao'},'Destacar para',el('b',{textContent:listaDe(posA)[0]}));
+    atributos.replaceChildren(el('section',{className:'painel-atributos'},el('h2',{textContent:'Atributos'}),funcao,
+      barraOrdem(uls,[['Valor',1,true],['Nome',0],...minhas.length?[['Importância',2,true]]:[]]),
+      minhas.length&&el('div',{className:'importancia'},el('span',{textContent:'Essencial'}),el('span',{className:'desejavel',textContent:'Desejável'})),
+      el('div',{className:'grupos'},...blocos),
+      el('small',{className:'pe-grupo',textContent:`1.º, 2.º e 3.º: lugar dentro de ${eq.g}.`+(Object.keys(d).length?' + e −: mudança entre as datas escolhidas em Evolução.':'')}),
+      el('div',{className:'escala',role:'img',ariaLabel:'Escala de cores de 1 a 20'},...escalaCores.map(([,classe,t])=>el('span',{className:classe,textContent:t.replace('-','–').replace('abaixo de ','< ')})))));
   };
 
   let evo,mapa;
@@ -784,7 +887,7 @@ function perfil(j){
   }else{
     const escolha=i=>el('select',{},...h.map((r,k)=>new Option(dataPt(r.data),k,k===i,k===i)));
     const hA=comAtributos(h),[iDe,iAte]=hA.length>1?[h.indexOf(hA.at(-2)),h.indexOf(hA.at(-1))]:[h.length-2,h.length-1],de=escolha(iDe),ate=escolha(iAte),resumo=el('div');
-    const comparar=()=>{
+    const mudarDatas=()=>{
       const[x,y]=[+de.value,+ate.value].sort((a,b)=>a-b),A=h[x].campos,B=h[y].campos;
       const e=diferencas(A,B);
       pintarAtributos(e.d);
@@ -796,15 +899,14 @@ function perfil(j){
         el('p',{},...(e.sobe||e.desce?['Atributos: ',...setas(e)]:['Sem alterações nos atributos.'])),
         el('ul',{},...mudou),listaValores(alterados,['Nome','Mudança']));
     };
-    de.onchange=ate.onchange=comparar;
-    comparar();
+    de.onchange=ate.onchange=mudarDatas;
+    mudarDatas();
     evo=el('section',{},el('h2',{textContent:'Evolução'}),
       el('div',{className:'duas'},el('label',{},'De',de),el('label',{},'Até',ate)),resumo);
     if(hA.length>1)mapa=mapaCalor(hA,ordem);
   }
 
-  const juntar=el('button',{className:'icone',title:'Comparar com outros',ariaLabel:'Comparar com outros'},icone('comparar'));
-  juntar.onclick=()=>{
+  const comparar=()=>{
     escolhidos=[id]; // começa uma comparação nova, com este jogador primeiro
     posChave='';
     location.hash='#comparar';
@@ -818,18 +920,26 @@ function perfil(j){
     try{await gravar([],[],[{...notas.get(id),id,texto:nota.value,...mudarGrupo(notas.get(id),escolhaEq.value,equipaDe({...j,id:'\0'}).duvida),quando:Date.now()}]);await mostrar()}
     catch{msg.textContent='Não consegui guardar a equipa.'}
   };
-  $('vPerfil').replaceChildren(...[
-    cabecalho(j,pr,foto,escolher,tirar,juntar,msg),
-    seccaoIndice(j),estatisticasPerfil(j),campo(j,pr),funcoesPrint(pr),fichaJogador(j,pr,eq,escolhaEq),estatisticas(pr),carreira(j,pr),...(temAtributos?[legenda(),hexagono(c,gr),aneis(c,gr)]:[]),
-    el('section',{},el('label',{htmlFor:'nota',textContent:'Notas'}),nota,estadoNota),
-    evo,mapa,atributos].filter(Boolean));
-  const rolar=mapa?.querySelector('.rolar');
-  if(rolar)rolar.scrollLeft=rolar.scrollWidth; // as datas mais recentes à vista
+  const semNada=(titulo,texto)=>el('section',{className:'sem-dados'},el('h2',{textContent:titulo}),vazio(texto));
+  const seps=separadores(id,[
+    ['Visão geral',...[resumoIndice(j,()=>seps.abrir('Desempenho')),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),resumoPessoal(j,pr),
+      el('section',{},el('h2',{},el('label',{htmlFor:'nota',textContent:'Notas'})),nota,estadoNota)].filter(Boolean)],
+    ['Atributos',atributos],
+    ['Desempenho',...(l=>l.length?l:[semNada('Desempenho','Sem estatísticas nesta época. Vêm na exportação do FM com as colunas de jogos e minutos, ou num print do perfil.')])([estatisticasPerfil(j),estatisticas(pr),seccaoIndice(j)].filter(Boolean))],
+    ['Evolução',...[evo,mapa].filter(Boolean)],
+    ['Carreira',carreira(j,pr)||semNada('Carreira','Ainda não há carreira nem transferências deste jogador. Vêm num ficheiro de prints.')],
+    ['Informação',...fichaJogador(j,pr,eq,escolhaEq)]
+  ]);
+  const barra=barraPerfil(j,foto,escolher,remover,comparar),cabeca=cabecalho(j,pr,foto,eq,msg);
+  $('vPerfil').replaceChildren(barra,cabeca,el('div',{className:'conteudo'},seps.barra,seps.corpo));
+  // o nome passa para a barra quando sai do ecrã
+  vigiaNome?.disconnect();vigiaNome=new IntersectionObserver(([x])=>barra.classList.toggle('descida',!x.isIntersecting),{rootMargin:'-60px 0px 0px'});
+  vigiaNome.observe(cabeca.querySelector('h2'));
 }
 
 // Mapa de calor: atributos por data; a cor mostra a mudança face à data anterior.
 function mapaCalor(h,ordem){
-  const caixa=el('div',{className:'rolar'});
+  const caixa=el('div',{className:'rolar calor'});
   const todosBtn=el('button',{className:'sec'});
   let tudo=false;
   const pintar=()=>{
@@ -873,8 +983,6 @@ const lista=l=>l.split('|');
 // Escala de cores (1 a 20), pelo valor arredondado que se vê no ecrã.
 const escalaCores=[[18,'e6','18-20'],[15,'e5','15-17,9'],[13,'e4','13-14,9'],[10,'e3','10-12,9'],[6,'e2','6-9,9'],[0,'e1','abaixo de 6']];
 const cor=v=>v===null||Number.isNaN(v)?'':escalaCores.find(([min])=>Math.round(v*10)/10>=min)[1];
-const legenda=()=>el('section',{},el('h2',{textContent:'Escala de cores'}),
-  el('small',{className:'legenda'},...escalaCores.map(([,classe,t])=>el('span',{className:classe,textContent:t}))));
 const eixosCampo=[['Ataque','Fnl|Rem Lo|SB|Cmp'],['Técnica','Téc|Pri|Fnt|Cruz'],['Criação','Pas|Vis|Decis|Tr Eq'],
   ['Defesa','Des|Mar|Pos|Cab'],['Físico','Acl|Vel|Agi|For|Res|Imp#2|Eql'],['Mental','Det|Cnc|Ant|Bra|In Tr']];
 const eixosGR=[['Defesas','Ref|1x1|Jg Mãos'],['Jogo aéreo','Aer|Cmd|Imp#2'],['Distribuição','Pont|Lan|Pas|Pri'],
@@ -908,20 +1016,22 @@ function campo(j,pr){
   if(!joga.size&&!pr)return null;
   const risco=(tag,a)=>svg(tag,{...a,class:'risco'});
   const bola=(k,[x,y])=>{
-    const n=niveis[pr?.posicoes[k]],aro=(pr?.destaque||melhor)===k;
-    if(n)return[svg('circle',{cx:x,cy:y,r:n[1],style:'fill:'+n[0]},svg('title',{},`${k}: ${n[2]}`)),
-      aro&&svg('circle',{class:'aro',cx:x,cy:y,r:n[1]+2})];
-    return[svg('circle',!pr&&joga.has(k)?{class:'joga',cx:x,cy:y,r:7}:{class:'vazio',cx:x,cy:y,r:2.5}),!pr&&aro&&svg('circle',{class:'aro',cx:x,cy:y,r:9})];
+    const n=niveis[pr?.posicoes[k]],aro=(pr?.destaque||melhor)===k,faz=!pr&&joga.has(k),r=n?.[1]||(faz||aro?5:2);
+    const g=svg('g',n||faz||aro?{'data-dica':`${chaves[k][0]}: ${n?.[2]||(faz?'joga aqui':'sem nível conhecido')}${aro?' · posição preferida':''}`}:{},
+      svg('circle',{class:n?'':faz?'joga':'vazio',cx:x,cy:y,r,...n&&{style:'fill:'+n[0]}}),
+      aro&&svg('circle',{class:'aro',cx:x,cy:y,r:r+2.2}));
+    if(n||faz||aro)g.append(svg('circle',{class:'toque',cx:x,cy:y,r:11}),svg('text',{x,y:y+(aro?13:11.5),'text-anchor':'middle'},chaves[k][0].replace(/ \((.)\)/,(_,l)=>l==='C'?'C':l)));
+    return[g];
   };
   return el('section',{},el('h2',{textContent:'Posições'}),
     svg('svg',{class:'campo',viewBox:'0 0 150 100',role:'img','aria-label':'Posições no campo: '+(c['Posição']||'')},
-      svg('rect',{class:'relva',width:150,height:100,rx:4}),
+      svg('rect',{class:'relva',width:150,height:100,rx:5}),
       risco('rect',{x:2,y:2,width:146,height:96}),risco('line',{x1:75,y1:2,x2:75,y2:98}),
       risco('circle',{cx:75,cy:50,r:12}),risco('rect',{x:2,y:25,width:22,height:50}),risco('rect',{x:126,y:25,width:22,height:50}),
       ...Object.entries(lugares).flatMap(([k,xy])=>bola(k,xy)).filter(Boolean)),
     pr&&el('small',{className:'legenda pontos'},...Object.values(niveis).reverse().map(([cor,,nome])=>
       el('span',{style:'--cor:'+cor,textContent:nome}))),
-    el('small',{textContent:'Ataque para a direita. '+(c['Posição']||'')+(pr?'':' · Da exportação: as posições que faz; o aro é a melhor. O nível em cada uma só vem nos prints.')}));
+    el('small',{className:'pe-grupo',textContent:'Ataque para a direita. O aro marca a posição preferida.'+(pr?' Os pontos pequenos não têm avaliação visível.':' O nível em cada posição só vem nos prints.')}));
 }
 
 function funcoesPrint(pr){
@@ -1033,7 +1143,7 @@ function financas(){
     el('small',{textContent:'Ainda não há dados. Importa um ficheiro de prints em Dados (símbolo em cima à direita).'}))]);
 }
 
-function hexagono(c,gr){
+function graficos(c,gr){
   const eixos=(gr?eixosGR:eixosCampo).map(([nome,l])=>({nome,abrs:lista(l),v:media(c,lista(l))}));
   const xy=(i,r)=>[Math.cos((i*60-90)*Math.PI/180)*r,Math.sin((i*60-90)*Math.PI/180)*r];
   const forma=(raio,classe)=>svg('polygon',{class:classe,points:eixos.map((e,i)=>xy(i,raio(e)).join(',')).join(' ')});
@@ -1056,24 +1166,25 @@ function hexagono(c,gr){
     g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();abrir()}};
     return g;
   });
-  return el('section',{},el('h2',{textContent:'Perfil em hexágono'}),
+  return el('section',{},el('h2',{textContent:'Perfil gráfico'}),
     svg('svg',{class:'hexa',viewBox:'-148 -145 296 290'},
       ...[5,10,15,20].map(n=>forma(()=>n*4.4,'grelha')),
       ...eixos.map((e,i)=>svg('line',{class:'grelha',x1:0,y1:0,x2:xy(i,88)[0],y2:xy(i,88)[1]})),
+      ...[5,10,15,20].map(n=>svg('text',{class:'marcas',x:3,y:-n*4.4+9},String(n))),
       eixos.every(e=>e.v!==null)&&forma(e=>e.v*4.4,'area'),
-      ...eixos.map((e,i)=>e.v!==null&&svg('circle',{class:'ponto '+cor(e.v),cx:xy(i,e.v*4.4)[0],cy:xy(i,e.v*4.4)[1],r:4.5})),
+      ...eixos.map((e,i)=>e.v!==null&&svg('circle',{class:'ponto '+cor(e.v),cx:xy(i,e.v*4.4)[0],cy:xy(i,e.v*4.4)[1],r:3.5})),
       ...grupo),
-    detalhe,el('small',{textContent:'Cada eixo é a média de alguns atributos, de 1 a 20.'}));
+    detalhe,aneis(c,gr),el('small',{className:'pe-grupo',textContent:'Médias nossas dos atributos, de 1 a 20. Não são avaliações do FM.'}));
 }
 
 function aneis(c,gr){
   const l=(gr?[grupos[3],grupos[1],grupos[2]]:grupos.slice(0,3)).map(([nome,a])=>[nome,media(c,a.map(x=>x[0]))]);
-  return el('section',{},el('h2',{textContent:'Médias por grupo'}),el('div',{className:'aneis'},...l.map(([nome,v])=>el('div',{},
+  return el('div',{className:'aneis'},...l.map(([nome,v])=>el('div',{},
     svg('svg',{viewBox:'0 0 80 80',role:'img','aria-label':`${nome}: ${virgula(v)} em 20`},
       svg('circle',{class:'arco',cx:40,cy:40,r:33}),
       v!==null&&svg('circle',{class:'arco cheio '+cor(v),cx:40,cy:40,r:33,pathLength:100,'stroke-dasharray':`${v*5} 100`,transform:'rotate(-90 40 40)'}),
       svg('text',{x:40,y:47},virgula(v))),
-    el('small',{textContent:nome})))));
+    el('small',{textContent:nome}))));
 }
 
 /* ---------- Clube ---------- */
@@ -1492,11 +1603,11 @@ const bandeira=(cod,classe='')=>paises[cod]&&el('img',{className:'bandeira '+cla
 
 // Pés em 1 a 5, como no EA. O FM tem 6 níveis: "Bastante Forte" e "Forte" contam ambos 4.
 const niveisPe={'muito fraco':1,fraco:2,razoavel:3,'bastante forte':4,forte:4,'muito forte':5};
+const textosPes=j=>{const c=j.campos,d=prints.get(j.id)?.dados||{};return[c['Pé Esquerdo']||d['Pé esquerdo'],c['Pé Direito']||d['Pé direito']]};
+const niveisPes=j=>{const l=textosPes(j).map(t=>niveisPe[simples(t||'')]);return l.every(Boolean)?l:null};
 function pes(j){
-  const c=j.campos,d=prints.get(j.id)?.dados||{};
-  const e=c['Pé Esquerdo']||d['Pé esquerdo'],r=c['Pé Direito']||d['Pé direito'];
-  const ne=niveisPe[simples(e||'')],nd=niveisPe[simples(r||'')];
-  if(!ne||!nd)return null;
+  const l=niveisPes(j);if(!l)return null;
+  const[ne,nd]=l,[e,r]=textosPes(j);
   const pe=(n,x,espelho)=>svg('g',{transform:`translate(${x} 0)`},
     svg('path',{class:n===Math.max(ne,nd)?'pe bom':'pe',transform:espelho?'translate(26 0) scale(-1 1)':'',
       d:'M9 1C17 0 24 6 24 15c0 6-3 9-3 14 0 6 1 9-1 13-3 5-11 5-13 0-2-5 0-9-1-15C5 21 2 18 2 11 2 6 4 2 9 1z'}),
@@ -1590,7 +1701,7 @@ function estatisticasPerfil(j){
   const ep=epocasComDados()[0];if(!ep)return null;
   const todas=linhasEpoca(ep),eu=todas.find(x=>x.id===j.id);
   if(!eu)return null;
-  const g=equipaDe(eu).g;
+  const g=equipaDe(eu).g,gr=areaDe(eu)==='GR'; // num guarda-redes, zero golos não é notícia
   if(jogosDe(eu.campos)===null)return el('section',{},el('h2',{textContent:'Estatísticas '+ep}),vazio('Sem jogos oficiais registados na exportação.'));
   const c=eu.campos,jg=jogosDe(c),sup=+((c.Jogos||'').match(/\((\d+)\)/)?.[1]||0),min=nEst(c.Mins),gls=nEst(c.Gls)||0,ga=golosAss(c)||0;
   const nomesCurtos={jogos:'Jogos',min:'Minutos',golos:'Golos',assist:'Assistências',ga:'Golos + assist.',nota:'Nota média',ga90:'G+A por 90',mec:'Homem do jogo',remates:'% Remates',passe:'% Passe',fnt:'Fintas por 90',des:'Desarmes ganhos',pens:'Pens',am:'Amarelos',verm:'Vermelhos'};
@@ -1601,7 +1712,7 @@ function estatisticasPerfil(j){
   const contas_=[['Titular',`${jg-sup} de ${jg} jogos`],['Minutos por jogo',min&&jg?Math.round(min/jg):''],
     ['Um golo a cada',gls&&min?Math.round(min/gls)+' minutos':''],['Um golo ou assistência a cada',ga&&min?Math.round(min/ga)+' minutos':'']].filter(x=>x[1]);
   return el('section',{},el('h2',{textContent:'Estatísticas '+ep}),
-    el('div',{className:'blocos'},...metricas.filter(m=>m.f(c)!==null).map(bloco)),
+    el('div',{className:'blocos'},...metricas.filter(m=>m.f(c)!==null&&!(gr&&['golos','assist','ga','ga90','fnt','remates'].includes(m.k)&&!m.f(c))).map(bloco)),
     el('ul',{className:'ficha'},...contas_.map(x=>linha(...x))),
     vazio(`Até ${dataPt(eu.data)}, no ${c.Clube||'clube'}. A cores, o lugar dos três primeiros em ${g} (nota, percentagens e valores por 90 só a partir de ${minimoMin} minutos).`));
 }
@@ -1610,27 +1721,28 @@ function estatisticasPerfil(j){
 function fichaJogador(j,pr,eq,escolhaEq){
   const c=j.campos,d=pr?.dados||{},v=k=>c[k]&&c[k]!=='-'?c[k]:'';
   const pais=k=>k&&(paises[k]?.[0]||k);
-  const meses=mesesContrato(j);
-  const falta=meses===null?'':meses<1?'menos de um mês':[Math.floor(meses/12)&&`${Math.floor(meses/12)} ${meses<24?'ano':'anos'}`,meses%12&&`${meses%12} ${meses%12>1?'meses':'mês'}`].filter(Boolean).join(' e ');
+  const falta=faltaContrato(j),nasc=v('Data Nasc.').split(' ')[0]||d.Nascimento;
   const sal=salarioDe(j),porEquipa=plantelAtual().filter(x=>equipaDe(x).g===eq.g&&salarioDe(x)!==null);
   const caps=nEst(c['Internacionalizações']),golosSel=nEst(c.Golos)||0,papeis=[...new Set([v('Melhor Papel'),v('Melhor Papel#2')])].filter(Boolean);
-  const usados=[...noCabecalho,'Pé preferido','Personalidade','Relação com a imprensa'];
+  const usados=[...noCabecalho,'Pé preferido','Personalidade','Relação com a imprensa'],[peE,peD]=textosPes(j);
   const temas=[
     ['Futebol',[['Melhor posição',melhorPos(j)&&chaves[melhorPos(j)]?.[0]],['Posições mais indicadas',v('Melhor Pos')],
-      ['Melhor papel',papeis.join(' ou ')],['Papel na táctica',v('Posição/Papel/Tarefa')],['Posição escolhida',v('Posição Escolhida')],['Pé preferido',v('Pé Preferido')||d['Pé preferido']],
+      ['Melhor papel',papeis.join(' ou ')],['Papel na táctica',v('Posição/Papel/Tarefa')],['Posição escolhida',v('Posição Escolhida')],['Pé preferido',v('Pé Preferido')||d['Pé preferido']],['Pé esquerdo',peE],['Pé direito',peD],
       ['Capacidade',v('Capacidade')],['Potencial',v('Potencial')],['Desempenho',v('Desempenho')]]],
-    ['Pessoa',[['Personalidade',v('Personalidade')||d.Personalidade],['Relação com a imprensa',v('Relação com Imprensa')||d['Relação com a imprensa']],
+    ['Pessoa',[['Nacionalidade',pais(codigoPais(j))||d.Nacionalidade],['Nascimento',dataCurta(nasc)],['Altura',v('Altura')||d.Altura],['Peso',v('Peso')||d.Peso],['Personalidade',v('Personalidade')||d.Personalidade],['Relação com a imprensa',v('Relação com Imprensa')||d['Relação com a imprensa']],
       ['Descrição da imprensa',v('Descrição da Imprensa')||d['Descrição da imprensa']],['País de nascimento',pais(v('PdN'))],['Satisfação',v('Satisfação Global')]]],
     ['Clube e contrato',[['Clube actual',v('Clube')],['Divisão',v('Divisão')],['Joga em',pais(v('Baseado Em'))],['Situação',eq.g==='Loans'?'Emprestado':''],
-      ['Falta para acabar',falta],['Salário por ano',sal?euros(sal*52):''],
+      ['Valor estimado',v('Valor Estimado')],['Salário',v('Salário')||d['Salário']],['Fim do contrato',dataCurta(expiraDe(j))],['Falta para acabar',falta],['Salário por ano',sal?euros(sal*52):''],
       ['Lugar nos salários de '+eq.g,sal?`${1+porEquipa.filter(x=>salarioDe(x)>sal).length}.º de ${porEquipa.length}`:'']]],
-    ['Selecção',[['Escalão actual',v('Equipa')==='A'?'Selecção A':v('Equipa').replace('S-','Sub-')],['Golos por jogo na A',caps&&golosSel?dec(golosSel/caps):'']]],
-    ['Dos prints',Object.entries(d).filter(([k])=>!usados.includes(k))],
-    ['Registo',[['ID',j.id],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Visto em',dataPt(j.ultima)]]]
+    ['Selecção',[['Selecção A',selecao(c['Internacionalizações'],c.Golos)||d['Selecção']],['Selecção jovem',selecao(c['Presenças For'],c['Gol For'])||d['Selecção sub-21']],['Escalão actual',v('Equipa')==='A'?'Selecção A':v('Equipa').replace('S-','Sub-')],['Golos por jogo na A',caps&&golosSel?dec(golosSel/caps):'']]],
+    ['Dos prints',Object.entries(d).filter(([k])=>!usados.includes(k))]
   ].map(([t,l])=>[t,l.filter(x=>x[1])]).filter(x=>x[1].length);
-  return el('section',{},el('h2',{textContent:'Ficha do jogador'}),...temas.flatMap(([t,l])=>[el('div',{className:'sub',textContent:t}),
-    el('ul',{className:'ficha'},...l.map(x=>Object.assign(linha(...x),{className:String(x[1]).length>24?'larga':''})))]),
-    !eq.fixo&&el('label',{},eq.duvida?el('span',{className:'duvida',textContent:'Equipa (por confirmar)'}):'Equipa',escolhaEq));
+  const ficha=l=>el('ul',{className:'ficha'},...l.map(x=>Object.assign(linha(...x),{className:String(x[1]).length>24?'larga':''})));
+  const origem=[['Exportação mais recente',dataPt(j.ultima)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Print mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
+    ['Equipa',eq.g+(eq.fixo?', pelo clube':eq.manual?', escolhida por ti':', automática')]].filter(x=>x[1]);
+  return[...temas.map(([t,l])=>el('section',{},el('h2',{textContent:t}),ficha(l))),
+    el('section',{},el('details',{className:'origem-dados',open:!!eq.duvida},el('summary',{},el('h2',{textContent:'Dados e origem'})),ficha(origem),
+      !eq.fixo&&el('label',{},eq.duvida?el('span',{className:'duvida',textContent:'Equipa (por confirmar)'}):'Equipa',escolhaEq)))];
 }
 
 const est={epoca:'',vista:'ind',equipas:['Equipa A'],setor:'',juntar:false,ordem:['golos',true]};
@@ -2176,6 +2288,20 @@ function seccaoIndice(j){
   };
   pintar();return s;
 }
+// Uma linha na visão geral; a conta toda está em Desempenho
+function resumoIndice(j,abrir){
+  const x=indice(j);if(!x)return null;
+  const l=melhoresEm(x.pos),n=l.findIndex(y=>y.j.id===j.id)+1;
+  const b=el('button',{type:'button',className:'resumo-indice'},seloIndice(x),el('span',{},el('strong',{textContent:'Índice em '+chaves[x.pos][0]}),
+    el('small',{textContent:[n>0&&`${n}.º de ${l.length} no plantel`,x.parcial&&'incompleto'].filter(Boolean).join(' · ')||'Cálculo nosso, não do FM'})),el('i',{textContent:'›',ariaHidden:'true'}));
+  b.onclick=abrir;return b;
+}
+function resumoPessoal(j,pr){
+  const c=j.campos,d=pr?.dados||{},v=(a,b)=>c[a]&&c[a]!=='-'?c[a]:d[b]||'',p=pes(j);
+  const l=[['Personalidade',v('Personalidade','Personalidade')],['Relação com a imprensa',v('Relação com Imprensa','Relação com a imprensa')],
+    ['Selecção A',selecao(c['Internacionalizações'],c.Golos)||d['Selecção']],['Selecção jovem',selecao(c['Presenças For'],c['Gol For'])||d['Selecção sub-21']]].filter(x=>x[1]);
+  return(l.length||p)&&el('section',{},el('h2',{textContent:'Informação rápida'}),el('ul',{className:'factos-lista'},...l.map(x=>linha(...x)),p&&el('li',{},el('span',{textContent:'Pés, de 1 a 5'}),p)));
+}
 // Quem é melhor entre os comparados, e em quê
 function recomendacao(js,ind,pos){
   const l=js.map((j,k)=>({j,i:ind[k]})).filter(x=>x.i).sort((a,b)=>b.i.v-a.i.v),sem=js.filter((j,k)=>!ind[k]);
@@ -2292,12 +2418,18 @@ function paginaProcurar(){
 }
 
 /* ---------- Navegação (o botão "voltar" do telemóvel funciona) ---------- */
-let rolagem=0,atual='plantel';
+let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
   const h=location.hash,m=h.match(/^#j\/(.+)$/),j=m&&jogadores.get(decodeURIComponent(m[1]));
   const vista=noInicio()?'inicio':j?'perfil':h==='#dados'?'dados':h==='#comparar'?'comparar':h==='#clube'?'clube':h==='#financas'?'financas':h==='#estatisticas'?'est':['#onze','#alertas','#procurar'].includes(h)?h.slice(1):'plantel';
   if(atual==='plantel'&&vista!=='plantel')rolagem=scrollY;
+  if(vista==='perfil'){
+    const de=history.state?.de||(!navegou||atual==='inicio'?{vista:'plantel',passos:0}:atual==='perfil'?{vista:dePerfil.vista,passos:dePerfil.passos&&dePerfil.passos+1}:{vista:atual,passos:1});
+    if(!history.state?.de)history.replaceState({...history.state,de},'');
+    dePerfil=de;
+  }
+  navegou=true;document.body.dataset.vista=vista;
   $('vPlantel').hidden=vista!=='plantel';
   $('vPerfil').hidden=vista!=='perfil';
   $('vOnze').hidden=vista!=='onze';
@@ -2326,8 +2458,8 @@ function navegar(){
   if(vista==='financas')financas();
   if(vista==='est')paginaEstatisticas();
   ajustarData();esconderBalao();
-  if(vista!==atual)scrollTo(0,vista==='plantel'?rolagem:0);
-  atual=vista;
+  if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
+  atual=vista;idPerfil=j?.id;
 }
 addEventListener('hashchange',navegar);
 

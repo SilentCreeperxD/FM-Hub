@@ -14,6 +14,7 @@ const ficheiro=(name,buffer,mimeType='text/html')=>({name,mimeType,buffer});
 const testes=[];const teste=(n,f)=>testes.push([n,f]);
 
 const gravar=(p,l)=>p.evaluate(async l=>{await gravar(l.map(([id,data,campos])=>({id,data,campos:{IDU:id,Jogador:'Teste '+id,...campos}})));await mostrar()},l);
+const aba=(p,nome)=>p.getByRole('tab',{name:nome}).click();
 const atributos=v=>({Pas:v,'Téc':'10',Des:'10',Mar:'10',Vel:'10',Cab:'10'});
 async function importar(p,fs_,datas){
   await p.goto(p.url().split('#')[0]+'#dados');
@@ -81,12 +82,12 @@ teste('ficheiro só com estatísticas não esconde a evolução',async p=>{
   await gravar(p,[['1','2035-02-12',atributos('10')],['1','2035-03-12',atributos('12')],['1','2035-04-12',{Jogos:'20',Mins:'1800'}]]);
   const r=await p.evaluate(()=>{location.hash='#plantel';destaques();return[evolucao('1').sobe,document.getElementById('destaques').textContent]});
   assert.equal(r[0],2);assert.match(r[1],/Teste 1/);assert.match(r[1],/12\/03\/2035/);
-  await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil h2:text("Mapa de calor")');
+  await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Evolução');await p.waitForSelector('#vPerfil h2:text("Mapa de calor")');
   assert.match(await p.textContent('#vPerfil'),/10 → 12/);
 });
 teste('promoção não muda a equipa das épocas passadas; correcção na mesma data substitui',async p=>{
   await gravar(p,[['1','2035-02-12',{Jogos:'5',Mins:'300',Idade:'18'}]]);
-  const escolher=async g=>{await p.evaluate(()=>{location.hash='#j/1'});const s=p.locator('#vPerfil select').filter({hasText:'Automático'});
+  const escolher=async g=>{await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Informação');if(!await p.locator('.origem-dados[open]').count())await p.getByText('Dados e origem').click();const s=p.locator('#vPerfil select').filter({hasText:'Automático'});
     await s.selectOption(g);await p.waitForFunction(g=>notas.get('1')?.grupo===g,g)};
   await escolher('U-23');await escolher('U-19');
   await gravar(p,[['1','2035-08-12',{Jogos:'1',Mins:'90',Idade:'19'}]]);await escolher('Equipa A');
@@ -296,6 +297,33 @@ teste('atributos: campo sem os de baliza, guarda-redes sem os de campo',async p=
 teste('funções do perfil não se ordenam por nome',async p=>{
   await gravar(p,[est('1',{})]);await comPrints(p,[print('1',{capAtual:3,funcoes:[['Ala',3],['Zé',2]]})]);await p.evaluate(()=>{location.hash='#j/1'});
   assert.deepEqual(await p.locator('#vPerfil section',{has:p.getByRole('heading',{name:'Funções',exact:true})}).locator('.ordenar button').allTextContents(),['Original','Estrelas']);
+});
+teste('perfil: separadores guardam tudo, um aberto de cada vez, e a nota grava ao mudar',async p=>{
+  await gravar(p,[['1','2035-02-12',{...atributos('10'),'Posição':'M (C)','Valor Estimado':'37M € - 41M €','Salário':'105m € p/s',Expira:'30/06/2038'}],['2','2035-02-12',{'Posição':'GR'}]]);
+  await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('.cabeca');
+  const t=await p.textContent('.cabeca');for(const x of ['37–41 M€','105 mil €','30 jun. 2038','Salário semanal'])assert.ok(t.includes(x),x);
+  await p.click('.kpi:has-text("Valor estimado")');assert.match(await p.textContent('#balao'),/37M € - 41M €/);
+  await p.fill('#nota','olá');
+  for(const n of ['Atributos','Desempenho','Evolução','Carreira','Informação','Visão geral']){await aba(p,n);assert.equal(await p.locator('.aba:visible').count(),1);assert.ok((await p.locator('.aba:visible').innerText()).length>20,n)}
+  await p.waitForFunction(()=>notas.get('1')?.texto==='olá');
+  await aba(p,'Atributos');await p.evaluate(()=>mostrar());await p.evaluate(()=>scrollTo(0,9999));assert.equal(await p.getAttribute('[role=tab][aria-selected=true]','id'),'sep1');
+  await p.keyboard.press('Tab');await p.evaluate(()=>{location.hash='#j/2'});await p.waitForFunction(()=>/Teste 2/.test(document.querySelector('.cabeca').textContent));
+  assert.equal(await p.getAttribute('[role=tab][aria-selected=true]','id'),'sep0');assert.equal(await p.evaluate(()=>scrollY),0);
+  assert.deepEqual(await p.evaluate(()=>['900m € - 1.4M €','6.5m € p/s','37M € - 41M €','1.2mM €','-','',undefined].map(valorCurto)),['0,9–1,4 M€','6,5 mil €','37–41 M€','1,2 mil M€','-','','']);
+});
+teste('perfil: voltar regressa ao ecrã de origem, mesmo passando por outros jogadores',async p=>{
+  await gravar(p,[['1','2035-02-12',{}],['2','2035-02-12',{}]]);
+  await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('#vEst section');
+  for(const i of ['1','2']){await p.evaluate(i=>{location.hash='#j/'+i},i);await p.waitForFunction(i=>document.querySelector('.cabeca h2')?.textContent==='Teste '+i,i)}
+  assert.equal(await p.textContent('.voltar'),'Estatísticas');await p.click('.voltar');await p.waitForFunction(()=>location.hash==='#estatisticas');
+  const raizP=p.url().split('#')[0];await p.goto('about:blank');await p.goto(raizP+'#j/1');await p.waitForSelector('.voltar');await p.click('.voltar');await p.waitForSelector('.cartao');
+});
+teste('atributos: comportamentos do guarda-redes ficam neutros; importância e cor não se confundem',async p=>{
+  const g=(a)=>({'Posição':'GR',Aer:'12',Cmd:'12',Com:'12',Lan:'12',Pont:'12',Ref:'12',Soc:'12','1x1':'12','Jg Mãos':'12',...a});
+  await gravar(p,[['1','2035-02-12',g({Exc:'18',Ref:'18'})],['2','2035-02-12',g({Exc:'5'})]]);
+  await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Atributos');
+  const l=n=>p.locator('.atributos li',{hasText:n}).evaluate(e=>[e.className,e.querySelector('b').className,!!e.querySelector('.selo')]);
+  assert.deepEqual(await l('Excentricidade'),['','',false]);assert.deepEqual(await l('Reflexos'),['chave','e6',true]);
 });
 teste('menu inicial: só nome, versão e entrada; triângulo com o número de alertas',async p=>{
   const raizP=p.url().split('#')[0];await p.goto(raizP+'#inicio');assert.ok(await p.isVisible('#vInicio'));assert.ok(await p.isHidden('nav'));assert.match(await p.textContent('#save'),/Começar/);
