@@ -138,6 +138,12 @@ teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
   assert.match(await p.textContent('#vDados'),/versão 99.0/);
   assert.deepEqual(await p.evaluate(()=>caches.keys()),['fmhub-99.0']);
 });
+teste('duas janelas abertas: o botão Actualizar funciona nas duas',async(p,_,ctx,trocar)=>{
+  await p.waitForFunction(()=>navigator.serviceWorker.controller);const q=await ctx.newPage();await q.goto(p.url());await q.waitForFunction(()=>navigator.serviceWorker.controller);
+  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'"),'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
+  await p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()));
+  for(const x of [p,q]){await x.waitForSelector('#versaoNova:not([hidden])');await Promise.all([x.waitForEvent('load'),x.click('#versaoNova button')]);assert.match(await x.textContent('#vDados'),/versão 99.0/);assert.ok(await x.isHidden('#versaoNova'))}
+});
 teste('todos os ecrãs abrem sem erros, com e sem dados',async p=>{
   const ver=async()=>{for(const h of ['#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#alertas','#procurar','#dados','#j/1'])await p.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,60))},h)};
   await ver();await gravar(p,[['1','2035-02-12',{...atributos('10'),Jogos:'9',Mins:'800','Posição':'D (C)','Salário':'10m €',Expira:'30/06/2036'}],['1','2035-03-12',atributos('11')]]);await ver();
@@ -293,7 +299,7 @@ teste('funções do perfil não se ordenam por nome',async p=>{
 });
 teste('menu inicial: só nome, versão e entrada; triângulo com o número de alertas',async p=>{
   const raizP=p.url().split('#')[0];await p.goto(raizP+'#inicio');assert.ok(await p.isVisible('#vInicio'));assert.ok(await p.isHidden('nav'));assert.match(await p.textContent('#save'),/Começar/);
-  assert.match(await p.textContent('#versaoInicio'),/^Versão \d+\.\d+$/);await p.click('.idioma');assert.match(await p.textContent('#balao'),/português/);
+  assert.match(await p.textContent('#versaoInicio'),/^Versão [\d.]+$/);await p.click('.idioma');assert.match(await p.textContent('#balao'),/português/);
   await gravar(p,gente);await p.reload();await p.waitForFunction(()=>/Continuar.*Meu/.test(document.getElementById('save').textContent));await p.click('#save');await p.waitForSelector('nav');assert.ok(await p.isHidden('#vInicio'));
   assert.equal(await p.textContent('#navAlertas b'),String(await p.evaluate(()=>alertas().length)));await p.click('#navAlertas');await p.waitForSelector('#vAlertas .alerta');
   await p.click('h1 a');await p.waitForSelector('#vInicio');

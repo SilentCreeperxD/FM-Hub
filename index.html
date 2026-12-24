@@ -346,7 +346,7 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 <p id="msg" role="status"></p>
 </section>
 
-<p id="titulo"></p><small>FM HUB, versão 10.4</small>
+<p id="titulo"></p><small>FM HUB, versão 10.4.1</small>
 
 <section><h2>Histórico de importações</h2><ul id="historico"></ul></section>
 
@@ -2552,16 +2552,21 @@ $('copia').onchange=async()=>{
 
 /* ---------- App instalada: abre sem internet e avisa quando há versão nova ---------- */
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
-  let pedi=false;
+  const sw=navigator.serviceWorker;let tinha=!!sw.controller; // na primeira visita não há nada para actualizar
   const oferecer=r=>{
-    if(!r.waiting||!navigator.serviceWorker.controller)return;
-    $('versaoNova').hidden=false;
-    $('versaoNova').lastChild.onclick=()=>{pedi=true;(r.waiting||r.active).postMessage('actualizar')};
+    if(!tinha)return;
+    const b=$('versaoNova').lastChild;$('versaoNova').hidden=false;
+    // recarrega sempre, mesmo que outra janela já tenha activado a versão nova
+    b.onclick=()=>{
+      b.disabled=true;b.textContent='A actualizar…';
+      if(!r?.waiting)return location.reload();
+      sw.addEventListener('controllerchange',()=>location.reload());
+      r.waiting.postMessage('actualizar');setTimeout(()=>location.reload(),3000);
+    };
   };
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(pedi)location.reload()});
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
-    oferecer(r);
-    r.addEventListener('updatefound',()=>{const n=r.installing;n?.addEventListener('statechange',()=>n.state==='installed'&&oferecer(r))});
+  sw.addEventListener('controllerchange',()=>{if(tinha)oferecer();tinha=true});
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    if(r.waiting)oferecer(r);
     document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&r.update().catch(()=>{}));
   }).catch(()=>{});
 }
