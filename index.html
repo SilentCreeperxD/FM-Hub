@@ -247,6 +247,8 @@ button.kpi small:first-child::after{content:"";display:inline-block;width:4px;he
 /* Atributos: barra lateral = importância, cor do número = nível, lugar = comparação na equipa */
 .funcao{display:block;background:var(--claro);border:1px solid #35c2a844;border-radius:var(--r-cartao);padding:9px 12px;font-size:12px;color:var(--suave);margin-bottom:12px}
 .funcao b,.funcao select{display:block;color:var(--teal);font-size:15px;font-weight:650}.funcao select{width:calc(100% + 24px);margin:-24px -12px -9px;padding:24px 34px 4px 12px;min-height:58px;border:0;appearance:none;background:none}.funcao:is(label){position:relative}.funcao:is(label)::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}.funcao option{background:var(--painel);color:var(--texto)}
+.mostrar{display:flex;flex-wrap:wrap;gap:0 18px;margin:0 0 4px}.mostrar button{display:flex;align-items:center;gap:9px;width:auto;padding:0;background:none;color:var(--suave);font-size:13px;font-weight:550}.mostrar button::before{content:"";width:34px;height:20px;border-radius:999px;background:radial-gradient(circle,var(--suave) 6.5px,transparent 7px) -7px 50%/100% 100% no-repeat var(--fundo);border:1px solid var(--suave);transition:background-color var(--tempo)}.mostrar button[aria-checked=true]{color:var(--texto)}.mostrar button[aria-checked=true]::before{background:radial-gradient(circle,#fff 6.5px,transparent 7px) 7px 50%/100% 100% no-repeat var(--botao);border-color:var(--teal)}
+.sem-setas .atributos li{grid-template-columns:minmax(0,1fr) 38px 24px}.sem-lugares .atributos li{grid-template-columns:minmax(0,1fr) 36px 38px}.sem-setas.sem-lugares .atributos li{grid-template-columns:minmax(0,1fr) 38px}.sem-setas :is(.atributos li>:nth-child(2),.nota-setas),.sem-lugares :is(.atributos li>:nth-child(4),.nota-lugares){display:none}
 .importancia{display:flex;gap:16px;font-size:12px;color:var(--suave);margin:4px 0}.importancia span::before{content:"";display:inline-block;width:3px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px;background:var(--teal)}.importancia .desejavel::before{background:repeating-linear-gradient(var(--desejavel) 0 4px,transparent 4px 6px)}
 .grupo{margin-top:6px}.grupo summary{display:flex;gap:8px;min-height:44px;list-style:none;border-radius:8px}.grupo summary::-webkit-details-marker{display:none}
 .grupo h3{margin:0;font-size:14px;font-weight:650;letter-spacing:-.01em}.grupo summary small{flex:1}
@@ -632,6 +634,14 @@ const setaAtributo=(x,neutro)=>{
   e.dataset.dica=texto+' entre as datas escolhidas em Evolução';return e;
 };
 
+// O que se mostra ao lado dos atributos. Preferência deste aparelho: fora da base de dados e da cópia
+const escondidos=new Set();try{for(const k of['setas','lugares'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
+const interruptor=(k,texto,caixa)=>{
+  const aplicar=()=>{const on=!escondidos.has(k);caixa.classList.toggle('sem-'+k,!on);b.ariaChecked=String(on)};
+  const b=el('button',{type:'button',role:'switch',textContent:texto,onclick:()=>{escondidos[escondidos.has(k)?'delete':'add'](k);try{localStorage.setItem('fmhub.'+k,escondidos.has(k)?'0':'1')}catch{}aplicar()}});
+  aplicar();return b;
+};
+
 function destaques(){
   const ha31=j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31;
   let l=[...jogadores.values()].filter(ha31).map(j=>({j,e:evolucao(j.id)})).filter(x=>x.e);
@@ -901,11 +911,14 @@ function perfil(j){
       const sel=el('select',{},...minhas.map(k=>new Option(listaDe(k)[0],k,k===posA,k===posA)));
       sel.onchange=()=>{posA=sel.value;pintarAtributos(ultimaD)};funcao=el('label',{className:'funcao'},'Destacar para',sel);
     }else funcao=minhas.length&&el('div',{className:'funcao'},'Destacar para',el('b',{textContent:listaDe(posA)[0]}));
+    const temSetas=uls.some(u=>u.querySelector('.mudanca')),temLugares=uls.some(u=>u.querySelector('.selo'));
     atributos.replaceChildren(el('section',{className:'painel-atributos'},el('h2',{textContent:'Atributos'}),funcao,
       barraOrdem(uls,[['Valor',1,true],['Nome',0],...minhas.length?[['Importância',2,true]]:[]]),
+      (temSetas||temLugares)&&el('div',{className:'mostrar',role:'group',ariaLabel:'Mostrar nos atributos'},temSetas&&interruptor('setas','Evolução',atributos),temLugares&&interruptor('lugares','Lugar na equipa',atributos)),
       minhas.length&&el('div',{className:'importancia'},el('span',{textContent:'Essencial'}),el('span',{className:'desejavel',textContent:'Desejável'})),
       el('div',{className:'grupos'},...blocos),
-      el('small',{className:'pe-grupo',textContent:`1.º, 2.º e 3.º: lugar dentro de ${eq.g}.`+(Object.keys(d).length?' Setas: mudança entre as datas escolhidas em Evolução; a direito para cima ou para baixo são 3 pontos ou mais.':'')}),
+      temLugares&&el('small',{className:'pe-grupo nota-lugares',textContent:`1.º, 2.º e 3.º: lugar dentro de ${eq.g}.`}),
+      temSetas&&el('small',{className:'pe-grupo nota-setas',textContent:'Setas: mudança entre as datas escolhidas em Evolução; a direito para cima ou para baixo são 3 pontos ou mais.'}),
       escala()));
   };
 

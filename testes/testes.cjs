@@ -334,6 +334,12 @@ teste('atributos: seta à esquerda do valor, lugar à direita; 3 pontos ou mais 
   const r=await p.evaluate(ks=>ks.map(k=>{const li=[...document.querySelectorAll('.atributos li')].find(x=>x.firstChild.textContent===nomes[k]),s=li.children[1];return[s.ariaLabel,s.querySelector('path')?.getAttribute('transform').match(/\d+/)[0],s.style.getPropertyValue('--seta'),li.children[2].tagName]}),[a,b,c,d,e]);
   assert.deepEqual(r,[['+3','0','var(--sobe)','B'],['+2','40','var(--sobe)','B'],['−2','125','var(--desce)','B'],['−3','180','var(--cai)','B'],[null,undefined,'','B']]);
   assert.equal(await p.locator('.atributos li>.selo:last-child').count()>0,true);
+  // setas e lugares são opcionais, um de cada vez, e a escolha fica lembrada fora da cópia
+  const ve=()=>p.evaluate(()=>['.mudanca','.selo'].map(s=>document.querySelector('.atributos '+s).offsetWidth>0));assert.deepEqual(await ve(),[true,true]);
+  await p.getByRole('switch',{name:'Evolução'}).click();assert.deepEqual(await ve(),[false,true]);
+  await p.getByRole('switch',{name:'Lugar na equipa'}).click();assert.deepEqual(await ve(),[false,false]);
+  await p.reload();await aba(p,'Atributos');assert.deepEqual(await ve(),[false,false]);
+  await p.getByRole('switch',{name:'Evolução'}).click();assert.deepEqual(await ve(),[true,false]);assert.doesNotMatch(String(await copia(p)),/fmhub/);
 });
 teste('comparar: idade, valor, minutos e comportamentos não têm vencedor; a diferença é para o primeiro',async p=>{
   const g=(a)=>({'Posição':'GR',Idade:'20',Mins:'900',Jogos:'10','Cl Med':'7.00',Exc:'5',Ref:'16',Cmd:'13','Valor Estimado':'1M €',...a});
