@@ -325,6 +325,16 @@ teste('atributos: comportamentos do guarda-redes ficam neutros; importância e c
   const l=n=>p.locator('.atributos li',{hasText:n}).evaluate(e=>[e.className,e.querySelector('b').className,!!e.querySelector('.selo')]);
   assert.deepEqual(await l('Excentricidade'),['','',false]);assert.deepEqual(await l('Reflexos'),['chave','e6',true]);
 });
+teste('atributos: seta à esquerda do valor, lugar à direita; 3 pontos ou mais aponta a direito; cartões sem índice',async p=>{
+  const l0=await p.evaluate(()=>grupos.flatMap(x=>x[1]).map(x=>x[0]));
+  const [a,b,c,d,e]=l0,v=(...n)=>({'Posição':'M (C)',...Object.fromEntries(l0.map(k=>[k,'10'])),[a]:n[0],[b]:n[1],[c]:n[2],[d]:n[3],[e]:'10'});
+  await gravar(p,[['1','2034-02-12',v('10','10','10','10')],['1','2035-02-12',v('13','12','8','7')],['2','2035-02-12',v('5','5','5','5')]]);
+  assert.equal(await p.locator('.cartao .indice').count(),0);
+  await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Atributos');
+  const r=await p.evaluate(ks=>ks.map(k=>{const li=[...document.querySelectorAll('.atributos li')].find(x=>x.firstChild.textContent===nomes[k]),s=li.children[1];return[s.ariaLabel,s.querySelector('path')?.getAttribute('transform').match(/\d+/)[0],s.style.getPropertyValue('--seta'),li.children[2].tagName]}),[a,b,c,d,e]);
+  assert.deepEqual(r,[['+3','0','var(--sobe)','B'],['+2','40','var(--sobe)','B'],['−2','125','var(--desce)','B'],['−3','180','var(--cai)','B'],[null,undefined,'','B']]);
+  assert.equal(await p.locator('.atributos li>.selo:last-child').count()>0,true);
+});
 teste('comparar: idade, valor, minutos e comportamentos não têm vencedor; a diferença é para o primeiro',async p=>{
   const g=(a)=>({'Posição':'GR',Idade:'20',Mins:'900',Jogos:'10','Cl Med':'7.00',Exc:'5',Ref:'16',Cmd:'13','Valor Estimado':'1M €',...a});
   await gravar(p,[['1','2035-02-12',g({})],['2','2035-02-12',g({Idade:'30',Mins:'1800','Cl Med':'7.50',Exc:'9',Ref:'12',Cmd:'15','Valor Estimado':'9M €'})],['3','2035-02-12',g({Ref:'16'})],['4','2035-02-12',g({Ref:''})]]);
