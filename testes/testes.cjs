@@ -2,11 +2,11 @@
 // Com um index.html antigo como argumento, testa também a passagem da cópia dessa versão para a actual.
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert');
 const raiz=path.join(__dirname,'..'),antigo=process.argv[2];
-let troca={}; // ficheiros servidos em vez dos verdadeiros
+const trocas={}; // por teste: ficheiros servidos em vez dos verdadeiros
 const tipos={html:'text/html',js:'text/javascript',webmanifest:'application/manifest+json',png:'image/png'};
 const servidor=http.createServer((q,r)=>{
-  let n=q.url.split('?')[0].replace(/^\/hub\//,'')||'index.html';
-  try{const b=troca[n]??fs.readFileSync(path.join(raiz,n));r.setHeader('content-type',tipos[n.split('.').pop()]);r.end(b)}
+  const[,t,...resto]=q.url.split('?')[0].split('/'),n=resto.join('/')||'index.html';
+  try{const b=trocas[t]?.[n]??fs.readFileSync(path.join(raiz,n));r.setHeader('content-type',tipos[n.split('.').pop()]);r.end(b)}
   catch{r.statusCode=404;r.end()}
 });
 const html=(cab,...linhas)=>Buffer.from('<table>'+[cab,...linhas].map(l=>'<tr>'+l.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</table>');
@@ -113,45 +113,102 @@ teste('lembrete de cópia: aparece, só sai depois de confirmar, cópia vai e vo
   assert.deepEqual(JSON.parse(await copia(q)),JSON.parse(b));
   await gravar(q,[['2','2035-02-12',{}]]);assert.match(await q.textContent('#lembrete'),/1 alteração desde/);
 });
-if(antigo)teste('cópia da versão antiga passa sem perdas',async(p,novo)=>{
-  troca={'index.html':fs.readFileSync(antigo)};const v=await novo();
+if(antigo)teste('cópia da versão antiga passa sem perdas',async(p,novo,_,trocar)=>{
+  trocar({'index.html':fs.readFileSync(antigo)});const v=await novo();
   await v.evaluate(async()=>{
     const foto='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
     await gravar(Array.from({length:71},(_,i)=>({id:'p'+i,data:'2035-02-12',campos:{IDU:'p'+i,Jogador:'Teste '+i,Pas:'10',Jogos:'3',Mins:'270'}})),
       [{id:'p1',dados:foto,quando:1}],[{id:'p1',texto:'nota',grupo:'U-23',quando:1}],
       [{id:'t',tipo:'trofeu',epoca:'2033/34',nome:'Taça',lugar:null,notas:'',quando:1},{id:'m',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'Teste 1',clube:'Y',valor:'5M €',quando:1},{id:'f',tipo:'financas',data:'2035-02-12',saldo:5,quando:1}],
       [{id:'p1',data:'2035-02-12',quando:1,capAtual:4,posicoes:{'D-C':5},funcoes:[],dados:{},stats:[]}]);await mostrar()});
-  const b=await copia(v);troca={};
+  const b=await copia(v);trocar({});
   await repor(p,b);assert.deepEqual(JSON.parse(await copia(p)),JSON.parse(b));
   assert.equal(await p.evaluate(()=>equipaDe(jogadores.get('p1')).g),'U-23');
 });
-teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx)=>{
+teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
   await gravar(p,[['1','2035-02-12',atributos('10')]]);
   await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>navigator.serviceWorker.controller);
   await ctx.setOffline(true);await p.reload();await p.waitForSelector('.cartao');await ctx.setOffline(false);
-  troca={'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'"),
-    'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')};
+  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'"),
+    'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
   await p.reload();await p.waitForSelector('#versaoNova:not([hidden])');
   await Promise.all([p.waitForEvent('load'),p.click('#versaoNova button')]);await p.waitForSelector('.cartao');
   assert.match(await p.textContent('#vDados'),/versão 99.0/);
   assert.deepEqual(await p.evaluate(()=>caches.keys()),['fmhub-99.0']);
 });
 teste('todos os ecrãs abrem sem erros, com e sem dados',async p=>{
-  const ver=async()=>{for(const h of ['#plantel','#comparar','#clube','#financas','#estatisticas','#dados','#j/1'])await p.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,60))},h)};
+  const ver=async()=>{for(const h of ['#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#dados','#j/1'])await p.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,60))},h)};
   await ver();await gravar(p,[['1','2035-02-12',{...atributos('10'),Jogos:'9',Mins:'800','Posição':'D (C)','Salário':'10m €',Expira:'30/06/2036'}],['1','2035-03-12',atributos('11')]]);await ver();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
 
+// ---- Onze: guarda-redes 1, defesas 2-5, médios 6-9, avançados 10-11, reservas 12-13 e jovem 14
+const pos4231=['GR-C','D-E','D-C','D-C','D-D','MD-C','M-C','MO-E','MO-C','MO-D','PL-C'];
+const listadas=['GR','D (E)','D (C)','D (C)','D (D)','MD','M (C)','MO (E)','MO (C)','MO (D)','PL (C)'];
+const plantel=[...listadas.map((x,i)=>[String(i+1),'2035-02-12',{Jogador:`J${i+1}. Nome${i+1}-${i+1}`,'Posição':x,Idade:'28',Mins:'2000','Cl Med':'7.00',Jogos:'20'}]),
+  ['12','2035-02-12',{'Posição':'D (EC)',Idade:'27'}],['13','2035-02-12',{'Posição':'GR',Idade:'30'}],['14','2035-02-12',{'Posição':'PL (C)',Idade:'18'}],
+  ['16','2035-02-12',{'Posição':'PL (C)',Idade:'27',Mins:'100'}],
+  ['15','2035-02-12',{'Posição':'PL (C)',Idade:'26',Inf:'Emp',Mins:'2500'}]];
+const comTactica=(p,extra={})=>p.evaluate(async([pos,extra])=>{await gravar([],[],[],[{id:'t',tipo:'tactica',nome:'T',principal:true,quando:1,onze:pos.map((pos,i)=>({pos,...extra[i]}))}]);location.hash='#onze';await mostrar()},[pos4231,extra]);
+const onze=p=>p.evaluate(()=>{const o=onzeDe(tacticas[0]);return Object.fromEntries(Object.entries(o).map(([k,l])=>[k,l.map(a=>a&&a.j.id)]))});
+teste('onze: ninguém repetido, cada lugar com motivo, emprestados de fora',async p=>{
+  await gravar(p,plantel);await comTactica(p);const o=await onze(p);
+  assert.equal(new Set(o.titular).size,11);assert.ok(!o.titular.includes(null));assert.ok(!o.titular.includes('15')&&!o.suplente.includes('15'));
+  assert.equal(o.suplente[0],'13');assert.equal(o.jovem[10],'14');
+  assert.ok(await p.evaluate(()=>onzeDe(tacticas[0]).titular.every(a=>a.por.length&&/desconhecido/.test(a.por[0]))));
+});
+teste('onze: escolhe para o conjunto, não lugar a lugar',async p=>{
+  // A é melhor nos dois lugares, mas B só joga a ponta de lança
+  await p.evaluate(async()=>{
+    const pr=(id,posicoes,capAtual)=>({id,data:'2035-02-12',quando:1,capAtual,posicoes,dados:{},funcoes:[],stats:[]});
+    await gravar(['a','b'].map(id=>({id,data:'2035-02-12',campos:{Jogador:id,Idade:'28'}})),[],[],[],[pr('a',{'PL-C':5,'MO-C':5},5),pr('b',{'PL-C':5},3)])});
+  await comTactica(p);const o=await onze(p);assert.equal(o.titular[8],'a');assert.equal(o.titular[10],'b');
+});
+teste('onze: trocar no ecrã fica guardado, não duplica e sobrevive a reabrir e à cópia',async(p,novo)=>{
+  await gravar(p,plantel);await comTactica(p,{1:{titular:'2'},2:{titular:'3'}});
+  await p.locator('.peca').nth(1).click();
+  await p.locator('.cand',{hasText:'Teste 12'}).getByRole('button',{name:'Escolher'}).click();await p.waitForSelector('dialog',{state:'detached'});
+  let o=await onze(p);assert.equal(o.titular[1],'12');assert.equal(new Set(o.titular).size,11);
+  await p.reload();await p.waitForSelector('.peca.tua');o=await onze(p);assert.equal(o.titular[1],'12');
+  const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.deepEqual(await onze(q),o);
+});
+teste('onze: trocar dois titulares troca-os entre si; escolha manual sai das outras camadas',async p=>{
+  await gravar(p,plantel);await comTactica(p,{2:{titular:'3'},3:{titular:'4'},4:{suplente:'12'}});
+  await p.locator('.peca').nth(2).click();await p.locator('.cand',{hasText:'Nome4-4'}).getByRole('button',{name:'Escolher'}).click();await p.waitForSelector('dialog',{state:'detached'});
+  let o=await onze(p);assert.deepEqual(o.titular.slice(2,4),['4','3']);assert.equal(o.suplente[4],'12');assert.ok(!o.titular.includes('12'));
+});
+teste('onze: não propõe trocar um titular sem print por outro só por ter print',async p=>{
+  await gravar(p,plantel);await p.evaluate(()=>gravar([],[],[],[],[{id:'13',data:'2035-02-12',quando:1,capAtual:3,posicoes:{'GR-C':5},dados:{},funcoes:[],stats:[]}]));
+  await comTactica(p,{0:{titular:'1'}});const t=await p.locator('section',{hasText:'A app mudaria'}).textContent();
+  assert.doesNotMatch(t,/Teste 13/);assert.match(t,/falta de print: .*Nome1/);
+});
+teste('táctica criada e editada no ecrã; principal é só uma',async p=>{
+  await gravar(p,plantel);await p.evaluate(()=>{location.hash='#onze'});
+  for(const n of ['Um','Dois']){await p.getByRole('button',{name:'Nova táctica'}).click();await p.getByRole('textbox',{name:'Nome',exact:true}).fill(n);await p.getByLabel('Táctica principal').check();
+    await p.getByLabel('Papel 11').fill('Avançado Centro');await p.getByRole('button',{name:'Guardar',exact:true}).last().click();await p.waitForSelector('.peca')}
+  const r=await p.evaluate(()=>tacticas.map(t=>[t.nome,t.principal,t.onze[10].papel]));
+  assert.deepEqual(r,[['Dois',true,'Avançado Centro'],['Um',false,'Avançado Centro']]);
+});
+teste('ficheiro com nomes: liga só quando há um único jogador; o resto é avisado',async p=>{
+  await gravar(p,[['1','2035-02-12',{Jogador:'R. Silva-SUB-7'}],['2','2035-02-12',{Jogador:'A. Costa'}],['3','2035-02-12',{Jogador:'B. Costa'}]]);
+  const pr=nome=>({nome,data:'2035-02-12',quando:1,posicoes:{},dados:{},funcoes:[],stats:[]});
+  const t=await repor(p,Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],prints:['Silva-SUB-7','Costa','Outro'].map(pr),
+    historia:[{id:'t',tipo:'tactica',nome:'T',onze:pos4231.map((pos,i)=>({pos,...i?{}:{nomeTitular:'Silva-SUB-7'}}))}]})));
+  assert.match(t,/ficam de fora: Costa, Outro/);assert.match(await p.textContent('#msgCopia'),/não encontrei no plantel: Costa, Outro/);
+  assert.deepEqual(await p.evaluate(()=>[[...prints.keys()],tacticas[0].onze[0].titular]),[['1'],'1']);
+});
+
 (async()=>{
-  await new Promise(r=>servidor.listen(0,r));const url=`http://localhost:${servidor.address().port}/hub/`;
-  const b=await chromium.launch();let maus=0;
-  for(const[n,f]of testes){
-    troca={};const abertos=[],erros=[];
+  await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
+  const b=await chromium.launch();let maus=0,seguinte=0;
+  const correr=async([n,f],i)=>{
+    const abertos=[],erros=[],trocar=x=>{trocas['t'+i]=x};
     const novo=async()=>{const c=await b.newContext({viewport:{width:390,height:840},acceptDownloads:true}),p=await c.newPage();abertos.push(c);
-      p.setDefaultTimeout(8000);p.on('pageerror',e=>erros.push(e.message));await p.goto(url);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return p};
-    try{const p=await novo();await f(p,novo,p.context());assert.deepEqual(erros.filter(e=>!/could not be cloned|valid key/.test(e)),[]);console.log('ok   ',n)}
+      p.setDefaultTimeout(8000);p.on('pageerror',e=>erros.push(e.message));await p.goto(`${base}t${i}/`);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return p};
+    try{const p=await novo();await f(p,novo,p.context(),trocar);assert.deepEqual(erros.filter(e=>!/could not be cloned|valid key/.test(e)),[]);console.log('ok   ',n)}
     catch(e){maus++;console.log('FALHA',n,'\n     ',e.message)}
     for(const c of abertos)await c.close();
-  }
+  };
+  await Promise.all(Array.from({length:4},async()=>{while(seguinte<testes.length){const i=seguinte++;await correr(testes[i],i)}}));
   await b.close();servidor.close();console.log(maus?`${maus} falharam`:`${testes.length} testes certos`);process.exitCode=maus?1:0;
 })();
