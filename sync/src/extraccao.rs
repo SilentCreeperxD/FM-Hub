@@ -7,7 +7,7 @@ use crate::contratos::{Contrato, Linha};
 use crate::financas::{self, Financas};
 use crate::identidade::{self, Identidade, Motivo};
 use crate::leitura::Save;
-use crate::percurso::{self, Escrita, Estatisticas, Historico};
+use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
 use crate::transferencias::{self, Tipo};
 use crate::{erro, Erro, Resultado};
@@ -141,6 +141,20 @@ pub struct Jogador {
     pub provisorio: Provisorio,
 }
 
+/// Quem já jogou pelo clube e saiu. Só há os que o jogo ainda guarda: dos retirados pode não ficar registo.
+#[derive(Debug, Serialize)]
+pub struct Antigo {
+    pub idu: String,
+    pub nome: String,
+    pub nascimento: Option<String>,
+    pub nacionalidade: Option<&'static str>,
+    pub posicao: String,
+    /// Onde está agora.
+    pub clube: Option<String>,
+    /// Todos os jogos oficiais pelo clube, da época mais recente para a mais antiga.
+    pub oficiais: Vec<EpocaNoClube>,
+}
+
 /// Uma entrada ou saída, escrita como no histórico de transferências do jogo.
 #[derive(Debug, Clone, Serialize)]
 pub struct Transferencia {
@@ -261,6 +275,8 @@ pub struct Extraccao {
     /// IDs pedidos que não foram encontrados com identidade provada.
     pub em_falta: Vec<String>,
     pub jogadores: Vec<Jogador>,
+    /// Do que tem mais jogos para o que tem menos.
+    pub antigos: Vec<Antigo>,
     pub transferencias: Vec<Transferencia>,
     pub financas: Option<FinancasEmEuros>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -336,6 +352,11 @@ struct Contexto<'a> {
 }
 
 impl Contexto<'_> {
+    /// A equipa é do clube da carreira.
+    fn nossa(&self, equipa: u32) -> bool {
+        self.clube.is_some() && self.clubes.and_then(|c| c.team(equipa)).map(|c| c.0.uid) == self.clube
+    }
+
     fn nome_da_equipa(&self, equipa: u32) -> Option<String> {
         self.clubes?.team(equipa).and_then(|c| c.0.short_name.clone().or_else(|| c.0.name.clone()))
     }
@@ -350,8 +371,8 @@ fn numero(d: &[u8], p: &Player) -> Option<u32> {
     u32_at(d, p.db_offset - identidade::INICIO_DO_BLOCO)?.checked_add(1)
 }
 
-/// O historial guardado e, no fim, a época em curso.
-fn historico(p: &Player, fim: usize, epoca: Option<&Epoca>, x: &Contexto) -> Option<Historico> {
+/// As linhas do historial guardado e, no fim, as da época em curso.
+fn passadas(p: &Player, fim: usize, epoca: Option<&Epoca>, x: &Contexto) -> Option<Vec<Passada>> {
     let mut l = match estatisticas::lista_da_pessoa(x.db, (x.nomes)(p.db_offset, fim)?) {
         Some(n) => x.historial.as_ref()?.lista(n)?,
         None => vec![],
@@ -367,8 +388,12 @@ fn historico(p: &Player, fim: usize, epoca: Option<&Epoca>, x: &Contexto) -> Opt
         }
         l.extend(provas.iter().map(|t| nova(equipa, *t, e.propria[*t].unwrap_or_default())));
     }
+    Some(l)
+}
+
+fn historico(l: &[Passada], x: &Contexto) -> Option<Historico> {
     let equipa = |e: u32| Some((x.nome_da_equipa(e)?, x.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro)));
-    Some(percurso::historico(&l, &Escrita { equipa: &equipa, euros_por_libra: x.euros_por_libra, primeiro_ano: x.primeiro_ano })).filter(|h| !h.epocas.is_empty())
+    Some(percurso::historico(l, &Escrita { equipa: &equipa, euros_por_libra: x.euros_por_libra, primeiro_ano: x.primeiro_ano })).filter(|h| !h.epocas.is_empty())
 }
 
 /// O registo do jogador vai do bloco até à identificação que o fecha: o que vem depois já é de outra pessoa.
@@ -381,6 +406,29 @@ fn fim_do_registo(d: &[u8], p: &Player, idu: u32) -> usize {
 fn tem_contrato_com(p: &Player, idu: u32, x: &Contexto) -> bool {
     let contratos = contratos::em_vigor(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.hoje);
     x.clube.is_some_and(|c| contratos::do_clube(&contratos, c, x.clubes).is_some())
+}
+
+/// Tem no historial guardado alguma linha pelo clube.
+fn jogou_no_clube(p: &Player, idu: u32, x: &Contexto) -> bool {
+    passadas(p, fim_do_registo(x.db, p, idu), None, x).is_some_and(|l| l.iter().any(|p| p.equipa.is_some_and(|e| x.nossa(e))))
+}
+
+/// Os jogos oficiais pelo clube de quem já lá não está. `None` se não chegou a jogar.
+fn antigo(p: &Player, idu: u32, x: &Contexto) -> Option<Antigo> {
+    let fim = fim_do_registo(x.db, p, idu);
+    let epoca = numero(x.db, p).and_then(|n| x.epocas.as_ref()?.get(&n));
+    let mut l = passadas(p, fim, epoca, x)?;
+    l.retain(|p| p.equipa.is_some_and(|e| x.nossa(e)));
+    let oficiais: Vec<_> = historico(&l, x)?.oficiais.into_iter().filter(|e| e.numeros.jogos > 0).collect();
+    (!oficiais.is_empty()).then_some(Antigo {
+        idu: idu.to_string(),
+        nome: nome_no_jogo(p, idu, x)?,
+        nascimento: p.date_of_birth.clone(),
+        nacionalidade: p.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?)),
+        posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
+        clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
+        oficiais,
+    })
 }
 
 /// Entradas e saídas do clube, da mais antiga para a mais recente.
@@ -461,7 +509,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
         atributos: ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect(),
         estatisticas: epoca.map(percurso::estatisticas),
-        historico: historico(p, fim, epoca, x),
+        historico: passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)),
         provisorio: Provisorio {
             entrada_clube: p.joined_club.clone(),
             inicio_contrato: nosso.map(|c| c.inicio.clone()),
@@ -597,10 +645,16 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
             }
         }
     }
-    (contexto.epocas, contexto.historial) = estatisticas::ler(s, &escolhidos.iter().filter_map(|x| numero(&db, x.0)).collect());
+    contexto.historial = estatisticas::historial(s);
+    let no_clube: BTreeSet<u32> = escolhidos.iter().filter(|(p, u)| clube_uid(p) == clube || tem_contrato_com(p, *u, &contexto)).map(|x| x.1).collect();
+    let sairam: Vec<(&Player, u32)> = todos.iter().zip(&ids).filter_map(|(p, i)| Some((p, i.ok()?))).filter(|(p, u)| !no_clube.contains(u) && jogou_no_clube(p, *u, &contexto)).collect();
+    contexto.epocas = estatisticas::epoca(s, &escolhidos.iter().chain(&sairam).filter_map(|x| numero(&db, x.0)).collect());
     contexto.primeiro_ano = contexto.historial.as_ref().and_then(Historial::primeiro_ano).unwrap_or(0);
     let mut jogadores: Vec<Jogador> = escolhidos.iter().map(|(p, u)| converter(p, *u, pedido.investigar, &contexto)).collect();
     jogadores.sort_by_key(|j| j.idu.parse::<u32>().unwrap_or(0));
+    let mut antigos: Vec<Antigo> = sairam.iter().filter_map(|(p, u)| antigo(p, *u, &contexto)).collect();
+    let jogos = |a: &Antigo| a.oficiais.iter().map(|e| e.numeros.jogos).sum::<u32>();
+    antigos.sort_by(|a, b| jogos(b).cmp(&jogos(a)).then_with(|| a.idu.cmp(&b.idu)));
     let ha: BTreeSet<&str> = jogadores.iter().map(|j| j.idu.as_str()).collect();
     let transferencias = transferencias(s, &todos, &ids, &contexto, &mut dg);
     let financas = clubes
@@ -630,6 +684,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         diagnostico: dg,
         em_falta,
         jogadores,
+        antigos,
         transferencias,
         financas,
         investigacao,

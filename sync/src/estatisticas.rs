@@ -293,10 +293,12 @@ pub fn lista_da_pessoa(d: &[u8], nomes: usize) -> Option<u32> {
     u32_at(d, nomes.checked_sub(21)?).filter(|n| *n != u32::MAX)
 }
 
-/// O que houver no save. Cada parte fica vazia se não tiver a forma conhecida.
-pub fn ler(s: &Save, quem: &BTreeSet<u32>) -> (Option<HashMap<u32, Epoca>>, Option<Historial>) {
-    let f = |n| s.interno(n).ok();
-    let epoca = f("player_stats.dat").and_then(|b| epocas(&b, quem));
-    let historial = f("player_stats_hist_ls.dat").zip(f("player_stats_hist_dt.cmt")).and_then(|(i, l)| Historial::novo(i, l));
-    (epoca, historial)
+/// O historial de todos. `None` se não tiver a forma conhecida.
+pub fn historial(s: &Save) -> Option<Historial> {
+    Historial::novo(s.interno("player_stats_hist_ls.dat").ok()?, s.interno("player_stats_hist_dt.cmt").ok()?)
+}
+
+/// A época em curso de quem interessa. `None` se não tiver a forma conhecida.
+pub fn epoca(s: &Save, quem: &BTreeSet<u32>) -> Option<HashMap<u32, Epoca>> {
+    epocas(&s.interno("player_stats.dat").ok()?, quem)
 }

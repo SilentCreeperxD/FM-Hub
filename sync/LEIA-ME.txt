@@ -3,7 +3,8 @@
 O que faz: lê o save mais recente do Football Manager 2024 e cria um ficheiro
 com o plantel inteiro do teu clube, as estatísticas da época, o historial de cada
 jogador, os prémios e cláusulas dos contratos, as transferências das duas
-últimas épocas e os últimos 60 meses das finanças, para o FM HUB.
+últimas épocas, os últimos 60 meses das finanças e os antigos jogadores do
+clube que o jogo ainda guarda, para o FM HUB.
 O save só é lido, nunca é alterado, e o programa não usa a internet.
 
 COMO SE USA

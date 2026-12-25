@@ -307,6 +307,22 @@ fn estatisticas_e_historial_como_no_jogo() {
 }
 
 #[test]
+fn quem_saiu_do_clube_leva_os_jogos_que_la_fez() {
+    let p = plantel();
+    // o primeiro jogou no outro clube e já lá não está
+    let e = correr("antigos", &p, Pedido { clube: Some("Outro Clube".into()), ..Default::default() }).unwrap();
+    let a = para_a_app(&e, None).unwrap();
+    let l: Vec<_> = a["historia"].as_array().unwrap().iter().filter(|x| x["tipo"] == "antigo").collect();
+    assert_eq!(l.len(), 1);
+    assert_eq!((&l[0]["id"], &l[0]["idJogador"], &l[0]["clube"]), (&format!("a|{}", p[0].id()).into(), &p[0].id().into(), &"Nosso Clube".into()));
+    let v: Vec<_> = l[0]["oficiais"].as_array().unwrap().iter().map(|c| (c["ano"].as_str().unwrap(), c["equipa"].as_str().unwrap(), c["jogos"].as_u64().unwrap(), c["golos"].as_u64().unwrap())).collect();
+    assert_eq!(v, [("2030", "Outro Clube", 8, 2), ("2027", "Outro Clube", 8, 5), ("2026", "Outro Clube", 8, 3)]);
+    assert!(a["registos"].as_array().unwrap().iter().all(|r| r["id"] != p[0].id().as_str()), "não faz parte do plantel");
+    // no clube dele não é antigo, e os outros nunca lá jogaram
+    assert!(correr("antigos-nosso", &p, do_clube()).unwrap().antigos.is_empty());
+}
+
+#[test]
 fn um_indice_que_nao_bate_certo_nao_da_historial() {
     let bom = save(&plantel(), "24.3.0+0", false);
     let k = bom.windows(8).position(|w| w == b"\x03\x01tad.\x04\x00").unwrap() + 8;
