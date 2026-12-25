@@ -112,12 +112,15 @@ pub fn pais(uid: u32) -> Option<&'static str> {
 }
 
 /// O que o jogo chama às características, pelo bit. Só as que se viram num perfil do jogo com esse bit.
-const CARACTERISTICAS: [(u8, &str); 17] = [
+const CARACTERISTICAS: [(u8, &str); 22] = [
     (1, "Corre com a Bola pela Direita"),
     (2, "Corre com a Bola pelo Meio"),
     (3, "Entra na Grande Área Adversária"),
+    (4, "Explora os Espaços"),
     (7, "Tenta Desmarcar Colegas Regularmente"),
     (8, "Remates de Longe"),
+    (12, "Gosta de Fintar o Guarda-Redes"),
+    (14, "Usa a Parte de Fora do Pé"),
     (15, "Faz Marcação Cerrada"),
     (17, "Discute com os Árbitros"),
     (19, "Vem Atrás Buscar Jogo"),
@@ -125,6 +128,8 @@ const CARACTERISTICAS: [(u8, &str); 17] = [
     (24, "Procura o Passe em vez de Tentar o Golo"),
     (27, "Mete a Bola Por um Lado e Vai Buscar Pelo Outro"),
     (32, "Tenta Sair com a Bola Controlada"),
+    (38, "Não faz Entradas de Carrinho"),
+    (41, "Puxa Pelos Adeptos"),
     (42, "Tenta Chutar de Primeira"),
     (47, "Gosta de colocar a bola nos espaços abertos"),
     (51, "Corre Frequentemente com a Bola"),
@@ -132,11 +137,14 @@ const CARACTERISTICAS: [(u8, &str); 17] = [
     (56, "Evita Rematar a Longa Distância"),
 ];
 
+/// Este bit existe no save, mas o perfil do jogo não o mostra: quem o tem aparece lá sem mais nada.
+const SEM_NOME_NO_JOGO: u64 = 1 << 49;
+
 /// As características de um jogador e quantas tem que ainda não sei nomear. São 8 bytes antes dos nomes da pessoa.
 pub fn caracteristicas(d: &[u8], nomes: usize) -> Option<(Vec<&'static str>, u32)> {
     let bits = u64::from_le_bytes(d.get(nomes.checked_sub(8)?..nomes)?.try_into().ok()?);
     let l: Vec<_> = CARACTERISTICAS.iter().filter(|c| bits >> c.0 & 1 == 1).map(|c| c.1).collect();
-    let faltam = bits.count_ones() - l.len() as u32;
+    let faltam = (bits & !SEM_NOME_NO_JOGO).count_ones() - l.len() as u32;
     Some((l, faltam))
 }
 
@@ -218,6 +226,8 @@ mod testes {
         let mut d = vec![0; 20];
         d[8..16].copy_from_slice(&(1u64 << 2 | 1 << 51 | 1 << 63).to_le_bytes());
         assert_eq!(caracteristicas(&d, 16), Some((vec!["Corre com a Bola pelo Meio", "Corre Frequentemente com a Bola"], 1)));
+        d[8..16].copy_from_slice(&(1u64 << 49).to_le_bytes());
+        assert_eq!(caracteristicas(&d, 16), Some((vec![], 0)));
         assert_eq!(caracteristicas(&d, 4), None);
     }
 
