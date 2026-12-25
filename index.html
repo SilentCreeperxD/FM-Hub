@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-686WzZHtMX1ztShJRIbT4w/unOrvF9W3By1XYTVMJbA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OzN1fuJ1y1EjNQkZUq58BHxl8zVoTvQfYCMcxCYKbSA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -367,6 +367,10 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .cabeca.moldura-cartao{--m:#5b7089;--liga:linear-gradient(var(--m),var(--m));--fundo-m:linear-gradient(135deg,color-mix(in srgb,var(--m) 16%,var(--claro)),var(--painel) 75%);isolation:isolate;border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--painel),inset 0 0 0 4px color-mix(in srgb,var(--m) 50%,transparent),0 2px 14px color-mix(in srgb,var(--m) 18%,transparent);background:radial-gradient(circle at calc(100% - 6px) 6px,transparent 73px,color-mix(in srgb,var(--m) 28%,transparent) 74px 75px,transparent 76px 111px,color-mix(in srgb,var(--m) 14%,transparent) 112px 113px,transparent 114px) padding-box,var(--fundo-m) padding-box,var(--liga) border-box}
 .cabeca.moldura-cartao.lenda{--m:var(--lenda);--liga:var(--liga-lenda)}.cabeca.moldura-cartao.ouro{--m:#d9b362;--liga:var(--liga-ouro)}.cabeca.moldura-cartao.prata{--m:#c6ced9;--liga:var(--liga-prata)}.cabeca.moldura-cartao.bronze{--m:#d08a5a;--liga:var(--liga-bronze)}
 .moldura-cartao .grande{border-color:var(--m)}
+/* Com foto, o jogador fica de busto à direita, pousado na linha das estrelas */
+.com-busto{min-height:148px;padding-right:142px;margin-top:-4px}.com-busto .figura{inset:10px 8px auto auto;width:148px;height:148px}.com-busto .figura.solta{inset:10px 8px auto auto;height:148px}.com-busto .figura.solta img{-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
+.com-busto .figura:not(.solta) img{inset:8px;width:132px;height:132px;border-radius:50%;border:2px solid var(--m,#35c2a87a);box-sizing:border-box}.com-busto h2{font-size:27px;font-weight:800}
+@media(max-width:359px){.com-busto{padding-right:112px;min-height:120px}.com-busto .figura,.com-busto .figura.solta{width:118px;height:118px}.com-busto .figura:not(.solta) img{width:102px;height:102px}}
 .cabeca.com-bola{--fundo-m:linear-gradient(#0c0b0c,#0c0b0c)}.cabeca.com-bola::before{content:"";position:absolute;inset:4px;z-index:-1;border-radius:9px;opacity:.42}
 .com-bola h2{color:#ffe5a0}.com-bola :is(.origem,.descricao,.fisico,.avaliacao small,.kpi small){color:#e6dcc6}.com-bola .kpi{background:#14151bd9;border-color:#ffe5a02e}.com-bola .tag{background:#0c0b0c99}
 .identidade>label{flex:none;cursor:pointer}.identidade>label .retrato{width:72px;height:72px;font-size:24px;margin:0}
@@ -382,6 +386,10 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .marco::before{content:"";position:absolute;left:4px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--painel);border:2px solid var(--suave);box-sizing:border-box}.marco.epoca::before{background:var(--teal);border-color:var(--teal)}
 .marco:not(:last-child)::after{content:"";position:absolute;left:8px;top:19px;bottom:-2px;width:1px;background:var(--linha)}
 .marco.falta::before{border-style:dashed}.marco.falta h3{color:var(--suave);font-weight:550}
+.numeros-p{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin:2px 0 4px}.numeros-p b{display:block;font-size:25px;font-weight:800;line-height:1.1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.numeros-p small{display:block;font-size:12px;text-align:left}
+.epocas-p{display:flex;gap:6px;height:132px;margin:14px 0 2px}.epocas-p>span{flex:1;min-width:0;max-width:52px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:12px;line-height:1.3}.epocas-p b{font-size:13px;font-weight:700}.epocas-p i{display:block;border-radius:5px;background:#5b7089;margin-top:2px}.epocas-p i.nosso{background:var(--teal)}.epocas-p small{display:block;font-size:11px;margin-top:5px;text-align:center;white-space:nowrap}.epocas-p b.nada{color:var(--suave)}
+.clubes-p li{align-items:center}.clubes-p i,.legenda-p i{flex:none;width:10px;height:10px;border-radius:3px;background:#5b7089}.clubes-p i.nosso{background:var(--teal)}
+.marcos-p li{gap:12px}.marcos-p .insignia{flex:none}.passaporte .sub{margin-top:18px}.passaporte details{border-top:1px solid var(--linha);margin:0;padding:0}.passaporte details:first-of-type{margin-top:14px}.passaporte summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}
 .passaporte .mov li{padding:7px 0}.resumo-p{margin:0 0 4px}.antes-depois li{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center}.antes-depois li>span+span{text-align:right}.antes-depois b,.antes-depois small{display:block}.antes-depois small{font-size:12px}.faltas ul{margin:0 0 12px;padding:0}.faltas li{color:var(--suave);font-size:14px;padding:6px 0}
 .marco h3{margin:0 0 2px;font-size:14.5px;font-weight:650}.marco summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:13.5px;font-weight:600}
 /* Cartões colecionáveis: tudo em cqi, para o mesmo desenho servir no álbum e em grande.
@@ -568,7 +576,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.136</small>
+<small class="versao">FM HUB, versão 0.137</small>
 </div>
 
 <script>
@@ -1231,7 +1239,7 @@ function cabecalho(j,pr,foto,eq,msg){
   const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
   const q=conquistas(j),comBola=q.bolas.length>0;
   return el('section',{className:'cabeca'+(q.nivel[2]||comBola?' moldura-cartao '+q.nivel[0]:'')+(comBola?' com-bola':'')},
-    el('div',{className:'identidade'},retrato(j,foto,'grande'),el('div',{},
+    el('div',{className:'identidade'+(foto?' com-busto':'')},foto?figuraDe(j):retrato(j,foto,'grande'),el('div',{},
       el('small',{className:'origem'},bandeira(cod)||'',[pais,c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
       el('h2',{textContent:curtoNome(j),title:nomeDe(j)}),
       (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
@@ -1589,12 +1597,29 @@ function passaporte(j){
   const comAtr=h.filter(temAtrib).length,faltas=[!q.estadias.length&&'A data em que entrou no clube',!q.linhas.length&&'O print da carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do print tem mais jogos do que as épocas',
     buracos.length&&'Épocas '+buracos.join(', '),comAtr<2&&(comAtr?'Uma segunda importação com atributos, para ver a evolução':'Atributos')].filter(Boolean);
   const registar=el('button',{type:'button',className:'sec',textContent:'Registar datas no clube',onclick:()=>{abrirCartao(j.id);const d=[...document.querySelectorAll('.mostra details')][0];d.open=true;d.scrollIntoView({block:'center'})}});
+  // jogos por época: no nosso clube, os oficiais; nos outros, o que o historial do jogo traz (só liga)
+  const nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase),deCasa=new Set(q.casa.map(x=>anoDe(x.ano))),jogadas=[...q.casa,...q.linhas.filter(x=>!(nosso(x)&&deCasa.has(anoDe(x.ano))))].filter(x=>anoDe(x.ano)&&x.jogos>0);
+  const primeiro=Math.min(...jogadas.map(x=>anoDe(x.ano))),ultimo=Math.max(...jogadas.map(x=>anoDe(x.ano))),barras=[],maior=Math.max(1,...jogadas.map(x=>jogadas.filter(y=>anoDe(y.ano)===anoDe(x.ano)).reduce((t,y)=>t+y.jogos,0)));
+  for(let a=Math.max(primeiro,ultimo-9);jogadas.length&&a<=ultimo;a++){
+    const l=jogadas.filter(x=>anoDe(x.ano)===a),n=l.reduce((t,x)=>t+x.jogos,0),alt=x=>`height:${Math.max(3,Math.round(x.jogos/maior*82))}px`;
+    barras.push(el('span',{title:l.map(x=>`${x.equipa}: ${plural(x.jogos,'jogo','jogos')}`).join(', ')||'Sem jogos nos dados'},el('b',{className:l.length?'':'nada',textContent:l.length?n:'–'}),...l.sort((x,y)=>nosso(y)-nosso(x)).map(x=>el('i',{className:nosso(x)?'nosso':'',style:alt(x)})),el('small',{textContent:epocaDoAno(a).slice(2)})));
+  }
+  const clubes=new Map();for(const x of [...jogadas].sort((x,y)=>anoDe(y.ano)-anoDe(x.ano))){const k=simples(x.equipa),c=clubes.get(k)||clubes.set(k,{nome:x.equipa,nosso:nosso(x),anos:[],jogos:0,golos:0,semGolos:false}).get(k);c.anos.push(anoDe(x.ano));c.jogos+=x.jogos;if(x.golos==null)c.semGolos=true;else c.golos+=x.golos}
+  const temFora=[...clubes.values()].some(c=>!c.nosso);
+  // a época em que chegou a cada patamar só se diz quando nenhum jogo falta
+  const patamares=[];if(!q.falta&&!q.soLiga){let t=0;for(const x of [...q.casa].sort((x,y)=>anoDe(x.ano)-anoDe(y.ano))){const antes=t;t+=x.jogos||0;for(const[classe,,n]of molduras)if(n&&antes<n&&t>=n)patamares.push({data:anoDe(x.ano)+1+'-06-30',t:`${n} jogos pelo clube`,de:'Na época '+epocaDoAno(anoDe(x.ano)),ic:'camisola',classe})}}
+  const marcos=[...patamares,...[...epocas.values()].flatMap(e=>e.marcos).filter(x=>!/vez nos dados/.test(x.t)).map(x=>({...x,ic:/^Bola/.test(x.t)?'taca':/golos/.test(x.t)?'bola':/^Contrato/.test(x.t)?'epoca':'transf'}))].sort((x,y)=>y.data.localeCompare(x.data));
+  const numeros=[[q.jogos,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Assistências'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
   return el('section',{className:'passaporte'},el('h2',{textContent:'Passaporte'}),
     el('p',{className:'resumo-p',textContent:[q.estadias.length?(x=>x.ate?`Saiu do clube em ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`)(q.estadias.at(-1)):'',tempoCartao(q)].filter(Boolean).join(' · ')}),
-    compara.length>0&&el('div',{},el('div',{className:'sub',textContent:'Primeira e última observação'}),el('ul',{className:'antes-depois'},...compara.map(([t,[a,b]])=>el('li',{},el('span',{textContent:t}),...[a,b].map(x=>el('span',{},el('b',{textContent:x[0]}),el('small',{textContent:diaCurto(x[1])}))))))),
-    el('div',{className:'sub',textContent:'Percurso'}),el('ol',{className:'cronologia'},...blocos),
-    faltas.length>0&&el('div',{className:'faltas'},el('div',{className:'sub',textContent:'O que falta saber'}),el('ul',{},...faltas.map(t=>el('li',{textContent:t}))),!q.estadias.length&&registar),
-    el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm dos prints da carreira. As da exportação podem contar outras provas, por isso não se somam.'}));
+    q.jogos>0&&el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t})))),
+    barras.length>0&&el('div',{},el('div',{className:'sub',textContent:'Jogos por época'}),el('div',{className:'epocas-p'},...barras),
+      el('ul',{className:'mov clubes-p'},...[...clubes.values()].map(c=>{const de=Math.min(...c.anos),ate=Math.max(...c.anos);return el('li',{},el('i',{className:c.nosso?'nosso':''}),el('span',{className:'quem'},el('strong',{textContent:c.nome}),el('small',{textContent:de===ate?epocaDoAno(de):`${epocaDoAno(de)} a ${epocaDoAno(ate)}`})),el('b',{textContent:[plural(c.jogos,'jogo','jogos'),!gr&&!c.semGolos&&plural(c.golos,'golo','golos')].filter(Boolean).join(' · ')}))})),
+      (temFora||q.soLiga)&&el('small',{textContent:q.soLiga?'Há épocas em que só contam os jogos de liga.':'Nos outros clubes contam só os jogos de liga.'})),
+    marcos.length>0&&el('div',{},el('div',{className:'sub',textContent:'Marcos'}),el('ul',{className:'mov marcos-p'},...marcos.map(x=>el('li',{className:x.classe?'aro-'+x.classe:''},el('span',{className:'insignia',style:x.classe?'color:var(--m)':''},icone(x.ic)),el('span',{className:'quem'},el('strong',{textContent:x.t}),el('small',{textContent:x.de})))))),
+    el('details',{},el('summary',{textContent:'Época a época'}),el('ol',{className:'cronologia'},...blocos),el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm dos prints da carreira. As da exportação podem contar outras provas, por isso não se somam.'})),
+    compara.length>0&&el('details',{},el('summary',{textContent:'Primeira e última observação'}),el('ul',{className:'antes-depois'},...compara.map(([t,[a,b]])=>el('li',{},el('span',{textContent:t}),...[a,b].map(x=>el('span',{},el('b',{textContent:x[0]}),el('small',{textContent:diaCurto(x[1])}))))))),
+    faltas.length>0&&el('details',{className:'faltas',open:!q.estadias.length&&!q.linhas.length},el('summary',{textContent:'O que falta saber'}),el('ul',{},...faltas.map(t=>el('li',{textContent:t}))),!q.estadias.length&&registar));
 }
 function carreira(j,pr){
   const t=pr?.carreira||[],suas=mercado.filter(x=>donoDe(x)===j);
@@ -1948,7 +1973,7 @@ function conquistas(j){
   const comNota=jogou.filter(x=>x.nota>0),nota=comNota.length?comNota.reduce((a,x)=>a+x.nota*x.jogos,0)/soma(comNota,'jogos'):null;
   return{nivel:molduras[i],seguinte:molduras[i-1],linhas:todas,estadias,anos,epocas:todas.length||estadias.length?n:null,jogos,participa:certo('golos','assist'),semSofrer:certo('semSofrer'),nota,golos,total,
     golosClube:soma(casa,'golos'),assistClube:soma(casa,'assist'),soLiga:soLiga.some(x=>x.jogos>0),
-    falta:jogosTotal>(soma(todas,'jogos')||0),bolas:[...notas.get(j.id)?.bolas||[]].sort(),print:meus.at(-1)?.data};
+    falta:jogosTotal>(soma(todas,'jogos')||0),casa,bolas:[...notas.get(j.id)?.bolas||[]].sort(),print:meus.at(-1)?.data};
 }
 const anoDe=a=>{const n=parseInt(a);return n<100?n+(n>60?1900:2000):n||0}; // "34/35" -> 2034
 const temConquista=q=>q.nivel[2]>0||q.golos.length>0||q.bolas.length>0;
