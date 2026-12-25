@@ -38,9 +38,9 @@ function inventar(){
     // um print do utilizador fica como está: o Sync só enche o que lhe falta
     const cheio=v=>v!=null&&(typeof v!=='object'||Object.keys(v).length>0),oPrint=new Map(depois.prints.map(x=>[x.id+'|'+x.data,x]));
     for(const x of antes.prints)for(const[k,v]of[...Object.entries(x).filter(([k])=>k!=='dados'),...Object.entries(x.dados)])if(cheio(v))assert.deepEqual((k in x.dados?oPrint.get(x.id+'|'+x.data)?.dados:oPrint.get(x.id+'|'+x.data))?.[k],v,'print '+x.id+' '+k);
-    const trazPrints=JSON.parse(fs.readFileSync(importar)).prints;assert.ok(trazPrints.length);
+    const trazPrints=JSON.parse(fs.readFileSync(importar)).prints;assert.ok(trazPrints.some(x=>x.carreira.length));
     assert.equal(depois.prints.length,new Set([...antes.prints,...trazPrints].map(x=>x.id+'|'+x.data)).size,'prints a mais');
-    for(const x of trazPrints)assert.ok(oPrint.get(x.id+'|'+x.data).carreira.length>=1,'sem historial');
+    for(const x of trazPrints)assert.ok(oPrint.get(x.id+'|'+x.data).carreira.length>=x.carreira.length,'sem historial');
     const trazHistoria=JSON.parse(fs.readFileSync(importar)).historia,naHistoria=new Map(semLigacao(depois.historia).map(x=>[x.id,x]));
     for(const x of antes.historia)assert.deepEqual(naHistoria.get(x.id),x,x.id+' mudou');
     assert.equal(semLigacao(depois.historia).length,new Set([...antes.historia,...trazHistoria].map(x=>x.id)).size,'história a mais');assert.ok(trazHistoria.length);

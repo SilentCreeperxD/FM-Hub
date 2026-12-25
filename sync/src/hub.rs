@@ -365,6 +365,7 @@ fn print(j: &Jogador, data: &str, euros: bool, lesoes: bool) -> Option<Value> {
     // sem lesão vai `null`, que é diferente de não saber
     if lesoes {
         r["lesao"] = json!(j.lesao);
+        r["dataLesao"] = json!(data);
     }
     if let Some(l) = &j.caracteristicas {
         let mut l: Vec<String> = l.iter().map(|x| x.to_string()).collect();

@@ -5,6 +5,8 @@ com o plantel inteiro do teu clube, as estatísticas da época, o historial de c
 jogador, os prémios e cláusulas dos contratos, as transferências das duas
 últimas épocas, os últimos 60 meses das finanças, as classificações, os
 troféus e os antigos jogadores do clube que o jogo ainda guarda, para o FM HUB.
+Traz também as lesões, as tácticas, as posições de cada jogador, os números das
+camisolas, o valor estimado, as características e os prémios individuais.
 O save só é lido, nunca é alterado, e o programa não usa a internet.
 
 COMO SE USA
@@ -27,7 +29,13 @@ telemóvel e, no FM HUB, em Dados, carrega-o como uma cópia.
 O código da janela dá acesso aos dados da tua carreira a quem estiver na tua
 rede: não o partilhes. Para o trocar, apaga chave-do-telemovel.txt.
 
-Não é preciso mais nada. Se quiseres outro save, copia o .fm para esta pasta.
+Não é preciso mais nada.
+
+VÁRIAS CARREIRAS
+Na primeira vez, o programa usa o save mais recente. Depois lembra-se dessa
+carreira e ignora os saves das outras. Para mudar, copia para esta pasta o save
+(.fm) da carreira que queres e abre o programa outra vez. Quando esse save já
+não estiver aqui, continua com essa carreira, a partir da pasta do jogo.
 
 OPCIONAL: se puseres aqui uma cópia do teu FM HUB (fmhub-....json), o programa
 confere os jogadores com ela e recusa um save de outra carreira.

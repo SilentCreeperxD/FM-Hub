@@ -137,6 +137,17 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 
 **Ficheiro bloqueado.** O leitor de origem mapeia o save em memória, o que no Windows pode impedir o jogo de gravar por cima. Aqui lê-se tudo de uma vez, fecha-se o ficheiro e confirma-se que não mudou. Nunca usar `FmContainer::open`.
 
+### Descobertas da 0.11.0
+
+- **Lesões** (`src/clinica.rs`). `injury_manager.dat`, esquema 7: as listas 0 e 1 têm quem está lesionado, com a data de regresso aos treinos, a de recuperação e o número da pessoa. O tipo está no registo do jogador (`01 01 02 · u16 tipo · u8 jogo · 26 bytes se foi num jogo · data · u16 · u16`) e só se aceita se as datas baterem certo. Os nomes vêm do `.apm`.
+- **Tácticas** (`src/tacticas.rs`). 13 papéis provados, um bit cada, tarefas nos bits 21, 22, 23 e 34, mentalidades 4 (Equilibrada) e 5 (Positiva). Os outros papéis saem em branco. Os jogadores são os escolhidos nesse momento.
+- **Posições.** De 1 a 20 no registo; o jogo pinta 18 a 20, 15 a 17, 12 a 14, 9 a 11 e 2 a 8. Contra prints: os dois níveis de cima todos iguais (52), nos baixos 6 diferenças de um nível, em prints lidos a olho.
+- **Valor estimado.** `u32` em libras a 92 bytes do princípio do registo. Dentro do intervalo do jogo em 65 de 71; os outros 6 têm preço pedido fixo.
+- **Características** (`pessoa::caracteristicas`). Máscara de 64 bits, 8 bytes antes dos nomes. Igual a 20 prints. 17 nomes provados; por identificar, no plantel: bits 5, 6, 10, 11, 13, 22, 23, 29, 31, 34, 35, 36, 38, 46, 48, 49, 55 e 57. Sai quantas ficam por nomear.
+- **Prémios** (`src/premios.rs`). 15 prémios reconhecidos pelos vencedores reais. Nos das ligas o ano é aquele em que a época acaba.
+- **Historial anterior à carreira.** `pl_hist_*` lê-se, mas a ligação ao jogador não apareceu. Pistas falsas: o valor 10000 é a condição física; o `u32` a seguir ao fim do registo é o número da pessoa seguinte.
+- **Lista de lesões passadas** (`injury_histories`): `u32` no registo do jogador, seguido de `03 00 00 00` (3998 de 4000). Por usar.
+
 ## O que vai para a app
 
 | Campo | Estado |
@@ -144,18 +155,21 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Atributos visíveis, altura, peso, posição, clube, fim do contrato, salário | vai |
 | Nome ou alcunha, nascimento, idade, nacionalidade, pés | vai; o nome não muda em quem já está na app |
 | Início do contrato, entrada no clube, clube e fim do empréstimo | lidos; a app não tem campo para eles |
-| Números das posições e dos pés | só em modo de investigação |
+| Números de 1 a 20 das posições e dos pés | só em modo de investigação |
 | Transferências e finanças | vão, com `quando` 1: o que já estiver na app com o mesmo ID fica como está |
 | Prémios, cláusulas e tempo de jogo acordado | vão no print, em `contrato` e `dados`; a app mostra-os desde a 0.126 |
 | Meses das finanças | vão, um registo por mês |
-| Camisola | lida; a app não tem campo |
+| Camisola, posições (cinco níveis), características, prémios individuais e lesão | vão no print; a app mostra-os desde a 0.145. `lesao: null` quer dizer que não está lesionado |
+| Tácticas | vão em `historia`, tipo `tactica`, id `s\|nome`, com a hora do save. A app esconde a que tiver o mesmo nome de uma feita à mão |
+| Finais perdidas | vão como `epoca`, 2.º lugar |
 | Estatísticas da época (13 colunas, e por tipo de prova) | vão |
 | Todos os jogos oficiais por época (liga, taças e continentais) | vão no print, em `oficiais`; os cartões da app usam-nos desde a 0.129 |
 | Historial desde o início da carreira | vai, no sítio dos prints e com `quando` 1: um print da mesma data fica como está |
 | Antigos jogadores do clube | vão em `historia`, tipo `antigo`, com a hora do save (vale o mais recente). Nunca nos `registos`, que são o plantel. Só a app 0.142 os aceita: uma anterior recusa o ficheiro |
 | Classificações e troféus do clube | vão em `historia`, tipos `epoca` (com `tabela`) e `trofeu`, com `quando` 1: o que se emendar ou apagar na app fica assim. A app mostra a tabela desde a 0.143 e esconde o que já lá estiver registado à mão |
 | Historial anterior | por decifrar |
-| Valor estimado | por decifrar |
+| Valor estimado | vai; o jogo mostra um intervalo, aqui sai um só número |
+| Estrelas de capacidade e potencial | não vão: saem de CA e PA, que são ocultos |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |
 
 O ficheiro de importação usa o formato das cópias da app e leva o plantel inteiro do clube. Não precisa de nenhuma cópia. Quem já saiu do clube não vai, porque a app toma por plantel quem vem na data mais recente. Os que faltam não se apagam. A chave da app (ID e data de jogo) evita duplicados.
@@ -167,7 +181,7 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
 3. **Contratos, salários e empréstimos.** Feito. Um campo só passa a "vai" com 100% de coincidência com o jogo.
 4. **Transferências e finanças.** Feito. **Estatísticas da época e historial desde o início da carreira.** Feito.
 5. **Importação na app.** Mostra o que muda antes de gravar e separa as carreiras. Feito na 0.125 da app.
-6. **Detecção automática.** Feito na 0.8.0 (`src/vigia.rs`): olha para o nome, o tamanho e a hora de 3 em 3 segundos e só lê um save parado há 12. Um save estragado tenta-se três vezes e nunca toca no ficheiro já criado. Um save de outra carreira não é usado até se abrir o programa outra vez.
+6. **Detecção automática.** Feito na 0.8.0 (`src/vigia.rs`): olha para o nome, o tamanho e a hora de 3 em 3 segundos e só lê um save parado há 12. Um save estragado tenta-se três vezes e nunca toca no ficheiro já criado. A carreira fica em `carreira.json`: as outras são ignoradas, também ao abrir, a não ser que o save esteja na pasta do programa.
 7. **Passagem para o telemóvel.** Feito na 0.8.0 e na app 0.131, por Wi-Fi (`src/rede.rs`). Uma página https não pode pedir dados a um endereço http da rede de casa, mas pode ir até lá e voltar: o telemóvel abre `http://<PC>:47124/<chave>` e a resposta volta para a app com o JSON comprimido (deflate, base64url) a seguir ao `#`, que o navegador não envia ao site. A app trata-o como uma cópia, com as mesmas verificações e o mesmo resumo.
    - Só responde a endereços privados e a quem tem a chave de 16 caracteres, que vai no código QR e fica em `chave-do-telemovel.txt`. A ligação de casa não é cifrada: quem controlar o router pode ver os dados.
    - `FMHUB_IP` indica o endereço à mão, se uma VPN trocar as voltas.
