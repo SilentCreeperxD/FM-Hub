@@ -756,13 +756,29 @@ teste('anos no clube: contam-se por datas, somam regressos e um empréstimo não
 teste('anos no clube: registar, recusar datas erradas, apagar; vai na cópia',async(p,novo)=>{
   await gravar(p,[est('1',{Jogador:'Um-1','Data Nasc.':'1/1/2010 (25)'})]);await comPrints(p,[print('1',{carreira:Array.from({length:6},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:10}))})]);
   await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('.atalho-cartao.normal');assert.match(await p.textContent('.atalho-cartao'),/6 épocas registadas/);
-  await p.click('.atalho-cartao');assert.match(await p.innerText('.mostra'),/Sem data de entrada\s*6 épocas nos prints/);await p.getByText('Registar datas no clube').click();
+  await p.click('.atalho-cartao');assert.match(await p.innerText('.mostra'),/Sem data de entrada\s*6 épocas nos prints/);await p.locator('.mostra').getByText('Registar datas no clube').click();
   const por=async(a,b='')=>{await p.getByLabel('Entrou').fill(a);await p.getByLabel('Saiu (se saiu)').fill(b);await p.locator('.novas-datas button').click()},erro=async r=>assert.match(await p.textContent('.mostra [role=alert]'),r);
   await por('');await erro(/Escolhe a data/);await por('2009-01-01');await erro(/nascimento/);await por('2030-01-01','2029-01-01');await erro(/depois da entrada/);assert.equal(await p.getByLabel('Entrou').inputValue(),'2030-01-01');await por('2036-01-01');await erro(/até 12\/02\/2035/);
   await por('2027-02-12');await p.waitForSelector('.mostra .colecao.prata');assert.match(await p.innerText('.mostra'),/8 anos completos no clube[^]*Ouro aos 12 anos/);await por('2028-01-01');await erro(/cruzam-se/);
   await p.getByRole('button',{name:'Fechar'}).click();assert.ok(await p.isVisible('.atalho-cartao.prata'));
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>notas.get('1').estadias),[{de:'2027-02-12',ate:''}]);
   await p.evaluate(()=>{location.hash='#j/1'});await p.click('.atalho-cartao');await p.getByRole('button',{name:/^Apagar a estadia/}).click();await p.click('.pergunta:not(.mostra) button:not(.sec)');await p.waitForSelector('.mostra .colecao.normal');
+});
+
+/* ---------- 0.120: passaporte ---------- */
+teste('passaporte: épocas, acontecimentos e anos sem dados, cada fonte na sua linha',async p=>{
+  await gravar(p,[['1','2034-02-12',{Jogador:'Um-1','Posição':'D (C)',Clube:'Meu',Idade:'24','Valor Estimado':'10M €',Expira:'30/6/2036',Jogos:'20',Gls:'2','Cl Med':'7.00'}],['1','2035-02-12',{Jogador:'Um-1','Posição':'D (C)',Clube:'Meu',Idade:'25','Valor Estimado':'20M €',Expira:'30/6/2039',Jogos:'15',Gls:'9','Cl Med':'7.20'}]]);
+  await comPrints(p,[print('1',{carreira:[{ano:'34/35',equipa:'Meu',jogos:10,golos:5},{ano:'29/30',equipa:'Outro',jogos:1,golos:1}],carreiraTotal:{jogos:99,golos:210}})]);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',bolas:['2034'],quando:1}],[{id:'t',tipo:'transferencia',data:'2033-08-01',sentido:'entrada',nome:'Um-1',clube:'Outro',valor:'3M €',quando:1}]);await mostrar();location.hash='#j/1'});await aba(p,'Carreira');
+  const t=await p.locator('.passaporte').innerText();assert.doesNotMatch(t,/undefined|null|NaN|false/);
+  assert.match(t,/Época 2034\/35\s*Na exportação\s*15 jogos, 9 golos, nota 7,20 · até 12 fev\. 2035\s*Meu\s*10 jogos, 5 golos/);assert.match(t,/Contrato: de 30 jun\. 2036 para 30 jun\. 2039/);assert.match(t,/200 golos na carreira/);assert.match(t,/Bola de Ouro 2034/);
+  assert.match(t,/Época 2033\/34[^]*Primeira vez nos dados[^]*Chegou de Outro\s*1 ago\. 2033 · 3M €/);assert.match(t,/2030\/31 a 2032\/33\s*Sem dados/);assert.match(t,/Valor estimado\s*10 M€\s*12 fev\. 2034\s*20 M€\s*12 fev\. 2035/);
+  assert.match(t,/No clube desde 1 ago\. 2033 · 1 ano completo/);assert.match(t,/O que falta saber[^]*Linhas da carreira[^]*Épocas 2030\/31 a 2032\/33/);assert.doesNotMatch(t,/A data em que entrou/);
+});
+teste('passaporte: com quase nada diz o que falta; quem saiu mantém-no; o botão abre o registo de datas',async p=>{
+  await gravar(p,[['1','2034-02-12',{Clube:'Meu'}],['2','2035-02-12',{Clube:'Meu'}]]);await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Carreira');const s=p.locator('.passaporte'),t=await s.innerText();
+  assert.match(t,/Sem data de entrada/);assert.match(t,/Última vez nos dados/);assert.match(t,/A data em que entrou no clube\s*O print da carreira, com as épocas anteriores\s*Atributos/);assert.doesNotMatch(t,/Primeira e última|undefined|null|NaN|false/);
+  await s.getByRole('button',{name:'Registar datas no clube'}).click();assert.ok(await p.getByLabel('Entrou').isVisible());
 });
 
 (async()=>{
