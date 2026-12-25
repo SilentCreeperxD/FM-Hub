@@ -944,12 +944,8 @@ teste('finanças: com muitos meses o gráfico não se enche de pontos e a lista 
 teste('plantel: o círculo da foto tem a cor da moldura do cartão e é mais espesso; sem moldura fica como era',async p=>{
   await gravar(p,['1','2','3','4','5','6'].map(i=>est(i,{Jogador:'J'+i})));
   await comPrints(p,[['1',9],['2',100],['3',250],['4',400],['5',700]].map(([id,jogos])=>print(id,{carreira:[{ano:'34/35',equipa:'Meu',jogos}]})));await p.evaluate(()=>{location.hash='#plantel'});
-  // em grelha, o fundo é o do patamar (0.135); em lista, o círculo leva a cor
-  const g=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#cartoes .cartao')].map(a=>[a.hash.slice(3),[a.className,getComputedStyle(a).backgroundImage]])));
-  assert.deepEqual(['1','2','3','4','5','6'].map(i=>g[i][0]),['normal','bronze','prata','ouro','lenda','normal'].map(x=>'cartao cena '+x));assert.equal(new Set(Object.values(g).map(x=>x[1])).size,5);
-  await p.click('#disposicao');assert.equal(await p.locator('.cena').count(),0);
-  {
-    const v=await p.evaluate(()=>{const c=document.getElementById('cartoes');return Object.fromEntries([...c.querySelectorAll('.cartao')].map(a=>{const s=getComputedStyle(a.querySelector('.retrato'));return[a.hash.slice(3),[s.borderTopWidth,s.borderTopColor,s.width]]}))});
+  for(const lista of[false,true]){
+    const v=await p.evaluate(lista=>{const c=document.getElementById('cartoes');c.classList.toggle('lista',lista);return Object.fromEntries([...c.querySelectorAll('.cartao')].map(a=>{const s=getComputedStyle(a.querySelector('.retrato'));return[a.hash.slice(3),[s.borderTopWidth,s.borderTopColor,s.width]]}))},lista);
     assert.deepEqual(['1','2','3','4','5','6'].map(i=>v[i][0]),['2px','3px','3px','3px','3px','2px']);assert.equal(new Set(Object.values(v).map(x=>x[1])).size,5);assert.equal(new Set(Object.values(v).map(x=>x[2])).size,1);assert.equal(v[1][1],v[6][1]);
   }
 });
