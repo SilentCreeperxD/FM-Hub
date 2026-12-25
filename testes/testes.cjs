@@ -775,13 +775,20 @@ teste('passaporte: épocas, acontecimentos e anos sem dados, cada fonte na sua l
   await gravar(p,[['1','2034-02-12',{Jogador:'Um-1','Posição':'D (C)',Clube:'Meu',Idade:'24','Valor Estimado':'10M €',Expira:'30/6/2036',Jogos:'20',Gls:'2','Cl Med':'7.00'}],['1','2035-02-12',{Jogador:'Um-1','Posição':'D (C)',Clube:'Meu',Idade:'25','Valor Estimado':'20M €',Expira:'30/6/2039',Jogos:'15',Gls:'9','Cl Med':'7.20'}]]);
   await comPrints(p,[print('1',{carreira:[{ano:'34/35',equipa:'Meu',jogos:10,golos:5},{ano:'29/30',equipa:'Outro',jogos:1,golos:1}],carreiraTotal:{jogos:99,golos:210}})]);
   await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',bolas:['2034'],quando:1}],[{id:'t',tipo:'transferencia',data:'2033-08-01',sentido:'entrada',nome:'Um-1',clube:'Outro',valor:'3M €',quando:1}]);await mostrar();location.hash='#j/1'});await aba(p,'Carreira');
+  assert.deepEqual(await p.locator('.epocas-p>span').evaluateAll(l=>[l.length,l[0].textContent,l[1].textContent,l.at(-1).textContent]),[6,'129/30','–30/31','1034/35']);assert.match(await p.locator('.clubes-p').innerText(),/Meu\s*2034\/35\s*10 jogos · 5 golos\s*Outro\s*2029\/30\s*1 jogo · 1 golo/);
+  // faltam linhas no print: os números são mínimos e não se diz em que época chegou a cada patamar
+  assert.match(await p.locator('.numeros-p').innerText(),/^10\+\s*Jogos/);assert.equal(await p.locator('.marcos-p').getByText('jogos pelo clube').count(),0);
+  await p.evaluate(()=>document.querySelectorAll('.passaporte details').forEach(d=>{d.open=true}));
   const t=await p.locator('.passaporte').innerText();assert.doesNotMatch(t,/undefined|null|NaN|false/);
   assert.match(t,/Época 2034\/35\s*Na exportação\s*15 jogos, 9 golos, nota 7,20 · até 12 fev\. 2035\s*Meu\s*10 jogos, 5 golos/);assert.match(t,/Contrato: de 30 jun\. 2036 para 30 jun\. 2039/);assert.match(t,/200 golos na carreira/);assert.match(t,/Bola de Ouro 2034/);
   assert.match(t,/Época 2033\/34[^]*Primeira vez nos dados[^]*Chegou de Outro\s*1 ago\. 2033 · 3M €/);assert.match(t,/2030\/31 a 2032\/33\s*Sem dados/);assert.match(t,/Valor estimado\s*10 M€\s*12 fev\. 2034\s*20 M€\s*12 fev\. 2035/);
   assert.match(t,/No clube desde 1 ago\. 2033 · 2 épocas no clube/);assert.match(t,/O que falta saber[^]*Linhas da carreira[^]*Épocas 2030\/31 a 2032\/33/);assert.doesNotMatch(t,/A data em que entrou/);
+  // com todos os jogos oficiais, a época de cada patamar sai da soma
+  await p.evaluate(async()=>{await gravar([],[],[],[],[{id:'2',data:'2035-02-12',quando:1,dados:{},oficiais:[['32/33',60],['33/34',60],['34/35',131]].map(([ano,jogos])=>({ano,equipa:'Meu',jogos,golos:1,assist:0,nota:7}))}]);await gravar([{id:'2',data:'2035-02-12',quando:1,campos:{Jogador:'Dois-2',Clube:'Meu',Idade:'25'}}]);await mostrar();location.hash='#j/2'});await p.waitForFunction(()=>/Dois/.test(document.querySelector('.cabeca h2')?.textContent));await aba(p,'Carreira');
+  assert.match(await p.locator('.marcos-p').innerText(),/^\s*250 jogos pelo clube\s*Na época 2034\/35\s*100 jogos pelo clube\s*Na época 2033\/34\s*$/);
 });
 teste('passaporte: com quase nada diz o que falta; quem saiu mantém-no; o botão abre o registo de datas',async p=>{
-  await gravar(p,[['1','2034-02-12',{Clube:'Meu'}],['2','2035-02-12',{Clube:'Meu'}]]);await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Carreira');const s=p.locator('.passaporte'),t=await s.innerText();
+  await gravar(p,[['1','2034-02-12',{Clube:'Meu'}],['2','2035-02-12',{Clube:'Meu'}]]);await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Carreira');const s=p.locator('.passaporte');assert.ok(await s.locator('.faltas').isVisible());await s.locator('details:not(.faltas) summary').click();const t=await s.innerText();
   assert.match(t,/Sem print da carreira nem data de entrada/);assert.match(t,/Última vez nos dados/);assert.match(t,/A data em que entrou no clube\s*O print da carreira, com as épocas anteriores\s*Atributos/);assert.doesNotMatch(t,/Primeira e última|undefined|null|NaN|false/);
   await s.getByRole('button',{name:'Registar datas no clube'}).click();assert.ok(await p.getByLabel('Entrou').isVisible());
 });
