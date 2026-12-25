@@ -255,6 +255,19 @@ fn antigos(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
     })
 }
 
+/// Classificações e troféus do clube, com `quando` 1 e um ID que não muda de save para save: o que se emendar ou
+/// apagar na app fica como lá está.
+fn palmares(e: &Extraccao) -> Vec<Value> {
+    let Some(p) = &e.palmares else { return vec![] };
+    let epoca = |ano: u16| format!("{ano}/{:02}", (ano + 1) % 100);
+    let lugares = p.classificacoes.iter().map(|c| {
+        json!({"id": format!("e|{}|{}", c.ano, c.prova), "tipo": "epoca", "epoca": epoca(c.ano), "nome": c.prova, "lugar": c.lugar, "notas": "", "quando": 1,
+            "tabela": {"equipas": c.equipas, "jogos": c.jogos, "v": c.vitorias, "e": c.empates, "d": c.derrotas, "gm": c.marcados, "gs": c.sofridos, "pontos": c.pontos}})
+    });
+    let trofeus = p.trofeus.iter().map(|t| json!({"id": format!("p|{}|{}", t.ano, t.prova), "tipo": "trofeu", "epoca": epoca(t.ano), "nome": t.prova, "lugar": null, "notas": "", "quando": 1}));
+    lugares.chain(trofeus).collect()
+}
+
 /// Uma época num clube. O historial do jogo não mostra suplentes nem cartões.
 fn epoca(e: &EpocaNoClube, guarda_redes: bool) -> Map<String, Value> {
     let mut m = numeros(&e.numeros, guarda_redes);
@@ -358,6 +371,7 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     // os valores são em euros: numa app noutra moeda não se misturam
     let mut historia = if salario { historia(e, com_copia.map(|x| x.1)) } else { vec![] };
     historia.extend(antigos(e));
+    historia.extend(palmares(e));
     let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario)).collect();
     // é por "carreira" que a app sabe onde guardar o ficheiro, sem misturar saves
     Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": historia, "prints": prints}))
@@ -391,6 +405,10 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
     if por_ler > 0 {
         l.push(format!("Cláusulas que ainda não sei ler, e ficam de fora: {por_ler}"));
     }
+    l.push(format!("Classificações e troféus: {}", match &e.palmares {
+        Some(p) => format!("{} e {}", p.classificacoes.len(), p.trofeus.len()),
+        None => "não os consegui provar, ficam de fora".into(),
+    }));
     l.push(format!("Transferências: {}", e.transferencias.len()));
     l.push(format!("Finanças: {}", match &e.financas {
         Some(f) => format!("lidas, com {} meses para trás", f.meses.len()),

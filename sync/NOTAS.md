@@ -107,6 +107,14 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - **Jogos oficiais das épocas passadas:** as linhas de taça e continentais estão no mesmo ficheiro e lêem-se da mesma maneira, mas o jogo não as mostra no historial. Prova: somando os titulares do clube e dividindo por 11, a liga dá exactamente os jogos do campeonato em 5 das 6 épocas mais recentes e as provas continentais dão um número inteiro nas 6. Nas taças há pequenas falhas (10,9 em vez de 11), por jogadores que já não estão no save.
 - Na época actual, quem mudou de clube a meio tem a primeira parte no historial e a segunda no registo da época: somam-se os dois.
 - **Antigos jogadores (0.9.0).** Lê-se o historial de todos os jogadores do save e ficam os que têm linhas por uma equipa do clube e já lá não estão. No save antigo são 118; o que muda no resto do ficheiro: nada. Nas primeiras épocas a soma dos jogos fica muito abaixo do que um clube joga: faltam os que o jogo já apagou.
+- **Classificações e troféus (0.10.0).** Formatos no topo de `src/palmares.rs`. O que custou a descobrir:
+  - O save não tem os nomes das provas. Reconhecem-se pelos vencedores reais de 2019 a 2022, que estão em `comp_history_dt.cmt`, e pelo segundo de 2022: sem este, a liga confunde-se com a supertaça, e a Liga dos Campeões com a Supertaça Europeia e o Mundial de clubes. Por agora são 10: as portuguesas e as europeias. Uma prova que não se reconhece não sai.
+  - A última época ainda não está em `comp_history`, mas já está nas listas de cada equipa.
+  - Nas taças, a fase é um número à parte. A final é aquela em que o vencido é sempre o segundo do pódio.
+  - Na Liga 3 o primeiro lugar pode ser de um grupo: só conta quando o pódio o confirma.
+  - A ligação da equipa às listas (`tc_record_man.dat`) falhou em 9 de 50 equipas estrangeiras experimentadas à mão, sem se perceber porquê. Por isso só se aceitam listas que digam o mesmo que todos os pódios da equipa. Um clube sem nenhum pódio desde o início da carreira fica sem palmarés.
+  - Conferido no save antigo em 11 clubes portugueses: os lugares de cada época não se repetem entre eles e os troféus batem com os pódios. Em dois clubes estrangeiros não saiu nada. No save novo ainda não há épocas acabadas.
+  - Por fazer: finais perdidas, que já se lêem mas não têm sítio na app, e provas de outros países.
 - O valor é o da compra sem os objectivos: num jogador o historial do jogo mostra mais do que o save tem na linha.
 - A classificação arredonda 0,5 para o par (6,625 dá 6,62).
 - "2033/34" só se escreve nos países cujo campeonato vai de um ano ao outro (lista em `src/pessoa.rs`). Nos outros vai só o ano.
@@ -145,6 +153,7 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Todos os jogos oficiais por época (liga, taças e continentais) | vão no print, em `oficiais`; os cartões da app usam-nos desde a 0.129 |
 | Historial desde o início da carreira | vai, no sítio dos prints e com `quando` 1: um print da mesma data fica como está |
 | Antigos jogadores do clube | vão em `historia`, tipo `antigo`, com a hora do save (vale o mais recente). Nunca nos `registos`, que são o plantel. Só a app 0.142 os aceita: uma anterior recusa o ficheiro |
+| Classificações e troféus do clube | vão em `historia`, tipos `epoca` (com `tabela`) e `trofeu`, com `quando` 1: o que se emendar ou apagar na app fica assim. A app mostra a tabela desde a 0.143 e esconde o que já lá estiver registado à mão |
 | Historial anterior | por decifrar |
 | Valor estimado | por decifrar |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |

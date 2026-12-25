@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l8egF+bCZaoKiF7FvzQl5uquEbeAhixx9JmPTIwq47I='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Rz0zYHN6dq+G7XucnNFKT10sO5KTHYfMNnivrJCzpMU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -591,7 +591,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.142</small>
+<small class="versao">FM HUB, versão 0.143</small>
 </div>
 
 <script>
@@ -1005,12 +1005,16 @@ let jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),hist
 
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();
+// Classificações e troféus que o Sync leu do save
+const doSave=x=>/^[ep]\|/.test(x.id);
 const pessoa=id=>jogadores.get(id)||antigos.get(id),deSempre=()=>[...jogadores.values(),...antigos.values()];
 async function mostrar(){
   const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
   prints=new Map();printsTodos=pr;
   for(const x of pr.sort((a,b)=>a.data.localeCompare(b.data)))prints.set(x.id,juntarPrint(prints.get(x.id)||{},x));
-  historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo));
+  // o que se registou à mão vale mais do que o mesmo lido do save
+  const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
+  historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
   mercado=ht.filter(x=>x.tipo==='transferencia').sort((a,b)=>b.data.localeCompare(a.data));
   tacticas=ht.filter(x=>!x.apagado&&x.tipo==='tactica').sort((a,b)=>!!b.principal-!!a.principal||a.nome.localeCompare(b.nome,'pt'));
   decisoes=ht.filter(x=>!x.apagado&&x.tipo==='decisao').sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9')||a.criada.localeCompare(b.criada));
@@ -1860,10 +1864,13 @@ const vazio=t=>el('small',{textContent:t});
 const fimEpoca=e=>e.includes('/')?`${+e.slice(0,4)+1}-06-30`:`${e}-12-31`;
 const textoRegisto=x=>x.tipo==='trofeu'?x.nome:x.nome+(x.lugar?`: ${x.lugar}.º lugar`:'');
 
+// O que o save diz da tabela: "88 pontos · 29V 1E 4D · 84-17"
+const textoTabela=t=>t?`${t.pontos} pontos · ${t.v}V ${t.e}E ${t.d}D · ${t.gm}-${t.gs}`:'';
+
 // Taça para troféus; nas classificações, o lugar (ouro, prata e bronze só nos três primeiros)
 const insignia=x=>x.tipo==='trofeu'?el('span',{className:'insignia m1'},icone('trofeu')):el('span',{className:'insignia'+(x.lugar<=3&&x.lugar?' m'+x.lugar:''),textContent:x.lugar?x.lugar+'.º':'–'});
 const linhaRegisto=(x,...mais)=>el('li',{className:'registo'},insignia(x),el('span',{className:'quem'},el('strong',{textContent:x.nome}),
-  el('small',{textContent:x.tipo==='trofeu'?'Troféu':x.lugar?x.lugar+'.º lugar':'Sem classificação registada'}),x.notas&&el('small',{className:'nota',textContent:x.notas})),...mais);
+  el('small',{textContent:x.tipo==='trofeu'?'Troféu':x.lugar?x.lugar+'.º lugar':'Sem classificação registada'}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)}),x.notas&&el('small',{className:'nota',textContent:x.notas})),...mais);
 function itemRegisto(x){
   const botao=(nome,texto)=>{const b=el('button',{type:'button',className:'icone',title:texto,ariaLabel:`${texto} ${x.nome}, ${x.epoca}`},icone(nome));return b};
   const editar=botao('lapis','Editar'),apagar=botao('lixo','Apagar');
@@ -2410,9 +2417,9 @@ function clube(){
     el('li',{},el('span',{className:'taca'},icone('trofeu')),el('strong',{textContent:t.nome}),t.epocas.length>1&&el('b',{textContent:'×'+t.epocas.length}),el('small',{textContent:t.epocas.sort().reverse().join(', ')}))))
     :el('div',{className:'sem-nada'},vazio('Ainda não há troféus registados.'),registar('Registar troféu','trofeu')));
   const lugares=historia.filter(x=>x.tipo==='epoca').sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt')),melhor=new Map();
-  for(const x of lugares)if(x.lugar){const k=simples(x.nome),m=melhor.get(k);if(!m||x.lugar<=m.lugar)melhor.set(k,x)}
+  for(const x of lugares)if(x.lugar){const k=simples(x.nome),m=melhor.get(k);if(!m||x.lugar<m.lugar||x.lugar===m.lugar&&(x.tabela?.pontos||0)>=(m.tabela?.pontos||0))melhor.set(k,x)}
   const percurso=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Classificações'}),lugares.length>0&&registar('Registar','epoca')),lugares.length?el('ul',{className:'mov'},...lugares.map(x=>
-    el('li',{className:'registo'},insignia(x),el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:x.epoca})),melhor.get(simples(x.nome))===x&&lugares.filter(y=>y.lugar&&simples(y.nome)===simples(x.nome)).length>1&&el('small',{className:'melhor-marca',textContent:'Melhor registo'}))))
+    el('li',{className:'registo'},insignia(x),el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:x.epoca}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)})),melhor.get(simples(x.nome))===x&&lugares.filter(y=>y.lugar&&simples(y.nome)===simples(x.nome)).length>1&&el('small',{className:'melhor-marca',textContent:'Melhor registo'}))))
     :el('div',{className:'sem-nada'},vazio('Ainda não há classificações registadas.'),registar('Registar época','epoca')));
 
   const re=recordesEpoca(),ro=recordes();
@@ -2468,7 +2475,8 @@ $('formHistoria').onsubmit=async ev=>{
   if(!db)return msg.textContent='Este navegador não deixa guardar dados.';
   if(!nome)return msg.textContent='Falta o nome.';
   const x={id:aEditar||Date.now().toString(36)+Math.random().toString(36).slice(2),tipo,epoca:$('hEpoca').value,nome,
-    lugar:tipo==='epoca'?Number($('hLugar').value)||null:null,notas:$('hNotas').value.trim(),quando:Date.now()};
+    lugar:tipo==='epoca'?Number($('hLugar').value)||null:null,notas:$('hNotas').value.trim(),quando:Date.now()},antes=historia.find(y=>y.id===aEditar);
+  if(antes?.tabela&&['tipo','epoca','nome','lugar'].every(k=>x[k]===antes[k]))x.tabela=antes.tabela; // deixa de valer se mudar a que se refere
   botao.disabled=true;
   try{
     await gravar([],[],[],[x]);
@@ -3968,7 +3976,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='pesquisa'?texto_(x.nome)&&(x.equipas==null||Array.isArray(x.equipas)&&x.equipas.every(texto_))&&(x.apagado||Array.isArray(x.criterios)&&x.criterios.every(k=>objeto(k)&&texto_(k.c)&&['min','max'].includes(k.op)&&Number.isFinite(k.v))):
     x.tipo==='tactica'?texto_(x.nome)&&(x.apagado||Array.isArray(x.onze)&&x.onze.length===11&&x.onze.every(v=>objeto(v)&&Object.hasOwn(lugares,v.pos)&&[v.papel,v.sigla,v.tarefa,v.titular,v.suplente,v.jovem].every(k=>k==null||texto_(k))&&(v.x==null||Number.isFinite(v.x)))):
     x.tipo==='decisao'?texto_(x.texto)&&dia(x.criada)&&[x.prazo,x.feita].every(d=>d==null||d===''||dia(d))&&(x.jogador==null||texto_(x.jogador)):
-    ['epoca','trofeu'].includes(x.tipo)&&texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&texto_(x.nome));
+    ['epoca','trofeu'].includes(x.tipo)&&texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&texto_(x.nome)&&(x.tabela==null||objeto(x.tabela)&&['pontos','v','e','d','gm','gs'].every(k=>Number.isFinite(x.tabela[k]))));
   const num=v=>v==null||Number.isFinite(v),estrela=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=5&&v*2%1===0);
   const linhaOk=x=>objeto(x)&&['jogos','suplente','golos','assist','mec','am','verm','nota','sofridos','semSofrer'].every(k=>num(x[k]));
   const printOk=p=>objeto(p)&&typeof p.id==='string'&&p.id&&/^\d{4}-\d\d-\d\d$/.test(p.data)

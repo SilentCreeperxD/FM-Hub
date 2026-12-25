@@ -227,7 +227,7 @@ fn valores(b: &[u8], o: &mut usize) -> Option<Range<usize>> {
 }
 
 /// As listas do índice e a quantas linhas se referem ao todo.
-fn listas(b: &[u8]) -> Option<(Vec<Range<usize>>, usize)> {
+fn listas(b: &[u8], unidade: usize, versao: u16) -> Option<(Vec<Range<usize>>, usize)> {
     let mut o = b.strip_prefix(INDICE).map(|_| INDICE.len())?;
     let soltas = valores(b, &mut o)?;
     let quantas = u32_at(b, o)?;
@@ -235,13 +235,32 @@ fn listas(b: &[u8]) -> Option<(Vec<Range<usize>>, usize)> {
     let v: Vec<_> = (0..quantas).map(|_| valores(b, &mut o)).collect::<Option<_>>()?;
     valores(b, &mut o)?; // as listas que estão livres
     let referidas = (soltas.len() + v.iter().map(Range::len).sum::<usize>()) / 4;
-    (u32_at(b, o)? as usize == UNIDADE && u16_at(b, o + 4)? == 6).then_some((v, referidas))
+    (u32_at(b, o)? as usize == unidade && u16_at(b, o + 4)? == versao).then_some((v, referidas))
+}
+
+/// Em que byte começa a linha de cada valor de uma lista: cada valor guarda-se menos o anterior.
+fn posicoes<'a>(indice: &'a [u8], lista: &Range<usize>) -> impl Iterator<Item = usize> + 'a {
+    let mut anterior = 0u32;
+    indice[lista.clone()].chunks_exact(4).map(move |c| {
+        let v = u32::from_le_bytes(c.try_into().unwrap());
+        v.wrapping_add(std::mem::replace(&mut anterior, v)) as usize
+    })
+}
+
+/// As linhas de cada lista, noutro par de ficheiros da mesma família. `None` se não baterem certo um com o outro.
+pub fn apontadas<'a>(indice: &[u8], linhas: &'a [u8], unidade: usize) -> Option<Vec<Vec<&'a [u8]>>> {
+    let corpo = linhas.strip_prefix(b"\x03\x01tmc.\x01\x00")?;
+    let (listas, referidas) = listas(indice, unidade, 1)?;
+    if corpo.len() != referidas * unidade {
+        return None;
+    }
+    listas.iter().map(|l| posicoes(indice, l).map(|o| corpo.get(o..o + unidade).filter(|_| o % unidade == 0)).collect()).collect()
 }
 
 impl Historial {
     /// `None` se o índice não falar de todas as linhas, uma vez cada.
     fn novo(indice: Vec<u8>, linhas: Vec<u8>) -> Option<Historial> {
-        let (listas, referidas) = listas(&indice)?;
+        let (listas, referidas) = listas(&indice, UNIDADE, 6)?;
         let corpo = linhas.strip_prefix(HISTORIAL)?.len();
         (corpo == referidas * UNIDADE).then_some(Historial { indice, listas, linhas })
     }
@@ -259,12 +278,8 @@ impl Historial {
 
     /// As linhas da lista `n`. `None` se alguma apontar para fora.
     pub fn lista(&self, n: u32) -> Option<Vec<Passada>> {
-        let mut anterior = 0u32;
-        self.indice[self.listas.get(n as usize)?.clone()]
-            .chunks_exact(4)
-            .map(|c| {
-                let v = u32::from_le_bytes(c.try_into().unwrap());
-                let o = v.wrapping_add(std::mem::replace(&mut anterior, v)) as usize;
+        posicoes(&self.indice, self.listas.get(n as usize)?)
+            .map(|o| {
                 let r = self.linhas.get(HISTORIAL.len()..)?.get(o..o + UNIDADE).filter(|r| o % UNIDADE == 0 && r[0] == 0)?;
                 // os mesmos campos da época, com os primeiros por outra ordem
                 let mut l = [0; LINHA];

@@ -7,6 +7,7 @@ use crate::contratos::{Contrato, Linha};
 use crate::financas::{self, Financas};
 use crate::identidade::{self, Identidade, Motivo};
 use crate::leitura::Save;
+use crate::palmares::{self, Palmares};
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
 use crate::transferencias::{self, Tipo};
@@ -277,6 +278,8 @@ pub struct Extraccao {
     pub jogadores: Vec<Jogador>,
     /// Do que tem mais jogos para o que tem menos.
     pub antigos: Vec<Antigo>,
+    /// Classificações e troféus do clube. `None` se não os consegui provar.
+    pub palmares: Option<Palmares>,
     pub transferencias: Vec<Transferencia>,
     pub financas: Option<FinancasEmEuros>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -663,6 +666,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .and_then(|c| financas::ler(&db, c))
         .zip(contexto.euros_por_libra)
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
+    let equipa = clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)?.teams.first().copied());
+    let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
+    let palmares = equipa.filter(|_| contexto.primeiro_ano > 0).and_then(|e| palmares::ler(s, e, &clube_de, contexto.primeiro_ano));
     let em_falta: Vec<String> = pedido.ids.iter().filter(|i| !ha.contains(i.as_str())).cloned().collect();
     let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));
     let nome_clube = todos.iter().filter_map(|p| p.club.as_ref()).find(|c| Some(c.uid) == clube).and_then(|c| c.short_name.clone().or_else(|| c.name.clone()));
@@ -685,6 +691,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         em_falta,
         jogadores,
         antigos,
+        palmares,
         transferencias,
         financas,
         investigacao,

@@ -1086,6 +1086,25 @@ teste('antigos jogadores: contam no Clube sem entrar no plantel, abrem o cartão
   await s.getByRole('link',{name:'Velho Goleador'}).click();assert.match(await p.innerText('dialog'),/110[\s\S]*jogos/i);assert.equal(await p.locator('dialog').getByText(/Registar|Ver perfil/).count(),0);
 });
 
+/* ---------- 0.143: troféus e classificações do save ---------- */
+teste('troféus e classificações do save: aparecem no Clube, o que se registou à mão não se repete, e editar não perde a tabela',async p=>{
+  await gravar(p,['1','2'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu','Posição':'M (C)'})));
+  const tab={equipas:18,jogos:34,v:29,e:1,d:4,gm:84,gs:17,pontos:88},ep=(id,epoca,nome,lugar,x)=>({id,tipo:'epoca',epoca,nome,lugar,notas:'',quando:1,...x}),tr=(id,epoca,nome)=>({id,tipo:'trofeu',epoca,nome,lugar:null,notas:'',quando:1});
+  const copia={app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[],historia:[ep('e|2033|Liga','2033/34','Liga',1,{tabela:tab}),ep('e|2032|Liga','2032/33','Liga',4,{tabela:{...tab,pontos:60}}),
+    tr('p|2033|Liga','2033/34','Liga'),tr('p|2033|Taça','2033/34','Taça'),tr('p|2032|Taça','2032/33','Taça'),{...tr('amao','2033/34','taca'),notas:'Que final!',quando:9}]};
+  assert.equal(await p.evaluate(c=>{try{lerCopia(JSON.stringify({...c,historia:[{...c.historia[0],tabela:{pontos:'88'}}]}));return'passou'}catch{return'recusada'}},copia),'recusada');
+  const importar=()=>p.evaluate(async c=>{const l=lerCopia(JSON.stringify(c));await gravar([],[],[],l.historia);location.hash='#clube';await mostrar()},copia);
+  await importar();
+  assert.deepEqual(await p.evaluate(()=>historia.filter(x=>x.tipo==='trofeu').map(x=>x.id).sort()),['amao','p|2032|Taça','p|2033|Liga']);
+  assert.match(await p.locator('.cabeca').innerText(),/3[\s\S]*Troféus|Troféus[\s\S]*3/i);
+  assert.match(await p.locator('section',{has:p.getByRole('heading',{name:'Classificações'})}).last().innerText(),/1\.º\s*Liga\s*2033\/34\s*88 pontos · 29V 1E 4D · 84-17/);
+  const mudar=(id,campo,v)=>p.evaluate(async([id,campo,v])=>{editarHistoria(historia.find(x=>x.id===id));document.getElementById(campo).value=v;document.getElementById('formHistoria').requestSubmit();await new Promise(r=>setTimeout(r,300));return historia.find(x=>x.id===id)},[id,campo,v]);
+  let x=await mudar('e|2033|Liga','hNotas','Festa');assert.equal(x.notas,'Festa');assert.equal(x.tabela.pontos,88);
+  x=await mudar('e|2032|Liga','hLugar','5');assert.equal(x.lugar,5);assert.equal(x.tabela,undefined);
+  // voltar a importar não desfaz o que se emendou
+  await importar();assert.deepEqual(await p.evaluate(()=>['e|2033|Liga','e|2032|Liga'].map(id=>historia.find(x=>x.id===id)).map(x=>[x.notas,x.lugar])),[['Festa',1],['',5]]);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
