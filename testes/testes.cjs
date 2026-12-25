@@ -1189,6 +1189,24 @@ teste('preço de uma compra: fica o mais alto entre o print e o save, sem mexer 
   assert.deepEqual(await f([['2030/31','Meu','900m €'],['2028/29','Outro','9M €']],[['2030/31','Meu','1,5M €'],['2028/29','Outro','Empréstimo - 1M €']]),['1,5M €','Empréstimo - 1M €']);
 });
 
+/* ---------- 0.147: museu do clube ---------- */
+teste('museu: um troféu por época em cada sala, finais perdidas à parte e a equipa da época ao tocar',async p=>{
+  await gravar(p,['1','2','3'].map(i=>est(i,{Jogador:'J'+i})));
+  const reg=(id,tipo,epoca,nome,x)=>({id,tipo,epoca,nome,lugar:null,notas:'',quando:1,...x}),tab={v:29,e:1,d:4,gm:84,gs:17,pontos:88};
+  await p.evaluate(async([h,l])=>{await gravar([],[],[],h,l);location.hash='#clube';await mostrar()},[[reg('a','trofeu','2033/34','Liga Nacional'),reg('b','trofeu','2032/33','Liga Nacional'),reg('c','trofeu','2033/34','Taça do País'),
+    reg('d','epoca','2033/34','Liga Nacional',{lugar:1,tabela:tab}),reg('e','epoca','2032/33','Liga Nacional',{lugar:2}),reg('f','epoca','2031/32','Taça do País',{lugar:2,notas:'Final perdida'})],
+    ['1','2','3'].map(i=>printVazio(i,{carreira:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i}],oficiais:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i,assist:0}]}))]);
+  await aba(p,'Museu');const m=p.locator('#vClube .aba:not([hidden])');
+  assert.deepEqual(await m.locator('.sala h2').allInnerTexts(),['Liga Nacional ×2','Outras conquistas','Finais perdidas']);
+  // um 2.º lugar no campeonato não é uma final
+  assert.deepEqual(await m.locator('.peca-m').evaluateAll(l=>l.map(x=>x.ariaLabel)),['Liga Nacional, 2033/34','Liga Nacional, 2032/33','Taça do País, 2033/34','Taça do País, 2031/32']);
+  assert.equal(await m.locator('.taca-m.perdida').count(),1);
+  assert.match(await m.innerText(),/A melhor época\s*2033\/34\s*Liga Nacional, Taça do País\s*2 troféus/);assert.match(await m.innerText(),/J1\s*1 época com troféus\s*2 troféus/);
+  await m.locator('.peca-m').first().click();const t=await p.innerText('dialog');
+  assert.match(t,/Conquistada em 2033\/34\s*88 pontos · 29V 1E 4D · 84-17\s*Na mesma época: Taça do País\s*3\s*golos\s*J3/);assert.match(t,/J3\s*30 jogos[\s\S]*J2\s*20 jogos[\s\S]*J1\s*10 jogos/);
+  await p.getByRole('button',{name:'Fechar'}).click();await aba(p,'Cartões');assert.ok(await p.locator('#vClube .aba:not([hidden])').evaluate(x=>x.childElementCount>0));
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
