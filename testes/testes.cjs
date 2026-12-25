@@ -890,7 +890,7 @@ teste('carreiras: um save de outra vai para uma carreira nova e a que estava fic
 });
 teste('carreiras: ligar ao save, não perder a ligação com uma cópia antiga e distinguir dois saves do mesmo clube',async(p,novo)=>{
   await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));await p.evaluate(()=>guardarDefs({limites:{x:3}}));const velha=await copia(p);await nao(p);
-  assert.match(await largar(p,doSync('A-1','Meu',cinco('Meu','1/1/2010 (25 anos)',{Pas:'12'}))),/primeira vez/);assert.ok(await p.getByLabel(/Juntar à carreira aberta/).isChecked());await sim(p);await p.waitForFunction(()=>/Junta-se/.test(document.querySelector('.pergunta')?.innerText));await sim(p);await esperarMsg(p,'reposta');
+  assert.match(await largar(p,doSync('A-1','Meu',cinco('Meu','1/1/2010 (25 anos)',{Pas:'12'}))),/ainda não sabe a que carreira/);assert.ok(await p.getByLabel(/Juntar à carreira aberta/).isChecked());await sim(p);await p.waitForFunction(()=>/Junta-se/.test(document.querySelector('.pergunta')?.innerText));await sim(p);await esperarMsg(p,'reposta');
   assert.deepEqual(await p.evaluate(()=>[idsDaqui(),defs.limites.x,jogadores.get('1').campos.Pas]),[['A-1'],3,'12']);
   await repor(p,velha);assert.deepEqual(await p.evaluate(()=>[idsDaqui(),defs.limites.x]),[['A-1'],3]);
   // mesmos jogadores, outro save: propõe carreira nova

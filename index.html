@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-icheoMe9YH8WMN55yeBi996WWFbmU3tjlWGMdZwm1FU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TBFt+ZmR+tr1xOvkWuxRk2QI/idLgaP3rW0auy4sh2M='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -753,7 +753,7 @@ async function escolherCarreira(ids,registos){
   let escolha=porque||outroSave?'':antes;
   const opcoes=el('div',{role:'radiogroup',ariaLabel:'Onde fica'},...l.map(([v,t])=>el('label',{className:'marca-opcao'},el('input',{type:'radio',name:'destino',checked:v===escolha,onchange:()=>{escolha=v}}),el('span',{textContent:t}))));
   const texto=[outroSave?'O FM diz que este save é de outra carreira.':'',porque].filter(Boolean).join(' ');
-  if(!await perguntar(texto?'Isto parece ser de outra carreira. Onde fica?':'É a primeira vez que juntas aqui um ficheiro deste save. Onde fica?','Continuar',el('div',{},...[texto&&el('p',{className:'aviso-data',textContent:texto}),opcoes].filter(Boolean))))return null;
+  if(!await perguntar(texto?'Isto parece ser de outra carreira. Onde fica?':'Este ficheiro foi lido directamente do save, e a app ainda não sabe a que carreira pertence. Só pergunta uma vez. Onde fica?','Continuar',el('div',{},...[texto&&el('p',{className:'aviso-data',textContent:texto}),opcoes].filter(Boolean))))return null;
   return escolha===antes?ficar:experimentar(escolha);
 }
 // Colunas que faltam num grupo que veio só em parte. Conta as que a app já tinha; sem dados, todas as do grupo.
