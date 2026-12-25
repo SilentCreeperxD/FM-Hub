@@ -568,7 +568,7 @@ teste('datas à vista: atributos e estrelas dizem de quando são, no perfil e em
   await p.waitForSelector('.datas');assert.equal(await p.textContent('.datas'),'Dados de 12 fev. 2035 · atributos de 1 fev. 2035 · estrelas de 2 fev. 2035');
   await aba(p,'Informação');const t=await p.textContent('.origem-dados');assert.match(t,/Atributos01\/02\/2035/);assert.match(t,/Estatísticas12\/02\/2035/);assert.match(t,/Valor estimado01\/02\/2035/);assert.match(t,/\(print\)02\/02\/2035/);
   await p.evaluate(()=>{location.hash='#j/2'});await p.waitForFunction(()=>document.querySelector('.datas').textContent==='Dados de 12 fev. 2035');
-  await p.evaluate(()=>{location.hash='#dados'});const d=await p.textContent('#estadoDados');assert.match(d,/Atributos12 fev. 2035 · 1 jogador/);assert.match(d,/Estatísticas12 fev. 2035 · 1 jogador/);assert.match(d,/Prints7 fev. 2035/);assert.doesNotMatch(d,/undefined|null|false|NaN/);
+  await p.evaluate(()=>{location.hash='#dados'});const d=await p.textContent('#estadoDados');assert.match(d,/Atributos12 fev. 2035 · 1 jogador/);assert.match(d,/Estatísticas12 fev. 2035 · 1 jogador/);assert.match(d,/Perfis7 fev. 2035/);assert.doesNotMatch(d,/undefined|null|false|NaN/);
 });
 
 /* ---------- 0.113: importar com resumo ---------- */
@@ -595,10 +595,10 @@ teste('resumo: colunas em falta só no grupo que veio em parte',async p=>{
 teste('outro save: avisa pelo clube, pelo nascimento ou por ninguém em comum; emprestados não disparam o aviso',async p=>{
   await gravar(p,['1','2','3','4'].map(id=>[id,'2035-02-01',{Clube:'Meu','Data Nasc.':'1/1/2010 (25 anos)'}]));
   const f=(...l)=>ficheiro('a.html',html(['IDU','Jogador','Clube','Data Nasc.'],...l)),av=(...l)=>abrirImportacao(p,'2035-02-12',f(...l)).then(async t=>{await cancelar(p);return t});
-  assert.match(await av(['1','A','Deles',''],['2','B','Deles',''],['9','C','Meu','']),/maioria destes jogadores é do Deles.*mesmo assim/s);
+  assert.match(await av(['1','A','Deles',''],['2','B','Deles',''],['9','C','Meu','']),/maioria destes jogadores é do Deles.*carreira nova/s);
   assert.match(await av(['1','A','Meu','2/3/2001 (33 anos)'],['2','B','Meu','']),/1 jogador tem o mesmo ID/);
   assert.match(await av(...['11','12','13','14','15'].map(i=>[i,'N'+i,'',''])),/Nenhum destes jogadores/);
-  for(const l of[[['1','A','X',''],['2','B','Y',''],['3','C','Meu','']],[['1','A','Meu','1/1/2010 (25 anos)'],['9','Novo','Meu','']],[['1','A','VIZ','']]])assert.doesNotMatch(await av(...l),/outro save|mesmo assim/);
+  for(const l of[[['1','A','X',''],['2','B','Y',''],['3','C','Meu','']],[['1','A','Meu','1/1/2010 (25 anos)'],['9','Novo','Meu','']],[['1','A','VIZ','']]])assert.doesNotMatch(await av(...l),/outra carreira|carreira nova/);
   const c=Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,fotos:[],registos:['1','2'].map(id=>({id,data:'2030-01-01',campos:{Jogador:'Z',Clube:'Deles'}}))}));
   await p.setInputFiles('#copia',ficheiro('c.json',c,'application/json'));assert.match(await p.textContent('.pergunta'),/é do Deles/);await p.click('.pergunta .sec');
 });
@@ -855,9 +855,73 @@ teste('hoje: decisões e favoritos guardam-se, editam-se, vão na cópia; Contin
   await s.getByRole('button',{name:'Nova decisão'}).click();await d.getByRole('button',{name:'Guardar'}).click();await d.waitFor({state:'detached'});assert.equal(await s.locator('li').count(),1);
   await s.getByRole('button',{name:/^Editar/}).click();await d.getByLabel('Prazo').fill('2035-02-01');await d.getByRole('button',{name:'Guardar'}).click();await p.waitForFunction(()=>/Prazo passou a 1 fev/.test(document.querySelector('.decisoes').innerText));
   const b=await copia(p);await p.locator('.pergunta .sec').click();const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>[decisoes.length,decisoes[0].texto,ehFavorito('1'),ehFavorito('2')]),[1,'Renovar <b>já</b>',true,false]);
-  await p.evaluate(()=>{location.hash='#hoje'});await s.getByRole('checkbox').check();await p.waitForFunction(()=>/Por decidir \(0\)[^]*Feitas \(1\)/.test(document.querySelector('.decisoes').textContent));
+  await p.evaluate(()=>{location.hash='#hoje'});/* click e não check: a lista refaz-se logo, e a caixa marcada já não é a mesma */await s.getByRole('checkbox').click();await p.waitForFunction(()=>/Por decidir \(0\)[^]*Feitas \(1\)/.test(document.querySelector('.decisoes').textContent));
   await s.locator('summary').click();await s.getByRole('button',{name:/^Apagar/}).click();await d.getByRole('button',{name:'Apagar'}).click();await p.waitForFunction(()=>!/Feitas/.test(document.querySelector('.decisoes').textContent));
   await p.evaluate(()=>{location.hash='#j/1'});await p.click('.favorito[aria-pressed=true]');await p.waitForSelector('.favorito[aria-pressed=false]');
+});
+
+/* ---------- 0.125: carreiras separadas ---------- */
+const doSync=(id,clube,registos,mais={})=>Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,carreira:{id,clube},registos:registos.map(([i,data,campos])=>({id:i,data,campos:{IDU:i,Jogador:'Teste '+i,Clube:clube,...campos}})),fotos:[],notas:[],historia:[],prints:[],...mais}));
+const largar=async(p,b)=>{await p.evaluate(()=>{location.hash='#dados'});await p.setInputFiles('#copia',ficheiro('sync.json',b,'application/json'));await p.waitForSelector('.pergunta');return p.innerText('.pergunta')};
+const sim=p=>p.click('.pergunta .accoes button:not(.sec)'),nao=p=>p.click('.pergunta .accoes .sec');
+// ao mudar de carreira a página recarrega: espera-se pela nova antes de olhar para ela
+const marcar=p=>p.evaluate(()=>{window.velha=1}),recarregou=p=>p.waitForFunction(()=>!window.velha&&typeof jogadores!=='undefined'&&jogadores.size);
+const esperarMsg=(p,t)=>p.waitForFunction(t=>document.getElementById('msgCopia').textContent.includes(t),t);
+const estadoDe=p=>p.evaluate(async()=>JSON.stringify(Object.fromEntries(await Promise.all(['registos','fotos','notas','historia','prints'].map(async l=>[l,await todos(l)])))));
+const bases=p=>p.evaluate(async()=>(await indexedDB.databases()).map(x=>x.name).sort());
+const cinco=(clube,nasc,x={})=>['1','2','3','4','5'].map(i=>[i,'2035-02-12',{Clube:clube,'Data Nasc.':nasc,Idade:'25',...x}]);
+teste('carreiras: um save de outra vai para uma carreira nova e a que estava fica igual, byte a byte',async p=>{
+  await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));
+  await p.evaluate(async()=>{await gravar([],[{id:'1',dados:'data:image/png;base64,AA==',quando:5}],[{id:'1',texto:'minha nota',quando:5}],[{id:'t1',tipo:'trofeu',epoca:'2033/34',nome:'Taça',quando:5}],[{id:'1',data:'2035-02-12',quando:5,posicoes:{},funcoes:[],dados:{},stats:[]}]);await mostrar()});
+  const antes=await estadoDe(p),f=doSync('A-1','Deles',cinco('Deles','2/2/2001 (33 anos)',{Pas:'15'}));
+  assert.match(await largar(p,f),/parece ser de outra carreira[^]*é do Deles/);assert.ok(await p.getByLabel('Guardar numa carreira nova').isChecked());
+  // cancelar em qualquer dos passos não deixa rasto
+  await nao(p);assert.equal(await estadoDe(p),antes);await largar(p,f);await sim(p);await p.waitForFunction(()=>/5 jogadores/.test(document.querySelector('.pergunta')?.innerText));await nao(p);await esperarMsg(p,'Nada foi alterado');
+  assert.equal(await estadoDe(p),antes);assert.deepEqual(await bases(p),['fmclubhub']);await p.reload();await p.waitForFunction(()=>jogadores.size===5);assert.equal(await estadoDe(p),antes);
+  await largar(p,f);await sim(p);await p.waitForFunction(()=>/5 jogadores/.test(document.querySelector('.pergunta')?.innerText));await marcar(p);await sim(p);await recarregou(p);await esperarMsg(p,'Cópia reposta: 5');
+  assert.deepEqual(await p.evaluate(()=>[clubeBase,jogadores.get('1').campos.Pas,notas.size,fotos.size,historia.length,idsDaqui()]),['Deles','15',0,0,0,['A-1']]);assert.equal((await bases(p)).length,2);
+  // o mesmo save outra vez: já não pergunta e não muda nada
+  const la=await estadoDe(p);assert.match(await largar(p,f),/Nada muda/);await sim(p);await esperarMsg(p,'reposta');assert.equal(await estadoDe(p),la);
+  await p.getByRole('button',{name:'Abrir a carreira Meu'}).click();await p.waitForFunction(()=>clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
+  // com a outra aberta, o ficheiro vai para a dona
+  assert.match(await largar(p,doSync('A-1','Deles',cinco('Deles','2/2/2001 (33 anos)').map(([i,,c])=>[i,'2035-03-12',c]))),/é da carreira Deles, 12\/02\/2035/);await sim(p);await p.waitForFunction(()=>/12\/03\/2035/.test(document.querySelector('.pergunta')?.innerText));await marcar(p);await sim(p);await recarregou(p);await esperarMsg(p,'reposta');
+  assert.deepEqual(await p.evaluate(()=>[clubeBase,ultimaData,historias.get('1').length]),['Deles','2035-03-12',2]);
+  await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#outras button').click();await p.waitForFunction(()=>clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
+});
+teste('carreiras: ligar ao save, não perder a ligação com uma cópia antiga e distinguir dois saves do mesmo clube',async(p,novo)=>{
+  await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));await p.evaluate(()=>guardarDefs({limites:{x:3}}));const velha=await copia(p);await nao(p);
+  assert.match(await largar(p,doSync('A-1','Meu',cinco('Meu','1/1/2010 (25 anos)',{Pas:'12'}))),/primeira vez/);assert.ok(await p.getByLabel(/Juntar à carreira aberta/).isChecked());await sim(p);await p.waitForFunction(()=>/Junta-se/.test(document.querySelector('.pergunta')?.innerText));await sim(p);await esperarMsg(p,'reposta');
+  assert.deepEqual(await p.evaluate(()=>[idsDaqui(),defs.limites.x,jogadores.get('1').campos.Pas]),[['A-1'],3,'12']);
+  await repor(p,velha);assert.deepEqual(await p.evaluate(()=>[idsDaqui(),defs.limites.x]),[['A-1'],3]);
+  // mesmos jogadores, outro save: propõe carreira nova
+  assert.match(await largar(p,doSync('B-2','Meu',cinco('Meu','1/1/2010 (25 anos)',{Pas:'9'}))),/O FM diz que este save é de outra carreira/);assert.ok(await p.getByLabel('Guardar numa carreira nova').isChecked());await sim(p);await p.waitForFunction(()=>/carreira à parte/.test(document.querySelector('.pergunta')?.innerText));await marcar(p);await sim(p);await recarregou(p);await esperarMsg(p,'reposta');
+  assert.deepEqual(await p.evaluate(()=>[idsDaqui(),jogadores.get('1').campos.Pas,Object.keys(carreiras.lista).length]),[['B-2'],'9',2]);
+  // save diferente e nascimentos diferentes: juntar nem aparece
+  await largar(p,doSync('C-3','Meu',cinco('Meu','3/3/2003 (31 anos)')));assert.equal(await p.locator('.pergunta').getByLabel(/Juntar/).count(),0);await nao(p);
+  // a cópia leva a identificação e uma app vazia reconhece-a
+  const b=await copia(p);await nao(p);assert.equal(JSON.parse(b).carreira.id,'B-2');const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>[idsDaqui(),lerPorGuardar().mudou]),[['B-2'],[]]);
+});
+teste('carreiras: nome, carreira nova, apagar só a aberta, e a lista refaz-se se se perder',async p=>{
+  await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));const antes=await p.evaluate(()=>jogadores.size);await p.evaluate(()=>{location.hash='#dados'});
+  await p.getByRole('button',{name:'Editar a carreira Meu'}).click();await p.getByLabel('Nome da carreira').fill('Primeira <b>');await p.locator('.pergunta').getByRole('button',{name:'Guardar'}).click();await p.waitForFunction(()=>/Primeira <b>/.test(document.getElementById('listaCarreiras').innerText));
+  await p.click('#carreiraNova');await sim(p);await p.waitForFunction(()=>typeof jogadores!=='undefined'&&!jogadores.size&&document.getElementById('outras').children.length===1);assert.ok(await p.isVisible('#carreiras'));
+  await gravar(p,[['9','2030-01-01',{Clube:'Outro'}]]);await p.evaluate(()=>localStorage.removeItem('fmhub.carreiras'));await p.reload();await p.waitForFunction(()=>clubeBase==='Meu');
+  assert.deepEqual(await p.evaluate(()=>Object.keys(carreiras.lista).map(nomeCarreira).sort()),['Outro','Primeira <b>']);
+  await p.evaluate(()=>{location.hash='#dados'});await p.getByRole('button',{name:'Abrir a carreira Outro'}).click();await p.waitForFunction(()=>clubeBase==='Outro');await p.evaluate(()=>{location.hash='#dados'});
+  await p.getByRole('button',{name:'Editar a carreira Outro'}).click();await p.getByRole('button',{name:'Apagar carreira'}).click();await sim(p);await p.waitForFunction(()=>clubeBase==='Meu');
+  assert.deepEqual(await bases(p),['fmclubhub']);assert.equal(await p.evaluate(()=>jogadores.size),antes);
+});
+teste('carreiras: exportação HTML de outro clube vai para uma carreira nova e a mensagem aparece lá',async p=>{
+  await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));
+  await abrirImportacao(p,'2023-07-10',ficheiro('a.html',html(['IDU','Jogador','Clube'],...['11','12','13','14','15'].map(i=>[i,'N'+i,'Deles']))));await sim(p);await p.waitForFunction(()=>/Importar/.test(document.querySelector('.pergunta')?.innerText));await marcar(p);await sim(p);await recarregou(p);
+  await p.waitForFunction(()=>/Lidos 5 jogadores: 5 novos/.test(document.getElementById('msg').textContent)&&clubeBase==='Deles');assert.equal(await p.evaluate(()=>jogadores.size),5);
+});
+teste('historial: o mais recente não esconde as épocas anteriores de outro print',async p=>{
+  const l=(ano,equipa,jogos)=>({ano,equipa,jogos}),pr=(data,carreira,x={})=>({id:'1',data,quando:1,posicoes:{},funcoes:[],dados:{},stats:[],carreira,...x});
+  await gravar(p,[['1','2035-02-12',{Clube:'Meu'}]]);
+  const r=await p.evaluate(async l=>{await gravar([],[],[],[],l);await mostrar();const p=prints.get('1');return[p.carreira.map(x=>x.ano+x.equipa+x.jogos),'carreiraTotal'in p,(await todos('prints')).map(x=>x.carreira.length)]},
+    [pr('2034-02-01',[l('2033/34','Meu',9),l('2032/33','Meu',30),l('2021/22','Velho',12)],{carreiraTotal:{jogos:51}}),pr('2035-02-12',[l('2034/35','Meu',20),l('2033/34','Meu',31),l('2032/33','Meu',30)])]);
+  assert.deepEqual(r,[['2034/35Meu20','2033/34Meu31','2032/33Meu30','2021/22Velho12'],false,[3,3]]);
 });
 
 (async()=>{
