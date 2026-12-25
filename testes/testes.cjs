@@ -940,6 +940,16 @@ teste('finanças: com muitos meses o gráfico não se enche de pontos e a lista 
   await s.getByText('Ver os 30 valores').click();assert.equal(await s.locator('details[open] li').count(),30);
 });
 
+/* ---------- 0.127: a foto no Plantel com a cor da moldura ---------- */
+teste('plantel: o círculo da foto tem a cor da moldura do cartão e é mais espesso; sem moldura fica como era',async p=>{
+  await gravar(p,['1','2','3','4','5','6'].map(i=>est(i,{Jogador:'J'+i})));
+  await p.evaluate(async()=>{await gravar([],[],[['1',2035],['2',2031],['3',2028],['4',2024],['5',2016]].map(([id,a])=>({id,texto:'',estadias:[{de:a+'-02-12',ate:''}],quando:1})));await mostrar();location.hash='#plantel'});
+  for(const lista of[false,true]){
+    const v=await p.evaluate(lista=>{const c=document.getElementById('cartoes');c.classList.toggle('lista',lista);return Object.fromEntries([...c.querySelectorAll('.cartao')].map(a=>{const s=getComputedStyle(a.querySelector('.retrato'));return[a.hash.slice(3),[s.borderTopWidth,s.borderTopColor,s.width]]}))},lista);
+    assert.deepEqual(['1','2','3','4','5','6'].map(i=>v[i][0]),['2px','3px','3px','3px','3px','2px']);assert.equal(new Set(Object.values(v).map(x=>x[1])).size,5);assert.equal(new Set(Object.values(v).map(x=>x[2])).size,1);assert.equal(v[1][1],v[6][1]);
+  }
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
