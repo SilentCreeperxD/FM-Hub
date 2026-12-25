@@ -1,0 +1,54 @@
+//! De quem é este save: o treinador e o clube dele, sem perguntar nada.
+//!
+//! `humans.dat` traz, a seguir ao cabeçalho de 8 bytes e a um u16, o número de pessoa do treinador.
+//! O registo dessa pessoa em `game_db.dat` tem `u32 número, u32 equipa` antes da identificação que o fecha.
+
+use fm_save_parser::bytes::u32_at;
+use fm_save_parser::clubs::ClubTable;
+use serde::Serialize;
+
+/// O registo de um treinador tem umas centenas de bytes; isto dá folga sem chegar longe.
+const MAIOR_REGISTO: usize = 4000;
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Treinador {
+    /// O número do treinador no jogo. Acompanha a carreira de save em save.
+    pub idu: u32,
+    #[serde(skip)]
+    pub numero: u32,
+    #[serde(skip)]
+    pub clube: u32,
+}
+
+/// Quando a carreira foi criada, no relógio do computador. Está em `game_info.dat`, 50 bytes depois da versão,
+/// e com o número do treinador distingue duas carreiras começadas da mesma maneira. Vai em bruto: além do dia
+/// e do ano traz 7 bits por decifrar, que devem ser a hora.
+pub fn criacao(info: &[u8]) -> Option<u32> {
+    let o = 12 + u32_at(info, 8).filter(|n| (1..=32).contains(n))? as usize + 50;
+    fm_save_parser::bytes::FmDate::read(info, o).filter(|d| (2023..2100).contains(&d.year))?;
+    u32_at(info, o)
+}
+
+/// `None` quando não há a certeza: treinador sem clube, ou formato diferente do conhecido.
+pub fn treinador(humanos: &[u8], d: &[u8], clubes: &ClubTable) -> Option<Treinador> {
+    if humanos.get(2..6)? != b"tad." {
+        return None;
+    }
+    let n = u32_at(humanos, 10).filter(|n| *n > 0)?;
+    let marca = n.to_le_bytes();
+    let mut achados: Vec<Treinador> = vec![];
+    for fim in memchr::memmem::find_iter(d, &marca) {
+        let (Some(a), Some(b)) = (u32_at(d, fim + 4), u32_at(d, fim + 8)) else { continue };
+        if a != b || a == 0 || a == u32::MAX {
+            continue;
+        }
+        let registo = &d[fim.saturating_sub(MAIOR_REGISTO)..fim];
+        // o mais perto do fim é o desta pessoa
+        let equipa = memchr::memmem::rfind_iter(registo, &marca).find_map(|k| clubes.team(u32_at(registo, k + 4)?));
+        if let Some((c, _)) = equipa {
+            achados.push(Treinador { idu: a, numero: n, clube: c.uid });
+        }
+    }
+    achados.dedup();
+    (achados.len() == 1).then(|| achados[0])
+}

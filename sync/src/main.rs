@@ -7,14 +7,14 @@ use std::path::{Path, PathBuf};
 const AJUDA: &str = "\
 FM HUB Sync: lê um save do Football Manager 2024. Nunca altera o save e não usa a internet.
 
-  fmhub-sync                       usa o save mais recente e a cópia do FM HUB que estiver na pasta do programa
+  fmhub-sync                       usa o save mais recente e cria o ficheiro para o FM HUB na pasta do programa
   fmhub-sync saves                 mostra as pastas de saves e o mais recente
   fmhub-sync info <save.fm>        versão e data do save
   fmhub-sync extrair <save.fm> [opções]
-      --copia <fmhub.json>         cópia da app: escolhe os jogadores e confirma-os pelo nascimento
-      --clube <nome>               em vez da cópia: todos os jogadores deste clube
+      --copia <fmhub.json>         opcional: confere com uma cópia da app e recusa um save de outra carreira
+      --clube <nome>               outro clube em vez do do treinador
       --saida <ficheiro.json>      extracção completa e comparação
-      --app <ficheiro.json>        só o que se importa no FM HUB (precisa de --copia)
+      --app <ficheiro.json>        só o que se importa no FM HUB
       --investigar                 junta os registos em bruto, para estudar o formato
   fmhub-sync licencas              código de terceiros
 ";
@@ -118,12 +118,6 @@ fn escrever(p: &Path, v: &Value) -> Resultado<()> {
 }
 
 fn extrair(save: &Path, o: &Opcoes) -> Resultado<()> {
-    if o.copia.is_none() && o.clube.is_none() {
-        return erro("Falta dizer que jogadores queres: --copia ou --clube.");
-    }
-    if o.app.is_some() && o.copia.is_none() {
-        return erro("Para preparar a importação é preciso --copia.");
-    }
     if o.copia.is_some() && [&o.saida, &o.app].into_iter().flatten().any(|x| Some(x) == o.copia.as_ref()) {
         return erro("O ficheiro de saída não pode ser a própria cópia.");
     }
@@ -136,8 +130,8 @@ fn extrair(save: &Path, o: &Opcoes) -> Resultado<()> {
     if let Some(p) = &o.saida {
         escrever(p, &json!({"extraccao": e, "comparacao": c}))?;
     }
-    if let (Some(p), Some(c), Some(x)) = (&o.app, &c, &copia) {
-        escrever(p, &hub::para_a_app(&e, c, x)?)?;
+    if let Some(p) = &o.app {
+        escrever(p, &hub::para_a_app(&e, c.as_ref().zip(copia.as_ref()))?)?;
     }
     Ok(())
 }
@@ -153,14 +147,16 @@ fn automatico() -> Resultado<()> {
             .max()
             .map(|x| x.1)
     };
-    let Some(copia) = recente("fmhub-") else {
-        return erro("Não há nenhuma cópia do FM HUB (fmhub-....json) nesta pasta. Se abriste o programa dentro do .zip, extrai primeiro tudo para uma pasta.");
-    };
+    let copia = recente("fmhub-");
+    match &copia {
+        Some(c) => println!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
+        None => println!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
+    }
     // um save posto na pasta do programa tem prioridade sobre os da pasta do jogo
     let Some(save) = leitura::mais_recente(std::slice::from_ref(&pasta)).or_else(|| leitura::mais_recente(&leitura::pastas_de_saves())) else {
         return erro("Não encontrei saves do Football Manager. Copia o save (.fm) para esta pasta e abre outra vez o programa.");
     };
-    extrair(&save, &Opcoes { copia: Some(copia), app: Some(pasta.join("importar-no-FM-HUB.json")), ..Default::default() })?;
+    extrair(&save, &Opcoes { copia, app: Some(pasta.join("importar-no-FM-HUB.json")), ..Default::default() })?;
     println!("\nPronto. No FM HUB, em Dados, carrega o ficheiro importar-no-FM-HUB.json como se fosse uma cópia.\nJunta-se ao que já tens: nada é apagado.");
     Ok(())
 }

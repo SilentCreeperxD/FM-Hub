@@ -17,7 +17,11 @@ O extractor corre sobre um save real de FM24 (24.3.0, gravado com 24.4.2, 307 MB
 
 A versão 0.1.0 correu até ao fim num Windows verdadeiro, com o mesmo save. A 0.2.0 só foi ensaiada em Linux e Wine.
 
-**É um só save.** Não prova que funcione noutros nem noutras versões.
+Sem nenhuma cópia da app, só com o save, o plantel que sai é o mesmo: 71 jogadores, os da exportação, sem nenhum a mais nem a menos, com nome (ou alcunha), nascimento, idade, nacionalidade e pés iguais em todos.
+
+**Segundo save, de uma carreira nova** (primeiro dia, 45 MB, mesma versão): 94 jogadores lidos sem mais nada, um segundo, e aparecem numa app vazia. Falta comparar com o jogo. 31 ficaram sem salário por causa do arredondamento.
+
+São dois saves da mesma versão. Não prova que funcione em todos nem noutras versões.
 
 ## Leitores estudados
 
@@ -56,6 +60,20 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 
 **Compressão.** O byte 0x19 é 3 (zstd) ou 0 (sem compressão). A maioria dos saves do autor do FM-SaveLens-24 não tem compressão, por isso o leitor passou a aceitar os dois.
 
+**O treinador e o clube dele.** `humans.dat`: cabeçalho de 8 bytes, um u16 (1 num save, 2 no outro; deve ser o número de treinadores), e o número de pessoa do treinador. No registo dessa pessoa, `u32 número, u32 equipa`, pouco antes da identificação que o fecha. Se não houver uma só resposta, pede-se o clube. Por ensaiar: treinador sem clube e saves com dois treinadores activos.
+
+**Plantel.** Quem tem contrato em vigor com o clube, mesmo emprestado, mais quem joga nele. A equipa B pode ser outro clube para o jogo: quem é dela tem dois contratos com o mesmo início, um com cada, e o ecrã do plantel não o mostra. Quem subiu tem com o clube um contrato mais recente. Regra tirada de 7 e 5 exemplos num só save.
+
+**Alcunha.** No fim do registo: `u32 tamanho, texto, u32 número do treinador, 12 bytes`, antes da identificação. É o que o jogo mostra em vez do nome.
+
+**Nacionalidade.** O save tem o número do país, não o código. A tabela em `src/pessoa.rs` só tem os confirmados: por exportação, pelo nome no save ou por jogadores conhecidos com o nascimento certo. Não completar por ordem alfabética: a Bélgica não está onde devia.
+
+**Pés.** Muito Forte 18 a 20, Forte 15 a 17, Bastante Forte 12 a 14, Razoável 9 a 11, Fraco 8, Muito Fraco 1. De 2 a 7 não há exemplos, e aí os três campos ficam vazios.
+
+**Carreira.** `game_info.dat`, 50 bytes depois da versão: data e hora do computador, que no save novo é o dia em que foi criado. Com o IDU do treinador dá a identificação que vai em `carreira.id`. Falta confirmar que se mantém entre dois saves da mesma carreira. A app ainda não a usa.
+
+**Estatísticas por época (ainda sem código).** `player_stats_hist_dt.cmt`: 8 bytes e registos de 152: `0` u8, `1` u32 equipa, `5` u16 divisão, `7` i32 valor da transferência em libras, `11` u16 ano, `13` u16 soma das classificações × 10, `15` u16 minutos, `17` u8 golos sofridos, `22` u8 jogos sem sofrer, `24` u8 jogos a titular, `25` u8 a suplente, `26` u8 total. Confirmado em 9 épocas de um guarda-redes. Falta o principal: **como se liga cada registo ao jogador**. Não está no registo da pessoa nem em nenhum ficheiro como número ou posição simples. `pl_hist_dt.cmt` tem os historiais anteriores ao início da carreira, em registos de 40 bytes, com índice em `pl_hist_ls.dat`.
+
 **Dinheiro.** O save guarda libras por semana. A taxa está no próprio save, na tabela de moedas: depois de "European Euro", "Euro", um u32 e "€" vem um f32 com os euros por libra. Não usar um valor fixo.
 - O jogo arredonda conforme o tamanho: de 5 em 5, 25, 100, 250, 500, 1 000, 5 000 e 25 000. A excepção que faltava perceber era esta: acima de 250 000 os passos são de 25 000.
 - Os limites exactos de alguns passos não se viram, por exemplo entre 172 500 e 250 000. Aí o salário só sai se os dois arredondamentos possíveis derem o mesmo. Acima de 450 000 não sai.
@@ -68,13 +86,13 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Campo | Estado |
 |---|---|
 | Atributos visíveis, altura, peso, posição, clube, fim do contrato, salário | vai |
-| Nascimento | só serve para confirmar a identidade |
+| Nome ou alcunha, nascimento, idade, nacionalidade, pés | vai; o nome não muda em quem já está na app |
 | Início do contrato, entrada no clube, clube e fim do empréstimo | lidos; a app não tem campo para eles |
 | Números das posições e dos pés | só em modo de investigação |
 | Valor, estatísticas, histórico, finanças, transferências | por decifrar |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |
 
-O ficheiro de importação usa o formato das cópias da app e só leva jogadores que já lá estão. Os que faltam no save não se apagam e os novos do clube só se anunciam. A chave da app (ID e data de jogo) evita duplicados.
+O ficheiro de importação usa o formato das cópias da app e leva o plantel inteiro do clube. Não precisa de nenhuma cópia. Quem já saiu do clube não vai, porque a app toma por plantel quem vem na data mais recente. Os que faltam não se apagam. A chave da app (ID e data de jogo) evita duplicados.
 
 ## Plano
 
@@ -87,11 +105,18 @@ O ficheiro de importação usa o formato das cópias da app e só leva jogadores
 7. **Passagem para o telemóvel.** Primeiro, um ficheiro numa pasta que já se sincronize com o telemóvel. Depois, se valer a pena, um envio cifrado. Uma página https não consegue ligar-se directamente a um programa na rede de casa sem certificado, por isso essa via não é a primeira escolha.
 8. **Mais saves e versões.** Pelo menos mais dois saves de FM24 antes de o dar como compatível, e só depois FM26 e FM27.
 
+### Não misturar carreiras
+
+- Com uma cópia na pasta, o programa recusa se os jogadores não coincidirem pelo nascimento.
+- Sem ela, é a app que avisa, pelo clube e pelos nascimentos, mas deixa continuar.
+- Duas carreiras novas no mesmo clube têm os mesmos jogadores verdadeiros: só `carreira.id` as distingue. Bloquear a sério fica para a fase 5, na app.
+
 O OCR, a importação HTML e a introdução manual mantêm-se.
 
 ## Por resolver
 
-- Identificar a carreira dentro do save sem depender do título.
+- Confirmar `carreira.id` com dois saves da mesma carreira.
+- A que equipa pertence cada jogador (A, sub-23, sub-19): a app adivinha pela idade quando falta.
 - Bases de dados editadas com dois IDs.
 - Limites do arredondamento dos salários que ainda não se viram.
-- Assinatura do `.exe`: sem ela o Windows mostra um aviso ao abrir.
+- Assinatura do `.exe`: sem ela o Windows pode avisar ou bloquear. Precisa de um certificado. Nunca aconselhar a desligar protecções.

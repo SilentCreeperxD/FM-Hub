@@ -1,8 +1,10 @@
 //! Do save para uma extracção neutra, sem nada que o jogo esconda.
 
+use crate::carreira::{self, Treinador};
 use crate::contratos;
 use crate::identidade::{self, Identidade, Motivo};
 use crate::leitura::Save;
+use crate::pessoa;
 use crate::{erro, Erro, Resultado};
 use fm_save_parser::players::{self, NameLimits, Player};
 use fm_save_parser::{clubs, layout, names, nations, version};
@@ -95,13 +97,24 @@ pub struct Provisorio {
 #[derive(Debug, Serialize)]
 pub struct Jogador {
     pub idu: String,
+    /// O nome verdadeiro.
     pub nome: Option<String>,
+    /// O que o treinador lhe deu no jogo, e que o jogo mostra em vez do verdadeiro.
+    pub alcunha: Option<String>,
     pub nascimento: Option<String>,
+    pub idade: Option<u32>,
+    pub nacionalidade: Option<&'static str>,
+    /// Preferido, esquerdo e direito.
+    pub pes: Option<[&'static str; 3]>,
     pub altura_cm: Option<u8>,
     pub peso_kg: Option<u8>,
     /// Como o jogo a escreve em português: "D/DA (DE), M (D)".
     pub posicao: String,
     pub clube: Option<String>,
+    /// Pertence ao clube da carreira ou joga nele.
+    pub do_plantel: bool,
+    /// Tem contrato com o clube, mas é da equipa B, que o jogo mostra à parte.
+    pub equipa_b: bool,
     /// Do contrato com o clube a que pertence, mesmo que esteja emprestado.
     pub fim_contrato: Option<String>,
     /// Euros por semana, arredondados como o jogo os mostra: "32.500 € p/s".
@@ -145,6 +158,10 @@ pub struct Extraccao {
     pub esquema: &'static str,
     pub programa: &'static str,
     pub origem: Origem,
+    /// De quem é o save. `None` se não o consegui ler com certeza.
+    pub treinador: Option<Treinador>,
+    /// Igual em todos os saves da mesma carreira.
+    pub carreira: Option<String>,
     pub clube: Option<String>,
     pub diagnostico: Diagnostico,
     /// IDs pedidos que não foram encontrados com identidade provada.
@@ -158,7 +175,7 @@ pub struct Extraccao {
 pub struct Pedido {
     /// IDs que já estão no FM HUB.
     pub ids: BTreeSet<String>,
-    /// Nome do clube no save. Sem ele, é o da maioria dos `ids`.
+    /// Nome do clube no save. Sem ele, é o do treinador; sem esse, o da maioria dos `ids`.
     pub clube: Option<String>,
     pub investigar: bool,
 }
@@ -209,6 +226,8 @@ pub fn posicao(valor: impl Fn(&str) -> u8) -> String {
 /// O que é preciso, além do jogador, para ler os contratos.
 struct Contexto<'a> {
     db: &'a [u8],
+    paises: &'a [u32],
+    treinador: Option<Treinador>,
     clubes: Option<&'a clubs::ClubTable>,
     clube: Option<u32>,
     hoje: &'a str,
@@ -218,22 +237,36 @@ struct Contexto<'a> {
 /// O registo do jogador vai do bloco até à identificação que o fecha: o que vem depois já é de outra pessoa.
 fn fim_do_registo(d: &[u8], p: &Player, idu: u32) -> usize {
     let par = [idu.to_le_bytes(), idu.to_le_bytes()].concat();
-    memchr::memmem::find(&d[p.db_offset..], &par).map_or(p.db_offset, |x| p.db_offset + x)
+    memchr::memmem::find(&d[p.db_offset..], &par).map_or(p.db_offset, |x| p.db_offset + x.saturating_sub(4))
+}
+
+/// Os emprestados jogam noutro clube, mas pertencem ao nosso.
+fn tem_contrato_com(p: &Player, idu: u32, x: &Contexto) -> bool {
+    let contratos = contratos::em_vigor(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.hoje);
+    x.clube.is_some_and(|c| contratos::do_clube(&contratos, c, x.clubes).is_some())
 }
 
 fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
-    let contratos = contratos::em_vigor(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.hoje);
+    let fim = fim_do_registo(x.db, p, idu);
+    let contratos = contratos::em_vigor(x.db, p.db_offset, fim, x.hoje);
     let nosso = x.clube.and_then(|c| contratos::do_clube(&contratos, c, x.clubes));
+    let equipa_b = nosso.is_some_and(|c| contratos::e_da_equipa_b(&contratos, c));
     let emprestimo = contratos::emprestimo(&contratos);
     let nome_do_clube = |equipa: u32| x.clubes?.team(equipa).and_then(|c| c.0.short_name.clone().or_else(|| c.0.name.clone()));
     Jogador {
         idu: idu.to_string(),
         nome: p.name.clone(),
+        alcunha: x.treinador.and_then(|t| pessoa::alcunha(&x.db[p.db_offset..fim], t.numero)),
         nascimento: p.date_of_birth.clone(),
+        idade: p.date_of_birth.as_ref().and_then(|n| pessoa::idade(n, x.hoje)),
+        nacionalidade: p.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?)),
+        pes: p.attributes.get("left_foot").zip(p.attributes.get("right_foot")).and_then(|(e, d)| pessoa::pes(e, d)),
         altura_cm: p.height_cm,
         peso_kg: p.weight_kg,
         posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
         clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
+        do_plantel: x.clube.is_some() && !equipa_b && (nosso.is_some() || clube_uid(p) == x.clube),
+        equipa_b,
         fim_contrato: nosso.map(|c| c.fim.clone()),
         salario: nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
         atributos: ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect(),
@@ -295,8 +328,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let db = s.interno("game_db.dat")?;
     let Some(nomes) = names::locate(&db) else { return erro("Não encontrei a lista de nomes dentro do save.") };
     let clubes = clubs::locate(&db, lay.club_entry);
+    let paises = nations::locate_table(&db).unwrap_or_default();
     let limites = NameLimits {
-        nations: nations::locate_table(&db).map_or(NameLimits::default().nations, |n| n.len() as u16),
+        nations: if paises.is_empty() { NameLimits::default().nations } else { paises.len() as u16 },
         latest_birth: Some(data_jogo.clone()),
     };
     let todos = players::extract_players(&db, lay, Some(&nomes), clubes.as_ref(), &limites);
@@ -307,6 +341,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         return erro("Não encontrei nenhum jogador neste save.");
     }
 
+    let treinador = clubes.as_ref().zip(s.interno("humans.dat").ok()).and_then(|(c, h)| carreira::treinador(&h, &db, c));
     let pedido_tem = |i: &Identidade| i.is_ok_and(|u| pedido.ids.contains(&u.to_string()));
     let clube = match &pedido.clube {
         Some(nome) => {
@@ -320,11 +355,14 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
                 n => return erro(format!("Há {n} clubes chamados \"{nome}\" neste save. Usa uma cópia do FM HUB em vez do nome.")),
             }
         }
+        None if treinador.is_some() => treinador.map(|t| t.clube),
         None => clube_da_maioria(todos.iter().zip(&ids).filter(|x| pedido_tem(x.1)).map(|x| x.0)),
     };
-    let do_clube = |p: &Player| clube.is_some() && (clube_uid(p) == clube || p.loan_from.as_ref().is_some_and(|c| c.club_uid == clube));
+    if clube.is_none() && pedido.ids.is_empty() {
+        return erro("Não consegui ver neste save qual é o teu clube. Usa uma cópia do FM HUB, ou indica o clube com --clube.");
+    }
 
-    let contexto = Contexto { db: &db, clubes: clubes.as_ref(), clube, hoje: &data_jogo, euros_por_libra: contratos::euros_por_libra(&db) };
+    let contexto = Contexto { db: &db, paises: &paises, treinador, clubes: clubes.as_ref(), clube, hoje: &data_jogo, euros_por_libra: contratos::euros_por_libra(&db) };
 
     let mut dg = Diagnostico { jogadores_no_save: todos.len(), ..Default::default() };
     let mut saida: HashMap<u32, Jogador> = HashMap::new();
@@ -332,7 +370,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         match i {
             Ok(u) => {
                 dg.com_identidade += 1;
-                if pedido_tem(i) || do_clube(p) {
+                // fazer a ficha de todos só para saber de que clube são demorava muito: primeiro a pergunta barata
+                if pedido_tem(i) || clube_uid(p) == clube && clube.is_some() || tem_contrato_com(p, *u, &contexto) {
                     saida.insert(*u, converter(p, *u, pedido.investigar, &contexto));
                 }
             }
@@ -342,7 +381,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
                     Motivo::Ambigua => dg.ambiguas += 1,
                     Motivo::Repetida => dg.repetidas += 1,
                 }
-                dg.do_clube_sem_identidade += do_clube(p) as usize;
+                dg.do_clube_sem_identidade += (clube.is_some() && clube_uid(p) == clube) as usize;
             }
         }
     }
@@ -364,6 +403,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
             versao_gravacao: v.saved_with,
             data_jogo,
         },
+        carreira: treinador.zip(s.interno("game_info.dat").ok().and_then(|i| carreira::criacao(&i))).map(|(t, c)| format!("{}-{c:08x}", t.idu)),
+        treinador,
         clube: nome_clube,
         diagnostico: dg,
         em_falta,

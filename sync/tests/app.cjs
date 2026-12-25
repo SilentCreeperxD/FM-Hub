@@ -7,7 +7,7 @@ let[,,copia,importar]=process.argv;
 function inventar(){
   const pasta=fs.mkdtempSync(path.join(os.tmpdir(),'fmhub-sync-app-')),correr=(...a)=>execFileSync('cargo',['run','-q','--manifest-path',path.join(sync,'Cargo.toml'),...a],{stdio:['ignore','ignore','inherit']});
   correr('--example','save_inventado','--',pasta);copia=path.join(pasta,'fmhub-inventada.json');importar=path.join(pasta,'importar.json');
-  correr('--','extrair',path.join(pasta,'Carreira.fm'),'--copia',copia,'--app',importar);
+  correr('--','extrair',path.join(pasta,'Carreira.fm'),'--app',importar);
   // o que o Sync não pode estragar
   const c=JSON.parse(fs.readFileSync(copia)),id=c.registos[0].id,png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
   c.registos.push({id,data:'2030-02-12',campos:{IDU:id,Jogador:c.registos[0].campos.Jogador,Jogos:'10','Salário':'5.000 € p/s'}});
@@ -20,8 +20,9 @@ function inventar(){
   await new Promise(r=>s.listen(0,r));const b=await chromium.launch();
   try{
     const p=await b.newPage(),erros=[];p.on('pageerror',e=>erros.push(e.message));p.setDefaultTimeout(20000);
-    await p.goto(`http://localhost:${s.address().port}/#dados`);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');
-    const repor=async f=>{await p.evaluate(()=>{document.getElementById('msgCopia').textContent=''});await p.setInputFiles('#copia',f);await p.click('.pergunta button:not(.sec)');
+    const abrir=async q=>{await q.goto(`http://localhost:${s.address().port}/#dados`);await q.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
+    await abrir(p);
+    const repor=async(f,q=p)=>{const p=q;await p.evaluate(()=>{document.getElementById('msgCopia').textContent=''});await p.setInputFiles('#copia',f);await p.click('.pergunta button:not(.sec)');
       await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent))};
     const tudo=()=>p.evaluate(async()=>Object.fromEntries(await Promise.all(['registos','fotos','notas','historia','prints'].map(async l=>[l,await todos(l)]))));
     const semAtributos=l=>l.map(r=>[r.id,r.data]).sort().join();
@@ -37,6 +38,15 @@ function inventar(){
     await repor(importar);const outra=await tudo();assert.deepEqual(outra,depois,'importar outra vez mudou alguma coisa');
     assert.equal(semAtributos(outra.registos),semAtributos(depois.registos));
     await p.evaluate(()=>{location.hash='#plantel'});await p.waitForSelector('.cartao');assert.deepEqual(erros,[]);
-    console.log(`Certo: ${novos.length} registos importados, ${antes.registos.length} antes, ${depois.registos.length} depois; ${antes.fotos.length} fotografias, ${antes.notas.length} notas, ${antes.historia.length} registos do clube e ${antes.prints.length} prints iguais; repetir não muda nada.`);
+    // app vazia: só o ficheiro do Sync, feito sem nenhuma cópia, chega para ter o plantel
+    const vazia=await(await b.newContext()).newPage();vazia.on('pageerror',e=>erros.push(e.message));await abrir(vazia);await repor(importar,vazia);
+    await vazia.evaluate(()=>{location.hash='#plantel'});await vazia.waitForSelector('.cartao');assert.equal(await vazia.evaluate(()=>jogadores.size),novos.length);
+    // save de outra carreira numa app com dados: a app avisa antes de gravar
+    const outro=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'fmhub-outro-')),'outro.json'),o=JSON.parse(fs.readFileSync(importar));
+    for(const r of o.registos)r.campos['Data Nasc.']='1/1/1999 (31 anos)';fs.writeFileSync(outro,JSON.stringify(o));
+    await p.evaluate(()=>{location.hash='#dados'});await p.setInputFiles('#copia',outro);await p.waitForSelector('.pergunta button:not(.sec)');
+    assert.match(await p.locator('.pergunta').innerText(),/outra data de nascimento[^]*outro save/);await p.click('.pergunta button.sec');
+    assert.deepEqual(await tudo(),depois,'cancelar mudou alguma coisa');assert.deepEqual(erros,[]);
+    console.log(`Certo: ${novos.length} registos importados, ${antes.registos.length} antes, ${depois.registos.length} depois; ${antes.fotos.length} fotografias, ${antes.notas.length} notas, ${antes.historia.length} registos do clube e ${antes.prints.length} prints iguais; repetir não muda nada; numa app vazia ficam os ${novos.length}; outra carreira dá aviso.`);
   }finally{await b.close();s.close()}
 })().catch(e=>{console.error('FALHA',e.message);process.exitCode=1});

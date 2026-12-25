@@ -20,6 +20,8 @@ pub enum Situacao {
     /// Com o clube a que pertence, esteja ou não emprestado.
     DoClube,
     Emprestimo,
+    /// Com a equipa B, que para o jogo é outro clube. Fica no registo mesmo depois de o jogador subir.
+    EquipaB,
     /// Propostas, contratos antigos e tudo o que ainda não sei ler.
     Outra,
 }
@@ -45,6 +47,7 @@ fn data(d: &[u8], o: usize) -> Option<String> {
 fn situacao(b: &[u8]) -> Situacao {
     match b {
         [255, 255, 255, 255] | [255, 3, _, _] | [1, 0 | 1, 0 | 1, 1 | 3] => Situacao::DoClube,
+        [255, 255, _, _] if b[2] != 255 => Situacao::EquipaB,
         [255, 255, 255, 0..=7] | [3, _, _, 0] => Situacao::Emprestimo,
         _ => Situacao::Outra,
     }
@@ -75,6 +78,12 @@ pub fn em_vigor(d: &[u8], de: usize, ate: usize, hoje: &str) -> Vec<Contrato> {
 /// O contrato com o clube a que o jogador pertence. Se houver mais do que um, não se adivinha.
 pub fn do_clube<'a>(l: &'a [Contrato], clube: u32, clubes: Option<&ClubTable>) -> Option<&'a Contrato> {
     unico(l.iter().filter(|c| c.situacao == Situacao::DoClube && clubes.and_then(|t| t.team(c.equipa)).is_some_and(|x| x.0.uid == clube)))
+}
+
+/// O jogador é da equipa B, e não do plantel: assinou pelos dois no mesmo dia. Quem subiu da equipa B
+/// tem com o clube um contrato mais recente.
+pub fn e_da_equipa_b(l: &[Contrato], nosso: &Contrato) -> bool {
+    l.iter().any(|c| c.situacao == Situacao::EquipaB && c.equipa != nosso.equipa && c.inicio == nosso.inicio)
 }
 
 pub fn emprestimo(l: &[Contrato]) -> Option<&Contrato> {

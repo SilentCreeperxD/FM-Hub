@@ -1,0 +1,179 @@
+//! O que o jogo escreve sobre a pessoa: alcunha, idade, nacionalidade e pés.
+
+/// Código do país como o jogo o mostra, pelo número do país na base de dados do FM.
+/// Só os confirmados: numa exportação do jogo, pelo nome do país no save ou por jogadores conhecidos.
+const PAISES: [(u32, &str); 92] = [
+    (5, "ALG"),
+    (6, "ANG"),
+    (9, "BFA"),
+    (11, "CMR"),
+    (12, "CPV"),
+    (16, "EGY"),
+    (17, "EQG"),
+    (19, "GAB"),
+    (20, "GAM"),
+    (21, "GHA"),
+    (22, "GUI"),
+    (23, "GNB"),
+    (24, "CIV"),
+    (31, "MLI"),
+    (34, "MAR"),
+    (35, "MOZ"),
+    (38, "NGA"),
+    (40, "STP"),
+    (41, "SEN"),
+    (51, "TUN"),
+    (54, "ZAM"),
+    (114, "IRN"),
+    (116, "JPN"),
+    (119, "KAZ"),
+    (132, "QAT"),
+    (133, "KSA"),
+    (135, "KOR"),
+    (140, "THA"),
+    (144, "UZB"),
+    (364, "CAN"),
+    (366, "CRC"),
+    (375, "HAI"),
+    (376, "HON"),
+    (377, "JAM"),
+    (379, "MEX"),
+    (382, "PAN"),
+    (387, "SUR"),
+    (390, "USA"),
+    (752, "ALB"),
+    (753, "AND"),
+    (754, "ARM"),
+    (755, "AUT"),
+    (757, "BEL"),
+    (759, "BIH"),
+    (760, "BUL"),
+    (761, "CRO"),
+    (763, "CZE"),
+    (764, "DEN"),
+    (765, "ENG"),
+    (766, "EST"),
+    (768, "FIN"),
+    (769, "FRA"),
+    (770, "GEO"),
+    (771, "GER"),
+    (772, "GRE"),
+    (773, "HUN"),
+    (774, "ISL"),
+    (775, "ISR"),
+    (776, "ITA"),
+    (779, "LTU"),
+    (780, "LUX"),
+    (781, "MKD"),
+    (784, "NED"),
+    (785, "NIR"),
+    (786, "NOR"),
+    (787, "POL"),
+    (788, "POR"),
+    (789, "IRL"),
+    (790, "ROU"),
+    (791, "RUS"),
+    (793, "SCO"),
+    (794, "SVK"),
+    (795, "SVN"),
+    (796, "ESP"),
+    (797, "SWE"),
+    (798, "SUI"),
+    (799, "TUR"),
+    (800, "UKR"),
+    (801, "WAL"),
+    (802, "SRB"),
+    (1435, "AUS"),
+    (1438, "NZL"),
+    (1649, "ARG"),
+    (1651, "BRA"),
+    (1652, "CHI"),
+    (1653, "COL"),
+    (1654, "ECU"),
+    (1655, "PAR"),
+    (1656, "PER"),
+    (1657, "URU"),
+    (1658, "VEN"),
+    (62002127, "MNE"),
+];
+
+pub fn pais(uid: u32) -> Option<&'static str> {
+    PAISES.binary_search_by_key(&uid, |p| p.0).ok().map(|i| PAISES[i].1)
+}
+
+/// O nome que o treinador deu ao jogador: texto seguido do número de pessoa do treinador, no fim do registo.
+pub fn alcunha(registo: &[u8], treinador: u32) -> Option<String> {
+    const FIM: usize = 16;
+    let fim = registo.len().checked_sub(FIM)?;
+    if registo[fim..fim + 4] != treinador.to_le_bytes() {
+        return None;
+    }
+    (1..=60usize).find_map(|n| {
+        let t = registo.get(fim.checked_sub(n)?..fim)?;
+        let antes = registo.get(fim.checked_sub(n + 4)?..fim - n)?;
+        if antes != (n as u32).to_le_bytes() {
+            return None;
+        }
+        std::str::from_utf8(t).ok().filter(|t| !t.chars().any(char::is_control)).map(str::to_string)
+    })
+}
+
+/// Idade em anos feitos; as duas datas em AAAA-MM-DD.
+pub fn idade(nascimento: &str, hoje: &str) -> Option<u32> {
+    let ano = |t: &str| t.get(..4)?.parse::<u32>().ok();
+    ano(hoje)?.checked_sub(ano(nascimento)?)?.checked_sub((hoje.get(5..)? < nascimento.get(5..)?) as u32)
+}
+
+/// Só os valores que já se viram no jogo: entre 2 e 7 ainda não há exemplos.
+fn pe(v: u8) -> Option<&'static str> {
+    Some(match v {
+        18..=20 => "Muito Forte",
+        15..=17 => "Forte",
+        12..=14 => "Bastante Forte",
+        9..=11 => "Razoável",
+        8 => "Fraco",
+        1 => "Muito Fraco",
+        _ => return None,
+    })
+}
+
+/// Pé preferido, esquerdo e direito, como o jogo os escreve.
+pub fn pes(esquerdo: u8, direito: u8) -> Option<[&'static str; 3]> {
+    let (e, d) = (pe(esquerdo)?, pe(direito)?);
+    let preferido = match (esquerdo, direito) {
+        (18.., 18..) => "Qualquer",
+        (18.., 1) => "Só Esquerdo",
+        (1, 18..) => "Só Direito",
+        (18.., _) => "Esquerdo",
+        (_, 18..) => "Direito",
+        _ => return None,
+    };
+    Some([preferido, e, d])
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn como_o_jogo_escreve() {
+        assert_eq!(idade("2004-02-13", "2035-02-12"), Some(30));
+        assert_eq!(idade("2004-02-12", "2035-02-12"), Some(31));
+        assert_eq!(pes(13, 20), Some(["Direito", "Bastante Forte", "Muito Forte"]));
+        assert_eq!(pes(20, 18), Some(["Qualquer", "Muito Forte", "Muito Forte"]));
+        assert_eq!(pes(1, 20), Some(["Só Direito", "Muito Fraco", "Muito Forte"]));
+        assert_eq!(pes(5, 20), None);
+        assert!(PAISES.windows(2).all(|p| p[0].0 < p[1].0));
+        assert_eq!((pais(788), pais(758)), (Some("POR"), None));
+    }
+
+    #[test]
+    fn alcunha_do_fim_do_registo() {
+        let mut r = b"\x01\x01\x01\x07\0\0\0Al\xc3\xa7a-9".to_vec();
+        r.extend(777u32.to_le_bytes());
+        r.extend([0; 12]);
+        assert_eq!(alcunha(&r, 777).as_deref(), Some("Alça-9"));
+        assert_eq!(alcunha(&r, 778), None);
+        assert_eq!(alcunha(&[0; 80], 0), None);
+    }
+}

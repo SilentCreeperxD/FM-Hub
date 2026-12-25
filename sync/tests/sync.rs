@@ -54,9 +54,11 @@ fn atributos_na_escala_do_jogo_e_nada_escondido() {
         assert!(ATRIBUTOS.iter().all(|(k, _)| *k != x));
     }
     let t = serde_json::to_string(&e).unwrap().to_lowercase();
-    for x in ["ability", "potential", "personality", "reputation", "\"ca\"", "\"pa\"", "177", "posicoes", "investigacao"] {
+    for x in ["ability", "potential", "personality", "reputation", "\"ca\"", "\"pa\"", "posicoes", "investigacao"] {
         assert!(!t.contains(x), "{x} não devia sair");
     }
+    // o PA inventado é 177; a hora e o SHA-256 do ficheiro podem trazer esses algarismos por acaso
+    assert!(!serde_json::to_string(&e.jogadores).unwrap().contains("177"));
 }
 
 #[test]
@@ -75,7 +77,7 @@ fn o_save_fica_igual_e_repetir_da_o_mesmo() {
     let c = Copia::ler(&copia(&plantel()[..2])).unwrap();
     let l = || {
         let e = extrair(&leitura::abrir(&f).unwrap(), &com(&c)).unwrap();
-        para_a_app(&e, &comparar(&e, &c), &c).unwrap().to_string()
+        para_a_app(&e, Some((&comparar(&e, &c), &c))).unwrap().to_string()
     };
     assert_eq!(l(), l());
     assert_eq!(antes, (std::fs::read(&f).unwrap(), f.metadata().unwrap().modified().unwrap()));
@@ -96,7 +98,7 @@ fn recusa_ficheiros_errados_a_meio_ou_de_outra_versao() {
 }
 
 #[test]
-fn para_a_app_so_vai_quem_se_confirma_pelo_nascimento() {
+fn com_uma_copia_ninguem_passa_com_outro_nascimento() {
     let p = plantel();
     let mut minhas = vec![p[0].clone(), p[1].clone(), p[3].clone()];
     minhas[2].nasc = (20, 1999); // o mesmo ID, outra pessoa
@@ -109,11 +111,12 @@ fn para_a_app_so_vai_quem_se_confirma_pelo_nascimento() {
     assert_eq!(e.clube.as_deref(), Some("Nosso Clube"));
     assert_eq!(e.em_falta, ["123456"]);
     assert_eq!((r.confirmados.len(), &r.conflitos, r.novos.len()), (2, &vec![p[3].id()], 1));
-    let a = para_a_app(&e, &r, &c).unwrap();
+    let a = para_a_app(&e, Some((&r, &c))).unwrap();
     let l = a["registos"].as_array().unwrap();
-    assert_eq!(l.len(), 2);
+    // os dois confirmados e o que entrou no clube; o do conflito não vai
+    assert_eq!(l.iter().map(|r| r["id"].as_str().unwrap().to_string()).collect::<Vec<_>>(), [p[1].id(), p[0].id(), p[5].id()]);
     let campos = l[0]["campos"].as_object().unwrap();
-    assert_eq!(campos.len(), 2 + 47 + 6);
+    assert_eq!(campos.len(), 2 + 47 + 6 + 5);
     assert_eq!((&campos["Posição"], &campos["Clube"]), (&"M (C)".into(), &"Nosso Clube".into()));
     assert!(campos["Jogador"].as_str().unwrap().starts_with("Alcunha minha"));
     assert_eq!((&l[0]["data"], &campos["Altura"]), (&DATA_DO_JOGO.into(), &"171 cm".into()));
@@ -134,7 +137,7 @@ fn outro_save_nao_prepara_nada() {
     }
     let c = Copia::ler(&copia(&m)).unwrap();
     let e = correr("outrosave", &p, com(&c)).unwrap();
-    assert!(para_a_app(&e, &comparar(&e, &c), &c).is_err());
+    assert!(para_a_app(&e, Some((&comparar(&e, &c), &c))).is_err());
     assert!(Copia::ler("{}").is_err() && Copia::ler("x").is_err());
 }
 
@@ -193,10 +196,51 @@ fn o_salario_so_vai_para_uma_app_em_euros_por_semana() {
         v["registos"][0]["campos"]["Salário"] = salario.into();
         let c = Copia::ler(&v.to_string()).unwrap();
         let e = correr("moeda", &p, com(&c)).unwrap();
-        para_a_app(&e, &comparar(&e, &c), &c).unwrap()["registos"][0]["campos"].clone()
+        para_a_app(&e, Some((&comparar(&e, &c), &c))).unwrap()["registos"].as_array().unwrap().iter().find(|r| r["id"] == p[0].id().as_str()).unwrap()["campos"].clone()
     };
     let c = feito("24.000\u{a0}€ p/s");
     assert_eq!((c["Salário"].as_str(), c["Expira"].as_str()), (Some("25.000\u{a0}€ p/s"), Some("30/6/2033")));
     let c = feito("£1.000.000 p/a");
     assert_eq!((c["Salário"].as_str(), c["Expira"].as_str()), (None, Some("30/6/2033")));
+}
+
+#[test]
+fn plantel_inteiro_sem_nenhuma_copia() {
+    let mut p = plantel();
+    p[0].alcunha = Some("Zé Inventado-9");
+    p[1].contratos = Contratos::Emprestado(OUTRO);
+    p[1].equipa = NOSSO;
+    p[3].contratos = Contratos::EquipaB;
+    p[5].contratos = Contratos::SubiuDaB;
+    p[5].equipa = NOSSO;
+    let e = correr("semcopia", &p, Pedido::default()).unwrap();
+    assert_eq!((e.clube.as_deref(), e.treinador.map(|t| t.idu)), (Some("Nosso Clube"), Some(TREINADOR.1)));
+    let a = para_a_app(&e, None).unwrap();
+    let l = a["registos"].as_array().unwrap();
+    assert_eq!(l.iter().map(|r| r["id"].as_str().unwrap()).collect::<Vec<_>>(), [p[1].id(), p[0].id(), p[5].id()]);
+    assert_eq!(e.jogadores.iter().filter(|j| j.equipa_b).map(|j| j.idu.clone()).collect::<Vec<_>>(), [p[3].id()]);
+    let c = &l[1]["campos"];
+    assert_eq!((c["Jogador"].as_str(), c["Data Nasc."].as_str(), c["Idade"].as_str()), (Some("Zé Inventado-9"), Some("10/4/2005 (24 anos)"), Some("24")));
+    assert_eq!((c["Expira"].as_str(), a["carreira"]["id"].as_str()), (Some("30/6/2033"), Some("1999000001-07ea0167")));
+}
+
+#[test]
+fn contratos_vem_do_save_e_nunca_da_copia() {
+    let p = plantel();
+    let com_campos = |salario: Option<&str>| {
+        let mut v: serde_json::Value = serde_json::from_str(&copia(&p[..2])).unwrap();
+        for r in v["registos"].as_array_mut().unwrap() {
+            if let Some(s) = salario {
+                r["campos"]["Salário"] = s.into();
+                r["campos"]["Expira"] = "1/1/2099".into();
+            }
+        }
+        let c = Copia::ler(&v.to_string()).unwrap();
+        let e = correr("prova", &p, com(&c)).unwrap();
+        let a = para_a_app(&e, Some((&comparar(&e, &c), &c))).unwrap();
+        a["registos"].as_array().unwrap().iter().map(|r| r["campos"].clone()).collect::<Vec<_>>()
+    };
+    let limpa = com_campos(None);
+    assert_eq!(limpa, com_campos(Some("999\u{a0}€ p/s")));
+    assert_eq!(limpa[0]["Expira"], "30/6/2033");
 }

@@ -7,11 +7,13 @@
 //!   o modo de investigação, pedido à parte, que guarda os registos em bruto e os traz por decifrar;
 //! - só passam para a app os campos já validados, e só de quem se confirma pelo nascimento ([`hub`]).
 
+pub mod carreira;
 pub mod contratos;
 pub mod extraccao;
 pub mod hub;
 pub mod identidade;
 pub mod leitura;
+pub mod pessoa;
 
 /// Erro com uma frase pronta a mostrar.
 #[derive(Debug, Clone, PartialEq, Eq)]

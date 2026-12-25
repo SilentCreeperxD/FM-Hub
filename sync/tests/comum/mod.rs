@@ -6,6 +6,12 @@ use std::path::PathBuf;
 pub const DATA_DO_JOGO: &str = "2030-02-12";
 pub const NOSSO: u16 = 54;
 pub const OUTRO: u16 = 56;
+/// Para o jogo, a equipa B é outro clube.
+pub const EQUIPA_B: u16 = 58;
+/// 25/12/2026, com a hora por decifrar.
+pub const CRIACAO: u32 = 0x07ea_0167;
+/// Número de pessoa e IDU do treinador.
+pub const TREINADOR: (u32, u32) = (4000, 1_999_000_001);
 
 fn u32s(v: &mut Vec<u8>, x: u32) {
     v.extend(x.to_le_bytes());
@@ -34,6 +40,7 @@ pub struct Falso {
     pub peso: u8,
     pub salario: u32,
     pub contratos: Contratos,
+    pub alcunha: Option<&'static str>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -45,6 +52,10 @@ pub enum Contratos {
     Emprestado(u16),
     /// Dois contratos em vigor com o clube: não se sabe qual vale.
     Dois,
+    /// Assinou pelo clube e pela equipa B no mesmo dia.
+    EquipaB,
+    /// Já foi da equipa B e tem um contrato novo com o clube.
+    SubiuDaB,
 }
 
 impl Falso {
@@ -53,7 +64,7 @@ impl Falso {
         for (i, a) in atributos.iter_mut().enumerate() {
             *a = ((i as u32 * 7 + n * 13) % 100 + 1) as u8;
         }
-        Falso { entidade: 5000 + n * 2, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1), contratos: Contratos::Simples }
+        Falso { entidade: 5000 + n * 2, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1), contratos: Contratos::Simples, alcunha: None }
     }
     /// Da base de dados original, com um IDU qualquer.
     pub fn original(n: u32, equipa: u16, idu: u32) -> Falso {
@@ -106,6 +117,14 @@ fn contratos(v: &mut Vec<u8>, p: &Falso) {
             contrato(v, Contrato { equipa: outra, salario: 8, inicio: 1900, situacao: [1, 0, 0x6c, 7], ..simples });
             contrato(v, Contrato { tipo: 5, situacao: [1, 0, 0, 3], ..simples });
         }
+        Contratos::EquipaB => {
+            contrato(v, simples);
+            contrato(v, Contrato { equipa: EQUIPA_B, salario: 5, fim: 2033, inicio: 2029, tipo: 3, clausulas: 0, situacao: [255, 255, 1, 0] });
+        }
+        Contratos::SubiuDaB => {
+            contrato(v, simples);
+            contrato(v, Contrato { equipa: EQUIPA_B, salario: 5, fim: 2033, inicio: 2027, tipo: 3, clausulas: 0, situacao: [255, 255, 0, 2] });
+        }
         Contratos::Dois => {
             contrato(v, Contrato { salario: 9, fim: 2031, ..simples });
             contrato(v, simples);
@@ -152,7 +171,13 @@ fn jogador(v: &mut Vec<u8>, p: &Falso) {
     resto[5] = 7;
     resto[13..21].fill(11); // personalidade
     v.extend(resto);
-    v.extend([0; 16]);
+    if let Some(a) = p.alcunha {
+        texto(v, a);
+        u32s(v, TREINADOR.0);
+        v.extend([0; 12]);
+    } else {
+        v.extend([0; 16]);
+    }
     if let Some((a, b)) = p.idu {
         u32s(v, p.entidade);
         u32s(v, a);
@@ -222,6 +247,7 @@ pub fn base(jogadores: &[Falso]) -> Vec<u8> {
     clube(&mut d, 0, 59, "Clube Zero", &[53]);
     clube(&mut d, 1, 61, "Nosso Clube", &[NOSSO as u32, 40001]);
     clube(&mut d, 2, 64, "Outro Clube", &[OUTRO as u32]);
+    clube(&mut d, 3, 66, "Nosso Clube B", &[EQUIPA_B as u32]);
     d.extend([0xee; 50]);
     nomes(&mut d, "Nome", 1000);
     nomes(&mut d, "Apelido", 1000);
@@ -232,6 +258,10 @@ pub fn base(jogadores: &[Falso]) -> Vec<u8> {
     texto(&mut d, "€");
     d.extend(1.25f32.to_le_bytes()); // euros por libra
     d.extend([0x11; 100]);
+    d.extend([0x44; 60]);
+    for x in [TREINADOR.0, NOSSO as u32, 0, TREINADOR.0, TREINADOR.1, TREINADOR.1] {
+        u32s(&mut d, x);
+    }
     let mut anterior = 0;
     for p in jogadores {
         // antes de cada jogador está sempre a identificação de alguém: do jogador anterior ou de um treinador
@@ -260,11 +290,16 @@ pub fn embrulhar(base: &[u8]) -> Vec<u8> {
 fn embalar(base: Vec<u8>, versao: &str, comprimido: bool) -> Vec<u8> {
     let mut info = b"\x03\x01tad.\x2a\x00".to_vec();
     texto(&mut info, versao);
+    info.extend([0; 50]);
+    info.extend(CRIACAO.to_le_bytes());
+    let mut humanos = b"\x03\x01tad.\x13\x00\x02\x00".to_vec();
+    u32s(&mut humanos, TREINADOR.0);
+    humanos.extend([0; 40]);
     let z = |b: &[u8]| zstd::bulk::compress(b, 3).unwrap();
     let (mut corpo, mut indice) = (vec![], vec![]);
     texto(&mut indice, "Carreira inventada");
-    u32s(&mut indice, 2);
-    for (nome, b) in [("game_info", info), ("game_db", base)] {
+    u32s(&mut indice, 3);
+    for (nome, b) in [("game_info", info), ("humans", humanos), ("game_db", base)] {
         let g = if comprimido { z(&b) } else { b.clone() };
         texto(&mut indice, nome);
         texto(&mut indice, ".dat");

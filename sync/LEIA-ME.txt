@@ -1,0 +1,26 @@
+﻿FM HUB SYNC (experimental)
+
+O que faz: lê o save mais recente do Football Manager 2024 e cria um ficheiro
+com o plantel inteiro do teu clube, para o FM HUB. O save só é lido, nunca é
+alterado, e o programa não usa a internet.
+
+1. Extrai este .zip para uma pasta (botão direito, "Extrair tudo").
+2. Fecha o Football Manager, ou espera que acabe de gravar.
+3. Abre fmhub-sync com duplo clique e espera pela palavra "Pronto".
+4. Aparece o ficheiro importar-no-FM-HUB.json. Passa-o para o telemóvel e,
+   no FM HUB, em Dados, carrega-o como uma cópia.
+5. Lê o resumo que a app mostra antes de confirmar. Se avisar que os dados
+   parecem de outro save, cancela.
+
+Não é preciso mais nada. Se quiseres outro save, copia o .fm para esta pasta.
+
+OPCIONAL: se puseres aqui uma cópia do teu FM HUB (fmhub-....json), o programa
+confere os jogadores com ela e recusa um save de outra carreira.
+
+SE O WINDOWS BLOQUEAR O PROGRAMA
+Este programa ainda não tem assinatura digital, por isso o Windows não sabe de
+quem é. Não desligues o antivírus nem nenhuma protecção para o abrir. Se for
+bloqueado, deixa ficar. O código está à vista em:
+https://github.com/SilentCreeperxD/fm-hub/tree/feature/fm-hub-sync/sync
+
+O ficheiro criado tem os dados da tua carreira: não o publiques.

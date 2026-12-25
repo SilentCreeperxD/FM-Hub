@@ -91,7 +91,7 @@ pub struct Comparacao {
     pub conflitos: Vec<String>,
     /// Encontrados, mas sem nascimento na app para confirmar.
     pub por_confirmar: Vec<String>,
-    /// No clube e ainda fora do FM HUB: IDU e nome no save.
+    /// No plantel e ainda fora do FM HUB: IDU e nome no save.
     pub novos: Vec<[String; 2]>,
     /// Campos lidos na app na mesma data do save: têm de ser todos iguais.
     pub mesma_data: BTreeMap<String, Campo>,
@@ -108,6 +108,17 @@ fn texto_data(iso: &str) -> String {
 /// Só o que já foi validado contra o jogo. O salário só vai para uma app que já o tenha em euros por semana.
 fn campos_validados(j: &Jogador, salario: bool) -> Map<String, Value> {
     let mut c = Map::new();
+    let mut por = |k: &str, v: String| c.insert(k.into(), json!(v));
+    if let (Some(n), Some(i)) = (&j.nascimento, j.idade) {
+        por("Data Nasc.", format!("{} ({i} anos)", texto_data(n)));
+        por("Idade", i.to_string());
+    }
+    if let Some(v) = j.nacionalidade {
+        por("Nac", v.into());
+    }
+    for (k, v) in ["Pé Preferido", "Pé Esquerdo", "Pé Direito"].iter().zip(j.pes.iter().flatten()) {
+        por(k, v.to_string());
+    }
     for (_, k) in ATRIBUTOS {
         if let Some(v) = j.atributos.get(k) {
             c.insert(k.into(), json!(v.to_string()));
@@ -138,7 +149,9 @@ pub fn comparar(e: &Extraccao, copia: &Copia) -> Comparacao {
     let mut r = Comparacao::default();
     for j in &e.jogadores {
         let Some(h) = copia.jogadores.get(&j.idu) else {
-            r.novos.push([j.idu.clone(), j.nome.clone().unwrap_or_default()]);
+            if j.do_plantel {
+                r.novos.push([j.idu.clone(), j.nome.clone().unwrap_or_default()]);
+            }
             continue;
         };
         match (&h.nascimento, &j.nascimento) {
@@ -151,6 +164,9 @@ pub fn comparar(e: &Extraccao, copia: &Copia) -> Comparacao {
         }
         let validados = campos_validados(j, copia.euros_por_semana);
         if let Some(c) = h.datas.get(&e.origem.data_jogo) {
+            if let (Some(x), Some(n)) = (valor(c, "Jogador"), j.alcunha.as_ref().or(j.nome.as_ref())) {
+                r.mesma_data.entry("Jogador".into()).or_default().juntar(&j.idu, x, n);
+            }
             for (k, v) in &validados {
                 if let Some(x) = valor(c, k) {
                     let grupo = if j.atributos.contains_key(k.as_str()) { "Atributos" } else { k };
@@ -176,40 +192,57 @@ pub fn comparar(e: &Extraccao, copia: &Copia) -> Comparacao {
     r
 }
 
-/// Ficheiro que a app aceita em "Repor cópia". Leva só jogadores que já lá estão e de identidade confirmada:
-/// notas, fotografias, histórico e prints não vão, por isso não podem ser alterados.
-pub fn para_a_app(e: &Extraccao, c: &Comparacao, copia: &Copia) -> Resultado<Value> {
-    if c.conflitos.len() * 2 > c.conflitos.len() + c.confirmados.len() {
-        return erro("Este save não parece ser o da cópia: a maioria dos jogadores tem outro nascimento. Não preparei nada para importar.");
+/// Ficheiro que a app aceita em "Repor cópia", com o plantel do clube. Notas, fotografias, histórico e prints não vão,
+/// por isso não podem ser alterados. Com uma cópia da app, serve de protecção: o save tem de ser da mesma carreira
+/// e ninguém com o mesmo ID e outro nascimento passa.
+pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Resultado<Value> {
+    if let Some((c, _)) = com_copia {
+        mesma_carreira(c)?;
     }
-    let sim: BTreeSet<&String> = c.confirmados.iter().collect();
+    let fora: BTreeSet<&String> = com_copia.iter().flat_map(|(c, _)| c.conflitos.iter().chain(&c.por_confirmar)).collect();
+    let salario = com_copia.is_none_or(|(_, x)| x.euros_por_semana);
     let registos: Vec<Value> = e
         .jogadores
         .iter()
-        .filter(|j| sim.contains(&j.idu))
-        .map(|j| {
+        // a app toma por plantel quem vem na data mais recente: quem já saiu do clube não pode ir
+        .filter(|j| j.do_plantel && !fora.contains(&j.idu))
+        .filter_map(|j| {
+            // o nome fica como o utilizador o tem na app
+            let na_app = com_copia.and_then(|(_, x)| x.jogadores.get(&j.idu)?.datas.values().rev().find_map(|c| valor(c, "Jogador")));
+            let nome = na_app.or(j.alcunha.as_deref()).or(j.nome.as_deref())?;
             let mut campos = Map::new();
             campos.insert("IDU".into(), json!(j.idu));
-            // o nome fica como o utilizador o tem na app
-            if let Some(n) = copia.jogadores[&j.idu].datas.values().rev().find_map(|c| valor(c, "Jogador")) {
-                campos.insert("Jogador".into(), json!(n));
-            }
-            campos.extend(campos_validados(j, copia.euros_por_semana));
+            campos.insert("Jogador".into(), json!(nome));
+            campos.extend(campos_validados(j, salario));
             // a hora do save, e não a de agora: repetir a extracção dá sempre o mesmo ficheiro
-            json!({"id": j.idu, "data": e.origem.data_jogo, "campos": campos, "quando": e.origem.gravado_em})
+            Some(json!({"id": j.idu, "data": e.origem.data_jogo, "campos": campos, "quando": e.origem.gravado_em}))
         })
         .collect();
     if registos.is_empty() {
-        return erro("Nenhum jogador da cópia foi confirmado neste save. Não preparei nada para importar.");
+        return erro("Não encontrei jogadores do teu clube neste save. Não preparei nada para importar.");
     }
-    Ok(json!({"app": "fmclubhub", "versao": 1, "registos": registos, "fotos": [], "notas": [], "historia": [], "prints": []}))
+    // a app ainda não usa "carreira"; vai para que, quando usar, possa recusar um save de outra
+    Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": [], "prints": []}))
+}
+
+/// Na mesma carreira ninguém muda de nascimento. Tolera-se um engano na app, não mais do que isso.
+fn mesma_carreira(c: &Comparacao) -> Resultado<()> {
+    let n = c.conflitos.len();
+    if c.confirmados.is_empty() || n > 1 && n * 10 > n + c.confirmados.len() {
+        return erro("Este save não parece ser da mesma carreira que a cópia do FM HUB: os jogadores não coincidem. Não preparei nada, para não misturar as duas.");
+    }
+    Ok(())
 }
 
 /// Resumo para o ecrã.
 pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
     let mut l = vec![format!("Data no jogo: {}", texto_data(&e.origem.data_jogo)), format!("Jogadores no save: {} ({} com ID provado)", e.diagnostico.jogadores_no_save, e.diagnostico.com_identidade)];
     if let Some(n) = &e.clube {
-        l.push(format!("Clube: {n}"));
+        l.push(format!("Clube: {n}, com {} jogadores", e.jogadores.iter().filter(|j| j.do_plantel).count()));
+    }
+    let b = e.jogadores.iter().filter(|j| j.equipa_b).count();
+    if b > 0 {
+        l.push(format!("Da equipa B, que ficam de fora: {b}"));
     }
     if let Some(c) = c {
         l.push(format!("Do teu FM HUB: {} confirmados, {} por confirmar, {} em conflito, {} não encontrados", c.confirmados.len(), c.por_confirmar.len(), c.conflitos.len(), e.em_falta.len()));
@@ -219,7 +252,7 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
         if let Some(d) = &c.data_anterior {
             l.push(format!("Atributos que mudaram desde {}: {}", texto_data(d), c.evolucao.diferentes.len()));
         }
-        l.push(format!("No clube e fora do FM HUB: {}", c.novos.len()));
+        l.push(format!("No clube e ainda fora do FM HUB: {}", c.novos.len()));
     }
     l.join("\n")
 }
