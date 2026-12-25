@@ -294,6 +294,8 @@ teste('índice: papel da táctica com menos estrelas desconta na adequação',as
 teste('várias equipas ao mesmo tempo em Plantel, Estatísticas, Procurar e gráfico',async p=>{
   const x=(id,Idade,Jogador)=>est(id,{Idade,Jogador});
   await gravar(p,[x('1','28','Um-1'),x('2','27','Dois-2'),x('3','27','Tres-3'),x('4','21','Quatro 23'),x('5','18','Cinco u19')]);
+  const f=p.getByRole('button',{name:'Equipas e ordem'});assert.equal(await p.locator('#ordem').isVisible(),false);assert.match(await p.innerText('#contagem'),/^3 de 5 · Equipa A · Área do campo$/);
+  await f.click();assert.equal(await f.getAttribute('aria-expanded'),'true');
   await p.locator('#quem').getByRole('button',{name:/^U-23/}).click();assert.equal(await p.locator('.cartao').count(),4);
   await p.locator('#quem').getByRole('button',{name:/^Todas/}).click();assert.equal(await p.locator('.cartao').count(),5);
   for(const[h,sel,q]of [['#estatisticas','#vEst','tbody th[scope=row]'],['#financas','#vFin','.disp .alvo']]){
