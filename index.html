@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uugYuahSB8n1ZO4kj4iYnPLYXbU9gFFw9w0TLUOxyYI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j0v9BXO1/zar2pJbCIsT3AW8tfmlBagAbon2eVNeG1w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -283,6 +283,9 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .hexa{max-width:380px;margin:0 auto}
 .hexa .grelha{fill:none;stroke:var(--linha);stroke-width:1}.hexa .area{fill:#35c2a826;stroke:var(--teal);stroke-width:2;stroke-linejoin:round}.hexa .ponto{fill:var(--cor);stroke:var(--fundo)}
 .hexa text{font-size:12.5px;font-weight:600}.hexa .marcas{font-size:8.5px;font-weight:400;fill:var(--suave)}.hexa .valor{font-weight:700;font-size:15px;fill:var(--cor)}
+.r0{--r:var(--teal)}.r1{--r:#f2b35e}.duplo .linha{fill:color-mix(in srgb,var(--r) 13%,transparent);stroke:var(--r);stroke-width:2;stroke-linejoin:round}.linha.r1,.r1 .linha{stroke-dasharray:5 3.5}
+:is(.duplo,.amostra) .ponto{fill:var(--r);stroke:var(--painel);stroke-width:1.2}.hexa .valores-r{font-size:13.5px;font-weight:700}.valores-r tspan{fill:var(--r)}.valores-r .sep{fill:var(--suave)}
+.legenda-r{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 6px;padding:0}.legenda-r li{display:flex;gap:8px;align-items:center;border:0;padding:4px 0}.legenda-r strong,.legenda-r small{display:block;text-align:left}.legenda-r strong{font-size:14px;font-weight:600}.amostra{flex:none;width:30px;height:12px}.amostra .linha{stroke:var(--r);stroke-width:2;fill:none}#radarComp .filtros{margin-bottom:8px}
 .hexa g[role=button]{cursor:pointer;outline:none}.hexa .toque{fill:transparent}
 .hexa g[aria-pressed=true] .toque,.hexa g:focus-visible .toque{fill:#35c2a826}
 .aneis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:16px 0 2px}.aneis svg{max-width:68px;margin:0 auto 4px}
@@ -473,6 +476,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <div id="semelhantes"></div>
 </details>
 </section>
+<section id="radarComp" hidden></section>
 <section id="tabela" hidden></section>
 </div>
 
@@ -529,7 +533,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.121</small>
+<small class="versao">FM HUB, versão 0.122</small>
 </div>
 
 <script>
@@ -1428,14 +1432,14 @@ function passaporte(j){
     blocos.push(el('li',{className:'marco epoca'},el('h3',{textContent:'Época '+epocaDoAno(a)}),el('ul',{className:'mov'},...e.linhas.map(x=>li(...x)),...e.marcos.sort((x,y)=>y.data.localeCompare(x.data)).map(x=>li(x.t,x.de)))));
     const b=anos[i+1];if(b!==undefined&&a-b>1){const t=a-b===2?epocaDoAno(b+1):`${epocaDoAno(b+1)} a ${epocaDoAno(a-1)}`;buracos.push(t);blocos.push(el('li',{className:'marco falta'},el('h3',{textContent:t}),el('small',{textContent:'Sem dados'})))}
   });
-  const comAtr=h.filter(temAtrib).length,faltas=[q.completos==null&&'A data em que entrou no clube',!q.linhas.length&&'O print da carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do print tem mais jogos do que as épocas',
+  const comAtr=h.filter(temAtrib).length,faltas=[!q.estadias.length&&'A data em que entrou no clube',!q.linhas.length&&'O print da carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do print tem mais jogos do que as épocas',
     buracos.length&&'Épocas '+buracos.join(', '),comAtr<2&&(comAtr?'Uma segunda importação com atributos, para ver a evolução':'Atributos')].filter(Boolean);
   const registar=el('button',{type:'button',className:'sec',textContent:'Registar datas no clube',onclick:()=>{abrirCartao(j.id);const d=[...document.querySelectorAll('.mostra details')][0];d.open=true;d.scrollIntoView({block:'center'})}});
   return el('section',{className:'passaporte'},el('h2',{textContent:'Passaporte'}),
     el('p',{className:'resumo-p',textContent:[q.estadias.length?(x=>x.ate?`Saiu do clube em ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`)(q.estadias.at(-1)):'',tempoCartao(q)].filter(Boolean).join(' · ')}),
     compara.length>0&&el('div',{},el('div',{className:'sub',textContent:'Primeira e última observação'}),el('ul',{className:'antes-depois'},...compara.map(([t,[a,b]])=>el('li',{},el('span',{textContent:t}),...[a,b].map(x=>el('span',{},el('b',{textContent:x[0]}),el('small',{textContent:diaCurto(x[1])}))))))),
     el('div',{className:'sub',textContent:'Percurso'}),el('ol',{className:'cronologia'},...blocos),
-    faltas.length>0&&el('div',{className:'faltas'},el('div',{className:'sub',textContent:'O que falta saber'}),el('ul',{},...faltas.map(t=>el('li',{textContent:t}))),q.completos==null&&registar),
+    faltas.length>0&&el('div',{className:'faltas'},el('div',{className:'sub',textContent:'O que falta saber'}),el('ul',{},...faltas.map(t=>el('li',{textContent:t}))),!q.estadias.length&&registar),
     el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm dos prints da carreira. As da exportação podem contar outras provas, por isso não se somam.'}));
 }
 function carreira(j,pr){
@@ -1749,18 +1753,13 @@ function seccaoSempre(){
   pintar();return s;
 }
 /* ---------- Cartões colecionáveis ----------
-   A moldura conta anos completos no clube, só com datas de entrada: das transferências ou registadas à mão (campo "estadias", junto da nota).
+   A moldura segue sempre o número do cartão: as épocas no clube. Contam as dos prints da carreira e as que as datas de entrada cobrem
+   (das transferências ou registadas à mão, campo "estadias", junto da nota), cada época uma só vez.
    Formação, empréstimos e regressos somam-se. Sem datas mostram-se as épocas dos prints, que não dão moldura.
    Golos: total de carreira escrito no print. Bola de Ouro: só anos confirmados à mão (campo "bolas", junto da nota). */
 const molduras=[['lenda','Club Legend',20],['ouro','Ouro',12],['prata','Prata',8],['bronze','Bronze',5],['normal','Normal',0]];
 // Só o Club Legend se escreve: nos outros níveis fala o número de anos, na cor da moldura
 const nomeNivel=q=>q.nivel[0]==='lenda'?'Club Legend':'';
-// Dias e anos de calendário entre duas datas: de 12/02/2030 a 12/02/2035 são 5 anos certos
-function tempoEntre(de,ate){
-  let a=+ate.slice(0,4)-+de.slice(0,4);if(ate.slice(5)<de.slice(5))a--;
-  const n=new Date(Date.UTC(+de.slice(0,4)+a,+de.slice(5,7)-1,+de.slice(8)));
-  return[a,Math.round((Date.parse(ate)-n)/864e5)];
-}
 // Estadias no clube. As registadas à mão mandam; senão, as entradas e saídas definitivas das transferências.
 // Uma estadia aberta conta até à última exportação em que o jogador aparece.
 function estadiasDe(j){
@@ -1773,9 +1772,10 @@ function estadiasDe(j){
   }
   return l.map(x=>({...x,fim:x.ate||j.ultima})).filter(x=>x.de<=x.fim).sort((a,b)=>a.de.localeCompare(b.de));
 }
-function anosNoClube(l){
-  if(!l.length)return null;
-  const t=l.map(x=>tempoEntre(x.de,x.fim));return t.reduce((a,x)=>a+x[0],0)+Math.floor(t.reduce((a,x)=>a+x[1],0)/365);
+// Épocas que uma estadia cobre (a de 2034/35 é 2034). Quem sai em Julho ou Agosto já não conta a que começa
+function epocasDe(x){
+  const ano=d=>+epocaDe(d).slice(0,4),de=ano(x.de),ate=Math.max(de,ano(x.fim)-(x.ate&&/^0[78]$/.test(x.ate.slice(5,7))?1:0));
+  return Array.from({length:ate-de+1},(_,i)=>de+i);
 }
 function conquistas(j){
   const meus=printsTodos.filter(p=>p.id===j.id&&(p.carreira?.length||p.carreiraTotal)),linhas=new Map();
@@ -1789,8 +1789,8 @@ function conquistas(j){
   }
   const todas=[...linhas.values()],casa=todas.filter(x=>clubeBase&&simples(x.equipa)===simples(clubeBase));
   const soma=(l,k)=>l.some(x=>x[k]!=null)?l.reduce((a,x)=>a+(x[k]||0),0):null;
-  const anos=[...new Set(casa.map(x=>x.ano))].sort((a,b)=>anoDe(a)-anoDe(b)),n=anos.length,estadias=estadiasDe(j),completos=anosNoClube(estadias),i=molduras.findIndex(x=>(completos||0)>=x[2]);
-  return{nivel:molduras[i],seguinte:molduras[i-1],linhas:todas,estadias,completos,anos,epocas:todas.length?n:null,jogos:soma(casa,'jogos'),golosClube:soma(casa,'golos'),golos,total,
+  const estadias=estadiasDe(j),anos=[...new Set([...casa.map(x=>anoDe(x.ano)).filter(Boolean),...estadias.flatMap(epocasDe)])].sort((a,b)=>a-b),n=anos.length,i=molduras.findIndex(x=>n>=x[2]);
+  return{nivel:molduras[i],seguinte:molduras[i-1],linhas:todas,estadias,anos,epocas:todas.length||estadias.length?n:null,jogos:soma(casa,'jogos'),golosClube:soma(casa,'golos'),golos,total,
     falta:jogosTotal>(soma(todas,'jogos')||0),bolas:[...notas.get(j.id)?.bolas||[]].sort(),print:meus.at(-1)?.data};
 }
 const anoDe=a=>{const n=parseInt(a);return n<100?n+(n>60?1900:2000):n||0}; // "34/35" -> 2034
@@ -1804,10 +1804,11 @@ function cartaoColecao(j,q=conquistas(j)){
     el('span',{className:'figura'},foto?el('img',{src:foto.dados,alt:''}):el('span',{className:'iniciais',textContent:retrato(j).textContent,ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),el('small',{},bandeira(codigoPais(j))||'',j.campos['Posição']||'')),
     (q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'})),
-    el('span',{className:'dados-c'},q.completos!=null?Object.assign(dado(String(q.completos),q.completos===1?'Ano':'Anos'),{className:'anos-c'}):dado(q.epocas==null?'—':q.epocas+(q.falta?'+':''),q.epocas===1&&!q.falta?'Época':'Épocas'),dado(num(q.jogos),'Jogos'),gr?dado(dec(nota).replace(/^-$/,'—'),'Nota'):dado(num(q.golosClube),'Golos'))));
+    el('span',{className:'dados-c'},Object.assign(dado(q.epocas==null?'—':q.epocas+(minimo(q)?'+':''),q.epocas===1&&!minimo(q)?'Época':'Épocas'),{className:'anos-c'}),dado(num(q.jogos),'Jogos'),gr?dado(dec(nota).replace(/^-$/,'—'),'Nota'):dado(num(q.golosClube),'Golos'))));
 }
-const tempoCartao=q=>q.completos!=null?(q.completos<1?'Menos de 1 ano':q.completos===1?'1 ano completo':q.completos+' anos completos')+' no clube'
-  :q.epocas==null?'Sem data de entrada':(q.falta?'Pelo menos ':'')+(q.epocas===1?'1 época registada':q.epocas+' épocas registadas');
+// Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
+const minimo=q=>q.falta&&!q.estadias.length;
+const tempoCartao=q=>q.epocas==null?'Sem print da carreira nem data de entrada':(minimo(q)?'Pelo menos ':'')+(q.epocas===1?'1 época':q.epocas+' épocas')+' no clube';
 const resumoCartao=q=>[tempoCartao(q),q.golos.length&&q.golos.at(-1).n+' golos',q.bolas.length&&'Bola de Ouro'].filter(Boolean).join(' · ');
 /* Cartão em imagem (1080×1350), feito no aparelho: o cartão é montado fora do ecrã e copiado para um canvas
    a partir dos estilos calculados. Assim a imagem segue o CSS e não precisa de rede nem de bibliotecas.
@@ -2007,11 +2008,11 @@ function abrirCartao(id,comPerfil){
       if(mau){pintar({datas:mau});const i=d.querySelectorAll('.novas-datas input');i[0].value=x.de;i[1].value=x.ate;return}
       guardarEstadias([...minhas,x].sort((a,b)=>a.de.localeCompare(b.de)))};
     const tirarDatas=x=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar a estadia desde '+diaCurto(x.de)},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a estadia desde ${diaCurto(x.de)}?`,'Apagar'))guardarEstadias(minhas.filter(y=>y.de!==x.de))};return b};
-    const epocasTexto=q.epocas!=null&&q.anos.length>0&&`${(q.falta?'pelo menos ':'')+(q.epocas===1?'1 época':q.epocas+' épocas')} nos prints, ${q.anos.length>1?q.anos[0]+' a '+q.anos.at(-1):q.anos[0]}`;
+    const quais=q.anos.length>0&&(q.anos.length>1?`De ${epocaDoAno(q.anos[0])} a ${epocaDoAno(q.anos.at(-1))}`:epocaDoAno(q.anos[0]));
     d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),
       el('ul',{className:'mov marcos'},
-        q.completos!=null?marco(tempoCartao(q),[nomeNivel(q),epocasTexto&&epocasTexto[0].toUpperCase()+epocasTexto.slice(1),q.seguinte&&(q.seguinte[0]==='lenda'?'Club Legend':'Próxima moldura')+` aos ${q.seguinte[2]} anos`].filter(Boolean).join('. ')+'.')
-          :marco('Sem data de entrada',(epocasTexto?epocasTexto[0].toUpperCase()+epocasTexto.slice(1)+'. ':'')+'A moldura conta anos completos: regista abaixo quando entrou no clube.'),
+        q.epocas!=null?marco(tempoCartao(q),[nomeNivel(q),quais,q.seguinte&&(q.seguinte[0]==='lenda'?'Club Legend':'Próxima moldura')+` às ${q.seguinte[2]} épocas`].filter(Boolean).join('. ')+'.')
+          :marco('Épocas no clube por saber','Importa o print da carreira ou regista abaixo quando entrou no clube.'),
         ...q.estadias.map(x=>marco(x.ate?`No clube de ${diaCurto(x.de)} a ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`,x.minha?'Registada por ti':'Das transferências',x.minha&&tirarDatas(x))),
         ...[...q.golos].reverse().map(g=>marco(g.n+' golos na carreira','No print de '+diaCurto(g.data))),
         ...[...q.bolas].reverse().map(a=>marco('Bola de Ouro '+a,'Registada por ti',tirar(a)))),
@@ -2030,14 +2031,14 @@ function atalhoCartao(j){
 }
 let filtroCartoes='';
 function coleccao(painel){
-  const l=[...jogadores.values()].map(j=>({j,q:conquistas(j)})).sort((a,b)=>molduras.indexOf(a.q.nivel)-molduras.indexOf(b.q.nivel)||b.q.bolas.length-a.q.bolas.length||(b.q.completos||0)-(a.q.completos||0)||(b.q.epocas||0)-(a.q.epocas||0)||(b.q.jogos||0)-(a.q.jogos||0)||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
-  const filtros=[['','Todos',()=>true],['marcos','Com conquistas',x=>temConquista(x.q)],...molduras.slice(0,4).map((n,i,l)=>[n[0],i?`${n[2]} a ${l[i-1][2]-1} anos`:n[1],x=>x.q.nivel===n]),['golos','200+ golos',x=>x.q.golos.length],['bola','Bola de Ouro',x=>x.q.bolas.length]]
+  const l=[...jogadores.values()].map(j=>({j,q:conquistas(j)})).sort((a,b)=>molduras.indexOf(a.q.nivel)-molduras.indexOf(b.q.nivel)||b.q.bolas.length-a.q.bolas.length||(b.q.epocas||0)-(a.q.epocas||0)||(b.q.jogos||0)-(a.q.jogos||0)||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
+  const filtros=[['','Todos',()=>true],['marcos','Com conquistas',x=>temConquista(x.q)],...molduras.slice(0,4).map((n,i,l)=>[n[0],i?`${n[2]} a ${l[i-1][2]-1} épocas`:n[1],x=>x.q.nivel===n]),['golos','200+ golos',x=>x.q.golos.length],['bola','Bola de Ouro',x=>x.q.bolas.length]]
     .map(f=>[...f,l.filter(f[2]).length]).filter(f=>!f[0]||f[3]);
   const pintar=()=>{
     const f=filtros.find(x=>x[0]===filtroCartoes)||filtros[0],x0=painel.querySelector('.fila')?.scrollLeft||0;
-    const com=l.filter(x=>x.q.completos!=null).length;
+    const com=l.filter(x=>x.q.epocas!=null).length;
     painel.replaceChildren(...l.length?[el('section',{},el('h2',{textContent:'Colecção'}),filtros.length>1&&Object.assign(botoes(filtros.map(x=>[x[0],`${x[1]} (${x[3]})`]),f[0],v=>{filtroCartoes=v;pintar()},'Que cartões mostrar'),{className:'filtros fila'}),
-        vazio(`A moldura muda aos 5, 8, 12 e 20 anos completos no clube. Aos 20 é Club Legend. ${com} de ${l.length} jogadores têm data de entrada; regista as outras no cartão de cada um.`)),
+        vazio(`A moldura muda às 5, 8, 12 e 20 épocas no clube. Às 20 é Club Legend. ${com} de ${l.length} jogadores têm print da carreira ou data de entrada; as outras datas registam-se no cartão de cada um.`)),
       el('div',{className:'album'},...l.filter(f[2]).map(x=>{const b=el('button',{type:'button',ariaLabel:`Cartão de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);return b}))]
       :[el('section',{},el('h2',{textContent:'Colecção'}),vazio('Ainda não há jogadores. Importa uma exportação em Dados.'))]);
     const fila=painel.querySelector('.fila');if(fila)fila.scrollLeft=x0;
@@ -2173,6 +2174,33 @@ function semelhantes(ref,outros){
 let verDiferenca=false;
 let nEscolhidos=0;
 const juntarJogador=id=>{if(id&&escolhidos.length<4){escolhidos.push(id);comparacao()}};
+/* Perfis sobrepostos: dois de cada vez, sempre com os mesmos eixos e a mesma escala */
+let radarDe=[];
+function radarComparar(js){
+  const s=$('radarComp');s.hidden=js.length<2;if(js.length<2)return s.replaceChildren();
+  radarDe=radarDe.filter(id=>js.some(j=>j.id===id));
+  for(const j of js)if(radarDe.length<2&&!radarDe.includes(j.id))radarDe.push(j.id);
+  const par=js.filter(j=>radarDe.includes(j.id)),gr=par.map(j=>setoresDe(j.campos['Posição']).has('GR')),mistura=gr[0]!==gr[1];
+  const dados=par.map(j=>(gr[0]?eixosGR:eixosCampo).map(([nome,l])=>({nome,v:media(j.campos,lista(l))}))),semAtr=par.filter((j,k)=>dados[k].some(e=>e.v===null));
+  const xy=(i,r)=>[Math.cos((i*60-90)*Math.PI/180)*r,Math.sin((i*60-90)*Math.PI/180)*r],pontos=f=>dados[0].map((_,i)=>xy(i,f(i)).join(',')).join(' ');
+  const marca=k=>svg('svg',{class:'amostra r'+k,viewBox:'0 0 30 12','aria-hidden':'true'},svg('path',{class:'linha',d:'M1 6h28'}),k?svg('rect',{class:'ponto',x:11,y:2,width:8,height:8}):svg('circle',{class:'ponto',cx:15,cy:6,r:4.2}));
+  const datas=par.map(j=>intervalo(datasDe(j).atributos));
+  // com três ou quatro, tocar num nome põe-no no lugar do que lá estava há mais tempo
+  const nomes_=js.length>2&&el('div',{className:'filtros',role:'group',ariaLabel:'Que dois jogadores sobrepor'},...js.map(j=>{
+    const b=el('button',{type:'button',textContent:curtoNome(j),onclick:()=>{if(!radarDe.includes(j.id)){radarDe=[radarDe[1],j.id];radarComparar(js)}}});b.setAttribute('aria-pressed',radarDe.includes(j.id));return b}));
+  s.replaceChildren(...[el('h2',{textContent:'Perfis sobrepostos'}),nomes_,
+    mistura?vazio('Um guarda-redes e um jogador de campo têm eixos diferentes, por isso não se sobrepõem.'):el('div',{},
+      el('ul',{className:'legenda-r'},...par.map((j,k)=>el('li',{},marca(k),el('span',{},el('strong',{textContent:curtoNome(j)}),datas[0]!==datas[1]&&el('small',{textContent:datas[k]?'Atributos de '+datas[k]:'Sem atributos'}))))),
+      svg('svg',{class:'hexa duplo',viewBox:'-148 -145 296 290',role:'img','aria-label':par.map((j,k)=>`${curtoNome(j)}: ${dados[k].map(e=>e.nome+' '+virgula(e.v)).join(', ')}`).join('. ')},
+        ...[5,10,15,20].map(n=>svg('polygon',{class:'grelha',points:pontos(()=>n*4.4)})),
+        ...dados[0].map((e,i)=>svg('line',{class:'grelha',x1:0,y1:0,x2:xy(i,88)[0],y2:xy(i,88)[1]})),
+        ...[5,10,15,20].map(n=>svg('text',{class:'marcas',x:3,y:-n*4.4+9},String(n))),
+        ...dados.flatMap((d,k)=>[!semAtr.includes(par[k])&&svg('polygon',{class:'linha r'+k,points:pontos(i=>d[i].v*4.4)}),
+          ...d.map((e,i)=>{if(e.v===null)return null;const[x,y]=xy(i,e.v*4.4);return k?svg('rect',{class:'ponto r1',x:x-3.2,y:y-3.2,width:6.4,height:6.4}):svg('circle',{class:'ponto r0',cx:x,cy:y,r:3.8})})]),
+        ...dados[0].map((e,i)=>{const[x,y]=xy(i,118);return svg('g',{},svg('text',{x,y:y-4,'text-anchor':'middle'},e.nome),svg('text',{class:'valores-r',x,y:y+13,'text-anchor':'middle'},svg('tspan',{class:'r0'},virgula(dados[0][i].v)),svg('tspan',{class:'sep'},' · '),svg('tspan',{class:'r1'},virgula(dados[1][i].v))))})),
+      semAtr.length>0&&vazio(`Faltam atributos de ${semAtr.map(curtoNome).join(' e ')} para fechar o desenho.`),
+      el('small',{className:'pe-grupo',textContent:'Médias nossas dos atributos, de 1 a 20, com os mesmos eixos do perfil. Não são avaliações do FM.'}))].filter(Boolean));
+}
 function comparacao(){
   escolhidos=escolhidos.filter(id=>jogadores.has(id));
   const js=escolhidos.map(id=>jogadores.get(id));
@@ -2201,6 +2229,7 @@ function comparacao(){
   }));
   $('avisoComparar').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados.':!js.length?'Escolhe 2 a 4 jogadores.':js.length<2?'Escolhe mais um jogador.':'';
   $('tabela').hidden=js.length<2;
+  radarComparar(js);
   if(js.length<2)return $('tabela').replaceChildren();
 
   // atributos-chave: só de posições em que todos os comparados jogam
