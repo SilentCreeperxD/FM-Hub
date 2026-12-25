@@ -407,11 +407,13 @@ teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor c
   assert.equal(await p.evaluate(async()=>(await todos('historia')).filter(x=>x.apagado).length),1);
   await aba(p,'Recordes');assert.match(await p.locator('.aba:visible').innerText(),/Goleador\s+Mais golos · 2034\/35\s+9/);
 });
-teste('clube: moldura dourada só a partir dos 25 troféus, e sai se deixarem de ser 25',async p=>{
+teste('clube: a moldura muda aos 10, 25, 50 e 100 troféus, e volta atrás se deixarem de ser tantos',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1'})]);
-  const com=async(de,ate,extra={})=>{await p.evaluate(async([de,ate,extra])=>{const l=[];for(let i=de;i<=ate;i++)l.push({id:'tr'+i,tipo:'trofeu',nome:i%2?'Liga':'Taça',epoca:String(2000+i),notas:'',quando:Date.now(),...extra});await window.gravar([],[],[],l);await mostrar();location.hash='#clube'},[de,ate,extra]);await p.waitForSelector('#vClube .cabeca');return p.locator('#vClube .cabeca.moldura-ouro').count()};
-  assert.equal(await com(1,24),0);assert.equal(await com(25,25),1);assert.match(await p.textContent('#vClube .kpis'),/Troféus25/);
-  assert.equal(await com(25,25,{apagado:true}),0);
+  const com=async(de,ate,extra={})=>{await p.evaluate(async([de,ate,extra])=>{const l=[];for(let i=de;i<=ate;i++)l.push({id:'tr'+i,tipo:'trofeu',nome:i%2?'Liga':'Taça',epoca:String(2000+i),notas:'',quando:Date.now(),...extra});await window.gravar([],[],[],l);await mostrar();location.hash='#clube'},[de,ate,extra]);await p.waitForSelector('#vClube .cabeca');return(await p.locator('#vClube .cabeca').getAttribute('class')).replace(/^cabeca ?(moldura-cartao )?/,'')};
+  assert.equal(await com(1,9),'');
+  for(const[de,ate,classe]of[[10,10,'bronze'],[11,24,'bronze'],[25,25,'prata'],[26,49,'prata'],[50,50,'ouro'],[51,99,'ouro'],[100,100,'lenda']])assert.equal(await com(de,ate),classe,ate+' troféus');
+  assert.deepEqual(await p.locator('#kpiTrofeus>*').evaluateAll(l=>l.map(x=>getComputedStyle(x).color)),Array(2).fill('rgb(180, 131, 242)'));
+  assert.match(await p.textContent('#vClube .kpis'),/Troféus100/);assert.equal(await com(100,100,{apagado:true}),'ouro');
 });
 teste('clube: melhores de sempre só com o que está nos prints, clube e carreira separados',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1'}),est('2',{Jogador:'Dois-2'}),est('3',{Jogador:'Tres-3'})]);
@@ -1084,6 +1086,25 @@ teste('antigos jogadores: contam no Clube sem entrar no plantel, abrem o cartão
   assert.match(t,/2 jogadores[\s\S]*Velho Goleador\s*2029\/30 a 2030\/31 · Longe\s*110[\s\S]*Velho Suplente\s*2030\/31 · Longe\s*3/);assert.doesNotMatch(t,/J1/);
   assert.match(await p.locator('.arquivo').innerText(),/2030\/31\s*40\s*golos\s*Velho Goleador/);assert.equal(await p.locator('.fama button').count(),2);
   await s.getByRole('link',{name:'Velho Goleador'}).click();assert.match(await p.innerText('dialog'),/110[\s\S]*jogos/i);assert.equal(await p.locator('dialog').getByText(/Registar|Ver perfil/).count(),0);
+});
+
+/* ---------- 0.143: troféus e classificações do save ---------- */
+teste('troféus e classificações do save: aparecem no Clube, o que se registou à mão não se repete, e editar não perde a tabela',async p=>{
+  await gravar(p,['1','2'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu','Posição':'M (C)'})));
+  const tab={equipas:18,jogos:34,v:29,e:1,d:4,gm:84,gs:17,pontos:88},ep=(id,epoca,nome,lugar,x)=>({id,tipo:'epoca',epoca,nome,lugar,notas:'',quando:1,...x}),tr=(id,epoca,nome)=>({id,tipo:'trofeu',epoca,nome,lugar:null,notas:'',quando:1});
+  const copia={app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[],historia:[ep('e|2033|Liga','2033/34','Liga',1,{tabela:tab}),ep('e|2032|Liga','2032/33','Liga',4,{tabela:{...tab,pontos:60}}),
+    tr('p|2033|Liga','2033/34','Liga'),tr('p|2033|Taça','2033/34','Taça'),tr('p|2032|Taça','2032/33','Taça'),{...tr('amao','2033/34','taca'),notas:'Que final!',quando:9}]};
+  assert.equal(await p.evaluate(c=>{try{lerCopia(JSON.stringify({...c,historia:[{...c.historia[0],tabela:{pontos:'88'}}]}));return'passou'}catch{return'recusada'}},copia),'recusada');
+  const importar=()=>p.evaluate(async c=>{const l=lerCopia(JSON.stringify(c));await gravar([],[],[],l.historia);location.hash='#clube';await mostrar()},copia);
+  await importar();
+  assert.deepEqual(await p.evaluate(()=>historia.filter(x=>x.tipo==='trofeu').map(x=>x.id).sort()),['amao','p|2032|Taça','p|2033|Liga']);
+  assert.match(await p.locator('.cabeca').innerText(),/3[\s\S]*Troféus|Troféus[\s\S]*3/i);
+  assert.match(await p.locator('section',{has:p.getByRole('heading',{name:'Classificações'})}).last().innerText(),/1\.º\s*Liga\s*2033\/34\s*88 pontos · 29V 1E 4D · 84-17/);
+  const mudar=(id,campo,v)=>p.evaluate(async([id,campo,v])=>{editarHistoria(historia.find(x=>x.id===id));document.getElementById(campo).value=v;document.getElementById('formHistoria').requestSubmit();await new Promise(r=>setTimeout(r,300));return historia.find(x=>x.id===id)},[id,campo,v]);
+  let x=await mudar('e|2033|Liga','hNotas','Festa');assert.equal(x.notas,'Festa');assert.equal(x.tabela.pontos,88);
+  x=await mudar('e|2032|Liga','hLugar','5');assert.equal(x.lugar,5);assert.equal(x.tabela,undefined);
+  // voltar a importar não desfaz o que se emendou
+  await importar();assert.deepEqual(await p.evaluate(()=>['e|2033|Liga','e|2032|Liga'].map(id=>historia.find(x=>x.id===id)).map(x=>[x.notas,x.lugar])),[['Festa',1],['',5]]);
 });
 
 (async()=>{
