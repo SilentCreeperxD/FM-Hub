@@ -4,8 +4,8 @@
 //!
 //! ```text
 //! antes    cabeçalho e cláusulas: ver `condicoes`
-//! k-28     00 00 · 2 bytes · 03 04 00 00 00 · ...
-//! k-8      FF FF FF FF + 4 bytes
+//! k-28     00 00 · 2 bytes · 03 04 00 00 00 · ... (só nos do clube)
+//! k-8      u32 libras por semana antes de subir ou descer de divisão, ou FF FF FF FF · 4 bytes
 //! k        data do fim · data do início · u8 estatuto acordado · 5 bytes · u32 n
 //! k+18     n acontecimentos de 29 bytes, cada um a começar por 07
 //! +20      w: data · tipo · u32 · u32 equipa · u32 0 · u32 libras por semana · 01 xx 00 · 4 bytes de situação
@@ -16,6 +16,7 @@ use fm_save_parser::clubs::ClubTable;
 
 const ACONTECIMENTO: usize = 29;
 const MAIS_ACONTECIMENTOS: usize = 60;
+const MARCA: [u8; 5] = [3, 4, 0, 0, 0];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Situacao {
@@ -41,6 +42,12 @@ pub struct Contrato {
     onde: usize,
 }
 
+impl Contrato {
+    fn vigora(&self, hoje: &str) -> bool {
+        self.inicio.as_str() <= hoje && self.fim.as_str() >= hoje
+    }
+}
+
 fn u32_em(d: &[u8], o: usize) -> Option<u32> {
     Some(u32::from_le_bytes(d.get(o..o + 4)?.try_into().ok()?))
 }
@@ -61,7 +68,11 @@ fn situacao(b: &[u8]) -> Situacao {
 
 fn contrato_em(d: &[u8], k: usize) -> Option<Contrato> {
     if d.get(k.checked_sub(8)?..k - 4)? != [255; 4] {
-        return None;
+        // os do clube têm a marca; o da equipa B vem logo a seguir ao fecho do principal
+        let antes = d.get(k.checked_sub(25)?..k - 8)?;
+        if antes[..5] != MARCA && !matches!(antes[8..], [1, _, 0, 255, 3, ..]) {
+            return None;
+        }
     }
     let (fim, inicio) = (data(d, k)?, data(d, k + 4)?);
     let n = u32_em(d, k + 14)? as usize;
@@ -76,9 +87,14 @@ fn contrato_em(d: &[u8], k: usize) -> Option<Contrato> {
     Some(Contrato { equipa: u32_em(d, w + 9)?, inicio, fim, libras_por_semana: u32_em(d, w + 17)?, situacao: situacao(&r[24..]), estatuto: d[k + 8], onde: k })
 }
 
-/// Contratos entre `de` e `ate` que já começaram e ainda não acabaram.
+/// Todos os contratos entre `de` e `ate`, também os que já acabaram e os que ainda não começaram.
+pub fn todos(d: &[u8], de: usize, ate: usize) -> Vec<Contrato> {
+    (de + 8..ate.min(d.len())).filter_map(|k| contrato_em(&d[..ate.min(d.len())], k)).collect()
+}
+
+/// Os que já começaram e ainda não acabaram.
 pub fn em_vigor(d: &[u8], de: usize, ate: usize, hoje: &str) -> Vec<Contrato> {
-    (de + 8..ate.min(d.len())).filter_map(|k| contrato_em(&d[..ate.min(d.len())], k)).filter(|c| c.inicio.as_str() <= hoje && c.fim.as_str() >= hoje).collect()
+    todos(d, de, ate).into_iter().filter(|c| c.vigora(hoje)).collect()
 }
 
 /// O contrato com o clube a que o jogador pertence. Se houver mais do que um, não se adivinha.
@@ -94,6 +110,50 @@ pub fn e_da_equipa_b(l: &[Contrato], nosso: &Contrato) -> bool {
 
 pub fn emprestimo(l: &[Contrato]) -> Option<&Contrato> {
     unico(l.iter().filter(|c| c.situacao == Situacao::Emprestimo))
+}
+
+/// O contrato de quem é de outro clube: o que se sabe e, no que ficar vazio, porquê.
+#[derive(Debug, Default, PartialEq)]
+pub struct DeFora {
+    pub fim: Option<String>,
+    pub libras_por_semana: Option<u32>,
+    pub motivo: Option<&'static str>,
+}
+
+/// `clube` é onde o jogador joga. Um emprestado tem o contrato no clube a que pertence, e é esse que o jogo
+/// mostra primeiro. Um da equipa B tem dois: enquanto não se vir no jogo qual aparece, só sai o que for igual.
+/// Se o da equipa B já acabou, só resta o outro. `l` traz também os que já não vigoram; `clube_de` dá o clube de uma equipa.
+pub fn de_fora(l: &[Contrato], clube: Option<u32>, clube_de: impl Fn(u32) -> Option<u32>, hoje: &str) -> DeFora {
+    let falta = |motivo| DeFora { motivo: Some(motivo), ..Default::default() };
+    let todo = |c: &Contrato| DeFora { fim: Some(c.fim.clone()), libras_por_semana: Some(c.libras_por_semana), motivo: None };
+    let Some(clube) = clube else { return falta("Sem clube") };
+    let em_vigor: Vec<Contrato> = l.iter().filter(|c| c.vigora(hoje)).cloned().collect();
+    let dele = |c: &&Contrato| clube_de(c.equipa) == Some(clube);
+    let do_clube = || em_vigor.iter().filter(|c| c.situacao == Situacao::DoClube);
+    if let Some(c) = unico(do_clube().filter(dele)) {
+        return todo(c);
+    }
+    let Some(principal) = unico(do_clube()) else { return falta("O save não traz um só contrato em vigor com fim marcado") };
+    if emprestimo(&em_vigor).filter(dele).is_some() {
+        return todo(principal);
+    }
+    let Some(b) = unico(l.iter().filter(|c| c.situacao == Situacao::EquipaB && c.inicio == principal.inicio).filter(dele)) else {
+        return falta("O contrato em vigor é com outro clube");
+    };
+    if !b.vigora(hoje) {
+        return todo(principal);
+    }
+    let (fim, salario) = (principal.fim == b.fim, principal.libras_por_semana == b.libras_por_semana);
+    DeFora {
+        fim: fim.then(|| b.fim.clone()),
+        libras_por_semana: salario.then_some(b.libras_por_semana),
+        motivo: match (fim, salario) {
+            (true, true) => None,
+            (true, false) => Some("Equipa B: dois contratos com salários diferentes"),
+            (false, true) => Some("Equipa B: dois contratos com fins diferentes"),
+            (false, false) => Some("Equipa B: dois contratos com fins e salários diferentes"),
+        },
+    }
 }
 
 fn unico<'a>(mut l: impl Iterator<Item = &'a Contrato>) -> Option<&'a Contrato> {
@@ -153,7 +213,7 @@ pub fn condicoes(d: &[u8], c: &Contrato) -> Option<Condicoes> {
     const PREFIXO: [u8; 6] = [1, 0, 1, 0, 0x6c, 7];
     const MAIS_LISTAS: usize = 32;
     let fim = c.onde.checked_sub(28)?;
-    if d.get(fim..fim + 2)? != [0, 0] || d[fim + 3..fim + 8] != [3, 4, 0, 0, 0] || d[fim.checked_sub(2)?..fim] != [0, 0] {
+    if d.get(fim..fim + 2)? != [0, 0] || d[fim + 3..fim + 8] != MARCA || d[fim.checked_sub(2)?..fim] != [0, 0] {
         return None;
     }
     let mut achadas = vec![];
@@ -415,5 +475,65 @@ mod testes {
         let (mut d, c) = bloco(0);
         d[c.onde - 30] = 1;
         assert_eq!(condicoes(&d, &c), None);
+    }
+
+    fn um(equipa: u32, fim: &str, libras_por_semana: u32, situacao: Situacao) -> Contrato {
+        Contrato { equipa, inicio: "2030-01-01".into(), fim: fim.into(), libras_por_semana, situacao, estatuto: 1, onde: 0 }
+    }
+
+    #[test]
+    fn contrato_de_quem_e_de_outro_clube() {
+        use Situacao::*;
+        // cada equipa é o seu clube
+        let ler = |l: &[Contrato], clube| {
+            let x = de_fora(l, clube, Some, "2032-02-01");
+            (x.fim, x.libras_por_semana, x.motivo)
+        };
+        let tudo = |fim: &str, v| (Some(fim.to_string()), Some(v), None);
+        assert_eq!(ler(&[um(1, "2034-06-30", 100, DoClube)], Some(1)), tudo("2034-06-30", 100));
+        // emprestado: o do clube a que pertence, e não o do empréstimo
+        assert_eq!(ler(&[um(1, "2034-06-30", 100, DoClube), um(2, "2032-06-30", 50, Emprestimo)], Some(2)), tudo("2034-06-30", 100));
+        // da equipa B: só o que os dois dizem
+        let b = |fim: &str, v| ler(&[um(1, "2034-06-30", 100, DoClube), um(2, fim, v, EquipaB)], Some(2));
+        assert_eq!(b("2034-06-30", 100), tudo("2034-06-30", 100));
+        assert_eq!(b("2034-06-30", 50), (Some("2034-06-30".into()), None, Some("Equipa B: dois contratos com salários diferentes")));
+        assert_eq!(b("2033-06-30", 100), (None, Some(100), Some("Equipa B: dois contratos com fins diferentes")));
+        // o da equipa B já acabou
+        assert_eq!(b("2031-06-30", 50), tudo("2034-06-30", 100));
+        // o que não se sabe fica vazio, com o motivo
+        for (l, clube) in [
+            (vec![um(1, "2034-06-30", 100, DoClube)], None),
+            (vec![um(1, "2034-06-30", 100, DoClube)], Some(2)),
+            (vec![um(2, "2032-06-30", 50, Emprestimo)], Some(2)),
+            (vec![um(1, "2034-06-30", 100, DoClube), um(1, "2035-06-30", 90, DoClube)], Some(1)),
+            (vec![um(1, "2031-06-30", 100, DoClube)], Some(1)),
+        ] {
+            let (fim, libras, motivo) = ler(&l, clube);
+            assert!(fim.is_none() && libras.is_none() && motivo.is_some());
+        }
+    }
+
+    #[test]
+    fn contrato_com_o_salario_de_antes_de_mudar_de_divisao() {
+        let mut d = vec![0; 60];
+        d[60 - 25..60 - 20].copy_from_slice(&MARCA);
+        d[60 - 8..60 - 4].copy_from_slice(&133u32.to_le_bytes());
+        let dia = |d: &mut Vec<u8>, n: u16, ano: u16| [n, ano].iter().for_each(|x| d.extend(x.to_le_bytes()));
+        dia(&mut d, 181, 2033);
+        dia(&mut d, 183, 2029);
+        d.extend([0; 30]);
+        dia(&mut d, 1, 1900);
+        d.extend([0; 5]);
+        [7u32, 0, 100].iter().for_each(|x| d.extend(x.to_le_bytes()));
+        d.extend([1, 0, 0, 255, 255, 255, 255]);
+        let c = todos(&d, 0, d.len());
+        assert_eq!(c.iter().map(|c| (c.fim.as_str(), c.libras_por_semana, c.situacao)).collect::<Vec<_>>(), [("2033-06-30", 100, Situacao::DoClube)]);
+        // o da equipa B não a tem: vem logo depois do fecho do principal
+        d[60 - 25] = 0;
+        d[60 - 17..60 - 12].copy_from_slice(&[1, 0, 0, 255, 3]);
+        assert_eq!(todos(&d, 0, d.len()).len(), 1);
+        // sem a marca nem os FF não é um contrato
+        d[60 - 17] = 0;
+        assert!(todos(&d, 0, d.len()).is_empty());
     }
 }

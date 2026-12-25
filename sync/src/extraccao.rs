@@ -184,6 +184,8 @@ pub struct Observado {
     pub fim_contrato: Option<String>,
     pub valor: Option<String>,
     pub salario: Option<String>,
+    /// Porque é que o fim do contrato ou o salário ficou vazio, quando é por causa do contrato.
+    pub falta_no_contrato: Option<&'static str>,
     /// Os 47 atributos à vista. A app só os mostra a quem joga com eles todos à vista.
     pub atributos: BTreeMap<&'static str, u8>,
     /// Nome da lista e dia em que lá entrou.
@@ -547,8 +549,7 @@ fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Cont
                 dg.observados_por_identificar += 1;
                 continue;
             };
-            let contratos = contratos::em_vigor(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.hoje);
-            let contrato = clube_uid(p).and_then(|c| contratos::do_clube(&contratos, c, x.clubes));
+            let contrato = contratos::de_fora(&contratos::todos(x.db, p.db_offset, fim_do_registo(x.db, p, idu)), clube_uid(p), |e| Some(x.clubes?.team(e)?.0.uid), x.hoje);
             onde.insert(pessoa, l.len());
             l.push(Observado {
                 idu: idu.to_string(),
@@ -558,8 +559,9 @@ fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Cont
                 nacionalidade: p.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?)),
                 posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
                 clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
-                fim_contrato: contrato.map(|c| c.fim.clone()),
-                salario: contrato.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
+                fim_contrato: contrato.fim,
+                salario: contrato.libras_por_semana.zip(x.euros_por_libra).and_then(|(l, t)| contratos::como_no_ecra(l, t)),
+                falta_no_contrato: contrato.motivo,
                 valor: valor_em_libras(p, x).filter(|v| *v < LIMITE_DO_VALOR).and_then(|_| valor(p, x)),
                 atributos: atributos(p),
                 listas: vec![(lista.nome.clone(), entrou)],
