@@ -6,7 +6,7 @@
 //! antes    cabeçalho e cláusulas: ver `condicoes`
 //! k-28     00 00 · 2 bytes · 03 04 00 00 00 · ... (só nos do clube)
 //! k-12     u32 libras do prémio de lealdade por semana
-//! k-8      u32 libras por semana antes de subir ou descer de divisão, ou FF FF FF FF · 4 bytes
+//! k-8      u32 libras por semana antes de subir ou descer de divisão, ou FF FF FF FF · u32 outra equipa do clube por onde joga, ou FF FF FF FF
 //! k        data do fim · data do início · u8 estatuto acordado · 5 bytes · u32 n
 //! k+18     n acontecimentos de 29 bytes, cada um a começar por 07
 //! +1       data da última renovação, que é o início mostrado no ecrã; sem renovação, a mesma do início
@@ -107,6 +107,12 @@ pub fn em_vigor(d: &[u8], de: usize, ate: usize, hoje: &str) -> Vec<Contrato> {
 /// O contrato com o clube a que o jogador pertence. Se houver mais do que um, não se adivinha.
 pub fn do_clube<'a>(l: &'a [Contrato], clube: u32, clubes: Option<&ClubTable>) -> Option<&'a Contrato> {
     unico(l.iter().filter(|c| c.situacao == Situacao::DoClube && clubes.and_then(|t| t.team(c.equipa)).is_some_and(|x| x.0.uid == clube)))
+}
+
+/// A sub-23 ou a sub-19 a que o clube o entregou, mesmo que seja da principal ou esteja emprestado: é a etiqueta
+/// S-23 ou S-19 do jogo, e põe-no na lista dessa equipa. `None` se só joga pela sua.
+pub fn outra_equipa(d: &[u8], c: &Contrato) -> Option<u32> {
+    u32_em(d, c.onde - 4).filter(|e| *e != u32::MAX)
 }
 
 /// O jogador é da equipa B, e não do plantel: assinou pelos dois no mesmo dia. Quem subiu da equipa B

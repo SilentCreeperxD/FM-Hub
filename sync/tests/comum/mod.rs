@@ -43,6 +43,8 @@ pub struct Falso {
     pub alcunha: Option<&'static str>,
     /// Como está no save: -1 sem número, e abaixo disso -2 menos o número.
     pub camisola: i8,
+    /// Equipa jovem do clube a que foi entregue; `u32::MAX` se nenhuma.
+    pub entregue: u32,
     /// Lista do historial; `u32::MAX` para quem não tem.
     pub lista: u32,
 }
@@ -68,7 +70,7 @@ impl Falso {
         for (i, a) in atributos.iter_mut().enumerate() {
             *a = ((i as u32 * 7 + n * 13) % 100 + 1) as u8;
         }
-        Falso { entidade: 5000 + n * 2, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1), contratos: Contratos::Simples, alcunha: None, camisola: -1, lista: u32::MAX }
+        Falso { entidade: 5000 + n * 2, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1), contratos: Contratos::Simples, alcunha: None, camisola: -1, entregue: u32::MAX, lista: u32::MAX }
     }
     /// Da base de dados original, com um IDU qualquer.
     pub fn original(n: u32, equipa: u16, idu: u32) -> Falso {
@@ -87,6 +89,7 @@ struct Contrato {
     tipo: u8,
     clausulas: u32,
     situacao: [u8; 4],
+    entregue: u32,
 }
 
 /// Prémios e cláusulas, logo antes do contrato: lealdade, um bónus por presença e um aumento anual.
@@ -111,7 +114,7 @@ fn contrato(v: &mut Vec<u8>, c: Contrato) {
         condicoes(v);
     }
     v.extend([0xff; 4]);
-    u32s(v, if c.clausulas > 0 { 0x6fb4 } else { u32::MAX });
+    u32s(v, c.entregue);
     data(v, 181, c.fim);
     data(v, 183, c.inicio);
     v.extend([1, 1, 1, 0, 0, 0]);
@@ -132,10 +135,10 @@ fn contrato(v: &mut Vec<u8>, c: Contrato) {
 }
 
 fn contratos(v: &mut Vec<u8>, p: &Falso) {
-    let simples = Contrato { equipa: p.equipa, salario: p.salario, fim: 2033, inicio: 2029, tipo: 1, clausulas: 0, situacao: [255; 4] };
+    let simples = Contrato { equipa: p.equipa, salario: p.salario, fim: 2033, inicio: 2029, tipo: 1, clausulas: 0, situacao: [255; 4], entregue: p.entregue };
     match p.contratos {
         Contratos::Simples => contrato(v, simples),
-        Contratos::ComClausulas => contrato(v, Contrato { tipo: 0x74, clausulas: 4, situacao: [255, 3, 9, 9], ..simples }),
+        Contratos::ComClausulas => contrato(v, Contrato { entregue: 0x6fb4, tipo: 0x74, clausulas: 4, situacao: [255, 3, 9, 9], ..simples }),
         Contratos::Emprestado(outra) => {
             contrato(v, Contrato { equipa: outra, salario: 7, fim: 2030, situacao: [255, 255, 255, 1], ..simples });
             contrato(v, Contrato { equipa: outra, salario: 8, inicio: 1900, situacao: [1, 0, 0x6c, 7], ..simples });
@@ -143,11 +146,11 @@ fn contratos(v: &mut Vec<u8>, p: &Falso) {
         }
         Contratos::EquipaB => {
             contrato(v, simples);
-            contrato(v, Contrato { equipa: EQUIPA_B, salario: 5, fim: 2033, inicio: 2029, tipo: 3, clausulas: 0, situacao: [255, 255, 1, 0] });
+            contrato(v, Contrato { equipa: EQUIPA_B, salario: 5, fim: 2033, inicio: 2029, tipo: 3, clausulas: 0, situacao: [255, 255, 1, 0], entregue: u32::MAX });
         }
         Contratos::SubiuDaB => {
             contrato(v, simples);
-            contrato(v, Contrato { equipa: EQUIPA_B, salario: 5, fim: 2033, inicio: 2027, tipo: 3, clausulas: 0, situacao: [255, 255, 0, 2] });
+            contrato(v, Contrato { equipa: EQUIPA_B, salario: 5, fim: 2033, inicio: 2027, tipo: 3, clausulas: 0, situacao: [255, 255, 0, 2], entregue: u32::MAX });
         }
         Contratos::Dois => {
             contrato(v, Contrato { salario: 9, fim: 2031, ..simples });
@@ -259,6 +262,16 @@ fn clube(v: &mut Vec<u8>, n: u32, uid: u32, nome: &str, equipas: &[u32]) {
     v.extend([0; 12]);
 }
 
+/// O registo de uma equipa de um clube: tipo 0 é a principal, 9 a sub-23 e 11 a sub-19.
+fn equipa(v: &mut Vec<u8>, tipo: u8, idade: u8, clube: u32, n: u32) {
+    v.extend([tipo, 0, (tipo > 0) as u8, idade, 255, 4]);
+    u32s(v, clube + 1);
+    v.extend([0; 10]);
+    u32s(v, n);
+    v.extend([7; 8]);
+    v.extend([0x0a, 0, 0]);
+}
+
 fn nomes(v: &mut Vec<u8>, prefixo: &str, quantos: u32) {
     u32s(v, quantos);
     for i in 0..quantos {
@@ -282,10 +295,14 @@ pub fn base(jogadores: &[Falso]) -> Vec<u8> {
     data(&mut d, 43, 2030);
     d.extend([0xee; 50]);
     clube(&mut d, 0, 59, "Clube Zero", &[53]);
-    clube(&mut d, 1, 61, "Nosso Clube", &[NOSSO as u32, 40001]);
+    clube(&mut d, 1, 61, "Nosso Clube", &[NOSSO as u32, 40001, 40002]);
     clube(&mut d, 2, 64, "Outro Clube", &[OUTRO as u32]);
     clube(&mut d, 3, 66, "Nosso Clube B", &[EQUIPA_B as u32]);
     d.extend([0xee; 50]);
+    equipa(&mut d, 0, 100, 1, NOSSO as u32);
+    equipa(&mut d, 11, 255, 1, 40001);
+    equipa(&mut d, 9, 23, 1, 40002);
+    equipa(&mut d, 9, 23, 2, OUTRO as u32); // para se ver que não conta
     nomes(&mut d, "Nome", 1000);
     nomes(&mut d, "Apelido", 1000);
     nomes(&mut d, "Alcunha", 3);

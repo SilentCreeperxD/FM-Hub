@@ -149,6 +149,10 @@ fn campos_validados(j: &Jogador, salario: bool) -> Map<String, Value> {
     if let Some(v) = &j.clube {
         c.insert("Clube".into(), json!(v));
     }
+    // "Equipa", na exportação do jogo, é a da selecção
+    if let Some(v) = j.equipa {
+        c.insert("Equipa do Clube".into(), json!(v));
+    }
     if let Some(v) = &j.fim_contrato {
         c.insert("Expira".into(), json!(texto_data(v)));
     }
@@ -462,6 +466,8 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
         l.push(format!("Nas listas preferenciais e nos relatórios dos olheiros: {}{}", o.len(), if n > 0 { format!(", mais {n} que não consegui identificar") } else { String::new() }));
     }
     let quantos = |f: &dyn Fn(&&Jogador) -> bool| e.jogadores.iter().filter(|j| j.do_plantel).filter(f).count();
+    let na = |n: &str| quantos(&|j| j.equipa == Some(n));
+    l.push(format!("Equipa A: {}, sub-23: {}, sub-19: {} (com os emprestados)", na("Equipa A"), na("U-23"), na("U-19")));
     l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));
     l.push(format!("Com historial: {}, {} deles com a carreira toda", quantos(&|j| j.historico.is_some()), quantos(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some()))));
     l.push(format!("Com prémios e cláusulas do contrato: {}", quantos(&|j| !j.condicoes.is_empty())));

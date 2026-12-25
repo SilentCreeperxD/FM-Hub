@@ -10,6 +10,7 @@
 pub mod carreira;
 pub mod clinica;
 pub mod contratos;
+pub mod equipas;
 pub mod estatisticas;
 pub mod extraccao;
 pub mod financas;

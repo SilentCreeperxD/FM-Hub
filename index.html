@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ck3kh0npl2cTEMgs3l8TyJ4rl/0/NmvgXsb7yPIEaCw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1ss6vJekL0tT7DhcCv+xhHiaDUeO2HqrEyUOOWwsDtE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -3121,13 +3121,14 @@ function mudarGrupo(n,g,duvida){
   else l.push({de:!u&&duvida?'':ultimaData,em:ultimaData,g});
   return{grupo:g,grupos:l};
 }
-// Clube diferente do nosso manda; depois a escolha manual; depois o sufixo do nome; por fim a idade (por confirmar).
+// Clube diferente do nosso manda; depois a escolha manual; depois a equipa lida do save; depois o sufixo do nome; por fim a idade (por confirmar).
 function equipaDe(j){
   const c=j.campos,n=nomeDe(j);
   if(c.Clube==='VIZ')return{g:'VIZ (B)',fixo:true};
   if(c.Inf==='Emp'||c.Clube&&clubeBase&&c.Clube!==clubeBase)return{g:'Loans',fixo:true};
   const manual=grupoEm(notas.get(j.id),j.data||ultimaData);
   if(equipas.includes(manual))return{g:manual,manual:true};
+  if(equipas.includes(c['Equipa do Clube']))return{g:c['Equipa do Clube'],save:true};
   if(/sub[- ]?\d+$|-\d+$/i.test(n))return{g:'Equipa A'};
   if(/u-?19$/i.test(n))return{g:'U-19'};
   if(/\s23$/.test(n))return{g:'U-23'};
@@ -3403,7 +3404,7 @@ function fichaJogador(j,pr,eq,escolhaEq){
   const q=datasDe(j),quando=x=>x&&dataPt(x);
   const origem=[['Exportação mais recente',dataPt(j.ultima)],['Atributos',q.atributos.length>1?dataPt(q.atributos[0])+' a '+dataPt(q.atributos.at(-1)):quando(q.atributos[0])],['Estatísticas',quando(q.estatisticas)],
     ['Valor estimado',quando(q.valor)],['Salário',quando(q.salario)],['Contrato',quando(q.contrato)],['Prémios e cláusulas',quando(pr?.contrato?.data)],['Capacidade e potencial (print)',quando(q.estrelas)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Print mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
-    ['Equipa',eq.g+(eq.fixo?', pelo clube':eq.manual?', escolhida por ti':', automática')]].filter(x=>x[1]);
+    ['Equipa',eq.g+(eq.fixo?', pelo clube':eq.manual?', escolhida por ti':eq.save?', lida do save':', automática')]].filter(x=>x[1]);
   return[...temas.map(([t,l])=>el('section',{},el('h2',{textContent:t}),ficha(l))),
     el('section',{},el('details',{className:'origem-dados',open:!!eq.duvida},el('summary',{},el('h2',{textContent:'Dados e origem'})),ficha(origem),
       !eq.fixo&&el('label',{},eq.duvida?el('span',{className:'duvida',textContent:'Equipa (por confirmar)'}):'Equipa',escolhaEq)))];
