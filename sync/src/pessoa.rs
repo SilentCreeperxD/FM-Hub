@@ -112,21 +112,28 @@ pub fn pais(uid: u32) -> Option<&'static str> {
 }
 
 /// O que o jogo chama às características, pelo bit. Só as que se viram num perfil do jogo com esse bit.
-const CARACTERISTICAS: [(u8, &str); 22] = [
+const CARACTERISTICAS: [(u8, &str); 31] = [
     (1, "Corre com a Bola pela Direita"),
     (2, "Corre com a Bola pelo Meio"),
     (3, "Entra na Grande Área Adversária"),
     (4, "Explora os Espaços"),
+    (5, "Chega à Frente Sempre que Possível"),
     (7, "Tenta Desmarcar Colegas Regularmente"),
     (8, "Remates de Longe"),
+    (10, "Remata Colocado"),
+    (11, "Remata com Efeito"),
     (12, "Gosta de Fintar o Guarda-Redes"),
+    (13, "Gosta de Jogar no Limite do Fora-de-Jogo"),
     (14, "Usa a Parte de Fora do Pé"),
     (15, "Faz Marcação Cerrada"),
     (17, "Discute com os Árbitros"),
     (19, "Vem Atrás Buscar Jogo"),
     (20, "Procura fazer Tabelinhas"),
+    (23, "Tenta Pontapés de Bicicleta"),
     (24, "Procura o Passe em vez de Tentar o Golo"),
     (27, "Mete a Bola Por um Lado e Vai Buscar Pelo Outro"),
+    (29, "Coloca a Bola no Pé Esquerdo Antes de ir Para a Finta"),
+    (31, "Chega Tarde à Área Adversária"),
     (32, "Tenta Sair com a Bola Controlada"),
     (38, "Não faz Entradas de Carrinho"),
     (41, "Puxa Pelos Adeptos"),
@@ -134,11 +141,13 @@ const CARACTERISTICAS: [(u8, &str); 22] = [
     (47, "Gosta de colocar a bola nos espaços abertos"),
     (51, "Corre Frequentemente com a Bola"),
     (52, "Raramente Corre com a Bola"),
+    (55, "Usa Lançamento Longo para Iniciar Contra-Ataques"),
     (56, "Evita Rematar a Longa Distância"),
+    (57, "Flecte Para o Centro Desde a Ala Esquerda"),
 ];
 
-/// Este bit existe no save, mas o perfil do jogo não o mostra: quem o tem aparece lá sem mais nada.
-const SEM_NOME_NO_JOGO: u64 = 1 << 49;
+/// Estes bits existem no save, mas o perfil do jogo não os mostra: quem os tem aparece lá sem mais nada.
+const SEM_NOME_NO_JOGO: u64 = 1 << 48 | 1 << 49;
 
 /// As características de um jogador e quantas tem que ainda não sei nomear. São 8 bytes antes dos nomes da pessoa.
 pub fn caracteristicas(d: &[u8], nomes: usize) -> Option<(Vec<&'static str>, u32)> {
