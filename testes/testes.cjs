@@ -1207,6 +1207,33 @@ teste('museu: um troféu por época em cada sala, finais perdidas à parte e a e
   await p.getByRole('button',{name:'Fechar'}).click();await aba(p,'Cartões');assert.ok(await p.locator('#vClube .aba:not([hidden])').evaluate(x=>x.childElementCount>0));
 });
 
+/* ---------- 0.148: simulador de transferências ---------- */
+teste('simulador: vendas, compras e renovações mudam orçamento, salários e posições; o que falta fica fora e os dados não mudam',async p=>{
+  await gravar(p,['1','2','3'].map(i=>est(i,{Jogador:'J'+i,'Valor Estimado':'10M €','Salário':'20.000 € p/s','Posição':'PL (C)'})));
+  await p.evaluate(async pos=>{await gravar([],[],[],[{id:'f',tipo:'financas',data:'2035-02-12',quando:1,saldo:-5e6,orcTransf:2e6,orcSalarial:100000,gastoSalarial:90000},
+    {id:'t',tipo:'tactica',nome:'T',principal:true,quando:1,onze:pos.map((pos,i)=>({pos,...i===10?{titular:'1'}:{}}))}]);location.hash='#financas';await mostrar()},pos4231);
+  await aba(p,'Simulador');const antes=await p.evaluate(async()=>JSON.stringify([await todos('registos'),contas]));
+  await p.getByRole('button',{name:'Criar um plano'}).click();const c=n=>p.locator(`[data-campo="${n}"]`),plano=()=>p.evaluate(()=>{const r=contasDoPlano(cenarios[0]);return[r.orc,r.gasto,r.folga,r.saldo,r.falta.length]});
+  await c('+saida').selectOption('1');await c('saidas0valor').waitFor();assert.deepEqual(await plano(),[12e6,70000,30000,5e6,0]);
+  // a direcção fica com metade das vendas
+  await c('volta').fill('50');await c('volta').press('Tab');await p.waitForFunction(()=>contasDoPlano(cenarios[0]).orc===7e6);
+  await c('+entrada').fill('Reforço');await p.getByLabel('Posição de quem entra').selectOption('PL-C');await p.getByRole('button',{name:'Juntar entrada'}).click();await c('entradas0valor').waitFor();
+  assert.equal((await plano())[4],2);assert.match(await p.innerText('.resultado-plano'),/fora das contas: o preço de Reforço; o salário de Reforço/);
+  await c('entradas0valor').fill('4,5M');await c('entradas0valor').press('Tab');await p.waitForFunction(()=>cenarios[0].entradas[0].valor===4.5e6);
+  await c('entradas0salario').fill('35k');await c('entradas0salario').press('Tab');await p.waitForFunction(()=>cenarios[0].entradas[0].salario===35000);
+  await c('+renovacao').selectOption('2');await c('renovacoes0salario').fill('30.000');await c('renovacoes0salario').press('Tab');await p.waitForFunction(()=>cenarios[0].renovacoes[0].salario===30000);
+  assert.deepEqual(await plano(),[2.5e6,115000,-15000,5e5,0]);
+  const t=await p.innerText('#vFin .aba:not([hidden])');assert.match(t,/Acima do orçamento em 15.000 € por semana/);assert.match(t,/Ficas sem titular em T: J1 \(PL\)/);assert.equal(await p.evaluate(()=>cobertura(tacticas[0],'PL-C',new Set(['1'])).q),2);
+  await p.getByRole('button',{name:'Duplicar'}).click();await p.waitForFunction(()=>cenarios.length===2);assert.match(await p.innerText('#vFin .aba:not([hidden])'),/Planos lado a lado[\s\S]*Plano 1\s*Plano 2/);
+  assert.equal(await p.evaluate(async()=>JSON.stringify([await todos('registos'),contas])),antes);
+  await p.getByRole('button',{name:'Apagar'}).click();await p.locator('dialog').getByRole('button',{name:'Apagar'}).click();await p.waitForFunction(()=>cenarios.length===1);
+  // vai na cópia, e uma mal feita é recusada
+  const copia=x=>p.evaluate(x=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{...cenarios[0],...x}]}));return'passou'}catch{return'recusada'}},x);
+  assert.deepEqual([await copia({}),await copia({volta:200}),await copia({saidas:[{id:1}]}),await copia({entradas:[{nome:'A',pos:'X'}]})],['passou','recusada','recusada','recusada']);
+  // quem já saiu do plantel deixa de contar
+  await gravar(p,[['2','2035-07-01',{Jogador:'J2',Clube:'Meu'}]]);assert.equal(await p.evaluate(()=>contasDoPlano(cenarios[0]).vendas),0);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
