@@ -1182,6 +1182,13 @@ teste('deslizar para o lado muda de separador; na vertical, nas margens e no que
   const b=await p.locator('#vPerfil .separadores').boundingBox();await dedo(300,b.y+15,120,b.y+15);assert.equal(await sep(),'Visão geral');
 });
 
+/* ---------- 0.146 ---------- */
+teste('preço de uma compra: fica o mais alto entre o print e o save, sem mexer em empréstimos nem noutras épocas',async p=>{
+  const f=(a,b)=>p.evaluate(([a,b])=>{const c=(data,l)=>({data,dados:{},carreira:l.map(([ano,equipa,info])=>({ano,equipa,info,jogos:1}))});return juntarPrint(c('2035-02-07',a),c('2035-02-12',b)).carreira.map(x=>x.info??null)},[a,b]);
+  assert.deepEqual(await f([['2030/31','Meu','21,5M €'],['2029/30','Meu','5M €']],[['2030/31','Meu','19M €'],['2029/30','Meu',null]]),['21,5M €',null]);
+  assert.deepEqual(await f([['2030/31','Meu','900m €'],['2028/29','Outro','9M €']],[['2030/31','Meu','1,5M €'],['2028/29','Outro','Empréstimo - 1M €']]),['1,5M €','Empréstimo - 1M €']);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
