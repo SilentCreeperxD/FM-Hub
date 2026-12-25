@@ -1107,6 +1107,24 @@ teste('troféus e classificações do save: aparecem no Clube, o que se registou
   await importar();assert.deepEqual(await p.evaluate(()=>['e|2033|Liga','e|2032|Liga'].map(id=>historia.find(x=>x.id===id)).map(x=>[x.notas,x.lugar])),[['Festa',1],['',5]]);
 });
 
+/* ---------- 0.144: gráficos das finanças ---------- */
+teste('finanças: resultado por época com o valor do jogo, cerca nas antigas, barras por mês e salários contra o orçamento',async p=>{
+  // de Março de 2032 a Janeiro de 2035: 1 M€ por mês, e -3 M€ em Janeiro
+  const l=Array.from({length:35},(_,i)=>{const d=new Date(Date.UTC(2032,i+3,0)).toISOString().slice(0,10),jan=d.slice(5,7)==='01';return{id:'f|'+d,tipo:'financas',data:d,quando:1,saldo:1e6*i,lucroMes:jan?-3e6:1e6,receitaMes:5e6,despesaMes:jan?8e6:4e6,gastoSalarial:1e6+i*1e4,orcSalarial:i<3?0:2e6}});
+  const f=(data,x)=>({id:'f|'+data,tipo:'financas',data,quando:1,lucroMes:2e6,...x});
+  l.push(f('2035-02-07',{lucroEpoca:9e6}),f('2035-02-12',{lucroMes:2.5e6,lucroEpoca:4.2e6,lucroUltima:-6.4e6}));
+  await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#financas'},l);await aba(p,'Evolução');
+  assert.deepEqual(await p.evaluate(()=>resultadoPorEpoca().map(x=>[x.ep,x.lucro,!!x.cerca])),[['2034/35',4.2e6,false],['2033/34',-6.4e6,false],['2032/33',8e6,true]]); // a de 2031/32 não tem os meses todos
+  const s=p.locator('#vFin .aba:not([hidden])');assert.match(await s.innerText(),/2034\/35\s*até 12 fev\. 2035\s*4,2 M€\s*2033\/34\s*−6,4 M€\s*2032\/33\s*≈ 8 M€/);
+  assert.equal(await s.getByRole('button',{name:'Resultado da época'}).count(),0);
+  await s.getByRole('button',{name:'Resultado do mês'}).click();const g=s.locator('svg.tempo').first();
+  assert.deepEqual([await g.locator('rect.no').count(),await g.locator('rect.no.mau').count()],[36,3]); // dois registos em Fevereiro contam uma vez
+  assert.equal(await g.locator('.alvo').last().getAttribute('aria-label'),'12 fev. 2035: 2\u00a0500\u00a0000 €');
+  assert.deepEqual((await g.locator('text').allTextContents()).filter(x=>x.includes('/')),['34/35','33/34','32/33']);
+  const sal=s.locator('section',{has:p.getByRole('heading',{name:'Salários no tempo'})});assert.match(await sal.innerText(),/Gasto 1,34 M€\s*Orçamento 2 M€/);
+  await sal.locator('.alvo').last().click();assert.equal(await p.textContent('#balao'),'31 jan. 2035: Gasto 1\u00a0340\u00a0000 €\nOrçamento 2\u00a0000\u00a0000 €');
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
