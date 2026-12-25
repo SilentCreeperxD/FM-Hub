@@ -1030,6 +1030,19 @@ teste('hoje: destaques da época, quem está perto da moldura seguinte e o que e
   await p.getByRole('link',{name:'Ver os cartões'}).click();await p.waitForSelector('.album .colecao');
 });
 
+/* ---------- 0.138: Hall of Fame e época a época ---------- */
+teste('clube: Hall of Fame por jogos e melhores de cada época, com empates à vista; sem dados não aparecem',async p=>{
+  await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu'})));await p.evaluate(()=>{location.hash='#clube'});await p.waitForSelector('#vClube .cabeca');
+  assert.equal(await p.locator('.fama,.arquivo').count(),0);
+  const e=(ano,jogos,golos,assist,equipa='Meu')=>({ano,equipa,jogos,golos,assist,nota:7});
+  await comPrints(p,[print('1',{carreira:[e('34/35',60,10,0),e('33/34',50,3,1)]}),print('2',{carreira:[e('34/35',60,2,0),e('33/34',190,3,9)]}),print('3',{carreira:[e('34/35',9,99,0,'Outro'),e('34/35',5,1,0),e('33/34',4,0,0)]}),print('4',{carreira:[e('32/33',99,50,50)]})]);
+  await p.evaluate(()=>{location.hash='#plantel';location.hash='#clube'});await p.waitForSelector('.fama');
+  assert.deepEqual(await p.locator('.fama .quem-c strong').allTextContents(),['J2','J1']);
+  assert.deepEqual(await p.locator('.arquivo li').evaluateAll(l=>l.map(x=>[x.querySelector('h3').textContent,...[...x.querySelectorAll('.lideres-a>div')].map(d=>d.textContent)])),[['2034/35','10golosJ1','60jogosJ1e mais 1'],['2033/34','3golosJ1e mais 1','9assistênciasJ2','190jogosJ2']]);
+  await p.locator('.fama button').first().click();await p.waitForSelector('.mostra[open]');await p.getByRole('button',{name:'Fechar'}).click();
+  await p.getByRole('button',{name:'Todos os cartões'}).click();await p.waitForSelector('.album .colecao');
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
