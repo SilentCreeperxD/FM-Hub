@@ -7,6 +7,8 @@ jogador, os prémios e cláusulas dos contratos, as transferências das duas
 troféus e os antigos jogadores do clube que o jogo ainda guarda, para o FM HUB.
 Traz também as lesões, as tácticas, as posições de cada jogador, os números das
 camisolas, o valor estimado, as características e os prémios individuais.
+Diz ainda se cada um é da equipa A, sub-23 ou sub-19 (precisa da app 0.161) e
+junta ao historial as épocas de antes da tua carreira, com jogos e golos.
 Das tuas listas preferenciais traz o nome, clube, idade, posição, valor e fim de
 contrato de cada jogador, com salário e atributos (precisa da app 0.154; os
 atributos só se vêem na 0.160, e só se disseres que o teu jogo os mostra). Traz
