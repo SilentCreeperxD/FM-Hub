@@ -459,7 +459,7 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
     l.push(format!("Já jogaram no clube e saíram: {}", e.antigos.len()));
     if let Some(o) = &e.observados {
         let n = e.diagnostico.observados_por_identificar;
-        l.push(format!("Nas listas preferenciais: {}{}", o.len(), if n > 0 { format!(", mais {n} que não consegui identificar") } else { String::new() }));
+        l.push(format!("Nas listas preferenciais e nos relatórios dos olheiros: {}{}", o.len(), if n > 0 { format!(", mais {n} que não consegui identificar") } else { String::new() }));
     }
     let quantos = |f: &dyn Fn(&&Jogador) -> bool| e.jogadores.iter().filter(|j| j.do_plantel).filter(f).count();
     l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));

@@ -1,6 +1,6 @@
 [package]
 name = "fmhub-sync"
-version = "0.12.0"
+version = "0.13.0"
 edition = "2021"
 description = "Lê um save do Football Manager, só em leitura, e prepara os dados para o FM HUB"
 publish = false

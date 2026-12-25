@@ -8,7 +8,8 @@ troféus e os antigos jogadores do clube que o jogo ainda guarda, para o FM HUB.
 Traz também as lesões, as tácticas, as posições de cada jogador, os números das
 camisolas, o valor estimado, as características e os prémios individuais.
 Das tuas listas preferenciais traz o nome, clube, idade, posição, valor e fim de
-contrato de cada jogador, sem atributos nem salário (precisa da app 0.154).
+contrato de cada jogador, sem atributos nem salário (precisa da app 0.154). Traz
+o mesmo de quem os teus olheiros já observaram, com o nome do foco de cada um.
 O save só é lido, nunca é alterado, e o programa não usa a internet.
 
 COMO SE USA

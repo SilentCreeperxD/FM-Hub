@@ -171,7 +171,7 @@ pub struct Antigo {
     pub premios: Vec<Premio>,
 }
 
-/// Quem está nas listas preferenciais do treinador. Só o que é público: nem atributos, nem salário.
+/// Quem está nas listas preferenciais do treinador ou já foi observado pelos olheiros dele. Só o que é público: nem atributos, nem salário.
 #[derive(Debug, Serialize)]
 pub struct Observado {
     pub idu: String,
@@ -527,10 +527,13 @@ fn antigo(p: &Player, idu: u32, x: &Contexto) -> Option<Antigo> {
 fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Contexto, dg: &mut Diagnostico) -> Vec<Observado> {
     let mut l: Vec<Observado> = vec![];
     let mut onde: HashMap<u32, usize> = HashMap::new();
-    for lista in observacao::listas(d, dono) {
+    let olheiros = observacao::olheiros(d, dono).into_iter().map(|l| observacao::Lista { nome: format!("Olheiros{}{}", if l.nome.is_empty() { "" } else { ": " }, l.nome), ..l });
+    for lista in observacao::listas(d, dono).into_iter().chain(olheiros) {
         for (pessoa, entrou) in lista.pessoas {
             if let Some(&i) = onde.get(&pessoa) {
-                l[i].listas.push((lista.nome.clone(), entrou));
+                if !l[i].listas.iter().any(|x| x.0 == lista.nome) {
+                    l[i].listas.push((lista.nome.clone(), entrou));
+                }
                 continue;
             }
             let Some((p, idu, nome)) = quem.get(&pessoa).and_then(|&(p, u)| Some((p, u, nome_no_jogo(p, u, x)?))) else {

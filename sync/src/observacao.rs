@@ -1,7 +1,7 @@
-//! As listas preferenciais do treinador (`scout_man.dat`).
+//! As listas preferenciais do treinador e o que os olheiros observaram (`scout_man.dat`).
 //!
-//! Cada lista começa por `04 · u32 pessoa do dono · u32 1 · u8 tipo`; o tipo 0 é uma lista preferencial, os outros são
-//! focos de recrutamento e relatórios. O nome vem 33 bytes depois do `04`, com o tamanho antes. Seguem-se os filtros da
+//! Cada bloco começa por `04 · u32 pessoa do dono · 01 · u32 tipo`. O tipo 0 é uma lista preferencial; o 3, o que uma
+//! pessoa da equipa técnica observou, e a seguir vêm as tarefas dela, com o nome do foco de recrutamento. O nome vem 33 bytes depois do `04`, com o tamanho antes. Seguem-se os filtros da
 //! lista, de tamanho variável, e a contagem dos jogadores, cada um com 22 bytes:
 //! `02 · u32 pessoa · data em que entrou · u32 · data · u32 · u8`.
 
@@ -32,22 +32,60 @@ fn linhas(d: &[u8], o: usize) -> Option<Vec<(u32, String)>> {
     d.get(o + 4..o + 4 + n * LINHA)?.chunks(LINHA).map(linha).collect()
 }
 
-/// As listas preferenciais de uma pessoa que têm jogadores, pela ordem do save.
-pub fn listas(d: &[u8], dono: u32) -> Vec<Lista> {
-    let cabeca = [&[4u8][..], &dono.to_le_bytes(), &1u32.to_le_bytes()].concat();
+const LISTA: u32 = 0;
+const OLHEIRO: u32 = 3;
+/// Onde começa o nome do foco, a contar do fim dos jogadores que o olheiro observou.
+const FOCO: usize = 82;
+
+fn texto(d: &[u8], o: usize) -> Option<(String, usize)> {
+    let n = u32_at(d, o).filter(|n| *n <= 200)? as usize;
+    let fim = o + 4 + n;
+    Some((std::str::from_utf8(d.get(o + 4..fim)?).ok()?.trim().to_string(), fim))
+}
+
+/// Os blocos de um tipo com jogadores: posição, nome, jogadores e onde eles acabam.
+fn blocos(d: &[u8], dono: u32, tipo: u32) -> Vec<(usize, Lista, usize)> {
+    let cabeca = [&[4u8][..], &dono.to_le_bytes(), &[1]].concat();
     let inicios: Vec<usize> = memchr::memmem::find_iter(d, &cabeca).collect();
-    let lista = |i: usize| {
+    let bloco = |i: usize| {
         let o = inicios[i];
-        if *d.get(o + cabeca.len())? != 0 {
+        if u32_at(d, o + cabeca.len())? != tipo {
             return None;
         }
-        let n = u32_at(d, o + NOME).filter(|n| *n <= 200)? as usize;
-        let de = o + NOME + 4 + n;
-        let nome = std::str::from_utf8(d.get(de - n..de)?).ok()?.trim().to_string();
+        let (nome, de) = texto(d, o + NOME)?;
         let ate = inicios.get(i + 1).copied().unwrap_or(d.len()).min(de + FILTROS);
-        Some(Lista { nome, pessoas: (de..ate).find_map(|o| linhas(d, o))? })
+        let (onde, pessoas) = (de..ate).find_map(|o| Some((o, linhas(d, o)?)))?;
+        let fim = onde + 4 + pessoas.len() * LINHA;
+        Some((o, Lista { nome, pessoas }, fim))
     };
-    (0..inicios.len()).filter_map(lista).collect()
+    (0..inicios.len()).filter_map(bloco).collect()
+}
+
+/// As listas preferenciais de uma pessoa que têm jogadores, pela ordem do save.
+pub fn listas(d: &[u8], dono: u32) -> Vec<Lista> {
+    blocos(d, dono, LISTA).into_iter().map(|b| b.1).collect()
+}
+
+/// Quem cada olheiro observou, com o nome do foco em que ele está agora. Os jogadores são os do olheiro, e não os do
+/// foco: há quem já lá estivesse antes, com outra idade ou posição. Um foco com vários olheiros sai uma só vez.
+pub fn olheiros(d: &[u8], dono: u32) -> Vec<Lista> {
+    let mut l: Vec<Lista> = vec![];
+    for (o, lista, fim) in blocos(d, dono, OLHEIRO) {
+        // 1: é um olheiro com uma tarefa dada; os outros são relatórios da equipa técnica
+        if d.get(o + 23) != Some(&1) {
+            continue;
+        }
+        let nome = match (u32_at(d, fim), u32_at(d, fim + 4)) {
+            (Some(0), Some(1)) => texto(d, fim + FOCO).map(|t| t.0).filter(|t| !t.chars().any(char::is_control)),
+            _ => None,
+        }
+        .unwrap_or_default();
+        match l.iter_mut().find(|x| x.nome == nome) {
+            Some(x) => x.pessoas.extend(lista.pessoas),
+            None => l.push(Lista { nome, ..lista }),
+        }
+    }
+    l
 }
 
 #[cfg(test)]
@@ -58,7 +96,7 @@ mod testes {
 
     fn uma(tipo: u8, nome: &str, pessoas: &[u32]) -> Vec<u8> {
         let nula = [1, 0, 0x6c, 7];
-        let mut v = [&[4][..], &DONO.to_le_bytes(), &1u32.to_le_bytes(), &[tipo], &[0; 13], &[0xff; 4], &[1, 1]].concat();
+        let mut v = [&[4][..], &DONO.to_le_bytes(), &[1], &(tipo as u32).to_le_bytes(), &[0; 13], &[(tipo == 3) as u8], &[0xff; 4], &[0; 1]].concat();
         v.resize(NOME - 4, 0);
         v.extend(nula);
         v.extend((nome.len() as u32).to_le_bytes());
@@ -83,6 +121,26 @@ mod testes {
     }
 
     #[test]
+    fn olheiros_pelo_foco_em_que_estao() {
+        let com = |foco: &str, activo: u32, pessoas: &[u32]| {
+            let mut v = uma(3, "", pessoas);
+            v.truncate(v.len() - 40);
+            v.extend([0u32.to_le_bytes(), activo.to_le_bytes()].concat());
+            v.extend([0; FOCO - 8]);
+            v.extend((foco.len() as u32).to_le_bytes());
+            v.extend(foco.as_bytes());
+            v.extend([0; 40]);
+            v
+        };
+        let mut tecnico = com("", 0, &[1]);
+        tecnico[23] = 0;
+        let d = [com("Sub-19", 1, &[7]), com("Pontas", 1, &[8]), com("Sub-19", 1, &[9]), com("", 0, &[4]), tecnico].concat();
+        let l = olheiros(&d, DONO);
+        assert_eq!(l.iter().map(|l| (l.nome.as_str(), l.pessoas.iter().map(|p| p.0).collect::<Vec<_>>())).collect::<Vec<_>>(), [("Sub-19", vec![7, 9]), ("Pontas", vec![8]), ("", vec![4])]);
+        assert!(listas(&d, DONO).is_empty());
+    }
+
+    #[test]
     fn uma_lista_estragada_nao_sai() {
         let mut d = uma(0, "Alvos", &[7, 9]);
         let fim = d.len() - 40;
@@ -90,6 +148,7 @@ mod testes {
         assert!(listas(&d, DONO).is_empty());
         for n in 0..d.len() {
             listas(&d[..n], DONO);
+            olheiros(&d[..n], DONO);
         }
     }
 }
