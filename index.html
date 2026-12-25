@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v118rI6v4zxN/m3rmkw30yonrNwz3MJeYKDpSPnO77k='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-483fjjTx1Oso0qwtID4Cl4PbImeohbQUFbiZjxCBtCs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -313,7 +313,15 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 /* Plantel */
 .cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
 .cartao{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:16px 10px 12px;text-align:center;text-decoration:none;color:inherit;background:linear-gradient(180deg,var(--claro),var(--painel) 70%);border:1px solid #ffffff12;border-radius:var(--r-painel);box-shadow:0 2px 8px #0003}
-/* Plantel: a foto leva a cor da moldura de quem a tem */
+/* Em grelha, cada jogador tem o fundo do seu patamar, como nos cartões; sem moldura fica no turquesa da app */
+.cena{--base:#13262d;--m:#7fdccb;--fundo-c:radial-gradient(circle at 50% 62px,#2c8579,#1b4a4c 78px,#13262d 150px);isolation:isolate;overflow:hidden;align-items:stretch;gap:5px;padding:122px 12px 12px;text-align:left;background:var(--fundo-c);border-color:#7fdccb2e}
+.cena.bronze{--m:#d08a5a;--fundo-c:radial-gradient(circle at 50% 62px,#b87548,#7d4a2e 78px,#472c1d 150px);--base:#472c1d}.cena.prata{--m:#c6ced9;--fundo-c:radial-gradient(circle at 50% 62px,#8493a7,#465364 78px,#1b222b 150px);--base:#1b222b}.cena.ouro{--m:#d9b362;--fundo-c:radial-gradient(circle at 50% 62px,#b08833,#5d461c 78px,#231b0d 150px);--base:#231b0d}.cena.lenda{--m:var(--lenda);--fundo-c:radial-gradient(circle at 50% 62px,#8a55d6,#432a7e 78px,#1b1431 150px);--base:#1b1431}
+.cena:is(.bronze,.prata,.ouro,.lenda){border-color:var(--m)}
+.cena .figura,.cena .figura.solta{inset:8px 0 auto;height:114px;z-index:-1}.cena .veu{z-index:-1;background:linear-gradient(transparent 100px,var(--base) 122px)}.cena .iniciais{font-size:52px}
+/* Uma foto com outro fundo fica no círculo: esticada até às margens cortava a cara */
+:is(.cena,.feito) .figura:not(.solta) img{inset:4px auto auto calc(50% - 48px);width:96px;height:96px;border-radius:50%}
+.cena strong{font-size:16px;font-weight:700}.cena small{color:#c9d5de}.cena small.mau{color:var(--negativo)}.cena .sinais{justify-content:flex-start}.cena .tag{background:#ffffff1f;color:#dfe7ee}
+/* Em lista, a foto leva a cor da moldura de quem a tem */
 .cartao :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze){border:3px solid var(--m)}.aro-lenda{--m:var(--lenda)}.aro-ouro{--m:#d9b362}.aro-prata{--m:#c6ced9}.aro-bronze{--m:#d08a5a}
 .cartao:active{border-color:var(--teal)}.cartao .retrato{margin-bottom:2px}.cartao small{display:block;font-size:12px;line-height:1.4}.cartao .bandeira{width:18px;height:13.5px;vertical-align:-2px;margin-right:6px}
 .cartao strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;font-weight:650;line-height:1.25;letter-spacing:-.01em;margin-bottom:3px;overflow-wrap:anywhere}.quem-e{width:100%;min-width:0}
@@ -566,7 +574,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.134</small>
+<small class="versao">FM HUB, versão 0.135</small>
 </div>
 
 <script>
@@ -1155,8 +1163,8 @@ function plantel(){
     const titulo=nova&&el('h2',{className:'area'},[varias&&eq.g,porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
       porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
-    const cartao=el('a',{className:'cartao',href:'#j/'+encodeURIComponent(j.id)},
-      retrato(j,fotos.get(j.id),'aro-'+conquistas(j).nivel[0]),
+    const nivel=conquistas(j).nivel[0],cartao=el('a',{className:'cartao'+(emLista?'':' cena '+nivel),href:'#j/'+encodeURIComponent(j.id)},
+      ...emLista?[retrato(j,fotos.get(j.id),'aro-'+nivel)]:[figuraDe(j),el('i',{className:'veu'})],
       el('div',{className:'quem-e'},el('strong',{title:nomeDe(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
         el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
@@ -1952,9 +1960,10 @@ const anoDe=a=>{const n=parseInt(a);return n<100?n+(n>60?1900:2000):n||0}; // "3
 const temConquista=q=>q.nivel[2]>0||q.golos.length>0||q.bolas.length>0;
 /* Os retratos do FM trazem um fundo liso. Tira-se só esse, a partir das margens, para o jogador ficar à frente do cartão.
    Uma foto com outro fundo fica inteira. A foto guardada nunca muda */
-const recortes=new Map();
+// Um de cada vez, com uma folga entre eles, para a lista não prender o telemóvel
+const recortes=new Map();let filaRecortes=Promise.resolve();
 function recortar(dados){
-  if(!recortes.has(dados))recortes.set(dados,fazerRecorte(dados).catch(()=>dados).then(l=>(recortes.set(dados,l),l)));
+  if(!recortes.has(dados))recortes.set(dados,(filaRecortes=filaRecortes.then(()=>new Promise(r=>setTimeout(r))).then(()=>fazerRecorte(dados)).catch(()=>dados)).then(l=>(recortes.set(dados,l),l)));
   return Promise.resolve(recortes.get(dados));
 }
 async function fazerRecorte(dados){
@@ -1965,7 +1974,9 @@ async function fazerRecorte(dados){
   const alto=Math.round(A*.5),borda=[];for(let x=0;x<L;x++)borda.push(x);for(let y=1;y<alto;y++)borda.push(y*L,y*L+L-1);
   const meio=k=>{const v=borda.map(p=>d[p*4+k]).sort((a,b)=>a-b);return v[v.length>>1]},f=[0,1,2].map(meio),longe=p=>Math.max(...f.map((v,k)=>Math.abs(d[p*4+k]-v)));
   // fundo sem cor (preto, cinzento, branco) confunde-se com cabelo e camisolas: não se mexe
-  if(Math.max(...f)-Math.min(...f)<15||borda.filter(p=>longe(p)<14).length<borda.length*.8)return dados;
+  // cabelo grande tapa parte das margens: no azul do FM basta mais de metade
+  const doFM=[27,39,56].every((v,k)=>Math.abs(f[k]-v)<5);
+  if(Math.max(...f)-Math.min(...f)<15||borda.filter(p=>longe(p)<14).length<borda.length*(doFM?.55:.8))return dados;
   const visto=new Uint8Array(n),fila=borda.filter(p=>longe(p)<14);for(let y=alto;y<A;y++)for(const p of[y*L,y*L+L-1])if(longe(p)<14)fila.push(p);
   for(const p of fila)visto[p]=1;
   while(fila.length){const p=fila.pop(),x=p%L;d[p*4+3]=0;for(const v of[x>0?p-1:-1,x<L-1?p+1:-1,p-L,p+L])if(v>=0&&v<n&&!visto[v]){visto[v]=1;const l=longe(v);if(l<14)fila.push(v);else d[v*4+3]=Math.min(255,l*6)}}
