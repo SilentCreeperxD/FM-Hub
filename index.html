@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9Uv6DtpWzas6EYyBMq67wgOkPXjSpKcvhoKJvMU8fLw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YSQ8NFi0oQEkiu1yBQIZbqxGRW/yEB7K/UF1sRvlvZo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -390,6 +390,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .taca-m{--c:#f3bf45;--e:#b67d1d}.taca-m .copa{fill:url(#douro)}.taca-m .pe{fill:var(--e)}.taca-m .base{fill:#57677e}.taca-m .asa{fill:none;stroke:var(--e);stroke-width:4.5;stroke-linecap:round}.taca-m .brilho{fill:none;stroke:#fff6d8;stroke-width:3.5;stroke-linecap:round;opacity:.75}
 .taca-m.perdida .copa,.taca-m.perdida .pe,.taca-m.perdida .base{fill:#ffffff0a;stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}.taca-m.perdida .asa{stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}
 .nicho{text-align:center;padding:14px 0 6px;background:radial-gradient(ellipse 50% 55% at 50% 38%,#ffffff14,transparent)}.nicho .taca-m{display:block;margin:0 auto;width:128px;height:138px}.nicho h2{margin:8px 0 2px;justify-content:center}.nicho small{display:block;text-align:center}.conquista .centro{text-align:center;margin:8px 0}.conquista .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:14px 0}.conquista .lideres-a>div{min-width:0}.conquista .lideres-a b{display:block;font-size:22px;text-align:center}.conquista .lideres-a small{display:block;text-align:center}.conquista .lideres-a strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.antes-plano .depois{text-align:right}.antes-plano .depois small{display:block;text-align:right}.antes-plano b{font-size:16px}.lista-plano .item-plano{display:block;padding:12px 0}.campos-plano{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-top:8px}.campos-plano input{margin-bottom:0}.item-plano .quem{flex:1;min-width:0}.item-plano .quem small{display:block;text-align:left}.item-plano .retrato{width:44px;height:44px;margin:0;flex:none;font-size:14px}.item-plano .entre{align-items:center}.nova-entrada{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.nova-entrada button{grid-column:1/-1}.accoes-plano{flex-wrap:wrap}.accoes-plano button{flex:1 1 40%}
 .vitrina{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.vitrina li{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;padding:12px;border:1px solid color-mix(in srgb,var(--ouro) 28%,transparent);border-radius:var(--r-cartao);background:linear-gradient(160deg,color-mix(in srgb,var(--ouro) 13%,var(--claro)),var(--claro) 60%)}
 .vitrina small{text-align:left;font-size:12px}.vitrina strong{font-weight:650;line-height:1.3;overflow-wrap:anywhere}.vitrina b{position:absolute;right:12px;top:14px;color:var(--ouro);font-size:17px}
 .taca svg,.insignia svg,.com-icone svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.taca{color:var(--ouro);margin-bottom:6px}.taca svg{width:30px;height:30px}
@@ -602,7 +603,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.147</small>
+<small class="versao">FM HUB, versão 0.148</small>
 </div>
 
 <script>
@@ -1028,7 +1029,7 @@ function retrato(j,foto,classe=''){
   return el('span',{className:'retrato '+classe,textContent:iniciais||'?',ariaHidden:'true'});
 }
 
-let jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',escolhidos=[];
+let jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',escolhidos=[];
 
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();
@@ -1049,6 +1050,7 @@ async function mostrar(){
     tacticas=[...minhas,...noSave.filter(x=>!minhas.some(y=>simples(y.nome)===simples(x.nome))).map(x=>temPrincipal?{...x,principal:false}:x)]}
   tacticas.sort((a,b)=>!!b.principal-!!a.principal||a.nome.localeCompare(b.nome,'pt'));
   decisoes=ht.filter(x=>!x.apagado&&x.tipo==='decisao').sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9')||a.criada.localeCompare(b.criada));
+  cenarios=ht.filter(x=>!x.apagado&&x.tipo==='cenario').sort((a,b)=>a.nome.localeCompare(b.nome,'pt',{numeric:true}));
   pesquisas=ht.filter(x=>!x.apagado&&x.tipo==='pesquisa').sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   defs=ht.find(x=>x.tipo==='definicoes')||{};
   contas=ht.filter(x=>x.tipo==='financas').sort((a,b)=>a.data.localeCompare(b.data));
@@ -1819,6 +1821,82 @@ function massaSalarial(){
   }).filter(x=>x.n);
 }
 
+/* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
+let planoAberto='';
+const lerDinheiro=t=>{const n=t.trim()?valorNum(t.trim().replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
+const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+'M €':euros(n);
+// Efeito de um plano. O que falta preencher não entra nas contas e vai em `falta`
+function contasDoPlano(c){
+  const f=contas.at(-1)||{},aqui=new Map(plantelAtual().map(j=>[j.id,j])),falta=[],r={vendas:0,compras:0,sai:0,entra:0,falta,fora:new Set()};
+  for(const x of c.saidas){
+    const j=aqui.get(x.id);if(!j)continue;const sal=salarioDe(j);r.fora.add(x.id);
+    if(x.valor==null)falta.push('o valor da venda de '+curtoNome(j));else r.vendas+=x.valor;
+    if(sal===null)falta.push('o salário actual de '+curtoNome(j));else if(x.poupa==null)falta.push('quanto poupas no salário de '+curtoNome(j));else r.sai+=sal*x.poupa/100;
+  }
+  for(const x of c.entradas){
+    if(x.valor==null)falta.push('o preço de '+x.nome);else r.compras+=x.valor;
+    if(x.salario==null)falta.push('o salário de '+x.nome);else r.entra+=x.salario;
+  }
+  for(const x of c.renovacoes){
+    const j=aqui.get(x.id);if(!j||r.fora.has(x.id))continue;const sal=salarioDe(j);
+    if(sal===null)falta.push('o salário actual de '+curtoNome(j));else if(x.salario==null)falta.push('o salário novo de '+curtoNome(j));else r.entra+=x.salario-sal;
+  }
+  const mais=(a,b)=>a==null?null:a+b;
+  r.gasto=mais(f.gastoSalarial,r.entra-r.sai);r.folga=f.orcSalarial==null||r.gasto==null?null:f.orcSalarial-r.gasto;
+  r.orc=mais(f.orcTransf,r.vendas*(c.volta??100)/100-r.compras);r.saldo=mais(f.saldo,r.vendas-r.compras);
+  return r;
+}
+function simulador(){
+  const f=contas.at(-1),c=cenarios.find(x=>x.id===planoAberto)||cenarios[0],gente=plantelAtual().sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt')),aqui=new Map(gente.map(j=>[j.id,j]));
+  const erro=el('p',{className:'mau',role:'status'});
+  // os campos são refeitos ao gravar: o que estava a ser usado volta a ficar activo
+  const guardar=async x=>{try{await gravar([],[],[],[{...x,quando:Date.now()}]);const k=document.activeElement?.dataset?.campo;planoAberto=x.apagado?'':x.id;await mostrar();if(k)document.querySelector(`[data-campo="${CSS.escape(k)}"]`)?.focus({preventScroll:true})}catch{erro.textContent='Não consegui guardar o plano.'}};
+  const novo=()=>{let n=1;while(cenarios.some(x=>simples(x.nome)===`plano ${n}`))n++;return{id:'cenario-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'cenario',nome:'Plano '+n,volta:100,saidas:[],entradas:[],renovacoes:[]}};
+  const intro=vazio('Experimenta vendas, compras e renovações. São só hipóteses tuas: não mexem nos dados do clube.');
+  if(!gente.length)return[el('section',{},el('h2',{textContent:'Simulador'}),vazio('Importa primeiro o plantel, em Dados.'))];
+  if(!c)return[el('section',{},el('h2',{textContent:'Simulador'}),intro,el('button',{type:'button',textContent:'Criar um plano',onclick:()=>guardar(novo())}),erro)];
+  planoAberto=c.id;
+  const r=contasDoPlano(c),botaoP=(t,x,classe='sec')=>el('button',{type:'button',className:classe,textContent:t,onclick:x});
+  const mudarNome=async()=>{const i=el('input',{value:c.nome,maxLength:30,ariaLabel:'Nome do plano'});if(await perguntar('Nome do plano','Guardar',i)&&i.value.trim())guardar({...c,nome:i.value.trim()})};
+  const cabeca=el('section',{},el('h2',{painel:'Simulador',textContent:'Simulador'}),intro,cenarios.length>1&&botoes(cenarios.map(x=>[x.id,x.nome]),c.id,k=>{planoAberto=k;financas()},'Plano'),
+    el('div',{className:'accoes accoes-plano'},botaoP('Novo plano',()=>guardar(novo())),botaoP('Duplicar',()=>guardar({...c,...(({id,nome})=>({id,nome}))(novo())})),botaoP('Mudar nome',mudarNome),botaoP('Apagar',async()=>{if(await perguntar(`Apagar "${c.nome}"?`,'Apagar'))guardar({id:c.id,tipo:'cenario',nome:c.nome,apagado:true})})),erro);
+  // resultado
+  const linhaR=(t,antes,depois,melhor=1)=>antes!=null&&el('li',{},el('span',{textContent:t}),el('span',{className:'depois'},el('small',{textContent:milhoes(antes)}),el('b',{textContent:milhoes(depois),className:depois===antes?'':(depois-antes)*melhor>0?'ok':'mau'})));
+  const folga0=f?.orcSalarial!=null&&f.gastoSalarial!=null?f.orcSalarial-f.gastoSalarial:null,u=f&&r.gasto!=null&&usoSalarial({...f,gastoSalarial:r.gasto});
+  const resultado=el('section',{className:'resultado-plano'},el('div',{className:'entre'},el('h2',{textContent:c.nome}),f&&el('small',{textContent:'Contas de '+diaCurto(f.data)})),
+    f?el('ul',{className:'antes-plano'},...[linhaR('Orçamento de transferências',f.orcTransf,r.orc),linhaR('Salários por semana',f.gastoSalarial,r.gasto,-1),linhaR('Folga salarial por semana',folga0,r.folga),linhaR('Saldo do clube',f.saldo,r.saldo)].filter(Boolean)):vazio('Faltam as contas do clube. Vêm no ficheiro do FM HUB Sync. Sem elas, vês só as somas do plano.'),
+    u&&u.p!=null&&el('div',{className:'uso'},barraUso(u),el('small',{className:u.p>100?'mau':'',textContent:u.nota})),
+    el('p',{className:'sub',textContent:`Vendas ${milhoes(r.vendas)||'0 €'} · Compras ${milhoes(r.compras)||'0 €'} · Salários ${r.entra-r.sai>0?'+':''}${inteiro(r.entra-r.sai)} por semana`}),
+    r.falta.length>0&&el('p',{className:'aviso-data',textContent:`Por preencher, e fora das contas: ${r.falta.join('; ')}.`}));
+  const mudar=(lista,i,m)=>guardar({...c,[lista]:c[lista].map((x,k)=>k===i?{...x,...m}:x)}),tirar=(lista,i)=>guardar({...c,[lista]:c[lista].filter((_,k)=>k!==i)});
+  const campoD=(rotulo,lista,i,k,ajuda)=>{const x=c[lista][i],e=el('input',{value:mostrarDinheiro(x[k]),placeholder:'Ex.: '+ajuda,autocomplete:'off'});e.dataset.campo=lista+i+k;
+    e.onchange=()=>{const v=lerDinheiro(e.value);if(e.value.trim()&&v===null){erro.textContent='';e.setCustomValidity('Escreve um valor, por exemplo '+ajuda);e.reportValidity();return}e.setCustomValidity('');mudar(lista,i,{[k]:v})};e.oninput=()=>e.setCustomValidity('');return el('label',{},rotulo,e)};
+  const campoPct=(rotulo,v,campo,f)=>{const e=el('input',{type:'number',min:0,max:100,inputMode:'numeric',value:v??''});e.dataset.campo=campo;e.onchange=()=>{if(!e.reportValidity())return;f(e.value===''?null:Number(e.value))};return el('label',{},rotulo,e)};
+  const lixo=(lista,i,nome)=>el('button',{type:'button',className:'icone',title:'Tirar',ariaLabel:'Tirar '+nome,onclick:()=>tirar(lista,i)},icone('lixo'));
+  const semana=j=>salarioDe(j)===null?'Salário por saber':inteiro(salarioDe(j))+' por semana';
+  const linhaP=(lista,i,j,nome,de,...campos)=>el('li',{className:'item-plano'},el('div',{className:'entre'},j?retrato(j,fotos.get(j.id)):'',el('span',{className:'quem'},j?ligacao(j):el('strong',{textContent:nome}),el('small',{textContent:de})),lixo(lista,i,nome)),campos.length>0&&el('div',{className:'campos-plano'},...campos));
+  const usados=new Set([...c.saidas,...c.renovacoes].map(x=>x.id)),juntar=(rotulo,campo,f)=>{const s=el('select',{ariaLabel:rotulo},new Option(rotulo,''),...['Equipa A',...new Set(gente.map(j=>equipaDe(j).g))].filter((g,i,l)=>l.indexOf(g)===i).map(g=>el('optgroup',{label:g},...gente.filter(j=>equipaDe(j).g===g&&!usados.has(j.id)).map(j=>new Option(`${curtoNome(j)} · ${j.campos['Posição']||''}`,j.id)))));s.dataset.campo=campo;s.onchange=()=>s.value&&f(aqui.get(s.value));return s};
+  const saiu=(lista,i,x)=>linhaP(lista,i,null,pessoa(x.id)?curtoNome(pessoa(x.id)):'Jogador','Já não está no plantel. Não conta.');
+  const saidas=el('section',{},el('h2',{textContent:'Quem sai'}),c.saidas.length>0&&el('ul',{className:'lista-plano'},...c.saidas.map((x,i)=>{const j=aqui.get(x.id);return j?linhaP('saidas',i,j,curtoNome(j),[j.campos['Posição'],semana(j)].filter(Boolean).join(' · '),campoD('Recebes','saidas',i,'valor','12,5M'),campoPct('Salário que poupas (%)',x.poupa,'saidas'+i+'poupa',v=>mudar('saidas',i,{poupa:v}))):saiu('saidas',i,x)})),
+    juntar('Juntar uma saída','+saida',j=>guardar({...c,saidas:[...c.saidas,{id:j.id,valor:valorNum(j.campos['Valor Estimado']),poupa:equipaDe(j).g==='Loans'?null:100}]})),
+    c.saidas.length>0&&campoPct('Parte das vendas que vai para o orçamento (%)',c.volta??100,'volta',v=>guardar({...c,volta:v??100})),
+    vazio('O valor começa no estimado; muda-o para o que achas que recebes. Num empréstimo, põe a taxa e a parte do salário que o outro clube paga. Em quem já está emprestado, o jogo não diz quanto pagas tu.'));
+  const nome=el('input',{placeholder:'Nome',required:true,maxLength:40,ariaLabel:'Nome de quem entra'}),pos=el('select',{ariaLabel:'Posição de quem entra'},...Object.keys(lugares).map(k=>new Option(chaves[k][0],k))),formE=el('form',{className:'nova-entrada'},nome,pos,el('button',{className:'sec',textContent:'Juntar entrada'}));nome.dataset.campo='+entrada';
+  formE.onsubmit=e=>{e.preventDefault();if(nome.value.trim())guardar({...c,entradas:[...c.entradas,{nome:nome.value.trim(),pos:pos.value,valor:null,salario:null}]})};
+  const entradas=el('section',{},el('h2',{textContent:'Quem entra'}),c.entradas.length>0&&el('ul',{className:'lista-plano'},...c.entradas.map((x,i)=>linhaP('entradas',i,null,x.nome,chaves[x.pos][0],campoD('Pagas','entradas',i,'valor','8M'),campoD('Salário por semana','entradas',i,'salario','50.000')))),formE);
+  const renovacoes=el('section',{},el('h2',{textContent:'Renovações'}),c.renovacoes.length>0&&el('ul',{className:'lista-plano'},...c.renovacoes.map((x,i)=>{const j=aqui.get(x.id);return j?linhaP('renovacoes',i,j,curtoNome(j),[semana(j),expiraDe(j)&&'até '+dataCurta(expiraDe(j))].filter(Boolean).join(' · '),campoD('Salário novo por semana','renovacoes',i,'salario','60.000')):saiu('renovacoes',i,x)})),
+    juntar('Juntar uma renovação','+renovacao',j=>guardar({...c,renovacoes:[...c.renovacoes,{id:j.id,salario:null}]})));
+  // posições
+  const t=tacticas[0],perdidos=t?t.onze.map(l=>r.fora.has(l.titular)&&[l,aqui.get(l.titular)]).filter(Boolean):[];
+  const linhasPos=t?[...new Set(t.onze.map(x=>x.pos))].map(k=>({k,a:cobertura(t,k),d:cobertura(t,k,r.fora,c.entradas.filter(x=>x.pos===k).length)})).filter(x=>x.a.q!==x.d.q||['sem cobertura','sem suplente'].includes(x.d.aviso)):[];
+  const posicoes=el('section',{},el('h2',{textContent:'Posições'}),!t?vazio('Cria uma táctica no Onze para ver aqui as posições em falta.'):el('div',{},perdidos.length>0&&el('p',{className:'aviso-data',textContent:`Ficas sem titular em ${t.nome}: ${perdidos.map(([l,j])=>`${curtoNome(j)} (${chaves[l.pos][0]})`).join(', ')}.`}),
+    linhasPos.length?el('ul',{},...linhasPos.map(({k,a,d})=>el('li',{},el('span',{textContent:chaves[k][0]}),el('small',{className:d.aviso&&d.aviso!=='a mais'?'mau':'',textContent:`${a.q===d.q?d.q:`${a.q} → ${d.q}`} para ${d.n} ${d.n===1?'lugar':'lugares'}${d.aviso?' · '+d.aviso:''}`})))):vazio('Nada muda, e todas têm suplente.'),
+    vazio(`Quantos da Equipa A fazem bem cada posição da táctica ${t.nome}. Quem entra conta só na posição que lhe deste.`)));
+  // lado a lado
+  const lado=cenarios.length>1&&el('section',{},el('h2',{textContent:'Planos lado a lado'}),el('div',{className:'rolar'},el('table',{},el('thead',{},el('tr',{},el('th',{textContent:''}),el('th',{textContent:'Agora'}),...cenarios.map(x=>el('th',{textContent:x.nome})))),
+    el('tbody',{},...[['Orçamento','orc',f?.orcTransf],['Salários','gasto',f?.gastoSalarial],['Folga','folga',folga0],['Saldo','saldo',f?.saldo]].map(([t,k,v])=>el('tr',{},el('th',{scope:'row',textContent:t}),el('td',{textContent:v==null?'-':milhoes(v)}),...cenarios.map(x=>{const n=contasDoPlano(x)[k];return el('td',{className:n<0?'mau':'',textContent:n==null?'-':milhoes(n)})})))))),cenarios.some(x=>contasDoPlano(x).falta.length)&&vazio('Há planos com valores por preencher, que não entram nestas contas.'));
+  return[cabeca,resultado,saidas,entradas,renovacoes,posicoes,lado].filter(Boolean);
+}
 function financas(){
   const f=contas.at(-1),antes=contas.at(-2),semNada=(titulo,texto)=>el('section',{},el('h2',{textContent:titulo}),vazio(texto));
   if(!f&&!mercado.length&&!plantelAtual().some(j=>salarioDe(j)!==null))return $('vFin').replaceChildren(semNada('Finanças e transferências','Ainda não há dados. Importa um ficheiro de prints em Dados (símbolo em cima à direita).'));
@@ -1882,7 +1960,7 @@ function financas(){
     el('ul',{className:'partes'},...massa.map(x=>el('li',{},el('div',{className:'entre'},el('span',{textContent:x.ep}),el('b',{textContent:inteiro(x.v)})),
       maxMassa>0&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${x.v/maxMassa*100}%`})),el('small',{textContent:`${x.n===1?'1 jogador':x.n+' jogadores'} · exportação de ${diaCurto(x.data)}`})))),
     vazio('Por semana, na última exportação de cada época. Conta só os jogadores que vieram nesse ficheiro: com números de jogadores diferentes, as épocas não se comparam directamente.')):semNada('Salários por época','Vêm na exportação do FM com a coluna Salário.')].filter(Boolean);
-  const seps=separadores('fin',[['Visão geral',...geral],['Orçamentos',...orcamentos],['Mercado',...transferencias],['Evolução',...evolucaoTudo]],abaFin,'Secções das finanças','fin-');
+  const seps=separadores('fin',[['Visão geral',...geral],['Orçamentos',...orcamentos],['Mercado',...transferencias],['Simulador',...simulador()],['Evolução',...evolucaoTudo]],abaFin,'Secções das finanças','fin-');
   $('vFin').replaceChildren(seps.barra,seps.corpo);
 }
 
@@ -3321,8 +3399,8 @@ function onzeDe(t){
   return{titular,suplente,jovem,sugestao};
 }
 // Quantos da Equipa A fazem cada posição, face aos lugares da táctica
-function cobertura(t,pos){
-  const n=t.onze.filter(v=>v.pos===pos).length,q=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&avaliar(j,{pos})?.grau===2).length;
+function cobertura(t,pos,fora=new Set(),mais=0){
+  const n=t.onze.filter(v=>v.pos===pos).length,q=mais+plantelAtual().filter(j=>!fora.has(j.id)&&equipaDe(j).g==='Equipa A'&&avaliar(j,{pos})?.grau===2).length;
   return{n,q,aviso:q<n?'sem cobertura':q===n?'sem suplente':q>=2*n+2?'a mais':''};
 }
 const alturas={GR:92,D:77,DA:64,MD:61,M:44,MO:27,PL:9};
@@ -4158,6 +4236,8 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
       &&(x.carreira==null||objeto(x.carreira)&&Array.isArray(x.carreira.ids)&&x.carreira.ids.every(texto_)&&(x.carreira.nome==null||texto_(x.carreira.nome))):
     x.tipo==='antigo'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&(x.nascimento==null||dia(x.nascimento))&&premiosOk(x.premios)&&[x.nac,x.clube].every(v=>v==null||texto_(v))&&Array.isArray(x.oficiais)&&x.oficiais.every(y=>linhaOk(y)&&texto_(y.ano)&&texto_(y.equipa)):
+    x.tipo==='cenario'?texto_(x.nome)&&(x.apagado||(x.volta==null||Number.isFinite(x.volta)&&x.volta>=0&&x.volta<=100)&&[x.saidas,x.entradas,x.renovacoes].every(Array.isArray)&&[...x.saidas,...x.entradas,...x.renovacoes].every(y=>objeto(y)&&[y.valor,y.salario,y.poupa].every(v=>v==null||Number.isFinite(v)&&v>=0))
+      &&[...x.saidas,...x.renovacoes].every(y=>texto_(y.id))&&x.entradas.every(y=>texto_(y.nome)&&Object.hasOwn(lugares,y.pos))):
     x.tipo==='pesquisa'?texto_(x.nome)&&(x.equipas==null||Array.isArray(x.equipas)&&x.equipas.every(texto_))&&(x.apagado||Array.isArray(x.criterios)&&x.criterios.every(k=>objeto(k)&&texto_(k.c)&&['min','max'].includes(k.op)&&Number.isFinite(k.v))):
     x.tipo==='tactica'?texto_(x.nome)&&(x.apagado||Array.isArray(x.onze)&&x.onze.length===11&&x.onze.every(v=>objeto(v)&&Object.hasOwn(lugares,v.pos)&&[v.papel,v.sigla,v.tarefa,v.titular,v.suplente,v.jovem].every(k=>k==null||texto_(k))&&(v.x==null||Number.isFinite(v.x)))):
     x.tipo==='decisao'?texto_(x.texto)&&dia(x.criada)&&[x.prazo,x.feita].every(d=>d==null||d===''||dia(d))&&(x.jogador==null||texto_(x.jogador)):
@@ -4193,7 +4273,7 @@ function resumoCopia(nome,c){
   return[nome,'',ids.size&&`${n(ids.size,'jogador','jogadores')} (${novos} ainda não estão aqui)`,
     datas.length&&`${n(datas.length,'data','datas')}: ${dataPt(datas[0])}${datas.length>1?' a '+dataPt(datas.at(-1)):''}`,
     n(c.fotos.length,'fotografia','fotografias'),c.fotosFora&&`Fotografias num formato que a app não aceita, ficam de fora: ${c.fotosFora}`,n((c.notas||[]).length,'nota','notas'),n(h.length,'registo do clube','registos do clube'),
-    n(de('antigo'),'antigo jogador','antigos jogadores'),n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
+    n(de('antigo'),'antigo jogador','antigos jogadores'),n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('cenario'),'plano do simulador','planos do simulador'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
     c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,'',nadaGuardado()&&outrasCarreiras().length?'Fica numa carreira à parte. As outras não mudam.':'Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
 }
 // Antes de repor: o que na cópia contraria o que está aqui, e as importações que já saíram
