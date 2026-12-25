@@ -307,12 +307,12 @@ pub fn euros_por_libra(d: &[u8]) -> Option<f32> {
 
 /// Arredondamento do dinheiro no ecrã: de, até e de quanto em quanto, em euros. É o mesmo nos salários, nas
 /// cláusulas e nas transferências. De mil em mil vezes é parecido, mas não igual: 233 € dá 230 e 203.952 € dá 205.000.
-/// Os limites são os números redondos entre os últimos valores vistos com cada passo; só se marcam os menos provados.
+/// Cada passo foi visto no jogo; o limite é o número redondo entre os últimos valores vistos com um e com outro.
 const PASSOS: [(f64, f64, f64); 14] = [
-    (0.0, 100.0, 5.0),       // visto até 65
-    (100.0, 250.0, 10.0),    // visto entre 146 e 233
-    (250.0, 1_000.0, 25.0),  // visto a partir de 600
-    (1_000.0, 5_000.0, 100.0), // visto a partir de 2.400
+    (0.0, 100.0, 5.0),       // até 65
+    (100.0, 250.0, 10.0),    // de 146 a 241
+    (250.0, 1_000.0, 25.0),
+    (1_000.0, 5_000.0, 100.0),
     (5_000.0, 20_000.0, 250.0),
     (20_000.0, 50_000.0, 500.0),
     (50_000.0, 100_000.0, 1_000.0),
@@ -408,8 +408,8 @@ mod testes {
         }
         // primeiro ao euro: 4.249,7 passa a 4.250
         assert_eq!(como_no_ecra(3_644, 1.166_228_9).as_deref(), Some("4.300\u{a0}€ p/s"));
-        // intervalos ainda não vistos no jogo
-        for (v, t) in [(479, "475"), (559, "550"), (1_373, "1.400"), (1_749, "1.700")] {
+        // de 250 a 2.400
+        for (v, t) in [(289, "300"), (1_092, "1.100"), (1_165, "1.200"), (1_459, "1.500"), (479, "475"), (559, "550"), (1_373, "1.400"), (1_749, "1.700")] {
             assert_eq!(l(v), Some(format!("{t}\u{a0}€ p/s")));
         }
     }

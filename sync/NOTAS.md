@@ -137,7 +137,7 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 **Dinheiro.** O save guarda libras por semana. A taxa está no próprio save, na tabela de moedas: depois de "European Euro", "Euro", um u32 e "€" vem um f32 com os euros por libra. Não usar um valor fixo.
 - O jogo arredonda primeiro ao euro (4 249,7 aparece como 4 300) e depois conforme o tamanho, com a mesma tabela para salários, cláusulas e transferências (`PASSOS`, em `src/contratos.rs`): de 5 em 5 até 100, 10 até 250, 25 até 1 000, 100 até 5 000, 250 até 20 000, 500 até 50 000, 1 000 até 100 000, 5 000 até 250 000 e 25 000 daí para cima.
 - Quatro prints da página Contrato, com a previsão escrita antes: 240 979 dá 240 000, 203 952 dá 205 000, 4 926 dá 4 900 e 5 096 dá 5 000, como previsto. Falhou 233, que dá 230 e não 235 (146 dá 150 e 155 dá 160): a tabela não se repete tal e qual de mil em mil vezes, por isso não se deduz um intervalo a partir de outro.
-- Só por dedução, ainda sem print: de 25 em 25 entre 250 e 600 e de 100 em 100 entre 1 000 e 2 400. O limite exacto é o número redondo entre os valores vistos (por exemplo, 250 000 entre 240 979 e 250 000).
+- Mais dois prints, também com a previsão escrita antes: 192 dá 190, 241 dá 240, 289 dá 300, 1 092 dá 1 100, 1 165 dá 1 200 e 1 459 dá 1 500. Todos os passos até 450 000 estão vistos. O limite exacto entre dois passos é o número redondo entre os valores vistos (por exemplo, 250 000 entre 240 979 e 250 000).
 - Nos milhões continuam intervalos sem prova. Aí o valor só sai arredondado se os dois arredondamentos possíveis derem o mesmo.
 - Só se importa quando os salários da app estão em "€ p/s". O jogo deixa escolher outra moeda ou o salário anual.
 
@@ -214,5 +214,5 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 - Confirmar `carreira.id` com dois saves da mesma carreira.
 - A que equipa pertence cada jogador (A, sub-23, sub-19): a app adivinha pela idade quando falta.
 - Bases de dados editadas com dois IDs.
-- Arredondamento ainda sem print: 250 a 600, 1 000 a 2 400 e parte dos milhões.
+- Arredondamento ainda sem print: parte dos milhões.
 - Assinatura do `.exe`: sem ela o Windows pode avisar ou bloquear. Precisa de um certificado. Nunca aconselhar a desligar protecções.
