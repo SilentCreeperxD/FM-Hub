@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DizivvlwE/cNpJXnzHaPrj5mseY9+NogikuLZsQ2qL4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dmeaweABuWmRstM6OZ+hV3vDaj/ZRAuf7tNmpDDGNVA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1889,7 +1889,7 @@ function seccaoSempre(){
    Todas as passagens somam; a equipa B não conta. Sem historial não há moldura.
    As épocas no clube, dos prints e das datas de entrada (campo "estadias", junto da nota), são só informação.
    Golos: total de carreira escrito no print. Bola de Ouro: só anos confirmados à mão (campo "bolas", junto da nota). */
-const molduras=[['lenda','Club Legend',300],['ouro','Ouro',200],['prata','Prata',100],['bronze','Bronze',50],['normal','Normal',0]];
+const molduras=[['lenda','Club Legend',500],['ouro','Ouro',300],['prata','Prata',150],['bronze','Bronze',75],['normal','Normal',0]];
 // Só o Club Legend se escreve: nos outros níveis fala o número de jogos, na cor da moldura
 const nomeNivel=q=>q.nivel[0]==='lenda'?'Club Legend':'';
 // Estadias no clube. As registadas à mão mandam; senão, as entradas e saídas definitivas das transferências.
