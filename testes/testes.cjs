@@ -1267,7 +1267,7 @@ teste('alvos: escrever, corrigir, filtrar, mudar o estado e levar para o Simulad
   await p.evaluate(()=>guardarAlvo({id:'a2',tipo:'alvo',nome:'Ja Chegou',pos:'M-C',estado:'prioritario'}));assert.match(await v.innerText(),/Há um jogador com este nome no plantel/);
   await v.getByLabel('Lista').selectOption('Verão');assert.equal(await v.locator('.item-plano').count(),1);
   await v.getByLabel('Estado de Craque').selectOption('proposta');await p.waitForFunction(()=>alvos.find(x=>x.nome==='Craque').estado==='proposta');
-  await v.getByRole('button',{name:'No Simulador'}).click();await p.waitForFunction(()=>cenarios[0]?.entradas.length===1);assert.deepEqual(await p.evaluate(()=>cenarios[0].entradas),[{nome:'Craque',pos:'PL-C',valor:12.5e6,salario:50000}]);
+  await v.getByRole('button',{name:'No Simulador'}).click();await p.waitForFunction(()=>cenarios[0]?.entradas.length===1);assert.deepEqual(await p.evaluate(()=>cenarios[0].entradas),[{nome:'Craque',pos:'PL-C',valor:12.5e6,salario:50000,idade:19}]);
   assert.deepEqual(await p.evaluate(()=>[{},{pos:'X'},{valor:'1'}].map(x=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{...alvos[0],...x}]}));return'passou'}catch{return'recusada'}})),['passou','recusada','recusada']);
 });
 
@@ -1302,6 +1302,13 @@ teste('fecho da época: junta o que há, diz o que falta e avisa em Maio',async 
 
 teste('valor estimado: um número dentro do intervalo da exportação não é uma mudança',async p=>{
   assert.deepEqual(await p.evaluate(()=>[['41M\u00a0€ - 49M\u00a0€','47M €'],['41M € - 49M €','60M €'],['41M € - 49M €','44M € - 54M €'],['31M €','30,5M €'],['120M €','94M €'],['47M €','41M € - 49M €'],['300m € - 475m €','1M €']].map(([a,b])=>valorMudou(a,b))),[false,true,true,false,true,false,true]);
+});
+
+teste('simulador: planos lado a lado também mostram quantos ficam, a idade média e as posições com falhas',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um',Idade:'30','Posição':'PL (C)'}),est('2',{Jogador:'Dois',Idade:'26','Posição':'PL (C)'})]);
+  await p.evaluate(async pos=>{const c=(id,nome,x)=>({id,tipo:'cenario',nome,volta:100,saidas:[],entradas:[],renovacoes:[],quando:1,...x});await gravar([],[],[],[{id:'t',tipo:'tactica',nome:'T',principal:true,quando:1,onze:pos.map(pos=>({pos}))},c('a','A',{saidas:[{id:'1',valor:1,poupa:100},{id:'2',valor:1,poupa:100}]}),c('b','B',{saidas:[{id:'1',valor:1,poupa:100}],entradas:[{nome:'X',pos:'PL-C',valor:1,salario:1,idade:18},{nome:'Y',pos:'PL-C',valor:1,salario:1}]})]);Object.assign(abaFin,{id:'fin',nome:'Simulador'});location.hash='#financas';await mostrar()},pos4231);
+  const s=p.locator('#vFin section',{has:p.getByRole('heading',{name:'Planos lado a lado'})}),l=async n=>(await s.locator('tr',{hasText:n}).locator('td').allInnerTexts()).map(x=>x.trim());
+  assert.deepEqual(await l('Equipa A'),['2','0','3']);assert.deepEqual(await l('Idade média'),['28,0','-','22,0']);const v=await l('sem ninguém');assert.equal(+v[1],+v[0]+1);assert.equal(v[2],v[0]);assert.match(await s.innerText(),/Quem entra sem idade/);
 });
 
 (async()=>{

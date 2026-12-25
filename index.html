@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EyRwYtJvvtOy8u2wkYMT3amXDYaPTKuNdyg+LSLUWGs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TlFtjoo8kdcMIBpH5mji6CaJGDSUwO5RTqesc5vH2bc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -606,7 +606,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.151</small>
+<small class="versao">FM HUB, versão 0.152</small>
 </div>
 
 <script>
@@ -1905,7 +1905,7 @@ async function editarAlvo(x){
 async function alvoNoSimulador(x){
   let c=cenarios.find(y=>y.id===planoAberto)||cenarios[0];
   if(!c){c={id:'cenario-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'cenario',nome:'Plano 1',volta:100,saidas:[],entradas:[],renovacoes:[]}}
-  if(!c.entradas.some(y=>simples(y.nome)===simples(x.nome)))await gravar([],[],[],[{...c,entradas:[...c.entradas,{nome:x.nome,pos:x.pos,valor:x.valor??null,salario:x.salario??null}],quando:Date.now()}]);
+  if(!c.entradas.some(y=>simples(y.nome)===simples(x.nome)))await gravar([],[],[],[{...c,entradas:[...c.entradas,{nome:x.nome,pos:x.pos,valor:x.valor??null,salario:x.salario??null,...x.idade?{idade:x.idade}:{}}],quando:Date.now()}]);
   planoAberto=c.id;Object.assign(abaFin,{id:'fin',nome:'Simulador'});location.hash='#financas';await mostrar();
 }
 function paginaAlvos(){
@@ -1951,6 +1951,12 @@ function contasDoPlano(c){
   r.gasto=mais(f.gastoSalarial,r.entra-r.sai);r.folga=f.orcSalarial==null||r.gasto==null?null:f.orcSalarial-r.gasto;
   r.orc=mais(f.orcTransf,r.vendas*(c.volta??100)/100-r.compras);r.saldo=mais(f.saldo,r.vendas-r.compras);
   return r;
+}
+// O plantel principal com um plano: quantos ficam, a idade média (só de quem a tem) e as posições da táctica com falhas
+function plantelDoPlano(c){
+  const fora=new Set(c?.saidas.map(x=>x.id)),l=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&!fora.has(j.id)),novos=c?.entradas||[],idades=[...l.map(j=>nEst(j.campos.Idade)),...novos.map(x=>x.idade)].filter(Boolean),t=tacticas[0];
+  const avisos=t?[...new Set(t.onze.map(x=>x.pos))].map(k=>cobertura(t,k,fora,novos.filter(x=>x.pos===k).length).aviso):null,n=a=>avisos&&avisos.filter(x=>x===a).length;
+  return{n:l.length+novos.length,idade:idades.length?idades.reduce((a,b)=>a+b,0)/idades.length:null,semAlguem:n('sem cobertura'),semSuplente:n('sem suplente'),semIdade:novos.some(x=>!x.idade)};
 }
 function simulador(){
   const f=contas.at(-1),c=cenarios.find(x=>x.id===planoAberto)||cenarios[0],gente=plantelAtual().sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt')),aqui=new Map(gente.map(j=>[j.id,j]));
@@ -1999,8 +2005,9 @@ function simulador(){
     linhasPos.length?el('ul',{},...linhasPos.map(({k,a,d})=>el('li',{},el('span',{textContent:chaves[k][0]}),el('small',{className:d.aviso&&d.aviso!=='a mais'?'mau':'',textContent:`${a.q===d.q?d.q:`${a.q} → ${d.q}`} para ${d.n} ${d.n===1?'lugar':'lugares'}${d.aviso?' · '+d.aviso:''}`})))):vazio('Nada muda, e todas têm suplente.'),
     vazio(`Quantos da Equipa A fazem bem cada posição da táctica ${t.nome}. Quem entra conta só na posição que lhe deste.`)));
   // lado a lado
+  const lado0=[null,...cenarios].map(plantelDoPlano),linhasPl=[['Equipa A',x=>x.n],['Idade média',x=>x.idade==null?'-':virgula(x.idade)],['Posições sem ninguém',x=>x.semAlguem??'-',1],['Posições sem suplente',x=>x.semSuplente??'-',1]].map(([t,v,mau])=>el('tr',{},el('th',{scope:'row',textContent:t}),...lado0.map(x=>el('td',{className:mau&&v(x)>0?'mau':'',textContent:v(x)}))));
   const lado=cenarios.length>1&&el('section',{},el('h2',{textContent:'Planos lado a lado'}),el('div',{className:'rolar'},el('table',{},el('thead',{},el('tr',{},el('th',{textContent:''}),el('th',{textContent:'Agora'}),...cenarios.map(x=>el('th',{textContent:x.nome})))),
-    el('tbody',{},...[['Orçamento','orc',f?.orcTransf],['Salários','gasto',f?.gastoSalarial],['Folga','folga',folga0],['Saldo','saldo',f?.saldo]].map(([t,k,v])=>el('tr',{},el('th',{scope:'row',textContent:t}),el('td',{textContent:v==null?'-':milhoes(v)}),...cenarios.map(x=>{const n=contasDoPlano(x)[k];return el('td',{className:n<0?'mau':'',textContent:n==null?'-':milhoes(n)})})))))),cenarios.some(x=>contasDoPlano(x).falta.length)&&vazio('Há planos com valores por preencher, que não entram nestas contas.'));
+    el('tbody',{},...[['Orçamento','orc',f?.orcTransf],['Salários','gasto',f?.gastoSalarial],['Folga','folga',folga0],['Saldo','saldo',f?.saldo]].map(([t,k,v])=>el('tr',{},el('th',{scope:'row',textContent:t}),el('td',{textContent:v==null?'-':milhoes(v)}),...cenarios.map(x=>{const n=contasDoPlano(x)[k];return el('td',{className:n<0?'mau':'',textContent:n==null?'-':milhoes(n)})}))),...linhasPl))),lado0.some(x=>x.semIdade)&&vazio('Quem entra sem idade não conta para a idade média. Os alvos levam a idade que lhes deste.'),cenarios.some(x=>contasDoPlano(x).falta.length)&&vazio('Há planos com valores por preencher, que não entram nestas contas.'));
   return[cabeca,resultado,saidas,entradas,renovacoes,posicoes,lado].filter(Boolean);
 }
 function financas(){
