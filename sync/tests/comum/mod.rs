@@ -1,0 +1,259 @@
+//! Saves inventados, no formato do FM24, para testar sem dados de ninguém.
+#![allow(dead_code)]
+
+use std::path::PathBuf;
+
+pub const DATA_DO_JOGO: &str = "2030-02-12";
+pub const NOSSO: u16 = 54;
+pub const OUTRO: u16 = 56;
+
+fn u32s(v: &mut Vec<u8>, x: u32) {
+    v.extend(x.to_le_bytes());
+}
+fn texto(v: &mut Vec<u8>, t: &str) {
+    u32s(v, t.len() as u32);
+    v.extend(t.as_bytes());
+}
+/// Dia do ano (a contar de 1) e ano.
+fn data(v: &mut Vec<u8>, dia: u16, ano: u16) {
+    v.extend(dia.to_le_bytes());
+    v.extend(ano.to_le_bytes());
+}
+
+#[derive(Clone)]
+pub struct Falso {
+    pub entidade: u32,
+    pub uid_bloco: u32,
+    /// Os dois números do registo da pessoa. Num save normal são iguais.
+    pub idu: Option<(u32, u32)>,
+    pub equipa: u16,
+    pub nasc: (u16, u16),
+    /// Como estão no save, de 1 a 100, pela ordem do save.
+    pub atributos: [u8; 54],
+    pub altura: u8,
+    pub peso: u8,
+    pub salario: u32,
+}
+
+impl Falso {
+    /// Criado pelo jogo: o IDU vem logo a seguir ao uid do bloco.
+    pub fn novo(n: u32, equipa: u16) -> Falso {
+        let mut atributos = [0; 54];
+        for (i, a) in atributos.iter_mut().enumerate() {
+            *a = ((i as u32 * 7 + n * 13) % 100 + 1) as u8;
+        }
+        Falso { entidade: 5000 + n * 2, uid_bloco: 2_002_000_000 + n * 10, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1) }
+    }
+    /// Da base de dados original: o IDU não tem relação com o bloco.
+    pub fn original(n: u32, equipa: u16, idu: u32) -> Falso {
+        Falso { idu: Some((idu, idu)), ..Falso::novo(n, equipa) }
+    }
+    pub fn id(&self) -> String {
+        self.idu.unwrap().0.to_string()
+    }
+}
+
+fn contrato(v: &mut Vec<u8>, equipa: u32, salario: u32) {
+    v.extend([0xff; 8]);
+    data(v, 181, 2033);
+    data(v, 183, 2029);
+    v.extend([1, 1, 1, 0, 0, 0]);
+    u32s(v, 0);
+    v.extend([0; 20]);
+    data(v, 1, 1900);
+    v.push(1);
+    u32s(v, 9);
+    u32s(v, equipa);
+    u32s(v, 0);
+    u32s(v, salario);
+    v.extend([1, 11, 0, 255, 255, 255, 255]);
+}
+
+fn jogador(v: &mut Vec<u8>, p: &Falso) {
+    u32s(v, p.entidade);
+    u32s(v, p.uid_bloco);
+    u32s(v, p.uid_bloco);
+    v.push(2);
+    for r in [3000u16, 3100, 2000] {
+        v.extend(r.to_le_bytes());
+    }
+    v.extend(123u16.to_le_bytes()); // CA
+    v.extend(177u16.to_le_bytes()); // PA
+    let mut cab = [0u8; 19];
+    cab[7..9].copy_from_slice(&0xffffu16.to_le_bytes());
+    cab[11..13].copy_from_slice(&p.equipa.to_le_bytes());
+    v.extend(cab);
+    let mut pos = [1u8; 15];
+    pos[7] = 20;
+    v.extend(pos);
+    v.extend(p.atributos);
+    v.extend([0; 5]);
+    data(v, 200, 2029);
+    data(v, 1, 1900);
+    let mut cauda = [0u8; 24];
+    cauda[15] = p.peso;
+    cauda[17] = p.altura;
+    v.extend(cauda);
+    v.extend([0x33; 30]);
+    contrato(v, p.equipa as u32, p.salario);
+    v.extend([0x33; 40]);
+    // registo da pessoa
+    let n = p.entidade % 900 + 1;
+    u32s(v, n);
+    v.push(0);
+    u32s(v, n);
+    v.push(0);
+    u32s(v, u32::MAX);
+    v.push(0);
+    texto(v, "");
+    data(v, p.nasc.0, p.nasc.1);
+    let mut resto = [0u8; 21];
+    resto[5] = 7;
+    resto[13..21].fill(11); // personalidade
+    v.extend(resto);
+    v.extend([0; 16]);
+    if let Some((a, b)) = p.idu {
+        u32s(v, p.entidade + 1);
+        u32s(v, a);
+        u32s(v, b);
+    }
+    v.extend([0x44; 60]);
+}
+
+fn clube(v: &mut Vec<u8>, n: u32, uid: u32, nome: &str, equipas: &[u32]) {
+    u32s(v, n);
+    u32s(v, uid);
+    u32s(v, uid);
+    v.push(0);
+    for x in [126i32, -1, 126, 126] {
+        v.extend(x.to_le_bytes());
+    }
+    v.extend([0; 10]);
+    texto(v, nome);
+    texto(v, nome);
+    v.extend([2, 0, 0, 255, 255, 255, 255, 0, 0, 0]);
+    v.extend([0; 8]);
+    for _ in 0..3 {
+        data(v, 1, 1900);
+    }
+    v.extend([0; 5]);
+    for f in [0f32, 0., 1., 1., 1.] {
+        v.extend(f.to_le_bytes());
+    }
+    v.push(1);
+    let mut e = [0u8; 24];
+    e[..2].copy_from_slice(&[1, 2]);
+    e[2..6].copy_from_slice(&[1, 0, 0xe7, 7]);
+    e[6..10].copy_from_slice(&[0xb6, 0, 0xe8, 7]);
+    v.extend(e);
+    v.extend([1, 1, 2]);
+    u32s(v, 1234);
+    u32s(v, 1234);
+    v.extend([0; 2 + 8 + 1]);
+    v.push(equipas.len() as u8);
+    for t in equipas {
+        u32s(v, *t);
+    }
+    v.extend([0; 12]);
+}
+
+fn nomes(v: &mut Vec<u8>, prefixo: &str, quantos: u32) {
+    u32s(v, quantos);
+    for i in 0..quantos {
+        u32s(v, i);
+        texto(v, &format!("{prefixo}{i}"));
+    }
+}
+
+pub fn base(jogadores: &[Falso]) -> Vec<u8> {
+    let mut d = b"\x03\x01tad.".to_vec();
+    d.extend(3569u16.to_le_bytes());
+    d.extend([0, 0]);
+    d.extend(b"DB\x0f\x00");
+    d.extend(3569u16.to_le_bytes());
+    texto(&mut d, "2430");
+    d.extend([0, 0]);
+    d.extend(2030u16.to_le_bytes());
+    u32s(&mut d, 0);
+    d.extend(2030u16.to_le_bytes());
+    d.extend([0, 0]);
+    data(&mut d, 43, 2030);
+    d.extend([0xee; 50]);
+    clube(&mut d, 0, 59, "Clube Zero", &[53]);
+    clube(&mut d, 1, 61, "Nosso Clube", &[NOSSO as u32, 40001]);
+    clube(&mut d, 2, 64, "Outro Clube", &[OUTRO as u32]);
+    d.extend([0xee; 50]);
+    nomes(&mut d, "Nome", 1000);
+    nomes(&mut d, "Apelido", 1000);
+    nomes(&mut d, "Alcunha", 3);
+    d.extend([0x11; 100]);
+    for p in jogadores {
+        jogador(&mut d, p);
+    }
+    d.extend([0x11; 200]);
+    d
+}
+
+/// Embrulha a base num ficheiro .fm. `versao` como em "24.3.0+0".
+pub fn save(jogadores: &[Falso], versao: &str, comprimido: bool) -> Vec<u8> {
+    embalar(base(jogadores), versao, comprimido)
+}
+
+pub fn embrulhar(base: &[u8]) -> Vec<u8> {
+    embalar(base.to_vec(), "24.3.0+0", true)
+}
+
+fn embalar(base: Vec<u8>, versao: &str, comprimido: bool) -> Vec<u8> {
+    let mut info = b"\x03\x01tad.\x2a\x00".to_vec();
+    texto(&mut info, versao);
+    let z = |b: &[u8]| zstd::bulk::compress(b, 3).unwrap();
+    let (mut corpo, mut indice) = (vec![], vec![]);
+    texto(&mut indice, "Carreira inventada");
+    u32s(&mut indice, 2);
+    for (nome, b) in [("game_info", info), ("game_db", base)] {
+        let g = if comprimido { z(&b) } else { b.clone() };
+        texto(&mut indice, nome);
+        texto(&mut indice, ".dat");
+        for x in [corpo.len(), g.len(), b.len()] {
+            indice.extend((x as u64).to_le_bytes());
+        }
+        indice.extend([0; 16]);
+        corpo.extend(g);
+    }
+    u32s(&mut indice, 0);
+    let assinatura = b"\x02\x01fmf.\x08\x00\x00";
+    let mut s = assinatura.to_vec();
+    s.extend((17 + corpo.len() as u64).to_le_bytes());
+    s.extend(17u64.to_le_bytes());
+    s.push(if comprimido { 3 } else { 0 });
+    s.extend(corpo);
+    s.extend(assinatura);
+    s.extend(z(&indice));
+    s
+}
+
+/// Três nossos criados pelo jogo, um nosso da base original e dois de outro clube.
+pub fn plantel() -> Vec<Falso> {
+    vec![Falso::novo(0, NOSSO), Falso::original(1, NOSSO, 2_000_020_999), Falso::novo(2, OUTRO), Falso::novo(3, NOSSO), Falso::original(4, OUTRO, 77_001), Falso::novo(5, 40001)]
+}
+
+/// Cópia do FM HUB com os jogadores dados, uma semana antes do save.
+pub fn copia(jogadores: &[Falso]) -> String {
+    let r: Vec<_> = jogadores
+        .iter()
+        .map(|p| {
+            let n = fm_save_parser::bytes::FmDate { day_of_year: p.nasc.0, year: p.nasc.1, flags: 0 }.ymd().unwrap();
+            serde_json::json!({"id": p.id(), "data": "2030-02-05", "campos": {"IDU": p.id(), "Jogador": format!("Alcunha minha {}", p.entidade), "Pas": "10", "Data Nasc.": format!("{}/{}/{} (24 anos)", n.2, n.1, n.0), "Clube": "Nosso Clube"}})
+        })
+        .collect();
+    serde_json::json!({"app": "fmclubhub", "versao": 1, "registos": r, "fotos": []}).to_string()
+}
+
+/// Escreve numa pasta só deste teste.
+pub fn ficheiro(nome: &str, b: &[u8]) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("fmhub-sync-{}-{nome}", std::process::id()));
+    std::fs::create_dir_all(&d).unwrap();
+    let p = d.join("Carreira.fm");
+    std::fs::write(&p, b).unwrap();
+    p
+}

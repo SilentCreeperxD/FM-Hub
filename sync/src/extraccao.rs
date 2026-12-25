@@ -1,0 +1,321 @@
+//! Do save para uma extracção neutra, sem nada que o jogo esconda.
+
+use crate::identidade::{self, Identidade, Motivo};
+use crate::leitura::Save;
+use crate::{erro, Erro, Resultado};
+use fm_save_parser::players::{self, NameLimits, Player};
+use fm_save_parser::{clubs, layout, names, nations, version};
+use serde::Serialize;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+pub const ESQUEMA: &str = "fmhub.sync.extraccao.v1";
+
+/// Versões cujo registo da pessoa já foi confirmado. As outras só se abrem para investigar.
+pub const VERSOES: &[u16] = &[24];
+
+/// Atributo no leitor → coluna do FM HUB. O que não está aqui não sai do programa.
+pub const ATRIBUTOS: [(&str, &str); 47] = [
+    ("crossing", "Cruz"),
+    ("dribbling", "Fnt"),
+    ("finishing", "Fnl"),
+    ("heading", "Cab"),
+    ("long_shots", "Rem Lo"),
+    ("marking", "Mar"),
+    ("off_the_ball", "SB"),
+    ("passing", "Pas"),
+    ("penalty_taking", "Pen"),
+    ("tackling", "Des"),
+    ("vision", "Vis"),
+    ("handling", "Jg Mãos"),
+    ("aerial_reach", "Aer"),
+    ("command_of_area", "Cmd"),
+    ("communication", "Com"),
+    ("kicking", "Pont"),
+    ("throwing", "Lan"),
+    ("anticipation", "Ant"),
+    ("decisions", "Decis"),
+    ("one_on_ones", "1x1"),
+    ("positioning", "Pos"),
+    ("reflexes", "Ref"),
+    ("first_touch", "Pri"),
+    ("technique", "Téc"),
+    ("flair", "Imp"),
+    ("corners", "Cnt"),
+    ("teamwork", "Tr Eq"),
+    ("work_rate", "In Tr"),
+    ("long_throws", "LnçL"),
+    ("eccentricity", "Exc"),
+    ("rushing_out", "TSB"),
+    ("tendency_to_punch", "Soc"),
+    ("acceleration", "Acl"),
+    ("free_kicks", "Liv"),
+    ("strength", "For"),
+    ("stamina", "Res"),
+    ("pace", "Vel"),
+    ("jumping_reach", "Imp#2"),
+    ("leadership", "Lid"),
+    ("balance", "Eql"),
+    ("bravery", "Bra"),
+    ("aggression", "Agr"),
+    ("agility", "Agi"),
+    ("natural_fitness", "AF"),
+    ("determination", "Det"),
+    ("composure", "Cmp"),
+    ("concentration", "Cnc"),
+];
+
+#[derive(Debug, Serialize)]
+pub struct Origem {
+    pub sha256: String,
+    pub bytes: u64,
+    pub gravado_em: u64,
+    pub titulo: String,
+    pub versao_criacao: Option<String>,
+    pub versao_gravacao: Option<String>,
+    pub data_jogo: String,
+}
+
+/// Lidos do save mas ainda por validar contra o jogo. Nunca passam para a app.
+#[derive(Debug, Serialize)]
+pub struct Provisorio {
+    pub clube: Option<String>,
+    pub entrada_clube: Option<String>,
+    pub fim_contrato: Option<String>,
+    /// Libras por semana, como está no save.
+    pub salario_gbp: Option<u32>,
+    pub emprestado: Option<bool>,
+    pub clube_de_origem: Option<String>,
+    /// Só com `investigar`: o jogo mostra cores e palavras, não estes números.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub posicoes: Option<BTreeMap<&'static str, u8>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pes: Option<[u8; 2]>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Jogador {
+    pub idu: String,
+    pub nome: Option<String>,
+    pub nascimento: Option<String>,
+    pub altura_cm: Option<u8>,
+    pub peso_kg: Option<u8>,
+    pub atributos: BTreeMap<&'static str, u8>,
+    pub provisorio: Provisorio,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Diagnostico {
+    pub jogadores_no_save: usize,
+    pub com_identidade: usize,
+    pub sem_registo: usize,
+    pub ambiguas: usize,
+    pub repetidas: usize,
+    /// Quantos têm IDU igual ao uid do bloco mais um. Serve só para estudar o formato.
+    pub idu_seguido_do_bloco: usize,
+    pub do_clube_sem_identidade: usize,
+}
+
+/// Material para decifrar o que falta sem precisar outra vez do save inteiro. Só com `investigar`.
+/// Os registos vão em bruto, tal como estão no save, e por isso trazem também o que o jogo esconde.
+#[derive(Debug, Serialize)]
+pub struct Investigacao {
+    /// Ficheiros da raiz do save e o seu tamanho.
+    pub ficheiros: BTreeMap<String, u64>,
+    /// IDU → bytes em hexadecimal, do início do bloco até ao jogador seguinte.
+    pub registos: BTreeMap<String, String>,
+    /// ID em falta → sítios onde aparece duas vezes seguidas.
+    pub em_falta: BTreeMap<String, Vec<Ocorrencia>>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Ocorrencia {
+    /// Distância ao início do bloco de jogador anterior.
+    pub distancia: Option<usize>,
+    pub bloco_uid: Option<u32>,
+    pub bytes: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Extraccao {
+    pub esquema: &'static str,
+    pub programa: &'static str,
+    pub origem: Origem,
+    pub clube: Option<String>,
+    pub diagnostico: Diagnostico,
+    /// IDs pedidos que não foram encontrados com identidade provada.
+    pub em_falta: Vec<String>,
+    pub jogadores: Vec<Jogador>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub investigacao: Option<Investigacao>,
+}
+
+#[derive(Debug, Default)]
+pub struct Pedido {
+    /// IDs que já estão no FM HUB.
+    pub ids: BTreeSet<String>,
+    /// Nome do clube no save. Sem ele, é o da maioria dos `ids`.
+    pub clube: Option<String>,
+    pub investigar: bool,
+}
+
+pub fn versao(s: &Save) -> Resultado<version::SaveVersion> {
+    version::detect(&s.conteudo).map_err(|e| Erro(format!("Não reconheço a versão deste save ({e}).")))
+}
+
+fn clube_uid(p: &Player) -> Option<u32> {
+    p.club.as_ref().map(|c| c.uid)
+}
+
+/// Clube de mais de metade dos jogadores pedidos.
+fn clube_da_maioria<'a>(l: impl Iterator<Item = &'a Player>) -> Option<u32> {
+    let mut m: BTreeMap<u32, usize> = BTreeMap::new();
+    let mut n = 0;
+    for c in l.filter_map(clube_uid) {
+        *m.entry(c).or_default() += 1;
+        n += 1;
+    }
+    m.into_iter().max_by_key(|x| x.1).filter(|x| x.1 * 2 > n).map(|x| x.0)
+}
+
+fn converter(p: &Player, idu: u32, investigar: bool) -> Jogador {
+    Jogador {
+        idu: idu.to_string(),
+        nome: p.name.clone(),
+        nascimento: p.date_of_birth.clone(),
+        altura_cm: p.height_cm,
+        peso_kg: p.weight_kg,
+        atributos: ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect(),
+        provisorio: Provisorio {
+            clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
+            entrada_clube: p.joined_club.clone(),
+            fim_contrato: p.contract.as_ref().and_then(|c| c.ends.clone()),
+            salario_gbp: p.contract.as_ref().map(|c| c.weekly_wage),
+            emprestado: p.contract.as_ref().map(|c| c.loan),
+            clube_de_origem: p.loan_from.as_ref().and_then(|c| c.club_name.clone()),
+            posicoes: investigar.then(|| p.positions.names.iter().copied().zip(p.positions.values.iter().copied()).filter(|x| x.1 > 1).collect()),
+            pes: if investigar { p.attributes.get("left_foot").zip(p.attributes.get("right_foot")).map(|(e, d)| [e, d]) } else { None },
+        },
+    }
+}
+
+const MAIOR_REGISTO: usize = 16 * 1024;
+const MAIS_OCORRENCIAS: usize = 5;
+
+fn hexadecimal(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn investigar(s: &Save, d: &[u8], todos: &[Player], ids: &[Identidade], pedidos: &BTreeSet<String>, em_falta: &[String]) -> Investigacao {
+    let inicio = |i: usize| todos[i].db_offset - identidade::INICIO_DO_BLOCO;
+    let mut registos = BTreeMap::new();
+    for (i, u) in ids.iter().enumerate() {
+        let Some(u) = u.ok().map(|u| u.to_string()).filter(|u| pedidos.contains(u)) else { continue };
+        let fim = if i + 1 < todos.len() { inicio(i + 1) } else { d.len() };
+        registos.insert(u, hexadecimal(&d[inicio(i)..fim.min(inicio(i) + MAIOR_REGISTO)]));
+    }
+    let procurados: HashMap<u32, &String> = em_falta.iter().filter_map(|t| Some((t.parse().ok()?, t))).collect();
+    let mut achados: BTreeMap<String, Vec<Ocorrencia>> = em_falta.iter().map(|t| (t.clone(), vec![])).collect();
+    if !procurados.is_empty() {
+        for (k, w) in d.windows(8).enumerate().filter(|(_, w)| w[..4] == w[4..]) {
+            let Some(v) = procurados.get(&u32::from_le_bytes([w[0], w[1], w[2], w[3]])).and_then(|t| achados.get_mut(*t)) else { continue };
+            if v.len() == MAIS_OCORRENCIAS {
+                continue;
+            }
+            let antes = todos.partition_point(|p| p.db_offset - identidade::INICIO_DO_BLOCO <= k).checked_sub(1);
+            v.push(Ocorrencia {
+                distancia: antes.map(|i| k - inicio(i)),
+                bloco_uid: antes.map(|i| todos[i].uid),
+                bytes: hexadecimal(&d[k.saturating_sub(24)..(k + 24).min(d.len())]),
+            });
+        }
+    }
+    let ficheiros = s.conteudo.entries.iter().filter(|e| e.path == format!("{}/{}", s.conteudo.title, e.file_name())).map(|e| (e.file_name(), e.uncompressed_size)).collect();
+    Investigacao { ficheiros, registos, em_falta: achados }
+}
+
+pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
+    let v = versao(s)?;
+    if !VERSOES.contains(&v.layout_major()) && !pedido.investigar {
+        return erro(format!("Este save é do FM{} e por agora só o FM24 está confirmado.", v.layout_major()));
+    }
+    let Some(lay) = layout::layout_for(v.layout_major()) else {
+        return erro(format!("Não conheço o formato do FM{}.", v.layout_major()));
+    };
+    let Some(data_jogo) = v.current_date.clone() else { return erro("Não encontrei a data do jogo dentro do save.") };
+    let db = s.interno("game_db.dat")?;
+    let Some(nomes) = names::locate(&db) else { return erro("Não encontrei a lista de nomes dentro do save.") };
+    let clubes = clubs::locate(&db, lay.club_entry);
+    let limites = NameLimits {
+        nations: nations::locate_table(&db).map_or(NameLimits::default().nations, |n| n.len() as u16),
+        latest_birth: Some(data_jogo.clone()),
+    };
+    let todos = players::extract_players(&db, lay, Some(&nomes), clubes.as_ref(), &limites);
+    if todos.is_empty() {
+        return erro("Não encontrei nenhum jogador neste save.");
+    }
+    let blocos: Vec<usize> = todos.iter().map(|p| p.db_offset).collect();
+    let ids: Vec<Identidade> = identidade::resolver(&db, &blocos, lay);
+
+    let pedido_tem = |i: &Identidade| i.is_ok_and(|u| pedido.ids.contains(&u.to_string()));
+    let clube = match &pedido.clube {
+        Some(nome) => {
+            let uids: BTreeMap<u32, usize> = todos.iter().filter_map(|p| p.club.as_ref()).filter(|c| c.short_name.as_ref() == Some(nome) || c.name.as_ref() == Some(nome)).fold(BTreeMap::new(), |mut m, c| {
+                *m.entry(c.uid).or_default() += 1;
+                m
+            });
+            match uids.len() {
+                0 => return erro(format!("Não encontrei o clube \"{nome}\" neste save.")),
+                1 => uids.into_keys().next(),
+                n => return erro(format!("Há {n} clubes chamados \"{nome}\" neste save. Usa uma cópia do FM HUB em vez do nome.")),
+            }
+        }
+        None => clube_da_maioria(todos.iter().zip(&ids).filter(|x| pedido_tem(x.1)).map(|x| x.0)),
+    };
+    let do_clube = |p: &Player| clube.is_some() && (clube_uid(p) == clube || p.loan_from.as_ref().is_some_and(|c| c.club_uid == clube));
+
+    let mut dg = Diagnostico { jogadores_no_save: todos.len(), ..Default::default() };
+    let mut saida: HashMap<u32, Jogador> = HashMap::new();
+    for (p, i) in todos.iter().zip(&ids) {
+        match i {
+            Ok(u) => {
+                dg.com_identidade += 1;
+                dg.idu_seguido_do_bloco += (p.uid.checked_add(1) == Some(*u)) as usize;
+                if pedido_tem(i) || do_clube(p) {
+                    saida.insert(*u, converter(p, *u, pedido.investigar));
+                }
+            }
+            Err(m) => {
+                match m {
+                    Motivo::SemRegisto => dg.sem_registo += 1,
+                    Motivo::Ambigua => dg.ambiguas += 1,
+                    Motivo::Repetida => dg.repetidas += 1,
+                }
+                dg.do_clube_sem_identidade += do_clube(p) as usize;
+            }
+        }
+    }
+    let mut jogadores: Vec<Jogador> = saida.into_values().collect();
+    jogadores.sort_by_key(|j| j.idu.parse::<u32>().unwrap_or(0));
+    let ha: BTreeSet<&str> = jogadores.iter().map(|j| j.idu.as_str()).collect();
+    let em_falta: Vec<String> = pedido.ids.iter().filter(|i| !ha.contains(i.as_str())).cloned().collect();
+    let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));
+    let nome_clube = todos.iter().filter_map(|p| p.club.as_ref()).find(|c| Some(c.uid) == clube).and_then(|c| c.short_name.clone().or_else(|| c.name.clone()));
+    Ok(Extraccao {
+        esquema: ESQUEMA,
+        programa: concat!("fmhub-sync ", env!("CARGO_PKG_VERSION")),
+        origem: Origem {
+            sha256: s.sha256.clone(),
+            bytes: s.bytes,
+            gravado_em: s.gravado_em,
+            titulo: s.conteudo.title.clone(),
+            versao_criacao: v.game_version,
+            versao_gravacao: v.saved_with,
+            data_jogo,
+        },
+        clube: nome_clube,
+        diagnostico: dg,
+        em_falta,
+        jogadores,
+        investigacao,
+    })
+}

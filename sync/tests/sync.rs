@@ -1,0 +1,158 @@
+mod comum;
+
+use comum::*;
+use fmhub_sync::extraccao::{extrair, Extraccao, Pedido, ATRIBUTOS};
+use fmhub_sync::hub::{comparar, para_a_app, Copia};
+use fmhub_sync::leitura;
+
+fn correr(nome: &str, l: &[Falso], pedido: Pedido) -> fmhub_sync::Resultado<Extraccao> {
+    extrair(&leitura::abrir(&ficheiro(nome, &save(l, "24.3.0+0", true)))?, &pedido)
+}
+fn do_clube() -> Pedido {
+    Pedido { clube: Some("Nosso Clube".into()), ..Default::default() }
+}
+fn com(c: &Copia) -> Pedido {
+    Pedido { ids: c.ids(), ..Default::default() }
+}
+fn ids(e: &Extraccao) -> Vec<String> {
+    e.jogadores.iter().map(|j| j.idu.clone()).collect()
+}
+
+#[test]
+fn o_idu_vem_do_registo_da_pessoa() {
+    let p = plantel();
+    let e = correr("idu", &p, do_clube()).unwrap();
+    // o jogador da base original sai com o ID verdadeiro, e não com o uid do bloco mais um
+    assert_eq!(ids(&e), [p[1].id(), p[0].id(), p[3].id(), p[5].id()]);
+    assert_eq!((e.diagnostico.jogadores_no_save, e.diagnostico.com_identidade, e.diagnostico.idu_seguido_do_bloco), (6, 6, 4));
+    assert_eq!(e.origem.data_jogo, DATA_DO_JOGO);
+    let j = &e.jogadores[0];
+    assert_eq!((j.altura_cm, j.peso_kg, j.nascimento.as_deref()), (Some(171), Some(66), Some("2005-04-11")));
+    assert_eq!((j.provisorio.clube.as_deref(), j.provisorio.salario_gbp, j.provisorio.fim_contrato.as_deref()), (Some("Nosso Clube"), Some(2000), Some("2033-06-30")));
+}
+
+#[test]
+fn sem_identidade_provada_nao_sai() {
+    let mut p = plantel();
+    p[0].idu = None; // sem registo
+    p[1].idu = Some((900, 901)); // os dois números não batem certo
+    p[3].idu = p[5].idu; // o mesmo ID para dois
+    let e = correr("duvida", &p, do_clube()).unwrap();
+    assert!(e.jogadores.is_empty());
+    assert_eq!((e.diagnostico.sem_registo, e.diagnostico.repetidas, e.diagnostico.do_clube_sem_identidade), (2, 2, 4));
+}
+
+#[test]
+fn atributos_na_escala_do_jogo_e_nada_escondido() {
+    let p = plantel();
+    let e = correr("atributos", &p, do_clube()).unwrap();
+    let a = &e.jogadores[1].atributos; // p[0]: o valor i é (7i) % 100 + 1
+    assert_eq!(a.len(), 47);
+    // 0 cruzamentos: 1 → 1; 7 passe: 50 → 10; 13 comando de área: 92 → 18; 39 impulsão: 74 → 15; 53 concentração: 72 → 14
+    assert_eq!((a["Cruz"], a["Pas"], a["Cmd"], a["Imp#2"], a["Cnc"]), (1, 10, 18, 15, 14));
+    for x in ["dirtiness", "consistency", "important_matches", "injury_proneness", "versatility", "left_foot", "right_foot"] {
+        assert!(ATRIBUTOS.iter().all(|(k, _)| *k != x));
+    }
+    let t = serde_json::to_string(&e).unwrap().to_lowercase();
+    for x in ["ability", "potential", "personality", "reputation", "\"ca\"", "\"pa\"", "177", "posicoes", "investigacao"] {
+        assert!(!t.contains(x), "{x} não devia sair");
+    }
+}
+
+#[test]
+fn com_e_sem_compressao_da_o_mesmo() {
+    let l = |c: bool| {
+        let e = extrair(&leitura::abrir(&ficheiro(if c { "comp" } else { "plano" }, &save(&plantel(), "24.3.0+0", c))).unwrap(), &do_clube()).unwrap();
+        serde_json::to_string(&e.jogadores).unwrap()
+    };
+    assert_eq!(l(true), l(false));
+}
+
+#[test]
+fn o_save_fica_igual_e_repetir_da_o_mesmo() {
+    let f = ficheiro("intacto", &save(&plantel(), "24.3.0+0", true));
+    let antes = (std::fs::read(&f).unwrap(), f.metadata().unwrap().modified().unwrap());
+    let c = Copia::ler(&copia(&plantel()[..2])).unwrap();
+    let l = || {
+        let e = extrair(&leitura::abrir(&f).unwrap(), &com(&c)).unwrap();
+        para_a_app(&e, &comparar(&e, &c), &c).unwrap().to_string()
+    };
+    assert_eq!(l(), l());
+    assert_eq!(antes, (std::fs::read(&f).unwrap(), f.metadata().unwrap().modified().unwrap()));
+    assert_eq!(std::fs::read_dir(f.parent().unwrap()).unwrap().count(), 1, "não deixa nada ao lado do save");
+}
+
+#[test]
+fn recusa_ficheiros_errados_a_meio_ou_de_outra_versao() {
+    let bom = save(&plantel(), "24.3.0+0", true);
+    for (n, b) in [("vazio", vec![]), ("outro", b"<html>".repeat(50)), ("meio", bom[..bom.len() / 2].to_vec()), ("fim", bom[..bom.len() - 9].to_vec()), ("cab", bom[..20].to_vec())] {
+        assert!(leitura::abrir(&ficheiro(n, &b)).is_err(), "{n}");
+    }
+    let mut gigante = bom.clone();
+    gigante[9..17].fill(0xff);
+    assert!(leitura::abrir(&ficheiro("gigante", &gigante)).is_err());
+    let e = extrair(&leitura::abrir(&ficheiro("fm26", &save(&plantel(), "26.0.0+0", true))).unwrap(), &do_clube()).unwrap_err();
+    assert!(e.0.contains("FM26"), "{e}");
+}
+
+#[test]
+fn para_a_app_so_vai_quem_se_confirma_pelo_nascimento() {
+    let p = plantel();
+    let mut minhas = vec![p[0].clone(), p[1].clone(), p[3].clone()];
+    minhas[2].nasc = (20, 1999); // o mesmo ID, outra pessoa
+    let mut fora = Falso::novo(8, NOSSO);
+    fora.idu = Some((123_456, 123_456)); // está na app e já não está no save
+    minhas.push(fora);
+    let c = Copia::ler(&copia(&minhas)).unwrap();
+    let e = correr("confirma", &p, com(&c)).unwrap();
+    let r = comparar(&e, &c);
+    assert_eq!(e.clube.as_deref(), Some("Nosso Clube"));
+    assert_eq!(e.em_falta, ["123456"]);
+    assert_eq!((r.confirmados.len(), &r.conflitos, r.novos.len()), (2, &vec![p[3].id()], 1));
+    let a = para_a_app(&e, &r, &c).unwrap();
+    let l = a["registos"].as_array().unwrap();
+    assert_eq!(l.len(), 2);
+    let campos = l[0]["campos"].as_object().unwrap();
+    assert_eq!(campos.len(), 2 + 47 + 2);
+    assert!(campos["Jogador"].as_str().unwrap().starts_with("Alcunha minha"));
+    assert_eq!((&l[0]["data"], &campos["Altura"]), (&DATA_DO_JOGO.into(), &"171 cm".into()));
+    assert!(campos.values().all(|v| v.is_string()));
+    for k in ["Salário", "Clube", "Expira", "Posição", "Valor Estimado"] {
+        assert!(!campos.contains_key(k), "{k} ainda não está validado");
+    }
+    // o mesmo passe na app e no save não conta como mudança
+    assert_eq!((r.evolucao.comparados, r.evolucao.iguais), (2, 1));
+}
+
+#[test]
+fn outro_save_nao_prepara_nada() {
+    let p = plantel();
+    let mut m = vec![p[0].clone(), p[1].clone(), p[3].clone()];
+    for x in &mut m {
+        x.nasc.1 -= 3;
+    }
+    let c = Copia::ler(&copia(&m)).unwrap();
+    let e = correr("outrosave", &p, com(&c)).unwrap();
+    assert!(para_a_app(&e, &comparar(&e, &c), &c).is_err());
+    assert!(Copia::ler("{}").is_err() && Copia::ler("x").is_err());
+}
+
+#[test]
+fn investigar_mostra_onde_anda_um_id_em_falta() {
+    let mut p = plantel();
+    let id = p[1].id();
+    p[1].entidade += 100; // continua lá, mas a numeração já não bate certo
+    let mut l = p.clone();
+    l[1].entidade -= 100;
+    let mut b = base(&p);
+    let bloco = b.windows(12).position(|w| w[..4] == p[1].entidade.to_le_bytes() && w[4..8] == p[1].uid_bloco.to_le_bytes()).unwrap();
+    b[bloco..bloco + 4].copy_from_slice(&l[1].entidade.to_le_bytes());
+    // o registo ficou com o número da entidade 100 acima
+    let e = extrair(&leitura::abrir(&ficheiro("investigar", &comum::embrulhar(&b))).unwrap(), &Pedido { ids: [id.clone(), p[0].id()].into(), clube: None, investigar: true }).unwrap();
+    assert_eq!(e.em_falta, [id.clone()]);
+    let i = e.investigacao.unwrap();
+    assert_eq!(i.em_falta[&id].len(), 1);
+    assert_eq!(i.em_falta[&id][0].bloco_uid, Some(p[1].uid_bloco));
+    assert!(i.registos[&p[0].id()].starts_with(&p[0].entidade.to_le_bytes().iter().map(|b| format!("{b:02x}")).collect::<String>()));
+    assert!(i.ficheiros.contains_key("game_db.dat"));
+}

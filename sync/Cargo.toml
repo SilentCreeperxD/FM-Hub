@@ -1,0 +1,27 @@
+[package]
+name = "fmhub-sync"
+version = "0.1.0"
+edition = "2021"
+description = "Lê um save do Football Manager, só em leitura, e prepara os dados para o FM HUB"
+publish = false
+
+[workspace]
+
+[lib]
+name = "fmhub_sync"
+
+[dependencies]
+fm_save_parser = { path = "vendor/fm_save_parser" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["preserve_order"] }
+sha2 = "0.10"
+
+[dev-dependencies]
+zstd = "0.13"
+
+[profile.release]
+opt-level = 3
+lto = true
+
+[profile.test]
+opt-level = 2
