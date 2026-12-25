@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DRYdSNsyTOaERHMMiv+zeSA/hfh27E8+Eecvtc16vOo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QR/dKApYTZLN9Y0VSvbvRfe0ZpWGDtcK9tmsa1wtuN0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -117,7 +117,7 @@ li.coluna small{text-align:left}
 nav a{min-width:min-content;font-size:11.5px;font-weight:550}
 .filtros{gap:8px}.filtros:last-child{margin-bottom:0}
 .filtros button{font-size:13.5px;font-weight:550;padding:4px 12px}
-.com-sentido{display:grid;grid-template-columns:1fr 44px;gap:6px}#vPlantel .com-sentido{grid-template-columns:1fr 44px 44px}.com-sentido button{margin:4px 0 6px;padding:0;display:grid;place-items:center}#vPlantel .com-sentido button{margin-bottom:10px}#vPlantel .com-sentido label{display:flex;align-items:center;gap:8px}#vPlantel .com-sentido select{padding:8px 4px 8px 10px;flex:1;min-width:0;width:0}.com-sentido svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.com-sentido{display:grid;grid-template-columns:1fr 44px;gap:6px}.com-sentido button{margin:4px 0 6px;padding:0;display:grid;place-items:center}#vPlantel .com-sentido button{margin-bottom:10px}#vPlantel .com-sentido label{display:flex;align-items:center;gap:8px}#vPlantel .com-sentido select{padding:8px 4px 8px 10px;flex:1;min-width:0;width:0}.com-sentido svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .duas+small{display:block}
 .duvida{color:var(--atencao)}
 .bandeira{border-radius:3px;object-fit:cover}
@@ -322,7 +322,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .quanto b{display:block;font-size:15px;line-height:1.35}.quanto .estrelas{font-size:13px;line-height:1.4}.quanto .destaque{font-size:18px}
 .sinais{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;margin-top:auto}.sinais small{font-weight:550}
 
-#vPlantel .area{margin-top:12px}
+#vPlantel .area{margin-top:12px}.procura-p{display:grid;grid-template-columns:1fr 44px 44px;gap:6px;align-items:stretch;margin-bottom:10px}.procura-p>*{margin:0}.procura-p button{padding:0;display:grid;place-items:center}.procura-p svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}#abrirFiltros[aria-expanded=true]{background:var(--botao);color:#fff}
 .cartoes.lista{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px}.lista .cartao{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:2px 12px;text-align:left;padding:9px 12px;border-radius:var(--r-cartao)}
 .lista .retrato{grid-row:1/3;width:44px;height:44px;font-size:15px;margin:0}.lista .retrato:not(:has(~.sinais)){grid-row:1}.lista strong{display:block;white-space:nowrap;text-overflow:ellipsis;font-size:14.5px;margin:0}
 .lista .quem-e{grid-column:2}.lista .quem-e small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lista .quanto{grid-column:3;text-align:right}.lista .quanto b{font-size:13.5px}.lista .quanto .estrelas{font-size:11.5px;letter-spacing:0}.lista .sinais{grid-column:2/-1;justify-content:flex-start}
@@ -506,10 +506,12 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="resumo" hidden></section>
 <section id="destaques" hidden></section>
 <section>
-<input id="pesquisa" type="search" placeholder="Pesquisar por nome" aria-label="Pesquisar por nome">
-<div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
+<div class="procura-p"><input id="pesquisa" type="search" placeholder="Pesquisar por nome" aria-label="Pesquisar por nome"><button type="button" class="sec" id="abrirFiltros" aria-expanded="false" aria-controls="maisFiltros" aria-label="Equipas e ordem" title="Equipas e ordem"></button><button type="button" class="sec" id="disposicao"></button></div>
+<div id="maisFiltros" hidden>
 <div id="quem"></div>
-<div class="com-sentido"><label>Ordenar<select id="ordem" aria-label="Ordenar por"></select></label><button type="button" class="sec" id="sentido" aria-label="Inverter a ordem" title="Inverter a ordem">↓</button><button type="button" class="sec" id="disposicao"></button></div>
+<div class="com-sentido"><label>Ordenar<select id="ordem" aria-label="Ordenar por"></select></label><button type="button" class="sec" id="sentido" aria-label="Inverter a ordem" title="Inverter a ordem">↓</button></div>
+</div>
+<div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
 <div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
 </section>
 <div class="cartoes" id="cartoes"></div>
@@ -588,7 +590,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.139</small>
+<small class="versao">FM HUB, versão 0.140</small>
 </div>
 
 <script>
@@ -1165,7 +1167,7 @@ function plantel(){
   lista.sort((a,b)=>ordemEquipa(a)-ordemEquipa(b)||(porArea?idx(a)-idx(b)
     ||(comEstrelas(bloco(a))?cmp(prints.get(a.id).capAtual,prints.get(b.id).capAtual,desce):0)||cmp(valor(a),valor(b),desce)
     :cmp(chave(a),chave(b),desce))||nomeDe(a).localeCompare(nomeDe(b),'pt'));
-  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} jogadores · ${dataPt(ultimaData)}`:'Nenhum jogador com estes filtros.';
+  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
   const ajuda=[lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Informação.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
   $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
   $('cartoes').classList.toggle('lista',emLista);
@@ -1201,6 +1203,7 @@ const icones={
   linhas:'M4 6h16M4 12h16M4 18h16',grelha:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   trofeu:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z',lapis:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   partilhar:'M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1',
+  afinar:'M4 7h9M19 7h1M13 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M4 17h1M11 17h9M5 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   lixo:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
 };
 const icone=n=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:icones[n]}));
@@ -3770,6 +3773,8 @@ $('ordem').onchange=()=>{inverter=false;plantel()};
 let emLista=false;try{emLista=localStorage.getItem('fmhub.lista')==='1'}catch{}
 const pintarDisposicao=()=>{const b=$('disposicao');b.replaceChildren(icone(emLista?'grelha':'linhas'));b.title=b.ariaLabel=emLista?'Ver em cartões':'Ver em lista'};
 pintarDisposicao();
+$('abrirFiltros').append(icone('afinar'));
+$('abrirFiltros').onclick=()=>{const f=$('maisFiltros');f.hidden=!f.hidden;$('abrirFiltros').ariaExpanded=String(!f.hidden)};
 $('disposicao').onclick=()=>{emLista=!emLista;try{localStorage.setItem('fmhub.lista',emLista?'1':'0')}catch{}pintarDisposicao();plantel()};
 $('sentido').onclick=()=>{inverter=!inverter;plantel()};
 
