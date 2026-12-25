@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IeLBYqVmzd94q0ihSH4Z44qQIKCoFMfOMyc6P6GlvXQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JvDA4weOURjfPCohS3891+KW8PNm0WdBWMWHsPVMejA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -399,6 +399,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .nota-f{max-height:74px;overflow:hidden;padding:0 0 0 10px;border-left:2px solid var(--teal);font-size:13px;line-height:18px;white-space:pre-line}
 .pe-f{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--suave)}.pe-f b{color:var(--texto);letter-spacing:.08em;white-space:nowrap}
 .ver-ficha{display:block;width:100%;max-width:270px;min-height:100px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--linha)}.campos-ficha{justify-content:center}.partilhar-ficha{margin-top:12px}
+.novas-datas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.novas-datas label{font-size:13px;color:var(--suave);min-width:0}.novas-datas input{margin:4px 0 0;width:100%;min-width:0;padding-inline:8px}.novas-datas button{grid-column:1/-1;margin:0}
 .marcos .icone{border:0}.mostra summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}.nova-bola{display:flex;gap:8px;margin:8px 0}.nova-bola input{margin:0}.nova-bola .sec{flex:none}.mostra .accoes{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--painel)}.mostra .accoes button{flex:1}
 .mini-moldura{flex:none;width:26px;height:36px;margin:0 6px;box-sizing:border-box;border:2.5px solid transparent;border-radius:6px;background:radial-gradient(circle at 50% 42%,var(--m) 4.5px,transparent 5px) padding-box,linear-gradient(color-mix(in srgb,var(--m) 18%,var(--claro)),color-mix(in srgb,var(--m) 18%,var(--claro))) padding-box,var(--liga) border-box}
 /* Estatísticas */
@@ -525,7 +526,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.118</small>
+<small class="versao">FM HUB, versão 0.119</small>
 </div>
 
 <script>
@@ -1704,9 +1705,32 @@ function seccaoSempre(){
   pintar();return s;
 }
 /* ---------- Cartões colecionáveis ----------
-   A moldura conta épocas no clube e nunca desce: junta as linhas de carreira de todos os prints do jogador.
+   A moldura conta anos completos no clube, só com datas de entrada: das transferências ou registadas à mão (campo "estadias", junto da nota).
+   Formação, empréstimos e regressos somam-se. Sem datas mostram-se as épocas dos prints, que não dão moldura.
    Golos: total de carreira escrito no print. Bola de Ouro: só anos confirmados à mão (campo "bolas", junto da nota). */
 const molduras=[['lenda','Club Legend',20],['ouro','Ouro',12],['prata','Prata',8],['bronze','Bronze',5],['normal','Normal',0]];
+// Dias e anos de calendário entre duas datas: de 12/02/2030 a 12/02/2035 são 5 anos certos
+function tempoEntre(de,ate){
+  let a=+ate.slice(0,4)-+de.slice(0,4);if(ate.slice(5)<de.slice(5))a--;
+  const n=new Date(Date.UTC(+de.slice(0,4)+a,+de.slice(5,7)-1,+de.slice(8)));
+  return[a,Math.round((Date.parse(ate)-n)/864e5)];
+}
+// Estadias no clube. As registadas à mão mandam; senão, as entradas e saídas definitivas das transferências.
+// Uma estadia aberta conta até à última exportação em que o jogador aparece.
+function estadiasDe(j){
+  const minhas=notas.get(j.id)?.estadias;let l=[];
+  if(minhas?.length)l=minhas.map(x=>({...x,minha:true}));
+  else for(const x of [...mercado].reverse()){
+    if(/empr[ée]st/i.test(x.valor)||(x.idJogador?x.idJogador!==j.id:simples(x.nome)!==simples(nomeDe(j)))||donoDe(x)?.id!==j.id)continue;
+    const u=l.at(-1);
+    if(x.sentido==='entrada'){if(!u||u.ate)l.push({de:x.data,ate:''})}else if(u&&!u.ate)u.ate=x.data;
+  }
+  return l.map(x=>({...x,fim:x.ate||j.ultima})).filter(x=>x.de<=x.fim).sort((a,b)=>a.de.localeCompare(b.de));
+}
+function anosNoClube(l){
+  if(!l.length)return null;
+  const t=l.map(x=>tempoEntre(x.de,x.fim));return t.reduce((a,x)=>a+x[0],0)+Math.floor(t.reduce((a,x)=>a+x[1],0)/365);
+}
 function conquistas(j){
   const meus=printsTodos.filter(p=>p.id===j.id&&(p.carreira?.length||p.carreiraTotal)),linhas=new Map();
   let total=null,jogosTotal=0;const golos=[];
@@ -1719,8 +1743,8 @@ function conquistas(j){
   }
   const todas=[...linhas.values()],casa=todas.filter(x=>clubeBase&&simples(x.equipa)===simples(clubeBase));
   const soma=(l,k)=>l.some(x=>x[k]!=null)?l.reduce((a,x)=>a+(x[k]||0),0):null;
-  const anos=[...new Set(casa.map(x=>x.ano))].sort((a,b)=>anoDe(a)-anoDe(b)),n=anos.length,i=molduras.findIndex(x=>n>=x[2]);
-  return{nivel:molduras[i],seguinte:molduras[i-1],anos,epocas:todas.length?n:null,jogos:soma(casa,'jogos'),golosClube:soma(casa,'golos'),golos,total,
+  const anos=[...new Set(casa.map(x=>x.ano))].sort((a,b)=>anoDe(a)-anoDe(b)),n=anos.length,estadias=estadiasDe(j),completos=anosNoClube(estadias),i=molduras.findIndex(x=>(completos||0)>=x[2]);
+  return{nivel:molduras[i],seguinte:molduras[i-1],estadias,completos,anos,epocas:todas.length?n:null,jogos:soma(casa,'jogos'),golosClube:soma(casa,'golos'),golos,total,
     falta:jogosTotal>(soma(todas,'jogos')||0),bolas:[...notas.get(j.id)?.bolas||[]].sort(),print:meus.at(-1)?.data};
 }
 const anoDe=a=>{const n=parseInt(a);return n<100?n+(n>60?1900:2000):n||0}; // "34/35" -> 2034
@@ -1734,9 +1758,11 @@ function cartaoColecao(j,q=conquistas(j)){
     el('span',{className:'figura'},foto?el('img',{src:foto.dados,alt:''}):el('span',{className:'iniciais',textContent:retrato(j).textContent,ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),el('small',{},bandeira(codigoPais(j))||'',j.campos['Posição']||'')),
     (q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'})),
-    el('span',{className:'dados-c'},dado(q.epocas==null?'—':q.epocas+(q.falta?'+':''),q.epocas===1&&!q.falta?'Época':'Épocas'),dado(num(q.jogos),'Jogos'),gr?dado(dec(nota).replace(/^-$/,'—'),'Nota'):dado(num(q.golosClube),'Golos'))));
+    el('span',{className:'dados-c'},q.completos!=null?dado(String(q.completos),q.completos===1?'Ano':'Anos'):dado(q.epocas==null?'—':q.epocas+(q.falta?'+':''),q.epocas===1&&!q.falta?'Época':'Épocas'),dado(num(q.jogos),'Jogos'),gr?dado(dec(nota).replace(/^-$/,'—'),'Nota'):dado(num(q.golosClube),'Golos'))));
 }
-const resumoCartao=q=>[q.epocas==null?'Sem print da carreira':(q.falta?'Pelo menos ':'')+(q.epocas===1?'1 época':q.epocas+' épocas')+' no clube',q.golos.length&&q.golos.at(-1).n+' golos',q.bolas.length&&'Bola de Ouro'].filter(Boolean).join(' · ');
+const tempoCartao=q=>q.completos!=null?(q.completos<1?'Menos de 1 ano':q.completos===1?'1 ano completo':q.completos+' anos completos')+' no clube'
+  :q.epocas==null?'Sem data de entrada':(q.falta?'Pelo menos ':'')+(q.epocas===1?'1 época registada':q.epocas+' épocas registadas');
+const resumoCartao=q=>[tempoCartao(q),q.golos.length&&q.golos.at(-1).n+' golos',q.bolas.length&&'Bola de Ouro'].filter(Boolean).join(' · ');
 /* Cartão em imagem (1080×1350), feito no aparelho: o cartão é montado fora do ecrã e copiado para um canvas
    a partir dos estilos calculados. Assim a imagem segue o CSS e não precisa de rede nem de bibliotecas.
    Só cobre o que os cartões usam: cores, gradientes, imagens, limites, sombras e texto centrado */
@@ -1924,15 +1950,28 @@ function abrirCartao(id,comPerfil){
       if(q.bolas.includes(a))return pintar('Esse ano já está registado.');
       guardarBolas([...q.bolas,a])};
     const tirar=a=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar Bola de Ouro '+a},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a Bola de Ouro de ${a}?`,'Apagar'))guardarBolas(q.bolas.filter(x=>x!==a))};return b};
-    const aberto=d.querySelector('details')?.open||!!erro;
+    const abertos=[...d.querySelectorAll('details')].map(x=>x.open),falha=erro?.datas?{datas:erro.datas}:{bola:erro};
+    // datas no clube
+    const guardarEstadias=async l=>{try{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',estadias:l,quando:Date.now()}]);await mostrar();pintar()}catch{pintar({datas:'Não consegui guardar.'})}};
+    const minhas=notas.get(id)?.estadias||[],de=el('input',{type:'date'}),ate=el('input',{type:'date'});
+    const juntarDatas=el('form',{className:'novas-datas'},el('label',{},'Entrou',de),el('label',{},'Saiu (se saiu)',ate),el('button',{className:'sec',textContent:'Juntar'}));
+    juntarDatas.onsubmit=e=>{e.preventDefault();const x={de:de.value,ate:ate.value},nasceu=(j.campos['Data Nasc.']||'').match(/\d{4}/)?.[0]||'1950';
+      const mau=!x.de?'Escolhe a data em que entrou.':x.de>j.ultima||x.ate>j.ultima?`As datas vão até ${dataPt(j.ultima)}, a última exportação deste jogador.`:x.de.slice(0,4)<=nasceu?'A data de entrada é anterior ao nascimento.':x.ate&&x.ate<=x.de?'A saída tem de ser depois da entrada.'
+        :minhas.some(y=>x.de<(y.ate||'9999')&&y.de<(x.ate||'9999'))?'Essas datas cruzam-se com outra estadia já registada.':'';
+      if(mau){pintar({datas:mau});const i=d.querySelectorAll('.novas-datas input');i[0].value=x.de;i[1].value=x.ate;return}
+      guardarEstadias([...minhas,x].sort((a,b)=>a.de.localeCompare(b.de)))};
+    const tirarDatas=x=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar a estadia desde '+diaCurto(x.de)},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a estadia desde ${diaCurto(x.de)}?`,'Apagar'))guardarEstadias(minhas.filter(y=>y.de!==x.de))};return b};
+    const epocasTexto=q.epocas!=null&&q.anos.length>0&&`${(q.falta?'pelo menos ':'')+(q.epocas===1?'1 época':q.epocas+' épocas')} nos prints, ${q.anos.length>1?q.anos[0]+' a '+q.anos.at(-1):q.anos[0]}`;
     d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),
       el('ul',{className:'mov marcos'},
-        q.epocas==null?marco('Sem print da carreira','A moldura e os golos aparecem quando importares um print da carreira.')
-          :marco(`Moldura ${q.nivel[1]}`,`${resumoCartao({...q,golos:[],bolas:[]})}${q.anos.length?', '+(q.anos.length>1?q.anos[0]+' a '+q.anos.at(-1):q.anos[0]):''}${q.seguinte&&!q.falta?`. ${q.seguinte[1]} às ${q.seguinte[2]}`:''}`),
+        q.completos!=null?marco(`Moldura ${q.nivel[1]}`,[tempoCartao(q),epocasTexto,q.seguinte&&`${q.seguinte[1]} aos ${q.seguinte[2]} anos`].filter(Boolean).join('. ')+'.')
+          :marco('Sem data de entrada',(epocasTexto?epocasTexto[0].toUpperCase()+epocasTexto.slice(1)+'. ':'')+'A moldura conta anos completos: regista abaixo quando entrou no clube.'),
+        ...q.estadias.map(x=>marco(x.ate?`No clube de ${diaCurto(x.de)} a ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`,x.minha?'Registada por ti':'Das transferências',x.minha&&tirarDatas(x))),
         ...[...q.golos].reverse().map(g=>marco(g.n+' golos na carreira','No print de '+diaCurto(g.data))),
         ...[...q.bolas].reverse().map(a=>marco('Bola de Ouro '+a,'Registada por ti',tirar(a)))),
+      el('details',{open:abertos[0]||!!falha.datas},el('summary',{textContent:'Registar datas no clube'}),vazio('Conta desde a formação. Um empréstimo não interrompe; uma venda sim. Se voltou, junta outra estadia.'+(q.estadias.some(x=>!x.minha)?' O que registares aqui substitui as datas das transferências.':'')),juntarDatas,falha.datas&&el('small',{className:'mau',role:'alert',textContent:falha.datas})),
       q.falta&&vazio('Faltam linhas da carreira nos prints: os números do cartão são mínimos.'),
-      el('details',{open:aberto},el('summary',{textContent:'Registar Bola de Ouro'}),vazio('O FM não a exporta. Regista só prémios confirmados.'),juntar,erro&&el('small',{className:'mau',role:'alert',textContent:erro})),
+      el('details',{open:abertos[1]||!!falha.bola},el('summary',{textContent:'Registar Bola de Ouro'}),vazio('O FM não a exporta. Regista só prémios confirmados.'),juntar,falha.bola&&el('small',{className:'mau',role:'alert',textContent:falha.bola})),
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}}))].filter(Boolean));
   };
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
@@ -1945,14 +1984,14 @@ function atalhoCartao(j){
 }
 let filtroCartoes='';
 function coleccao(painel){
-  const l=[...jogadores.values()].map(j=>({j,q:conquistas(j)})).sort((a,b)=>molduras.indexOf(a.q.nivel)-molduras.indexOf(b.q.nivel)||b.q.bolas.length-a.q.bolas.length||(b.q.epocas||0)-(a.q.epocas||0)||(b.q.jogos||0)-(a.q.jogos||0)||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
+  const l=[...jogadores.values()].map(j=>({j,q:conquistas(j)})).sort((a,b)=>molduras.indexOf(a.q.nivel)-molduras.indexOf(b.q.nivel)||b.q.bolas.length-a.q.bolas.length||(b.q.completos||0)-(a.q.completos||0)||(b.q.epocas||0)-(a.q.epocas||0)||(b.q.jogos||0)-(a.q.jogos||0)||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
   const filtros=[['','Todos',()=>true],['marcos','Com conquistas',x=>temConquista(x.q)],...molduras.slice(0,4).map(n=>[n[0],n[1],x=>x.q.nivel===n]),['golos','200+ golos',x=>x.q.golos.length],['bola','Bola de Ouro',x=>x.q.bolas.length]]
     .map(f=>[...f,l.filter(f[2]).length]).filter(f=>!f[0]||f[3]);
   const pintar=()=>{
     const f=filtros.find(x=>x[0]===filtroCartoes)||filtros[0],x0=painel.querySelector('.fila')?.scrollLeft||0;
-    const com=l.filter(x=>x.q.epocas!=null).length;
+    const com=l.filter(x=>x.q.completos!=null).length;
     painel.replaceChildren(...l.length?[el('section',{},el('h2',{textContent:'Colecção'}),filtros.length>1&&Object.assign(botoes(filtros.map(x=>[x[0],`${x[1]} (${x[3]})`]),f[0],v=>{filtroCartoes=v;pintar()},'Que cartões mostrar'),{className:'filtros fila'}),
-        vazio(`Molduras por épocas no clube: Bronze 5, Prata 8, Ouro 12, Club Legend 20. ${com} de ${l.length} jogadores têm print da carreira.`)),
+        vazio(`Molduras por anos completos no clube: Bronze 5, Prata 8, Ouro 12, Club Legend 20. ${com} de ${l.length} jogadores têm data de entrada; regista as outras no cartão de cada um.`)),
       el('div',{className:'album'},...l.filter(f[2]).map(x=>{const b=el('button',{type:'button',ariaLabel:`Cartão de ${nomeDe(x.j)}: ${x.q.nivel[2]?x.q.nivel[1]+', ':''}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);return b}))]
       :[el('section',{},el('h2',{textContent:'Colecção'}),vazio('Ainda não há jogadores. Importa uma exportação em Dados.'))]);
     const fila=painel.querySelector('.fila');if(fila)fila.scrollLeft=x0;
@@ -3363,6 +3402,7 @@ function lerCopia(texto,escolhas={}){
   const fotoOk=f=>objeto(f)&&typeof f.id==='string'&&f.id&&typeof f.dados==='string'&&f.dados.startsWith('data:image/');
   const notaOk=n=>objeto(n)&&typeof n.id==='string'&&n.id&&typeof n.texto==='string'
     &&(n.grupos==null||Array.isArray(n.grupos)&&n.grupos.every(x=>objeto(x)&&[x.de,x.em,x.g].every(v=>typeof v==='string')))
+    &&(n.estadias==null||Array.isArray(n.estadias)&&n.estadias.every(x=>objeto(x)&&/^\d{4}-\d\d-\d\d$/.test(x.de)&&typeof x.ate==='string'&&/^(\d{4}-\d\d-\d\d)?$/.test(x.ate)))
     &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'));
   const dia=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),texto_=v=>typeof v==='string';
   const historiaOk=x=>objeto(x)&&texto_(x.id)&&x.id&&(
