@@ -22,12 +22,18 @@ function inventar(){
     const p=await b.newPage(),erros=[];p.on('pageerror',e=>erros.push(e.message));p.setDefaultTimeout(20000);
     const abrir=async q=>{await q.goto(`http://localhost:${s.address().port}/#dados`);await q.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
     await abrir(p);
-    const repor=async(f,q=p)=>{const p=q;await p.evaluate(()=>{document.getElementById('msgCopia').textContent=''});await p.setInputFiles('#copia',f);await p.click('.pergunta button:not(.sec)');
+    const repor=async(f,q=p)=>{const p=q;await p.evaluate(()=>{document.getElementById('msgCopia').textContent=''});await p.setInputFiles('#copia',f);await p.waitForSelector('.pergunta');
+      // da primeira vez a app pergunta em que carreira fica; a resposta que propõe é a que está aberta
+      if(/Onde fica/.test(await p.innerText('.pergunta'))){await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>/Junta-se/.test(document.querySelector('.pergunta')?.innerText))}
+      await p.click('.pergunta button:not(.sec)');
       await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent))};
     const tudo=()=>p.evaluate(async()=>Object.fromEntries(await Promise.all(['registos','fotos','notas','historia','prints'].map(async l=>[l,await todos(l)]))));
+    // a identificação da carreira, que a primeira importação acrescenta às definições, confere-se à parte
+    const semLigacao=l=>l.map(x=>{if(x.id!=='definicoes')return x;const{carreira,...y}=x;return y}).filter(x=>x.id!=='definicoes'||Object.keys(x).length>3);
     const semAtributos=l=>l.map(r=>[r.id,r.data]).sort().join();
     await repor(copia);const antes=await tudo();
     await repor(importar);const depois=await tudo();
+    assert.deepEqual(depois.historia.find(x=>x.id==='definicoes').carreira.ids,[JSON.parse(fs.readFileSync(importar)).carreira.id]);
     for(const l of['fotos','notas'])assert.deepEqual(depois[l],antes[l],l+' mudou');
     // um print do utilizador fica como está: o Sync só enche o que lhe falta
     const cheio=v=>v!=null&&(typeof v!=='object'||Object.keys(v).length>0),oPrint=new Map(depois.prints.map(x=>[x.id+'|'+x.data,x]));
@@ -35,9 +41,9 @@ function inventar(){
     const trazPrints=JSON.parse(fs.readFileSync(importar)).prints;assert.ok(trazPrints.length);
     assert.equal(depois.prints.length,new Set([...antes.prints,...trazPrints].map(x=>x.id+'|'+x.data)).size,'prints a mais');
     for(const x of trazPrints)assert.ok(oPrint.get(x.id+'|'+x.data).carreira.length>=1,'sem historial');
-    const trazHistoria=JSON.parse(fs.readFileSync(importar)).historia,naHistoria=new Map(depois.historia.map(x=>[x.id,x]));
+    const trazHistoria=JSON.parse(fs.readFileSync(importar)).historia,naHistoria=new Map(semLigacao(depois.historia).map(x=>[x.id,x]));
     for(const x of antes.historia)assert.deepEqual(naHistoria.get(x.id),x,x.id+' mudou');
-    assert.equal(depois.historia.length,new Set([...antes.historia,...trazHistoria].map(x=>x.id)).size,'história a mais');assert.ok(trazHistoria.length);
+    assert.equal(semLigacao(depois.historia).length,new Set([...antes.historia,...trazHistoria].map(x=>x.id)).size,'história a mais');assert.ok(trazHistoria.length);
     const novos=JSON.parse(fs.readFileSync(importar)).registos,chave=r=>r.id+'|'+r.data,em=new Map(depois.registos.map(r=>[chave(r),r]));
     // nada do que havia desaparece, e só mudam os campos que o Sync traz
     const trouxe=new Map(novos.map(r=>[chave(r),r.campos]));
@@ -54,12 +60,12 @@ function inventar(){
     await vazia.evaluate(()=>{location.hash='#plantel'});await vazia.waitForSelector('.cartao');assert.equal(await vazia.evaluate(()=>jogadores.size),novos.length);
     const comHistorial=trazPrints.find(x=>x.stats.length&&x.carreira.length);await vazia.evaluate(id=>{location.hash='#j/'+id},comHistorial.id);
     assert.equal(await vazia.evaluate(id=>prints.get(id).carreira.length,comHistorial.id),comHistorial.carreira.length);
-    // save de outra carreira numa app com dados: a app avisa antes de gravar
+    // save de outra carreira numa app com dados: a app nem propõe juntar
     const outro=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'fmhub-outro-')),'outro.json'),o=JSON.parse(fs.readFileSync(importar));
-    for(const r of o.registos)r.campos['Data Nasc.']='1/1/1999 (31 anos)';fs.writeFileSync(outro,JSON.stringify(o));
+    o.carreira.id='outra';for(const r of o.registos)r.campos['Data Nasc.']='1/1/1999 (31 anos)';fs.writeFileSync(outro,JSON.stringify(o));
     await p.evaluate(()=>{location.hash='#dados'});await p.setInputFiles('#copia',outro);await p.waitForSelector('.pergunta button:not(.sec)');
-    assert.match(await p.locator('.pergunta').innerText(),/outra data de nascimento[^]*outro save/);await p.click('.pergunta button.sec');
+    assert.match(await p.locator('.pergunta').innerText(),/save é de outra carreira[^]*outra data de nascimento/);assert.equal(await p.locator('.pergunta input[type=radio]').count(),1);await p.click('.pergunta button.sec');
     assert.deepEqual(emCopia(await tudo()),emCopia(depois),'cancelar mudou alguma coisa');assert.deepEqual(erros,[]);
-    console.log(`Certo: ${novos.length} registos importados, ${antes.registos.length} antes, ${depois.registos.length} depois; ${antes.fotos.length} fotografias, ${antes.notas.length} notas, ${antes.prints.length} prints (agora ${depois.prints.length}) e ${antes.historia.length} registos do clube iguais, com mais ${depois.historia.length-antes.historia.length}; repetir não muda nada; numa app vazia ficam os ${novos.length}; outra carreira dá aviso.`);
+    console.log(`Certo: ${novos.length} registos importados, ${antes.registos.length} antes, ${depois.registos.length} depois; ${antes.fotos.length} fotografias, ${antes.notas.length} notas, ${antes.prints.length} prints (agora ${depois.prints.length}) e ${antes.historia.length} registos do clube iguais, com mais ${semLigacao(depois.historia).length-antes.historia.length}; repetir não muda nada; numa app vazia ficam os ${novos.length}; outra carreira não se junta.`);
   }finally{await b.close();s.close()}
 })().catch(e=>{console.error('FALHA',e.message);process.exitCode=1});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p2gkt2naxtF+lQjubY7tXR5kMs3oTK8x3lvuWuJmzXk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-icheoMe9YH8WMN55yeBi996WWFbmU3tjlWGMdZwm1FU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -208,7 +208,7 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 #vInicio .lema{color:var(--suave);text-align:center;margin:-8px 0 0}
 #vInicio .nome{font-size:30px;font-weight:800;letter-spacing:.085em}
 .save{display:flex;align-items:center;gap:14px;width:100%;margin-top:18px;padding:12px 14px;border-radius:var(--r-painel);background:var(--painel);border:1px solid var(--linha);color:inherit;text-decoration:none}
-.save[hidden]{display:none}#comecar{width:100%}.comecar{display:grid;gap:10px;margin-top:18px;text-align:left}.caminho{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0;padding:12px 16px;text-align:left}.caminho strong{font-size:16px;font-weight:650}.caminho small{color:inherit;opacity:.85;text-align:left;font-weight:450}.comecar .passos{margin-top:8px}.comecar .passos li{font-size:14px;line-height:1.5;padding-bottom:10px}.comecar .passos li:last-child::before{top:-2px}
+.save[hidden]{display:none}:is(#comecar,#outras){width:100%}#outras .save{margin-top:10px;font:inherit;text-align:left}#outras strong{font-size:15px}.comecar{display:grid;gap:10px;margin-top:18px;text-align:left}.caminho{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0;padding:12px 16px;text-align:left}.caminho strong{font-size:16px;font-weight:650}.caminho small{color:inherit;opacity:.85;text-align:left;font-weight:450}.comecar .passos{margin-top:8px}.comecar .passos li{font-size:14px;line-height:1.5;padding-bottom:10px}.comecar .passos li:last-child::before{top:-2px}
 .topo-hoje{display:flex;align-items:center;gap:12px;padding:10px 14px}.topo-hoje .retrato{width:46px;height:46px;margin:0;flex:none;font-size:15px}.topo-hoje>div{flex:1;min-width:0}.topo-hoje strong{display:block;font-size:16px;overflow-wrap:anywhere}.topo-hoje small{text-align:left}
 #vHoje .botao{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--linha);color:var(--teal);font-size:14px;font-weight:600;text-decoration:none}#vHoje section:not(.topo-hoje) .botao{margin-top:10px}
 .mudou+.mudou{margin-top:14px}.mudou .entre{align-items:baseline}.mudou .sub{margin:0}.mudou b{white-space:nowrap}.mais-h summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}
@@ -400,7 +400,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .mostra{width:min(400px,calc(100vw - 24px));box-sizing:border-box;max-height:94dvh;padding:16px}.mostra .colecao{max-width:300px;margin:0 auto 10px}.mostra[open] .colecao{animation:surge .28s ease-out}@keyframes surge{from{transform:scale(.93);opacity:0}}
 .partilha{max-width:300px;margin:0 auto 6px;text-align:center}.partilhar{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin:0}.partilhar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.partilha small{display:block;overflow-wrap:anywhere}.partilha small:not(:empty){margin-top:6px}.fora-ecra{position:fixed;left:-9999px;top:0;width:300px}
 .previa{margin:0 0 14px}.previa .aviso-data{margin:0 0 10px;white-space:pre-line}.previa summary{min-height:40px;display:flex;align-items:center;font-size:14px}.previa li{padding:6px 0;font-size:14px}.previa summary::after,.ajuda-importar summary::after{content:"›";margin-left:auto;font-size:18px;color:var(--teal);transition:transform .15s}:is(.previa,.ajuda-importar) details[open]>summary::after,.ajuda-importar[open]>summary::after{transform:rotate(90deg)}:is(.previa,.ajuda-importar) summary::before{content:none}.pergunta:has(.previa) .accoes{position:sticky;bottom:-18px;margin:0 -18px -18px;padding:12px 18px 18px;background:var(--painel)}.ajuda-importar{margin-top:12px}.ajuda-importar summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--teal)}.ajuda-importar li{font-size:14px;line-height:1.45}
-.aviso-data{display:block;color:var(--atencao);text-align:left}.importacao{align-items:center}.importacao>div{min-width:0}.importacao>div>small{display:block;text-align:left}.importacao .sec{flex:none}label.marca-opcao{display:flex;gap:10px;align-items:center;margin:0 0 14px;line-height:1.4}.marca-opcao input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--teal)}.tres-accoes{flex-direction:column}.tres-accoes .apaga{color:var(--negativo)}
+.aviso-data{display:block;color:var(--atencao);text-align:left}.importacao{align-items:center}.importacao>div{min-width:0}.importacao>div>small{display:block;text-align:left}.importacao .sec{flex:none}label.marca-opcao{display:flex;gap:10px;align-items:center;margin:0 0 14px;line-height:1.4}.marca-opcao input:is([type=checkbox],[type=radio]){flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--teal)}.tres-accoes{flex-direction:column}.tres-accoes .apaga{color:var(--negativo)}
 /* Ficha para partilhar: 360 px de largura, pintada a 1080 */
 .ficha-img{position:relative;width:360px;display:flex;flex-direction:column;gap:14px;padding:20px 20px 14px;overflow-wrap:anywhere;background:var(--fundo) linear-gradient(160deg,#26405a,#192436 45%,#141d2b);color:var(--texto);line-height:1.35}
 .fora-ecra:has(.ficha-img){width:360px}
@@ -444,7 +444,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <body>
 <div id="vInicio">
 <button type="button" class="icone idioma" aria-label="Idioma: português" data-dica="Por agora, só em português."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button>
-<div class="meio"><img class="logo" src="icone-192.png" alt=""><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#hoje"><strong>Entrar</strong></a></div>
+<div class="meio"><img class="logo" src="icone-192.png" alt=""><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#hoje"><strong>Entrar</strong></a><div id="outras"></div></div>
 <small id="versaoInicio"></small>
 </div>
 <header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="atalhos"><a href="#alertas" id="navAlertas" aria-label="Alertas" title="Alertas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500L22 20.500H2zM12 10v5M12 17.800h.01"/></svg><b hidden></b></a><a href="#dados" id="navDados" aria-label="Dados" title="Dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg></a></div></header>
@@ -513,6 +513,8 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <div id="vDados" hidden>
 <section id="estadoDados"></section>
 
+<section id="carreiras" hidden><h2>Carreiras</h2><ul id="listaCarreiras"></ul><button type="button" class="sec" id="carreiraNova">Carreira nova</button><p id="msgCarreiras" class="resultado" role="status"></p></section>
+
 <section>
 <h2>Importar exportação do FM24</h2>
 <ol class="passos">
@@ -533,7 +535,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section>
 <h2>Cópia de segurança e prints</h2>
 <div id="estadoCopia"></div>
-<button id="exportar">Guardar cópia (JSON)</button>
+<button id="exportar">Guardar cópia (JSON)</button><small id="soDesta"></small>
 <label for="copia" class="repor"><strong>Repor uma cópia ou importar prints</strong>Junta aos dados actuais, não apaga nada.</label>
 <input id="copia" type="file" accept=".json,application/json">
 <p id="msgCopia" class="resultado" role="status"></p>
@@ -542,7 +544,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.124</small>
+<small class="versao">FM HUB, versão 0.125</small>
 </div>
 
 <script>
@@ -553,10 +555,15 @@ const noInicio=()=>['','#','#inicio'].includes(location.hash);
 document.body.classList.toggle('inicio',noInicio()); // antes de ler os dados, para não se ver o plantel a piscar
 $('versaoInicio').textContent='Versão '+/versão ([\d.]+)/.exec($('vDados').textContent)[1];
 let db;
+/* Cada carreira tem a sua base de dados: nada se mistura, e a primeira fica onde sempre esteve.
+   A lista (nome, data e identificação de cada uma) vive neste aparelho e refaz-se a partir das bases, se se perder. */
+const basePrincipal='fmclubhub',carreiras={aberta:basePrincipal,lista:{}};
+try{const c=JSON.parse(localStorage.getItem('fmhub.carreiras'));if(c?.lista&&typeof c.aberta==='string')Object.assign(carreiras,{aberta:c.aberta,lista:c.lista})}catch{}
+const escreverCarreiras=()=>{try{localStorage.setItem('fmhub.carreiras',JSON.stringify(carreiras))}catch{}};
 const pedido=r=>new Promise((ok,erro)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)});
 const feito=t=>new Promise((ok,erro)=>{t.oncomplete=ok;t.onabort=t.onerror=()=>erro(t.error)});
-function abrir(){
-  const r=indexedDB.open('fmclubhub',5);
+function abrir(base=carreiras.aberta){
+  const r=indexedDB.open(base,5);
   r.onupgradeneeded=e=>{
     if(e.oldVersion<1)r.result.createObjectStore('registos',{keyPath:['id','data']});
     if(e.oldVersion<2)r.result.createObjectStore('fotos',{keyPath:'id'});
@@ -636,6 +643,8 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
       for(const x of itens)l.get(nome==='prints'?[x.id,x.data]:x.id).onsuccess=e=>{
         const a=e.target.result;
         if(nome==='prints'&&a)l.put((x.quando||0)>=(a.quando||0)?juntarPrint(a,x):juntarPrint(x,a));
+        // a identificação da carreira nunca se perde, venha a cópia de onde vier
+        else if(x.id==='definicoes'){const[y,z]=(x.quando||0)>=(a?.quando||0)?[x,a]:[a,x],c=juntarCarreira(z?.carreira,y.carreira);l.put(c?{...y,carreira:c}:y)}
         else if(!a||(x.quando||0)>=(a.quando||0))l.put(x);
       };
     }
@@ -658,7 +667,94 @@ function avisoSave(registos){
   const ids=new Map(registos.map(r=>[r.id,r])),c=outroClube(registos),nasc=x=>(x?.campos['Data Nasc.']||'').split(' ')[0];
   const comuns=[...ids.values()].filter(r=>jogadores.has(r.id)),trocados=comuns.filter(r=>nasc(r)&&nasc(jogadores.get(r.id))&&nasc(r)!==nasc(jogadores.get(r.id))).length;
   const porque=c?`A maioria destes jogadores é do ${c}, e o teu clube é o ${clubeBase}.`:trocados?`${trocados===1?'1 jogador tem':trocados+' jogadores têm'} o mesmo ID mas outra data de nascimento.`:ids.size>=5&&!comuns.length?'Nenhum destes jogadores está no teu plantel.':'';
-  return porque&&porque+' Se for de outro save, cancela: a app ainda só guarda um, e os dados misturavam-se.';
+  return porque;
+}
+
+/* ---------- Carreiras ---------- */
+// ids: a identificação que o Sync lê do save. Uma exportação do FM não a traz.
+const juntarCarreira=(a,b)=>a||b?{...a,...b,ids:[...new Set([...a?.ids||[],...b?.ids||[]])]}:null;
+const idsDaqui=()=>defs.carreira?.ids||[],idsDe=c=>[...new Set([c.carreira?.id,...(c.historia||[]).find(x=>x.id==='definicoes')?.carreira?.ids||[]].filter(Boolean))];
+const comuns=(a,b)=>a.some(x=>b.includes(x));
+const nomeCarreira=base=>{const c=carreiras.lista[base];return c?.nome||c?.clube||(c?.data?'Carreira sem clube':'Carreira sem dados')};
+const descreverCarreira=base=>[nomeCarreira(base),carreiras.lista[base]?.data&&dataPt(carreiras.lista[base].data)].filter(Boolean).join(', ');
+const outrasCarreiras=()=>Object.keys(carreiras.lista).filter(b=>b!==carreiras.aberta).sort((a,b)=>nomeCarreira(a).localeCompare(nomeCarreira(b),'pt'));
+function anotarCarreira(){
+  carreiras.lista[carreiras.aberta]={nome:defs.carreira?.nome||'',clube:clubeBase,data:ultimaData||'',ids:idsDaqui()};
+  // enquanto se escolhe onde fica um ficheiro, a carreira aberta ao arrancar continua a ser a de antes
+  if(!carreiras.aExperimentar)escreverCarreiras();
+}
+// Se a lista se perdeu, as bases continuam cá: lê de cada uma o nome, a data e a identificação
+async function acharCarreiras(){
+  const nomes=(await indexedDB.databases?.().catch(()=>null))?.map(x=>x.name);if(!nomes)return;
+  for(const base of Object.keys(carreiras.lista))if(base!==carreiras.aberta&&!nomes.includes(base))delete carreiras.lista[base];
+  for(const base of nomes.filter(n=>n===basePrincipal||n?.startsWith(basePrincipal+'-')))if(!carreiras.lista[base]){
+    const b=await abrir(base).catch(()=>null);if(!b)continue;
+    const t=b.transaction(['registos','historia']),[rs,h]=await Promise.all([t.objectStore('registos').getAll(),t.objectStore('historia').getAll()].map(pedido)),d=h.find(x=>x.id==='definicoes');b.close();
+    if(!rs.length&&!h.length){if(base!==carreiras.aberta)await pedido(indexedDB.deleteDatabase(base)).catch(()=>{});continue}
+    const clubes={},data=rs.map(x=>x.data).sort().at(-1)||'';
+    for(const x of rs)if(x.data===data&&x.campos.Clube&&x.campos.Clube!=='VIZ')clubes[x.campos.Clube]=(clubes[x.campos.Clube]||0)+1;
+    carreiras.lista[base]={nome:d?.carreira?.nome||'',clube:Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'',data,ids:d?.carreira?.ids||[]};
+  }
+  if(!carreiras.lista[carreiras.aberta]&&carreiras.aberta!==basePrincipal&&!nomes.includes(carreiras.aberta))carreiras.aberta=Object.keys(carreiras.lista)[0]||basePrincipal;
+}
+const ligarBase=async base=>{const nova=await abrir(base);db?.close();db=nova;carreiras.aberta=base;db.onversionchange=()=>db.close()};
+const baseNova=()=>basePrincipal+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// Recarregar é a forma segura de mudar: nenhum ecrã fica com escolhas da outra carreira
+function mudarCarreira(base,recado,onde='#hoje'){
+  carreiras.aberta=base;delete carreiras.aExperimentar;escreverCarreiras();
+  try{if(recado)sessionStorage.setItem('fmhub.recado',JSON.stringify(recado))}catch{}
+  history.replaceState(null,'',onde);location.reload();
+}
+async function carreiraNova(){
+  if(!await perguntar('Abrir uma carreira nova, sem dados?\nA que tens aberta fica guardada e podes voltar a ela quando quiseres.','Criar carreira'))return;
+  const base=baseNova();carreiras.lista[base]={nome:'',clube:'',data:'',ids:[]};mudarCarreira(base,null,'#dados');
+}
+async function apagarBase(base){
+  if(base===carreiras.aberta)db.close();
+  await new Promise((ok,erro)=>{const r=indexedDB.deleteDatabase(base);r.onsuccess=ok;r.onerror=()=>erro(r.error);r.onblocked=()=>erro(Error('blocked'))});
+  delete carreiras.lista[base];try{localStorage.removeItem(chaveCopia(base))}catch{}
+}
+function editarCarreira(){
+  const nome=el('input',{value:defs.carreira?.nome||'',maxLength:40,placeholder:clubeBase||'Nome'}),d=el('dialog',{className:'pergunta',ariaLabel:'Editar carreira'}),erro=el('small',{className:'mau',role:'alert'});
+  const botao=(t,classe,f)=>el('button',{type:'button',className:classe,textContent:t,onclick:f});
+  const guardar=async()=>{try{await guardarDefs({carreira:{ids:idsDaqui(),nome:nome.value.trim()}});d.close()}catch{erro.textContent='Não consegui guardar.'}};
+  const apagar=async()=>{
+    d.close();if(!await perguntar(`Apagar a carreira ${descreverCarreira(carreiras.aberta)}?\nSaem deste aparelho os jogadores, fotografias, notas e prints dela. As outras carreiras ficam como estão. Para voltar atrás é preciso uma cópia de segurança.`,'Apagar carreira'))return;
+    try{await apagarBase(carreiras.aberta);mudarCarreira(Object.keys(carreiras.lista)[0]||basePrincipal,null,'#dados')}
+    catch{await ligarBase(carreiras.aberta);await mostrar();$('msgCarreiras').className='resultado mau';$('msgCarreiras').textContent='Não consegui apagar. Fecha as outras janelas da app e tenta outra vez.'}
+  };
+  d.append(el('label',{},'Nome da carreira',nome),erro,el('div',{className:'accoes tres-accoes'},botao('Guardar','',guardar),botao('Apagar carreira','sec apaga',apagar),botao('Cancelar','sec',()=>d.close())));
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+}
+function mostrarCarreiras(){
+  const linhaDe=(base,b)=>el('li',{className:'importacao'},el('div',{},nomeCarreira(base),el('small',{textContent:[carreiras.lista[base]?.data&&diaCurto(carreiras.lista[base].data),base===carreiras.aberta&&'aberta'].filter(Boolean).join(' · ')})),b);
+  const outras=outrasCarreiras(),n=nomeCarreira(carreiras.aberta);$('carreiras').hidden=nadaGuardado()&&!outras.length;
+  $('listaCarreiras').replaceChildren(linhaDe(carreiras.aberta,el('button',{type:'button',className:'sec',textContent:'Editar',ariaLabel:'Editar a carreira '+n,onclick:editarCarreira})),
+    ...outras.map(b=>linhaDe(b,el('button',{type:'button',className:'sec',textContent:'Abrir',ariaLabel:'Abrir a carreira '+nomeCarreira(b),onclick:()=>mudarCarreira(b)}))));
+  $('soDesta').textContent=outras.length?`Só com a carreira aberta (${n}). As outras guardam-se à parte.`:'';
+}
+/* Em que carreira fica um ficheiro. null: cancelado. Se for noutra, abre-a para tudo o resto (comparações, avisos, gravação) já ser com ela;
+   só depois de gravar é que passa a ser a carreira do arranque. */
+async function escolherCarreira(ids,registos){
+  const antes=carreiras.aberta,aqui=idsDaqui(),ficar={mudou:false,desistir:async()=>{},acabar:async()=>{}};
+  if(comuns(ids,aqui))return ficar;
+  const experimentar=async base=>{
+    const nova=!base;base||=baseNova();
+    carreiras.aExperimentar=true;await ligarBase(base);await mostrar();
+    return{mudou:true,desistir:async()=>{await ligarBase(antes);if(nova)await apagarBase(base);await mostrar();delete carreiras.aExperimentar},acabar:recado=>{anotarCarreira();mudarCarreira(base,recado,'#dados')}};
+  };
+  const dona=outrasCarreiras().find(b=>comuns(ids,carreiras.lista[b].ids||[]));
+  if(dona)return await perguntar(`Este ficheiro é da carreira ${descreverCarreira(dona)}.\nAbro essa carreira e junto-o lá. A que está aberta não muda.`,'Abrir e continuar')?experimentar(dona):null;
+  if(nadaGuardado())return ficar;
+  const porque=avisoSave(registos),outroSave=ids.length>0&&aqui.length>0;
+  if(!porque&&!outroSave&&!ids.length)return ficar;
+  // o save diz que é outra e os jogadores também: juntar aqui nem se propõe
+  const l=[...porque&&outroSave?[]:[[antes,'Juntar à carreira aberta: '+descreverCarreira(antes)]],['','Guardar numa carreira nova'],...ids.length?[]:outrasCarreiras().map(b=>[b,'Juntar a '+descreverCarreira(b)])];
+  let escolha=porque||outroSave?'':antes;
+  const opcoes=el('div',{role:'radiogroup',ariaLabel:'Onde fica'},...l.map(([v,t])=>el('label',{className:'marca-opcao'},el('input',{type:'radio',name:'destino',checked:v===escolha,onchange:()=>{escolha=v}}),el('span',{textContent:t}))));
+  const texto=[outroSave?'O FM diz que este save é de outra carreira.':'',porque].filter(Boolean).join(' ');
+  if(!await perguntar(texto?'Isto parece ser de outra carreira. Onde fica?':'É a primeira vez que juntas aqui um ficheiro deste save. Onde fica?','Continuar',el('div',{},...[texto&&el('p',{className:'aviso-data',textContent:texto}),opcoes].filter(Boolean))))return null;
+  return escolha===antes?ficar:experimentar(escolha);
 }
 // Colunas que faltam num grupo que veio só em parte. Conta as que a app já tinha; sem dados, todas as do grupo.
 function colunasEmFalta(colunas,antigos){
@@ -669,10 +765,10 @@ function colunasEmFalta(colunas,antigos){
   });
 }
 // Compara o plantel de agora com o que fica depois de importar
-function previaImportacao(registos,antigos){
+function previaImportacao(registos,antigos,junta=(a,r)=>({id:r.id,data:r.data,campos:juntarCampos(a?.campos||{},r.campos)})){
   const chave=r=>r.id+'|'+r.data,depois_=new Map(antigos.map(r=>[chave(r),r]));let igual=true;
   for(const r of registos){
-    const a=depois_.get(chave(r)),campos=juntarCampos(a?.campos||{},r.campos);
+    const a=depois_.get(chave(r)),{campos}=junta(a,r);
     if(!a||Object.keys(campos).some(k=>campos[k]!==a.campos[k]))igual=false;
     depois_.set(chave(r),{id:r.id,data:r.data,campos});
   }
@@ -779,7 +875,12 @@ function juntarPrint(a,b){
   for(const[k,quando,extra]of[['funcoes','dataFuncoes'],['stats','dataStats','total'],['carreira','dataCarreira','carreiraTotal']]){
     const de=b[k]?.length?b:a;
     r[k]=de[k]||[];
-    if(r[k].length){r[quando]=de[quando]||de.data;if(extra)r[extra]=de[extra]}
+    if(r[k].length){r[quando]=de[quando]||de.data;if(extra){if(de[extra]!=null)r[extra]=de[extra];else delete r[extra]}}
+  }
+  // O historial mais recente pode começar mais tarde (o Sync só tem o que se passou desde o início da carreira): as épocas anteriores vêm do outro
+  if(a.data&&a.data!==b.data&&b.carreira?.length&&a.carreira?.length){
+    const primeiro=Math.min(...b.carreira.map(x=>parseInt(x.ano)));
+    r.carreira=[...b.carreira,...a.carreira.filter(x=>parseInt(x.ano)<primeiro)];
   }
   return r;
 }
@@ -883,16 +984,16 @@ async function mostrar(){
   for(const j of jogadores.values())if(j.campos.Clube&&j.campos.Clube!=='VIZ')clubes[j.campos.Clube]=(clubes[j.campos.Clube]||0)+1;
   clubeBase=Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'';
   indices.clear();maxValor=Math.max(0,...plantelAtual().map(j=>valorNum(j.campos['Valor Estimado'])||0));
-  contarAlertas();inicio();
+  anotarCarreira();mostrarCarreiras();contarAlertas();inicio();
   mostrarLembrete(registos.length+ht.length+pr.length);
   const caixa=(t,v)=>el('div',{className:'kpi'},el('small',{textContent:t}),el('b',{textContent:v}));
   $('estadoDados').replaceChildren(el('h2',{textContent:'Guardado neste aparelho'}),datas.length||prints.size||ht.length?el('div',{className:'kpis'},
-    caixa('Jogadores',milhar(jogadores.size)),caixa('Última importação',datas.length?diaCurto(datas[0]):'—'),caixa('Fotografias',milhar([...fotos.keys()].filter(k=>k!==idEmblema).length)),caixa('Jogadores com print',milhar(prints.size)))
+    caixa('Jogadores',milhar(jogadores.size)),caixa('Última importação',datas.length?diaCurto(datas[0]):'—'),caixa('Fotografias',milhar([...fotos.keys()].filter(k=>k!==idEmblema).length)),caixa('Com dados do perfil',milhar(prints.size)))
     :vazio('Ainda não há dados. Importa uma exportação do FM ou repõe uma cópia de segurança.'));
   // de quando é cada tipo de dados, em todo o plantel
   const ultimaCom=t=>{const d=registos.filter(t).map(r=>r.data).sort().at(-1);return d&&[diaCurto(d),registos.filter(r=>r.data===d&&t(r)).length]};
   const tipos=[['Valores e contratos',ultimaCom(r=>r.campos['Valor Estimado']||r.campos.Expira)],['Atributos',ultimaCom(temAtrib)],['Estatísticas',ultimaCom(r=>r.campos.Jogos!==undefined)],
-    ['Prints',pr.length&&[diaCurto(pr.map(x=>x.data).sort().at(-1)),prints.size]],['Finanças',contas.length&&[diaCurto(contas.at(-1).data)]]].filter(x=>x[1]);
+    ['Perfis',pr.length&&[diaCurto(pr.map(x=>x.data).sort().at(-1)),prints.size]],['Finanças',contas.length&&[diaCurto(contas.at(-1).data)]]].filter(x=>x[1]);
   if(tipos.length)$('estadoDados').append(el('div',{className:'sub',textContent:'De quando são os dados'}),el('ul',{},...tipos.map(([t,[d,n]])=>linha(t,d+(n?` · ${nJogadores(n)}`:'')))));
   mostrarAparelho();
   $('msgHistorico').textContent='';
@@ -1408,7 +1509,7 @@ function funcoesPrint(pr){
   if(!pr?.funcoes.length)return null;
   return el('section',{},el('h2',{textContent:'Funções'}),
     listaValores(pr.funcoes.map(([nome,n])=>[nome,estrelas(n)||'-',n]),['','Estrelas']),
-    el('small',{textContent:'Do print de '+dataPt(pr.dataFuncoes)+' (só as funções visíveis).'}));
+    el('small',{textContent:'Dados de '+dataPt(pr.dataFuncoes)+' (só as funções visíveis).'}));
 }
 
 function estatisticas(pr){
@@ -1483,7 +1584,7 @@ function carreira(j,pr){
       el('tr',{},...['Ano','Equipa','J','G','A','MC','Nota'].map(x=>el('th',{textContent:x}))),
       [...t.map((x,i)=>fila(x.ano,x.equipa,x.info,x,i?'':'actual')),
       pr.carreiraTotal&&fixa(fila('Total','',pr.carreiraTotal.info,pr.carreiraTotal),'fim')].filter(Boolean)))),
-    t.length&&el('small',{textContent:'Do print de '+dataPt(pr.dataCarreira)+'. O valor junto à equipa é o da transferência.'}));
+    t.length&&el('small',{textContent:'Dados de '+dataPt(pr.dataCarreira)+'. O valor junto à equipa é o da transferência.'}));
 }
 
 const euros=n=>n==null?'-':Math.round(n).toLocaleString('pt-PT',{useGrouping:'always'})+' €';
@@ -3216,8 +3317,9 @@ function comecar(){
 function inicio(){
   const vazia=nadaGuardado(),s=$('save');document.body.classList.toggle('vazia',vazia);
   $('semNada').hidden=!vazia;$('semNada').replaceChildren(...vazia?[el('h2',{painel:'Começar',textContent:'Ainda não há dados'}),vazio('Traz o teu clube para a app. Fica tudo neste aparelho.'),comecar()]:[]);
+  $('outras').replaceChildren(...outrasCarreiras().map(b=>el('button',{type:'button',className:'save',onclick:()=>mudarCarreira(b)},retrato({id:'',campos:{Jogador:nomeCarreira(b)}}),el('div',{},el('strong',{textContent:nomeCarreira(b)}),el('small',{textContent:carreiras.lista[b].data?dataPt(carreiras.lista[b].data):'Sem dados'})))));
   $('comecar').replaceChildren(...jogadores.size?[]:[comecar()]);s.hidden=!jogadores.size;
-  if(jogadores.size)s.replaceChildren(emblema(),el('div',{},el('strong',{textContent:'Continuar'}),el('small',{textContent:[clubeBase,dataPt(ultimaData)].filter(Boolean).join(' · ')})));
+  if(jogadores.size)s.replaceChildren(emblema(),el('div',{},el('strong',{textContent:'Continuar'}),el('small',{textContent:[defs.carreira?.nome||clubeBase,dataPt(ultimaData)].filter(Boolean).join(' · ')})));
 }
 // Tocar no emblema escolhe a imagem
 function trocaEmblema(){
@@ -3484,6 +3586,7 @@ $('ficheiro').onchange=()=>{
   $('porFicheiro').replaceChildren(...fs.length>1?fs.map(f=>el('label',{},f.name,el('input',{type:'date',value:$('data').value}))):[]);
 };
 $('data').onchange=()=>{for(const i of $('porFicheiro').querySelectorAll('input'))i.value=$('data').value};
+$('carreiraNova').onclick=carreiraNova;
 $('importar').onclick=async()=>{
   const fs=[...$('ficheiro').files],msg=$('msg'),botao=$('importar');
   const datas=[...$('porFicheiro').querySelectorAll('input')].map(i=>i.value);
@@ -3492,7 +3595,7 @@ $('importar').onclick=async()=>{
   if(!db)return msg.textContent='Este navegador não deixa guardar dados.';
   if(!fs.length)return msg.textContent='Escolhe pelo menos um ficheiro HTML.';
   if(fs.some((f,i)=>!dataDe(i)))return msg.textContent='Indica a data no jogo'+(fs.length>1?' de cada ficheiro.':'.');
-  botao.disabled=true;
+  botao.disabled=true;let onde;
   try{
     // lê tudo antes de gravar: se um ficheiro falhar, não se grava nenhum
     const lidos=[];
@@ -3503,17 +3606,19 @@ $('importar').onclick=async()=>{
         lidos.push({...l,data:dataDe(i),nome:f.name});
       }catch(e){throw new Error((fs.length>1?f.name+': ':'')+e.message+(fs.length>1?' Não importei nenhum ficheiro.':''))}
     }
+    const registos=lidos.flatMap(l=>[...l.jogadores].map(([id,campos])=>({id,data:l.data,campos})));
+    onde=await escolherCarreira([],registos);if(!onde){msg.textContent='Importação cancelada.';return}
     const antigos=await todos('registos'),conhecidos=new Set(antigos.map(r=>r.id));
     const ids=new Set(lidos.flatMap(l=>[...l.jogadores.keys()])),novos=[...ids].filter(id=>!conhecidos.has(id)).length;
     const datasNovas=[...new Set(lidos.map(l=>l.data))].sort(),jaHa=datasNovas.filter(d=>antigos.some(r=>r.data===d));
     const outrasDatas=[...new Set(antigos.map(r=>r.data))],estranhas=lidos.map(l=>[l,estranheza(l.data,[...l.jogadores].map(([id,campos])=>({id,campos})),outrasDatas.filter(d=>d!==l.data))]).filter(x=>x[1])
       .map(([l,t])=>`Confirma a data${fs.length>1?' de '+l.nome:''}. ${t}`).join('\n');
-    const registos=lidos.flatMap(l=>[...l.jogadores].map(([id,campos])=>({id,data:l.data,campos}))),save=avisoSave(registos),ultimaAntes=outrasDatas.sort().at(-1);
-    const avisos=[save,estranhas,...colunasEmFalta(new Set(lidos.flatMap(l=>[...l.colunas])),antigos)].filter(Boolean);
+    const ultimaAntes=outrasDatas.sort().at(-1);
+    const avisos=[estranhas,...colunasEmFalta(new Set(lidos.flatMap(l=>[...l.colunas])),antigos)].filter(Boolean);
     if(!await perguntar(lidos.map(l=>`${fs.length>1?l.nome+': ':'Importar '}${nJogadores(l.jogadores.size)}, ${dataPt(l.data)}`).join('\n')
       +(jaHa.length?`\nJá há dados em ${jaHa.map(dataPt).join(', ')}: os valores serão actualizados.`:'')
-      +(ultimaAntes&&datasNovas.at(-1)<ultimaAntes?`\nÉ anterior à última importação (${dataPt(ultimaAntes)}): entra no histórico e só completa o que falta no plantel.`:''),save||estranhas?'Importar mesmo assim':'Importar',vistaPrevia(previaImportacao(registos,antigos),avisos))){
-      msg.textContent='Importação cancelada.';return;
+      +(ultimaAntes&&datasNovas.at(-1)<ultimaAntes?`\nÉ anterior à última importação (${dataPt(ultimaAntes)}): entra no histórico e só completa o que falta no plantel.`:''),estranhas?'Importar mesmo assim':'Importar',vistaPrevia(previaImportacao(registos,antigos),avisos))){
+      await onde.desistir();msg.textContent='Importação cancelada.';return;
     }
     await gravar(registos);
     await mostrar();
@@ -3527,14 +3632,16 @@ $('importar').onclick=async()=>{
       +(repetidos?` ${repetidos} linhas repetidas foram juntas.`:'')
       +(semId.length?` Atenção: sem ID ficaram de fora ${semId.length}: ${semId.join(', ')}.`:'')
       +(faltam.length?` Atenção: ${faltam.length} jogadores de ${dataPt(antes)} não estão em ${dataPt(d)}: ${faltam.slice(0,6).join(', ')}${faltam.length>6?'…':''}. Se vierem noutro ficheiro, importa-o com a mesma data. Ninguém foi apagado.`:'');
-  }catch(e){msg.textContent=e.message}
+    await onde.acabar({onde:'msg',classe:msg.className,texto:msg.textContent});
+  }catch(e){await onde?.desistir().catch(()=>{});msg.className='resultado mau';msg.textContent=e.message}
   finally{botao.disabled=false}
 };
 
 /* ---------- Cópia de segurança ---------- */
 // O que mudou desde a última cópia confirmada. Fica fora da base de dados e da cópia.
-const lerPorGuardar=()=>{try{return JSON.parse(localStorage.getItem('fmhub.copia'))}catch{return null}};
-function escreverPorGuardar(v){try{localStorage.setItem('fmhub.copia',JSON.stringify(v))}catch{}}
+const chaveCopia=base=>'fmhub.copia'+base.slice(basePrincipal.length);
+const lerPorGuardar=()=>{try{return JSON.parse(localStorage.getItem(chaveCopia(carreiras.aberta)))}catch{return null}};
+function escreverPorGuardar(v){try{localStorage.setItem(chaveCopia(carreiras.aberta),JSON.stringify(v))}catch{}}
 function marcarAlteracoes(l){
   const e=lerPorGuardar()||{feita:null,mudou:[]};
   escreverPorGuardar({...e,mudou:[...new Set([...e.mudou,...l])]});
@@ -3557,8 +3664,8 @@ $('exportar').onclick=async()=>{
     const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
     if(!registos.length&&!historia.length&&!prints.length){msg.className='resultado mau';return msg.textContent='Ainda não há dados para guardar.'}
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'fmclubhub',versao:1,registos,fotos,notas,historia,prints})],{type:'application/json'}));
-    a.download=`fmhub-${new Date().toISOString().slice(0,10)}.json`;
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints})],{type:'application/json'}));
+    a.download=`fmhub-${outrasCarreiras().length?simples(nomeCarreira(carreiras.aberta)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-':''}${new Date().toISOString().slice(0,10)}.json`;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     msg.className='resultado ok';
@@ -3617,7 +3724,8 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='transferencia'?dia(x.data)&&['entrada','saida'].includes(x.sentido)&&[x.nome,x.clube,x.valor].every(texto_)&&(x.idJogador==null||texto_(x.idJogador)):
     x.tipo==='financas'?dia(x.data)&&['saldo','lucroMes','lucroEpoca','lucroUltima','receitaMes','despesaMes','orcTransf','orcSalarial','gastoSalarial','orcObs'].every(k=>x[k]==null||Number.isFinite(x[k]))
       &&[x.receitas,x.despesas].every(l=>l==null||Array.isArray(l)&&l.every(i=>Array.isArray(i)&&texto_(i[0])&&Number.isFinite(i[1]))):
-    x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite)):
+    x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
+      &&(x.carreira==null||objeto(x.carreira)&&Array.isArray(x.carreira.ids)&&x.carreira.ids.every(texto_)&&(x.carreira.nome==null||texto_(x.carreira.nome))):
     x.tipo==='pesquisa'?texto_(x.nome)&&(x.equipas==null||Array.isArray(x.equipas)&&x.equipas.every(texto_))&&(x.apagado||Array.isArray(x.criterios)&&x.criterios.every(k=>objeto(k)&&texto_(k.c)&&['min','max'].includes(k.op)&&Number.isFinite(k.v))):
     x.tipo==='tactica'?texto_(x.nome)&&(x.apagado||Array.isArray(x.onze)&&x.onze.length===11&&x.onze.every(v=>objeto(v)&&Object.hasOwn(lugares,v.pos)&&[v.papel,v.sigla,v.tarefa,v.titular,v.suplente,v.jovem].every(k=>k==null||texto_(k))&&(v.x==null||Number.isFinite(v.x)))):
     x.tipo==='decisao'?texto_(x.texto)&&dia(x.criada)&&[x.prazo,x.feita].every(d=>d==null||d===''||dia(d))&&(x.jogador==null||texto_(x.jogador)):
@@ -3632,6 +3740,7 @@ function lerCopia(texto,escolhas={}){
     &&(p.carreira==null||Array.isArray(p.carreira)&&p.carreira.every(x=>linhaOk(x)&&typeof x.ano==='string'&&typeof x.equipa==='string'))
     &&(p.carreiraTotal==null||linhaOk(p.carreiraTotal))
     &&(p.atributosChave==null||objeto(p.atributosChave)&&typeof p.atributosChave.papel==='string'&&[p.atributosChave.chave,p.atributosChave.desejavel].every(l=>Array.isArray(l)&&l.every(k=>typeof k==='string')));
+  if(c?.carreira!=null&&!(objeto(c.carreira)&&(c.carreira.id==null||texto_(c.carreira.id))))throw new Error();
   if(c?.app!=='fmclubhub'||c.versao!==1||!Array.isArray(c.registos)||!c.registos.every(registoOk)
     ||!Array.isArray(c.fotos)||!c.fotos.every(fotoOk)
     ||(c.notas!==undefined&&(!Array.isArray(c.notas)||!c.notas.every(notaOk)))
@@ -3650,7 +3759,7 @@ function resumoCopia(nome,c){
     datas.length&&`${n(datas.length,'data','datas')}: ${dataPt(datas[0])}${datas.length>1?' a '+dataPt(datas.at(-1)):''}`,
     n(c.fotos.length,'fotografia','fotografias'),c.fotosFora&&`Fotografias num formato que a app não aceita, ficam de fora: ${c.fotosFora}`,n((c.notas||[]).length,'nota','notas'),n(h.length,'registo do clube','registos do clube'),
     n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
-    c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,'','Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
+    c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,'',nadaGuardado()&&outrasCarreiras().length?'Fica numa carreira à parte. As outras não mudam.':'Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
 }
 // Antes de repor: o que na cópia contraria o que está aqui, e as importações que já saíram
 function escolhasCopia(c){
@@ -3662,8 +3771,13 @@ function escolhasCopia(c){
   }
   const opcao=t=>{const i=el('input',{type:'checkbox'});return[i,el('label',{className:'marca-opcao'},i,el('span',{textContent:t}))]};
   const[usar,lUsar]=opcao('Usar antes os valores desta cópia'),[trazer,lTrazer]=opcao(`Trazer também ${datas.map(dataPt).join(', ')}`);
-  const save=avisoSave(c.registos);
-  return{extra:(dif.size||datas.length||save)&&el('div',{},...[save&&el('p',{className:'aviso-data',textContent:save}),dif.size&&el('p',{className:'aviso-data',textContent:`${dif.size===1?'1 jogador tem':dif.size+' jogadores têm'} aqui valores diferentes nas mesmas datas. ${teima?'Ficam os que já estão aqui, a não ser que os da cópia sejam mais recentes.':'Ficam os da cópia, que são mais recentes.'}`}),teima&&lUsar,
+  // o que muda depende da escolha: refaz-se quando ela muda
+  const antigos=[...historias.values()].flat(),muda=el('div'),ver=()=>{
+    const l=trazer.checked?c.registos:c.registos.filter(r=>!saiu(r));
+    muda.replaceChildren(...antigos.length&&l.length?[vistaPrevia(previaImportacao(l,antigos,(a,r)=>usar.checked||!a?{id:r.id,data:r.data,campos:juntarCampos(a?.campos||{},r.campos)}:fundir(a,r)),[])]:[]);
+  };
+  usar.onchange=trazer.onchange=ver;ver();
+  return{extra:(dif.size||datas.length||muda.firstChild)&&el('div',{},...[muda.firstChild&&muda,dif.size&&el('p',{className:'aviso-data',textContent:`${dif.size===1?'1 jogador tem':dif.size+' jogadores têm'} aqui valores diferentes nas mesmas datas. ${teima?'Ficam os que já estão aqui, a não ser que os da cópia sejam mais recentes.':'Ficam os da cópia, que são mais recentes.'}`}),teima&&lUsar,
       datas.length&&el('p',{className:'aviso-data',textContent:`A cópia traz ${datas.length===1?'uma importação que apagaste ou corrigiste':datas.length+' importações que apagaste ou corrigiste'}. Fica de fora.`.replace('importações que apagaste ou corrigiste. Fica','importações que apagaste ou corrigiste. Ficam')}),datas.length&&lTrazer].filter(Boolean)),
     registos:()=>trazer.checked?c.registos:c.registos.filter(r=>!saiu(r)),modo:()=>usar.checked?'ficheiro':'recente',trazidas:()=>trazer.checked?datas:[]};
 }
@@ -3674,7 +3788,7 @@ $('copia').onchange=async()=>{
   if(!db){$('copia').value='';return msg.textContent='Não foi possível importar: '+$('estado').textContent}
   msg.className='resultado';msg.textContent='A ler '+f.name+'…';
   msg.scrollIntoView({block:'nearest'});
-  let c;
+  let c,onde;
   try{
     verTamanho(f,'copia');const texto=await f.text();c=lerCopia(texto);
     if(c.semDono.length&&genteCom(c).size){
@@ -3685,13 +3799,18 @@ $('copia').onchange=async()=>{
   }
   catch(e){$('copia').value='';msg.className='resultado mau';return msg.textContent=dizer(e,'Este ficheiro não é uma cópia válida do FM HUB.')}
   try{
+    onde=await escolherCarreira(idsDe(c),c.registos);
+    if(!onde){$('copia').value='';msg.textContent='Nada foi alterado.';return}
     const vazia=nadaGuardado();
     const escolhas=escolhasCopia(c);
     if(!await perguntar(resumoCopia(f.name,c),c.registos.length?'Repor':'Juntar',escolhas.extra)){
-      $('copia').value='';msg.textContent='Nada foi alterado.';return;
+      await onde.desistir();$('copia').value='';msg.className='resultado';msg.textContent='Nada foi alterado.';return;
     }
+    const novosIds=idsDe(c).filter(x=>!idsDaqui().includes(x));
     c.registos=escolhas.registos();
     await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
+    // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
+    if(novosIds.length){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:novosIds}}])}
     // repor uma cópia numa app vazia: não há nada por guardar
     if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[]});
     await mostrar();
@@ -3702,7 +3821,8 @@ $('copia').onchange=async()=>{
     msg.textContent=`Cópia reposta: ${new Set(c.registos.map(r=>r.id)).size} jogadores, ${c.fotos.length} fotografias, ${c.notas?.length||0} notas, ${c.historia?.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)).length||0} épocas e troféus, ${c.historia?.filter(x=>x.tipo==='transferencia').length||0} transferências, ${c.historia?.filter(x=>x.tipo==='financas').length||0} registos de finanças, ${c.prints?.length||0} prints, ${c.historia?.filter(x=>x.tipo==='tactica'&&!x.apagado).length||0} tácticas.`
       +(c.semDono.length?` Atenção: não encontrei no plantel: ${c.semDono.join(', ')}.`:'')
       +(semPlantel.length?` Atenção: ID sem jogador no plantel: ${semPlantel.join(', ')}. Importa primeiro a exportação do FM.`:'');
-  }catch(e){msg.className='resultado mau';msg.textContent=e.message}
+    await onde.acabar({onde:'msgCopia',classe:msg.className,texto:msg.textContent});
+  }catch(e){await onde?.desistir().catch(()=>{});msg.className='resultado mau';msg.textContent=e.message}
   $('copia').value='';
   msg.scrollIntoView({block:'nearest'});
 };
@@ -3711,11 +3831,13 @@ $('copia').onchange=async()=>{
   try{
     const espera=setTimeout(()=>$('estado').textContent==='A verificar…'&&aviso(
       `A base de dados não responde (${location.protocol}). Fecha todos os separadores e o navegador e volta a abrir.`),5000);
+    await acharCarreiras();
     db=await abrir().finally(()=>clearTimeout(espera));
     $('estado').className='';
     db.onversionchange=()=>db.close();
     navigator.storage?.persist?.().catch(()=>{});
     await mostrar();
+    try{const r=JSON.parse(sessionStorage.getItem('fmhub.recado'));sessionStorage.removeItem('fmhub.recado');if(r){$(r.onde).className=r.classe;$(r.onde).textContent=r.texto;$(r.onde).scrollIntoView({block:'nearest'})}}catch{}
   }catch(e){
     $('estado').className='mau';
     $('estado').textContent=e?.name==='VersionError'?'Estes dados foram guardados por uma versão mais recente da app. Abre o index.html mais novo.'

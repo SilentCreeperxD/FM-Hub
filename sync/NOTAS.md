@@ -143,7 +143,7 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
 2. **Validar com um save real.** Feito, incluindo posições e clube.
 3. **Contratos, salários e empréstimos.** Feito. Um campo só passa a "vai" com 100% de coincidência com o jogo.
 4. **Transferências e finanças.** Feito. **Estatísticas da época e historial desde o início da carreira.** Feito.
-5. **Importação na app.** Ecrã próprio com o que muda antes de gravar, jogadores novos e identificação da carreira, para não misturar saves. É a primeira fase que mexe no `index.html`.
+5. **Importação na app.** Mostra o que muda antes de gravar e separa as carreiras. Feito na 0.125 da app.
 6. **Detecção automática.** O programa fica à espera de um save novo, espera que o jogo acabe de gravar e só então lê.
 7. **Passagem para o telemóvel.** Primeiro, um ficheiro numa pasta que já se sincronize com o telemóvel. Depois, se valer a pena, um envio cifrado. Uma página https não consegue ligar-se directamente a um programa na rede de casa sem certificado, por isso essa via não é a primeira escolha.
 8. **Mais saves e versões.** Pelo menos mais dois saves de FM24 antes de o dar como compatível, e só depois FM26 e FM27.
@@ -151,14 +151,15 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
 ### Não misturar carreiras
 
 - Com uma cópia na pasta, o programa recusa se os jogadores não coincidirem pelo nascimento.
-- Sem ela, é a app que avisa, pelo clube e pelos nascimentos, mas deixa continuar.
-- Duas carreiras novas no mesmo clube têm os mesmos jogadores verdadeiros: só `carreira.id` as distingue. Bloquear a sério fica para a fase 5, na app.
+- Desde a 0.125, a app guarda cada carreira numa base de dados própria: `fmclubhub` (a de sempre, sem migração) e `fmclubhub-…`. A identificação do save fica em `definicoes.carreira.ids` e vai na cópia, no campo `carreira` do topo. A lista em `localStorage` (`fmhub.carreiras`) é só um índice: refaz-se a partir das bases.
+- Ficheiro com `carreira.id` conhecido: vai para a carreira que o tem, mesmo com outra aberta. Com um `id` novo: a app pergunta. Se o `id` e os jogadores (clube ou nascimentos) disserem ambos que é outra, juntar não é opção. Se só o `id` for diferente, propõe carreira nova mas deixa juntar, porque ainda falta confirmar o `id` com dois saves da mesma carreira.
+- Exportações HTML e cópias antigas não trazem `id`: vale o aviso pelo clube e pelos nascimentos, com a carreira nova como proposta.
+- Mudar de carreira recarrega a página, para nenhum ecrã ficar com escolhas da outra.
 
 O OCR, a importação HTML e a introdução manual mantêm-se.
 
 ## Por resolver
 
-- Na app (etapa das carreiras): diz "do print" também no que vem do Sync, e um historial mais recente esconde as épocas antigas de um print, embora não as apague.
 - Confirmar `carreira.id` com dois saves da mesma carreira.
 - A que equipa pertence cada jogador (A, sub-23, sub-19): a app adivinha pela idade quando falta.
 - Bases de dados editadas com dois IDs.
