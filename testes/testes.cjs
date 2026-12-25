@@ -1059,6 +1059,18 @@ teste('resumo da época: imagem com os melhores, os marcos e as transferências 
   const[f]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Guardar'}).last().click()]);assert.equal(f.suggestedFilename(),'fmhub-epoca-2034-35.png');
 });
 
+/* ---------- 0.141: onze histórico ---------- */
+teste('onze histórico: mais jogos no clube, cada um na sua posição; sem onze completo não aparece',async p=>{
+  const pos=['GR','D (E)','D (C)','D (C)','D (D)','MD','MD','MO (E)','MO (C)','MO (D)','PL (C)','PL (C)','D (EC)'];
+  await gravar(p,pos.map((x,i)=>est(String(i+1),{Jogador:'J'+(i+1),Clube:'Meu','Posição':x})));
+  const jogos=[50,20,60,40,70,80,90,30,120,10,45,260,200],por=l=>p.evaluate(async l=>{await gravar([],[],[],[],l);location.hash='#clube';await mostrar()},l),o=(id,n)=>({id,data:'2035-02-12',quando:1,dados:{},oficiais:[{ano:'34/35',equipa:'Meu',jogos:n,golos:0,assist:0,nota:7}]});
+  await por(jogos.slice(0,9).map((n,i)=>o(String(i+1),n)));assert.equal(await p.getByRole('heading',{name:'Onze histórico'}).count(),0);
+  await por(jogos.map((n,i)=>o(String(i+1),n)));
+  // o 13 faz lateral ou central: fica a lateral, porque sai quem tem 20 jogos e não quem tem 40
+  assert.deepEqual(await p.evaluate(()=>onzeHistorico().l.map((x,i)=>i===5||i===6?'MD':x.j.id)),['1','13','3','4','5','MD','MD','8','9','10','12']);
+  const b=p.getByRole('button',{name:/^PL: J12, 260 jogos/});assert.match(await b.getAttribute('class'),/aro-/);await b.click();assert.match(await p.innerText('dialog'),/J12/);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
