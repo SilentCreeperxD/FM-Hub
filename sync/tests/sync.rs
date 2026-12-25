@@ -244,3 +244,14 @@ fn contratos_vem_do_save_e_nunca_da_copia() {
     assert_eq!(limpa, com_campos(Some("999\u{a0}€ p/s")));
     assert_eq!(limpa[0]["Expira"], "30/6/2033");
 }
+
+#[test]
+fn camisola_do_clube_a_que_pertence() {
+    let mut p = plantel();
+    p[0].camisola = 9;
+    p[1].camisola = -25;
+    p[1].contratos = Contratos::Emprestado(OUTRO);
+    let e = correr("camisola", &p, do_clube()).unwrap();
+    let j = |x: &Falso| e.jogadores.iter().find(|j| j.idu == x.id()).unwrap().camisola;
+    assert_eq!((j(&p[0]), j(&p[1]), j(&p[5])), (Some(9), Some(23), None));
+}

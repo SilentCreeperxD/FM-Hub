@@ -19,7 +19,10 @@ A versão 0.1.0 correu até ao fim num Windows verdadeiro, com o mesmo save. A 0
 
 Sem nenhuma cópia da app, só com o save, o plantel que sai é o mesmo: 71 jogadores, os da exportação, sem nenhum a mais nem a menos, com nome (ou alcunha), nascimento, idade, nacionalidade e pés iguais em todos.
 
-**Segundo save, de uma carreira nova** (primeiro dia, 45 MB, mesma versão): 94 jogadores lidos sem mais nada, um segundo, e aparecem numa app vazia. Falta comparar com o jogo. 31 ficaram sem salário por causa do arredondamento.
+**Segundo save, de uma carreira nova** (primeiro dia, 45 MB, mesma versão): 94 jogadores lidos sem mais nada, um segundo, e aparecem numa app vazia. 31 ficaram sem salário por causa do arredondamento.
+- Teste às cegas: valores escritos antes de ver os prints. Três perfis, 108 de 108 atributos visíveis, e nascimento, altura, pés, fim do contrato e salário iguais nos três.
+- Lista do plantel, 30 jogadores: posição, clube, nacionalidade, altura e idade 30 de 30; peso 29 de 30, com um em branco e nenhum errado.
+- O peso em branco está a zero no próprio save (58 dos 94, quase todos das camadas jovens). O jogo mostra um valor que não está no registo, portanto calculado por ele. Fica vazio: não se inventa.
 
 São dois saves da mesma versão. Não prova que funcione em todos nem noutras versões.
 
@@ -55,6 +58,10 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - O registo acaba na identificação da pessoa. Procurar para lá dela apanhava contratos de outras pessoas.
 - Falta um exemplo de jogador que esteja no clube por empréstimo.
 - As cláusulas têm 29 bytes cada (prémios, aumento anual, percentagens) e estão por decifrar.
+
+**Camisola.** Na ligação do jogador à equipa, descrita em `contratos::camisola`: 17 bytes antes do par número da pessoa e equipa. Igual ao jogo em 7 de 7 (3 num save, 4 no outro), uma só ligação ao clube por jogador e nenhum número repetido em nenhum dos planteis. Num save os números do clube vêm positivos, no outro negativos (`-2 - número`); porquê, não sei. Quem está emprestado tem outra ligação, com o número do outro clube. Sai na extracção, mas não vai para a app, que ainda não tem esse campo.
+
+**Equipa dentro do clube.** `team_slot` do leitor de origem: 0 nos 30 jogadores da lista da equipa principal, 1 e 3 nos mais novos. Falta confirmar com o jogo qual é a sub-23 e a sub-19.
 
 **Atributos.** 54 bytes de 1 a 100; o jogo mostra o valor a dividir por 5, arredondado, entre 1 e 20. A ordem está em `src/extraccao.rs`.
 

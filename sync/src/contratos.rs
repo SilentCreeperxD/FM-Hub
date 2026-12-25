@@ -94,6 +94,26 @@ fn unico<'a>(mut l: impl Iterator<Item = &'a Contrato>) -> Option<&'a Contrato> 
     l.next().filter(|_| l.next().is_none())
 }
 
+/// Número da camisola no clube a que pertence, com ou sem empréstimo. Está na ligação do jogador à equipa:
+///
+/// ```text
+/// p-24     data · 3 bytes · i8 camisola · 11 bytes · data 1/1/1900 · 1 byte
+/// p        u32 número da pessoa · u32 equipa
+/// ```
+///
+/// -1 é sem número. Abaixo disso o número vem escrito como -2 menos ele; o jogo mostra-o da mesma maneira.
+pub fn camisola(registo: &[u8], pessoa: u32, equipa: u32) -> Option<u8> {
+    const SEM_DATA: [u8; 4] = [1, 0, 0x6c, 7];
+    let par = [pessoa.to_le_bytes(), equipa.to_le_bytes()].concat();
+    let mut l = memchr::memmem::find_iter(registo, &par).filter(|&p| p >= 24 && registo[p - 5..p - 1] == SEM_DATA && data(registo, p - 24).is_some());
+    let p = l.next()?;
+    if l.next().is_some() {
+        return None;
+    }
+    let v = registo[p - 17] as i8 as i16;
+    u8::try_from(if v < -1 { -2 - v } else { v }).ok().filter(|n| (1..=99).contains(n))
+}
+
 /// Euros por libra neste save, tal como está na tabela de moedas do jogo.
 pub fn euros_por_libra(d: &[u8]) -> Option<f32> {
     const MOEDA: &[u8] = b"\x0d\0\0\0European Euro\x04\0\0\0Euro";

@@ -41,6 +41,8 @@ pub struct Falso {
     pub salario: u32,
     pub contratos: Contratos,
     pub alcunha: Option<&'static str>,
+    /// Como está no save: -1 sem número, e abaixo disso -2 menos o número.
+    pub camisola: i8,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -64,7 +66,7 @@ impl Falso {
         for (i, a) in atributos.iter_mut().enumerate() {
             *a = ((i as u32 * 7 + n * 13) % 100 + 1) as u8;
         }
-        Falso { entidade: 5000 + n * 2, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1), contratos: Contratos::Simples, alcunha: None }
+        Falso { entidade: 5000 + n * 2, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1), contratos: Contratos::Simples, alcunha: None, camisola: -1 }
     }
     /// Da base de dados original, com um IDU qualquer.
     pub fn original(n: u32, equipa: u16, idu: u32) -> Falso {
@@ -157,6 +159,17 @@ fn jogador(v: &mut Vec<u8>, p: &Falso) {
     v.extend([0x33; 30]);
     contratos(v, p);
     v.extend([0x33; 40]);
+    // ligação a cada equipa: a do empréstimo tem o seu próprio número
+    let outra = if let Contratos::Emprestado(x) = p.contratos { Some((x, 77)) } else { None };
+    for (equipa, n) in [Some((p.equipa, p.camisola)), outra].into_iter().flatten() {
+        data(v, 203, 2029);
+        v.extend([0x27, 0x48, 0x14, n as u8]);
+        v.extend([0; 11]);
+        data(v, 1, 1900);
+        v.push(p.entidade as u8 % 3); // varia
+        u32s(v, p.entidade);
+        u32s(v, equipa as u32);
+    }
     // nome
     let n = p.entidade % 900 + 1;
     u32s(v, n);

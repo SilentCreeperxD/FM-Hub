@@ -119,6 +119,8 @@ pub struct Jogador {
     pub fim_contrato: Option<String>,
     /// Euros por semana, arredondados como o jogo os mostra: "32.500 € p/s".
     pub salario: Option<String>,
+    /// No clube a que pertence. A app ainda não tem onde a pôr.
+    pub camisola: Option<u8>,
     pub atributos: BTreeMap<&'static str, u8>,
     pub provisorio: Provisorio,
 }
@@ -250,6 +252,8 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
     let fim = fim_do_registo(x.db, p, idu);
     let contratos = contratos::em_vigor(x.db, p.db_offset, fim, x.hoje);
     let nosso = x.clube.and_then(|c| contratos::do_clube(&contratos, c, x.clubes));
+    // o registo fecha com o número da pessoa, logo antes do IDU
+    let numero = x.db.get(fim..fim + 4).map(|b| u32::from_le_bytes(b.try_into().unwrap()));
     let equipa_b = nosso.is_some_and(|c| contratos::e_da_equipa_b(&contratos, c));
     let emprestimo = contratos::emprestimo(&contratos);
     let nome_do_clube = |equipa: u32| x.clubes?.team(equipa).and_then(|c| c.0.short_name.clone().or_else(|| c.0.name.clone()));
@@ -269,6 +273,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         equipa_b,
         fim_contrato: nosso.map(|c| c.fim.clone()),
         salario: nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
+        camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
         atributos: ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect(),
         provisorio: Provisorio {
             entrada_clube: p.joined_club.clone(),
