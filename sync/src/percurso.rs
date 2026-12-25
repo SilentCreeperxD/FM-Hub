@@ -1,5 +1,6 @@
 //! Estatísticas e historial de um jogador, escritos como o jogo os mostra.
 
+use crate::anteriores::Anterior;
 use crate::contratos::valor_no_ecra;
 use crate::estatisticas::{Epoca, Linha, Passada, CONTINENTAL, LIGA, PARTICULARES, SELECCAO, TACA};
 use serde::Serialize;
@@ -45,6 +46,9 @@ pub struct EpocaNoClube {
     pub info: Option<String>,
     /// Aqui os jogos são todos, a titular e a suplente.
     pub numeros: Numeros,
+    /// De antes da carreira: só se sabem os jogos e os golos.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub so_jogos_e_golos: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -106,6 +110,27 @@ pub struct Escrita<'a> {
     pub primeiro_ano: u16,
 }
 
+/// As épocas de antes da carreira, da mais recente para a mais antiga. `clube` dá o nome e se o campeonato vai de um
+/// ano ao outro. A época em que a carreira começa fica de fora: essa já vem no historial do save.
+pub fn anteriores(l: &[Anterior], primeiro_ano: u16, clube: &dyn Fn(u32) -> Option<(String, bool)>) -> Vec<EpocaNoClube> {
+    let mut v = vec![];
+    for a in l.iter().rev().filter(|a| a.ano < primeiro_ano) {
+        let Some((equipa, de_um_ano_ao_outro)) = clube(a.clube) else { continue };
+        v.push(EpocaNoClube {
+            ano: escrever_ano(a.ano, de_um_ano_ao_outro),
+            equipa,
+            info: a.emprestado.then(|| "Empréstimo".into()),
+            numeros: Numeros { jogos: a.jogos, golos: a.golos, ..Default::default() },
+            so_jogos_e_golos: true,
+        });
+    }
+    v
+}
+
+fn escrever_ano(ano: u16, de_um_ano_ao_outro: bool) -> String {
+    if de_um_ano_ao_outro { format!("{ano}/{:02}", (ano + 1) % 100) } else { ano.to_string() }
+}
+
 struct Junta {
     ano: u16,
     equipa: u32,
@@ -161,8 +186,8 @@ fn por_epocas(passadas: &[Passada], x: &Escrita, provas: &[usize]) -> (Vec<Epoca
                 (false, Some(v)) => v,
             })
         });
-        let ano = if de_um_ano_ao_outro { format!("{}/{:02}", j.ano, (j.ano + 1) % 100) } else { j.ano.to_string() };
-        epocas.push(EpocaNoClube { ano, equipa, info, numeros: em_numeros(j.linha) });
+        let ano = escrever_ano(j.ano, de_um_ano_ao_outro);
+        epocas.push(EpocaNoClube { ano, equipa, info, numeros: em_numeros(j.linha), so_jogos_e_golos: false });
     }
     let total = (completo && !epocas.is_empty()).then(|| em_numeros(total));
     (epocas, total)
@@ -182,6 +207,16 @@ mod testes {
         assert_eq!([milhares(608), milhares(1216), milhares(12_005)], ["608", "1.216", "12.005"]);
         assert_eq!((percentagem(5, 8), percentagem(0, 3), percentagem(0, 0)), (Some("63%".into()), Some("0%".into()), None));
         assert_eq!(Linha { classificacoes: 530, avaliados: 8, ..Default::default() }.nota().as_deref(), Some("6.62"));
+    }
+
+    #[test]
+    fn epocas_de_antes_da_carreira() {
+        let clube = |c: u32| (c != 7).then(|| (format!("Clube {c}"), c != 9));
+        let a = |ano, clube, emprestado| Anterior { ano, clube, emprestado, jogos: 20, golos: 4 };
+        let v = anteriores(&[a(2019, 9, false), a(2020, 7, false), a(2022, 1, true), a(2023, 1, false)], 2023, &clube);
+        let v: Vec<_> = v.iter().map(|e| (e.ano.as_str(), e.equipa.as_str(), e.info.as_deref(), e.numeros.jogos, e.so_jogos_e_golos)).collect();
+        // a de 2023 já vem no historial do save, e um clube sem nome não sai
+        assert_eq!(v, [("2022/23", "Clube 1", Some("Empréstimo"), 20, true), ("2019", "Clube 9", None, 20, true)]);
     }
 
     #[test]

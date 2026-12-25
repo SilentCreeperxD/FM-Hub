@@ -7,6 +7,7 @@
 //!   o modo de investigação, pedido à parte, que guarda os registos em bruto e os traz por decifrar;
 //! - só passam para a app os campos já validados, e só de quem se confirma pelo nascimento ([`hub`]).
 
+pub mod anteriores;
 pub mod carreira;
 pub mod clinica;
 pub mod contratos;

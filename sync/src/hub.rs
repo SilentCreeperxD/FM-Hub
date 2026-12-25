@@ -308,7 +308,7 @@ fn premios(l: &[Premio]) -> Value {
 /// Uma época num clube. O historial do jogo não mostra suplentes nem cartões.
 fn epoca(e: &EpocaNoClube, guarda_redes: bool) -> Map<String, Value> {
     let mut m = numeros(&e.numeros, guarda_redes);
-    m.retain(|k, _| !["suplente", "am", "verm"].contains(&k.as_str()));
+    m.retain(|k, _| if e.so_jogos_e_golos { ["jogos", "golos"].contains(&k.as_str()) } else { !["suplente", "am", "verm"].contains(&k.as_str()) });
     m.insert("ano".into(), json!(e.ano));
     m.insert("equipa".into(), json!(e.equipa));
     m

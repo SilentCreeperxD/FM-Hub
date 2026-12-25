@@ -226,20 +226,28 @@ fn valores(b: &[u8], o: &mut usize) -> Option<Range<usize>> {
     (r.end <= b.len()).then_some(r)
 }
 
-/// As listas do índice e a quantas linhas se referem ao todo.
-fn listas(b: &[u8], unidade: usize, versao: u16) -> Option<(Vec<Range<usize>>, usize)> {
+/// O que um índice traz.
+pub(crate) struct Listas {
+    pub listas: Vec<Range<usize>>,
+    /// Onde estão os números das listas que já não são de ninguém.
+    pub livres: Range<usize>,
+    /// A quantas linhas se referem ao todo.
+    pub referidas: usize,
+}
+
+pub(crate) fn listas(b: &[u8], unidade: usize, versao: u16) -> Option<Listas> {
     let mut o = b.strip_prefix(INDICE).map(|_| INDICE.len())?;
     let soltas = valores(b, &mut o)?;
     let quantas = u32_at(b, o)?;
     o += 4;
     let v: Vec<_> = (0..quantas).map(|_| valores(b, &mut o)).collect::<Option<_>>()?;
-    valores(b, &mut o)?; // as listas que estão livres
+    let livres = valores(b, &mut o)?;
     let referidas = (soltas.len() + v.iter().map(Range::len).sum::<usize>()) / 4;
-    (u32_at(b, o)? as usize == unidade && u16_at(b, o + 4)? == versao).then_some((v, referidas))
+    (u32_at(b, o)? as usize == unidade && u16_at(b, o + 4)? == versao).then_some(Listas { listas: v, livres, referidas })
 }
 
 /// Em que byte começa a linha de cada valor de uma lista: cada valor guarda-se menos o anterior.
-fn posicoes<'a>(indice: &'a [u8], lista: &Range<usize>) -> impl Iterator<Item = usize> + 'a {
+pub(crate) fn posicoes<'a>(indice: &'a [u8], lista: &Range<usize>) -> impl Iterator<Item = usize> + 'a {
     let mut anterior = 0u32;
     indice[lista.clone()].chunks_exact(4).map(move |c| {
         let v = u32::from_le_bytes(c.try_into().unwrap());
@@ -250,7 +258,7 @@ fn posicoes<'a>(indice: &'a [u8], lista: &Range<usize>) -> impl Iterator<Item = 
 /// As linhas de cada lista, noutro par de ficheiros da mesma família. `None` se não baterem certo um com o outro.
 pub fn apontadas<'a>(indice: &[u8], linhas: &'a [u8], unidade: usize) -> Option<Vec<Vec<&'a [u8]>>> {
     let corpo = linhas.strip_prefix(b"\x03\x01tmc.\x01\x00")?;
-    let (listas, referidas) = listas(indice, unidade, 1)?;
+    let Listas { listas, referidas, .. } = listas(indice, unidade, 1)?;
     if corpo.len() != referidas * unidade {
         return None;
     }
@@ -260,7 +268,7 @@ pub fn apontadas<'a>(indice: &[u8], linhas: &'a [u8], unidade: usize) -> Option<
 impl Historial {
     /// `None` se o índice não falar de todas as linhas, uma vez cada.
     fn novo(indice: Vec<u8>, linhas: Vec<u8>) -> Option<Historial> {
-        let (listas, referidas) = listas(&indice, UNIDADE, 6)?;
+        let Listas { listas, referidas, .. } = listas(&indice, UNIDADE, 6)?;
         let corpo = linhas.strip_prefix(HISTORIAL)?.len();
         (corpo == referidas * UNIDADE).then_some(Historial { indice, listas, linhas })
     }

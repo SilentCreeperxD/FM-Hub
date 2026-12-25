@@ -118,7 +118,12 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - O valor é o da compra sem os objectivos: num jogador o historial do jogo mostra mais do que o save tem na linha.
 - A classificação arredonda 0,5 para o par (6,625 dá 6,62).
 - "2033/34" só se escreve nos países cujo campeonato vai de um ano ao outro (lista em `src/pessoa.rs`). Nos outros vai só o ano.
-- **Historial anterior ao início da carreira: por resolver.** `pl_hist_dt.cmt`, linhas de 40 bytes: `0` u16 e `2` u16 anos, `5` jogos, `6` golos, `7` i32 valor, `11` u32 ID do clube. O índice `pl_hist_ls.dat` lê-se como o outro e fecha certo, mas não sei que campo do jogador dá a lista. Procurei uma posição fixa à volta do nome e do nascimento, em 89 mil pessoas, sem resultado. Num save do primeiro dia o ficheiro não existe. Quem já jogava quando a carreira começou vai sem total.
+- **Historial anterior ao início da carreira** (`src/anteriores.rs`). `pl_hist_dt.cmt`, linhas de 40 bytes: `0` u16 época, `2` u16 ano em que acabou, `4` tipo (0 principal, 1 empréstimo, 2 formação), `5` jogos, `6` golos (255 = não se sabe), `7` i32 libras, `11` u32 ID do clube, `27` ordem dentro da época, `28` e `32` datas de entrada e saída. O índice `pl_hist_ls.dat` lê-se como o outro. Num save do primeiro dia está vazio.
+  - **Do jogador à lista:** não está no registo dele, por isso falharam as pesquisas à volta do nome. É uma tabela à parte em `game_db.dat`: `u32 n` + n × (`u32 IDU · u32 lista`), por ordem de IDU. A seguir há outra igual para `non_pl_hist_*`. Reconhece-se por ser a primeira que fala de todas as listas com linhas que não estão livres (10 761 de 10 761 no save antigo). Quem foi criado pelo jogo não está lá: não tem nada para trás.
+  - Uma lista livre pode ainda ter linhas, mas já são de outra pessoa (idades impossíveis em 520 de 1202). Uma com dois donos também não serve. Nas outras, a idade na primeira linha é plausível em 6202 de 6291, e nas restantes que vi eram anos de formação.
+  - **O ID do clube é o verdadeiro**, o que o jogo mostra. O `uid` que o leitor de origem dá a cada clube é o que fecha o registo anterior, como acontecia nos jogadores: o verdadeiro é o da entrada seguinte. Em `extraccao.rs` o `uid` antigo só serve para comparar clubes entre si, por isso não mudou.
+  - **Provas:** cinco jogadores conhecidos, encontrados primeiro só pelos jogos e golos reais de cada época, estão na tabela com essa mesma lista; clubes e empréstimos de outros quatro batem certo com a carreira real. **Falta um print do jogo:** nos de referência nenhum mostra épocas anteriores a 2023/24.
+  - **O que sai:** por época e clube, jogos e golos, e se foi empréstimo. Não saem, por não se saber como o jogo os escreve: formação, épocas sem jogos ou com números por saber, valores, e as linhas da época em que a carreira começa, que se sobrepõem às do save. O total continua vazio nestes jogadores, porque faltam as assistências e a classificação. No save antigo isto só acrescenta linhas a um jogador do plantel; os outros dois com lista não têm nenhuma que se possa mostrar.
 - Falta: nome das divisões a partir do número, e saber porque em 734 de 110 046 jogadores a linha do total não é igual à soma das três.
 
 **Transferências.** `transfer_man.dat`, linhas de 77 bytes, descritas em `src/transferencias.rs`. Traz as de todos os clubes, só da época actual e da anterior. Tipos 1 compra, 3 empréstimo, 4 livre; 7 e 8 existem e não se sabe o que são (nunca saem). O segundo valor é o que se mostra entre parênteses, com os objectivos. Nos empréstimos só conta o primeiro. No save do primeiro dia não há nenhuma linha: as do início vêm da base de dados do jogo.
@@ -149,7 +154,6 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - **Preço pedido** (0.11.1). `u32` em libras a 149 bytes, `0xFFFFFFFF` se não há, sempre seguido de `07 06`. Igual ao ecrã nos 6 casos, ao euro, e vazio nos outros 64; um registo mais curto (tudo recuado 2 bytes) fica sem ele. Sai no lugar do valor, como no jogo. Numa carreira acabada de começar o campo parece estar a 137, por provar.
 - **Características** (`pessoa::caracteristicas`). Máscara de 64 bits, 8 bytes antes dos nomes. Igual a 20 prints. 17 nomes provados; por identificar, no plantel: bits 5, 6, 10, 11, 13, 22, 23, 29, 31, 34, 35, 36, 38, 46, 48, 49, 55 e 57. Sai quantas ficam por nomear.
 - **Prémios** (`src/premios.rs`). 15 prémios reconhecidos pelos vencedores reais. Nos das ligas o ano é aquele em que a época acaba.
-- **Historial anterior à carreira.** `pl_hist_*` lê-se, mas a ligação ao jogador não apareceu. Pistas falsas: o valor 10000 é a condição física; o `u32` a seguir ao fim do registo é o número da pessoa seguinte.
 - **Lista de lesões passadas** (`injury_histories`): `u32` no registo do jogador, seguido de `03 00 00 00` (3998 de 4000). Por usar.
 
 ## O que vai para a app
@@ -172,7 +176,7 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Listas preferenciais | vão em `historia`, tipo `observado`, com a hora do save: na app contam só os do save mais recente. Só a app 0.154 os aceita |
 | Antigos jogadores do clube | vão em `historia`, tipo `antigo`, com a hora do save (vale o mais recente). Nunca nos `registos`, que são o plantel. Só a app 0.142 os aceita: uma anterior recusa o ficheiro |
 | Classificações e troféus do clube | vão em `historia`, tipos `epoca` (com `tabela`) e `trofeu`, com `quando` 1: o que se emendar ou apagar na app fica assim. A app mostra a tabela desde a 0.143 e esconde o que já lá estiver registado à mão |
-| Historial anterior | por decifrar |
+| Historial anterior à carreira | vai no fim de `carreira`, só com jogos e golos. Falta conferir com um print |
 | Valor estimado | vai; o jogo mostra um intervalo, aqui sai um só número |
 | Estrelas de capacidade e potencial | não vão: saem de CA e PA, que são ocultos |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |
