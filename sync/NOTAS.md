@@ -79,7 +79,11 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 
 **Camisola.** Na ligação do jogador à equipa, descrita em `contratos::camisola`: 17 bytes antes do par número da pessoa e equipa. Igual ao jogo em 7 de 7 (3 num save, 4 no outro), uma só ligação ao clube por jogador e nenhum número repetido em nenhum dos planteis. Num save os números do clube vêm positivos, no outro negativos (`-2 - número`); porquê, não sei. Quem está emprestado tem outra ligação, com o número do outro clube. Sai na extracção, mas não vai para a app, que ainda não tem esse campo.
 
-**Equipa dentro do clube.** `team_slot` do leitor de origem: 0 nos 30 jogadores da lista da equipa principal, 1 e 3 nos mais novos. Falta confirmar com o jogo qual é a sub-23 e a sub-19.
+**Equipa dentro do clube** (`src/equipas.rs`). O jogador guarda o número da equipa, mas o lugar dela na lista do clube (`team_slot`) não diz qual é: muda de clube para clube. Diz o registo da equipa em `game_db.dat`, 20 bytes antes do número dela: tipo, idade máxima e índice do clube mais um. Há um só registo para cada uma das 58 848 equipas lidas num save.
+- Tipos: 0 principal, 9 sub-23, 11 sub-19. As idades máximas confirmam (23 e 19; 100 ou 255 quando não há limite). Há ainda 10 sub-21, 12 sub-18, 18 sub-20 e outros, que a app não distingue: saem vazios e a app continua a adivinhar pela idade, com "?".
+- Vai para a app em `Equipa do Clube` ("Equipa A", "U-23", "U-19"); `Equipa`, na exportação do jogo, é a da selecção. Só leva quem joga no clube: os emprestados não. Na app mandam primeiro o clube e a escolha manual.
+- Num save: 33 na principal, 4 na sub-23, nenhum na sub-19. Conferido no ecrã do jogo: 1 dos 4 da sub-23. Falta conferir os outros e a lista da sub-19.
+- Um campo vazio não apaga o da data anterior: quem passar para uma equipa de outro tipo fica na app com a última que se soube.
 
 **Atributos.** 54 bytes de 1 a 100; o jogo mostra o valor a dividir por 5, arredondado, entre 1 e 20. A ordem está em `src/extraccao.rs`.
 
@@ -209,7 +213,6 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 ## Por resolver
 
 - Confirmar `carreira.id` com dois saves da mesma carreira.
-- A que equipa pertence cada jogador (A, sub-23, sub-19): a app adivinha pela idade quando falta.
 - Bases de dados editadas com dois IDs.
 - Limites do arredondamento que ainda não se viram: 172 a 250, 4 800 a 6 750 (e os mesmos em milhares).
 - Assinatura do `.exe`: sem ela o Windows pode avisar ou bloquear. Precisa de um certificado. Nunca aconselhar a desligar protecções.

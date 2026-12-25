@@ -94,6 +94,17 @@ teste('promoção não muda a equipa das épocas passadas; correcção na mesma 
   const r=await p.evaluate(()=>[equipaDe(linhasEpoca('2034/35')[0]).g,equipaDe(linhasEpoca('2035/36')[0]).g,equipaDe(jogadores.get('1')).g]);
   assert.deepEqual(r,['U-19','Equipa A','Equipa A']);
 });
+teste('equipa lida do save: vale mais do que o nome e a idade, e menos do que a escolha manual e o clube',async p=>{
+  const x=(id,g,c)=>est(id,{Jogador:'J'+id,...g&&{'Equipa do Clube':g},...c});
+  await gravar(p,[x('1','Equipa A',{Jogador:'Um 23',Idade:'17'}),x('2','U-23',{Idade:'30'}),x('3','U-19'),x('4','U-23'),x('5','U-23',{Clube:'Outro'}),x('6','',{Idade:'18'}),x('7','Reservas',{Idade:'18'}),x('8','Equipa A')]);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'4',texto:'',grupo:'U-19',quando:1}]);await mostrar()});
+  assert.deepEqual(await p.evaluate(()=>[...'1234567'].map(i=>{const e=equipaDe(jogadores.get(i));return e.g+(e.duvida?'?':'')})),['Equipa A','U-23','U-19','U-19','Loans','U-19?','U-19?']);
+  await p.evaluate(()=>{location.hash='#j/2'});await aba(p,'Informação');await p.getByText('Dados e origem').click();
+  assert.match(await p.textContent('#vPerfil .origem-dados'),/U-23, lida do save/);
+  const s=p.locator('#vPerfil select').filter({hasText:'Automático'});assert.match(await s.textContent(),/Automático \(U-23\)/);
+  await s.selectOption('Equipa A');await p.waitForFunction(()=>notas.get('2')?.grupo==='Equipa A');
+  assert.equal(await p.evaluate(()=>equipaDe(jogadores.get('2')).g),'Equipa A');
+});
 teste('emprestado que regressa deixa Loans',async p=>{
   const cab=['IDU','Jogador','Clube','Inf'];
   await importar(p,ficheiro('a.html',html(cab,['1','Ana','X','Emp'])),['2035-02-12']);

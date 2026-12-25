@@ -118,7 +118,7 @@ fn com_uma_copia_ninguem_passa_com_outro_nascimento() {
     // os dois confirmados e o que entrou no clube; o do conflito não vai
     assert_eq!(l.iter().map(|r| r["id"].as_str().unwrap().to_string()).collect::<Vec<_>>(), [p[1].id(), p[0].id(), p[5].id()]);
     let campos = l[0]["campos"].as_object().unwrap();
-    assert_eq!(campos.len(), 2 + 47 + 6 + 5);
+    assert_eq!(campos.len(), 2 + 47 + 6 + 6);
     assert_eq!((&campos["Posição"], &campos["Clube"]), (&"M (C)".into(), &"Nosso Clube".into()));
     assert!(campos["Jogador"].as_str().unwrap().starts_with("Alcunha minha"));
     assert_eq!((&l[0]["data"], &campos["Altura"]), (&DATA_DO_JOGO.into(), &"171 cm".into()));
@@ -228,6 +228,18 @@ fn plantel_inteiro_sem_nenhuma_copia() {
     let c = &l[1]["campos"];
     assert_eq!((c["Jogador"].as_str(), c["Data Nasc."].as_str(), c["Idade"].as_str()), (Some("Zé Inventado-9"), Some("10/4/2005 (24 anos)"), Some("24")));
     assert_eq!((c["Expira"].as_str(), a["carreira"]["id"].as_str()), (Some("30/6/2033"), Some("1999000001-07ea0167")));
+}
+
+#[test]
+fn equipa_de_cada_jogador_dentro_do_clube() {
+    let mut p = plantel();
+    p[3].equipa = 40002;
+    let e = correr("equipas", &p, Pedido { ids: [p[2].id()].into(), ..do_clube() }).unwrap();
+    let a = para_a_app(&e, None).unwrap();
+    let na_app: Vec<_> = a["registos"].as_array().unwrap().iter().map(|r| (r["id"].as_str().unwrap().to_string(), r["campos"]["Equipa do Clube"].as_str())).collect();
+    assert_eq!(na_app, [(p[1].id(), Some("Equipa A")), (p[0].id(), Some("Equipa A")), (p[3].id(), Some("U-23")), (p[5].id(), Some("U-19"))]);
+    // também está na sub-23, mas de outro clube
+    assert_eq!(e.jogadores.iter().find(|j| j.idu == p[2].id()).unwrap().equipa, None);
 }
 
 #[test]

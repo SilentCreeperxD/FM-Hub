@@ -258,6 +258,16 @@ fn clube(v: &mut Vec<u8>, n: u32, uid: u32, nome: &str, equipas: &[u32]) {
     v.extend([0; 12]);
 }
 
+/// O registo de uma equipa de um clube: tipo 0 é a principal, 9 a sub-23 e 11 a sub-19.
+fn equipa(v: &mut Vec<u8>, tipo: u8, idade: u8, clube: u32, n: u32) {
+    v.extend([tipo, 0, (tipo > 0) as u8, idade, 255, 4]);
+    u32s(v, clube + 1);
+    v.extend([0; 10]);
+    u32s(v, n);
+    v.extend([7; 8]);
+    v.extend([0x0a, 0, 0]);
+}
+
 fn nomes(v: &mut Vec<u8>, prefixo: &str, quantos: u32) {
     u32s(v, quantos);
     for i in 0..quantos {
@@ -281,10 +291,14 @@ pub fn base(jogadores: &[Falso]) -> Vec<u8> {
     data(&mut d, 43, 2030);
     d.extend([0xee; 50]);
     clube(&mut d, 0, 59, "Clube Zero", &[53]);
-    clube(&mut d, 1, 61, "Nosso Clube", &[NOSSO as u32, 40001]);
+    clube(&mut d, 1, 61, "Nosso Clube", &[NOSSO as u32, 40001, 40002]);
     clube(&mut d, 2, 64, "Outro Clube", &[OUTRO as u32]);
     clube(&mut d, 3, 66, "Nosso Clube B", &[EQUIPA_B as u32]);
     d.extend([0xee; 50]);
+    equipa(&mut d, 0, 100, 1, NOSSO as u32);
+    equipa(&mut d, 11, 255, 1, 40001);
+    equipa(&mut d, 9, 23, 1, 40002);
+    equipa(&mut d, 9, 23, 2, OUTRO as u32); // para se ver que não conta
     nomes(&mut d, "Nome", 1000);
     nomes(&mut d, "Apelido", 1000);
     nomes(&mut d, "Alcunha", 3);

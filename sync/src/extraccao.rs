@@ -3,6 +3,7 @@
 use crate::carreira::{self, Treinador};
 use crate::clinica::{self, Lesao};
 use crate::contratos;
+use crate::equipas;
 use crate::estatisticas::{self, Epoca, Historial, Passada};
 use crate::contratos::{Contrato, Linha};
 use crate::financas::{self, Financas};
@@ -126,6 +127,8 @@ pub struct Jogador {
     pub do_plantel: bool,
     /// Tem contrato com o clube, mas é da equipa B, que o jogo mostra à parte.
     pub equipa_b: bool,
+    /// Em que equipa do clube está, com o nome que a app lhe dá. `None` se joga noutro clube ou se é outra equipa das camadas jovens.
+    pub equipa: Option<&'static str>,
     /// Do contrato com o clube a que pertence, mesmo que esteja emprestado.
     pub fim_contrato: Option<String>,
     /// Euros por semana, arredondados como o jogo os mostra: "32.500 € p/s".
@@ -435,6 +438,8 @@ struct Contexto<'a> {
     treinador: Option<Treinador>,
     clubes: Option<&'a clubs::ClubTable>,
     clube: Option<u32>,
+    /// As equipas do clube da carreira.
+    equipas: HashMap<u32, &'static str>,
     hoje: &'a str,
     euros_por_libra: Option<f32>,
     /// Onde começam os nomes de uma pessoa, entre duas posições.
@@ -646,6 +651,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
         do_plantel: x.clube.is_some() && !equipa_b && (nosso.is_some() || clube_uid(p) == x.clube),
         equipa_b,
+        equipa: p.club_id.and_then(|e| x.equipas.get(&(e as u32)).copied()),
         fim_contrato: nosso.map(|c| c.fim.clone()),
         salario: nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
         estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto)),
@@ -767,6 +773,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         treinador,
         clubes: clubes.as_ref(),
         clube,
+        equipas: clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)).map(|c| equipas::do_clube(&db, c)).unwrap_or_default(),
         hoje: &data_jogo,
         euros_por_libra: contratos::euros_por_libra(&db),
         nomes: &nomes_entre,
