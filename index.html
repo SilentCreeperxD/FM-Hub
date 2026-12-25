@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/aotiSrNgsvzHSmxKK1Ar9HPa8GaHnI/4dxrrfUfqA4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9Uv6DtpWzas6EYyBMq67wgOkPXjSpKcvhoKJvMU8fLw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -385,6 +385,11 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 /* Hall of Fame e arquivo por época */
 .fama{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:12px -14px 0;padding:0 14px 6px}.fama::-webkit-scrollbar{display:none}.fama button{flex:none;width:168px;padding:0;margin:0;background:none;border-radius:14px;scroll-snap-align:start;scroll-margin:14px}
 .arquivo{margin:4px 0 0}.arquivo li{display:block;padding:12px 0}.arquivo h3{margin:0 0 8px;font-size:15px}.arquivo .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lideres-a>div{min-width:0}.lideres-a b{display:block;max-width:none;text-align:left;font-size:20px!important;font-weight:800;line-height:1.15;letter-spacing:-.03em}.lideres-a small{display:block;text-align:left;font-size:12px}.lideres-a a{display:block;font-size:13.5px;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prateleira{--h:116px;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));grid-auto-rows:var(--h);margin-top:6px;background:repeating-linear-gradient(transparent 0 80px,#6a7f99 80px,#46586f 83px,#2b3a4e 86px,#0c131d66 86px,transparent 92px var(--h))}.prateleira.nomes{--h:142px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.peca-m{min-width:0;margin:0;padding:12px 4px 0;border-radius:0;background:radial-gradient(ellipse 34px 40px at 50% 44px,#ffffff17,transparent);color:var(--texto);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-weight:400}.peca-m .taca-m{width:63px;height:68px;flex:none}.peca-m small{margin-top:9px;font-size:12px}.peca-m strong{margin-top:10px;font-size:12px;line-height:1.2;font-weight:600}.peca-m strong+small{margin-top:2px}
+.taca-m{--c:#f3bf45;--e:#b67d1d}.taca-m .copa{fill:url(#douro)}.taca-m .pe{fill:var(--e)}.taca-m .base{fill:#57677e}.taca-m .asa{fill:none;stroke:var(--e);stroke-width:4.5;stroke-linecap:round}.taca-m .brilho{fill:none;stroke:#fff6d8;stroke-width:3.5;stroke-linecap:round;opacity:.75}
+.taca-m.perdida .copa,.taca-m.perdida .pe,.taca-m.perdida .base{fill:#ffffff0a;stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}.taca-m.perdida .asa{stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}
+.nicho{text-align:center;padding:14px 0 6px;background:radial-gradient(ellipse 50% 55% at 50% 38%,#ffffff14,transparent)}.nicho .taca-m{display:block;margin:0 auto;width:128px;height:138px}.nicho h2{margin:8px 0 2px;justify-content:center}.nicho small{display:block;text-align:center}.conquista .centro{text-align:center;margin:8px 0}.conquista .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:14px 0}.conquista .lideres-a>div{min-width:0}.conquista .lideres-a b{display:block;font-size:22px;text-align:center}.conquista .lideres-a small{display:block;text-align:center}.conquista .lideres-a strong{display:block;font-size:13px;overflow-wrap:anywhere}
 .vitrina{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.vitrina li{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;padding:12px;border:1px solid color-mix(in srgb,var(--ouro) 28%,transparent);border-radius:var(--r-cartao);background:linear-gradient(160deg,color-mix(in srgb,var(--ouro) 13%,var(--claro)),var(--claro) 60%)}
 .vitrina small{text-align:left;font-size:12px}.vitrina strong{font-weight:650;line-height:1.3;overflow-wrap:anywhere}.vitrina b{position:absolute;right:12px;top:14px;color:var(--ouro);font-size:17px}
 .taca svg,.insignia svg,.com-icone svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.taca{color:var(--ouro);margin-bottom:6px}.taca svg{width:30px;height:30px}
@@ -597,7 +602,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.146</small>
+<small class="versao">FM HUB, versão 0.147</small>
 </div>
 
 <script>
@@ -2473,6 +2478,57 @@ function arquivoAntigos(){
   s.append(...[el('div',{className:'entre'},el('h2',{textContent:'Antigos jogadores'}),el('small',{textContent:l.length===1?'1 jogador':l.length+' jogadores'})),l.length>8&&procura,lista,vazio('Jogos oficiais pelo clube, lidos do save. Faltam os que se retiraram e o jogo já não guarda.')].filter(Boolean));
   return s;
 }
+/* ---------- Museu: uma vitrina por competição, com um troféu por época ---------- */
+// Desenhos nossos, só para distinguir o tipo de prova; não copiam os troféus verdadeiros
+const formasTaca={
+  liga:['M20 12h40v10c0 17-8 26-20 28-12-2-20-11-20-28z','M20 17H9c0 14 6 21 15 23M60 17h11c0 14-6 21-15 23','M36 50h8v14h-8z','M26 64h28v7H26zM21 71h38v11H21z'],
+  taca:['M24 10h32c0 9 3 13 3 22 0 13-8 20-19 20s-19-7-19-20c0-9 3-13 3-22z','M23 15C8 13 7 33 22 39M57 15c15-2 16 18 1 24','M37 52h6l3 13H34z','M28 65h24v6H28zM24 71h32v11H24z'],
+  tacaliga:['M27 8h26l-4 30c-1 7-4 10-9 10s-8-3-9-10z','','M38 48h4l2 18h-8z','M29 66h22v5H29zM25 71h30v11H25z'],
+  super:['M40 9c10 5 19 6 26 6 0 22-8 37-26 45C22 52 14 37 14 15c7 0 16-1 26-6z','','M36 58h8v8h-8z','M28 66h24v5H28zM23 71h34v11H23z'],
+  europa:['M27 8h26v8c0 6 5 9 5 19 0 12-8 19-18 19s-18-7-18-19c0-10 5-13 5-19z','M27 11C6 8 5 40 23 43M53 11c21-3 22 29 4 32','M36 54h8v10h-8z','M30 64h20v7H30zM26 71h28v11H26z'],
+  divisao:['M26 20h28v8c0 13-6 20-14 21-8-1-14-8-14-21z','M26 24h-7c0 9 4 14 10 16M54 24h7c0 9-4 14-10 16','M37 49h6v16h-6z','M29 65h22v6H29zM25 71h30v11H25z']};
+const formaTaca=nome=>{const n=simples(nome);return/supertaca/.test(n)?'super':/campeoes|europa|conferencia|mundial|libertadores/.test(n)?'europa':/taca da liga/.test(n)?'tacaliga':/taca/.test(n)?'taca':/segunda|terceira|liga [23]|divis/.test(n)?'divisao':'liga'};
+function desenhoTaca(nome,perdida){
+  const[copa,asas,pe,base]=formasTaca[formaTaca(nome)];
+  if(!$('douro'))document.body.append(svg('svg',{width:0,height:0,style:'position:absolute','aria-hidden':'true'},svg('linearGradient',{id:'douro'},...[['0','#ffdf83'],['.45','#f0b93a'],['1','#a86c15']].map(([o,c])=>svg('stop',{offset:o,'stop-color':c})))));
+  return svg('svg',{viewBox:'0 0 80 86',class:'taca-m'+(perdida?' perdida':''),'aria-hidden':'true'},...[asas&&svg('path',{class:'asa',d:asas}),svg('path',{class:'copa',d:copa}),svg('path',{class:'pe',d:pe}),svg('path',{class:'base',d:base}),!perdida&&svg('path',{class:'brilho',d:{divisao:'M31 24c0 7 1 11 4 15',super:'M22 20c0 12 3 20 9 27',europa:'M28 27c-3 7-1 14 4 19',tacaliga:'M32 13l3 24',taca:'M29 17c-3 10-2 19 4 26'}[formaTaca(nome)]||'M27 17c0 12 3 20 8 25'})].filter(Boolean));
+}
+const finalPerdida=x=>x.tipo==='epoca'&&x.lugar===2&&!x.tabela&&['super','europa','tacaliga','taca'].includes(formaTaca(x.nome));
+function abrirConquista(x){
+  const perdida=x.tipo==='epoca',a=anoDe(x.epoca),l=(epocasDoClube().find(e=>e[0]===a)?.[1]||[]),d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:`${x.nome}, ${x.epoca}`});
+  const tabela=historia.find(y=>y.tipo==='epoca'&&y.tabela&&y.epoca===x.epoca&&simples(y.nome)===simples(x.nome))?.tabela,outros=historia.filter(y=>y.tipo==='trofeu'&&y.epoca===x.epoca&&y.id!==x.id).map(y=>y.nome);
+  const cx=(m,v,t)=>m&&el('div',{},el('b',{textContent:v}),el('small',{textContent:t}),el('strong',{textContent:curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'')}));
+  const golos=melhorDa(l,'golos'),assist=melhorDa(l,'assist'),nota=melhorDa(l.filter(y=>y.x.jogos>=minimoNota),'nota');
+  const mais=[...l].sort((y,z)=>z.x.jogos-y.x.jogos||nomeDe(y.j).localeCompare(nomeDe(z.j),'pt')).slice(0,11);
+  d.append(...[el('div',{className:'nicho'},desenhoTaca(x.nome,perdida),el('h2',{textContent:x.nome}),el('small',{textContent:(perdida?'Final perdida em ':'Conquistada em ')+x.epoca})),
+    tabela&&el('p',{className:'centro',textContent:textoTabela(tabela)}),!perdida&&x.notas&&el('p',{className:'centro',textContent:x.notas}),
+    outros.length>0&&el('p',{className:'centro'},el('small',{textContent:`${perdida?'Ganhou nessa época':'Na mesma época'}: ${outros.join(', ')}`})),
+    (golos||assist||nota)&&el('div',{className:'lideres-a'},...[cx(golos,golos?.v,golos?.v===1?'golo':'golos'),cx(assist,assist?.v,assist?.v===1?'assistência':'assistências'),cx(nota,nota&&dec(nota.v),'cl. média')].filter(Boolean)),
+    mais.length>0&&el('div',{className:'sub',textContent:'Quem mais jogou nessa época'}),
+    mais.length>0&&el('ul',{className:'mov'},...mais.map(y=>el('li',{},retrato(y.j,fotos.get(y.j.id)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(y.j)})),el('b',{textContent:y.x.jogos===1?'1 jogo':y.x.jogos+' jogos'})))),
+    l.length?vazio('Jogos e números da época inteira, em todas as provas, de quem ainda está nos dados.'):vazio('Sem jogadores dessa época nos dados.'),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}))].filter(Boolean));
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
+}
+function museu(){
+  const tr=historia.filter(x=>x.tipo==='trofeu'),perdidas=historia.filter(finalPerdida),porNome=new Map(),porEpoca=new Map();
+  for(const x of tr){const k=simples(x.nome);(porNome.get(k)||porNome.set(k,[]).get(k)).push(x);(porEpoca.get(x.epoca)||porEpoca.set(x.epoca,[]).get(x.epoca)).push(x)}
+  if(!tr.length&&!perdidas.length)return[el('section',{},el('h2',{textContent:'Museu'}),vazio('Ainda está vazio. Os troféus vêm do ficheiro do FM HUB Sync ou registam-se à mão.'))];
+  const peca=(x,rotulo)=>el('button',{type:'button',className:'peca-m',ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)},desenhoTaca(x.nome,x.tipo==='epoca'),rotulo&&el('strong',{textContent:rotulo}),el('small',{textContent:x.epoca}));
+  const recente=(a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'),ordemForma=['europa','liga','taca','tacaliga','super','divisao'];
+  const salas=[...porNome.values()].sort((a,b)=>ordemForma.indexOf(formaTaca(a[0].nome))-ordemForma.indexOf(formaTaca(b[0].nome))||b.length-a.length);
+  const maior=Math.max(0,...[...porEpoca.values()].map(l=>l.length)),douradas=maior>1?[...porEpoca].filter(([,l])=>l.length===maior).sort((a,b)=>b[0].localeCompare(a[0])):[];
+  // quem jogou pelo clube nas épocas com mais troféus
+  const pessoas=new Map();for(const[a,l]of epocasDoClube()){const n=(porEpoca.get(epocaDoAno(a))||[]).length;if(n)for(const{j}of l){const p=pessoas.get(j.id)||pessoas.set(j.id,{j,n:0,epocas:0}).get(j.id);p.n+=n;p.epocas++}}
+  const top=[...pessoas.values()].sort((a,b)=>b.n-a.n||a.epocas-b.epocas||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')).slice(0,8);
+  const unicos=salas.filter(l=>l.length===1).map(l=>l[0]),varios=salas.filter(l=>l.length>1);
+  return[...varios.map(l=>el('section',{className:'sala'},el('h2',{textContent:`${l[0].nome} ×${l.length}`}),el('div',{className:'prateleira'},...l.sort(recente).map(x=>peca(x))))),
+    unicos.length>0&&el('section',{className:'sala'},el('h2',{textContent:varios.length?'Outras conquistas':'Conquistas'}),el('div',{className:'prateleira nomes'},...unicos.sort(recente).map(x=>peca(x,x.nome)))),
+    douradas.length>0&&el('section',{},el('h2',{textContent:douradas.length>1?'As melhores épocas':'A melhor época'}),el('ul',{className:'mov'},...douradas.map(([ep,l])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:ep}),el('small',{textContent:l.map(x=>x.nome).sort((a,b)=>a.localeCompare(b,'pt')).join(', ')})),el('b',{textContent:l.length+' troféus'}))))),
+    top.length>0&&el('section',{},el('h2',{textContent:'Quem viveu mais conquistas'}),el('ul',{className:'mov'},...top.map(p=>el('li',{},retrato(p.j,fotos.get(p.j.id)),el('span',{className:'quem'},ligacao(p.j),el('small',{textContent:p.epocas===1?'1 época com troféus':p.epocas+' épocas com troféus'})),el('b',{textContent:p.n===1?'1 troféu':p.n+' troféus'})))),
+      vazio('Troféus do clube nas épocas em que cada um jogou por ele, mesmo que não tenha entrado nessa prova.')),
+    perdidas.length>0&&el('section',{className:'sala'},el('h2',{textContent:'Finais perdidas'}),el('div',{className:'prateleira nomes'},...perdidas.sort(recente).map(x=>peca(x,x.nome))))].filter(Boolean);
+}
 function clube(){
   const trofeus=new Map(),registar=(texto,tipo)=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>{limparForm();$('hTipo').value=tipo;formTipo();sepsClube.abrir('Registar')}});
   for(const x of historia)if(x.tipo==='trofeu'){
@@ -2515,7 +2571,7 @@ function clube(){
     fora.length>0&&el('section',{},el('h2',{textContent:'Fora da última importação'}),el('ul',{className:'mov'},...fora.map(j=>
       el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:'Visto em '+diaCurto(j.ultima)}))))))].filter(Boolean);
 
-  sepsClube=separadores('clube',[['Visão geral',...[nt>0&&vitrina,hallOfFame(),seccaoOnzeHistorico(),arquivoEpocas(),arquivoAntigos(),!nt&&vitrina,percurso].filter(Boolean)],['Recordes',...abaRecordes],['Cartões'],['Cronologia',...cronologia],['Registar',formRegisto]],abaClube,'Secções do clube','clube-',(nome,paineis)=>{if(nome==='Cartões'&&!paineis[2].firstChild)coleccao(paineis[2])}); // os cartões só se desenham ao abrir
+  sepsClube=separadores('clube',[['Visão geral',...[nt>0&&vitrina,hallOfFame(),seccaoOnzeHistorico(),arquivoEpocas(),arquivoAntigos(),!nt&&vitrina,percurso].filter(Boolean)],['Museu',...museu()],['Recordes',...abaRecordes],['Cartões'],['Cronologia',...cronologia],['Registar',formRegisto]],abaClube,'Secções do clube','clube-',(nome,paineis)=>{if(nome==='Cartões'&&!paineis[3].firstChild)coleccao(paineis[3])}); // os cartões só se desenham ao abrir
   $('corpoClube').replaceChildren(cab,sepsClube.barra,sepsClube.corpo);
 }
 
