@@ -1360,6 +1360,16 @@ teste('alvos: comparar com os meus da mesma posição e com os outros alvos do l
   assert.match(l[0],/Alvo Um Este alvo 22 30 M€ 50 000 € - -/);assert.match(l[1],/Meu Ponta Equipa A 31 5 M€ 20 000 € 30 jun\. 2039 6,90/);assert.match(l[2],/Alvo Dois Outro alvo 22 30 M€ - - -/);
   await c.getByLabel('Estado de Alvo Um').selectOption('prioritario');await p.waitForFunction(()=>alvos.find(x=>x.id==='a1').estado==='prioritario');assert.equal(await c.locator('details').evaluate(d=>d.open),true);
 });
+teste('onze histórico: escolhe-se a época e contam só os jogos dela',async p=>{
+  const pos=['GR','D (E)','D (C)','D (C)','D (D)','MD','MD','MO (E)','MO (C)','MO (D)','PL (C)','PL (C)'];
+  await gravar(p,pos.map((x,i)=>est(String(i+1),{Jogador:'J'+(i+1),'Posição':x})));
+  const l=pos.map((x,i)=>print(String(i+1),{oficiais:[{ano:'34/35',equipa:'Meu',jogos:i===10?30:20,golos:0,assist:0},{ano:'33/34',equipa:'Meu',jogos:i===11?50:10,golos:0,assist:0},...i<4?[{ano:'32/33',equipa:'Meu',jogos:9,golos:0,assist:0}]:[]]}));
+  await p.evaluate(async l=>{await gravar([],[],[],[],l);location.hash='#clube';await mostrar()},l);
+  const s=p.locator('section',{has:p.getByRole('heading',{name:'Onze histórico'})}).last(),e=s.getByLabel('Época do onze');assert.match(await s.innerText(),/J12\s*70 jogos/);
+  await e.selectOption({label:'2034/35'});let t=await s.innerText();assert.match(t,/J11\s*30 jogos/);assert.doesNotMatch(t,/J12/);assert.match(t,/mais jogos em 2034\/35/);
+  await e.selectOption({label:'2032/33'});assert.match(await s.innerText(),/Não há jogadores suficientes para um onze em 2032\/33/);
+  await e.selectOption({label:'De sempre'});assert.match(await s.innerText(),/70 jogos/);
+});
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
