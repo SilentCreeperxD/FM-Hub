@@ -379,6 +379,7 @@ button.kpi small:first-child::after{content:"";display:inline-block;width:4px;he
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin-top:12px}.album button{padding:0;margin:0;background:none;border-radius:14px;min-width:0}
 .mostra{width:min(400px,calc(100vw - 24px));box-sizing:border-box;max-height:94dvh;padding:16px}.mostra .colecao{max-width:300px;margin:0 auto 10px}.mostra[open] .colecao{animation:surge .28s ease-out}@keyframes surge{from{transform:scale(.93);opacity:0}}
 .partilha{max-width:300px;margin:0 auto 6px;text-align:center}.partilhar{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin:0}.partilhar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.partilha small{display:block;overflow-wrap:anywhere}.partilha small:not(:empty){margin-top:6px}.fora-ecra{position:fixed;left:-9999px;top:0;width:300px}
+.aviso-data{display:block;color:var(--atencao);text-align:left}.importacao{align-items:center}.importacao>div{min-width:0}.importacao>div>small{display:block;text-align:left}.importacao .sec{flex:none}label.marca-opcao{display:flex;gap:10px;align-items:center;margin:0 0 14px;line-height:1.4}.marca-opcao input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--teal)}.tres-accoes{flex-direction:column}.tres-accoes .apaga{color:var(--negativo)}
 .marcos .icone{border:0}.mostra summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}.nova-bola{display:flex;gap:8px;margin:8px 0}.nova-bola input{margin:0}.nova-bola .sec{flex:none}.mostra .accoes{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--painel)}.mostra .accoes button{flex:1}
 .mini-moldura{flex:none;width:26px;height:36px;margin:0 6px;box-sizing:border-box;border:2.5px solid transparent;border-radius:6px;background:radial-gradient(circle at 50% 42%,var(--m) 4.5px,transparent 5px) padding-box,linear-gradient(color-mix(in srgb,var(--m) 18%,var(--claro)),color-mix(in srgb,var(--m) 18%,var(--claro))) padding-box,var(--liga) border-box}
 /* Estatísticas */
@@ -496,8 +497,8 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <p id="msgCopia" class="resultado" role="status"></p>
 </section>
 
-<section><h2>Histórico de importações</h2><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 11.0</small>
+<section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
+<small class="versao">FM HUB, versão 11.1</small>
 </div>
 
 <script>
@@ -556,7 +557,13 @@ function lerExportacao(texto){
 // "-" não apaga um valor já guardado na mesma data
 const juntarCampos=(a,b)=>({...a,...Object.fromEntries(Object.entries(b).filter(([k,v])=>v!=='-'||!a[k]))});
 // Uma só transacção: grava tudo ou nada
-async function gravar(registos,fotos=[],notas=[],historia=[],prints=[]){
+// Dois registos do mesmo jogador na mesma data: nos campos diferentes fica o que foi importado por último; em caso de dúvida, o primeiro
+function fundir(a,b){
+  const[velho,novo]=(b.quando||0)>(a.quando||0)?[a,b]:[b,a],quando=Math.max(a.quando||0,b.quando||0);
+  return{id:a.id,data:a.data,campos:juntarCampos(velho.campos,novo.campos),...quando?{quando}:{}};
+}
+// copia: '' numa importação (o ficheiro manda), 'recente' ao repor uma cópia, 'ficheiro' se se escolher usar os valores dela
+async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia=''){
   // o mesmo jogador na mesma data, em dois ficheiros: junta antes de gravar
   const unicos=new Map();
   for(const r of registos){
@@ -565,8 +572,10 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[]){
   }
   const t=db.transaction(['registos','fotos','notas','historia','prints'],'readwrite'),loja=t.objectStore('registos'),fim=feito(t);
   try{
-    for(const r of unicos.values())loja.get([r.id,r.data]).onsuccess=e=>
-      loja.put({id:r.id,data:r.data,campos:juntarCampos(e.target.result?.campos||{},r.campos)});
+    for(const r of unicos.values())loja.get([r.id,r.data]).onsuccess=e=>{
+      const a=e.target.result,quando=copia?Math.max(a?.quando||0,r.quando||0):Date.now();
+      loja.put(copia==='recente'&&a?fundir(a,r):{id:r.id,data:r.data,campos:juntarCampos(a?.campos||{},r.campos),...quando?{quando}:{}});
+    };
     for(const[nome,itens]of[['fotos',fotos],['notas',notas],['historia',historia],['prints',prints]]){
       const l=t.objectStore(nome);
       for(const x of itens)l.get(nome==='prints'?[x.id,x.data]:x.id).onsuccess=e=>{
@@ -578,6 +587,79 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[]){
   }catch(e){fim.catch(()=>{});t.abort();throw e}
   await fim;
   marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
+}
+
+/* ---------- Datas das importações ---------- */
+const iso=t=>new Date(t).toISOString().slice(0,10),maisDias=(d,n)=>iso(Date.parse(d)+n*864e5);
+// Nascimento e idade dizem entre que dias pode ter sido feita a exportação. null se não chegar para saber.
+function janelaIdades(registos){
+  let de='',ate='9999',n=0;
+  for(const r of registos){
+    const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(r.campos['Data Nasc.']||jogadores.get(r.id)?.campos['Data Nasc.']||''),i=parseInt(r.campos.Idade);
+    if(!m||!Number.isFinite(i))continue;
+    const anos=x=>iso(Date.UTC(+m[3]+x,m[2]-1,+m[1])),a=anos(i),b=maisDias(anos(i+1),-1);
+    if(a>de)de=a;if(b<ate)ate=b;n++;
+  }
+  return n>=5&&de<=ate?{de,ate}:null;
+}
+// O que não bate certo numa data; '' se nada. As idades valem mais do que a distância às outras importações.
+function estranheza(data,registos,outras){
+  const j=janelaIdades(registos);
+  if(j)return data>=j.de&&data<=j.ate?'':`As idades dos jogadores apontam para ${j.de===j.ate?dataPt(j.de):`uma data entre ${dataPt(j.de)} e ${dataPt(j.ate)}`}.`;
+  const perto=Math.min(...outras.map(d=>Math.abs(Date.parse(d)-Date.parse(data))/864e5));
+  return outras.length&&perto>400?'Fica a mais de um ano das outras importações.':'';
+}
+// Muda a data de uma importação, ou apaga-a (para = ''). Tudo numa só transacção.
+async function mudarImportacao(de,para){
+  const t=db.transaction(['registos','notas','historia'],'readwrite'),fim=feito(t),[loja,lojaNotas,lojaHist]=['registos','notas','historia'].map(n=>t.objectStore(n));
+  fim.catch(()=>{});
+  try{
+    const[rs,ns,d]=await Promise.all([loja.getAll(),lojaNotas.getAll(),lojaHist.get('definicoes')].map(pedido)),agora=Date.now();
+    const la=new Map(rs.filter(r=>r.data===para).map(r=>[r.id,r])),antiga=rs.map(r=>r.data).sort().at(-1);
+    for(const r of rs)if(r.data===de){
+      loja.delete([r.id,de]);
+      if(para)loja.put(la.has(r.id)?fundir(la.get(r.id),r):{...r,data:para});
+    }
+    const ultima=[...rs.map(r=>r.data).filter(x=>x!==de),para].sort().at(-1);
+    if(ultima){
+      // a equipa escolhida à mão e os alertas adiados guardam datas de jogo: seguem a correcção
+      const troca=x=>x===de?para||ultima:x;
+      for(const n of ns)if(n.grupos?.some(x=>x.de===de||x.em===de))
+        lojaNotas.put({...n,quando:agora,grupos:n.grupos.map(x=>({...x,de:troca(x.de),em:troca(x.em)})).sort((a,b)=>a.de.localeCompare(b.de))});
+    }
+    // fica registado o que saiu, para uma cópia antiga não o trazer de volta sem perguntar
+    const apagadas={...d?.apagadas,[de]:agora},x={...d,id:'definicoes',tipo:'definicoes',quando:agora,apagadas};
+    if(para)delete apagadas[para];
+    if(d?.adiados&&ultima&&antiga===de)x.adiados=Object.fromEntries(Object.entries(d.adiados).map(([k,v])=>[k,v>maisDias(ultima,30)?maisDias(ultima,30):v]));
+    lojaHist.put(x);
+  }catch(e){try{t.abort()}catch{}throw e}
+  await fim;marcarAlteracoes(['importação '+de,...para?['importação '+para]:[]]);
+}
+const nJogadores=n=>n===1?'1 jogador':n+' jogadores';
+function corrigirImportacao(data){
+  const daqui=[...historias.values()].flat().filter(r=>r.data===data),datas=[...new Set([...historias.values()].flat().map(r=>r.data))].filter(d=>d!==data);
+  const nova=el('input',{type:'date',value:data}),erro=el('small',{className:'mau',role:'alert'}),aviso_=estranheza(data,daqui,datas);
+  const d=el('dialog',{className:'pergunta',ariaLabel:'Corrigir importação'}),botao=(t,classe,f)=>el('button',{type:'button',className:classe,textContent:t,onclick:f});
+  const fazer=async(para,feito_)=>{
+    d.close();const msg=$('msgHistorico');
+    try{await mudarImportacao(data,para);await mostrar();msg.className='resultado ok';msg.textContent=feito_}
+    catch{msg.className='resultado mau';msg.textContent='Não consegui guardar. Nada foi alterado.'}
+  };
+  const mudar=async()=>{
+    const para=nova.value;
+    if(!para||para===data)return erro.textContent='Escolhe uma data diferente.';
+    const est=estranheza(para,daqui,datas),la=new Set([...historias.values()].flat().filter(r=>r.data===para).map(r=>r.id)),juntos=daqui.filter(r=>la.has(r.id)).length;
+    if((est||juntos)&&!await perguntar(`Mudar de ${dataPt(data)} para ${dataPt(para)}?`+(juntos?`\nJá há dados de ${nJogadores(juntos)} em ${dataPt(para)}. Juntam-se e, onde forem diferentes, fica o que importaste por último.`:''),'Mudar data',est&&el('p',{className:'aviso-data',textContent:est})))return;
+    fazer(para,`Importação de ${dataPt(data)} passou para ${dataPt(para)}.`);
+  };
+  const apagar=async()=>{
+    const so=daqui.filter(r=>historias.get(r.id).length===1).length;
+    if(await perguntar(`Apagar os dados de ${nJogadores(daqui.length)} importados em ${dataPt(data)}?\n`+(so?`${so===1?'1 deles só existe':so+' deles só existem'} nesta data e ${so===1?'deixa':'deixam'} de aparecer no plantel.\n`:'')
+      +'As outras datas, fotografias, notas e prints ficam como estão. Para voltar atrás é preciso uma cópia de segurança.','Apagar'))fazer('',`Importação de ${dataPt(data)} apagada.`);
+  };
+  d.append(...[el('p',{textContent:`Importação de ${dataPt(data)}, com ${nJogadores(daqui.length)}.`}),aviso_&&el('p',{className:'aviso-data',textContent:aviso_}),el('label',{},'Data certa no jogo',nova),erro,
+    el('div',{className:'accoes tres-accoes'},botao('Mudar data','',mudar),botao('Apagar importação','sec apaga',apagar),botao('Cancelar','sec',()=>d.close()))].filter(Boolean));
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal();
 }
 
 // Junta dois prints do mesmo jogador: o que vem vazio no novo não apaga o antigo.
@@ -684,7 +766,12 @@ async function mostrar(){
   $('estadoDados').replaceChildren(el('h2',{textContent:'Guardado neste aparelho'}),datas.length||prints.size||ht.length?el('div',{className:'kpis'},
     caixa('Jogadores',milhar(jogadores.size)),caixa('Última importação',datas.length?diaCurto(datas[0]):'—'),caixa('Fotografias',milhar([...fotos.keys()].filter(k=>k!==idEmblema).length)),caixa('Jogadores com print',milhar(prints.size)))
     :vazio('Ainda não há dados. Importa uma exportação do FM ou repõe uma cópia de segurança.'));
-  $('historico').replaceChildren(...datas.map(d=>linha(diaCurto(d),porData[d]===1?'1 jogador':porData[d]+' jogadores')));
+  $('msgHistorico').textContent='';
+  $('historico').replaceChildren(...datas.map(d=>{
+    const b=el('button',{type:'button',className:'sec',textContent:'Corrigir',ariaLabel:'Corrigir a importação de '+diaCurto(d)}),est=estranheza(d,registos.filter(r=>r.data===d),datas.filter(x=>x!==d));
+    b.onclick=()=>corrigirImportacao(d);
+    return el('li',{className:'importacao'},el('div',{},diaCurto(d),el('small',{textContent:nJogadores(porData[d])}),est&&el('small',{className:'aviso-data',textContent:est+' Confirma a data.'})),b);
+  }));
   navegar();
 }
 
@@ -2993,8 +3080,10 @@ $('importar').onclick=async()=>{
     const antigos=await todos('registos'),conhecidos=new Set(antigos.map(r=>r.id));
     const ids=new Set(lidos.flatMap(l=>[...l.jogadores.keys()])),novos=[...ids].filter(id=>!conhecidos.has(id)).length;
     const datasNovas=[...new Set(lidos.map(l=>l.data))].sort(),jaHa=datasNovas.filter(d=>antigos.some(r=>r.data===d));
+    const outrasDatas=[...new Set(antigos.map(r=>r.data))],estranhas=lidos.map(l=>[l,estranheza(l.data,[...l.jogadores].map(([id,campos])=>({id,campos})),outrasDatas.filter(d=>d!==l.data))]).filter(x=>x[1])
+      .map(([l,t])=>`Confirma a data${fs.length>1?' de '+l.nome:''}. ${t}`).join('\n');
     if(!await perguntar(lidos.map(l=>`${fs.length>1?l.nome+': ':'Importar '}${l.jogadores.size} jogadores, ${dataPt(l.data)}`).join('\n')
-      +(jaHa.length?`\nJá há dados em ${jaHa.map(dataPt).join(', ')}: os valores serão atualizados.`:'')+(fs.length>1?'\nImportar?':''),'Importar')){
+      +(jaHa.length?`\nJá há dados em ${jaHa.map(dataPt).join(', ')}: os valores serão atualizados.`:'')+(fs.length>1?'\nImportar?':''),estranhas?'Importar mesmo assim':'Importar',estranhas&&el('p',{className:'aviso-data',textContent:estranhas}))){
       msg.textContent='Importação cancelada.';return;
     }
     await gravar(lidos.flatMap(l=>[...l.jogadores].map(([id,campos])=>({id,data:l.data,campos}))));
@@ -3087,7 +3176,7 @@ function lerCopia(texto,escolhas={}){
   const c=JSON.parse(texto),objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
   const semDono=resolverNomes(c,escolhas);
   const registoOk=r=>objeto(r)&&typeof r.id==='string'&&r.id&&/^\d{4}-\d\d-\d\d$/.test(r.data)
-    &&objeto(r.campos)&&Object.values(r.campos).every(v=>typeof v==='string');
+    &&objeto(r.campos)&&Object.values(r.campos).every(v=>typeof v==='string')&&(r.quando==null||Number.isFinite(r.quando));
   const fotoOk=f=>objeto(f)&&typeof f.id==='string'&&f.id&&typeof f.dados==='string'&&f.dados.startsWith('data:image/');
   const notaOk=n=>objeto(n)&&typeof n.id==='string'&&n.id&&typeof n.texto==='string'
     &&(n.grupos==null||Array.isArray(n.grupos)&&n.grupos.every(x=>objeto(x)&&[x.de,x.em,x.g].every(v=>typeof v==='string')))
@@ -3097,7 +3186,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='transferencia'?dia(x.data)&&['entrada','saida'].includes(x.sentido)&&[x.nome,x.clube,x.valor].every(texto_)&&(x.idJogador==null||texto_(x.idJogador)):
     x.tipo==='financas'?dia(x.data)&&['saldo','lucroMes','lucroEpoca','lucroUltima','receitaMes','despesaMes','orcTransf','orcSalarial','gastoSalarial','orcObs'].every(k=>x[k]==null||Number.isFinite(x[k]))
       &&[x.receitas,x.despesas].every(l=>l==null||Array.isArray(l)&&l.every(i=>Array.isArray(i)&&texto_(i[0])&&Number.isFinite(i[1]))):
-    x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_)):
+    x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite)):
     x.tipo==='pesquisa'?texto_(x.nome)&&(x.equipas==null||Array.isArray(x.equipas)&&x.equipas.every(texto_))&&(x.apagado||Array.isArray(x.criterios)&&x.criterios.every(k=>objeto(k)&&texto_(k.c)&&['min','max'].includes(k.op)&&Number.isFinite(k.v))):
     x.tipo==='tactica'?texto_(x.nome)&&(x.apagado||Array.isArray(x.onze)&&x.onze.length===11&&x.onze.every(v=>objeto(v)&&Object.hasOwn(lugares,v.pos)&&[v.papel,v.sigla,v.tarefa,v.titular,v.suplente,v.jovem].every(k=>k==null||texto_(k))&&(v.x==null||Number.isFinite(v.x)))):
     ['epoca','trofeu'].includes(x.tipo)&&texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&texto_(x.nome));
@@ -3129,6 +3218,20 @@ function resumoCopia(nome,c){
     n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),de('definicoes')&&'Limites e alertas adiados',
     c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,'','Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
 }
+// Antes de repor: o que na cópia contraria o que está aqui, e as importações que já saíram
+function escolhasCopia(c){
+  const saiu=r=>(r.quando||0)<=(defs.apagadas?.[r.data]??-1),datas=[...new Set(c.registos.filter(saiu).map(r=>r.data))].sort(),dif=new Set();let teima=false;
+  for(const r of c.registos){
+    const a=!saiu(r)&&historias.get(r.id)?.find(x=>x.data===r.data);
+    if(!a||!Object.entries(r.campos).some(([k,v])=>v!=='-'&&a.campos[k]&&a.campos[k]!=='-'&&a.campos[k]!==v))continue;
+    dif.add(r.id);if((r.quando||0)<=(a.quando||0))teima=true;
+  }
+  const opcao=t=>{const i=el('input',{type:'checkbox'});return[i,el('label',{className:'marca-opcao'},i,el('span',{textContent:t}))]};
+  const[usar,lUsar]=opcao('Usar antes os valores desta cópia'),[trazer,lTrazer]=opcao(`Trazer também ${datas.map(dataPt).join(', ')}`);
+  return{extra:(dif.size||datas.length)&&el('div',{},...[dif.size&&el('p',{className:'aviso-data',textContent:`${dif.size===1?'1 jogador tem':dif.size+' jogadores têm'} aqui valores diferentes nas mesmas datas. ${teima?'Ficam os que já estão aqui, a não ser que os da cópia sejam mais recentes.':'Ficam os da cópia, que são mais recentes.'}`}),teima&&lUsar,
+      datas.length&&el('p',{className:'aviso-data',textContent:`A cópia traz ${datas.length===1?'uma importação que apagaste ou corrigiste':datas.length+' importações que apagaste ou corrigiste'}. Fica de fora.`.replace('importações que apagaste ou corrigiste. Fica','importações que apagaste ou corrigiste. Ficam')}),datas.length&&lTrazer].filter(Boolean)),
+    registos:()=>trazer.checked?c.registos:c.registos.filter(r=>!saiu(r)),modo:()=>usar.checked?'ficheiro':'recente',trazidas:()=>trazer.checked?datas:[]};
+}
 $('copia').onchange=async()=>{
   const f=$('copia').files[0],msg=$('msgCopia');
   if(!f)return;
@@ -3148,13 +3251,16 @@ $('copia').onchange=async()=>{
   catch{$('copia').value='';msg.className='resultado mau';return msg.textContent='Este ficheiro não é uma cópia válida do FM HUB.'}
   try{
     const vazia=!jogadores.size&&!historia.length&&!tacticas.length&&!mercado.length&&!contas.length&&!prints.size;
-    if(!await perguntar(resumoCopia(f.name,c),c.registos.length?'Repor':'Juntar')){
+    const escolhas=escolhasCopia(c);
+    if(!await perguntar(resumoCopia(f.name,c),c.registos.length?'Repor':'Juntar',escolhas.extra)){
       $('copia').value='';msg.textContent='Nada foi alterado.';return;
     }
-    await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints);
+    c.registos=escolhas.registos();
+    await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
     // repor uma cópia numa app vazia: não há nada por guardar
     if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[]});
     await mostrar();
+    if(escolhas.trazidas().length){const apagadas={...defs.apagadas};for(const d of escolhas.trazidas())delete apagadas[d];await guardarDefs({apagadas})}
     msg.className='resultado ok';
     const semPlantel=(c.prints||[]).filter(p=>!jogadores.has(p.id)).map(p=>p.id);
     if(semPlantel.length||c.semDono.length)msg.className='resultado mau';

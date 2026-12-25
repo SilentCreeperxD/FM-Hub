@@ -482,6 +482,68 @@ teste('nomes com letras estrangeiras ligam-se aos do ficheiro',async p=>{
   assert.deepEqual(await p.evaluate(()=>[porNome('Isil Kaya'),porNome('Lukasz Bak')]),['1','2']);
 });
 
+/* ---------- 11.1: datas das importações ---------- */
+const idadeEm=n=>{const[d,m,a]=n.split('/').map(Number);return 2035-a-(m*100+d>212?1:0)};
+const pessoas=(mais={})=>[['IDU','Jogador','Idade','Data Nasc.','Pas'],...['10/2/2010','14/2/2010','1/6/2010','30/12/2009','5/5/2009','29/2/2008'].map((n,i)=>[String(i+1),'Teste '+(i+1),String(idadeEm(n)),n+' (x anos)',mais.pas||'10'])];
+const anosCertos=mais=>html(...pessoas(mais)); // feitos a 12/02/2035: entre 10 e 13 de Fevereiro
+const corrigir=async(p,data)=>{await p.evaluate(()=>{location.hash='#dados'});await p.getByRole('button',{name:'Corrigir a importação de '+data}).click()};
+teste('datas: as idades denunciam a data errada antes de gravar, e a data certa não avisa',async p=>{
+  await p.evaluate(()=>{location.hash='#dados'});
+  const tentar=async d=>{await p.fill('#data',d);await p.setInputFiles('#ficheiro',ficheiro('a.html',anosCertos()));await p.click('#importar');const t=await p.textContent('.pergunta');await p.click('.pergunta .sec');await p.waitForFunction(()=>/cancelada/.test(document.getElementById('msg').textContent));return t};
+  assert.match(await tentar('2053-02-12'),/entre 10\/02\/2035 e 13\/02\/2035.*mesmo assim/);assert.match(await tentar('2035-02-14'),/entre 10/);
+  assert.doesNotMatch(await tentar('2035-02-12'),/Confirma|mesmo assim/);assert.equal(await p.evaluate(async()=>(await todos('registos')).length),0);
+});
+teste('datas: sem idades, avisa se ficar a mais de um ano das outras',async p=>{
+  await gravar(p,[['1','2035-02-12',{Pas:'10'}],['1','2035-08-12',{Pas:'11'}]]);
+  assert.deepEqual(await p.evaluate(()=>['2053-02-12','2036-02-12','2030-02-12'].map(d=>!!estranheza(d,[],['2035-02-12','2035-08-12']))),[true,false,true]);
+  assert.equal(await p.evaluate(()=>estranheza('2035-02-12',[],[])),'');
+});
+teste('datas: mudar a data devolve o plantel e leva a equipa escolhida e os alertas adiados',async p=>{
+  await gravar(p,[['1','2035-02-01',{Pas:'10'}],['2','2035-02-01',{Pas:'10'}],['1','2053-02-12',{Pas:'12'}]]);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'olá',grupo:'U-23',grupos:[{de:'2053-02-12',em:'2053-02-12',g:'U-23'}],quando:1}],[{id:'definicoes',tipo:'definicoes',adiados:{'x:1':'2053-03-14','y:1':'2035-02-20'},quando:1}]);await mostrar()});
+  assert.equal(await p.evaluate(()=>plantelAtual().length),1);
+  await corrigir(p,'12 fev. 2053');assert.match(await p.textContent('.pergunta'),/mais de um ano/);
+  await p.click('.pergunta button:not(.sec)');assert.match(await p.textContent('.pergunta [role=alert]'),/diferente/);
+  await p.fill('.pergunta input','2035-02-12');await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>/passou para 12\/02\/2035/.test(document.getElementById('msgHistorico').textContent));
+  assert.deepEqual(await p.evaluate(()=>[ultimaData,plantelAtual().length,jogadores.get('1').campos.Pas,equipaDe(jogadores.get('1')).g,notas.get('1').texto,defs.adiados]),['2035-02-12',2,'12','U-23','olá',{'x:1':'2035-03-14','y:1':'2035-02-20'}]);
+});
+teste('datas: mudar para uma data com dados junta, e ganha o que foi importado por último',async p=>{
+  await p.evaluate(async()=>{const r=(data,quando,campos)=>({id:'1',data,quando,campos:{Jogador:'T',...campos}});
+    await gravar([r('2035-02-10',200,{Pas:'14',Mins:'900'}),r('2035-02-12',100,{Pas:'10',Vel:'11'})],[],[],[],[],'recente');await mostrar()});
+  await corrigir(p,'10 fev. 2035');await p.fill('.pergunta input','2035-02-12');await p.click('.pergunta button:not(.sec)');
+  await p.waitForFunction(()=>document.querySelectorAll('.pergunta').length===2);assert.match(await p.locator('.pergunta').last().textContent(),/Já há dados de 1 jogador/);
+  await p.locator('.pergunta').last().locator('button:not(.sec)').click();await p.waitForFunction(()=>/passou/.test(document.getElementById('msgHistorico').textContent));
+  assert.deepEqual(await p.evaluate(async()=>{const l=await todos('registos');return[l.length,l[0].campos.Pas,l[0].campos.Mins,l[0].campos.Vel]}),[1,'14','900','11']);
+});
+teste('datas: apagar tira só essa data, e uma cópia antiga só a traz se se pedir',async p=>{
+  await gravar(p,[['1','2035-02-12',{Pas:'10'}],['1','2053-02-12',{Pas:'12'}],['2','2053-02-12',{Pas:'9'}]]);
+  const b=await copia(p);await p.click('.pergunta button:not(.sec)');
+  const apagar=async()=>{await corrigir(p,'12 fev. 2053');await p.getByRole('button',{name:'Apagar importação'}).click();const t=await p.locator('.pergunta').last().textContent();await p.locator('.pergunta').last().getByRole('button',{name:'Apagar',exact:true}).click();await p.waitForFunction(()=>/apagada/.test(document.getElementById('msgHistorico').textContent));return t};
+  assert.match(await apagar(),/2 jogadores.*1 deles só existe/s);
+  assert.deepEqual(await p.evaluate(async()=>[(await todos('registos')).length,ultimaData,jogadores.has('2')]),[1,'2035-02-12',false]);
+  await repor(p,b);assert.equal(await p.evaluate(async()=>(await todos('registos')).length),1);
+  await p.setInputFiles('#copia',ficheiro('c.json',b,'application/json'));assert.match(await p.textContent('.pergunta'),/apagaste ou corrigiste.*Trazer também 12\/02\/2053/s);
+  await p.check('.pergunta input');await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>jogadores.has('2')&&!defs.apagadas['2053-02-12']);
+});
+teste('datas: uma falha a meio da correcção não altera nada',async p=>{
+  await gravar(p,[['1','2035-02-12',{Pas:'10'}],['2','2035-02-12',{Pas:'9'}]]);
+  const r=await p.evaluate(async()=>{const antes=JSON.stringify(await todos('registos')),x=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(v){if(v.id==='2')throw Error('falha');return x.call(this,v)};
+    let falhou=false;try{await mudarImportacao('2035-02-12','2035-02-13')}catch{falhou=true}IDBObjectStore.prototype.put=x;return[falhou,JSON.stringify(await todos('registos'))===antes]});
+  assert.deepEqual(r,[true,true]);
+});
+teste('cópia antiga não recua valores; os mais recentes entram; os da cópia só se se pedir',async(p,novo)=>{
+  await gravar(p,[['1','2035-02-12',{Pas:'10'}]]);const velha=await copia(p);await p.click('.pergunta button:not(.sec)');
+  await p.waitForTimeout(5);await gravar(p,[['1','2035-02-12',{Pas:'14',Vel:'8'}]]);const nova=await copia(p);await p.click('.pergunta button:not(.sec)');
+  const pas=q=>q.evaluate(()=>jogadores.get('1').campos.Pas+'/'+jogadores.get('1').campos.Vel);
+  await repor(p,velha);assert.equal(await pas(p),'14/8');
+  const q=await novo();await repor(q,velha);await repor(q,nova);assert.equal(await pas(q),'14/8');
+  await p.setInputFiles('#copia',ficheiro('c.json',velha,'application/json'));assert.match(await p.textContent('.pergunta'),/1 jogador tem aqui valores diferentes/);
+  await p.check('.pergunta input');await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>jogadores.get('1').campos.Pas==='10');assert.equal(await pas(p),'10/8');
+  // cópias feitas antes da 11.1 não dizem quando: não recuam nada, mas trazem o que falta
+  const semData=Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2035-02-12',campos:{Pas:'7',Des:'6'}}],fotos:[]}));
+  await repor(q,semData);assert.deepEqual(await q.evaluate(()=>[jogadores.get('1').campos.Pas,jogadores.get('1').campos.Des]),['14','6']);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
