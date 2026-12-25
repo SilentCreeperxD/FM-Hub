@@ -1370,6 +1370,22 @@ teste('onze histórico: escolhe-se a época e contam só os jogos dela',async p=
   await e.selectOption({label:'2032/33'});assert.match(await s.innerText(),/Não há jogadores suficientes para um onze em 2032\/33/);
   await e.selectOption({label:'De sempre'});assert.match(await s.innerText(),/70 jogos/);
 });
+teste('partilhar só uma parte: sem dinheiro nem notas por defeito, o ficheiro abre e não tapa os dados completos',async p=>{
+  const fs=require('fs');
+  await p.evaluate(async()=>{await gravar([{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Um $9$','Posição':'PL (C)',Fnl:'15',Gls:'7',Jogos:'9','Salário':'10.000 € p/s','Valor Estimado':'5M €',Expira:'30/6/2039'}}],[{id:'1',dados:'data:image/png;base64,AAAA',quando:1}],
+    [{id:'1',texto:'segredo',grupo:'Equipa A',plano:{estado:'sair'},favorito:true,quando:5}],
+    [{id:'t',tipo:'trofeu',epoca:'2033/34',nome:'Taça',notas:'segredo',quando:5},{id:'f',tipo:'financas',data:'2035-02-12',saldo:5,quando:5},{id:'a',tipo:'alvo',nome:'Alvo',pos:'PL-C',estado:'acompanhar',valor:7654321,quando:5}],
+    [{id:'1',data:'2035-02-12',quando:5,posicoes:{},funcoes:[['Avançado',4]],dataFuncoes:'2035-02-12',dataCarreira:'2035-02-12',stats:[],capAtual:4,dados:{'Salário':'10.000 €','Contrato até':'30/6/2039',Altura:'180 cm'},contrato:{data:'2035-02-12',premios:[['Prémio','1 €']],clausulas:[]},carreira:[{ano:'2033/34',equipa:'Meu',jogos:9,golos:1,info:'9M €'}]}]);location.hash='#dados';await mostrar()});
+  const criar=async(...marcar)=>{await p.click('#partilharParte');for(const m of marcar)await p.locator('.pergunta').getByLabel(m).click();const[d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Criar ficheiro'}).click()]);return fs.readFileSync(await d.path(),'utf8')};
+  const t=await criar(),c=JSON.parse(t);assert.doesNotMatch(t,/€|segredo|Alvo|financas|30\/6\/2039|2039|plano|favorito/);
+  assert.equal(c.registos[0].campos.Jogador,'Um $9$');assert.deepEqual([c.registos[0].campos.Fnl,c.registos[0].campos.Gls,c.fotos.length,c.notas[0].grupo,c.historia.map(x=>x.tipo),c.prints[0].capAtual,c.prints[0].dados],['15','7',1,'Equipa A',['trofeu'],4,{Altura:'180 cm'}]);
+  const u=JSON.parse(await criar(/Fotografias/,/Atributos/,/Notas/));assert.deepEqual([u.fotos.length,u.registos[0].campos.Fnl,u.prints[0].capAtual,u.prints[0].funcoes,u.notas[0].texto,u.historia.find(x=>x.tipo==='alvo').valor],[0,undefined,undefined,[],'segredo',undefined]);
+  const ord=x=>Array.isArray(x)?x.map(ord):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,ord(x[k])])):x;
+  // abrir a própria partilha não apaga nada
+  const antes=await p.evaluate(()=>Promise.all(['registos','notas','historia','prints'].map(todos)).then(JSON.stringify));
+  const depois=await p.evaluate(async t=>{const l=lerCopia(t);await gravar(l.registos,l.fotos,l.notas,l.historia,l.prints,'recente');return JSON.stringify(await Promise.all(['registos','notas','historia','prints'].map(todos)))},t);
+  const[a,b]=[antes,depois].map(JSON.parse);for(const i of[3,2,1,0])assert.equal(JSON.stringify(ord(b[i])),JSON.stringify(ord(a[i])));
+});
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
