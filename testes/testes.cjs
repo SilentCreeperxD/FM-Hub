@@ -859,7 +859,7 @@ teste('hoje: o que mudou, só com duas datas do mesmo tipo, e sem inventar mudan
 });
 teste('hoje: decisões e favoritos guardam-se, editam-se, vão na cópia; Continuar abre aqui',async(p,novo)=>{
   await gravar(p,[est('1',{Jogador:'Um-1',Expira:'30/6/2035'}),est('2',{Jogador:'Dois-2'})]);await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('.favorito[aria-pressed=false]');await p.click('.favorito');await p.waitForSelector('.favorito[aria-pressed=true]');
-  await p.click('[title="Mais opções"]');await p.getByRole('button',{name:'Nova decisão'}).click();const d=p.locator('.pergunta');assert.equal(await d.locator('select').inputValue(),'1');
+  await p.click('[title="Mais opções"]');await p.getByRole('button',{name:'Nova decisão'}).click();const d=p.locator('.pergunta');assert.equal(await d.getByLabel('Jogador').inputValue(),'1');
   await d.getByLabel('O que tens').fill('Renovar <b>já</b>');await d.getByLabel('Prazo').fill('2035-02-20');await d.getByRole('button',{name:'Guardar'}).click();await d.waitFor({state:'detached'});
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#save');await p.waitForSelector('#vHoje:not([hidden]) .decisoes li');const s=p.locator('#vHoje .decisoes');
   assert.match(await s.innerText(),/Por decidir \(1\)\s*Renovar <b>já<\/b>\s*Um · Até 20 fev\. 2035 · faltam 8 dias/);assert.match(await p.locator('#vHoje').innerText(),/Favoritos[^]*Um/);assert.match(await p.locator('#vHoje').innerText(),/Alertas urgentes \(1\)/);
@@ -1084,7 +1084,7 @@ teste('antigos jogadores: contam no Clube sem entrar no plantel, abrem o cartão
   assert.deepEqual(await p.evaluate(()=>[jogadores.size,antigos.size,plantelAtual().length,donoDe(mercado[0]).id]),[4,2,4,'90']);
   const s=p.locator('section',{has:p.getByRole('heading',{name:'Antigos jogadores'})}).last(),t=await s.innerText();
   assert.match(t,/2 jogadores[\s\S]*Velho Goleador\s*2029\/30 a 2030\/31 · Longe\s*110[\s\S]*Velho Suplente\s*2030\/31 · Longe\s*3/);assert.doesNotMatch(t,/J1/);
-  assert.match(await p.locator('.arquivo').innerText(),/2030\/31\s*40\s*golos\s*Velho Goleador/);assert.equal(await p.locator('.fama button').count(),2);
+  assert.match(await p.locator('.arquivo').innerText(),/2030\/31\s*Ver a época\s*40\s*golos\s*Velho Goleador/);assert.equal(await p.locator('.fama button').count(),2);
   await s.getByRole('link',{name:'Velho Goleador'}).click();assert.match(await p.innerText('dialog'),/110[\s\S]*jogos/i);assert.equal(await p.locator('dialog').getByText(/Registar|Ver perfil/).count(),0);
 });
 
@@ -1269,6 +1269,39 @@ teste('alvos: escrever, corrigir, filtrar, mudar o estado e levar para o Simulad
   await v.getByLabel('Estado de Craque').selectOption('proposta');await p.waitForFunction(()=>alvos.find(x=>x.nome==='Craque').estado==='proposta');
   await v.getByRole('button',{name:'No Simulador'}).click();await p.waitForFunction(()=>cenarios[0]?.entradas.length===1);assert.deepEqual(await p.evaluate(()=>cenarios[0].entradas),[{nome:'Craque',pos:'PL-C',valor:12.5e6,salario:50000}]);
   assert.deepEqual(await p.evaluate(()=>[{},{pos:'X'},{valor:'1'}].map(x=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{...alvos[0],...x}]}));return'passou'}catch{return'recusada'}})),['passou','recusada','recusada']);
+});
+
+/* ---------- 0.151: relatório entre datas, caderno e fecho da época ---------- */
+teste('o que mudou: compara desde a data escolhida e por equipa',async p=>{
+  const r=(i,data,v,x={})=>[i,data,{Jogador:'J'+i,Clube:'Meu',Equipa:'A','Posição':'PL (C)',Idade:'25','Valor Estimado':v+'M €',...x}];
+  await gravar(p,[r('1','2034-09-01',5),r('1','2034-12-01',8),r('1','2035-02-01',9),r('2','2034-12-01',4),r('2','2035-02-01',3)]);await p.evaluate(()=>{location.hash='#hoje'});
+  const v=p.locator('#vHoje'),s=v.locator('section',{has:p.getByRole('heading',{name:'O que mudou'})});assert.match(await s.innerText(),/8 M€ → 9 M€[^]*4 M€ → 3 M€/);
+  await s.getByLabel('Desde').selectOption('2034-09-01');const t=await s.innerText();assert.match(t,/Valor estimado \(1\)[^]*1 set\. 2034 → 1 fev\. 2035[^]*5 M€ → 9 M€/);assert.doesNotMatch(t,/4 M€ → 3/);assert.match(t,/Novos nos dados \(1\)[^]*J2/);
+  await p.evaluate(()=>{mudouDesde='2034-12-01';paginaHoje()});assert.match(await s.innerText(),/8 M€ → 9 M€[^]*4 M€ → 3 M€/);
+});
+teste('caderno: prioridade, estado, alvo, filtro e pesquisa nas decisões',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um'})]);
+  await p.evaluate(async()=>{const d=(i,x)=>({id:'d'+i,tipo:'decisao',texto:'Tarefa '+i,criada:'2035-02-01',feita:'',jogador:'',prazo:'',quando:1,...x});await gravar([],[],[],[{id:'a1',tipo:'alvo',nome:'Craque',pos:'PL-C',estado:'acompanhar',quando:1},d(1),d(2),d(3),d(4,{estado:'analisar'}),d(5,{jogador:'a1'})]);location.hash='#hoje';await mostrar()});
+  const s=p.locator('.decisoes'),d=p.locator('dialog');assert.match(await s.innerText(),/Tarefa 5\s*Alvo: Craque/);
+  await s.getByRole('button',{name:'Editar: Tarefa 3'}).click();await d.getByLabel('Estado').selectOption('decidido');await d.getByLabel('Prioritária').check();await d.getByRole('button',{name:'Guardar'}).click();
+  await p.waitForFunction(()=>decisoes.find(x=>x.id==='d3').prioridade);assert.match(await s.locator('li').first().innerText(),/Tarefa 3\s*Prioritária · Decidido, falta fazer no FM/);
+  await s.getByLabel('Mostrar decisões').selectOption('analisar');assert.equal(await s.locator('li').count(),1);await s.getByLabel('Mostrar decisões').selectOption('');
+  await s.getByLabel('Pesquisar decisões').fill('craque');assert.equal(await s.locator('li').count(),1);assert.match(await s.innerText(),/Por decidir \(5\)/);
+});
+teste('fecho da época: junta o que há, diz o que falta e avisa em Maio',async p=>{
+  const at=v=>Object.fromEntries('Fnl|Rem Lo|SB|Cmp|Téc|Pri'.split('|').map(k=>[k,String(v)])),r=(i,data,x)=>[i,data,{Jogador:'J'+i,Clube:'Meu',Equipa:'A','Posição':'PL (C)',Idade:'25',...x}];
+  await gravar(p,[r('1','2034-09-01',{...at(10),'Valor Estimado':'5M €'}),r('1','2035-05-20',{...at(11),'Valor Estimado':'9M €'}),r('2','2035-05-20',{'Data Nasc.':'1/3/2015 (20 anos)'}),r('3','2035-05-20',{'Data Nasc.':'1/3/2015 (20 anos)'}),r('4','2035-05-20',{})]);
+  const e=(ano,jogos,golos)=>({ano,equipa:'Meu',jogos,golos,assist:0,nota:7}),o=(id,...l)=>({id,data:'2035-05-20',quando:1,dados:{},oficiais:l});
+  await p.evaluate(async l=>{await gravar([],[],[],[{id:'t1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'J4',clube:'Y',valor:'3M €',quando:1},{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1}],l);location.hash='#hoje';await mostrar()},[o('1',e('34/35',30,20)),o('2',e('33/34',20,1),e('34/35',35,2)),o('3',e('34/35',15,1)),o('4',e('34/35',12,0))]);
+  await p.getByRole('button',{name:'Ver o fecho da época'}).click();const d=p.locator('dialog'),t=await d.innerText();
+  assert.match(t,/Época 2034\/35\s*Provisório, com dados até 20 maio 2035/);assert.match(t,/Taça A\s*Troféu/);assert.match(t,/J1\s*20 golos/);assert.match(t,/Revelação\s*J\s*J3\s*19 anos no início da época\s*15 jogos/);
+  assert.match(t,/Quem mais evoluiu\s*J\s*J1\s*▲6/);assert.match(t,/5 M€ → 9 M€\s*\+4M €/);assert.match(t,/J4\s*Y · 3M €\s*12 jogos/);assert.match(t,/Ainda falta nos dados: a classificação; as contas\./);assert.doesNotMatch(t,/undefined|null|NaN|false/);
+  await d.getByRole('button',{name:'Fechar'}).click();await gravar(p,[r('1','2035-08-20',{})]);await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});assert.equal(await p.locator('.fecho-h').count(),0);
+  assert.equal(await p.evaluate(()=>dadosFecho(2034).decorre),false);
+});
+
+teste('valor estimado: um número dentro do intervalo da exportação não é uma mudança',async p=>{
+  assert.deepEqual(await p.evaluate(()=>[['41M\u00a0€ - 49M\u00a0€','47M €'],['41M € - 49M €','60M €'],['41M € - 49M €','44M € - 54M €'],['31M €','30,5M €'],['120M €','94M €'],['47M €','41M € - 49M €'],['300m € - 475m €','1M €']].map(([a,b])=>valorMudou(a,b))),[false,true,true,false,true,false,true]);
 });
 
 (async()=>{
