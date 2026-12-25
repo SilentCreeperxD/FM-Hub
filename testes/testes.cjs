@@ -1318,15 +1318,15 @@ teste('alvos: as listas do FM filtram-se, passam a alvo, seguem o save e saem qu
   const por=l=>p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},l);
   await por([o('7','Craque'),o('8','Veterano',{nascimento:'2005-03-01',posicao:'PL (C)',valor:null,expira:null,listas:[['','2034-01-01']]}),o('1','Meu',{valor:'50M €'}),o('9','Saiu',{quando:4})]);
   await p.evaluate(()=>{location.hash='#procurar'});const v=p.locator('#vProcurar'),t=()=>v.innerText();await v.getByRole('button',{name:'Alvos'}).click();
-  assert.match(await t(),/Das tuas listas do FM \(3\)[^]*Craque\s*M\/MO \(C\) · 19 anos · Rival · Portugal\s*Valor 10 M€ · contrato até 30 jun\. 2037[^]*Veterano[^]*Meu[^]*Já está no plantel/);assert.doesNotMatch(await t(),/Saiu|undefined|null|NaN|false/);
+  assert.match(await t(),/Das tuas listas do FM \(3\)[^]*Craque\s*M\/MO \(C\) · 19 anos · Rival · Portugal\s*Valor de base 10 M€ · contrato até 30 jun\. 2037[^]*Veterano[^]*Meu[^]*Já está no plantel/);assert.doesNotMatch(await t(),/Saiu|undefined|null|NaN|false/);
   await v.getByLabel('Idade até').fill('20');assert.match(await t(),/FM \(2\)/);await v.getByLabel('Idade até').fill('');
   await v.getByRole('combobox',{name:'Lista'}).selectOption('Lista sem nome');assert.match(await t(),/FM \(1\)[^]*Veterano/);await v.getByRole('combobox',{name:'Lista'}).selectOption('');
   await v.getByLabel('Posição').selectOption('MO-C');assert.match(await t(),/FM \(2\)/);await v.getByRole('button',{name:'Acompanhar Craque'}).click();
-  await p.waitForFunction(()=>alvos.length===1);assert.deepEqual(await p.evaluate(()=>[alvos[0].pos,alvos[0].valor,alvos[0].idJogador,alvos[0].idade]),['MO-C',1e7,'7',19]);assert.match(await t(),/A acompanhar \(1\)[^]*Craque\s*MO \(C\) · 19 anos · Rival · Jovens[^]*No save de 12 fev\. 2035: Valor 10 M€/);
+  await p.waitForFunction(()=>alvos.length===1);assert.deepEqual(await p.evaluate(()=>[alvos[0].pos,alvos[0].valor,alvos[0].idJogador,alvos[0].idade]),['MO-C',null,'7',19]);assert.match(await t(),/A acompanhar \(1\)[^]*Craque\s*MO \(C\) · 19 anos · Rival · Jovens[^]*No save de 12 fev\. 2035: Valor de base 10 M€/);
   await v.getByLabel('Estado de Craque').selectOption('prioritario');await p.waitForFunction(()=>alvos[0].estado==='prioritario');
   // um save mais novo: mudou de clube, e o outro saiu da lista
   await por([o('7','Craque',{clube:'Novo Clube',valor:'20M €',data:'2035-03-12',quando:9})]);await v.getByLabel('Posição').selectOption('');
-  assert.match(await t(),/Prioritário \(1\)[^]*Novo Clube[^]*No save de 12 mar\. 2035: Valor 20 M€/);assert.doesNotMatch(await t(),/Veterano|Das tuas listas/);assert.equal(await p.evaluate(()=>alvos[0].valor),1e7);
+  assert.match(await t(),/Prioritário \(1\)[^]*Novo Clube[^]*No save de 12 mar\. 2035: Valor de base 20 M€/);assert.doesNotMatch(await t(),/Veterano|Das tuas listas/);assert.equal(await p.evaluate(()=>alvos[0].valor),null);
   await por([o('8','Veterano',{quando:10})]);assert.match(await t(),/Já não está nas tuas listas do FM/);
   assert.deepEqual(await p.evaluate(x=>[{},{listas:[['a']]},{idJogador:''}].map(y=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{...x,...y}]}));return'passou'}catch{return'recusada'}}),o('7','C')),['passou','recusada','recusada']);
 });
@@ -1385,6 +1385,19 @@ teste('partilhar só uma parte: sem dinheiro nem notas por defeito, o ficheiro a
   const antes=await p.evaluate(()=>Promise.all(['registos','notas','historia','prints'].map(todos)).then(JSON.stringify));
   const depois=await p.evaluate(async t=>{const l=lerCopia(t);await gravar(l.registos,l.fotos,l.notas,l.historia,l.prints,'recente');return JSON.stringify(await Promise.all(['registos','notas','historia','prints'].map(todos)))},t);
   const[a,b]=[antes,depois].map(JSON.parse);for(const i of[3,2,1,0])assert.equal(JSON.stringify(ord(b[i])),JSON.stringify(ord(a[i])));
+});
+teste('alvos: atributos de fora só depois de dizer que o jogo os mostra; ordenar pelos essenciais e comparar',async p=>{
+  const at=n=>Object.fromEntries(['Aer','Cmd','Jg Mãos','Ref','1x1','Pos','Cnc','Cab','Des','Mar','For','Imp#2','Ant','Fnl','Vis'].map(k=>[k,n]));
+  await gravar(p,[est('1',{Jogador:'Meu Central','Posição':'D (C)',...Object.fromEntries(Object.entries(at(12)).map(([k,v])=>[k,String(v)]))})]);
+  const o=(i,nome,n,valor)=>({id:'o|'+i,tipo:'observado',idJogador:i,nome,nascimento:'2015-03-01',nac:'POR',posicao:'D (C)',clube:'Rival',expira:'2037-06-30',valor,salario:'9.000 € p/s',atributos:at(n),listas:[['Jovens','2034-01-01']],data:'2035-02-12',quando:5});
+  await p.evaluate(async l=>{await gravar([],[],[],l);procurarOnde='alvos';location.hash='#procurar';await mostrar()},[o('7','Caro',10,'50M €'),o('8','Bom',15,'5M €')]);
+  const v=p.locator('#vProcurar'),l=v.locator('.listas-fm li');assert.match(await l.first().innerText(),/Caro[^]*9\s000 € por semana/);assert.doesNotMatch(await v.innerText(),/Essenciais em|Ver atributos/);
+  await v.getByRole('button',{name:'O meu jogo mostra tudo'}).click();await v.getByLabel('Ordenar por').selectOption('atributos');assert.match(await l.first().innerText(),/Bom[^]*Essenciais em D \(C\): 15,0/);
+  await l.first().locator('summary').click();await l.first().locator('table').waitFor();assert.match(await l.first().innerText(),/Média dos essenciais\s*15,0[^]*Desarme\s*15/);
+  await v.getByRole('button',{name:'Acompanhar Bom'}).click();const c=v.locator('.item-plano');await c.locator('summary').click();assert.match(await c.innerText(),/base 5 M€[^]*9\s000 €[^]*Média dos essenciais\s*15,0\s*12,0/);
+  await v.getByRole('button',{name:/^Esconder os atributos/}).click();await p.waitForFunction(()=>!/Média dos essenciais/.test(document.getElementById('vProcurar').innerText));
+  assert.deepEqual(await p.evaluate(x=>[{},{atributos:{Fnl:'x'}},{atributos:{Fnl:25}}].map(y=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{...x,...y}]}));return'passou'}catch{return'recusada'}}),o('7','C',9,null)),['passou','recusada','recusada']);
+  assert.equal(await p.evaluate(()=>parteDe({registos:[],fotos:[],notas:[],historia:observados,prints:[]},{pessoal:true}).historia.some(x=>x.atributos||x.salario||x.valor)),false);
 });
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;

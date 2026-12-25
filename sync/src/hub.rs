@@ -265,7 +265,7 @@ fn observados(e: &Extraccao, euros: bool) -> impl Iterator<Item = Value> + '_ {
     e.observados.iter().flatten().map(move |o| {
         let listas: Vec<Value> = o.listas.iter().map(|(nome, entrou)| json!([nome, entrou])).collect();
         json!({"id": format!("o|{}", o.idu), "tipo": "observado", "idJogador": o.idu, "nome": o.nome, "nascimento": o.nascimento, "nac": o.nacionalidade, "posicao": o.posicao,
-            "clube": o.clube, "expira": o.fim_contrato, "valor": o.valor.as_ref().filter(|_| euros), "listas": listas, "data": e.origem.data_jogo, "quando": e.origem.gravado_em})
+            "clube": o.clube, "expira": o.fim_contrato, "valor": o.valor.as_ref().filter(|_| euros), "salario": o.salario.as_ref().filter(|_| euros), "atributos": o.atributos, "listas": listas, "data": e.origem.data_jogo, "quando": e.origem.gravado_em})
     })
 }
 

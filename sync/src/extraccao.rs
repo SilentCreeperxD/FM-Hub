@@ -183,6 +183,9 @@ pub struct Observado {
     pub clube: Option<String>,
     pub fim_contrato: Option<String>,
     pub valor: Option<String>,
+    pub salario: Option<String>,
+    /// Os 47 atributos à vista. A app só os mostra a quem joga com eles todos à vista.
+    pub atributos: BTreeMap<&'static str, u8>,
     /// Nome da lista e dia em que lá entrou.
     pub listas: Vec<(String, String)>,
 }
@@ -523,6 +526,10 @@ fn antigo(p: &Player, idu: u32, x: &Contexto) -> Option<Antigo> {
     })
 }
 
+fn atributos(p: &Player) -> BTreeMap<&'static str, u8> {
+    ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect()
+}
+
 /// `quem` dá o jogador de cada número de pessoa.
 fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Contexto, dg: &mut Diagnostico) -> Vec<Observado> {
     let mut l: Vec<Observado> = vec![];
@@ -541,6 +548,7 @@ fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Cont
                 continue;
             };
             let contratos = contratos::em_vigor(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.hoje);
+            let contrato = clube_uid(p).and_then(|c| contratos::do_clube(&contratos, c, x.clubes));
             onde.insert(pessoa, l.len());
             l.push(Observado {
                 idu: idu.to_string(),
@@ -550,8 +558,10 @@ fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Cont
                 nacionalidade: p.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?)),
                 posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
                 clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
-                fim_contrato: clube_uid(p).and_then(|c| contratos::do_clube(&contratos, c, x.clubes)).map(|c| c.fim.clone()),
+                fim_contrato: contrato.map(|c| c.fim.clone()),
+                salario: contrato.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
                 valor: valor_em_libras(p, x).filter(|v| *v < LIMITE_DO_VALOR).and_then(|_| valor(p, x)),
+                atributos: atributos(p),
                 listas: vec![(lista.nome.clone(), entrou)],
             });
         }
@@ -646,7 +656,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes))),
         premios: premios_de(p, x),
         camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
-        atributos: ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect(),
+        atributos: atributos(p),
         estatisticas: epoca.map(percurso::estatisticas),
         historico: passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)),
         provisorio: Provisorio {
