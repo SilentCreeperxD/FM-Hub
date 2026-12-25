@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Rz0zYHN6dq+G7XucnNFKT10sO5KTHYfMNnivrJCzpMU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9fgBPam82xfSGc5mnC8MARy29KB2F5RNUhvy2LKvEIs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -359,15 +359,13 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .tempo{margin:4px 0 8px}.tempo text{font-size:11px}.tempo .traco{fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.tempo .no{fill:var(--teal);stroke:var(--painel);stroke-width:2;pointer-events:none}.tempo .ultimo{fill:var(--texto);font-size:12.5px;font-weight:700}
 .filtros.fila{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:0 14px}.filtros.fila::-webkit-scrollbar{display:none}.filtros.fila button{flex:none;padding:4px 14px}
 #vFin details+.trilho{margin-top:-4px}
-/* Clube: dourado só nas taças, nos primeiros lugares e na moldura dos 25 troféus */
+/* Clube: dourado só nas taças, nos primeiros lugares e na moldura dos 50 troféus */
 :is(#vClube,#vEst) .separadores{top:0;background:#1d293d;margin-top:8px}
 #vClube .cabeca{margin-top:12px}
-#vClube .cabeca.moldura-ouro{--metal:#c39a4b;border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--painel),inset 0 0 0 4px color-mix(in srgb,var(--metal) 50%,transparent),0 2px 14px color-mix(in srgb,var(--metal) 18%,transparent);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%23c39a4b' stroke-opacity='.28' stroke-width='1.5'%3E%3Ccircle cx='214' cy='6' r='74'/%3E%3Ccircle cx='214' cy='6' r='112' stroke-opacity='.14'/%3E%3C/svg%3E") 100% 0 no-repeat padding-box,linear-gradient(135deg,color-mix(in srgb,var(--metal) 14%,var(--claro)),var(--painel) 75%) padding-box,var(--liga-ouro) border-box}
-.moldura-ouro .identidade>label .retrato{border-color:#c39a4b}
-/* Perfil: o cabeçalho leva a moldura do cartão do jogador; com Bola de Ouro, também a bola e os louros */
+/* Perfil: o cabeçalho leva a moldura do cartão do jogador (no Clube, a dos troféus); com Bola de Ouro, também a bola e os louros */
 .cabeca.moldura-cartao{--m:#5b7089;--liga:linear-gradient(var(--m),var(--m));--fundo-m:linear-gradient(135deg,color-mix(in srgb,var(--m) 16%,var(--claro)),var(--painel) 75%);isolation:isolate;border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--painel),inset 0 0 0 4px color-mix(in srgb,var(--m) 50%,transparent),0 2px 14px color-mix(in srgb,var(--m) 18%,transparent);background:radial-gradient(circle at calc(100% - 6px) 6px,transparent 73px,color-mix(in srgb,var(--m) 28%,transparent) 74px 75px,transparent 76px 111px,color-mix(in srgb,var(--m) 14%,transparent) 112px 113px,transparent 114px) padding-box,var(--fundo-m) padding-box,var(--liga) border-box}
 .cabeca.moldura-cartao.lenda{--m:var(--lenda);--liga:var(--liga-lenda)}.cabeca.moldura-cartao.ouro{--m:#d9b362;--liga:var(--liga-ouro)}.cabeca.moldura-cartao.prata{--m:#c6ced9;--liga:var(--liga-prata)}.cabeca.moldura-cartao.bronze{--m:#d08a5a;--liga:var(--liga-bronze)}
-.moldura-cartao .grande{border-color:var(--m)}
+.moldura-cartao :is(.grande,.identidade>label .retrato){border-color:var(--m)}
 /* Com foto, o jogador fica de busto à direita, pousado na linha das estrelas */
 .com-busto{min-height:148px;padding-right:142px;margin-top:-4px}.com-busto .figura{inset:10px 8px auto auto;width:148px;height:148px}.com-busto .figura.solta{inset:10px 8px auto auto;height:148px}.com-busto .figura.solta img{-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
 .com-busto .figura:not(.solta) img{inset:8px;width:132px;height:132px;border-radius:50%;border:2px solid var(--m,#35c2a87a);box-sizing:border-box}.com-busto h2{font-size:27px;font-weight:800}
@@ -2307,8 +2305,8 @@ const divisaoActual=()=>{const m={};for(const j of plantelAtual())if(j.campos.Cl
 // Classificação: a da liga na época mais recente que tiver sido registada
 const ultimaClassificacao=d=>historia.filter(x=>x.tipo==='epoca'&&x.lugar).sort((x,y)=>y.epoca.localeCompare(x.epoca)||(simples(y.nome)===simples(d))-(simples(x.nome)===simples(d)))[0];
 
-// Troféus registados a partir dos quais o cabeçalho do Clube ganha a moldura dourada
-const marcoTrofeus=25;
+// Troféus a partir dos quais o cabeçalho do Clube muda de moldura: as mesmas cores dos cartões
+const moldurasClube=[['lenda',100],['ouro',50],['prata',25],['bronze',10]];
 let sepsClube;const formRegisto=$('registo');
 // Quem tem mais jogos pelo clube, já com quem saiu; o cartão abre ao tocar
 function hallOfFame(){
@@ -2409,8 +2407,9 @@ function clube(){
   }
   const lt=[...trofeus.values()].sort((a,b)=>b.epocas.length-a.epocas.length||a.nome.localeCompare(b.nome,'pt')),nt=lt.reduce((a,t)=>a+t.epocas.length,0);
   const div=divisaoActual(),pos=ultimaClassificacao(div),[troca,erro]=trocaEmblema(),np=plantelAtual().length;
+  const nivel=moldurasClube.find(x=>nt>=x[1]);
   const kpis=[nt&&kpi(nt===1?'Troféu':'Troféus',String(nt)),pos&&kpi(`${pos.nome} ${pos.epoca}`,pos.lugar+'.º lugar')].filter(Boolean);
-  const cab=el('section',{className:'cabeca'+(nt>=marcoTrofeus?' moldura-ouro':'')},el('div',{className:'identidade'},troca,el('div',{},el('h2',{textContent:clubeBase||'O teu clube'}),
+  const cab=el('section',{className:'cabeca'+(nivel?' moldura-cartao '+nivel[0]:'')},el('div',{className:'identidade'},troca,el('div',{},el('h2',{textContent:clubeBase||'O teu clube'}),
     el('small',{className:'origem',textContent:[div,ultimaData&&'Época '+epocaDe(ultimaData)].filter(Boolean).join(' · ')}),np>0&&el('small',{className:'origem',textContent:`${np===1?'1 jogador':np+' jogadores'} no plantel`}),erro)),kpis.length&&el('div',{className:'kpis'},...kpis));
 
   const vitrina=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Troféus'}),nt>0&&registar('Registar','trofeu')),lt.length?el('ul',{className:'vitrina'},...lt.map(t=>

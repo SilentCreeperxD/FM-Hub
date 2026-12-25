@@ -407,11 +407,12 @@ teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor c
   assert.equal(await p.evaluate(async()=>(await todos('historia')).filter(x=>x.apagado).length),1);
   await aba(p,'Recordes');assert.match(await p.locator('.aba:visible').innerText(),/Goleador\s+Mais golos · 2034\/35\s+9/);
 });
-teste('clube: moldura dourada só a partir dos 25 troféus, e sai se deixarem de ser 25',async p=>{
+teste('clube: a moldura muda aos 10, 25, 50 e 100 troféus, e volta atrás se deixarem de ser tantos',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1'})]);
-  const com=async(de,ate,extra={})=>{await p.evaluate(async([de,ate,extra])=>{const l=[];for(let i=de;i<=ate;i++)l.push({id:'tr'+i,tipo:'trofeu',nome:i%2?'Liga':'Taça',epoca:String(2000+i),notas:'',quando:Date.now(),...extra});await window.gravar([],[],[],l);await mostrar();location.hash='#clube'},[de,ate,extra]);await p.waitForSelector('#vClube .cabeca');return p.locator('#vClube .cabeca.moldura-ouro').count()};
-  assert.equal(await com(1,24),0);assert.equal(await com(25,25),1);assert.match(await p.textContent('#vClube .kpis'),/Troféus25/);
-  assert.equal(await com(25,25,{apagado:true}),0);
+  const com=async(de,ate,extra={})=>{await p.evaluate(async([de,ate,extra])=>{const l=[];for(let i=de;i<=ate;i++)l.push({id:'tr'+i,tipo:'trofeu',nome:i%2?'Liga':'Taça',epoca:String(2000+i),notas:'',quando:Date.now(),...extra});await window.gravar([],[],[],l);await mostrar();location.hash='#clube'},[de,ate,extra]);await p.waitForSelector('#vClube .cabeca');return(await p.locator('#vClube .cabeca').getAttribute('class')).replace(/^cabeca ?(moldura-cartao )?/,'')};
+  assert.equal(await com(1,9),'');
+  for(const[de,ate,classe]of[[10,10,'bronze'],[11,24,'bronze'],[25,25,'prata'],[26,49,'prata'],[50,50,'ouro'],[51,99,'ouro'],[100,100,'lenda']])assert.equal(await com(de,ate),classe,ate+' troféus');
+  assert.match(await p.textContent('#vClube .kpis'),/Troféus100/);assert.equal(await com(100,100,{apagado:true}),'ouro');
 });
 teste('clube: melhores de sempre só com o que está nos prints, clube e carreira separados',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1'}),est('2',{Jogador:'Dois-2'}),est('3',{Jogador:'Tres-3'})]);
