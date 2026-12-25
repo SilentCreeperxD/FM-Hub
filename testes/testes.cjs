@@ -1071,6 +1071,21 @@ teste('onze histórico: mais jogos no clube, cada um na sua posição; sem onze 
   const b=p.getByRole('button',{name:/^PL: J12, 260 jogos/});assert.match(await b.getAttribute('class'),/aro-/);await b.click();assert.match(await p.innerText('dialog'),/J12/);
 });
 
+/* ---------- 0.142: antigos jogadores ---------- */
+teste('antigos jogadores: contam no Clube sem entrar no plantel, abrem o cartão, e quem está nos dados não se repete',async p=>{
+  await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu','Posição':'M (C)'})));
+  const ano=(ano,jogos,golos)=>({ano,equipa:'Meu',jogos,golos,assist:1,nota:7}),ant=(id,nome,...oficiais)=>({id:'a|'+id,tipo:'antigo',idJogador:id,nome,nascimento:'2001-02-03',nac:'POR',posicao:'PL (C)',clube:'Longe',data:'2035-02-12',oficiais,quando:5});
+  const copia={app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[],prints:[{id:'1',data:'2035-02-12',quando:1,posicoes:{},funcoes:[],dados:{},stats:[],carreira:[],oficiais:[ano('30/31',120,4)]},{id:'2',data:'2035-02-12',quando:1,posicoes:{},funcoes:[],dados:{},stats:[],oficiais:[ano('30/31',9,1)]}],
+    historia:[ant('90','Velho Goleador',ano('30/31',50,40),ano('29/30',60,30)),ant('91','Velho Suplente',ano('30/31',3,0)),ant('1','J1',ano('30/31',120,4)),{id:'t9',tipo:'transferencia',data:'2031-08-01',sentido:'saida',nome:'Velho Goleador',idJogador:'90',clube:'Longe',valor:'9M €',quando:1}]};
+  assert.equal(await p.evaluate(c=>{try{lerCopia(JSON.stringify({...c,historia:[{...c.historia[0],oficiais:[{ano:1}]}]}));return'passou'}catch{return'recusada'}},copia),'recusada');
+  await p.evaluate(async c=>{const l=lerCopia(JSON.stringify(c));await gravar([],[],[],l.historia,l.prints);location.hash='#clube';await mostrar()},copia);
+  assert.deepEqual(await p.evaluate(()=>[jogadores.size,antigos.size,plantelAtual().length,donoDe(mercado[0]).id]),[4,2,4,'90']);
+  const s=p.locator('section',{has:p.getByRole('heading',{name:'Antigos jogadores'})}).last(),t=await s.innerText();
+  assert.match(t,/2 jogadores[\s\S]*Velho Goleador\s*2029\/30 a 2030\/31 · Longe\s*110[\s\S]*Velho Suplente\s*2030\/31 · Longe\s*3/);assert.doesNotMatch(t,/J1/);
+  assert.match(await p.locator('.arquivo').innerText(),/2030\/31\s*40\s*golos\s*Velho Goleador/);assert.equal(await p.locator('.fama button').count(),2);
+  await s.getByRole('link',{name:'Velho Goleador'}).click();assert.match(await p.innerText('dialog'),/110[\s\S]*jogos/i);assert.equal(await p.locator('dialog').getByText(/Registar|Ver perfil/).count(),0);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

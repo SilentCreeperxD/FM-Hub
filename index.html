@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L64yq+D8uVVUliAUi78YBgX2CmpSmZjkSfYzcDnVkjc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l8egF+bCZaoKiF7FvzQl5uquEbeAhixx9JmPTIwq47I='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -317,7 +317,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 /* Plantel: a foto leva a cor da moldura de quem a tem */
 /* Destaques de Hoje: uma foto com outro fundo fica no círculo, porque esticada cortava a cara */
 .feito .figura:not(.solta) img{inset:4px auto auto calc(50% - 48px);width:96px;height:96px;border-radius:50%}
-.cartao :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze){border:3px solid var(--m)}.aro-lenda{--m:var(--lenda)}.aro-ouro{--m:#d9b362}.aro-prata{--m:#c6ced9}.aro-bronze{--m:#d08a5a}
+.cartao :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),.antigos :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze){border:3px solid var(--m)}.aro-lenda{--m:var(--lenda)}.aro-ouro{--m:#d9b362}.aro-prata{--m:#c6ced9}.aro-bronze{--m:#d08a5a}
 .cartao:active{border-color:var(--teal)}.cartao .retrato{margin-bottom:2px}.cartao small{display:block;font-size:12px;line-height:1.4}.cartao .bandeira{width:18px;height:13.5px;vertical-align:-2px;margin-right:6px}
 .cartao strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;font-weight:650;line-height:1.25;letter-spacing:-.01em;margin-bottom:3px;overflow-wrap:anywhere}.quem-e{width:100%;min-width:0}
 .quanto b{display:block;font-size:15px;line-height:1.35}.quanto .estrelas{font-size:13px;line-height:1.4}.quanto .destaque{font-size:18px}
@@ -591,7 +591,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.141</small>
+<small class="versao">FM HUB, versão 0.142</small>
 </div>
 
 <script>
@@ -1003,6 +1003,9 @@ function retrato(j,foto,classe=''){
 
 let jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',escolhidos=[];
 
+// Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
+let sairam=new Map(),antigos=new Map();
+const pessoa=id=>jogadores.get(id)||antigos.get(id),deSempre=()=>[...jogadores.values(),...antigos.values()];
 async function mostrar(){
   const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
   prints=new Map();printsTodos=pr;
@@ -1015,6 +1018,8 @@ async function mostrar(){
   defs=ht.find(x=>x.tipo==='definicoes')||{};
   contas=ht.filter(x=>x.tipo==='financas').sort((a,b)=>a.data.localeCompare(b.data));
   jogadores=atuais(registos);
+  sairam=new Map(ht.filter(x=>x.tipo==='antigo').map(x=>[x.idJogador,x]));
+  antigos=new Map([...sairam.values()].filter(x=>!jogadores.has(x.idJogador)).map(x=>[x.idJogador,{id:x.idJogador,antigo:true,ultima:'',campos:{Jogador:x.nome,...x.nascimento?{'Data Nasc.':dataPt(x.nascimento)}:{},Nac:x.nac||'','Posição':x.posicao,Clube:x.clube||''}}]));
   {const vistos=new Set();nomesIguais=new Set();for(const j of jogadores.values()){const n=separarNome(nomeDe(j)).nome;(vistos.has(n)?nomesIguais:vistos).add(n)}}
   historias=new Map();
   for(const x of [...registos].sort((a,b)=>a.data.localeCompare(b.data)))
@@ -1575,7 +1580,7 @@ function estatisticas(pr){
 const dec=n=>n==null?'-':n.toFixed(2).replace('.',',');
 // Jogador de uma transferência: pelo ID, se vier; pelo nome só quando há um único com esse nome
 function donoDe(x){
-  if(x.idJogador)return jogadores.get(x.idJogador);
+  if(x.idJogador)return pessoa(x.idJogador);
   const l=[...jogadores.values()].filter(j=>simples(nomeDe(j))===simples(x.nome));
   return l.length===1?l[0]:undefined;
 }
@@ -1847,7 +1852,8 @@ function aneis(c,gr){
 }
 
 /* ---------- Clube ---------- */
-const ligacao=j=>el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:curtoNome(j),title:nomeDe(j)});
+// quem já saiu não tem perfil: abre-se o cartão
+const ligacao=j=>j.antigo?el('a',{href:'#clube',textContent:curtoNome(j),title:nomeDe(j),onclick:e=>{e.preventDefault();abrirCartao(j.id)}}):el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:curtoNome(j),title:nomeDe(j)});
 const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
 // "2033/34" termina a meio de 2034; "2034" no fim de 2034
@@ -1926,8 +1932,8 @@ function recordesEpoca(){
 const melhoresSempre={onde:'clube',k:'jogos'};
 function topoCarreira(){
   const{onde,k}=melhoresSempre;
-  return[...jogadores.values()].map(j=>{
-    const pr=prints.get(j.id);if(!pr?.carreira?.length&&!pr?.oficiais?.length)return null;
+  return(onde==='clube'?deSempre():[...jogadores.values()]).map(j=>{
+    const pr=prints.get(j.id);if(!sairam.has(j.id)&&!pr?.carreira?.length&&!pr?.oficiais?.length)return null;
     if(onde!=='clube')return{j,v:pr.carreiraTotal?.[k]??null,nota:'Carreira toda, só liga'};
     const q=conquistas(j);return{j,v:q[{jogos:'jogos',golos:'golosClube',assist:'assistClube'}[k]],minimo:q.falta,nota:(q.epocas===1?'1 época':q.epocas+' épocas')+(q.soLiga?' · só liga':'')};
   }).filter(x=>x?.v>0).sort((a,b)=>b.v-a.v||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
@@ -1936,11 +1942,11 @@ function seccaoSempre(){
   const s=el('section'),comPrint=[...jogadores.values()].filter(j=>prints.get(j.id)?.carreira?.length).length;
   const pintar=()=>{
     const l=topoCarreira();
-    s.replaceChildren(el('h2',{textContent:'Melhores de sempre'}),...comPrint?[
+    s.replaceChildren(el('h2',{textContent:'Melhores de sempre'}),...comPrint||antigos.size?[
       botoes([['clube','No clube'],['total','Carreira toda']],melhoresSempre.onde,v=>{melhoresSempre.onde=v;pintar()},'Que carreira contar'),
       Object.assign(botoes([['jogos','Jogos'],['golos','Golos'],['assist','Assistências']],melhoresSempre.k,v=>{melhoresSempre.k=v;pintar()},'O que contar'),{className:'ordenar'}),
       l.length?el('ul',{className:'mov'},...l.slice(0,5).map(x=>linhaMarca(x.j,x.nota+(x.minimo?' · faltam linhas no print':''),(x.minimo?'pelo menos ':'')+milhar(x.v),1+l.filter(y=>y.v>x.v).length))):vazio('Ninguém com este número nos prints.'),
-      vazio(`Só conta quem tem print da carreira: ${comPrint} de ${jogadores.size} jogadores.`)]
+      vazio(`Só conta quem tem print da carreira: ${comPrint} de ${jogadores.size} jogadores${antigos.size&&melhoresSempre.onde==='clube'?`, e ${antigos.size===1?'1 que já saiu':antigos.size+' que já saíram'}`:''}.`)]
       :[vazio('Precisa dos prints de carreira dos jogadores. Importa-os em Dados.')]);
   };
   pintar();return s;
@@ -1971,7 +1977,7 @@ function epocasDe(x){
   return Array.from({length:ate-de+1},(_,i)=>de+i);
 }
 function conquistas(j){
-  const meus=printsTodos.filter(p=>p.id===j.id&&(p.carreira?.length||p.carreiraTotal||p.oficiais?.length)),linhas=new Map(),oficiais=new Map(),nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase);
+  const meus=[...printsTodos.filter(p=>p.id===j.id&&(p.carreira?.length||p.carreiraTotal||p.oficiais?.length)),...sairam.has(j.id)?[sairam.get(j.id)]:[]].sort((a,b)=>a.data.localeCompare(b.data)),linhas=new Map(),oficiais=new Map(),nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase);
   let total=null,jogosTotal=0;const golos=[];
   for(const p of meus){
     const vezes={};
@@ -2230,9 +2236,9 @@ function botaoPartilhar(id){
 }
 // Cartão grande, com a origem de cada marco
 function abrirCartao(id,comPerfil){
-  const d=el('dialog',{className:'pergunta mostra',ariaLabel:'Cartão de '+nomeDe(jogadores.get(id))});
+  const d=el('dialog',{className:'pergunta mostra',ariaLabel:'Cartão de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
   const pintar=erro=>{
-    const j=jogadores.get(id),q=conquistas(j),marco=(t,de,...x)=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:t}),el('small',{textContent:de})),...x);
+    const j=pessoa(id),q=conquistas(j),marco=(t,de,...x)=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:t}),el('small',{textContent:de})),...x);
     const guardarBolas=async l=>{try{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',bolas:l,quando:Date.now()}]);await mostrar();pintar()}catch{pintar('Não consegui guardar.')}};
     const ano=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano da Bola de Ouro'});
     const juntar=el('form',{className:'nova-bola'},ano,el('button',{className:'sec',textContent:'Juntar'}));
@@ -2261,10 +2267,10 @@ function abrirCartao(id,comPerfil){
         ...q.estadias.map(x=>marco(x.ate?`No clube de ${diaCurto(x.de)} a ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`,x.minha?'Registada por ti':'Das transferências',x.minha&&tirarDatas(x))),
         ...[...q.golos].reverse().map(g=>marco(g.n+' golos na carreira','No print de '+diaCurto(g.data))),
         ...[...q.bolas].reverse().map(a=>marco('Bola de Ouro '+a,'Registada por ti',tirar(a)))),
-      el('details',{open:abertos[0]||!!falha.datas},el('summary',{textContent:'Registar datas no clube'}),vazio('Conta para as épocas no clube, não para a moldura. Um empréstimo não interrompe; uma venda sim. Se voltou, junta outra estadia.'+(q.estadias.some(x=>!x.minha)?' O que registares aqui substitui as datas das transferências.':'')),juntarDatas,falha.datas&&el('small',{className:'mau',role:'alert',textContent:falha.datas})),
+      !saiu&&el('details',{open:abertos[0]||!!falha.datas},el('summary',{textContent:'Registar datas no clube'}),vazio('Conta para as épocas no clube, não para a moldura. Um empréstimo não interrompe; uma venda sim. Se voltou, junta outra estadia.'+(q.estadias.some(x=>!x.minha)?' O que registares aqui substitui as datas das transferências.':'')),juntarDatas,falha.datas&&el('small',{className:'mau',role:'alert',textContent:falha.datas})),
       q.falta&&vazio('Faltam linhas da carreira nos prints: os números do cartão são mínimos.'),
-      el('details',{open:abertos[1]||!!falha.bola},el('summary',{textContent:'Registar Bola de Ouro'}),vazio('O FM não a exporta. Regista só prémios confirmados.'),juntar,falha.bola&&el('small',{className:'mau',role:'alert',textContent:falha.bola})),
-      el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}}))].filter(Boolean));
+      !saiu&&el('details',{open:abertos[1]||!!falha.bola},el('summary',{textContent:'Registar Bola de Ouro'}),vazio('O FM não a exporta. Regista só prémios confirmados.'),juntar,falha.bola&&el('small',{className:'mau',role:'alert',textContent:falha.bola})),
+      el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),comPerfil&&!saiu&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}}))].filter(Boolean));
   };
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
   pintar();document.body.append(d);d.showModal();d.scrollTop=0;
@@ -2299,28 +2305,30 @@ const marcoTrofeus=25;
 let sepsClube;const formRegisto=$('registo');
 // Quem tem mais jogos pelo clube, já com quem saiu; o cartão abre ao tocar
 function hallOfFame(){
-  const l=[...jogadores.values()].map(j=>({j,q:conquistas(j)})).filter(x=>x.q.nivel[2]).sort((a,b)=>b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
+  const l=deSempre().map(j=>({j,q:conquistas(j)})).filter(x=>x.q.nivel[2]).sort((a,b)=>b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
   return l.length>0&&el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Hall of Fame'}),el('button',{type:'button',className:'sec',textContent:'Todos os cartões',onclick:()=>sepsClube.abrir('Cartões')})),
     el('div',{className:'fama'},...l.slice(0,10).map(({j,q})=>el('button',{type:'button',ariaLabel:`Cartão de ${nomeDe(j)}: ${resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},cartaoColecao(j,q)))),
-    vazio(`Quem chegou aos ${molduras.at(-2)[2]} jogos pelo clube, por ordem.`));
+    vazio(l.length>10?`Os 10 com mais jogos, dos ${l.length} que chegaram aos ${molduras.at(-2)[2]} pelo clube.`:`Quem chegou aos ${molduras.at(-2)[2]} jogos pelo clube, por ordem.`));
 }
 // Onze com mais jogos pelo clube na táctica principal: cada um numa posição que sabe fazer bem, e o total de jogos o maior possível
 const onzeBase=['GR-C','D-E','D-C','D-C','D-D','MD-C','MD-C','MO-E','MO-C','MO-D','PL-C'];
 function onzeHistorico(){
-  const t=tacticas.find(x=>x.principal)||tacticas[0]||{nome:'4-2-3-1',onze:onzeBase.map(pos=>({pos}))},q=new Map([...jogadores.values()].map(j=>[j,conquistas(j)]).filter(([,q])=>q.jogos>0));
+  const t=tacticas.find(x=>x.principal)||tacticas[0]||{nome:'4-2-3-1',onze:onzeBase.map(pos=>({pos}))},q=new Map(deSempre().map(j=>[j,conquistas(j)]).filter(([,q])=>q.jogos>0));
   const l=distribuir(t.onze,[...q.keys()],false,(j,v)=>{const a=avaliar(j,{pos:v.pos});return a?.grau===2&&a},a=>q.get(a.j).jogos);
   return l.every(Boolean)?{t,l:l.map(a=>({j:a.j,q:q.get(a.j)}))}:null;
 }
+// no relvado não cabe um nome comprido: "João Carlos Silva" fica "J. Silva"
+const nomePeca=j=>{const n=curtoNome(j),p=n.split(' ');return n.length>10&&p.length>1?`${p[0][0]}. ${p.at(-1)}`:n};
 function seccaoOnzeHistorico(){
   const o=onzeHistorico();if(!o)return null;
   return el('section',{},el('h2',{textContent:'Onze histórico'}),el('div',{className:'relvado'},...o.l.map(({j,q},i)=>{const[x,y]=sitio(o.t,i);
     return el('button',{type:'button',className:'peca'+(q.nivel?' aro-'+q.nivel[0]:''),style:`left:${x}%;top:${y}%;--n:var(--m,#64748b)`,ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
-      retrato(j,fotos.get(j.id)),el('b',{textContent:curtoNome(j)}),el('small',{textContent:q.jogos===1?'1 jogo':q.jogos+' jogos'}))})),
-    vazio(`Quem tem mais jogos pelo clube em cada posição que sabe fazer${tacticas.length?`, na táctica ${o.t.nome}`:''}. Só entra quem está nos teus dados.`));
+      retrato(j,fotos.get(j.id)),el('b',{textContent:nomePeca(j)}),el('small',{textContent:q.jogos===1?'1 jogo':q.jogos+' jogos'}))})),
+    vazio(`Quem tem mais jogos pelo clube em cada posição que sabe fazer${tacticas.length?`, na táctica ${o.t.nome}`:''}. ${sairam.size?'Conta com quem já saiu.':'Só entra quem está nos teus dados.'}`));
 }
 // Melhores de cada época, a partir da carreira de cada jogador. Quem saiu do clube antes da primeira importação não está nos dados
 function epocasDoClube(){
-  const epocas=new Map();for(const j of jogadores.values()){const q=conquistas(j);for(const x of q.casa)if(anoDe(x.ano)&&x.jogos>0)(epocas.get(anoDe(x.ano))||epocas.set(anoDe(x.ano),[]).get(anoDe(x.ano))).push({j,x,q})}
+  const epocas=new Map();for(const j of deSempre()){const q=conquistas(j);for(const x of q.casa)if(anoDe(x.ano)&&x.jogos>0)(epocas.get(anoDe(x.ano))||epocas.set(anoDe(x.ano),[]).get(anoDe(x.ano))).push({j,x,q})}
   // uma época só com um ou dois jogadores não tem um "melhor"
   return[...epocas].filter(([,l])=>l.length>2).sort((a,b)=>b[0]-a[0]);
 }
@@ -2344,7 +2352,7 @@ function desenharResumo(a,l){
     el('div',{className:'outros-r'},cx(assist,assist?.v,assist?.v===1?'assistência':'assistências'),cx(nota,nota&&dec(nota.v),'cl. média'),golos&&cx(jogos,jogos.v,'jogos')),
     mais.length>0&&!golos.iguais&&el('div',{className:'linhas-r'},...mais.map(y=>linha(curtoNome(y.j),y.x.golos===1?'1 golo':y.x.golos+' golos'))),
     linhas.length>0&&el('div',{className:'linhas-r'},...linhas),
-    el('div',{className:'pe-f'},el('span',{textContent:decorre?'Jogos oficiais':'Jogos oficiais, entre os jogadores que ainda tenho nos dados'}),el('b',{textContent:'FM HUB'})));
+    el('div',{className:'pe-f'},el('span',{textContent:decorre?'Jogos oficiais':sairam.size?'Jogos oficiais, entre os jogadores que o jogo ainda guarda':'Jogos oficiais, entre os jogadores que ainda tenho nos dados'}),el('b',{textContent:'FM HUB'})));
 }
 async function imagemResumo(a,l){
   for(const{j}of[melhorDa(l,'golos')||melhorDa(l,'jogos')])if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
@@ -2368,7 +2376,23 @@ function arquivoEpocas(){
   const li=([a,l])=>el('li',{},el('div',{className:'epoca-a'},el('h3',{textContent:epocaDoAno(a)}),el('button',{type:'button',className:'icone',title:'Resumo da época',ariaLabel:'Resumo da época '+epocaDoAno(a),onclick:()=>abrirResumo(a)},icone('partilhar'))),el('div',{className:'lideres-a'},...[lider(l,'golos','golo','golos'),lider(l,'assist','assistência','assistências'),lider(l,'jogos','jogo','jogos')].filter(Boolean)));
   return el('section',{},el('h2',{textContent:'Época a época'}),el('ul',{className:'mov arquivo'},...l.slice(0,3).map(li)),
     l.length>3&&el('details',{className:'mais-h'},el('summary',{textContent:l.length===4?'Mais 1 época':`Mais ${l.length-3} épocas`}),el('ul',{className:'mov arquivo'},...l.slice(3).map(li))),
-    vazio('Só entre os jogadores que estão nos teus dados: quem saiu antes não aparece, por isso podem não ser os melhores dessas épocas.'));
+    vazio(sairam.size?'Conta com quem já saiu. O jogo não guarda todos os que se retiraram, por isso nas épocas mais antigas pode faltar alguém.':'Só entre os jogadores que estão nos teus dados: quem saiu antes não aparece, por isso podem não ser os melhores dessas épocas.'));
+}
+// Quem já saiu, com o que fez no clube. O perfil fica para quem ainda está nos dados
+const ordemAntigos={k:'jogos'};
+function arquivoAntigos(){
+  const campo={jogos:'jogos',golos:'golosClube',assist:'assistClube'},l=[...sairam.keys()].map(pessoa).filter(j=>j.antigo||j.ultima!==ultimaData).map(j=>({j,q:conquistas(j)})).filter(x=>x.q.jogos>0);
+  if(!l.length)return null;
+  const s=el('section'),procura=el('input',{type:'search',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar antigos jogadores'}),lista=el('div');let todosA=false;
+  const pintar=()=>{
+    const k=ordemAntigos.k,t=simples(procura.value.trim()),v=x=>x.q[campo[k]]||0,o=l.filter(x=>simples(nomeDe(x.j)).includes(t)).sort((a,b)=>v(b)-v(a)||b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')),ver=todosA||t?o:o.slice(0,8);
+    lista.replaceChildren(...[Object.assign(botoes([['jogos','Jogos'],['golos','Golos'],['assist','Assistências']],k,x=>{ordemAntigos.k=x;pintar()},'Ordenar por'),{className:'ordenar'}),
+      o.length?el('ul',{className:'mov antigos'},...ver.map(({j,q})=>{const a=q.anos,li=linhaMarca(j,[a.length>1?`${epocaDoAno(a[0])} a ${epocaDoAno(a.at(-1))}`:epocaDoAno(a[0]),sairam.get(j.id).clube||'sem clube'].join(' · '),milhar(v({q})));li.querySelector('.retrato').classList.add('aro-'+q.nivel[0]);return li})):vazio('Ninguém com esse nome.'),
+      ver.length<o.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${o.length}`,onclick:()=>{todosA=true;pintar()}})].filter(Boolean));
+  };
+  procura.oninput=pintar;pintar();
+  s.append(...[el('div',{className:'entre'},el('h2',{textContent:'Antigos jogadores'}),el('small',{textContent:l.length===1?'1 jogador':l.length+' jogadores'})),l.length>8&&procura,lista,vazio('Jogos oficiais pelo clube, lidos do save. Faltam os que se retiraram e o jogo já não guarda.')].filter(Boolean));
+  return s;
 }
 function clube(){
   const trofeus=new Map(),registar=(texto,tipo)=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>{limparForm();$('hTipo').value=tipo;formTipo();sepsClube.abrir('Registar')}});
@@ -2411,7 +2435,7 @@ function clube(){
     fora.length>0&&el('section',{},el('h2',{textContent:'Fora da última importação'}),el('ul',{className:'mov'},...fora.map(j=>
       el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:'Visto em '+diaCurto(j.ultima)}))))))].filter(Boolean);
 
-  sepsClube=separadores('clube',[['Visão geral',...[nt>0&&vitrina,hallOfFame(),seccaoOnzeHistorico(),arquivoEpocas(),!nt&&vitrina,percurso].filter(Boolean)],['Recordes',...abaRecordes],['Cartões'],['Cronologia',...cronologia],['Registar',formRegisto]],abaClube,'Secções do clube','clube-',(nome,paineis)=>{if(nome==='Cartões'&&!paineis[2].firstChild)coleccao(paineis[2])}); // os cartões só se desenham ao abrir
+  sepsClube=separadores('clube',[['Visão geral',...[nt>0&&vitrina,hallOfFame(),seccaoOnzeHistorico(),arquivoEpocas(),arquivoAntigos(),!nt&&vitrina,percurso].filter(Boolean)],['Recordes',...abaRecordes],['Cartões'],['Cronologia',...cronologia],['Registar',formRegisto]],abaClube,'Secções do clube','clube-',(nome,paineis)=>{if(nome==='Cartões'&&!paineis[2].firstChild)coleccao(paineis[2])}); // os cartões só se desenham ao abrir
   $('corpoClube').replaceChildren(cab,sepsClube.barra,sepsClube.corpo);
 }
 
@@ -3940,6 +3964,7 @@ function lerCopia(texto,escolhas={}){
       &&[x.receitas,x.despesas].every(l=>l==null||Array.isArray(l)&&l.every(i=>Array.isArray(i)&&texto_(i[0])&&Number.isFinite(i[1]))):
     x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
       &&(x.carreira==null||objeto(x.carreira)&&Array.isArray(x.carreira.ids)&&x.carreira.ids.every(texto_)&&(x.carreira.nome==null||texto_(x.carreira.nome))):
+    x.tipo==='antigo'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&(x.nascimento==null||dia(x.nascimento))&&[x.nac,x.clube].every(v=>v==null||texto_(v))&&Array.isArray(x.oficiais)&&x.oficiais.every(y=>linhaOk(y)&&texto_(y.ano)&&texto_(y.equipa)):
     x.tipo==='pesquisa'?texto_(x.nome)&&(x.equipas==null||Array.isArray(x.equipas)&&x.equipas.every(texto_))&&(x.apagado||Array.isArray(x.criterios)&&x.criterios.every(k=>objeto(k)&&texto_(k.c)&&['min','max'].includes(k.op)&&Number.isFinite(k.v))):
     x.tipo==='tactica'?texto_(x.nome)&&(x.apagado||Array.isArray(x.onze)&&x.onze.length===11&&x.onze.every(v=>objeto(v)&&Object.hasOwn(lugares,v.pos)&&[v.papel,v.sigla,v.tarefa,v.titular,v.suplente,v.jovem].every(k=>k==null||texto_(k))&&(v.x==null||Number.isFinite(v.x)))):
     x.tipo==='decisao'?texto_(x.texto)&&dia(x.criada)&&[x.prazo,x.feita].every(d=>d==null||d===''||dia(d))&&(x.jogador==null||texto_(x.jogador)):
@@ -3974,7 +3999,7 @@ function resumoCopia(nome,c){
   return[nome,'',ids.size&&`${n(ids.size,'jogador','jogadores')} (${novos} ainda não estão aqui)`,
     datas.length&&`${n(datas.length,'data','datas')}: ${dataPt(datas[0])}${datas.length>1?' a '+dataPt(datas.at(-1)):''}`,
     n(c.fotos.length,'fotografia','fotografias'),c.fotosFora&&`Fotografias num formato que a app não aceita, ficam de fora: ${c.fotosFora}`,n((c.notas||[]).length,'nota','notas'),n(h.length,'registo do clube','registos do clube'),
-    n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
+    n(de('antigo'),'antigo jogador','antigos jogadores'),n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
     c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,'',nadaGuardado()&&outrasCarreiras().length?'Fica numa carreira à parte. As outras não mudam.':'Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
 }
 // Antes de repor: o que na cópia contraria o que está aqui, e as importações que já saíram
