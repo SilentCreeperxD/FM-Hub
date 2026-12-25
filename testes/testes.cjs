@@ -1043,6 +1043,20 @@ teste('clube: Hall of Fame por jogos e melhores de cada época, com empates à v
   await p.getByRole('button',{name:'Todos os cartões'}).click();await p.waitForSelector('.album .colecao');
 });
 
+/* ---------- 0.139: resumo da época ---------- */
+teste('resumo da época: imagem com os melhores, os marcos e as transferências dessa época; empates e épocas sem dados não enganam',async p=>{
+  await gravar(p,['1','2','3','4','5'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu',Jogos:'9',Mins:'800',Gls:'1'})));
+  const e=(ano,jogos,golos,assist,nota=7)=>({ano,equipa:'Meu',jogos,golos,assist,nota}),o=(id,...l)=>({id,data:'2035-02-12',quando:1,dados:{},oficiais:l});
+  await p.evaluate(async l=>{await gravar([],[],[],[{id:'t1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'X',clube:'Y',valor:'3M €',quando:1},{id:'t2',tipo:'transferencia',data:'2033-08-01',sentido:'saida',nome:'Z',clube:'Y',valor:'9M €',quando:1},{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1}],l);await mostrar()},
+    [o('1',e('33/34',60,3,1),e('34/35',45,20,2)),o('2',e('34/35',30,8,9)),o('3',e('34/35',9,5,0,9.9)),o('4',e('34/35',12,5,0,7.5)),o('5',e('34/35',1,5,0))]);
+  const t=await p.evaluate(()=>{const f=document.createElement('div'),l=epocasDoClube();f.className='fora-ecra';f.append(desenharResumo(...l[0]));document.body.append(f);const t=f.innerText;f.remove();return[l.length,t]});
+  assert.equal(t[0],1); // 2033/34 só tem um jogador
+  assert.match(t[1],/Época 2034\/35 · até 12 fev\. 2035\s*20\s*golos\s*J1\s*9\s*assistências\s*J2\s*7,50\s*cl\. média\s*J4\s*45\s*jogos\s*J1/);
+  assert.match(t[1],/Troféu\s*Taça A\s*100 jogos no clube\s*J1\s*Entradas\s*1 · 3M €/);assert.doesNotMatch(t[1],/Saídas|J5|undefined|null|NaN|false/);
+  await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.getByRole('button',{name:'Resumo da época'}).click();await p.waitForFunction(()=>document.querySelector('.ver-ficha')?.naturalWidth===1080);
+  const[f]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Guardar'}).last().click()]);assert.equal(f.suggestedFilename(),'fmhub-epoca-2034-35.png');
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
