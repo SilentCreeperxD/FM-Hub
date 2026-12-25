@@ -570,6 +570,38 @@ teste('datas à vista: atributos e estrelas dizem de quando são, no perfil e em
   await p.evaluate(()=>{location.hash='#dados'});const d=await p.textContent('#estadoDados');assert.match(d,/Atributos12 fev. 2035 · 1 jogador/);assert.match(d,/Estatísticas12 fev. 2035 · 1 jogador/);assert.match(d,/Prints7 fev. 2035/);assert.doesNotMatch(d,/undefined|null|false|NaN/);
 });
 
+/* ---------- 0.113: importar com resumo ---------- */
+const abrirImportacao=async(p,data,...fs_)=>{await p.evaluate(()=>{location.hash='#dados'});await p.fill('#data',data);await p.setInputFiles('#ficheiro',fs_);await p.click('#importar');await p.waitForSelector('.pergunta');return p.textContent('.pergunta')};
+const cancelar=async p=>{await p.click('.pergunta .sec');await p.waitForFunction(()=>/cancelada/.test(document.getElementById('msg').textContent))};
+teste('resumo: diz o que muda antes de gravar, e cancelar não grava nada',async p=>{
+  const cab=['IDU','Jogador','Clube','Valor Estimado','Expira','Pas','Téc','Des','Mar','Vel'],l=(id,clube,v,ex,pas,des)=>[id,'Teste '+id,clube,v,ex,pas,'10',des,'10','10'];
+  await gravar(p,['1','2','3'].map(id=>[id,'2035-02-01',Object.fromEntries(cab.slice(2).map((k,i)=>[k,l(id,'Meu','1M €','30/6/2036','10','10')[i+2]]))]));
+  const f=ficheiro('a.html',html(cab,l('1','Meu','2M €','30/6/2039','13','9'),l('2','Outro','1M €','30/6/2036','10','10'),l('3','Meu','1M €','30/6/2036','10','10'),l('4','Meu','1M €','30/6/2036','10','10')));
+  const t=await abrirImportacao(p,'2035-03-01',f);
+  assert.match(t,/1 jogador novoTeste 4/);assert.match(t,/1 jogador com atributos a subirTeste 1▲3/);assert.match(t,/1 jogador com atributos a descerTeste 1▼1/);assert.match(t,/outro fim de contratoTeste 1.*2036 → .*2039/);assert.match(t,/outro clubeTeste 2Meu → Outro/);assert.match(t,/1 jogador com outro valor/);
+  assert.doesNotMatch(t,/mesmo assim|Faltam|false|undefined/);await cancelar(p);assert.equal(await p.evaluate(async()=>(await todos('registos')).length),3);
+  await abrirImportacao(p,'2035-03-01',f);await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>/1 novos/.test(document.getElementById('msg').textContent));
+  assert.match(await abrirImportacao(p,'2035-03-01',f),/Nada muda/);await cancelar(p);
+  const velha=await abrirImportacao(p,'2035-01-10',f);assert.match(velha,/anterior à última importação \(01\/03\/2035\)/);assert.doesNotMatch(velha,/a subir|outro clube/);await cancelar(p);
+});
+teste('resumo: colunas em falta só no grupo que veio em parte',async p=>{
+  await gravar(p,[['1','2035-02-01',{...atributos('10'),Jogos:'1',Mins:'90',Gls:'0'}]]);
+  let t=await abrirImportacao(p,'2035-02-12',ficheiro('a.html',html(['IDU','Jogador','Pas','Téc','Des','Mar','Cab'],['1','Teste 1','10','10','10','10','10'])));
+  assert.match(t,/Faltam colunas de atributos: Velocidade\./);assert.doesNotMatch(t,/estatísticas/);await cancelar(p);
+  t=await abrirImportacao(p,'2035-02-12',ficheiro('a.html',html(['IDU','Jogador','Jogos','Mins'],['1','Teste 1','-','-'])));assert.match(t,/Faltam colunas de estatísticas: Gls\./);assert.doesNotMatch(t,/atributos:/);await cancelar(p);
+  assert.doesNotMatch(await abrirImportacao(p,'2035-02-12',ficheiro('a.html',html(['IDU','Jogador','Clube'],['1','Teste 1','Meu']))),/Faltam/);await cancelar(p);
+});
+teste('outro save: avisa pelo clube, pelo nascimento ou por ninguém em comum; emprestados não disparam o aviso',async p=>{
+  await gravar(p,['1','2','3','4'].map(id=>[id,'2035-02-01',{Clube:'Meu','Data Nasc.':'1/1/2010 (25 anos)'}]));
+  const f=(...l)=>ficheiro('a.html',html(['IDU','Jogador','Clube','Data Nasc.'],...l)),av=(...l)=>abrirImportacao(p,'2035-02-12',f(...l)).then(async t=>{await cancelar(p);return t});
+  assert.match(await av(['1','A','Deles',''],['2','B','Deles',''],['9','C','Meu','']),/maioria destes jogadores é do Deles.*mesmo assim/s);
+  assert.match(await av(['1','A','Meu','2/3/2001 (33 anos)'],['2','B','Meu','']),/1 jogador tem o mesmo ID/);
+  assert.match(await av(...['11','12','13','14','15'].map(i=>[i,'N'+i,'',''])),/Nenhum destes jogadores/);
+  for(const l of[[['1','A','X',''],['2','B','Y',''],['3','C','Meu','']],[['1','A','Meu','1/1/2010 (25 anos)'],['9','Novo','Meu','']],[['1','A','VIZ','']]])assert.doesNotMatch(await av(...l),/outro save|mesmo assim/);
+  const c=Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,fotos:[],registos:['1','2'].map(id=>({id,data:'2030-01-01',campos:{Jogador:'Z',Clube:'Deles'}}))}));
+  await p.setInputFiles('#copia',ficheiro('c.json',c,'application/json'));assert.match(await p.textContent('.pergunta'),/é do Deles/);await p.click('.pergunta .sec');
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

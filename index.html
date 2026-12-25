@@ -379,6 +379,7 @@ button.kpi small:first-child::after{content:"";display:inline-block;width:4px;he
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin-top:12px}.album button{padding:0;margin:0;background:none;border-radius:14px;min-width:0}
 .mostra{width:min(400px,calc(100vw - 24px));box-sizing:border-box;max-height:94dvh;padding:16px}.mostra .colecao{max-width:300px;margin:0 auto 10px}.mostra[open] .colecao{animation:surge .28s ease-out}@keyframes surge{from{transform:scale(.93);opacity:0}}
 .partilha{max-width:300px;margin:0 auto 6px;text-align:center}.partilhar{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin:0}.partilhar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.partilha small{display:block;overflow-wrap:anywhere}.partilha small:not(:empty){margin-top:6px}.fora-ecra{position:fixed;left:-9999px;top:0;width:300px}
+.previa{margin:0 0 14px}.previa .aviso-data{margin:0 0 10px;white-space:pre-line}.previa summary{min-height:40px;display:flex;align-items:center;font-size:14px}.previa li{padding:6px 0;font-size:14px}.previa summary::after,.ajuda-importar summary::after{content:"›";margin-left:auto;font-size:18px;color:var(--teal);transition:transform .15s}:is(.previa,.ajuda-importar) details[open]>summary::after,.ajuda-importar[open]>summary::after{transform:rotate(90deg)}:is(.previa,.ajuda-importar) summary::before{content:none}.pergunta:has(.previa) .accoes{position:sticky;bottom:-18px;margin:0 -18px -18px;padding:12px 18px 18px;background:var(--painel)}.ajuda-importar{margin-top:12px}.ajuda-importar summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--teal)}.ajuda-importar li{font-size:14px;line-height:1.45}
 .aviso-data{display:block;color:var(--atencao);text-align:left}.importacao{align-items:center}.importacao>div{min-width:0}.importacao>div>small{display:block;text-align:left}.importacao .sec{flex:none}label.marca-opcao{display:flex;gap:10px;align-items:center;margin:0 0 14px;line-height:1.4}.marca-opcao input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--teal)}.tres-accoes{flex-direction:column}.tres-accoes .apaga{color:var(--negativo)}
 .marcos .icone{border:0}.mostra summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}.nova-bola{display:flex;gap:8px;margin:8px 0}.nova-bola input{margin:0}.nova-bola .sec{flex:none}.mostra .accoes{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--painel)}.mostra .accoes button{flex:1}
 .mini-moldura{flex:none;width:26px;height:36px;margin:0 6px;box-sizing:border-box;border:2.5px solid transparent;border-radius:6px;background:radial-gradient(circle at 50% 42%,var(--m) 4.5px,transparent 5px) padding-box,linear-gradient(color-mix(in srgb,var(--m) 18%,var(--claro)),color-mix(in srgb,var(--m) 18%,var(--claro))) padding-box,var(--liga) border-box}
@@ -483,8 +484,14 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <li><label for="ficheiro">Ficheiros HTML (podes escolher vários)</label><input id="ficheiro" type="file" accept=".html,.htm,text/html" multiple></li>
 <li><label for="data">Data no jogo</label><input id="data" type="date">
 <div id="porFicheiro" class="porFicheiro"></div></li>
-<li><button id="importar">Importar</button><small>Antes de gravar, mostro o que li e peço confirmação.</small></li>
+<li><button id="importar">Importar</button><small>Antes de gravar, mostro o que muda e peço confirmação.</small></li>
 </ol>
+<details class="ajuda-importar"><summary>Que colunas deve ter a vista no FM?</summary>
+<ul><li><span><strong>Sempre:</strong> IDU e Jogador. Sem IDU, não dá para saber quem é quem.</span></li>
+<li><span><strong>Plantel:</strong> Clube, Posição, Idade, Data Nasc., Valor Estimado, Salário, Expira e Inf.</span></li>
+<li><span><strong>Estatísticas:</strong> Jogos, Mins, Gls, Ast e Cl Med.</span></li>
+<li><span><strong>Atributos:</strong> as colunas de todos os atributos, incluindo as dos guarda-redes.</span></li></ul>
+<small>Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava.</small></details>
 <p id="msg" class="resultado" role="status"></p>
 </section>
 
@@ -498,7 +505,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 </section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.112</small>
+<small class="versao">FM HUB, versão 0.113</small>
 </div>
 
 <script>
@@ -548,7 +555,7 @@ function lerExportacao(texto){
     if(jogadores.has(id))repetidos++;
     jogadores.set(id,{...jogadores.get(id),...campos});
   }
-  return{jogadores,semId,repetidos};
+  return{jogadores,semId,repetidos,colunas:new Set(cab.filter(Boolean))};
 }
 
 /* ---------- Dados ---------- */
@@ -587,6 +594,58 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
   }catch(e){fim.catch(()=>{});t.abort();throw e}
   await fim;
   marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
+}
+
+/* ---------- O que uma importação muda, antes de gravar ---------- */
+// Clube da maioria dos jogadores com clube, se for mais de metade e não for o nosso
+function outroClube(registos){
+  const m={};let n=0;
+  for(const r of registos){const c=r.campos.Clube;if(c&&c!=='VIZ'&&c!=='-'){m[c]=(m[c]||0)+1;n++}}
+  const[c,q]=Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||[];
+  return clubeBase&&c&&c!==clubeBase&&q>n/2?c:'';
+}
+// Sinais de que os dados não são deste save
+function avisoSave(registos){
+  if(!jogadores.size||!registos.length)return'';
+  const ids=new Map(registos.map(r=>[r.id,r])),c=outroClube(registos),nasc=x=>(x?.campos['Data Nasc.']||'').split(' ')[0];
+  const comuns=[...ids.values()].filter(r=>jogadores.has(r.id)),trocados=comuns.filter(r=>nasc(r)&&nasc(jogadores.get(r.id))&&nasc(r)!==nasc(jogadores.get(r.id))).length;
+  const porque=c?`A maioria destes jogadores é do ${c}, e o teu clube é o ${clubeBase}.`:trocados?`${trocados===1?'1 jogador tem':trocados+' jogadores têm'} o mesmo ID mas outra data de nascimento.`:ids.size>=5&&!comuns.length?'Nenhum destes jogadores está no teu plantel.':'';
+  return porque&&porque+' Se for de outro save, cancela: a app ainda só guarda um, e os dados misturavam-se.';
+}
+// Colunas que faltam num grupo que veio só em parte. Conta as que a app já tinha; sem dados, todas as do grupo.
+function colunasEmFalta(colunas,antigos){
+  const tinha=new Set(antigos.flatMap(r=>Object.keys(r.campos)));
+  return[['atributos',Object.keys(nomes),k=>nomes[k]],['estatísticas',colunasEstat,k=>k]].flatMap(([t,l,nome])=>{
+    const certas=l.some(k=>tinha.has(k))?l.filter(k=>tinha.has(k)):t==='atributos'?l:[],faltam=certas.filter(k=>!colunas.has(k)).map(nome);
+    return faltam.length&&l.some(k=>colunas.has(k))?[`Faltam colunas de ${t}: ${faltam.slice(0,6).join(', ')}${faltam.length>6?` e mais ${faltam.length-6}`:''}.`]:[];
+  });
+}
+// Compara o plantel de agora com o que fica depois de importar
+function previaImportacao(registos,antigos){
+  const chave=r=>r.id+'|'+r.data,depois_=new Map(antigos.map(r=>[chave(r),r]));let igual=true;
+  for(const r of registos){
+    const a=depois_.get(chave(r)),campos=juntarCampos(a?.campos||{},r.campos);
+    if(!a||Object.keys(campos).some(k=>campos[k]!==a.campos[k]))igual=false;
+    depois_.set(chave(r),{id:r.id,data:r.data,campos});
+  }
+  if(igual)return{igual};
+  const antes=atuais(antigos),depois=atuais([...depois_.values()]),v=(j,k)=>j.campos[k]&&j.campos[k]!=='-'?j.campos[k]:'';
+  const p={novos:[],sobem:[],descem:[],valor:[],contrato:[],clube:[]};
+  for(const id of new Set(registos.map(r=>r.id))){
+    const a=antes.get(id),b=depois.get(id),nome=nomeDe(b);
+    if(!a){p.novos.push([nome,[v(b,'Posição'),v(b,'Idade')&&v(b,'Idade')+' anos'].filter(Boolean).join(' · ')]);continue}
+    const e=diferencas(a.campos,b.campos),mudou=(k,l,t=x=>x)=>{const x=v(a,k),y=v(b,k);if(x&&y&&x!==y)l.push([nome,t(x)+' → '+t(y)])};
+    if(e.sobe)p.sobem.push([nome,'▲'+e.sobe,e.sobe]);if(e.desce)p.descem.push([nome,'▼'+e.desce,e.desce]);
+    mudou('Valor Estimado',p.valor,valorCurto);mudou('Expira',p.contrato,dataCurta);mudou('Clube',p.clube);
+  }
+  for(const l of[p.sobem,p.descem])l.sort((x,y)=>y[2]-x[2]);
+  return p;
+}
+function vistaPrevia(p,avisos){
+  const linhas=[['novos','jogador novo','jogadores novos'],['sobem','com atributos a subir'],['descem','com atributos a descer'],['valor','com outro valor estimado'],['contrato','com outro fim de contrato'],['clube','com outro clube']].filter(([k])=>p[k]?.length)
+    .map(([k,um,varios])=>el('details',{},el('summary',{textContent:varios?`${p[k].length} ${p[k].length===1?um:varios}`:`${nJogadores(p[k].length)} ${um}`}),el('ul',{},...p[k].slice(0,10).map(([n,t])=>linha(n,t)),p[k].length>10&&el('li',{},el('small',{textContent:`e mais ${p[k].length-10}`})))));
+  return el('div',{className:'previa'},...avisos.map(t=>el('p',{className:'aviso-data',textContent:t})),
+    p.igual?vazio('Nada muda: estes dados já cá estão.'):linhas.length?el('div',{},el('strong',{textContent:'O que muda'}),...linhas):vazio('Não muda atributos, valores, contratos nem clubes. O resto do ficheiro é guardado.'));
 }
 
 /* ---------- Datas das importações ---------- */
@@ -3104,11 +3163,14 @@ $('importar').onclick=async()=>{
     const datasNovas=[...new Set(lidos.map(l=>l.data))].sort(),jaHa=datasNovas.filter(d=>antigos.some(r=>r.data===d));
     const outrasDatas=[...new Set(antigos.map(r=>r.data))],estranhas=lidos.map(l=>[l,estranheza(l.data,[...l.jogadores].map(([id,campos])=>({id,campos})),outrasDatas.filter(d=>d!==l.data))]).filter(x=>x[1])
       .map(([l,t])=>`Confirma a data${fs.length>1?' de '+l.nome:''}. ${t}`).join('\n');
-    if(!await perguntar(lidos.map(l=>`${fs.length>1?l.nome+': ':'Importar '}${l.jogadores.size} jogadores, ${dataPt(l.data)}`).join('\n')
-      +(jaHa.length?`\nJá há dados em ${jaHa.map(dataPt).join(', ')}: os valores serão atualizados.`:'')+(fs.length>1?'\nImportar?':''),estranhas?'Importar mesmo assim':'Importar',estranhas&&el('p',{className:'aviso-data',textContent:estranhas}))){
+    const registos=lidos.flatMap(l=>[...l.jogadores].map(([id,campos])=>({id,data:l.data,campos}))),save=avisoSave(registos),ultimaAntes=outrasDatas.sort().at(-1);
+    const avisos=[save,estranhas,...colunasEmFalta(new Set(lidos.flatMap(l=>[...l.colunas])),antigos)].filter(Boolean);
+    if(!await perguntar(lidos.map(l=>`${fs.length>1?l.nome+': ':'Importar '}${nJogadores(l.jogadores.size)}, ${dataPt(l.data)}`).join('\n')
+      +(jaHa.length?`\nJá há dados em ${jaHa.map(dataPt).join(', ')}: os valores serão actualizados.`:'')
+      +(ultimaAntes&&datasNovas.at(-1)<ultimaAntes?`\nÉ anterior à última importação (${dataPt(ultimaAntes)}): entra no histórico e só completa o que falta no plantel.`:''),save||estranhas?'Importar mesmo assim':'Importar',vistaPrevia(previaImportacao(registos,antigos),avisos))){
       msg.textContent='Importação cancelada.';return;
     }
-    await gravar(lidos.flatMap(l=>[...l.jogadores].map(([id,campos])=>({id,data:l.data,campos}))));
+    await gravar(registos);
     await mostrar();
     // exportação incompleta: quem estava na data anterior e falta nesta
     const d=datasNovas.at(-1),tudo=await todos('registos'),antes=tudo.map(r=>r.data).filter(x=>x<d).sort().at(-1);
@@ -3116,7 +3178,7 @@ $('importar').onclick=async()=>{
     const faltam=antes?tudo.filter(r=>r.data===antes&&!nesta.has(r.id)).map(r=>nomeDe(jogadores.get(r.id))):[];
     const semId=lidos.flatMap(l=>l.semId),repetidos=lidos.reduce((a,l)=>a+l.repetidos,0);
     msg.className='resultado '+(semId.length||faltam.length?'mau':'ok');
-    msg.textContent=`${fs.length>1?`Lidos ${fs.length} ficheiros, `:'Lidos '}${ids.size} jogadores: ${novos} novos, ${ids.size-novos} já existentes.`
+    msg.textContent=`${fs.length>1?`Lidos ${fs.length} ficheiros, `:'Lidos '}${nJogadores(ids.size)}: ${novos} novos, ${ids.size-novos} já existentes.`
       +(repetidos?` ${repetidos} linhas repetidas foram juntas.`:'')
       +(semId.length?` Atenção: sem ID ficaram de fora ${semId.length}: ${semId.join(', ')}.`:'')
       +(faltam.length?` Atenção: ${faltam.length} jogadores de ${dataPt(antes)} não estão em ${dataPt(d)}: ${faltam.slice(0,6).join(', ')}${faltam.length>6?'…':''}. Se vierem noutro ficheiro, importa-o com a mesma data. Ninguém foi apagado.`:'');
@@ -3250,7 +3312,8 @@ function escolhasCopia(c){
   }
   const opcao=t=>{const i=el('input',{type:'checkbox'});return[i,el('label',{className:'marca-opcao'},i,el('span',{textContent:t}))]};
   const[usar,lUsar]=opcao('Usar antes os valores desta cópia'),[trazer,lTrazer]=opcao(`Trazer também ${datas.map(dataPt).join(', ')}`);
-  return{extra:(dif.size||datas.length)&&el('div',{},...[dif.size&&el('p',{className:'aviso-data',textContent:`${dif.size===1?'1 jogador tem':dif.size+' jogadores têm'} aqui valores diferentes nas mesmas datas. ${teima?'Ficam os que já estão aqui, a não ser que os da cópia sejam mais recentes.':'Ficam os da cópia, que são mais recentes.'}`}),teima&&lUsar,
+  const save=avisoSave(c.registos);
+  return{extra:(dif.size||datas.length||save)&&el('div',{},...[save&&el('p',{className:'aviso-data',textContent:save}),dif.size&&el('p',{className:'aviso-data',textContent:`${dif.size===1?'1 jogador tem':dif.size+' jogadores têm'} aqui valores diferentes nas mesmas datas. ${teima?'Ficam os que já estão aqui, a não ser que os da cópia sejam mais recentes.':'Ficam os da cópia, que são mais recentes.'}`}),teima&&lUsar,
       datas.length&&el('p',{className:'aviso-data',textContent:`A cópia traz ${datas.length===1?'uma importação que apagaste ou corrigiste':datas.length+' importações que apagaste ou corrigiste'}. Fica de fora.`.replace('importações que apagaste ou corrigiste. Fica','importações que apagaste ou corrigiste. Ficam')}),datas.length&&lTrazer].filter(Boolean)),
     registos:()=>trazer.checked?c.registos:c.registos.filter(r=>!saiu(r)),modo:()=>usar.checked?'ficheiro':'recente',trazidas:()=>trazer.checked?datas:[]};
 }
