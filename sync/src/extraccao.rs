@@ -1,5 +1,6 @@
 //! Do save para uma extracção neutra, sem nada que o jogo esconda.
 
+use crate::anteriores::{self, Anterior};
 use crate::carreira::{self, Treinador};
 use crate::clinica::{self, Lesao};
 use crate::contratos;
@@ -448,6 +449,9 @@ struct Contexto<'a> {
     epocas: Option<HashMap<u32, Epoca>>,
     historial: Option<Historial>,
     primeiro_ano: u16,
+    /// Épocas de antes da carreira, por IDU, e os clubes pelo ID do jogo.
+    anteriores: HashMap<u32, Vec<Anterior>>,
+    clubes_por_id: HashMap<u32, &'a clubs::Club>,
     lesionados: Option<HashMap<u32, (String, String)>>,
     lesoes: HashMap<u16, String>,
     premios: HashMap<u32, Vec<Premio>>,
@@ -508,6 +512,24 @@ fn fim_do_registo(d: &[u8], p: &Player, idu: u32) -> usize {
 fn tem_contrato_com(p: &Player, idu: u32, x: &Contexto) -> bool {
     let contratos = contratos::em_vigor(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.hoje);
     x.clube.is_some_and(|c| contratos::do_clube(&contratos, c, x.clubes).is_some())
+}
+
+/// Os clubes pelo ID que o jogo mostra. O leitor de origem dá a cada um o ID que fecha o registo anterior, tal como
+/// nos jogadores ([`identidade`]): o verdadeiro é o da entrada seguinte.
+fn clubes_por_id(t: &clubs::ClubTable) -> HashMap<u32, &clubs::Club> {
+    t.clubs.windows(2).filter(|w| w[1].index == w[0].index + 1).map(|w| (w[1].uid, &w[0])).collect()
+}
+
+/// Junta no fim as épocas de antes da carreira. O total fica como estava: dessas não se sabem todas as colunas.
+fn com_anteriores(mut h: Historico, idu: u32, x: &Contexto) -> Historico {
+    let clube = |id: u32| {
+        let c = x.clubes_por_id.get(&id)?;
+        let pais = c.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?));
+        Some((c.short_name.clone().or_else(|| c.name.clone())?, pais.is_some_and(pessoa::de_um_ano_ao_outro)))
+    };
+    let escrita = Escrita { equipa: &clube, euros_por_libra: x.euros_por_libra, primeiro_ano: x.primeiro_ano };
+    h.epocas.extend(x.anteriores.get(&idu).into_iter().flat_map(|l| percurso::anteriores(l, &escrita)));
+    h
 }
 
 /// Tem no historial guardado alguma linha pelo clube.
@@ -667,7 +689,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
         atributos: atributos(p),
         estatisticas: epoca.map(percurso::estatisticas),
-        historico: passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)),
+        historico: passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)).map(|h| com_anteriores(h, idu, x)),
         provisorio: Provisorio {
             entrada_clube: p.joined_club.clone(),
             inicio_contrato: nosso.map(|c| c.renovado.clone()),
@@ -781,6 +803,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         epocas: None,
         historial: None,
         primeiro_ano: 0,
+        anteriores: anteriores::ler(s, &db).unwrap_or_default(),
+        clubes_por_id: clubes.as_ref().map(clubes_por_id).unwrap_or_default(),
         lesionados: s.interno("injury_manager.dat").ok().and_then(|b| clinica::lesionados(&b)),
         lesoes: nomes_das_lesoes(s),
         premios: premios::ler(s).unwrap_or_default(),
