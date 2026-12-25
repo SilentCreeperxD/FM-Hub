@@ -5,6 +5,7 @@
 //! ```text
 //! antes    cabeçalho e cláusulas: ver `condicoes`
 //! k-28     00 00 · 2 bytes · 03 04 00 00 00 · ... (só nos do clube)
+//! k-12     u32 libras do prémio de lealdade por semana
 //! k-8      u32 libras por semana antes de subir ou descer de divisão, ou FF FF FF FF · 4 bytes
 //! k        data do fim · data do início · u8 estatuto acordado · 5 bytes · u32 n
 //! k+18     n acontecimentos de 29 bytes, cada um a começar por 07
@@ -174,8 +175,8 @@ pub fn camisola(registo: &[u8], pessoa: u32, equipa: u32) -> Option<u8> {
 /// Prémios e cláusulas de um contrato, em libras.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Condicoes {
-    /// Prémio de lealdade de todo o contrato, pago aos poucos até ao fim.
-    pub lealdade: u32,
+    /// Prestação semanal do prémio de lealdade, paga até ao fim do contrato.
+    pub lealdade_por_semana: u32,
     pub clausulas: Vec<Clausula>,
     /// Prémio por vencer uma competição. O número dela é interno do save e não sei o nome.
     pub por_competicao: Vec<u32>,
@@ -226,7 +227,7 @@ pub fn condicoes(d: &[u8], c: &Contrato) -> Option<Condicoes> {
                 numero: Some(u16::from_le_bytes([x[4], x[5]])).filter(|v| *v != u16::MAX),
                 tipo: u16::from_le_bytes([x[6], x[7]]),
             });
-            achadas.push(Condicoes { lealdade: u32_em(d, b - 28)?, clausulas: clausulas.collect(), por_competicao: itens().filter_map(|i| u32_em(i, 10)).collect() });
+            achadas.push(Condicoes { lealdade_por_semana: u32_em(d, c.onde - 12)?, clausulas: clausulas.collect(), por_competicao: itens().filter_map(|i| u32_em(i, 10)).collect() });
         }
     }
     achadas.pop().filter(|_| achadas.is_empty())
@@ -255,13 +256,13 @@ pub struct Linha {
 }
 
 /// O que não sei ler não aparece; quantas ficaram por ler vem no segundo valor.
-pub fn escrever(c: &Condicoes, por_pagar: f64, taxa: f32) -> (Vec<Linha>, usize) {
+pub fn escrever(c: &Condicoes, semanas: u32, taxa: f32) -> (Vec<Linha>, usize) {
     let euros = |v: u32| euros_no_ecra(v as f64 * taxa as f64);
     let premio = |nome, v| Linha { premio: true, nome, valor: euros(v) };
     let mut l = vec![];
-    let resto = euros_no_ecra(c.lealdade as f64 * taxa as f64 * por_pagar);
-    if c.lealdade > 0 && por_pagar > 0.0 {
-        l.push(Linha { premio: true, nome: "Prémio de lealdade por pagar", valor: resto });
+    let resto = c.lealdade_por_semana as f64 * semanas as f64;
+    if resto > 0.0 {
+        l.push(Linha { premio: true, nome: "Prémio de lealdade por pagar", valor: euros_no_ecra(resto * taxa as f64) });
     }
     l.extend(c.por_competicao.iter().map(|&v| premio("Vencer uma competição", v)));
     let mut por_ler = 0;
@@ -450,6 +451,7 @@ mod testes {
         let onde = v.len() + 28;
         v.extend([0, 0, 0, 3, 4, 0, 0, 0]);
         v.resize(onde + 20, 0);
+        v[onde - 12..onde - 8].copy_from_slice(&40_000u32.to_le_bytes());
         let c = Contrato { equipa: 1, inicio: String::new(), renovado: String::new(), fim: String::new(), libras_por_semana: 1, situacao: Situacao::DoClube, estatuto: 1, onde };
         (v, c)
     }
@@ -459,8 +461,8 @@ mod testes {
         for m in [0, 2] {
             let (d, c) = bloco(m);
             let x = condicoes(&d, &c).unwrap();
-            assert_eq!((x.lealdade, x.clausulas.len(), x.por_competicao.len()), (8_000_000, 3, m as usize));
-            let (l, por_ler) = escrever(&x, 0.5, 1.0);
+            assert_eq!((x.lealdade_por_semana, x.clausulas.len(), x.por_competicao.len()), (40_000, 3, m as usize));
+            let (l, por_ler) = escrever(&x, 100, 1.0);
             let t: Vec<_> = l.iter().map(|x| (x.premio, x.nome, x.valor.as_str())).collect();
             assert_eq!(t[0], (true, "Prémio de lealdade por pagar", "4.000.000 €"));
             assert_eq!(t[t.len() - 2..], [(true, "Bónus por presença", "47.500 €"), (false, "Aumento salarial anual", "10%")]);

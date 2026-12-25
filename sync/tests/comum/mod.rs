@@ -102,7 +102,8 @@ fn condicoes(v: &mut Vec<u8>) {
     v.extend([10, 0, 3, 0]);
     v.extend([0, 0, 0]);
     v.extend([0, 0, 0, 3, 4, 0, 0, 0]);
-    v.extend([0; 12]);
+    v.extend([0; 8]);
+    u32s(v, 200); // lealdade por semana
 }
 
 fn contrato(v: &mut Vec<u8>, c: Contrato) {

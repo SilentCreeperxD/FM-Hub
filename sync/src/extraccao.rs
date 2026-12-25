@@ -675,9 +675,9 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
 
 fn condicoes(c: &Contrato, x: &Contexto) -> Option<(Vec<Linha>, usize)> {
     let d = |t: &str| pessoa::dias(t);
-    // o prémio de lealdade paga-se todas as semanas, por igual, desde a última renovação até ao fim do contrato
-    let por_pagar = (d(&c.fim)? - d(x.hoje)?) as f64 / (d(&c.fim)? - d(&c.renovado)?).max(1) as f64;
-    Some(contratos::escrever(&contratos::condicoes(x.db, c)?, por_pagar, x.euros_por_libra?))
+    // o prémio de lealdade paga-se todas as semanas; só contam as inteiras que faltam até ao fim do contrato
+    let semanas = ((d(&c.fim)? - d(x.hoje)?) / 7).max(0) as u32;
+    Some(contratos::escrever(&contratos::condicoes(x.db, c)?, semanas, x.euros_por_libra?))
 }
 
 const MAIOR_REGISTO: usize = 16 * 1024;
