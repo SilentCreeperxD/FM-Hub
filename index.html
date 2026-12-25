@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pWHzAajr/Uh6k0R/1FUB+FjrEiJDLAX1rJGjv8AXxrk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uugYuahSB8n1ZO4kj4iYnPLYXbU9gFFw9w0TLUOxyYI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -385,6 +385,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .quem-c strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:max(13px,8cqi);line-height:1.15;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}.quem-c small{display:block;font-size:max(11px,4.8cqi);line-height:1.35;margin-top:.6cqi;color:#b9c6d6}.quem-c .bandeira{width:1.5em;height:1.1em;vertical-align:-.15em;margin-right:.45em}
 .selos-c{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6cqi;margin-top:2.4cqi}.selos-c span{padding:.7cqi 3cqi;border-radius:2.4cqi;font-size:max(10.5px,4.6cqi);line-height:1.35;font-weight:650;color:color-mix(in srgb,var(--m) 45%,#fff);background:color-mix(in srgb,var(--m) 18%,transparent);border:1px solid color-mix(in srgb,var(--m) 55%,transparent)}.selos-c i{font-style:normal}@container(max-width:240px){.selos-c{flex-wrap:nowrap}.selos-c span{white-space:nowrap;padding:1px 5px}.selos-c i{display:none}}@container(max-width:150px){.selos-c{gap:2px}.selos-c span{padding:1px 3px;font-size:10px;letter-spacing:-.02em}}.selos-c .de-bola{color:#ffe08a;background:#ffc93c26;border-color:#ffc93c8c}
 .dados-c{display:grid;grid-template-columns:repeat(3,1fr);margin-top:3cqi;padding-top:2.4cqi;border-top:1px solid color-mix(in srgb,var(--m) 40%,transparent)}.dados-c b{display:block;font-size:max(13px,7cqi);line-height:1.2}.dados-c small{display:block;font-size:max(10.5px,4.2cqi);line-height:1.3;color:#b9c6d6}
+:is(.ouro,.prata,.bronze,.lenda) .anos-c :is(b,small){color:color-mix(in srgb,var(--m) 82%,#fff)}:is(.ouro,.prata,.bronze,.lenda) .anos-c b{font-size:max(15px,8.6cqi);line-height:.98}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin-top:12px}.album button{padding:0;margin:0;background:none;border-radius:14px;min-width:0}
 .mostra{width:min(400px,calc(100vw - 24px));box-sizing:border-box;max-height:94dvh;padding:16px}.mostra .colecao{max-width:300px;margin:0 auto 10px}.mostra[open] .colecao{animation:surge .28s ease-out}@keyframes surge{from{transform:scale(.93);opacity:0}}
 .partilha{max-width:300px;margin:0 auto 6px;text-align:center}.partilhar{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin:0}.partilhar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.partilha small{display:block;overflow-wrap:anywhere}.partilha small:not(:empty){margin-top:6px}.fora-ecra{position:fixed;left:-9999px;top:0;width:300px}
@@ -528,7 +529,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.120</small>
+<small class="versao">FM HUB, versão 0.121</small>
 </div>
 
 <script>
@@ -1752,6 +1753,8 @@ function seccaoSempre(){
    Formação, empréstimos e regressos somam-se. Sem datas mostram-se as épocas dos prints, que não dão moldura.
    Golos: total de carreira escrito no print. Bola de Ouro: só anos confirmados à mão (campo "bolas", junto da nota). */
 const molduras=[['lenda','Club Legend',20],['ouro','Ouro',12],['prata','Prata',8],['bronze','Bronze',5],['normal','Normal',0]];
+// Só o Club Legend se escreve: nos outros níveis fala o número de anos, na cor da moldura
+const nomeNivel=q=>q.nivel[0]==='lenda'?'Club Legend':'';
 // Dias e anos de calendário entre duas datas: de 12/02/2030 a 12/02/2035 são 5 anos certos
 function tempoEntre(de,ate){
   let a=+ate.slice(0,4)-+de.slice(0,4);if(ate.slice(5)<de.slice(5))a--;
@@ -1793,15 +1796,15 @@ function conquistas(j){
 const anoDe=a=>{const n=parseInt(a);return n<100?n+(n>60?1900:2000):n||0}; // "34/35" -> 2034
 const temConquista=q=>q.nivel[2]>0||q.golos.length>0||q.bolas.length>0;
 function cartaoColecao(j,q=conquistas(j)){
-  const foto=fotos.get(j.id),gr=areaDe(j)==='GR',[classe,nome]=q.nivel,num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
+  const foto=fotos.get(j.id),gr=areaDe(j)==='GR',[classe]=q.nivel,num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const dado=(v,rot)=>el('span',{},el('b',{textContent:v}),el('small',{textContent:rot}));
   const pr=prints.get(j.id),nota=pr?.carreiraTotal?.nota;
   return el('span',{className:'colecao '+classe+(q.bolas.length?' bola':'')},el('span',{className:'dentro'},
-    el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:classe==='normal'?clubeBase||'Plantel':nome}),el('i',{className:'losangos',textContent:'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
+    el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
     el('span',{className:'figura'},foto?el('img',{src:foto.dados,alt:''}):el('span',{className:'iniciais',textContent:retrato(j).textContent,ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),el('small',{},bandeira(codigoPais(j))||'',j.campos['Posição']||'')),
     (q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'})),
-    el('span',{className:'dados-c'},q.completos!=null?dado(String(q.completos),q.completos===1?'Ano':'Anos'):dado(q.epocas==null?'—':q.epocas+(q.falta?'+':''),q.epocas===1&&!q.falta?'Época':'Épocas'),dado(num(q.jogos),'Jogos'),gr?dado(dec(nota).replace(/^-$/,'—'),'Nota'):dado(num(q.golosClube),'Golos'))));
+    el('span',{className:'dados-c'},q.completos!=null?Object.assign(dado(String(q.completos),q.completos===1?'Ano':'Anos'),{className:'anos-c'}):dado(q.epocas==null?'—':q.epocas+(q.falta?'+':''),q.epocas===1&&!q.falta?'Época':'Épocas'),dado(num(q.jogos),'Jogos'),gr?dado(dec(nota).replace(/^-$/,'—'),'Nota'):dado(num(q.golosClube),'Golos'))));
 }
 const tempoCartao=q=>q.completos!=null?(q.completos<1?'Menos de 1 ano':q.completos===1?'1 ano completo':q.completos+' anos completos')+' no clube'
   :q.epocas==null?'Sem data de entrada':(q.falta?'Pelo menos ':'')+(q.epocas===1?'1 época registada':q.epocas+' épocas registadas');
@@ -2007,7 +2010,7 @@ function abrirCartao(id,comPerfil){
     const epocasTexto=q.epocas!=null&&q.anos.length>0&&`${(q.falta?'pelo menos ':'')+(q.epocas===1?'1 época':q.epocas+' épocas')} nos prints, ${q.anos.length>1?q.anos[0]+' a '+q.anos.at(-1):q.anos[0]}`;
     d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),
       el('ul',{className:'mov marcos'},
-        q.completos!=null?marco(`Moldura ${q.nivel[1]}`,[tempoCartao(q),epocasTexto,q.seguinte&&`${q.seguinte[1]} aos ${q.seguinte[2]} anos`].filter(Boolean).join('. ')+'.')
+        q.completos!=null?marco(tempoCartao(q),[nomeNivel(q),epocasTexto&&epocasTexto[0].toUpperCase()+epocasTexto.slice(1),q.seguinte&&(q.seguinte[0]==='lenda'?'Club Legend':'Próxima moldura')+` aos ${q.seguinte[2]} anos`].filter(Boolean).join('. ')+'.')
           :marco('Sem data de entrada',(epocasTexto?epocasTexto[0].toUpperCase()+epocasTexto.slice(1)+'. ':'')+'A moldura conta anos completos: regista abaixo quando entrou no clube.'),
         ...q.estadias.map(x=>marco(x.ate?`No clube de ${diaCurto(x.de)} a ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`,x.minha?'Registada por ti':'Das transferências',x.minha&&tirarDatas(x))),
         ...[...q.golos].reverse().map(g=>marco(g.n+' golos na carreira','No print de '+diaCurto(g.data))),
@@ -2022,20 +2025,20 @@ function abrirCartao(id,comPerfil){
 }
 function atalhoCartao(j){
   const q=conquistas(j),b=el('button',{type:'button',className:'resumo-indice atalho-cartao '+q.nivel[0]},el('span',{className:'mini-moldura',ariaHidden:'true'}),
-    el('span',{},el('strong',{textContent:'Cartão'+(q.nivel[2]?' '+q.nivel[1]:'')}),el('small',{textContent:resumoCartao(q)})),el('i',{textContent:'›',ariaHidden:'true'}));
+    el('span',{},el('strong',{textContent:'Cartão'+(nomeNivel(q)&&' '+nomeNivel(q))}),el('small',{textContent:resumoCartao(q)})),el('i',{textContent:'›',ariaHidden:'true'}));
   b.onclick=()=>abrirCartao(j.id);return b;
 }
 let filtroCartoes='';
 function coleccao(painel){
   const l=[...jogadores.values()].map(j=>({j,q:conquistas(j)})).sort((a,b)=>molduras.indexOf(a.q.nivel)-molduras.indexOf(b.q.nivel)||b.q.bolas.length-a.q.bolas.length||(b.q.completos||0)-(a.q.completos||0)||(b.q.epocas||0)-(a.q.epocas||0)||(b.q.jogos||0)-(a.q.jogos||0)||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
-  const filtros=[['','Todos',()=>true],['marcos','Com conquistas',x=>temConquista(x.q)],...molduras.slice(0,4).map(n=>[n[0],n[1],x=>x.q.nivel===n]),['golos','200+ golos',x=>x.q.golos.length],['bola','Bola de Ouro',x=>x.q.bolas.length]]
+  const filtros=[['','Todos',()=>true],['marcos','Com conquistas',x=>temConquista(x.q)],...molduras.slice(0,4).map((n,i,l)=>[n[0],i?`${n[2]} a ${l[i-1][2]-1} anos`:n[1],x=>x.q.nivel===n]),['golos','200+ golos',x=>x.q.golos.length],['bola','Bola de Ouro',x=>x.q.bolas.length]]
     .map(f=>[...f,l.filter(f[2]).length]).filter(f=>!f[0]||f[3]);
   const pintar=()=>{
     const f=filtros.find(x=>x[0]===filtroCartoes)||filtros[0],x0=painel.querySelector('.fila')?.scrollLeft||0;
     const com=l.filter(x=>x.q.completos!=null).length;
     painel.replaceChildren(...l.length?[el('section',{},el('h2',{textContent:'Colecção'}),filtros.length>1&&Object.assign(botoes(filtros.map(x=>[x[0],`${x[1]} (${x[3]})`]),f[0],v=>{filtroCartoes=v;pintar()},'Que cartões mostrar'),{className:'filtros fila'}),
-        vazio(`Molduras por anos completos no clube: Bronze 5, Prata 8, Ouro 12, Club Legend 20. ${com} de ${l.length} jogadores têm data de entrada; regista as outras no cartão de cada um.`)),
-      el('div',{className:'album'},...l.filter(f[2]).map(x=>{const b=el('button',{type:'button',ariaLabel:`Cartão de ${nomeDe(x.j)}: ${x.q.nivel[2]?x.q.nivel[1]+', ':''}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);return b}))]
+        vazio(`A moldura muda aos 5, 8, 12 e 20 anos completos no clube. Aos 20 é Club Legend. ${com} de ${l.length} jogadores têm data de entrada; regista as outras no cartão de cada um.`)),
+      el('div',{className:'album'},...l.filter(f[2]).map(x=>{const b=el('button',{type:'button',ariaLabel:`Cartão de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);return b}))]
       :[el('section',{},el('h2',{textContent:'Colecção'}),vazio('Ainda não há jogadores. Importa uma exportação em Dados.'))]);
     const fila=painel.querySelector('.fila');if(fila)fila.scrollLeft=x0;
   };
