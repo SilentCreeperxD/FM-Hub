@@ -334,6 +334,14 @@ fn clube_da_maioria<'a>(l: impl Iterator<Item = &'a Player>) -> Option<u32> {
 
 /// O valor em libras, depois do bloco do jogador.
 const VALOR: usize = 92;
+/// O preço pedido pelo clube, em libras, ou `0xFFFFFFFF` se não há. O ecrã mostra-o no lugar do valor.
+const PRECO_PEDIDO: usize = 149;
+
+/// O campo só se aceita com os dois bytes que se lhe seguem: há registos mais curtos, onde isto seria outra coisa.
+fn preco_pedido(d: &[u8], registo: usize) -> Option<u32> {
+    let o = registo + PRECO_PEDIDO;
+    (d.get(o + 4..o + 6)? == [7, 6]).then(|| u32_at(d, o))?
+}
 
 /// Posição do leitor → posição da app.
 const NO_CAMPO: [(&str, &str); 14] = [
@@ -562,7 +570,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto)),
         condicoes,
         clausulas_por_ler,
-        valor: u32_at(x.db, p.db_offset + VALOR).filter(|v| (1..1_000_000_000).contains(v)).zip(x.euros_por_libra).map(|(v, t)| contratos::valor_estimado(v, t)),
+        valor: [preco_pedido(x.db, p.db_offset), u32_at(x.db, p.db_offset + VALOR)].into_iter().flatten().find(|v| (1..1_000_000_000).contains(v)).zip(x.euros_por_libra).map(|(v, t)| contratos::valor_estimado(v, t)),
         posicoes: NO_CAMPO.iter().filter_map(|&(k, c)| Some((c, a_vontade(p.positions.get(k)?)?))).collect(),
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
@@ -766,4 +774,17 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         financas,
         investigacao,
     })
+}
+
+#[cfg(test)]
+mod testes {
+    use super::preco_pedido;
+
+    #[test]
+    fn o_preco_pedido_so_sai_com_a_marca_a_seguir() {
+        let registo = |preco: u32, marca: [u8; 2]| [vec![0; 10 + 149], preco.to_le_bytes().to_vec(), marca.to_vec()].concat();
+        assert_eq!(preco_pedido(&registo(5_000_000, [7, 6]), 10), Some(5_000_000));
+        assert_eq!(preco_pedido(&registo(5_000_000, [6, 7]), 10), None);
+        assert_eq!(preco_pedido(&[0; 40], 10), None);
+    }
 }
