@@ -6,7 +6,7 @@
 //! ```text
 //! tabela   u32 n · n × (u32 IDU · u32 lista), com os IDU a subir
 //! linha    u16 época · u16 ano em que acabou · u8 tipo (0 principal, 1 empréstimo, 2 formação) · u8 jogos · u8 golos
-//!          i32 libras · u32 ID do clube · … (40 bytes)
+//!          i32 libras por que saiu (-1 não saiu, -2 valor desconhecido) · u32 ID do clube · … (40 bytes)
 //! ```
 //!
 //! Há outra tabela igual a seguir, para o historial de quem não é jogador. Quem foi criado pelo jogo não está em nenhuma.
@@ -14,7 +14,7 @@
 
 use crate::estatisticas::{listas, posicoes};
 use crate::leitura::Save;
-use fm_save_parser::bytes::{u16_at, u32_at};
+use fm_save_parser::bytes::{i32_at, u16_at, u32_at};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 const LINHAS: &[u8] = b"\x03\x01tmc.\x03\x00";
@@ -30,19 +30,31 @@ pub struct Anterior {
     /// ID do clube, o que o jogo mostra.
     pub clube: u32,
     pub emprestado: bool,
-    pub jogos: u32,
-    pub golos: u32,
+    /// Jogos e golos, se o jogo os sabe.
+    pub numeros: Option<(u32, u32)>,
+    pub saida: Saida,
 }
 
-/// Uma linha com os números todos. `None` na formação, sem jogos ou quando o jogo não os sabe.
+/// Como saiu do clube nessa linha.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Saida {
+    /// Ficou, ou o save não o diz.
+    Nada,
+    Desconhecida,
+    Libras(u32),
+}
+
 fn linha(r: &[u8]) -> Option<Anterior> {
     let (tipo, jogos, golos) = (r[4], r[5], r[6]);
-    (tipo < 2 && jogos > 0 && jogos < 255 && golos < 255).then_some(Anterior {
+    Some(Anterior {
         ano: u16_at(r, 0)?,
         clube: u32_at(r, 11)?,
         emprestado: tipo == 1,
-        jogos: jogos.into(),
-        golos: golos.into(),
+        numeros: (jogos < 255 && golos < 255).then_some((jogos.into(), golos.into())),
+        saida: match i32_at(r, 7)? {
+            -2 => Saida::Desconhecida,
+            v => u32::try_from(v).map_or(Saida::Nada, Saida::Libras),
+        },
     })
 }
 
@@ -90,7 +102,7 @@ fn ligar(db: &[u8], indice: &[u8], linhas: &[u8]) -> Option<HashMap<u32, Vec<Ant
     for n in usadas {
         let [idu] = donos.get(&n)?[..] else { continue };
         let v = posicoes(indice, &l.listas[n as usize]).map(|o| corpo.get(o..o + UNIDADE).filter(|_| o % UNIDADE == 0)).collect::<Option<Vec<_>>>()?;
-        m.insert(idu, v.into_iter().filter_map(linha).collect());
+        m.insert(idu, v.into_iter().map(linha).collect::<Option<_>>()?);
     }
     Some(m)
 }
@@ -108,10 +120,11 @@ mod testes {
         l.iter().flat_map(|v| v.to_le_bytes()).collect()
     }
 
-    fn registo(ano: u16, tipo: u8, jogos: u8, golos: u8, clube: u32) -> Vec<u8> {
+    fn registo(ano: u16, tipo: u8, jogos: u8, golos: u8, clube: u32, libras: i32) -> Vec<u8> {
         let mut r = vec![0; UNIDADE];
         r[..2].copy_from_slice(&ano.to_le_bytes());
         r[4..7].copy_from_slice(&[tipo, jogos, golos]);
+        r[7..11].copy_from_slice(&libras.to_le_bytes());
         r[11..15].copy_from_slice(&clube.to_le_bytes());
         r
     }
@@ -122,7 +135,7 @@ mod testes {
         i.extend(u32s(&[0, 5, 3, 0, 40, 40, 0, 1, 120, 1, 160, 1, 200, 1, 3, 40]));
         i.extend([3, 0]);
         let mut d = LINHAS.to_vec();
-        for r in [registo(2019, 2, 0, 0, 70), registo(2020, 1, 12, 3, 71), registo(2021, 0, 255, 255, 70), registo(2022, 0, 30, 9, 70), registo(2015, 0, 8, 8, 72), registo(2022, 0, 5, 1, 73)] {
+        for r in [registo(2019, 2, 0, 0, 70, -2), registo(2020, 1, 12, 3, 71, -1), registo(2021, 0, 255, 255, 70, 5000), registo(2022, 0, 30, 9, 70, -1), registo(2015, 0, 8, 8, 72, -1), registo(2022, 0, 5, 1, 73, -1)] {
             d.extend(r);
         }
         (i, d)
@@ -140,9 +153,13 @@ mod testes {
     fn liga_as_epocas_ao_jogador() {
         let (i, d) = ficheiros();
         let m = ligar(&base(&[(500, 1), (600, 3), (700, 2), (800, 0), (900, 4), (950, 4)]), &i, &d).unwrap();
-        // formação e números por saber ficam de fora
-        assert_eq!(m[&800], [Anterior { ano: 2020, clube: 71, emprestado: true, jogos: 12, golos: 3 }]);
-        assert_eq!(m[&700], [Anterior { ano: 2022, clube: 70, emprestado: false, jogos: 30, golos: 9 }]);
+        let a = |ano, clube, emprestado, numeros, saida| Anterior { ano, clube, emprestado, numeros, saida };
+        assert_eq!(m[&800], [
+            a(2019, 70, false, Some((0, 0)), Saida::Desconhecida),
+            a(2020, 71, true, Some((12, 3)), Saida::Nada),
+            a(2021, 70, false, None, Saida::Libras(5000)), // 255 é não saber
+        ]);
+        assert_eq!(m[&700], [a(2022, 70, false, Some((30, 9)), Saida::Nada)]);
         // lista vazia, livre, ou de duas pessoas
         assert!([500, 600, 900, 950].iter().all(|i| !m.contains_key(i)));
     }

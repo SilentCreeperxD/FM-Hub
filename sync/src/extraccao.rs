@@ -519,7 +519,8 @@ fn com_anteriores(mut h: Historico, idu: u32, x: &Contexto) -> Historico {
         let pais = c.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?));
         Some((c.short_name.clone().or_else(|| c.name.clone())?, pais.is_some_and(pessoa::de_um_ano_ao_outro)))
     };
-    h.epocas.extend(x.anteriores.get(&idu).into_iter().flat_map(|l| percurso::anteriores(l, x.primeiro_ano, &clube)));
+    let escrita = Escrita { equipa: &clube, euros_por_libra: x.euros_por_libra, primeiro_ano: x.primeiro_ano };
+    h.epocas.extend(x.anteriores.get(&idu).into_iter().flat_map(|l| percurso::anteriores(l, &escrita)));
     h
 }
 

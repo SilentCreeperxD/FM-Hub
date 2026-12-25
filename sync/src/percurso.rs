@@ -1,6 +1,6 @@
 //! Estatísticas e historial de um jogador, escritos como o jogo os mostra.
 
-use crate::anteriores::Anterior;
+use crate::anteriores::{Anterior, Saida};
 use crate::contratos::valor_no_ecra;
 use crate::estatisticas::{Epoca, Linha, Passada, CONTINENTAL, LIGA, PARTICULARES, SELECCAO, TACA};
 use serde::Serialize;
@@ -110,17 +110,26 @@ pub struct Escrita<'a> {
     pub primeiro_ano: u16,
 }
 
-/// As épocas de antes da carreira, da mais recente para a mais antiga. `clube` dá o nome e se o campeonato vai de um
-/// ano ao outro. A época em que a carreira começa fica de fora: essa já vem no historial do save.
-pub fn anteriores(l: &[Anterior], primeiro_ano: u16, clube: &dyn Fn(u32) -> Option<(String, bool)>) -> Vec<EpocaNoClube> {
+/// As épocas de antes da carreira, da mais recente para a mais antiga. Em `x`, `equipa` recebe aqui o ID do
+/// clube. A época em que a carreira começa fica de fora: essa já vem no historial do save.
+/// O que se pagou está na linha do clube de onde saiu e o jogo mostra-o na seguinte.
+pub fn anteriores(l: &[Anterior], x: &Escrita) -> Vec<EpocaNoClube> {
     let mut v = vec![];
-    for a in l.iter().rev().filter(|a| a.ano < primeiro_ano) {
-        let Some((equipa, de_um_ano_ao_outro)) = clube(a.clube) else { continue };
+    for (i, a) in l.iter().enumerate().rev().filter(|(_, a)| a.ano < x.primeiro_ano) {
+        let (Some((equipa, de_um_ano_ao_outro)), Some((jogos, golos))) = ((x.equipa)(a.clube), a.numeros) else { continue };
+        let antes = i.checked_sub(1).map(|i| l[i]).filter(|b| b.clube != a.clube);
+        let info = match antes.map(|b| b.saida) {
+            // não há prova de como o jogo escreve aqui o preço de um empréstimo, nem uma saída a zero
+            _ if a.emprestado => Some("Empréstimo".into()),
+            Some(Saida::Desconhecida) => Some("Descon.".into()),
+            Some(Saida::Libras(v)) if v > 0 => x.euros_por_libra.map(|t| valor_no_ecra(v, t)),
+            _ => None,
+        };
         v.push(EpocaNoClube {
             ano: escrever_ano(a.ano, de_um_ano_ao_outro),
             equipa,
-            info: a.emprestado.then(|| "Empréstimo".into()),
-            numeros: Numeros { jogos: a.jogos, golos: a.golos, ..Default::default() },
+            info,
+            numeros: Numeros { jogos, golos, ..Default::default() },
             so_jogos_e_golos: true,
         });
     }
@@ -146,12 +155,21 @@ pub fn historico(passadas: &[Passada], x: &Escrita) -> Historico {
     Historico { epocas, oficiais: por_epocas(passadas, x, &[LIGA, TACA, CONTINENTAL]).0, total }
 }
 
+/// Um empréstimo que acaba no fim da época deixa uma linha a zeros na época seguinte, antes do regresso. O jogo não a mostra.
+fn resto_de_emprestimo(antes: &Passada, p: &Passada, depois: &Passada) -> bool {
+    p.linha.jogos() == 0 && p.saida.is_none() && antes.emprestado && antes.saida.is_none() && antes.equipa == p.equipa && antes.ano < p.ano && depois.equipa != p.equipa
+}
+
 fn por_epocas(passadas: &[Passada], x: &Escrita, provas: &[usize]) -> (Vec<EpocaNoClube>, Option<Numeros>) {
     let mut completo = passadas.first().is_none_or(|p| p.ano > x.primeiro_ano);
     let mut l: Vec<Junta> = vec![];
     // o que se pagou fica na linha da equipa de onde saiu, e o jogo mostra-o na equipa para onde foi
     let mut saida: Option<(u32, (u32, bool))> = None;
-    for p in passadas.iter().filter(|p| provas.contains(&p.tipo)) {
+    let destas: Vec<&Passada> = passadas.iter().filter(|p| provas.contains(&p.tipo)).collect();
+    for (i, p) in destas.iter().enumerate() {
+        if i > 0 && destas.get(i + 1).is_some_and(|d| resto_de_emprestimo(destas[i - 1], p, d)) {
+            continue;
+        }
         let Some(equipa) = p.equipa else {
             completo &= p.linha.jogos() == 0;
             continue;
@@ -212,11 +230,38 @@ mod testes {
     #[test]
     fn epocas_de_antes_da_carreira() {
         let clube = |c: u32| (c != 7).then(|| (format!("Clube {c}"), c != 9));
-        let a = |ano, clube, emprestado| Anterior { ano, clube, emprestado, jogos: 20, golos: 4 };
-        let v = anteriores(&[a(2019, 9, false), a(2020, 7, false), a(2022, 1, true), a(2023, 1, false)], 2023, &clube);
+        let x = Escrita { equipa: &clube, euros_por_libra: Some(1.25), primeiro_ano: 2023 };
+        let a = |ano, clube, emprestado, jogos: u32, saida| Anterior { ano, clube, emprestado, numeros: (jogos < 255).then_some((jogos, 4)), saida };
+        let v = anteriores(&[
+            a(2018, 9, false, 0, Saida::Desconhecida),
+            a(2019, 1, false, 20, Saida::Nada),
+            a(2020, 1, false, 255, Saida::Libras(8_000_000)), // sem números: não sai, mas o preço passa
+            a(2020, 2, false, 20, Saida::Nada),
+            a(2021, 7, false, 20, Saida::Libras(0)),
+            a(2022, 1, true, 20, Saida::Nada),
+            a(2023, 1, false, 20, Saida::Nada),
+        ], &x);
         let v: Vec<_> = v.iter().map(|e| (e.ano.as_str(), e.equipa.as_str(), e.info.as_deref(), e.numeros.jogos, e.so_jogos_e_golos)).collect();
         // a de 2023 já vem no historial do save, e um clube sem nome não sai
-        assert_eq!(v, [("2022/23", "Clube 1", Some("Empréstimo"), 20, true), ("2019", "Clube 9", None, 20, true)]);
+        assert_eq!(v, [
+            ("2022/23", "Clube 1", Some("Empréstimo"), 20, true),
+            ("2020/21", "Clube 2", Some("10M €"), 20, true),
+            ("2019/20", "Clube 1", Some("Descon."), 20, true),
+            ("2018", "Clube 9", None, 0, true),
+        ]);
+    }
+
+    #[test]
+    fn fim_de_emprestimo_nao_deixa_linha() {
+        let equipa = |e: u32| Some((format!("Equipa {e}"), true));
+        let x = Escrita { equipa: &equipa, euros_por_libra: None, primeiro_ano: 2023 };
+        let emprestimo = Passada { emprestado: true, ..passada(2024, 2, 20, 8, None) };
+        let anos = |l: &[Passada]| historico(l, &x).epocas.iter().map(|e| (e.ano.clone(), e.numeros.jogos)).collect::<Vec<_>>();
+        let l = [emprestimo, passada(2025, 2, 0, 0, None), passada(2025, 1, 30, 9, None)];
+        assert_eq!(anos(&l), [("2025/26".to_string(), 30), ("2024/25".to_string(), 20)]);
+        // sem empréstimo, ou se lá continua, a época a zeros aparece
+        assert_eq!(anos(&[passada(2024, 2, 20, 8, None), l[1], l[2]]).len(), 3);
+        assert_eq!(anos(&l[..2]).len(), 2);
     }
 
     #[test]
