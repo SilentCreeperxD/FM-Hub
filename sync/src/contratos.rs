@@ -120,9 +120,8 @@ pub struct DeFora {
     pub motivo: Option<&'static str>,
 }
 
-/// `clube` é onde o jogador joga. Um emprestado tem o contrato no clube a que pertence, e é esse que o jogo
-/// mostra primeiro. Um da equipa B tem dois: enquanto não se vir no jogo qual aparece, só sai o que for igual.
-/// Se o da equipa B já acabou, só resta o outro. `l` traz também os que já não vigoram; `clube_de` dá o clube de uma equipa.
+/// `clube` é onde o jogador joga. Um emprestado e um da equipa B têm dois contratos, e o jogo mostra o do clube a
+/// que pertencem. `l` traz também os que já não vigoram; `clube_de` dá o clube de uma equipa.
 pub fn de_fora(l: &[Contrato], clube: Option<u32>, clube_de: impl Fn(u32) -> Option<u32>, hoje: &str) -> DeFora {
     let falta = |motivo| DeFora { motivo: Some(motivo), ..Default::default() };
     let todo = |c: &Contrato| DeFora { fim: Some(c.fim.clone()), libras_por_semana: Some(c.libras_por_semana), motivo: None };
@@ -134,26 +133,12 @@ pub fn de_fora(l: &[Contrato], clube: Option<u32>, clube_de: impl Fn(u32) -> Opt
         return todo(c);
     }
     let Some(principal) = unico(do_clube()) else { return falta("O save não traz um só contrato em vigor com fim marcado") };
-    if emprestimo(&em_vigor).filter(dele).is_some() {
+    // o da equipa B pode já ter acabado com o jogador ainda lá
+    let da_b = || l.iter().filter(|c| c.situacao == Situacao::EquipaB && c.inicio == principal.inicio).any(|c| dele(&c));
+    if emprestimo(&em_vigor).filter(dele).is_some() || da_b() {
         return todo(principal);
     }
-    let Some(b) = unico(l.iter().filter(|c| c.situacao == Situacao::EquipaB && c.inicio == principal.inicio).filter(dele)) else {
-        return falta("O contrato em vigor é com outro clube");
-    };
-    if !b.vigora(hoje) {
-        return todo(principal);
-    }
-    let (fim, salario) = (principal.fim == b.fim, principal.libras_por_semana == b.libras_por_semana);
-    DeFora {
-        fim: fim.then(|| b.fim.clone()),
-        libras_por_semana: salario.then_some(b.libras_por_semana),
-        motivo: match (fim, salario) {
-            (true, true) => None,
-            (true, false) => Some("Equipa B: dois contratos com salários diferentes"),
-            (false, true) => Some("Equipa B: dois contratos com fins diferentes"),
-            (false, false) => Some("Equipa B: dois contratos com fins e salários diferentes"),
-        },
-    }
+    falta("O contrato em vigor é com outro clube")
 }
 
 fn unico<'a>(mut l: impl Iterator<Item = &'a Contrato>) -> Option<&'a Contrato> {
@@ -493,13 +478,10 @@ mod testes {
         assert_eq!(ler(&[um(1, "2034-06-30", 100, DoClube)], Some(1)), tudo("2034-06-30", 100));
         // emprestado: o do clube a que pertence, e não o do empréstimo
         assert_eq!(ler(&[um(1, "2034-06-30", 100, DoClube), um(2, "2032-06-30", 50, Emprestimo)], Some(2)), tudo("2034-06-30", 100));
-        // da equipa B: só o que os dois dizem
-        let b = |fim: &str, v| ler(&[um(1, "2034-06-30", 100, DoClube), um(2, fim, v, EquipaB)], Some(2));
-        assert_eq!(b("2034-06-30", 100), tudo("2034-06-30", 100));
-        assert_eq!(b("2034-06-30", 50), (Some("2034-06-30".into()), None, Some("Equipa B: dois contratos com salários diferentes")));
-        assert_eq!(b("2033-06-30", 100), (None, Some(100), Some("Equipa B: dois contratos com fins diferentes")));
-        // o da equipa B já acabou
-        assert_eq!(b("2031-06-30", 50), tudo("2034-06-30", 100));
+        // da equipa B: o do clube principal, mesmo que o outro já tenha acabado
+        for fim in ["2034-06-30", "2033-06-30", "2031-06-30"] {
+            assert_eq!(ler(&[um(1, "2034-06-30", 100, DoClube), um(2, fim, 50, EquipaB)], Some(2)), tudo("2034-06-30", 100));
+        }
         // o que não se sabe fica vazio, com o motivo
         for (l, clube) in [
             (vec![um(1, "2034-06-30", 100, DoClube)], None),
