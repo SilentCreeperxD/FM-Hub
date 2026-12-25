@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Skaq7uXvVcYJL7yXOGWF6zSM89S7lhNdPH0kaXfhU1Q='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EcO4pgg3Y0lCY9Ggdk/nh8uSgLnyciOiX1YsJPRq8k4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -356,7 +356,11 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .trilho{height:8px;margin:6px 0 8px;border-radius:8px;background:#ffffff14;overflow:hidden}.trilho>div{height:100%;min-width:3px;border-radius:0 4px 4px 0;background:var(--cor)}
 .composicao+.composicao{margin-top:14px;padding-top:14px;border-top:1px solid var(--divide)}.composicao summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:13.5px;font-weight:600}
 .partes li{display:block}.partes li small{text-align:left}.partes .trilho{margin:4px 0 2px}
-.tempo{margin:4px 0 8px}.tempo text{font-size:11px}.tempo .traco{fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.tempo .no{fill:var(--teal);stroke:var(--painel);stroke-width:2;pointer-events:none}.tempo .ultimo{fill:var(--texto);font-size:12.5px;font-weight:700}
+.tempo{margin:4px 0 8px}.tempo text{font-size:11px}.tempo .traco{fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.tempo .no{fill:var(--teal);stroke:var(--painel);stroke-width:2;pointer-events:none}.tempo .ultimo{fill:var(--texto);font-size:12.5px;font-weight:700;paint-order:stroke;stroke:var(--painel);stroke-width:4px;stroke-linejoin:round}
+.tempo .limite{stroke:#b9c4d4;stroke-width:1.5;stroke-dasharray:4 4}.tempo rect.no{stroke:none}.tempo rect.ok{fill:var(--positivo)}.tempo rect.mau{fill:var(--negativo)}
+.tempo .alvo{cursor:pointer;outline:none}.tempo .alvo rect{fill:transparent}.tempo .alvo :is(line,circle){opacity:0;pointer-events:none}.tempo .alvo line{stroke:#ffffff59}.tempo .alvo circle{fill:var(--teal);stroke:var(--painel);stroke-width:2}.tempo .alvo:is(:hover,:focus) :is(line,circle){opacity:1}
+.legenda-l{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px}.legenda-l span{display:inline-flex;align-items:center;gap:7px}.legenda-l i{width:18px;border-top:2px solid var(--teal)}.legenda-l .limite{border-top:2px dashed #b9c4d4}
+.por-epoca li+li{margin-top:4px}.por-epoca .entre small{margin-left:8px}.trilho.dois{position:relative}.trilho.dois>div{border-radius:4px}.trilho.dois>i{position:absolute;top:0;bottom:0;width:1px;background:#ffffff66}
 .filtros.fila{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:0 14px}.filtros.fila::-webkit-scrollbar{display:none}.filtros.fila button{flex:none;padding:4px 14px}
 #vFin details+.trilho{margin-top:-4px}
 /* Clube: dourado só nas taças, nos primeiros lugares e na moldura dos 50 troféus */
@@ -590,7 +594,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.143</small>
+<small class="versao">FM HUB, versão 0.144</small>
 </div>
 
 <script>
@@ -1699,7 +1703,9 @@ const inteiro=n=>euros(n).replace('-','−');
 const kpiConta=(rotulo,n,extra)=>{const k=n!=null&&kpi(rotulo,milhoes(n),inteiro(n),extra);if(k&&n)k.querySelector('b').classList.add(n<0?'mau':'ok');return k};
 const diaCurto=d=>dataCurta(dataPt(d));
 let epocaMercado,metricaConta='saldo';
-const metricasConta=[['saldo','Saldo global'],['lucroMes','Resultado do mês'],['lucroEpoca','Resultado da época'],['receitaMes','Receita do mês'],['despesaMes','Despesa do mês']];
+const metricasConta=[['saldo','Saldo global'],['lucroMes','Resultado do mês'],['lucroEpoca','Resultado da época'],['receitaMes','Receita do mês'],['despesaMes','Despesa do mês'],['orcTransf','Orçamento de transferências']];
+// O que se conta por mês desenha-se em barras: verde e vermelho pelo sinal, ou sempre da mesma cor
+const barrasConta={lucroMes:true,receitaMes:'ok',despesaMes:'mau'};
 
 // Orçamento salarial: verde com folga, âmbar a partir de 90%, coral e escrito quando passa
 function usoSalarial(f){
@@ -1723,23 +1729,54 @@ function composicao(titulo,total,cor,det,maior){
       base>0&&v>=0&&el('small',{textContent:(v/base*100).toFixed(1).replace('.',',')+'% do total'})),simples(n),v))),[['Valor',1,true],['Nome',0]])));
 }
 
-// Linha no tempo com uma só medida: a distância entre pontos é a do calendário
-function linhaTempo(pontos,rotulo){
-  const W=350,H=200,e=46,d=14,a=24,b=36,ts=pontos.map(p=>Date.parse(p.d)),vs=pontos.map(p=>p.v);
-  let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=Math.abs(lo)*.1||1;hi+=Math.abs(hi)*.1||1}
+// Uma medida no tempo, em linha ou em barras: a distância entre pontos é a do calendário.
+// Com "nomes", cada ponto traz também o limite "w", a tracejado, na mesma escala
+function linhaTempo(pontos,rotulo,{barras,nomes}={}){
+  const W=350,H=200,e=46,d=14,a=24,b=36,ts=pontos.map(p=>Date.parse(p.d)),vs=pontos.map(p=>p.v),todos=nomes?[...vs,...pontos.map(p=>p.w)]:vs;
+  let lo=Math.min(...todos,...barras?[0]:[]),hi=Math.max(...todos,...barras?[0]:[]);if(lo===hi){lo-=Math.abs(lo)*.1||1;hi+=Math.abs(hi)*.1||1}
   if(lo>0&&lo<(hi-lo)*.6)lo=0;if(hi<0&&-hi<(hi-lo)*.6)hi=0;
   const m=(hi-lo)*.14;if(lo!==0)lo-=m;if(hi!==0)hi+=m;
-  const X=i=>e+(ts[i]-ts[0])/(ts.at(-1)-ts[0])*(W-e-d),Y=v=>a+(hi-v)/(hi-lo)*(H-a-b);
-  const p10=10**Math.floor(Math.log10((hi-lo)/3)),passo=[1,2,5,10].map(k=>k*p10).find(k=>(hi-lo)/k<=4.500),marcas=[],fim=pontos.length-1,muitos=fim>24,desce=vs[fim]<vs[fim-1];
+  // as barras precisam de meia largura de cada lado
+  const n=pontos.length,fim=n-1,larg=barras?Math.min(26,(W-e-d)/n*.72):0,x0=e+larg/2,x1=W-d-larg/2;
+  const naData=t=>x0+(t-ts[0])/(ts[fim]-ts[0])*(x1-x0),X=i=>naData(ts[i]),Y=v=>a+(hi-v)/(hi-lo)*(H-a-b);
+  const p10=10**Math.floor(Math.log10((hi-lo)/3)),passo=[1,2,5,10].map(k=>k*p10).find(k=>(hi-lo)/k<=4.500),marcas=[],muitos=fim>24,desce=vs[fim]<vs[fim-1];
   for(let v=Math.ceil(lo/passo)*passo;v<=hi;v+=passo)marcas.push(Math.round(v/passo)*passo);
   const eixo=v=>!v?'0':(Math.abs(v)>=1e6||passo>=1e6?(v/1e6).toLocaleString('pt-PT',{maximumFractionDigits:2})+' M':Math.abs(v)>=1e3?(v/1e3).toLocaleString('pt-PT',{maximumFractionDigits:1})+' mil':String(+v.toFixed(2))).replace('-','−');
+  const caminho=k=>pontos.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[k]).toFixed(1)).join('');
+  // mais de um ano: a época por baixo, ao meio, e uma linha em cada viragem. Senão, a primeira e a última data
+  const porEpoca=ts[fim]-ts[0]>400*864e5,epocas=porEpoca?[...new Set(pontos.map(p=>epocaDe(p.d)))].map(x=>{const de=Math.max(e,naData(Date.UTC(+x.slice(0,4),6,1))),ate=Math.min(W-d,naData(Date.UTC(+x.slice(0,4)+1,6,1)));return{x,de,meio:(de+ate)/2,cabe:ate-de>=32}}):[];
+  const larguraEpoca=porEpoca?naData(ts[0]+365*864e5)-x0:0,saltar=Math.max(1,Math.ceil(34/larguraEpoca));
+  const datas=porEpoca?epocas.slice().reverse().filter((x,i)=>i%saltar===0&&(x.cabe||saltar>1)).map(x=>svg('text',{x:Math.min(x.meio,W-d-14),y:H-6,'text-anchor':'middle'},x.x.slice(2))):
+    [svg('text',{x:e,y:H-6},diaCurto(pontos[0].d)),svg('text',{x:W-d,y:H-6,'text-anchor':'end'},diaCurto(pontos[fim].d))];
+  const barra=(p,i)=>{const y=Y(Math.max(p.v,0)),h=Math.max(1,Math.abs(Y(p.v)-Y(0)));return svg('rect',{class:'no '+(typeof barras==='string'?barras:p.v<0?'mau':'ok'),x:X(i)-larg/2,y:p.v<0?Y(0):y,width:larg,height:h,rx:Math.min(2,larg/3)})};
   return svg('svg',{class:'disp tempo',viewBox:`0 0 ${W} ${H}`,role:'group','aria-label':rotulo+' por data'},
-    ...marcas.map(v=>svg('line',{class:v?'':'eixo',x1:e,x2:W-d,y1:Y(v),y2:Y(v)})),...marcas.map(v=>svg('text',{x:e-6,y:Y(v)+4,'text-anchor':'end'},eixo(v))),
-    svg('text',{x:e,y:H-6},diaCurto(pontos[0].d)),svg('text',{x:W-d,y:H-6,'text-anchor':'end'},diaCurto(pontos[fim].d)),
-    svg('path',{class:'traco',d:pontos.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join('')}),
-    ...pontos.map((p,i)=>svg('circle',{class:'no',cx:X(i),cy:Y(p.v),r:i===fim?5:muitos?0:4})),
-    svg('text',{class:'ultimo',x:W-d,y:Y(vs[fim])+(desce?18:-11),'text-anchor':'end'},milhoes(vs[fim])),
-    ...pontos.map((p,i)=>{const t=`${diaCurto(p.d)}: ${inteiro(p.v)}`,c=svg('circle',{class:'alvo',cx:X(i),cy:Y(p.v),r:muitos?8:20,tabindex:0,role:'button','aria-label':t});c.dataset.dica=t;return c}));
+    ...epocas.slice(1).map(x=>svg('line',{x1:x.de,x2:x.de,y1:a,y2:H-b})),
+    ...marcas.map(v=>svg('line',{class:v?'':'eixo',x1:e,x2:W-d,y1:Y(v),y2:Y(v)})),...marcas.map(v=>svg('text',{x:e-6,y:Y(v)+4,'text-anchor':'end'},eixo(v))),...datas,
+    ...barras?pontos.map(barra):[nomes&&svg('path',{class:'traco limite',d:caminho('w')}),svg('path',{class:'traco',d:caminho('v')}),...pontos.map((p,i)=>svg('circle',{class:'no',cx:X(i),cy:Y(p.v),r:i===fim?5:muitos?0:4}))],
+    !barras&&!nomes&&svg('text',{class:'ultimo',x:W-d,y:Y(vs[fim])+(desce?18:-11),'text-anchor':'end'},milhoes(vs[fim])),
+    // toca-se em qualquer altura do gráfico: cada data apanha até meio caminho das vizinhas
+    ...pontos.map((p,i)=>{const t=diaCurto(p.d)+': '+(nomes?`${nomes[0]} ${inteiro(p.v)}\n${nomes[1]} ${inteiro(p.w)}`:inteiro(p.v)),de=i?(X(i-1)+X(i))/2:e-6,ate=i<fim?(X(i)+X(i+1))/2:W;
+      const g=svg('g',{class:'alvo',tabindex:0,role:'button','aria-label':t},svg('rect',{x:de,y:a-8,width:ate-de,height:H-a-b+16}),svg('line',{x1:X(i),x2:X(i),y1:a-8,y2:H-b+8}),!barras&&svg('circle',{cx:X(i),cy:Y(p.v),r:4.5}));g.dataset.dica=t;return g}));
+}
+
+// Uma conta por mês: num mês a decorrer com vários registos, vale o último
+const mesAMes=k=>[...new Map(contas.filter(x=>x[k]!=null).map(x=>[x.data.slice(0,7),x])).values()];
+// Resultado de cada época, da mais recente para a mais antiga. O jogo só diz o desta e o da anterior, e fecha as contas
+// a meio de Junho: nas outras soma-se de Junho a Maio, que é o mais perto que os meses inteiros deixam, e marca-se "cerca"
+function resultadoPorEpoca(){
+  const m=new Map(),somas=new Map(),anterior=ep=>epocaDoAno(+ep.slice(0,4)-1);
+  // em Junho não se sabe se o jogo já mudou de época
+  for(const x of contas)if(x.data.slice(5,7)!=='06'){
+    const ep=epocaDe(x.data);
+    if(x.lucroUltima!=null)m.set(anterior(ep),{lucro:x.lucroUltima});
+    if(x.lucroEpoca!=null)m.set(ep,{lucro:x.lucroEpoca,ate:x.data});
+  }
+  // o acumulado de uma época que já acabou não é o resultado dela
+  const agora=contas.length&&epocaDe(contas.at(-1).data);
+  for(const[ep,x]of m)if(x.ate&&ep!==agora)m.delete(ep);
+  for(const x of mesAMes('lucroMes')){const a=+x.data.slice(0,4)-(+x.data.slice(5,7)<6?1:0);somas.set(a,[...somas.get(a)||[],x.lucroMes])}
+  for(const[a,l]of somas){const ep=epocaDoAno(a);if(l.length===12&&!m.has(ep))m.set(ep,{lucro:l.reduce((s,v)=>s+v,0),cerca:true})}
+  return[...m].map(([ep,x])=>({ep,...x})).sort((a,b)=>b.ep.localeCompare(a.ep));
 }
 
 // Salários por semana no fim de cada época: o último registo de cada jogador nos 31 dias até à última exportação dessa época
@@ -1791,21 +1828,30 @@ function financas(){
       ...[movimentosDe('entrada','Entradas','var(--positivo)',itens),movimentosDe('saida','Saídas','var(--negativo)',itens)].filter(Boolean)];
   }
   // evolução
-  const evolucaoContas=el('section'),pintarContas=()=>{
-    const ha=metricasConta.filter(([k])=>contas.some(x=>x[k]!=null)),k=ha.some(x=>x[0]===metricaConta)?metricaConta:ha[0]?.[0];
+  const epocas=resultadoPorEpoca(),evolucaoContas=el('section'),pintarContas=()=>{
+    // com o resultado de cada época já somado, a linha do acumulado não acrescenta nada
+    const ha=metricasConta.filter(([k])=>contas.some(x=>x[k]!=null)&&!(k==='lucroEpoca'&&epocas.length>1)),k=ha.some(x=>x[0]===metricaConta)?metricaConta:ha[0]?.[0];
     if(!k)return evolucaoContas.replaceChildren(el('h2',{textContent:'Contas no tempo'}),vazio('Ainda não há contas. '+falta));
-    const nome=ha.find(x=>x[0]===k)[1],pts=contas.filter(x=>x[k]!=null).map(x=>({d:x.data,v:x[k]}));
+    const nome=ha.find(x=>x[0]===k)[1],pts=(barrasConta[k]?mesAMes(k):contas.filter(x=>x[k]!=null)).map(x=>({d:x.data,v:x[k]}));
     evolucaoContas.replaceChildren(el('h2',{textContent:'Contas no tempo'}),
       ...[ha.length>1&&Object.assign(botoes(ha,k,x=>{const s=evolucaoContas.querySelector('.fila').scrollLeft;metricaConta=x;pintarContas();evolucaoContas.querySelector('.fila').scrollLeft=s},'O que mostrar'),{className:'filtros fila'}),
-      pts.length>1?linhaTempo(pts,nome):vazio('Só há uma data com este valor. A linha aparece quando importares prints de outra data.'),
+      pts.length>1?linhaTempo(pts,nome,{barras:barrasConta[k]}):vazio('Só há uma data com este valor. A linha aparece quando importares prints de outra data.'),
       (l=>pts.length>13?el('details',{className:'ajuda-importar'},el('summary',{textContent:`Ver os ${pts.length} valores`}),l):l)(listaValores([...pts].reverse().map(x=>[diaCurto(x.d),inteiro(x.v),x.v]),['','Valor']))].filter(Boolean));
   };
   pintarContas();
   const massa=massaSalarial(),maxMassa=Math.max(...massa.map(x=>x.v));
-  const evolucaoTudo=[evolucaoContas,massa.length?el('section',{},el('h2',{textContent:'Salários por época'}),
+  const maxE=Math.max(0,...epocas.map(x=>x.lucro)),minE=Math.min(0,...epocas.map(x=>x.lucro)),largE=maxE-minE;
+  const porEpoca=epocas.length>1&&largE>0&&el('section',{},el('h2',{textContent:'Resultado por época'}),
+    el('ul',{className:'partes por-epoca'},...epocas.map(x=>el('li',{},el('div',{className:'entre'},el('span',{},x.ep,x.ate&&el('small',{textContent:'até '+diaCurto(x.ate)})),el('b',{textContent:x.cerca?'≈ '+milhoes(Math.round(x.lucro/1e6)*1e6):milhoes(x.lucro),className:x.lucro<0?'mau':'ok'})),
+      el('div',{className:'trilho dois',ariaHidden:'true'},el('div',{style:`--cor:var(--${x.lucro<0?'negativo':'positivo'});margin-left:${(Math.min(0,x.lucro)-minE)/largE*100}%;width:${Math.abs(x.lucro)/largE*100}%`}),el('i',{style:`left:${-minE/largE*100}%`}))))),
+    epocas.some(x=>x.cerca)&&vazio('Com ≈, é a soma dos meses de Junho a Maio: o jogo só guarda o valor certo da época actual e da anterior.'));
+  const salarios=contas.filter(x=>x.gastoSalarial!=null&&x.orcSalarial>0).map(x=>({d:x.data,v:x.gastoSalarial,w:x.orcSalarial})),us=salarios.at(-1);
+  const salariosNoTempo=salarios.length>1&&el('section',{},el('h2',{textContent:'Salários no tempo'}),
+    el('div',{className:'legenda-l'},el('span',{},el('i'),`Gasto ${milhoes(us.v)}`),el('span',{},el('i',{className:'limite'}),`Orçamento ${milhoes(us.w)}`)),linhaTempo(salarios,'Salários por semana',{nomes:['Gasto','Orçamento']}),vazio('Por semana. Em cima, os valores mais recentes.'));
+  const evolucaoTudo=[evolucaoContas,porEpoca,salariosNoTempo,massa.length?el('section',{},el('h2',{textContent:'Salários por época'}),
     el('ul',{className:'partes'},...massa.map(x=>el('li',{},el('div',{className:'entre'},el('span',{textContent:x.ep}),el('b',{textContent:inteiro(x.v)})),
       maxMassa>0&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${x.v/maxMassa*100}%`})),el('small',{textContent:`${x.n===1?'1 jogador':x.n+' jogadores'} · exportação de ${diaCurto(x.data)}`})))),
-    vazio('Por semana, na última exportação de cada época. Conta só os jogadores que vieram nesse ficheiro: com números de jogadores diferentes, as épocas não se comparam directamente.')):semNada('Salários por época','Vêm na exportação do FM com a coluna Salário.')];
+    vazio('Por semana, na última exportação de cada época. Conta só os jogadores que vieram nesse ficheiro: com números de jogadores diferentes, as épocas não se comparam directamente.')):semNada('Salários por época','Vêm na exportação do FM com a coluna Salário.')].filter(Boolean);
   const seps=separadores('fin',[['Visão geral',...geral],['Orçamentos',...orcamentos],['Mercado',...transferencias],['Evolução',...evolucaoTudo]],abaFin,'Secções das finanças','fin-');
   $('vFin').replaceChildren(seps.barra,seps.corpo);
 }
