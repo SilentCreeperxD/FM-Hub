@@ -380,7 +380,7 @@ teste('menu inicial: só nome, versão e entrada; triângulo com o número de al
   const raizP=p.url().split('#')[0];await p.goto(raizP+'#inicio');assert.ok(await p.isVisible('#vInicio'));assert.ok(await p.isHidden('nav'));assert.match(await p.textContent('#save'),/Começar/);
   assert.match(await p.textContent('#versaoInicio'),/^Versão [\d.]+$/);await p.click('.idioma');assert.match(await p.textContent('#balao'),/português/);
   await gravar(p,gente);await p.reload();await p.waitForFunction(()=>/Continuar.*Meu/.test(document.getElementById('save').textContent));await p.click('#save');await p.waitForSelector('nav');assert.ok(await p.isHidden('#vInicio'));
-  assert.equal(await p.textContent('#navAlertas b'),String(await p.evaluate(()=>alertas().length)));await p.click('#navAlertas');await p.waitForSelector('#vAlertas .alerta');
+  assert.equal(await p.textContent('#navAlertas b'),String(await p.evaluate(()=>new Set(alertas().map(a=>a.j.id)).size)));await p.click('#navAlertas');await p.waitForSelector('#vAlertas .alerta');
   await p.click('h1 a');await p.waitForSelector('#vInicio');
 });
 teste('resumo do clube: classificação da liga mais recente, valor e emblema na cópia',async(p,novo)=>{
@@ -724,6 +724,23 @@ teste('ficha: só mostra o que está ligado e o que existe; sem dados também sa
   assert.match(await t('1',['salario','nota']),/Salário semanal.*segredo meu/s);assert.doesNotMatch(await t('1',['salario']),/Valor estimado|Atributos para/);
   assert.match(await t('2'),/^SNSem NadaMeu · Equipa ADados de 12 fev\. 2035FM HUB$/);assert.doesNotMatch(await t('3'),/Golos/);
   assert.ok(await p.evaluate(async()=>(await imagemFicha(jogadores.get('2'),[],new Set())).size>1000&&!document.querySelector('.fora-ecra')));
+});
+
+/* ---------- 0.118: alertas por jogador ---------- */
+teste('alertas: cada jogador aparece uma vez, com todos os motivos; adiar e repor levam todos',async p=>{
+  await gravar(p,gente);await comTactica(p,{6:{titular:'12'}});await p.evaluate(()=>{location.hash='#alertas'});
+  const v=p.locator('#vAlertas'),todos=await p.evaluate(()=>alertas().length),n=await p.evaluate(()=>new Set(alertas().map(a=>a.j.id)).size);
+  assert.ok(n<todos);assert.equal(await v.locator('.alerta').count(),n);assert.equal(await p.textContent('#navAlertas b'),String(n));
+  const s=v.locator('.alerta',{hasText:'Pouco Usado'});assert.deepEqual(await s.locator('.motivo strong').allTextContents(),['Salário alto para o que joga','Poucos minutos']);
+  const urg=v.locator('section',{has:p.getByRole('heading',{name:/^Urgente \(2\)/})});assert.match(await urg.textContent(),/Fim Perto/);assert.match(await urg.textContent(),/Titular lesionado/);
+  await s.getByRole('button',{name:'Adiar'}).click();await p.waitForFunction(()=>/Adiados \(1\)/.test(document.getElementById('vAlertas').textContent));
+  assert.equal(await p.evaluate(()=>Object.keys(defs.adiados).length),2);assert.equal(await p.textContent('#navAlertas b'),String(n-1));
+  await v.getByText('Adiados (1)').click();await v.getByRole('button',{name:'Repor'}).click();await p.waitForFunction(()=>!Object.keys(defs.adiados).length);assert.equal(await v.locator('.alerta').count(),n);
+});
+teste('alertas: quem só tem poucos minutos fica em linhas curtas, cinco à vista',async p=>{
+  await gravar(p,[...[1,2,3].map(i=>est('t'+i,{Mins:'3.000'})),...[1,2,3,4,5,6,7].map(i=>est('p'+i,{Mins:'100','Salário':'100 € p/s'}))]);await p.evaluate(()=>{location.hash='#alertas'});
+  const s=p.locator('#vAlertas section',{has:p.getByRole('heading',{name:/^Só poucos minutos \(7\)/})});assert.equal(await s.locator('.alerta.curta').count(),7);assert.equal(await s.locator('.alerta.curta:visible').count(),5);
+  assert.equal(await s.locator('.motivo').count(),0);assert.match(await p.textContent('#vAlertas'),/Como ler estes alertas/);assert.doesNotMatch(await p.textContent('#vAlertas'),/undefined|null|NaN/);
 });
 
 (async()=>{
