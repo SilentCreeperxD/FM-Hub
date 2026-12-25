@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jsXNxZqGw8CC6bc7tUZCsmn8kfDd2tNKX1CBeJTG/h0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1ku1sFWQtZw86R/uEEYJ2857mDSIBb2Jl0sl9dEA938='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -391,7 +391,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .taca-m.perdida .copa,.taca-m.perdida .pe,.taca-m.perdida .base{fill:#ffffff0a;stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}.taca-m.perdida .asa{stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}
 .nicho{text-align:center;padding:14px 0 6px;background:radial-gradient(ellipse 50% 55% at 50% 38%,#ffffff14,transparent)}.nicho .taca-m{display:block;margin:0 auto;width:128px;height:138px}.nicho h2{margin:8px 0 2px;justify-content:center}.nicho small{display:block;text-align:center}.conquista .centro{text-align:center;margin:8px 0}.conquista .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:14px 0}.conquista .lideres-a>div{min-width:0}.conquista .lideres-a b{display:block;font-size:22px;text-align:center}.conquista .lideres-a small{display:block;text-align:center}.conquista .lideres-a strong{display:block;font-size:13px;overflow-wrap:anywhere}
 .antes-plano .depois{text-align:right}.antes-plano .depois small{display:block;text-align:right}.antes-plano b{font-size:16px}.item-plano>small{display:block;text-align:left;margin-bottom:4px}.item-plano>label{display:block;margin-top:8px}.item-plano select{margin-bottom:0}.item-plano .entre>select{width:auto;max-width:42%}.planeamento .botao{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--teal)}.lista-plano .item-plano{display:block;padding:12px 0}.campos-plano{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-top:8px}.campos-plano input{margin-bottom:0}.item-plano .quem{flex:1;min-width:0}.item-plano .quem small{display:block;text-align:left}.item-plano .retrato{width:44px;height:44px;margin:0;flex:none;font-size:14px}.item-plano .entre{align-items:center}.nova-entrada{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.nova-entrada button{grid-column:1/-1}.accoes-plano{flex-wrap:wrap}.accoes-plano button{flex:1 1 40%}
-.conclusoes{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}.conclusao{width:100%;text-align:left;white-space:normal}
+.item-plano .stats th small{text-align:left}.conclusoes{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}.conclusao{width:100%;text-align:left;white-space:normal}
 .planos-lado td,.planos-lado th{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .listas-fm .sec{flex:none}.listas-fm .quem small{white-space:normal}
 .linha-marca{display:flex;align-items:center;gap:10px;min-height:44px}.linha-marca input{width:22px;height:22px;margin:0;flex:none}
@@ -610,7 +610,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.156</small>
+<small class="versao">FM HUB, versão 0.157</small>
 </div>
 
 <script>
@@ -1947,6 +1947,20 @@ async function alvoNoSimulador(x){
   if(!c.entradas.some(y=>simples(y.nome)===simples(x.nome)))await gravar([],[],[],[{...c,entradas:[...c.entradas,{nome:x.nome,pos:x.pos,valor:x.valor??null,salario:x.salario??null,...x.idade?{idade:x.idade}:{}}],quando:Date.now()}]);
   planoAberto=c.id;Object.assign(abaFin,{id:'fin',nome:'Simulador'});location.hash='#financas';await mostrar();
 }
+const comparaAbertos=new Set();
+// O alvo ao lado de quem faz bem a posição e dos outros alvos para o mesmo lugar: só números públicos, sem atributos
+function compararAlvo(x,outros){
+  const meus=plantelAtual().map(j=>avaliar(j,{pos:x.pos})).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a)).slice(0,5).map(a=>a.j);
+  const data=d=>[d?dataCurta(d):'-',d?valorOrd(d):null],num=(v,t)=>[v==null?'-':t(v),v],nota=j=>valorRank(metrica.nota,j.campos);
+  const doAlvo=y=>({nome:y===x?el('strong',{textContent:y.nome}):y.nome,ordem:y.nome,sub:y===x?'Este alvo':'Outro alvo',cels:[num(y.idade||null,String),num(y.o&&valorNum(y.o.valor)||y.valor,milhoes),num(y.salario,euros),data(y.o?.expira&&dataPt(y.o.expira)),['-',null]]});
+  const linhas=[doAlvo(x),...meus.map(j=>({nome:ligacao(j),ordem:nomeDe(j),sub:[equipaDe(j).g==='Loans'?'Emprestado':equipaDe(j).g,estadosPlano.find(e=>e[0]===planoDe(j.id).estado)?.[1]].filter(Boolean).join(' · '),cels:[num(nEst(j.campos.Idade)||null,String),num(valorNum(j.campos['Valor Estimado']),milhoes),num(salarioDe(j),euros),data(expiraDe(j)),num(nota(j),dec)]})),
+    ...outros.filter(y=>y.id!==x.id&&y.pos===x.pos&&!['desisti','contratado'].includes(y.estado)).map(doAlvo)];
+  const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Jogador','Idade','Valor','Por semana','Contrato','Nota'].map(c=>el('th',{textContent:c}))),linhas.map(l=>{
+    const n=el('th',{scope:'row'},l.nome,el('small',{textContent:l.sub}));n.dataset.v=l.ordem;return el('tr',{},n,...l.cels.map(([a,b])=>cel(a,b)))})));
+  const d=el('details',{open:comparaAbertos.has(x.id)},el('summary',{textContent:'Comparar com os teus'}),el('div',{className:'rolar'},t),
+    el('small',{textContent:`${chaves[x.pos][0]}: ${meus.length?'os teus que fazem bem a posição':'não tens ninguém que faça bem a posição'}${linhas.length>meus.length+1?' e os outros alvos para o mesmo lugar':''}. Valor e contrato do alvo vêm do save quando lá estão; o salário é o que escreveste. A nota é a da época.`}));
+  d.ontoggle=()=>comparaAbertos[d.open?'add':'delete'](x.id);return d;
+}
 function paginaAlvos(){
   const novo=el('button',{type:'button',textContent:'Novo alvo',onclick:()=>editarAlvo()}),meus_=alvos.map(alvoAgora),seguidos=new Set(alvos.map(x=>x.idJogador).filter(Boolean)),livres=observados.filter(o=>!seguidos.has(o.idJogador));
   if(!meus_.length&&!livres.length)return[el('section',{},el('h2',{textContent:'Alvos'}),vazio('Escreve aqui quem queres contratar, com o preço e o salário que esperas. Com o FM HUB Sync, as tuas listas preferenciais do FM também aparecem aqui.'),novo)];
@@ -1963,6 +1977,7 @@ function paginaAlvos(){
     return el('li',{className:'item-plano'},el('div',{className:'entre'},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[chaves[x.pos][0],x.idade&&x.idade+' anos',x.clube,...listasDe(x)].filter(Boolean).join(' · ')}),el('small',{textContent:[x.valor!=null&&milhoes(x.valor),x.salario!=null&&inteiro(x.salario)+' por semana'].filter(Boolean).join(' · ')||'Preço e salário por saber'}),x.o&&el('small',{textContent:`No save de ${diaCurto(x.o.data)}: ${doSave_(x.o)||'sem valor nem contrato'}`})),b('Editar','lapis',()=>editarAlvo(cru)),b('Apagar','lixo',async()=>{if(await perguntar(x.o?`Deixar de acompanhar ${x.nome}? Continua na tua lista do FM.`:`Apagar o alvo ${x.nome}?`,'Apagar'))guardarAlvo({id:x.id,tipo:'alvo',nome:x.nome,apagado:true})})),
       x.nota&&el('p',{className:'pe-grupo',textContent:x.nota}),x.idJogador&&observados.length>0&&!x.o&&el('small',{textContent:'Já não está nas tuas listas do FM.'}),ja&&el('p',{className:'aviso-data'},x.idJogador?'Já está no plantel: ':'Há um jogador com este nome no plantel: ',ligacao(ja),x.idJogador?'. Muda o estado para Contratado.':'. Se é ele, muda o estado para Contratado.'),
       el('small',{},meus.length?'Tens em '+chaves[x.pos][0]+': ':'Não tens ninguém na Equipa A que faça bem esta posição.',...meus.flatMap((a,i)=>[i?', ':'',ligacao(a.j),[a.j.campos.Idade&&` ${a.j.campos.Idade} anos`,a.valor&&' '+valorCurto(a.j.campos['Valor Estimado'])].filter(Boolean).join(',')]).filter(Boolean)),
+      compararAlvo(x,meus_),
       el('div',{className:'campos-plano'},estado,el('button',{type:'button',className:'sec',textContent:'No Simulador',onclick:()=>alvoNoSimulador(x)})));
   };
   const linhaObs=o=>{const ja=noPlantel(o),foi=!ja&&sairam.has(o.idJogador),n=separarNome(o.nome).nome;
