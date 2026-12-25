@@ -255,3 +255,24 @@ fn camisola_do_clube_a_que_pertence() {
     let j = |x: &Falso| e.jogadores.iter().find(|j| j.idu == x.id()).unwrap().camisola;
     assert_eq!((j(&p[0]), j(&p[1]), j(&p[5])), (Some(9), Some(23), None));
 }
+
+#[test]
+fn transferencias_do_clube_como_no_jogo() {
+    let p = plantel();
+    let e = correr("transferencias", &p, do_clube()).unwrap();
+    let l: Vec<_> = e.transferencias.iter().map(|t| (t.idu.clone(), t.data.as_str(), t.entrada, t.clube.as_str(), t.valor.as_str())).collect();
+    // 1,25 € por libra
+    assert_eq!(l, [
+        (p[3].id(), "2029-07-19", true, "Transferência Livre", "Livre"),
+        (p[0].id(), "2029-07-20", true, "Outro Clube", "10M € (15M €)"),
+        (p[1].id(), "2029-07-21", false, "Outro Clube", "Empréstimo - 1,5M €"),
+    ]);
+
+    // o que já está na app não se repete, nem com outro nome
+    let mut v: serde_json::Value = serde_json::from_str(&copia(&p[..2])).unwrap();
+    v["historia"] = serde_json::json!([{"id": "x", "tipo": "transferencia", "sentido": "entrada", "data": "2029-07-20", "nome": "Nome antigo", "clube": "Outro Clube", "valor": "10M € (15M €)"}]);
+    let c = Copia::ler(&v.to_string()).unwrap();
+    let a = para_a_app(&e, Some((&comparar(&e, &c), &c))).unwrap();
+    assert_eq!(a["historia"].as_array().unwrap().len(), 2);
+    assert_eq!(para_a_app(&e, None).unwrap()["historia"][1]["idJogador"], p[0].id().as_str());
+}

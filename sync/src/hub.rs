@@ -1,6 +1,6 @@
 //! Ligação ao FM HUB: ler uma cópia da app, conferir a extracção contra ela e preparar o que se importa.
 
-use crate::extraccao::{Extraccao, Jogador, ATRIBUTOS};
+use crate::extraccao::{Extraccao, Jogador, Transferencia, ATRIBUTOS};
 use crate::{erro, Resultado};
 use serde::Serialize;
 use serde_json::{json, Map, Value};
@@ -18,6 +18,7 @@ pub struct Copia {
     jogadores: BTreeMap<String, NaCopia>,
     /// Os salários da app estão todos em euros por semana. O jogo deixa escolher outra moeda e outro período.
     euros_por_semana: bool,
+    transferencias: Vec<Map<String, Value>>,
 }
 
 /// "1/6/2004 (30 anos)" ou "01/06/2004" → "2004-06-01"
@@ -56,7 +57,16 @@ impl Copia {
             }
         }
         let euros_por_semana = jogadores.values().flat_map(|j| j.datas.values()).filter_map(|c| valor(c, "Salário")).all(|v| v.ends_with("€ p/s"));
-        Ok(Copia { jogadores, euros_por_semana })
+        let transferencias = c["historia"].as_array().into_iter().flatten().filter(|x| x["tipo"] == "transferencia").filter_map(|x| x.as_object().cloned()).collect();
+        Ok(Copia { jogadores, euros_por_semana, transferencias })
+    }
+
+    /// Já está na app, talvez com o nome que o jogador tinha na altura.
+    fn tem(&self, t: &Transferencia) -> bool {
+        self.transferencias.iter().any(|x| {
+            let v = |k| valor(x, k);
+            v("data") == Some(&t.data) && v("sentido") == Some(sentido(t)) && (v("idJogador") == Some(&t.idu) || v("nome") == Some(&t.nome) || (v("clube"), v("valor")) == (Some(&t.clube), Some(&t.valor)))
+        })
     }
 
     pub fn ids(&self) -> BTreeSet<String> {
@@ -192,8 +202,41 @@ pub fn comparar(e: &Extraccao, copia: &Copia) -> Comparacao {
     r
 }
 
-/// Ficheiro que a app aceita em "Repor cópia", com o plantel do clube. Notas, fotografias, histórico e prints não vão,
-/// por isso não podem ser alterados. Com uma cópia da app, serve de protecção: o save tem de ser da mesma carreira
+fn sentido(t: &Transferencia) -> &'static str {
+    if t.entrada {
+        "entrada"
+    } else {
+        "saida"
+    }
+}
+
+/// Transferências e finanças. Vão com `quando` 1: o que já estiver na app com o mesmo ID, lido de um print
+/// ou escrito à mão, é mais recente e fica como está.
+fn historia(e: &Extraccao, copia: Option<&Copia>) -> Vec<Value> {
+    let mut v: Vec<Value> = e
+        .transferencias
+        .iter()
+        .filter(|t| !copia.is_some_and(|c| c.tem(t)))
+        .map(|t| {
+            let s = sentido(t);
+            json!({"id": format!("t|{}|{}|{s}", t.data, t.nome), "tipo": "transferencia", "sentido": s, "data": t.data, "nome": t.nome, "idJogador": t.idu, "clube": t.clube, "valor": t.valor, "quando": 1})
+        })
+        .collect();
+    if let Some(f) = &e.financas {
+        let d = &e.origem.data_jogo;
+        v.push(json!({
+            "id": format!("f|{d}"), "tipo": "financas", "data": d, "quando": 1,
+            "saldo": f.saldo, "lucroMes": f.lucro_mes, "lucroEpoca": f.lucro_epoca, "lucroUltima": f.lucro_epoca_passada,
+            "receitaMes": f.receita_mes, "despesaMes": f.despesa_mes,
+            "orcTransf": f.orcamento_transferencias, "orcSalarial": f.orcamento_salarios, "gastoSalarial": f.salarios,
+            "receitas": f.receitas, "despesas": f.despesas,
+        }));
+    }
+    v
+}
+
+/// Ficheiro que a app aceita em "Repor cópia", com o plantel do clube, as transferências e as finanças.
+/// Notas, fotografias e prints não vão, por isso não podem ser alterados. Com uma cópia da app, serve de protecção: o save tem de ser da mesma carreira
 /// e ninguém com o mesmo ID e outro nascimento passa.
 pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Resultado<Value> {
     if let Some((c, _)) = com_copia {
@@ -221,8 +264,10 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     if registos.is_empty() {
         return erro("Não encontrei jogadores do teu clube neste save. Não preparei nada para importar.");
     }
+    // os valores são em euros: numa app noutra moeda não se misturam
+    let historia = if salario { historia(e, com_copia.map(|x| x.1)) } else { vec![] };
     // a app ainda não usa "carreira"; vai para que, quando usar, possa recusar um save de outra
-    Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": [], "prints": []}))
+    Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": historia, "prints": []}))
 }
 
 /// Na mesma carreira ninguém muda de nascimento. Tolera-se um engano na app, não mais do que isso.
@@ -244,6 +289,8 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
     if b > 0 {
         l.push(format!("Da equipa B, que ficam de fora: {b}"));
     }
+    l.push(format!("Transferências: {}", e.transferencias.len()));
+    l.push(format!("Finanças: {}", if e.financas.is_some() { "lidas" } else { "não encontradas" }));
     if let Some(c) = c {
         l.push(format!("Do teu FM HUB: {} confirmados, {} por confirmar, {} em conflito, {} não encontrados", c.confirmados.len(), c.por_confirmar.len(), c.conflitos.len(), e.em_falta.len()));
         for (k, v) in &c.mesma_data {

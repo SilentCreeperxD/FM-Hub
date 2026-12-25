@@ -140,19 +140,49 @@ const PASSOS: [(f64, f64, f64); 8] = [
     (250_000.0, 450_000.0, 25_000.0),
 ];
 
-/// Salário por semana como o jogo o mostra. Entre dois intervalos confirmados só sai se ambos derem o mesmo.
-pub fn como_no_ecra(libras: u32, taxa: f32) -> Option<String> {
-    if libras == 0 {
-        return None;
-    }
-    let euros = libras as f64 * taxa as f64;
+/// O mesmo para os valores das transferências, confirmado com as de uma época inteira.
+const PASSOS_DE_TRANSFERENCIAS: [(f64, f64, f64); 10] = [
+    (600.0, 1_000.0, 25.0),
+    (2_700.0, 4_800.0, 100.0),
+    (26_000.0, 50_000.0, 500.0),
+    (50_000.0, 100_000.0, 1_000.0),
+    (550_000.0, 1_000_000.0, 25_000.0),
+    (1_400_000.0, 4_300_000.0, 100_000.0),
+    (6_000_000.0, 20_000_000.0, 250_000.0),
+    (20_000_000.0, 50_000_000.0, 500_000.0),
+    (50_000_000.0, 85_000_000.0, 1_000_000.0),
+    (100_000_000.0, 140_000_000.0, 5_000_000.0),
+];
+
+/// Entre dois intervalos confirmados só sai se ambos derem o mesmo.
+fn arredondar(euros: f64, passos: &[(f64, f64, f64)]) -> Option<u64> {
     let a = |passo: f64| ((euros / passo + 0.5).floor() * passo) as u64;
-    let i = PASSOS.iter().position(|p| euros <= p.1)?;
-    let v = a(PASSOS[i].2);
-    if euros < PASSOS[i].0 && a(PASSOS[i - 1].2) != v {
-        return None;
-    }
+    let i = passos.iter().position(|p| euros <= p.1)?;
+    let v = a(passos[i].2);
+    (euros >= passos[i].0 || i > 0 && a(passos[i - 1].2) == v).then_some(v)
+}
+
+/// Salário por semana como o jogo o mostra.
+pub fn como_no_ecra(libras: u32, taxa: f32) -> Option<String> {
+    let v = arredondar(libras as f64 * taxa as f64, &PASSOS).filter(|v| *v > 0)?;
     Some(format!("{}\u{a0}€ p/s", com_pontos(v)))
+}
+
+/// Valor de uma transferência como o jogo o mostra: "13,75M €", "825m €", "625 €".
+/// Fora do que está confirmado sai o valor exacto, "5.100.000 €", que também é verdadeiro.
+pub fn valor_no_ecra(libras: u32, taxa: f32) -> String {
+    let euros = libras as f64 * taxa as f64;
+    let Some(v) = arredondar(euros, &PASSOS_DE_TRANSFERENCIAS) else { return format!("{} €", com_pontos(euros.round() as u64)) };
+    let (escala, letra) = match v {
+        0..=999 => (1, ""),
+        1_000..=999_999 => (1_000, "m"),
+        _ => (1_000_000, "M"),
+    };
+    let mil = v * 1000 / escala;
+    let decimais = format!("{:03}", mil % 1000);
+    let decimais = decimais.trim_end_matches('0');
+    let virgula = if decimais.is_empty() { "" } else { "," };
+    format!("{}{virgula}{decimais}{letra} €", mil / 1000)
 }
 
 fn com_pontos(v: u64) -> String {
@@ -182,5 +212,14 @@ mod testes {
         assert_eq!(l(200_000).as_deref(), Some("200.000\u{a0}€ p/s"));
         assert_eq!(l(210_000), None);
         assert_eq!(l(900_000), None);
+    }
+
+    #[test]
+    fn valores_de_transferencias_como_no_jogo() {
+        for (v, t) in [(636, "625 €"), (2_776, "2,8m €"), (38_770, "39m €"), (560_858, "550m €"), (1_451_372, "1,5M €"), (13_838_315, "13,75M €"), (20_264_002, "20,5M €"), (139_765_434, "140M €"), (10_063_596, "10M €")] {
+            assert_eq!(valor_no_ecra(v, 1.0), t);
+        }
+        // sem confirmação, o exacto
+        assert_eq!((valor_no_ecra(300, 1.0), valor_no_ecra(5_123_456, 1.0)), ("300 €".into(), "5.123.456 €".into()));
     }
 }

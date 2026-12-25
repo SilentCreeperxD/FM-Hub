@@ -14,6 +14,8 @@ O extractor corre sobre um save real de FM24 (24.3.0, gravado com 24.4.2, 307 MB
 | Fim do contrato e salário, como o jogo o escreve | 71 de 71 cada |
 | Início do contrato, contra prints | 3 de 3 |
 | Clube do empréstimo | igual ao da app em todos os emprestados |
+| Transferências da época, contra a lista do jogo: data, sentido, nome, clube e valor | 74 de 74 |
+| Finanças: saldo, lucros, receita, despesa, orçamentos, salários e 6 parcelas do mês | 15 de 15; 3 com 1 € de diferença |
 
 A versão 0.1.0 correu até ao fim num Windows verdadeiro, com o mesmo save. A 0.2.0 só foi ensaiada em Linux e Wine.
 
@@ -80,6 +82,19 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 **Carreira.** `game_info.dat`, 50 bytes depois da versão: data e hora do computador, que no save novo é o dia em que foi criado. Com o IDU do treinador dá a identificação que vai em `carreira.id`. Falta confirmar que se mantém entre dois saves da mesma carreira. A app ainda não a usa.
 
 **Estatísticas por época (ainda sem código).** `player_stats_hist_dt.cmt`: 8 bytes e registos de 152: `0` u8, `1` u32 equipa, `5` u16 divisão, `7` i32 valor da transferência em libras, `11` u16 ano, `13` u16 soma das classificações × 10, `15` u16 minutos, `17` u8 golos sofridos, `22` u8 jogos sem sofrer, `24` u8 jogos a titular, `25` u8 a suplente, `26` u8 total. Confirmado em 9 épocas de um guarda-redes. Falta o principal: **como se liga cada registo ao jogador**. Não está no registo da pessoa nem em nenhum ficheiro como número ou posição simples. `pl_hist_dt.cmt` tem os historiais anteriores ao início da carreira, em registos de 40 bytes, com índice em `pl_hist_ls.dat`.
+- Cada época tem uma linha por competição, seguidas umas às outras. A linha com os jogos do campeonato é a que se vê no historial.
+- O jogador tem um número próprio para isto: depois de `01 00 6c 07 01 00 6c 07` vem u32 número, u32 e a data. É único por pessoa. Num save do primeiro dia é igual à posição da linha em `player_stats_hist_dt.cmt` (confirmado em 7 emprestados). Num save de 11 épocas já não é (178 mil números para 1,47 milhões de linhas): falta a tabela que leva do número às linhas.
+- Já tentado sem resultado, em todos os ficheiros e no `game_db.dat`: a posição da linha ou o deslocamento em bytes como u32, u24, com deslocação de bits ou big-endian, com folga de 14 linhas; diferenças entre épocas seguidas; tabela de "linha seguinte"; tabelas com os números por ordem. As linhas também não trazem o número do jogador.
+- O que ajudava: um segundo save da mesma carreira poucas semanas depois, para ver o que muda.
+
+**Transferências.** `transfer_man.dat`, linhas de 77 bytes, descritas em `src/transferencias.rs`. Traz as de todos os clubes, só da época actual e da anterior. Tipos 1 compra, 3 empréstimo, 4 livre; 7 e 8 existem e não se sabe o que são (nunca saem). O segundo valor é o que se mostra entre parênteses, com os objectivos. Nos empréstimos só conta o primeiro. No save do primeiro dia não há nenhuma linha: as do início vêm da base de dados do jogo.
+- A pessoa é o número da pessoa, o mesmo que fecha o registo em `game_db.dat`.
+- O arredondamento segue a regra dos salários, com os mesmos passos à escala dos milhares e dos milhões. Fora dos intervalos vistos sai o valor exacto.
+
+**Finanças.** No registo do clube, a seguir ao nome curto; estrutura em `src/financas.rs`. O lucro é receita menos despesa de cada bloco, e fecha ao cêntimo com o saldo e com o histórico mensal. Dos 47 valores de cada bloco, o 30 não conta e o 43 nunca apareceu preenchido (com ele os totais ficam vazios).
+- O histórico tem um registo por mês, até 60: saldo, orçamento de transferências original e actual, orçamento e gasto de salários, receita e despesa sem transferências, lucro, total de receita e de despesa. Ainda não se usa.
+- O orçamento de observação não está no save com o valor que o jogo mostra, por isso não vai.
+- No save novo só se confirmou que as contas fecham; falta comparar com o jogo.
 
 **Dinheiro.** O save guarda libras por semana. A taxa está no próprio save, na tabela de moedas: depois de "European Euro", "Euro", um u32 e "€" vem um f32 com os euros por libra. Não usar um valor fixo.
 - O jogo arredonda conforme o tamanho: de 5 em 5, 25, 100, 250, 500, 1 000, 5 000 e 25 000. A excepção que faltava perceber era esta: acima de 250 000 os passos são de 25 000.
@@ -96,7 +111,9 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Nome ou alcunha, nascimento, idade, nacionalidade, pés | vai; o nome não muda em quem já está na app |
 | Início do contrato, entrada no clube, clube e fim do empréstimo | lidos; a app não tem campo para eles |
 | Números das posições e dos pés | só em modo de investigação |
-| Valor, estatísticas, histórico, finanças, transferências | por decifrar |
+| Transferências e finanças | vão, com `quando` 1: o que já estiver na app com o mesmo ID fica como está |
+| Camisola | lida; a app não tem campo |
+| Valor estimado, estatísticas, histórico de carreira | por decifrar |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |
 
 O ficheiro de importação usa o formato das cópias da app e leva o plantel inteiro do clube. Não precisa de nenhuma cópia. Quem já saiu do clube não vai, porque a app toma por plantel quem vem na data mais recente. Os que faltam não se apagam. A chave da app (ID e data de jogo) evita duplicados.
@@ -106,7 +123,7 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
 1. **Extractor autónomo.** Feito.
 2. **Validar com um save real.** Feito, incluindo posições e clube.
 3. **Contratos, salários e empréstimos.** Feito. Um campo só passa a "vai" com 100% de coincidência com o jogo.
-4. **Estatísticas, históricos, transferências e finanças.** A seguir, a começar pelo historial de carreira. Já há prints do jogo, na mesma data do save, para comparar. Estão noutros ficheiros do save, sem documentação conhecida. É a parte mais incerta: cada um pode ficar pelo OCR ou pelo HTML.
+4. **Transferências e finanças.** Feito. **Estatísticas e historial de carreira:** falta a ligação ao jogador, ver acima. Até lá ficam pelo HTML e pelos prints.
 5. **Importação na app.** Ecrã próprio com o que muda antes de gravar, jogadores novos e identificação da carreira, para não misturar saves. É a primeira fase que mexe no `index.html`.
 6. **Detecção automática.** O programa fica à espera de um save novo, espera que o jogo acabe de gravar e só então lê.
 7. **Passagem para o telemóvel.** Primeiro, um ficheiro numa pasta que já se sincronize com o telemóvel. Depois, se valer a pena, um envio cifrado. Uma página https não consegue ligar-se directamente a um programa na rede de casa sem certificado, por isso essa via não é a primeira escolha.

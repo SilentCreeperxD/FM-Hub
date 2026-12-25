@@ -291,6 +291,35 @@ pub fn base(jogadores: &[Falso]) -> Vec<u8> {
     d
 }
 
+/// Uma linha de `transfer_man.dat`.
+pub fn transferencia(pessoa: u32, para: u32, de: u32, libras: [u32; 2], tipo: u8, dia: u16) -> Vec<u8> {
+    let mut v = vec![6];
+    for x in [pessoa, para, de] {
+        u32s(&mut v, x);
+        v.push(0);
+    }
+    u32s(&mut v, para);
+    for x in [libras[0], libras[0], libras[1]] {
+        u32s(&mut v, x);
+    }
+    v.push(tipo);
+    data(&mut v, dia, 2029);
+    v.extend([1, 1]);
+    v.extend([0xff; 38]);
+    v
+}
+
+/// Dos jogadores de [`plantel`]: uma compra, um empréstimo, uma chegada sem clube, uma venda entre outros e um lixo.
+fn transferencias() -> Vec<u8> {
+    let mut v = b"\x03\x01tad.\x20\x00\x06\x06".to_vec();
+    v.extend(transferencia(5000, NOSSO as u32, OUTRO as u32, [8_000_000, 12_000_000], 1, 201));
+    v.extend(transferencia(5002, OUTRO as u32, NOSSO as u32, [1_200_000, 1_200_000], 3, 202));
+    v.extend(transferencia(5005, NOSSO as u32, u32::MAX, [0, 0], 4, 200));
+    v.extend(transferencia(5004, OUTRO as u32, 53, [5, 5], 1, 200));
+    v.extend(transferencia(5000, NOSSO as u32, OUTRO as u32, [1, 1], 9, 200));
+    v
+}
+
 /// Embrulha a base num ficheiro .fm. `versao` como em "24.3.0+0".
 pub fn save(jogadores: &[Falso], versao: &str, comprimido: bool) -> Vec<u8> {
     embalar(base(jogadores), versao, comprimido)
@@ -311,8 +340,8 @@ fn embalar(base: Vec<u8>, versao: &str, comprimido: bool) -> Vec<u8> {
     let z = |b: &[u8]| zstd::bulk::compress(b, 3).unwrap();
     let (mut corpo, mut indice) = (vec![], vec![]);
     texto(&mut indice, "Carreira inventada");
-    u32s(&mut indice, 3);
-    for (nome, b) in [("game_info", info), ("humans", humanos), ("game_db", base)] {
+    u32s(&mut indice, 4);
+    for (nome, b) in [("game_info", info), ("humans", humanos), ("transfer_man", transferencias()), ("game_db", base)] {
         let g = if comprimido { z(&b) } else { b.clone() };
         texto(&mut indice, nome);
         texto(&mut indice, ".dat");

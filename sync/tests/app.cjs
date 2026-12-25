@@ -28,7 +28,10 @@ function inventar(){
     const semAtributos=l=>l.map(r=>[r.id,r.data]).sort().join();
     await repor(copia);const antes=await tudo();
     await repor(importar);const depois=await tudo();
-    for(const l of['fotos','notas','historia','prints'])assert.deepEqual(depois[l],antes[l],l+' mudou');
+    for(const l of['fotos','notas','prints'])assert.deepEqual(depois[l],antes[l],l+' mudou');
+    const trazHistoria=JSON.parse(fs.readFileSync(importar)).historia,naHistoria=new Map(depois.historia.map(x=>[x.id,x]));
+    for(const x of antes.historia)assert.deepEqual(naHistoria.get(x.id),x,x.id+' mudou');
+    assert.equal(depois.historia.length,new Set([...antes.historia,...trazHistoria].map(x=>x.id)).size,'história a mais');assert.ok(trazHistoria.length);
     const novos=JSON.parse(fs.readFileSync(importar)).registos,chave=r=>r.id+'|'+r.data,em=new Map(depois.registos.map(r=>[chave(r),r]));
     // nada do que havia desaparece, e só mudam os campos que o Sync traz
     const trouxe=new Map(novos.map(r=>[chave(r),r.campos]));
@@ -47,6 +50,6 @@ function inventar(){
     await p.evaluate(()=>{location.hash='#dados'});await p.setInputFiles('#copia',outro);await p.waitForSelector('.pergunta button:not(.sec)');
     assert.match(await p.locator('.pergunta').innerText(),/outra data de nascimento[^]*outro save/);await p.click('.pergunta button.sec');
     assert.deepEqual(await tudo(),depois,'cancelar mudou alguma coisa');assert.deepEqual(erros,[]);
-    console.log(`Certo: ${novos.length} registos importados, ${antes.registos.length} antes, ${depois.registos.length} depois; ${antes.fotos.length} fotografias, ${antes.notas.length} notas, ${antes.historia.length} registos do clube e ${antes.prints.length} prints iguais; repetir não muda nada; numa app vazia ficam os ${novos.length}; outra carreira dá aviso.`);
+    console.log(`Certo: ${novos.length} registos importados, ${antes.registos.length} antes, ${depois.registos.length} depois; ${antes.fotos.length} fotografias, ${antes.notas.length} notas, ${antes.prints.length} prints e ${antes.historia.length} registos do clube iguais, com mais ${depois.historia.length-antes.historia.length}; repetir não muda nada; numa app vazia ficam os ${novos.length}; outra carreira dá aviso.`);
   }finally{await b.close();s.close()}
 })().catch(e=>{console.error('FALHA',e.message);process.exitCode=1});

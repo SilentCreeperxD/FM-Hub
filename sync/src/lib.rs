@@ -10,10 +10,12 @@
 pub mod carreira;
 pub mod contratos;
 pub mod extraccao;
+pub mod financas;
 pub mod hub;
 pub mod identidade;
 pub mod leitura;
 pub mod pessoa;
+pub mod transferencias;
 
 /// Erro com uma frase pronta a mostrar.
 #[derive(Debug, Clone, PartialEq, Eq)]
