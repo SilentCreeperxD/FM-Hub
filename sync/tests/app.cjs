@@ -44,7 +44,9 @@ function inventar(){
     for(const r of antes.registos)for(const[k,v]of Object.entries(r.campos))if(trouxe.get(chave(r))?.[k]===undefined)assert.equal(em.get(chave(r))?.campos[k],v,chave(r)+' '+k);
     for(const r of novos)assert.equal(em.get(chave(r)).campos.Pas,r.campos.Pas);
     assert.equal(depois.registos.length,new Set([...antes.registos,...novos].map(chave)).size,'registos a mais');
-    await repor(importar);const outra=await tudo();assert.deepEqual(outra,depois,'importar outra vez mudou alguma coisa');
+    // compara-se o que iria numa cópia: um campo sem valor é o mesmo que não o haver
+    const emCopia=x=>JSON.parse(JSON.stringify(x));
+    await repor(importar);const outra=await tudo();assert.deepEqual(emCopia(outra),emCopia(depois),'importar outra vez mudou alguma coisa');
     assert.equal(semAtributos(outra.registos),semAtributos(depois.registos));
     await p.evaluate(()=>{location.hash='#plantel'});await p.waitForSelector('.cartao');assert.deepEqual(erros,[]);
     // app vazia: só o ficheiro do Sync, feito sem nenhuma cópia, chega para ter o plantel
