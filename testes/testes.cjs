@@ -890,7 +890,7 @@ teste('carreiras: um save de outra vai para uma carreira nova e a que estava fic
 });
 teste('carreiras: ligar ao save, não perder a ligação com uma cópia antiga e distinguir dois saves do mesmo clube',async(p,novo)=>{
   await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));await p.evaluate(()=>guardarDefs({limites:{x:3}}));const velha=await copia(p);await nao(p);
-  assert.match(await largar(p,doSync('A-1','Meu',cinco('Meu','1/1/2010 (25 anos)',{Pas:'12'}))),/primeira vez/);assert.ok(await p.getByLabel(/Juntar à carreira aberta/).isChecked());await sim(p);await p.waitForFunction(()=>/Junta-se/.test(document.querySelector('.pergunta')?.innerText));await sim(p);await esperarMsg(p,'reposta');
+  assert.match(await largar(p,doSync('A-1','Meu',cinco('Meu','1/1/2010 (25 anos)',{Pas:'12'}))),/ainda não sabe a que carreira/);assert.ok(await p.getByLabel(/Juntar à carreira aberta/).isChecked());await sim(p);await p.waitForFunction(()=>/Junta-se/.test(document.querySelector('.pergunta')?.innerText));await sim(p);await esperarMsg(p,'reposta');
   assert.deepEqual(await p.evaluate(()=>[idsDaqui(),defs.limites.x,jogadores.get('1').campos.Pas]),[['A-1'],3,'12']);
   await repor(p,velha);assert.deepEqual(await p.evaluate(()=>[idsDaqui(),defs.limites.x]),[['A-1'],3]);
   // mesmos jogadores, outro save: propõe carreira nova
@@ -922,6 +922,22 @@ teste('historial: o mais recente não esconde as épocas anteriores de outro pri
   const r=await p.evaluate(async l=>{await gravar([],[],[],[],l);await mostrar();const p=prints.get('1');return[p.carreira.map(x=>x.ano+x.equipa+x.jogos),'carreiraTotal'in p,(await todos('prints')).map(x=>x.carreira.length)]},
     [pr('2034-02-01',[l('2033/34','Meu',9),l('2032/33','Meu',30),l('2021/22','Velho',12)],{carreiraTotal:{jogos:51}}),pr('2035-02-12',[l('2034/35','Meu',20),l('2033/34','Meu',31),l('2032/33','Meu',30)])]);
   assert.deepEqual(r,[['2034/35Meu20','2033/34Meu31','2032/33Meu30','2021/22Velho12'],false,[3,3]]);
+});
+
+/* ---------- 0.126: contratos completos e meses das finanças ---------- */
+teste('contrato: prémios e cláusulas no perfil, vão na cópia e um print posterior não os apaga; formato errado é recusado',async(p,novo)=>{
+  const pr=(data,x={})=>({id:'1',data,quando:1,posicoes:{},funcoes:[],dados:{},stats:[],...x}),contrato={data:'2035-02-12',inicio:'2032-09-01',premios:[['Bónus por presença','47.500 €']],clausulas:[['Aumento <b>anual','10%']]};
+  await gravar(p,[['1','2035-02-12',{Clube:'Meu','Posição':'M (C)',Idade:'25',Expira:'30/6/2037'}]]);
+  await p.evaluate(async l=>{await gravar([],[],[],[],l);await mostrar();location.hash='#j/1'},[pr('2035-02-12',{contrato}),pr('2035-03-12',{dados:{Personalidade:'Decidido'}})]);
+  assert.match(await p.locator('#vPerfil').evaluate(e=>e.textContent),/Início do contrato01\/09\/2032[^]*Prémios do contratoBónus por presença47\.500 €[^]*Cláusulas do contratoAumento <b>anual10%[^]*Prémios e cláusulas12\/02\/2035/);
+  const b=await copia(p);await p.locator('.pergunta .sec').click();const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>prints.get('1').contrato),contrato);
+  const mau=JSON.parse(b);mau.prints[0].contrato.premios=[['só um']];await p.setInputFiles('#copia',ficheiro('m.json',Buffer.from(JSON.stringify(mau)),'application/json'));await p.waitForFunction(()=>/não é uma cópia válida/.test(document.getElementById('msgCopia').textContent));
+});
+teste('finanças: com muitos meses o gráfico não se enche de pontos e a lista recolhe',async p=>{
+  const l=Array.from({length:30},(_,i)=>{const d=new Date(Date.UTC(2032,i+1,0)).toISOString().slice(0,10);return{id:'f|'+d,tipo:'financas',data:d,quando:1,saldo:1e6*(i-5),lucroMes:1e6}});
+  await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#financas'},l);await aba(p,'Evolução');
+  const s=p.locator('#vFin');assert.equal(await s.locator('svg.tempo .no').evaluateAll(l=>l.filter(c=>+c.getAttribute('r')>0).length),1);assert.equal(await s.locator('svg.tempo .alvo').count(),30);
+  await s.getByText('Ver os 30 valores').click();assert.equal(await s.locator('details[open] li').count(),30);
 });
 
 (async()=>{
