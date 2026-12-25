@@ -42,6 +42,10 @@ São dois saves da mesma versão. Não prova que funcione em todos nem noutras v
 
 Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença e o commit de origem. Do outro aproveitaram-se factos sobre o formato, com código escrito de novo. O formato está descrito no `FORMAT.md` do fm-open-scout e em `docs/FORMAT.md` do FM-SaveLens-24.
 
+**fmsave** (MIT, Python, lido na versão 0.25.0 do PyPI): só FM26 e FM27, recusa FM24. Tem o que os outros não têm: historial, estatísticas, competições, tácticas, lesões, treino, finanças. Serve de referência e, no FM26 e FM27, de segundo leitor para comparar. O que se traduzir para Rust leva o aviso de autoria em `LICENCAS.txt`.
+- Mesma versão de ficheiro no FM24 e no fmsave: estatísticas da época (15), `tactics_man` (26), `feeder_man` (5), `job_centre` (1), `match_stats_cfg` (6). São os candidatos mais fáceis.
+- Versões diferentes (FM24 / fmsave): `game_db` 3569 / 4000, `game_info` 42 / 46, `humans` 19 / 21, `training_man` 29 / 31, `injury_manager` 7 / 8, `save_game_summary` 22 / 29. É preciso confirmar cada campo.
+
 ## Descobertas
 
 **Identidade.** As pessoas vêm seguidas e numeradas, e cada registo *fecha* com `u32 n, u32 IDU, u32 IDU`. O registo seguinte começa logo depois, muitas vezes pelos atributos.
@@ -81,11 +85,17 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 
 **Carreira.** `game_info.dat`, 50 bytes depois da versão: data e hora do computador, que no save novo é o dia em que foi criado. Com o IDU do treinador dá a identificação que vai em `carreira.id`. Falta confirmar que se mantém entre dois saves da mesma carreira. A app ainda não a usa.
 
-**Estatísticas por época (ainda sem código).** `player_stats_hist_dt.cmt`: 8 bytes e registos de 152: `0` u8, `1` u32 equipa, `5` u16 divisão, `7` i32 valor da transferência em libras, `11` u16 ano, `13` u16 soma das classificações × 10, `15` u16 minutos, `17` u8 golos sofridos, `22` u8 jogos sem sofrer, `24` u8 jogos a titular, `25` u8 a suplente, `26` u8 total. Confirmado em 9 épocas de um guarda-redes. Falta o principal: **como se liga cada registo ao jogador**. Não está no registo da pessoa nem em nenhum ficheiro como número ou posição simples. `pl_hist_dt.cmt` tem os historiais anteriores ao início da carreira, em registos de 40 bytes, com índice em `pl_hist_ls.dat`.
-- Cada época tem uma linha por competição, seguidas umas às outras. A linha com os jogos do campeonato é a que se vê no historial.
-- O jogador tem um número próprio para isto: depois de `01 00 6c 07 01 00 6c 07` vem u32 número, u32 e a data. É único por pessoa. Num save do primeiro dia é igual à posição da linha em `player_stats_hist_dt.cmt` (confirmado em 7 emprestados). Num save de 11 épocas já não é (178 mil números para 1,47 milhões de linhas): falta a tabela que leva do número às linhas.
-- Já tentado sem resultado, em todos os ficheiros e no `game_db.dat`: a posição da linha ou o deslocamento em bytes como u32, u24, com deslocação de bits ou big-endian, com folga de 14 linhas; diferenças entre épocas seguidas; tabela de "linha seguinte"; tabelas com os números por ordem. As linhas também não trazem o número do jogador.
-- O que ajudava: um segundo save da mesma carreira poucas semanas depois, para ver o que muda.
+**Estatísticas e historial (resolvido, ainda sem código).** A pista veio do fmsave (MIT). O que faltava está em quadros zstd que não aparecem na lista de ficheiros do save: é preciso percorrer o save quadro a quadro.
+- **Historial.** Linhas em `player_stats_hist_dt.cmt`: 8 bytes e registos de 152: `0` u8, `1` u32 equipa, `5` u16 divisão, `7` i32 valor da transferência em libras (-1 nenhum), `11` u16 ano em que a época começa, `13` u16 soma das classificações × 10, `15` u16 minutos, `17` u8 golos sofridos, `18` penáltis batidos, `19` marcados, `20` vermelhos e `21` amarelos (por confirmar), `22` u8 jogos sem sofrer, `24` u8 a titular, `25` u8 a suplente, `26` u8 jogos com classificação, `27` golos, `28` assistências, `29` homem do jogo, `31` tipo (0 particulares, 1 liga, 2 taça, 3 continental, 4 selecção), `32` o resto da linha de 139 bytes abaixo, a partir do byte 19.
+- **Índice do historial.** Quadro `03 01 "tad." 04 00` que termina em `u32 152, 06 00`. Tem `u32 n` + n u32 (linhas soltas), `u32 n` + n listas (`u32 n` + n u32) e `u32 n` + n u32 (listas livres). Dentro de cada lista, a posição é **o valor mais o valor anterior em bruto** (não é soma acumulada), em bytes, sem contar o cabeçalho. Por isso falharam todas as pesquisas por posição.
+- **Do jogador à lista.** u32 que está 21 bytes antes do bloco dos nomes, ou seja, 36 antes do tamanho do nome completo (que pode ser zero nos gerados pelo jogo). `FFFFFFFF` quer dizer sem historial. Procurar só por `01006c07` duas vezes dá mais do que uma resposta.
+- Provas: no save antigo cada linha é referida exactamente uma vez; as listas livres são as vazias; os 71 jogadores têm listas diferentes; três historiais iguais aos prints, época a época. Os zeros de uma época podem ter mais do que uma linha.
+- **Época actual.** Quadro `03 01 "tad." 0f 00`, igual ao do fmsave para o FM26: um registo por jogador (`01`, u32 número da pessoa, 16 bytes), 8 linhas (particulares, liga, taça, continental, selecção, total, ano civil, selecção no ano civil), 20 bytes, outras equipas da época com 6 linhas cada, lista de 8 bytes, forma de 3 bytes. Cada linha é `00` (não há) ou `01` + 138 bytes: `2` u16 soma das classificações × 10, `4` u16 minutos, `6` titular, `7` suplente, `8` com classificação, `9` golos, `10` assistências, `11` sofridos, `12` penáltis batidos, `13` marcados, `14` homem do jogo, `15` vermelhos, `16` amarelos, `17` sem sofrer, `27/29` passes tentados e certos, `31/33` desarmes tentados e ganhos, `39` fintas, `45/47` remates e à baliza, `91/93` xG e xA × 100. Os outros campos estão no fmsave e faltam confirmar no FM24.
+- O quadro lê-se do princípio ao fim nos dois saves. No antigo tem um registo por cada jogador do save.
+- Contra a exportação do jogo, liga + taça + continental, somando as outras equipas: 13 colunas de 71 jogadores, 923 de 923. A coluna "Pens" são os batidos. As percentagens arredondam 0,5 para cima.
+- Por competição, contra prints: tudo igual nos clubes. Na selecção a linha junta todas as provas, por isso pode ter mais jogos do que uma prova sozinha.
+- `pl_hist_dt.cmt` tem os historiais anteriores ao início da carreira, em registos de 40 bytes, com índice em `pl_hist_ls.dat`. Por estudar.
+- Falta: nome das divisões a partir do número, e saber porque em 734 de 110 046 jogadores a linha do total não é igual à soma das três.
 
 **Transferências.** `transfer_man.dat`, linhas de 77 bytes, descritas em `src/transferencias.rs`. Traz as de todos os clubes, só da época actual e da anterior. Tipos 1 compra, 3 empréstimo, 4 livre; 7 e 8 existem e não se sabe o que são (nunca saem). O segundo valor é o que se mostra entre parênteses, com os objectivos. Nos empréstimos só conta o primeiro. No save do primeiro dia não há nenhuma linha: as do início vêm da base de dados do jogo.
 - A pessoa é o número da pessoa, o mesmo que fecha o registo em `game_db.dat`.
@@ -113,7 +123,8 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Números das posições e dos pés | só em modo de investigação |
 | Transferências e finanças | vão, com `quando` 1: o que já estiver na app com o mesmo ID fica como está |
 | Camisola | lida; a app não tem campo |
-| Valor estimado, estatísticas, histórico de carreira | por decifrar |
+| Estatísticas da época e historial de carreira | decifrados, falta o código |
+| Valor estimado | por decifrar |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |
 
 O ficheiro de importação usa o formato das cópias da app e leva o plantel inteiro do clube. Não precisa de nenhuma cópia. Quem já saiu do clube não vai, porque a app toma por plantel quem vem na data mais recente. Os que faltam não se apagam. A chave da app (ID e data de jogo) evita duplicados.
@@ -123,7 +134,7 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
 1. **Extractor autónomo.** Feito.
 2. **Validar com um save real.** Feito, incluindo posições e clube.
 3. **Contratos, salários e empréstimos.** Feito. Um campo só passa a "vai" com 100% de coincidência com o jogo.
-4. **Transferências e finanças.** Feito. **Estatísticas e historial de carreira:** falta a ligação ao jogador, ver acima. Até lá ficam pelo HTML e pelos prints.
+4. **Transferências e finanças.** Feito. **Estatísticas e historial de carreira:** ligação resolvida, a seguir passa a código.
 5. **Importação na app.** Ecrã próprio com o que muda antes de gravar, jogadores novos e identificação da carreira, para não misturar saves. É a primeira fase que mexe no `index.html`.
 6. **Detecção automática.** O programa fica à espera de um save novo, espera que o jogo acabe de gravar e só então lê.
 7. **Passagem para o telemóvel.** Primeiro, um ficheiro numa pasta que já se sincronize com o telemóvel. Depois, se valer a pena, um envio cifrado. Uma página https não consegue ligar-se directamente a um programa na rede de casa sem certificado, por isso essa via não é a primeira escolha.
