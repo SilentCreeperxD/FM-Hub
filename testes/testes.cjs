@@ -698,6 +698,34 @@ teste('painéis: botões no título não recolhem; o lembrete abre o painel da c
   assert.equal(await p.locator('#registo .seta-painel,.filtros-est .seta-painel').count(),0);
 });
 
+/* ---------- 0.117: partilhar a ficha ---------- */
+teste('ficha: salário e nota desligados de início; a imagem vista é a partilhada; sem rede',async p=>{
+  await gravar(p,[est('1',{Jogador:'Işıl Kaya-1','Valor Estimado':'10M €',...atributos('12')})]);await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'segredo meu',quando:1}]);await mostrar();
+    window.idas=[];navigator.canShare=()=>true;navigator.share=async x=>{idas.push([x.files[0].name,x.files[0].type,x.files[0].size])};location.hash='#j/1'});
+  await p.context().setOffline(true);await p.getByRole('button',{name:'Partilhar ficha',exact:true}).click();
+  const campo=n=>p.locator('.campos-ficha').getByRole('button',{name:n,exact:true}),pronta=()=>p.waitForFunction(()=>document.querySelector('.ver-ficha')?.naturalWidth===1080&&!document.querySelector('.mostra .accoes button:last-child').disabled);
+  await pronta();for(const[n,v]of[['Valor','true'],['Época','true'],['Atributos','true'],['Salário','false'],['Nota pessoal','false']])assert.equal(await campo(n).getAttribute('aria-pressed'),v,n);
+  assert.equal(await campo('Estrelas').count(),0);assert.equal(await campo('Fotografia').count(),0);
+  const antes=await p.evaluate(()=>document.querySelector('.ver-ficha').naturalHeight);
+  await campo('Atributos').click();await pronta();assert.ok(await p.evaluate(()=>document.querySelector('.ver-ficha').naturalHeight)<antes);
+  await p.locator('.mostra').getByRole('button',{name:'Partilhar',exact:true}).click();const[ida,tam]=await p.evaluate(async()=>[idas[0],await new Promise(async r=>{const i=document.querySelector('.ver-ficha');r(i.naturalWidth)})]);
+  assert.deepEqual(ida.slice(0,2),['fmhub-ficha-isil-kaya.png','image/png']);assert.ok(ida[2]>5000);assert.equal(tam,1080);
+  const[d]=await Promise.all([p.waitForEvent('download'),p.locator('.mostra').getByRole('button',{name:'Guardar',exact:true}).click()]);assert.equal(fs.readFileSync(await d.path()).readUInt32BE(16),1080);
+  // lembra os campos, mas nunca a nota pessoal
+  await campo('Nota pessoal').click();await campo('Salário').click();await pronta();await p.locator('.mostra').getByRole('button',{name:'Fechar'}).click();
+  await p.getByRole('button',{name:'Partilhar ficha',exact:true}).click();await pronta();assert.deepEqual([await campo('Atributos').getAttribute('aria-pressed'),await campo('Salário').getAttribute('aria-pressed'),await campo('Nota pessoal').getAttribute('aria-pressed')],['false','true','false']);
+  await p.context().setOffline(false);
+});
+teste('ficha: só mostra o que está ligado e o que existe; sem dados também sai',async p=>{
+  await gravar(p,[est('1',{'Valor Estimado':'10M €',...atributos('12')}),['2','2035-02-12',{Jogador:'Sem Nada'}],est('3',{'Posição':'GR'})]);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'segredo meu',quando:1}]);await mostrar()});
+  const t=(id,l)=>p.evaluate(([id,l])=>{const j=jogadores.get(id),c=camposFicha(j);return desenharFicha(j,c,new Set(l||c.filter(x=>x.ligado).map(x=>x.k))).textContent},[id,l]);
+  const um=await t('1');assert.match(um,/Teste.*Valor estimado.*Época 2034\/35.*Atributos para M \(C\)/s);assert.doesNotMatch(um,/segredo|Salário|undefined|null|false|NaN/);
+  assert.match(await t('1',['salario','nota']),/Salário semanal.*segredo meu/s);assert.doesNotMatch(await t('1',['salario']),/Valor estimado|Atributos para/);
+  assert.match(await t('2'),/^SNSem NadaMeu · Equipa ADados de 12 fev\. 2035FM HUB$/);assert.doesNotMatch(await t('3'),/Golos/);
+  assert.ok(await p.evaluate(async()=>(await imagemFicha(jogadores.get('2'),[],new Set())).size>1000&&!document.querySelector('.fora-ecra')));
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

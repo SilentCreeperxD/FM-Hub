@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9mOdXL/YwFqTDHjnAUjvM3soQqMZOSIaQEEkkUN9HQo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KE0eJglg8ffHgruXA7EzNTizp91xEnm4taEqA2yyHGc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -388,6 +388,17 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .partilha{max-width:300px;margin:0 auto 6px;text-align:center}.partilhar{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin:0}.partilhar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.partilha small{display:block;overflow-wrap:anywhere}.partilha small:not(:empty){margin-top:6px}.fora-ecra{position:fixed;left:-9999px;top:0;width:300px}
 .previa{margin:0 0 14px}.previa .aviso-data{margin:0 0 10px;white-space:pre-line}.previa summary{min-height:40px;display:flex;align-items:center;font-size:14px}.previa li{padding:6px 0;font-size:14px}.previa summary::after,.ajuda-importar summary::after{content:"›";margin-left:auto;font-size:18px;color:var(--teal);transition:transform .15s}:is(.previa,.ajuda-importar) details[open]>summary::after,.ajuda-importar[open]>summary::after{transform:rotate(90deg)}:is(.previa,.ajuda-importar) summary::before{content:none}.pergunta:has(.previa) .accoes{position:sticky;bottom:-18px;margin:0 -18px -18px;padding:12px 18px 18px;background:var(--painel)}.ajuda-importar{margin-top:12px}.ajuda-importar summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--teal)}.ajuda-importar li{font-size:14px;line-height:1.45}
 .aviso-data{display:block;color:var(--atencao);text-align:left}.importacao{align-items:center}.importacao>div{min-width:0}.importacao>div>small{display:block;text-align:left}.importacao .sec{flex:none}label.marca-opcao{display:flex;gap:10px;align-items:center;margin:0 0 14px;line-height:1.4}.marca-opcao input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--teal)}.tres-accoes{flex-direction:column}.tres-accoes .apaga{color:var(--negativo)}
+/* Ficha para partilhar: 360 px de largura, pintada a 1080 */
+.ficha-img{position:relative;width:360px;display:flex;flex-direction:column;gap:14px;padding:20px 20px 14px;overflow-wrap:anywhere;background:var(--fundo) linear-gradient(160deg,#26405a,#192436 45%,#141d2b);color:var(--texto);line-height:1.35}
+.fora-ecra:has(.ficha-img){width:360px}
+.quem-f{display:flex;gap:14px;align-items:center}.quem-f>div{flex:1;min-width:0}.quem-f .retrato{width:96px;height:96px;font-size:30px;margin:0;border:2px solid var(--teal)}
+.quem-f strong{display:block;font-size:25px;font-weight:750;line-height:1.12;letter-spacing:-.03em;margin:3px 0 4px}.quem-f small{display:block;font-size:13px;color:#b9c6d6;line-height:1.35}.quem-f .bandeira{width:20px;height:14px;margin-right:6px;vertical-align:-2px}.quem-f .desc{color:var(--teal)}
+.dados-f{display:flex;flex-wrap:wrap;gap:8px}.dados-f>div{flex:1 1 20%;min-width:max-content;white-space:nowrap;padding:8px 10px;background:#ffffff0f;border-radius:10px}.dados-f small{display:block;font-size:11px;color:#b9c6d6}.dados-f b{display:block;font-size:16px;line-height:1.25;letter-spacing:-.02em}
+.ficha-img h3{margin:0 0 6px;font-size:12.5px;font-weight:650;color:var(--teal);letter-spacing:.01em}
+.atr-f{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}.atr-f div{display:flex;gap:6px;justify-content:space-between;align-items:center;font-size:13px}.atr-f b{flex:none;width:30px;text-align:center;font-size:14px;line-height:21px;border-radius:6px;color:color-mix(in srgb,var(--cor) 60%,#fff);background:color-mix(in srgb,var(--cor) 30%,var(--painel))}
+.nota-f{max-height:74px;overflow:hidden;padding:0 0 0 10px;border-left:2px solid var(--teal);font-size:13px;line-height:18px;white-space:pre-line}
+.pe-f{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--suave)}.pe-f b{color:var(--texto);letter-spacing:.08em;white-space:nowrap}
+.ver-ficha{display:block;width:100%;max-width:270px;min-height:100px;margin:0 auto 12px;border-radius:12px;border:1px solid var(--linha)}.campos-ficha{justify-content:center}.partilhar-ficha{margin-top:12px}
 .marcos .icone{border:0}.mostra summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}.nova-bola{display:flex;gap:8px;margin:8px 0}.nova-bola input{margin:0}.nova-bola .sec{flex:none}.mostra .accoes{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px 16px;background:var(--painel)}.mostra .accoes button{flex:1}
 .mini-moldura{flex:none;width:26px;height:36px;margin:0 6px;box-sizing:border-box;border:2.5px solid transparent;border-radius:6px;background:radial-gradient(circle at 50% 42%,var(--m) 4.5px,transparent 5px) padding-box,linear-gradient(color-mix(in srgb,var(--m) 18%,var(--claro)),color-mix(in srgb,var(--m) 18%,var(--claro))) padding-box,var(--liga) border-box}
 /* Estatísticas */
@@ -514,7 +525,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.116</small>
+<small class="versao">FM HUB, versão 0.117</small>
 </div>
 
 <script>
@@ -1084,7 +1095,7 @@ function barraPerfil(j,foto,escolher,remover,comparar){
   const mais=el('button',{type:'button',className:'icone',title:'Mais opções',ariaLabel:'Mais opções'},icone('mais'));
   mais.setAttribute('aria-expanded','false');
   const item=(t,ic,f)=>{const b=el('button',{type:'button'},icone(ic),t);b.onclick=()=>{fechar();f()};return b};
-  const menu=el('div',{className:'menu',hidden:true},item(foto?'Mudar fotografia':'Escolher fotografia','foto',()=>escolher.click()),foto&&Object.assign(item('Remover fotografia','lixo',remover),{className:'mau'}));
+  const menu=el('div',{className:'menu',hidden:true},item('Partilhar ficha','partilhar',()=>abrirFicha(j.id)),item(foto?'Mudar fotografia':'Escolher fotografia','foto',()=>escolher.click()),foto&&Object.assign(item('Remover fotografia','lixo',remover),{className:'mau'}));
   const fechar=()=>{menu.hidden=true;mais.setAttribute('aria-expanded','false')};
   mais.onclick=()=>{menu.hidden=!menu.hidden;mais.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)menu.firstChild.focus()};
   const caixa=el('div',{className:'com-menu'},mais,menu,escolher);
@@ -1243,7 +1254,7 @@ function perfil(j){
   };
   const semNada=(titulo,texto)=>el('section',{className:'sem-dados'},el('h2',{textContent:titulo}),vazio(texto));
   const seps=separadores(id,[
-    ['Visão geral',...[atalhoCartao(j),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),resumoPessoal(j,pr),
+    ['Visão geral',...[atalhoCartao(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),resumoPessoal(j,pr),
       el('section',{},el('h2',{},el('label',{htmlFor:'nota',textContent:'Notas'})),nota,estadoNota)].filter(Boolean)],
     ['Atributos',atributos],
     ['Desempenho',...(l=>l.length?l:[semNada('Desempenho','Sem estatísticas nesta época. Vêm na exportação do FM com as colunas de jogos e minutos, ou num print do perfil.')])([estatisticasPerfil(j),estatisticas(pr),seccaoIndice(j)].filter(Boolean))],
@@ -1782,10 +1793,10 @@ function pintarTexto(c,no,s,e,limite){
     const u=linhas.at(-1);if(u&&Math.abs(u.y-q.top)<q.height/2){u.t+=l;u.f=q.right}else linhas.push({t:l,x:q.left,f:q.right,y:q.top});
   }
   c.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;c.letterSpacing=s.letterSpacing==='normal'?'0px':s.letterSpacing;
-  c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=s.color;
+  const centro=s.textAlign==='center';c.textAlign=centro?'center':'left';c.textBaseline='alphabetic';c.fillStyle=s.color;
   const sombra=/^(.*?) 0px 0px ([\d.]+)px$/.exec(s.textShadow);if(sombra){c.shadowColor=sombra[1];c.shadowBlur=sombra[2]*e}
   const cabem=linhas.filter(l=>l.y<limite-4);if(cabem.length<linhas.length)cabem.at(-1).t=cabem.at(-1).t.trimEnd()+'…';
-  for(const l of cabem)c.fillText(l.t,(l.x+l.f)/2,l.y+c.measureText(l.t).fontBoundingBoxAscent);
+  for(const l of cabem)c.fillText(l.t,centro?(l.x+l.f)/2:l.x,l.y+c.measureText(l.t).fontBoundingBoxAscent);
   c.shadowColor='transparent';c.shadowBlur=0;
 }
 async function pintarElemento(c,o,e,limite=1e6){
@@ -1815,8 +1826,80 @@ async function imagemCartao(j){
 async function entregarImagem(blob,nome){
   const f=new File([blob],nome,{type:blob.type});
   if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return''}catch(e){if(e.name==='AbortError')return''}
-  const a=el('a',{href:URL.createObjectURL(f),download:nome});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  return'Imagem criada: '+nome+'.';
+  return descarregar(f);
+}
+function descarregar(f){
+  const a=el('a',{href:URL.createObjectURL(f),download:f.name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  return'Imagem criada: '+f.name+'.';
+}
+/* ---------- Ficha do jogador em imagem ---------- */
+// Cada campo só aparece se houver dados. Salário e nota pessoal começam desligados; a nota nunca fica lembrada.
+function camposFicha(j){
+  const c=j.campos,pr=prints.get(j.id),d=pr?.dados||{},eq=equipaDe(j),ep=epocasComDados()[0],eu=ep&&linhasEpoca(ep).find(x=>x.id===j.id);
+  const caixa=(t,v)=>v&&v!=='-'&&el('div',{},el('small',{textContent:t}),el('b',{textContent:v})),caixas=l=>(l=l.filter(Boolean)).length&&el('div',{className:'dados-f'},...l);
+  const pos=[melhorPos(j),...posicoesDe(c['Posição'])].find(k=>chaves[k]),[nomePos,chave,desejavel]=chaves[pos]||[],atr=pos?[...new Set([...lista(chave),...lista(desejavel||'')])].filter(k=>Number(c[k])).slice(0,10):[];
+  const jogou=eu&&jogosDe(eu.campos)!==null,ms=areaDe(j)==='GR'?['jogos','min','nota']:['jogos','golos','assist','nota'],nomesM={jogos:'Jogos',min:'Minutos',golos:'Golos',assist:'Assist.',nota:'Nota'};
+  const texto=notas.get(j.id)?.texto?.trim(),salario=c['Salário']||d['Salário']||'',contrato=dataCurta(expiraDe(j)),sel=selecao(c['Internacionalizações'],c.Golos)||d['Selecção'];
+  return[
+    ['foto','Fotografia',fotos.has(j.id),true],
+    ['clube','Clube',eq.g==='Loans'?c.Clube&&`Emprestado · ${c.Clube}`:[clubeBase,eq.g].filter(Boolean).join(' · '),true],
+    ['estrelas','Estrelas',[caixa('Capacidade',pr?.capAtual!=null&&dec1(pr.capAtual)+' ★'),caixa('Potencial',pr?.capPotencial!=null&&dec1(pr.capPotencial)+' ★')].filter(Boolean),true],
+    ['valor','Valor',[caixa('Valor estimado',valorCurto(c['Valor Estimado']))].filter(Boolean),true],
+    ['contrato','Contrato',[caixa('Contrato até',contrato)].filter(Boolean),true],
+    ['selecao','Selecção',[caixa('Selecção A',sel)].filter(Boolean),true],
+    ['salario','Salário',[caixa(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',valorCurto(salario)?.replace(/ ?p\/?s$/i,''))].filter(Boolean),false],
+    ['epoca','Época',jogou&&el('div',{},el('h3',{textContent:'Época '+ep}),caixas(ms.map(k=>caixa(nomesM[k],mostrarMetrica(metrica[k],eu.campos))))),true],
+    ['atributos','Atributos',atr.length>0&&el('div',{},el('h3',{textContent:'Atributos para '+nomePos}),el('div',{className:'atr-f'},...atr.map(k=>el('div',{},el('span',{textContent:nomes[k]}),el('b',{className:cor(Number(c[k])),textContent:c[k]}))))),true],
+    ['nota','Nota pessoal',texto&&el('div',{className:'nota-f',textContent:texto}),false]
+  ].filter(x=>Array.isArray(x[2])?x[2].length:x[2]).map(([k,nome,v,ligado])=>({k,nome,v,ligado}));
+}
+function desenharFicha(j,campos,ligados){
+  const c=j.campos,v=k=>ligados.has(k)&&campos.find(x=>x.k===k)?.v,cod=codigoPais(j),caixas=['estrelas','valor','contrato','selecao','salario'].flatMap(k=>v(k)||[]);
+  const datas=linhaDatas(j).textContent.split(' · ').filter(t=>t.startsWith('Dados')||t.startsWith('atributos')&&v('atributos')||t.startsWith('estrelas')&&v('estrelas')).join(' · ');
+  return el('div',{className:'ficha-img'},
+    el('div',{className:'quem-f'},retrato(j,v('foto')?fotos.get(j.id):null),el('div',{},
+      el('small',{},bandeira(cod)||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),el('strong',{textContent:curtoNome(j)}),
+      c['Descrição da Imprensa']&&el('small',{className:'desc',textContent:c['Descrição da Imprensa']}),v('clube')&&el('small',{textContent:v('clube')}))),
+    caixas.length>0&&el('div',{className:'dados-f'},...caixas),v('epoca'),v('atributos'),v('nota'),
+    el('div',{className:'pe-f'},el('span',{textContent:datas}),el('b',{textContent:'FM HUB'})));
+}
+async function imagemFicha(j,campos,ligados){
+  const ficha=desenharFicha(j,campos,ligados),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},ficha);document.body.append(fora);
+  try{
+    await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    const q=ficha.getBoundingClientRect(),tela=el('canvas',{width:1080,height:Math.round(q.height*3)}),c=tela.getContext('2d');
+    c.setTransform(3,0,0,3,-q.left*3,-q.top*3);await pintarElemento(c,ficha,3);
+    return await new Promise((ok,mau)=>tela.toBlob(b=>b?ok(b):mau(Error('imagem')),'image/png'));
+  }finally{fora.remove()}
+}
+// O que se vê é a própria imagem que vai ser partilhada
+function abrirFicha(id){
+  const j=jogadores.get(id),campos=camposFicha(j);let mudados={},vez=0,ficheiro=null,endereco='';
+  try{mudados=JSON.parse(localStorage.getItem('fmhub.ficha'))||{}}catch{}
+  const ligados=new Set(campos.filter(x=>x.k==='nota'?false:mudados[x.k]??x.ligado).map(x=>x.k));
+  const d=el('dialog',{className:'pergunta mostra',ariaLabel:'Partilhar a ficha de '+nomeDe(j)}),ver=el('img',{className:'ver-ficha',alt:'Ficha de '+nomeDe(j)}),msg=el('small',{role:'status'});
+  const botao=(t,classe,f)=>el('button',{type:'button',className:classe,textContent:t,onclick:f}),partilhavel=()=>ficheiro&&navigator.canShare?.({files:[ficheiro]});
+  const partilhar=botao('Partilhar','',async()=>{msg.textContent=await entregarImagem(ficheiro,ficheiro.name)}),guardar=botao('Guardar','sec',()=>{msg.textContent=descarregar(ficheiro)});
+  const pintar=async()=>{
+    const eu=++vez;partilhar.disabled=guardar.disabled=true;msg.className=msg.textContent='';
+    try{
+      const b=await imagemFicha(j,campos,ligados);if(eu!==vez||!d.isConnected)return;
+      ficheiro=new File([b],`fmhub-ficha-${simples(curtoNome(j)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'jogador'}.png`,{type:'image/png'});
+      URL.revokeObjectURL(endereco);ver.src=endereco=URL.createObjectURL(ficheiro);
+      partilhar.hidden=!partilhavel();guardar.className=partilhar.hidden?'':'sec';partilhar.disabled=guardar.disabled=false;
+    }catch{if(eu===vez){msg.className='mau';msg.textContent='Não consegui criar a imagem.'}}
+  };
+  const filtros=el('div',{className:'filtros campos-ficha',role:'group',ariaLabel:'O que mostrar na ficha'},...campos.map(x=>{
+    const b=botao(x.nome,'',()=>{
+      const sim=!ligados.has(x.k);ligados[sim?'add':'delete'](x.k);b.setAttribute('aria-pressed',sim);
+      if(x.k!=='nota'){mudados[x.k]=sim;try{localStorage.setItem('fmhub.ficha',JSON.stringify(mudados))}catch{}}
+      pintar();
+    });
+    b.setAttribute('aria-pressed',ligados.has(x.k));return b;
+  }));
+  d.append(ver,filtros,msg,el('div',{className:'accoes'},botao('Fechar','sec',()=>d.close()),guardar,partilhar));
+  d.onclose=()=>{vez++;URL.revokeObjectURL(endereco);d.remove()};
+  document.body.append(d);d.showModal();return pintar();
 }
 function botaoPartilhar(id){
   const texto=el('span',{textContent:'Partilhar imagem'}),b=el('button',{type:'button',className:'sec partilhar'},icone('partilhar'),texto),msg=el('small',{role:'status'});
