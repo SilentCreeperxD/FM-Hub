@@ -17,7 +17,9 @@ pub mod identidade;
 pub mod leitura;
 pub mod percurso;
 pub mod pessoa;
+pub mod rede;
 pub mod transferencias;
+pub mod vigia;
 
 /// Erro com uma frase pronta a mostrar.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2lYljV/EJWPyVcsOUoFfw/jN+7MdGEBFRxrtvOwpylk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ccXB4iVyUskQGZWAychb88yqdcHQ1WIp0mve3+wGlQo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -517,6 +517,8 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 
 <section id="carreiras" hidden><h2>Carreiras</h2><ul id="listaCarreiras"></ul><button type="button" class="sec" id="carreiraNova">Carreira nova</button><p id="msgCarreiras" class="resultado" role="status"></p></section>
 
+<section><h2>Receber do PC</h2><div id="doPC"></div></section>
+
 <section>
 <h2>Importar exportação do FM24</h2>
 <ol class="passos">
@@ -546,7 +548,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.130</small>
+<small class="versao">FM HUB, versão 0.131</small>
 </div>
 
 <script>
@@ -3790,9 +3792,10 @@ function escolhasCopia(c){
       datas.length&&el('p',{className:'aviso-data',textContent:`A cópia traz ${datas.length===1?'uma importação que apagaste ou corrigiste':datas.length+' importações que apagaste ou corrigiste'}. Fica de fora.`.replace('importações que apagaste ou corrigiste. Fica','importações que apagaste ou corrigiste. Ficam')}),datas.length&&lTrazer].filter(Boolean)),
     registos:()=>trazer.checked?c.registos:c.registos.filter(r=>!saiu(r)),modo:()=>usar.checked?'ficheiro':'recente',trazidas:()=>trazer.checked?datas:[]};
 }
-$('copia').onchange=async()=>{
-  const f=$('copia').files[0],msg=$('msgCopia');
-  if(!f)return;
+$('copia').onchange=()=>{const f=$('copia').files[0];if(f)return importarCopia(f)};
+// aoGravar corre só depois de confirmar e gravar
+async function importarCopia(f,aoGravar){
+  const msg=$('msgCopia');
   msg.className='resultado mau';
   if(!db){$('copia').value='';return msg.textContent='Não foi possível importar: '+$('estado').textContent}
   msg.className='resultado';msg.textContent='A ler '+f.name+'…';
@@ -3812,12 +3815,13 @@ $('copia').onchange=async()=>{
     if(!onde){$('copia').value='';msg.textContent='Nada foi alterado.';return}
     const vazia=nadaGuardado();
     const escolhas=escolhasCopia(c);
-    if(!await perguntar(resumoCopia(f.name,c),c.registos.length?'Repor':'Juntar',escolhas.extra)){
+    if(!await perguntar(resumoCopia(f.name,c),aoGravar?'Guardar':c.registos.length?'Repor':'Juntar',escolhas.extra)){
       await onde.desistir();$('copia').value='';msg.className='resultado';msg.textContent='Nada foi alterado.';return;
     }
     const novosIds=idsDe(c).filter(x=>!idsDaqui().includes(x));
     c.registos=escolhas.registos();
     await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
+    aoGravar?.();
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
     if(novosIds.length){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:novosIds}}])}
     // repor uma cópia numa app vazia: não há nada por guardar
@@ -3834,7 +3838,38 @@ $('copia').onchange=async()=>{
   }catch(e){await onde?.desistir().catch(()=>{});msg.className='resultado mau';msg.textContent=e.message}
   $('copia').value='';
   msg.scrollIntoView({block:'nearest'});
-};
+}
+
+/* ---------- Receber do PC ----------
+   O FM HUB Sync responde na rede de casa em http://<PC>:47124/<chave>. Esta página não lhe pode pedir dados (é https e a política
+   de segurança não deixa), mas pode ir até lá: a resposta volta para aqui com os dados comprimidos a seguir ao #, que o navegador
+   nunca envia ao site. Passam pelas mesmas verificações e pelo mesmo resumo de uma cópia. O endereço só se guarda depois de confirmar. */
+const enderecoPC=t=>/^(10\.\d+|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}:\d{2,5}\/[a-z0-9]{16}$/.test(t||'')?t:null;
+const lerPC=()=>{try{return enderecoPC(localStorage.getItem('fmhub.pc'))}catch{return null}};
+const guardarPC=v=>{try{v?localStorage.setItem('fmhub.pc',v):localStorage.removeItem('fmhub.pc')}catch{}mostrarPC()};
+const chegou=location.hash.startsWith('#receber=')?location.hash.slice(9):'';
+if(chegou)history.replaceState(null,'','#dados');
+function mostrarPC(){
+  const pc=lerPC();
+  $('doPC').replaceChildren(...pc?[
+    el('button',{type:'button',textContent:'Ir buscar ao PC',onclick:()=>{location.href='http://'+pc}}),
+    el('div',{},vazio('O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se a página não abrir, volta atrás e lê outra vez o código do PC: o endereço pode ter mudado.')),
+    el('button',{type:'button',className:'sec',textContent:'Esquecer este PC',onclick:()=>guardarPC(null)})
+  ]:[vazio('Abre o FM HUB Sync no PC e aponta a câmara do telemóvel ao código que ele mostra. Depois da primeira vez, basta um botão aqui.')]);
+}
+async function descomprimir(t){
+  const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),partes=[];let n=0;
+  const l=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  for(;;){const{done,value}=await l.read();if(done)return new File(partes,'Dados do PC',{type:'application/json'});
+    n+=value.length;if(n>limites_.copia*1048576){l.cancel();throw Error('grande')}partes.push(value)}
+}
+async function receber(){
+  const k=chegou.lastIndexOf('.'),pc=enderecoPC(chegou.slice(0,k)),msg=$('msgCopia');let f;
+  try{if(!pc)throw Error('endereço');f=await descomprimir(chegou.slice(k+1))}
+  catch{msg.className='resultado mau';msg.textContent='Os dados do PC não chegaram inteiros. Nada foi alterado. Tenta outra vez.';return msg.scrollIntoView({block:'nearest'})}
+  await importarCopia(f,()=>guardarPC(pc));
+}
+mostrarPC();
 
 (async()=>{
   try{
@@ -3847,6 +3882,7 @@ $('copia').onchange=async()=>{
     navigator.storage?.persist?.().catch(()=>{});
     await mostrar();
     try{const r=JSON.parse(sessionStorage.getItem('fmhub.recado'));sessionStorage.removeItem('fmhub.recado');if(r){$(r.onde).className=r.classe;$(r.onde).textContent=r.texto;$(r.onde).scrollIntoView({block:'nearest'})}}catch{}
+    if(chegou)await receber();
   }catch(e){
     $('estado').className='mau';
     $('estado').textContent=e?.name==='VersionError'?'Estes dados foram guardados por uma versão mais recente da app. Abre o index.html mais novo.'

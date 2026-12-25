@@ -976,6 +976,24 @@ teste('cartões: contam todos os oficiais; as épocas sem esse dado ficam com os
   await comPrints(p,[print('1',{data:'2034-02-12',carreira:[velha]})]);assert.deepEqual((await ver()).slice(0,1).concat((await ver())[4]),[94,true]);
 });
 
+/* ---------- 0.131: receber do PC ---------- */
+teste('receber do PC: vai lá, volta com os dados e só grava depois de confirmar; endereços de fora e dados estragados não passam',async(p,novo)=>{
+  const {deflateRawSync}=require('zlib'),dados={app:'fmclubhub',versao:1,registos:[{id:'1',data:'2035-02-12',quando:1,campos:{IDU:'1',Jogador:'Ana Ção',Clube:'Meu'}}],fotos:[],notas:[],historia:[],prints:[]};
+  const z=o=>deflateRawSync(Buffer.from(typeof o==='string'?o:JSON.stringify(o))).toString('base64url'),pc='192.168.1.9:47124/abcdefghijkmnpqr',base=p.url().split('#')[0];
+  const ir=async(q,h)=>{await q.goto('about:blank');await q.goto(base+'#receber='+h);await q.waitForFunction(()=>document.querySelector('.pergunta')||document.getElementById('msgCopia').textContent.includes('não chegaram'))};
+  const estado=q=>q.evaluate(()=>[jogadores.size,localStorage.getItem('fmhub.pc'),location.hash]);
+  assert.match(await p.evaluate(()=>document.getElementById('doPC').textContent),/aponta a câmara/);
+  for(const mau of[pc+'.'+z(dados).slice(0,-20),'8.8.8.8:47124/abcdefghijkmnpqr.'+z(dados),'192.168.1.9:47124/../x.'+z(dados),z(dados),'']){if(!mau)continue;await ir(p,mau);assert.deepEqual(await estado(p),[0,null,'#dados'],mau)}
+  await ir(p,pc+'.'+z(dados));assert.match(await p.innerText('.pergunta'),/Dados do PC[^]*1 jogador/);await p.click('.pergunta .sec');assert.deepEqual(await estado(p),[0,null,'#dados']);
+  await ir(p,pc+'.'+z(dados));await p.click('.pergunta .accoes button:not(.sec)');await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));assert.deepEqual(await estado(p),[1,pc,'#dados']);assert.equal(await p.evaluate(()=>jogadores.get('1').campos.Jogador),'Ana Ção');
+  // o botão vai ao PC, que responde com a volta; recarregar não repete
+  await p.reload();await p.waitForFunction(()=>jogadores.size===1);assert.equal(await p.locator('.pergunta').count(),0);
+  dados.registos[0].campos.Jogador='Ana Nova';let pedidos=0;
+  await p.route('http://192.168.1.9:47124/**',r=>{pedidos++;r.fulfill({contentType:'text/html',body:`<a href="${base}#receber=${pc}.${z({...dados,registos:[{...dados.registos[0],quando:2}]})}">x</a><script>location.replace(document.querySelector('a').href)</script>`})});
+  await p.getByRole('button',{name:'Ir buscar ao PC'}).click();await p.waitForSelector('.pergunta');await p.click('.pergunta .accoes button:not(.sec)');await p.waitForFunction(()=>jogadores.get('1').campos.Jogador==='Ana Nova');assert.equal(pedidos,1);
+  await p.getByRole('button',{name:'Esquecer este PC'}).click();assert.equal((await estado(p))[1],null);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

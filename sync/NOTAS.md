@@ -156,8 +156,11 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
 3. **Contratos, salários e empréstimos.** Feito. Um campo só passa a "vai" com 100% de coincidência com o jogo.
 4. **Transferências e finanças.** Feito. **Estatísticas da época e historial desde o início da carreira.** Feito.
 5. **Importação na app.** Mostra o que muda antes de gravar e separa as carreiras. Feito na 0.125 da app.
-6. **Detecção automática.** O programa fica à espera de um save novo, espera que o jogo acabe de gravar e só então lê.
-7. **Passagem para o telemóvel.** Primeiro, um ficheiro numa pasta que já se sincronize com o telemóvel. Depois, se valer a pena, um envio cifrado. Uma página https não consegue ligar-se directamente a um programa na rede de casa sem certificado, por isso essa via não é a primeira escolha.
+6. **Detecção automática.** Feito na 0.8.0 (`src/vigia.rs`): olha para o nome, o tamanho e a hora de 3 em 3 segundos e só lê um save parado há 12. Um save estragado tenta-se três vezes e nunca toca no ficheiro já criado. Um save de outra carreira não é usado até se abrir o programa outra vez.
+7. **Passagem para o telemóvel.** Feito na 0.8.0 e na app 0.131, por Wi-Fi (`src/rede.rs`). Uma página https não pode pedir dados a um endereço http da rede de casa, mas pode ir até lá e voltar: o telemóvel abre `http://<PC>:47124/<chave>` e a resposta volta para a app com o JSON comprimido (deflate, base64url) a seguir ao `#`, que o navegador não envia ao site. A app trata-o como uma cópia, com as mesmas verificações e o mesmo resumo.
+   - Só responde a endereços privados e a quem tem a chave de 16 caracteres, que vai no código QR e fica em `chave-do-telemovel.txt`. A ligação de casa não é cifrada: quem controlar o router pode ver os dados.
+   - `FMHUB_IP` indica o endereço à mão, se uma VPN trocar as voltas.
+   - A documentação do Chrome diz que o aviso de http não aparece em endereços locais, e que a autorização de rede local se aplica a pedidos, recursos e iframes. Falta confirmar num Android real.
 8. **Mais saves e versões.** Pelo menos mais dois saves de FM24 antes de o dar como compatível, e só depois FM26 e FM27.
 
 ### Não misturar carreiras

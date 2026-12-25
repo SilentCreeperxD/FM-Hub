@@ -6,13 +6,25 @@ jogador, os prémios e cláusulas dos contratos, as transferências das duas
 últimas épocas e os últimos 60 meses das finanças, para o FM HUB.
 O save só é lido, nunca é alterado, e o programa não usa a internet.
 
+COMO SE USA
 1. Extrai este .zip para uma pasta (botão direito, "Extrair tudo").
-2. Fecha o Football Manager, ou espera que acabe de gravar.
-3. Abre fmhub-sync com duplo clique e espera pela palavra "Pronto".
-4. Aparece o ficheiro importar-no-FM-HUB.json. Passa-o para o telemóvel e,
-   no FM HUB, em Dados, carrega-o como uma cópia.
-5. Lê o resumo que a app mostra antes de confirmar. Se avisar que os dados
-   parecem de outro save, cancela.
+2. Abre fmhub-sync com duplo clique. O Windows pode perguntar se deixas o
+   programa usar a rede: serve só para o telemóvel vir buscar os dados pelo
+   Wi-Fi de casa. Se aceitares, chega permitir em redes privadas.
+3. Na primeira vez, com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código
+   que aparece na janela e abre o endereço. O FM HUB abre com os dados.
+4. Lê o resumo que a app mostra antes de confirmar.
+
+Deixa a janela aberta enquanto jogas. Quando gravares, o programa espera que o
+jogo acabe, lê o save novo e actualiza os dados. No telemóvel, em Dados, toca em
+"Ir buscar ao PC". Para parar, fecha a janela.
+
+SEM WI-FI
+O programa cria também o ficheiro importar-no-FM-HUB.json. Passa-o para o
+telemóvel e, no FM HUB, em Dados, carrega-o como uma cópia.
+
+O código da janela dá acesso aos dados da tua carreira a quem estiver na tua
+rede: não o partilhes. Para o trocar, apaga chave-do-telemovel.txt.
 
 Não é preciso mais nada. Se quiseres outro save, copia o .fm para esta pasta.
 

@@ -1,13 +1,17 @@
-use fmhub_sync::extraccao::{self, Pedido};
+use fmhub_sync::extraccao::{self, Extraccao, Pedido};
 use fmhub_sync::hub::{self, Copia};
-use fmhub_sync::{erro, leitura, Erro, Resultado};
+use fmhub_sync::vigia::{Vigia, Visto, INTERVALO};
+use fmhub_sync::{erro, leitura, rede, Erro, Resultado};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 const AJUDA: &str = "\
-FM HUB Sync: lê um save do Football Manager 2024. Nunca altera o save e não usa a internet.
+FM HUB Sync: lê um save do Football Manager 2024. Nunca altera o save e não usa a internet: só a rede de casa.
 
-  fmhub-sync                       usa o save mais recente e cria o ficheiro para o FM HUB na pasta do programa
+  fmhub-sync                       usa o save mais recente, cria o ficheiro para o FM HUB na pasta do programa
+                                   e fica à espera de saves novos e do telemóvel
+  fmhub-sync uma-vez               o mesmo, sem ficar à espera
   fmhub-sync saves                 mostra as pastas de saves e o mais recente
   fmhub-sync info <save.fm>        versão e data do save
   fmhub-sync extrair <save.fm> [opções]
@@ -25,17 +29,18 @@ const LICENCAS: &str = concat!(
     "\nA estrutura das estatísticas e do historial vem do projecto fmsave (https://github.com/rhiever/fmsave):\n\n",
     include_str!("../LICENCA-fmsave.txt"),
     "\nUsa também zstd (BSD-3-Clause, Meta Platforms) e as bibliotecas Rust zstd, memmap2, serde, serde_json,\n",
-    "thiserror e sha2 (MIT ou Apache-2.0).\n\nProjecto independente, sem ligação à Sports Interactive nem à SEGA.\n"
+    "thiserror, sha2 e miniz_oxide (MIT ou Apache-2.0) e qrcodegen (MIT, Project Nayuki).\n\nProjecto independente, sem ligação à Sports Interactive nem à SEGA.\n"
 );
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let l: Vec<&str> = args.iter().map(String::as_str).collect();
     let r = match l[..] {
-        [] => automatico(),
+        [] => automatico(true),
+        ["uma-vez"] => automatico(false),
         ["saves"] => saves(),
         ["info", s] => info(Path::new(s)),
-        ["extrair", s, ref o @ ..] => opcoes(o).and_then(|o| extrair(Path::new(s), &o)),
+        ["extrair", s, ref o @ ..] => opcoes(o).and_then(|o| extrair(Path::new(s), &o, None)).map(|_| ()),
         ["licencas"] => {
             print!("{LICENCAS}");
             Ok(())
@@ -48,7 +53,7 @@ fn main() {
     if let Err(e) = &r {
         eprintln!("\nNão deu: {e}");
     }
-    if l.is_empty() {
+    if l == ["uma-vez"] {
         println!("\nCarrega em Enter para fechar.");
         let _ = std::io::stdin().read_line(&mut String::new());
     }
@@ -119,7 +124,83 @@ fn escrever(p: &Path, v: &Value) -> Resultado<()> {
     Ok(())
 }
 
-fn extrair(save: &Path, o: &Opcoes) -> Resultado<()> {
+/// O que se passa para o telemóvel.
+const FICHEIRO: &str = "importar-no-FM-HUB.json";
+
+/// A passagem para o telemóvel. Se não der para a abrir, o resto do programa trabalha na mesma.
+#[derive(Default)]
+struct Ligacao {
+    chave: Option<String>,
+    dados: rede::Dados,
+    /// O último endereço mostrado: o do PC pode mudar.
+    mostrado: Option<String>,
+}
+
+impl Ligacao {
+    fn abrir(pasta: &Path) -> Ligacao {
+        println!("O Windows pode perguntar se deixas o programa usar a rede. Serve só para o telemóvel vir buscar os dados\npelo Wi-Fi de casa: chega permitir em redes privadas. Se não quiseres, continuas a poder passar o ficheiro.\n");
+        let dados = rede::Dados::default();
+        let aberta = std::net::TcpListener::bind(("0.0.0.0", rede::PORTA))
+            .map_err(|e| Erro(format!("Não consigo abrir a ligação para o telemóvel. O programa já está aberto noutra janela? ({e})")))
+            .and_then(|p| Ok((p, rede::chave(&pasta.join("chave-do-telemovel.txt"))?)));
+        let chave = match aberta {
+            Ok((porta, chave)) => {
+                rede::servir(porta, chave.clone(), dados.clone());
+                Some(chave)
+            }
+            Err(e) => {
+                println!("{e}\n");
+                None
+            }
+        };
+        Ligacao { chave, dados, mostrado: None }
+    }
+
+    fn actualizar(&mut self, pasta: &Path) {
+        let novo = std::fs::read(pasta.join(FICHEIRO)).ok().map(|b| rede::empacotar(&b));
+        if let (Some(novo), Ok(mut d)) = (novo, self.dados.lock()) {
+            *d = Some(novo);
+        }
+    }
+
+    /// Mostra o código na primeira vez e sempre que o endereço mudar.
+    fn mostrar(&mut self) {
+        let Some(chave) = &self.chave else { return };
+        let Some(ip) = rede::endereco() else {
+            println!("\nEste PC não parece estar numa rede de casa: para já, passa o ficheiro à mão.");
+            return;
+        };
+        let url = format!("http://{ip}:{}/{chave}", rede::PORTA);
+        if self.mostrado.as_ref() == Some(&url) {
+            println!("\nNo telemóvel, em Dados, toca em \"Ir buscar ao PC\".");
+            return;
+        }
+        if let Some(q) = rede::qr(&url) {
+            println!("\nPARA O TELEMÓVEL, no mesmo Wi-Fi: aponta a câmara a este código e abre o endereço.\nSó é preciso uma vez. Depois, no FM HUB, em Dados, toca em \"Ir buscar ao PC\".\n\n{q}\n\n{url}\nNão partilhes este código: quem estiver na tua rede e o tiver pode ver estes dados.");
+        }
+        self.mostrado = Some(url);
+    }
+}
+
+/// De que carreira é um save.
+struct Carreira {
+    id: Option<String>,
+    clube: Option<String>,
+}
+
+impl Carreira {
+    fn de(e: &Extraccao) -> Carreira {
+        Carreira { id: e.carreira.clone(), clube: e.clube.clone() }
+    }
+
+    /// Só com o ID e o clube diferentes é que se diz que é outra: quem muda de clube continua na mesma carreira.
+    fn outra(&self, o: &Carreira) -> bool {
+        self.id != o.id && self.clube != o.clube
+    }
+}
+
+/// `None` se o save for de outra carreira que não `so_desta`: nesse caso não se cria nada.
+fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>) -> Resultado<Option<Carreira>> {
     if o.copia.is_some() && [&o.saida, &o.app].into_iter().flatten().any(|x| Some(x) == o.copia.as_ref()) {
         return erro("O ficheiro de saída não pode ser a própria cópia.");
     }
@@ -127,6 +208,11 @@ fn extrair(save: &Path, o: &Opcoes) -> Resultado<()> {
     println!("A ler {}. Pode demorar um minuto.", save.display());
     let pedido = Pedido { ids: copia.as_ref().map(Copia::ids).unwrap_or_default(), clube: o.clube.clone(), investigar: o.investigar };
     let e = extraccao::extrair(&leitura::abrir(save)?, &pedido)?;
+    let carreira = Carreira::de(&e);
+    if so_desta.is_some_and(|c| c.outra(&carreira)) {
+        println!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, fecha o programa e abre-o outra vez.", carreira.clube.as_deref().unwrap_or("sem clube"));
+        return Ok(None);
+    }
     let c = copia.as_ref().map(|x| hub::comparar(&e, x));
     println!("\n{}\n", hub::resumo(&e, c.as_ref()));
     if let Some(p) = &o.saida {
@@ -135,30 +221,82 @@ fn extrair(save: &Path, o: &Opcoes) -> Resultado<()> {
     if let Some(p) = &o.app {
         escrever(p, &hub::para_a_app(&e, c.as_ref().zip(copia.as_ref()))?)?;
     }
-    Ok(())
+    Ok(Some(carreira))
 }
 
 /// Duplo clique: tudo na pasta do programa, sem perguntas.
-fn automatico() -> Resultado<()> {
+fn automatico(ficar: bool) -> Resultado<()> {
     println!("FM HUB Sync {}\nO save só é lido: nada é alterado nem enviado pela internet.\n", env!("CARGO_PKG_VERSION"));
     let pasta = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default();
-    let recente = |inicio: &str| {
-        let l = std::fs::read_dir(&pasta).into_iter().flatten().flatten().map(|f| f.path());
-        l.filter(|p| p.extension().is_some_and(|e| e == "json") && p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(inicio)))
-            .filter_map(|p| Some((p.metadata().ok()?.modified().ok()?, p)))
-            .max()
-            .map(|x| x.1)
+    let mut ligacao = if ficar { Ligacao::abrir(&pasta) } else { Ligacao::default() };
+    // o jogo pode criar a pasta dele só mais tarde
+    let mais_recente = || leitura::mais_recente(&[leitura::pastas_de_saves(), vec![pasta.clone()]].concat());
+    let vigia = Vigia::novo(mais_recente().as_deref().and_then(Visto::de));
+    // ao abrir, um save posto na pasta do programa tem prioridade sobre os da pasta do jogo
+    let r = match leitura::mais_recente(std::slice::from_ref(&pasta)).or_else(&mais_recente) {
+        Some(save) => preparar(&save, &pasta, None),
+        None => erro("Não encontrei saves do Football Manager. Copia o save (.fm) para esta pasta e abre outra vez o programa."),
     };
-    let copia = recente("fmhub-");
+    if !ficar {
+        return r.map(|_| ());
+    }
+    let carreira = r.unwrap_or_else(|e| {
+        println!("\nNão deu: {e}");
+        None
+    });
+    if carreira.is_some() {
+        ligacao.actualizar(&pasta);
+    }
+    esperar(vigia, carreira, &pasta, &mais_recente, ligacao)
+}
+
+/// Lê um save e cria o ficheiro para a app na pasta do programa.
+fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>) -> Resultado<Option<Carreira>> {
+    let l = std::fs::read_dir(pasta).into_iter().flatten().flatten().map(|f| f.path());
+    let copia = l
+        .filter(|p| p.extension().is_some_and(|e| e == "json") && p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("fmhub-")))
+        .filter_map(|p| Some((p.metadata().ok()?.modified().ok()?, p)))
+        .max()
+        .map(|x| x.1);
     match &copia {
         Some(c) => println!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
         None => println!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
     }
-    // um save posto na pasta do programa tem prioridade sobre os da pasta do jogo
-    let Some(save) = leitura::mais_recente(std::slice::from_ref(&pasta)).or_else(|| leitura::mais_recente(&leitura::pastas_de_saves())) else {
-        return erro("Não encontrei saves do Football Manager. Copia o save (.fm) para esta pasta e abre outra vez o programa.");
-    };
-    extrair(&save, &Opcoes { copia, app: Some(pasta.join("importar-no-FM-HUB.json")), ..Default::default() })?;
-    println!("\nPronto. No FM HUB, em Dados, carrega o ficheiro importar-no-FM-HUB.json como se fosse uma cópia.\nJunta-se ao que já tens: nada é apagado.");
-    Ok(())
+    let c = extrair(save, &Opcoes { copia, app: Some(pasta.join(FICHEIRO)), ..Default::default() }, so_desta)?;
+    if c.is_some() {
+        println!("\nPronto. Junta-se ao que já tens no FM HUB: nada é apagado.\nSe não usares o Wi-Fi, passa o ficheiro {FICHEIRO} para o telemóvel e carrega-o em Dados, como uma cópia.");
+    }
+    Ok(c)
+}
+
+/// Só acaba quando se fecha a janela. Um save que não se consegue ler nunca estraga o ficheiro já criado.
+fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, mais_recente: &dyn Fn() -> Option<PathBuf>, mut ligacao: Ligacao) -> ! {
+    ligacao.mostrar();
+    let aviso = || println!("\nFico à espera: quando gravares o jogo, actualizo os dados sozinho. Para parar, fecha esta janela.");
+    aviso();
+    let inicio = Instant::now();
+    loop {
+        std::thread::sleep(INTERVALO);
+        let Some(v) = vigia.olhar(mais_recente().as_deref().and_then(Visto::de), inicio.elapsed()) else { continue };
+        println!("\n----------\nHá um save novo.");
+        match preparar(&v.caminho, pasta, carreira.as_ref()) {
+            Ok(c) => {
+                if c.is_some() {
+                    ligacao.actualizar(pasta);
+                    ligacao.mostrar();
+                }
+                carreira = carreira.or(c);
+                vigia.tratado(v);
+            }
+            Err(e) => {
+                println!("\nNão deu: {e}");
+                if vigia.falhou(v, inicio.elapsed()) {
+                    println!("Tento outra vez daqui a pouco.");
+                    continue;
+                }
+                println!("Não volto a tentar este save. O ficheiro que já estava criado fica como estava.");
+            }
+        }
+        aviso();
+    }
 }
