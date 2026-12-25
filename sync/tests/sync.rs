@@ -243,6 +243,19 @@ fn equipa_de_cada_jogador_dentro_do_clube() {
 }
 
 #[test]
+fn quem_foi_entregue_a_uma_equipa_jovem_aparece_na_lista_dela() {
+    let mut p = plantel();
+    p[0].entregue = 40002;
+    p[1].entregue = 40001;
+    p[1].contratos = Contratos::Emprestado(OUTRO);
+    p[3].entregue = 40003; // uma equipa que não sei o que é
+    p[5].entregue = 40002; // está na sub-19 e joga pela sub-23
+    let e = correr("entregues", &p, do_clube()).unwrap();
+    let equipa = |i: usize| e.jogadores.iter().find(|j| j.idu == p[i].id()).unwrap().equipa;
+    assert_eq!([0, 1, 3, 5].map(equipa), [Some("U-23"), Some("U-19"), None, Some("U-23")]);
+}
+
+#[test]
 fn contratos_vem_do_save_e_nunca_da_copia() {
     let p = plantel();
     let com_campos = |salario: Option<&str>| {

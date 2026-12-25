@@ -467,7 +467,7 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
     }
     let quantos = |f: &dyn Fn(&&Jogador) -> bool| e.jogadores.iter().filter(|j| j.do_plantel).filter(f).count();
     let na = |n: &str| quantos(&|j| j.equipa == Some(n));
-    l.push(format!("Equipa A: {}, sub-23: {}, sub-19: {}", na("Equipa A"), na("U-23"), na("U-19")));
+    l.push(format!("Equipa A: {}, sub-23: {}, sub-19: {} (com os emprestados)", na("Equipa A"), na("U-23"), na("U-19")));
     l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));
     l.push(format!("Com historial: {}, {} deles com a carreira toda", quantos(&|j| j.historico.is_some()), quantos(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some()))));
     l.push(format!("Com prémios e cláusulas do contrato: {}", quantos(&|j| !j.condicoes.is_empty())));

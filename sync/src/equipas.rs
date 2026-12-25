@@ -1,6 +1,6 @@
 //! Que equipa do clube é cada uma: a principal, a sub-23 ou a sub-19.
 //!
-//! O jogador guarda o número da equipa em que está, e o clube a lista das suas, mas a ordem dessa lista
+//! O jogador guarda o número da equipa em que está (e o contrato, o daquela a que foi entregue: `contratos::outra_equipa`), e o clube a lista das suas, mas a ordem dessa lista
 //! muda de clube para clube. O que cada uma é está no registo da equipa em `game_db.dat`:
 //!
 //! ```text

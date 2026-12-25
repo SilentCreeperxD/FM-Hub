@@ -127,7 +127,8 @@ pub struct Jogador {
     pub do_plantel: bool,
     /// Tem contrato com o clube, mas é da equipa B, que o jogo mostra à parte.
     pub equipa_b: bool,
-    /// Em que equipa do clube está, com o nome que a app lhe dá. `None` se joga noutro clube ou se é outra equipa das camadas jovens.
+    /// Em que lista do clube o jogo o mostra, com o nome que a app lhe dá: a da sub-23 ou da sub-19 a que foi entregue ou,
+    /// sem isso, a da equipa em que está. `None` se está emprestado sem equipa destinada ou se é outra equipa das camadas jovens.
     pub equipa: Option<&'static str>,
     /// Do contrato com o clube a que pertence, mesmo que esteja emprestado.
     pub fim_contrato: Option<String>,
@@ -651,7 +652,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
         do_plantel: x.clube.is_some() && !equipa_b && (nosso.is_some() || clube_uid(p) == x.clube),
         equipa_b,
-        equipa: p.club_id.and_then(|e| x.equipas.get(&(e as u32)).copied()),
+        equipa: nosso.and_then(|c| contratos::outra_equipa(x.db, c)).or(p.club_id.map(|e| e as u32)).and_then(|e| x.equipas.get(&e).copied()),
         fim_contrato: nosso.map(|c| c.fim.clone()),
         salario: nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
         estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto)),
