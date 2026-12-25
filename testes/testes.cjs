@@ -1009,6 +1009,20 @@ teste('cartões: o fundo liso do retrato sai, os outros ficam inteiros, a foto g
   assert.deepEqual(v.b,[['100','50%','figura solta'],['250','99%','figura solta'],['','100%','figura solta'],[undefined,undefined,'figura solta']]);
 });
 
+/* ---------- 0.134: Hoje com destaques ---------- */
+teste('hoje: destaques da época, quem está perto da moldura seguinte e o que está pendente, só com o que os dados provam',async p=>{
+  const ver=async()=>{await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.waitForSelector('#vHoje .decisoes');return p.locator('#vHoje').innerText()};
+  await gravar(p,[est('1',{Jogador:'Um-1',Clube:'Meu',Idade:'25'})]);let t=await ver();assert.doesNotMatch(t,/A caminho da história|undefined|null|NaN|false/);
+  await gravar(p,[est('1',{Jogador:'Um-1',Clube:'Meu',Idade:'25',Jogos:'20',Mins:'1.800',Gls:'9',Ast:'2','Cl Med':'7.10'}),est('2',{Jogador:'Dois-2',Clube:'Meu',Idade:'27',Jogos:'20',Mins:'1.800',Gls:'9',Ast:'5','Cl Med':'7.40'}),est('3',{Jogador:'Tres-3',Clube:'Meu',Idade:'26',Jogos:'1',Mins:'10',Gls:'0','Cl Med':'9.90'})]);
+  await p.evaluate(async()=>{const o=(id,jogos)=>({id,data:ultimaData,quando:1,dados:{},oficiais:[{ano:'2033/34',equipa:'Meu',jogos,golos:1,assist:1,nota:7}]});await gravar([],[],[],[],[o('1',99),o('2',240),o('3',120)]);await mostrar()});
+  t=await ver();const f=await p.locator('.feito').allInnerTexts();
+  assert.match(f[0],/^D\s*9\s*Golos · mais 1 igual\s*Dois/);assert.match(f[1],/^D\s*5\s*Assistências\s*Dois/);assert.match(f[2],/^D\s*7,40\s*Nota média\s*Dois/);assert.equal(f.length,3);
+  const m=await p.locator('.marcos-h li').evaluateAll(l=>l.map(x=>[x.className,x.querySelector('.quem small').textContent,x.querySelector('.barra-m i').style.width]));
+  assert.deepEqual(m,[['aro-bronze','Falta 1 jogo para os 100','99%'],['aro-prata','Faltam 10 jogos para os 250','96%']]);
+  assert.match(t,/26,0\s*idade média/);assert.doesNotMatch(t,/undefined|null|NaN|false/);
+  await p.getByRole('link',{name:'Ver os cartões'}).click();await p.waitForSelector('.album .colecao');
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
