@@ -417,7 +417,7 @@ teste('clube: melhores de sempre só com o que está nos prints, clube e carreir
   await comPrints(p,[print('1',{carreira:[c('34/35','Meu',20,5),c('33/34','Outro',30,40)],carreiraTotal:{jogos:50,golos:45}}),print('2',{carreira:[c('34/35','Meu',25,8)],carreiraTotal:{jogos:200,golos:60}})]);
   await p.evaluate(()=>{location.hash='#clube'});await aba(p,'Recordes');const s=p.locator('#vClube section',{has:p.getByRole('heading',{name:'Melhores de sempre'})});
   await s.getByRole('button',{name:'Golos'}).click();let l=await s.locator('li').allInnerTexts();
-  assert.equal(l.length,2);assert.match(l[0],/1\.º[^]*Dois[^]*faltam linhas[^]*pelo menos 8/);assert.match(l[1],/2\.º[^]*Um[^]*1 época\s+5$/);
+  assert.equal(l.length,2);assert.match(l[0],/1\.º[^]*Dois[^]*faltam linhas[^]*pelo menos 8/);assert.match(l[1],/2\.º[^]*Um[^]*1 época · só liga\s+5$/);
   await s.getByRole('button',{name:'Carreira toda'}).click();l=await s.locator('li').allInnerTexts();assert.match(l[0],/Dois[^]*60/);assert.match(l[1],/Um[^]*45/);
   assert.match(await s.innerText(),/2 de 3 jogadores/);
 });
@@ -444,7 +444,7 @@ teste('cartões: os jogos de todos os prints juntam-se, o número do cartão dec
   assert.deepEqual(q,[['Normal',40,false,''],['Bronze',75,false,''],['Prata',150,false,''],['Ouro',300,false,''],['Club Legend',500,false,''],['Bronze',120,true,'200 2034-02-12,300 2034-02-12'],['Normal',null,false,'']]);
   await p.evaluate(()=>{location.hash='#clube'});await aba(p,'Cartões');assert.equal(await p.locator('.album .colecao').count(),7);assert.match(await p.textContent('.album button'),/Club Legend/);
   await p.getByRole('button',{name:/^Com conquistas \(5\)/}).click();assert.equal(await p.locator('.album .colecao').count(),5);
-  await p.getByRole('button',{name:/^Cartão de J6-6/}).click();const t=await p.innerText('.mostra');assert.match(t,/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média[^]*Pelo menos 120 jogos no clube\s*Só jogos de liga, como no historial do FM\. Próxima moldura aos 150 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
+  await p.getByRole('button',{name:/^Cartão de J6-6/}).click();const t=await p.innerText('.mostra');assert.match(t,/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média[^]*Pelo menos 120 jogos no clube\s*Há épocas em que só contam os jogos de liga\. O ficheiro do FM HUB Sync traz os outros\. Próxima moldura aos 150 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
   await p.getByRole('button',{name:'Ver perfil'}).click();await p.waitForSelector('.atalho-cartao.bronze');assert.equal(await p.locator('dialog').count(),0);
 });
 teste('cartões: Bola de Ouro só com ano registado, guarda a nota e vai na cópia',async(p,novo)=>{
@@ -958,6 +958,22 @@ teste('cartões: G+A e classificação só do clube, com o peso dos jogos; guard
   await p.evaluate(()=>{location.hash='#clube'});await aba(p,'Cartões');
   const v=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.album .colecao')].map(c=>[c.querySelector('.quem-c strong').textContent,[...c.querySelectorAll('.dados-c>span')].map(x=>x.textContent).join(' ')])));
   assert.deepEqual(v,{A:'40Jogos 16G+A 7,25Cl. média',B:'20Jogos 8Sem sofrer 7,00Cl. média',C:'20Jogos —G+A —Cl. média',D:'—Jogos —G+A —Cl. média'});
+});
+
+/* ---------- 0.129: todos os jogos oficiais ---------- */
+teste('cartões: contam todos os oficiais; as épocas sem esse dado ficam com os da liga; entra no que já cá estava e vai na cópia',async(p,novo)=>{
+  const liga=[{ano:'2034/35',equipa:'Meu',jogos:20,golos:4,assist:1,nota:7},{ano:'2033/34',equipa:'Meu',jogos:30,golos:5,assist:0,nota:7}],velha={ano:'22/23',equipa:'Meu',jogos:10,golos:1,assist:0,nota:7};
+  const of=[{ano:'2034/35',equipa:'Meu',jogos:32,golos:8,assist:2,nota:7.5},{ano:'2033/34',equipa:'Meu',jogos:52,golos:9,assist:1,nota:7.5},{ano:'2033/34',equipa:'Meu B',jogos:9,golos:9,assist:9}];
+  await gravar(p,[est('1',{Jogador:'A','Posição':'D (C)'})]);await comPrints(p,[print('1',{carreira:liga})]);
+  const ver=()=>p.evaluate(()=>{const q=conquistas(jogadores.get('1'));return[q.jogos,q.participa,q.nota.toFixed(2),q.nivel[1],q.soLiga]});
+  assert.deepEqual(await ver(),[50,10,'7.00','Normal',true]);
+  await p.evaluate(async l=>{await gravar([],[],[],[],l.map(x=>juntarPrint(prints.get('1'),x)));await mostrar()},[print('1',{carreira:liga,oficiais:of})]);
+  assert.deepEqual(await ver(),[84,20,'7.50','Bronze',false]);
+  await p.evaluate(()=>{location.hash='#clube'});await aba(p,'Recordes');assert.match(await p.locator('#vClube section',{has:p.getByRole('heading',{name:'Melhores de sempre'})}).innerText(),/2 épocas\s*84/);
+  await p.evaluate(()=>{location.hash='#j/1'});await p.click('.atalho-cartao');assert.match(await p.innerText('.mostra'),/84 jogos no clube\s*Liga, taças e provas continentais\. Próxima moldura aos 150 jogos/);await p.getByRole('button',{name:'Fechar'}).click();
+  const b=await copia(p);await p.locator('.pergunta .sec').click();const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>prints.get('1').oficiais),of);
+  const mau=JSON.parse(b);mau.prints[0].oficiais=[{jogos:1}];await p.evaluate(()=>{location.hash='#dados'});await p.setInputFiles('#copia',ficheiro('m.json',Buffer.from(JSON.stringify(mau)),'application/json'));await p.waitForFunction(()=>/não é uma cópia válida/.test(document.getElementById('msgCopia').textContent));
+  await comPrints(p,[print('1',{data:'2034-02-12',carreira:[velha]})]);assert.deepEqual((await ver()).slice(0,1).concat((await ver())[4]),[94,true]);
 });
 
 (async()=>{
