@@ -1234,6 +1234,43 @@ teste('simulador: vendas, compras e renovações mudam orçamento, salários e p
   await gravar(p,[['2','2035-07-01',{Jogador:'J2',Clube:'Meu'}]]);assert.equal(await p.evaluate(()=>contasDoPlano(cenarios[0]).vendas),0);
 });
 
+/* ---------- 0.149: plano do plantel ---------- */
+teste('plano: sucessor escolhido ou sugerido, épocas seguintes pelos contratos, decisões guardadas e levadas para o Simulador',async p=>{
+  const j=(i,x)=>est(i,{Jogador:'J'+i,'Posição':'PL (C)','Valor Estimado':'10M €',...x});
+  await gravar(p,[j('1',{Idade:'30',Expira:'30/6/2036'}),j('2',{Idade:'20',Expira:'30/6/2040'}),j('3',{Idade:'19',Expira:'30/6/2036'}),j('4',{Idade:'33',Expira:'30/6/2040'})]);
+  await p.evaluate(async pos=>{await gravar([],[],[{id:'1',texto:'nota',quando:1}],[{id:'t',tipo:'tactica',nome:'T',principal:true,quando:1,onze:pos.map((pos,i)=>({pos,...i===10?{titular:'1'}:{}}))}]);location.hash='#plano';await mostrar()},pos4231);
+  // só mais novos e que fazem a posição
+  assert.deepEqual(await p.evaluate(()=>sucessoresDe(jogadores.get('1'),{pos:'PL-C'}).map(a=>a.j.id).sort()),['2','3']);
+  const v=p.locator('#vPlano');assert.match(await v.innerText(),/Contratos por decidir \(2\)/);
+  await v.getByLabel('Sucessor de J1').selectOption('3');await p.waitForFunction(()=>notas.get('1')?.plano?.sucessor==='3');assert.equal(await p.evaluate(()=>notas.get('1').texto),'nota');
+  // em 2036/37 acabaram os dois contratos
+  await v.getByRole('button',{name:'2036/37'}).click();assert.match(await v.innerText(),/Ninguém em 2036\/37: J1 fica sem contrato e J3 também não chega lá/);
+  await v.getByRole('button',{name:'Agora'}).click();await v.getByLabel('Sucessor de J1').selectOption('2');await p.waitForFunction(()=>notas.get('1')?.plano?.sucessor==='2');
+  await v.getByRole('button',{name:'2036/37'}).click();assert.match(await v.innerText(),/J2\s*terá 22 anos · contrato até 30 jun\. 2040 · sucede a J1/);
+  await v.getByLabel('O que fazer com J1').selectOption('sair');await p.waitForFunction(()=>notas.get('1')?.plano?.estado==='sair'&&notas.get('1')?.plano?.sucessor==='2');
+  const t=await v.innerText();assert.match(t,/Contratos por decidir \(1\)/);assert.match(t,/Podem sair \(1\)\s*J\s*J1/);
+  await v.getByRole('button',{name:'Experimentar no Simulador'}).click();await p.waitForSelector('#vFin:not([hidden]) [data-campo="saidas0valor"]');assert.deepEqual(await p.evaluate(()=>cenarios[0].saidas),[{id:'1',valor:1e7,poupa:100}]);
+  await p.evaluate(()=>{location.hash='#j/2'});assert.match(await p.locator('.planeamento').innerText(),/Escolhido para suceder a\s*J1/);
+  await p.getByLabel('O que fazer',{exact:true}).selectOption('intransferivel');await p.waitForFunction(()=>notas.get('2')?.plano?.estado==='intransferivel');
+  assert.deepEqual(await p.evaluate(()=>[{estado:1},{estado:'sair'}].map(plano=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[{id:'1',texto:'',plano}]}));return'passou'}catch{return'recusada'}})),['recusada','passou']);
+});
+
+/* ---------- 0.150: alvos ---------- */
+teste('alvos: escrever, corrigir, filtrar, mudar o estado e levar para o Simulador, sem entrar no plantel',async p=>{
+  await gravar(p,[est('1',{Jogador:'Titular','Posição':'PL (C)'}),est('2',{Jogador:'Ja Chegou','Posição':'M (C)'})]);await p.evaluate(()=>{location.hash='#procurar'});
+  const v=p.locator('#vProcurar'),d=p.locator('dialog');await v.getByRole('button',{name:'Alvos'}).click();await v.getByRole('button',{name:'Novo alvo'}).click();
+  await d.getByLabel('Preço que esperas pagar').fill('muito');await d.getByRole('button',{name:'Guardar'}).click();await d.getByText('Falta o nome').waitFor();
+  await d.getByLabel('Nome').fill('Craque');await d.getByRole('button',{name:'Guardar'}).click();await d.getByText('Não percebi o preço').waitFor();
+  await d.getByLabel('Preço que esperas pagar').fill('12,5M');await d.getByLabel('Salário por semana').fill('50.000');await d.getByLabel('Posição').selectOption('PL-C');await d.getByLabel('Idade').fill('19');await d.getByLabel('Lista (opcional)').fill('Verão');await d.getByRole('button',{name:'Guardar'}).click();
+  await p.waitForFunction(()=>alvos.length===1);assert.deepEqual(await p.evaluate(()=>[alvos[0].valor,alvos[0].salario,alvos[0].idade,alvos[0].estado,jogadores.size]),[12.5e6,50000,19,'acompanhar',2]);
+  assert.match(await v.innerText(),/Craque\s*PL · 19 anos · Verão\s*12,5 M€ · 50.000 € por semana[\s\S]*Tens em PL: Titular/);
+  await p.evaluate(()=>guardarAlvo({id:'a2',tipo:'alvo',nome:'Ja Chegou',pos:'M-C',estado:'prioritario'}));assert.match(await v.innerText(),/Há um jogador com este nome no plantel/);
+  await v.getByLabel('Lista').selectOption('Verão');assert.equal(await v.locator('.item-plano').count(),1);
+  await v.getByLabel('Estado de Craque').selectOption('proposta');await p.waitForFunction(()=>alvos.find(x=>x.nome==='Craque').estado==='proposta');
+  await v.getByRole('button',{name:'No Simulador'}).click();await p.waitForFunction(()=>cenarios[0]?.entradas.length===1);assert.deepEqual(await p.evaluate(()=>cenarios[0].entradas),[{nome:'Craque',pos:'PL-C',valor:12.5e6,salario:50000}]);
+  assert.deepEqual(await p.evaluate(()=>[{},{pos:'X'},{valor:'1'}].map(x=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{...alvos[0],...x}]}));return'passou'}catch{return'recusada'}})),['passou','recusada','recusada']);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

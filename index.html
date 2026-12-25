@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YSQ8NFi0oQEkiu1yBQIZbqxGRW/yEB7K/UF1sRvlvZo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h47mmSBku1ftfwVegKkIAuvtDCFfehJV1z/PZSuBo84='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -227,7 +227,7 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 .mudou+.mudou{margin-top:14px}.mudou .entre{align-items:baseline}.mudou .sub{margin:0}.mudou b{white-space:nowrap}.mais-h summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}
 .decisoes li{gap:4px}.decisoes .marca{flex:none;display:grid;place-items:center;width:40px;height:44px;margin:0 0 0 -8px}.decisoes .marca input{width:22px;height:22px;margin:0;accent-color:var(--teal)}.decisoes li strong{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.decisoes .icone{border:0;flex:none}.feita strong{text-decoration:line-through;color:var(--suave)}.decisoes>.sec{margin-top:8px}
 .favorito[aria-pressed=true] svg{fill:#f7c948;stroke:#f7c948}
-#semNada{display:none}body.vazia:is([data-vista=hoje],[data-vista=plantel],[data-vista=comparar],[data-vista=financas],[data-vista=est],[data-vista=onze],[data-vista=procurar],[data-vista=alertas]){#semNada{display:block}:is(#estado,#vHoje,#vPlantel,#vComparar,#vFin,#vEst,#vOnze,#vProcurar,#vAlertas){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
+#semNada{display:none}body.vazia:is([data-vista=hoje],[data-vista=plantel],[data-vista=comparar],[data-vista=financas],[data-vista=est],[data-vista=onze],[data-vista=procurar],[data-vista=plano],[data-vista=alertas]){#semNada{display:block}:is(#estado,#vHoje,#vPlantel,#vComparar,#vFin,#vEst,#vOnze,#vProcurar,#vPlano,#vAlertas){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
 .save:active{border-color:var(--teal)}.save div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .save strong{font-size:17px;font-weight:650}.save::after{content:"›";margin-left:auto;font-size:26px;line-height:1;color:var(--teal)}.save .retrato{width:52px;height:52px;font-size:17px;margin:0}
 .emblema{object-fit:contain!important;background:none!important;border:0!important;border-radius:0!important}
@@ -390,7 +390,8 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .taca-m{--c:#f3bf45;--e:#b67d1d}.taca-m .copa{fill:url(#douro)}.taca-m .pe{fill:var(--e)}.taca-m .base{fill:#57677e}.taca-m .asa{fill:none;stroke:var(--e);stroke-width:4.5;stroke-linecap:round}.taca-m .brilho{fill:none;stroke:#fff6d8;stroke-width:3.5;stroke-linecap:round;opacity:.75}
 .taca-m.perdida .copa,.taca-m.perdida .pe,.taca-m.perdida .base{fill:#ffffff0a;stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}.taca-m.perdida .asa{stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}
 .nicho{text-align:center;padding:14px 0 6px;background:radial-gradient(ellipse 50% 55% at 50% 38%,#ffffff14,transparent)}.nicho .taca-m{display:block;margin:0 auto;width:128px;height:138px}.nicho h2{margin:8px 0 2px;justify-content:center}.nicho small{display:block;text-align:center}.conquista .centro{text-align:center;margin:8px 0}.conquista .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:14px 0}.conquista .lideres-a>div{min-width:0}.conquista .lideres-a b{display:block;font-size:22px;text-align:center}.conquista .lideres-a small{display:block;text-align:center}.conquista .lideres-a strong{display:block;font-size:13px;overflow-wrap:anywhere}
-.antes-plano .depois{text-align:right}.antes-plano .depois small{display:block;text-align:right}.antes-plano b{font-size:16px}.lista-plano .item-plano{display:block;padding:12px 0}.campos-plano{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-top:8px}.campos-plano input{margin-bottom:0}.item-plano .quem{flex:1;min-width:0}.item-plano .quem small{display:block;text-align:left}.item-plano .retrato{width:44px;height:44px;margin:0;flex:none;font-size:14px}.item-plano .entre{align-items:center}.nova-entrada{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.nova-entrada button{grid-column:1/-1}.accoes-plano{flex-wrap:wrap}.accoes-plano button{flex:1 1 40%}
+.antes-plano .depois{text-align:right}.antes-plano .depois small{display:block;text-align:right}.antes-plano b{font-size:16px}.item-plano>small{display:block;text-align:left;margin-bottom:4px}.item-plano>label{display:block;margin-top:8px}.item-plano select{margin-bottom:0}.item-plano .entre>select{width:auto;max-width:42%}.planeamento .botao{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--teal)}.lista-plano .item-plano{display:block;padding:12px 0}.campos-plano{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-top:8px}.campos-plano input{margin-bottom:0}.item-plano .quem{flex:1;min-width:0}.item-plano .quem small{display:block;text-align:left}.item-plano .retrato{width:44px;height:44px;margin:0;flex:none;font-size:14px}.item-plano .entre{align-items:center}.nova-entrada{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.nova-entrada button{grid-column:1/-1}.accoes-plano{flex-wrap:wrap}.accoes-plano button{flex:1 1 40%}
+#vProcurar>.filtros+.filtros{margin:10px 0 0}.form-alvo .campos-plano{margin:0}
 .vitrina{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.vitrina li{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;padding:12px;border:1px solid color-mix(in srgb,var(--ouro) 28%,transparent);border-radius:var(--r-cartao);background:linear-gradient(160deg,color-mix(in srgb,var(--ouro) 13%,var(--claro)),var(--claro) 60%)}
 .vitrina small{text-align:left;font-size:12px}.vitrina strong{font-weight:650;line-height:1.3;overflow-wrap:anywhere}.vitrina b{position:absolute;right:12px;top:14px;color:var(--ouro);font-size:17px}
 .taca svg,.insignia svg,.com-icone svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.taca{color:var(--ouro);margin-bottom:6px}.taca svg{width:30px;height:30px}
@@ -513,6 +514,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <div id="vOnze" hidden></div>
 <div id="vAlertas" hidden></div>
 <div id="vProcurar" hidden></div>
+<div id="vPlano" hidden></div>
 
 <div id="vPlantel">
 <div class="filtros" id="modoPlantel" style="margin:12px 0 0"></div>
@@ -603,7 +605,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.148</small>
+<small class="versao">FM HUB, versão 0.150</small>
 </div>
 
 <script>
@@ -1029,7 +1031,7 @@ function retrato(j,foto,classe=''){
   return el('span',{className:'retrato '+classe,textContent:iniciais||'?',ariaHidden:'true'});
 }
 
-let jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',escolhidos=[];
+let jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],alvos=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',escolhidos=[];
 
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();
@@ -1050,6 +1052,7 @@ async function mostrar(){
     tacticas=[...minhas,...noSave.filter(x=>!minhas.some(y=>simples(y.nome)===simples(x.nome))).map(x=>temPrincipal?{...x,principal:false}:x)]}
   tacticas.sort((a,b)=>!!b.principal-!!a.principal||a.nome.localeCompare(b.nome,'pt'));
   decisoes=ht.filter(x=>!x.apagado&&x.tipo==='decisao').sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9')||a.criada.localeCompare(b.criada));
+  alvos=ht.filter(x=>!x.apagado&&x.tipo==='alvo').sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   cenarios=ht.filter(x=>!x.apagado&&x.tipo==='cenario').sort((a,b)=>a.nome.localeCompare(b.nome,'pt',{numeric:true}));
   pesquisas=ht.filter(x=>!x.apagado&&x.tipo==='pesquisa').sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   defs=ht.find(x=>x.tipo==='definicoes')||{};
@@ -1313,7 +1316,7 @@ function cabecalho(j,pr,foto,eq,msg){
     linhaDatas(j),msg);
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
-const nomesVista={hoje:'Hoje',plantel:'Plantel',onze:'Onze',alertas:'Alertas',procurar:'Procurar',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
+const nomesVista={hoje:'Hoje',plantel:'Plantel',onze:'Onze',plano:'Plano',alertas:'Alertas',procurar:'Procurar',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
 function barraPerfil(j,foto,escolher,remover,comparar){
   const de=history.state?.de||{vista:'plantel',passos:0},voltar=el('a',{className:'voltar',href:'#plantel',textContent:nomesVista[de.vista]||'Plantel'});
   voltar.ariaLabel='Voltar: '+voltar.textContent;
@@ -1484,7 +1487,7 @@ function perfil(j){
   };
   const semNada=(titulo,texto)=>el('section',{className:'sem-dados'},el('h2',{textContent:titulo}),vazio(texto));
   const seps=separadores(id,[
-    ['Visão geral',...[atalhoCartao(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),resumoPessoal(j,pr),
+    ['Visão geral',...[atalhoCartao(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),planeamento(j),resumoPessoal(j,pr),
       el('section',{},el('h2',{},el('label',{htmlFor:'nota',textContent:'Notas'})),nota,estadoNota)].filter(Boolean)],
     ['Atributos',atributos],
     ['Desempenho',...(l=>l.length?l:[semNada('Desempenho','Sem estatísticas nesta época. Vêm na exportação do FM com as colunas de jogos e minutos, ou num print do perfil.')])([estatisticasPerfil(j),estatisticas(pr),seccaoIndice(j)].filter(Boolean))],
@@ -1821,6 +1824,108 @@ function massaSalarial(){
   }).filter(x=>x.n);
 }
 
+/* ---------- Plano do plantel: o que fazer com cada um e quem se segue ---------- */
+const estadosPlano=[['intransferivel','Intransferível','Intransferíveis'],['renovar','Renovar','Para renovar'],['promover','Promover','Para promover'],['emprestar','Emprestar','Para emprestar'],['sair','Pode sair','Podem sair']];
+const planoDe=id=>notas.get(id)?.plano||{},guardarPlano=async(id,m)=>{await gravar([],[],[{texto:'',...notas.get(id),id,plano:{...planoDe(id),...m},quando:Date.now()}]);await mostrar()};
+const anoEpoca=()=>+epocaDe(ultimaData).slice(0,4),idadeEm=(j,n)=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)+n;
+// com contrato no princípio da época daqui a n; sem data de contrato não se sabe
+const ligadoEm=(j,n)=>{const f=valorOrd(expiraDe(j));return!n||(f?f>(anoEpoca()+n)*1e4+701:null)};
+// quem faz bem a posição e é mais novo, do melhor para o pior
+function sucessoresDe(j,pos,fora=new Set()){
+  return plantelAtual().filter(x=>x!==j&&!fora.has(x.id)&&planoDe(x.id).estado!=='sair'&&nEst(x.campos.Idade)<nEst(j.campos.Idade)).map(x=>avaliar(x,pos)).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b,true)-pesoDe(a,true));
+}
+function campoSucessor(j,pos){
+  const p=planoDe(j.id),l=sucessoresDe(j,pos).slice(0,12),nomeS=x=>`${curtoNome(x)}${x.campos.Idade?`, ${x.campos.Idade} anos`:''} · ${equipaDe(x).g}`,actual=jogadores.get(p.sucessor),resto=plantelAtual().filter(x=>x!==j&&!l.some(a=>a.j===x)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt'));
+  const op=x=>new Option(nomeS(x),x.id,x.id===p.sucessor,x.id===p.sucessor),s=el('select',{ariaLabel:'Sucessor de '+curtoNome(j)},new Option('Por escolher',''),l.length?el('optgroup',{label:'Fazem a posição e são mais novos'},...l.map(a=>op(a.j))):'',el('optgroup',{label:'Todos'},...(actual&&!l.some(a=>a.j===actual)&&!resto.includes(actual)?[actual]:[]).concat(resto).map(op)));
+  s.onchange=()=>guardarPlano(j.id,{sucessor:s.value});return s;
+}
+function planeamento(j){
+  if(!plantelAtual().includes(j))return null;
+  const p=planoDe(j.id),k=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],e=el('select',{ariaLabel:'O que fazer'},new Option('Por decidir',''),...estadosPlano.map(([v,t])=>new Option(t,v,v===p.estado,v===p.estado))),de=plantelAtual().filter(x=>planoDe(x.id).sucessor===j.id);
+  e.onchange=()=>guardarPlano(j.id,{estado:e.value});
+  return el('section',{className:'planeamento'},el('h2',{textContent:'Planeamento'}),el('div',{className:'campos-plano'},el('label',{},'O que fazer',e),el('label',{},'Sucessor',campoSucessor(j,{pos:k}))),
+    de.length>0&&el('p',{className:'pe-grupo'},'Escolhido para suceder a ',...de.flatMap((x,i)=>[i?', ':'',ligacao(x)]).filter(Boolean),'.'),el('a',{className:'botao sec',href:'#plano',textContent:'Ver o plano do plantel'}));
+}
+let horizonte=0;
+function paginaPlano(){
+  const v=$('vPlano'),l=plantelAtual();if(!l.length)return v.replaceChildren(ecraPlantel('plano'),el('section',{},vazio('Importa primeiro o plantel, em Dados.')));
+  const t=tacticas[0],n=horizonte,ep=a=>epocaDoAno(anoEpoca()+a),nome=x=>el('span',{className:'quem'},ligacao(x));
+  // mapa de sucessão
+  const mapa=el('section',{},el('h2',{textContent:'Sucessão'}));
+  if(!t)mapa.append(vazio('Cria uma táctica no Onze para ver aqui quem se segue em cada posição.'));
+  else{
+    const tit=onzeDe(t).titular,usados=new Set(tit.filter(Boolean).map(a=>a.j.id));for(const a of tit)if(a&&planoDe(a.j.id).sucessor)usados.add(planoDe(a.j.id).sucessor);
+    const linhas=t.onze.map((lugar,i)=>{
+      const a=tit[i];if(!a)return{lugar};const esc=jogadores.get(planoDe(a.j.id).sucessor),certo=esc&&l.includes(esc)?esc:null,sug=!certo&&sucessoresDe(a.j,lugar,usados)[0]?.j;if(sug)usados.add(sug.id);
+      const fica=x=>x&&!(n&&planoDe(x.id).estado==='sair')&&ligadoEm(x,n)!==false,quem=fica(a.j)?a.j:fica(certo)?certo:fica(sug)?sug:null;
+      return{lugar,j:a.j,certo,sug,quem};
+    });
+    const sem=linhas.filter(x=>!x.quem).length,porEscolher=linhas.filter(x=>x.j&&!x.certo).length;
+    mapa.append(Object.assign(botoes([0,1,2,3,5].map(a=>[a,a?ep(a):'Agora']),n,a=>{horizonte=a;paginaPlano()},'Época'),{className:'filtros fila'}),
+      el('p',{className:sem?'aviso-data':'pe-grupo',textContent:n?sem?`Em ${ep(n)}, ${sem===1?'há 1 posição':`há ${sem} posições`} sem titular nem sucessor.`:`Em ${ep(n)}, todas as posições têm titular ou sucessor.`:porEscolher?`${porEscolher} de 11 ainda sem sucessor escolhido por ti.`:'Todos os titulares têm sucessor escolhido.'}),
+      el('ul',{className:'lista-plano'},...linhas.map(({lugar,j,certo,sug,quem})=>{
+        if(!j)return el('li',{className:'item-plano'},el('strong',{textContent:chaves[lugar.pos][0]}),el('small',{className:'mau',textContent:'Sem titular na táctica'}));
+        const f=expiraDe(j),notasL=x=>[idadeEm(x,n)&&(n?`terá ${idadeEm(x,n)} anos`:`${idadeEm(x,n)} anos`),expiraDe(x)?'contrato até '+dataCurta(expiraDe(x)):'contrato por saber',estadosPlano.find(e=>e[0]===planoDe(x.id).estado)?.[1]].filter(Boolean).join(' · ');
+        const segue=certo||sug,mostra=n?quem:j;
+        return el('li',{className:'item-plano'},el('small',{textContent:nomePapel(lugar)+' · '+chaves[lugar.pos][0]}),
+          mostra?el('div',{className:'entre'},retrato(mostra,fotos.get(mostra.id)),el('span',{className:'quem'},ligacao(mostra),el('small',{textContent:notasL(mostra)+(n&&mostra!==j?` · sucede a ${curtoNome(j)}${certo?'':' (sugestão)'}`:'')}))):el('p',{className:'mau',textContent:`Ninguém em ${ep(n)}: ${curtoNome(j)} ${planoDe(j.id).estado==='sair'?'pode sair':'fica sem contrato'}${segue?` e ${curtoNome(segue)} também não chega lá`:' e não há sucessor'}.`}),
+          !n&&el('label',{},certo?'Sucessor':sug?`Sucessor (sugestão: ${curtoNome(sug)})`:'Sucessor',campoSucessor(j,lugar)));
+      })),vazio(`Titulares da táctica ${t.nome}. Conta quem tem contrato no princípio da época e não está marcado como "Pode sair". As sugestões são os mais novos que fazem bem a posição.`));
+  }
+  // contratos por tratar: até ao fim da próxima época
+  const limiteC=(anoEpoca()+2)*1e4+701,acabam=l.filter(j=>{const f=valorOrd(expiraDe(j));return f&&f<limiteC&&equipaDe(j).g!=='VIZ (B)'&&!planoDe(j.id).estado}).sort((a,b)=>valorOrd(expiraDe(a))-valorOrd(expiraDe(b))||(valorNum(b.campos['Valor Estimado'])||0)-(valorNum(a.campos['Valor Estimado'])||0));
+  const decidir=j=>{const e=el('select',{ariaLabel:'O que fazer com '+curtoNome(j)},new Option('Por decidir',''),...estadosPlano.map(([v,t])=>new Option(t,v)));e.onchange=()=>guardarPlano(j.id,{estado:e.value});return e};
+  const contratos=el('section',{},el('h2',{textContent:`Contratos por decidir (${acabam.length})`}),acabam.length?el('ul',{className:'lista-plano'},...acabam.map(j=>el('li',{className:'item-plano'},el('div',{className:'entre'},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[`até ${dataCurta(expiraDe(j))}`,j.campos.Idade&&j.campos.Idade+' anos',valorCurto(j.campos['Valor Estimado'])].filter(Boolean).join(' · ')})),decidir(j))))):vazio(`Todos os contratos que acabam até ao fim de ${ep(1)} já têm decisão.`),vazio(`Acabam até ao fim de ${ep(1)}. Escolhe o que fazer e saem desta lista.`));
+  // listas
+  const levar=(estado,l)=>el('button',{type:'button',className:'sec',textContent:'Experimentar no Simulador',onclick:async()=>{
+    let k=1;while(cenarios.some(x=>simples(x.nome)===`plano ${k}`))k++;const c={id:'cenario-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'cenario',nome:'Plano '+k,volta:100,entradas:[],saidas:estado==='sair'?l.map(j=>({id:j.id,valor:valorNum(j.campos['Valor Estimado']),poupa:equipaDe(j).g==='Loans'?null:100})):[],renovacoes:estado==='renovar'?l.map(j=>({id:j.id,salario:null})):[],quando:Date.now()};
+    await gravar([],[],[],[c]);planoAberto=c.id;Object.assign(abaFin,{id:'fin',nome:'Simulador'});location.hash='#financas';await mostrar()}});
+  const listas=estadosPlano.map(([k,,t])=>{const g=l.filter(j=>planoDe(j.id).estado===k).sort((a,b)=>(valorNum(b.campos['Valor Estimado'])||0)-(valorNum(a.campos['Valor Estimado'])||0));
+    return g.length>0&&el('section',{},el('h2',{textContent:`${t} (${g.length})`}),el('ul',{className:'mov'},...g.map(j=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos',expiraDe(j)&&'até '+dataCurta(expiraDe(j))].filter(Boolean).join(' · ')})),j.campos['Valor Estimado']&&el('b',{textContent:valorCurto(j.campos['Valor Estimado'])})))),['sair','renovar'].includes(k)&&levar(k,g))}).filter(Boolean);
+  v.replaceChildren(ecraPlantel('plano'),mapa,contratos,...listas,...listas.length?[]:[el('section',{},el('h2',{textContent:'As tuas decisões'}),vazio('Marca aqui, ou no perfil de cada jogador, quem é intransferível, quem renova, quem sobe, quem é emprestado e quem pode sair.'))]);
+}
+/* ---------- Alvos: quem se quer contratar, escrito à mão e à parte do plantel ---------- */
+const estadosAlvo=[['prioritario','Prioritário'],['acompanhar','A acompanhar'],['alternativa','Alternativa'],['proposta','Proposta planeada'],['contratado','Contratado'],['desisti','Desisti']];
+let procurarOnde='plantel',alvosPos='',alvosLista='';
+const guardarAlvo=async x=>{await gravar([],[],[],[{...x,quando:Date.now()}]);await mostrar()};
+async function editarAlvo(x){
+  const campo=(t,k,m={})=>{const e=el('input',{value:m.type==='number'?x?.[k]??'':m.dinheiro?mostrarDinheiro(x?.[k]):x?.[k]||'',maxLength:60,...m.type?{type:m.type,min:14,max:50,inputMode:'numeric'}:{},placeholder:m.p||''});return[el('label',{},t,e),e]};
+  const[l1,nome]=campo('Nome','nome'),[l2,idade]=campo('Idade','idade',{type:'number'}),[l3,clube]=campo('Clube','clube'),[l4,valor]=campo('Preço que esperas pagar','valor',{dinheiro:1,p:'Ex.: 12,5M'}),[l5,salario]=campo('Salário por semana','salario',{dinheiro:1,p:'Ex.: 50.000'}),[l6,lista]=campo('Lista (opcional)','lista',{p:'Ex.: Jovens, Verão'});
+  const pos=el('select',{},...Object.keys(lugares).map(k=>new Option(chaves[k][0],k,k===(x?.pos||alvosPos),k===(x?.pos||alvosPos)))),estado=el('select',{},...estadosAlvo.map(([k,t])=>new Option(t,k,k===(x?.estado||'acompanhar'),k===(x?.estado||'acompanhar')))),nota=el('textarea',{value:x?.nota||'',maxLength:500});
+  lista.setAttribute('list','listasAlvo');const falta=el('p',{className:'mau',role:'alert'}),caixa=el('div',{className:'form-alvo'},l1,el('div',{className:'campos-plano'},el('label',{},'Posição',pos),l2),l3,el('div',{className:'campos-plano'},l4,l5),el('div',{className:'campos-plano'},el('label',{},'Estado',estado),l6),el('label',{},'Notas',nota),el('datalist',{id:'listasAlvo'},...[...new Set(alvos.map(a=>a.lista).filter(Boolean))].map(t=>new Option(t))),falta);
+  // o que se escreveu não se perde se faltar alguma coisa
+  while(await perguntar(x?'Editar alvo':'Novo alvo','Guardar',caixa)){
+    const v=lerDinheiro(valor.value),sal=lerDinheiro(salario.value),i=idade.value?Number(idade.value):null;
+    const erro=!nome.value.trim()?'Falta o nome.':valor.value.trim()&&v===null?'Não percebi o preço. Escreve, por exemplo, 12,5M.':salario.value.trim()&&sal===null?'Não percebi o salário. Escreve, por exemplo, 50.000.':i!==null&&!(i>=14&&i<=50)?'A idade tem de estar entre 14 e 50.':'';
+    if(erro){falta.textContent=erro;continue}
+    return guardarAlvo({...x,id:x?.id||'alvo-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'alvo',nome:nome.value.trim(),pos:pos.value,idade:i,clube:clube.value.trim(),valor:v,salario:sal,estado:estado.value,lista:lista.value.trim(),nota:nota.value.trim(),criado:x?.criado||ultimaData||''});
+  }
+}
+async function alvoNoSimulador(x){
+  let c=cenarios.find(y=>y.id===planoAberto)||cenarios[0];
+  if(!c){c={id:'cenario-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'cenario',nome:'Plano 1',volta:100,saidas:[],entradas:[],renovacoes:[]}}
+  if(!c.entradas.some(y=>simples(y.nome)===simples(x.nome)))await gravar([],[],[],[{...c,entradas:[...c.entradas,{nome:x.nome,pos:x.pos,valor:x.valor??null,salario:x.salario??null}],quando:Date.now()}]);
+  planoAberto=c.id;Object.assign(abaFin,{id:'fin',nome:'Simulador'});location.hash='#financas';await mostrar();
+}
+function paginaAlvos(){
+  const novo=el('button',{type:'button',textContent:'Novo alvo',onclick:()=>editarAlvo()});
+  if(!alvos.length)return[el('section',{},el('h2',{textContent:'Alvos'}),vazio('Escreve aqui quem queres contratar, com o preço e o salário que esperas. Fica à parte do plantel, e dá para comparar com quem tens e levar para o Simulador.'),novo)];
+  const listas=[...new Set(alvos.map(x=>x.lista).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')),posicoes=Object.keys(lugares).filter(k=>alvos.some(x=>x.pos===k));
+  if(!listas.includes(alvosLista))alvosLista='';if(!posicoes.includes(alvosPos))alvosPos='';
+  const l=alvos.filter(x=>(!alvosPos||x.pos===alvosPos)&&(!alvosLista||x.lista===alvosLista)),filtro=(rotulo,itens,v,f)=>{const s=el('select',{},...itens.map(([k,t])=>new Option(t,k,k===v,k===v)));s.onchange=()=>{f(s.value);paginaProcurar()};return el('label',{},rotulo,s)};
+  const gente=plantelAtual();
+  const cartao=x=>{
+    const meus=gente.filter(j=>equipaDe(j).g==='Equipa A').map(j=>avaliar(j,{pos:x.pos})).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a)).slice(0,3),ja=x.estado!=='contratado'&&gente.find(j=>simples(separarNome(nomeDe(j)).nome)===simples(x.nome));
+    const estado=el('select',{ariaLabel:'Estado de '+x.nome},...estadosAlvo.map(([k,t])=>new Option(t,k,k===x.estado,k===x.estado)));estado.onchange=()=>guardarAlvo({...x,estado:estado.value});
+    const b=(t,ic,f)=>el('button',{type:'button',className:'icone',title:t,ariaLabel:`${t} ${x.nome}`,onclick:f},icone(ic));
+    return el('li',{className:'item-plano'},el('div',{className:'entre'},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[chaves[x.pos][0],x.idade&&x.idade+' anos',x.clube,x.lista].filter(Boolean).join(' · ')}),el('small',{textContent:[x.valor!=null&&milhoes(x.valor),x.salario!=null&&inteiro(x.salario)+' por semana'].filter(Boolean).join(' · ')||'Preço e salário por saber'})),b('Editar','lapis',()=>editarAlvo(x)),b('Apagar','lixo',async()=>{if(await perguntar(`Apagar o alvo ${x.nome}?`,'Apagar'))guardarAlvo({id:x.id,tipo:'alvo',nome:x.nome,apagado:true})})),
+      x.nota&&el('p',{className:'pe-grupo',textContent:x.nota}),ja&&el('p',{className:'aviso-data'},'Há um jogador com este nome no plantel: ',ligacao(ja),'. Se é ele, muda o estado para Contratado.'),
+      el('small',{},meus.length?'Tens em '+chaves[x.pos][0]+': ':'Não tens ninguém na Equipa A que faça bem esta posição.',...meus.flatMap((a,i)=>[i?', ':'',ligacao(a.j),[a.j.campos.Idade&&` ${a.j.campos.Idade} anos`,a.valor&&' '+valorCurto(a.j.campos['Valor Estimado'])].filter(Boolean).join(',')]).filter(Boolean)),
+      el('div',{className:'campos-plano'},estado,el('button',{type:'button',className:'sec',textContent:'No Simulador',onclick:()=>alvoNoSimulador(x)})));
+  };
+  return[el('section',{},el('h2',{textContent:`Alvos (${alvos.length})`}),novo,(posicoes.length>1||listas.length>0)&&el('div',{className:'campos-plano'},posicoes.length>1&&filtro('Posição',[['','Todas'],...posicoes.map(k=>[k,chaves[k][0]])],alvosPos,v=>{alvosPos=v}),listas.length>0&&filtro('Lista',[['','Todas'],...listas.map(k=>[k,k])],alvosLista,v=>{alvosLista=v}))),
+    ...estadosAlvo.map(([k,t])=>{const g=l.filter(x=>(x.estado||'acompanhar')===k);return g.length>0&&el('section',{},el('h2',{textContent:`${t} (${g.length})`}),el('ul',{className:'lista-plano'},...g.map(cartao)))}).filter(Boolean),!l.length&&el('section',{},vazio('Nenhum alvo com estes filtros.'))].filter(Boolean);
+}
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
 let planoAberto='';
 const lerDinheiro=t=>{const n=t.trim()?valorNum(t.trim().replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
@@ -1852,7 +1957,7 @@ function simulador(){
   // os campos são refeitos ao gravar: o que estava a ser usado volta a ficar activo
   const guardar=async x=>{try{await gravar([],[],[],[{...x,quando:Date.now()}]);const k=document.activeElement?.dataset?.campo;planoAberto=x.apagado?'':x.id;await mostrar();if(k)document.querySelector(`[data-campo="${CSS.escape(k)}"]`)?.focus({preventScroll:true})}catch{erro.textContent='Não consegui guardar o plano.'}};
   const novo=()=>{let n=1;while(cenarios.some(x=>simples(x.nome)===`plano ${n}`))n++;return{id:'cenario-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'cenario',nome:'Plano '+n,volta:100,saidas:[],entradas:[],renovacoes:[]}};
-  const intro=vazio('Experimenta vendas, compras e renovações. São só hipóteses tuas: não mexem nos dados do clube.');
+  const intro=vazio('Experimenta vendas, compras e renovações. São só hipóteses tuas: não mexem nos dados do clube. Cada mudança guarda-se sozinha, neste aparelho.');
   if(!gente.length)return[el('section',{},el('h2',{textContent:'Simulador'}),vazio('Importa primeiro o plantel, em Dados.'))];
   if(!c)return[el('section',{},el('h2',{textContent:'Simulador'}),intro,el('button',{type:'button',textContent:'Criar um plano',onclick:()=>guardar(novo())}),erro)];
   planoAberto=c.id;
@@ -3309,7 +3414,7 @@ function fichaSalarial(){
 }
 
 /* ---------- Onze e profundidade ---------- */
-const ecraPlantel=v=>Object.assign(botoes([['hoje','Hoje'],['plantel','Jogadores'],['onze','Onze'],['procurar','Procurar']],v,x=>{location.hash='#'+x},'Vista do plantel'),{className:'filtros camadas',style:'margin:12px 0 0'});
+const ecraPlantel=v=>Object.assign(botoes([['hoje','Hoje'],['plantel','Jogadores'],['onze','Onze'],['plano','Plano'],['procurar','Procurar']],v,x=>{location.hash='#'+x},'Vista do plantel'),{className:'filtros camadas',style:'margin:12px 0 0'});
 $('modoPlantel').replaceWith(ecraPlantel('plantel'));
 const idadeJovem=21,oz={tactica:'',camada:'titular'};
 const camadas=[['titular','Titulares'],['suplente','Suplentes'],['jovem','Jovens'],['sugestao','Sugestão']];
@@ -3833,6 +3938,8 @@ function procurar(q){
   return{l,semDado,ks};
 }
 function paginaProcurar(nota=''){
+  const onde=botoes([['plantel','No plantel'],['alvos','Alvos'+(alvos.length?` (${alvos.length})`:'')]],procurarOnde,x=>{procurarOnde=x;paginaProcurar()},'Onde procurar');
+  if(procurarOnde==='alvos')return $('vProcurar').replaceChildren(ecraPlantel('procurar'),onde,...paginaAlvos());
   const v=$('vProcurar'),res=el('section'),caixa=el('div'),erro=el('p',{className:'mau',role:'status'});
   const opc=(pares,actual)=>pares.map(([k,t])=>new Option(t,k,k===actual,k===actual));
   const num=n=>dec1(Number.isInteger(n)?n:+n.toFixed(2));
@@ -3872,7 +3979,7 @@ function paginaProcurar(nota=''){
     tirar.onclick=async()=>{if(await perguntar(`Apagar a pesquisa "${x.nome}"?`,'Apagar'))try{await gravar([],[],[],[{...x,apagado:true,quando:Date.now()}]);await mostrar()}catch{erro.textContent='Não consegui apagar.'}};
     return el('li',{},abrir,tirar);
   });
-  v.replaceChildren(...[ecraPlantel('procurar'),guardadas.length&&el('section',{},el('h2',{textContent:'Pesquisas guardadas'}),el('ul',{},...guardadas)),
+  v.replaceChildren(...[ecraPlantel('procurar'),onde,guardadas.length&&el('section',{},el('h2',{textContent:'Pesquisas guardadas'}),el('ul',{},...guardadas)),
     el('section',{},el('h2',{textContent:'Procurar no plantel'}),el('label',{},'Posição',pos),eq,caixa,
       el('div',{className:'accoes',style:'flex-wrap:wrap'},mais,guardar,limpar),nota&&el('small',{className:'aviso-data',textContent:nota}),erro),res].filter(Boolean));
   linhas();pintar();
@@ -3998,7 +4105,7 @@ let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
   const h=location.hash,m=h.match(/^#j\/(.+)$/),j=m&&jogadores.get(decodeURIComponent(m[1]));
-  const vista=noInicio()?'inicio':j?'perfil':h==='#dados'?'dados':h==='#comparar'?'comparar':h==='#clube'?'clube':h==='#financas'?'financas':h==='#estatisticas'?'est':['#hoje','#onze','#alertas','#procurar'].includes(h)?h.slice(1):'plantel';
+  const vista=noInicio()?'inicio':j?'perfil':h==='#dados'?'dados':h==='#comparar'?'comparar':h==='#clube'?'clube':h==='#financas'?'financas':h==='#estatisticas'?'est':['#hoje','#onze','#plano','#alertas','#procurar'].includes(h)?h.slice(1):'plantel';
   if(atual==='plantel'&&vista!=='plantel')rolagem=scrollY;
   if(vista==='perfil'){
     const de=history.state?.de||(!navegou||atual==='inicio'?{vista:'plantel',passos:0}:atual==='perfil'?{vista:dePerfil.vista,passos:dePerfil.passos&&dePerfil.passos+1}:{vista:atual,passos:1});
@@ -4012,6 +4119,7 @@ function navegar(){
   $('vOnze').hidden=vista!=='onze';
   $('vAlertas').hidden=vista!=='alertas';
   $('vProcurar').hidden=vista!=='procurar';
+  $('vPlano').hidden=vista!=='plano';
   document.querySelector('dialog.escolha')?.close();if(vista!==atual||j&&j.id!==idPerfil)document.querySelector('dialog.mostra')?.close();
   $('vDados').hidden=vista!=='dados';
   $('vComparar').hidden=vista!=='comparar';
@@ -4021,7 +4129,7 @@ function navegar(){
   $('navFin').toggleAttribute('aria-current',vista==='financas');
   $('vEst').hidden=vista!=='est';
   $('navEst').toggleAttribute('aria-current',vista==='est');
-  $('navPlantel').toggleAttribute('aria-current',['hoje','plantel','perfil','onze','procurar'].includes(vista));
+  $('navPlantel').toggleAttribute('aria-current',['hoje','plantel','perfil','onze','plano','procurar'].includes(vista));
   $('navAlertas').toggleAttribute('aria-current',vista==='alertas');
   $('navComparar').toggleAttribute('aria-current',vista==='comparar');
   $('navDados').toggleAttribute('aria-current',vista==='dados');
@@ -4031,6 +4139,7 @@ function navegar(){
   if(vista==='onze')paginaOnze();
   if(vista==='alertas')paginaAlertas();
   if(vista==='procurar')paginaProcurar();
+  if(vista==='plano')paginaPlano();
   if(vista==='comparar')comparacao();
   if(vista==='clube')clube();
   if(vista==='financas')financas();
@@ -4043,7 +4152,7 @@ addEventListener('hashchange',navegar);
 
 /* ---------- Deslizar para o lado: o separador seguinte ou o anterior ---------- */
 const entrar=(e,passo)=>{e.classList.remove('entra-d','entra-e');void e.offsetWidth;e.classList.add(passo>0?'entra-d':'entra-e')};
-const ecrasPlantel=['hoje','plantel','onze','procurar'];
+const ecrasPlantel=['hoje','plantel','onze','plano','procurar'];
 function deslizar(passo){
   const i=ecrasPlantel.indexOf(atual);
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);
@@ -4226,6 +4335,7 @@ function lerCopia(texto,escolhas={}){
     &&(n.grupos==null||Array.isArray(n.grupos)&&n.grupos.every(x=>objeto(x)&&[x.de,x.em,x.g].every(v=>typeof v==='string')))
     &&(n.estadias==null||Array.isArray(n.estadias)&&n.estadias.every(x=>objeto(x)&&/^\d{4}-\d\d-\d\d$/.test(x.de)&&typeof x.ate==='string'&&/^(\d{4}-\d\d-\d\d)?$/.test(x.ate)))
     &&(n.favorito==null||typeof n.favorito==='boolean')
+    &&(n.plano==null||objeto(n.plano)&&[n.plano.estado,n.plano.sucessor].every(v=>v==null||typeof v==='string'))
     &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'));
   const dia=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),texto_=v=>typeof v==='string';
   const premiosOk=l=>l==null||Array.isArray(l)&&l.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&texto_(x[1])&&[1,2,3].includes(x[2]));
@@ -4236,6 +4346,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
       &&(x.carreira==null||objeto(x.carreira)&&Array.isArray(x.carreira.ids)&&x.carreira.ids.every(texto_)&&(x.carreira.nome==null||texto_(x.carreira.nome))):
     x.tipo==='antigo'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&(x.nascimento==null||dia(x.nascimento))&&premiosOk(x.premios)&&[x.nac,x.clube].every(v=>v==null||texto_(v))&&Array.isArray(x.oficiais)&&x.oficiais.every(y=>linhaOk(y)&&texto_(y.ano)&&texto_(y.equipa)):
+    x.tipo==='alvo'?texto_(x.nome)&&(x.apagado||Object.hasOwn(lugares,x.pos)&&[x.estado,x.clube,x.lista,x.nota].every(v=>v==null||texto_(v))&&[x.idade,x.valor,x.salario].every(v=>v==null||Number.isFinite(v)&&v>=0)):
     x.tipo==='cenario'?texto_(x.nome)&&(x.apagado||(x.volta==null||Number.isFinite(x.volta)&&x.volta>=0&&x.volta<=100)&&[x.saidas,x.entradas,x.renovacoes].every(Array.isArray)&&[...x.saidas,...x.entradas,...x.renovacoes].every(y=>objeto(y)&&[y.valor,y.salario,y.poupa].every(v=>v==null||Number.isFinite(v)&&v>=0))
       &&[...x.saidas,...x.renovacoes].every(y=>texto_(y.id))&&x.entradas.every(y=>texto_(y.nome)&&Object.hasOwn(lugares,y.pos))):
     x.tipo==='pesquisa'?texto_(x.nome)&&(x.equipas==null||Array.isArray(x.equipas)&&x.equipas.every(texto_))&&(x.apagado||Array.isArray(x.criterios)&&x.criterios.every(k=>objeto(k)&&texto_(k.c)&&['min','max'].includes(k.op)&&Number.isFinite(k.v))):
@@ -4273,7 +4384,7 @@ function resumoCopia(nome,c){
   return[nome,'',ids.size&&`${n(ids.size,'jogador','jogadores')} (${novos} ainda não estão aqui)`,
     datas.length&&`${n(datas.length,'data','datas')}: ${dataPt(datas[0])}${datas.length>1?' a '+dataPt(datas.at(-1)):''}`,
     n(c.fotos.length,'fotografia','fotografias'),c.fotosFora&&`Fotografias num formato que a app não aceita, ficam de fora: ${c.fotosFora}`,n((c.notas||[]).length,'nota','notas'),n(h.length,'registo do clube','registos do clube'),
-    n(de('antigo'),'antigo jogador','antigos jogadores'),n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('cenario'),'plano do simulador','planos do simulador'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
+    n(de('antigo'),'antigo jogador','antigos jogadores'),n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('alvo'),'alvo','alvos'),n(de('cenario'),'plano do simulador','planos do simulador'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
     c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,'',nadaGuardado()&&outrasCarreiras().length?'Fica numa carreira à parte. As outras não mudam.':'Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
 }
 // Antes de repor: o que na cópia contraria o que está aqui, e as importações que já saíram
