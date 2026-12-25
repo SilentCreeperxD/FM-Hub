@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QR/dKApYTZLN9Y0VSvbvRfe0ZpWGDtcK9tmsa1wtuN0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L64yq+D8uVVUliAUi78YBgX2CmpSmZjkSfYzcDnVkjc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -175,6 +175,7 @@ p.ok,p.mau,#estado.mau{white-space:normal}
 .relvado{position:relative;height:600px;border-radius:12px;border:1px solid var(--linha);background:linear-gradient(#ffffff14,#ffffff14) 0 50%/100% 1px no-repeat,radial-gradient(circle at 50% 50%,transparent 54px,#ffffff14 55px 56px,transparent 57px),repeating-linear-gradient(180deg,#1b3a3a 0 60px,#193535 60px 120px)}
 .peca{position:absolute;transform:translate(-50%,-50%);width:88px;min-height:0;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;line-height:1.25;color:var(--texto)}
 .peca .retrato{width:44px;height:44px;font-size:14px;border:3px solid var(--n,#64748b);margin:0}
+#corpoClube .relvado{margin-bottom:10px}
 .peca.desconhecido .retrato{border-style:dashed}
 .peca b,.peca small{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;background:#0f1826d9;padding:0 5px}
 .peca b{border-radius:6px 6px 0 0;margin-top:2px}.peca small{border-radius:0 0 6px 6px;font-size:10.5px;color:var(--suave)}
@@ -590,7 +591,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.140</small>
+<small class="versao">FM HUB, versão 0.141</small>
 </div>
 
 <script>
@@ -2303,6 +2304,20 @@ function hallOfFame(){
     el('div',{className:'fama'},...l.slice(0,10).map(({j,q})=>el('button',{type:'button',ariaLabel:`Cartão de ${nomeDe(j)}: ${resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},cartaoColecao(j,q)))),
     vazio(`Quem chegou aos ${molduras.at(-2)[2]} jogos pelo clube, por ordem.`));
 }
+// Onze com mais jogos pelo clube na táctica principal: cada um numa posição que sabe fazer bem, e o total de jogos o maior possível
+const onzeBase=['GR-C','D-E','D-C','D-C','D-D','MD-C','MD-C','MO-E','MO-C','MO-D','PL-C'];
+function onzeHistorico(){
+  const t=tacticas.find(x=>x.principal)||tacticas[0]||{nome:'4-2-3-1',onze:onzeBase.map(pos=>({pos}))},q=new Map([...jogadores.values()].map(j=>[j,conquistas(j)]).filter(([,q])=>q.jogos>0));
+  const l=distribuir(t.onze,[...q.keys()],false,(j,v)=>{const a=avaliar(j,{pos:v.pos});return a?.grau===2&&a},a=>q.get(a.j).jogos);
+  return l.every(Boolean)?{t,l:l.map(a=>({j:a.j,q:q.get(a.j)}))}:null;
+}
+function seccaoOnzeHistorico(){
+  const o=onzeHistorico();if(!o)return null;
+  return el('section',{},el('h2',{textContent:'Onze histórico'}),el('div',{className:'relvado'},...o.l.map(({j,q},i)=>{const[x,y]=sitio(o.t,i);
+    return el('button',{type:'button',className:'peca'+(q.nivel?' aro-'+q.nivel[0]:''),style:`left:${x}%;top:${y}%;--n:var(--m,#64748b)`,ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
+      retrato(j,fotos.get(j.id)),el('b',{textContent:curtoNome(j)}),el('small',{textContent:q.jogos===1?'1 jogo':q.jogos+' jogos'}))})),
+    vazio(`Quem tem mais jogos pelo clube em cada posição que sabe fazer${tacticas.length?`, na táctica ${o.t.nome}`:''}. Só entra quem está nos teus dados.`));
+}
 // Melhores de cada época, a partir da carreira de cada jogador. Quem saiu do clube antes da primeira importação não está nos dados
 function epocasDoClube(){
   const epocas=new Map();for(const j of jogadores.values()){const q=conquistas(j);for(const x of q.casa)if(anoDe(x.ano)&&x.jogos>0)(epocas.get(anoDe(x.ano))||epocas.set(anoDe(x.ano),[]).get(anoDe(x.ano))).push({j,x,q})}
@@ -2396,7 +2411,7 @@ function clube(){
     fora.length>0&&el('section',{},el('h2',{textContent:'Fora da última importação'}),el('ul',{className:'mov'},...fora.map(j=>
       el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:'Visto em '+diaCurto(j.ultima)}))))))].filter(Boolean);
 
-  sepsClube=separadores('clube',[['Visão geral',...[nt>0&&vitrina,hallOfFame(),arquivoEpocas(),!nt&&vitrina,percurso].filter(Boolean)],['Recordes',...abaRecordes],['Cartões'],['Cronologia',...cronologia],['Registar',formRegisto]],abaClube,'Secções do clube','clube-',(nome,paineis)=>{if(nome==='Cartões'&&!paineis[2].firstChild)coleccao(paineis[2])}); // os cartões só se desenham ao abrir
+  sepsClube=separadores('clube',[['Visão geral',...[nt>0&&vitrina,hallOfFame(),seccaoOnzeHistorico(),arquivoEpocas(),!nt&&vitrina,percurso].filter(Boolean)],['Recordes',...abaRecordes],['Cartões'],['Cronologia',...cronologia],['Registar',formRegisto]],abaClube,'Secções do clube','clube-',(nome,paineis)=>{if(nome==='Cartões'&&!paineis[2].firstChild)coleccao(paineis[2])}); // os cartões só se desenham ao abrir
   $('corpoClube').replaceChildren(cab,sepsClube.barra,sepsClube.corpo);
 }
 
@@ -3091,10 +3106,10 @@ const dec1=n=>String(n).replace('.',',');
 const pesoDe=(a,jovem)=>1e7+(!jovem&&a.g==='Equipa A'?1e6:0)+a.grau*1e5+Math.max(0,(a.estr||0)-(a.semPapel?.5:0))*4e3+(a.nivel||0)*1500+(a.nota||0)*20+(a.min||0)/1e3+Math.log10((a.valor||0)+1)/10;
 
 // Distribui os jogadores pelos lugares para o conjunto ficar o melhor possível (algoritmo húngaro).
-function distribuir(vagas,gente,jovem){
+function distribuir(vagas,gente,jovem,ver=avaliar,peso=pesoDe){
   const n=vagas.length,m=gente.length+n;if(!n)return[];
-  const av=vagas.map(v=>gente.map(j=>avaliar(j,v)));
-  const custo=(i,k)=>k<gente.length?av[i][k]?-pesoDe(av[i][k],jovem):1e12:0;
+  const av=vagas.map(v=>gente.map(j=>ver(j,v)));
+  const custo=(i,k)=>k<gente.length?av[i][k]?-peso(av[i][k],jovem):1e12:0;
   const u=Array(n+1).fill(0),w=Array(m+1).fill(0),p=Array(m+1).fill(0),caminho=Array(m+1).fill(0);
   for(let i=1;i<=n;i++){
     p[0]=i;let j0=0;const minv=Array(m+1).fill(Infinity),usado=Array(m+1).fill(false);
