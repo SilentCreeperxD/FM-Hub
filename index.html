@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s23dMi1Ef4v95KmEa9bYw+U7+nbOEsVvcdDZctxCwrI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A1rjl5JpKWct+ktSIzLwJA5thzqEolZh68e9KFzF0cQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -602,6 +602,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <h2>Cópia de segurança e prints</h2>
 <div id="estadoCopia"></div>
 <button id="exportar">Guardar cópia (JSON)</button><small id="soDesta"></small>
+<button id="partilharParte" class="sec">Partilhar só uma parte</button>
 <label for="copia" class="repor"><strong>Repor uma cópia ou importar prints</strong>Junta aos dados actuais, não apaga nada.</label>
 <input id="copia" type="file" accept=".json,application/json">
 <p id="msgCopia" class="resultado" role="status"></p>
@@ -610,7 +611,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.158</small>
+<small class="versao">FM HUB, versão 0.159</small>
 </div>
 
 <script>
@@ -2490,7 +2491,7 @@ async function entregarImagem(blob,nome){
 }
 function descarregar(f){
   const a=el('a',{href:URL.createObjectURL(f),download:f.name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  return'Imagem criada: '+f.name+'.';
+  return(f.type.startsWith('image/')?'Imagem criada: ':'Ficheiro criado: ')+f.name+'.';
 }
 /* ---------- Ficha do jogador em imagem ---------- */
 // Cada campo só aparece se houver dados. Salário e nota pessoal começam desligados; a nota nunca fica lembrada.
@@ -4499,6 +4500,34 @@ $('exportar').onclick=async()=>{
     // o que mudou entretanto continua por guardar
     escreverPorGuardar({feita:Date.now(),mudou:(lerPorGuardar()?.mudou||[]).filter(x=>!antes.includes(x))});
     mostrarLembrete(1);
+  }catch(e){msg.className='resultado mau';msg.textContent=e.message}
+};
+
+/* ---------- Partilhar só uma parte: um ficheiro para mostrar a alguém, que não serve de cópia ----------
+   Só passa o que está escrito aqui. Vai com `quando` a zero no que foi cortado, para nunca tapar os dados completos de quem o abrir. */
+const partesPartilha=[['fotos','Fotografias',true],['atributos','Atributos, estrelas e funções',true],['dinheiro','Finanças, transferências, salários, valores e contratos',false],['pessoal','Notas, planos, decisões, alvos e pesquisas',false]];
+const tiposPartilha={tactica:'',epoca:'',trofeu:'',antigo:'',financas:'dinheiro',transferencia:'dinheiro',decisao:'pessoal',alvo:'pessoal',observado:'pessoal',cenario:'pessoal',pesquisa:'pessoal'};
+const colunasAtributo=new Set(grupos.flatMap(([,l])=>l.map(x=>x[0])));
+const deDinheiro=(k,v)=>/sal[áa]rio|valor|expira|contrat|cl[áa]usula|pre[çc]o|pr[ée]mio|tempo de jogo/i.test(k)||k!=='Jogador'&&/\d.*[€£$]/.test(v);
+function parteDe({registos,fotos,notas,historia,prints},com){
+  const sem=(o,fora)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!fora(k,v))),campo=(k,v)=>!com.dinheiro&&deDinheiro(k,v)||!com.atributos&&colunasAtributo.has(k);
+  return{registos:registos.map(x=>({...x,campos:sem(x.campos,campo)})),fotos:com.fotos?fotos:[],
+    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas'].includes(k)),quando:0}),
+    historia:historia.filter(x=>Object.hasOwn(tiposPartilha,x.tipo)&&(!tiposPartilha[x.tipo]||com[tiposPartilha[x.tipo]])&&(com.dinheiro||x.tipo!=='cenario')).map(x=>{
+      if(['epoca','trofeu'].includes(x.tipo)&&!com.pessoal)return{...x,notas:'',quando:0};
+      return!com.dinheiro&&['alvo','observado'].includes(x.tipo)?{...sem(x,k=>['valor','salario','expira'].includes(k)),quando:0}:x}),
+    prints:prints.map(x=>{const y=sem(x,k=>!com.dinheiro&&k==='contrato'||!com.atributos&&['capAtual','capPotencial','reputacao','destaque','atributosChave','dataFuncoes'].includes(k));
+      return{...y,dados:sem(x.dados||{},campo),funcoes:com.atributos?x.funcoes:[],...x.carreira?{carreira:x.carreira.map(l=>com.dinheiro||!/[€£$]/.test(l.info||'')?l:sem(l,k=>k==='info'))}:{},quando:com.dinheiro&&com.atributos?x.quando:0}})};
+}
+$('partilharParte').onclick=async()=>{
+  const msg=$('msgCopia');
+  try{
+    const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
+    if(!registos.length&&!historia.length&&!prints.length){msg.className='resultado mau';msg.textContent='Ainda não há dados para partilhar.';return}
+    const caixas=partesPartilha.map(([k,t,v])=>[k,el('input',{type:'checkbox',checked:v}),t]);
+    if(!await perguntar('Vão sempre os nomes, posições, estatísticas, carreiras, tácticas, classificações e troféus. O que mais queres pôr no ficheiro?','Criar ficheiro',el('div',{},...caixas.map(([,c,t])=>el('label',{className:'visto'},c,t)),el('small',{textContent:'Quem o receber abre-o no FM HUB, em Dados. Não serve de cópia de segurança.'}))))return;
+    const com=Object.fromEntries(caixas.map(([k,c])=>[k,c.checked])),f=new File([JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},...parteDe({registos,fotos,notas,historia,prints},com)})],`fmhub-partilha-${new Date().toISOString().slice(0,10)}.json`,{type:'application/json'});
+    msg.className='resultado ok';msg.textContent=await entregarImagem(f,f.name);
   }catch(e){msg.className='resultado mau';msg.textContent=e.message}
 };
 
