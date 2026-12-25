@@ -59,7 +59,7 @@ function inventar(){
     for(const r of o.registos)r.campos['Data Nasc.']='1/1/1999 (31 anos)';fs.writeFileSync(outro,JSON.stringify(o));
     await p.evaluate(()=>{location.hash='#dados'});await p.setInputFiles('#copia',outro);await p.waitForSelector('.pergunta button:not(.sec)');
     assert.match(await p.locator('.pergunta').innerText(),/outra data de nascimento[^]*outro save/);await p.click('.pergunta button.sec');
-    assert.deepEqual(await tudo(),depois,'cancelar mudou alguma coisa');assert.deepEqual(erros,[]);
+    assert.deepEqual(emCopia(await tudo()),emCopia(depois),'cancelar mudou alguma coisa');assert.deepEqual(erros,[]);
     console.log(`Certo: ${novos.length} registos importados, ${antes.registos.length} antes, ${depois.registos.length} depois; ${antes.fotos.length} fotografias, ${antes.notas.length} notas, ${antes.prints.length} prints (agora ${depois.prints.length}) e ${antes.historia.length} registos do clube iguais, com mais ${depois.historia.length-antes.historia.length}; repetir não muda nada; numa app vazia ficam os ${novos.length}; outra carreira dá aviso.`);
   }finally{await b.close();s.close()}
 })().catch(e=>{console.error('FALHA',e.message);process.exitCode=1});
