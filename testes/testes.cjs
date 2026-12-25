@@ -675,6 +675,29 @@ teste('comparar três: a divisão vai para a nota por baixo, sem partir palavras
   assert.equal(await p.getByRole('rowheader',{name:'Divisão',exact:true}).count(),0);assert.match(await p.textContent('#tabela'),/Divisão: Primeira \([^)]*, [^)]*\); Segunda \([^)]*\)\./);
 });
 
+/* ---------- 0.116: painéis que se recolhem ---------- */
+const painel=(p,nome)=>p.locator('section.recolhe',{has:p.getByRole('heading',{name:nome})});
+teste('painéis: abertos de início; a seta ou o título recolhem, e fica lembrado sem ir na cópia',async p=>{
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#financas'});await aba(p,'Orçamentos');const s=painel(p,'Ficha salarial'),seta=s.locator('.seta-painel');
+  assert.equal(await p.locator('.recolhido').count(),0);assert.equal(await seta.getAttribute('aria-expanded'),'true');
+  const alto=(await s.boundingBox()).height;await seta.click();assert.equal(await seta.getAttribute('aria-expanded'),'false');assert.ok((await s.boundingBox()).height<60&&alto>120);assert.ok(await s.getByRole('heading').isVisible());
+  await p.evaluate(()=>mostrar());assert.ok(await s.evaluate(e=>e.classList.contains('recolhido')));
+  await p.reload();await aba(p,'Orçamentos');assert.ok(await s.evaluate(e=>e.classList.contains('recolhido')));assert.doesNotMatch(String(await copia(p)),/paineis|Ficha salarial/);await p.click('.pergunta .sec');
+  await p.evaluate(()=>{location.hash='#financas'});await aba(p,'Orçamentos');await s.getByRole('heading').click();assert.equal((await s.boundingBox()).height,alto);
+});
+teste('painéis: vale para todos os jogadores, e o mesmo título noutro ecrã não é afectado',async p=>{
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#j/1'});await painel(p,'Notas').locator('h2 label').click();assert.ok(await p.isHidden('#nota'));
+  await p.evaluate(()=>{location.hash='#j/2'});await p.waitForFunction(()=>/Base 2/.test(document.querySelector('#vPerfil .cabeca').textContent));assert.equal(await p.locator('#vPerfil .recolhido').count(),1);
+  assert.equal(await p.locator('#vPerfil .cabeca .seta-painel').count(),0);
+  assert.deepEqual(await p.evaluate(()=>['Poucos minutos (15)','Poucos minutos (3)'].map(t=>{const s=el('section',{},el('h2',{textContent:t}),el('p'));$('vAlertas').append(s);const k=chavePainel(s);s.remove();return k})),['vAlertas Poucos minutos','vAlertas Poucos minutos']);
+});
+teste('painéis: botões no título não recolhem; o lembrete abre o painel da cópia; formulários não se recolhem',async p=>{
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#dados'});await painel(p,'Cópia de segurança').locator('.seta-painel').click();assert.ok(await p.isHidden('#exportar'));
+  await p.evaluate(()=>{location.hash='#plantel'});await Promise.all([p.waitForEvent('download'),p.locator('#lembrete button').click()]);await p.click('.pergunta .sec');assert.ok(await p.isVisible('#msgCopia'));
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'t1',tipo:'trofeu',epoca:'2034/35',nome:'Taça',quando:1}]);await mostrar();location.hash='#clube'});await painel(p,'Troféus').getByRole('button',{name:'Registar',exact:true}).click();assert.equal(await p.locator('#vClube .recolhido').count(),0);assert.ok(await p.isVisible('#registo'));
+  assert.equal(await p.locator('#registo .seta-painel,.filtros-est .seta-painel').count(),0);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

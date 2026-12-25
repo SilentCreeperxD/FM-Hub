@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gzz3u8q1OLDKOjH6XGAahYtwg0BENluTEcQn+Rs30w0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9mOdXL/YwFqTDHjnAUjvM3soQqMZOSIaQEEkkUN9HQo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -256,6 +256,12 @@ button.kpi small:first-child::after{content:"";display:inline-block;width:4px;he
 .mostrar{display:flex;flex-wrap:wrap;gap:0 18px;margin:0 0 4px}.mostrar button{display:flex;align-items:center;gap:9px;width:auto;padding:0;background:none;color:var(--suave);font-size:13px;font-weight:550}.mostrar button::before{content:"";width:34px;height:20px;border-radius:999px;background:radial-gradient(circle,var(--suave) 6.5px,transparent 7px) -7px 50%/100% 100% no-repeat var(--fundo);border:1px solid var(--suave);transition:background-color var(--tempo)}.mostrar button[aria-checked=true]{color:var(--texto)}.mostrar button[aria-checked=true]::before{background:radial-gradient(circle,#fff 6.5px,transparent 7px) 7px 50%/100% 100% no-repeat var(--botao);border-color:var(--teal)}
 .sem-setas .atributos li{grid-template-columns:minmax(0,1fr) 38px 24px}.sem-lugares .atributos li{grid-template-columns:minmax(0,1fr) 36px 38px}.sem-setas.sem-lugares .atributos li{grid-template-columns:minmax(0,1fr) 38px}.sem-setas :is(.atributos li>:nth-child(2),.nota-setas),.sem-lugares :is(.atributos li>:nth-child(4),.nota-lugares){display:none}
 .importancia{display:flex;gap:16px;font-size:12px;color:var(--suave);margin:4px 0}.importancia span::before{content:"";display:inline-block;width:3px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px;background:var(--teal)}.importancia .desejavel::before{background:repeating-linear-gradient(var(--desejavel) 0 4px,transparent 4px 6px)}
+/* Painéis que se recolhem pelo título */
+section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;padding-right:36px}
+.seta-painel{position:absolute;top:2px;right:2px;width:46px;height:46px;min-height:0;margin:0;padding:0;background:none;border:0;box-shadow:none}
+.seta-painel::before{content:"";position:absolute;left:18px;top:20px;width:9px;height:9px;border:solid var(--suave);border-width:0 2px 2px 0;transform:translateY(1px) rotate(225deg);transition:transform var(--tempo)}
+.recolhido>.seta-painel::before{transform:translateY(-3px) rotate(45deg)}
+.recolhido>:not(:first-child,.seta-painel){display:none!important}section.recolhido>:first-child{margin-bottom:0}
 .grupo{margin-top:6px}.grupo summary{display:flex;gap:8px;min-height:44px;list-style:none;border-radius:8px}.grupo summary::-webkit-details-marker{display:none}
 .grupo h3{margin:0;font-size:14px;font-weight:650;letter-spacing:-.01em}.grupo summary small{flex:1}
 .grupo summary::after,.origem-dados summary::after{content:"";width:8px;height:8px;margin:-4px 8px 0 auto;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--tempo)}:is(.grupo,.origem-dados)[open]>summary::after{transform:rotate(225deg);margin-top:4px}
@@ -508,7 +514,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.115</small>
+<small class="versao">FM HUB, versão 0.116</small>
 </div>
 
 <script>
@@ -2518,7 +2524,7 @@ function vistaEquipa(l){
     const x=jogou.filter(y=>valorRank(m,y.campos)>0).sort((a,b)=>valorRank(m,b.campos)-valorRank(m,a.campos))[0];
     return x&&lider(m,x)}).filter(Boolean);
   const reg=historia.filter(x=>x.epoca===est.epoca);
-  return[el('section',{},el('h2',{textContent:est.equipas.join(' + ')||'Todas as equipas'}),nums,vazio('Calculado a partir dos números dos jogadores. O FM não exporta aqui pontos nem classificação.')),
+  return[el('section',{},el('h2',{painel:'Equipa',textContent:est.equipas.join(' + ')||'Todas as equipas'}),nums,vazio('Calculado a partir dos números dos jogadores. O FM não exporta aqui pontos nem classificação.')),
     el('section',{},el('h2',{textContent:'Os melhores'}),el('ul',{className:'mov'},...top)),
     el('section',{},el('h2',{textContent:'Resultados da época'}),reg.length?el('ul',{className:'mov'},...reg.map(x=>linhaRegisto(x))):vazio('Regista classificações e troféus no separador Clube para aparecerem aqui.'))];
 }
@@ -2669,7 +2675,7 @@ function paginaOnze(){
   const avisos=[...new Set(t.onze.map(x=>x.pos))].map(p=>({p,...cobertura(t,p)}));
   const nomeLig=a=>a?[ligacao(a.j),el('small',{textContent:[a.g!=='Equipa A'&&a.g,a.repetido&&'cobre 2 lugares',a.nivel==null&&'sem print'].filter(Boolean).join(' · ')})]:[el('span',{textContent:'ninguém'})];
   v.replaceChildren(...[ecraPlantel('onze'),
-    el('section',{},el('h2',{textContent:t.nome}),
+    el('section',{},el('h2',{painel:'Táctica',textContent:t.nome}),
       tacticas.length>1&&botoes(tacticas.map(x=>[x.id,x.nome+(x.principal?' ★':'')]),t.id,x=>{oz.tactica=x;paginaOnze()},'Táctica'),
       t.mentalidade&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Mentalidade: '+t.mentalidade}),
       Object.assign(botoes(camadas,oz.camada,x=>{oz.camada=x;paginaOnze()},'O que mostrar'),{className:'filtros camadas'}),relvado,
@@ -3026,7 +3032,7 @@ function paginaProcurar(nota=''){
   const num=n=>dec1(Number.isInteger(n)?n:+n.toFixed(2));
   const pintar=()=>{
     const{l,semDado,ks}=procurar(proc);
-    res.replaceChildren(el('h2',{textContent:`${l.length} ${l.length===1?'jogador':'jogadores'}`}),
+    res.replaceChildren(el('h2',{painel:'Resultados',textContent:`${l.length} ${l.length===1?'jogador':'jogadores'}`}),
       ...l.map(j=>el('div',{className:'cand'},retrato(j,fotos.get(j.id)),el('div',{},ligacao(j),el('small',{textContent:[equipaDe(j).g,j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · ')}),
         el('small',{textContent:ks.filter(k=>k.c!=='idade').map(k=>`${campoProc(k.c)[1].replace(/ \(.*/,'')} ${num(k.f(j))}`).join(' · ')})))),
       ...(l.length?[]:[vazio('Ninguém cumpre todos os critérios.')]),
@@ -3205,7 +3211,7 @@ function mostrarLembrete(haDados){
   $('lembrete').firstChild.textContent=e?.feita?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
     :'Ainda não guardaste nenhuma cópia dos dados.';
 }
-$('lembrete').lastChild.onclick=()=>{location.hash='#dados';$('exportar').click()};
+$('lembrete').lastChild.onclick=()=>{location.hash='#dados';mudarPainel($('exportar').parentNode,false);$('exportar').click()};
 
 $('exportar').onclick=async()=>{
   const msg=$('msgCopia');
@@ -3376,6 +3382,37 @@ $('copia').onchange=async()=>{
       :`Não consigo guardar dados neste modo (${location.protocol}): ${e?.message||e}`;
   }
 })();
+
+/* ---------- Painéis que se recolhem ---------- */
+// Todos começam abertos. O que se recolhe fica lembrado neste aparelho, por ecrã e título, e não entra na cópia.
+const paineisFechados=new Set();try{for(const k of JSON.parse(localStorage.getItem('fmhub.paineis'))||[])paineisFechados.add(k)}catch{}
+const tituloPainel=s=>{const c=s.firstElementChild;return c?.tagName==='H2'?c:c?.classList.contains('entre')?c.querySelector('h2'):null};
+// Sem números nem "jogadores": "Poucos minutos (15)" e "Poucos minutos (14)" são o mesmo painel
+const chavePainel=s=>{const h=tituloPainel(s);return(s.closest('[id^=v]')?.id||'')+' '+(h.painel||(h.firstElementChild||h).textContent.replace(/\(?\d[\d\/]*\)?/g,'').trim())};
+function mudarPainel(s,fechar){
+  const b=s.querySelector(':scope>.seta-painel');if(!b)return;
+  const k=chavePainel(s);paineisFechados[fechar?'add':'delete'](k);
+  try{localStorage.setItem('fmhub.paineis',JSON.stringify([...paineisFechados]))}catch{}
+  pintarPainel(s,b,fechar);
+  const calor=!fechar&&s.querySelector('.calor');if(calor)calor.scrollLeft=calor.scrollWidth;
+}
+function pintarPainel(s,b,fechado){
+  s.classList.toggle('recolhido',fechado);b.setAttribute('aria-expanded',!fechado);
+}
+// Os ecrãs refazem-se muitas vezes: a seta junta-se a cada painel novo, antes de se ver.
+// Ficam de fora o cabeçalho, os filtros, os avisos e os formulários, que têm de estar sempre à vista.
+function porSetas(){
+  for(const s of document.querySelectorAll('section:not(.cabeca,.filtros-est,.sem-dados,#registo)')){
+    if(s.querySelector(':scope>.seta-painel'))continue;
+    const h=tituloPainel(s);
+    if(!h||s.children.length<2||s.querySelector(':scope>form')){s.classList.remove('recolhe','recolhido');continue}
+    const c=s.firstElementChild,b=el('button',{type:'button',className:'seta-painel',ariaLabel:'Mostrar '+(h.firstElementChild||h).textContent});
+    b.onclick=()=>mudarPainel(s,!s.classList.contains('recolhido'));
+    c.onclick=e=>{if(e.target.closest('button,a,select,input'))return;e.preventDefault();b.click()}; // o título das Notas é uma etiqueta do campo
+    s.classList.add('recolhe');c.after(b);pintarPainel(s,b,paineisFechados.has(chavePainel(s)));
+  }
+}
+new MutationObserver(porSetas).observe(document.body,{childList:true,subtree:true});porSetas();
 
 /* ---------- Este aparelho: sem internet, protecção e espaço ---------- */
 async function mostrarAparelho(){
