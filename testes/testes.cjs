@@ -243,7 +243,7 @@ teste('finanças: contratos por ano e gráfico que diz quem é ao tocar',async p
   assert.match(await p.textContent('#vFin'),/2035: 2 jogadores/);await aba(p,'Orçamentos');
   // o balão fecha ao rolar: chega-se ao gráfico antes de tocar
   await p.locator('.disp .alvo[aria-label*="mais"]').last().evaluate(async e=>{e.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200))});
-  await p.locator('.disp .alvo[aria-label*="mais"]').last().click();const t=await p.textContent('#balao');assert.match(t,/por semana, nota .*minutos, índice .*\n.*minutos/);assert.match(t,/e mais \d/);assert.ok(await p.isVisible('#balao'));
+  await p.locator('.disp .alvo[aria-label*="mais"]').last().click();const t=await p.textContent('#balao');assert.match(t,/por semana, nota .*minutos, MED.*\n.*minutos/);assert.match(t,/e mais \d/);assert.ok(await p.isVisible('#balao'));
 });
 teste('finanças: rótulos escritos, orçamento sem percentagem falsa, linha só com duas datas; ponto decimal nos milhões',async p=>{
   assert.deepEqual(await p.evaluate(()=>['8.5M €','8,5M €','6.5m € p/s','10.000 € p/s','1.4M € - 1.6M €','1.250.000 €','1.500m €'].map(valorNum)),[8.5e6,8.5e6,6500,10000,1.5e6,1250000,1.5e6]);
@@ -284,7 +284,7 @@ teste('índice: entre 0 e 10, mais capacidade dá mais, sem base não há índic
   assert.ok(r[0][0]>r[1][0]&&r[0][0]<=10&&r[1][0]>=0);assert.equal(r[0][1],false);assert.equal(r[2],null);assert.deepEqual(r[3].slice(1),[true,['Capacidade','Potencial']]);assert.equal(r[4],null);
   assert.equal(await p.evaluate(()=>indice(jogadores.get('1'),'PL-C')),null);
   assert.equal(await p.evaluate(()=>Object.values(pesosIndice).reduce((a,b)=>a+b)),100);
-  await p.evaluate(()=>{escolhidos=['2','1'];location.hash='#comparar'});assert.match(await p.textContent('.recomenda'),/Recomendado: Teste 1.*em D \(C\).*À frente em: capacidade/);
+  await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Desempenho');assert.match(await p.innerText('.aba:not([hidden])'),/1\.º de 3 em D \(C\)/);
 });
 teste('índice: papel da táctica com menos estrelas desconta na adequação',async p=>{
   await gravar(p,[est('1',{'Posição':'D (C)'})]);await comPrints(p,[print('1',{capAtual:4,capPotencial:4,posicoes:{'D-C':5},funcoes:[['Defesa Com Bola (De)',3]]})]);
@@ -600,6 +600,26 @@ teste('outro save: avisa pelo clube, pelo nascimento ou por ninguém em comum; e
   for(const l of[[['1','A','X',''],['2','B','Y',''],['3','C','Meu','']],[['1','A','Meu','1/1/2010 (25 anos)'],['9','Novo','Meu','']],[['1','A','VIZ','']]])assert.doesNotMatch(await av(...l),/outro save|mesmo assim/);
   const c=Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,fotos:[],registos:['1','2'].map(id=>({id,data:'2030-01-01',campos:{Jogador:'Z',Clube:'Deles'}}))}));
   await p.setInputFiles('#copia',ficheiro('c.json',c,'application/json'));assert.match(await p.textContent('.pergunta'),/é do Deles/);await p.click('.pergunta .sec');
+});
+
+/* ---------- 0.114: índice só em Desempenho ---------- */
+teste('índice: não aparece fora de Desempenho; pesquisas antigas com ele continuam a abrir',async p=>{
+  await gravar(p,gente);await p.evaluate(async()=>{await gravar([],[],[],[{id:'pesquisa-1',tipo:'pesquisa',nome:'Velha',pos:'',equipas:[],criterios:[{c:'indice',op:'min',v:5},{c:'idade',op:'max',v:30}],quando:1}]);await mostrar()});
+  for(const h of['#plantel','#financas','#comparar','#j/1','#onze','#alertas'])assert.doesNotMatch(await p.evaluate(async h=>{escolhidos=['1','2'];location.hash=h;await new Promise(r=>setTimeout(r,60));return[...document.querySelectorAll('body>div:not([hidden]) :is(h2,strong,option,small,th,span):not([hidden])')].filter(e=>!e.closest('[role=tabpanel][hidden],#vDados')).map(e=>e.textContent).join('|').replaceAll('Índice de trabalho','')},h),/[ÍíIi]ndice/,h);
+  await p.evaluate(()=>{location.hash='#procurar'});await p.getByRole('button',{name:'Velha',exact:true}).click();assert.match(await p.textContent('#vProcurar'),/usava o índice/);assert.equal(await p.locator('.criterio').count(),1);
+  assert.equal(await p.evaluate(()=>pesquisas[0].criterios.length),2);
+  await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Desempenho');assert.ok(await p.locator('.nota-indice .indice').isVisible());
+});
+teste('comparar: função, desempenho e custo separados, sem recomendado, com faltas à vista',async p=>{
+  const at=v=>Object.fromEntries('Cab|Des|Mar|Pos|For|Imp#2|Ant|Bra|Cmp|Cnc|Decis'.split('|').map(k=>[k,v]));
+  await gravar(p,[est('1',{'Posição':'D (C)',...at('14'),'Divisão':'Um','Valor Estimado':'10M €'}),est('2',{'Posição':'D (C)',...at('12'),Cab:'-','Divisão':'Um','Valor Estimado':'2M €','Cl Med':'7.50',Mins:'90'})]);
+  await comPrints(p,[print('1',{capAtual:4,capPotencial:4,posicoes:{'D-C':5}})]);
+  await p.evaluate(()=>{escolhidos=['1','2'];location.hash='#comparar'});await p.waitForSelector('.comparar');const t=await p.textContent('#tabela');
+  assert.doesNotMatch(t,/Recomendado|Quase iguais|undefined|NaN|null|false/);for(const x of['Função: D (C)','Desempenho','Custo'])assert.ok(t.includes(x),x);
+  const l=n=>p.locator('.comparar tr',{has:p.getByRole('rowheader',{name:n,exact:true})}).locator('td').evaluateAll(x=>x.map(c=>c.firstChild.textContent+(c.classList.contains('melhor')?'*':'')));
+  assert.deepEqual(await l('À vontade'),['natural','sem print']);assert.deepEqual(await l('Média dos essenciais'),['14,0','12,0 (5 de 6)']);assert.deepEqual(await l('Média dos desejáveis'),['14,0*','12,0']);
+  assert.deepEqual(await l('Capacidade'),['4★','–']);assert.deepEqual(await l('Nota média'),['6,90','7,50']);assert.match((await l('Salário por semana'))[0],/^10.000 €$/);assert.match(t,/Sem estrelas, por falta de print: Teste 2/);
+  await gravar(p,[est('2',{'Divisão':'Dois',Mins:'2.000','Cl Med':'7.50'})]);assert.deepEqual(await l('Nota média'),['6,90','7,50']);assert.match(await p.textContent('#tabela'),/divisões diferentes/);
 });
 
 (async()=>{
