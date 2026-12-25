@@ -104,6 +104,8 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - Contra a exportação do jogo, liga + taça + continental, somando as outras equipas: 13 colunas de 71 jogadores, 923 de 923. A coluna "Pens" são os batidos. As percentagens arredondam 0,5 para cima.
 - Por competição, contra prints: tudo igual nos clubes. Na selecção a linha junta todas as provas, por isso pode ter mais jogos do que uma prova sozinha.
 - **Como o jogo escreve o historial:** só jogos de liga, do mais recente para o mais antigo; as linhas da mesma equipa no mesmo ano somam-se no lugar da primeira. O valor de uma saída está na linha da equipa de onde se saiu e aparece na equipa seguinte. Quem saiu sem jogar não aparece nessa equipa. O byte `30` a 1 quer dizer empréstimo.
+- **Jogos oficiais das épocas passadas:** as linhas de taça e continentais estão no mesmo ficheiro e lêem-se da mesma maneira, mas o jogo não as mostra no historial. Prova: somando os titulares do clube e dividindo por 11, a liga dá exactamente os jogos do campeonato em 5 das 6 épocas mais recentes e as provas continentais dão um número inteiro nas 6. Nas taças há pequenas falhas (10,9 em vez de 11), por jogadores que já não estão no save.
+- Na época actual, quem mudou de clube a meio tem a primeira parte no historial e a segunda no registo da época: somam-se os dois.
 - O valor é o da compra sem os objectivos: num jogador o historial do jogo mostra mais do que o save tem na linha.
 - A classificação arredonda 0,5 para o par (6,625 dá 6,62).
 - "2033/34" só se escreve nos países cujo campeonato vai de um ano ao outro (lista em `src/pessoa.rs`). Nos outros vai só o ano.
@@ -139,6 +141,7 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Meses das finanças | vão, um registo por mês |
 | Camisola | lida; a app não tem campo |
 | Estatísticas da época (13 colunas, e por tipo de prova) | vão |
+| Todos os jogos oficiais por época (liga, taças e continentais) | vão no print, em `oficiais`; os cartões da app usam-nos desde a 0.129 |
 | Historial desde o início da carreira | vai, no sítio dos prints e com `quando` 1: um print da mesma data fica como está |
 | Historial anterior | por decifrar |
 | Valor estimado | por decifrar |

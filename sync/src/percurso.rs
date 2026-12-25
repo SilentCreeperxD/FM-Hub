@@ -35,7 +35,7 @@ pub struct Estatisticas {
     pub total: Numeros,
 }
 
-/// Uma época numa equipa, só com os jogos do campeonato, como no historial do jogo.
+/// Uma época numa equipa.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct EpocaNoClube {
     /// "2033/34", ou "2033" quando não sei se o campeonato desse país segue o ano civil.
@@ -49,8 +49,10 @@ pub struct EpocaNoClube {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Historico {
-    /// Da mais recente para a mais antiga.
+    /// Da mais recente para a mais antiga, só com os jogos do campeonato, como o jogo o mostra.
     pub epocas: Vec<EpocaNoClube>,
+    /// As mesmas épocas com liga, taças e provas continentais. O jogo não mostra isto em lado nenhum.
+    pub oficiais: Vec<EpocaNoClube>,
     /// Só quando estão cá as épocas todas da carreira.
     pub total: Option<Numeros>,
 }
@@ -115,11 +117,16 @@ struct Junta {
 
 /// `passadas` da mais antiga para a mais recente, já com a época actual no fim.
 pub fn historico(passadas: &[Passada], x: &Escrita) -> Historico {
+    let (epocas, total) = por_epocas(passadas, x, &[LIGA]);
+    Historico { epocas, oficiais: por_epocas(passadas, x, &[LIGA, TACA, CONTINENTAL]).0, total }
+}
+
+fn por_epocas(passadas: &[Passada], x: &Escrita, provas: &[usize]) -> (Vec<EpocaNoClube>, Option<Numeros>) {
     let mut completo = passadas.first().is_none_or(|p| p.ano > x.primeiro_ano);
     let mut l: Vec<Junta> = vec![];
     // o que se pagou fica na linha da equipa de onde saiu, e o jogo mostra-o na equipa para onde foi
     let mut saida: Option<(u32, (u32, bool))> = None;
-    for p in passadas.iter().filter(|p| p.tipo == LIGA) {
+    for p in passadas.iter().filter(|p| provas.contains(&p.tipo)) {
         let Some(equipa) = p.equipa else {
             completo &= p.linha.jogos() == 0;
             continue;
@@ -157,7 +164,8 @@ pub fn historico(passadas: &[Passada], x: &Escrita) -> Historico {
         let ano = if de_um_ano_ao_outro { format!("{}/{:02}", j.ano, (j.ano + 1) % 100) } else { j.ano.to_string() };
         epocas.push(EpocaNoClube { ano, equipa, info, numeros: em_numeros(j.linha) });
     }
-    Historico { total: (completo && !epocas.is_empty()).then(|| em_numeros(total)), epocas }
+    let total = (completo && !epocas.is_empty()).then(|| em_numeros(total));
+    (epocas, total)
 }
 
 #[cfg(test)]
@@ -188,7 +196,13 @@ mod testes {
             passada(2026, 2, 3, 0, None),
             passada(2027, 2, 0, 0, None),
         ];
+        let taca = Passada { tipo: TACA, ..passada(2025, 1, 4, 3, None) };
+        let selecao = Passada { tipo: SELECCAO, ..passada(2025, 1, 7, 7, None) };
+        let l: Vec<_> = l.into_iter().chain([taca, selecao]).collect();
         let h = historico(&l, &x);
+        // as taças só contam nos oficiais, e a selecção em nenhum
+        let o: Vec<_> = h.oficiais.iter().map(|e| (e.ano.as_str(), e.numeros.jogos, e.numeros.golos)).collect();
+        assert_eq!(o, [("2027/28", 0, 0), ("2026", 5, 1), ("2026/27", 3, 0), ("2025/26", 14, 5)]);
         let v: Vec<_> = h.epocas.iter().map(|e| (e.ano.as_str(), e.equipa.as_str(), e.info.as_deref(), e.numeros.jogos)).collect();
         assert_eq!(v, [("2027/28", "Equipa 2", None, 0), ("2026", "Equipa 9", Some("Empréstimo"), 5), ("2026/27", "Equipa 2", Some("10M €"), 3), ("2025/26", "Equipa 1", None, 10)]);
         assert_eq!(h.total.map(|t| (t.jogos, t.golos, t.nota)), Some((18, 3, Some("7.00".into()))));

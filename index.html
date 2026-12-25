@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dmeaweABuWmRstM6OZ+hV3vDaj/ZRAuf7tNmpDDGNVA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wVQEg8jEwO/o5VmP+y2EkMh1BzPBZ4qXUBkzKp2FMXk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -546,7 +546,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.128</small>
+<small class="versao">FM HUB, versão 0.129</small>
 </div>
 
 <script>
@@ -871,7 +871,7 @@ function corrigirImportacao(data){
 // Cada secção guarda a data do print de onde veio.
 function juntarPrint(a,b){
   const r={...a,id:b.id,data:b.data,quando:b.quando};
-  for(const k of ['capAtual','capPotencial','reputacao','destaque','atributosChave','contrato'])if(b[k]!=null)r[k]=b[k];
+  for(const k of ['capAtual','capPotencial','reputacao','destaque','atributosChave','contrato','oficiais'])if(b[k]!=null)r[k]=b[k];
   r.posicoes=Object.keys(b.posicoes||{}).length?b.posicoes:a.posicoes||{};
   r.dados={...a.dados,...b.dados};
   for(const[k,quando,extra]of[['funcoes','dataFuncoes'],['stats','dataStats','total'],['carreira','dataCarreira','carreiraTotal']]){
@@ -1858,17 +1858,15 @@ function recordesEpoca(){
     return linhaMarca(jogadores.get(x.id),`${titulo} · ${x.ep}${iguais?` · mais ${iguais} com o mesmo`:''}`,mostrarMetrica(m,x.campos));
   }).filter(Boolean);
 }
-// Carreira: só do que está escrito nos prints. No clube somam-se as linhas com o nome do clube;
+// Carreira: no clube, os mesmos números dos cartões; na carreira toda, só o total escrito no print, que é de liga;
 // se o total do print tiver mais jogos do que as linhas visíveis, faltam linhas e a soma é um mínimo.
 const melhoresSempre={onde:'clube',k:'jogos'};
 function topoCarreira(){
   const{onde,k}=melhoresSempre;
   return[...jogadores.values()].map(j=>{
-    const pr=prints.get(j.id),t=pr?.carreira||[],total=pr?.carreiraTotal,soma=(l,c)=>l.some(x=>x[c]!=null)?l.reduce((a,x)=>a+(x[c]||0),0):null;
-    if(!t.length)return null;
-    const casa=t.filter(x=>simples(x.equipa)===simples(clubeBase));
-    return onde==='clube'?{j,v:soma(casa,k),minimo:(total?.jogos||0)>(soma(t,'jogos')||0),nota:casa.length===1?'1 época':casa.length+' épocas'}
-      :{j,v:total?.[k]??null,nota:'Carreira toda'};
+    const pr=prints.get(j.id);if(!pr?.carreira?.length&&!pr?.oficiais?.length)return null;
+    if(onde!=='clube')return{j,v:pr.carreiraTotal?.[k]??null,nota:'Carreira toda, só liga'};
+    const q=conquistas(j);return{j,v:q[{jogos:'jogos',golos:'golosClube',assist:'assistClube'}[k]],minimo:q.falta,nota:(q.epocas===1?'1 época':q.epocas+' épocas')+(q.soLiga?' · só liga':'')};
   }).filter(x=>x?.v>0).sort((a,b)=>b.v-a.v||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
 }
 function seccaoSempre(){
@@ -1885,8 +1883,8 @@ function seccaoSempre(){
   pintar();return s;
 }
 /* ---------- Cartões colecionáveis ----------
-   A moldura segue sempre o número do cartão: os jogos pelo clube no historial de carreira (o jogo só lá põe os de liga).
-   Todas as passagens somam; a equipa B não conta. Sem historial não há moldura.
+   A moldura segue sempre o número do cartão: os jogos oficiais pelo clube (campo "oficiais", do FM HUB Sync).
+   Nas épocas sem esse dado contam os do historial de carreira, onde o jogo só põe os de liga. Todas as passagens somam; a equipa B não conta. Sem historial não há moldura.
    As épocas no clube, dos prints e das datas de entrada (campo "estadias", junto da nota), são só informação.
    Golos: total de carreira escrito no print. Bola de Ouro: só anos confirmados à mão (campo "bolas", junto da nota). */
 const molduras=[['lenda','Club Legend',500],['ouro','Ouro',300],['prata','Prata',150],['bronze','Bronze',75],['normal','Normal',0]];
@@ -1910,22 +1908,24 @@ function epocasDe(x){
   return Array.from({length:ate-de+1},(_,i)=>de+i);
 }
 function conquistas(j){
-  const meus=printsTodos.filter(p=>p.id===j.id&&(p.carreira?.length||p.carreiraTotal)),linhas=new Map();
+  const meus=printsTodos.filter(p=>p.id===j.id&&(p.carreira?.length||p.carreiraTotal||p.oficiais?.length)),linhas=new Map(),oficiais=new Map(),nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase);
   let total=null,jogosTotal=0;const golos=[];
   for(const p of meus){
     const vezes={};
     for(const x of p.carreira||[]){const k=(anoDe(x.ano)||x.ano)+'|'+simples(x.equipa);vezes[k]=(vezes[k]||0)+1;linhas.set(k+'|'+vezes[k],x)}
+    for(const x of p.oficiais||[])if(nosso(x))oficiais.set(anoDe(x.ano),x);
     const g=p.carreiraTotal?.golos;
     if(g!=null&&(total===null||g>total)){for(let n=200;n<=g;n+=100)if(!golos.some(x=>x.n===n))golos.push({n,data:p.data});total=g}
     jogosTotal=Math.max(jogosTotal,p.carreiraTotal?.jogos||0);
   }
-  const todas=[...linhas.values()],casa=todas.filter(x=>clubeBase&&simples(x.equipa)===simples(clubeBase));
+  const todas=[...linhas.values()],soLiga=todas.filter(x=>nosso(x)&&!oficiais.has(anoDe(x.ano))),casa=[...oficiais.values(),...soLiga];
   const soma=(l,k)=>l.some(x=>x[k]!=null)?l.reduce((a,x)=>a+(x[k]||0),0):null;
   const estadias=estadiasDe(j),anos=[...new Set([...casa.map(x=>anoDe(x.ano)).filter(Boolean),...estadias.flatMap(epocasDe)])].sort((a,b)=>a-b),n=anos.length,jogos=soma(casa,'jogos'),i=molduras.findIndex(x=>(jogos||0)>=x[2]);
   // um total só se mostra com todas as parcelas; a classificação pesa os jogos de cada época
   const jogou=casa.filter(x=>x.jogos>0),certo=(...ks)=>jogou.length&&jogou.every(x=>ks.every(k=>x[k]!=null))?jogou.reduce((a,x)=>a+ks.reduce((b,k)=>b+x[k],0),0):null;
   const comNota=jogou.filter(x=>x.nota>0),nota=comNota.length?comNota.reduce((a,x)=>a+x.nota*x.jogos,0)/soma(comNota,'jogos'):null;
   return{nivel:molduras[i],seguinte:molduras[i-1],linhas:todas,estadias,anos,epocas:todas.length||estadias.length?n:null,jogos,participa:certo('golos','assist'),semSofrer:certo('semSofrer'),nota,golos,total,
+    golosClube:soma(casa,'golos'),assistClube:soma(casa,'assist'),soLiga:soLiga.some(x=>x.jogos>0),
     falta:jogosTotal>(soma(todas,'jogos')||0),bolas:[...notas.get(j.id)?.bolas||[]].sort(),print:meus.at(-1)?.data};
 }
 const anoDe=a=>{const n=parseInt(a);return n<100?n+(n>60?1900:2000):n||0}; // "34/35" -> 2034
@@ -2146,7 +2146,7 @@ function abrirCartao(id,comPerfil){
     const quais=q.anos.length>0&&(q.anos.length>1?`De ${epocaDoAno(q.anos[0])} a ${epocaDoAno(q.anos.at(-1))}`:epocaDoAno(q.anos[0]));
     d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),
       el('ul',{className:'mov marcos'},
-        q.jogos!=null?marco(jogosCartao(q),[nomeNivel(q),'Só jogos de liga, como no historial do FM',q.seguinte&&(q.seguinte[0]==='lenda'?'Club Legend':'Próxima moldura')+` aos ${q.seguinte[2]} jogos`].filter(Boolean).join('. ')+'.')
+        q.jogos!=null?marco(jogosCartao(q),[nomeNivel(q),q.soLiga?'Há épocas em que só contam os jogos de liga. O ficheiro do FM HUB Sync traz os outros':'Liga, taças e provas continentais',q.seguinte&&(q.seguinte[0]==='lenda'?'Club Legend':'Próxima moldura')+` aos ${q.seguinte[2]} jogos`].filter(Boolean).join('. ')+'.')
           :marco('Jogos no clube por saber','Importa o ficheiro do FM HUB Sync ou o print da carreira.'),
         q.epocas!=null&&marco(tempoCartao(q),quais||'Sem ano nos dados'),
         ...q.estadias.map(x=>marco(x.ate?`No clube de ${diaCurto(x.de)} a ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`,x.minha?'Registada por ti':'Das transferências',x.minha&&tirarDatas(x))),
@@ -2172,9 +2172,9 @@ function coleccao(painel){
     .map(f=>[...f,l.filter(f[2]).length]).filter(f=>!f[0]||f[3]);
   const pintar=()=>{
     const f=filtros.find(x=>x[0]===filtroCartoes)||filtros[0],x0=painel.querySelector('.fila')?.scrollLeft||0;
-    const com=l.filter(x=>x.q.jogos!=null).length,m=molduras.slice(0,4).map(x=>x[2]).reverse();
+    const com=l.filter(x=>x.q.jogos!=null).length,liga=l.filter(x=>x.q.soLiga).length,m=molduras.slice(0,4).map(x=>x[2]).reverse();
     painel.replaceChildren(...l.length?[el('section',{},el('h2',{textContent:'Colecção'}),filtros.length>1&&Object.assign(botoes(filtros.map(x=>[x[0],`${x[1]} (${x[3]})`]),f[0],v=>{filtroCartoes=v;pintar()},'Que cartões mostrar'),{className:'filtros fila'}),
-        vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Club Legend. Contam só os jogos de liga, como no historial do FM. ${com} de ${l.length} jogadores têm historial.`)),
+        vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Club Legend. Contam a liga, as taças e as provas continentais. ${com} de ${l.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)),
       el('div',{className:'album'},...l.filter(f[2]).map(x=>{const b=el('button',{type:'button',ariaLabel:`Cartão de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);return b}))]
       :[el('section',{},el('h2',{textContent:'Colecção'}),vazio('Ainda não há jogadores. Importa uma exportação em Dados.'))]);
     const fila=painel.querySelector('.fila');if(fila)fila.scrollLeft=x0;
@@ -3745,6 +3745,7 @@ function lerCopia(texto,escolhas={}){
     &&Array.isArray(p.funcoes)&&p.funcoes.every(f=>Array.isArray(f)&&typeof f[0]==='string'&&estrela(f[1]))
     &&Array.isArray(p.stats)&&p.stats.every(x=>linhaOk(x)&&typeof x.comp==='string')&&(p.total==null||linhaOk(p.total))
     &&(p.carreira==null||Array.isArray(p.carreira)&&p.carreira.every(x=>linhaOk(x)&&typeof x.ano==='string'&&typeof x.equipa==='string'))
+    &&(p.oficiais==null||Array.isArray(p.oficiais)&&p.oficiais.every(x=>linhaOk(x)&&texto_(x.ano)&&texto_(x.equipa)))
     &&(p.carreiraTotal==null||linhaOk(p.carreiraTotal))
     &&(p.contrato==null||objeto(p.contrato)&&dia(p.contrato.data)&&dia(p.contrato.inicio)&&[p.contrato.premios,p.contrato.clausulas].every(l=>Array.isArray(l)&&l.every(x=>Array.isArray(x)&&x.length===2&&x.every(texto_))))
     &&(p.atributosChave==null||objeto(p.atributosChave)&&typeof p.atributosChave.papel==='string'&&[p.atributosChave.chave,p.atributosChave.desejavel].every(l=>Array.isArray(l)&&l.every(k=>typeof k==='string')));

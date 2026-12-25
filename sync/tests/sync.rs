@@ -300,6 +300,9 @@ fn estatisticas_e_historial_como_no_jogo() {
     let epocas: Vec<_> = r["carreira"].as_array().unwrap().iter().map(|c| (c["ano"].as_str().unwrap(), c["equipa"].as_str().unwrap(), c["jogos"].as_u64().unwrap(), c["golos"].as_u64().unwrap(), c["info"].as_str())).collect();
     // país por conhecer: só o ano. A venda em 2028 passa para o clube seguinte
     assert_eq!(epocas, [("2030", "Nosso Clube", 8, 4, Some("10M €")), ("2030", "Outro Clube", 8, 2, None), ("2027", "Outro Clube", 8, 5, None), ("2026", "Outro Clube", 8, 3, None)]);
+    // com a taça desta época
+    let oficiais: Vec<_> = r["oficiais"].as_array().unwrap().iter().map(|c| (c["ano"].as_str().unwrap(), c["equipa"].as_str().unwrap(), c["jogos"].as_u64().unwrap(), c["golos"].as_u64().unwrap())).collect();
+    assert_eq!(oficiais, [("2030", "Nosso Clube", 16, 5), ("2030", "Outro Clube", 8, 2), ("2027", "Outro Clube", 8, 5), ("2026", "Outro Clube", 8, 3)]);
     assert_eq!((&r["carreiraTotal"]["jogos"], &r["carreiraTotal"]["golos"]), (&32.into(), &14.into()));
 }
 

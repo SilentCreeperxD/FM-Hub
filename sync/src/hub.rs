@@ -290,6 +290,7 @@ fn print(j: &Jogador, data: &str, euros: bool) -> Option<Value> {
             }
         };
         r["carreira"] = h.epocas.iter().map(linha).collect();
+        r["oficiais"] = h.oficiais.iter().filter(|e| e.numeros.jogos > 0).map(|e| com(com(so(&e.numeros), "ano", &e.ano), "equipa", &e.equipa)).collect();
         r["dataCarreira"] = json!(data);
         if let Some(t) = &h.total {
             r["carreiraTotal"] = json!(so(t));

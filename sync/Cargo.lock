@@ -83,7 +83,7 @@ dependencies = [
 
 [[package]]
 name = "fmhub-sync"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "fm_save_parser",
  "memchr",

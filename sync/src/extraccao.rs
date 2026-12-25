@@ -360,9 +360,12 @@ fn historico(p: &Player, fim: usize, epoca: Option<&Epoca>, x: &Contexto) -> Opt
         let equipa = equipa as u32;
         let (ano, mes) = (x.hoje.get(..4)?.parse::<u16>().ok()?, x.hoje.get(5..7)?.parse::<u8>().ok()?);
         let actual = |e: u32| if mes < 7 && x.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro) { ano - 1 } else { ano };
-        let nova = |equipa, linha| Passada { equipa: Some(equipa), ano: actual(equipa), tipo: estatisticas::LIGA, saida: None, emprestado: false, linha };
-        l.extend(e.outras.iter().filter_map(|(o, prova)| Some(nova(*o, prova[estatisticas::LIGA].filter(|l| l.jogos() > 0)?))));
-        l.push(nova(equipa, e.propria[estatisticas::LIGA].unwrap_or_default()));
+        let nova = |equipa, tipo, linha| Passada { equipa: Some(equipa), ano: actual(equipa), tipo, saida: None, emprestado: false, linha };
+        let provas = [estatisticas::LIGA, estatisticas::TACA, estatisticas::CONTINENTAL];
+        for (o, prova) in &e.outras {
+            l.extend(provas.iter().filter_map(|t| Some(nova(*o, *t, prova[*t].filter(|l| l.jogos() > 0)?))));
+        }
+        l.extend(provas.iter().map(|t| nova(equipa, *t, e.propria[*t].unwrap_or_default())));
     }
     let equipa = |e: u32| Some((x.nome_da_equipa(e)?, x.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro)));
     Some(percurso::historico(&l, &Escrita { equipa: &equipa, euros_por_libra: x.euros_por_libra, primeiro_ano: x.primeiro_ano })).filter(|h| !h.epocas.is_empty())
