@@ -11,7 +11,7 @@ function inventar(){
   // o que o Sync não pode estragar
   const c=JSON.parse(fs.readFileSync(copia)),id=c.registos[0].id,png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
   c.registos.push({id,data:'2030-02-12',campos:{IDU:id,Jogador:c.registos[0].campos.Jogador,Jogos:'10','Salário':'5.000 € p/s'}});
-  c.fotos=[{id,dados:png,quando:1}];c.notas=[{id,texto:'nota minha',quando:1}];c.historia=[{id:'e1',tipo:'epoca',epoca:'2029/30',nome:'Liga',quando:1}];
+  c.fotos=[{id,dados:png,quando:1}];c.notas=[{id,texto:'nota minha',quando:1}];c.prints=[{id,data:'2030-02-12',quando:5,capAtual:4.5,posicoes:{},funcoes:[],dados:{Altura:'1 m'},stats:[{comp:'Minha liga',jogos:3,golos:1}],total:{jogos:3},dataStats:'2030-02-12'}];c.historia=[{id:'e1',tipo:'epoca',epoca:'2029/30',nome:'Liga',quando:1}];
   fs.writeFileSync(copia,JSON.stringify(c));
 }
 (async()=>{
@@ -28,7 +28,13 @@ function inventar(){
     const semAtributos=l=>l.map(r=>[r.id,r.data]).sort().join();
     await repor(copia);const antes=await tudo();
     await repor(importar);const depois=await tudo();
-    for(const l of['fotos','notas','prints'])assert.deepEqual(depois[l],antes[l],l+' mudou');
+    for(const l of['fotos','notas'])assert.deepEqual(depois[l],antes[l],l+' mudou');
+    // um print do utilizador fica como está: o Sync só enche o que lhe falta
+    const cheio=v=>v!=null&&(typeof v!=='object'||Object.keys(v).length>0),oPrint=new Map(depois.prints.map(x=>[x.id+'|'+x.data,x]));
+    for(const x of antes.prints)for(const[k,v]of Object.entries(x))if(cheio(v))assert.deepEqual(oPrint.get(x.id+'|'+x.data)?.[k],v,'print '+x.id+' '+k);
+    const trazPrints=JSON.parse(fs.readFileSync(importar)).prints;assert.ok(trazPrints.length);
+    assert.equal(depois.prints.length,new Set([...antes.prints,...trazPrints].map(x=>x.id+'|'+x.data)).size,'prints a mais');
+    for(const x of trazPrints)assert.ok(oPrint.get(x.id+'|'+x.data).carreira.length>=1,'sem historial');
     const trazHistoria=JSON.parse(fs.readFileSync(importar)).historia,naHistoria=new Map(depois.historia.map(x=>[x.id,x]));
     for(const x of antes.historia)assert.deepEqual(naHistoria.get(x.id),x,x.id+' mudou');
     assert.equal(depois.historia.length,new Set([...antes.historia,...trazHistoria].map(x=>x.id)).size,'história a mais');assert.ok(trazHistoria.length);
@@ -44,12 +50,14 @@ function inventar(){
     // app vazia: só o ficheiro do Sync, feito sem nenhuma cópia, chega para ter o plantel
     const vazia=await(await b.newContext()).newPage();vazia.on('pageerror',e=>erros.push(e.message));await abrir(vazia);await repor(importar,vazia);
     await vazia.evaluate(()=>{location.hash='#plantel'});await vazia.waitForSelector('.cartao');assert.equal(await vazia.evaluate(()=>jogadores.size),novos.length);
+    const comHistorial=trazPrints.find(x=>x.stats.length&&x.carreira.length);await vazia.evaluate(id=>{location.hash='#j/'+id},comHistorial.id);
+    assert.equal(await vazia.evaluate(id=>prints.get(id).carreira.length,comHistorial.id),comHistorial.carreira.length);
     // save de outra carreira numa app com dados: a app avisa antes de gravar
     const outro=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'fmhub-outro-')),'outro.json'),o=JSON.parse(fs.readFileSync(importar));
     for(const r of o.registos)r.campos['Data Nasc.']='1/1/1999 (31 anos)';fs.writeFileSync(outro,JSON.stringify(o));
     await p.evaluate(()=>{location.hash='#dados'});await p.setInputFiles('#copia',outro);await p.waitForSelector('.pergunta button:not(.sec)');
     assert.match(await p.locator('.pergunta').innerText(),/outra data de nascimento[^]*outro save/);await p.click('.pergunta button.sec');
     assert.deepEqual(await tudo(),depois,'cancelar mudou alguma coisa');assert.deepEqual(erros,[]);
-    console.log(`Certo: ${novos.length} registos importados, ${antes.registos.length} antes, ${depois.registos.length} depois; ${antes.fotos.length} fotografias, ${antes.notas.length} notas, ${antes.prints.length} prints e ${antes.historia.length} registos do clube iguais, com mais ${depois.historia.length-antes.historia.length}; repetir não muda nada; numa app vazia ficam os ${novos.length}; outra carreira dá aviso.`);
+    console.log(`Certo: ${novos.length} registos importados, ${antes.registos.length} antes, ${depois.registos.length} depois; ${antes.fotos.length} fotografias, ${antes.notas.length} notas, ${antes.prints.length} prints (agora ${depois.prints.length}) e ${antes.historia.length} registos do clube iguais, com mais ${depois.historia.length-antes.historia.length}; repetir não muda nada; numa app vazia ficam os ${novos.length}; outra carreira dá aviso.`);
   }finally{await b.close();s.close()}
 })().catch(e=>{console.error('FALHA',e.message);process.exitCode=1});

@@ -97,6 +97,16 @@ const PAISES: [(u32, &str); 92] = [
     (62002127, "MNE"),
 ];
 
+/// Países em que o campeonato vai do Verão à Primavera seguinte. Nos outros não o dou por certo.
+const DE_UM_ANO_AO_OUTRO: [&str; 38] = [
+    "ALB", "AND", "AUT", "BEL", "BIH", "BUL", "CRO", "CZE", "DEN", "EGY", "ENG", "ESP", "FRA", "GER", "GRE", "HUN", "ISR", "ITA", "KSA", "LUX", "MAR", "MKD", "MNE", "NED", "NIR", "POL", "POR", "QAT", "ROU", "RUS", "SCO",
+    "SRB", "SUI", "SVK", "SVN", "TUR", "UKR", "WAL",
+];
+
+pub fn de_um_ano_ao_outro(pais: &str) -> bool {
+    DE_UM_ANO_AO_OUTRO.contains(&pais)
+}
+
 pub fn pais(uid: u32) -> Option<&'static str> {
     PAISES.binary_search_by_key(&uid, |p| p.0).ok().map(|i| PAISES[i].1)
 }

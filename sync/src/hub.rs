@@ -1,6 +1,7 @@
 //! Ligação ao FM HUB: ler uma cópia da app, conferir a extracção contra ela e preparar o que se importa.
 
 use crate::extraccao::{Extraccao, Jogador, Transferencia, ATRIBUTOS};
+use crate::percurso::{EpocaNoClube, Numeros};
 use crate::{erro, Resultado};
 use serde::Serialize;
 use serde_json::{json, Map, Value};
@@ -152,6 +153,10 @@ fn campos_validados(j: &Jogador, salario: bool) -> Map<String, Value> {
     if let Some(v) = j.salario.as_ref().filter(|_| salario) {
         c.insert("Salário".into(), json!(v));
     }
+    // valem em conjunto: a app esquece as de outra data quando vêm estas
+    for (k, v) in j.estatisticas.iter().flat_map(|e| &e.colunas) {
+        c.insert((*k).into(), json!(v));
+    }
     c
 }
 
@@ -235,8 +240,61 @@ fn historia(e: &Extraccao, copia: Option<&Copia>) -> Vec<Value> {
     v
 }
 
-/// Ficheiro que a app aceita em "Repor cópia", com o plantel do clube, as transferências e as finanças.
-/// Notas, fotografias e prints não vão, por isso não podem ser alterados. Com uma cópia da app, serve de protecção: o save tem de ser da mesma carreira
+/// Como a app guarda uma linha de números lida de um print.
+fn numeros(n: &Numeros, guarda_redes: bool) -> Map<String, Value> {
+    let mut m = Map::new();
+    for (k, v) in [("jogos", n.jogos), ("suplente", n.suplente), ("golos", n.golos), ("assist", n.assistencias), ("mec", n.homem_do_jogo), ("am", n.amarelos), ("verm", n.vermelhos)] {
+        m.insert(k.into(), json!(v));
+    }
+    if let Some(v) = n.nota.as_ref().and_then(|v| v.parse::<f64>().ok()) {
+        m.insert("nota".into(), json!(v));
+    }
+    if guarda_redes {
+        m.insert("sofridos".into(), json!(n.sofridos));
+        m.insert("semSofrer".into(), json!(n.sem_sofrer));
+    }
+    m
+}
+
+/// As estatísticas por competição e o historial, no sítio onde a app põe os dos prints. Também com `quando` 1:
+/// um print do utilizador, da mesma data, vale mais e só recebe o que lhe faltar.
+fn print(j: &Jogador, data: &str, euros: bool) -> Option<Value> {
+    let gr = j.posicao == "GR";
+    let com = |mut m: Map<String, Value>, k: &str, v: &str| {
+        m.insert(k.into(), json!(v));
+        m
+    };
+    let mut r = json!({"id": j.idu, "data": data, "quando": 1, "posicoes": {}, "funcoes": [], "dados": {}, "stats": [], "carreira": []});
+    if let Some(e) = j.estatisticas.as_ref().filter(|e| !e.por_prova.is_empty()) {
+        r["stats"] = e.por_prova.iter().map(|(k, n)| com(numeros(n, gr), "comp", k)).collect();
+        r["total"] = json!(numeros(&e.total, gr));
+        r["dataStats"] = json!(data);
+    }
+    if let Some(h) = j.historico.as_ref().filter(|h| !h.epocas.is_empty()) {
+        // o historial do jogo não mostra suplentes nem cartões
+        let so = |n: &Numeros| {
+            let mut m = numeros(n, gr);
+            m.retain(|k, _| !["suplente", "am", "verm"].contains(&k.as_str()));
+            m
+        };
+        let linha = |e: &EpocaNoClube| {
+            let m = com(com(so(&e.numeros), "ano", &e.ano), "equipa", &e.equipa);
+            match e.info.as_ref().filter(|i| euros || !i.contains('€')) {
+                Some(i) => com(m, "info", i),
+                None => m,
+            }
+        };
+        r["carreira"] = h.epocas.iter().map(linha).collect();
+        r["dataCarreira"] = json!(data);
+        if let Some(t) = &h.total {
+            r["carreiraTotal"] = json!(so(t));
+        }
+    }
+    (r["dataStats"].is_string() || r["dataCarreira"].is_string()).then_some(r)
+}
+
+/// Ficheiro que a app aceita em "Repor cópia", com o plantel do clube, as estatísticas, os historiais,
+/// as transferências e as finanças. Notas e fotografias não vão, por isso não podem ser alteradas. Com uma cópia da app, serve de protecção: o save tem de ser da mesma carreira
 /// e ninguém com o mesmo ID e outro nascimento passa.
 pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Resultado<Value> {
     if let Some((c, _)) = com_copia {
@@ -244,11 +302,12 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     }
     let fora: BTreeSet<&String> = com_copia.iter().flat_map(|(c, _)| c.conflitos.iter().chain(&c.por_confirmar)).collect();
     let salario = com_copia.is_none_or(|(_, x)| x.euros_por_semana);
+    // a app toma por plantel quem vem na data mais recente: quem já saiu do clube não pode ir
+    let vai = |j: &Jogador| j.do_plantel && !fora.contains(&j.idu);
     let registos: Vec<Value> = e
         .jogadores
         .iter()
-        // a app toma por plantel quem vem na data mais recente: quem já saiu do clube não pode ir
-        .filter(|j| j.do_plantel && !fora.contains(&j.idu))
+        .filter(|j| vai(j))
         .filter_map(|j| {
             // o nome fica como o utilizador o tem na app
             let na_app = com_copia.and_then(|(_, x)| x.jogadores.get(&j.idu)?.datas.values().rev().find_map(|c| valor(c, "Jogador")));
@@ -266,8 +325,9 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     }
     // os valores são em euros: numa app noutra moeda não se misturam
     let historia = if salario { historia(e, com_copia.map(|x| x.1)) } else { vec![] };
+    let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario)).collect();
     // a app ainda não usa "carreira"; vai para que, quando usar, possa recusar um save de outra
-    Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": historia, "prints": []}))
+    Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": historia, "prints": prints}))
 }
 
 /// Na mesma carreira ninguém muda de nascimento. Tolera-se um engano na app, não mais do que isso.
@@ -289,6 +349,9 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
     if b > 0 {
         l.push(format!("Da equipa B, que ficam de fora: {b}"));
     }
+    let quantos = |f: &dyn Fn(&&Jogador) -> bool| e.jogadores.iter().filter(|j| j.do_plantel).filter(f).count();
+    l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));
+    l.push(format!("Com historial: {}, {} deles com a carreira toda", quantos(&|j| j.historico.is_some()), quantos(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some()))));
     l.push(format!("Transferências: {}", e.transferencias.len()));
     l.push(format!("Finanças: {}", if e.financas.is_some() { "lidas" } else { "não encontradas" }));
     if let Some(c) = c {

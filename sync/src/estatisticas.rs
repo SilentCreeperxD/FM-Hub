@@ -1,0 +1,302 @@
+//! Estatísticas da época e historial de carreira.
+//!
+//! A estrutura foi decifrada pelo projecto fmsave (MIT, ver `LICENCA-fmsave.txt`) para o FM26 e confirmada
+//! aqui no FM24. A época está em `rgman/player_stats.dat` e o índice em `rgman/player_stats_hist_ls.dat`:
+//!
+//! ```text
+//! ficheiro   03 01 "tad." 0f 00 · registos · 00 · resto
+//! registo    01 · u32 pessoa · 16 bytes · 8 linhas · 20 bytes · u32 n · n × equipa · u32 n · n × 8 bytes · u8 n · n × 3 bytes
+//! equipa     1 byte · u32 equipa · 6 linhas
+//! linha      00, se não há, ou 139 bytes que começam por 01; por ordem: particulares, liga, taça, continental, selecção, totais
+//!
+//! índice     03 01 "tad." 04 00 · u32 n · n × u32 · u32 n · n × lista · u32 n · n × u32 · u32 152 · 06 00
+//! lista      u32 n · n × u32: cada posição é o valor mais o valor anterior tal como está
+//! ```
+//!
+//! O índice aponta para `player_stats_hist_dt.cmt`, com 152 bytes por época, equipa e tipo de prova.
+
+use crate::leitura::Save;
+use fm_save_parser::bytes::{i32_at, u16_at, u32_at};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::ops::Range;
+
+const EPOCA: &[u8] = b"\x03\x01tad.\x0f\x00";
+const INDICE: &[u8] = b"\x03\x01tad.\x04\x00";
+const HISTORIAL: &[u8] = b"\x03\x01tmc.\x06\x00";
+const LINHA: usize = 139;
+const UNIDADE: usize = 152;
+
+/// Tipos de prova, pela ordem do save.
+pub const PARTICULARES: usize = 0;
+pub const LIGA: usize = 1;
+pub const TACA: usize = 2;
+pub const CONTINENTAL: usize = 3;
+pub const SELECCAO: usize = 4;
+const TIPOS: usize = 5;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Linha {
+    /// Soma das classificações, vezes dez.
+    pub classificacoes: u32,
+    pub minutos: u32,
+    pub titular: u32,
+    pub suplente: u32,
+    /// Jogos com classificação.
+    pub avaliados: u32,
+    pub golos: u32,
+    pub assistencias: u32,
+    pub sofridos: u32,
+    pub penaltis: u32,
+    pub homem_do_jogo: u32,
+    pub vermelhos: u32,
+    pub amarelos: u32,
+    pub sem_sofrer: u32,
+    pub passes: u32,
+    pub passes_certos: u32,
+    pub desarmes: u32,
+    pub desarmes_ganhos: u32,
+    pub fintas: u32,
+    pub remates: u32,
+    pub remates_a_baliza: u32,
+}
+
+impl Linha {
+    /// `r` tem os 139 bytes de uma linha da época.
+    fn da_epoca(r: &[u8]) -> Option<Linha> {
+        let c = |o: usize| r.get(o).map(|v| *v as u32);
+        let u = |o| u16_at(r, o).map(u32::from);
+        Some(Linha {
+            classificacoes: u(2)?,
+            minutos: u(4)?,
+            titular: c(6)?,
+            suplente: c(7)?,
+            avaliados: c(8)?,
+            golos: c(9)?,
+            assistencias: c(10)?,
+            sofridos: c(11)?,
+            penaltis: c(12)?,
+            homem_do_jogo: c(14)?,
+            vermelhos: c(15)?,
+            amarelos: c(16)?,
+            sem_sofrer: c(17)?,
+            passes: u(27)?,
+            passes_certos: u(29)?,
+            desarmes: u(31)?,
+            desarmes_ganhos: u(33)?,
+            fintas: u(39)?,
+            remates: u(45)?,
+            remates_a_baliza: u(47)?,
+        })
+    }
+
+    pub fn mais(self, o: Linha) -> Linha {
+        Linha {
+            classificacoes: self.classificacoes + o.classificacoes,
+            minutos: self.minutos + o.minutos,
+            titular: self.titular + o.titular,
+            suplente: self.suplente + o.suplente,
+            avaliados: self.avaliados + o.avaliados,
+            golos: self.golos + o.golos,
+            assistencias: self.assistencias + o.assistencias,
+            sofridos: self.sofridos + o.sofridos,
+            penaltis: self.penaltis + o.penaltis,
+            homem_do_jogo: self.homem_do_jogo + o.homem_do_jogo,
+            vermelhos: self.vermelhos + o.vermelhos,
+            amarelos: self.amarelos + o.amarelos,
+            sem_sofrer: self.sem_sofrer + o.sem_sofrer,
+            passes: self.passes + o.passes,
+            passes_certos: self.passes_certos + o.passes_certos,
+            desarmes: self.desarmes + o.desarmes,
+            desarmes_ganhos: self.desarmes_ganhos + o.desarmes_ganhos,
+            fintas: self.fintas + o.fintas,
+            remates: self.remates + o.remates,
+            remates_a_baliza: self.remates_a_baliza + o.remates_a_baliza,
+        }
+    }
+
+    pub fn jogos(&self) -> u32 {
+        self.titular + self.suplente
+    }
+
+    /// Classificação média com duas casas, como no jogo: 6,625 dá 6,62.
+    pub fn nota(&self) -> Option<String> {
+        (self.avaliados > 0).then(|| format!("{:.2}", self.classificacoes as f64 / (10 * self.avaliados) as f64))
+    }
+}
+
+/// Uma linha por tipo de prova.
+pub type PorProva = [Option<Linha>; TIPOS];
+
+#[derive(Debug, Clone, Default)]
+pub struct Epoca {
+    /// Pela equipa onde joga agora.
+    pub propria: PorProva,
+    /// Por outras equipas na mesma época.
+    pub outras: Vec<(u32, PorProva)>,
+}
+
+impl Epoca {
+    /// A linha de um tipo de prova, somando todas as equipas.
+    pub fn de(&self, tipo: usize) -> Option<Linha> {
+        std::iter::once(&self.propria).chain(self.outras.iter().map(|x| &x.1)).filter_map(|l| l[tipo]).reduce(Linha::mais)
+    }
+
+    /// Jogos oficiais pelos clubes: liga, taças e provas continentais.
+    pub fn oficiais(&self) -> Linha {
+        [LIGA, TACA, CONTINENTAL].into_iter().filter_map(|t| self.de(t)).fold(Linha::default(), Linha::mais)
+    }
+}
+
+/// Uma linha do historial, da mais antiga para a mais recente.
+#[derive(Debug, Clone, Copy)]
+pub struct Passada {
+    pub equipa: Option<u32>,
+    /// Ano em que a época começa.
+    pub ano: u16,
+    pub tipo: usize,
+    /// Por quanto saiu desta equipa, em libras. `None` se não saiu.
+    pub saida: Option<u32>,
+    pub emprestado: bool,
+    pub linha: Linha,
+}
+
+/// Lê todos os registos da época e guarda os de quem interessa. `None` se algum não tiver a forma esperada.
+fn epocas(b: &[u8], quem: &BTreeSet<u32>) -> Option<HashMap<u32, Epoca>> {
+    let mut o = b.strip_prefix(EPOCA).map(|_| EPOCA.len())?;
+    let mut m = HashMap::new();
+    let linhas = |o: &mut usize, quantas: usize, ler: bool| -> Option<PorProva> {
+        let mut l = PorProva::default();
+        for i in 0..quantas {
+            match *b.get(*o)? {
+                0 => *o += 1,
+                1 => {
+                    let r = b.get(*o..*o + LINHA)?;
+                    if ler && i < TIPOS {
+                        l[i] = Some(Linha::da_epoca(r)?);
+                    }
+                    *o += LINHA;
+                }
+                _ => return None,
+            }
+        }
+        Some(l)
+    };
+    let contar = |o: &mut usize, maximo: u32| {
+        let n = u32_at(b, *o).filter(|n| *n <= maximo)?;
+        *o += 4;
+        Some(n as usize)
+    };
+    loop {
+        match *b.get(o)? {
+            0 => return (!m.is_empty()).then_some(m),
+            1 => {}
+            _ => return None,
+        }
+        let pessoa = u32_at(b, o + 1)?;
+        let ler = quem.contains(&pessoa);
+        o += 21;
+        let mut e = Epoca { propria: linhas(&mut o, 8, ler)?, outras: vec![] };
+        o += 20;
+        for _ in 0..contar(&mut o, 16)? {
+            let equipa = u32_at(b, o + 1)?;
+            o += 5;
+            e.outras.push((equipa, linhas(&mut o, 6, ler)?));
+        }
+        o += contar(&mut o, 256)? * 8;
+        o += 1 + *b.get(o)? as usize * 3;
+        if ler && m.insert(pessoa, e).is_some() {
+            return None;
+        }
+    }
+}
+
+/// O índice e as linhas do historial.
+pub struct Historial {
+    indice: Vec<u8>,
+    /// Onde estão, no índice, os valores de cada lista.
+    listas: Vec<Range<usize>>,
+    linhas: Vec<u8>,
+}
+
+/// Uma lista do índice: quantos valores e, a seguir, os valores.
+fn valores(b: &[u8], o: &mut usize) -> Option<Range<usize>> {
+    let n = u32_at(b, *o)? as usize;
+    let r = *o + 4..n.checked_mul(4)?.checked_add(*o + 4)?;
+    *o = r.end;
+    (r.end <= b.len()).then_some(r)
+}
+
+/// As listas do índice e a quantas linhas se referem ao todo.
+fn listas(b: &[u8]) -> Option<(Vec<Range<usize>>, usize)> {
+    let mut o = b.strip_prefix(INDICE).map(|_| INDICE.len())?;
+    let soltas = valores(b, &mut o)?;
+    let quantas = u32_at(b, o)?;
+    o += 4;
+    let v: Vec<_> = (0..quantas).map(|_| valores(b, &mut o)).collect::<Option<_>>()?;
+    valores(b, &mut o)?; // as listas que estão livres
+    let referidas = (soltas.len() + v.iter().map(Range::len).sum::<usize>()) / 4;
+    (u32_at(b, o)? as usize == UNIDADE && u16_at(b, o + 4)? == 6).then_some((v, referidas))
+}
+
+impl Historial {
+    /// `None` se o índice não falar de todas as linhas, uma vez cada.
+    fn novo(indice: Vec<u8>, linhas: Vec<u8>) -> Option<Historial> {
+        let (listas, referidas) = listas(&indice)?;
+        let corpo = linhas.strip_prefix(HISTORIAL)?.len();
+        (corpo == referidas * UNIDADE).then_some(Historial { indice, listas, linhas })
+    }
+
+    /// O ano em que a carreira começou: o mais antigo do save, sem contar uma ou outra linha perdida.
+    pub fn primeiro_ano(&self) -> Option<u16> {
+        let linhas = self.linhas[HISTORIAL.len()..].chunks_exact(UNIDADE);
+        let todas = linhas.len();
+        let mut anos: BTreeMap<u16, usize> = BTreeMap::new();
+        for a in linhas.filter_map(|r| u16_at(r, 11)) {
+            *anos.entry(a).or_default() += 1;
+        }
+        anos.into_iter().find(|a| a.1 * 10_000 >= todas).map(|a| a.0)
+    }
+
+    /// As linhas da lista `n`. `None` se alguma apontar para fora.
+    pub fn lista(&self, n: u32) -> Option<Vec<Passada>> {
+        let mut anterior = 0u32;
+        self.indice[self.listas.get(n as usize)?.clone()]
+            .chunks_exact(4)
+            .map(|c| {
+                let v = u32::from_le_bytes(c.try_into().unwrap());
+                let o = v.wrapping_add(std::mem::replace(&mut anterior, v)) as usize;
+                let r = self.linhas.get(HISTORIAL.len()..)?.get(o..o + UNIDADE).filter(|r| o % UNIDADE == 0 && r[0] == 0)?;
+                // os mesmos campos da época, com os primeiros por outra ordem
+                let mut l = [0; LINHA];
+                l[0] = 1;
+                l[2..6].copy_from_slice(&r[13..17]);
+                l[6..11].copy_from_slice(&r[24..29]);
+                l[11..14].copy_from_slice(&r[17..20]);
+                l[14] = r[29];
+                l[15..19].copy_from_slice(&r[20..24]);
+                l[19..].copy_from_slice(&r[32..]);
+                Some(Passada {
+                    equipa: u32_at(r, 1).filter(|e| *e != u32::MAX),
+                    ano: u16_at(r, 11)?,
+                    tipo: Some(r[31] as usize).filter(|t| *t < TIPOS)?,
+                    saida: i32_at(r, 7).and_then(|v| u32::try_from(v).ok()),
+                    emprestado: r[30] == 1,
+                    linha: Linha::da_epoca(&l)?,
+                })
+            })
+            .collect()
+    }
+}
+
+/// Número da lista do historial, 21 bytes antes do bloco dos nomes de uma pessoa.
+pub fn lista_da_pessoa(d: &[u8], nomes: usize) -> Option<u32> {
+    u32_at(d, nomes.checked_sub(21)?).filter(|n| *n != u32::MAX)
+}
+
+/// O que houver no save. Cada parte fica vazia se não tiver a forma conhecida.
+pub fn ler(s: &Save, quem: &BTreeSet<u32>) -> (Option<HashMap<u32, Epoca>>, Option<Historial>) {
+    let f = |n| s.interno(n).ok();
+    let epoca = f("player_stats.dat").and_then(|b| epocas(&b, quem));
+    let historial = f("player_stats_hist_ls.dat").zip(f("player_stats_hist_dt.cmt")).and_then(|(i, l)| Historial::novo(i, l));
+    (epoca, historial)
+}

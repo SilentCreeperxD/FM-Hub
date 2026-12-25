@@ -1,9 +1,9 @@
 ﻿FM HUB SYNC (experimental)
 
 O que faz: lê o save mais recente do Football Manager 2024 e cria um ficheiro
-com o plantel inteiro do teu clube, as transferências das duas últimas épocas
-e as finanças, para o FM HUB. O save só é lido, nunca é alterado, e o programa
-não usa a internet.
+com o plantel inteiro do teu clube, as estatísticas da época, o historial de cada
+jogador, as transferências das duas últimas épocas e as finanças, para o FM HUB.
+O save só é lido, nunca é alterado, e o programa não usa a internet.
 
 1. Extrai este .zip para uma pasta (botão direito, "Extrair tudo").
 2. Fecha o Football Manager, ou espera que acabe de gravar.

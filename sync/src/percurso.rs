@@ -1,0 +1,198 @@
+//! Estatísticas e historial de um jogador, escritos como o jogo os mostra.
+
+use crate::contratos::valor_no_ecra;
+use crate::estatisticas::{Epoca, Linha, Passada, CONTINENTAL, LIGA, PARTICULARES, SELECCAO, TACA};
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+/// Uma linha das estatísticas por competição ou do historial.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct Numeros {
+    pub jogos: u32,
+    pub suplente: u32,
+    pub golos: u32,
+    pub assistencias: u32,
+    pub homem_do_jogo: u32,
+    pub amarelos: u32,
+    pub vermelhos: u32,
+    pub nota: Option<String>,
+    pub sofridos: u32,
+    pub sem_sofrer: u32,
+}
+
+impl From<Linha> for Numeros {
+    fn from(l: Linha) -> Numeros {
+        Numeros { jogos: l.titular, suplente: l.suplente, golos: l.golos, assistencias: l.assistencias, homem_do_jogo: l.homem_do_jogo, amarelos: l.amarelos, vermelhos: l.vermelhos, nota: l.nota(), sofridos: l.sofridos, sem_sofrer: l.sem_sofrer }
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Estatisticas {
+    /// As colunas da exportação do jogo: "10 (16)", "1.216", "7.16", "79%".
+    pub colunas: BTreeMap<&'static str, String>,
+    pub por_prova: Vec<(&'static str, Numeros)>,
+    /// Jogos oficiais pelos clubes.
+    pub total: Numeros,
+}
+
+/// Uma época numa equipa, só com os jogos do campeonato, como no historial do jogo.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct EpocaNoClube {
+    /// "2033/34", ou "2033" quando não sei se o campeonato desse país segue o ano civil.
+    pub ano: String,
+    pub equipa: String,
+    /// Como chegou: "12M €", "Empréstimo", "Livre".
+    pub info: Option<String>,
+    /// Aqui os jogos são todos, a titular e a suplente.
+    pub numeros: Numeros,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Historico {
+    /// Da mais recente para a mais antiga.
+    pub epocas: Vec<EpocaNoClube>,
+    /// Só quando estão cá as épocas todas da carreira.
+    pub total: Option<Numeros>,
+}
+
+fn milhares(n: u32) -> String {
+    let t = n.to_string();
+    let grupos: Vec<&str> = t.as_bytes().rchunks(3).rev().map(|c| std::str::from_utf8(c).unwrap()).collect();
+    grupos.join(".")
+}
+
+/// `n` em `de`, em percentagem; 62,5 dá 63.
+fn percentagem(n: u32, de: u32) -> Option<String> {
+    (de > 0).then(|| format!("{}%", (200 * n + de) / (2 * de)))
+}
+
+pub fn estatisticas(e: &Epoca) -> Estatisticas {
+    let t = e.oficiais();
+    let jogou = t.jogos() > 0;
+    let n = |v: u32| jogou.then(|| v.to_string());
+    let jogos = if t.suplente > 0 { format!("{} ({})", t.titular, t.suplente) } else { t.titular.to_string() };
+    let colunas = [
+        ("Jogos", jogou.then_some(jogos)),
+        ("Mins", jogou.then(|| milhares(t.minutos))),
+        ("Gls", n(t.golos)),
+        ("Ast", n(t.assistencias)),
+        ("Cl Med", t.nota()),
+        ("HdJ", n(t.homem_do_jogo)),
+        ("% Remates", percentagem(t.remates_a_baliza, t.remates)),
+        ("% Passe", percentagem(t.passes_certos, t.passes)),
+        ("Fnt/90", (t.fintas > 0 && t.minutos > 0).then(|| format!("{:.2}", 90.0 * t.fintas as f64 / t.minutos as f64).replace('.', ","))),
+        ("Des G", (t.desarmes > 0).then(|| t.desarmes_ganhos.to_string())),
+        ("Pens", n(t.penaltis)),
+        ("Amr", n(t.amarelos)),
+        ("Vermelhos", n(t.vermelhos)),
+    ];
+    let provas = [("Liga", LIGA), ("Taça", TACA), ("Continental", CONTINENTAL), ("Internacional (selecção)", SELECCAO), ("Não Oficiais", PARTICULARES)];
+    Estatisticas {
+        // o jogo escreve um traço no que não há
+        colunas: colunas.into_iter().map(|(k, v)| (k, v.unwrap_or_else(|| "-".into()))).collect(),
+        por_prova: provas.into_iter().filter_map(|(k, p)| Some((k, e.de(p).filter(|l| l.jogos() > 0)?.into()))).collect(),
+        total: t.into(),
+    }
+}
+
+/// O que é preciso para escrever o historial.
+pub struct Escrita<'a> {
+    /// Nome da equipa e se o campeonato dela vai de um ano ao outro.
+    pub equipa: &'a dyn Fn(u32) -> Option<(String, bool)>,
+    pub euros_por_libra: Option<f32>,
+    /// Primeiro ano que o save guarda. Quem já jogava nessa altura tem épocas anteriores, que não sei ler.
+    pub primeiro_ano: u16,
+}
+
+struct Junta {
+    ano: u16,
+    equipa: u32,
+    linha: Linha,
+    /// Há uma linha em que saiu da equipa.
+    saiu: bool,
+    chegada: Option<(u32, bool)>,
+}
+
+/// `passadas` da mais antiga para a mais recente, já com a época actual no fim.
+pub fn historico(passadas: &[Passada], x: &Escrita) -> Historico {
+    let mut completo = passadas.first().is_none_or(|p| p.ano > x.primeiro_ano);
+    let mut l: Vec<Junta> = vec![];
+    // o que se pagou fica na linha da equipa de onde saiu, e o jogo mostra-o na equipa para onde foi
+    let mut saida: Option<(u32, (u32, bool))> = None;
+    for p in passadas.iter().filter(|p| p.tipo == LIGA) {
+        let Some(equipa) = p.equipa else {
+            completo &= p.linha.jogos() == 0;
+            continue;
+        };
+        let chegada = saida.take_if(|s| s.0 != equipa).map(|s| s.1);
+        match l.iter_mut().find(|j| (j.ano, j.equipa) == (p.ano, equipa)) {
+            Some(j) => {
+                j.linha = j.linha.mais(p.linha);
+                j.saiu |= p.saida.is_some();
+                j.chegada = j.chegada.or(chegada);
+            }
+            None => l.push(Junta { ano: p.ano, equipa, linha: p.linha, saiu: p.saida.is_some(), chegada }),
+        }
+        saida = p.saida.map(|v| (equipa, (v, p.emprestado))).or(saida);
+    }
+    // quem saiu sem jogar não aparece nessa equipa
+    l.retain(|j| j.linha.jogos() > 0 || !j.saiu);
+    let em_numeros = |l: Linha| Numeros { jogos: l.jogos(), suplente: 0, ..l.into() };
+    let total = l.iter().fold(Linha::default(), |t, j| t.mais(j.linha));
+    let mut epocas = vec![];
+    for j in l.iter().rev() {
+        let Some((equipa, de_um_ano_ao_outro)) = (x.equipa)(j.equipa) else {
+            completo = false;
+            continue;
+        };
+        let info = j.chegada.and_then(|(libras, emprestado)| {
+            let valor = if libras == 0 { None } else { Some(valor_no_ecra(libras, x.euros_por_libra?)) };
+            Some(match (emprestado, valor) {
+                (true, None) => "Empréstimo".into(),
+                (true, Some(v)) => format!("Empréstimo - {v}"),
+                (false, None) => "Livre".into(),
+                (false, Some(v)) => v,
+            })
+        });
+        let ano = if de_um_ano_ao_outro { format!("{}/{:02}", j.ano, (j.ano + 1) % 100) } else { j.ano.to_string() };
+        epocas.push(EpocaNoClube { ano, equipa, info, numeros: em_numeros(j.linha) });
+    }
+    Historico { total: (completo && !epocas.is_empty()).then(|| em_numeros(total)), epocas }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    fn passada(ano: u16, equipa: u32, titular: u32, golos: u32, saida: Option<(u32, bool)>) -> Passada {
+        let linha = Linha { titular, golos, avaliados: titular, classificacoes: titular * 70, ..Default::default() };
+        Passada { equipa: Some(equipa), ano, tipo: LIGA, saida: saida.map(|s| s.0), emprestado: saida.is_some_and(|s| s.1), linha }
+    }
+
+    #[test]
+    fn numeros_como_no_jogo() {
+        assert_eq!([milhares(608), milhares(1216), milhares(12_005)], ["608", "1.216", "12.005"]);
+        assert_eq!((percentagem(5, 8), percentagem(0, 3), percentagem(0, 0)), (Some("63%".into()), Some("0%".into()), None));
+        assert_eq!(Linha { classificacoes: 530, avaliados: 8, ..Default::default() }.nota().as_deref(), Some("6.62"));
+    }
+
+    #[test]
+    fn historial_como_no_jogo() {
+        let equipa = |e: u32| Some((format!("Equipa {e}"), e != 9));
+        let x = Escrita { equipa: &equipa, euros_por_libra: Some(1.25), primeiro_ano: 2023 };
+        let l = [
+            passada(2025, 1, 10, 2, None),
+            passada(2026, 1, 0, 0, Some((8_000_000, false))), // vendido sem jogar: não aparece
+            passada(2026, 2, 0, 0, Some((0, true))),          // emprestado a meio da época e de volta
+            passada(2026, 9, 5, 1, None),
+            passada(2026, 2, 3, 0, None),
+            passada(2027, 2, 0, 0, None),
+        ];
+        let h = historico(&l, &x);
+        let v: Vec<_> = h.epocas.iter().map(|e| (e.ano.as_str(), e.equipa.as_str(), e.info.as_deref(), e.numeros.jogos)).collect();
+        assert_eq!(v, [("2027/28", "Equipa 2", None, 0), ("2026", "Equipa 9", Some("Empréstimo"), 5), ("2026/27", "Equipa 2", Some("10M €"), 3), ("2025/26", "Equipa 1", None, 10)]);
+        assert_eq!(h.total.map(|t| (t.jogos, t.golos, t.nota)), Some((18, 3, Some("7.00".into()))));
+        // já jogava quando a carreira começou: falta o que está para trás, e por isso não há total
+        assert_eq!(historico(&l, &Escrita { primeiro_ano: 2025, ..x }).total, None);
+    }
+}

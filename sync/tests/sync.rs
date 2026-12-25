@@ -122,7 +122,7 @@ fn com_uma_copia_ninguem_passa_com_outro_nascimento() {
     assert_eq!((&l[0]["data"], &campos["Altura"]), (&DATA_DO_JOGO.into(), &"171 cm".into()));
     assert!(campos.values().all(|v| v.is_string()));
     for k in ["Valor Estimado", "Jogos", "Golos"] {
-        assert!(!campos.contains_key(k), "{k} ainda não está validado");
+        assert!(!campos.contains_key(k), "{k} não está no save deste jogador");
     }
     // o mesmo passe na app e no save não conta como mudança
     assert_eq!((r.evolucao.comparados, r.evolucao.iguais), (2, 1));
@@ -275,4 +275,40 @@ fn transferencias_do_clube_como_no_jogo() {
     let a = para_a_app(&e, Some((&comparar(&e, &c), &c))).unwrap();
     assert_eq!(a["historia"].as_array().unwrap().len(), 2);
     assert_eq!(para_a_app(&e, None).unwrap()["historia"][1]["idJogador"], p[0].id().as_str());
+}
+
+#[test]
+fn estatisticas_e_historial_como_no_jogo() {
+    let p = plantel();
+    let e = correr("estatisticas", &p, do_clube()).unwrap();
+    let a = para_a_app(&e, None).unwrap();
+    let campos = a["registos"].as_array().unwrap().iter().find(|r| r["id"] == p[0].id().as_str()).unwrap()["campos"].clone();
+    // liga e taça pelo clube e liga pelo outro; os da selecção não contam
+    for (k, v) in [("Jogos", "18 (6)"), ("Mins", "1.620"), ("Gls", "7"), ("Ast", "3"), ("Cl Med", "6.62"), ("HdJ", "3"), ("% Remates", "63%"), ("% Passe", "86%"), ("Fnt/90", "0,50"), ("Des G", "21"), ("Pens", "6"), ("Amr", "9"), ("Vermelhos", "0")] {
+        assert_eq!(campos[k], v, "{k}");
+    }
+    let l = a["prints"].as_array().unwrap();
+    assert_eq!(l.len(), 1, "quem não tem registo nem historial não leva nada");
+    let r = &l[0];
+    assert_eq!((&r["id"], &r["data"], &r["quando"]), (&p[0].id().into(), &DATA_DO_JOGO.into(), &1.into()));
+    let provas: Vec<_> = r["stats"].as_array().unwrap().iter().map(|s| (s["comp"].as_str().unwrap(), s["jogos"].as_u64().unwrap(), s["golos"].as_u64().unwrap(), s["nota"].as_f64().unwrap())).collect();
+    assert_eq!(provas, [("Liga", 12, 6, 6.62), ("Taça", 6, 1, 6.62), ("Internacional (selecção)", 6, 9, 6.62)]);
+    let epocas: Vec<_> = r["carreira"].as_array().unwrap().iter().map(|c| (c["ano"].as_str().unwrap(), c["equipa"].as_str().unwrap(), c["jogos"].as_u64().unwrap(), c["golos"].as_u64().unwrap(), c["info"].as_str())).collect();
+    // país por conhecer: só o ano. A venda em 2028 passa para o clube seguinte
+    assert_eq!(epocas, [("2030", "Nosso Clube", 8, 4, Some("10M €")), ("2030", "Outro Clube", 8, 2, None), ("2027", "Outro Clube", 8, 5, None), ("2026", "Outro Clube", 8, 3, None)]);
+    assert_eq!((&r["carreiraTotal"]["jogos"], &r["carreiraTotal"]["golos"]), (&32.into(), &14.into()));
+}
+
+#[test]
+fn um_indice_que_nao_bate_certo_nao_da_historial() {
+    let bom = save(&plantel(), "24.3.0+0", false);
+    let k = bom.windows(8).position(|w| w == b"\x03\x01tad.\x04\x00").unwrap() + 8;
+    for (n, onde, valor) in [("desalinhada", k + 16, 1u8), ("fora", k + 18, 9), ("contagem", k, 0), ("gigante", k + 11, 0xff)] {
+        let mut mau = bom.clone();
+        mau[onde] = valor;
+        let e = extrair(&leitura::abrir(&ficheiro(n, &mau)).unwrap(), &do_clube()).unwrap();
+        let j = e.jogadores.iter().find(|j| j.idu == plantel()[0].id()).unwrap();
+        assert!(j.historico.is_none(), "{n}");
+        assert!(j.estatisticas.is_some(), "{n}: as da época não dependem do índice");
+    }
 }

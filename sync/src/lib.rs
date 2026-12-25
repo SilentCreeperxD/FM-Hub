@@ -9,11 +9,13 @@
 
 pub mod carreira;
 pub mod contratos;
+pub mod estatisticas;
 pub mod extraccao;
 pub mod financas;
 pub mod hub;
 pub mod identidade;
 pub mod leitura;
+pub mod percurso;
 pub mod pessoa;
 pub mod transferencias;
 

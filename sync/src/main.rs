@@ -22,6 +22,8 @@ FM HUB Sync: lê um save do Football Manager 2024. Nunca altera o save e não us
 const LICENCAS: &str = concat!(
     "O leitor de saves vem do projecto fm-open-scout (https://github.com/YanivGabay/fm-open-scout):\n\n",
     include_str!("../vendor/fm_save_parser/LICENSE"),
+    "\nA estrutura das estatísticas e do historial vem do projecto fmsave (https://github.com/rhiever/fmsave):\n\n",
+    include_str!("../LICENCA-fmsave.txt"),
     "\nUsa também zstd (BSD-3-Clause, Meta Platforms) e as bibliotecas Rust zstd, memmap2, serde, serde_json,\n",
     "thiserror e sha2 (MIT ou Apache-2.0).\n\nProjecto independente, sem ligação à Sports Interactive nem à SEGA.\n"
 );

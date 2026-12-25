@@ -43,6 +43,8 @@ pub struct Falso {
     pub alcunha: Option<&'static str>,
     /// Como está no save: -1 sem número, e abaixo disso -2 menos o número.
     pub camisola: i8,
+    /// Lista do historial; `u32::MAX` para quem não tem.
+    pub lista: u32,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -66,7 +68,7 @@ impl Falso {
         for (i, a) in atributos.iter_mut().enumerate() {
             *a = ((i as u32 * 7 + n * 13) % 100 + 1) as u8;
         }
-        Falso { entidade: 5000 + n * 2, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1), contratos: Contratos::Simples, alcunha: None, camisola: -1 }
+        Falso { entidade: 5000 + n * 2, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1), contratos: Contratos::Simples, alcunha: None, camisola: -1, lista: u32::MAX }
     }
     /// Da base de dados original, com um IDU qualquer.
     pub fn original(n: u32, equipa: u16, idu: u32) -> Falso {
@@ -170,6 +172,8 @@ fn jogador(v: &mut Vec<u8>, p: &Falso) {
         u32s(v, p.entidade);
         u32s(v, equipa as u32);
     }
+    u32s(v, p.lista);
+    v.extend([0x33; 17]);
     // nome
     let n = p.entidade % 900 + 1;
     u32s(v, n);
@@ -320,6 +324,78 @@ fn transferencias() -> Vec<u8> {
     v
 }
 
+/// 139 bytes: 540 minutos, 6 jogos a titular e 2 a suplente, `golos` golos.
+fn linha(golos: u8) -> Vec<u8> {
+    let mut l = vec![0; 139];
+    l[..2].copy_from_slice(&[1, 6]);
+    let mut u = |o: usize, v: u16| l[o..o + 2].copy_from_slice(&v.to_le_bytes());
+    u(2, 530); // 6,625 de média
+    u(4, 540);
+    u(27, 200);
+    u(29, 171);
+    u(31, 9);
+    u(33, 7);
+    u(39, 3);
+    u(45, 8);
+    u(47, 5);
+    l[6..11].copy_from_slice(&[6, 2, 8, golos, 1]);
+    l[12..18].copy_from_slice(&[2, 1, 1, 0, 3, 4]);
+    l
+}
+
+/// Só o primeiro de [`plantel`] tem registo: liga e taça pela equipa dele, liga por outra e jogos pela selecção.
+fn epoca() -> Vec<u8> {
+    let mut v = b"\x03\x01tad.\x0f\x00".to_vec();
+    v.push(1);
+    u32s(&mut v, 5000);
+    v.extend([0; 16]);
+    for l in [None, Some(4), Some(1), None, Some(9), None, None, None] {
+        v.extend(l.map_or(vec![0], linha));
+    }
+    v.extend([0; 20]);
+    u32s(&mut v, 1);
+    v.push(0);
+    u32s(&mut v, OUTRO as u32);
+    v.push(0);
+    v.extend(linha(2));
+    v.extend([0; 4]);
+    u32s(&mut v, 1);
+    v.extend([7; 8]);
+    v.push(2);
+    v.extend([7; 6]);
+    v.push(0);
+    v.extend([0; 16]);
+    v
+}
+
+/// (ano, equipa, golos, saída em libras): uma lista com três linhas, guardadas fora de ordem, e uma linha solta mais antiga.
+fn historial() -> (Vec<u8>, Vec<u8>) {
+    let mut dt = b"\x03\x01tmc.\x06\x00".to_vec();
+    for (ano, equipa, golos, saida) in [(2027u16, OUTRO, 5, -1i32), (2024, 53, 0, -1), (2028, OUTRO, 0, 8_000_000), (2026, OUTRO, 3, -1)] {
+        let l = linha(golos);
+        let mut r = vec![0; 152];
+        r[1..5].copy_from_slice(&(equipa as u32).to_le_bytes());
+        r[7..11].copy_from_slice(&saida.to_le_bytes());
+        r[11..13].copy_from_slice(&ano.to_le_bytes());
+        if saida < 0 {
+            r[13..17].copy_from_slice(&l[2..6]);
+            r[17..20].copy_from_slice(&l[11..14]);
+            r[20..24].copy_from_slice(&l[15..19]);
+            r[24..29].copy_from_slice(&l[6..11]);
+            r[29] = l[14];
+        }
+        r[31] = 1;
+        dt.extend(r);
+    }
+    let mut ls = b"\x03\x01tad.\x04\x00".to_vec();
+    // uma solta; duas listas, a segunda vazia. As posições são 456, 0 e 304: guardam-se menos o valor anterior
+    for x in [1, 152, 2, 3, 456, 0u32.wrapping_sub(456), 304 + 456, 0, 1, 1, 152] {
+        u32s(&mut ls, x);
+    }
+    ls.extend([6, 0]);
+    (ls, dt)
+}
+
 /// Embrulha a base num ficheiro .fm. `versao` como em "24.3.0+0".
 pub fn save(jogadores: &[Falso], versao: &str, comprimido: bool) -> Vec<u8> {
     embalar(base(jogadores), versao, comprimido)
@@ -340,11 +416,13 @@ fn embalar(base: Vec<u8>, versao: &str, comprimido: bool) -> Vec<u8> {
     let z = |b: &[u8]| zstd::bulk::compress(b, 3).unwrap();
     let (mut corpo, mut indice) = (vec![], vec![]);
     texto(&mut indice, "Carreira inventada");
-    u32s(&mut indice, 4);
-    for (nome, b) in [("game_info", info), ("humans", humanos), ("transfer_man", transferencias()), ("game_db", base)] {
+    let (hist_ls, hist_dt) = historial();
+    let ficheiros = [("game_info", ".dat", info), ("humans", ".dat", humanos), ("transfer_man", ".dat", transferencias()), ("player_stats", ".dat", epoca()), ("player_stats_hist_ls", ".dat", hist_ls), ("player_stats_hist_dt", ".cmt", hist_dt), ("game_db", ".dat", base)];
+    u32s(&mut indice, ficheiros.len() as u32);
+    for (nome, ext, b) in ficheiros {
         let g = if comprimido { z(&b) } else { b.clone() };
         texto(&mut indice, nome);
-        texto(&mut indice, ".dat");
+        texto(&mut indice, ext);
         for x in [corpo.len(), g.len(), b.len()] {
             indice.extend((x as u64).to_le_bytes());
         }
@@ -366,6 +444,8 @@ fn embalar(base: Vec<u8>, versao: &str, comprimido: bool) -> Vec<u8> {
 /// Três nossos criados pelo jogo, um nosso da base original e dois de outro clube.
 pub fn plantel() -> Vec<Falso> {
     let mut l = vec![Falso::novo(0, NOSSO), Falso::original(1, NOSSO, 2_000_020_999), Falso::novo(2, OUTRO), Falso::novo(3, NOSSO), Falso::original(4, OUTRO, 77_001), Falso::novo(5, 40001)];
+    l[0].lista = 0;
+    l[3].lista = 1;
     l[3].entidade = l[2].entidade + 1; // dois jogadores seguidos, sem ninguém pelo meio
     l
 }
