@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vl+81IIcgVTi7O+u8qoInrV9HkbT4iVT4jTaRhfbxU4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x8R4YVv++J2jpFuLsh5wR89DFb0VE4/4htAqC6zFR0c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -391,6 +391,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .taca-m.perdida .copa,.taca-m.perdida .pe,.taca-m.perdida .base{fill:#ffffff0a;stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}.taca-m.perdida .asa{stroke:#7f90a6;stroke-width:1.6;stroke-dasharray:3 2.5}
 .nicho{text-align:center;padding:14px 0 6px;background:radial-gradient(ellipse 50% 55% at 50% 38%,#ffffff14,transparent)}.nicho .taca-m{display:block;margin:0 auto;width:128px;height:138px}.nicho h2{margin:8px 0 2px;justify-content:center}.nicho small{display:block;text-align:center}.conquista .centro{text-align:center;margin:8px 0}.conquista .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:14px 0}.conquista .lideres-a>div{min-width:0}.conquista .lideres-a b{display:block;font-size:22px;text-align:center}.conquista .lideres-a small{display:block;text-align:center}.conquista .lideres-a strong{display:block;font-size:13px;overflow-wrap:anywhere}
 .antes-plano .depois{text-align:right}.antes-plano .depois small{display:block;text-align:right}.antes-plano b{font-size:16px}.item-plano>small{display:block;text-align:left;margin-bottom:4px}.item-plano>label{display:block;margin-top:8px}.item-plano select{margin-bottom:0}.item-plano .entre>select{width:auto;max-width:42%}.planeamento .botao{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--teal)}.lista-plano .item-plano{display:block;padding:12px 0}.campos-plano{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-top:8px}.campos-plano input{margin-bottom:0}.item-plano .quem{flex:1;min-width:0}.item-plano .quem small{display:block;text-align:left}.item-plano .retrato{width:44px;height:44px;margin:0;flex:none;font-size:14px}.item-plano .entre{align-items:center}.nova-entrada{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.nova-entrada button{grid-column:1/-1}.accoes-plano{flex-wrap:wrap}.accoes-plano button{flex:1 1 40%}
+.conclusoes{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}.conclusao{width:100%;text-align:left;white-space:normal}
 .planos-lado td,.planos-lado th{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .listas-fm .sec{flex:none}.listas-fm .quem small{white-space:normal}
 .linha-marca{display:flex;align-items:center;gap:10px;min-height:44px}.linha-marca input{width:22px;height:22px;margin:0;flex:none}
@@ -608,7 +609,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.154</small>
+<small class="versao">FM HUB, versão 0.155</small>
 </div>
 
 <script>
@@ -1937,10 +1938,10 @@ function paginaAlvos(){
   };
   const linhaObs=o=>{const ja=noPlantel(o),foi=!ja&&sairam.has(o.idJogador),n=separarNome(o.nome).nome;
     return el('li',{},el('span',{className:'quem'},ja?ligacao(ja):el('strong',{textContent:n}),el('small',{textContent:[o.posicao,idadeA(o.nascimento,o.data)+' anos',o.clube,o.nac&&(paises[o.nac]?.[0]||o.nac)].filter(Boolean).join(' · ')}),el('small',{textContent:doSave_(o)}),(ja||foi)&&el('small',{textContent:ja?'Já está no plantel':'Já jogou no clube'})),!ja&&el('button',{type:'button',className:'sec',textContent:'Acompanhar',ariaLabel:'Acompanhar '+n,onclick:()=>seguir(o)}))};
-  const res=el('div'),pintar=()=>{
+  const temOlheiros=observados.some(o=>o.listas.some(l=>/^Olheiros/.test(l[0]))),res=el('div'),pintar=()=>{
     const l=meus_.filter(passa),o=livres.filter(passa).sort((a,b)=>!!noPlantel(a)-!!noPlantel(b)||(valorNum(b.valor)||0)-(valorNum(a.valor)||0)||a.nome.localeCompare(b.nome,'pt')),ver=alvosTodos?o:o.slice(0,20);
     res.replaceChildren(...estadosAlvo.map(([k,t])=>{const g=l.filter(x=>(x.estado||'acompanhar')===k);return g.length>0&&el('section',{},el('h2',{textContent:`${t} (${g.length})`}),el('ul',{className:'lista-plano'},...g.map(cartao)))}).filter(Boolean),
-      ...o.length?[el('section',{className:'listas-fm'},el('h2',{textContent:`Das tuas listas do FM (${o.length})`}),el('small',{textContent:`Lidas do save de ${diaCurto(observados[0].data)}, do valor mais alto para o mais baixo. Não trazem atributos nem salário.`}),el('ul',{className:'mov'},...ver.map(linhaObs)),o.length>ver.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${o.length}`,onclick:()=>{alvosTodos=true;pintar()}}))]:[],
+      ...o.length?[el('section',{className:'listas-fm'},el('h2',{textContent:`${temOlheiros?'Das tuas listas e dos teus olheiros':'Das tuas listas do FM'} (${o.length})`}),el('small',{textContent:`Lidas do save de ${diaCurto(observados[0].data)}, do valor mais alto para o mais baixo. Não trazem atributos nem salário.${temOlheiros?' «Olheiros» é quem os olheiros desse foco já observaram, mesmo noutro trabalho: por isso podes ver idades ou posições fora do foco.':''}`}),el('ul',{className:'mov'},...ver.map(linhaObs)),o.length>ver.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${o.length}`,onclick:()=>{alvosTodos=true;pintar()}}))]:[],
       ...!l.length&&!o.length?[el('section',{},vazio('Ninguém com estes filtros.'))]:[]);
   };
   const nome=el('input',{type:'search',value:alvosNome,placeholder:'Nome ou clube',ariaLabel:'Pesquisar alvos'}),idade=el('input',{type:'number',min:14,max:50,inputMode:'numeric',value:alvosIdade,placeholder:'Ex.: 23'});
@@ -3355,7 +3356,7 @@ function paginaEstatisticas(){
   if(!eps.length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Estatísticas'}),
     vazio('Ainda não há estatísticas. Importa uma exportação do FM com as colunas Jogos, Mins, Gls, Ast e Cl Med (símbolo dos dados, em cima à direita).')));
   if(!eps.includes(est.epoca))est.epoca=eps[0];
-  const vistas={Individuais:'ind','Posições':'pos',Equipa:'eq'};
+  const vistas={Individuais:'ind','Posições':'pos',Equipa:'eq','Análise':'an'};
   const pintar=(nome,painel)=>{
     const vista=vistas[nome],muda=k=>x=>{est[k]=x;pintar(nome,painel)};
     const rolagens=[...painel.querySelectorAll('.fila')].map(x=>x.scrollLeft);
@@ -3372,7 +3373,7 @@ function paginaEstatisticas(){
       Object.assign(escolheEquipas(est.equipas,conta,muda('equipas')),{className:'filtros fila'}),
       vista==='ind'&&botoes([['','Todas'],...areas.map(a=>[a,siglas[a]])],est.setor,muda('setor'),'Posição'),
       vista==='ind'&&est.equipas.length!==1&&el('label',{className:'visto'},juntar,'Juntar as equipas num só ranking'));
-    const f=vista==='eq'?vistaEquipa(l):vista==='pos'?vistaPosicoes(l):vistaIndividual(l);
+    const f=vista==='an'?vistaAnalise(l):vista==='eq'?vistaEquipa(l):vista==='pos'?vistaPosicoes(l):vistaIndividual(l);
     painel.replaceChildren(topo,...[f].flat().filter(Boolean));
     painel.querySelectorAll('.fila').forEach((x,i)=>{x.scrollLeft=rolagens[i]||0});
   };
@@ -3452,6 +3453,70 @@ function vistaEquipa(l){
   return[el('section',{},el('h2',{painel:'Equipa',textContent:est.equipas.join(' + ')||'Todas as equipas'}),nums,vazio('Calculado a partir dos números dos jogadores. O FM não exporta aqui pontos nem classificação.')),
     el('section',{},el('h2',{textContent:'Os melhores'}),el('ul',{className:'mov'},...top)),
     el('section',{},el('h2',{textContent:'Resultados da época'}),reg.length?el('ul',{className:'mov'},...reg.map(x=>linhaRegisto(x))):vazio('Regista classificações e troféus no separador Clube para aparecerem aqui.'))];
+}
+
+/* ---------- Central de Dados: só contas sobre o que está guardado ---------- */
+const jogosEvolucao=10; // jogos em cada época para comparar a nota
+const faixasIdade=[['Até 21',0,21],['22 a 25',22,25],['26 a 29',26,29],['30 ou mais',30,99]];
+const partesDe=(l,v)=>{const t=l.reduce((a,x)=>a+v(x),0);return x=>t?v(x)/t*100:0};
+const pctInt=v=>Math.round(v)+'%';
+const barraParte=(nome,nota,p)=>el('div',{},el('div',{className:'entre'},el('span',{textContent:nome}),el('small',{textContent:nota})),el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${p}%`})));
+// Uma linha por campeonato com tabela, do mais recente para o mais antigo
+const campeonatos=()=>historia.filter(x=>x.tipo==='epoca'&&x.tabela?.jogos>0).sort((a,b)=>b.epoca.localeCompare(a.epoca)).map(x=>{
+  const t=x.tabela;return{epoca:x.epoca,nome:x.nome,lugar:x.lugar,jogos:t.jogos,gm:t.gm/t.jogos,gs:t.gs/t.jogos,pts:t.pontos/t.jogos,vit:t.v/t.jogos*100}});
+// Nota média pelo clube nesta época e na anterior, em jogos oficiais
+function evolucaoNotas(l){
+  const ano=anoDe(est.epoca);
+  return l.map(x=>{const casa=conquistas(jogadores.get(x.id)).casa,de=a=>casa.find(y=>anoDe(y.ano)===a&&y.jogos>=jogosEvolucao&&y.nota>0),agora=de(ano),antes=de(ano-1);
+    return agora&&antes&&{id:x.id,agora,antes,d:agora.nota-antes.nota}}).filter(Boolean).sort((a,b)=>b.d-a.d);
+}
+function vistaAnalise(l){
+  const jogou=l.filter(x=>nEst(x.campos.Mins)>0),liga=campeonatos(),nome=est.equipas.join(' + ')||'Todas as equipas',seccoes=[],diz=[];
+  const conclui=(frase,alvo)=>diz.push(el('li',{},el('button',{type:'button',className:'sec conclusao',textContent:frase,onclick:()=>seccoes.find(s=>s[0]===alvo)[1].scrollIntoView({block:'start'})})));
+  const junta=(id,...x)=>seccoes.push([id,el('section',{},...x)]);
+  const sinal=v=>(v>0?'mais ':'menos ')+dec(Math.abs(v));
+  if(liga.length){
+    const [a,b]=liga,mesma=b&&a.nome===b.nome,vs=(x,y)=>!mesma?'':Math.abs(x-y)<.005?`, igual a ${b.epoca}`:`, ${sinal(x-y)} do que em ${b.epoca}`;
+    conclui(`Ataque em ${a.epoca}: ${dec(a.gm)} golos por jogo${vs(a.gm,b?.gm)}.`,'liga');
+    conclui(`Defesa em ${a.epoca}: ${dec(a.gs)} golos sofridos por jogo${vs(a.gs,b?.gs)}.`,'liga');
+    const mais={gm:Math.max(...liga.map(x=>x.gm)),gs:Math.min(...liga.map(x=>x.gs)),pts:Math.max(...liga.map(x=>x.pts)),vit:Math.max(...liga.map(x=>x.vit))},verde=(x,k)=>liga.length>1&&x[k]===mais[k]?'verde':'';
+    const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Época','Lugar','Marcados','Sofridos','Pontos','Vitórias'].map(x=>el('th',{textContent:x}))),liga.map(x=>{
+      const e=el('th',{scope:'row'},x.epoca,el('small',{textContent:x.nome}));e.dataset.v=x.epoca;
+      return el('tr',{},e,cel(x.lugar+'.º',x.lugar),cel(dec(x.gm),x.gm,verde(x,'gm')),cel(dec(x.gs),x.gs,verde(x,'gs')),cel(dec(x.pts),x.pts,verde(x,'pts')),cel(pctInt(x.vit),x.vit,verde(x,'vit')))})),{ini:[0,true]});
+    junta('liga',el('h2',{textContent:'Ataque e defesa no campeonato'}),el('div',{className:'rolar'},t),
+      vazio('Golos e pontos por jogo, só do campeonato e só das épocas acabadas. Verde: a melhor época. Divisões diferentes não têm a mesma dificuldade.'));
+  }
+  const golos=x=>nEst(x.campos.Gls)||0,marcadores=jogou.filter(x=>golos(x)>0).sort((a,b)=>golos(b)-golos(a)),total=marcadores.reduce((a,x)=>a+golos(x),0);
+  if(total){
+    const p=partesDe(marcadores,golos),tres=marcadores.slice(0,3),peso=tres.reduce((a,x)=>a+p(x),0);
+    const porArea=areas.map(a=>[a,marcadores.filter(x=>areaDe(x)===a).reduce((s,x)=>s+golos(x),0)]).filter(x=>x[1]);
+    if(marcadores.length>3)conclui(`Os três melhores marcadores fizeram ${pctInt(peso)} dos ${total} golos.`,'golos');
+    junta('golos',el('h2',{textContent:'De onde vêm os golos'}),el('small',{textContent:`${nome}, ${est.epoca}: ${total===1?'1 golo':total+' golos'} dos jogadores`}),
+      el('div',{style:'margin:14px 0'},...porArea.map(([a,n])=>barraParte(a,`${n} · ${pctInt(n/total*100)}`,n/total*100))),
+      el('ul',{className:'mov'},...marcadores.slice(0,5).map(x=>{const j=jogadores.get(x.id);return el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:pctInt(p(x))+' dos golos'})),el('b',{textContent:golos(x)}))})),
+      vazio('Soma dos golos de cada jogador na época, ao serviço da equipa em que está. Os autogolos dos adversários não entram.'));
+  }
+  const comIdade=jogou.filter(x=>nEst(x.campos.Idade));
+  if(comIdade.length){
+    const min=x=>nEst(x.campos.Mins),t=comIdade.reduce((a,x)=>a+min(x),0),f=faixasIdade.map(([n,a,b])=>{const g=comIdade.filter(x=>nEst(x.campos.Idade)>=a&&nEst(x.campos.Idade)<=b);return[n,g.length,g.reduce((s,x)=>s+min(x),0)/t*100]}).filter(x=>x[1]);
+    const media=comIdade.reduce((a,x)=>a+nEst(x.campos.Idade)*min(x),0)/t,novos=f.find(x=>x[0]===faixasIdade[0][0]);
+    conclui(novos?`Os jogadores até 21 anos fizeram ${pctInt(novos[2])} dos minutos.`:'Nenhum jogador até 21 anos tem minutos.','idade');
+    junta('idade',el('h2',{textContent:'Minutos por idade'}),el('small',{textContent:`${nome}, ${est.epoca}: idade média de quem joga, ${media.toFixed(1).replace('.',',')} anos`}),
+      el('div',{style:'margin:14px 0'},...f.map(([n,q,p])=>barraParte(n+' anos',`${q===1?'1 jogador':q+' jogadores'} · ${pctInt(p)}`,p))),
+      vazio('Percentagem dos minutos jogados. A idade média conta mais quem joga mais.'));
+  }
+  const ev=evolucaoNotas(jogou);
+  if(ev.length){
+    const linha=x=>{const j=jogadores.get(x.id);return el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:`${dec(x.antes.nota)} em ${x.antes.jogos} jogos, ${dec(x.agora.nota)} em ${x.agora.jogos}`})),el('b',{className:x.d>0?'verde':'mau',textContent:(x.d>0?'+':'−')+dec(Math.abs(x.d))}))};
+    const mexe=ev.filter(x=>Math.abs(x.d)>=.05),sobe=mexe.filter(x=>x.d>0),desce=mexe.filter(x=>x.d<0).reverse(),anterior=ev[0].antes.ano;
+    conclui(`Nota média: ${sobe.length} ${sobe.length===1?'subiu':'subiram'} e ${desce.length} ${desce.length===1?'desceu':'desceram'} em relação a ${anterior}.`,'evolucao');
+    junta('evolucao',el('h2',{textContent:'Quem subiu e quem desceu'}),el('small',{textContent:`Nota média de ${anterior} para ${est.epoca}, pelo clube`}),
+      ...[['A subir',sobe],['A descer',desce]].flatMap(([t,g])=>g.length?[el('h3',{textContent:t}),el('ul',{className:'mov'},...g.slice(0,5).map(linha))]:[]),
+      !mexe.length&&vazio('Ninguém mudou 0,05 ou mais.'),
+      vazio(`Jogos oficiais, com ${jogosEvolucao} ou mais em cada época. A nota depende também da posição e dos adversários: serve para olhar com atenção, não para decidir sozinha.`));
+  }
+  if(!seccoes.length)return el('section',{},vazio('Ainda não há dados para analisar com este filtro.'));
+  return[el('section',{},el('h2',{textContent:'O que os números mostram'}),el('ul',{className:'conclusoes'},...diz),vazio('Toca numa frase para ver as contas. Só usa dados do teu clube: o save não dá aqui médias da liga.')),...seccoes.map(x=>x[1])];
 }
 
 /* ---------- Ficha salarial ---------- */

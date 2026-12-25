@@ -1331,6 +1331,17 @@ teste('alvos: as listas do FM filtram-se, passam a alvo, seguem o save e saem qu
   assert.deepEqual(await p.evaluate(x=>[{},{listas:[['a']]},{idJogador:''}].map(y=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{...x,...y}]}));return'passou'}catch{return'recusada'}}),o('7','C')),['passou','recusada','recusada']);
 });
 
+teste('Análise: campeonato, golos, idades e nota da época anterior',async p=>{
+  const x=(id,c)=>est(id,{Posição:'PL (C)',Idade:'24',Mins:'1.000',...c}),of=(id,agora,antes)=>print(id,{oficiais:[{ano:'2034/35',equipa:'Meu',jogos:20,golos:0,assist:0,nota:agora},{ano:'2033/34',equipa:'Meu',jogos:20,golos:0,assist:0,nota:antes}]});
+  const tab=(epoca,gm,gs,o)=>({id:'e|'+epoca,tipo:'epoca',epoca,nome:'Liga',lugar:1,quando:1,tabela:{equipas:18,jogos:10,v:8,e:1,d:1,gm,gs,pontos:25,...o}});
+  await p.evaluate(async([l,h,pr])=>{await gravar(l.map(([id,data,campos])=>({id,data,campos:{IDU:id,...campos}})),[],[],h,pr);await mostrar()},[[x('1',{Jogador:'Um',Gls:'6'}),x('2',{Jogador:'Dois',Gls:'2'}),x('3',{Jogador:'Tres',Gls:'1',Idade:'19'}),x('4',{Jogador:'Quatro',Gls:'1'})],[tab('2033/34',25,5),tab('2032/33',20,8)],[of('1',7.5,7),of('2',6.8,7.1)]]);
+  await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('#vEst section');await aba(p,'Análise');await p.locator('#vEst').getByRole('button',{name:/^Todas/}).first().click();
+  const t=await p.innerText('#vEst .conclusoes');
+  assert.match(t,/Ataque em 2033\/34: 2,50 golos por jogo, mais 0,50 do que em 2032\/33/);assert.match(t,/Defesa em 2033\/34: 0,50 golos sofridos por jogo, menos 0,30/);
+  assert.match(t,/três melhores marcadores fizeram 90% dos 10 golos/);assert.match(t,/até 21 anos fizeram 25% dos minutos/);assert.match(t,/1 subiu e 1 desceu em relação a 2033\/34/);
+  const tudo=await p.innerText('#vEst');assert.match(tudo,/\+0,50/);assert.match(tudo,/−0,30/);
+  await p.locator('.conclusao').last().click();
+});
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
