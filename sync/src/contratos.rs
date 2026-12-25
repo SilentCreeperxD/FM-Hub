@@ -300,16 +300,17 @@ pub fn euros_por_libra(d: &[u8]) -> Option<f32> {
 }
 
 /// Arredondamento do dinheiro no ecrã: de, até e de quanto em quanto, em euros. É o mesmo nos salários, nas
-/// cláusulas e nas transferências, e repete-se de mil em mil vezes: 1.000 a 5.000 faz como 1M a 5M.
-/// Os três intervalos marcados saíram dessa repetição; os outros foram vistos no jogo.
-const PASSOS: [(f64, f64, f64); 13] = [
-    (0.0, 172.5, 5.0),       // visto até 65
+/// cláusulas e nas transferências. De mil em mil vezes é parecido, mas não igual: 233 € dá 230 e 203.952 € dá 205.000.
+/// Os limites são os números redondos entre os últimos valores vistos com cada passo; só se marcam os menos provados.
+const PASSOS: [(f64, f64, f64); 14] = [
+    (0.0, 100.0, 5.0),       // visto até 65
+    (100.0, 250.0, 10.0),    // visto entre 146 e 233
     (250.0, 1_000.0, 25.0),  // visto a partir de 600
-    (1_000.0, 4_800.0, 100.0), // visto a partir de 2.400
-    (6_750.0, 20_000.0, 250.0),
+    (1_000.0, 5_000.0, 100.0), // visto a partir de 2.400
+    (5_000.0, 20_000.0, 250.0),
     (20_000.0, 50_000.0, 500.0),
     (50_000.0, 100_000.0, 1_000.0),
-    (100_000.0, 172_500.0, 5_000.0),
+    (100_000.0, 250_000.0, 5_000.0),
     (250_000.0, 1_000_000.0, 25_000.0),
     (1_180_000.0, 4_300_000.0, 100_000.0),
     (6_000_000.0, 20_000_000.0, 250_000.0),
@@ -392,14 +393,17 @@ mod testes {
         }
         assert_eq!(l(0), None);
         // sem confirmação: só quando os dois arredondamentos possíveis concordam
-        assert_eq!(l(200_000).as_deref(), Some("200.000\u{a0}€ p/s"));
-        assert_eq!(l(210_000), None);
-        assert_eq!(l(5_248), None);
+        assert_eq!(l(1_100_000).as_deref(), Some("1.100.000\u{a0}€ p/s"));
+        assert_eq!(l(1_140_000), None);
         assert_eq!(l(150_000_000), None);
+        // dos dois lados de cada limite
+        for (v, t) in [(146, "150"), (155, "160"), (233, "230"), (4_926, "4.900"), (5_096, "5.000"), (5_248, "5.250"), (203_952, "205.000"), (240_979, "240.000")] {
+            assert_eq!(l(v), Some(format!("{t}\u{a0}€ p/s")));
+        }
         // primeiro ao euro: 4.249,7 passa a 4.250
         assert_eq!(como_no_ecra(3_644, 1.166_228_9).as_deref(), Some("4.300\u{a0}€ p/s"));
-        // pela regra que se repete de mil em mil
-        for (v, t) in [(114, "115"), (479, "475"), (559, "550"), (1_373, "1.400"), (1_749, "1.700")] {
+        // intervalos ainda não vistos no jogo
+        for (v, t) in [(479, "475"), (559, "550"), (1_373, "1.400"), (1_749, "1.700")] {
             assert_eq!(l(v), Some(format!("{t}\u{a0}€ p/s")));
         }
     }

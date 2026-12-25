@@ -135,8 +135,10 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - No save novo só se confirmou que as contas fecham; falta comparar com o jogo.
 
 **Dinheiro.** O save guarda libras por semana. A taxa está no próprio save, na tabela de moedas: depois de "European Euro", "Euro", um u32 e "€" vem um f32 com os euros por libra. Não usar um valor fixo.
-- O jogo arredonda primeiro ao euro (4 249,7 aparece como 4 300) e depois conforme o tamanho: de 5 em 5, 25, 100, 250, 500, 1 000, 5 000 e 25 000. A tabela é a mesma para salários, cláusulas e transferências, e repete-se de mil em mil vezes. Três intervalos (65 a 172, 250 a 600 e 1 000 a 2 400) saíram dessa repetição e ainda não se viram no jogo: uma exportação do segundo save confirmava-os.
-- Os limites exactos de alguns passos não se viram, por exemplo entre 172 500 e 250 000. Aí o salário só sai se os dois arredondamentos possíveis derem o mesmo. Acima de 450 000 não sai.
+- O jogo arredonda primeiro ao euro (4 249,7 aparece como 4 300) e depois conforme o tamanho, com a mesma tabela para salários, cláusulas e transferências (`PASSOS`, em `src/contratos.rs`): de 5 em 5 até 100, 10 até 250, 25 até 1 000, 100 até 5 000, 250 até 20 000, 500 até 50 000, 1 000 até 100 000, 5 000 até 250 000 e 25 000 daí para cima.
+- Quatro prints da página Contrato, com a previsão escrita antes: 240 979 dá 240 000, 203 952 dá 205 000, 4 926 dá 4 900 e 5 096 dá 5 000, como previsto. Falhou 233, que dá 230 e não 235 (146 dá 150 e 155 dá 160): a tabela não se repete tal e qual de mil em mil vezes, por isso não se deduz um intervalo a partir de outro.
+- Só por dedução, ainda sem print: de 25 em 25 entre 250 e 600 e de 100 em 100 entre 1 000 e 2 400. O limite exacto é o número redondo entre os valores vistos (por exemplo, 250 000 entre 240 979 e 250 000).
+- Nos milhões continuam intervalos sem prova. Aí o valor só sai arredondado se os dois arredondamentos possíveis derem o mesmo.
 - Só se importa quando os salários da app estão em "€ p/s". O jogo deixa escolher outra moeda ou o salário anual.
 
 **Ficheiro bloqueado.** O leitor de origem mapeia o save em memória, o que no Windows pode impedir o jogo de gravar por cima. Aqui lê-se tudo de uma vez, fecha-se o ficheiro e confirma-se que não mudou. Nunca usar `FmContainer::open`.
@@ -212,5 +214,5 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 - Confirmar `carreira.id` com dois saves da mesma carreira.
 - A que equipa pertence cada jogador (A, sub-23, sub-19): a app adivinha pela idade quando falta.
 - Bases de dados editadas com dois IDs.
-- Limites do arredondamento que ainda não se viram: 172 a 250, 4 800 a 6 750 (e os mesmos em milhares).
+- Arredondamento ainda sem print: 250 a 600, 1 000 a 2 400 e parte dos milhões.
 - Assinatura do `.exe`: sem ela o Windows pode avisar ou bloquear. Precisa de um certificado. Nunca aconselhar a desligar protecções.
