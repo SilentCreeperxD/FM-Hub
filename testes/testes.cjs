@@ -831,6 +831,35 @@ teste('primeiro acesso: dois caminhos em cada ecrã vazio, que desaparecem com d
   await q.evaluate(()=>{location.hash='#plantel'});await q.waitForSelector('.cartao');assert.equal(await q.locator('.caminho:visible').count(),0);await q.evaluate(()=>{location.hash='#inicio'});assert.ok(await q.isVisible('#save'));
 });
 
+/* ---------- 0.124: Hoje ---------- */
+teste('hoje: o que mudou, só com duas datas do mesmo tipo, e sem inventar mudanças',async p=>{
+  const at=(v,x={})=>({...Object.fromEntries('Fnl|Rem Lo|SB|Cmp|Téc|Pri'.split('|').map(k=>[k,String(v)])),...x}),ver=async()=>{await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.waitForSelector('#vHoje .decisoes');return p.locator('#vHoje').innerText()};
+  await gravar(p,[['1','2035-02-01',{Jogador:'Um-1',Clube:'Meu','Posição':'PL (C)',Idade:'25','Valor Estimado':'10M €',...at(10)}]]);let t=await ver();
+  assert.match(t,/Só há uma importação/);assert.doesNotMatch(t,/undefined|null|NaN|false/);
+  await gravar(p,[['1','2035-02-10',{Jogador:'Um-1','Valor Estimado':'12M €',Jogos:'10',Mins:'900',Gls:'3',Expira:'30/6/2036',Inf:'-'}],['2','2035-02-10',{Jogador:'Dois-2',Clube:'Meu',Idade:'25',Jogos:'5',Mins:'400',Expira:'30/6/2037'}]]);t=await ver();
+  assert.match(t,/Valor estimado \(1\)\s*1 fev\. 2035 → 10 fev\. 2035\s*U\s*Um\s*10 M€ → 12 M€\s*\+2M €/);assert.match(t,/Novos nos dados \(1\)\s*desde 1 fev\. 2035\s*D\s*Dois/);
+  assert.match(await p.locator('#vHoje').textContent(),/Atributos: só há uma data, 1 fev\. 2035\.[^]*Minutos jogados: só há uma data/);
+  await gravar(p,[['1','2035-03-01',{Jogador:'Um-1',Jogos:'12',Mins:'1.080',Gls:'5',Expira:'30/6/2039',Inf:'Les',...at(10,{Fnl:'12',SB:'9'})}],['2','2035-03-01',{Jogador:'Dois-2',Jogos:'5',Mins:'400',Expira:'30/6/2037',Inf:'-'}]]);t=await ver();
+  assert.match(t,/Atributos \(1\)\s*1 fev\. 2035 → 1 mar\. 2035[^]*▲2 ▼1/);assert.match(t,/Minutos jogados \(1\)\s*10 fev\. 2035 → 1 mar\. 2035\s*U\s*Um\s*mais 2 golos\s*\+180 min/);assert.match(t,/Contratos \(1\)[^]*30 jun\. 2036 → 30 jun\. 2039/);assert.match(t,/Lesões \(1\)[^]*lesionou-se/);assert.doesNotMatch(t,/Novos nos dados|undefined|null|NaN|false/);
+  // a mesma exportação com outra data não apaga o que mudou antes
+  await p.evaluate(async()=>{const l=(await todos('registos')).filter(r=>r.data==='2035-03-01').map(r=>({...r,data:'2035-03-03'}));await gravar(l);await mostrar()});assert.match(await ver(),/Minutos jogados \(1\)\s*10 fev\. 2035 → 1 mar\. 2035/);
+  // época nova: os minutos recomeçam e não se comparam
+  await gravar(p,[['1','2035-08-20',{Jogador:'Um-1',Jogos:'2',Mins:'2.000'}],['2','2035-08-20',{Jogador:'Dois-2',Jogos:'1',Mins:'90'}]]);assert.doesNotMatch(await ver(),/Minutos jogados \(/);
+});
+teste('hoje: decisões e favoritos guardam-se, editam-se, vão na cópia; Continuar abre aqui',async(p,novo)=>{
+  await gravar(p,[est('1',{Jogador:'Um-1',Expira:'30/6/2035'}),est('2',{Jogador:'Dois-2'})]);await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('.favorito[aria-pressed=false]');await p.click('.favorito');await p.waitForSelector('.favorito[aria-pressed=true]');
+  await p.click('[title="Mais opções"]');await p.getByRole('button',{name:'Nova decisão'}).click();const d=p.locator('.pergunta');assert.equal(await d.locator('select').inputValue(),'1');
+  await d.getByLabel('O que tens').fill('Renovar <b>já</b>');await d.getByLabel('Prazo').fill('2035-02-20');await d.getByRole('button',{name:'Guardar'}).click();await d.waitFor({state:'detached'});
+  await p.evaluate(()=>{location.hash='#inicio'});await p.click('#save');await p.waitForSelector('#vHoje:not([hidden]) .decisoes li');const s=p.locator('#vHoje .decisoes');
+  assert.match(await s.innerText(),/Por decidir \(1\)\s*Renovar <b>já<\/b>\s*Um · Até 20 fev\. 2035 · faltam 8 dias/);assert.match(await p.locator('#vHoje').innerText(),/Favoritos[^]*Um/);assert.match(await p.locator('#vHoje').innerText(),/Alertas urgentes \(1\)/);
+  await s.getByRole('button',{name:'Nova decisão'}).click();await d.getByRole('button',{name:'Guardar'}).click();await d.waitFor({state:'detached'});assert.equal(await s.locator('li').count(),1);
+  await s.getByRole('button',{name:/^Editar/}).click();await d.getByLabel('Prazo').fill('2035-02-01');await d.getByRole('button',{name:'Guardar'}).click();await p.waitForFunction(()=>/Prazo passou a 1 fev/.test(document.querySelector('.decisoes').innerText));
+  const b=await copia(p);await p.locator('.pergunta .sec').click();const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>[decisoes.length,decisoes[0].texto,ehFavorito('1'),ehFavorito('2')]),[1,'Renovar <b>já</b>',true,false]);
+  await p.evaluate(()=>{location.hash='#hoje'});await s.getByRole('checkbox').check();await p.waitForFunction(()=>/Por decidir \(0\)[^]*Feitas \(1\)/.test(document.querySelector('.decisoes').textContent));
+  await s.locator('summary').click();await s.getByRole('button',{name:/^Apagar/}).click();await d.getByRole('button',{name:'Apagar'}).click();await p.waitForFunction(()=>!/Feitas/.test(document.querySelector('.decisoes').textContent));
+  await p.evaluate(()=>{location.hash='#j/1'});await p.click('.favorito[aria-pressed=true]');await p.waitForSelector('.favorito[aria-pressed=false]');
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
