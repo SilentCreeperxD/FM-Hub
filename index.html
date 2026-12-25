@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+BneXNOlupv6AJ+mg+51dvasnrzl4Cc7Wxyhe5E1hXk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p2gkt2naxtF+lQjubY7tXR5kMs3oTK8x3lvuWuJmzXk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -179,13 +179,13 @@ p.ok,p.mau,#estado.mau{white-space:normal}
 .peca b{border-radius:6px 6px 0 0;margin-top:2px}.peca small{border-radius:0 0 6px 6px;font-size:10.5px;color:var(--suave)}
 .peca.tua b::before{content:"● ";color:var(--teal);font-size:8px;vertical-align:2px}
 .fundo li{display:block}.fundo .tres-c{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
-.fundo .tres-c a,.fundo .tres-c span{font-size:13px;overflow-wrap:anywhere}.fundo .tres-c small{display:block;text-align:left}.cand a{color:inherit}.camadas button{flex:1 1 0;padding:4px 2px}
+.fundo .tres-c a,.fundo .tres-c span{font-size:13px;overflow-wrap:anywhere}.fundo .tres-c small{display:block;text-align:left}.cand a{color:inherit}.camadas{gap:6px}.camadas button{flex:1 1 auto;padding:4px 6px}
 .cand{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linha)}
 .cand .retrato{width:40px;height:40px;font-size:13px;margin:0;flex:none}.cand>div{flex:1;min-width:0}.cand small{display:block}
 .cand button{width:auto;flex:none;min-height:40px;font-size:12.5px;padding:4px 10px}
 .lugar{display:grid;grid-template-columns:86px 1fr 70px;gap:6px}.lugar :is(input,select){padding:6px;margin:0 0 6px}
 .alerta{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linha)}
-.alerta>div{flex:1;min-width:0}.alerta a{color:inherit}.alerta small{display:block;overflow-wrap:anywhere}.motivo{display:flex;gap:10px;margin-top:8px}.motivo svg{flex:none;width:20px;height:20px;margin-top:1px;fill:none;stroke:var(--suave);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.motivo.mau svg{stroke:var(--negativo)}.motivo span{min-width:0}
+.alerta>div{flex:1;min-width:0}.alerta a{color:inherit}.alerta small{display:block;overflow-wrap:anywhere}.motivo{display:flex;gap:10px;margin-top:8px}.motivo.mau{white-space:normal}.motivo svg{flex:none;width:20px;height:20px;margin-top:1px;fill:none;stroke:var(--suave);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.motivo.mau svg{stroke:var(--negativo)}.motivo span{min-width:0}
 .motivo strong{display:block;font-size:14px;font-weight:600;line-height:1.35;color:var(--texto)}.motivo.mau strong{color:var(--negativo)}.alerta.curta{align-items:center;padding:7px 0}
 .alerta button{width:auto;flex:none;min-height:40px;font-size:12.5px;padding:4px 10px}
 .criterio{display:grid;grid-template-columns:1fr 92px 64px 44px;gap:6px}.criterio :is(input,select){margin:0 0 8px;padding:6px}.criterio button{padding:0;width:44px}
@@ -209,7 +209,12 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 #vInicio .nome{font-size:30px;font-weight:800;letter-spacing:.085em}
 .save{display:flex;align-items:center;gap:14px;width:100%;margin-top:18px;padding:12px 14px;border-radius:var(--r-painel);background:var(--painel);border:1px solid var(--linha);color:inherit;text-decoration:none}
 .save[hidden]{display:none}#comecar{width:100%}.comecar{display:grid;gap:10px;margin-top:18px;text-align:left}.caminho{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0;padding:12px 16px;text-align:left}.caminho strong{font-size:16px;font-weight:650}.caminho small{color:inherit;opacity:.85;text-align:left;font-weight:450}.comecar .passos{margin-top:8px}.comecar .passos li{font-size:14px;line-height:1.5;padding-bottom:10px}.comecar .passos li:last-child::before{top:-2px}
-#semNada{display:none}body.vazia:is([data-vista=plantel],[data-vista=comparar],[data-vista=financas],[data-vista=est],[data-vista=onze],[data-vista=procurar],[data-vista=alertas]){#semNada{display:block}:is(#estado,#vPlantel,#vComparar,#vFin,#vEst,#vOnze,#vProcurar,#vAlertas){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
+.topo-hoje{display:flex;align-items:center;gap:12px;padding:10px 14px}.topo-hoje .retrato{width:46px;height:46px;margin:0;flex:none;font-size:15px}.topo-hoje>div{flex:1;min-width:0}.topo-hoje strong{display:block;font-size:16px;overflow-wrap:anywhere}.topo-hoje small{text-align:left}
+#vHoje .botao{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--linha);color:var(--teal);font-size:14px;font-weight:600;text-decoration:none}#vHoje section:not(.topo-hoje) .botao{margin-top:10px}
+.mudou+.mudou{margin-top:14px}.mudou .entre{align-items:baseline}.mudou .sub{margin:0}.mudou b{white-space:nowrap}.mais-h summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}
+.decisoes li{gap:4px}.decisoes .marca{flex:none;display:grid;place-items:center;width:40px;height:44px;margin:0 0 0 -8px}.decisoes .marca input{width:22px;height:22px;margin:0;accent-color:var(--teal)}.decisoes li strong{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.decisoes .icone{border:0;flex:none}.feita strong{text-decoration:line-through;color:var(--suave)}.decisoes>.sec{margin-top:8px}
+.favorito[aria-pressed=true] svg{fill:#f7c948;stroke:#f7c948}
+#semNada{display:none}body.vazia:is([data-vista=hoje],[data-vista=plantel],[data-vista=comparar],[data-vista=financas],[data-vista=est],[data-vista=onze],[data-vista=procurar],[data-vista=alertas]){#semNada{display:block}:is(#estado,#vHoje,#vPlantel,#vComparar,#vFin,#vEst,#vOnze,#vProcurar,#vAlertas){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
 .save:active{border-color:var(--teal)}.save div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .save strong{font-size:17px;font-weight:650}.save::after{content:"›";margin-left:auto;font-size:26px;line-height:1;color:var(--teal)}.save .retrato{width:52px;height:52px;font-size:17px;margin:0}
 .emblema{object-fit:contain!important;background:none!important;border:0!important;border-radius:0!important}
@@ -439,7 +444,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <body>
 <div id="vInicio">
 <button type="button" class="icone idioma" aria-label="Idioma: português" data-dica="Por agora, só em português."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button>
-<div class="meio"><img class="logo" src="icone-192.png" alt=""><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#plantel"><strong>Entrar</strong></a></div>
+<div class="meio"><img class="logo" src="icone-192.png" alt=""><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#hoje"><strong>Entrar</strong></a></div>
 <small id="versaoInicio"></small>
 </div>
 <header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="atalhos"><a href="#alertas" id="navAlertas" aria-label="Alertas" title="Alertas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500L22 20.500H2zM12 10v5M12 17.800h.01"/></svg><b hidden></b></a><a href="#dados" id="navDados" aria-label="Dados" title="Dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg></a></div></header>
@@ -449,6 +454,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <nav><a href="#plantel" id="navPlantel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c2.5.7 4 2.7 4 6"/></svg>Plantel</a><a href="#comparar" id="navComparar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>Comparar</a><a href="#clube" id="navClube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z"/></svg>Clube</a><a href="#financas" id="navFin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h8"/></svg>Finanças</a><a href="#estatisticas" id="navEst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-4M9.500 21v-6M15 21v-8M20.500 21V11M2.500 12.500L9 7l1.500 3.500L15 5l1.500 2.500L21.500 2M17.500 2h4v4"/></svg>Estatísticas</a></nav>
 
 <section id="semNada" hidden></section>
+<div id="vHoje" hidden></div>
 <div id="vOnze" hidden></div>
 <div id="vAlertas" hidden></div>
 <div id="vProcurar" hidden></div>
@@ -536,7 +542,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.123</small>
+<small class="versao">FM HUB, versão 0.124</small>
 </div>
 
 <script>
@@ -847,7 +853,7 @@ function retrato(j,foto,classe=''){
   return el('span',{className:'retrato '+classe,textContent:iniciais||'?',ariaHidden:'true'});
 }
 
-let jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',escolhidos=[];
+let jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',escolhidos=[];
 
 async function mostrar(){
   const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
@@ -856,6 +862,7 @@ async function mostrar(){
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo));
   mercado=ht.filter(x=>x.tipo==='transferencia').sort((a,b)=>b.data.localeCompare(a.data));
   tacticas=ht.filter(x=>!x.apagado&&x.tipo==='tactica').sort((a,b)=>!!b.principal-!!a.principal||a.nome.localeCompare(b.nome,'pt'));
+  decisoes=ht.filter(x=>!x.apagado&&x.tipo==='decisao').sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9')||a.criada.localeCompare(b.criada));
   pesquisas=ht.filter(x=>!x.apagado&&x.tipo==='pesquisa').sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   defs=ht.find(x=>x.tipo==='definicoes')||{};
   contas=ht.filter(x=>x.tipo==='financas').sort((a,b)=>a.data.localeCompare(b.data));
@@ -1043,6 +1050,7 @@ function plantel(){
 
 const icones={
   foto:'M4 5h9M4 5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8M3 17l5-5 4 4 2-2 4 4M8.5 9.5h.01M15 4h6l-2-2M21 7h-6l2 2',
+  estrela:'M12 3.500l2.700 5.400 6 .900-4.300 4.200 1 6-5.400-2.800-5.400 2.800 1-6-4.300-4.200 6-.900z',
   comparar:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
   mais:'M5 12h.01M12 12h.01M19 12h.01',ajuda:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.700h.01',
   linhas:'M4 6h16M4 12h16M4 18h16',grelha:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
@@ -1113,7 +1121,7 @@ function cabecalho(j,pr,foto,eq,msg){
     linhaDatas(j),msg);
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
-const nomesVista={plantel:'Plantel',onze:'Onze',alertas:'Alertas',procurar:'Procurar',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
+const nomesVista={hoje:'Hoje',plantel:'Plantel',onze:'Onze',alertas:'Alertas',procurar:'Procurar',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
 function barraPerfil(j,foto,escolher,remover,comparar){
   const de=history.state?.de||{vista:'plantel',passos:0},voltar=el('a',{className:'voltar',href:'#plantel',textContent:nomesVista[de.vista]||'Plantel'});
   voltar.ariaLabel='Voltar: '+voltar.textContent;
@@ -1121,7 +1129,7 @@ function barraPerfil(j,foto,escolher,remover,comparar){
   const mais=el('button',{type:'button',className:'icone',title:'Mais opções',ariaLabel:'Mais opções'},icone('mais'));
   mais.setAttribute('aria-expanded','false');
   const item=(t,ic,f)=>{const b=el('button',{type:'button'},icone(ic),t);b.onclick=()=>{fechar();f()};return b};
-  const menu=el('div',{className:'menu',hidden:true},item('Partilhar ficha','partilhar',()=>abrirFicha(j.id)),item(foto?'Mudar fotografia':'Escolher fotografia','foto',()=>escolher.click()),foto&&Object.assign(item('Remover fotografia','lixo',remover),{className:'mau'}));
+  const menu=el('div',{className:'menu',hidden:true},item('Partilhar ficha','partilhar',()=>abrirFicha(j.id)),item('Nova decisão','epoca',()=>novaDecisao(j.id)),item(foto?'Mudar fotografia':'Escolher fotografia','foto',()=>escolher.click()),foto&&Object.assign(item('Remover fotografia','lixo',remover),{className:'mau'}));
   const fechar=()=>{menu.hidden=true;mais.setAttribute('aria-expanded','false')};
   mais.onclick=()=>{menu.hidden=!menu.hidden;mais.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)menu.firstChild.focus()};
   const caixa=el('div',{className:'com-menu'},mais,menu,escolher);
@@ -1129,7 +1137,10 @@ function barraPerfil(j,foto,escolher,remover,comparar){
   caixa.addEventListener('focusout',e=>{if(!caixa.contains(e.relatedTarget))setTimeout(()=>{if(!caixa.contains(document.activeElement))fechar()},150)});
   const juntar=el('button',{type:'button',className:'icone',title:'Comparar com outros',ariaLabel:'Comparar com outros'},icone('comparar'));
   juntar.onclick=comparar;
-  return el('div',{className:'barra-perfil'},voltar,el('strong',{textContent:curtoNome(j),ariaHidden:'true'}),juntar,caixa);
+  const fav=ehFavorito(j.id),estrela=el('button',{type:'button',className:'icone favorito',title:fav?'Tirar dos favoritos':'Juntar aos favoritos',ariaLabel:'Favorito'},icone('estrela'));
+  estrela.setAttribute('aria-pressed',fav);
+  estrela.onclick=async()=>{try{await gravar([],[],[{texto:'',...notas.get(j.id),id:j.id,favorito:!fav,quando:Date.now()}]);await mostrar();document.querySelector('.favorito')?.focus()}catch{estrela.title='Não consegui guardar.'}};
+  return el('div',{className:'barra-perfil'},voltar,el('strong',{textContent:curtoNome(j),ariaHidden:'true'}),estrela,juntar,caixa);
 }
 // Separadores do perfil. Fica aberto o mesmo enquanto se está no mesmo jogador.
 const abaPerfil={id:'',nome:''},abaFin={id:'',nome:''},abaClube={id:'',nome:''},abaEst={id:'',nome:''};let vigiaNome;
@@ -2769,7 +2780,7 @@ function fichaSalarial(){
 }
 
 /* ---------- Onze e profundidade ---------- */
-const ecraPlantel=v=>Object.assign(botoes([['plantel','Jogadores'],['onze','Onze'],['procurar','Procurar']],v,x=>{location.hash='#'+x},'Vista do plantel'),{className:'filtros camadas',style:'margin:12px 0 0'});
+const ecraPlantel=v=>Object.assign(botoes([['hoje','Hoje'],['plantel','Jogadores'],['onze','Onze'],['procurar','Procurar']],v,x=>{location.hash='#'+x},'Vista do plantel'),{className:'filtros camadas',style:'margin:12px 0 0'});
 $('modoPlantel').replaceWith(ecraPlantel('plantel'));
 const idadeJovem=21,oz={tactica:'',camada:'titular'};
 const camadas=[['titular','Titulares'],['suplente','Suplentes'],['jovem','Jovens'],['sugestao','Sugestão']];
@@ -3193,7 +3204,7 @@ function resumoPessoal(j,pr){
 // O emblema fica na loja das fotografias com este id, e por isso vai na cópia
 const idEmblema='#clube';
 const emblema=()=>retrato({id:'',campos:{Jogador:clubeBase}},fotos.get(idEmblema),fotos.has(idEmblema)?'emblema':'');
-const nadaGuardado=()=>!jogadores.size&&!historia.length&&!tacticas.length&&!mercado.length&&!contas.length&&!prints.size;
+const nadaGuardado=()=>!jogadores.size&&!decisoes.length&&!historia.length&&!tacticas.length&&!mercado.length&&!contas.length&&!prints.size;
 // Sem dados há dois caminhos: a exportação do FM ou uma cópia já feita
 function comecar(){
   const ir=(id,abrir)=>()=>{location.hash='#dados';if(abrir)$(id).click();setTimeout(()=>{const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
@@ -3304,12 +3315,104 @@ function paginaProcurar(nota=''){
   linhas();pintar();
 }
 
+/* ---------- Hoje: o que mudou e o que há para decidir ----------
+   Só compara o que existe em duas datas, e diz sempre quais. Cada tipo de dados tem as suas, porque nem todas as exportações trazem tudo */
+const ehFavorito=id=>!!notas.get(id)?.favorito;
+// A última data com este tipo de dados contra a anterior de cada jogador. Se nada mudou (a mesma exportação com outra data,
+// por exemplo), recua para a comparação anterior, até um mês de jogo
+function mudancas(tem,compara,limite=ultimaData){
+  const pares=plantelAtual().map(j=>[j,(historias.get(j.id)||[]).filter(r=>r.data<=limite&&tem(r))]),ate=pares.map(([,h])=>h.at(-1)?.data||'').sort().at(-1),l=[],antes=new Set();
+  let comPar=0;
+  for(const[j,h]of pares){
+    if(h.length<2||h.at(-1).data!==ate)continue;
+    const a=h.at(-2),b=h.at(-1);comPar++;antes.add(a.data);const x=compara(a,b);if(x)l.push({j,...x});
+  }
+  const de=[...antes].sort();
+  if(comPar&&!l.length&&(Date.parse(ultimaData)-Date.parse(de.at(-1)))/864e5<=31){const m=mudancas(tem,compara,de.at(-1));if(m.l.length)return m}
+  return{l:l.sort((x,y)=>y.peso-x.peso),de,ate,comPar};
+}
+const tiposMudanca=[
+  ['Atributos',temAtrib,(a,b)=>{const e=diferencas(a.campos,b.campos);return(e.sobe||e.desce)&&{peso:Math.abs(e.sobe-e.desce)+(e.sobe+e.desce)/100,v:el('b',{},...setas(e))}}],
+  ['Valor estimado',r=>valorNum(r.campos['Valor Estimado'])>0,(a,b)=>{
+    const x=valorNum(a.campos['Valor Estimado']),y=valorNum(b.campos['Valor Estimado']);
+    return x!==y&&{peso:Math.abs(y-x),de:`${valorCurto(a.campos['Valor Estimado'])} → ${valorCurto(b.campos['Valor Estimado'])}`,v:el('b',{className:y>x?'ok':'mau',textContent:(y>x?'+':'−')+curto(Math.abs(y-x))})}}],
+  ['Minutos jogados',r=>r.campos.Jogos!==undefined&&metrica.min.f(r.campos)!==null,(a,b)=>{
+    const n=metrica.min.f(b.campos)-metrica.min.f(a.campos),g=(metrica.golos.f(b.campos)||0)-(metrica.golos.f(a.campos)||0);
+    return epocaDe(a.data)===epocaDe(b.data)&&n>0&&{peso:n,de:g>0?`mais ${g} ${g===1?'golo':'golos'}`:'',v:el('b',{textContent:`+${milhar(n)} min`})}}],
+  ['Contratos',r=>/\d{4}/.test(r.campos.Expira||''),(a,b)=>a.campos.Expira!==b.campos.Expira&&{peso:1,de:`${dataCurta(a.campos.Expira)} → ${dataCurta(b.campos.Expira)}`}],
+  ['Lesões',r=>r.campos.Inf!==undefined,(a,b)=>(a.campos.Inf==='Les')!==(b.campos.Inf==='Les')&&{peso:b.campos.Inf==='Les'?2:1,v:el('b',b.campos.Inf==='Les'?{className:'mau',textContent:'lesionou-se'}:{className:'ok',textContent:'recuperou'})}]
+];
+const cadaUm=(j,de,...mais)=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),de&&el('small',{textContent:de})),...mais);
+const ateN=(l,n)=>[el('ul',{className:'mov'},...l.slice(0,n)),l.length>n&&el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${l.length-n}`}),el('ul',{className:'mov'},...l.slice(n)))].filter(Boolean);
+function oQueMudou(){
+  const blocos=[],sem=[],bloco=(t,quando,l)=>blocos.push(el('div',{className:'mudou'},el('div',{className:'entre'},el('div',{className:'sub',textContent:`${t} (${l.length})`}),el('small',{textContent:quando})),...ateN(l,3)));
+  for(const[t,tem,compara]of tiposMudanca){
+    const m=mudancas(tem,compara),quando=`${intervalo(m.de.length>1?[m.de[0],m.de.at(-1)]:m.de)} → ${diaCurto(m.ate)}`;
+    if(!m.comPar)sem.push(m.ate?`${t}: só há uma data, ${diaCurto(m.ate)}.`:`${t}: ainda sem dados.`);
+    else if(m.l.length)bloco(t,quando,m.l.map(x=>cadaUm(x.j,x.de,x.v)));
+    else sem.push(`${t}: nada mudou, ${quando}.`);
+  }
+  const datas=[...new Set([...historias.values()].flat().map(r=>r.data))].sort(),antes=datas.at(-2);
+  if(antes){
+    const novos=plantelAtual().filter(j=>historias.get(j.id)[0].data===ultimaData);
+    if(novos.length)bloco('Novos nos dados','desde '+diaCurto(antes),novos.map(j=>cadaUm(j,[equipaDe(j).g,j.campos['Posição']].filter(Boolean).join(' · '))));
+    const tr=mercado.filter(x=>x.data>antes&&x.data<=ultimaData);
+    if(tr.length)bloco('Transferências','desde '+diaCurto(antes),tr.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:`${x.sentido==='entrada'?'De':'Para'} ${x.clube} · ${diaCurto(x.data)}`})),el('b',{textContent:x.valor}))));
+  }
+  return el('section',{},el('h2',{textContent:'O que mudou'}),...blocos.length?blocos:[vazio(datas.length<2?'Só há uma importação. As mudanças aparecem quando trouxeres outra data.':'Nada mudou entre as duas últimas datas.')],
+    datas.length>1&&sem.length>0&&el('details',{className:'mais-h'},el('summary',{textContent:'O que ficou igual ou não dá para comparar'}),el('ul',{},...sem.map(t=>el('li',{},el('small',{textContent:t}))))));
+}
+// Decisões: escritas por ele, com prazo opcional na data do jogo. A app não escreve nada no FM
+async function novaDecisao(id='',velha){
+  const texto=el('input',{maxLength:200,value:velha?.texto||'',placeholder:'Ex.: renovar até ao fim da época'}),prazo=el('input',{type:'date',value:velha?.prazo||''}),
+    quem=el('select',{},new Option('Nenhum em especial',''),...[...jogadores.values()].sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt')).map(j=>new Option(curtoNome(j),j.id)));
+  quem.value=velha?velha.jogador||'':id;
+  if(!await perguntar(velha?'Editar decisão':'Nova decisão','Guardar',el('div',{},el('label',{},'O que tens de decidir ou fazer',texto),el('label',{},'Jogador',quem),el('label',{},'Prazo, na data do jogo (opcional)',prazo)))||!texto.value.trim())return;
+  await guardarDecisao({...velha||{id:'decisao-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'decisao',criada:ultimaData||new Date().toISOString().slice(0,10),feita:''},texto:texto.value.trim(),jogador:quem.value,prazo:prazo.value});
+}
+async function guardarDecisao(x){
+  try{await gravar([],[],[],[{...x,quando:Date.now()}]);await mostrar()}catch{await perguntar('Não consegui guardar a decisão.','Está bem')}
+}
+function seccaoDecisoes(){
+  const linhaD=x=>{
+    const j=jogadores.get(x.jogador),passou=!x.feita&&x.prazo&&x.prazo<ultimaData,dias=x.prazo?(Date.parse(x.prazo)-Date.parse(ultimaData))/864e5:null;
+    const quando=x.feita?'Feita a '+diaCurto(x.feita):passou?'Prazo passou a '+diaCurto(x.prazo):x.prazo?`Até ${diaCurto(x.prazo)}${dias<=31?dias?` · ${dias===1?'falta 1 dia':`faltam ${dias} dias`}`:' · é hoje':''}`:'Desde '+diaCurto(x.criada);
+    const marca=el('input',{type:'checkbox',checked:!!x.feita,ariaLabel:(x.feita?'Voltar a abrir: ':'Marcar como feita: ')+x.texto});
+    marca.onchange=()=>guardarDecisao({...x,feita:x.feita?'':ultimaData||x.criada});
+    const editar=el('button',{type:'button',className:'icone',title:'Editar',ariaLabel:'Editar: '+x.texto},icone('mais')),tirar=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar: '+x.texto},icone('lixo'));
+    editar.onclick=()=>novaDecisao('',x);tirar.onclick=async()=>{if(await perguntar(`Apagar "${x.texto}"?`,'Apagar'))guardarDecisao({...x,apagado:true})};
+    return el('li',{className:x.feita?'feita':''},el('label',{className:'marca'},marca),el('span',{className:'quem'},el('strong',{textContent:x.texto}),el('small',{},j&&ligacao(j),j&&' · ',passou?el('span',{className:'mau',textContent:quando}):quando)),x.feita?tirar:editar,!x.feita&&tirar);
+  };
+  const abertas=decisoes.filter(x=>!x.feita),feitas=decisoes.filter(x=>x.feita).sort((a,b)=>b.feita.localeCompare(a.feita));
+  return el('section',{className:'decisoes'},el('h2',{textContent:`Por decidir (${abertas.length})`}),
+    abertas.length?el('ul',{className:'mov'},...abertas.map(linhaD)):vazio('Nada por decidir. Escreve aqui o que queres fazer no FM quando voltares ao computador.'),
+    el('button',{type:'button',className:'sec',textContent:'Nova decisão',onclick:()=>novaDecisao()}),
+    feitas.length>0&&el('details',{className:'mais-h'},el('summary',{textContent:`Feitas (${feitas.length})`}),el('ul',{className:'mov'},...feitas.map(linhaD))));
+}
+function seccaoFavoritos(gente){
+  const l=[...jogadores.values()].filter(j=>ehFavorito(j.id)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt'));
+  return el('section',{},el('h2',{textContent:'Favoritos'}),l.length?el('ul',{className:'mov'},...l.map(j=>{
+    const as=gente.find(g=>g[0].j.id===j.id),n=valorNum(j.campos['Valor Estimado']);
+    return cadaUm(j,[j.campos['Posição'],as&&(as.length===1?tiposAlerta[as[0].k][2]:as.length+' alertas'),j.ultima!==ultimaData&&'visto em '+diaCurto(j.ultima)].filter(Boolean).join(' · '),n>0&&el('b',{textContent:valorCurto(j.campos['Valor Estimado'])}));
+  })):vazio('Toca na estrela, no perfil de um jogador, para o teres sempre aqui.'));
+}
+function paginaHoje(){
+  const v=$('vHoje');if(!jogadores.size)return v.replaceChildren(ecraPlantel('hoje'),el('section',{},vazio('Importa primeiro uma exportação do FM, em Dados.')),seccaoDecisoes());
+  const gente=porJogador(alertas().filter(a=>!adiado(a))),urgentes=gente.filter(g=>g.some(a=>a.urg>1)),resto=gente.length-urgentes.length;
+  v.replaceChildren(ecraPlantel('hoje'),
+    el('section',{className:'topo-hoje'},emblema(),el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:'Dados do jogo de '+diaCurto(ultimaData)})),el('a',{className:'botao sec',href:'#dados',textContent:'Importar'})),
+    seccaoDecisoes(),
+    el('section',{},el('h2',{textContent:`Alertas urgentes (${urgentes.length})`}),...urgentes.length?urgentes.slice(0,3).map(g=>cartaoAlerta(g,'')):[vazio('Nada de urgente.')],
+      gente.length>0&&el('a',{className:'botao sec',href:'#alertas',textContent:resto||urgentes.length>3?`Ver os alertas de ${nJogadores(gente.length)}`:'Abrir os alertas'})),
+    seccaoFavoritos(gente),oQueMudou());
+}
+
 /* ---------- Navegação (o botão "voltar" do telemóvel funciona) ---------- */
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
   const h=location.hash,m=h.match(/^#j\/(.+)$/),j=m&&jogadores.get(decodeURIComponent(m[1]));
-  const vista=noInicio()?'inicio':j?'perfil':h==='#dados'?'dados':h==='#comparar'?'comparar':h==='#clube'?'clube':h==='#financas'?'financas':h==='#estatisticas'?'est':['#onze','#alertas','#procurar'].includes(h)?h.slice(1):'plantel';
+  const vista=noInicio()?'inicio':j?'perfil':h==='#dados'?'dados':h==='#comparar'?'comparar':h==='#clube'?'clube':h==='#financas'?'financas':h==='#estatisticas'?'est':['#hoje','#onze','#alertas','#procurar'].includes(h)?h.slice(1):'plantel';
   if(atual==='plantel'&&vista!=='plantel')rolagem=scrollY;
   if(vista==='perfil'){
     const de=history.state?.de||(!navegou||atual==='inicio'?{vista:'plantel',passos:0}:atual==='perfil'?{vista:dePerfil.vista,passos:dePerfil.passos&&dePerfil.passos+1}:{vista:atual,passos:1});
@@ -3319,6 +3422,7 @@ function navegar(){
   navegou=true;document.body.dataset.vista=vista;
   $('vPlantel').hidden=vista!=='plantel';
   $('vPerfil').hidden=vista!=='perfil';
+  $('vHoje').hidden=vista!=='hoje';
   $('vOnze').hidden=vista!=='onze';
   $('vAlertas').hidden=vista!=='alertas';
   $('vProcurar').hidden=vista!=='procurar';
@@ -3331,12 +3435,13 @@ function navegar(){
   $('navFin').toggleAttribute('aria-current',vista==='financas');
   $('vEst').hidden=vista!=='est';
   $('navEst').toggleAttribute('aria-current',vista==='est');
-  $('navPlantel').toggleAttribute('aria-current',['plantel','perfil','onze','procurar'].includes(vista));
+  $('navPlantel').toggleAttribute('aria-current',['hoje','plantel','perfil','onze','procurar'].includes(vista));
   $('navAlertas').toggleAttribute('aria-current',vista==='alertas');
   $('navComparar').toggleAttribute('aria-current',vista==='comparar');
   $('navDados').toggleAttribute('aria-current',vista==='dados');
   if(j)perfil(j);else $('vPerfil').replaceChildren();
   if(vista==='plantel'){resumo();destaques();plantel()}
+  if(vista==='hoje')paginaHoje();
   if(vista==='onze')paginaOnze();
   if(vista==='alertas')paginaAlertas();
   if(vista==='procurar')paginaProcurar();
@@ -3505,6 +3610,7 @@ function lerCopia(texto,escolhas={}){
   const notaOk=n=>objeto(n)&&typeof n.id==='string'&&n.id&&typeof n.texto==='string'
     &&(n.grupos==null||Array.isArray(n.grupos)&&n.grupos.every(x=>objeto(x)&&[x.de,x.em,x.g].every(v=>typeof v==='string')))
     &&(n.estadias==null||Array.isArray(n.estadias)&&n.estadias.every(x=>objeto(x)&&/^\d{4}-\d\d-\d\d$/.test(x.de)&&typeof x.ate==='string'&&/^(\d{4}-\d\d-\d\d)?$/.test(x.ate)))
+    &&(n.favorito==null||typeof n.favorito==='boolean')
     &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'));
   const dia=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),texto_=v=>typeof v==='string';
   const historiaOk=x=>objeto(x)&&texto_(x.id)&&x.id&&(
@@ -3514,6 +3620,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite)):
     x.tipo==='pesquisa'?texto_(x.nome)&&(x.equipas==null||Array.isArray(x.equipas)&&x.equipas.every(texto_))&&(x.apagado||Array.isArray(x.criterios)&&x.criterios.every(k=>objeto(k)&&texto_(k.c)&&['min','max'].includes(k.op)&&Number.isFinite(k.v))):
     x.tipo==='tactica'?texto_(x.nome)&&(x.apagado||Array.isArray(x.onze)&&x.onze.length===11&&x.onze.every(v=>objeto(v)&&Object.hasOwn(lugares,v.pos)&&[v.papel,v.sigla,v.tarefa,v.titular,v.suplente,v.jovem].every(k=>k==null||texto_(k))&&(v.x==null||Number.isFinite(v.x)))):
+    x.tipo==='decisao'?texto_(x.texto)&&dia(x.criada)&&[x.prazo,x.feita].every(d=>d==null||d===''||dia(d))&&(x.jogador==null||texto_(x.jogador)):
     ['epoca','trofeu'].includes(x.tipo)&&texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&texto_(x.nome));
   const num=v=>v==null||Number.isFinite(v),estrela=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=5&&v*2%1===0);
   const linhaOk=x=>objeto(x)&&['jogos','suplente','golos','assist','mec','am','verm','nota','sofridos','semSofrer'].every(k=>num(x[k]));
@@ -3542,7 +3649,7 @@ function resumoCopia(nome,c){
   return[nome,'',ids.size&&`${n(ids.size,'jogador','jogadores')} (${novos} ainda não estão aqui)`,
     datas.length&&`${n(datas.length,'data','datas')}: ${dataPt(datas[0])}${datas.length>1?' a '+dataPt(datas.at(-1)):''}`,
     n(c.fotos.length,'fotografia','fotografias'),c.fotosFora&&`Fotografias num formato que a app não aceita, ficam de fora: ${c.fotosFora}`,n((c.notas||[]).length,'nota','notas'),n(h.length,'registo do clube','registos do clube'),
-    n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),de('definicoes')&&'Limites e alertas adiados',
+    n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
     c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,'','Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
 }
 // Antes de repor: o que na cópia contraria o que está aqui, e as importações que já saíram
