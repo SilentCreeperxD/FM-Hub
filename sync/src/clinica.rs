@@ -1,0 +1,160 @@
+//! Quem está lesionado, com o quê e até quando.
+//!
+//! `injury_manager.dat`, versão 7: a estrutura foi decifrada pelo projecto fmsave (MIT, ver `LICENCA-fmsave.txt`)
+//! para o FM26, que não diz para que servem as duas primeiras listas. No FM24 são os lesionados de agora:
+//!
+//! ```text
+//! 03 01 "tad." 07 00 · 4 bytes · 4 listas (u32 n · n linhas de 14, 14, 13 e 15 bytes) · 3 listas (4, 4 e 5 bytes)
+//! linhas das duas primeiras   01 · data em que volta a treinar · data em que recupera · u32 pessoa · 1 byte
+//! ```
+//!
+//! Na primeira estão os que ainda não treinam, na segunda os que já treinam mas não recuperaram.
+//! O nome da lesão está no registo do jogador (`game_db.dat`):
+//!
+//! ```text
+//! 01 01 02 · u16 tipo · u8 foi num jogo · 26 bytes do jogo, se foi · data · u16 dias até treinar · u16 dias até recuperar
+//! ```
+//!
+//! e o texto de cada tipo, na língua do jogo, nos ficheiros `.apm` dos jogos: `01 · u16 tipo · u32 n · texto · u8 · u32`.
+
+use crate::pessoa::dias;
+use fm_save_parser::bytes::{u16_at, u32_at, FmDate};
+use serde::Serialize;
+use std::collections::HashMap;
+
+const CABECALHO: &[u8] = b"\x03\x01tad.\x07\x00";
+const MARCA: &[u8] = &[1, 1, 2];
+const BYTES_DO_JOGO: usize = 26;
+/// Uma tabela completa tem 93 nomes; duas ou três sequências ao acaso não servem.
+const NOMES_NO_MINIMO: usize = 40;
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Lesao {
+    /// Como o jogo lhe chama. `None` se não a consegui provar.
+    pub nome: Option<String>,
+    pub desde: Option<String>,
+    /// Quando volta aos treinos. Pode já ter passado.
+    pub treino: String,
+    /// Quando fica recuperado.
+    pub volta: String,
+}
+
+/// As datas de regresso de cada pessoa lesionada. `None` se o ficheiro não acabar onde devia.
+pub fn lesionados(b: &[u8]) -> Option<HashMap<u32, (String, String)>> {
+    b.strip_prefix(CABECALHO)?;
+    let mut o = CABECALHO.len() + 4;
+    let mut m = HashMap::new();
+    for (i, linha) in [14usize, 14, 13, 15, 4, 4, 5].into_iter().enumerate() {
+        let corpo = o + 4..(o + 4).checked_add((u32_at(b, o)? as usize).checked_mul(linha)?)?;
+        o = corpo.end;
+        let corpo = b.get(corpo)?;
+        if i < 2 {
+            for r in corpo.chunks_exact(linha) {
+                let (treino, volta) = (FmDate::read(r, 1)?.iso()?, FmDate::read(r, 5)?.iso()?);
+                if r[0] != 1 || treino > volta {
+                    return None;
+                }
+                m.insert(u32_at(r, 9)?, (treino, volta));
+            }
+        }
+    }
+    (o == b.len()).then_some(m)
+}
+
+/// O tipo e o dia da lesão que dá exactamente as duas datas de regresso. `None` se não houver uma e uma só.
+fn tipo(registo: &[u8], treino: &str, volta: &str) -> Option<(u16, String)> {
+    let mut l: Vec<_> = memchr::memmem::find_iter(registo, MARCA)
+        .filter_map(|k| {
+            let num_jogo = *registo.get(k + 5)? as usize;
+            let o = k + 6 + (num_jogo <= 1).then_some(num_jogo * BYTES_DO_JOGO)?;
+            let desde = FmDate::read(registo, o)?.iso()?;
+            let faltam = |ate: &str| Some(dias(ate)? - dias(&desde)?);
+            let certo = faltam(treino)? == u16_at(registo, o + 4)? as i64 && faltam(volta)? == u16_at(registo, o + 6)? as i64;
+            certo.then_some((u16_at(registo, k + 3)?, desde))
+        })
+        .collect();
+    l.dedup();
+    (l.len() == 1).then(|| l.remove(0))
+}
+
+pub fn lesao(registo: &[u8], (treino, volta): &(String, String), nomes: &HashMap<u16, String>) -> Lesao {
+    let t = tipo(registo, treino, volta);
+    Lesao { nome: t.as_ref().and_then(|t| nomes.get(&t.0).cloned()), desde: t.map(|t| t.1), treino: treino.clone(), volta: volta.clone() }
+}
+
+/// Os nomes das lesões que vêm num ficheiro de um jogo.
+pub fn nomes(b: &[u8]) -> Option<HashMap<u16, String>> {
+    let ler = |o: usize| -> Option<(u16, String, usize)> {
+        let n = u32_at(b, o + 3)? as usize;
+        if b[o] != 1 || !(3..=255).contains(&n) {
+            return None;
+        }
+        let t = std::str::from_utf8(b.get(o + 7..o + 7 + n)?).ok()?;
+        (*b.get(o + 7 + n)? <= 1 && !t.chars().any(char::is_control)).then(|| (u16_at(b, o + 1).unwrap_or(0), t.into(), o + 12 + n))
+    };
+    let mut o = 0;
+    while o < b.len() {
+        let (mut m, mut fim) = (HashMap::new(), o);
+        while let Some((tipo, texto, seguinte)) = b.get(fim).and_then(|_| ler(fim)) {
+            m.insert(tipo, texto);
+            fim = seguinte;
+        }
+        if m.len() >= NOMES_NO_MINIMO {
+            return Some(m);
+        }
+        o = fim.max(o + 1);
+    }
+    None
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    fn data(dia: u16, ano: u16) -> Vec<u8> {
+        [(dia | 0x60 << 9).to_le_bytes(), ano.to_le_bytes()].concat()
+    }
+
+    fn ficheiro() -> Vec<u8> {
+        let linha = |t, v, p: u32| [vec![1], data(t, 2031), data(v, 2031), p.to_le_bytes().to_vec(), vec![0]].concat();
+        let mut b = [CABECALHO, &[0; 4]].concat();
+        for l in [vec![linha(50, 65, 7)], vec![linha(30, 45, 8)], vec![vec![0; 13]], vec![], vec![vec![0; 4]], vec![], vec![]] {
+            b.extend((l.len() as u32).to_le_bytes());
+            b.extend(l.concat());
+        }
+        b
+    }
+
+    #[test]
+    fn le_as_duas_listas_e_exige_o_fim_certo() {
+        let mut b = ficheiro();
+        let m = lesionados(&b).unwrap();
+        assert_eq!(m[&7], ("2031-02-19".into(), "2031-03-06".into()));
+        assert_eq!(m.len(), 2);
+        b.push(0);
+        assert!(lesionados(&b).is_none());
+    }
+
+    #[test]
+    fn a_lesao_so_tem_nome_se_as_contas_baterem_certo() {
+        let nomes = HashMap::from([(94, "estiramento inventado".to_string())]);
+        let volta = ("2031-02-19".to_string(), "2031-03-06".to_string());
+        let registo = |jogo: bool, dias: u16| {
+            let meio = if jogo { vec![1; 27] } else { vec![0] };
+            [vec![9, 9], MARCA.to_vec(), vec![94, 0], meio, data(40, 2031), dias.to_le_bytes().to_vec(), 25u16.to_le_bytes().to_vec(), vec![3; 9]].concat()
+        };
+        for jogo in [false, true] {
+            let l = lesao(&registo(jogo, 10), &volta, &nomes);
+            assert_eq!((l.nome.as_deref(), l.desde.as_deref()), (Some("estiramento inventado"), Some("2031-02-09")));
+        }
+        assert_eq!(lesao(&registo(false, 11), &volta, &nomes).nome, None);
+    }
+
+    #[test]
+    fn a_tabela_de_nomes_tem_de_ser_comprida() {
+        let linha = |i: u16| [&[1][..], &i.to_le_bytes(), &9u32.to_le_bytes(), format!("lesão {i:02}").as_bytes(), &[0; 5]].concat();
+        let b = |n| [vec![7; 30], (0..n).flat_map(linha).collect(), vec![0; 9]].concat();
+        assert_eq!(nomes(&b(50)).unwrap()[&12], "lesão 12");
+        assert!(nomes(&b(5)).is_none());
+    }
+}

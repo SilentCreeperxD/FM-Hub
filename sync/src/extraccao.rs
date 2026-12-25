@@ -1,6 +1,7 @@
 //! Do save para uma extracção neutra, sem nada que o jogo esconda.
 
 use crate::carreira::{self, Treinador};
+use crate::clinica::{self, Lesao};
 use crate::contratos;
 use crate::estatisticas::{self, Epoca, Historial, Passada};
 use crate::contratos::{Contrato, Linha};
@@ -10,6 +11,8 @@ use crate::leitura::Save;
 use crate::palmares::{self, Palmares};
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
+use crate::premios::{self, Premio};
+use crate::tacticas::{self, Tactica};
 use crate::transferencias::{self, Tipo};
 use crate::{erro, Erro, Resultado};
 use fm_save_parser::bytes::u32_at;
@@ -95,7 +98,7 @@ pub struct Provisorio {
     pub clube_do_emprestimo: Option<String>,
     pub fim_emprestimo: Option<String>,
     /// Só com `investigar`: o jogo mostra cores e palavras, não estes números.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "posicoes_1_a_20", skip_serializing_if = "Option::is_none")]
     pub posicoes: Option<BTreeMap<&'static str, u8>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pes: Option<[u8; 2]>,
@@ -132,8 +135,18 @@ pub struct Jogador {
     pub condicoes: Vec<Linha>,
     /// Cláusulas de um tipo que ainda não sei ler.
     pub clausulas_por_ler: usize,
-    /// No clube a que pertence. A app ainda não tem onde a pôr.
+    /// No clube a que pertence.
     pub camisola: Option<u8>,
+    /// Quanto o jogo diz que vale, arredondado como ele. O ecrã mostra um intervalo que o contém, ou o preço que o clube pediu.
+    pub valor: Option<String>,
+    /// À-vontade em cada posição, como a app o guarda: 5 é natural, 1 é desajeitado.
+    pub posicoes: BTreeMap<&'static str, u8>,
+    /// Características, nas palavras do jogo. `None` se não as consegui ler.
+    pub caracteristicas: Option<Vec<&'static str>>,
+    /// Características que tem e ainda não sei nomear.
+    pub caracteristicas_por_ler: u32,
+    pub lesao: Option<Lesao>,
+    pub premios: Vec<Premio>,
     pub atributos: BTreeMap<&'static str, u8>,
     /// Da época actual.
     pub estatisticas: Option<Estatisticas>,
@@ -154,6 +167,7 @@ pub struct Antigo {
     pub clube: Option<String>,
     /// Todos os jogos oficiais pelo clube, da época mais recente para a mais antiga.
     pub oficiais: Vec<EpocaNoClube>,
+    pub premios: Vec<Premio>,
 }
 
 /// Uma entrada ou saída, escrita como no histórico de transferências do jogo.
@@ -280,6 +294,10 @@ pub struct Extraccao {
     pub antigos: Vec<Antigo>,
     /// Classificações e troféus do clube. `None` se não os consegui provar.
     pub palmares: Option<Palmares>,
+    /// As da equipa principal.
+    pub tacticas: Vec<Tactica>,
+    /// Consegui ler a lista de lesionados: quem não tem lesão está bom.
+    pub lesoes_lidas: bool,
     pub transferencias: Vec<Transferencia>,
     pub financas: Option<FinancasEmEuros>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -312,6 +330,32 @@ fn clube_da_maioria<'a>(l: impl Iterator<Item = &'a Player>) -> Option<u32> {
         n += 1;
     }
     m.into_iter().max_by_key(|x| x.1).filter(|x| x.1 * 2 > n).map(|x| x.0)
+}
+
+/// O valor em libras, depois do bloco do jogador.
+const VALOR: usize = 92;
+
+/// Posição do leitor → posição da app.
+const NO_CAMPO: [(&str, &str); 14] = [
+    ("GK", "GR-C"), ("DL", "D-E"), ("DC", "D-C"), ("DR", "D-D"), ("WBL", "DA-E"), ("WBR", "DA-D"), ("DM", "MD-C"), ("ML", "M-E"), ("MC", "M-C"), ("MR", "M-D"), ("AML", "MO-E"), ("AMC", "MO-C"), ("AMR", "MO-D"), ("ST", "PL-C"),
+];
+
+/// As cores do jogo. Ele tem duas para o que a app chama desajeitado: laranja de 5 a 8 e vermelho de 2 a 4.
+fn a_vontade(v: u8) -> Option<u8> {
+    match v {
+        18..=20 => Some(5),
+        15..=17 => Some(4),
+        12..=14 => Some(3),
+        9..=11 => Some(2),
+        2..=8 => Some(1),
+        _ => None,
+    }
+}
+
+/// Todos os ficheiros dos jogos trazem a mesma tabela; se o primeiro falhar, tenta mais alguns.
+fn nomes_das_lesoes(s: &Save) -> HashMap<u16, String> {
+    let jogos = s.conteudo.entries.iter().map(|e| e.file_name()).filter(|n| n.ends_with(".apm"));
+    jogos.take(4).find_map(|n| clinica::nomes(&s.interno(&n).ok()?)).unwrap_or_default()
 }
 
 /// O jogo só escreve as posições com 15 ou mais, e junta com "/" as linhas seguidas com os mesmos lados.
@@ -352,6 +396,9 @@ struct Contexto<'a> {
     epocas: Option<HashMap<u32, Epoca>>,
     historial: Option<Historial>,
     primeiro_ano: u16,
+    lesionados: Option<HashMap<u32, (String, String)>>,
+    lesoes: HashMap<u16, String>,
+    premios: HashMap<u32, Vec<Premio>>,
 }
 
 impl Contexto<'_> {
@@ -431,6 +478,7 @@ fn antigo(p: &Player, idu: u32, x: &Contexto) -> Option<Antigo> {
         posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
         clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
         oficiais,
+        premios: premios_de(p, x),
     })
 }
 
@@ -481,6 +529,10 @@ fn nome_no_jogo(p: &Player, idu: u32, x: &Contexto) -> Option<String> {
     x.treinador.and_then(|t| pessoa::alcunha(&x.db[p.db_offset..fim_do_registo(x.db, p, idu)], t.numero)).or_else(|| p.name.clone())
 }
 
+fn premios_de(p: &Player, x: &Contexto) -> Vec<Premio> {
+    numero(x.db, p).and_then(|n| x.premios.get(&n)).cloned().unwrap_or_default()
+}
+
 fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
     let fim = fim_do_registo(x.db, p, idu);
     let contratos = contratos::em_vigor(x.db, p.db_offset, fim, x.hoje);
@@ -490,6 +542,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
     let equipa_b = nosso.is_some_and(|c| contratos::e_da_equipa_b(&contratos, c));
     let (condicoes, clausulas_por_ler) = nosso.and_then(|c| condicoes(c, x)).unwrap_or_default();
     let emprestimo = contratos::emprestimo(&contratos);
+    let caracteristicas = (x.nomes)(p.db_offset, fim).and_then(|n| pessoa::caracteristicas(x.db, n));
     Jogador {
         idu: idu.to_string(),
         nome: p.name.clone(),
@@ -509,6 +562,12 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto)),
         condicoes,
         clausulas_por_ler,
+        valor: u32_at(x.db, p.db_offset + VALOR).filter(|v| (1..1_000_000_000).contains(v)).zip(x.euros_por_libra).map(|(v, t)| contratos::valor_estimado(v, t)),
+        posicoes: NO_CAMPO.iter().filter_map(|&(k, c)| Some((c, a_vontade(p.positions.get(k)?)?))).collect(),
+        caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
+        caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
+        lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes))),
+        premios: premios_de(p, x),
         camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
         atributos: ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect(),
         estatisticas: epoca.map(percurso::estatisticas),
@@ -625,6 +684,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         epocas: None,
         historial: None,
         primeiro_ano: 0,
+        lesionados: s.interno("injury_manager.dat").ok().and_then(|b| clinica::lesionados(&b)),
+        lesoes: nomes_das_lesoes(s),
+        premios: premios::ler(s).unwrap_or_default(),
     };
 
     let mut dg = Diagnostico { jogadores_no_save: todos.len(), ..Default::default() };
@@ -669,6 +731,12 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let equipa = clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)?.teams.first().copied());
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
     let palmares = equipa.filter(|_| contexto.primeiro_ano > 0).and_then(|e| palmares::ler(s, e, &clube_de, contexto.primeiro_ano));
+    let mut tacticas = equipa.zip(s.interno("tactics_man.dat").ok()).map(|(e, b)| tacticas::ler(&b, e)).unwrap_or_default();
+    let quem: HashMap<u32, u32> = escolhidos.iter().filter_map(|(p, u)| Some((numero(&db, p)?, *u))).collect();
+    for l in tacticas.iter_mut().flat_map(|t| &mut t.onze) {
+        l.titular = l.pessoa.and_then(|p| quem.get(&p)).map(u32::to_string);
+    }
+    let lesoes_lidas = contexto.lesionados.is_some();
     let em_falta: Vec<String> = pedido.ids.iter().filter(|i| !ha.contains(i.as_str())).cloned().collect();
     let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));
     let nome_clube = todos.iter().filter_map(|p| p.club.as_ref()).find(|c| Some(c.uid) == clube).and_then(|c| c.short_name.clone().or_else(|| c.name.clone()));
@@ -692,6 +760,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         jogadores,
         antigos,
         palmares,
+        tacticas,
+        lesoes_lidas,
         transferencias,
         financas,
         investigacao,

@@ -78,15 +78,21 @@ pub fn pastas_de_saves() -> Vec<PathBuf> {
     v
 }
 
-/// O save gravado há menos tempo. A cópia que o próprio jogo guarda por segurança não conta.
+/// O save gravado há menos tempo.
 pub fn mais_recente(pastas: &[PathBuf]) -> Option<PathBuf> {
-    pastas
+    por_data(pastas).into_iter().next()
+}
+
+/// Do mais recente para o mais antigo. A cópia que o próprio jogo guarda por segurança não conta.
+pub fn por_data(pastas: &[PathBuf]) -> Vec<PathBuf> {
+    let mut l: Vec<_> = pastas
         .iter()
         .filter_map(|p| std::fs::read_dir(p).ok())
         .flat_map(|l| l.flatten())
         .map(|f| f.path())
         .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("fm")) && !p.to_string_lossy().contains("overwrite backup"))
         .filter_map(|p| Some((p.metadata().ok()?.modified().ok()?, p)))
-        .max()
-        .map(|(_, p)| p)
+        .collect();
+    l.sort_by(|a, b| b.cmp(a));
+    l.into_iter().map(|x| x.1).collect()
 }

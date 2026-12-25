@@ -91,6 +91,7 @@ pub struct Trofeu {
 pub struct Palmares {
     pub classificacoes: Vec<Classificacao>,
     pub trofeus: Vec<Trofeu>,
+    pub finais_perdidas: Vec<Trofeu>,
 }
 
 struct Podio {
@@ -240,9 +241,8 @@ impl Tabelas<'_> {
                 return None;
             }
             ditos.insert((*id, j.fim, !j.ganho as usize));
-            if j.ganho {
-                p.trofeus.push(Trofeu { prova: self.provas[id].nome, ano: j.inicio });
-            }
+            let final_ = Trofeu { prova: self.provas[id].nome, ano: j.inicio };
+            if j.ganho { &mut p.trofeus } else { &mut p.finais_perdidas }.push(final_);
         }
         for (id, prova) in &self.provas {
             if prova.tipo == Tipo::Taca && !self.finais.values().any(|x| x == id) {
@@ -264,6 +264,7 @@ impl Tabelas<'_> {
         }
         p.classificacoes.sort_by_key(|c| (c.ano, c.prova));
         p.trofeus.sort_by_key(|t| (t.ano, t.prova));
+        p.finais_perdidas.sort_by_key(|t| (t.ano, t.prova));
         (provados > 0).then_some(p)
     }
 }

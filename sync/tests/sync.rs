@@ -54,9 +54,11 @@ fn atributos_na_escala_do_jogo_e_nada_escondido() {
         assert!(ATRIBUTOS.iter().all(|(k, _)| *k != x));
     }
     let t = serde_json::to_string(&e).unwrap().to_lowercase();
-    for x in ["ability", "potential", "personality", "reputation", "\"ca\"", "\"pa\"", "posicoes", "investigacao"] {
+    for x in ["ability", "potential", "personality", "reputation", "\"ca\"", "\"pa\"", "posicoes_1_a_20", "investigacao"] {
         assert!(!t.contains(x), "{x} não devia sair");
     }
+    // das posições só sai o que o jogo pinta: cinco níveis, e nada em quem não a faz
+    assert!(e.jogadores.iter().all(|j| !j.posicoes.is_empty() && j.posicoes.values().all(|n| (1..=5).contains(n))));
     // o PA inventado é 177; a hora e o SHA-256 do ficheiro podem trazer esses algarismos por acaso
     assert!(!serde_json::to_string(&e.jogadores).unwrap().contains("177"));
 }
@@ -292,8 +294,9 @@ fn estatisticas_e_historial_como_no_jogo() {
         assert_eq!(campos[k], v, "{k}");
     }
     let l = a["prints"].as_array().unwrap();
-    assert_eq!(l.len(), 1, "quem não tem registo nem historial não leva nada");
-    let r = &l[0];
+    let (dele, outros): (Vec<_>, Vec<_>) = l.iter().partition(|r| r["id"] == p[0].id().as_str());
+    assert!(outros.iter().all(|r| r["dataStats"].is_null() && r["dataCarreira"].is_null()), "quem não tem registo nem historial não leva números");
+    let r = dele[0];
     assert_eq!((&r["id"], &r["data"], &r["quando"]), (&p[0].id().into(), &DATA_DO_JOGO.into(), &1.into()));
     let provas: Vec<_> = r["stats"].as_array().unwrap().iter().map(|s| (s["comp"].as_str().unwrap(), s["jogos"].as_u64().unwrap(), s["golos"].as_u64().unwrap(), s["nota"].as_f64().unwrap())).collect();
     assert_eq!(provas, [("Liga", 12, 6, 6.62), ("Taça", 6, 1, 6.62), ("Internacional (selecção)", 6, 9, 6.62)]);
@@ -334,4 +337,35 @@ fn um_indice_que_nao_bate_certo_nao_da_historial() {
         assert!(j.historico.is_none(), "{n}");
         assert!(j.estatisticas.is_some(), "{n}: as da época não dependem do índice");
     }
+}
+
+#[test]
+fn lesoes_premios_e_tacticas_chegam_a_app() {
+    use fmhub_sync::{clinica::Lesao, premios::Premio, tacticas::{Lado, Lugar, Tactica}};
+    let p = plantel();
+    let mut e = correr("novos", &p, do_clube()).unwrap();
+    let print = |e: &Extraccao, i: usize| para_a_app(e, None).unwrap()["prints"].as_array().unwrap().iter().find(|r| r["id"] == e.jogadores[i].idu.as_str()).unwrap().clone();
+    // sem a lista dos lesionados não se diz que está bom
+    e.lesoes_lidas = false;
+    assert!(print(&e, 0).get("lesao").is_none());
+    e.lesoes_lidas = true;
+    let (t, v) = ("2030-03-01".to_string(), "2030-03-15".to_string());
+    e.jogadores[0].lesao = Some(Lesao { nome: Some("entorse".into()), desde: None, treino: t, volta: v });
+    e.jogadores[0].premios = vec![Premio { ano: 2029, nome: "Bola de Ouro", lugar: 1 }];
+    e.jogadores[0].caracteristicas = Some(vec!["Remata de longe"]);
+    e.jogadores[0].caracteristicas_por_ler = 2;
+    e.jogadores[1].lesao = None;
+    e.jogadores[1].caracteristicas = Some(vec![]);
+    e.jogadores[1].caracteristicas_por_ler = 0;
+    let (a, b) = (print(&e, 0), print(&e, 1));
+    assert_eq!(a["lesao"], serde_json::json!({"nome": "entorse", "desde": null, "treino": "2030-03-01", "volta": "2030-03-15"}));
+    assert_eq!(a["premios"], serde_json::json!([[2029, "Bola de Ouro", 1]]));
+    assert_eq!((&a["dados"]["Características"], &b["dados"]["Características"]), (&"Remata de longe; mais 2 por identificar".into(), &"Nenhuma".into()));
+    assert!(b["lesao"].is_null() && b.get("lesao").is_some());
+
+    let lugar = || Lugar { pos: "M-C", sigla: Some("MC"), papel: Some("Médio Centro"), tarefa: Some("Au"), lado: Some(Lado::Esquerda), pessoa: None, titular: Some(p[0].id()) };
+    e.tacticas = vec![Tactica { nome: "Uma".into(), mentalidade: None, onze: (0..11).map(|_| lugar()).collect() }];
+    let h = para_a_app(&e, None).unwrap()["historia"].clone();
+    let t = h.as_array().unwrap().iter().find(|x| x["tipo"] == "tactica").unwrap();
+    assert_eq!((&t["id"], &t["principal"], &t["mentalidade"], &t["onze"][0]["x"]), (&"s|Uma".into(), &true.into(), &"".into(), &37.into()));
 }

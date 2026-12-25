@@ -2,6 +2,8 @@
 
 use crate::extraccao::{Extraccao, Jogador, Transferencia, ATRIBUTOS};
 use crate::percurso::{EpocaNoClube, Numeros};
+use crate::premios::Premio;
+use crate::tacticas::Lado;
 use crate::{erro, Resultado};
 use serde::Serialize;
 use serde_json::{json, Map, Value};
@@ -153,6 +155,9 @@ fn campos_validados(j: &Jogador, salario: bool) -> Map<String, Value> {
     if let Some(v) = j.salario.as_ref().filter(|_| salario) {
         c.insert("Salário".into(), json!(v));
     }
+    if let Some(v) = j.valor.as_ref().filter(|_| salario) {
+        c.insert("Valor Estimado".into(), json!(v));
+    }
     // valem em conjunto: a app esquece as de outra data quando vêm estas
     for (k, v) in j.estatisticas.iter().flat_map(|e| &e.colunas) {
         c.insert((*k).into(), json!(v));
@@ -251,7 +256,7 @@ fn antigos(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
         let gr = a.posicao == "GR";
         let oficiais: Vec<Value> = a.oficiais.iter().map(|x| json!(epoca(x, gr))).collect();
         json!({"id": format!("a|{}", a.idu), "tipo": "antigo", "idJogador": a.idu, "nome": a.nome, "nascimento": a.nascimento, "nac": a.nacionalidade,
-            "posicao": a.posicao, "clube": a.clube, "data": e.origem.data_jogo, "oficiais": oficiais, "quando": e.origem.gravado_em})
+            "posicao": a.posicao, "clube": a.clube, "data": e.origem.data_jogo, "oficiais": oficiais, "premios": premios(&a.premios), "quando": e.origem.gravado_em})
     })
 }
 
@@ -265,7 +270,30 @@ fn palmares(e: &Extraccao) -> Vec<Value> {
             "tabela": {"equipas": c.equipas, "jogos": c.jogos, "v": c.vitorias, "e": c.empates, "d": c.derrotas, "gm": c.marcados, "gs": c.sofridos, "pontos": c.pontos}})
     });
     let trofeus = p.trofeus.iter().map(|t| json!({"id": format!("p|{}|{}", t.ano, t.prova), "tipo": "trofeu", "epoca": epoca(t.ano), "nome": t.prova, "lugar": null, "notas": "", "quando": 1}));
-    lugares.chain(trofeus).collect()
+    let perdidas = p.finais_perdidas.iter().map(|t| json!({"id": format!("e|{}|{}", t.ano, t.prova), "tipo": "epoca", "epoca": epoca(t.ano), "nome": t.prova, "lugar": 2, "notas": "Final perdida", "quando": 1}));
+    lugares.chain(trofeus).chain(perdidas).collect()
+}
+
+/// As tácticas, com a hora do save: vale a mais recente. A app só mostra as que não estiverem lá com o mesmo nome, feitas à mão.
+fn tacticas(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
+    e.tacticas.iter().enumerate().map(|(i, t)| {
+        let onze: Vec<Value> = t
+            .onze
+            .iter()
+            .map(|l| {
+                let mut v = json!({"pos": l.pos, "sigla": l.sigla, "papel": l.papel, "tarefa": l.tarefa, "titular": l.titular});
+                if let Some(x) = l.lado {
+                    v["x"] = json!(if x == Lado::Esquerda { 37 } else { 63 });
+                }
+                v
+            })
+            .collect();
+        json!({"id": format!("s|{}", t.nome), "tipo": "tactica", "nome": t.nome, "mentalidade": t.mentalidade.unwrap_or(""), "principal": i == 0, "onze": onze, "quando": e.origem.gravado_em})
+    })
+}
+
+fn premios(l: &[Premio]) -> Value {
+    l.iter().map(|p| json!([p.ano, p.nome, p.lugar])).collect()
 }
 
 /// Uma época num clube. O historial do jogo não mostra suplentes nem cartões.
@@ -295,13 +323,13 @@ fn numeros(n: &Numeros, guarda_redes: bool) -> Map<String, Value> {
 
 /// As estatísticas por competição e o historial, no sítio onde a app põe os dos prints. Também com `quando` 1:
 /// um print do utilizador, da mesma data, vale mais e só recebe o que lhe faltar.
-fn print(j: &Jogador, data: &str, euros: bool) -> Option<Value> {
+fn print(j: &Jogador, data: &str, euros: bool, lesoes: bool) -> Option<Value> {
     let gr = j.posicao == "GR";
     let com = |mut m: Map<String, Value>, k: &str, v: &str| {
         m.insert(k.into(), json!(v));
         m
     };
-    let mut r = json!({"id": j.idu, "data": data, "quando": 1, "posicoes": {}, "funcoes": [], "dados": {}, "stats": [], "carreira": []});
+    let mut r = json!({"id": j.idu, "data": data, "quando": 1, "posicoes": j.posicoes, "funcoes": [], "dados": {}, "stats": [], "carreira": []});
     if let Some(e) = j.estatisticas.as_ref().filter(|e| !e.por_prova.is_empty()) {
         r["stats"] = e.por_prova.iter().map(|(k, n)| com(numeros(n, gr), "comp", k)).collect();
         r["total"] = json!(numeros(&e.total, gr));
@@ -328,6 +356,25 @@ fn print(j: &Jogador, data: &str, euros: bool) -> Option<Value> {
             r["carreiraTotal"] = json!(so(t));
         }
     }
+    if let Some(n) = j.camisola {
+        r["camisola"] = json!(n);
+    }
+    if !j.premios.is_empty() {
+        r["premios"] = premios(&j.premios);
+    }
+    // sem lesão vai `null`, que é diferente de não saber
+    if lesoes {
+        r["lesao"] = json!(j.lesao);
+    }
+    if let Some(l) = &j.caracteristicas {
+        let mut l: Vec<String> = l.iter().map(|x| x.to_string()).collect();
+        match j.caracteristicas_por_ler {
+            0 if l.is_empty() => l.push("Nenhuma".into()),
+            0 => {}
+            n => l.push(format!("{}{n} por identificar", if l.is_empty() { "" } else { "mais " })),
+        }
+        r["dados"]["Características"] = json!(l.join("; "));
+    }
     if let Some(v) = j.estatuto {
         r["dados"]["Tempo de jogo acordado"] = json!(v);
     }
@@ -335,7 +382,8 @@ fn print(j: &Jogador, data: &str, euros: bool) -> Option<Value> {
         let l = |premio: bool| j.condicoes.iter().filter(|x| x.premio == premio).map(|x| json!([x.nome, x.valor])).collect::<Vec<_>>();
         r["contrato"] = json!({"data": data, "inicio": inicio, "premios": l(true), "clausulas": l(false)});
     }
-    ["dataStats", "dataCarreira", "contrato"].iter().any(|k| !r[*k].is_null()).then_some(r)
+    let tem = !j.posicoes.is_empty() || ["dataStats", "dataCarreira", "contrato"].iter().any(|k| !r[*k].is_null());
+    tem.then_some(r)
 }
 
 /// Ficheiro que a app aceita em "Repor cópia", com o plantel do clube, as estatísticas, os historiais,
@@ -372,7 +420,8 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     let mut historia = if salario { historia(e, com_copia.map(|x| x.1)) } else { vec![] };
     historia.extend(antigos(e));
     historia.extend(palmares(e));
-    let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario)).collect();
+    historia.extend(tacticas(e));
+    let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario, e.lesoes_lidas)).collect();
     // é por "carreira" que a app sabe onde guardar o ficheiro, sem misturar saves
     Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": historia, "prints": prints}))
 }
@@ -409,6 +458,12 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
         Some(p) => format!("{} e {}", p.classificacoes.len(), p.trofeus.len()),
         None => "não os consegui provar, ficam de fora".into(),
     }));
+    l.push(match e.lesoes_lidas {
+        true => format!("Lesionados: {}", quantos(&|j| j.lesao.is_some())),
+        false => "Lesionados: não os consegui ler".into(),
+    });
+    l.push(format!("Tácticas: {}", e.tacticas.len()));
+    l.push(format!("Prémios individuais: {}", e.jogadores.iter().filter(|j| j.do_plantel).map(|j| j.premios.len()).sum::<usize>()));
     l.push(format!("Transferências: {}", e.transferencias.len()));
     l.push(format!("Finanças: {}", match &e.financas {
         Some(f) => format!("lidas, com {} meses para trás", f.meses.len()),

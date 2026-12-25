@@ -298,7 +298,19 @@ pub fn como_no_ecra(libras: u32, taxa: f32) -> Option<String> {
 /// Fora do que está confirmado sai o valor exacto, "5.100.000 €", que também é verdadeiro.
 pub fn valor_no_ecra(libras: u32, taxa: f32) -> String {
     let euros = libras as f64 * taxa as f64;
-    let Some(v) = arredondar(euros) else { return format!("{} €", com_pontos(euros.round() as u64)) };
+    arredondar(euros).map_or_else(|| format!("{} €", com_pontos(euros.round() as u64)), abreviado)
+}
+
+/// Valor estimado do jogador. No jogo é um intervalo; aqui sai um só número, por isso onde não sei
+/// como o jogo arredonda ficam dois algarismos, para não parecer mais certo do que é.
+pub fn valor_estimado(libras: u32, taxa: f32) -> String {
+    let euros = libras as f64 * taxa as f64;
+    let passo = 10f64.powi(euros.max(1.0).log10() as i32 - 1).max(1.0);
+    abreviado(arredondar(euros).unwrap_or(((euros / passo).round() * passo) as u64))
+}
+
+/// "13,75M €", "825m €", "625 €".
+fn abreviado(v: u64) -> String {
     let (escala, letra) = match v {
         0..=999 => (1, ""),
         1_000..=999_999 => (1_000, "m"),
@@ -354,6 +366,10 @@ mod testes {
         }
         // sem confirmação, o exacto
         assert_eq!(valor_no_ecra(5_223_456, 1.0), "5.223.456 €");
+        // o estimado nunca sai ao euro
+        for (v, t) in [(13_838_315, "13,75M €"), (5_223_456, "5,2M €"), (94_349_349, "94M €"), (212_345_678, "210M €"), (212, "210 €")] {
+            assert_eq!(valor_estimado(v, 1.0), t);
+        }
     }
 
     /// Cabeçalho, 3 cláusulas (uma que não conheço), `m` prémios por competição e o princípio do contrato.

@@ -111,6 +111,35 @@ pub fn pais(uid: u32) -> Option<&'static str> {
     PAISES.binary_search_by_key(&uid, |p| p.0).ok().map(|i| PAISES[i].1)
 }
 
+/// O que o jogo chama às características, pelo bit. Só as que se viram num perfil do jogo com esse bit.
+const CARACTERISTICAS: [(u8, &str); 17] = [
+    (1, "Corre com a Bola pela Direita"),
+    (2, "Corre com a Bola pelo Meio"),
+    (3, "Entra na Grande Área Adversária"),
+    (7, "Tenta Desmarcar Colegas Regularmente"),
+    (8, "Remates de Longe"),
+    (15, "Faz Marcação Cerrada"),
+    (17, "Discute com os Árbitros"),
+    (19, "Vem Atrás Buscar Jogo"),
+    (20, "Procura fazer Tabelinhas"),
+    (24, "Procura o Passe em vez de Tentar o Golo"),
+    (27, "Mete a Bola Por um Lado e Vai Buscar Pelo Outro"),
+    (32, "Tenta Sair com a Bola Controlada"),
+    (42, "Tenta Chutar de Primeira"),
+    (47, "Gosta de colocar a bola nos espaços abertos"),
+    (51, "Corre Frequentemente com a Bola"),
+    (52, "Raramente Corre com a Bola"),
+    (56, "Evita Rematar a Longa Distância"),
+];
+
+/// As características de um jogador e quantas tem que ainda não sei nomear. São 8 bytes antes dos nomes da pessoa.
+pub fn caracteristicas(d: &[u8], nomes: usize) -> Option<(Vec<&'static str>, u32)> {
+    let bits = u64::from_le_bytes(d.get(nomes.checked_sub(8)?..nomes)?.try_into().ok()?);
+    let l: Vec<_> = CARACTERISTICAS.iter().filter(|c| bits >> c.0 & 1 == 1).map(|c| c.1).collect();
+    let faltam = bits.count_ones() - l.len() as u32;
+    Some((l, faltam))
+}
+
 /// O nome que o treinador deu ao jogador: texto seguido do número de pessoa do treinador, no fim do registo.
 pub fn alcunha(registo: &[u8], treinador: u32) -> Option<String> {
     const FIM: usize = 16;
@@ -183,6 +212,14 @@ pub fn pes(esquerdo: u8, direito: u8) -> Option<[&'static str; 3]> {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    #[test]
+    fn caracteristicas_conhecidas_e_por_conhecer() {
+        let mut d = vec![0; 20];
+        d[8..16].copy_from_slice(&(1u64 << 2 | 1 << 51 | 1 << 63).to_le_bytes());
+        assert_eq!(caracteristicas(&d, 16), Some((vec!["Corre com a Bola pelo Meio", "Corre Frequentemente com a Bola"], 1)));
+        assert_eq!(caracteristicas(&d, 4), None);
+    }
 
     #[test]
     fn como_o_jogo_escreve() {

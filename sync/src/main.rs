@@ -182,6 +182,9 @@ impl Ligacao {
     }
 }
 
+/// Onde fica escrito de que carreira se está a tratar.
+const CARREIRA: &str = "carreira.json";
+
 /// De que carreira é um save.
 struct Carreira {
     id: Option<String>,
@@ -191,6 +194,18 @@ struct Carreira {
 impl Carreira {
     fn de(e: &Extraccao) -> Carreira {
         Carreira { id: e.carreira.clone(), clube: e.clube.clone() }
+    }
+
+    /// A que se usou da última vez, nesta pasta.
+    fn lembrada(pasta: &Path) -> Option<Carreira> {
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(pasta.join(CARREIRA)).ok()?).ok()?;
+        let t = |k: &str| v[k].as_str().map(str::to_string);
+        Some(Carreira { id: t("id"), clube: t("clube") }).filter(|c| c.id.is_some() || c.clube.is_some())
+    }
+
+    /// Se não der para gravar, da próxima vez vale o save mais recente, como na primeira.
+    fn lembrar(&self, pasta: &Path) {
+        let _ = std::fs::write(pasta.join(CARREIRA), json!({"id": self.id, "clube": self.clube}).to_string());
     }
 
     /// Só com o ID e o clube diferentes é que se diz que é outra: quem muda de clube continua na mesma carreira.
@@ -210,7 +225,7 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>) -> Resultado<Op
     let e = extraccao::extrair(&leitura::abrir(save)?, &pedido)?;
     let carreira = Carreira::de(&e);
     if so_desta.is_some_and(|c| c.outra(&carreira)) {
-        println!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, fecha o programa e abre-o outra vez.", carreira.clube.as_deref().unwrap_or("sem clube"));
+        println!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, copia-o para a pasta deste programa e abre-o outra vez.", carreira.clube.as_deref().unwrap_or("sem clube"));
         return Ok(None);
     }
     let c = copia.as_ref().map(|x| hub::comparar(&e, x));
@@ -232,11 +247,7 @@ fn automatico(ficar: bool) -> Resultado<()> {
     // o jogo pode criar a pasta dele só mais tarde
     let mais_recente = || leitura::mais_recente(&[leitura::pastas_de_saves(), vec![pasta.clone()]].concat());
     let vigia = Vigia::novo(mais_recente().as_deref().and_then(Visto::de));
-    // ao abrir, um save posto na pasta do programa tem prioridade sobre os da pasta do jogo
-    let r = match leitura::mais_recente(std::slice::from_ref(&pasta)).or_else(&mais_recente) {
-        Some(save) => preparar(&save, &pasta, None),
-        None => erro("Não encontrei saves do Football Manager. Copia o save (.fm) para esta pasta e abre outra vez o programa."),
-    };
+    let r = ao_abrir(&pasta);
     if !ficar {
         return r.map(|_| ());
     }
@@ -248,6 +259,45 @@ fn automatico(ficar: bool) -> Resultado<()> {
         ligacao.actualizar(&pasta);
     }
     esperar(vigia, carreira, &pasta, &mais_recente, ligacao)
+}
+
+/// Quantos saves de outras carreiras se lêem à procura da que se usou da última vez: cada um demora uns segundos.
+const PROCURAR: usize = 10;
+
+/// Um save posto na pasta do programa tem prioridade: é assim que se muda de carreira. Sem ele, é o mais recente
+/// da carreira que se usou da última vez, ou o mais recente de todos se for a primeira.
+fn ao_abrir(pasta: &Path) -> Resultado<Option<Carreira>> {
+    let c = match leitura::mais_recente(&[pasta.to_path_buf()]) {
+        Some(save) => preparar(&save, pasta, None)?,
+        None => {
+            let saves = leitura::por_data(&leitura::pastas_de_saves());
+            if saves.is_empty() {
+                return erro("Não encontrei saves do Football Manager. Copia o save (.fm) para esta pasta e abre outra vez o programa.");
+            }
+            match Carreira::lembrada(pasta) {
+                Some(c) => da_carreira(&saves, pasta, &c)?,
+                None => preparar(&saves[0], pasta, None)?,
+            }
+        }
+    };
+    if let Some(c) = &c {
+        c.lembrar(pasta);
+    }
+    Ok(c)
+}
+
+fn da_carreira(saves: &[PathBuf], pasta: &Path, c: &Carreira) -> Resultado<Option<Carreira>> {
+    let clube = c.clube.as_deref().unwrap_or("da última vez");
+    println!("À procura do save mais recente da tua carreira ({clube}).");
+    for s in saves.iter().take(PROCURAR) {
+        match preparar(s, pasta, Some(c)) {
+            Ok(None) => {}
+            // um save estragado não impede de usar o anterior
+            Err(e) => println!("\nNão deu com este: {e}"),
+            r => return r,
+        }
+    }
+    erro(format!("Nenhum dos saves mais recentes é da tua carreira ({clube}). Copia o save que queres para esta pasta e abre outra vez o programa."))
 }
 
 /// Lê um save e cria o ficheiro para a app na pasta do programa.
@@ -284,6 +334,9 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, mais_
                 if c.is_some() {
                     ligacao.actualizar(pasta);
                     ligacao.mostrar();
+                }
+                if let Some(c) = c.as_ref().filter(|_| carreira.is_none()) {
+                    c.lembrar(pasta);
                 }
                 carreira = carreira.or(c);
                 vigia.tratado(v);

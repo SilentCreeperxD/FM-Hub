@@ -8,6 +8,7 @@
 //! - só passam para a app os campos já validados, e só de quem se confirma pelo nascimento ([`hub`]).
 
 pub mod carreira;
+pub mod clinica;
 pub mod contratos;
 pub mod estatisticas;
 pub mod extraccao;
@@ -18,7 +19,9 @@ pub mod leitura;
 pub mod palmares;
 pub mod percurso;
 pub mod pessoa;
+pub mod premios;
 pub mod rede;
+pub mod tacticas;
 pub mod transferencias;
 pub mod vigia;
 
