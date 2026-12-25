@@ -16,6 +16,8 @@ struct NaCopia {
 #[derive(Debug)]
 pub struct Copia {
     jogadores: BTreeMap<String, NaCopia>,
+    /// Os salários da app estão todos em euros por semana. O jogo deixa escolher outra moeda e outro período.
+    euros_por_semana: bool,
 }
 
 /// "1/6/2004 (30 anos)" ou "01/06/2004" → "2004-06-01"
@@ -28,16 +30,6 @@ fn data_iso(t: &str) -> Option<String> {
 /// Valor de um campo; vazio e "-" querem dizer que não há.
 fn valor<'a>(c: &'a Map<String, Value>, k: &str) -> Option<&'a str> {
     c.get(k)?.as_str().map(str::trim).filter(|v| !v.is_empty() && *v != "-")
-}
-
-/// Só números inteiros por semana: "375.000 € p/s", "275m €". `None` quando não dá para ter a certeza.
-fn salario(t: &str) -> Option<f64> {
-    let t = t.replace(['€', '\u{a0}', ' '], "").replace("p/s", "").replace("p/semana", "");
-    let (n, vezes) = match t.strip_suffix('m') {
-        Some(n) => (n.to_string(), 1000.0),
-        None => (t, 1.0),
-    };
-    n.replace('.', "").replace(',', ".").parse::<f64>().ok().map(|v| v * vezes).filter(|v| *v > 0.0)
 }
 
 impl Copia {
@@ -63,7 +55,8 @@ impl Copia {
                 j.nascimento = j.nascimento.take().or_else(|| data_iso(p["dados"]["Nascimento"].as_str()?));
             }
         }
-        Ok(Copia { jogadores })
+        let euros_por_semana = jogadores.values().flat_map(|j| j.datas.values()).filter_map(|c| valor(c, "Salário")).all(|v| v.ends_with("€ p/s"));
+        Ok(Copia { jogadores, euros_por_semana })
     }
 
     pub fn ids(&self) -> BTreeSet<String> {
@@ -105,8 +98,6 @@ pub struct Comparacao {
     /// Atributos face à observação anterior da app: aqui as diferenças são evolução.
     pub evolucao: Campo,
     pub data_anterior: Option<String>,
-    /// Euros na app por cada libra no save. Se for sempre o mesmo valor, o salário está bem lido.
-    pub euros_por_libra: Vec<(String, f64)>,
 }
 
 fn texto_data(iso: &str) -> String {
@@ -114,8 +105,8 @@ fn texto_data(iso: &str) -> String {
     format!("{}/{}/{}", p[2], p[1], p[0])
 }
 
-/// Só o que já foi validado contra o jogo.
-fn campos_validados(j: &Jogador) -> Map<String, Value> {
+/// Só o que já foi validado contra o jogo. O salário só vai para uma app que já o tenha em euros por semana.
+fn campos_validados(j: &Jogador, salario: bool) -> Map<String, Value> {
     let mut c = Map::new();
     for (_, k) in ATRIBUTOS {
         if let Some(v) = j.atributos.get(k) {
@@ -133,6 +124,12 @@ fn campos_validados(j: &Jogador) -> Map<String, Value> {
     }
     if let Some(v) = &j.clube {
         c.insert("Clube".into(), json!(v));
+    }
+    if let Some(v) = &j.fim_contrato {
+        c.insert("Expira".into(), json!(texto_data(v)));
+    }
+    if let Some(v) = j.salario.as_ref().filter(|_| salario) {
+        c.insert("Salário".into(), json!(v));
     }
     c
 }
@@ -152,19 +149,13 @@ pub fn comparar(e: &Extraccao, copia: &Copia) -> Comparacao {
             }
             _ => r.por_confirmar.push(j.idu.clone()),
         }
-        let validados = campos_validados(j);
+        let validados = campos_validados(j, copia.euros_por_semana);
         if let Some(c) = h.datas.get(&e.origem.data_jogo) {
             for (k, v) in &validados {
                 if let Some(x) = valor(c, k) {
                     let grupo = if j.atributos.contains_key(k.as_str()) { "Atributos" } else { k };
                     r.mesma_data.entry(grupo.into()).or_default().juntar(&j.idu, x, v.as_str().unwrap_or(""));
                 }
-            }
-            if let (Some(x), Some(v)) = (valor(c, "Expira"), &j.provisorio.fim_contrato) {
-                r.mesma_data.entry("Expira".into()).or_default().juntar(&j.idu, x, &texto_data(v));
-            }
-            if let (Some(x), Some(v)) = (valor(c, "Salário").and_then(salario), j.provisorio.salario_gbp.filter(|v| *v > 0)) {
-                r.euros_por_libra.push((j.idu.clone(), (x / v as f64 * 1e4).round() / 1e4));
             }
         }
         let anterior = h.datas.range(..e.origem.data_jogo.clone()).rev().find(|(_, c)| j.atributos.keys().any(|k| valor(c, k).is_some()));
@@ -203,7 +194,7 @@ pub fn para_a_app(e: &Extraccao, c: &Comparacao, copia: &Copia) -> Resultado<Val
             if let Some(n) = copia.jogadores[&j.idu].datas.values().rev().find_map(|c| valor(c, "Jogador")) {
                 campos.insert("Jogador".into(), json!(n));
             }
-            campos.extend(campos_validados(j));
+            campos.extend(campos_validados(j, copia.euros_por_semana));
             // a hora do save, e não a de agora: repetir a extracção dá sempre o mesmo ficheiro
             json!({"id": j.idu, "data": e.origem.data_jogo, "campos": campos, "quando": e.origem.gravado_em})
         })
@@ -238,13 +229,9 @@ mod testes {
     use super::*;
 
     #[test]
-    fn datas_e_salarios_como_a_app_os_guarda() {
+    fn datas_como_a_app_os_guarda() {
         assert_eq!(data_iso("1/6/2004 (30 anos)").as_deref(), Some("2004-06-01"));
         assert_eq!(data_iso("16/12/2008").as_deref(), Some("2008-12-16"));
         assert_eq!(data_iso("-"), None);
-        assert_eq!(salario("375.000 € p/s"), Some(375000.0));
-        assert_eq!(salario("32,5m €"), Some(32500.0));
-        assert_eq!(salario("-"), None);
-        assert_eq!(salario("275.000 € p/a"), None);
     }
 }

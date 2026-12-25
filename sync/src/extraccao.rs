@@ -1,5 +1,6 @@
 //! Do save para uma extracção neutra, sem nada que o jogo esconda.
 
+use crate::contratos;
 use crate::identidade::{self, Identidade, Motivo};
 use crate::leitura::Save;
 use crate::{erro, Erro, Resultado};
@@ -79,13 +80,11 @@ pub struct Origem {
 #[derive(Debug, Serialize)]
 pub struct Provisorio {
     pub entrada_clube: Option<String>,
-    /// Do contrato com o clube a que pertence, mesmo que esteja emprestado.
-    pub fim_contrato: Option<String>,
-    pub fim_emprestimo: Option<String>,
-    /// Libras por semana, como está no save, também do clube a que pertence.
+    pub inicio_contrato: Option<String>,
+    /// Libras por semana, como está no save.
     pub salario_gbp: Option<u32>,
-    pub emprestado: Option<bool>,
-    pub clube_de_origem: Option<String>,
+    pub clube_do_emprestimo: Option<String>,
+    pub fim_emprestimo: Option<String>,
     /// Só com `investigar`: o jogo mostra cores e palavras, não estes números.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub posicoes: Option<BTreeMap<&'static str, u8>>,
@@ -103,6 +102,10 @@ pub struct Jogador {
     /// Como o jogo a escreve em português: "D/DA (DE), M (D)".
     pub posicao: String,
     pub clube: Option<String>,
+    /// Do contrato com o clube a que pertence, mesmo que esteja emprestado.
+    pub fim_contrato: Option<String>,
+    /// Euros por semana, arredondados como o jogo os mostra: "32.500 € p/s".
+    pub salario: Option<String>,
     pub atributos: BTreeMap<&'static str, u8>,
     pub provisorio: Provisorio,
 }
@@ -203,8 +206,26 @@ pub fn posicao(valor: impl Fn(&str) -> u8) -> String {
     l.join(", ")
 }
 
-fn converter(p: &Player, idu: u32, investigar: bool) -> Jogador {
-    let emprestado = p.contract.as_ref().is_some_and(|c| c.loan);
+/// O que é preciso, além do jogador, para ler os contratos.
+struct Contexto<'a> {
+    db: &'a [u8],
+    clubes: Option<&'a clubs::ClubTable>,
+    clube: Option<u32>,
+    hoje: &'a str,
+    euros_por_libra: Option<f32>,
+}
+
+/// O registo do jogador vai do bloco até à identificação que o fecha: o que vem depois já é de outra pessoa.
+fn fim_do_registo(d: &[u8], p: &Player, idu: u32) -> usize {
+    let par = [idu.to_le_bytes(), idu.to_le_bytes()].concat();
+    memchr::memmem::find(&d[p.db_offset..], &par).map_or(p.db_offset, |x| p.db_offset + x)
+}
+
+fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
+    let contratos = contratos::em_vigor(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.hoje);
+    let nosso = x.clube.and_then(|c| contratos::do_clube(&contratos, c, x.clubes));
+    let emprestimo = contratos::emprestimo(&contratos);
+    let nome_do_clube = |equipa: u32| x.clubes?.team(equipa).and_then(|c| c.0.short_name.clone().or_else(|| c.0.name.clone()));
     Jogador {
         idu: idu.to_string(),
         nome: p.name.clone(),
@@ -213,14 +234,15 @@ fn converter(p: &Player, idu: u32, investigar: bool) -> Jogador {
         peso_kg: p.weight_kg,
         posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
         clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
+        fim_contrato: nosso.map(|c| c.fim.clone()),
+        salario: nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
         atributos: ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect(),
         provisorio: Provisorio {
             entrada_clube: p.joined_club.clone(),
-            fim_contrato: if emprestado { p.loan_from.as_ref().and_then(|c| c.ends.clone()) } else { p.contract.as_ref().and_then(|c| c.ends.clone()) },
-            fim_emprestimo: p.contract.as_ref().filter(|c| c.loan).and_then(|c| c.ends.clone()),
-            salario_gbp: if emprestado { p.loan_from.as_ref().map(|c| c.weekly_wage) } else { p.contract.as_ref().map(|c| c.weekly_wage) },
-            emprestado: p.contract.as_ref().map(|c| c.loan),
-            clube_de_origem: p.loan_from.as_ref().and_then(|c| c.club_name.clone()),
+            inicio_contrato: nosso.map(|c| c.inicio.clone()),
+            salario_gbp: nosso.map(|c| c.libras_por_semana),
+            clube_do_emprestimo: emprestimo.and_then(|c| nome_do_clube(c.equipa)),
+            fim_emprestimo: emprestimo.map(|c| c.fim.clone()),
             posicoes: investigar.then(|| p.positions.names.iter().copied().zip(p.positions.values.iter().copied()).filter(|x| x.1 > 1).collect()),
             pes: if investigar { p.attributes.get("left_foot").zip(p.attributes.get("right_foot")).map(|(e, d)| [e, d]) } else { None },
         },
@@ -302,6 +324,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     };
     let do_clube = |p: &Player| clube.is_some() && (clube_uid(p) == clube || p.loan_from.as_ref().is_some_and(|c| c.club_uid == clube));
 
+    let contexto = Contexto { db: &db, clubes: clubes.as_ref(), clube, hoje: &data_jogo, euros_por_libra: contratos::euros_por_libra(&db) };
+
     let mut dg = Diagnostico { jogadores_no_save: todos.len(), ..Default::default() };
     let mut saida: HashMap<u32, Jogador> = HashMap::new();
     for (p, i) in todos.iter().zip(&ids) {
@@ -309,7 +333,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
             Ok(u) => {
                 dg.com_identidade += 1;
                 if pedido_tem(i) || do_clube(p) {
-                    saida.insert(*u, converter(p, *u, pedido.investigar));
+                    saida.insert(*u, converter(p, *u, pedido.investigar, &contexto));
                 }
             }
             Err(m) => {

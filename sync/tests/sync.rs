@@ -28,7 +28,7 @@ fn o_idu_e_o_que_fecha_o_registo() {
     assert_eq!(e.origem.data_jogo, DATA_DO_JOGO);
     let j = &e.jogadores[0];
     assert_eq!((j.altura_cm, j.peso_kg, j.nascimento.as_deref()), (Some(171), Some(66), Some("2005-04-11")));
-    assert_eq!((j.clube.as_deref(), j.provisorio.salario_gbp, j.provisorio.fim_contrato.as_deref()), (Some("Nosso Clube"), Some(2000), Some("2033-06-30")));
+    assert_eq!((j.clube.as_deref(), j.provisorio.salario_gbp, j.fim_contrato.as_deref()), (Some("Nosso Clube"), Some(2000), Some("2033-06-30")));
 }
 
 #[test]
@@ -113,12 +113,12 @@ fn para_a_app_so_vai_quem_se_confirma_pelo_nascimento() {
     let l = a["registos"].as_array().unwrap();
     assert_eq!(l.len(), 2);
     let campos = l[0]["campos"].as_object().unwrap();
-    assert_eq!(campos.len(), 2 + 47 + 4);
+    assert_eq!(campos.len(), 2 + 47 + 6);
     assert_eq!((&campos["Posição"], &campos["Clube"]), (&"M (C)".into(), &"Nosso Clube".into()));
     assert!(campos["Jogador"].as_str().unwrap().starts_with("Alcunha minha"));
     assert_eq!((&l[0]["data"], &campos["Altura"]), (&DATA_DO_JOGO.into(), &"171 cm".into()));
     assert!(campos.values().all(|v| v.is_string()));
-    for k in ["Salário", "Expira", "Valor Estimado"] {
+    for k in ["Valor Estimado", "Jogos", "Golos"] {
         assert!(!campos.contains_key(k), "{k} ainda não está validado");
     }
     // o mesmo passe na app e no save não conta como mudança
@@ -162,4 +162,41 @@ fn posicoes_escritas_como_no_jogo() {
     assert_eq!(f(&[("DR", 20), ("DL", 16), ("WBR", 15), ("WBL", 18), ("MR", 15), ("DC", 14)]), "D/DA (DE), M (D)");
     assert_eq!(f(&[("DM", 20), ("MC", 20), ("AMC", 17), ("ST", 15)]), "MD, M/MO (C), PL (C)");
     assert_eq!(f(&[("ML", 20), ("AMR", 16), ("AML", 16), ("AMC", 16)]), "M (E), MO (DEC)");
+}
+
+#[test]
+fn contratos_do_clube_a_que_o_jogador_pertence() {
+    let mut p = plantel();
+    p[0].contratos = Contratos::ComClausulas;
+    p[0].salario = 20_000;
+    p[1].contratos = Contratos::Emprestado(OUTRO);
+    p[1].salario = 100_000;
+    p[3].contratos = Contratos::Dois;
+    p[5].salario = 168_000; // 210.000 €: não sei como o jogo o arredonda
+    let e = correr("contratos", &p, do_clube()).unwrap();
+    let j = |x: &Falso| e.jogadores.iter().find(|j| j.idu == x.id()).unwrap();
+    let fim = Some("2033-06-30".to_string());
+    assert_eq!((j(&p[0]).fim_contrato.clone(), j(&p[0]).salario.as_deref()), (fim.clone(), Some("25.000\u{a0}€ p/s")));
+    assert_eq!((j(&p[1]).fim_contrato.clone(), j(&p[1]).salario.as_deref()), (fim.clone(), Some("125.000\u{a0}€ p/s")));
+    assert_eq!(j(&p[1]).provisorio.fim_emprestimo.as_deref(), Some("2030-06-30"));
+    assert_eq!(j(&p[1]).provisorio.clube_do_emprestimo.as_deref(), Some("Outro Clube"));
+    assert_eq!((j(&p[3]).fim_contrato.clone(), j(&p[3]).salario.clone()), (None, None));
+    assert_eq!((j(&p[5]).fim_contrato.clone(), j(&p[5]).salario.clone()), (fim, None));
+}
+
+#[test]
+fn o_salario_so_vai_para_uma_app_em_euros_por_semana() {
+    let mut p = plantel();
+    p[0].salario = 20_000;
+    let feito = |salario: &str| {
+        let mut v: serde_json::Value = serde_json::from_str(&copia(&p[..1])).unwrap();
+        v["registos"][0]["campos"]["Salário"] = salario.into();
+        let c = Copia::ler(&v.to_string()).unwrap();
+        let e = correr("moeda", &p, com(&c)).unwrap();
+        para_a_app(&e, &comparar(&e, &c), &c).unwrap()["registos"][0]["campos"].clone()
+    };
+    let c = feito("24.000\u{a0}€ p/s");
+    assert_eq!((c["Salário"].as_str(), c["Expira"].as_str()), (Some("25.000\u{a0}€ p/s"), Some("30/6/2033")));
+    let c = feito("£1.000.000 p/a");
+    assert_eq!((c["Salário"].as_str(), c["Expira"].as_str()), (None, Some("30/6/2033")));
 }
