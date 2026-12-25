@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OzN1fuJ1y1EjNQkZUq58BHxl8zVoTvQfYCMcxCYKbSA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wej7ksnLWSzgQGCfBhb5wUBjNn/hJA/ufRXkQDes7Sw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -375,6 +375,9 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .com-bola h2{color:#ffe5a0}.com-bola :is(.origem,.descricao,.fisico,.avaliacao small,.kpi small){color:#e6dcc6}.com-bola .kpi{background:#14151bd9;border-color:#ffe5a02e}.com-bola .tag{background:#0c0b0c99}
 .identidade>label{flex:none;cursor:pointer}.identidade>label .retrato{width:72px;height:72px;font-size:24px;margin:0}
 .entre>.sec{flex:none;font-size:13px;padding:4px 14px}.sem-nada{display:flex;align-items:center;justify-content:space-between;gap:12px}.sem-nada .sec{flex:none;font-size:13px}
+/* Hall of Fame e arquivo por época */
+.fama{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:12px -14px 0;padding:0 14px 6px}.fama::-webkit-scrollbar{display:none}.fama button{flex:none;width:168px;padding:0;margin:0;background:none;border-radius:14px;scroll-snap-align:start;scroll-margin:14px}
+.arquivo{margin:4px 0 0}.arquivo li{display:block;padding:12px 0}.arquivo h3{margin:0 0 8px;font-size:15px}.arquivo .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lideres-a>div{min-width:0}.lideres-a b{display:block;max-width:none;text-align:left;font-size:20px!important;font-weight:800;line-height:1.15;letter-spacing:-.03em}.lideres-a small{display:block;text-align:left;font-size:12px}.lideres-a a{display:block;font-size:13.5px;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vitrina{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.vitrina li{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;padding:12px;border:1px solid color-mix(in srgb,var(--ouro) 28%,transparent);border-radius:var(--r-cartao);background:linear-gradient(160deg,color-mix(in srgb,var(--ouro) 13%,var(--claro)),var(--claro) 60%)}
 .vitrina small{text-align:left;font-size:12px}.vitrina strong{font-weight:650;line-height:1.3;overflow-wrap:anywhere}.vitrina b{position:absolute;right:12px;top:14px;color:var(--ouro);font-size:17px}
 .taca svg,.insignia svg,.com-icone svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.taca{color:var(--ouro);margin-bottom:6px}.taca svg{width:30px;height:30px}
@@ -576,7 +579,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.137</small>
+<small class="versao">FM HUB, versão 0.138</small>
 </div>
 
 <script>
@@ -2273,6 +2276,25 @@ const ultimaClassificacao=d=>historia.filter(x=>x.tipo==='epoca'&&x.lugar).sort(
 // Troféus registados a partir dos quais o cabeçalho do Clube ganha a moldura dourada
 const marcoTrofeus=25;
 let sepsClube;const formRegisto=$('registo');
+// Quem tem mais jogos pelo clube, já com quem saiu; o cartão abre ao tocar
+function hallOfFame(){
+  const l=[...jogadores.values()].map(j=>({j,q:conquistas(j)})).filter(x=>x.q.nivel[2]).sort((a,b)=>b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
+  return l.length>0&&el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Hall of Fame'}),el('button',{type:'button',className:'sec',textContent:'Todos os cartões',onclick:()=>sepsClube.abrir('Cartões')})),
+    el('div',{className:'fama'},...l.slice(0,10).map(({j,q})=>el('button',{type:'button',ariaLabel:`Cartão de ${nomeDe(j)}: ${resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},cartaoColecao(j,q)))),
+    vazio(`Quem chegou aos ${molduras.at(-2)[2]} jogos pelo clube, por ordem.`));
+}
+// Melhores de cada época, a partir da carreira de cada jogador. Quem saiu do clube antes da primeira importação não está nos dados
+function arquivoEpocas(){
+  const epocas=new Map();for(const j of jogadores.values())for(const x of conquistas(j).casa)if(anoDe(x.ano)&&x.jogos>0)(epocas.get(anoDe(x.ano))||epocas.set(anoDe(x.ano),[]).get(anoDe(x.ano))).push({j,x});
+  // uma época só com um ou dois jogadores não tem um "melhor"
+  const l=[...epocas].filter(([,l])=>l.length>2).sort((a,b)=>b[0]-a[0]);if(!l.length)return null;
+  const lider=(l,k,um,varios)=>{const m=l.filter(y=>y.x[k]>0).sort((a,b)=>b.x[k]-a.x[k]||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'))[0];if(!m)return null;
+    const n=l.filter(y=>y.x[k]===m.x[k]).length-1;return el('div',{},el('b',{textContent:m.x[k]}),el('small',{textContent:m.x[k]===1?um:varios}),ligacao(m.j),n>0&&el('small',{textContent:`e mais ${n}`}))};
+  const li=([a,l])=>el('li',{},el('h3',{textContent:epocaDoAno(a)}),el('div',{className:'lideres-a'},...[lider(l,'golos','golo','golos'),lider(l,'assist','assistência','assistências'),lider(l,'jogos','jogo','jogos')].filter(Boolean)));
+  return el('section',{},el('h2',{textContent:'Época a época'}),el('ul',{className:'mov arquivo'},...l.slice(0,3).map(li)),
+    l.length>3&&el('details',{className:'mais-h'},el('summary',{textContent:l.length===4?'Mais 1 época':`Mais ${l.length-3} épocas`}),el('ul',{className:'mov arquivo'},...l.slice(3).map(li))),
+    vazio('Só entre os jogadores que estão nos teus dados: quem saiu antes não aparece, por isso podem não ser os melhores dessas épocas.'));
+}
 function clube(){
   const trofeus=new Map(),registar=(texto,tipo)=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>{limparForm();$('hTipo').value=tipo;formTipo();sepsClube.abrir('Registar')}});
   for(const x of historia)if(x.tipo==='trofeu'){
@@ -2314,7 +2336,7 @@ function clube(){
     fora.length>0&&el('section',{},el('h2',{textContent:'Fora da última importação'}),el('ul',{className:'mov'},...fora.map(j=>
       el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:'Visto em '+diaCurto(j.ultima)}))))))].filter(Boolean);
 
-  sepsClube=separadores('clube',[['Visão geral',vitrina,percurso],['Recordes',...abaRecordes],['Cartões'],['Cronologia',...cronologia],['Registar',formRegisto]],abaClube,'Secções do clube','clube-',(nome,paineis)=>{if(nome==='Cartões'&&!paineis[2].firstChild)coleccao(paineis[2])}); // os cartões só se desenham ao abrir
+  sepsClube=separadores('clube',[['Visão geral',...[nt>0&&vitrina,hallOfFame(),arquivoEpocas(),!nt&&vitrina,percurso].filter(Boolean)],['Recordes',...abaRecordes],['Cartões'],['Cronologia',...cronologia],['Registar',formRegisto]],abaClube,'Secções do clube','clube-',(nome,paineis)=>{if(nome==='Cartões'&&!paineis[2].firstChild)coleccao(paineis[2])}); // os cartões só se desenham ao abrir
   $('corpoClube').replaceChildren(cab,sepsClube.barra,sepsClube.corpo);
 }
 
