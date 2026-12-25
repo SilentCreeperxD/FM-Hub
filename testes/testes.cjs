@@ -622,6 +622,59 @@ teste('comparar: função, desempenho e custo separados, sem recomendado, com fa
   await gravar(p,[est('2',{'Divisão':'Dois',Mins:'2.000','Cl Med':'7.50'})]);assert.deepEqual(await l('Nota média'),['6,90','7,50']);assert.match(await p.textContent('#tabela'),/divisões diferentes/);
 });
 
+/* ---------- 0.115: segurança e Android ---------- */
+teste('segurança: só corre o script da página e nada sai para fora',async p=>{
+  const t=fs.readFileSync(path.join(raiz,'index.html'),'utf8');assert.ok(t.includes(`'${require('./assinar.cjs')(t)}'`),'correr node testes/assinar.cjs');
+  assert.equal(t.match(/<script/g).length,1);assert.doesNotMatch(t.replace(/<script>[\s\S]*<\/script>/,''),/<[^>]+\son\w+=/);
+  const falhas=[];p.on('requestfailed',r=>falhas.push(r.failure().errorText));let saiu=false;await p.route('https://exemplo.invalid/**',r=>{saiu=true;r.abort()});
+  const r=await p.evaluate(async()=>{
+    const bloqueios=[];document.addEventListener('securitypolicyviolation',e=>bloqueios.push(e.effectiveDirective));
+    const s=document.createElement('script');s.textContent='window.mau=1';document.body.append(s);
+    const d=document.createElement('div');d.innerHTML='<img src="https://exemplo.invalid/a.png" onerror="window.mau=2">';document.body.append(d);
+    const pedido=await fetch('https://exemplo.invalid/').then(()=>'saiu',()=>'parado');await new Promise(r=>setTimeout(r,100));s.remove();d.remove();return{mau:window.mau,pedido,bloqueios}});
+  assert.equal(r.mau,undefined);assert.equal(r.pedido,'parado');for(const x of['script-src-elem','img-src','connect-src'])assert.ok(r.bloqueios.includes(x),x);assert.equal(saiu,false);for(const e of falhas)assert.match(e,/csp/i); // travado pela política, não por falta de rede
+});
+teste('segurança: nenhum ecrã é travado pela política',async p=>{
+  await gravar(p,[['1','2035-02-12',{...atributos('10'),'Posição':'D (C)',Clube:'Um'}],['2','2035-02-12',{...atributos('12'),'Posição':'PL (C)',Clube:'Um'}]]);
+  const l=await p.evaluate(async()=>{const l=[];document.addEventListener('securitypolicyviolation',e=>l.push(e.effectiveDirective+' '+e.blockedURI));
+    for(const h of['#inicio','#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#procurar','#alertas','#j/1','#dados']){location.hash=h;await new Promise(r=>setTimeout(r,60))}return l});
+  assert.deepEqual(l,[]);
+});
+teste('limites: ficheiro vazio, grande demais ou com tabela enorme é recusado e nada se grava',async p=>{
+  await p.evaluate(()=>{location.hash='#dados'});await p.fill('#data','2035-02-12');
+  const tenta=async(f,r)=>{await p.setInputFiles('#ficheiro',f);await p.click('#importar');await p.waitForFunction(r=>new RegExp(r).test(document.getElementById('msg').textContent),r)};
+  await tenta(ficheiro('v.html',Buffer.alloc(0)),'está vazio');
+  await tenta(ficheiro('g.html',Buffer.alloc(20*1048576+1,32)),'tem 21 MB e o limite é 20 MB');
+  await tenta(ficheiro('l.html',html(['IDU','Jogador',...Array(400).fill('x')],['1','Ana'])),'grande demais');
+  await p.evaluate(()=>{limites_.copia=1e-5});await p.setInputFiles('#copia',ficheiro('c.json',Buffer.from('{"app":"fmclubhub"}'),'application/json'));
+  await p.waitForFunction(()=>/o limite é/.test(document.getElementById('msgCopia').textContent));
+  assert.equal(await p.evaluate(async()=>(await todos('registos')).length),0);
+});
+teste('cópia: fotografia em SVG fica de fora e diz-se; as outras entram',async p=>{
+  const x={app:'fmclubhub',versao:1,registos:[{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[{id:'1',dados:'data:image/svg+xml;base64,PHN2Zy8+'},{id:'2',dados:'data:image/png;base64,iVBORw0KGgo='}]};
+  assert.match(await repor(p,Buffer.from(JSON.stringify(x))),/ficam de fora: 1/);assert.deepEqual(await p.evaluate(async()=>(await todos('fotos')).map(f=>f.id)),['2']);
+});
+teste('sem espaço: diz porquê, em português, e não grava nada',async p=>{
+  const r=await p.evaluate(async()=>{const put=IDBObjectStore.prototype.put;let n=0;
+    // o navegador cancela a transacção com este erro quando o disco enche
+    const erro=Object.getOwnPropertyDescriptor(IDBTransaction.prototype,'error');Object.defineProperty(IDBTransaction.prototype,'error',{configurable:true,get(){return new DOMException('x','QuotaExceededError')}});
+    IDBObjectStore.prototype.put=function(v){const q=put.call(this,v);if(++n===2)this.transaction.abort();return q};
+    let t='';try{await gravar([{id:'1',data:'2035-02-12',campos:{}},{id:'2',data:'2035-02-12',campos:{}}])}catch(e){t=dizer(e,'outro')}
+    IDBObjectStore.prototype.put=put;Object.defineProperty(IDBTransaction.prototype,'error',erro);return[t,(await todos('registos')).length]});
+  assert.match(r[0],/Não há espaço livre/);assert.equal(r[1],0);
+});
+teste('aparelho: diz se abre sem internet; sem rede, um endereço de jogador abre e grava',async(p,_,ctx)=>{
+  await gravar(p,[['1','2035-02-12',atributos('10')]]);await p.waitForFunction(()=>navigator.serviceWorker.controller);
+  await p.evaluate(()=>{location.hash='#dados'});await p.waitForFunction(()=>/Abrir sem internetPronta/.test(document.getElementById('aparelho').textContent));
+  await ctx.setOffline(true);await p.goto(p.url().split('#')[0]+'?x=1#j/1');await p.waitForSelector('#vJogador:not([hidden]),[role=tab]');
+  await p.evaluate(()=>gravar([],[],[{id:'1',texto:'sem rede',quando:Date.now()}]));await p.reload();await p.waitForFunction(()=>notas.get('1')?.texto==='sem rede');await ctx.setOffline(false);
+});
+teste('comparar três: a divisão vai para a nota por baixo, sem partir palavras',async p=>{
+  await gravar(p,[est('1',{'Divisão':'Primeira'}),est('2',{'Divisão':'Primeira'}),est('3',{'Divisão':'Segunda'})]);
+  await p.evaluate(()=>{escolhidos=['1','2','3'];location.hash='#comparar'});await p.waitForSelector('.comparar');
+  assert.equal(await p.getByRole('rowheader',{name:'Divisão',exact:true}).count(),0);assert.match(await p.textContent('#tabela'),/Divisão: Primeira \([^)]*, [^)]*\); Segunda \([^)]*\)\./);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

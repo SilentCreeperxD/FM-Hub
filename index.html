@@ -2,6 +2,8 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
+<!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gzz3u8q1OLDKOjH6XGAahYtwg0BENluTEcQn+Rs30w0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -503,8 +505,10 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <p id="msgCopia" class="resultado" role="status"></p>
 </section>
 
+<section id="aparelho" hidden></section>
+
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.114</small>
+<small class="versao">FM HUB, versão 0.115</small>
 </div>
 
 <script>
@@ -533,12 +537,23 @@ const aviso=t=>{$('estado').className='mau';$('estado').textContent=t};
 const todos=loja=>pedido(db.transaction(loja).objectStore(loja).getAll());
 const dataPt=d=>d.split('-').reverse().join('/');
 
+/* ---------- Limites dos ficheiros ---------- */
+// Muito acima do que o FM exporta: servem para recusar um ficheiro errado antes de bloquear o telemóvel
+const limites_={html:20,copia:150,imagem:50,linhas:20000,colunas:400},semEspaco='Não há espaço livre neste aparelho. Nada foi gravado: liberta espaço e tenta outra vez.';
+// Erros com texto para o utilizador; os outros mostram a frase de quem chamou
+const claro=t=>Object.assign(Error(t),{claro:true}),dizer=(e,t)=>e?.claro?e.message:t;
+function verTamanho(f,tipo){
+  if(!f.size)throw claro('O ficheiro está vazio.');
+  if(f.size>limites_[tipo]*1048576)throw claro(`O ficheiro tem ${milhar(Math.ceil(f.size/1048576))} MB e o limite é ${limites_[tipo]} MB.`);
+}
+
 /* ---------- Leitor ---------- */
 function lerExportacao(texto){
   // DOMParser não executa scripts do ficheiro
   const tabela=new DOMParser().parseFromString(texto,'text/html').querySelector('table');
   if(!tabela)throw new Error('O ficheiro não tem nenhuma tabela. É a exportação HTML do FM24?');
   const linhas=[...tabela.rows].map(tr=>[...tr.cells].map(c=>c.textContent.trim()));
+  if(linhas.length>limites_.linhas||linhas[0]?.length>limites_.colunas)throw new Error('A tabela é grande demais para ser um plantel do FM.');
   // cabeçalhos repetidos (ex.: "Imp") ficam "Imp" e "Imp#2"
   const vistos={};
   const cab=(linhas.shift()||[]).map(h=>{vistos[h]=(vistos[h]||0)+1;return vistos[h]>1?h+'#'+vistos[h]:h});
@@ -591,7 +606,7 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
       };
     }
   }catch(e){fim.catch(()=>{});t.abort();throw e}
-  await fim;
+  await fim.catch(e=>{throw e?.name==='QuotaExceededError'?claro(semEspaco):e});
   marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
 }
 
@@ -829,6 +844,7 @@ async function mostrar(){
   const tipos=[['Valores e contratos',ultimaCom(r=>r.campos['Valor Estimado']||r.campos.Expira)],['Atributos',ultimaCom(temAtrib)],['Estatísticas',ultimaCom(r=>r.campos.Jogos!==undefined)],
     ['Prints',pr.length&&[diaCurto(pr.map(x=>x.data).sort().at(-1)),prints.size]],['Finanças',contas.length&&[diaCurto(contas.at(-1).data)]]].filter(x=>x[1]);
   if(tipos.length)$('estadoDados').append(el('div',{className:'sub',textContent:'De quando são os dados'}),el('ul',{},...tipos.map(([t,[d,n]])=>linha(t,d+(n?` · ${nJogadores(n)}`:'')))));
+  mostrarAparelho();
   $('msgHistorico').textContent='';
   $('historico').replaceChildren(...datas.map(d=>{
     const b=el('button',{type:'button',className:'sec',textContent:'Corrigir',ariaLabel:'Corrigir a importação de '+diaCurto(d)}),est=estranheza(d,registos.filter(r=>r.data===d),datas.filter(x=>x!==d));
@@ -1110,7 +1126,7 @@ function perfil(j){
   escolher.onchange=async()=>{
     const f=escolher.files[0];if(!f)return;
     try{await gravar([],[{id,dados:await reduzir(f),quando:Date.now()}]);await mostrar()}
-    catch{msg.textContent='Não consegui ler ou guardar essa imagem.'}
+    catch(e){msg.textContent=dizer(e,'Não consegui ler ou guardar essa imagem.')}
   };
   const remover=async()=>{
     if(!await perguntar('Remover a fotografia deste jogador?','Remover'))return;
@@ -1127,7 +1143,7 @@ function perfil(j){
     if(nota.value===(notas.get(id)?.texto||''))return;
     const n={...notas.get(id),id,texto:nota.value,quando:Date.now()};
     try{await gravar([],[],[n]);notas.set(id,n);estadoNota.textContent='Nota guardada.'}
-    catch{estadoNota.textContent='Não consegui guardar a nota.'}
+    catch(e){estadoNota.textContent=dizer(e,'Não consegui guardar a nota.')}
   };
   nota.oninput=()=>{estadoNota.textContent='';clearTimeout(espera);espera=setTimeout(guardarNota,600)};
   nota.onblur=guardarNota;
@@ -2059,13 +2075,13 @@ function comparacao(){
     [fila('Idade',campo('Idade'),campo('Idade').map(v=>Number(v||NaN)),{vence:false}),fila('Posição',campo('Posição'))].map(x=>fixa(x,'topo')),
     ...bloco(pos?'Função: '+chaves[pos][0]:'Função',pos&&fila('À vontade',aval.map(a=>!a?'não joga aqui':a.nivel===null?'sem print':niveis[a.nivel][2])),
       pos&&filaMedia('Média dos essenciais',chave),pos&&filaMedia('Média dos desejáveis',desejavel),filaEstrelas('Capacidade','capAtual'),filaEstrelas('Potencial','capPotencial')),
-    ...bloco('Desempenho',temEst&&divisoes.size>0&&fila('Divisão',campo('Divisão')),...metricasComp.map(m=>fila(m.k==='ga90'?'Golos e assist. por 90':m.n,js.map(j=>mostrarMetrica(m,j.campos)),js.map(j=>valorRank(m,j.campos)??NaN),{vence:m.k!=='min'&&divisoes.size<2}))),
+    ...bloco('Desempenho',js.length<3&&temEst&&divisoes.size>0&&fila('Divisão',campo('Divisão')),...metricasComp.map(m=>fila(m.k==='ga90'?'Golos e assist. por 90':m.n,js.map(j=>mostrarMetrica(m,j.campos)),js.map(j=>valorRank(m,j.campos)??NaN),{vence:m.k!=='min'&&divisoes.size<2}))),
     ...bloco('Custo',fila('Valor estimado',campo('Valor Estimado').map(valorCurto),campo('Valor Estimado').map(v=>valorNum(v)??NaN),{vence:false}),
       salarios.some(x=>x!==null)&&fila('Salário por semana',js.map((j,i)=>salarios[i]===null?'–':euros(salarios[i])),salarios.map(x=>x??NaN),{vence:false}),
       fins.some(Boolean)&&fila('Contrato até',fins.map(x=>x?dataCurta(x):'–'))),
     ...(soGR?gruposGR:js.some(j=>setoresDe(j.campos['Posição']).has('GR'))?grupos:grupos.slice(0,3)).map(([t,l])=>[fixa(titulo(t),'topo'),
       ...l.map(([k,nome])=>fila(nome,campo(k),campo(k).map(v=>Number(v||NaN)),{cores:true,atributo:true,vence:!comportamentos.has(k),classe:marca(k)}))]))),
-    el('small',{className:'pe-grupo',textContent:['As médias são cálculo nosso, não do FM.',divisoes.size>1&&'Jogam em divisões diferentes, por isso as notas não se comparam directamente.',`Nota e valores por 90 só contam para o destaque a partir de ${minimoMin} minutos.`,semPrint.length&&`Sem estrelas, por falta de print: ${semPrint.map(nomeDe).join(', ')}.`].filter(Boolean).join(' ')}),
+    el('small',{className:'pe-grupo',textContent:['As médias são cálculo nosso, não do FM.',js.length>2&&temEst&&divisoes.size>0&&`Divisão: ${[...divisoes].map(d=>divisoes.size<2?d:`${d} (${js.filter(j=>j.campos['Divisão']===d).map(nomeTopo).join(', ')})`).join('; ')}.`,divisoes.size>1&&'Jogam em divisões diferentes, por isso as notas não se comparam directamente.',`Nota e valores por 90 só contam para o destaque a partir de ${minimoMin} minutos.`,semPrint.length&&`Sem estrelas, por falta de print: ${semPrint.map(nomeDe).join(', ')}.`].filter(Boolean).join(' ')}),
     el('small',{className:'pe-grupo',textContent:(verDiferenca?`Diferença de cada um para ${nomeDe(js[0])}.`:'A cor é o nível do atributo. O fundo e a seta marcam o maior valor da linha.')+(js.some(j=>setoresDe(j.campos['Posição']).has('GR'))?' A cinzento, comportamentos: não têm melhor nem pior.':'')}),
     !verDiferenca&&escala()].filter(Boolean));
 }
@@ -2073,6 +2089,7 @@ $('juntar').onchange=()=>juntarJogador($('juntar').value);
 
 // Reduz a fotografia para ocupar pouco espaço na base de dados e na cópia.
 async function reduzir(ficheiro,lado=480,tipo='image/jpeg'){
+  verTamanho(ficheiro,'imagem');
   const img=await createImageBitmap(ficheiro,{imageOrientation:'from-image'});
   const k=Math.min(1,lado/Math.max(img.width,img.height));
   const tela=el('canvas',{width:Math.round(img.width*k),height:Math.round(img.height*k)});
@@ -2958,7 +2975,7 @@ function trocaEmblema(){
   const escolher=el('input',{type:'file',accept:'image/*',hidden:true}),erro=el('small',{className:'mau',role:'status'});
   escolher.onchange=async()=>{
     const f=escolher.files[0];if(!f)return;
-    try{await gravar([],[{id:idEmblema,dados:await reduzir(f,192,'image/png'),quando:Date.now()}]);await mostrar()}catch{erro.textContent='Não consegui ler ou guardar essa imagem.'}
+    try{await gravar([],[{id:idEmblema,dados:await reduzir(f,192,'image/png'),quando:Date.now()}]);await mostrar()}catch(e){erro.textContent=dizer(e,'Não consegui ler ou guardar essa imagem.')}
   };
   const troca=el('label',{title:'Escolher o emblema',tabIndex:0},emblema(),escolher);troca.setAttribute('aria-label','Escolher o emblema');troca.onkeydown=e=>{if(e.key==='Enter')escolher.click()};
   return[troca,erro];
@@ -3138,7 +3155,7 @@ $('importar').onclick=async()=>{
     const lidos=[];
     for(const[i,f]of fs.entries()){
       try{
-        const l=lerExportacao(await f.text());
+        verTamanho(f,'html');const l=lerExportacao(await f.text());
         if(!l.jogadores.size)throw new Error('Não encontrei jogadores com ID.');
         lidos.push({...l,data:dataDe(i),nome:f.name});
       }catch(e){throw new Error((fs.length>1?f.name+': ':'')+e.message+(fs.length>1?' Não importei nenhum ficheiro.':''))}
@@ -3274,6 +3291,8 @@ function lerCopia(texto,escolhas={}){
     ||(c.notas!==undefined&&(!Array.isArray(c.notas)||!c.notas.every(notaOk)))
     ||(c.historia!==undefined&&(!Array.isArray(c.historia)||!c.historia.every(historiaOk)))
     ||(c.prints!==undefined&&(!Array.isArray(c.prints)||!c.prints.every(printOk))))throw new Error();
+  // só imagens simples: um SVG pode trazer mais do que uma imagem
+  const antes=c.fotos.length;c.fotos=c.fotos.filter(f=>/^data:image\/(png|jpe?g|webp|gif|avif);base64,/.test(f.dados));c.fotosFora=antes-c.fotos.length;
   c.semDono=semDono;return c;
 }
 
@@ -3283,7 +3302,7 @@ function resumoCopia(nome,c){
   const n=(v,um,varios)=>v&&`${v} ${v===1?um:varios}`;
   return[nome,'',ids.size&&`${n(ids.size,'jogador','jogadores')} (${novos} ainda não estão aqui)`,
     datas.length&&`${n(datas.length,'data','datas')}: ${dataPt(datas[0])}${datas.length>1?' a '+dataPt(datas.at(-1)):''}`,
-    n(c.fotos.length,'fotografia','fotografias'),n((c.notas||[]).length,'nota','notas'),n(h.length,'registo do clube','registos do clube'),
+    n(c.fotos.length,'fotografia','fotografias'),c.fotosFora&&`Fotografias num formato que a app não aceita, ficam de fora: ${c.fotosFora}`,n((c.notas||[]).length,'nota','notas'),n(h.length,'registo do clube','registos do clube'),
     n((c.prints||[]).length,'print','prints'),n(de('tactica'),'táctica','tácticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),de('definicoes')&&'Limites e alertas adiados',
     c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,'','Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
 }
@@ -3311,14 +3330,14 @@ $('copia').onchange=async()=>{
   msg.scrollIntoView({block:'nearest'});
   let c;
   try{
-    const texto=await f.text();c=lerCopia(texto);
+    verTamanho(f,'copia');const texto=await f.text();c=lerCopia(texto);
     if(c.semDono.length&&genteCom(c).size){
       const e=await escolherNomes(c.semDono,genteCom(c));
       if(!e){$('copia').value='';msg.textContent='Nada foi alterado.';return}
       c=lerCopia(texto,e);
     }
   }
-  catch{$('copia').value='';msg.className='resultado mau';return msg.textContent='Este ficheiro não é uma cópia válida do FM HUB.'}
+  catch(e){$('copia').value='';msg.className='resultado mau';return msg.textContent=dizer(e,'Este ficheiro não é uma cópia válida do FM HUB.')}
   try{
     const vazia=!jogadores.size&&!historia.length&&!tacticas.length&&!mercado.length&&!contas.length&&!prints.size;
     const escolhas=escolhasCopia(c);
@@ -3358,6 +3377,16 @@ $('copia').onchange=async()=>{
   }
 })();
 
+/* ---------- Este aparelho: sem internet, protecção e espaço ---------- */
+async function mostrarAparelho(){
+  const guardada=await self.caches?.match('./',{ignoreSearch:true}).catch(()=>null),pronta=!!guardada&&!!navigator.serviceWorker?.controller;
+  const fixo=await navigator.storage?.persisted?.().catch(()=>false),uso=(await navigator.storage?.estimate?.().catch(()=>null))?.usage;
+  $('aparelho').hidden=false;
+  $('aparelho').replaceChildren(...[el('h2',{textContent:'Este aparelho'}),el('ul',{},...[linha('Abrir sem internet',pronta?'Pronta':'Ainda não'),linha('Dados protegidos',fixo?'Sim':'Não garantido'),uso>0&&linha('Espaço usado',uso<1048576?'menos de 1 MB':milhar(Math.round(uso/1048576))+' MB')].filter(Boolean)),
+    !pronta&&el('small',{textContent:'Abre a app uma vez com internet e volta a este ecrã.'}),
+    !fixo&&el('small',{textContent:'Se faltar espaço, o navegador pode apagar os dados. Instala a app no ecrã inicial e guarda cópias.'})].filter(Boolean));
+}
+
 /* ---------- App instalada: abre sem internet e avisa quando há versão nova ---------- */
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
   const sw=navigator.serviceWorker;let tinha=!!sw.controller; // na primeira visita não há nada para actualizar
@@ -3372,7 +3401,7 @@ if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
       r.waiting.postMessage('actualizar');setTimeout(()=>location.reload(),3000);
     };
   };
-  sw.addEventListener('controllerchange',()=>{if(tinha)oferecer();tinha=true});
+  sw.addEventListener('controllerchange',()=>{if(tinha)oferecer();tinha=true;mostrarAparelho()});
   sw.register('sw.js',{updateViaCache:'none'}).then(r=>{
     if(r.waiting)oferecer(r);
     document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&r.update().catch(()=>{}));
