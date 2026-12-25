@@ -3,6 +3,7 @@
 use crate::carreira::{self, Treinador};
 use crate::contratos;
 use crate::estatisticas::{self, Epoca, Historial, Passada};
+use crate::contratos::{Contrato, Linha};
 use crate::financas::{self, Financas};
 use crate::identidade::{self, Identidade, Motivo};
 use crate::leitura::Save;
@@ -124,6 +125,12 @@ pub struct Jogador {
     pub fim_contrato: Option<String>,
     /// Euros por semana, arredondados como o jogo os mostra: "32.500 € p/s".
     pub salario: Option<String>,
+    /// Tempo de jogo acordado no contrato, nas palavras do jogo.
+    pub estatuto: Option<&'static str>,
+    /// Prémios e cláusulas do mesmo contrato, em euros. Vazio também quando não os consegui ler.
+    pub condicoes: Vec<Linha>,
+    /// Cláusulas de um tipo que ainda não sei ler.
+    pub clausulas_por_ler: usize,
     /// No clube a que pertence. A app ainda não tem onde a pôr.
     pub camisola: Option<u8>,
     pub atributos: BTreeMap<&'static str, u8>,
@@ -161,9 +168,23 @@ pub struct FinancasEmEuros {
     pub salarios: i64,
     pub receitas: [(&'static str, i64); 3],
     pub despesas: [(&'static str, i64); 3],
+    pub meses: Vec<MesEmEuros>,
 }
 
-fn em_euros(f: &Financas, taxa: f32) -> FinancasEmEuros {
+#[derive(Debug, Clone, Serialize)]
+pub struct MesEmEuros {
+    /// Último dia do mês.
+    pub data: String,
+    pub saldo: i64,
+    pub lucro: i64,
+    pub receita: i64,
+    pub despesa: i64,
+    pub orcamento_transferencias: i64,
+    pub orcamento_salarios: i64,
+    pub salarios: i64,
+}
+
+fn em_euros(f: &Financas, taxa: f32, hoje: &str) -> FinancasEmEuros {
     // o save guarda libras inteiras: face ao jogo, alguns valores ficam com 1 € de diferença
     let e = |v: i64| (v as f64 * taxa as f64).round() as i64;
     FinancasEmEuros {
@@ -178,6 +199,19 @@ fn em_euros(f: &Financas, taxa: f32) -> FinancasEmEuros {
         salarios: e(f.salarios),
         receitas: [("Receitas de Bilheteira", e(f.bilheteira)), ("Bilhetes Anuais", e(f.bilhetes_anuais)), ("Receitas Televisivas", e(f.televisao))],
         despesas: [("Salários de Jogadores", e(f.salarios_de_jogadores)), ("Prémios", e(f.premios)), ("Bónus de Fidelidade", e(f.bonus_de_fidelidade))],
+        // no primeiro dia do mês não sei se o jogo já fechou o anterior
+        meses: if hoje.ends_with("-01") { vec![] } else { f.meses.iter().rev().zip(1..).filter_map(|(m, atras)| {
+            Some(MesEmEuros {
+                data: pessoa::fim_do_mes(hoje, atras)?,
+                saldo: e(m.saldo),
+                lucro: e(m.totais.lucro()),
+                receita: e(m.totais.receita),
+                despesa: e(m.totais.despesa),
+                orcamento_transferencias: e(m.orcamento_transferencias),
+                orcamento_salarios: e(m.orcamento_salarios),
+                salarios: e(m.salarios),
+            })
+        }).collect::<Vec<_>>().into_iter().rev().collect() },
     }
 }
 
@@ -400,6 +434,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
     let numero = numero(x.db, p);
     let epoca = numero.and_then(|n| x.epocas.as_ref()?.get(&n));
     let equipa_b = nosso.is_some_and(|c| contratos::e_da_equipa_b(&contratos, c));
+    let (condicoes, clausulas_por_ler) = nosso.and_then(|c| condicoes(c, x)).unwrap_or_default();
     let emprestimo = contratos::emprestimo(&contratos);
     Jogador {
         idu: idu.to_string(),
@@ -417,6 +452,9 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         equipa_b,
         fim_contrato: nosso.map(|c| c.fim.clone()),
         salario: nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
+        estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto)),
+        condicoes,
+        clausulas_por_ler,
         camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
         atributos: ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect(),
         estatisticas: epoca.map(percurso::estatisticas),
@@ -431,6 +469,13 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
             pes: if investigar { p.attributes.get("left_foot").zip(p.attributes.get("right_foot")).map(|(e, d)| [e, d]) } else { None },
         },
     }
+}
+
+fn condicoes(c: &Contrato, x: &Contexto) -> Option<(Vec<Linha>, usize)> {
+    let d = |t: &str| pessoa::dias(t);
+    // o prémio de lealdade paga-se todas as semanas, por igual, até ao fim do contrato
+    let por_pagar = (d(&c.fim)? - d(x.hoje)?) as f64 / (d(&c.fim)? - d(&c.inicio)?).max(1) as f64;
+    Some(contratos::escrever(&contratos::condicoes(x.db, c)?, por_pagar, x.euros_por_libra?))
 }
 
 const MAIOR_REGISTO: usize = 16 * 1024;
@@ -560,7 +605,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube))
         .and_then(|c| financas::ler(&db, c))
         .zip(contexto.euros_por_libra)
-        .map(|(f, t)| em_euros(&f, t));
+        .map(|(f, t)| em_euros(&f, t, contexto.hoje));
     let em_falta: Vec<String> = pedido.ids.iter().filter(|i| !ha.contains(i.as_str())).cloned().collect();
     let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));
     let nome_clube = todos.iter().filter_map(|p| p.club.as_ref()).find(|c| Some(c.uid) == clube).and_then(|c| c.short_name.clone().or_else(|| c.name.clone()));

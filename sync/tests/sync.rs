@@ -180,6 +180,10 @@ fn contratos_do_clube_a_que_o_jogador_pertence() {
     let j = |x: &Falso| e.jogadores.iter().find(|j| j.idu == x.id()).unwrap();
     let fim = Some("2033-06-30".to_string());
     assert_eq!((j(&p[0]).fim_contrato.clone(), j(&p[0]).salario.as_deref()), (fim.clone(), Some("25.000\u{a0}€ p/s")));
+    let l: Vec<_> = j(&p[0]).condicoes.iter().map(|x| (x.nome, x.valor.as_str())).collect();
+    assert_eq!(l.iter().map(|x| x.0).collect::<Vec<_>>(), ["Prémio de lealdade por pagar", "Bónus por presença", "Aumento salarial anual"]);
+    assert_eq!((l[1].1, l[2].1, j(&p[0]).estatuto), ("125 €", "10%", Some("Estrela")));
+    assert!(j(&p[1]).condicoes.is_empty());
     assert_eq!((j(&p[1]).fim_contrato.clone(), j(&p[1]).salario.as_deref()), (fim.clone(), Some("125.000\u{a0}€ p/s")));
     assert_eq!(j(&p[1]).provisorio.fim_emprestimo.as_deref(), Some("2030-06-30"));
     assert_eq!(j(&p[1]).provisorio.clube_do_emprestimo.as_deref(), Some("Outro Clube"));

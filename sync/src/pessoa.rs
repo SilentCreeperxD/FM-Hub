@@ -129,6 +129,25 @@ pub fn alcunha(registo: &[u8], treinador: u32) -> Option<String> {
 }
 
 /// Idade em anos feitos; as duas datas em AAAA-MM-DD.
+/// Dias desde um dia fixo, para contar entre duas datas "2035-02-12".
+pub fn dias(iso: &str) -> Option<i64> {
+    let mut p = iso.split('-').map(|x| x.parse::<i64>().ok());
+    let (a, m, d) = (p.next()??, p.next()??, p.next()??);
+    // o ano conta de Março a Fevereiro, para o dia a mais ficar no fim
+    let (a, m) = if m > 2 { (a, m - 3) } else { (a - 1, m + 9) };
+    Some(365 * a + a / 4 - a / 100 + a / 400 + (153 * m + 2) / 5 + d)
+}
+
+/// Último dia do mês que acabou `atras` meses antes do mês de `hoje`: 1 é o mês passado.
+pub fn fim_do_mes(hoje: &str, atras: u32) -> Option<String> {
+    let (a, m) = (hoje.get(..4)?.parse::<u32>().ok()?, hoje.get(5..7)?.parse::<u32>().ok()?);
+    let n = (a * 12 + m - 1).checked_sub(atras)?;
+    let (a, m) = (n / 12, n % 12 + 1);
+    let primeiro = |a: u32, m: u32| dias(&format!("{a:04}-{m:02}-01"));
+    let ultimo = primeiro(a + m / 12, m % 12 + 1)? - primeiro(a, m)?;
+    Some(format!("{a:04}-{m:02}-{ultimo:02}"))
+}
+
 pub fn idade(nascimento: &str, hoje: &str) -> Option<u32> {
     let ano = |t: &str| t.get(..4)?.parse::<u32>().ok();
     ano(hoje)?.checked_sub(ano(nascimento)?)?.checked_sub((hoje.get(5..)? < nascimento.get(5..)?) as u32)
@@ -175,6 +194,15 @@ mod testes {
         assert_eq!(pes(5, 20), None);
         assert!(PAISES.windows(2).all(|p| p[0].0 < p[1].0));
         assert_eq!((pais(788), pais(758)), (Some("POR"), None));
+    }
+
+    #[test]
+    fn datas_e_fins_de_mes() {
+        assert_eq!(dias("2036-03-01").zip(dias("2036-02-28")).map(|(a, b)| a - b), Some(2));
+        assert_eq!(dias("2035-01-01").zip(dias("2034-12-31")).map(|(a, b)| a - b), Some(1));
+        for (n, t) in [(1, "2035-01-31"), (2, "2034-12-31"), (12, "2034-02-28"), (36, "2032-02-29")] {
+            assert_eq!(fim_do_mes("2035-02-12", n).as_deref(), Some(t));
+        }
     }
 
     #[test]

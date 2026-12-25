@@ -17,13 +17,15 @@ O extractor corre sobre um save real de FM24 (24.3.0, gravado com 24.4.2, 307 MB
 | Transferências da época, contra a lista do jogo: data, sentido, nome, clube e valor | 74 de 74 |
 | Estatísticas da época, contra a exportação: 13 colunas de 71 jogadores | 923 de 923 |
 | Historial de 3 jogadores, contra prints, época a época | igual; num, o valor da compra é mais baixo |
+| Prémios e cláusulas, contra prints de 3 contratos: todos os valores | 25 de 25 |
+| Tempo de jogo acordado, contra prints; e quantos há de cada, contra o quadro de salários do jogo | 19 de 19; 6 de 6 tipos |
 | Finanças: saldo, lucros, receita, despesa, orçamentos, salários e 6 parcelas do mês | 15 de 15; 3 com 1 € de diferença |
 
 A versão 0.1.0 correu até ao fim num Windows verdadeiro, com o mesmo save. A 0.2.0 só foi ensaiada em Linux e Wine.
 
 Sem nenhuma cópia da app, só com o save, o plantel que sai é o mesmo: 71 jogadores, os da exportação, sem nenhum a mais nem a menos, com nome (ou alcunha), nascimento, idade, nacionalidade e pés iguais em todos.
 
-**Segundo save, de uma carreira nova** (primeiro dia, 45 MB, mesma versão): 94 jogadores lidos sem mais nada, um segundo, e aparecem numa app vazia. 31 ficaram sem salário por causa do arredondamento.
+**Segundo save, de uma carreira nova** (primeiro dia, 45 MB, mesma versão): 94 jogadores lidos sem mais nada, um segundo, e aparecem numa app vazia. 2 ficam sem salário por causa do arredondamento (eram 31 antes da 0.6.0).
 - Teste às cegas: valores escritos antes de ver os prints. Três perfis, 108 de 108 atributos visíveis, e nascimento, altura, pés, fim do contrato e salário iguais nos três.
 - Lista do plantel, 30 jogadores: posição, clube, nacionalidade, altura e idade 30 de 30; peso 29 de 30, com um em branco e nenhum errado.
 - O peso em branco está a zero no próprio save (58 dos 94, quase todos das camadas jovens). O jogo mostra um valor que não está no registo, portanto calculado por ele. Fica vazio: não se inventa.
@@ -65,7 +67,12 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - Só conta se houver um único contrato em vigor com o clube. Dois, nenhum ou outro fecho: fica vazio.
 - O registo acaba na identificação da pessoa. Procurar para lá dela apanhava contratos de outras pessoas.
 - Falta um exemplo de jogador que esteja no clube por empréstimo.
-- As cláusulas têm 29 bytes cada (prémios, aumento anual, percentagens) e estão por decifrar.
+- O que tem 29 bytes e começa por 07 são acontecimentos do contrato, não cláusulas. Ainda não se usam.
+- **Prémios e cláusulas** vêm logo antes, e lêem-se de trás para a frente: estrutura em `contratos::condicoes`. É a do fmsave para o FM26, com um byte a menos no fecho. Nos dois saves há exactamente uma tabela por contrato (165 em 165), e muitos valores dão números redondos em euros.
+- O prémio de lealdade está guardado por inteiro; o jogo mostra o que falta pagar, por igual até ao fim do contrato (3 de 3, e o pagamento de Fevereiro duplicou certo de uma semana para a outra).
+- Tipos vistos nos prints: 3, 8, 13, 32, 33, 34, 35, 38, 39, 40. Só pelo fmsave: 0, 10, 19, 22, 41. O 63 aparece uma vez e não se sabe o que é: fica de fora e o resumo conta-o.
+- O prémio por vencer uma competição traz o número interno dela (639 é a Liga dos Campeões num dos saves). O nome não está em `game_db.dat`: escreve-se "Vencer uma competição".
+- O primeiro byte a seguir às datas do contrato é o tempo de jogo acordado. Os códigos 10, 11 e 13 são dos mais novos e ainda não os vi escritos em português.
 
 **Camisola.** Na ligação do jogador à equipa, descrita em `contratos::camisola`: 17 bytes antes do par número da pessoa e equipa. Igual ao jogo em 7 de 7 (3 num save, 4 no outro), uma só ligação ao clube por jogador e nenhum número repetido em nenhum dos planteis. Num save os números do clube vêm positivos, no outro negativos (`-2 - número`); porquê, não sei. Quem está emprestado tem outra ligação, com o número do outro clube. Sai na extracção, mas não vai para a app, que ainda não tem esse campo.
 
@@ -108,12 +115,12 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - O arredondamento segue a regra dos salários, com os mesmos passos à escala dos milhares e dos milhões. Fora dos intervalos vistos sai o valor exacto.
 
 **Finanças.** No registo do clube, a seguir ao nome curto; estrutura em `src/financas.rs`. O lucro é receita menos despesa de cada bloco, e fecha ao cêntimo com o saldo e com o histórico mensal. Dos 47 valores de cada bloco, o 30 não conta e o 43 nunca apareceu preenchido (com ele os totais ficam vazios).
-- O histórico tem um registo por mês, até 60: saldo, orçamento de transferências original e actual, orçamento e gasto de salários, receita e despesa sem transferências, lucro, total de receita e de despesa. Ainda não se usa.
+- O histórico tem um registo por mês, até 60: saldo, orçamento de transferências original e actual, orçamento e gasto de salários, receita e despesa sem transferências, lucro, total de receita e de despesa. O último é o mês antes do actual, e vai com a data do fim do mês (o gráfico do jogo põe-lhe o dia 1 do seguinte). Em 2 de 60 meses o saldo mudou por fora do lucro. No save do primeiro dia não há nenhum.
 - O orçamento de observação não está no save com o valor que o jogo mostra, por isso não vai.
 - No save novo só se confirmou que as contas fecham; falta comparar com o jogo.
 
 **Dinheiro.** O save guarda libras por semana. A taxa está no próprio save, na tabela de moedas: depois de "European Euro", "Euro", um u32 e "€" vem um f32 com os euros por libra. Não usar um valor fixo.
-- O jogo arredonda conforme o tamanho: de 5 em 5, 25, 100, 250, 500, 1 000, 5 000 e 25 000. A excepção que faltava perceber era esta: acima de 250 000 os passos são de 25 000.
+- O jogo arredonda primeiro ao euro (4 249,7 aparece como 4 300) e depois conforme o tamanho: de 5 em 5, 25, 100, 250, 500, 1 000, 5 000 e 25 000. A tabela é a mesma para salários, cláusulas e transferências, e repete-se de mil em mil vezes. Três intervalos (65 a 172, 250 a 600 e 1 000 a 2 400) saíram dessa repetição e ainda não se viram no jogo: uma exportação do segundo save confirmava-os.
 - Os limites exactos de alguns passos não se viram, por exemplo entre 172 500 e 250 000. Aí o salário só sai se os dois arredondamentos possíveis derem o mesmo. Acima de 450 000 não sai.
 - Só se importa quando os salários da app estão em "€ p/s". O jogo deixa escolher outra moeda ou o salário anual.
 
@@ -128,6 +135,8 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Início do contrato, entrada no clube, clube e fim do empréstimo | lidos; a app não tem campo para eles |
 | Números das posições e dos pés | só em modo de investigação |
 | Transferências e finanças | vão, com `quando` 1: o que já estiver na app com o mesmo ID fica como está |
+| Prémios, cláusulas e tempo de jogo acordado | vão no print, em `contrato` e `dados`; a app mostra-os desde a 0.126 |
+| Meses das finanças | vão, um registo por mês |
 | Camisola | lida; a app não tem campo |
 | Estatísticas da época (13 colunas, e por tipo de prova) | vão |
 | Historial desde o início da carreira | vai, no sítio dos prints e com `quando` 1: um print da mesma data fica como está |
@@ -163,5 +172,5 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 - Confirmar `carreira.id` com dois saves da mesma carreira.
 - A que equipa pertence cada jogador (A, sub-23, sub-19): a app adivinha pela idade quando falta.
 - Bases de dados editadas com dois IDs.
-- Limites do arredondamento dos salários que ainda não se viram.
+- Limites do arredondamento que ainda não se viram: 172 a 250, 4 800 a 6 750 (e os mesmos em milhares).
 - Assinatura do `.exe`: sem ela o Windows pode avisar ou bloquear. Precisa de um certificado. Nunca aconselhar a desligar protecções.

@@ -37,7 +37,7 @@ function inventar(){
     for(const l of['fotos','notas'])assert.deepEqual(depois[l],antes[l],l+' mudou');
     // um print do utilizador fica como está: o Sync só enche o que lhe falta
     const cheio=v=>v!=null&&(typeof v!=='object'||Object.keys(v).length>0),oPrint=new Map(depois.prints.map(x=>[x.id+'|'+x.data,x]));
-    for(const x of antes.prints)for(const[k,v]of Object.entries(x))if(cheio(v))assert.deepEqual(oPrint.get(x.id+'|'+x.data)?.[k],v,'print '+x.id+' '+k);
+    for(const x of antes.prints)for(const[k,v]of[...Object.entries(x).filter(([k])=>k!=='dados'),...Object.entries(x.dados)])if(cheio(v))assert.deepEqual((k in x.dados?oPrint.get(x.id+'|'+x.data)?.dados:oPrint.get(x.id+'|'+x.data))?.[k],v,'print '+x.id+' '+k);
     const trazPrints=JSON.parse(fs.readFileSync(importar)).prints;assert.ok(trazPrints.length);
     assert.equal(depois.prints.length,new Set([...antes.prints,...trazPrints].map(x=>x.id+'|'+x.data)).size,'prints a mais');
     for(const x of trazPrints)assert.ok(oPrint.get(x.id+'|'+x.data).carreira.length>=1,'sem historial');

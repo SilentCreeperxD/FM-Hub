@@ -3,17 +3,19 @@
 //! O leitor de origem só reconhece os contratos mais simples. Aqui lê-se a estrutura inteira:
 //!
 //! ```text
+//! antes    cabeçalho e cláusulas: ver `condicoes`
+//! k-28     00 00 · 2 bytes · 03 04 00 00 00 · ...
 //! k-8      FF FF FF FF + 4 bytes
-//! k        data do fim · data do início · 6 bytes · u32 n
-//! k+18     n cláusulas de 29 bytes, cada uma a começar por 07
+//! k        data do fim · data do início · u8 estatuto acordado · 5 bytes · u32 n
+//! k+18     n acontecimentos de 29 bytes, cada um a começar por 07
 //! +20      w: data · tipo · u32 · u32 equipa · u32 0 · u32 libras por semana · 01 xx 00 · 4 bytes de situação
 //! ```
 
 use fm_save_parser::bytes::FmDate;
 use fm_save_parser::clubs::ClubTable;
 
-const CLAUSULA: usize = 29;
-const MAIS_CLAUSULAS: usize = 60;
+const ACONTECIMENTO: usize = 29;
+const MAIS_ACONTECIMENTOS: usize = 60;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Situacao {
@@ -33,6 +35,10 @@ pub struct Contrato {
     pub fim: String,
     pub libras_por_semana: u32,
     pub situacao: Situacao,
+    /// Tempo de jogo acordado, em código: ver `estatuto`.
+    pub estatuto: u8,
+    /// Posição da data do fim, de onde se lêem as condições.
+    onde: usize,
 }
 
 fn u32_em(d: &[u8], o: usize) -> Option<u32> {
@@ -59,15 +65,15 @@ fn contrato_em(d: &[u8], k: usize) -> Option<Contrato> {
     }
     let (fim, inicio) = (data(d, k)?, data(d, k + 4)?);
     let n = u32_em(d, k + 14)? as usize;
-    if n > MAIS_CLAUSULAS || (0..n).any(|i| d.get(k + 18 + i * CLAUSULA) != Some(&7)) {
+    if n > MAIS_ACONTECIMENTOS || (0..n).any(|i| d.get(k + 18 + i * ACONTECIMENTO) != Some(&7)) {
         return None;
     }
-    let w = k + 18 + n * CLAUSULA + 20;
+    let w = k + 18 + n * ACONTECIMENTO + 20;
     let r = d.get(w..w + 28)?;
     if FmDate::read(d, w).is_none() || u32_em(d, w + 13)? != 0 || r[21] != 1 || r[23] != 0 {
         return None;
     }
-    Some(Contrato { equipa: u32_em(d, w + 9)?, inicio, fim, libras_por_semana: u32_em(d, w + 17)?, situacao: situacao(&r[24..]) })
+    Some(Contrato { equipa: u32_em(d, w + 9)?, inicio, fim, libras_por_semana: u32_em(d, w + 17)?, situacao: situacao(&r[24..]), estatuto: d[k + 8], onde: k })
 }
 
 /// Contratos entre `de` e `ate` que já começaram e ainda não acabaram.
@@ -114,6 +120,127 @@ pub fn camisola(registo: &[u8], pessoa: u32, equipa: u32) -> Option<u8> {
     u8::try_from(if v < -1 { -2 - v } else { v }).ok().filter(|n| (1..=99).contains(n))
 }
 
+/// Prémios e cláusulas de um contrato, em libras.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Condicoes {
+    /// Prémio de lealdade de todo o contrato, pago aos poucos até ao fim.
+    pub lealdade: u32,
+    pub clausulas: Vec<Clausula>,
+    /// Prémio por vencer uma competição. O número dela é interno do save e não sei o nome.
+    pub por_competicao: Vec<u32>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Clausula {
+    pub tipo: u16,
+    /// Percentagem, jogos, golos ou anos, conforme o tipo.
+    pub numero: Option<u16>,
+    pub libras: Option<u32>,
+}
+
+/// As condições vêm logo antes do contrato e lêem-se de trás para a frente, a acabar em `k-28`:
+///
+/// ```text
+/// 05 00 · u8 tipo · u32 lealdade · 2 × u32 (comissão do agente, total e por pagar) · data
+/// 8 × FF (ou u32 equipa · 4 × 00) · 00 00 00 · u8 n · n × (u32 libras · u16 número · u16 tipo)
+/// u8 m · m × 31 bytes (01 00 01 00 6c 07 · u32 competição · u32 libras · ...) · 00 · 00
+/// ```
+///
+/// A estrutura vem do fmsave (FM26); no FM24 o fecho tem menos um byte. Se houver mais do que uma leitura
+/// possível, ou uma lista que nunca vi preenchida, não sai nada.
+pub fn condicoes(d: &[u8], c: &Contrato) -> Option<Condicoes> {
+    const POR_COMPETICAO: usize = 31;
+    const PREFIXO: [u8; 6] = [1, 0, 1, 0, 0x6c, 7];
+    const MAIS_LISTAS: usize = 32;
+    let fim = c.onde.checked_sub(28)?;
+    if d.get(fim..fim + 2)? != [0, 0] || d[fim + 3..fim + 8] != [3, 4, 0, 0, 0] || d[fim.checked_sub(2)?..fim] != [0, 0] {
+        return None;
+    }
+    let mut achadas = vec![];
+    for m in 0..=MAIS_LISTAS {
+        let Some(lista) = (fim - 2).checked_sub(m * POR_COMPETICAO + 1) else { break };
+        let itens = || d[lista + 1..fim - 2].chunks_exact(POR_COMPETICAO);
+        if d[lista] as usize != m || itens().any(|i| i[..6] != PREFIXO) {
+            continue;
+        }
+        for n in 0..=MAIS_LISTAS {
+            let Some(b) = lista.checked_sub(8 * n).filter(|b| *b >= 31) else { break };
+            let (marca, zeros) = (&d[b - 12..b - 4], &d[b - 4..b - 1]);
+            let equipa = marca[4..] == [0; 4] && marca[..4] != [0; 4] && marca[..4] != [255; 4];
+            if d[b - 1] as usize != n || zeros != [0; 3] || !(marca == [255; 8] || equipa) || d[b - 31..b - 29] != [5, 0] {
+                continue;
+            }
+            let clausulas = d[b..lista].chunks_exact(8).map(|x| Clausula {
+                libras: u32_em(x, 0).filter(|v| *v != u32::MAX),
+                numero: Some(u16::from_le_bytes([x[4], x[5]])).filter(|v| *v != u16::MAX),
+                tipo: u16::from_le_bytes([x[6], x[7]]),
+            });
+            achadas.push(Condicoes { lealdade: u32_em(d, b - 28)?, clausulas: clausulas.collect(), por_competicao: itens().filter_map(|i| u32_em(i, 10)).collect() });
+        }
+    }
+    achadas.pop().filter(|_| achadas.is_empty())
+}
+
+/// Tempo de jogo acordado, com as palavras do jogo. Os dos mais novos (10, 11 e 13) ainda não vi escritos.
+pub fn estatuto(codigo: u8) -> Option<&'static str> {
+    Some(match codigo {
+        1 => "Estrela",
+        2 => "Jogador Importante",
+        3 => "Titular Regular",
+        4 => "Jogador do Plantel",
+        5 => "Suplente de Impacto",
+        7 => "Jogador de Grupo",
+        20 => "Suplente",
+        _ => return None,
+    })
+}
+
+/// Uma linha dos prémios ou das cláusulas, como no ecrã do contrato.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct Linha {
+    pub premio: bool,
+    pub nome: &'static str,
+    pub valor: String,
+}
+
+/// O que não sei ler não aparece; quantas ficaram por ler vem no segundo valor.
+pub fn escrever(c: &Condicoes, por_pagar: f64, taxa: f32) -> (Vec<Linha>, usize) {
+    let euros = |v: u32| euros_no_ecra(v as f64 * taxa as f64);
+    let premio = |nome, v| Linha { premio: true, nome, valor: euros(v) };
+    let mut l = vec![];
+    let resto = euros_no_ecra(c.lealdade as f64 * taxa as f64 * por_pagar);
+    if c.lealdade > 0 && por_pagar > 0.0 {
+        l.push(Linha { premio: true, nome: "Prémio de lealdade por pagar", valor: resto });
+    }
+    l.extend(c.por_competicao.iter().map(|&v| premio("Vencer uma competição", v)));
+    let mut por_ler = 0;
+    for x in &c.clausulas {
+        let clausula = |nome, valor| Some(Linha { premio: false, nome, valor });
+        let linha = match (x.tipo, x.numero, x.libras) {
+            (32, None, Some(v)) => Some(premio("Bónus por presença", v)),
+            (33, None, Some(v)) => Some(premio("Bónus por golo marcado", v)),
+            (34, None, Some(v)) => Some(premio("Jogo sem sofrer golos", v)),
+            (35, None, Some(v)) => Some(premio("Equipa do ano (divisão)", v)),
+            (38, None, Some(v)) => Some(premio("Suplente não utilizado", v)),
+            (39, None, Some(v)) => Some(premio("Prémio por assistência", v)),
+            (0, None, Some(v)) => clausula("Cláusula de rescisão", euros(v)),
+            (3, Some(n), _) => clausula("Aumento salarial anual", format!("{n}%")),
+            (8, Some(n), _) => clausula("Percentagem de uma venda futura", format!("{n}%")),
+            (10, Some(n), Some(v)) => clausula("Bónus de época por golos", format!("{n} ({})", euros(v))),
+            (13, Some(n), Some(v)) => clausula("Salário após jogos", format!("{} p/s depois de {n} jogos", euros(v))),
+            (19, Some(n), Some(v)) => clausula("Salário após jogos pela selecção", format!("{} p/s depois de {n} jogos", euros(v))),
+            (22, Some(n), _) => clausula("Opção de prolongar pelo clube", format!("{n} {}", if n == 1 { "ano" } else { "anos" })),
+            (40, Some(n), Some(v)) => clausula("Bónus de época por assistências", format!("{n} ({})", euros(v))),
+            (41, Some(n), Some(v)) => clausula("Bónus de época por golos e assistências", format!("{n} ({})", euros(v))),
+            _ => None,
+        };
+        por_ler += linha.is_none() as usize;
+        l.extend(linha);
+    }
+    l.sort_by_key(|x| !x.premio);
+    (l, por_ler)
+}
+
 /// Euros por libra neste save, tal como está na tabela de moedas do jogo.
 pub fn euros_por_libra(d: &[u8]) -> Option<f32> {
     const MOEDA: &[u8] = b"\x0d\0\0\0European Euro\x04\0\0\0Euro";
@@ -127,27 +254,19 @@ pub fn euros_por_libra(d: &[u8]) -> Option<f32> {
     Some(f32::from_le_bytes(d.get(o..o + 4)?.try_into().ok()?)).filter(|t| (0.5..3.0).contains(t))
 }
 
-/// Arredondamento dos salários no ecrã: de, até e de quanto em quanto, em euros.
-/// São só os intervalos confirmados com valores do jogo.
-const PASSOS: [(f64, f64, f64); 8] = [
-    (0.0, 65.0, 5.0),
-    (900.0, 1_000.0, 25.0),
-    (2_400.0, 4_500.0, 100.0),
+/// Arredondamento do dinheiro no ecrã: de, até e de quanto em quanto, em euros. É o mesmo nos salários, nas
+/// cláusulas e nas transferências, e repete-se de mil em mil vezes: 1.000 a 5.000 faz como 1M a 5M.
+/// Os três intervalos marcados saíram dessa repetição; os outros foram vistos no jogo.
+const PASSOS: [(f64, f64, f64); 13] = [
+    (0.0, 172.5, 5.0),       // visto até 65
+    (250.0, 1_000.0, 25.0),  // visto a partir de 600
+    (1_000.0, 4_800.0, 100.0), // visto a partir de 2.400
     (6_750.0, 20_000.0, 250.0),
     (20_000.0, 50_000.0, 500.0),
     (50_000.0, 100_000.0, 1_000.0),
     (100_000.0, 172_500.0, 5_000.0),
-    (250_000.0, 450_000.0, 25_000.0),
-];
-
-/// O mesmo para os valores das transferências, confirmado com as de uma época inteira.
-const PASSOS_DE_TRANSFERENCIAS: [(f64, f64, f64); 10] = [
-    (600.0, 1_000.0, 25.0),
-    (2_700.0, 4_800.0, 100.0),
-    (26_000.0, 50_000.0, 500.0),
-    (50_000.0, 100_000.0, 1_000.0),
-    (550_000.0, 1_000_000.0, 25_000.0),
-    (1_400_000.0, 4_300_000.0, 100_000.0),
+    (250_000.0, 1_000_000.0, 25_000.0),
+    (1_180_000.0, 4_300_000.0, 100_000.0),
     (6_000_000.0, 20_000_000.0, 250_000.0),
     (20_000_000.0, 50_000_000.0, 500_000.0),
     (50_000_000.0, 85_000_000.0, 1_000_000.0),
@@ -155,16 +274,23 @@ const PASSOS_DE_TRANSFERENCIAS: [(f64, f64, f64); 10] = [
 ];
 
 /// Entre dois intervalos confirmados só sai se ambos derem o mesmo.
-fn arredondar(euros: f64, passos: &[(f64, f64, f64)]) -> Option<u64> {
+/// Arredonda-se primeiro ao euro: 4.249,7 € aparece no jogo como 4.300 €.
+fn arredondar(euros: f64) -> Option<u64> {
+    let euros = euros.round();
     let a = |passo: f64| ((euros / passo + 0.5).floor() * passo) as u64;
-    let i = passos.iter().position(|p| euros <= p.1)?;
-    let v = a(passos[i].2);
-    (euros >= passos[i].0 || i > 0 && a(passos[i - 1].2) == v).then_some(v)
+    let i = PASSOS.iter().position(|p| euros <= p.1)?;
+    let v = a(PASSOS[i].2);
+    (euros >= PASSOS[i].0 || i > 0 && a(PASSOS[i - 1].2) == v).then_some(v)
+}
+
+/// "47.500 €". Onde não sei como o jogo arredonda sai o valor exacto.
+fn euros_no_ecra(euros: f64) -> String {
+    format!("{} €", com_pontos(arredondar(euros).unwrap_or(euros.round() as u64)))
 }
 
 /// Salário por semana como o jogo o mostra.
 pub fn como_no_ecra(libras: u32, taxa: f32) -> Option<String> {
-    let v = arredondar(libras as f64 * taxa as f64, &PASSOS).filter(|v| *v > 0)?;
+    let v = arredondar(libras as f64 * taxa as f64).filter(|v| *v > 0)?;
     Some(format!("{}\u{a0}€ p/s", com_pontos(v)))
 }
 
@@ -172,7 +298,7 @@ pub fn como_no_ecra(libras: u32, taxa: f32) -> Option<String> {
 /// Fora do que está confirmado sai o valor exacto, "5.100.000 €", que também é verdadeiro.
 pub fn valor_no_ecra(libras: u32, taxa: f32) -> String {
     let euros = libras as f64 * taxa as f64;
-    let Some(v) = arredondar(euros, &PASSOS_DE_TRANSFERENCIAS) else { return format!("{} €", com_pontos(euros.round() as u64)) };
+    let Some(v) = arredondar(euros) else { return format!("{} €", com_pontos(euros.round() as u64)) };
     let (escala, letra) = match v {
         0..=999 => (1, ""),
         1_000..=999_999 => (1_000, "m"),
@@ -211,7 +337,14 @@ mod testes {
         // sem confirmação: só quando os dois arredondamentos possíveis concordam
         assert_eq!(l(200_000).as_deref(), Some("200.000\u{a0}€ p/s"));
         assert_eq!(l(210_000), None);
-        assert_eq!(l(900_000), None);
+        assert_eq!(l(5_248), None);
+        assert_eq!(l(150_000_000), None);
+        // primeiro ao euro: 4.249,7 passa a 4.250
+        assert_eq!(como_no_ecra(3_644, 1.166_228_9).as_deref(), Some("4.300\u{a0}€ p/s"));
+        // pela regra que se repete de mil em mil
+        for (v, t) in [(114, "115"), (479, "475"), (559, "550"), (1_373, "1.400"), (1_749, "1.700")] {
+            assert_eq!(l(v), Some(format!("{t}\u{a0}€ p/s")));
+        }
     }
 
     #[test]
@@ -220,6 +353,51 @@ mod testes {
             assert_eq!(valor_no_ecra(v, 1.0), t);
         }
         // sem confirmação, o exacto
-        assert_eq!((valor_no_ecra(300, 1.0), valor_no_ecra(5_123_456, 1.0)), ("300 €".into(), "5.123.456 €".into()));
+        assert_eq!(valor_no_ecra(5_223_456, 1.0), "5.223.456 €");
+    }
+
+    /// Cabeçalho, 3 cláusulas (uma que não conheço), `m` prémios por competição e o princípio do contrato.
+    fn bloco(m: u8) -> (Vec<u8>, Contrato) {
+        let mut v = vec![9; 50];
+        v.extend([5, 0, 1]);
+        [8_000_000u32, 7, 7].iter().for_each(|x| v.extend(x.to_le_bytes()));
+        v.extend([1, 0, 0xf0, 7]);
+        v.extend([255; 8]);
+        v.extend([0, 0, 0, 3]);
+        for (l, n, t) in [(47_486u32, u16::MAX, 32u16), (u32::MAX, 10, 3), (5, 5, 999)] {
+            v.extend(l.to_le_bytes());
+            v.extend(n.to_le_bytes());
+            v.extend(t.to_le_bytes());
+        }
+        v.push(m);
+        for _ in 0..m {
+            v.extend([1, 0, 1, 0, 0x6c, 7, 127, 2, 0, 0]);
+            v.extend(1_187_170u32.to_le_bytes());
+            v.extend([255; 17]);
+        }
+        v.extend([0, 0]);
+        let onde = v.len() + 28;
+        v.extend([0, 0, 0, 3, 4, 0, 0, 0]);
+        v.resize(onde + 20, 0);
+        let c = Contrato { equipa: 1, inicio: String::new(), fim: String::new(), libras_por_semana: 1, situacao: Situacao::DoClube, estatuto: 1, onde };
+        (v, c)
+    }
+
+    #[test]
+    fn premios_e_clausulas_do_contrato() {
+        for m in [0, 2] {
+            let (d, c) = bloco(m);
+            let x = condicoes(&d, &c).unwrap();
+            assert_eq!((x.lealdade, x.clausulas.len(), x.por_competicao.len()), (8_000_000, 3, m as usize));
+            let (l, por_ler) = escrever(&x, 0.5, 1.0);
+            let t: Vec<_> = l.iter().map(|x| (x.premio, x.nome, x.valor.as_str())).collect();
+            assert_eq!(t[0], (true, "Prémio de lealdade por pagar", "4.000.000 €"));
+            assert_eq!(t[t.len() - 2..], [(true, "Bónus por presença", "47.500 €"), (false, "Aumento salarial anual", "10%")]);
+            assert_eq!((t.iter().filter(|x| x.2 == "1.200.000 €").count(), por_ler), (m as usize, 1));
+        }
+        // uma lista que nunca vi preenchida, ou um fecho diferente: não sai nada
+        let (mut d, c) = bloco(0);
+        d[c.onde - 30] = 1;
+        assert_eq!(condicoes(&d, &c), None);
     }
 }

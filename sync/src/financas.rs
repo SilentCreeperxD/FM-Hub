@@ -57,6 +57,42 @@ pub struct Financas {
     pub salarios_de_jogadores: i64,
     pub premios: i64,
     pub bonus_de_fidelidade: i64,
+    /// Meses fechados, do mais antigo para o mais recente, que é o mês antes do actual. Até 60.
+    pub meses: Vec<Mes>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Mes {
+    /// No fim do mês.
+    pub saldo: i64,
+    pub orcamento_transferencias: i64,
+    pub orcamento_salarios: i64,
+    pub salarios: i64,
+    pub totais: Totais,
+}
+
+const MAIS_MESES: usize = 60;
+
+fn mes(d: &[u8], o: usize) -> Option<Mes> {
+    let v = |i: usize| i32_at(d, o + 1 + 4 * i).map(i64::from);
+    let m = Mes { saldo: v(0)?, orcamento_transferencias: v(2)?, orcamento_salarios: v(3)?, salarios: v(4)?, totais: Totais { receita: v(10)?, despesa: v(11)? } };
+    (d[o] == 1 && m.totais.lucro() == v(8)?).then_some(m)
+}
+
+/// A lista dos meses: tem de se ler inteira, e cada saldo tem de ser o anterior mais o lucro do mês. Em 2 de 60 meses
+/// o saldo mudou por fora do lucro, por isso aceita-se até um em cada dez.
+/// O último tem de levar ao saldo de hoje. Se não, não sai nenhum.
+fn meses(d: &[u8], de: usize, saldo: i64, lucro_do_mes: i64) -> Vec<Mes> {
+    let ate = (de + ATE_AO_SALDO).min(d.len());
+    let perto = |a: i64, b: i64| (a - b).abs() <= 2;
+    (de..ate)
+        .find_map(|o| {
+            let n = u32_at(d, o).map(|n| n as usize).filter(|n| (1..=MAIS_MESES).contains(n))?;
+            let l: Vec<Mes> = (0..n).map(|i| mes(d, o + 4 + i * MES)).collect::<Option<_>>()?;
+            let soltos = l.windows(2).filter(|x| !perto(x[0].saldo + x[1].totais.lucro(), x[1].saldo)).count();
+            (soltos * 10 <= n && perto(l[n - 1].saldo + lucro_do_mes, saldo)).then_some(l)
+        })
+        .unwrap_or_default()
 }
 
 struct Bloco {
@@ -132,8 +168,10 @@ pub fn ler(d: &[u8], clube: &Club) -> Option<Financas> {
     let mut b = f + 71;
     let [mes, _, passada, epoca] = [Bloco::ler(d, &mut b)?, Bloco::ler(d, &mut b)?, Bloco::ler(d, &mut b)?, Bloco::ler(d, &mut b)?];
     let v = |o: usize| u32_at(d, o).map(|v| v as i32 as i64);
+    let saldo = mes.totais().and_then(|t| saldo(d, b, t.lucro()));
     Some(Financas {
-        saldo: mes.totais().and_then(|t| saldo(d, b, t.lucro())),
+        saldo,
+        meses: saldo.zip(mes.totais()).map(|(s, t)| meses(d, b, s, t.lucro())).unwrap_or_default(),
         orcamento_transferencias: v(f + 5)?,
         orcamento_salarios: v(f + 67)?,
         salarios: v(f + 22)?,
@@ -204,6 +242,7 @@ mod testes {
         assert_eq!(f.mes, Some(Totais { receita: 130, despesa: 70 }));
         assert_eq!((f.epoca.map(|t| t.lucro()), f.epoca_passada.map(|t| t.lucro())), (Some(70), Some(-6001)));
         assert_eq!((f.saldo, f.bilheteira, f.televisao, f.premios), (Some(5060), 100, 30, 5));
+        assert_eq!(f.meses, [Mes { saldo: 5000, orcamento_transferencias: 0, orcamento_salarios: 0, salarios: 0, totais: Totais { receita: 10, despesa: 30 } }]);
     }
 
     #[test]

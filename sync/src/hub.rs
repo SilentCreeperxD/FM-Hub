@@ -228,6 +228,11 @@ fn historia(e: &Extraccao, copia: Option<&Copia>) -> Vec<Value> {
         })
         .collect();
     if let Some(f) = &e.financas {
+        v.extend(f.meses.iter().map(|m| json!({
+            "id": format!("f|{}", m.data), "tipo": "financas", "data": m.data, "quando": 1,
+            "saldo": m.saldo, "lucroMes": m.lucro, "receitaMes": m.receita, "despesaMes": m.despesa,
+            "orcTransf": m.orcamento_transferencias, "orcSalarial": m.orcamento_salarios, "gastoSalarial": m.salarios,
+        })));
         let d = &e.origem.data_jogo;
         v.push(json!({
             "id": format!("f|{d}"), "tipo": "financas", "data": d, "quando": 1,
@@ -290,7 +295,14 @@ fn print(j: &Jogador, data: &str, euros: bool) -> Option<Value> {
             r["carreiraTotal"] = json!(so(t));
         }
     }
-    (r["dataStats"].is_string() || r["dataCarreira"].is_string()).then_some(r)
+    if let Some(v) = j.estatuto {
+        r["dados"]["Tempo de jogo acordado"] = json!(v);
+    }
+    if let Some(inicio) = j.provisorio.inicio_contrato.as_ref().filter(|_| euros && !j.condicoes.is_empty()) {
+        let l = |premio: bool| j.condicoes.iter().filter(|x| x.premio == premio).map(|x| json!([x.nome, x.valor])).collect::<Vec<_>>();
+        r["contrato"] = json!({"data": data, "inicio": inicio, "premios": l(true), "clausulas": l(false)});
+    }
+    ["dataStats", "dataCarreira", "contrato"].iter().any(|k| !r[*k].is_null()).then_some(r)
 }
 
 /// Ficheiro que a app aceita em "Repor cópia", com o plantel do clube, as estatísticas, os historiais,
@@ -326,7 +338,7 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     // os valores são em euros: numa app noutra moeda não se misturam
     let historia = if salario { historia(e, com_copia.map(|x| x.1)) } else { vec![] };
     let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario)).collect();
-    // a app ainda não usa "carreira"; vai para que, quando usar, possa recusar um save de outra
+    // é por "carreira" que a app sabe onde guardar o ficheiro, sem misturar saves
     Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": historia, "prints": prints}))
 }
 
@@ -352,8 +364,16 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
     let quantos = |f: &dyn Fn(&&Jogador) -> bool| e.jogadores.iter().filter(|j| j.do_plantel).filter(f).count();
     l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));
     l.push(format!("Com historial: {}, {} deles com a carreira toda", quantos(&|j| j.historico.is_some()), quantos(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some()))));
+    l.push(format!("Com prémios e cláusulas do contrato: {}", quantos(&|j| !j.condicoes.is_empty())));
+    let por_ler: usize = e.jogadores.iter().filter(|j| j.do_plantel).map(|j| j.clausulas_por_ler).sum();
+    if por_ler > 0 {
+        l.push(format!("Cláusulas que ainda não sei ler, e ficam de fora: {por_ler}"));
+    }
     l.push(format!("Transferências: {}", e.transferencias.len()));
-    l.push(format!("Finanças: {}", if e.financas.is_some() { "lidas" } else { "não encontradas" }));
+    l.push(format!("Finanças: {}", match &e.financas {
+        Some(f) => format!("lidas, com {} meses para trás", f.meses.len()),
+        None => "não encontradas".into(),
+    }));
     if let Some(c) = c {
         l.push(format!("Do teu FM HUB: {} confirmados, {} por confirmar, {} em conflito, {} não encontrados", c.confirmados.len(), c.por_confirmar.len(), c.conflitos.len(), e.em_falta.len()));
         for (k, v) in &c.mesma_data {

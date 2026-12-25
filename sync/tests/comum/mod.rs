@@ -89,7 +89,26 @@ struct Contrato {
     situacao: [u8; 4],
 }
 
+/// Prémios e cláusulas, logo antes do contrato: lealdade, um bónus por presença e um aumento anual.
+fn condicoes(v: &mut Vec<u8>) {
+    v.extend([5, 0, 1]);
+    [40_000, 9, 9].iter().for_each(|&x| u32s(v, x));
+    data(v, 1, 2029);
+    v.extend([0xff; 8]);
+    v.extend([0, 0, 0, 2]);
+    u32s(v, 100);
+    v.extend([255, 255, 32, 0]);
+    u32s(v, u32::MAX);
+    v.extend([10, 0, 3, 0]);
+    v.extend([0, 0, 0]);
+    v.extend([0, 0, 0, 3, 4, 0, 0, 0]);
+    v.extend([0; 12]);
+}
+
 fn contrato(v: &mut Vec<u8>, c: Contrato) {
+    if c.clausulas > 0 {
+        condicoes(v);
+    }
     v.extend([0xff; 4]);
     u32s(v, if c.clausulas > 0 { 0x6fb4 } else { u32::MAX });
     data(v, 181, c.fim);
