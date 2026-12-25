@@ -1311,6 +1311,26 @@ teste('simulador: planos lado a lado também mostram quantos ficam, a idade méd
   assert.deepEqual(await l('Equipa A'),['2','0','3']);assert.deepEqual(await l('Idade média'),['28,0','-','22,0']);const v=await l('sem ninguém');assert.equal(+v[1],+v[0]+1);assert.equal(v[2],v[0]);assert.match(await s.innerText(),/Quem entra sem idade/);
 });
 
+/* ---------- 0.154: listas preferenciais do FM ---------- */
+teste('alvos: as listas do FM filtram-se, passam a alvo, seguem o save e saem quando saem do jogo',async p=>{
+  await gravar(p,[est('1',{Jogador:'Meu','Posição':'PL (C)'})]);
+  const o=(i,nome,x={})=>({id:'o|'+i,tipo:'observado',idJogador:i,nome,nascimento:'2015-03-01',nac:'POR',posicao:'M/MO (C)',clube:'Rival',expira:'2037-06-30',valor:'10M €',listas:[['Jovens','2034-01-01']],data:'2035-02-12',quando:5,...x});
+  const por=l=>p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},l);
+  await por([o('7','Craque'),o('8','Veterano',{nascimento:'2005-03-01',posicao:'PL (C)',valor:null,expira:null,listas:[['','2034-01-01']]}),o('1','Meu',{valor:'50M €'}),o('9','Saiu',{quando:4})]);
+  await p.evaluate(()=>{location.hash='#procurar'});const v=p.locator('#vProcurar'),t=()=>v.innerText();await v.getByRole('button',{name:'Alvos'}).click();
+  assert.match(await t(),/Das tuas listas do FM \(3\)[^]*Craque\s*M\/MO \(C\) · 19 anos · Rival · Portugal\s*Valor 10 M€ · contrato até 30 jun\. 2037[^]*Veterano[^]*Meu[^]*Já está no plantel/);assert.doesNotMatch(await t(),/Saiu|undefined|null|NaN|false/);
+  await v.getByLabel('Idade até').fill('20');assert.match(await t(),/FM \(2\)/);await v.getByLabel('Idade até').fill('');
+  await v.getByRole('combobox',{name:'Lista'}).selectOption('Lista sem nome');assert.match(await t(),/FM \(1\)[^]*Veterano/);await v.getByRole('combobox',{name:'Lista'}).selectOption('');
+  await v.getByLabel('Posição').selectOption('MO-C');assert.match(await t(),/FM \(2\)/);await v.getByRole('button',{name:'Acompanhar Craque'}).click();
+  await p.waitForFunction(()=>alvos.length===1);assert.deepEqual(await p.evaluate(()=>[alvos[0].pos,alvos[0].valor,alvos[0].idJogador,alvos[0].idade]),['MO-C',1e7,'7',19]);assert.match(await t(),/A acompanhar \(1\)[^]*Craque\s*MO \(C\) · 19 anos · Rival · Jovens[^]*No save de 12 fev\. 2035: Valor 10 M€/);
+  await v.getByLabel('Estado de Craque').selectOption('prioritario');await p.waitForFunction(()=>alvos[0].estado==='prioritario');
+  // um save mais novo: mudou de clube, e o outro saiu da lista
+  await por([o('7','Craque',{clube:'Novo Clube',valor:'20M €',data:'2035-03-12',quando:9})]);await v.getByLabel('Posição').selectOption('');
+  assert.match(await t(),/Prioritário \(1\)[^]*Novo Clube[^]*No save de 12 mar\. 2035: Valor 20 M€/);assert.doesNotMatch(await t(),/Veterano|Das tuas listas/);assert.equal(await p.evaluate(()=>alvos[0].valor),1e7);
+  await por([o('8','Veterano',{quando:10})]);assert.match(await t(),/Já não está nas tuas listas do FM/);
+  assert.deepEqual(await p.evaluate(x=>[{},{listas:[['a']]},{idJogador:''}].map(y=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{...x,...y}]}));return'passou'}catch{return'recusada'}}),o('7','C')),['passou','recusada','recusada']);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

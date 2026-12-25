@@ -260,6 +260,15 @@ fn antigos(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
     })
 }
 
+/// As listas preferenciais. Todos levam a hora do save: na app contam só os do save mais recente.
+fn observados(e: &Extraccao, euros: bool) -> impl Iterator<Item = Value> + '_ {
+    e.observados.iter().flatten().map(move |o| {
+        let listas: Vec<Value> = o.listas.iter().map(|(nome, entrou)| json!([nome, entrou])).collect();
+        json!({"id": format!("o|{}", o.idu), "tipo": "observado", "idJogador": o.idu, "nome": o.nome, "nascimento": o.nascimento, "nac": o.nacionalidade, "posicao": o.posicao,
+            "clube": o.clube, "expira": o.fim_contrato, "valor": o.valor.as_ref().filter(|_| euros), "listas": listas, "data": e.origem.data_jogo, "quando": e.origem.gravado_em})
+    })
+}
+
 /// Classificações e troféus do clube, com `quando` 1 e um ID que não muda de save para save: o que se emendar ou
 /// apagar na app fica como lá está.
 fn palmares(e: &Extraccao) -> Vec<Value> {
@@ -420,6 +429,7 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     // os valores são em euros: numa app noutra moeda não se misturam
     let mut historia = if salario { historia(e, com_copia.map(|x| x.1)) } else { vec![] };
     historia.extend(antigos(e));
+    historia.extend(observados(e, salario));
     historia.extend(palmares(e));
     historia.extend(tacticas(e));
     let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario, e.lesoes_lidas)).collect();
@@ -447,6 +457,10 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
         l.push(format!("Da equipa B, que ficam de fora: {b}"));
     }
     l.push(format!("Já jogaram no clube e saíram: {}", e.antigos.len()));
+    if let Some(o) = &e.observados {
+        let n = e.diagnostico.observados_por_identificar;
+        l.push(format!("Nas listas preferenciais: {}{}", o.len(), if n > 0 { format!(", mais {n} que não consegui identificar") } else { String::new() }));
+    }
     let quantos = |f: &dyn Fn(&&Jogador) -> bool| e.jogadores.iter().filter(|j| j.do_plantel).filter(f).count();
     l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));
     l.push(format!("Com historial: {}, {} deles com a carreira toda", quantos(&|j| j.historico.is_some()), quantos(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some()))));

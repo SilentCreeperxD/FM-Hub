@@ -8,6 +8,7 @@ use crate::contratos::{Contrato, Linha};
 use crate::financas::{self, Financas};
 use crate::identidade::{self, Identidade, Motivo};
 use crate::leitura::Save;
+use crate::observacao;
 use crate::palmares::{self, Palmares};
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
@@ -170,6 +171,22 @@ pub struct Antigo {
     pub premios: Vec<Premio>,
 }
 
+/// Quem está nas listas preferenciais do treinador. Só o que é público: nem atributos, nem salário.
+#[derive(Debug, Serialize)]
+pub struct Observado {
+    pub idu: String,
+    pub nome: String,
+    pub nascimento: Option<String>,
+    pub idade: Option<u32>,
+    pub nacionalidade: Option<&'static str>,
+    pub posicao: String,
+    pub clube: Option<String>,
+    pub fim_contrato: Option<String>,
+    pub valor: Option<String>,
+    /// Nome da lista e dia em que lá entrou.
+    pub listas: Vec<(String, String)>,
+}
+
 /// Uma entrada ou saída, escrita como no histórico de transferências do jogo.
 #[derive(Debug, Clone, Serialize)]
 pub struct Transferencia {
@@ -255,6 +272,8 @@ pub struct Diagnostico {
     pub do_clube_sem_identidade: usize,
     /// Transferências do clube de quem não consegui saber o nome ou o outro clube.
     pub transferencias_incompletas: usize,
+    /// Estão numa lista preferencial, mas não consegui saber quem são.
+    pub observados_por_identificar: usize,
 }
 
 /// Material para decifrar o que falta sem precisar outra vez do save inteiro. Só com `investigar`.
@@ -292,6 +311,8 @@ pub struct Extraccao {
     pub jogadores: Vec<Jogador>,
     /// Do que tem mais jogos para o que tem menos.
     pub antigos: Vec<Antigo>,
+    /// Pela ordem das listas do save. `None` se não as consegui procurar.
+    pub observados: Option<Vec<Observado>>,
     /// Classificações e troféus do clube. `None` se não os consegui provar.
     pub palmares: Option<Palmares>,
     /// As da equipa principal.
@@ -341,6 +362,18 @@ const PRECO_PEDIDO: usize = 149;
 fn preco_pedido(d: &[u8], registo: usize) -> Option<u32> {
     let o = registo + PRECO_PEDIDO;
     (d.get(o + 4..o + 6)? == [7, 6]).then(|| u32_at(d, o))?
+}
+
+/// 300 milhões de libras, às vezes menos uns trocos, é o limite do jogo, para quem o clube não quer vender: não é um valor.
+const LIMITE_DO_VALOR: u32 = 299_000_000;
+
+fn valor_em_libras(p: &Player, x: &Contexto) -> Option<u32> {
+    [preco_pedido(x.db, p.db_offset), u32_at(x.db, p.db_offset + VALOR)].into_iter().flatten().find(|v| (1..1_000_000_000).contains(v))
+}
+
+/// Como o jogo o mostra, com o preço pedido à frente do estimado.
+fn valor(p: &Player, x: &Contexto) -> Option<String> {
+    Some(contratos::valor_estimado(valor_em_libras(p, x)?, x.euros_por_libra?))
 }
 
 /// Posição do leitor → posição da app.
@@ -490,6 +523,39 @@ fn antigo(p: &Player, idu: u32, x: &Contexto) -> Option<Antigo> {
     })
 }
 
+/// `quem` dá o jogador de cada número de pessoa.
+fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Contexto, dg: &mut Diagnostico) -> Vec<Observado> {
+    let mut l: Vec<Observado> = vec![];
+    let mut onde: HashMap<u32, usize> = HashMap::new();
+    for lista in observacao::listas(d, dono) {
+        for (pessoa, entrou) in lista.pessoas {
+            if let Some(&i) = onde.get(&pessoa) {
+                l[i].listas.push((lista.nome.clone(), entrou));
+                continue;
+            }
+            let Some((p, idu, nome)) = quem.get(&pessoa).and_then(|&(p, u)| Some((p, u, nome_no_jogo(p, u, x)?))) else {
+                dg.observados_por_identificar += 1;
+                continue;
+            };
+            let contratos = contratos::em_vigor(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.hoje);
+            onde.insert(pessoa, l.len());
+            l.push(Observado {
+                idu: idu.to_string(),
+                nome,
+                nascimento: p.date_of_birth.clone(),
+                idade: p.date_of_birth.as_ref().and_then(|n| pessoa::idade(n, x.hoje)),
+                nacionalidade: p.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?)),
+                posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
+                clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
+                fim_contrato: clube_uid(p).and_then(|c| contratos::do_clube(&contratos, c, x.clubes)).map(|c| c.fim.clone()),
+                valor: valor_em_libras(p, x).filter(|v| *v < LIMITE_DO_VALOR).and_then(|_| valor(p, x)),
+                listas: vec![(lista.nome.clone(), entrou)],
+            });
+        }
+    }
+    l
+}
+
 /// Entradas e saídas do clube, da mais antiga para a mais recente.
 fn transferencias(s: &Save, todos: &[Player], ids: &[Identidade], x: &Contexto, dg: &mut Diagnostico) -> Vec<Transferencia> {
     let (Some(clubes), Some(clube), Some(taxa), Ok(d)) = (x.clubes, x.clube, x.euros_por_libra, s.interno("transfer_man.dat")) else { return vec![] };
@@ -570,7 +636,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto)),
         condicoes,
         clausulas_por_ler,
-        valor: [preco_pedido(x.db, p.db_offset), u32_at(x.db, p.db_offset + VALOR)].into_iter().flatten().find(|v| (1..1_000_000_000).contains(v)).zip(x.euros_por_libra).map(|(v, t)| contratos::valor_estimado(v, t)),
+        valor: valor(p, x),
         posicoes: NO_CAMPO.iter().filter_map(|&(k, c)| Some((c, a_vontade(p.positions.get(k)?)?))).collect(),
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
@@ -729,6 +795,10 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let jogos = |a: &Antigo| a.oficiais.iter().map(|e| e.numeros.jogos).sum::<u32>();
     antigos.sort_by(|a, b| jogos(b).cmp(&jogos(a)).then_with(|| a.idu.cmp(&b.idu)));
     let ha: BTreeSet<&str> = jogadores.iter().map(|j| j.idu.as_str()).collect();
+    let observados = treinador.zip(s.interno("scout_man.dat").ok()).map(|(t, d)| {
+        let quem = todos.iter().zip(&ids).filter_map(|(p, i)| Some((numero(&db, p)?, (p, i.ok()?)))).collect();
+        observados(&d, t.numero, &quem, &contexto, &mut dg)
+    });
     let transferencias = transferencias(s, &todos, &ids, &contexto, &mut dg);
     let financas = clubes
         .as_ref()
@@ -767,6 +837,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         em_falta,
         jogadores,
         antigos,
+        observados,
         palmares,
         tacticas,
         lesoes_lidas,

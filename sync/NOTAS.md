@@ -143,6 +143,7 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - **Tácticas** (`src/tacticas.rs`). 13 papéis provados, um bit cada, tarefas nos bits 21, 22, 23 e 34, mentalidades 4 (Equilibrada) e 5 (Positiva). Os outros papéis saem em branco. Os jogadores são os escolhidos nesse momento.
 - **Posições.** De 1 a 20 no registo; o jogo pinta 18 a 20, 15 a 17, 12 a 14, 9 a 11 e 2 a 8. Contra prints: os dois níveis de cima todos iguais (52), nos baixos 6 diferenças de um nível, em prints lidos a olho.
 - **Valor estimado.** `u32` em libras a 92 bytes do princípio do registo. Dentro do intervalo do jogo em 65 de 71; os outros 6 têm preço pedido fixo.
+- **Listas preferenciais** (0.12.0, `src/observacao.rs`). `scout_man.dat`: `04 · u32 pessoa do dono · u32 1 · u8 tipo`, tipo 0 para as listas, nome a 33 bytes, filtros de tamanho variável, contagem e linhas de 22 bytes (`02 · u32 pessoa · data em que entrou · u32 · data até quando fica, ou 1900 · u32 · u8`). Num save real, as 3 listas inteiras e 136 de 137 pessoas identificadas; entre elas, jogadores que o treinador contratou depois de os pôr na lista. Os focos de recrutamento são do tipo 3 e os nomes deles estão mais à frente, por ligar. `shortlist_man.dat` é outra coisa: tabelas de todos os clubes. Só saem dados públicos: nem atributos, nem salário.
 - **Preço pedido** (0.11.1). `u32` em libras a 149 bytes, `0xFFFFFFFF` se não há, sempre seguido de `07 06`. Igual ao ecrã nos 6 casos, ao euro, e vazio nos outros 64; um registo mais curto (tudo recuado 2 bytes) fica sem ele. Sai no lugar do valor, como no jogo. Numa carreira acabada de começar o campo parece estar a 137, por provar.
 - **Características** (`pessoa::caracteristicas`). Máscara de 64 bits, 8 bytes antes dos nomes. Igual a 20 prints. 17 nomes provados; por identificar, no plantel: bits 5, 6, 10, 11, 13, 22, 23, 29, 31, 34, 35, 36, 38, 46, 48, 49, 55 e 57. Sai quantas ficam por nomear.
 - **Prémios** (`src/premios.rs`). 15 prémios reconhecidos pelos vencedores reais. Nos das ligas o ano é aquele em que a época acaba.
@@ -166,6 +167,7 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Estatísticas da época (13 colunas, e por tipo de prova) | vão |
 | Todos os jogos oficiais por época (liga, taças e continentais) | vão no print, em `oficiais`; os cartões da app usam-nos desde a 0.129 |
 | Historial desde o início da carreira | vai, no sítio dos prints e com `quando` 1: um print da mesma data fica como está |
+| Listas preferenciais | vão em `historia`, tipo `observado`, com a hora do save: na app contam só os do save mais recente. Só a app 0.154 os aceita |
 | Antigos jogadores do clube | vão em `historia`, tipo `antigo`, com a hora do save (vale o mais recente). Nunca nos `registos`, que são o plantel. Só a app 0.142 os aceita: uma anterior recusa o ficheiro |
 | Classificações e troféus do clube | vão em `historia`, tipos `epoca` (com `tabela`) e `trofeu`, com `quando` 1: o que se emendar ou apagar na app fica assim. A app mostra a tabela desde a 0.143 e esconde o que já lá estiver registado à mão |
 | Historial anterior | por decifrar |
