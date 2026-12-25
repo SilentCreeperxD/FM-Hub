@@ -994,6 +994,21 @@ teste('receber do PC: vai lá, volta com os dados e só grava depois de confirma
   await p.getByRole('button',{name:'Esquecer este PC'}).click();assert.equal((await estado(p))[1],null);
 });
 
+/* ---------- 0.132: cartões novos ---------- */
+teste('cartões: o fundo liso do retrato sai, os outros ficam inteiros, a foto guardada não muda e a barra mede até à moldura seguinte',async p=>{
+  const v=await p.evaluate(async()=>{
+    const foto=(fundo,f=()=>{})=>{const t=document.createElement('canvas');t.width=t.height=200;const c=t.getContext('2d');c.fillStyle=fundo;c.fillRect(0,0,200,200);f(c);c.fillStyle='#c08060';c.fillRect(60,40,80,160);return t.toDataURL('image/png')};
+    const alfa=async(d,x,y)=>{const i=await carregar(d),t=document.createElement('canvas');t.width=t.height=200;const c=t.getContext('2d');c.drawImage(i,0,0);return c.getImageData(x,y,1,1).data[3]};
+    const fm=foto('#1b2838'),preta=foto('#09090b'),rua=foto('#1b2838',c=>{c.fillStyle='#aa3322';c.fillRect(0,0,100,200)}),lixo='data:image/png;base64,AAAA';
+    const r=await recortar(fm),c=[await alfa(r,5,5),await alfa(r,195,190),await alfa(r,100,100),await recortar(preta)===preta,await recortar(rua)===rua,await recortar(lixo)===lixo];
+    const j={id:'1',campos:{Jogador:'Ana Teste'}};fotos.set('1',{id:'1',dados:fm});
+    const cartao=(jogos,i)=>{const k=cartaoColecao(j,{nivel:molduras[i],seguinte:molduras[i-1],jogos,golos:[],bolas:[]});return[k.querySelector('.meta-c')?.textContent,k.querySelector('.meta-c i i')?.style.width,k.querySelector('.figura').className]};
+    return{c,b:[cartao(50,4),cartao(249,3),cartao(700,0),cartao(null,4)],igual:fotos.get('1').dados===fm};
+  });
+  assert.deepEqual(v.c,[0,0,255,true,true,true]);assert.equal(v.igual,true);
+  assert.deepEqual(v.b,[['100','50%','figura solta'],['250','99%','figura solta'],['','100%','figura solta'],[undefined,undefined,'figura solta']]);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
