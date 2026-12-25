@@ -642,7 +642,7 @@ teste('segurança: só corre o script da página e nada sai para fora',async p=>
 teste('segurança: nenhum ecrã é travado pela política',async p=>{
   await gravar(p,[['1','2035-02-12',{...atributos('10'),'Posição':'D (C)',Clube:'Um'}],['2','2035-02-12',{...atributos('12'),'Posição':'PL (C)',Clube:'Um'}]]);
   const l=await p.evaluate(async()=>{const l=[];document.addEventListener('securitypolicyviolation',e=>l.push(e.effectiveDirective+' '+e.blockedURI));
-    for(const h of['#inicio','#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#procurar','#alertas','#j/1','#dados']){location.hash=h;await new Promise(r=>setTimeout(r,60))}return l});
+    for(const h of['#inicio','#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#formacao','#procurar','#alertas','#j/1','#dados']){location.hash=h;await new Promise(r=>setTimeout(r,60))}return l});
   assert.deepEqual(l,[]);
 });
 teste('limites: ficheiro vazio, grande demais ou com tabela enorme é recusado e nada se grava',async p=>{
@@ -1341,6 +1341,15 @@ teste('Análise: campeonato, golos, idades e nota da época anterior',async p=>{
   assert.match(t,/três melhores marcadores fizeram 90% dos 10 golos/);assert.match(t,/até 21 anos fizeram 25% dos minutos/);assert.match(t,/1 subiu e 1 desceu em relação a 2033\/34/);
   const tudo=await p.innerText('#vEst');assert.match(tudo,/\+0,50/);assert.match(tudo,/−0,30/);
   await p.locator('.conclusao').last().click();
+});
+teste('Formação: grupos, quem joga pouco, decisão guardada e jovens lançados',async p=>{
+  const x=(id,nome,idade,min,c)=>est(id,{Jogador:nome,Idade:String(idade),Mins:min,'Data Nasc.':`1/1/${2035-idade} (${idade} anos)`,...c}),of=(id,...anos)=>print(id,{oficiais:anos.map(([ano,jogos])=>({ano,equipa:'Meu',jogos,golos:0,assist:0}))});
+  await p.evaluate(async([l,pr])=>{await gravar(l.map(([id,data,campos])=>({id,data,campos:{IDU:id,...campos}})),[],[],[],pr);await mostrar()},[[x('1','Velho',30,'2.500'),x('2','Novo Um',19,'100'),x('3','Novo Dois',20,'1.800',{Clube:'Outro'}),x('4','Novo Tres',18,'-'),x('5','Resto',28,'2.000')],[of('1',['2030/31',30]),of('2',['2034/35',3],['2033/34',4]),of('4',['2030/31',2])]]);
+  await p.evaluate(()=>{location.hash='#formacao'});const v=p.locator('#vFormacao');await v.locator('section').first().waitFor();
+  let t=await v.innerText();assert.match(t,/Jovens \(3\)/);assert.match(t,/estão por decidir \(2\)/);assert.match(t,/Emprestados \(1\)/);assert.match(t,/Lançados por ti \(1\)/);assert.match(t,/17 anos no início de 2033\/34/);assert.match(t,/7 jogos/);assert.doesNotMatch(t,/Velho|Resto/);
+  await v.getByLabel('O que fazer com Novo Um').selectOption('emprestar');await p.waitForFunction(()=>/estão por decidir \(1\)/.test(document.getElementById('vFormacao').innerText));
+  assert.equal(await p.evaluate(()=>notas.get('2').plano.estado),'emprestar');
+  await v.getByRole('button',{name:'Até 18'}).click();assert.match(await v.innerText(),/Jovens \(1\)/);
 });
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
