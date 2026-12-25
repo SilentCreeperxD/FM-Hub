@@ -663,7 +663,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         historico: passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)),
         provisorio: Provisorio {
             entrada_clube: p.joined_club.clone(),
-            inicio_contrato: nosso.map(|c| c.inicio.clone()),
+            inicio_contrato: nosso.map(|c| c.renovado.clone()),
             salario_gbp: nosso.map(|c| c.libras_por_semana),
             clube_do_emprestimo: emprestimo.and_then(|c| x.nome_da_equipa(c.equipa)),
             fim_emprestimo: emprestimo.map(|c| c.fim.clone()),
@@ -675,8 +675,8 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
 
 fn condicoes(c: &Contrato, x: &Contexto) -> Option<(Vec<Linha>, usize)> {
     let d = |t: &str| pessoa::dias(t);
-    // o prémio de lealdade paga-se todas as semanas, por igual, até ao fim do contrato
-    let por_pagar = (d(&c.fim)? - d(x.hoje)?) as f64 / (d(&c.fim)? - d(&c.inicio)?).max(1) as f64;
+    // o prémio de lealdade paga-se todas as semanas, por igual, desde a última renovação até ao fim do contrato
+    let por_pagar = (d(&c.fim)? - d(x.hoje)?) as f64 / (d(&c.fim)? - d(&c.renovado)?).max(1) as f64;
     Some(contratos::escrever(&contratos::condicoes(x.db, c)?, por_pagar, x.euros_por_libra?))
 }
 

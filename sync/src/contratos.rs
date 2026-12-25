@@ -8,6 +8,7 @@
 //! k-8      u32 libras por semana antes de subir ou descer de divisão, ou FF FF FF FF · 4 bytes
 //! k        data do fim · data do início · u8 estatuto acordado · 5 bytes · u32 n
 //! k+18     n acontecimentos de 29 bytes, cada um a começar por 07
+//! +1       data da última renovação, que é o início mostrado no ecrã; sem renovação, a mesma do início
 //! +20      w: data · tipo · u32 · u32 equipa · u32 0 · u32 libras por semana · 01 xx 00 · 4 bytes de situação
 //! ```
 
@@ -32,7 +33,10 @@ pub enum Situacao {
 #[derive(Debug, Clone)]
 pub struct Contrato {
     pub equipa: u32,
+    /// O do primeiro contrato. É por ele que se juntam os do clube e da equipa B.
     pub inicio: String,
+    /// O que o jogo mostra como início: a última renovação ou, sem ela, o primeiro contrato.
+    pub renovado: String,
     pub fim: String,
     pub libras_por_semana: u32,
     pub situacao: Situacao,
@@ -79,12 +83,14 @@ fn contrato_em(d: &[u8], k: usize) -> Option<Contrato> {
     if n > MAIS_ACONTECIMENTOS || (0..n).any(|i| d.get(k + 18 + i * ACONTECIMENTO) != Some(&7)) {
         return None;
     }
-    let w = k + 18 + n * ACONTECIMENTO + 20;
+    let depois = k + 18 + n * ACONTECIMENTO;
+    let w = depois + 20;
     let r = d.get(w..w + 28)?;
     if FmDate::read(d, w).is_none() || u32_em(d, w + 13)? != 0 || r[21] != 1 || r[23] != 0 {
         return None;
     }
-    Some(Contrato { equipa: u32_em(d, w + 9)?, inicio, fim, libras_por_semana: u32_em(d, w + 17)?, situacao: situacao(&r[24..]), estatuto: d[k + 8], onde: k })
+    let renovado = data(d, depois + 1).unwrap_or_else(|| inicio.clone());
+    Some(Contrato { equipa: u32_em(d, w + 9)?, inicio, renovado, fim, libras_por_semana: u32_em(d, w + 17)?, situacao: situacao(&r[24..]), estatuto: d[k + 8], onde: k })
 }
 
 /// Todos os contratos entre `de` e `ate`, também os que já acabaram e os que ainda não começaram.
@@ -444,7 +450,7 @@ mod testes {
         let onde = v.len() + 28;
         v.extend([0, 0, 0, 3, 4, 0, 0, 0]);
         v.resize(onde + 20, 0);
-        let c = Contrato { equipa: 1, inicio: String::new(), fim: String::new(), libras_por_semana: 1, situacao: Situacao::DoClube, estatuto: 1, onde };
+        let c = Contrato { equipa: 1, inicio: String::new(), renovado: String::new(), fim: String::new(), libras_por_semana: 1, situacao: Situacao::DoClube, estatuto: 1, onde };
         (v, c)
     }
 
@@ -467,7 +473,7 @@ mod testes {
     }
 
     fn um(equipa: u32, fim: &str, libras_por_semana: u32, situacao: Situacao) -> Contrato {
-        Contrato { equipa, inicio: "2030-01-01".into(), fim: fim.into(), libras_por_semana, situacao, estatuto: 1, onde: 0 }
+        Contrato { equipa, inicio: "2030-01-01".into(), renovado: "2030-01-01".into(), fim: fim.into(), libras_por_semana, situacao, estatuto: 1, onde: 0 }
     }
 
     #[test]
@@ -514,6 +520,11 @@ mod testes {
         d.extend([1, 0, 0, 255, 255, 255, 255]);
         let c = todos(&d, 0, d.len());
         assert_eq!(c.iter().map(|c| (c.fim.as_str(), c.libras_por_semana, c.situacao)).collect::<Vec<_>>(), [("2033-06-30", 100, Situacao::DoClube)]);
+        assert_eq!((c[0].inicio.as_str(), c[0].renovado.as_str()), ("2029-07-02", "2029-07-02"));
+        // renovado depois: o início do ecrã muda, o do primeiro contrato fica
+        d[60 + 19..60 + 23].copy_from_slice(&[1, 0, 0xef, 7]);
+        let c = todos(&d, 0, d.len());
+        assert_eq!((c[0].inicio.as_str(), c[0].renovado.as_str()), ("2029-07-02", "2031-01-01"));
         // o da equipa B não a tem: vem logo depois do fecho do principal
         d[60 - 25] = 0;
         d[60 - 17..60 - 12].copy_from_slice(&[1, 0, 0, 255, 3]);
