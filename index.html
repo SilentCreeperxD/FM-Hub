@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9fgBPam82xfSGc5mnC8MARy29KB2F5RNUhvy2LKvEIs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Skaq7uXvVcYJL7yXOGWF6zSM89S7lhNdPH0kaXfhU1Q='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -366,6 +366,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .cabeca.moldura-cartao{--m:#5b7089;--liga:linear-gradient(var(--m),var(--m));--fundo-m:linear-gradient(135deg,color-mix(in srgb,var(--m) 16%,var(--claro)),var(--painel) 75%);isolation:isolate;border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--painel),inset 0 0 0 4px color-mix(in srgb,var(--m) 50%,transparent),0 2px 14px color-mix(in srgb,var(--m) 18%,transparent);background:radial-gradient(circle at calc(100% - 6px) 6px,transparent 73px,color-mix(in srgb,var(--m) 28%,transparent) 74px 75px,transparent 76px 111px,color-mix(in srgb,var(--m) 14%,transparent) 112px 113px,transparent 114px) padding-box,var(--fundo-m) padding-box,var(--liga) border-box}
 .cabeca.moldura-cartao.lenda{--m:var(--lenda);--liga:var(--liga-lenda)}.cabeca.moldura-cartao.ouro{--m:#d9b362;--liga:var(--liga-ouro)}.cabeca.moldura-cartao.prata{--m:#c6ced9;--liga:var(--liga-prata)}.cabeca.moldura-cartao.bronze{--m:#d08a5a;--liga:var(--liga-bronze)}
 .moldura-cartao :is(.grande,.identidade>label .retrato){border-color:var(--m)}
+.moldura-cartao #kpiTrofeus>*{color:var(--m)}
 /* Com foto, o jogador fica de busto à direita, pousado na linha das estrelas */
 .com-busto{min-height:148px;padding-right:142px;margin-top:-4px}.com-busto .figura{inset:10px 8px auto auto;width:148px;height:148px}.com-busto .figura.solta{inset:10px 8px auto auto;height:148px}.com-busto .figura.solta img{-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
 .com-busto .figura:not(.solta) img{inset:8px;width:132px;height:132px;border-radius:50%;border:2px solid var(--m,#35c2a87a);box-sizing:border-box}.com-busto h2{font-size:27px;font-weight:800}
@@ -2408,7 +2409,7 @@ function clube(){
   const lt=[...trofeus.values()].sort((a,b)=>b.epocas.length-a.epocas.length||a.nome.localeCompare(b.nome,'pt')),nt=lt.reduce((a,t)=>a+t.epocas.length,0);
   const div=divisaoActual(),pos=ultimaClassificacao(div),[troca,erro]=trocaEmblema(),np=plantelAtual().length;
   const nivel=moldurasClube.find(x=>nt>=x[1]);
-  const kpis=[nt&&kpi(nt===1?'Troféu':'Troféus',String(nt)),pos&&kpi(`${pos.nome} ${pos.epoca}`,pos.lugar+'.º lugar')].filter(Boolean);
+  const kpis=[nt&&Object.assign(kpi(nt===1?'Troféu':'Troféus',String(nt)),{id:'kpiTrofeus'}),pos&&kpi(`${pos.nome} ${pos.epoca}`,pos.lugar+'.º lugar')].filter(Boolean);
   const cab=el('section',{className:'cabeca'+(nivel?' moldura-cartao '+nivel[0]:'')},el('div',{className:'identidade'},troca,el('div',{},el('h2',{textContent:clubeBase||'O teu clube'}),
     el('small',{className:'origem',textContent:[div,ultimaData&&'Época '+epocaDe(ultimaData)].filter(Boolean).join(' · ')}),np>0&&el('small',{className:'origem',textContent:`${np===1?'1 jogador':np+' jogadores'} no plantel`}),erro)),kpis.length&&el('div',{className:'kpis'},...kpis));
 

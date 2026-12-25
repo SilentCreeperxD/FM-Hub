@@ -412,6 +412,7 @@ teste('clube: a moldura muda aos 10, 25, 50 e 100 troféus, e volta atrás se de
   const com=async(de,ate,extra={})=>{await p.evaluate(async([de,ate,extra])=>{const l=[];for(let i=de;i<=ate;i++)l.push({id:'tr'+i,tipo:'trofeu',nome:i%2?'Liga':'Taça',epoca:String(2000+i),notas:'',quando:Date.now(),...extra});await window.gravar([],[],[],l);await mostrar();location.hash='#clube'},[de,ate,extra]);await p.waitForSelector('#vClube .cabeca');return(await p.locator('#vClube .cabeca').getAttribute('class')).replace(/^cabeca ?(moldura-cartao )?/,'')};
   assert.equal(await com(1,9),'');
   for(const[de,ate,classe]of[[10,10,'bronze'],[11,24,'bronze'],[25,25,'prata'],[26,49,'prata'],[50,50,'ouro'],[51,99,'ouro'],[100,100,'lenda']])assert.equal(await com(de,ate),classe,ate+' troféus');
+  assert.deepEqual(await p.locator('#kpiTrofeus>*').evaluateAll(l=>l.map(x=>getComputedStyle(x).color)),Array(2).fill('rgb(180, 131, 242)'));
   assert.match(await p.textContent('#vClube .kpis'),/Troféus100/);assert.equal(await com(100,100,{apagado:true}),'ouro');
 });
 teste('clube: melhores de sempre só com o que está nos prints, clube e carreira separados',async p=>{
