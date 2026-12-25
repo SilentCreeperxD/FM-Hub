@@ -128,6 +128,12 @@ fn campos_validados(j: &Jogador) -> Map<String, Value> {
     if let Some(v) = j.peso_kg {
         c.insert("Peso".into(), json!(format!("{v} kg")));
     }
+    if !j.posicao.is_empty() {
+        c.insert("Posição".into(), json!(j.posicao));
+    }
+    if let Some(v) = &j.clube {
+        c.insert("Clube".into(), json!(v));
+    }
     c
 }
 
@@ -156,9 +162,6 @@ pub fn comparar(e: &Extraccao, copia: &Copia) -> Comparacao {
             }
             if let (Some(x), Some(v)) = (valor(c, "Expira"), &j.provisorio.fim_contrato) {
                 r.mesma_data.entry("Expira".into()).or_default().juntar(&j.idu, x, &texto_data(v));
-            }
-            if let (Some(x), Some(v)) = (valor(c, "Clube"), &j.provisorio.clube) {
-                r.mesma_data.entry("Clube".into()).or_default().juntar(&j.idu, x, v);
             }
             if let (Some(x), Some(v)) = (valor(c, "Salário").and_then(salario), j.provisorio.salario_gbp.filter(|v| *v > 0)) {
                 r.euros_por_libra.push((j.idu.clone(), (x / v as f64 * 1e4).round() / 1e4));

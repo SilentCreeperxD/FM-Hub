@@ -160,7 +160,7 @@ fn automatico() -> Resultado<()> {
     let Some(save) = leitura::mais_recente(std::slice::from_ref(&pasta)).or_else(|| leitura::mais_recente(&leitura::pastas_de_saves())) else {
         return erro("Não encontrei saves do Football Manager. Copia o save (.fm) para esta pasta e abre outra vez o programa.");
     };
-    extrair(&save, &Opcoes { copia: Some(copia), saida: Some(pasta.join("ENVIAR-resultado.json")), investigar: true, ..Default::default() })?;
-    println!("\nPronto. Envia o ficheiro ENVIAR-resultado.json na conversa.");
+    extrair(&save, &Opcoes { copia: Some(copia), app: Some(pasta.join("importar-no-FM-HUB.json")), ..Default::default() })?;
+    println!("\nPronto. No FM HUB, em Dados, carrega o ficheiro importar-no-FM-HUB.json como se fosse uma cópia.\nJunta-se ao que já tens: nada é apagado.");
     Ok(())
 }

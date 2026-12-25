@@ -4,9 +4,16 @@ Ler antes de continuar o trabalho. Repositório público: aqui não entram nomes
 
 ## Estado (25/12/2026)
 
-Feito: extractor autónomo, regra de identidade, comparação com uma cópia da app, ficheiro de importação, testes com saves inventados e programa para Windows (ensaiado em Wine).
+O extractor corre sobre um save real de FM24 (24.3.0, gravado com 24.4.2, 307 MB) em cerca de 3 segundos. Comparado com a exportação HTML e com prints do jogo, tudo da mesma data:
 
-**Por provar: ainda não correu sobre um save verdadeiro.** O próximo passo é esse, e decide o resto.
+| | iguais |
+|---|---|
+| Jogadores da app encontrados e confirmados pelo nascimento | 71 de 71 |
+| Atributos, contra prints de 10 jogadores, um deles guarda-redes | 362 de 362 |
+| Altura, peso, posição escrita e clube | 71 de 71 cada |
+| Fim do contrato, quando se consegue ler | 30 de 30 (faltam 41) |
+
+**É um só save.** Não prova que funcione noutros nem noutras versões.
 
 ## Leitores estudados
 
@@ -24,31 +31,34 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 
 ## Descobertas
 
-**Identidade.** Cada jogador são duas entidades seguidas na mesma numeração: o bloco com os atributos (número n) e o registo da pessoa (número n+1). Cada uma tem o seu uid e o jogo mostra o da pessoa. O fm-open-scout dá o do bloco.
-- Nos jogadores criados pelo jogo as duas nascem juntas: IDU = uid do bloco + 1. Foi a regra "IDU − 1" da prova de conceito, que servia para esses.
-- Nos da base de dados original não há relação. Exemplo público, com os dois primeiros jogadores do ponto 4.2 do `FORMAT.md`: lá têm 29179063 e 85138874; no FMScout, para o FM24, têm 29179241 e 85139014.
-- Regra adoptada: procurar, depois do bloco e antes do jogador seguinte, `u32 n+1, u32 IDU, u32 IDU`. Se faltar, houver dois possíveis ou sair repetido, o jogador fica sem ID e não se importa.
-- Bases de dados editadas podem ter os dois números diferentes. Nesse caso fica de fora, até haver um exemplo real.
+**Identidade.** As pessoas vêm seguidas e numeradas, e cada registo *fecha* com `u32 n, u32 IDU, u32 IDU`. O registo seguinte começa logo depois, muitas vezes pelos atributos.
+- Por isso, a identificação encostada aos atributos é a da **pessoa anterior**. É essa que o fm-open-scout devolve como uid, e o FORMAT.md dele também: os IDs que lá dá não são os que o FMScout mostra para os mesmos jogadores.
+- Era essa a origem da regra "IDU − 1" da prova de conceito: nos jogadores criados pelo jogo os IDs costumam ser seguidos. Quando a pessoa anterior tem outro número qualquer, a regra falha.
+- Regra adoptada: a identificação tem de trazer o número seguinte ao da pessoa anterior e de vir depois do nome. Se faltar, houver duas possíveis ou sair repetida, o jogador fica sem ID e não se importa. No save real ficam assim 381 em 173 589.
+- Caminho errado, para não repetir: supor que o registo da pessoa é um segundo bloco do mesmo jogador, e saltá-lo. Trocava jogadores.
+- Bases de dados editadas podem ter os dois números diferentes. Ficam de fora até haver um exemplo real.
 - Segunda prova, já na conversão: o nascimento no save tem de ser igual ao da app.
 
-**Atributos.** 54 bytes de 1 a 100; o jogo mostra o valor a dividir por 5, arredondado, entre 1 e 20. A ordem está em `src/extraccao.rs`. Na prova de conceito, os 36 atributos de 8 jogadores de campo batem certo com prints da mesma data (288 em 288). Falta conferir guarda-redes com prints da mesma data.
+**Posições.** O jogo escreve as que têm 15 ou mais. Nos prints, a cor 4 corresponde a 15 a 17 e a cor 5 a 18 a 20.
+
+**Contratos.** O leitor de origem só aceita o tipo de contrato 0 a 2, e no save real há de 0 a 7. Emprestados têm dois contratos e o que o jogo mostra é o do clube a que pertencem. Em todos os que faltam, a data certa está no registo: é um problema de leitura, não de dados.
+
+**Atributos.** 54 bytes de 1 a 100; o jogo mostra o valor a dividir por 5, arredondado, entre 1 e 20. A ordem está em `src/extraccao.rs`.
 
 **Compressão.** O byte 0x19 é 3 (zstd) ou 0 (sem compressão). A maioria dos saves do autor do FM-SaveLens-24 não tem compressão, por isso o leitor passou a aceitar os dois.
 
-**Dinheiro.** O save guarda libras. A app tem os euros que o jogo mostra, arredondados.
+**Dinheiro.** O save guarda libras. A app tem os euros que o jogo mostra, arredondados. Em 30 de 31 salários lidos dá cerca de 1,166 euros por libra; falta perceber a excepção.
 
 **Ficheiro bloqueado.** O leitor de origem mapeia o save em memória, o que no Windows pode impedir o jogo de gravar por cima. Aqui lê-se tudo de uma vez, fecha-se o ficheiro e confirma-se que não mudou. Nunca usar `FmContainer::open`.
-
-**Tempo.** Um save inventado com 80 mil jogadores e 243 MB demora cerca de 2 segundos em Linux.
 
 ## O que vai para a app
 
 | Campo | Estado |
 |---|---|
-| Atributos visíveis, altura, peso | vai |
+| Atributos visíveis, altura, peso, posição, clube | vai |
 | Nascimento | só serve para confirmar a identidade |
-| Clube, entrada no clube, fim de contrato, salário, empréstimo | lidos, por validar; não vão |
-| Posições, pés | só em modo de investigação |
+| Fim de contrato, salário, empréstimo, entrada no clube | lidos em parte; não vão |
+| Números das posições e dos pés | só em modo de investigação |
 | Valor, estatísticas, histórico, finanças, transferências | por decifrar |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |
 
@@ -56,9 +66,9 @@ O ficheiro de importação usa o formato das cópias da app e só leva jogadores
 
 ## Plano
 
-1. **Extractor autónomo.** Feito, falta o save real.
-2. **Validar com o save real.** Passa se todos os jogadores da app forem encontrados e confirmados pelo nascimento, e se os atributos forem iguais aos dos prints da mesma data, guarda-redes incluídos.
-3. **Posições, clube e contratos.** Comparar com a exportação HTML da mesma data. Um campo só passa a "vai" com 100% de coincidência.
+1. **Extractor autónomo.** Feito.
+2. **Validar com um save real.** Feito, incluindo posições e clube.
+3. **Contratos, salários e empréstimos.** A seguir. Comparar com a exportação HTML da mesma data. Um campo só passa a "vai" com 100% de coincidência.
 4. **Estatísticas, históricos, transferências e finanças.** Estão noutros ficheiros do save, sem documentação conhecida. É a parte mais incerta: cada um pode ficar pelo OCR ou pelo HTML.
 5. **Importação na app.** Ecrã próprio com o que muda antes de gravar, jogadores novos e identificação da carreira, para não misturar saves. É a primeira fase que mexe no `index.html`.
 6. **Detecção automática.** O programa fica à espera de um save novo, espera que o jogo acabe de gravar e só então lê.

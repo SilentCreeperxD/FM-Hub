@@ -22,9 +22,9 @@ fn data(v: &mut Vec<u8>, dia: u16, ano: u16) {
 
 #[derive(Clone)]
 pub struct Falso {
+    /// Número da pessoa no save. Cada registo fecha com ele e com o IDU.
     pub entidade: u32,
-    pub uid_bloco: u32,
-    /// Os dois números do registo da pessoa. Num save normal são iguais.
+    /// Os dois números da identificação. Num save normal são iguais.
     pub idu: Option<(u32, u32)>,
     pub equipa: u16,
     pub nasc: (u16, u16),
@@ -36,15 +36,14 @@ pub struct Falso {
 }
 
 impl Falso {
-    /// Criado pelo jogo: o IDU vem logo a seguir ao uid do bloco.
     pub fn novo(n: u32, equipa: u16) -> Falso {
         let mut atributos = [0; 54];
         for (i, a) in atributos.iter_mut().enumerate() {
             *a = ((i as u32 * 7 + n * 13) % 100 + 1) as u8;
         }
-        Falso { entidade: 5000 + n * 2, uid_bloco: 2_002_000_000 + n * 10, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1) }
+        Falso { entidade: 5000 + n * 2, idu: Some((2_002_000_001 + n * 10, 2_002_000_001 + n * 10)), equipa, nasc: (100 + n as u16, 2005), atributos, altura: 170 + n as u8, peso: 65 + n as u8, salario: 1000 * (n + 1) }
     }
-    /// Da base de dados original: o IDU não tem relação com o bloco.
+    /// Da base de dados original, com um IDU qualquer.
     pub fn original(n: u32, equipa: u16, idu: u32) -> Falso {
         Falso { idu: Some((idu, idu)), ..Falso::novo(n, equipa) }
     }
@@ -70,9 +69,6 @@ fn contrato(v: &mut Vec<u8>, equipa: u32, salario: u32) {
 }
 
 fn jogador(v: &mut Vec<u8>, p: &Falso) {
-    u32s(v, p.entidade);
-    u32s(v, p.uid_bloco);
-    u32s(v, p.uid_bloco);
     v.push(2);
     for r in [3000u16, 3100, 2000] {
         v.extend(r.to_le_bytes());
@@ -97,7 +93,7 @@ fn jogador(v: &mut Vec<u8>, p: &Falso) {
     v.extend([0x33; 30]);
     contrato(v, p.equipa as u32, p.salario);
     v.extend([0x33; 40]);
-    // registo da pessoa
+    // nome
     let n = p.entidade % 900 + 1;
     u32s(v, n);
     v.push(0);
@@ -113,11 +109,10 @@ fn jogador(v: &mut Vec<u8>, p: &Falso) {
     v.extend(resto);
     v.extend([0; 16]);
     if let Some((a, b)) = p.idu {
-        u32s(v, p.entidade + 1);
+        u32s(v, p.entidade);
         u32s(v, a);
         u32s(v, b);
     }
-    v.extend([0x44; 60]);
 }
 
 fn clube(v: &mut Vec<u8>, n: u32, uid: u32, nome: &str, equipas: &[u32]) {
@@ -187,8 +182,17 @@ pub fn base(jogadores: &[Falso]) -> Vec<u8> {
     nomes(&mut d, "Apelido", 1000);
     nomes(&mut d, "Alcunha", 3);
     d.extend([0x11; 100]);
+    let mut anterior = 0;
     for p in jogadores {
+        // antes de cada jogador está sempre a identificação de alguém: do jogador anterior ou de um treinador
+        if anterior != p.entidade - 1 {
+            d.extend([0x44; 60]);
+            for x in [p.entidade - 1, 1_500_000_000 + p.entidade, 1_500_000_000 + p.entidade] {
+                u32s(&mut d, x);
+            }
+        }
         jogador(&mut d, p);
+        anterior = if p.idu.is_some() { p.entidade } else { 0 };
     }
     d.extend([0x11; 200]);
     d
@@ -234,7 +238,9 @@ fn embalar(base: Vec<u8>, versao: &str, comprimido: bool) -> Vec<u8> {
 
 /// Três nossos criados pelo jogo, um nosso da base original e dois de outro clube.
 pub fn plantel() -> Vec<Falso> {
-    vec![Falso::novo(0, NOSSO), Falso::original(1, NOSSO, 2_000_020_999), Falso::novo(2, OUTRO), Falso::novo(3, NOSSO), Falso::original(4, OUTRO, 77_001), Falso::novo(5, 40001)]
+    let mut l = vec![Falso::novo(0, NOSSO), Falso::original(1, NOSSO, 2_000_020_999), Falso::novo(2, OUTRO), Falso::novo(3, NOSSO), Falso::original(4, OUTRO, 77_001), Falso::novo(5, 40001)];
+    l[3].entidade = l[2].entidade + 1; // dois jogadores seguidos, sem ninguém pelo meio
+    l
 }
 
 /// Cópia do FM HUB com os jogadores dados, uma semana antes do save.

@@ -78,10 +78,11 @@ pub struct Origem {
 /// Lidos do save mas ainda por validar contra o jogo. Nunca passam para a app.
 #[derive(Debug, Serialize)]
 pub struct Provisorio {
-    pub clube: Option<String>,
     pub entrada_clube: Option<String>,
+    /// Do contrato com o clube a que pertence, mesmo que esteja emprestado.
     pub fim_contrato: Option<String>,
-    /// Libras por semana, como está no save.
+    pub fim_emprestimo: Option<String>,
+    /// Libras por semana, como está no save, também do clube a que pertence.
     pub salario_gbp: Option<u32>,
     pub emprestado: Option<bool>,
     pub clube_de_origem: Option<String>,
@@ -99,6 +100,9 @@ pub struct Jogador {
     pub nascimento: Option<String>,
     pub altura_cm: Option<u8>,
     pub peso_kg: Option<u8>,
+    /// Como o jogo a escreve em português: "D/DA (DE), M (D)".
+    pub posicao: String,
+    pub clube: Option<String>,
     pub atributos: BTreeMap<&'static str, u8>,
     pub provisorio: Provisorio,
 }
@@ -106,12 +110,11 @@ pub struct Jogador {
 #[derive(Debug, Default, Serialize)]
 pub struct Diagnostico {
     pub jogadores_no_save: usize,
+    /// Jogadores do save com IDU provado.
     pub com_identidade: usize,
     pub sem_registo: usize,
     pub ambiguas: usize,
     pub repetidas: usize,
-    /// Quantos têm IDU igual ao uid do bloco mais um. Serve só para estudar o formato.
-    pub idu_seguido_do_bloco: usize,
     pub do_clube_sem_identidade: usize,
 }
 
@@ -131,7 +134,6 @@ pub struct Investigacao {
 pub struct Ocorrencia {
     /// Distância ao início do bloco de jogador anterior.
     pub distancia: Option<usize>,
-    pub bloco_uid: Option<u32>,
     pub bytes: String,
 }
 
@@ -177,19 +179,46 @@ fn clube_da_maioria<'a>(l: impl Iterator<Item = &'a Player>) -> Option<u32> {
     m.into_iter().max_by_key(|x| x.1).filter(|x| x.1 * 2 > n).map(|x| x.0)
 }
 
+/// O jogo só escreve as posições com 15 ou mais, e junta com "/" as linhas seguidas com os mesmos lados.
+pub fn posicao(valor: impl Fn(&str) -> u8) -> String {
+    const LINHAS: [(&str, &str, &str, &str); 6] = [("D", "DR", "DL", "DC"), ("DA", "WBR", "WBL", ""), ("MD", "", "", "DM"), ("M", "MR", "ML", "MC"), ("MO", "AMR", "AML", "AMC"), ("PL", "", "", "ST")];
+    let ha = |k: &str| !k.is_empty() && valor(k) >= 15;
+    let mut grupos: Vec<(String, String)> = vec![];
+    for (nome, d, e, c) in LINHAS {
+        let lados: String = [(d, 'D'), (e, 'E'), (c, 'C')].into_iter().filter(|x| ha(x.0)).map(|x| x.1).collect();
+        if lados.is_empty() {
+            continue;
+        }
+        // MD e PL escrevem-se sempre à parte
+        let sozinha = |n: &str| n == "MD" || n == "PL";
+        match grupos.last_mut() {
+            Some(g) if g.1 == lados && !sozinha(nome) && !sozinha(&g.0) => g.0 = format!("{}/{nome}", g.0),
+            _ => grupos.push((nome.into(), lados)),
+        }
+    }
+    let mut l: Vec<String> = grupos.into_iter().map(|(n, s)| if n == "MD" { n } else { format!("{n} ({s})") }).collect();
+    if ha("GK") {
+        l.insert(0, "GR".into());
+    }
+    l.join(", ")
+}
+
 fn converter(p: &Player, idu: u32, investigar: bool) -> Jogador {
+    let emprestado = p.contract.as_ref().is_some_and(|c| c.loan);
     Jogador {
         idu: idu.to_string(),
         nome: p.name.clone(),
         nascimento: p.date_of_birth.clone(),
         altura_cm: p.height_cm,
         peso_kg: p.weight_kg,
+        posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
+        clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
         atributos: ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect(),
         provisorio: Provisorio {
-            clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
             entrada_clube: p.joined_club.clone(),
-            fim_contrato: p.contract.as_ref().and_then(|c| c.ends.clone()),
-            salario_gbp: p.contract.as_ref().map(|c| c.weekly_wage),
+            fim_contrato: if emprestado { p.loan_from.as_ref().and_then(|c| c.ends.clone()) } else { p.contract.as_ref().and_then(|c| c.ends.clone()) },
+            fim_emprestimo: p.contract.as_ref().filter(|c| c.loan).and_then(|c| c.ends.clone()),
+            salario_gbp: if emprestado { p.loan_from.as_ref().map(|c| c.weekly_wage) } else { p.contract.as_ref().map(|c| c.weekly_wage) },
             emprestado: p.contract.as_ref().map(|c| c.loan),
             clube_de_origem: p.loan_from.as_ref().and_then(|c| c.club_name.clone()),
             posicoes: investigar.then(|| p.positions.names.iter().copied().zip(p.positions.values.iter().copied()).filter(|x| x.1 > 1).collect()),
@@ -224,7 +253,6 @@ fn investigar(s: &Save, d: &[u8], todos: &[Player], ids: &[Identidade], pedidos:
             let antes = todos.partition_point(|p| p.db_offset - identidade::INICIO_DO_BLOCO <= k).checked_sub(1);
             v.push(Ocorrencia {
                 distancia: antes.map(|i| k - inicio(i)),
-                bloco_uid: antes.map(|i| todos[i].uid),
                 bytes: hexadecimal(&d[k.saturating_sub(24)..(k + 24).min(d.len())]),
             });
         }
@@ -250,11 +278,12 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         latest_birth: Some(data_jogo.clone()),
     };
     let todos = players::extract_players(&db, lay, Some(&nomes), clubes.as_ref(), &limites);
-    if todos.is_empty() {
+    let blocos: Vec<usize> = todos.iter().map(|p| p.db_offset).collect();
+    let tem_nome = |de, ate| players::find_name_block(&db, de, ate, &nomes, lay.nation_after_name, &limites).is_some();
+    let ids = identidade::resolver(&db, &blocos, lay, tem_nome);
+    if ids.iter().all(|i| i.is_err()) {
         return erro("Não encontrei nenhum jogador neste save.");
     }
-    let blocos: Vec<usize> = todos.iter().map(|p| p.db_offset).collect();
-    let ids: Vec<Identidade> = identidade::resolver(&db, &blocos, lay);
 
     let pedido_tem = |i: &Identidade| i.is_ok_and(|u| pedido.ids.contains(&u.to_string()));
     let clube = match &pedido.clube {
@@ -279,7 +308,6 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         match i {
             Ok(u) => {
                 dg.com_identidade += 1;
-                dg.idu_seguido_do_bloco += (p.uid.checked_add(1) == Some(*u)) as usize;
                 if pedido_tem(i) || do_clube(p) {
                     saida.insert(*u, converter(p, *u, pedido.investigar));
                 }

@@ -19,16 +19,16 @@ fn ids(e: &Extraccao) -> Vec<String> {
 }
 
 #[test]
-fn o_idu_vem_do_registo_da_pessoa() {
+fn o_idu_e_o_que_fecha_o_registo() {
     let p = plantel();
     let e = correr("idu", &p, do_clube()).unwrap();
-    // o jogador da base original sai com o ID verdadeiro, e não com o uid do bloco mais um
+    // e não o que está encostado aos atributos, que é da pessoa anterior
     assert_eq!(ids(&e), [p[1].id(), p[0].id(), p[3].id(), p[5].id()]);
-    assert_eq!((e.diagnostico.jogadores_no_save, e.diagnostico.com_identidade, e.diagnostico.idu_seguido_do_bloco), (6, 6, 4));
+    assert_eq!((e.diagnostico.jogadores_no_save, e.diagnostico.com_identidade), (6, 6));
     assert_eq!(e.origem.data_jogo, DATA_DO_JOGO);
     let j = &e.jogadores[0];
     assert_eq!((j.altura_cm, j.peso_kg, j.nascimento.as_deref()), (Some(171), Some(66), Some("2005-04-11")));
-    assert_eq!((j.provisorio.clube.as_deref(), j.provisorio.salario_gbp, j.provisorio.fim_contrato.as_deref()), (Some("Nosso Clube"), Some(2000), Some("2033-06-30")));
+    assert_eq!((j.clube.as_deref(), j.provisorio.salario_gbp, j.provisorio.fim_contrato.as_deref()), (Some("Nosso Clube"), Some(2000), Some("2033-06-30")));
 }
 
 #[test]
@@ -113,11 +113,12 @@ fn para_a_app_so_vai_quem_se_confirma_pelo_nascimento() {
     let l = a["registos"].as_array().unwrap();
     assert_eq!(l.len(), 2);
     let campos = l[0]["campos"].as_object().unwrap();
-    assert_eq!(campos.len(), 2 + 47 + 2);
+    assert_eq!(campos.len(), 2 + 47 + 4);
+    assert_eq!((&campos["Posição"], &campos["Clube"]), (&"M (C)".into(), &"Nosso Clube".into()));
     assert!(campos["Jogador"].as_str().unwrap().starts_with("Alcunha minha"));
     assert_eq!((&l[0]["data"], &campos["Altura"]), (&DATA_DO_JOGO.into(), &"171 cm".into()));
     assert!(campos.values().all(|v| v.is_string()));
-    for k in ["Salário", "Clube", "Expira", "Posição", "Valor Estimado"] {
+    for k in ["Salário", "Expira", "Valor Estimado"] {
         assert!(!campos.contains_key(k), "{k} ainda não está validado");
     }
     // o mesmo passe na app e no save não conta como mudança
@@ -139,20 +140,26 @@ fn outro_save_nao_prepara_nada() {
 
 #[test]
 fn investigar_mostra_onde_anda_um_id_em_falta() {
-    let mut p = plantel();
-    let id = p[1].id();
-    p[1].entidade += 100; // continua lá, mas a numeração já não bate certo
-    let mut l = p.clone();
-    l[1].entidade -= 100;
+    let p = plantel();
+    let (id, n) = (p[1].id(), p[1].entidade.to_le_bytes());
     let mut b = base(&p);
-    let bloco = b.windows(12).position(|w| w[..4] == p[1].entidade.to_le_bytes() && w[4..8] == p[1].uid_bloco.to_le_bytes()).unwrap();
-    b[bloco..bloco + 4].copy_from_slice(&l[1].entidade.to_le_bytes());
-    // o registo ficou com o número da entidade 100 acima
-    let e = extrair(&leitura::abrir(&ficheiro("investigar", &comum::embrulhar(&b))).unwrap(), &Pedido { ids: [id.clone(), p[0].id()].into(), clube: None, investigar: true }).unwrap();
+    // a identificação continua lá, mas com um número de pessoa que não bate certo
+    let u = p[1].idu.unwrap().0.to_le_bytes();
+    let k = b.windows(12).position(|w| w[..4] == n && w[4..8] == u && w[8..] == u).unwrap();
+    b[k] ^= 0x40;
+    let e = extrair(&leitura::abrir(&ficheiro("investigar", &embrulhar(&b))).unwrap(), &Pedido { ids: [id.clone(), p[0].id()].into(), clube: None, investigar: true }).unwrap();
     assert_eq!(e.em_falta, [id.clone()]);
     let i = e.investigacao.unwrap();
     assert_eq!(i.em_falta[&id].len(), 1);
-    assert_eq!(i.em_falta[&id][0].bloco_uid, Some(p[1].uid_bloco));
-    assert!(i.registos[&p[0].id()].starts_with(&p[0].entidade.to_le_bytes().iter().map(|b| format!("{b:02x}")).collect::<String>()));
+    assert!(i.registos[&p[0].id()].starts_with(&(p[0].entidade - 1).to_le_bytes().iter().map(|b| format!("{b:02x}")).collect::<String>()));
     assert!(i.ficheiros.contains_key("game_db.dat"));
+}
+
+#[test]
+fn posicoes_escritas_como_no_jogo() {
+    let f = |l: &[(&str, u8)]| fmhub_sync::extraccao::posicao(|k| l.iter().find(|x| x.0 == k).map_or(1, |x| x.1));
+    assert_eq!(f(&[("GK", 20)]), "GR");
+    assert_eq!(f(&[("DR", 20), ("DL", 16), ("WBR", 15), ("WBL", 18), ("MR", 15), ("DC", 14)]), "D/DA (DE), M (D)");
+    assert_eq!(f(&[("DM", 20), ("MC", 20), ("AMC", 17), ("ST", 15)]), "MD, M/MO (C), PL (C)");
+    assert_eq!(f(&[("ML", 20), ("AMR", 16), ("AML", 16), ("AMC", 16)]), "M (E), MO (DEC)");
 }
