@@ -112,12 +112,13 @@ pub fn pais(uid: u32) -> Option<&'static str> {
 }
 
 /// O que o jogo chama às características, pelo bit. Só as que se viram num perfil do jogo com esse bit.
-const CARACTERISTICAS: [(u8, &str); 31] = [
+const CARACTERISTICAS: [(u8, &str); 37] = [
     (1, "Corre com a Bola pela Direita"),
     (2, "Corre com a Bola pelo Meio"),
     (3, "Entra na Grande Área Adversária"),
     (4, "Explora os Espaços"),
     (5, "Chega à Frente Sempre que Possível"),
+    (6, "Joga Curto e Simples"),
     (7, "Tenta Desmarcar Colegas Regularmente"),
     (8, "Remates de Longe"),
     (10, "Remata Colocado"),
@@ -129,15 +130,20 @@ const CARACTERISTICAS: [(u8, &str); 31] = [
     (17, "Discute com os Árbitros"),
     (19, "Vem Atrás Buscar Jogo"),
     (20, "Procura fazer Tabelinhas"),
+    (22, "Gere o Ritmo de Jogo"),
     (23, "Tenta Pontapés de Bicicleta"),
     (24, "Procura o Passe em vez de Tentar o Golo"),
     (27, "Mete a Bola Por um Lado e Vai Buscar Pelo Outro"),
     (29, "Coloca a Bola no Pé Esquerdo Antes de ir Para a Finta"),
     (31, "Chega Tarde à Área Adversária"),
     (32, "Tenta Sair com a Bola Controlada"),
+    (34, "Evita Utilizar Pé Mais Fraco"),
+    (35, "Tenta Fintar"),
+    (36, "Tenta Pontapés Livres de Longe"),
     (38, "Não faz Entradas de Carrinho"),
     (41, "Puxa Pelos Adeptos"),
     (42, "Tenta Chutar de Primeira"),
+    (46, "Gosta de bater repetidamente o adversário"),
     (47, "Gosta de colocar a bola nos espaços abertos"),
     (51, "Corre Frequentemente com a Bola"),
     (52, "Raramente Corre com a Bola"),
