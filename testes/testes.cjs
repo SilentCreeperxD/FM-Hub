@@ -183,7 +183,7 @@ teste('onze: trocar no ecrã fica guardado, não duplica e sobrevive a reabrir e
 });
 teste('onze: trocar dois titulares troca-os entre si; escolha manual sai das outras camadas',async p=>{
   await gravar(p,plantel);await comTactica(p,{2:{titular:'3'},3:{titular:'4'},4:{suplente:'12'}});
-  await p.locator('.peca').nth(2).click();await p.locator('.cand',{hasText:'Nome4-4'}).getByRole('button',{name:'Escolher'}).click();await p.waitForSelector('dialog',{state:'detached'});
+  await p.locator('.peca').nth(2).click();await p.locator('.cand',{hasText:'Nome4'}).getByRole('button',{name:'Escolher'}).click();await p.waitForSelector('dialog',{state:'detached'});
   let o=await onze(p);assert.deepEqual(o.titular.slice(2,4),['4','3']);assert.equal(o.suplente[4],'12');assert.ok(!o.titular.includes('12'));
 });
 teste('onze: não propõe trocar um titular sem print por outro só por ter print',async p=>{
@@ -377,7 +377,7 @@ teste('plantel: a lista mostra os mesmos jogadores, fica lembrada e não entra n
   await p.reload();await p.waitForSelector('.cartoes.lista .cartao');assert.doesNotMatch(String(await copia(p)),/lista/);
 });
 teste('menu inicial: só nome, versão e entrada; triângulo com o número de alertas',async p=>{
-  const raizP=p.url().split('#')[0];await p.goto(raizP+'#inicio');assert.ok(await p.isVisible('#vInicio'));assert.ok(await p.isHidden('nav'));assert.match(await p.textContent('#save'),/Começar/);
+  const raizP=p.url().split('#')[0];await p.goto(raizP+'#inicio');assert.ok(await p.isVisible('#vInicio'));assert.ok(await p.isHidden('nav'));assert.ok(await p.isHidden('#save'));assert.equal(await p.locator('#comecar .caminho').count(),2);
   assert.match(await p.textContent('#versaoInicio'),/^Versão [\d.]+$/);await p.click('.idioma');assert.match(await p.textContent('#balao'),/português/);
   await gravar(p,gente);await p.reload();await p.waitForFunction(()=>/Continuar.*Meu/.test(document.getElementById('save').textContent));await p.click('#save');await p.waitForSelector('nav');assert.ok(await p.isHidden('#vInicio'));
   assert.equal(await p.textContent('#navAlertas b'),String(await p.evaluate(()=>new Set(alertas().map(a=>a.j.id)).size)));await p.click('#navAlertas');await p.waitForSelector('#vAlertas .alerta');
@@ -403,7 +403,7 @@ teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor c
   await p.getByRole('button',{name:'Editar Liga, 2032/33'}).click();await p.fill('#hLugar','4');await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(()=>historia.some(x=>x.lugar===4));assert.equal(await p.evaluate(()=>historia.length),4);
   await aba(p,'Cronologia');await p.getByRole('button',{name:'Apagar taça, 2033/34'}).click();await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>historia.length===3);
   assert.equal(await p.evaluate(async()=>(await todos('historia')).filter(x=>x.apagado).length),1);
-  await aba(p,'Recordes');assert.match(await p.locator('.aba:visible').innerText(),/Goleador-1\s+Mais golos · 2034\/35\s+9/);
+  await aba(p,'Recordes');assert.match(await p.locator('.aba:visible').innerText(),/Goleador\s+Mais golos · 2034\/35\s+9/);
 });
 teste('clube: moldura dourada só a partir dos 25 troféus, e sai se deixarem de ser 25',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1'})]);
@@ -417,8 +417,8 @@ teste('clube: melhores de sempre só com o que está nos prints, clube e carreir
   await comPrints(p,[print('1',{carreira:[c('34/35','Meu',20,5),c('33/34','Outro',30,40)],carreiraTotal:{jogos:50,golos:45}}),print('2',{carreira:[c('34/35','Meu',25,8)],carreiraTotal:{jogos:200,golos:60}})]);
   await p.evaluate(()=>{location.hash='#clube'});await aba(p,'Recordes');const s=p.locator('#vClube section',{has:p.getByRole('heading',{name:'Melhores de sempre'})});
   await s.getByRole('button',{name:'Golos'}).click();let l=await s.locator('li').allInnerTexts();
-  assert.equal(l.length,2);assert.match(l[0],/1\.º[^]*Dois-2[^]*faltam linhas[^]*pelo menos 8/);assert.match(l[1],/2\.º[^]*Um-1[^]*1 época\s+5$/);
-  await s.getByRole('button',{name:'Carreira toda'}).click();l=await s.locator('li').allInnerTexts();assert.match(l[0],/Dois-2[^]*60/);assert.match(l[1],/Um-1[^]*45/);
+  assert.equal(l.length,2);assert.match(l[0],/1\.º[^]*Dois[^]*faltam linhas[^]*pelo menos 8/);assert.match(l[1],/2\.º[^]*Um[^]*1 época\s+5$/);
+  await s.getByRole('button',{name:'Carreira toda'}).click();l=await s.locator('li').allInnerTexts();assert.match(l[0],/Dois[^]*60/);assert.match(l[1],/Um[^]*45/);
   assert.match(await s.innerText(),/2 de 3 jogadores/);
 });
 teste('perfil: ao voltar, o separador aberto fica à vista na barra',async p=>{
@@ -808,6 +808,27 @@ teste('comparar: perfis sobrepostos, dois de cada vez, com os mesmos números do
   await ir(['1','4']);assert.equal(await s.locator('.hexa').count(),0);assert.match(await s.innerText(),/eixos diferentes/);
   await ir(['1','5']);assert.equal(await s.locator('polygon.linha').count(),1);assert.match(await s.innerText(),/Faltam atributos de Vazio/);assert.doesNotMatch(await s.innerText(),/NaN|undefined|null|false/);
   await p.evaluate(()=>{escolhidos=['1'];comparacao()});assert.ok(await s.isHidden());
+});
+
+/* ---------- 0.123: etiquetas e primeiro acesso ---------- */
+teste('nomes: o sufixo passa a etiqueta só no ecrã; o nome importado, a pesquisa e a cópia ficam iguais',async p=>{
+  assert.deepEqual(await p.evaluate(()=>['Rui Sá-7','A.Bê-SUB-6','Cê-sub8','Dê 23','E. Efe-u19','Gê Loan','Agá - loan','I. Jota Loan-u19','Cá ( Loan 12 M )','Éle ( B-3 )','Ana-Maria','23','Loan','Ó 7'].map(n=>{const x=separarNome(n);return[x.nome,...x.tags].join('|')})),
+    ['Rui Sá|#7','A.Bê|SUB 6','Cê|SUB 8','Dê|U-23','E. Efe|U-19','Gê|Loan','Agá|Loan','I. Jota|Loan|U-19','Cá|Loan 12 M','Éle ( B-3 )','Ana-Maria','23','Loan','Ó 7']);
+  await gravar(p,[est('1',{Jogador:'Rui Sá-7'}),est('2',{Jogador:'Dê 23',Idade:'22'}),est('3',{Jogador:'Igual-3'}),est('4',{Jogador:'Igual-SUB-4'}),est('5',{Jogador:'Gê Loan',Clube:'Outro'})]);
+  await p.evaluate(()=>{equipasSel=[];location.hash='#plantel';plantel()});const nomes=()=>p.locator('.cartao strong').allTextContents();
+  assert.deepEqual((await nomes()).map(x=>x.trim()).sort(),['Dê','Gê','Igual-3','Igual-SUB-4','Rui Sá #7']);
+  assert.equal(await p.locator('.cartao strong[title="Rui Sá-7"]').count(),1);await p.getByPlaceholder('Pesquisar por nome').fill('sub-4');assert.deepEqual(await nomes(),['Igual-SUB-4']);
+  await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');assert.equal(await p.textContent('#vPerfil .cabeca h2'),'Rui Sá');assert.match(await p.textContent('#vPerfil .tags'),/#7/);
+  assert.match(String(await copia(p)),/"Rui Sá-7"/);
+});
+teste('primeiro acesso: dois caminhos em cada ecrã vazio, que desaparecem com dados',async(p,novo)=>{
+  await gravar(p,[est('1',{Jogador:'Um-1'})]);const b=await copia(p);await p.click('.pergunta .sec').catch(()=>{});const q=await novo();
+  for(const h of['#plantel','#comparar','#financas','#estatisticas','#onze','#procurar','#alertas']){await q.evaluate(h=>{location.hash=h},h);await q.waitForTimeout(40);assert.equal(await q.locator('.caminho:visible').count(),2,h);assert.equal(await q.locator('main section:visible, body>div:visible>section:visible').count(),0,h)}
+  assert.equal((await q.textContent('#estado')).trim(),'Ainda não há dados guardados.');
+  await q.locator('.caminho:visible').first().click();await q.waitForSelector('#vDados:not([hidden])');await q.waitForFunction(()=>document.activeElement.id==='ficheiro');assert.ok(await q.isHidden('#exportar'));
+  await q.evaluate(()=>{location.hash='#plantel'});const[fc]=await Promise.all([q.waitForEvent('filechooser'),q.locator('.caminho:visible').nth(1).click()]);await fc.setFiles({name:'c.json',mimeType:'application/json',buffer:Buffer.from(b)});
+  await q.click('.pergunta button:not(.sec)');await q.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));assert.ok(await q.isVisible('#exportar'));
+  await q.evaluate(()=>{location.hash='#plantel'});await q.waitForSelector('.cartao');assert.equal(await q.locator('.caminho:visible').count(),0);await q.evaluate(()=>{location.hash='#inicio'});assert.ok(await q.isVisible('#save'));
 });
 
 (async()=>{

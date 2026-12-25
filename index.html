@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j0v9BXO1/zar2pJbCIsT3AW8tfmlBagAbon2eVNeG1w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+BneXNOlupv6AJ+mg+51dvasnrzl4Cc7Wxyhe5E1hXk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -208,6 +208,8 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 #vInicio .lema{color:var(--suave);text-align:center;margin:-8px 0 0}
 #vInicio .nome{font-size:30px;font-weight:800;letter-spacing:.085em}
 .save{display:flex;align-items:center;gap:14px;width:100%;margin-top:18px;padding:12px 14px;border-radius:var(--r-painel);background:var(--painel);border:1px solid var(--linha);color:inherit;text-decoration:none}
+.save[hidden]{display:none}#comecar{width:100%}.comecar{display:grid;gap:10px;margin-top:18px;text-align:left}.caminho{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:0;padding:12px 16px;text-align:left}.caminho strong{font-size:16px;font-weight:650}.caminho small{color:inherit;opacity:.85;text-align:left;font-weight:450}.comecar .passos{margin-top:8px}.comecar .passos li{font-size:14px;line-height:1.5;padding-bottom:10px}.comecar .passos li:last-child::before{top:-2px}
+#semNada{display:none}body.vazia:is([data-vista=plantel],[data-vista=comparar],[data-vista=financas],[data-vista=est],[data-vista=onze],[data-vista=procurar],[data-vista=alertas]){#semNada{display:block}:is(#estado,#vPlantel,#vComparar,#vFin,#vEst,#vOnze,#vProcurar,#vAlertas){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
 .save:active{border-color:var(--teal)}.save div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .save strong{font-size:17px;font-weight:650}.save::after{content:"›";margin-left:auto;font-size:26px;line-height:1;color:var(--teal)}.save .retrato{width:52px;height:52px;font-size:17px;margin:0}
 .emblema{object-fit:contain!important;background:none!important;border:0!important;border-radius:0!important}
@@ -237,7 +239,7 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 .cabeca h2{font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.14;margin:3px 0 4px;overflow-wrap:anywhere}
 .origem{display:block;line-height:1.4}.origem .bandeira{width:18px;height:13.5px;vertical-align:-2px;margin-right:6px}
 .descricao{margin:0;font-size:13px;line-height:1.35;color:#a9d8d1}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.tag{font-size:12px;font-weight:550;line-height:1.3;padding:3px 9px;border-radius:999px;background:#ffffff12;color:var(--texto)}.tag.duvida{color:var(--atencao)}.tag.mau{color:var(--negativo);background:#f38c851f}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.tag{font-size:12px;font-weight:550;line-height:1.3;padding:3px 9px;border-radius:999px;background:#ffffff12;color:var(--texto)}.cartao .tag{display:inline-block;padding:1px 7px;font-size:11px;vertical-align:1px;letter-spacing:0;color:var(--suave)}.tag.duvida{color:var(--atencao)}.tag.mau{color:var(--negativo);background:#f38c851f}
 .avaliacao{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px;margin-top:14px}.avaliacao small{display:block;line-height:1.3}.avaliacao .estrelas{font-size:14px;line-height:1.3;letter-spacing:.5px}.avaliacao div:first-child .estrelas{font-size:20px;line-height:1.1}
 .kpis{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.kpis>*{flex:1 1 calc(50% - 4px)}
 .kpi{display:block;width:auto;min-width:min-content;text-align:left;font-weight:400;padding:10px 12px;background:var(--claro);color:var(--texto);border:1px solid #ffffff0a;border-radius:var(--r-cartao)}
@@ -437,7 +439,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <body>
 <div id="vInicio">
 <button type="button" class="icone idioma" aria-label="Idioma: português" data-dica="Por agora, só em português."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button>
-<div class="meio"><img class="logo" src="icone-192.png" alt=""><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><a class="save" id="save" href="#plantel"><strong>Entrar</strong></a></div>
+<div class="meio"><img class="logo" src="icone-192.png" alt=""><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#plantel"><strong>Entrar</strong></a></div>
 <small id="versaoInicio"></small>
 </div>
 <header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="atalhos"><a href="#alertas" id="navAlertas" aria-label="Alertas" title="Alertas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500L22 20.500H2zM12 10v5M12 17.800h.01"/></svg><b hidden></b></a><a href="#dados" id="navDados" aria-label="Dados" title="Dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg></a></div></header>
@@ -446,6 +448,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <div class="faixa" id="lembrete" role="status" hidden><span></span><button type="button">Guardar</button></div>
 <nav><a href="#plantel" id="navPlantel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c2.5.7 4 2.7 4 6"/></svg>Plantel</a><a href="#comparar" id="navComparar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>Comparar</a><a href="#clube" id="navClube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z"/></svg>Clube</a><a href="#financas" id="navFin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h8"/></svg>Finanças</a><a href="#estatisticas" id="navEst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-4M9.500 21v-6M15 21v-8M20.500 21V11M2.500 12.500L9 7l1.500 3.500L15 5l1.500 2.500L21.500 2M17.500 2h4v4"/></svg>Estatísticas</a></nav>
 
+<section id="semNada" hidden></section>
 <div id="vOnze" hidden></div>
 <div id="vAlertas" hidden></div>
 <div id="vProcurar" hidden></div>
@@ -533,7 +536,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.122</small>
+<small class="versao">FM HUB, versão 0.123</small>
 </div>
 
 <script>
@@ -824,9 +827,23 @@ function el(tag,props={},...filhos){
 }
 const linha=(esq,dir)=>el('li',{},el('span',{textContent:esq}),el('small',{textContent:dir}));
 const nomeDe=j=>j.campos.Jogador||j.id;
+/* O sufixo de gestão ("-7", "-SUB-6", " 23", "-u19", "Loan") mostra-se em etiquetas, tal como foi escrito.
+   É só apresentação: o nome importado não muda, e a pesquisa e as ligações continuam a usá-lo inteiro */
+const sufixos=[[/[\s-]+sub[\s-]*(\d+)$/i,m=>'SUB '+m[1]],[/[\s-]+u-?(\d\d)$/i,m=>'U-'+m[1]],[/-(\d+)$/,m=>'#'+m[1]],[/\s23$/,()=>'U-23'],[/[\s-]+loan$/i,()=>'Loan'],[/\s*\(\s*(loan[^()]*?)\s*\)$/i,m=>m[1]]];
+function separarNome(n){
+  const tags=[];
+  for(let i=0;i<sufixos.length;i++){const m=n.match(sufixos[i][0]);if(m&&m.index>0){tags.unshift(sufixos[i][1](m));n=n.slice(0,m.index);i=-1}}
+  return{nome:n,tags};
+}
+let nomesIguais=new Set(); // sem o sufixo ficariam dois com o mesmo nome: esses mostram-se inteiros
+const curtoNome=j=>{const n=nomeDe(j),x=separarNome(n).nome;return nomesIguais.has(x)?n:x};
+const etiquetas=j=>{
+  const{nome,tags}=separarNome(nomeDe(j)),g=equipaDe(j).g;
+  return nomesIguais.has(nome)?[]:tags.filter(t=>t!==g&&!(t==='Loan'&&g==='Loans')).map(t=>el('span',{className:'tag',textContent:t,title:'Do nome no FM: '+nomeDe(j)}));
+};
 function retrato(j,foto,classe=''){
   if(foto)return el('img',{className:'retrato '+classe,src:foto.dados,alt:''});
-  const iniciais=nomeDe(j).split(/[\s.\-]+/).filter(p=>/^\p{L}/u.test(p)).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+  const iniciais=separarNome(nomeDe(j)).nome.split(/[\s.\-]+/).filter(p=>/^\p{L}/u.test(p)).slice(0,2).map(p=>p[0]).join('').toUpperCase();
   return el('span',{className:'retrato '+classe,textContent:iniciais||'?',ariaHidden:'true'});
 }
 
@@ -843,6 +860,7 @@ async function mostrar(){
   defs=ht.find(x=>x.tipo==='definicoes')||{};
   contas=ht.filter(x=>x.tipo==='financas').sort((a,b)=>a.data.localeCompare(b.data));
   jogadores=atuais(registos);
+  {const vistos=new Set();nomesIguais=new Set();for(const j of jogadores.values()){const n=separarNome(nomeDe(j)).nome;(vistos.has(n)?nomesIguais:vistos).add(n)}}
   historias=new Map();
   for(const x of [...registos].sort((a,b)=>a.data.localeCompare(b.data)))
     (historias.get(x.id)||historias.set(x.id,[]).get(x.id)).push(x);
@@ -928,7 +946,7 @@ function destaques(){
   $('destaques').hidden=!l.length;
   if(!l.length)return;
   const grupo=(titulo,itens)=>itens.length?[el('div',{},el('small',{textContent:titulo}),el('div',{className:'grupo-mini'},...itens.map(({j,e})=>
-    el('a',{className:'mini',href:'#j/'+encodeURIComponent(j.id),title:nomeDe(j)},retrato(j,fotos.get(j.id)),el('span',{},el('strong',{textContent:nomeDe(j)}),el('small',{},...setas(e)))))))]:[];
+    el('a',{className:'mini',href:'#j/'+encodeURIComponent(j.id),title:nomeDe(j)},retrato(j,fotos.get(j.id)),el('span',{},el('strong',{textContent:curtoNome(j)}),el('small',{},...setas(e)))))))]:[];
   const sobem=l.filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
   const descem=l.filter(x=>x.s<0).sort((a,b)=>a.s-b.s).slice(0,3);
   $('destaques').replaceChildren(el('div',{className:'entre'},el('h2',{textContent:'Evolução dos atributos'}),el('small',{textContent:'até '+dataPt(ate)})),
@@ -1009,7 +1027,7 @@ function plantel(){
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
     const cartao=el('a',{className:'cartao',href:'#j/'+encodeURIComponent(j.id)},
       retrato(j,fotos.get(j.id)),
-      el('div',{className:'quem-e'},el('strong',{textContent:nomeDe(j),title:nomeDe(j)}),
+      el('div',{className:'quem-e'},el('strong',{title:nomeDe(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
         el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
       el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual),
@@ -1082,9 +1100,9 @@ function cabecalho(j,pr,foto,eq,msg){
   return el('section',{className:'cabeca'+(q.nivel[2]||comBola?' moldura-cartao '+q.nivel[0]:'')+(comBola?' com-bola':'')},
     el('div',{className:'identidade'},retrato(j,foto,'grande'),el('div',{},
       el('small',{className:'origem'},bandeira(cod)||'',[pais,c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
-      el('h2',{textContent:nomeDe(j)}),
+      el('h2',{textContent:curtoNome(j),title:nomeDe(j)}),
       (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
-      el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),lesionado(j)&&rotulo('Lesionado','mau')))),
+      el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
     [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade',pr.capAtual),estrela('Potencial',pr.capPotencial),estrela('Reputação',pr.reputacao)),
     el('div',{className:'kpis'},...[
       kpi('Valor estimado',valorCurto(c['Valor Estimado']),c['Valor Estimado']),
@@ -1111,7 +1129,7 @@ function barraPerfil(j,foto,escolher,remover,comparar){
   caixa.addEventListener('focusout',e=>{if(!caixa.contains(e.relatedTarget))setTimeout(()=>{if(!caixa.contains(document.activeElement))fechar()},150)});
   const juntar=el('button',{type:'button',className:'icone',title:'Comparar com outros',ariaLabel:'Comparar com outros'},icone('comparar'));
   juntar.onclick=comparar;
-  return el('div',{className:'barra-perfil'},voltar,el('strong',{textContent:nomeDe(j),ariaHidden:'true'}),juntar,caixa);
+  return el('div',{className:'barra-perfil'},voltar,el('strong',{textContent:curtoNome(j),ariaHidden:'true'}),juntar,caixa);
 }
 // Separadores do perfil. Fica aberto o mesmo enquanto se está no mesmo jogador.
 const abaPerfil={id:'',nome:''},abaFin={id:'',nome:''},abaClube={id:'',nome:''},abaEst={id:'',nome:''};let vigiaNome;
@@ -1652,7 +1670,7 @@ function aneis(c,gr){
 }
 
 /* ---------- Clube ---------- */
-const ligacao=j=>el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:nomeDe(j)});
+const ligacao=j=>el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:curtoNome(j),title:nomeDe(j)});
 const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
 // "2033/34" termina a meio de 2034; "2034" no fim de 2034
@@ -2213,7 +2231,7 @@ function comparacao(){
   $('juntar').value='';
   // com 3 ou 4, só o último nome nos cabeçalhos; se dois forem iguais, o nome todo
   const ultimo=j=>curtoNome(j).split(/\s+/).at(-1),nomeTopo=j=>js.length<3||js.some(o=>o!==j&&ultimo(o)===ultimo(j))?curtoNome(j):ultimo(j);
-  $('semelhantes').replaceChildren(...perto.length?[el('small',{textContent:'Parecidos com '+nomeDe(js[0])+', pela posição e pelo valor'}),
+  $('semelhantes').replaceChildren(...perto.length?[el('small',{textContent:'Parecidos com '+curtoNome(js[0])+', pela posição e pelo valor'}),
     el('div',{className:'mini-lista'},...perto.map(({j,motivo})=>{
       const b=el('button',{type:'button',className:'mini'},retrato(j,fotos.get(j.id)),el('span',{},el('strong',{textContent:curtoNome(j)}),
         el('small',{textContent:motivo}),el('small',{textContent:valorCurto(j.campos['Valor Estimado'])})));
@@ -2285,7 +2303,7 @@ function comparacao(){
     ...(soGR?gruposGR:js.some(j=>setoresDe(j.campos['Posição']).has('GR'))?grupos:grupos.slice(0,3)).map(([t,l])=>[fixa(titulo(t),'topo'),
       ...l.map(([k,nome])=>fila(nome,campo(k),campo(k).map(v=>Number(v||NaN)),{cores:true,atributo:true,vence:!comportamentos.has(k),classe:marca(k)}))]))),
     el('small',{className:'pe-grupo',textContent:['As médias são cálculo nosso, não do FM.',js.length>2&&temEst&&divisoes.size>0&&`Divisão: ${[...divisoes].map(d=>divisoes.size<2?d:`${d} (${js.filter(j=>j.campos['Divisão']===d).map(nomeTopo).join(', ')})`).join('; ')}.`,divisoes.size>1&&'Jogam em divisões diferentes, por isso as notas não se comparam directamente.',`Nota e valores por 90 só contam para o destaque a partir de ${minimoMin} minutos.`,semPrint.length&&`Sem estrelas, por falta de print: ${semPrint.map(nomeDe).join(', ')}.`].filter(Boolean).join(' ')}),
-    el('small',{className:'pe-grupo',textContent:(verDiferenca?`Diferença de cada um para ${nomeDe(js[0])}.`:'A cor é o nível do atributo. O fundo e a seta marcam o maior valor da linha.')+(js.some(j=>setoresDe(j.campos['Posição']).has('GR'))?' A cinzento, comportamentos: não têm melhor nem pior.':'')}),
+    el('small',{className:'pe-grupo',textContent:(verDiferenca?`Diferença de cada um para ${curtoNome(js[0])}.`:'A cor é o nível do atributo. O fundo e a seta marcam o maior valor da linha.')+(js.some(j=>setoresDe(j.campos['Posição']).has('GR'))?' A cinzento, comportamentos: não têm melhor nem pior.':'')}),
     !verDiferenca&&escala()].filter(Boolean));
 }
 $('juntar').onchange=()=>juntarJogador($('juntar').value);
@@ -2756,7 +2774,6 @@ $('modoPlantel').replaceWith(ecraPlantel('plantel'));
 const idadeJovem=21,oz={tactica:'',camada:'titular'};
 const camadas=[['titular','Titulares'],['suplente','Suplentes'],['jovem','Jovens'],['sugestao','Sugestão']];
 const nomePapel=v=>(v.papel||v.sigla||chaves[v.pos][0])+(v.tarefa?` (${v.tarefa})`:'');
-const curtoNome=j=>nomeDe(j).replace(/[\s-]+(sub|u)?[\s-]*\d+$/i,'');
 const semTarefa=t=>simples(t).replace(/\s*\([^)]*\)$/,'');
 
 const lesionado=j=>j.campos.Inf==='Les'; // confirmado num print; os outros códigos da coluna não se usam
@@ -3176,10 +3193,20 @@ function resumoPessoal(j,pr){
 // O emblema fica na loja das fotografias com este id, e por isso vai na cópia
 const idEmblema='#clube';
 const emblema=()=>retrato({id:'',campos:{Jogador:clubeBase}},fotos.get(idEmblema),fotos.has(idEmblema)?'emblema':'');
+const nadaGuardado=()=>!jogadores.size&&!historia.length&&!tacticas.length&&!mercado.length&&!contas.length&&!prints.size;
+// Sem dados há dois caminhos: a exportação do FM ou uma cópia já feita
+function comecar(){
+  const ir=(id,abrir)=>()=>{location.hash='#dados';if(abrir)$(id).click();setTimeout(()=>{const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
+  const opcao=(classe,t,de,f)=>el('button',{type:'button',className:'caminho '+classe,onclick:f},el('strong',{textContent:t}),el('small',{textContent:de}));
+  return el('div',{className:'comecar'},opcao('','Importar exportação do FM','Primeira vez aqui',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),
+    el('details',{className:'ajuda-importar'},el('summary',{textContent:'Como tiro a exportação do FM?'}),el('ol',{className:'passos'},
+      ...['No FM, abre o plantel numa vista com as colunas IDU e Jogador.','Carrega em Ctrl+P, escolhe "Página Web" e guarda o ficheiro.','Passa o ficheiro para este aparelho e importa-o aqui, com a data do jogo.'].map(t=>el('li',{textContent:t})))));
+}
 function inicio(){
-  const s=$('save');s.href=jogadores.size?'#plantel':'#dados';
-  s.replaceChildren(...jogadores.size?[emblema(),el('div',{},el('strong',{textContent:'Continuar'}),el('small',{textContent:[clubeBase,dataPt(ultimaData)].filter(Boolean).join(' · ')}))]
-    :[el('div',{},el('strong',{textContent:'Começar'}),el('small',{textContent:'Importar uma exportação do FM ou repor uma cópia'}))]);
+  const vazia=nadaGuardado(),s=$('save');document.body.classList.toggle('vazia',vazia);
+  $('semNada').hidden=!vazia;$('semNada').replaceChildren(...vazia?[el('h2',{painel:'Começar',textContent:'Ainda não há dados'}),vazio('Traz o teu clube para a app. Fica tudo neste aparelho.'),comecar()]:[]);
+  $('comecar').replaceChildren(...jogadores.size?[]:[comecar()]);s.hidden=!jogadores.size;
+  if(jogadores.size)s.replaceChildren(emblema(),el('div',{},el('strong',{textContent:'Continuar'}),el('small',{textContent:[clubeBase,dataPt(ultimaData)].filter(Boolean).join(' · ')})));
 }
 // Tocar no emblema escolhe a imagem
 function trocaEmblema(){
@@ -3551,7 +3578,7 @@ $('copia').onchange=async()=>{
   }
   catch(e){$('copia').value='';msg.className='resultado mau';return msg.textContent=dizer(e,'Este ficheiro não é uma cópia válida do FM HUB.')}
   try{
-    const vazia=!jogadores.size&&!historia.length&&!tacticas.length&&!mercado.length&&!contas.length&&!prints.size;
+    const vazia=nadaGuardado();
     const escolhas=escolhasCopia(c);
     if(!await perguntar(resumoCopia(f.name,c),c.registos.length?'Repor':'Juntar',escolhas.extra)){
       $('copia').value='';msg.textContent='Nada foi alterado.';return;
