@@ -1125,6 +1125,63 @@ teste('finanças: resultado por época com o valor do jogo, cerca nas antigas, b
   await sal.locator('.alvo').last().click();assert.equal(await p.textContent('#balao'),'31 jan. 2035: Gasto 1\u00a0340\u00a0000 €\nOrçamento 2\u00a0000\u00a0000 €');
 });
 
+/* ---------- 0.145: lesões, prémios, características, camisola e tácticas do save; deslizar ---------- */
+const printVazio=(id,x)=>({id,data:'2035-02-12',quando:1,posicoes:{},funcoes:[],dados:{},stats:[],carreira:[],...x});
+teste('dados novos do save: lesão com datas, camisola, características e prémios; uma exportação mais recente manda na lesão',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um',Clube:'Meu','Posição':'M (C)'}),est('2',{Jogador:'Dois',Clube:'Meu','Posição':'M (C)',Inf:'Les'})]);
+  const copia={app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[],historia:[],prints:[
+    printVazio('1',{camisola:9,posicoes:{'M-C':5,'MO-C':3},dados:{'Características':'Remata de Longe; mais 1 por identificar'},lesao:{nome:'entorse do tornozelo',desde:'2035-02-01',treino:'2035-02-20',volta:'2035-03-05'},
+      premios:[[2033,'Jogador do Ano da Primeira Liga',1],[2034,'Jogador do Ano da Primeira Liga',1],[2034,'Bola de Ouro',1],[2032,'Troféu Kopa',3]]}),printVazio('2',{lesao:null})]};
+  for(const mau of [{premios:[[2033,'X']]},{premios:[['2033','X',1]]},{lesao:{treino:'amanhã'}},{camisola:'9'}])
+    assert.equal(await p.evaluate(c=>{try{lerCopia(JSON.stringify(c));return'passou'}catch{return'recusada'}},{...copia,prints:[printVazio('1',mau)]}),'recusada');
+  await p.evaluate(async c=>{const l=lerCopia(JSON.stringify(c));await gravar([],[],[],l.historia,l.prints);location.hash='#j/1';await mostrar()},copia);
+  assert.deepEqual(await p.evaluate(()=>['1','2'].map(i=>lesionado(jogadores.get(i)))),[true,false]);
+  const cab=await p.locator('#vPerfil .cabeca').innerText();
+  assert.match(cab,/Entorse do tornozelo · volta aos treinos a 20 fev\. 2035 · recuperado a 5 mar\. 2035/);assert.match(cab,/N\.º 9/);
+  assert.match(await p.locator('.caracteristicas').innerText(),/Remata de Longe\s*E mais 1 que a app ainda não sabe nomear/);
+  await aba(p,'Carreira');const pr=await p.locator('.premios').innerText();
+  assert.match(pr,/Bola de Ouro\s*2034[\s\S]*Jogador do Ano da Primeira Liga\s*2032\/33, 2033\/34\s*×2/);
+  assert.match(await p.locator('#vPerfil .passaporte').first().innerText(),/Bola de Ouro 2034\s*Lida do save/);
+  assert.deepEqual(await p.evaluate(()=>conquistas(jogadores.get('1')).bolas),['2034']);
+  // uma exportação posterior sem "Les" vale mais do que o save antigo
+  await gravar(p,[['1','2035-03-20',{Jogador:'Um',Clube:'Meu','Posição':'M (C)',Inf:''}]]);await p.evaluate(()=>mostrar());
+  assert.equal(await p.evaluate(()=>lesionado(jogadores.get('1'))),false);
+});
+teste('características: a lista completa de um print não é trocada pela incompleta do save, mas a diferente é',async p=>{
+  const f=(a,b)=>p.evaluate(([a,b])=>juntarPrint({data:'2035-02-01',dados:{'Características':a}},{data:'2035-02-12',dados:{'Características':b}}).dados['Características'],[a,b]);
+  assert.equal(await f('Faz isto; Faz Aquilo','Faz aquilo; mais 1 por identificar'),'Faz isto; Faz Aquilo');
+  assert.equal(await f('Faz isto','Faz isto; mais 1 por identificar'),'Faz isto; mais 1 por identificar');
+  assert.equal(await f('Faz isto','Nenhuma'),'Nenhuma');
+});
+teste('tácticas do save: a feita na app com o mesmo nome vale mais, mexer faz uma cópia e as que saíram do save deixam de aparecer',async p=>{
+  const t=(id,nome,quando,principal)=>({id,tipo:'tactica',nome,principal,quando,onze:pos4231.map(pos=>({pos}))});
+  await gravar(p,gente);
+  const por=l=>p.evaluate(async l=>{await gravar([],[],[],l);location.hash='#onze';await mostrar();return tacticas.map(x=>[x.id,x.principal])},l);
+  assert.deepEqual(await por([t('s|Uma','Uma',10,true),t('s|Velha','Velha',5,false)]),[['s|Uma',true]]);
+  assert.deepEqual(await por([t('m','uma',1,true),t('s|Uma','Uma',20,true),t('s|Outra','Outra',20,false)]),[['m',true],['s|Outra',false]]);
+  await p.evaluate(()=>{oz.tactica='m';paginaOnze()});await p.getByRole('button',{name:'Usar a do save'}).click();await p.locator('dialog button',{hasText:'Usar a do save'}).click();
+  await p.waitForFunction(()=>tacticas[0].id==='s|Uma');assert.match(await p.innerText('#vOnze'),/Lida do save/);
+  await p.evaluate(()=>guardarTactica({...tacticas[0],mentalidade:'Minha'}));
+  assert.deepEqual(await p.evaluate(()=>[tacticas.length,tacticas.find(x=>x.nome==='Uma').id.startsWith('tactica-'),oz.tactica===tacticas.find(x=>x.nome==='Uma').id]),[2,true,true]);
+});
+teste('deslizar para o lado muda de separador; na vertical, nas margens e no que já anda para o lado não',async p=>{
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#hoje'});await p.waitForSelector('#vHoje:not([hidden])');
+  const c=await p.context().newCDPSession(p),dedo=async(x1,y1,x2,y2)=>{
+    await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x1,y:y1}]});
+    for(let i=1;i<=6;i++)await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x1+(x2-x1)*i/6,y:y1+(y2-y1)*i/6}]});
+    await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(120)};
+  const onde=()=>p.evaluate(()=>location.hash);
+  await dedo(300,400,120,410);assert.equal(await onde(),'#plantel');
+  await dedo(300,400,120,410);assert.equal(await onde(),'#onze');
+  await dedo(100,400,280,410);assert.equal(await onde(),'#plantel');
+  await dedo(300,600,200,300);await dedo(8,400,250,400);assert.equal(await onde(),'#plantel');
+  const id=gente[0][0];await p.evaluate(id=>{location.hash='#j/'+id},id);await p.waitForSelector('#vPerfil .separadores');await p.waitForTimeout(100);
+  const sep=()=>p.locator('#vPerfil [role=tab][aria-selected=true]').innerText(),y=await p.evaluate(()=>{const r=document.querySelector('#vPerfil .aba:not([hidden]) section').getBoundingClientRect();return Math.min(r.top+20,innerHeight-90)});
+  await dedo(300,y,120,y+8);assert.equal(await sep(),'Atributos');
+  await dedo(100,y,290,y+8);assert.equal(await sep(),'Visão geral');await dedo(100,y,290,y+8);assert.equal(await sep(),'Visão geral');
+  const b=await p.locator('#vPerfil .separadores').boundingBox();await dedo(300,b.y+15,120,b.y+15);assert.equal(await sep(),'Visão geral');
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
