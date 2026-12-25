@@ -544,6 +544,32 @@ teste('cópia antiga não recua valores; os mais recentes entram; os da cópia s
   await repor(q,semData);assert.deepEqual(await q.evaluate(()=>[jogadores.get('1').campos.Pas,jogadores.get('1').campos.Des]),['14','6']);
 });
 
+/* ---------- 0.112: números coerentes ---------- */
+teste('médias: a do grupo é igual na visão geral e nos atributos, também num guarda-redes',async p=>{
+  const tudo=(pos,sb)=>p.evaluate(([pos,sb])=>({'Posição':pos,...Object.fromEntries(Object.keys(nomes).map((k,i)=>[k,k==='SB'?sb:String(8+i%9)]))}),[pos,sb]);
+  await gravar(p,[['1','2035-02-12',await tudo('GR','1')],['2','2035-02-12',await tudo('M (C)','1')]]);
+  for(const id of ['1','2']){
+    await p.evaluate(i=>{location.hash='#j/'+i},id);await p.waitForFunction(()=>document.querySelector('.aneis'));
+    const[a,b]=await p.evaluate(()=>[[...document.querySelectorAll('.aneis>div')].map(x=>[x.querySelector('small').textContent,x.querySelector('text').textContent]),Object.fromEntries([...document.querySelectorAll('.grupo summary')].map(x=>[x.querySelector('h3').textContent,x.querySelector('small').textContent.replace('média ','')]))]);
+    assert.equal(a.length,3);for(const[n,v]of a)assert.equal(v,b[n],id+' '+n);
+  }
+});
+teste('evolução: sem segunda observação de atributos di-lo; com duas iguais diz quantos comparou',async p=>{
+  const texto=async id=>{await p.evaluate(i=>{location.hash='#j/'+i},id);await p.waitForFunction(i=>idPerfil===i,id);await aba(p,'Evolução');return p.innerText('.aba:not([hidden])')};
+  await gravar(p,[['1','2035-02-01',atributos('10')],['1','2035-02-12',{Jogos:'10',Mins:'900','Valor Estimado':'1M €'}],['2','2035-02-01',atributos('10')],['2','2035-02-12',atributos('10')],
+    ['3','2035-02-01',{Jogos:'1'}],['3','2035-02-12',{Jogos:'2'}],['4','2035-02-01',atributos('10')],['4','2035-02-12',atributos('12')]]);
+  const t=await texto('1');assert.match(t,/não há em 12\/02\/2035\. Só há atributos de 01\/02\/2035/);assert.doesNotMatch(t,/Sem alterações/);
+  assert.match(await texto('2'),/Sem alterações nos 6 atributos/);assert.match(await texto('3'),/01\/02\/2035 nem em 12\/02\/2035.*duas importações/);assert.match(await texto('4'),/▲2/);
+});
+teste('datas à vista: atributos e estrelas dizem de quando são, no perfil e em Dados',async p=>{
+  await gravar(p,[['1','2035-02-01',{...atributos('10'),'Valor Estimado':'1M €'}],['1','2035-02-12',{Jogos:'10',Mins:'900'}],['2','2035-02-12',atributos('9')]]);
+  await p.evaluate(async()=>{await gravar([],[],[],[],[{id:'1',data:'2035-02-02',quando:1,capAtual:3,posicoes:{},dados:{},funcoes:[],stats:[]},{id:'1',data:'2035-02-07',quando:2,posicoes:{},dados:{},funcoes:[],stats:[]}]);await mostrar();location.hash='#j/1'});
+  await p.waitForSelector('.datas');assert.equal(await p.textContent('.datas'),'Dados de 12 fev. 2035 · atributos de 1 fev. 2035 · estrelas de 2 fev. 2035');
+  await aba(p,'Informação');const t=await p.textContent('.origem-dados');assert.match(t,/Atributos01\/02\/2035/);assert.match(t,/Estatísticas12\/02\/2035/);assert.match(t,/Valor estimado01\/02\/2035/);assert.match(t,/\(print\)02\/02\/2035/);
+  await p.evaluate(()=>{location.hash='#j/2'});await p.waitForFunction(()=>document.querySelector('.datas').textContent==='Dados de 12 fev. 2035');
+  await p.evaluate(()=>{location.hash='#dados'});const d=await p.textContent('#estadoDados');assert.match(d,/Atributos12 fev. 2035 · 1 jogador/);assert.match(d,/Estatísticas12 fev. 2035 · 1 jogador/);assert.match(d,/Prints7 fev. 2035/);assert.doesNotMatch(d,/undefined|null|false|NaN/);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

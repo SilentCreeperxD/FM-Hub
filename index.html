@@ -242,7 +242,7 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 .kpi{display:block;width:auto;min-width:min-content;text-align:left;font-weight:400;padding:10px 12px;background:var(--claro);color:var(--texto);border:1px solid #ffffff0a;border-radius:var(--r-cartao)}
 .kpi small{display:block;line-height:1.35;font-size:12px}.kpi b{display:block;font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.025em;margin-top:2px}.kpi b.longo{font-size:16px;line-height:1.55}
 button.kpi small:first-child::after{content:"";display:inline-block;width:4px;height:4px;margin-left:6px;border-radius:50%;background:var(--teal);vertical-align:middle}
-.fisico{margin:10px 0 0;font-size:12.5px;color:var(--suave)}
+.fisico{margin:10px 0 0;font-size:12.5px;color:var(--suave)}.datas{margin-top:4px}
 .separadores{position:sticky;top:60px;z-index:3;display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 14px;background:var(--fundo);border-bottom:1px solid var(--linha)}.separadores::-webkit-scrollbar{display:none}
 .separadores button{width:auto;flex:none;min-height:48px;padding:4px 0 2px;background:none;border-radius:0;border-bottom:2px solid transparent;color:var(--suave);font-size:14px;font-weight:550}
 .separadores button[aria-selected=true]{color:var(--teal);border-bottom-color:var(--teal)}.separadores button:focus-visible{outline-offset:-3px}
@@ -498,7 +498,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 </section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 11.1</small>
+<small class="versao">FM HUB, versão 0.112</small>
 </div>
 
 <script>
@@ -766,6 +766,11 @@ async function mostrar(){
   $('estadoDados').replaceChildren(el('h2',{textContent:'Guardado neste aparelho'}),datas.length||prints.size||ht.length?el('div',{className:'kpis'},
     caixa('Jogadores',milhar(jogadores.size)),caixa('Última importação',datas.length?diaCurto(datas[0]):'—'),caixa('Fotografias',milhar([...fotos.keys()].filter(k=>k!==idEmblema).length)),caixa('Jogadores com print',milhar(prints.size)))
     :vazio('Ainda não há dados. Importa uma exportação do FM ou repõe uma cópia de segurança.'));
+  // de quando é cada tipo de dados, em todo o plantel
+  const ultimaCom=t=>{const d=registos.filter(t).map(r=>r.data).sort().at(-1);return d&&[diaCurto(d),registos.filter(r=>r.data===d&&t(r)).length]};
+  const tipos=[['Valores e contratos',ultimaCom(r=>r.campos['Valor Estimado']||r.campos.Expira)],['Atributos',ultimaCom(temAtrib)],['Estatísticas',ultimaCom(r=>r.campos.Jogos!==undefined)],
+    ['Prints',pr.length&&[diaCurto(pr.map(x=>x.data).sort().at(-1)),prints.size]],['Finanças',contas.length&&[diaCurto(contas.at(-1).data)]]].filter(x=>x[1]);
+  if(tipos.length)$('estadoDados').append(el('div',{className:'sub',textContent:'De quando são os dados'}),el('ul',{},...tipos.map(([t,[d,n]])=>linha(t,d+(n?` · ${nJogadores(n)}`:'')))));
   $('msgHistorico').textContent='';
   $('historico').replaceChildren(...datas.map(d=>{
     const b=el('button',{type:'button',className:'sec',textContent:'Corrigir',ariaLabel:'Corrigir a importação de '+diaCurto(d)}),est=estranheza(d,registos.filter(r=>r.data===d),datas.filter(x=>x!==d));
@@ -790,6 +795,7 @@ function diferencas(a,b){
 // Última data do jogador contra a anterior
 // Um ficheiro só com estatísticas não conta: compara as duas últimas datas com atributos
 const comAtributos=h=>h.filter(r=>Object.keys(nomes).filter(k=>Number(r.campos[k])).length>4);
+const temAtrib=r=>comAtributos([r]).length>0;
 function evolucao(id){
   const h=comAtributos(historias.get(id));
   return h.length>1?{...diferencas(h.at(-2).campos,h.at(-1).campos),de:h.at(-2).data,ate:h.at(-1).data}:null;
@@ -953,6 +959,19 @@ function faltaContrato(j){
   const m=mesesContrato(j);
   return m===null?'':m<0?'terminado':m<1?'menos de um mês':[Math.floor(m/12)&&`${Math.floor(m/12)} ${m<24?'ano':'anos'}`,m%12&&`${m%12} ${m%12>1?'meses':'mês'}`].filter(Boolean).join(' e ');
 }
+// De quando é cada grupo de dados do jogador: a data mais recente em que veio mesmo preenchido
+function datasDe(j){
+  const h=[...historias.get(j.id)].reverse(),com=(...ks)=>h.find(r=>ks.some(k=>r.campos[k]&&r.campos[k]!=='-'))?.data;
+  const at=[...new Set(gruposPara(j.campos['Posição']).flatMap(g=>g[1]).map(([k])=>h.find(r=>r.campos[k]&&r.campos[k]!=='-')?.data).filter(Boolean))].sort();
+  const estr=printsTodos.filter(p=>p.id===j.id&&(p.capAtual??p.capPotencial??p.reputacao)!=null).map(p=>p.data).sort().at(-1);
+  return{valor:com('Valor Estimado'),salario:com('Salário'),contrato:com('Expira'),estatisticas:h.find(r=>r.campos.Jogos!==undefined)?.data,atributos:at,estrelas:estr};
+}
+const intervalo=l=>l.length>1?`${diaCurto(l[0])} a ${diaCurto(l.at(-1))}`:l.length?diaCurto(l[0]):'';
+// Uma linha: a exportação mais recente e só o que for de outra data
+function linhaDatas(j){
+  const d=datasDe(j),outra=(t,x)=>x&&x!==diaCurto(j.ultima)&&`${t} de ${x}`;
+  return el('p',{className:'fisico datas',textContent:['Dados de '+diaCurto(j.ultima),outra('atributos',intervalo(d.atributos)),outra('estrelas',d.estrelas&&diaCurto(d.estrelas))].filter(Boolean).join(' · ')});
+}
 function cabecalho(j,pr,foto,eq,msg){
   // a exportação mensal manda; o print completa o que faltar
   const c=j.campos,d=pr?.dados||{},cod=codigoPais(j),pais=paises[cod]?.[0]||d.Nacionalidade||cod;
@@ -975,7 +994,7 @@ function cabecalho(j,pr,foto,eq,msg){
       kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
       nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Selecção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
     el('p',{className:'fisico',textContent:[c.Altura||d.Altura,c.Peso||d.Peso,pe].filter(Boolean).join(' · ')}),
-    msg);
+    linhaDatas(j),msg);
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
 const nomesVista={plantel:'Plantel',onze:'Onze',alertas:'Alertas',procurar:'Procurar',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
@@ -1091,7 +1110,7 @@ function perfil(j){
       sel.onchange=()=>{posA=sel.value;pintarAtributos(ultimaD)};funcao=el('label',{className:'funcao'},'Destacar para',sel);
     }else funcao=minhas.length&&el('div',{className:'funcao'},'Destacar para',el('b',{textContent:listaDe(posA)[0]}));
     const temSetas=uls.some(u=>u.querySelector('.mudanca')),temLugares=uls.some(u=>u.querySelector('.selo'));
-    atributos.replaceChildren(el('section',{className:'painel-atributos'},el('h2',{textContent:'Atributos'}),funcao,
+    atributos.replaceChildren(el('section',{className:'painel-atributos'},el('div',{className:'entre'},el('h2',{textContent:'Atributos'}),el('small',{textContent:intervalo(datasDe(j).atributos)})),funcao,
       barraOrdem(uls,[['Valor',1,true],['Nome',0],...minhas.length?[['Importância',2,true]]:[]]),
       (temSetas||temLugares)&&el('div',{className:'mostrar',role:'group',ariaLabel:'Mostrar nos atributos'},temSetas&&interruptor('setas','Evolução',atributos),temLugares&&interruptor('lugares','Lugar na equipa',atributos)),
       minhas.length&&el('div',{className:'importancia'},el('span',{textContent:'Essencial'}),el('span',{className:'desejavel',textContent:'Desejável'})),
@@ -1111,15 +1130,16 @@ function perfil(j){
     const hA=comAtributos(h),[iDe,iAte]=hA.length>1?[h.indexOf(hA.at(-2)),h.indexOf(hA.at(-1))]:[h.length-2,h.length-1],de=escolha(iDe),ate=escolha(iAte),resumo=el('div');
     const mudarDatas=()=>{
       const[x,y]=[+de.value,+ate.value].sort((a,b)=>a-b),A=h[x].campos,B=h[y].campos;
-      const e=diferencas(A,B);
+      const e=diferencas(A,B),falta=x===y?[]:[h[x],h[y]].filter(r=>!temAtrib(r)),comuns=Object.keys(nomes).filter(k=>Number(A[k])&&Number(B[k])).length;
       pintarAtributos(e.d);
       const mudou=['Valor Estimado','Posição'].filter(k=>A[k]&&B[k]&&A[k]!==B[k]).map(k=>linha(k==='Posição'?k:'Valor estimado',A[k]+' → '+B[k]));
       const alterados=Object.keys(e.d).sort((a,b)=>e.d[b]-e.d[a])
         .map(k=>[nomes[k],el('small',{},`${A[k]} → ${B[k]} `,delta(e.d[k])),e.d[k]]);
       resumo.replaceChildren(
         x===y?el('small',{textContent:'Escolhe duas datas diferentes.'}):
-        el('p',{},...(e.sobe||e.desce?['Atributos: ',...setas(e)]:['Sem alterações nos atributos.'])),
-        el('ul',{},...mudou),listaValores(alterados,['Nome','Mudança']));
+        el('p',{},...(falta.length?[`Não dá para comparar os atributos: não há em ${falta.map(r=>dataPt(r.data)).join(' nem em ')}.`+(hA.length<2?` ${hA.length?`Só há atributos de ${dataPt(hA[0].data)}; `:''}a evolução aparece com ${hA.length?'outra importação que os traga':'duas importações que os tragam'}.`:' Escolhe datas com atributos.')]
+          :e.sobe||e.desce?['Atributos: ',...setas(e)]:[`Sem alterações nos ${comuns} atributos que existem nas duas datas.`])),
+        el('ul',{},...mudou),alterados.length>0&&listaValores(alterados,['Nome','Mudança'])||'');
     };
     de.onchange=ate.onchange=mudarDatas;
     mudarDatas();
@@ -1479,11 +1499,11 @@ function graficos(c,gr){
       eixos.every(e=>e.v!==null)&&forma(e=>e.v*4.4,'area'),
       ...eixos.map((e,i)=>e.v!==null&&svg('circle',{class:'ponto '+cor(e.v),cx:xy(i,e.v*4.4)[0],cy:xy(i,e.v*4.4)[1],r:3.5})),
       ...grupo),
-    detalhe,aneis(c,gr),el('small',{className:'pe-grupo',textContent:'Médias nossas dos atributos, de 1 a 20. Não são avaliações do FM.'}));
+    detalhe,aneis(c,gr),el('small',{className:'pe-grupo',textContent:'Médias nossas dos atributos, de 1 a 20. Não são avaliações do FM. No gráfico, cada eixo junta só os atributos que vês ao tocar; nos círculos, a média é a do grupo inteiro, igual à do separador Atributos.'}));
 }
 
 function aneis(c,gr){
-  const l=(gr?[grupos[3],grupos[1],grupos[2]]:grupos.slice(0,3)).map(([nome,a])=>[nome,media(c,a.map(x=>x[0]))]);
+  const l=(gr?gruposGR.filter(g=>g[0]!=='Técnicos'):grupos.slice(0,3)).map(([nome,a])=>[nome,media(c,a.map(x=>x[0]))]);
   return el('div',{className:'aneis'},...l.map(([nome,v])=>el('div',{},
     svg('svg',{viewBox:'0 0 80 80',role:'img','aria-label':`${nome}: ${virgula(v)} em 20`},
       svg('circle',{class:'arco',cx:40,cy:40,r:33}),
@@ -2294,7 +2314,9 @@ function fichaJogador(j,pr,eq,escolhaEq){
     ['Dos prints',Object.entries(d).filter(([k])=>!usados.includes(k))]
   ].map(([t,l])=>[t,l.filter(x=>x[1])]).filter(x=>x[1].length);
   const ficha=l=>el('ul',{className:'ficha'},...l.map(x=>Object.assign(linha(...x),{className:String(x[1]).length>24?'larga':''})));
-  const origem=[['Exportação mais recente',dataPt(j.ultima)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Print mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
+  const q=datasDe(j),quando=x=>x&&dataPt(x);
+  const origem=[['Exportação mais recente',dataPt(j.ultima)],['Atributos',q.atributos.length>1?dataPt(q.atributos[0])+' a '+dataPt(q.atributos.at(-1)):quando(q.atributos[0])],['Estatísticas',quando(q.estatisticas)],
+    ['Valor estimado',quando(q.valor)],['Salário',quando(q.salario)],['Contrato',quando(q.contrato)],['Capacidade e potencial (print)',quando(q.estrelas)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Print mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
     ['Equipa',eq.g+(eq.fixo?', pelo clube':eq.manual?', escolhida por ti':', automática')]].filter(x=>x[1]);
   return[...temas.map(([t,l])=>el('section',{},el('h2',{textContent:t}),ficha(l))),
     el('section',{},el('details',{className:'origem-dados',open:!!eq.duvida},el('summary',{},el('h2',{textContent:'Dados e origem'})),ficha(origem),
