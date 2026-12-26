@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0L8/r4ZE67f8cHGG2I21o1iIpbb9hQed0vmBC8zwZ78='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VjDqDlTmsVZff1cVMSnaSkI34bd+amxISq6Nsv+wy+I='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -382,6 +382,16 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 #vPerfil .cabeca .identidade .retrato.grande{width:82px;height:82px}
 #vPerfil .cabeca .identidade .figura:not(.solta) img{inset:14px;width:120px;height:120px}
 @media(max-width:359px){#vPerfil .cabeca .identidade .retrato.grande{width:70px;height:70px}#vPerfil .cabeca .identidade .figura:not(.solta) img{inset:12px;width:94px;height:94px}}
+/* Pesquisa no topo */
+.busca{position:relative;flex:1;min-width:0;max-width:340px}.busca input{width:100%;box-sizing:border-box;margin:0;min-height:42px;padding:0 36px 0 14px;border-radius:21px;border:1px solid #35c2a866;background:#ffffff0a;font-size:14px}.busca input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px #35c2a82e}
+.busca input::-webkit-search-cancel-button{display:none}.busca>svg{position:absolute;right:12px;top:12px;width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;pointer-events:none}
+#achados{position:fixed;z-index:20;left:12px;right:12px;margin:6px auto 0;max-width:520px;padding:4px 12px;background:var(--painel);border:1px solid #35c2a866;border-radius:var(--r-painel);box-shadow:0 12px 30px #000a}
+#achados a{display:flex;align-items:center;gap:10px;min-height:52px;color:var(--texto);text-decoration:none;font-weight:600}#achados a+a{border-top:1px solid var(--linha)}#achados .retrato{width:36px;height:36px;margin:0;font-size:13px}#achados small{display:block;font-weight:400}#achados p{margin:12px 0;color:var(--suave)}
+/* Destaques: o degradê só no que abre um ecrã; uma linha turquesa no resto que importa */
+#vPerfil .cabeca:not(.moldura-cartao){background:radial-gradient(circle at 88% 0,#1f5a55,transparent 58%),var(--painel);border-color:#35c2a84d}
+#vFin section.conta{background:linear-gradient(155deg,#1d4a46,var(--painel) 46%);border-color:#35c2a84d}
+#resumo{background:linear-gradient(90deg,#1c4341,var(--painel) 58%)}
+.destaques-h,section:has(>.lideres){border-color:#35c2a866}
 /* Com foto, o jogador fica de busto à direita, pousado na linha das estrelas */
 .com-busto{min-height:148px;padding-right:142px;margin-top:-4px}.com-busto .figura{inset:10px 8px auto auto;width:148px;height:148px}.com-busto .figura.solta{inset:10px 8px auto auto;height:148px}.com-busto .figura.solta img{-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
 .com-busto .figura:not(.solta) img{inset:8px;width:132px;height:132px;border-radius:50%;border:2px solid var(--m,#35c2a87a);box-sizing:border-box}.com-busto h2{font-size:27px;font-weight:800}
@@ -515,7 +525,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <div class="meio"><img class="logo" src="icone-192.png" alt=""><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#hoje"><strong>Entrar</strong></a><div id="outras"></div></div>
 <small id="versaoInicio"></small>
 </div>
-<header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="atalhos"><a href="#alertas" id="navAlertas" aria-label="Alertas" title="Alertas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500L22 20.500H2zM12 10v5M12 17.800h.01"/></svg><b hidden></b></a><a href="#dados" id="navDados" aria-label="Dados" title="Dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg></a></div></header>
+<header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="busca" id="busca" hidden><input id="buscaTopo" type="search" placeholder="Jogador" aria-label="Procurar jogador" autocomplete="off" enterkeyhint="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21"/></svg><div id="achados" hidden></div></div><div class="atalhos"><a href="#alertas" id="navAlertas" aria-label="Alertas" title="Alertas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500L22 20.500H2zM12 10v5M12 17.800h.01"/></svg><b hidden></b></a><a href="#dados" id="navDados" aria-label="Dados" title="Dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg></a></div></header>
 <small id="estado">A verificar…</small>
 <div class="faixa" id="versaoNova" role="status" hidden><span>Há uma versão nova da app.</span><button type="button">Actualizar</button></div>
 <div class="faixa" id="lembrete" role="status" hidden><span></span><button type="button">Guardar</button></div>
@@ -619,7 +629,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.162</small>
+<small class="versao">FM HUB, versão 0.163</small>
 </div>
 
 <script>
@@ -1087,7 +1097,7 @@ async function mostrar(){
   const datas=Object.keys(porData).sort().reverse();
   ultimaData=datas[0];
   $('estado').textContent=datas.length?'':'Ainda não há dados guardados.';
-  $('dataJogo').textContent=datas.length?dataPt(datas[0]):'';
+  $('dataJogo').textContent=datas.length?dataPt(datas[0]):'';$('busca').hidden=!jogadores.size;
   const clubes={};
   for(const j of jogadores.values())if(j.campos.Clube&&j.campos.Clube!=='VIZ')clubes[j.campos.Clube]=(clubes[j.campos.Clube]||0)+1;
   clubeBase=Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'';
@@ -4418,6 +4428,17 @@ $('ordem').append(
   el('optgroup',{label:'Estatísticas'},...metricas.map(m=>new Option(m.n,'s:'+m.k))),
   ...grupos.map(([titulo,l])=>el('optgroup',{label:titulo},...l.map(([abr,nome])=>new Option(nome,'a:'+abr)))));
 $('pesquisa').oninput=plantel;
+function procurarTopo(){
+  const q=simples($('buscaTopo').value.trim()),caixa=$('achados');caixa.hidden=!q;if(!q)return;
+  // quem começa pelo que se escreveu aparece primeiro
+  const l=[...jogadores.values()].map(j=>({j,n:simples(nomeDe(j))})).filter(x=>x.n.includes(q)).sort((a,b)=>(b.n.startsWith(q))-(a.n.startsWith(q))||a.n.localeCompare(b.n)).slice(0,6);
+  caixa.replaceChildren(...l.length?l.map(({j})=>el('a',{href:'#j/'+encodeURIComponent(j.id),onclick:fecharBusca},retrato(j,fotos.get(j.id)),el('span',{},curtoNome(j),el('small',{textContent:[j.campos['Posição'],equipaDe(j).g].filter(Boolean).join(' · ')})))):[el('p',{textContent:'Ninguém com esse nome.'})]);
+}
+function fecharBusca(){$('buscaTopo').value='';$('achados').hidden=true;$('buscaTopo').blur()}
+$('buscaTopo').oninput=procurarTopo;
+$('buscaTopo').onkeydown=e=>{if(e.key==='Escape')fecharBusca();if(e.key==='Enter')$('achados').querySelector('a')?.click()};
+addEventListener('hashchange',fecharBusca);
+document.addEventListener('pointerdown',e=>{if(!$('busca').contains(e.target))$('achados').hidden=true});
 $('ordem').onchange=()=>{inverter=false;plantel()};
 // Cartões ou lista: preferência deste telemóvel, fora da base de dados e da cópia
 let emLista=false;try{emLista=localStorage.getItem('fmhub.lista')==='1'}catch{}
