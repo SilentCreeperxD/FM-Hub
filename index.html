@@ -386,8 +386,8 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .vistas-p.vistas-p{flex-wrap:nowrap;gap:4px}.vistas-p.vistas-p button{flex:1 0 auto;width:auto;min-width:0;padding-left:6px;padding-right:6px;font-size:12.5px}
 @media(max-width:379px){.vistas-p.vistas-p{gap:2px}.vistas-p.vistas-p button{padding-left:3px;padding-right:3px;font-size:12px}}
 /* Filas que deslizam: esbatem-se do lado onde há mais e mostram uma seta */
-.fila-caixa{position:relative}.fila-caixa::before,.fila-caixa::after{content:"";position:absolute;z-index:1;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
-.fila-caixa::before{left:-12px;background:linear-gradient(270deg,transparent,var(--fade))}.fila-caixa::after{right:-12px;background:linear-gradient(90deg,transparent,var(--fade))}
+.fila-caixa{position:relative}.fila-caixa::before,.fila-caixa::after{content:"";position:absolute;z-index:1;top:0;bottom:1px;width:52px;pointer-events:none;opacity:0}
+.fila-caixa::before{left:-12px;background:linear-gradient(270deg,transparent,var(--fade) 65%)}.fila-caixa::after{right:-12px;background:linear-gradient(90deg,transparent,var(--fade) 65%)}
 .fila-caixa.ha-antes::before,.fila-caixa.ha-mais::after{opacity:1}
 .fila-caixa .seta-fila{position:absolute;z-index:2;top:50%;translate:0 -50%;width:30px;height:30px;min-height:0;margin:0;padding:0 0 3px;border-radius:50%;background:#101826e6;border:1px solid #35c2a866;color:var(--teal);font:22px/1 system-ui}
 .fila-caixa .seta-fila.e{left:-8px}.fila-caixa .seta-fila.d{right:-8px}.fila-caixa .seta-fila[hidden]{display:none}
