@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HVO9tjH0kK8m9BEEAy/Ous8WPMT0lF4b2alJtyHcnLI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CQr2PyNj97ySWzoNKpjihWNL4gT7GpWl0soqUX+Kato='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -385,6 +385,11 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 /* As seis vistas do Plantel numa só linha */
 .vistas-p.vistas-p{flex-wrap:nowrap;gap:4px}.vistas-p.vistas-p button{flex:1 0 auto;width:auto;min-width:0;padding-left:6px;padding-right:6px;font-size:12.5px}
 @media(max-width:379px){.vistas-p.vistas-p{gap:2px}.vistas-p.vistas-p button{padding-left:3px;padding-right:3px;font-size:12px}}
+/* Carrossel da época: esbate à direita e mostra uma seta enquanto há mais */
+.fila-caixa{position:relative}.fila-caixa.ha-mais::after{content:"";position:absolute;top:0;bottom:0;right:-14px;width:54px;background:linear-gradient(90deg,transparent,var(--painel));pointer-events:none}
+.fila-caixa .seta-fila{position:absolute;z-index:1;right:-6px;top:50%;translate:0 -50%;width:34px;height:34px;min-height:0;margin:0;padding:0 0 3px;border-radius:50%;background:#101826e6;border:1px solid #35c2a866;color:var(--teal);font:24px/1 system-ui}
+.fila-caixa .seta-fila[hidden]{display:none}
+.marcos-h b{text-align:right;line-height:1.15}.marcos-h b small{display:block;font-size:11.5px;font-weight:500;color:var(--suave);text-align:right}
 /* Pesquisa no topo */
 .busca{position:relative;flex:1;min-width:0;max-width:340px}.busca input{width:100%;box-sizing:border-box;margin:0;min-height:42px;padding:0 36px 0 14px;border-radius:21px;border:1px solid #35c2a866;background:#ffffff0a;font-size:14px}.busca input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px #35c2a82e}
 .busca input::-webkit-search-cancel-button{display:none}.busca>svg{position:absolute;right:12px;top:12px;width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;pointer-events:none}
@@ -632,7 +637,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.164</small>
+<small class="versao">FM HUB, versão 0.165</small>
 </div>
 
 <script>
@@ -1762,6 +1767,8 @@ function movimentosDe(sentido,titulo,cor,itens){
     })),[['Valor',2,true],['Data',1,true],['Nome',0]]));
 }
 // Montante curto para títulos; o completo aparece ao tocar
+// Acima de mil milhões: "2,15 mil M€" lê-se melhor no telemóvel do que "2 151M €"
+const valorTotal=t=>t>=1e9?(t/1e9).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' mil M€':curto(t);
 const milhoes=n=>n==null?'':Math.abs(n)>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:2}).replace('-','−')+' M€':euros(n).replace('-','−');
 const inteiro=n=>euros(n).replace('-','−');
 const kpiConta=(rotulo,n,extra)=>{const k=n!=null&&kpi(rotulo,milhoes(n),inteiro(n),extra);if(k&&n)k.querySelector('b').classList.add(n<0?'mau':'ok');return k};
@@ -4133,7 +4140,7 @@ function resumo(){
   const g=topo('golos'),as=topo('assist'),n=topo('nota'),caro=[...l].sort((x,y)=>valor(y)-valor(x))[0],pais=contar(l.map(codigoPais)),mag=a.filter(lesionado).length,trofeus=historia.filter(x=>x.tipo==='trofeu').length;
   const[troca,erro]=trocaEmblema();
   s.replaceChildren(troca,el('div',{},el('div',{className:'titulo'},el('strong',{textContent:clubeBase||'Plantel'}),el('small',{textContent:divisao})),erro,
-    el('div',{className:'factos'},...[total>0&&facto('Valor do plantel',total>=1e9?milhar(Math.round(total/1e6))+'M €':curto(total)),
+    el('div',{className:'factos'},...[total>0&&facto('Valor do plantel',valorTotal(total)),
       pos?facto(`${pos.nome} ${pos.epoca}`,pos.lugar+'.º lugar','#clube'):facto('Classificação','Registar','#clube'),
       de('Melhor marcador',g,g&&mostrarMetrica(metrica.golos,g.campos)),de('Mais assistências',as,as&&mostrarMetrica(metrica.assist,as.campos)),de('Melhor nota',n,n&&mostrarMetrica(metrica.nota,n.campos)),
       caro&&valor(caro)>0&&de('Mais valioso',caro,curto(valor(caro))),idades.length&&facto('Idade média (A)',virgula(idades.reduce((x,y)=>x+y,0)/idades.length)),
@@ -4317,14 +4324,22 @@ function destaquesEpoca(){
     const j=jogadores.get(x.id),iguais=l.filter(y=>y!==x&&v(y)===v(x)).length;
     return el('a',{className:'feito',href:'#j/'+encodeURIComponent(j.id)},figuraDe(j),el('i',{className:'veu'}),el('b',{textContent:mostrarMetrica(m,x.campos)}),el('small',{textContent:rot+(iguais?` · mais ${iguais} igual${iguais>1?'ais':''}`.replace('igualais','iguais'):'')}),el('strong',{textContent:curtoNome(j)}));
   }).filter(Boolean);
-  return feitos.length>0&&el('section',{className:'destaques-h'},el('h2',{textContent:`A época ${ep}`}),el('div',{className:'feitos'},...feitos),epocasDoClube().some(x=>epocaDoAno(x[0])===ep)&&el('button',{type:'button',className:'sec partilhar',style:'margin-top:12px',onclick:()=>abrirResumo(+ep.slice(0,4))},icone('partilhar'),el('span',{textContent:'Resumo da época'})));
+  return feitos.length>0&&el('section',{className:'destaques-h'},el('h2',{textContent:`A época ${ep}`}),comSeta(el('div',{className:'feitos'},...feitos)),epocasDoClube().some(x=>epocaDoAno(x[0])===ep)&&el('button',{type:'button',className:'sec partilhar',style:'margin-top:12px',onclick:()=>abrirResumo(+ep.slice(0,4))},icone('partilhar'),el('span',{textContent:'Resumo da época'})));
 }
 // Quem está mais perto da moldura seguinte. Com o historial incompleto, os jogos são um mínimo e o que falta é um máximo
 const pertoDe=50;
+// Seta por cima do carrossel enquanto houver cartões à direita
+function comSeta(fila){
+  const seta=el('button',{type:'button',className:'seta-fila',textContent:'›',ariaLabel:'Ver mais cartões',hidden:true,onclick:()=>fila.scrollBy({left:152,behavior:'smooth'})});
+  const caixa=el('div',{className:'fila-caixa'},fila,seta);
+  const ver=()=>{seta.hidden=fila.scrollLeft+fila.clientWidth>=fila.scrollWidth-8;caixa.classList.toggle('ha-mais',!seta.hidden)};
+  fila.addEventListener('scroll',ver,{passive:true});new ResizeObserver(ver).observe(fila);
+  return caixa;
+}
 function aCaminho(){
   const l=plantelAtual().map(j=>({j,q:conquistas(j)})).filter(x=>x.q.jogos>0&&x.q.seguinte).map(x=>({...x,faltam:x.q.seguinte[2]-x.q.jogos})).filter(x=>x.faltam<=pertoDe).sort((a,b)=>a.faltam-b.faltam||b.q.jogos-a.q.jogos).slice(0,4);
   return l.length>0&&el('section',{className:'marcos-h'},el('h2',{textContent:'A caminho da história'}),el('ul',{className:'mov'},...l.map(({j,q,faltam})=>{
-    const[classe,,meta]=q.seguinte,li=cadaUm(j,`${q.falta||q.soLiga?'No máximo, falta':'Falta'}${faltam===1?'':'m'} ${faltam===1?'1 jogo':faltam+' jogos'} para ${classe==='lenda'?'ser Club Legend':'os '+meta}`,el('b',{textContent:milhar(q.jogos)}));
+    const[classe,,meta]=q.seguinte,li=cadaUm(j,`${q.falta||q.soLiga?'No máximo, falta':'Falta'}${faltam===1?'':'m'} ${faltam===1?'1 jogo':faltam+' jogos'} para ${classe==='lenda'?'ser Club Legend':'os '+meta}`,el('b',{},milhar(q.jogos),el('small',{textContent:q.jogos===1?'jogo':'jogos'})));
     li.classList.add('aro-'+classe);li.querySelector('.quem').append(el('span',{className:'barra-m'},el('i',{style:`width:${Math.floor(q.jogos/meta*100)}%`})));return li;
   })),el('a',{className:'botao sec',href:'#clube',textContent:'Ver os cartões',onclick:()=>Object.assign(abaClube,{id:'clube',nome:'Cartões'})}));
 }
@@ -4335,7 +4350,7 @@ function paginaHoje(){
   const ir=(t,onde,classe='')=>el('button',{type:'button',className:classe,textContent:t,onclick:()=>v.querySelector(onde).scrollIntoView({block:'center'})});
   v.replaceChildren(ecraPlantel('hoje'),
     el('section',{className:'topo-hoje'},el('div',{className:'clube-h'},emblema(),el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`})),el('a',{className:'botao sec',href:'#dados',textContent:'Importar'})),
-      el('div',{className:'numeros-h'},...[[l.length,l.length===1?'jogador':'jogadores'],total>0&&[total>=1e9?milhar(Math.round(total/1e6))+'M €':curto(total),'valor do plantel'],idades.length&&[virgula(idades.reduce((a,b)=>a+b,0)/idades.length),'idade média (A)']].filter(Boolean).map(([v,t])=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t})))),
+      el('div',{className:'numeros-h'},...[[l.length,l.length===1?'jogador':'jogadores'],total>0&&[valorTotal(total),'valor do plantel'],idades.length&&[virgula(idades.reduce((a,b)=>a+b,0)/idades.length),'idade média (A)']].filter(Boolean).map(([v,t])=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t})))),
       (urgentes.length>0||abertas>0)&&el('div',{className:'pendentes'},urgentes.length>0&&ir(urgentes.length===1?'1 alerta urgente':urgentes.length+' alertas urgentes','.urgentes-h','mau'),abertas>0&&ir(abertas+' por decidir','.decisoes'))),
     avisoFecho()||'',destaquesEpoca()||'',aCaminho()||'',
     el('section',{className:'urgentes-h'+(urgentes.length?' al-urgente':'')},el('h2',{textContent:`Alertas urgentes (${urgentes.length})`}),...urgentes.length?urgentes.slice(0,3).map(g=>cartaoAlerta(g,'')):[vazio('Nada de urgente.')],
