@@ -1,0 +1,194 @@
+/* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
+let planoAberto='';
+const lerDinheiro=t=>{const n=t.trim()?valorNum(t.trim().replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
+const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M€':euros(n);
+// Efeito de um plano. O que falta preencher não entra nas contas e vai em `falta`
+function contasDoPlano(c){
+  const f=contas.at(-1)||{},aqui=new Map(plantelAtual().map(j=>[j.id,j])),falta=[],r={vendas:0,compras:0,sai:0,entra:0,falta,fora:new Set()};
+  for(const x of c.saidas){
+    const j=aqui.get(x.id);if(!j)continue;const sal=salarioDe(j);r.fora.add(x.id);
+    if(x.valor==null)falta.push('o valor da venda de '+curtoNome(j));else r.vendas+=x.valor;
+    if(sal===null)falta.push('o salário atual de '+curtoNome(j));else if(x.poupa==null)falta.push('quanto poupas no salário de '+curtoNome(j));else r.sai+=sal*x.poupa/100;
+  }
+  for(const x of c.entradas){
+    if(x.valor==null)falta.push('o preço de '+x.nome);else r.compras+=x.valor;
+    if(x.salario==null)falta.push('o salário de '+x.nome);else r.entra+=x.salario;
+  }
+  for(const x of c.renovacoes){
+    const j=aqui.get(x.id);if(!j||r.fora.has(x.id))continue;const sal=salarioDe(j);
+    if(sal===null)falta.push('o salário atual de '+curtoNome(j));else if(x.salario==null)falta.push('o salário novo de '+curtoNome(j));else r.entra+=x.salario-sal;
+  }
+  const mais=(a,b)=>a==null?null:a+b;
+  r.gasto=mais(f.gastoSalarial,r.entra-r.sai);r.folga=f.orcSalarial==null||r.gasto==null?null:f.orcSalarial-r.gasto;
+  r.orc=mais(f.orcTransf,r.vendas*(c.volta??100)/100-r.compras);r.saldo=mais(f.saldo,r.vendas-r.compras);
+  return r;
+}
+// O plantel principal com um plano: quantos ficam, a idade média (só de quem a tem) e as posições da táctica com falhas
+function plantelDoPlano(c){
+  const fora=new Set(c?.saidas.map(x=>x.id)),l=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&!fora.has(j.id)),novos=c?.entradas||[],idades=[...l.map(j=>nEst(j.campos.Idade)),...novos.map(x=>x.idade)].filter(Boolean),t=tacticas[0];
+  const avisos=t?[...new Set(t.onze.map(x=>x.pos))].map(k=>cobertura(t,k,fora,novos.filter(x=>x.pos===k).length).aviso):null,n=a=>avisos&&avisos.filter(x=>x===a).length;
+  return{n:l.length+novos.length,idade:idades.length?idades.reduce((a,b)=>a+b,0)/idades.length:null,semAlguem:n('sem cobertura'),semSuplente:n('sem suplente'),semIdade:novos.some(x=>!x.idade)};
+}
+function simulador(){
+  const f=contas.at(-1),c=cenarios.find(x=>x.id===planoAberto)||cenarios[0],gente=plantelAtual().sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt')),aqui=new Map(gente.map(j=>[j.id,j]));
+  const erro=el('p',{className:'mau',role:'status'});
+  // os campos são refeitos ao gravar: o que estava a ser usado volta a ficar activo
+  const guardar=async x=>{try{await gravar([],[],[],[{...x,quando:Date.now()}]);const k=document.activeElement?.dataset?.campo;planoAberto=x.apagado?'':x.id;await mostrar();if(k)document.querySelector(`[data-campo="${CSS.escape(k)}"]`)?.focus({preventScroll:true})}catch{erro.textContent='Não consegui guardar o plano.'}};
+  const novo=()=>{let n=1;while(cenarios.some(x=>simples(x.nome)===`plano ${n}`))n++;return{id:'cenario-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'cenario',nome:'Plano '+n,volta:100,saidas:[],entradas:[],renovacoes:[]}};
+  const intro=vazio('Experimenta vendas, compras e renovações. São só hipóteses tuas: não mexem nos dados do clube. Cada mudança guarda-se sozinha, neste aparelho.');
+  if(!gente.length)return[el('section',{},el('h2',{textContent:'Simulador'}),vazio('Importa primeiro o plantel, em Dados.'))];
+  if(!c)return[el('section',{},el('h2',{textContent:'Simulador'}),intro,el('button',{type:'button',textContent:'Criar um plano',onclick:()=>guardar(novo())}),erro)];
+  planoAberto=c.id;
+  const r=contasDoPlano(c),botaoP=(t,x,classe='sec')=>el('button',{type:'button',className:classe,textContent:t,onclick:x});
+  const mudarNome=async()=>{const i=el('input',{value:c.nome,maxLength:30,ariaLabel:'Nome do plano'});if(await perguntar('Nome do plano','Guardar',i)&&i.value.trim())guardar({...c,nome:i.value.trim()})};
+  const cabeca=el('section',{},el('h2',{painel:'Simulador',textContent:'Simulador'}),intro,cenarios.length>1&&botoes(cenarios.map(x=>[x.id,x.nome]),c.id,k=>{planoAberto=k;financas()},'Plano'),
+    el('div',{className:'accoes accoes-plano'},botaoP('Novo plano',()=>guardar(novo())),botaoP('Duplicar',()=>guardar({...c,...(({id,nome})=>({id,nome}))(novo())})),botaoP('Mudar nome',mudarNome),botaoP('Apagar',async()=>{if(await perguntar(`Apagar "${c.nome}"?`,'Apagar'))guardar({id:c.id,tipo:'cenario',nome:c.nome,apagado:true})})),erro);
+  // resultado
+  const linhaR=(t,antes,depois,melhor=1)=>antes!=null&&el('li',{},el('span',{textContent:t}),el('span',{className:'depois'},el('small',{textContent:milhoes(antes)}),el('b',{textContent:milhoes(depois),className:depois===antes?'':(depois-antes)*melhor>0?'ok':'mau'})));
+  const folga0=f?.orcSalarial!=null&&f.gastoSalarial!=null?f.orcSalarial-f.gastoSalarial:null,u=f&&r.gasto!=null&&usoSalarial({...f,gastoSalarial:r.gasto});
+  const resultado=el('section',{className:'resultado-plano'},el('div',{className:'entre'},el('h2',{textContent:c.nome}),f&&el('small',{textContent:'Contas de '+diaCurto(f.data)})),
+    f?el('ul',{className:'antes-plano'},...[linhaR('Orçamento de transferências',f.orcTransf,r.orc),linhaR('Salários por semana',f.gastoSalarial,r.gasto,-1),linhaR('Folga salarial por semana',folga0,r.folga),linhaR('Saldo do clube',f.saldo,r.saldo)].filter(Boolean)):vazio('Faltam as contas do clube. Vêm no ficheiro do FM HUB Sync. Sem elas, vês só as somas do plano.'),
+    u&&u.p!=null&&el('div',{className:'uso'},barraUso(u),el('small',{className:u.p>100?'mau':'',textContent:u.nota})),
+    el('p',{className:'sub',textContent:`Vendas ${milhoes(r.vendas)||'0 €'} · Compras ${milhoes(r.compras)||'0 €'} · Salários ${r.entra-r.sai>0?'+':''}${inteiro(r.entra-r.sai)} por semana`}),
+    r.falta.length>0&&el('p',{className:'aviso-data',textContent:`Por preencher, e fora das contas: ${r.falta.join('; ')}.`}));
+  const mudar=(lista,i,m)=>guardar({...c,[lista]:c[lista].map((x,k)=>k===i?{...x,...m}:x)}),tirar=(lista,i)=>guardar({...c,[lista]:c[lista].filter((_,k)=>k!==i)});
+  const campoD=(rotulo,lista,i,k,ajuda)=>{const x=c[lista][i],e=el('input',{value:mostrarDinheiro(x[k]),placeholder:'Ex.: '+ajuda,autocomplete:'off'});e.dataset.campo=lista+i+k;
+    e.onchange=()=>{const v=lerDinheiro(e.value);if(e.value.trim()&&v===null){erro.textContent='';e.setCustomValidity('Escreve um valor, por exemplo '+ajuda);e.reportValidity();return}e.setCustomValidity('');mudar(lista,i,{[k]:v})};e.oninput=()=>e.setCustomValidity('');return el('label',{},rotulo,e)};
+  const campoPct=(rotulo,v,campo,f)=>{const e=el('input',{type:'number',min:0,max:100,inputMode:'numeric',value:v??''});e.dataset.campo=campo;e.onchange=()=>{if(!e.reportValidity())return;f(e.value===''?null:Number(e.value))};return el('label',{},rotulo,e)};
+  const lixo=(lista,i,nome)=>el('button',{type:'button',className:'icone',title:'Tirar',ariaLabel:'Tirar '+nome,onclick:()=>tirar(lista,i)},icone('lixo'));
+  const semana=j=>salarioDe(j)===null?'Salário por saber':inteiro(salarioDe(j))+' por semana';
+  const linhaP=(lista,i,j,nome,de,...campos)=>el('li',{className:'item-plano'},el('div',{className:'entre'},j?retrato(j,fotos.get(j.id)):'',el('span',{className:'quem'},j?ligacao(j):el('strong',{textContent:nome}),el('small',{textContent:de})),lixo(lista,i,nome)),campos.length>0&&el('div',{className:'campos-plano'},...campos));
+  const usados=new Set([...c.saidas,...c.renovacoes].map(x=>x.id)),juntar=(rotulo,campo,f)=>{const s=el('select',{ariaLabel:rotulo},new Option(rotulo,''),...['Equipa A',...new Set(gente.map(j=>equipaDe(j).g))].filter((g,i,l)=>l.indexOf(g)===i).map(g=>el('optgroup',{label:g},...gente.filter(j=>equipaDe(j).g===g&&!usados.has(j.id)).map(j=>new Option(`${curtoNome(j)} · ${j.campos['Posição']||''}`,j.id)))));s.dataset.campo=campo;s.onchange=()=>s.value&&f(aqui.get(s.value));return s};
+  const saiu=(lista,i,x)=>linhaP(lista,i,null,pessoa(x.id)?curtoNome(pessoa(x.id)):'Jogador','Já não está no plantel. Não conta.');
+  const saidas=el('section',{},el('h2',{textContent:'Quem sai'}),c.saidas.length>0&&el('ul',{className:'lista-plano'},...c.saidas.map((x,i)=>{const j=aqui.get(x.id);return j?linhaP('saidas',i,j,curtoNome(j),[j.campos['Posição'],semana(j)].filter(Boolean).join(' · '),campoD('Recebes','saidas',i,'valor','12,5M'),campoPct('Salário que poupas (%)',x.poupa,'saidas'+i+'poupa',v=>mudar('saidas',i,{poupa:v}))):saiu('saidas',i,x)})),
+    juntar('Juntar uma saída','+saida',j=>guardar({...c,saidas:[...c.saidas,{id:j.id,valor:valorNum(j.campos['Valor Estimado']),poupa:equipaDe(j).g==='Loans'?null:100}]})),
+    c.saidas.length>0&&campoPct('Parte das vendas que vai para o orçamento (%)',c.volta??100,'volta',v=>guardar({...c,volta:v??100})),
+    vazio('O valor começa no estimado; muda-o para o que achas que recebes. Num empréstimo, põe a taxa e a parte do salário que o outro clube paga. Em quem já está emprestado, o jogo não diz quanto pagas tu.'));
+  const nome=el('input',{placeholder:'Nome',required:true,maxLength:40,ariaLabel:'Nome de quem entra'}),pos=el('select',{ariaLabel:'Posição de quem entra'},...Object.keys(lugares).map(k=>new Option(chaves[k][0],k))),formE=el('form',{className:'nova-entrada'},nome,pos,el('button',{className:'sec',textContent:'Juntar entrada'}));nome.dataset.campo='+entrada';
+  formE.onsubmit=e=>{e.preventDefault();if(nome.value.trim())guardar({...c,entradas:[...c.entradas,{nome:nome.value.trim(),pos:pos.value,valor:null,salario:null}]})};
+  const entradas=el('section',{},el('h2',{textContent:'Quem entra'}),c.entradas.length>0&&el('ul',{className:'lista-plano'},...c.entradas.map((x,i)=>linhaP('entradas',i,null,x.nome,chaves[x.pos][0],campoD('Pagas','entradas',i,'valor','8M'),campoD('Salário por semana','entradas',i,'salario','50.000')))),formE);
+  const renovacoes=el('section',{},el('h2',{textContent:'Renovações'}),c.renovacoes.length>0&&el('ul',{className:'lista-plano'},...c.renovacoes.map((x,i)=>{const j=aqui.get(x.id);return j?linhaP('renovacoes',i,j,curtoNome(j),[semana(j),expiraDe(j)&&'até '+dataCurta(expiraDe(j))].filter(Boolean).join(' · '),campoD('Salário novo por semana','renovacoes',i,'salario','60.000')):saiu('renovacoes',i,x)})),
+    juntar('Juntar uma renovação','+renovacao',j=>guardar({...c,renovacoes:[...c.renovacoes,{id:j.id,salario:null}]})));
+  // posições
+  const t=tacticas[0],perdidos=t?t.onze.map(l=>r.fora.has(l.titular)&&[l,aqui.get(l.titular)]).filter(Boolean):[];
+  const linhasPos=t?[...new Set(t.onze.map(x=>x.pos))].map(k=>({k,a:cobertura(t,k),d:cobertura(t,k,r.fora,c.entradas.filter(x=>x.pos===k).length)})).filter(x=>x.a.q!==x.d.q||['sem cobertura','sem suplente'].includes(x.d.aviso)):[];
+  const posicoes=el('section',{},el('h2',{textContent:'Posições'}),!t?vazio('Cria uma tática no Onze para ver aqui as posições em falta.'):el('div',{},perdidos.length>0&&el('p',{className:'aviso-data',textContent:`Ficas sem titular em ${t.nome}: ${perdidos.map(([l,j])=>`${curtoNome(j)} (${chaves[l.pos][0]})`).join(', ')}.`}),
+    linhasPos.length?el('ul',{},...linhasPos.map(({k,a,d})=>el('li',{},el('span',{textContent:chaves[k][0]}),el('small',{className:d.aviso&&d.aviso!=='a mais'?'mau':'',textContent:`${a.q===d.q?d.q:`${a.q} → ${d.q}`} para ${d.n} ${d.n===1?'lugar':'lugares'}${d.aviso?' · '+d.aviso:''}`})))):vazio('Nada muda, e todas têm suplente.'),
+    vazio(`Quantos da Equipa A fazem bem cada posição da tática ${t.nome}. Quem entra conta só na posição que lhe deste.`)));
+  // lado a lado
+  const lado0=[null,...cenarios].map(plantelDoPlano),linhasPl=[['Equipa A',x=>x.n],['Idade média',x=>x.idade==null?'-':virgula(x.idade)],['Sem ninguém',x=>x.semAlguem??'-',1],['Sem suplente',x=>x.semSuplente??'-',1]].map(([t,v,mau])=>el('tr',{},el('th',{scope:'row',textContent:t}),...lado0.map(x=>el('td',{className:mau&&v(x)>0?'mau':'',textContent:v(x)}))));
+  const lado=cenarios.length>1&&el('section',{},el('h2',{textContent:'Planos lado a lado'}),el('div',{className:'rolar planos-lado'},el('table',{},el('thead',{},el('tr',{},el('th',{textContent:''}),el('th',{textContent:'Agora'}),...cenarios.map(x=>el('th',{textContent:x.nome})))),
+    el('tbody',{},...[['Orçamento','orc',f?.orcTransf],['Salários','gasto',f?.gastoSalarial],['Folga','folga',folga0],['Saldo','saldo',f?.saldo]].map(([t,k,v])=>el('tr',{},el('th',{scope:'row',textContent:t}),el('td',{textContent:v==null?'-':milhoes(v)}),...cenarios.map(x=>{const n=contasDoPlano(x)[k];return el('td',{className:n<0?'mau':'',textContent:n==null?'-':milhoes(n)})}))),...linhasPl))),vazio('Sem ninguém e sem suplente: quantas posições da tática principal.'),lado0.some(x=>x.semIdade)&&vazio('Quem entra sem idade não conta para a idade média. Os alvos levam a idade que lhes deste.'),cenarios.some(x=>contasDoPlano(x).falta.length)&&vazio('Há planos com valores por preencher, que não entram nestas contas.'));
+  return[cabeca,resultado,saidas,entradas,renovacoes,posicoes,lado].filter(Boolean);
+}
+function financas(){
+  const f=contas.at(-1),antes=contas.at(-2),semNada=(titulo,texto)=>el('section',{},el('h2',{textContent:titulo}),vazio(texto));
+  if(!f&&!mercado.length&&!plantelAtual().some(j=>salarioDe(j)!==null))return $('vFin').replaceChildren(semNada('Finanças e transferências','Ainda não há dados. Importa um ficheiro de prints em Dados (símbolo em cima à direita).'));
+  const u=f&&usoSalarial(f),temMes=f&&(f.receitaMes!=null||f.despesaMes!=null||f.receitas?.length||f.despesas?.length);
+  const falta='Vem no ficheiro de prints, com o ecrã de finanças do FM. Importa-o em Dados.';
+  // visão geral
+  const geral=!f?[semNada('Contas do clube','Ainda não há contas. '+falta)]:[
+    el('section',{className:'conta'},el('div',{className:'entre'},el('h2',{textContent:'Contas do clube'}),el('small',{textContent:diaCurto(f.data)})),
+      f.saldo!=null&&(()=>{
+        const b=el('button',{type:'button',className:'saldo'},el('small',{textContent:'Saldo global'}),el('b',{textContent:milhoes(f.saldo),className:f.saldo<0?'mau':f.saldo>0?'ok':''}),
+          antes?.saldo!=null&&el('small',{textContent:`${f.saldo>=antes.saldo?'Mais':'Menos'} ${milhoes(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}`}));
+        b.dataset.dica='Saldo global: '+inteiro(f.saldo);return b})(),
+      el('div',{className:'kpis'},...[kpiConta('Resultado do mês',f.lucroMes),kpiConta('Resultado da época',f.lucroEpoca),kpiConta('Resultado da última época',f.lucroUltima)].filter(Boolean)),
+      ultimaData&&ultimaData!==f.data&&el('small',{className:'pe-grupo',textContent:`Contas dos prints de ${diaCurto(f.data)}. Salários dos jogadores da exportação de ${diaCurto(ultimaData)}.`})),
+    f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do print de '+diaCurto(f.data)}),el('button',{type:'button',className:'sec',textContent:'Ver orçamentos',onclick:()=>seps.abrir('Orçamentos')}))),
+    u&&(()=>{const b=el('button',{type:'button',className:'atalho',onclick:()=>seps.abrir('Orçamentos')},el('span',{className:'entre'},el('strong',{textContent:'Orçamento salarial'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('small',{textContent:u.nota}));return b})(),
+    temMes&&(()=>{const maior=Math.max(f.receitaMes||0,f.despesaMes||0);return el('section',{},el('h2',{textContent:'Este mês'}),composicao('Receita',f.receitaMes,'positivo',f.receitas,maior),composicao('Despesa',f.despesaMes,'negativo',f.despesas,maior))})()
+  ].filter(Boolean);
+  // orçamentos
+  const temOrc=f&&(u||f.orcTransf!=null||f.orcObs!=null);
+  const caixaOrc=(rotulo,v)=>v!=null&&el('div',{className:'kpi'},el('small',{textContent:rotulo}),el('b',{textContent:inteiro(v),className:'longo'+(v<0?' mau':'')}));
+  const orcamentos=[temOrc?el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Orçamentos'}),el('small',{textContent:diaCurto(f.data)})),
+    u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota})),
+    el('div',{className:'kpis'},...[caixaOrc('Transferências',f.orcTransf),caixaOrc('Observação',f.orcObs)].filter(Boolean))):semNada('Orçamentos','Ainda não há orçamentos. '+falta),
+    ...fichaSalarial(),...planoContratos(),...salarioRendimento()];
+  // mercado
+  let transferencias=[semNada('Transferências','Ainda não há transferências registadas. Vêm num ficheiro de prints.')];
+  if(mercado.length){
+    const epocas=[...new Set(mercado.map(x=>epocaDe(x.data)))];
+    if(!epocas.includes(epocaMercado))epocaMercado=epocas[0];
+    const sel=el('select',{},...epocas.map(e=>new Option(e,e,e===epocaMercado,e===epocaMercado)));
+    sel.onchange=()=>{epocaMercado=sel.value;financas()};
+    const itens=mercado.filter(x=>epocaDe(x.data)===epocaMercado),soma=s=>itens.filter(x=>x.sentido===s).reduce((a,x)=>a+pago(x),0),sai=soma('entrada'),entra=soma('saida');
+    transferencias=[el('section',{},el('label',{},'Transferências da época',sel),
+      el('div',{className:'kpis'},kpi('Gasto em entradas',milhoes(sai),inteiro(sai)),kpi('Recebido em saídas',milhoes(entra),inteiro(entra)),kpiConta('Diferença',entra-sai)),
+      el('small',{className:'pe-grupo',textContent:'Somas só das transferências registadas aqui, sem cláusulas; podem não bater com o total do FM.'})),
+      ...[movimentosDe('entrada','Entradas','var(--positivo)',itens),movimentosDe('saida','Saídas','var(--negativo)',itens)].filter(Boolean)];
+  }
+  // evolução
+  const epocas=resultadoPorEpoca(),evolucaoContas=el('section'),pintarContas=()=>{
+    // com o resultado de cada época já somado, a linha do acumulado não acrescenta nada
+    const ha=metricasConta.filter(([k])=>contas.some(x=>x[k]!=null)&&!(k==='lucroEpoca'&&epocas.length>1)),k=ha.some(x=>x[0]===metricaConta)?metricaConta:ha[0]?.[0];
+    if(!k)return evolucaoContas.replaceChildren(el('h2',{textContent:'Contas no tempo'}),vazio('Ainda não há contas. '+falta));
+    const nome=ha.find(x=>x[0]===k)[1],pts=(barrasConta[k]?mesAMes(k):contas.filter(x=>x[k]!=null)).map(x=>({d:x.data,v:x[k]}));
+    evolucaoContas.replaceChildren(el('h2',{textContent:'Contas no tempo'}),
+      ...[ha.length>1&&Object.assign(botoes(ha,k,x=>{const s=evolucaoContas.querySelector('.fila').scrollLeft;metricaConta=x;pintarContas();evolucaoContas.querySelector('.fila').scrollLeft=s},'O que mostrar'),{className:'filtros fila'}),
+      pts.length>1?linhaTempo(pts,nome,{barras:barrasConta[k]}):vazio('Só há uma data com este valor. A linha aparece quando importares prints de outra data.'),
+      (l=>pts.length>13?el('details',{className:'ajuda-importar'},el('summary',{textContent:`Ver os ${pts.length} valores`}),l):l)(listaValores([...pts].reverse().map(x=>[diaCurto(x.d),inteiro(x.v),x.v]),['','Valor']))].filter(Boolean));
+  };
+  pintarContas();
+  const massa=massaSalarial(),maxMassa=Math.max(...massa.map(x=>x.v));
+  const maxE=Math.max(0,...epocas.map(x=>x.lucro)),minE=Math.min(0,...epocas.map(x=>x.lucro)),largE=maxE-minE;
+  const porEpoca=epocas.length>1&&largE>0&&el('section',{},el('h2',{textContent:'Resultado por época'}),
+    el('ul',{className:'partes por-epoca'},...epocas.map(x=>el('li',{},el('div',{className:'entre'},el('span',{},x.ep,x.ate&&el('small',{textContent:'até '+diaCurto(x.ate)})),el('b',{textContent:x.cerca?'≈ '+milhoes(Math.round(x.lucro/1e6)*1e6):milhoes(x.lucro),className:x.lucro<0?'mau':'ok'})),
+      el('div',{className:'trilho dois',ariaHidden:'true'},el('div',{style:`--cor:var(--${x.lucro<0?'negativo':'positivo'});margin-left:${(Math.min(0,x.lucro)-minE)/largE*100}%;width:${Math.abs(x.lucro)/largE*100}%`}),el('i',{style:`left:${-minE/largE*100}%`}))))),
+    epocas.some(x=>x.cerca)&&vazio('Com ≈, é a soma dos meses de junho a maio: o jogo só guarda o valor certo da época atual e da anterior.'));
+  const salarios=contas.filter(x=>x.gastoSalarial!=null&&x.orcSalarial>0).map(x=>({d:x.data,v:x.gastoSalarial,w:x.orcSalarial})),us=salarios.at(-1);
+  const salariosNoTempo=salarios.length>1&&el('section',{},el('h2',{textContent:'Salários no tempo'}),
+    el('div',{className:'legenda-l'},el('span',{},el('i'),`Gasto ${milhoes(us.v)}`),el('span',{},el('i',{className:'limite'}),`Orçamento ${milhoes(us.w)}`)),linhaTempo(salarios,'Salários por semana',{nomes:['Gasto','Orçamento']}),vazio('Por semana. Em cima, os valores mais recentes.'));
+  const evolucaoTudo=[evolucaoContas,porEpoca,salariosNoTempo,massa.length?el('section',{},el('h2',{textContent:'Salários por época'}),
+    el('ul',{className:'partes'},...massa.map(x=>el('li',{},el('div',{className:'entre'},el('span',{textContent:x.ep}),el('b',{textContent:inteiro(x.v)})),
+      maxMassa>0&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${x.v/maxMassa*100}%`})),el('small',{textContent:`${x.n===1?'1 jogador':x.n+' jogadores'} · exportação de ${diaCurto(x.data)}`})))),
+    vazio('Por semana, na última exportação de cada época. Conta só os jogadores que vieram nesse ficheiro: com números de jogadores diferentes, as épocas não se comparam diretamente.')):semNada('Salários por época','Vêm na exportação do FM com a coluna Salário.')].filter(Boolean);
+  const seps=separadores('fin',[['Visão geral',...geral],['Orçamentos',...orcamentos],['Mercado',...transferencias],['Simulador',...simulador()],['Evolução',...evolucaoTudo]],abaFin,'Secções das finanças','fin-');
+  $('vFin').replaceChildren(seps.barra,seps.corpo);
+}
+
+function graficos(c,gr){
+  const eixos=(gr?eixosGR:eixosCampo).map(([nome,l])=>({nome,abrs:lista(l),v:media(c,lista(l))}));
+  const xy=(i,r)=>[Math.cos((i*60-90)*Math.PI/180)*r,Math.sin((i*60-90)*Math.PI/180)*r];
+  const forma=(raio,classe)=>svg('polygon',{class:classe,points:eixos.map((e,i)=>xy(i,raio(e)).join(',')).join(' ')});
+  const detalhe=el('div',{},el('small',{textContent:'Toca num eixo para ver os atributos.'}));
+  let aberto;
+  const grupo=eixos.map((e,i)=>{
+    const[x,y]=xy(i,118);
+    const g=svg('g',{role:'button',tabindex:0,'aria-pressed':false,'aria-label':e.nome+' '+virgula(e.v)},
+      svg('rect',{class:'toque',x:x-42,y:y-23,width:84,height:46,rx:8}),
+      svg('text',{x,y:y-4,'text-anchor':'middle'},e.nome),
+      svg('text',{class:'valor '+cor(e.v),x,y:y+14,'text-anchor':'middle'},virgula(e.v)));
+    const abrir=()=>{
+      aberto=aberto===i?null:i;
+      grupo.forEach((o,k)=>o.setAttribute('aria-pressed',k===aberto));
+      detalhe.replaceChildren(...aberto===null?[el('small',{textContent:'Toca num eixo para ver os atributos.'})]:
+        [el('strong',{textContent:e.nome}),el('ul',{className:'valores'},...e.abrs.map(k=>el('li',{},el('span',{textContent:nomes[k]}),
+          el('b',{className:cor(Number(c[k]||NaN)),textContent:c[k]||'-'}))))]);
+    };
+    g.onclick=abrir;
+    g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();abrir()}};
+    return g;
+  });
+  return el('section',{},el('h2',{textContent:'Perfil gráfico'}),
+    svg('svg',{class:'hexa',viewBox:'-148 -145 296 290'},
+      ...[5,10,15,20].map(n=>forma(()=>n*4.4,'grelha')),
+      ...eixos.map((e,i)=>svg('line',{class:'grelha',x1:0,y1:0,x2:xy(i,88)[0],y2:xy(i,88)[1]})),
+      ...[5,10,15,20].map(n=>svg('text',{class:'marcas',x:3,y:-n*4.4+9},String(n))),
+      eixos.every(e=>e.v!==null)&&forma(e=>e.v*4.4,'area'),
+      ...eixos.map((e,i)=>e.v!==null&&svg('circle',{class:'ponto '+cor(e.v),cx:xy(i,e.v*4.4)[0],cy:xy(i,e.v*4.4)[1],r:3.5})),
+      ...grupo),
+    detalhe,aneis(c,gr),el('small',{className:'pe-grupo',textContent:'Médias nossas dos atributos, de 1 a 20. Não são avaliações do FM. No gráfico, cada eixo junta só os atributos que vês ao tocar; nos círculos, a média é a do grupo inteiro, igual à do separador Atributos.'}));
+}
+
+function aneis(c,gr){
+  const l=(gr?gruposGR.filter(g=>g[0]!=='Técnicos'):grupos.slice(0,3)).map(([nome,a])=>[nome,media(c,a.map(x=>x[0]))]);
+  return el('div',{className:'aneis'},...l.map(([nome,v])=>el('div',{},
+    svg('svg',{viewBox:'0 0 80 80',role:'img','aria-label':`${nome}: ${virgula(v)} em 20`},
+      svg('circle',{class:'arco',cx:40,cy:40,r:33}),
+      v!==null&&svg('circle',{class:'arco cheio '+cor(v),cx:40,cy:40,r:33,pathLength:100,'stroke-dasharray':`${v*5} 100`,transform:'rotate(-90 40 40)'}),
+      svg('text',{x:40,y:47},virgula(v))),
+    el('small',{textContent:nome}))));
+}
+

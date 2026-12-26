@@ -4,6 +4,11 @@
 !.gitignore
 !README.md
 !index.html
+!fonte/
+!fonte/pagina.html
+!fonte/estilo.css
+!fonte/js/
+!fonte/js/*.js
 !sw.js
 !manifest.webmanifest
 !icone-192.png
@@ -12,6 +17,7 @@
 !testes/
 !testes/testes.cjs
 !testes/assinar.cjs
+!testes/montar.cjs
 !.github/
 !.github/workflows/
 !.github/workflows/testes.yml

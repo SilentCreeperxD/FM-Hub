@@ -1,0 +1,332 @@
+/* ---------- Estatísticas ---------- */
+const nEst=v=>{ // "1.954", "0,66", "91%", "6.99", "-"
+  if(!v||v==='-')return null;
+  const t=v.replace('%','').trim();
+  const n=parseFloat(/^\d{1,3}(\.\d{3})+$/.test(t)?t.replace(/\./g,''):t.replace(',','.'));
+  return Number.isFinite(n)?n:null;
+};
+const jogosDe=c=>{const m=(c.Jogos||'').match(/^(\d+)(?:\s*\((\d+)\))?/);return m?+m[1]+ +(m[2]||0):null};
+const minimoMin=270; // minutos para entrar nos rankings de nota, percentagens e por 90
+const golosAss=c=>{const g=nEst(c.Gls),a=nEst(c.Ast);return g===null&&a===null?null:(g||0)+(a||0)};
+const por90=(n,c)=>{const m=nEst(c.Mins);return n===null||!m?null:n/m*90};
+// [chave, sigla, explicação, ícone, valor, tipo] — tipo: 'taxa' exige minutos; 'neutro' não tem "melhor"
+const metricas=[
+  ['jogos','J','Jogos (entre parênteses, como suplente)','camisola',jogosDe],
+  ['min','Min','Minutos jogados','relogio',c=>nEst(c.Mins)],
+  ['golos','G','Golos no clube','bola',c=>nEst(c.Gls)],
+  ['assist','A','Assistências','passe',c=>nEst(c.Ast)],
+  ['ga','G+A','Golos e assistências somados','epoca',golosAss],
+  ['nota','Nota','Nota média','estrela',c=>nEst(c['Cl Med']),'taxa'],
+  ['ga90','GA/90','Golos e assistências por 90 minutos','epoca',c=>por90(golosAss(c),c),'taxa'],
+  ['mec','MJ','Vezes homem do jogo','taca',c=>nEst(c.HdJ)],
+  ['remates','%Rem','Percentagem de remates (coluna "% Remates")','alvo',c=>nEst(c['% Remates']),'taxa'],
+  ['passe','%Pas','Percentagem de passe (coluna "% Passe")','passe',c=>nEst(c['% Passe']),'taxa'],
+  ['fnt','Fnt','Fintas por 90 minutos','transf',c=>nEst(c['Fnt/90']),'taxa'],
+  ['des','Des','Desarmes ganhos','camisola',c=>nEst(c['Des G'])],
+  ['pens','Pen','Penáltis (coluna "Pens")','alvo',c=>nEst(c.Pens),'neutro'],
+  ['am','Am','Cartões amarelos','amarelo',c=>nEst(c.Amr),'neutro'],
+  ['verm','V','Cartões vermelhos','amarelo',c=>nEst(c.Vermelhos),'neutro']
+].map(([k,t,n,i,f,tipo])=>({k,t,n,i,f,taxa:tipo==='taxa',neutro:tipo==='neutro'}));
+const metrica=Object.fromEntries(metricas.map(m=>[m.k,m]));
+const mostrarMetrica=(m,c)=>{
+  const v=m.f(c);
+  if(v===null)return '-';
+  return m.k==='jogos'?c.Jogos:m.k==='nota'||m.k==='fnt'||m.k==='ga90'?dec(v):m.k==='remates'||m.k==='passe'?v+'%':v.toLocaleString('pt-PT',{useGrouping:'always'});
+};
+// valor que conta para rankings: null se tiver poucos minutos
+const valorRank=(m,c)=>m.taxa&&(nEst(c.Mins)||0)<minimoMin?null:m.f(c);
+
+// Números de cada época: a última importação com estatísticas dentro dela
+// O resto (posição, clube, idade…) é o que se sabia nessa data; se não se sabia, o primeiro registo seguinte da mesma época.
+function linhasEpoca(epoca){
+  const l=[];
+  for(const[id,h]of historias){
+    const r=h.filter(x=>epocaDe(x.data)===epoca&&x.campos.Jogos!==undefined).at(-1);
+    if(!r)continue;
+    const campos={};
+    for(const x of h.filter(x=>x.data>r.data&&epocaDe(x.data)===epoca).reverse())Object.assign(campos,x.campos);
+    for(const x of h.filter(x=>x.data<r.data))Object.assign(campos,x.campos);
+    l.push({id,data:r.data,campos:{...semEstat(campos),...r.campos}});
+  }
+  return l;
+}
+const epocasComDados=()=>[...new Set([...historias.values()].flat().filter(r=>r.campos.Jogos!==undefined).map(r=>epocaDe(r.data)))].sort().reverse();
+
+// Lugar do jogador dentro da sua equipa: [lugar, quantos]
+function lugar(j,lista,valor){
+  const v=valor(j.campos),g=equipaDe(j).g;
+  if(v===null||Number.isNaN(v))return null;
+  const outros=lista.filter(x=>equipaDe(x).g===g).map(x=>valor(x.campos)).filter(x=>x!==null&&!Number.isNaN(x));
+  return outros.length>1?[1+outros.filter(x=>x>v).length,outros.length]:null;
+}
+// Lugar só para os três primeiros: número a dourado, prateado ou bronze
+const selo=(l,equipa)=>{
+  if(!l||l[0]>3)return null;
+  const s=el('span',{className:'selo m'+l[0],textContent:l[0]+'.º',role:'img',ariaLabel:`${l[0]}.º em ${equipa}`});
+  s.dataset.dica=`${l[0]}.º em ${l[1]} (${equipa})`;return s;
+};
+
+function estatisticasPerfil(j){
+  const ep=epocasComDados()[0];if(!ep)return null;
+  const todas=linhasEpoca(ep),eu=todas.find(x=>x.id===j.id);
+  if(!eu)return null;
+  const g=equipaDe(eu).g,gr=areaDe(eu)==='GR'; // num guarda-redes, zero golos não é notícia
+  if(jogosDe(eu.campos)===null)return el('section',{},el('h2',{textContent:'Estatísticas '+ep}),vazio('Sem jogos oficiais registados na exportação.'));
+  const c=eu.campos,jg=jogosDe(c),sup=+((c.Jogos||'').match(/\((\d+)\)/)?.[1]||0),min=nEst(c.Mins),gls=nEst(c.Gls)||0,ga=golosAss(c)||0;
+  const nomesCurtos={jogos:'Jogos',min:'Minutos',golos:'Golos',assist:'Assistências',ga:'Golos + assist.',nota:'Nota média',ga90:'G+A por 90',mec:'Homem do jogo',remates:'% Remates',passe:'% Passe',fnt:'Fintas por 90',des:'Desarmes ganhos',pens:'Pens',am:'Amarelos',verm:'Vermelhos'};
+  const bloco=m=>{
+    const v=m.f(c),l=m.neutro||!(v>0)?null:lugar(eu,todas,x=>valorRank(m,x));
+    return el('div',{},el('b',{textContent:mostrarMetrica(m,c)}),el('small',{textContent:nomesCurtos[m.k]}),selo(l,g));
+  };
+  const contas_=[['Titular',`${jg-sup} de ${jg} jogos`],['Minutos por jogo',min&&jg?Math.round(min/jg):''],
+    ['Um golo a cada',gls&&min?Math.round(min/gls)+' minutos':''],['Um golo ou assistência a cada',ga&&min?Math.round(min/ga)+' minutos':'']].filter(x=>x[1]);
+  return el('section',{},el('h2',{textContent:'Estatísticas '+ep}),
+    el('div',{className:'blocos'},...metricas.filter(m=>m.f(c)!==null&&!(gr&&['golos','assist','ga','ga90','fnt','remates'].includes(m.k)&&!m.f(c))).map(bloco)),
+    el('ul',{className:'ficha'},...contas_.map(x=>linha(...x))),
+    vazio(`Até ${dataPt(eu.data)}, no ${c.Clube||'clube'}. A cores, o lugar dos três primeiros em ${g} (nota, percentagens e valores por 90 só a partir de ${minimoMin} minutos).`));
+}
+
+// Tudo o que a exportação diz do jogador, por temas
+function fichaJogador(j,pr,eq,escolhaEq){
+  const c=j.campos,d=pr?.dados||{},v=k=>c[k]&&c[k]!=='-'?c[k]:'';
+  const pais=k=>k&&(paises[k]?.[0]||k);
+  const falta=faltaContrato(j),nasc=v('Data Nasc.').split(' ')[0]||d.Nascimento;
+  const sal=salarioDe(j),porEquipa=plantelAtual().filter(x=>equipaDe(x).g===eq.g&&salarioDe(x)!==null);
+  const caps=nEst(c['Internacionalizações']),golosSel=nEst(c.Golos)||0,papeis=[...new Set([v('Melhor Papel'),v('Melhor Papel#2')])].filter(Boolean);
+  const usados=[...noCabecalho,'Pé preferido','Personalidade','Relação com a imprensa'],[peE,peD]=textosPes(j);
+  const temas=[
+    ['Futebol',[['Melhor posição',melhorPos(j)&&chaves[melhorPos(j)]?.[0]],['Posições mais indicadas',v('Melhor Pos')],
+      ['Melhor papel',papeis.join(' ou ')],['Papel na tática',v('Posição/Papel/Tarefa')],['Posição escolhida',v('Posição Escolhida')],['Pé preferido',v('Pé Preferido')||d['Pé preferido']],['Pé esquerdo',peE],['Pé direito',peD],
+      ['Capacidade',v('Capacidade')],['Potencial',v('Potencial')],['Desempenho',v('Desempenho')]]],
+    ['Pessoa',[['Nacionalidade',pais(codigoPais(j))||d.Nacionalidade],['Nascimento',dataCurta(nasc)],['Altura',v('Altura')||d.Altura],['Peso',v('Peso')||d.Peso],['Personalidade',v('Personalidade')||d.Personalidade],['Relação com a imprensa',v('Relação com Imprensa')||d['Relação com a imprensa']],
+      ['Descrição da imprensa',v('Descrição da Imprensa')||d['Descrição da imprensa']],['País de nascimento',pais(v('PdN'))],['Satisfação',v('Satisfação Global')]]],
+    ['Clube e contrato',[['Clube atual',v('Clube')],['Divisão',v('Divisão')],['Joga em',pais(v('Baseado Em'))],['Situação',eq.g==='Loans'?'Emprestado':''],
+      ['Valor estimado',v('Valor Estimado')],['Salário',v('Salário')||d['Salário']],['Início do contrato',pr?.contrato&&dataPt(pr.contrato.inicio)],['Fim do contrato',dataCurta(expiraDe(j))],['Falta para acabar',falta],['Salário por ano',sal?euros(sal*52):''],
+      ['Lugar nos salários de '+eq.g,sal?`${1+porEquipa.filter(x=>salarioDe(x)>sal).length}.º de ${porEquipa.length}`:'']]],
+    ['Seleção',[['Seleção A',selecao(c['Internacionalizações'],c.Golos)||d['Selecção']],['Seleção jovem',selecao(c['Presenças For'],c['Gol For'])||d['Selecção sub-21']],['Escalão atual',v('Equipa')==='A'?'Seleção A':v('Equipa').replace('S-','Sub-')],['Golos por jogo na A',caps&&golosSel?dec(golosSel/caps):'']]],
+    ['Prémios do contrato',pr?.contrato?.premios||[]],['Cláusulas do contrato',pr?.contrato?.clausulas||[]],
+    ['Outros dados do perfil',Object.entries(d).filter(([k])=>!usados.includes(k))]
+  ].map(([t,l])=>[t,l.filter(x=>x[1])]).filter(x=>x[1].length);
+  const ficha=l=>el('ul',{className:'ficha'},...l.map(x=>Object.assign(linha(...x),{className:String(x[1]).length>24?'larga':''})));
+  const q=datasDe(j),quando=x=>x&&dataPt(x);
+  const origem=[['Exportação mais recente',dataPt(j.ultima)],['Atributos',q.atributos.length>1?dataPt(q.atributos[0])+' a '+dataPt(q.atributos.at(-1)):quando(q.atributos[0])],['Estatísticas',quando(q.estatisticas)],
+    ['Valor estimado',quando(q.valor)],['Salário',quando(q.salario)],['Contrato',quando(q.contrato)],['Prémios e cláusulas',quando(pr?.contrato?.data)],['Capacidade e potencial (print)',quando(q.estrelas)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Print mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
+    ['Equipa',eq.g+(eq.fixo?', pelo clube':eq.manual?', escolhida por ti':eq.save?', lida do save':', automática')]].filter(x=>x[1]);
+  return[...temas.map(([t,l])=>el('section',{},el('h2',{textContent:t}),ficha(l))),
+    el('section',{},el('details',{className:'origem-dados',open:!!eq.duvida},el('summary',{},el('h2',{textContent:'Dados e origem'})),ficha(origem),
+      !eq.fixo&&el('label',{},eq.duvida?el('span',{className:'duvida',textContent:'Equipa (por confirmar)'}):'Equipa',escolhaEq)))];
+}
+
+const est={epoca:'',equipas:['Equipa A'],setor:'',juntar:false,ordem:['golos',true]};
+const botoes=(itens,actual,aoEscolher,rotulo)=>el('div',{className:'filtros',role:'group',ariaLabel:rotulo},...itens.map(([v,t])=>{
+  const b=el('button',{type:'button',textContent:t,ariaPressed:String(v===actual)});
+  if(areas.includes(v))b.dataset.area=areas.indexOf(v);
+  b.onclick=()=>aoEscolher(v);return b;
+}));
+const siglas={GR:'GR',Defesas:'DEF',Médios:'MED',Avançados:'ATQ'};
+const media90=(l,m)=>{ // média pesada pelos minutos
+  let s=0,p=0;for(const x of l){const v=m.f(x.campos),t=nEst(x.campos.Mins);if(v!==null&&t){s+=v*t;p+=t}}
+  return p?s/p:null;
+};
+const soma=(l,m)=>l.reduce((a,x)=>a+(m.f(x.campos)||0),0);
+const cabMetrica=m=>{const h=el('th',{textContent:m.t,title:m.n});h.dataset.nome=m.n;return h};
+
+function paginaEstatisticas(){
+  const v=$('vEst'),eps=epocasComDados();
+  if(!eps.length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Estatísticas'}),
+    vazio('Ainda não há estatísticas. Importa uma exportação do FM com as colunas Jogos, Mins, Gls, Ast e Cl Med (símbolo dos dados, em cima à direita).')));
+  if(!eps.includes(est.epoca))est.epoca=eps[0];
+  const vistas={Individuais:'ind','Posições':'pos',Equipa:'eq','Análise':'an'};
+  const pintar=(nome,painel)=>{
+    const vista=vistas[nome],muda=k=>x=>{est[k]=x;pintar(nome,painel)};
+    const rolagens=[...painel.querySelectorAll('.fila')].map(x=>x.scrollLeft);
+    const sel=el('select',{ariaLabel:'Época'},...eps.map(e=>new Option(e,e,e===est.epoca,e===est.epoca)));
+    sel.onchange=()=>muda('epoca')(sel.value);
+    const todas=linhasEpoca(est.epoca),ate=todas.map(x=>x.data).sort().at(-1);
+    const fim=ate>=est.epoca.slice(0,4)*1+1+'-05-15';
+    const daEquipa=todas.filter(x=>naEquipa(est.equipas,x));
+    const l=daEquipa.filter(x=>!est.setor||vista!=='ind'||areaDe(x)===est.setor);
+    const conta=g=>todas.filter(x=>!g||equipaDe(x).g===g).length;
+    const juntar=el('input',{type:'checkbox',checked:est.juntar});
+    juntar.onchange=()=>muda('juntar')(juntar.checked);
+    const topo=el('section',{className:'filtros-est'},el('div',{className:'entre'},el('div',{},el('h2',{textContent:fim?'Fim de época':'Época em curso'}),el('small',{textContent:'Dados até '+diaCurto(ate)})),sel),
+      Object.assign(escolheEquipas(est.equipas,conta,muda('equipas')),{className:'filtros fila'}),
+      vista==='ind'&&el('div',{className:'barra-p'},el('input',{type:'search',value:est.nome||'',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar no ranking',oninput:e=>{est.nome=e.target.value;filtrarRanking(painel)}})),
+      vista==='ind'&&chipsArea(est.setor,muda('setor'),'Posição'),
+      vista==='ind'&&est.equipas.length!==1&&el('label',{className:'visto'},juntar,'Juntar as equipas num só ranking'));
+    const f=vista==='an'?vistaAnalise(l):vista==='eq'?vistaEquipa(l):vista==='pos'?vistaPosicoes(l):vistaIndividual(l);
+    painel.replaceChildren(topo,...[f].flat().filter(Boolean));
+    filtrarRanking(painel);
+    painel.querySelectorAll('.fila').forEach((x,i)=>{x.scrollLeft=rolagens[i]||0});
+  };
+  // só o separador aberto tem conteúdo: as tabelas são grandes
+  const seps=separadores('est',Object.keys(vistas).map(n=>[n]),abaEst,'Tipo de estatísticas','est-',(nome,paineis)=>paineis.forEach((p,i)=>Object.keys(vistas)[i]===nome?pintar(nome,p):p.replaceChildren()));
+  v.replaceChildren(seps.barra,seps.corpo);
+}
+
+// Esconde do ranking quem não tem o nome escrito; a posição no ranking mantém-se
+function filtrarRanking(painel){
+  const q=simples(est.nome||'');
+  for(const th of painel.querySelectorAll('.stats th[scope=row]'))th.parentElement.hidden=!simples(th.dataset.v||'').includes(q);
+}
+// Os primeiros da época no filtro escolhido
+function lideres(l){
+  const m=['golos','assist','nota','mec'].map(k=>metrica[k]).map(m=>{
+    const v=x=>valorRank(m,x.campos)||0,x=l.filter(x=>v(x)>0).sort((a,b)=>v(b)-v(a))[0];
+    if(!x)return null;
+    const j=jogadores.get(x.id);
+    return el('a',{className:'mini',href:'#j/'+encodeURIComponent(j.id)},retrato(j,fotos.get(j.id)),el('span',{},el('small',{textContent:m.n}),el('strong',{textContent:curtoNome(j)})),el('b',{textContent:mostrarMetrica(m,x.campos)}));
+  }).filter(Boolean);
+  return m.length>0&&el('section',{},el('h2',{textContent:'Líderes'}),el('div',{className:'mini-lista lideres'},...m));
+}
+function vistaIndividual(l){
+  if(!l.length)return el('section',{},vazio('Sem jogadores neste filtro. Escolhe outra equipa ou posição.'));
+  const explica=el('small',{role:'status'});
+  const porBloco=est.equipas.length!==1&&!est.juntar;
+  const blocos=porBloco?equipas.map(g=>[g,l.filter(x=>equipaDe(x).g===g)]).filter(b=>b[1].length):[['',l]];
+  // verde: o melhor da própria equipa, mesmo com filtro de posição
+  const todas=linhasEpoca(est.epoca),maximos={};
+  for(const g of equipas)maximos[g]=Object.fromEntries(metricas.map(m=>[m.k,m.neutro?0:Math.max(0,...todas.filter(x=>equipaDe(x).g===g).map(x=>valorRank(m,x.campos)||0))]));
+  const cab=el('tr',{},Object.assign(el('th',{textContent:'#'})),el('th',{textContent:'Jogador'}),...metricas.map(cabMetrica));
+  cab.cells[0].dataset.semOrdem=1;
+  const t=tabela('stats grande-tab',cab,...blocos.map(([g,js])=>[
+    ...g?[fixa(el('tr',{},el('th',{colSpan:metricas.length+2},el('span',{textContent:g}))),'topo')]:[],
+    ...js.map(x=>{
+      const j=jogadores.get(x.id),eq=equipaDe(x).g,nome=el('th',{scope:'row'},ligacao(j),
+        el('small',{textContent:[siglas[areaDe(x)],eq==='Loans'&&x.campos.Clube,est.juntar&&est.equipas.length!==1&&eq].filter(Boolean).join(' · ')}));
+      nome.dataset.v=nomeDe(j);
+      return el('tr',{},(()=>{const p=el('td',{className:'pos'});p.dataset.medalha=1;return p})(),nome,...metricas.map(m=>{
+        const r=valorRank(m,x.campos),bruto=m.f(x.campos);
+        return cel(mostrarMetrica(m,x.campos),r,r>0&&r===maximos[eq][m.k]?'verde':r===null&&bruto!==null?'fraco':'');
+      }));
+    })]));
+  const diz=k=>explica.textContent='Ordenado por: '+(k==='nome'?'nome':metrica[k].n);
+  const i0=est.ordem[0]==='nome'?1:metricas.findIndex(m=>m.k===est.ordem[0])+2;
+  ordenavel(t,{ini:[i0,est.ordem[1]],aoMudar:(i,d)=>{est.ordem=[i===1?'nome':metricas[i-2].k,d];diz(est.ordem[0])}});
+  diz(est.ordem[0]);
+  return[lideres(l),el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Ranking'}),explica),el('div',{className:'rolar alta'},t),
+    vazio(`Toca num cabeçalho para ordenar. Verde: o melhor da sua equipa. A cinzento: menos de ${minimoMin} minutos, fora do ranking.`))];
+}
+
+const agregadas=[['jogos',soma],['min',soma],['golos',soma],['assist',soma],['ga',soma],['nota',media90],['passe',media90],['mec',soma],['des',soma],['am',soma],['verm',soma]];
+const textoAgregado=(k,v)=>v===null?'-':k==='nota'?dec(v):k==='passe'?virgula(v)+'%':v.toLocaleString('pt-PT',{useGrouping:'always'});
+function vistaPosicoes(l){
+  const jogou=l.filter(x=>nEst(x.campos.Mins));
+  const linhas=areas.map(a=>[a,jogou.filter(x=>areaDe(x)===a)]).filter(x=>x[1].length);
+  if(!linhas.length)return el('section',{},vazio('Ninguém com minutos neste filtro.'));
+  const valores=linhas.map(([,g])=>agregadas.map(([k,f])=>f(g,metrica[k])));
+  const t=ordenavel(tabela('stats grande-tab',el('tr',{},el('th',{textContent:'Posição'}),Object.assign(el('th',{textContent:'N.º',title:'Jogadores com minutos'})),...agregadas.map(([k])=>cabMetrica(metrica[k]))),
+    linhas.map(([a,g],i)=>{const h=el('th',{scope:'row',textContent:siglas[a]});h.dataset.v=siglas[a];return el('tr',{},h,cel(g.length,g.length),...agregadas.map(([k],n)=>{
+      const v=valores[i][n];return cel(textoAgregado(k,v),v,!metrica[k].neutro&&v>0&&v===Math.max(...valores.map(x=>x[n]??0))?'verde':'')}))})));
+  const lideres=linhas.map(([a,g])=>{
+    const r=[['golos',1],['assist',1],['nota',1]].map(([k])=>[k,g.filter(x=>valorRank(metrica[k],x.campos)>0).sort((x,y)=>valorRank(metrica[k],y.campos)-valorRank(metrica[k],x.campos))[0]]).filter(x=>x[1]);
+    return r.length&&el('section',{},el('h2',{textContent:'Melhores: '+siglas[a]}),el('ul',{className:'mov'},...r.map(([k,x])=>lider(metrica[k],x))));
+  });
+  return[el('section',{},el('h2',{textContent:'Por grupo de posições'}),el('div',{className:'rolar'},t),
+    vazio('Nota e percentagem de passe são médias pesadas pelos minutos. Verde: o grupo com o valor mais alto.')),...lideres];
+}
+const lider=(m,x)=>{const j=jogadores.get(x.id);
+  return el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:m.n})),el('b',{className:'verde',textContent:mostrarMetrica(m,x.campos)}))};
+function vistaEquipa(l){
+  const jogou=l.filter(x=>nEst(x.campos.Mins));
+  if(!jogou.length)return el('section',{},vazio('Ninguém com minutos neste filtro.'));
+  const caixa=(t,v)=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t}));
+  const nums=el('div',{className:'blocos'},caixa('Jogadores',jogou.length),
+    ...agregadas.filter(([k])=>!['jogos','min'].includes(k)).map(([k,f])=>caixa({golos:'Golos',assist:'Assistências',ga:'Golos + assist.',nota:'Nota média',passe:'% Passe',mec:'Homem do jogo',des:'Desarmes ganhos',am:'Amarelos',verm:'Vermelhos'}[k],textoAgregado(k,f(jogou,metrica[k])))));
+  const top=['golos','assist','ga','nota','mec','min','passe','des'].map(k=>metrica[k]).map(m=>{
+    const x=jogou.filter(y=>valorRank(m,y.campos)>0).sort((a,b)=>valorRank(m,b.campos)-valorRank(m,a.campos))[0];
+    return x&&lider(m,x)}).filter(Boolean);
+  const reg=historia.filter(x=>x.epoca===est.epoca);
+  return[el('section',{},el('h2',{painel:'Equipa',textContent:est.equipas.join(' + ')||'Todas as equipas'}),nums,vazio('Calculado a partir dos números dos jogadores. O FM não exporta aqui pontos nem classificação.')),
+    el('section',{},el('h2',{textContent:'Os melhores'}),el('ul',{className:'mov'},...top)),
+    el('section',{},el('h2',{textContent:'Resultados da época'}),reg.length?el('ul',{className:'mov'},...reg.map(x=>linhaRegisto(x))):vazio('Regista classificações e troféus no separador Clube para aparecerem aqui.'))];
+}
+
+/* ---------- Central de Dados: só contas sobre o que está guardado ---------- */
+const jogosEvolucao=10; // jogos em cada época para comparar a nota
+const faixasIdade=[['Até 21',0,21],['22 a 25',22,25],['26 a 29',26,29],['30 ou mais',30,99]];
+const partesDe=(l,v)=>{const t=l.reduce((a,x)=>a+v(x),0);return x=>t?v(x)/t*100:0};
+const pctInt=v=>Math.round(v)+'%';
+const barraParte=(nome,nota,p)=>el('div',{},el('div',{className:'entre'},el('span',{textContent:nome}),el('small',{textContent:nota})),el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${p}%`})));
+// Uma linha por campeonato com tabela, do mais recente para o mais antigo
+const campeonatos=()=>historia.filter(x=>x.tipo==='epoca'&&x.tabela?.jogos>0).sort((a,b)=>b.epoca.localeCompare(a.epoca)).map(x=>{
+  const t=x.tabela;return{epoca:x.epoca,nome:x.nome,lugar:x.lugar,jogos:t.jogos,gm:t.gm/t.jogos,gs:t.gs/t.jogos,pts:t.pontos/t.jogos,vit:t.v/t.jogos*100}});
+// Nota média pelo clube nesta época e na anterior, em jogos oficiais
+function evolucaoNotas(l){
+  const ano=anoDe(est.epoca);
+  return l.map(x=>{const casa=conquistas(jogadores.get(x.id)).casa,de=a=>casa.find(y=>anoDe(y.ano)===a&&y.jogos>=jogosEvolucao&&y.nota>0),agora=de(ano),antes=de(ano-1);
+    return agora&&antes&&{id:x.id,agora,antes,d:agora.nota-antes.nota}}).filter(Boolean).sort((a,b)=>b.d-a.d);
+}
+function vistaAnalise(l){
+  const jogou=l.filter(x=>nEst(x.campos.Mins)>0),liga=campeonatos(),nome=est.equipas.join(' + ')||'Todas as equipas',seccoes=[],diz=[];
+  const conclui=(frase,alvo)=>diz.push(el('li',{},el('button',{type:'button',className:'sec conclusao',textContent:frase,onclick:()=>seccoes.find(s=>s[0]===alvo)[1].scrollIntoView({block:'start'})})));
+  const junta=(id,...x)=>seccoes.push([id,el('section',{},...x)]);
+  const sinal=v=>(v>0?'mais ':'menos ')+dec(Math.abs(v));
+  if(liga.length){
+    const [a,b]=liga,mesma=b&&a.nome===b.nome,vs=(x,y)=>!mesma?'':Math.abs(x-y)<.005?`, igual a ${b.epoca}`:`, ${sinal(x-y)} do que em ${b.epoca}`;
+    conclui(`Ataque em ${a.epoca}: ${dec(a.gm)} golos por jogo${vs(a.gm,b?.gm)}.`,'liga');
+    conclui(`Defesa em ${a.epoca}: ${dec(a.gs)} golos sofridos por jogo${vs(a.gs,b?.gs)}.`,'liga');
+    const mais={gm:Math.max(...liga.map(x=>x.gm)),gs:Math.min(...liga.map(x=>x.gs)),pts:Math.max(...liga.map(x=>x.pts)),vit:Math.max(...liga.map(x=>x.vit))},verde=(x,k)=>liga.length>1&&x[k]===mais[k]?'verde':'';
+    const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Época','Lugar','Marcados','Sofridos','Pontos','Vitórias'].map(x=>el('th',{textContent:x}))),liga.map(x=>{
+      const e=el('th',{scope:'row'},x.epoca,el('small',{textContent:x.nome}));e.dataset.v=x.epoca;
+      return el('tr',{},e,cel(x.lugar+'.º',x.lugar),cel(dec(x.gm),x.gm,verde(x,'gm')),cel(dec(x.gs),x.gs,verde(x,'gs')),cel(dec(x.pts),x.pts,verde(x,'pts')),cel(pctInt(x.vit),x.vit,verde(x,'vit')))})),{ini:[0,true]});
+    junta('liga',el('h2',{textContent:'Ataque e defesa no campeonato'}),el('div',{className:'rolar'},t),
+      vazio('Golos e pontos por jogo, só do campeonato e só das épocas acabadas. Verde: a melhor época. Divisões diferentes não têm a mesma dificuldade.'));
+  }
+  const golos=x=>nEst(x.campos.Gls)||0,marcadores=jogou.filter(x=>golos(x)>0).sort((a,b)=>golos(b)-golos(a)),total=marcadores.reduce((a,x)=>a+golos(x),0);
+  if(total){
+    const p=partesDe(marcadores,golos),tres=marcadores.slice(0,3),peso=tres.reduce((a,x)=>a+p(x),0);
+    const porArea=areas.map(a=>[a,marcadores.filter(x=>areaDe(x)===a).reduce((s,x)=>s+golos(x),0)]).filter(x=>x[1]);
+    if(marcadores.length>3)conclui(`Os três melhores marcadores fizeram ${pctInt(peso)} dos ${total} golos.`,'golos');
+    junta('golos',el('h2',{textContent:'De onde vêm os golos'}),el('small',{textContent:`${nome}, ${est.epoca}: ${total===1?'1 golo':total+' golos'} dos jogadores`}),
+      el('div',{style:'margin:14px 0'},...porArea.map(([a,n])=>barraParte(a,`${n} · ${pctInt(n/total*100)}`,n/total*100))),
+      el('ul',{className:'mov'},...marcadores.slice(0,5).map(x=>{const j=jogadores.get(x.id);return el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:pctInt(p(x))+' dos golos'})),el('b',{textContent:golos(x)}))})),
+      vazio('Soma dos golos de cada jogador na época, ao serviço da equipa em que está. Os autogolos dos adversários não entram.'));
+  }
+  const comIdade=jogou.filter(x=>nEst(x.campos.Idade));
+  if(comIdade.length){
+    const min=x=>nEst(x.campos.Mins),t=comIdade.reduce((a,x)=>a+min(x),0),f=faixasIdade.map(([n,a,b])=>{const g=comIdade.filter(x=>nEst(x.campos.Idade)>=a&&nEst(x.campos.Idade)<=b);return[n,g.length,g.reduce((s,x)=>s+min(x),0)/t*100]}).filter(x=>x[1]);
+    const media=comIdade.reduce((a,x)=>a+nEst(x.campos.Idade)*min(x),0)/t,novos=f.find(x=>x[0]===faixasIdade[0][0]);
+    conclui(novos?`Os jogadores até 21 anos fizeram ${pctInt(novos[2])} dos minutos.`:'Nenhum jogador até 21 anos tem minutos.','idade');
+    junta('idade',el('h2',{textContent:'Minutos por idade'}),el('small',{textContent:`${nome}, ${est.epoca}: idade média de quem joga, ${media.toFixed(1).replace('.',',')} anos`}),
+      el('div',{style:'margin:14px 0'},...f.map(([n,q,p])=>barraParte(n+' anos',`${q===1?'1 jogador':q+' jogadores'} · ${pctInt(p)}`,p))),
+      vazio('Percentagem dos minutos jogados. A idade média conta mais quem joga mais.'));
+  }
+  const ev=evolucaoNotas(jogou);
+  if(ev.length){
+    const linha=x=>{const j=jogadores.get(x.id);return el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:`${dec(x.antes.nota)} em ${x.antes.jogos} jogos, ${dec(x.agora.nota)} em ${x.agora.jogos}`})),el('b',{className:x.d>0?'verde':'mau',textContent:(x.d>0?'+':'−')+dec(Math.abs(x.d))}))};
+    const mexe=ev.filter(x=>Math.abs(x.d)>=.05),sobe=mexe.filter(x=>x.d>0),desce=mexe.filter(x=>x.d<0).reverse(),anterior=ev[0].antes.ano;
+    conclui(`Nota média: ${sobe.length} ${sobe.length===1?'subiu':'subiram'} e ${desce.length} ${desce.length===1?'desceu':'desceram'} em relação a ${anterior}.`,'evolucao');
+    junta('evolucao',el('h2',{textContent:'Quem subiu e quem desceu'}),el('small',{textContent:`Nota média de ${anterior} para ${est.epoca}, pelo clube`}),
+      ...[['A subir',sobe],['A descer',desce]].flatMap(([t,g])=>g.length?[el('h3',{textContent:t}),el('ul',{className:'mov'},...g.slice(0,5).map(linha))]:[]),
+      !mexe.length&&vazio('Ninguém mudou 0,05 ou mais.'),
+      vazio(`Jogos oficiais, com ${jogosEvolucao} ou mais em cada época. A nota depende também da posição e dos adversários: serve para olhar com atenção, não para decidir sozinha.`));
+  }
+  if(!seccoes.length)return el('section',{},vazio('Ainda não há dados para analisar com este filtro.'));
+  return[el('section',{},el('h2',{textContent:'O que os números mostram'}),el('ul',{className:'conclusoes'},...diz),vazio('Toca numa frase para ver as contas. Só usa dados do teu clube: o save não dá aqui médias da liga.')),...seccoes.map(x=>x[1])];
+}
+
+/* ---------- Ficha salarial ---------- */
+const plantelAtual=()=>[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31);
+const salarioDe=j=>valorNum(j.campos['Salário']);
+const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
+function fichaSalarial(){
+  const l=plantelAtual().filter(j=>salarioDe(j)!==null);
+  if(!l.length)return[];
+  const total=l.reduce((a,j)=>a+salarioDe(j),0);
+  const porEquipa=equipas.map(g=>[g,l.filter(j=>equipaDe(j).g===g).reduce((a,j)=>a+salarioDe(j),0),l.filter(j=>equipaDe(j).g===g).length]).filter(x=>x[2]);
+  const limite=ultimaData?(+ultimaData.slice(0,4)+1)*1e4+ +ultimaData.slice(5).replace('-',''):Infinity;
+  const pct=v=>(v/total*100).toFixed(1).replace('.',',')+'%';
+  const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Jogador','Equipa','Por semana','%','Expira','Valor'].map(x=>el('th',{textContent:x}))),
+    [...l.map(j=>{const s=salarioDe(j),e=expiraDe(j),n=el('th',{scope:'row'},ligacao(j));n.dataset.v=nomeDe(j);
+      return el('tr',{},n,cel(equipaDe(j).g,ordemEquipa(j)),cel(euros(s),s),cel(pct(s),s),cel(e||'-',undefined,valorOrd(e)<=limite?'mau':''),
+        (()=>{const c=el('td',{},etiqueta(valorCurto(j.campos['Valor Estimado']))||'-');c.dataset.v=valorNum(j.campos['Valor Estimado'])??'';return c})())}),
+     fixa(el('tr',{},el('th',{scope:'row',textContent:'Total'}),cel(l.length),cel(euros(total)),cel('100%'),cel(''),cel('')),'fim')]),{ini:[2,true]});
+  return[el('section',{},el('h2',{textContent:'Ficha salarial'}),
+    el('div',{className:'kpis'},kpi('Por semana',milhoes(total),inteiro(total),l.length===1?'1 jogador':l.length+' jogadores'),kpi('Por ano',milhoes(total*52),inteiro(total*52),'52 semanas')),
+    el('div',{style:'margin:14px 0'},...porEquipa.map(([g,v,n])=>el('div',{},el('div',{className:'entre'},el('span',{textContent:`${g} (${n})`}),el('small',{textContent:`${euros(v)} · ${pct(v)}`})),
+      el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${v/total*100}%`}))))),
+    el('div',{className:'rolar alto'},t),
+    vazio(`Exportação de ${dataPt(ultimaData)}. É o salário de contrato: o que os clubes dos emprestados pagam não vem no ficheiro. A vermelho, contratos a acabar em 12 meses.`))];
+}
+

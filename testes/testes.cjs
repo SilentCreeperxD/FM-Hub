@@ -37,6 +37,9 @@ async function repor(p,b,escolhas={}){
   await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));return t;
 }
 
+teste('o index.html é o que sai de fonte/',async()=>{
+  assert.ok(require('./montar.cjs')()===fs.readFileSync(path.join(raiz,'index.html'),'utf8'),'correr node testes/montar.cjs (e nunca mexer no index.html à mão)');
+});
 teste('a versão é a mesma no index.html e no sw.js',async()=>{
   const v=/versão ([\d.]+)</.exec(fs.readFileSync(path.join(raiz,'index.html'),'utf8'))[1];
   assert.equal(/VERSAO='([\d.]+)'/.exec(fs.readFileSync(path.join(raiz,'sw.js'),'utf8'))[1],v);
@@ -647,7 +650,7 @@ teste('comparar: função, desempenho e custo separados, sem recomendado, com fa
 
 /* ---------- 0.115: segurança e Android ---------- */
 teste('segurança: só corre o script da página e nada sai para fora',async p=>{
-  const t=fs.readFileSync(path.join(raiz,'index.html'),'utf8');assert.ok(t.includes(`'${require('./assinar.cjs')(t)}'`),'correr node testes/assinar.cjs');
+  const t=fs.readFileSync(path.join(raiz,'index.html'),'utf8');assert.ok(t.includes(`'${require('./assinar.cjs')(t)}'`),'correr node testes/montar.cjs');
   assert.equal(t.match(/<script/g).length,1);assert.doesNotMatch(t.replace(/<script>[\s\S]*<\/script>/,''),/<[^>]+\son\w+=/);
   const falhas=[];p.on('requestfailed',r=>falhas.push(r.failure().errorText));let saiu=false;await p.route('https://exemplo.invalid/**',r=>{saiu=true;r.abort()});
   const r=await p.evaluate(async()=>{

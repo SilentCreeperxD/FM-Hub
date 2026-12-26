@@ -1,0 +1,437 @@
+/* ---------- Evolução ---------- */
+// Só compara atributos que existem nas duas datas.
+function diferencas(a,b){
+  const d={};let sobe=0,desce=0;
+  for(const[k]of gruposPara(b['Posição']||a['Posição']).flatMap(g=>g[1])){
+    const x=Number(b[k])-Number(a[k]);
+    if(!x)continue;
+    d[k]=x;
+    if(x>0)sobe+=x;else desce-=x;
+  }
+  return{d,sobe,desce};
+}
+// Última data do jogador contra a anterior
+// Um ficheiro só com estatísticas não conta: compara as duas últimas datas com atributos
+const comAtributos=h=>h.filter(r=>Object.keys(nomes).filter(k=>Number(r.campos[k])).length>4);
+const temAtrib=r=>comAtributos([r]).length>0;
+function evolucao(id){
+  const h=comAtributos(historias.get(id));
+  return h.length>1?{...diferencas(h.at(-2).campos,h.at(-1).campos),de:h.at(-2).data,ate:h.at(-1).data}:null;
+}
+const setas=e=>[e.sobe>0&&el('span',{className:'ok',textContent:'▲'+e.sobe}),' ',
+  e.desce>0&&el('span',{className:'mau',textContent:'▼'+e.desce})].filter(Boolean);
+const delta=x=>x?el('small',{className:x>0?'ok':'mau',textContent:(x>0?'+':'−')+Math.abs(x)}):null;
+
+// Seta de um atributo: a direcção e a cor dizem quanto mudou (3 ou mais aponta a direito). Os comportamentos ficam a cinzento.
+const setaAtributo=(x,neutro)=>{
+  if(!x)return null;
+  const muito=Math.abs(x)>2,s=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:'M12 1.500 20 22 12 16.500 4 22z',transform:`rotate(${x>0?muito?0:40:muito?180:125} 12 12)`}));
+  const texto=(x>0?'+':'−')+Math.abs(x),e=el('span',{className:'mudanca',role:'img',ariaLabel:texto},s,texto);
+  e.style.setProperty('--seta',`var(--${neutro?'suave':x>0?'sobe':muito?'cai':'desce'})`);
+  e.dataset.dica=texto+' entre as datas escolhidas em Evolução';return e;
+};
+
+// O que se mostra ao lado dos atributos. Preferência deste aparelho: fora da base de dados e da cópia
+const escondidos=new Set();try{for(const k of['setas','lugares'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
+const interruptor=(k,texto,caixa)=>{
+  const aplicar=()=>{const on=!escondidos.has(k);caixa.classList.toggle('sem-'+k,!on);b.ariaChecked=String(on)};
+  const b=el('button',{type:'button',role:'switch',textContent:texto,onclick:()=>{escondidos[escondidos.has(k)?'delete':'add'](k);try{localStorage.setItem('fmhub.'+k,escondidos.has(k)?'0':'1')}catch{}aplicar()}});
+  aplicar();return b;
+};
+
+function destaques(){
+  const ha31=j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31;
+  let l=[...jogadores.values()].filter(ha31).map(j=>({j,e:evolucao(j.id)})).filter(x=>x.e);
+  const ate=l.map(x=>x.e.ate).sort().at(-1);
+  l=l.filter(x=>x.e.ate===ate).map(x=>({...x,s:x.e.sobe-x.e.desce}));
+  $('destaques').hidden=!l.length;
+  if(!l.length)return;
+  const grupo=(titulo,itens)=>itens.length?[el('div',{},el('small',{textContent:titulo}),el('div',{className:'grupo-mini'},...itens.map(({j,e})=>
+    el('a',{className:'mini',href:'#j/'+encodeURIComponent(j.id),title:nomeDe(j)},retrato(j,fotos.get(j.id)),el('span',{},el('strong',{textContent:curtoNome(j)}),el('small',{},...setas(e)))))))]:[];
+  const sobem=l.filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+  const descem=l.filter(x=>x.s<0).sort((a,b)=>a.s-b.s).slice(0,3);
+  $('destaques').replaceChildren(el('div',{className:'entre'},el('h2',{textContent:'Evolução dos atributos'}),el('small',{textContent:'até '+dataPt(ate)})),
+    sobem.length||descem.length?el('div',{className:'mini-lista'},...grupo('Mais subiram',sobem),...grupo('Mais desceram',descem)):el('small',{textContent:'Sem alterações no total dos atributos.'}));
+}
+
+// letras que a normalização não separa (o turco "ı", o polaco "ł"…)
+const letras={ı:'i',ł:'l',ø:'o',đ:'d',ð:'d',ß:'ss',æ:'ae',œ:'oe',þ:'th'};
+const simples=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[ıłøđðßæœþ]/g,c=>letras[c]);
+
+const areas=['GR','Defesas','Médios','Avançados'];
+// Melhor posição da exportação ou do print. Um MO que também joga a PL, sem print, conta como avançado.
+function areaDe(j){
+  const d=melhorPos(j),todas=setoresDe(j.campos['Posição']);
+  if(d&&(!d.startsWith('MO')||printDe(j)?.destaque||!todas.has('Avançados')))return setores[d.split('-')[0]];
+  if(todas.has('GR'))return 'GR';
+  if(todas.has('Avançados'))return 'Avançados';
+  return todas.values().next().value||'Sem posição';
+}
+let equipasSel=['Equipa A'],inverter=false; // [] = todas
+// Botões de equipa: podem ficar várias escolhidas ao mesmo tempo
+function escolheEquipas(sel,conta,mudar,...extra){
+  const b=(t,sim,novo)=>{const x=el('button',{type:'button',textContent:t,ariaPressed:String(sim)});x.onclick=()=>mudar(novo);return x};
+  return el('div',{className:'filtros',role:'group',ariaLabel:'Equipas, podes escolher várias'},b(`Todas (${conta('')})`,!sel.length,[]),
+    ...equipas.filter(g=>conta(g)||sel.includes(g)).map(g=>b(`${g} (${conta(g)})`,sel.includes(g),sel.includes(g)?sel.filter(x=>x!==g):equipas.filter(x=>x===g||sel.includes(x)))),...extra.map(([t,v])=>b(t,sel.includes(v),[v])));
+}
+const naEquipa=(sel,j)=>!sel.length||sel.includes(equipaDe(j).g);
+function filtroEquipa(){
+  const l=[...jogadores.values()],n=g=>l.filter(j=>!g||equipaDe(j).g===g).length,actuais=l.filter(j=>j.ultima===ultimaData).length;
+  if(l.length&&(actuais===l.length&&equipasSel[0]==='ultima'||equipasSel[0]!=='ultima'&&!equipasSel.some(n)))equipasSel=[];
+  const x0=$('quem').firstChild?.scrollLeft||0;
+  $('quem').replaceChildren(escolheEquipas(equipasSel,n,x=>{equipasSel=x;plantel()},...actuais<l.length?[[`Última importação (${actuais})`,'ultima']]:[]));
+  $('quem').firstChild.scrollLeft=x0;
+}
+function plantel(){
+  filtroEquipa();
+  const q=simples($('pesquisa').value.trim()),ordem=$('ordem').value,m=metrica[ordem.slice(2)];
+  const valor=j=>valorNum(j.campos['Valor Estimado']);
+  const chave=j=>{
+    const c=j.campos;
+    if(ordem==='nome')return simples(nomeDe(j));
+    if(ordem==='evo'){const e=evolucao(j.id);return e?e.sobe-e.desce:null}
+    if(ordem==='cap')return prints.get(j.id)?.capAtual??null;
+    if(ordem==='valor')return valor(j);
+    if(ordem==='salario')return salarioDe(j);
+    if(ordem==='expira')return valorOrd(expiraDe(j));
+    if(ordem.startsWith('s:'))return valorRank(m,c);
+    const n=Number((ordem==='idade'?c.Idade:c[ordem.slice(2)])||NaN);
+    return Number.isNaN(n)?null:n;
+  };
+  // a pesquisa procura em todas as equipas
+  const lista=[...jogadores.values()].filter(j=>
+      (q?simples(nomeDe(j)).includes(q):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
+      &&(!setor||setoresDe(j.campos['Posição']).has(setor)));
+  // por área: dentro de cada uma, estrelas de capacidade se todos as tiverem, senão valor estimado
+  const porArea=ordem==='area',bloco=j=>equipaDe(j).g+'|'+(porArea?areaDe(j):'');
+  const grupos_=new Map();
+  for(const j of lista)(grupos_.get(bloco(j))||grupos_.set(bloco(j),[]).get(bloco(j))).push(j);
+  const comEstrelas=b=>grupos_.get(b).every(j=>prints.get(j.id)?.capAtual!=null);
+  const idx=j=>(areas.indexOf(areaDe(j))+5)%5;
+  const desce=!['nome','idade','expira'].includes(ordem)!==inverter;
+  $('sentido').textContent=desce?'↓':'↑';
+  // a Equipa A vem sempre primeiro
+  lista.sort((a,b)=>ordemEquipa(a)-ordemEquipa(b)||(porArea?idx(a)-idx(b)
+    ||(comEstrelas(bloco(a))?cmp(prints.get(a.id).capAtual,prints.get(b.id).capAtual,desce):0)||cmp(valor(a),valor(b),desce)
+    :cmp(chave(a),chave(b),desce))||nomeDe(a).localeCompare(nomeDe(b),'pt'));
+  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
+  const ajuda=[lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Informação.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
+  $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
+  $('cartoes').classList.toggle('lista',emLista);
+  let antes;
+  const varias=new Set(lista.map(j=>equipaDe(j).g)).size>1;
+  $('cartoes').replaceChildren(...lista.flatMap(j=>{
+    const c=j.campos,a=ordem.startsWith('a:')&&ordem.slice(2),e=evolucao(j.id),eq=equipaDe(j),b=bloco(j);
+    const nova=b!==antes&&(porArea||varias);antes=b;
+    const titulo=nova&&el('h2',{className:'area'},[varias&&eq.g,porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
+      porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
+    const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
+    const cartao=el('a',{className:'cartao'+classeMoldura(j),href:'#j/'+encodeURIComponent(j.id)},
+      retrato(j,fotos.get(j.id),'aro-'+conquistas(j).nivel[0]),
+      el('div',{className:'quem-e'},el('strong',{title:nomeDe(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
+        el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
+        eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
+      el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual),
+        numero?el('b',{className:'destaque',textContent:numero}):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
+      (lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
+        lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
+        e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
+        eq.duvida&&el('small',{className:'duvida',textContent:eq.g+'?'}),
+        j.ultima!==ultimaData&&el('small',{textContent:'visto em '+dataPt(j.ultima)})));
+    return titulo?[titulo,cartao]:[cartao];
+  }));
+}
+
+const icones={
+  foto:'M4 5h9M4 5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-8M3 17l5-5 4 4 2-2 4 4M8.5 9.5h.01M15 4h6l-2-2M21 7h-6l2 2',
+  estrela:'M12 3.500l2.700 5.400 6 .900-4.300 4.200 1 6-5.400-2.800-5.400 2.800 1-6-4.300-4.200 6-.900z',
+  comparar:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
+  mais:'M5 12h.01M12 12h.01M19 12h.01',ajuda:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.700h.01',
+  linhas:'M4 6h16M4 12h16M4 18h16',grelha:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  trofeu:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z',lapis:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+  partilhar:'M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1',
+  afinar:'M4 7h9M19 7h1M13 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M4 17h1M11 17h9M5 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  lixo:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
+};
+const icone=n=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:icones[n]}));
+const noCabecalho=['Nascimento','Altura','Peso','Salário','Contrato até','Selecção','Selecção sub-21','Nacionalidade','Pé esquerdo','Pé direito','Descrição da imprensa','Personalidade','Relação com a imprensa'];
+
+// Valores escritos como no FM ("3M €") mostram-se como os outros: "3 M€"
+const comUnidade=v=>(v||'').replace(/(\d)\s*(mM|M|m)\s*€/g,(_,n,u)=>n+' '+{mM:'mil M€',M:'M€',m:'mil €'}[u]);
+// "37M € - 41M €" -> "37–41 M€"; "105m € p/s" -> "105 mil €". O texto do FM fica ao tocar.
+function valorCurto(v){
+  const l=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)].map(([,n,u])=>[n.replace('.',','),{mM:'mil M€',M:'M€',m:'mil €'}[u]||'€']);
+  if(!l.length||l.length>2||l.some(x=>x[1]==='€'))return v||'';
+  const[a,b]=l;
+  if(b&&a[1]==='mil €'&&b[1]==='M€'){a[0]=String(+(parseFloat(a[0].replace(',','.'))/1000).toFixed(2)).replace('.',',');a[1]='M€'} // 900 mil a 1,4 M€ -> 0,9–1,4 M€
+  return !b?a.join(' '):a[1]===b[1]?`${a[0]}–${b[0]} ${b[1]}`:`${a.join(' ')} – ${b.join(' ')}`;
+}
+const meses3=['jan.','fev.','mar.','abr.','maio','jun.','jul.','ago.','set.','out.','nov.','dez.'];
+const dataCurta=t=>{const d=(t||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return d&&meses3[d[2]-1]?`${+d[1]} ${meses3[d[2]-1]} ${d[3]}`:t||''};
+// Número grande com rótulo; se o original disser mais, aparece ao tocar
+function kpi(rotulo,valor,original,extra){
+  if(!valor)return null;
+  const toca=original&&original!==valor,b=el(toca?'button':'div',{className:'kpi'},el('small',{textContent:rotulo}),el('b',{textContent:valor,className:valor.length>12?'longo':''}),extra&&el('small',{textContent:extra}));
+  if(toca){b.type='button';b.dataset.dica=`${rotulo}: ${original}`}
+  return b;
+}
+const selecao=(jg,g)=>jg&&jg!=='-'&&jg!=='0'?`${jg} ${jg==='1'?'jogo':'jogos'}, ${g&&g!=='-'?g:0} ${g==='1'?'golo':'golos'}`:'';
+function faltaContrato(j){
+  const m=mesesContrato(j);
+  return m===null?'':m<0?'terminado':m<1?'menos de um mês':[Math.floor(m/12)&&`${Math.floor(m/12)} ${m<24?'ano':'anos'}`,m%12&&`${m%12} ${m%12>1?'meses':'mês'}`].filter(Boolean).join(' e ');
+}
+// De quando é cada grupo de dados do jogador: a data mais recente em que veio mesmo preenchido
+function datasDe(j){
+  const h=[...historias.get(j.id)].reverse(),com=(...ks)=>h.find(r=>ks.some(k=>r.campos[k]&&r.campos[k]!=='-'))?.data;
+  const at=[...new Set(gruposPara(j.campos['Posição']).flatMap(g=>g[1]).map(([k])=>h.find(r=>r.campos[k]&&r.campos[k]!=='-')?.data).filter(Boolean))].sort();
+  const estr=printsTodos.filter(p=>p.id===j.id&&(p.capAtual??p.capPotencial??p.reputacao)!=null).map(p=>p.data).sort().at(-1);
+  return{valor:com('Valor Estimado'),salario:com('Salário'),contrato:com('Expira'),estatisticas:h.find(r=>r.campos.Jogos!==undefined)?.data,atributos:at,estrelas:estr};
+}
+const intervalo=l=>l.length>1?`${diaCurto(l[0])} a ${diaCurto(l.at(-1))}`:l.length?diaCurto(l[0]):'';
+// Uma linha: a exportação mais recente e só o que for de outra data
+function linhaDatas(j){
+  const d=datasDe(j),outra=(t,x)=>x&&x!==diaCurto(j.ultima)&&`${t} de ${x}`;
+  return el('p',{className:'fisico datas',textContent:['Dados de '+diaCurto(j.ultima),outra('atributos',intervalo(d.atributos)),outra('estrelas',d.estrelas&&diaCurto(d.estrelas))].filter(Boolean).join(' · ')});
+}
+function cabecalho(j,pr,foto,eq,msg){
+  // a exportação mensal manda; o print completa o que faltar
+  const c=j.campos,d=pr?.dados||{},cod=codigoPais(j),pais=paises[cod]?.[0]||d.Nacionalidade||cod;
+  const ep=epocasComDados()[0],eu=ep&&linhasEpoca(ep).find(x=>x.id===j.id),jogos=eu&&jogosDe(eu.campos),nota=eu&&nEst(eu.campos['Cl Med']);
+  const sel=selecao(c['Internacionalizações'],c.Golos)||d['Selecção']||'',salario=c['Salário']||d['Salário']||'',fim=expiraDe(j);
+  const estrela=(t,n)=>n!=null&&el('div',{},el('small',{textContent:t}),estrelas(n));
+  const pe=c['Pé Preferido']||d['Pé preferido']||(n=>n&&(n[0]===n[1]?'Dois pés':n[0]>n[1]?'Pé esquerdo':'Pé direito'))(niveisPes(j));
+  const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
+  const q=conquistas(j),comBola=q.bolas.length>0;
+  return el('section',{className:'cabeca'+(q.nivel[2]||comBola?' moldura-cartao '+q.nivel[0]:'')+(comBola?' com-bola':'')},
+    el('div',{className:'identidade'+(foto?' com-busto':'')},foto?figuraDe(j):retrato(j,foto,'grande'),el('div',{},
+      el('small',{className:'origem'},bandeira(cod)||'',[pais,c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
+      el('h2',{textContent:curtoNome(j),title:nomeDe(j)}),
+      (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
+      el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
+    [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade',pr.capAtual),estrela('Potencial',pr.capPotencial),estrela('Reputação',pr.reputacao)),
+    el('div',{className:'kpis'},...[
+      kpi('Valor estimado',valorCurto(c['Valor Estimado']),c['Valor Estimado']),
+      kpi(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',valorCurto(salario),salario),
+      kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
+      nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
+    textoLesao(j)&&el('p',{className:'fisico mau',textContent:'✚ '+textoLesao(j)}),
+    el('p',{className:'fisico',textContent:[pr?.camisola&&'N.º '+pr.camisola,c.Altura||d.Altura,c.Peso||d.Peso,pe].filter(Boolean).join(' · ')}),
+    linhaDatas(j),msg);
+}
+// Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
+const nomesVista={hoje:'Hoje',plantel:'Plantel',onze:'Onze',plano:'Plano',alertas:'Alertas',procurar:'Alvos',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
+function barraPerfil(j,foto,escolher,remover,comparar){
+  const de=history.state?.de||{vista:'plantel',passos:0},voltar=el('a',{className:'voltar',href:'#plantel',textContent:nomesVista[de.vista]||'Plantel'});
+  voltar.ariaLabel='Voltar: '+voltar.textContent;
+  if(de.passos)voltar.onclick=e=>{e.preventDefault();history.go(-de.passos)};
+  const mais=el('button',{type:'button',className:'icone',title:'Mais opções',ariaLabel:'Mais opções'},icone('mais'));
+  mais.setAttribute('aria-expanded','false');
+  const item=(t,ic,f)=>{const b=el('button',{type:'button'},icone(ic),t);b.onclick=()=>{fechar();f()};return b};
+  const menu=el('div',{className:'menu',hidden:true},item('Partilhar ficha','partilhar',()=>abrirFicha(j.id)),item('Nova decisão','epoca',()=>novaDecisao(j.id)),item(foto?'Mudar fotografia':'Escolher fotografia','foto',()=>escolher.click()),foto&&Object.assign(item('Remover fotografia','lixo',remover),{className:'mau'}));
+  const fechar=()=>{menu.hidden=true;mais.setAttribute('aria-expanded','false')};
+  mais.onclick=()=>{menu.hidden=!menu.hidden;mais.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)menu.firstChild.focus()};
+  const caixa=el('div',{className:'com-menu'},mais,menu,escolher);
+  caixa.onkeydown=e=>{if(e.key==='Escape'&&!menu.hidden){fechar();mais.focus()}};
+  caixa.addEventListener('focusout',e=>{if(!caixa.contains(e.relatedTarget))setTimeout(()=>{if(!caixa.contains(document.activeElement))fechar()},150)});
+  const juntar=el('button',{type:'button',className:'icone',title:'Comparar com outros',ariaLabel:'Comparar com outros'},icone('comparar'));
+  juntar.onclick=comparar;
+  const fav=ehFavorito(j.id),estrela=el('button',{type:'button',className:'icone favorito',title:fav?'Tirar dos favoritos':'Juntar aos favoritos',ariaLabel:'Favorito'},icone('estrela'));
+  estrela.setAttribute('aria-pressed',fav);
+  estrela.onclick=async()=>{try{await gravar([],[],[{texto:'',...notas.get(j.id),id:j.id,favorito:!fav,quando:Date.now()}]);await mostrar();document.querySelector('.favorito')?.focus()}catch{estrela.title='Não consegui guardar.'}};
+  return el('div',{className:'barra-perfil'},voltar,el('strong',{textContent:curtoNome(j),ariaHidden:'true'}),estrela,juntar,caixa);
+}
+// Separadores do perfil. Fica aberto o mesmo enquanto se está no mesmo jogador.
+const abaPerfil={id:'',nome:''},abaFin={id:'',nome:''},abaClube={id:'',nome:''},abaEst={id:'',nome:''};let vigiaNome;
+function separadores(id,abas,aberta=abaPerfil,rotulo='Secções do perfil',pre='',aoAbrir){
+  if(aberta.id!==id)Object.assign(aberta,{id,nome:abas[0][0]});
+  const paineis=abas.map(([,...l],i)=>{const p=el('div',{className:'aba',role:'tabpanel',id:pre+'aba'+i},...l);p.setAttribute('aria-labelledby',pre+'sep'+i);return p});
+  const barra=el('div',{className:'separadores',role:'tablist',ariaLabel:rotulo});
+  const bots=abas.map(([nome],i)=>{const b=el('button',{type:'button',role:'tab',id:pre+'sep'+i,textContent:nome});b.setAttribute('aria-controls',pre+'aba'+i);b.onclick=()=>abrir(nome,true);return b});
+  barra.append(...bots);
+  const centrar=nome=>{const b=bots[abas.findIndex(a=>a[0]===nome)];barra.scrollTo({left:b.offsetLeft-barra.clientWidth/2+b.clientWidth/2})};
+  const abrir=(nome,mexe)=>{
+    aberta.nome=nome;
+    abas.forEach(([n],i)=>{paineis[i].hidden=n!==nome;bots[i].ariaSelected=String(n===nome);bots[i].tabIndex=n===nome?0:-1});
+    aoAbrir?.(nome,paineis);
+    if(!mexe)return;
+    centrar(nome);
+    // com o separador preso ao topo, o conteúdo novo começa do princípio
+    const topo=paineis[0].parentNode.getBoundingClientRect().top+scrollY-barra.offsetHeight-alturaBarra();
+    if(scrollY>topo)scrollTo(0,topo);
+    const calor=paineis[abas.findIndex(a=>a[0]===nome)].querySelector('.calor');if(calor)calor.scrollLeft=calor.scrollWidth; // as datas mais recentes à vista
+  };
+  const alturaBarra=()=>document.querySelector('.barra-perfil')?.offsetHeight||0;
+  barra.onkeydown=e=>{
+    const passo={ArrowRight:1,ArrowLeft:-1}[e.key];if(!passo)return;
+    const i=(bots.indexOf(document.activeElement)+passo+bots.length)%bots.length;e.preventDefault();abrir(abas[i][0],true);bots[i].focus();
+  };
+  abrir(abas.some(a=>a[0]===aberta.nome)?aberta.nome:abas[0][0]);
+  requestAnimationFrame(()=>centrar(aberta.nome)); // ao voltar, o separador aberto fica à vista
+  barra.deslizar=passo=>{const i=abas.findIndex(a=>a[0]===aberta.nome)+passo;if(!abas[i])return;abrir(abas[i][0],true);entrar(paineis[i],passo)};
+  return{barra,corpo:el('div',{className:'abas'},...paineis),abrir:n=>abrir(n,true)};
+}
+
+function perfil(j){
+  const c=j.campos,id=j.id,foto=fotos.get(id);
+  const msg=el('p',{role:'status',className:'mau'});
+
+  const escolher=el('input',{type:'file',accept:'image/*',hidden:true});
+  escolher.onchange=async()=>{
+    const f=escolher.files[0];if(!f)return;
+    try{await gravar([],[{id,dados:await reduzir(f),quando:Date.now()}]);await mostrar()}
+    catch(e){msg.textContent=dizer(e,'Não consegui ler ou guardar essa imagem.')}
+  };
+  const remover=async()=>{
+    if(!await perguntar('Remover a fotografia deste jogador?','Remover'))return;
+    const t=db.transaction('fotos','readwrite');t.objectStore('fotos').delete(id);
+    await feito(t);marcarAlteracoes(['foto '+id]);await mostrar();
+  };
+
+  const pr=prints.get(id);
+  const nota=el('textarea',{id:'nota',value:notas.get(id)?.texto||''});
+  const estadoNota=el('small',{role:'status'});
+  let espera;
+  const guardarNota=async()=>{
+    clearTimeout(espera);
+    if(nota.value===(notas.get(id)?.texto||''))return;
+    const n={...notas.get(id),id,texto:nota.value,quando:Date.now()};
+    try{await gravar([],[],[n]);notas.set(id,n);estadoNota.textContent='Nota guardada.'}
+    catch(e){estadoNota.textContent=dizer(e,'Não consegui guardar a nota.')}
+  };
+  nota.oninput=()=>{estadoNota.textContent='';clearTimeout(espera);espera=setTimeout(guardarNota,600)};
+  nota.onblur=guardarNota;
+
+  const ordem=gruposPara(c['Posição']);
+  const atributos=el('div'),h=historias.get(id);
+  const temAtributos=Object.keys(nomes).some(k=>Number(c[k])),eq=equipaDe(j);
+  // atributos-chave das posições do jogador, a começar pela melhor
+  const minhas=[...new Set([melhorPos(j),...posicoesDe(c['Posição'])])].filter(k=>chaves[k]);
+  const doPapel=pr?.atributosChave; // os que o FM sublinha no print, para o papel escolhido
+  if(doPapel)minhas.unshift('papel');
+  const listaDe=k=>k==='papel'?[doPapel.papel,doPapel.chave.join('|'),doPapel.desejavel.join('|')]:chaves[k]||[];
+  let posA=minhas[0],ultimaD={};
+  const colegas=[...jogadores.values()];
+  const pintarAtributos=(d={})=>{
+    ultimaD=d;
+    if(!temAtributos)return atributos.replaceChildren(el('section',{},el('h2',{textContent:'Atributos'}),vazio('Ainda não há atributos deste jogador. Vêm na exportação do FM com as colunas de atributos.')));
+    const[,ch='',de='']=listaDe(posA),uls=[];
+    const blocos=ordem.map(([titulo,l])=>{
+      const ul=el('ul',{className:'atributos'},...l.map(([abr,nome])=>{
+        const v=c[abr],n=Number(v),neutro=comportamentos.has(abr),tipo=lista(ch).includes(abr)?'chave':lista(de).includes(abr)?'desejavel':'';
+        const nomeEl=el('span',{textContent:nome});if(tipo)nomeEl.title=tipo==='chave'?'Essencial':'Desejável';
+        return comChaves(el('li',{className:tipo},nomeEl,setaAtributo(d[abr],neutro)||el('i'),
+          el('b',{textContent:v||'–',className:v&&!neutro?cor(n):''}),
+          n&&!neutro&&selo(lugar(j,colegas,x=>x[abr]?Number(x[abr]):null),eq.g)||el('i')),simples(nome),v?n:null,tipo==='chave'?2:tipo?1:0);
+      }));
+      uls.push(ul);
+      const m=media(c,l.map(x=>x[0]));
+      const g=el('details',{className:'grupo',open:!gruposFechados.has(titulo)},el('summary',{},el('h3',{textContent:titulo}),m!==null&&el('small',{textContent:'média '+virgula(m)})),ul,
+        l.some(x=>comportamentos.has(x[0]))&&el('small',{className:'pe-grupo',textContent:'A cinzento, comportamentos: o número diz quanto o faz, não se é bom ou mau.'}));
+      g.ontoggle=()=>gruposFechados[g.open?'delete':'add'](titulo);
+      return g;
+    });
+    let funcao;
+    if(minhas.length>1){
+      const sel=el('select',{},...minhas.map(k=>new Option(listaDe(k)[0],k,k===posA,k===posA)));
+      sel.onchange=()=>{posA=sel.value;pintarAtributos(ultimaD)};funcao=el('label',{className:'funcao'},'Destacar para',sel);
+    }else funcao=minhas.length&&el('div',{className:'funcao'},'Destacar para',el('b',{textContent:listaDe(posA)[0]}));
+    const temSetas=uls.some(u=>u.querySelector('.mudanca')),temLugares=uls.some(u=>u.querySelector('.selo'));
+    atributos.replaceChildren(el('section',{className:'painel-atributos'},el('div',{className:'entre'},el('h2',{textContent:'Atributos'}),el('small',{textContent:intervalo(datasDe(j).atributos)})),funcao,
+      barraOrdem(uls,[['Valor',1,true],['Nome',0],...minhas.length?[['Importância',2,true]]:[]]),
+      (temSetas||temLugares)&&el('div',{className:'mostrar',role:'group',ariaLabel:'Mostrar nos atributos'},temSetas&&interruptor('setas','Evolução',atributos),temLugares&&interruptor('lugares','Lugar na equipa',atributos)),
+      minhas.length&&el('div',{className:'importancia'},el('span',{textContent:'Essencial'}),el('span',{className:'desejavel',textContent:'Desejável'})),
+      el('div',{className:'grupos'},...blocos),
+      temLugares&&el('small',{className:'pe-grupo nota-lugares',textContent:`1.º, 2.º e 3.º: lugar dentro de ${eq.g}.`}),
+      temSetas&&el('small',{className:'pe-grupo nota-setas',textContent:'Setas: mudança entre as datas escolhidas em Evolução; a direito para cima ou para baixo são 3 pontos ou mais.'}),
+      escala()));
+  };
+
+  let evo,mapa;
+  if(h.length<2){
+    pintarAtributos();
+    evo=el('section',{},el('h2',{textContent:'Evolução'}),
+      el('small',{textContent:'Aparece quando este jogador estiver em duas importações com datas diferentes.'}));
+  }else{
+    const escolha=i=>el('select',{},...h.map((r,k)=>new Option(dataPt(r.data),k,k===i,k===i)));
+    const hA=comAtributos(h),[iDe,iAte]=hA.length>1?[h.indexOf(hA.at(-2)),h.indexOf(hA.at(-1))]:[h.length-2,h.length-1],de=escolha(iDe),ate=escolha(iAte),resumo=el('div');
+    const mudarDatas=()=>{
+      const[x,y]=[+de.value,+ate.value].sort((a,b)=>a-b),A=h[x].campos,B=h[y].campos;
+      const e=diferencas(A,B),falta=x===y?[]:[h[x],h[y]].filter(r=>!temAtrib(r)),comuns=Object.keys(nomes).filter(k=>Number(A[k])&&Number(B[k])).length;
+      pintarAtributos(e.d);
+      const mudou=['Valor Estimado','Posição'].filter(k=>A[k]&&B[k]&&A[k]!==B[k]&&(k==='Posição'||valorMudou(A[k],B[k]))).map(k=>linha(k==='Posição'?k:'Valor estimado',A[k]+' → '+B[k]));
+      const alterados=Object.keys(e.d).sort((a,b)=>e.d[b]-e.d[a])
+        .map(k=>[nomes[k],el('small',{},`${A[k]} → ${B[k]} `,delta(e.d[k])),e.d[k]]);
+      resumo.replaceChildren(
+        x===y?el('small',{textContent:'Escolhe duas datas diferentes.'}):
+        el('p',{},...(falta.length?[`Não dá para comparar os atributos: não há em ${falta.map(r=>dataPt(r.data)).join(' nem em ')}.`+(hA.length<2?` ${hA.length?`Só há atributos de ${dataPt(hA[0].data)}; `:''}a evolução aparece com ${hA.length?'outra importação que os traga':'duas importações que os tragam'}.`:' Escolhe datas com atributos.')]
+          :e.sobe||e.desce?['Atributos: ',...setas(e)]:[`Sem alterações nos ${comuns} atributos que existem nas duas datas.`])),
+        el('ul',{},...mudou),alterados.length>0&&listaValores(alterados,['Nome','Mudança'])||'');
+    };
+    de.onchange=ate.onchange=mudarDatas;
+    mudarDatas();
+    evo=el('section',{},el('h2',{textContent:'Evolução'}),
+      el('div',{className:'duas'},el('label',{},'De',de),el('label',{},'Até',ate)),resumo);
+    if(hA.length>1)mapa=mapaCalor(hA,ordem);
+  }
+
+  const comparar=()=>{
+    escolhidos=[id]; // começa uma comparação nova, com este jogador primeiro
+    posChave='';
+    location.hash='#comparar';
+  };
+
+  const gr=setoresDe(c['Posição']).has('GR');
+  const escolhaEq=el('select',{},...[['','Automático ('+equipaDe({...j,id:'\0'}).g+')'],...equipas.slice(0,3).map(g=>[g,g])].map(([v,t])=>{
+    const s=v===(eq.manual?eq.g:'');return new Option(t,v,s,s)}));
+  escolhaEq.onchange=async()=>{
+    clearTimeout(espera);
+    try{await gravar([],[],[{...notas.get(id),id,texto:nota.value,...mudarGrupo(notas.get(id),escolhaEq.value,equipaDe({...j,id:'\0'}).duvida),quando:Date.now()}]);await mostrar()}
+    catch{msg.textContent='Não consegui guardar a equipa.'}
+  };
+  const semNada=(titulo,texto)=>el('section',{className:'sem-dados'},el('h2',{textContent:titulo}),vazio(texto));
+  const seps=separadores(id,[
+    ['Visão geral',...[atalhoCartao(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),planeamento(j),resumoPessoal(j,pr),
+      el('section',{},el('h2',{},el('label',{htmlFor:'nota',textContent:'Notas'})),nota,estadoNota)].filter(Boolean)],
+    ['Atributos',atributos],
+    ['Desempenho',...(l=>l.length?l:[semNada('Desempenho','Sem estatísticas nesta época. Vêm na exportação do FM com as colunas de jogos e minutos, ou num print do perfil.')])([estatisticasPerfil(j),estatisticas(pr),seccaoIndice(j)].filter(Boolean))],
+    ['Evolução',...[evo,mapa].filter(Boolean)],
+    ['Carreira',...[passaporte(j),premios(j),carreira(j,pr)].filter(Boolean)],
+    ['Informação',...fichaJogador(j,pr,eq,escolhaEq)]
+  ]);
+  const barra=barraPerfil(j,foto,escolher,remover,comparar),cabeca=cabecalho(j,pr,foto,eq,msg);
+  $('vPerfil').replaceChildren(barra,cabeca,el('div',{className:'conteudo'},seps.barra,seps.corpo));
+  // o nome passa para a barra quando sai do ecrã
+  vigiaNome?.disconnect();vigiaNome=new IntersectionObserver(([x])=>barra.classList.toggle('descida',!x.isIntersecting),{rootMargin:'-60px 0px 0px'});
+  vigiaNome.observe(cabeca.querySelector('h2'));
+}
+
+// Mapa de calor: atributos por data; a cor mostra a mudança face à data anterior.
+function mapaCalor(h,ordem){
+  const caixa=el('div',{className:'rolar calor'});
+  const todosBtn=el('button',{className:'sec'});
+  let tudo=false;
+  const pintar=()=>{
+    const corpos=[];
+    for(const[titulo,l]of ordem){
+      const linhas=[];
+      const usados=l.filter(([k])=>tudo||new Set(h.map(r=>r.campos[k]).filter(Boolean)).size>1);
+      if(!usados.length)continue;
+      linhas.push(fixa(el('tr',{},el('th',{colSpan:h.length+1,textContent:titulo})),'topo'));
+      for(const[k,nome]of usados)linhas.push(el('tr',{},el('th',{scope:'row',textContent:nome}),
+        ...h.map((r,i)=>{
+          const d=i?Number(r.campos[k])-Number(h[i-1].campos[k]):0;
+          return el('td',{textContent:r.campos[k]||'-',className:d>0?(d>1?'s2':'s1'):d<0?(d<-1?'d2':'d1'):''});
+        })));
+      corpos.push(linhas);
+    }
+    caixa.replaceChildren(corpos.length?ordenavel(tabela('',
+      el('tr',{},el('th',{textContent:'Atributo'}),...h.map(r=>el('th',{textContent:dataPt(r.data).replace(/\d\d(\d\d)$/,'$1')}))),
+      ...corpos)):el('small',{textContent:'Nenhum atributo mudou.'}));
+    todosBtn.textContent=tudo?'Mostrar só os que mudaram':'Mostrar todos os atributos';
+  };
+  todosBtn.onclick=()=>{tudo=!tudo;pintar()};
+  pintar();
+  return el('section',{},el('h2',{textContent:'Mapa de calor'}),
+    el('small',{textContent:'Verde subiu, vermelho desceu (cor mais forte: 2 ou mais pontos).'}),caixa,todosBtn);
+}
+
