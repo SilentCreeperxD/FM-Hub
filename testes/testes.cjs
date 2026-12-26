@@ -52,6 +52,13 @@ teste('ficheiros da mesma data juntam-se e "-" não apaga',async p=>{
   await importar(p,[ficheiro('a.html',html(['IDU','Jogador','Pas'],['1','Ana','10'])),ficheiro('b.html',html(['IDU','Jogador','Pas','Mins'],['1','Ana','-','900']))],['2035-02-12','2035-02-12']);
   const c=await p.evaluate(()=>jogadores.get('1').campos);assert.equal(c.Pas,'10');assert.equal(c.Mins,'900');
 });
+teste('um tipo de dados que a app não conhece fica de fora, com aviso, e o resto entra',async p=>{
+  const c={app:'fmclubhub',versao:1,registos:[{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:[{id:'e1',tipo:'epoca',epoca:'2034/35',nome:'Liga'},{id:'x1',tipo:'tipoDoFuturo'}]};
+  const t=await repor(p,Buffer.from(JSON.stringify(c)));
+  assert.match(t,/não conhece, ficam de fora: 1/);
+  assert.match(await p.textContent('#msgCopia'),/não conhece, ficam de fora: 1/);
+  assert.deepEqual(await p.evaluate(async()=>[jogadores.size,(await todos('historia')).map(x=>x.id).filter(x=>x!=='definicoes')]),[1,['e1']]);
+});
 teste('falha a meio não grava nada',async p=>{
   const r=await p.evaluate(async()=>{
     const out=[];
