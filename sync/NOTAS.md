@@ -30,7 +30,9 @@ Sem nenhuma cópia da app, só com o save, o plantel que sai é o mesmo: 71 joga
 - Lista do plantel, 30 jogadores: posição, clube, nacionalidade, altura e idade 30 de 30; peso 29 de 30, com um em branco e nenhum errado.
 - O peso em branco está a zero no próprio save (58 dos 94, quase todos das camadas jovens). O jogo mostra um valor que não está no registo, portanto calculado por ele. Fica vazio: não se inventa.
 
-São dois saves da mesma versão. Não prova que funcione em todos nem noutras versões.
+**Terceiro save, a mesma carreira do primeiro 17 dias de jogo depois** (Sync 0.15.1, app 0.161): `carreira.id` igual. Os 71 jogadores são os mesmos, os 59 meses de finanças comuns aos dois saves são iguais e o saldo do último encadeia. Na app, importado por cima do anterior, não pergunta pela carreira, os registos e prints do dia anterior ficam iguais, nada desaparece (quem saiu das listas dos olheiros continua lá) e repetir não muda nada.
+
+São três saves da mesma versão, de duas carreiras. Não prova que funcione em todos nem noutras versões.
 
 ## Leitores estudados
 
@@ -142,7 +144,7 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 - O arredondamento segue a regra dos salários, com os mesmos passos à escala dos milhares e dos milhões. Fora dos intervalos vistos sai o valor exacto.
 
 **Finanças.** No registo do clube, a seguir ao nome curto; estrutura em `src/financas.rs`. O lucro é receita menos despesa de cada bloco, e fecha ao cêntimo com o saldo e com o histórico mensal. Dos 47 valores de cada bloco, o 30 não conta e o 43 nunca apareceu preenchido (com ele os totais ficam vazios).
-- O histórico tem um registo por mês, até 60: saldo, orçamento de transferências original e actual, orçamento e gasto de salários, receita e despesa sem transferências, lucro, total de receita e de despesa. O último é o mês antes do actual, e vai com a data do fim do mês (o gráfico do jogo põe-lhe o dia 1 do seguinte). Em 2 de 60 meses o saldo mudou por fora do lucro. No save do primeiro dia não há nenhum.
+- O histórico tem um registo por mês, até 60: saldo, orçamento de transferências original e actual, orçamento e gasto de salários, receita e despesa sem transferências, lucro, total de receita e de despesa. O último é o mês antes do actual, e vai com a data do fim do mês (o gráfico do jogo põe-lhe o dia 1 do seguinte). Em 2 de 60 meses o saldo mudou por fora do lucro. No save do primeiro dia não há nenhum. Num save de dia 1, o mês anterior só conta como fechado se as contas do mês actual estiverem todas a zeros (visto num save); com algum valor, os meses não saem.
 - O orçamento de observação não está no save com o valor que o jogo mostra, por isso não vai.
 - No save novo só se confirmou que as contas fecham; falta comparar com o jogo.
 
@@ -157,7 +159,7 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 
 ### Descobertas da 0.11.0
 
-- **Lesões** (`src/clinica.rs`). `injury_manager.dat`, esquema 7: as listas 0 e 1 têm quem está lesionado, com a data de regresso aos treinos, a de recuperação e o número da pessoa. O tipo está no registo do jogador (`01 01 02 · u16 tipo · u8 jogo · 26 bytes se foi num jogo · data · u16 · u16`) e só se aceita se as datas baterem certo. Os nomes vêm do `.apm`.
+- **Lesões** (`src/clinica.rs`). `injury_manager.dat`, esquema 7: as listas 0 e 1 têm quem está lesionado, com a data de regresso aos treinos, a de recuperação e o número da pessoa. Quem se lesiona outra vez antes de recuperar está nas duas, e fica a que acaba mais tarde. O tipo está no registo do jogador (`01 · u8 n`, e depois n vezes `02 · u16 tipo · u8 jogo · 26 bytes se foi num jogo · data · u16 · u16 · 21 bytes`) e só se aceita se as datas baterem certo. Os nomes vêm do `.apm`, onde os tipos 0 a 4 não existem: essas lesões ficam sem nome.
 - **Tácticas** (`src/tacticas.rs`). 13 papéis provados, um bit cada, tarefas nos bits 21, 22, 23 e 34, mentalidades 4 (Equilibrada) e 5 (Positiva). Os outros papéis saem em branco. Os jogadores são os escolhidos nesse momento.
 - **Posições.** De 1 a 20 no registo; o jogo pinta 18 a 20, 15 a 17, 12 a 14, 9 a 11 e 2 a 8. Contra prints: os dois níveis de cima todos iguais (52), nos baixos 6 diferenças de um nível, em prints lidos a olho.
 - **Valor estimado.** `u32` em libras a 92 bytes do princípio do registo. Dentro do intervalo do jogo em 65 de 71; os outros 6 têm preço pedido fixo.
@@ -214,7 +216,7 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
 
 - Com uma cópia na pasta, o programa recusa se os jogadores não coincidirem pelo nascimento.
 - Desde a 0.125, a app guarda cada carreira numa base de dados própria: `fmclubhub` (a de sempre, sem migração) e `fmclubhub-…`. A identificação do save fica em `definicoes.carreira.ids` e vai na cópia, no campo `carreira` do topo. A lista em `localStorage` (`fmhub.carreiras`) é só um índice: refaz-se a partir das bases.
-- Ficheiro com `carreira.id` conhecido: vai para a carreira que o tem, mesmo com outra aberta. Com um `id` novo: a app pergunta. Se o `id` e os jogadores (clube ou nascimentos) disserem ambos que é outra, juntar não é opção. Se só o `id` for diferente, propõe carreira nova mas deixa juntar, porque ainda falta confirmar o `id` com dois saves da mesma carreira.
+- Ficheiro com `carreira.id` conhecido: vai para a carreira que o tem, mesmo com outra aberta. Com um `id` novo: a app pergunta. Se o `id` e os jogadores (clube ou nascimentos) disserem ambos que é outra, juntar não é opção. Se só o `id` for diferente, propõe carreira nova mas deixa juntar.
 - Exportações HTML e cópias antigas não trazem `id`: vale o aviso pelo clube e pelos nascimentos, com a carreira nova como proposta.
 - Mudar de carreira recarrega a página, para nenhum ecrã ficar com escolhas da outra.
 
@@ -222,7 +224,6 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 
 ## Por resolver
 
-- Confirmar `carreira.id` com dois saves da mesma carreira.
 - Bases de dados editadas com dois IDs.
 - Arredondamento ainda sem print: parte dos milhões.
 - Assinatura do `.exe`: sem ela o Windows pode avisar ou bloquear. Precisa de um certificado. Nunca aconselhar a desligar protecções.

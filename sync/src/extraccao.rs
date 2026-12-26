@@ -7,7 +7,7 @@ use crate::contratos;
 use crate::equipas;
 use crate::estatisticas::{self, Epoca, Historial, Passada};
 use crate::contratos::{Contrato, Linha};
-use crate::financas::{self, Financas};
+use crate::financas::{self, Financas, Totais};
 use crate::identidade::{self, Identidade, Motivo};
 use crate::leitura::Save;
 use crate::observacao;
@@ -255,8 +255,8 @@ fn em_euros(f: &Financas, taxa: f32, hoje: &str) -> FinancasEmEuros {
         salarios: e(f.salarios),
         receitas: [("Receitas de Bilheteira", e(f.bilheteira)), ("Bilhetes Anuais", e(f.bilhetes_anuais)), ("Receitas Televisivas", e(f.televisao))],
         despesas: [("Salários de Jogadores", e(f.salarios_de_jogadores)), ("Prémios", e(f.premios)), ("Bónus de Fidelidade", e(f.bonus_de_fidelidade))],
-        // no primeiro dia do mês não sei se o jogo já fechou o anterior
-        meses: if hoje.ends_with("-01") { vec![] } else { f.meses.iter().rev().zip(1..).filter_map(|(m, atras)| {
+        // no primeiro dia do mês, só sei que o jogo já fechou o anterior se as contas deste estiverem a zeros
+        meses: if hoje.ends_with("-01") && f.mes != Some(Totais { receita: 0, despesa: 0 }) { vec![] } else { f.meses.iter().rev().zip(1..).filter_map(|(m, atras)| {
             Some(MesEmEuros {
                 data: pessoa::fim_do_mes(hoje, atras)?,
                 saldo: e(m.saldo),
@@ -896,7 +896,22 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
 
 #[cfg(test)]
 mod testes {
-    use super::preco_pedido;
+    use super::{em_euros, preco_pedido, Financas, Totais};
+    use crate::financas::Mes;
+
+    #[test]
+    fn no_dia_1_os_meses_so_saem_se_o_mes_estiver_a_zeros() {
+        let f = |receita| Financas {
+            saldo: Some(50), orcamento_transferencias: 0, orcamento_salarios: 0, salarios: 0,
+            mes: Some(Totais { receita, despesa: 0 }), epoca: None, epoca_passada: None,
+            bilheteira: 0, bilhetes_anuais: 0, televisao: 0, salarios_de_jogadores: 0, premios: 0, bonus_de_fidelidade: 0,
+            meses: vec![Mes { saldo: 50, orcamento_transferencias: 0, orcamento_salarios: 0, salarios: 0, totais: Totais { receita: 9, despesa: 4 } }],
+        };
+        let datas = |receita, hoje| em_euros(&f(receita), 1., hoje).meses.into_iter().map(|m| m.data).collect::<Vec<_>>();
+        assert_eq!(datas(0, "2031-03-01"), ["2031-02-28"]);
+        assert!(datas(7, "2031-03-01").is_empty());
+        assert_eq!(datas(7, "2031-03-02"), ["2031-02-28"]);
+    }
 
     #[test]
     fn o_preco_pedido_so_sai_com_a_marca_a_seguir() {

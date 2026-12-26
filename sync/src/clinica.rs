@@ -9,10 +9,12 @@
 //! ```
 //!
 //! Na primeira estão os que ainda não treinam, na segunda os que já treinam mas não recuperaram.
+//! Quem se lesiona outra vez antes de recuperar está nas duas, e conta a que o deixa de fora até mais tarde.
 //! O nome da lesão está no registo do jogador (`game_db.dat`):
 //!
 //! ```text
-//! 01 01 02 · u16 tipo · u8 foi num jogo · 26 bytes do jogo, se foi · data · u16 dias até treinar · u16 dias até recuperar
+//! 01 · u8 n · n lesões, que ainda não passaram
+//! lesão   02 · u16 tipo · u8 foi num jogo · 26 bytes do jogo, se foi · data · u16 dias até treinar · u16 dias até recuperar · 21 bytes
 //! ```
 //!
 //! e o texto de cada tipo, na língua do jogo, nos ficheiros `.apm` dos jogos: `01 · u16 tipo · u32 n · texto · u8 · u32`.
@@ -23,7 +25,9 @@ use serde::Serialize;
 use std::collections::HashMap;
 
 const CABECALHO: &[u8] = b"\x03\x01tad.\x07\x00";
-const MARCA: &[u8] = &[1, 1, 2];
+const MAIS_LESOES: u8 = 9;
+/// O tamanho de uma lesão que foi num jogo, a mais comprida.
+const MAIOR_LESAO: usize = 59;
 const BYTES_DO_JOGO: usize = 26;
 /// Uma tabela completa tem 93 nomes; duas ou três sequências ao acaso não servem.
 const NOMES_NO_MINIMO: usize = 40;
@@ -54,7 +58,11 @@ pub fn lesionados(b: &[u8]) -> Option<HashMap<u32, (String, String)>> {
                 if r[0] != 1 || treino > volta {
                     return None;
                 }
-                m.insert(u32_at(r, 9)?, (treino, volta));
+                let nova = (treino, volta);
+                let l = m.entry(u32_at(r, 9)?).or_insert_with(|| nova.clone());
+                if nova.1 > l.1 {
+                    *l = nova;
+                }
             }
         }
     }
@@ -63,16 +71,20 @@ pub fn lesionados(b: &[u8]) -> Option<HashMap<u32, (String, String)>> {
 
 /// O tipo e o dia da lesão que dá exactamente as duas datas de regresso. `None` se não houver uma e uma só.
 fn tipo(registo: &[u8], treino: &str, volta: &str) -> Option<(u16, String)> {
-    let mut l: Vec<_> = memchr::memmem::find_iter(registo, MARCA)
+    let listas = registo.windows(3).enumerate().filter(|(_, x)| x[0] == 1 && (1..=MAIS_LESOES).contains(&x[1]) && x[2] == 2);
+    let mut l: Vec<_> = listas
+        .flat_map(|(k, x)| k + 2..=k + 2 + (x[1] as usize - 1) * MAIOR_LESAO)
+        .filter(|&k| registo.get(k) == Some(&2))
         .filter_map(|k| {
-            let num_jogo = *registo.get(k + 5)? as usize;
-            let o = k + 6 + (num_jogo <= 1).then_some(num_jogo * BYTES_DO_JOGO)?;
+            let num_jogo = *registo.get(k + 3)? as usize;
+            let o = k + 4 + (num_jogo <= 1).then_some(num_jogo * BYTES_DO_JOGO)?;
             let desde = FmDate::read(registo, o)?.iso()?;
             let faltam = |ate: &str| Some(dias(ate)? - dias(&desde)?);
             let certo = faltam(treino)? == u16_at(registo, o + 4)? as i64 && faltam(volta)? == u16_at(registo, o + 6)? as i64;
-            certo.then_some((u16_at(registo, k + 3)?, desde))
+            certo.then_some((u16_at(registo, k + 1)?, desde))
         })
         .collect();
+    l.sort();
     l.dedup();
     (l.len() == 1).then(|| l.remove(0))
 }
@@ -136,12 +148,28 @@ mod testes {
     }
 
     #[test]
+    fn com_duas_lesoes_conta_a_que_demora_mais() {
+        let nomes = HashMap::from([(94, "antiga".to_string()), (22, "nova".to_string())]);
+        let uma = |tipo: u8, dia, dias: [u8; 2], resto: usize| [vec![2, tipo, 0, 0], data(dia, 2031), vec![dias[0], 0, dias[1], 0], vec![3; resto]].concat();
+        let registo = [vec![9, 1, 2], uma(94, 26, [21, 36], 21), uma(22, 59, [10, 18], 21)].concat();
+        for (volta, nome, desde) in [(("2031-02-16", "2031-03-03"), "antiga", "2031-01-26"), (("2031-03-10", "2031-03-18"), "nova", "2031-02-28")] {
+            let l = lesao(&registo, &(volta.0.into(), volta.1.into()), &nomes);
+            assert_eq!((l.nome.as_deref(), l.desde.as_deref()), (Some(nome), Some(desde)));
+        }
+        let linha = |t, v| [vec![1], data(t, 2031), data(v, 2031), 7u32.to_le_bytes().to_vec(), vec![0]].concat();
+        for (a, b) in [((47, 62), (69, 77)), ((69, 77), (47, 62))] {
+            let l = [CABECALHO, &[0; 4], &1u32.to_le_bytes(), &linha(a.0, a.1), &1u32.to_le_bytes(), &linha(b.0, b.1), &[0; 20]].concat();
+            assert_eq!(lesionados(&l).unwrap()[&7], ("2031-03-10".into(), "2031-03-18".into()));
+        }
+    }
+
+    #[test]
     fn a_lesao_so_tem_nome_se_as_contas_baterem_certo() {
         let nomes = HashMap::from([(94, "estiramento inventado".to_string())]);
         let volta = ("2031-02-19".to_string(), "2031-03-06".to_string());
         let registo = |jogo: bool, dias: u16| {
             let meio = if jogo { vec![1; 27] } else { vec![0] };
-            [vec![9, 9], MARCA.to_vec(), vec![94, 0], meio, data(40, 2031), dias.to_le_bytes().to_vec(), 25u16.to_le_bytes().to_vec(), vec![3; 9]].concat()
+            [vec![9, 9, 1, 1, 2], vec![94, 0], meio, data(40, 2031), dias.to_le_bytes().to_vec(), 25u16.to_le_bytes().to_vec(), vec![3; 9]].concat()
         };
         for jogo in [false, true] {
             let l = lesao(&registo(jogo, 10), &volta, &nomes);
