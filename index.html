@@ -322,9 +322,10 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .feito .figura:not(.solta) img{inset:4px auto auto calc(50% - 48px);width:96px;height:96px;border-radius:50%}
 .cartao :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),.antigos :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze){border:3px solid var(--m)}.aro-lenda{--m:var(--lenda)}.aro-ouro{--m:#d9b362}.aro-prata{--m:#c6ced9}.aro-bronze{--m:#d08a5a}
 .cartao:active{border-color:var(--teal)}
-:is(.cartao,.antigos) .retrato:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),.peca:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze) .retrato{border:3px solid transparent;background:linear-gradient(var(--ret,#35455f),var(--ret,#35455f)) padding-box,repeating-linear-gradient(135deg,var(--m) 0,color-mix(in srgb,var(--m) 50%,#fff) 9px,var(--m) 18px) border-box}
-.m-lenda{--mc:var(--lenda)}.m-ouro{--mc:#d9b362}.m-prata{--mc:#c6ced9}.m-bronze{--mc:#d08a5a}
-:is(.cartao,.feito):is(.m-lenda,.m-ouro,.m-prata,.m-bronze){--brilho:repeating-linear-gradient(135deg,var(--mc) 0,color-mix(in srgb,var(--mc) 55%,#fff) 24px,var(--mc) 48px);border:2px solid transparent}
+:is(.cartao,.antigos) .retrato:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),.peca:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze) .retrato{border:3px solid transparent;background:linear-gradient(var(--ret,#35455f),var(--ret,#35455f)) padding-box,repeating-linear-gradient(135deg,var(--m) 0,color-mix(in srgb,var(--m),#fff var(--luz,50%)) 9px,var(--m) 18px) border-box}
+.m-lenda{--mc:var(--lenda)}.m-ouro{--mc:#d9b362}.m-prata{--mc:#c6ced9}.m-bronze{--mc:#b0603a;--luz:24%}
+:is(.cartao,.antigos) .retrato.aro-bronze,.peca.aro-bronze{--m:#b0603a;--luz:24%}
+:is(.cartao,.feito):is(.m-lenda,.m-ouro,.m-prata,.m-bronze){--brilho:repeating-linear-gradient(135deg,var(--mc) 0,color-mix(in srgb,var(--mc),#fff var(--luz,45%)) 24px,var(--mc) 48px);border:2px solid transparent}
 .cartao:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){background:linear-gradient(180deg,var(--claro),var(--painel) 70%) padding-box,var(--brilho) border-box}
 .feito:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){background:radial-gradient(circle at 50% 32%,#2c8579,#1b4a4c 45%,var(--base) 78%) padding-box,var(--brilho) border-box}.cartao .retrato{margin-bottom:2px}.cartao small{display:block;font-size:12px;line-height:1.4}.cartao .bandeira{width:18px;height:13.5px;vertical-align:-2px;margin-right:6px}
 .cartao strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;font-weight:650;line-height:1.25;letter-spacing:-.01em;margin-bottom:3px;overflow-wrap:anywhere}.quem-e{width:100%;min-width:0}
