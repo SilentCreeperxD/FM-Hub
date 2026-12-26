@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1ss6vJekL0tT7DhcCv+xhHiaDUeO2HqrEyUOOWwsDtE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0L8/r4ZE67f8cHGG2I21o1iIpbb9hQed0vmBC8zwZ78='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -81,8 +81,8 @@ li small{text-align:right}
 ul{list-style:none;padding:0;margin:0}small{color:var(--suave)}
 svg{display:block;width:100%;height:auto;fill:currentColor}
 .estrelas{color:var(--ouro);white-space:nowrap;letter-spacing:1px}
-.estrelas i{font-style:normal;color:#4d6078}.estrelas i.c{color:var(--ouro)}
-.estrelas i.m{background:linear-gradient(90deg,var(--ouro) 50%,#4d6078 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.estrelas i{font-style:normal}
+.estrelas i.m{background:linear-gradient(90deg,var(--ouro) 50%,color-mix(in srgb,var(--ouro) 30%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .area{grid-column:1/-1;margin:6px 2px -2px;display:flex;justify-content:space-between}.area small{letter-spacing:0;text-transform:none;font-weight:400}
 .icone{width:44px;height:44px;flex:none;border-radius:14px;background:none;border:1px solid var(--linha);display:grid;place-items:center;padding:0;margin:0;cursor:pointer;color:var(--teal)}
 .icone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -374,6 +374,14 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .cabeca.moldura-cartao.lenda{--m:var(--lenda);--liga:var(--liga-lenda)}.cabeca.moldura-cartao.ouro{--m:#d9b362;--liga:var(--liga-ouro)}.cabeca.moldura-cartao.prata{--m:#c6ced9;--liga:var(--liga-prata)}.cabeca.moldura-cartao.bronze{--m:#d08a5a;--liga:var(--liga-bronze)}
 .moldura-cartao :is(.grande,.identidade>label .retrato){border-color:var(--m)}
 .moldura-cartao #kpiTrofeus>*{color:var(--m)}
+/* Alertas: vermelho no urgente, laranja no que se acompanha, amarelo nos minutos */
+.al-urgente{--al:#ff5c5c}.al-acompanhar{--al:#ff9a2e}.al-minutos{--al:#ffe14d}
+section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--al)}:is(.al-urgente,.al-acompanhar,.al-minutos) h2{color:var(--al)}:is(.al-urgente,.al-acompanhar,.al-minutos) .motivo svg{stroke:var(--al)}
+/* Perfil: aro metálico na cor da moldura, à volta da fotografia */
+#vPerfil .cabeca .identidade :is(.retrato.grande,.figura:not(.solta) img,label .retrato){--a:var(--m,#35c2a8);border:4px solid transparent;background:linear-gradient(#35455f,#35455f) padding-box,conic-gradient(from 210deg,color-mix(in srgb,var(--a) 35%,#fff),var(--a) 14%,color-mix(in srgb,var(--a) 45%,#000) 30%,var(--a) 44%,color-mix(in srgb,var(--a) 45%,#fff) 57%,var(--a) 70%,color-mix(in srgb,var(--a) 50%,#000) 84%,color-mix(in srgb,var(--a) 35%,#fff)) border-box;box-shadow:0 0 0 1px #0008,0 3px 10px #0007}
+#vPerfil .cabeca .identidade .retrato.grande{width:82px;height:82px}
+#vPerfil .cabeca .identidade .figura:not(.solta) img{inset:14px;width:120px;height:120px}
+@media(max-width:359px){#vPerfil .cabeca .identidade .retrato.grande{width:70px;height:70px}#vPerfil .cabeca .identidade .figura:not(.solta) img{inset:12px;width:94px;height:94px}}
 /* Com foto, o jogador fica de busto à direita, pousado na linha das estrelas */
 .com-busto{min-height:148px;padding-right:142px;margin-top:-4px}.com-busto .figura{inset:10px 8px auto auto;width:148px;height:148px}.com-busto .figura.solta{inset:10px 8px auto auto;height:148px}.com-busto .figura.solta img{-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
 .com-busto .figura:not(.solta) img{inset:8px;width:132px;height:132px;border-radius:50%;border:2px solid var(--m,#35c2a87a);box-sizing:border-box}.com-busto h2{font-size:27px;font-weight:800}
@@ -611,7 +619,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.161</small>
+<small class="versao">FM HUB, versão 0.162</small>
 </div>
 
 <script>
@@ -1576,7 +1584,7 @@ function posicoesDe(p){
   return s;
 }
 const estrelas=n=>n==null?null:el('span',{className:'estrelas',role:'img',ariaLabel:n+' estrelas'},
-  ...[0,1,2,3,4].map(i=>el('i',{textContent:'★',className:n>=i+1?'c':n>i?'m':''})));
+  ...[0,1,2,3,4].map(i=>el('i',{textContent:n>i?'★':'☆',className:n>=i+1?'c':n>i?'m':''})));
 // Campo na horizontal, ataque para a direita; a esquerda do jogador fica em cima.
 const lugares={'GR-C':[12,50],'D-E':[35,17],'D-C':[35,50],'D-D':[35,83],'DA-E':[55,17],'DA-D':[55,83],
   'MD-C':[55,50],'M-E':[78,17],'M-C':[78,50],'M-D':[78,83],'MO-E':[103,17],'MO-C':[103,50],'MO-D':[103,83],'PL-C':[130,50]};
@@ -3928,9 +3936,9 @@ function paginaAlertas(){
   v.replaceChildren(...[ecraPlantel('alertas'),erro,
     semEst&&el('section',{},vazio('Faltam estatísticas: os alertas de minutos, salários e notas só aparecem com uma exportação que traga Jogos, Mins e Cl Med.')),
     !l.length&&el('section',{},vazio('Nada a assinalar com os limites actuais.')),
-    ...[['Urgente',g=>g.some(a=>a.urg>1),cartaoAlerta],['A acompanhar',g=>!g.some(a=>a.urg>1)&&!soMinutos(g),cartaoAlerta],['Só poucos minutos',soMinutos,linhaMinutos]].map(([nome,entra,mostra])=>{
+    ...[['Urgente','al-urgente',g=>g.some(a=>a.urg>1),cartaoAlerta],['A acompanhar','al-acompanhar',g=>!g.some(a=>a.urg>1)&&!soMinutos(g),cartaoAlerta],['Só poucos minutos','al-minutos',soMinutos,linhaMinutos]].map(([nome,cor,entra,mostra])=>{
       const x=gente.filter(entra),linhas=x.map(g=>mostra(g,adiar(g)));
-      return x.length&&el('section',{},el('h2',{textContent:`${nome} (${x.length})`}),...linhas.slice(0,5),x.length>5&&el('details',{},el('summary',{textContent:`Mais ${x.length-5}`}),...linhas.slice(5)));
+      return x.length&&el('section',{className:cor},el('h2',{textContent:`${nome} (${x.length})`}),...linhas.slice(0,5),x.length>5&&el('details',{},el('summary',{textContent:`Mais ${x.length-5}`}),...linhas.slice(5)));
     }),
     deFora.length&&el('section',{},el('details',{},el('summary',{textContent:`Adiados (${deFora.length})`}),...deFora.map(g=>cartaoAlerta(g.map(a=>({...a,texto:`${a.texto} · volta a ${dataPt(defs.adiados[a.chave])}`})),repor(g))))),
     notas_.length>0&&el('section',{},el('details',{},el('summary',{textContent:'Como ler estes alertas'}),el('ul',{},...notas_.map(([nome,,,nota])=>el('li',{className:'coluna'},el('span',{textContent:nome}),el('small',{textContent:nota})))))),
@@ -4317,7 +4325,7 @@ function paginaHoje(){
       el('div',{className:'numeros-h'},...[[l.length,l.length===1?'jogador':'jogadores'],total>0&&[total>=1e9?milhar(Math.round(total/1e6))+'M €':curto(total),'valor do plantel'],idades.length&&[virgula(idades.reduce((a,b)=>a+b,0)/idades.length),'idade média (A)']].filter(Boolean).map(([v,t])=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t})))),
       (urgentes.length>0||abertas>0)&&el('div',{className:'pendentes'},urgentes.length>0&&ir(urgentes.length===1?'1 alerta urgente':urgentes.length+' alertas urgentes','.urgentes-h','mau'),abertas>0&&ir(abertas+' por decidir','.decisoes'))),
     avisoFecho()||'',destaquesEpoca()||'',aCaminho()||'',
-    el('section',{className:'urgentes-h'},el('h2',{textContent:`Alertas urgentes (${urgentes.length})`}),...urgentes.length?urgentes.slice(0,3).map(g=>cartaoAlerta(g,'')):[vazio('Nada de urgente.')],
+    el('section',{className:'urgentes-h'+(urgentes.length?' al-urgente':'')},el('h2',{textContent:`Alertas urgentes (${urgentes.length})`}),...urgentes.length?urgentes.slice(0,3).map(g=>cartaoAlerta(g,'')):[vazio('Nada de urgente.')],
       gente.length>0&&el('a',{className:'botao sec',href:'#alertas',textContent:resto||urgentes.length>3?`Ver os alertas de ${nJogadores(gente.length)}`:'Abrir os alertas'})),
     seccaoDecisoes(),seccaoFavoritos(gente),oQueMudou());
 }
