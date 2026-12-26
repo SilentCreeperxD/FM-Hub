@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v7k1MWZA3lB7+Rcwf43CUoZR+CTODA5rnUJ25AhYcSo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nQzGJbdY4Fv8R7cHyNTZWWuRmTSx5kjsn+WRuwiJX2E='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -195,7 +195,7 @@ p.ok,p.mau,#estado.mau{white-space:normal}
 .alerta button{width:auto;flex:none;min-height:40px;font-size:12.5px;padding:4px 10px}
 .criterio{display:grid;grid-template-columns:1fr 92px 64px 44px;gap:6px}.criterio :is(input,select){margin:0 0 8px;padding:6px}.criterio button{padding:0;width:44px}
 .disp{width:100%;height:auto;display:block}.disp text{fill:var(--suave);font-size:10px}.disp .nome{fill:var(--texto);font-size:9.5px;pointer-events:none}
-.disp line{stroke:#ffffff0d}.disp .eixo{stroke:#ffffff33}.disp .pt{--sem:#9dabc0;fill:var(--cor,var(--sem));fill-opacity:.45;stroke:var(--cor,var(--sem));stroke-opacity:.8;stroke-width:1;pointer-events:none}:root{--area0:#e7b963;--area1:#6aa5e8;--area2:#35c2a8;--area3:#f38c85}.disp .pt.a0{--cor:var(--area0)}.disp .pt.a1{--cor:var(--area1)}.disp .pt.a2{--cor:var(--area2)}.disp .pt.a3{--cor:var(--area3)}.disp .pt.fora{fill:#64748b;fill-opacity:.2;stroke:none}.disp .alvo{fill:transparent;cursor:pointer}
+.disp line{stroke:#ffffff0d}.disp .eixo{stroke:#ffffff33}.disp .pt{--sem:#9dabc0;fill:var(--cor,var(--sem));fill-opacity:.45;stroke:var(--cor,var(--sem));stroke-opacity:.8;stroke-width:1;pointer-events:none}:root{--area0:#e7b963;--area1:#6aa5e8;--area2:#6ccc3c;--area3:#f38c85}.disp .pt.a0{--cor:var(--area0)}.disp .pt.a1{--cor:var(--area1)}.disp .pt.a2{--cor:var(--area2)}.disp .pt.a3{--cor:var(--area3)}.disp .pt.fora{fill:#64748b;fill-opacity:.2;stroke:none}.disp .alvo{fill:transparent;cursor:pointer}
 #balao{white-space:pre-line}
 h1 a{color:inherit;text-decoration:none}
 .atalhos{display:flex;align-items:center;gap:6px}
@@ -392,6 +392,10 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .fila-caixa .seta-fila{position:absolute;z-index:2;top:50%;translate:0 -50%;width:30px;height:30px;min-height:0;margin:0;padding:0 0 3px;border-radius:50%;background:#101826e6;border:1px solid #35c2a866;color:var(--teal);font:22px/1 system-ui}
 .fila-caixa .seta-fila.e{left:-8px}.fila-caixa .seta-fila.d{right:-8px}.fila-caixa .seta-fila[hidden]{display:none}
 .marcos-h b{text-align:right;line-height:1.15}.marcos-h b small{display:block;font-size:11.5px;font-weight:500;color:var(--suave);text-align:right}
+/* Posições: contorno na cor de cada uma, a mesma dos gráficos */
+.filtros button[data-area="0"]{border-color:var(--area0)}.filtros button[data-area="1"]{border-color:var(--area1)}.filtros button[data-area="2"]{border-color:var(--area2)}.filtros button[data-area="3"]{border-color:var(--area3)}
+.barra-p input[type=search]{margin:0 0 8px}.barra-p .filtros{margin-bottom:10px}
+.achados-p button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 0;background:none;border:0;border-top:1px solid var(--linha);border-radius:0;color:var(--texto);text-align:left}.achados-p .retrato{width:36px;height:36px;margin:0;font-size:13px}.achados-p small{display:block;font-weight:400}.achados-p:not(:empty){margin-bottom:10px}
 /* Pesquisa no topo */
 .busca{position:relative;flex:1;min-width:0;max-width:340px}.busca input{width:100%;box-sizing:border-box;margin:0;min-height:42px;padding:0 36px 0 14px;border-radius:21px;border:1px solid #35c2a866;background:#ffffff0a;font-size:14px}.busca input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px #35c2a82e}
 .busca input::-webkit-search-cancel-button{display:none}.busca>svg{position:absolute;right:12px;top:12px;width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;pointer-events:none}
@@ -573,6 +577,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <div id="escolhidos"></div>
 <small id="avisoComparar" role="status"></small>
 <details id="juntarMais"><summary>Juntar jogador</summary>
+<div class="barra-p"><input id="juntarNome" type="search" placeholder="Nome do jogador" aria-label="Pesquisar jogador para comparar"><div id="juntarChips"></div><div id="juntarAchados" class="achados-p"></div></div>
 <select id="juntar" aria-label="Juntar jogador"></select>
 <div id="semelhantes"></div>
 </details>
@@ -639,7 +644,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.169</small>
+<small class="versao">FM HUB, versão 0.170</small>
 </div>
 
 <script>
@@ -1952,7 +1957,8 @@ function paginaFormacao(){
 }
 /* ---------- Alvos: quem se quer contratar, escrito à mão e à parte do plantel ---------- */
 const estadosAlvo=[['prioritario','Prioritário'],['acompanhar','A acompanhar'],['alternativa','Alternativa'],['proposta','Proposta planeada'],['contratado','Contratado'],['desisti','Desisti']];
-let procurarOnde='alvos',alvosPos='',alvosLista='',alvosNome='',alvosIdade='',alvosTodos=false,alvosOrdem='valor';
+const areaDeLugar=k=>areas[k==='GR-C'?0:/^DA?-/.test(k)?1:k.startsWith('PL')?3:2];
+let procurarOnde='alvos',alvosArea='',compArea='',alvosPos='',alvosLista='',alvosNome='',alvosIdade='',alvosTodos=false,alvosOrdem='valor';
 const nomeLista=t=>t||'Lista sem nome',idadeA=(nasc,data)=>nasc&&data?+data.slice(0,4)-+nasc.slice(0,4)-(data.slice(5)<nasc.slice(5)?1:0):null;
 // Um alvo tirado das listas do jogo leva o que o save diz agora; o preço, o estado e as notas são dele
 function alvoAgora(x){const o=x.idJogador&&observados.find(y=>y.idJogador===x.idJogador);return o?{...x,o,idade:idadeA(o.nascimento,o.data)??x.idade,clube:o.clube||x.clube,salario:x.salario??valorNum(o.salario),valor:x.valor===valorNum(o.valor)?null:x.valor}:x} // até à 0.159 o preço vinha preenchido com o valor de base
@@ -2009,7 +2015,7 @@ function paginaAlvos(){
   if(!meus_.length&&!livres.length)return[el('section',{},el('h2',{textContent:'Alvos'}),vazio('Escreve aqui quem queres contratar, com o preço e o salário que esperas. Com o FM HUB Sync, as tuas listas preferenciais do FM também aparecem aqui.'),novo)];
   const onde=x=>x.o||x.posicao?new Set([x.pos,...posicoesDe((x.o||x).posicao)]):new Set([x.pos]),tudo=[...meus_,...livres],listas=[...new Set(tudo.flatMap(listasDe))].sort((a,b)=>a.localeCompare(b,'pt')),posicoes=Object.keys(lugares).filter(k=>tudo.some(x=>onde(x).has(k)));
   if(!listas.includes(alvosLista))alvosLista='';if(!posicoes.includes(alvosPos))alvosPos='';
-  const anos=x=>x.listas?idadeA(x.nascimento,x.data):x.idade,passa=x=>(!alvosPos||onde(x).has(alvosPos))&&(!alvosLista||listasDe(x).includes(alvosLista))&&simples([x.nome,(x.o||x).clube].join(' ')).includes(simples(alvosNome))&&(!alvosIdade||anos(x)!=null&&anos(x)<=+alvosIdade);
+  const anos=x=>x.listas?idadeA(x.nascimento,x.data):x.idade,passa=x=>(!alvosArea||[...onde(x)].some(k=>k&&areaDeLugar(k)===alvosArea))&&(!alvosPos||onde(x).has(alvosPos))&&(!alvosLista||listasDe(x).includes(alvosLista))&&simples([x.nome,(x.o||x).clube].join(' ')).includes(simples(alvosNome))&&(!alvosIdade||anos(x)!=null&&anos(x)<=+alvosIdade);
   const filtro=(rotulo,itens,v,f)=>{const s=el('select',{},...itens.map(([k,t])=>new Option(t,k,k===v,k===v)));s.onchange=()=>{f(s.value);pintar()};return el('label',{},rotulo,s)};
   const gente=plantelAtual(),noPlantel=x=>x.idJogador?jogadores.get(x.idJogador)&&gente.find(j=>j.id===x.idJogador):gente.find(j=>simples(separarNome(nomeDe(j)).nome)===simples(x.nome));
   const doSave_=o=>[valorNum(o.valor)>0&&'Valor de base '+valorCurto(o.valor),valorNum(o.salario)>0&&euros(valorNum(o.salario))+' por semana',o.expira&&'contrato até '+dataCurta(dataPt(o.expira))].filter(Boolean).join(' · ');
@@ -2036,7 +2042,7 @@ function paginaAlvos(){
   };
   const nome=el('input',{type:'search',value:alvosNome,placeholder:'Nome ou clube',ariaLabel:'Pesquisar alvos'}),idade=el('input',{type:'number',min:14,max:50,inputMode:'numeric',value:alvosIdade,placeholder:'Ex.: 23'});
   nome.oninput=()=>{alvosNome=nome.value;pintar()};idade.oninput=()=>{alvosIdade=idade.value;pintar()};pintar();
-  return[el('section',{},el('h2',{textContent:`Alvos (${alvos.length})`}),novo,tudo.length>1&&nome,(posicoes.length>1||listas.length>0||livres.length>0)&&el('div',{className:'campos-plano'},posicoes.length>1&&filtro('Posição',[['','Todas'],...posicoes.map(k=>[k,chaves[k][0]])],alvosPos,v=>{alvosPos=v}),listas.length>0&&filtro('Lista',[['','Todas'],...listas.map(k=>[k,k])],alvosLista,v=>{alvosLista=v}),livres.length>0&&el('label',{},'Idade até',idade),defs.tudoVisivel&&temAtributos&&filtro('Ordenar por',[['valor','Valor de base'],['atributos','Atributos essenciais']],alvosOrdem,v=>{alvosOrdem=v}))),
+  return[el('section',{},el('h2',{textContent:`Alvos (${alvos.length})`}),novo,el('div',{className:'barra-p'},tudo.length>1&&nome,tudo.length>1&&(()=>{const c=el('div'),ver=()=>c.replaceChildren(chipsArea(alvosArea,a=>{alvosArea=a;ver();pintar()}));ver();return c})()),(posicoes.length>1||listas.length>0||livres.length>0)&&el('div',{className:'campos-plano'},posicoes.length>1&&filtro('Posição',[['','Todas'],...posicoes.map(k=>[k,chaves[k][0]])],alvosPos,v=>{alvosPos=v}),listas.length>0&&filtro('Lista',[['','Todas'],...listas.map(k=>[k,k])],alvosLista,v=>{alvosLista=v}),livres.length>0&&el('label',{},'Idade até',idade),defs.tudoVisivel&&temAtributos&&filtro('Ordenar por',[['valor','Valor de base'],['atributos','Atributos essenciais']],alvosOrdem,v=>{alvosOrdem=v}))),
     ...temAtributos?[el('section',{},...defs.tudoVisivel?[el('button',{type:'button',className:'sec',textContent:'Esconder os atributos dos jogadores de fora',onclick:()=>guardarDefs({tudoVisivel:false})})]:[el('h2',{textContent:'Atributos dos jogadores de fora'}),vazio('O save traz os atributos completos. Mostra-os só se o teu jogo já tos mostra todos, sem intervalos nem espaços em branco: senão ficas a saber mais do que o treinador sabe.'),el('button',{type:'button',textContent:'O meu jogo mostra tudo',onclick:()=>guardarDefs({tudoVisivel:true})})])]:[],res];
 }
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
@@ -2819,8 +2825,8 @@ function arquivoAntigos(){
   if(!l.length)return null;
   const s=el('section'),procura=el('input',{type:'search',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar antigos jogadores'}),lista=el('div');let todosA=false;
   const pintar=()=>{
-    const k=ordemAntigos.k,t=simples(procura.value.trim()),v=x=>x.q[campo[k]]||0,o=l.filter(x=>simples(nomeDe(x.j)).includes(t)).sort((a,b)=>v(b)-v(a)||b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')),ver=todosA||t?o:o.slice(0,8);
-    lista.replaceChildren(...[Object.assign(botoes([['jogos','Jogos'],['golos','Golos'],['assist','Assistências']],k,x=>{ordemAntigos.k=x;pintar()},'Ordenar por'),{className:'ordenar'}),
+    const k=ordemAntigos.k,t=simples(procura.value.trim()),v=x=>x.q[campo[k]]||0,o=l.filter(x=>simples(nomeDe(x.j)).includes(t)&&(!ordemAntigos.area||areaDe(x.j)===ordemAntigos.area)).sort((a,b)=>v(b)-v(a)||b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')),ver=todosA||t?o:o.slice(0,8);
+    lista.replaceChildren(...[chipsArea(ordemAntigos.area||'',a=>{ordemAntigos.area=a;pintar()}),Object.assign(botoes([['jogos','Jogos'],['golos','Golos'],['assist','Assistências']],k,x=>{ordemAntigos.k=x;pintar()},'Ordenar por'),{className:'ordenar'}),
       o.length?el('ul',{className:'mov antigos'},...ver.map(({j,q})=>{const a=q.anos,li=linhaMarca(j,[a.length>1?`${epocaDoAno(a[0])} a ${epocaDoAno(a.at(-1))}`:epocaDoAno(a[0]),sairam.get(j.id).clube||'sem clube'].join(' · '),milhar(v({q})));li.querySelector('.retrato').classList.add('aro-'+q.nivel[0]);return li})):vazio('Ninguém com esse nome.'),
       ver.length<o.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${o.length}`,onclick:()=>{todosA=true;pintar()}})].filter(Boolean));
   };
@@ -3051,6 +3057,7 @@ function comparacao(){
   $('juntarMais').hidden=js.length>=4||!jogadores.size;
   if(js.length<2)$('juntarMais').open=true;else if(js.length!==nEscolhidos)$('juntarMais').open=false; // com 2 já se vê a tabela
   nEscolhidos=js.length;
+  procurarJuntar();
   $('escolhidos').replaceChildren(...js.map(j=>{
     const x=el('button',{type:'button',className:'x',textContent:'✕',ariaLabel:'Retirar '+nomeDe(j)});
     x.onclick=()=>{escolhidos=escolhidos.filter(id=>id!==j.id);comparacao()};
@@ -3118,6 +3125,14 @@ function comparacao(){
     !verDiferenca&&escala()].filter(Boolean));
 }
 $('juntar').onchange=()=>juntarJogador($('juntar').value);
+function procurarJuntar(){
+  const q=simples($('juntarNome').value.trim());
+  $('juntarChips').replaceChildren(chipsArea(compArea,a=>{compArea=a;procurarJuntar()}));
+  const l=q||compArea?[...jogadores.values()].filter(j=>!escolhidos.includes(j.id)&&(!compArea||areaDe(j)===compArea)&&simples(nomeDe(j)).includes(q)).sort((a,b)=>(valorNum(b.campos['Valor Estimado'])||0)-(valorNum(a.campos['Valor Estimado'])||0)):[];
+  $('juntarAchados').replaceChildren(...l.slice(0,8).map(j=>el('button',{type:'button',onclick:()=>{$('juntarNome').value='';juntarJogador(j.id)}},retrato(j,fotos.get(j.id)),el('span',{},curtoNome(j),el('small',{textContent:[j.campos['Posição'],equipaDe(j).g].filter(Boolean).join(' · ')})))),
+    ...(q||compArea)&&!l.length?[el('small',{textContent:'Ninguém com este filtro.'})]:[]);
+}
+$('juntarNome').oninput=procurarJuntar;
 
 // Reduz a fotografia para ocupar pouco espaço na base de dados e na cópia.
 async function reduzir(ficheiro,lado=480,tipo='image/jpeg'){
@@ -3443,6 +3458,7 @@ function fichaJogador(j,pr,eq,escolhaEq){
 const est={epoca:'',equipas:['Equipa A'],setor:'',juntar:false,ordem:['golos',true]};
 const botoes=(itens,actual,aoEscolher,rotulo)=>el('div',{className:'filtros',role:'group',ariaLabel:rotulo},...itens.map(([v,t])=>{
   const b=el('button',{type:'button',textContent:t,ariaPressed:String(v===actual)});
+  if(areas.includes(v))b.dataset.area=areas.indexOf(v);
   b.onclick=()=>aoEscolher(v);return b;
 }));
 const siglas={GR:'GR',Defesas:'DEF',Médios:'MED',Avançados:'ATQ'};
@@ -3473,10 +3489,12 @@ function paginaEstatisticas(){
     juntar.onchange=()=>muda('juntar')(juntar.checked);
     const topo=el('section',{className:'filtros-est'},el('div',{className:'entre'},el('div',{},el('h2',{textContent:fim?'Fim de época':'Época em curso'}),el('small',{textContent:'Dados até '+diaCurto(ate)})),sel),
       Object.assign(escolheEquipas(est.equipas,conta,muda('equipas')),{className:'filtros fila'}),
-      vista==='ind'&&botoes([['','Todas'],...areas.map(a=>[a,siglas[a]])],est.setor,muda('setor'),'Posição'),
+      vista==='ind'&&el('div',{className:'barra-p'},el('input',{type:'search',value:est.nome||'',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar no ranking',oninput:e=>{est.nome=e.target.value;filtrarRanking(painel)}})),
+      vista==='ind'&&chipsArea(est.setor,muda('setor'),'Posição'),
       vista==='ind'&&est.equipas.length!==1&&el('label',{className:'visto'},juntar,'Juntar as equipas num só ranking'));
     const f=vista==='an'?vistaAnalise(l):vista==='eq'?vistaEquipa(l):vista==='pos'?vistaPosicoes(l):vistaIndividual(l);
     painel.replaceChildren(topo,...[f].flat().filter(Boolean));
+    filtrarRanking(painel);
     painel.querySelectorAll('.fila').forEach((x,i)=>{x.scrollLeft=rolagens[i]||0});
   };
   // só o separador aberto tem conteúdo: as tabelas são grandes
@@ -3484,6 +3502,11 @@ function paginaEstatisticas(){
   v.replaceChildren(seps.barra,seps.corpo);
 }
 
+// Esconde do ranking quem não tem o nome escrito; a posição no ranking mantém-se
+function filtrarRanking(painel){
+  const q=simples(est.nome||'');
+  for(const th of painel.querySelectorAll('.stats th[scope=row]'))th.parentElement.hidden=!simples(th.dataset.v||'').includes(q);
+}
 // Os primeiros da época no filtro escolhido
 function lideres(l){
   const m=['golos','assist','nota','mec'].map(k=>metrica[k]).map(m=>{
@@ -4197,7 +4220,7 @@ function paginaProcurar(nota=''){
   const opc=(pares,actual)=>pares.map(([k,t])=>new Option(t,k,k===actual,k===actual));
   const num=n=>dec1(Number.isInteger(n)?n:+n.toFixed(2));
   const pintar=()=>{
-    const{l,semDado,ks}=procurar(proc);
+    const{l:todos_,semDado,ks}=procurar(proc),l=todos_.filter(j=>simples(nomeDe(j)).includes(simples(proc.texto||'')));
     res.replaceChildren(el('h2',{painel:'Resultados',textContent:`${l.length} ${l.length===1?'jogador':'jogadores'}`}),
       ...l.map(j=>el('div',{className:'cand'},retrato(j,fotos.get(j.id)),el('div',{},ligacao(j),el('small',{textContent:[equipaDe(j).g,j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · ')}),
         el('small',{textContent:ks.filter(k=>k.c!=='idade').map(k=>`${campoProc(k.c)[1].replace(/ \(.*/,'')} ${num(k.f(j))}`).join(' · ')})))),
@@ -4213,9 +4236,12 @@ function paginaProcurar(nota=''){
     x.onclick=()=>{proc.criterios.splice(i,1);linhas();pintar()};
     return el('div',{className:'criterio'},c,op,val,x);
   }));
+  const nomeP=el('input',{type:'search',value:proc.texto||'',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar no plantel'}),chipsP=el('div');
+  const verChips=()=>chipsP.replaceChildren(chipsArea(areas.includes(proc.pos)?proc.pos:proc.pos?null:'',a=>{proc.pos=pos.value=a;verChips();pintar()}));
+  nomeP.oninput=()=>{proc.texto=nomeP.value;pintar()};
   const pos=el('select',{},...opc([['','Todas'],...areas.map(a=>[a,siglas[a]]),...Object.keys(lugares).filter(k=>k!=='GR-C').map(k=>[k,chaves[k][0]])],proc.pos)),eq=el('div'),gente=plantelAtual();
   const pintarEq=()=>eq.replaceChildren(escolheEquipas(proc.equipas,g=>gente.filter(j=>!g||equipaDe(j).g===g).length,x=>{proc.equipas=x;pintarEq();pintar()}));
-  pos.onchange=()=>{proc.pos=pos.value;pintar()};pintarEq();
+  pos.onchange=()=>{proc.pos=pos.value;verChips();pintar()};pintarEq();verChips();
   const mais=el('button',{type:'button',className:'sec',textContent:'Juntar critério'}),guardar=el('button',{type:'button',className:'sec',textContent:'Guardar pesquisa'}),limpar=el('button',{type:'button',className:'sec',textContent:'Limpar'});
   mais.onclick=()=>{proc.criterios.push({c:'a:Vel',op:'min',v:14});linhas();pintar()};
   limpar.onclick=()=>{proc=procNova();paginaProcurar()};
@@ -4233,7 +4259,7 @@ function paginaProcurar(nota=''){
     return el('li',{},abrir,tirar);
   });
   v.replaceChildren(...[ecraPlantel('procurar'),onde,guardadas.length&&el('section',{},el('h2',{textContent:'Pesquisas guardadas'}),el('ul',{},...guardadas)),
-    el('section',{},el('h2',{textContent:'Procurar no plantel'}),el('label',{},'Posição',pos),eq,caixa,
+    el('section',{},el('h2',{textContent:'Procurar no plantel'}),el('div',{className:'barra-p'},nomeP,chipsP),el('label',{},'Posição',pos),eq,caixa,
       el('div',{className:'accoes',style:'flex-wrap:wrap'},mais,guardar,limpar),nota&&el('small',{className:'aviso-data',textContent:nota}),erro),res].filter(Boolean));
   linhas();pintar();
 }
@@ -4462,8 +4488,26 @@ function deslizar(passo){
   },{passive:true});
 }
 
+// Botões de posição iguais em todos os menus de jogadores
+const chipsArea=(actual,escolher,rotulo='Área do campo')=>botoes([['','Todas'],...areas.map(a=>[a,siglas[a]])],actual,escolher,rotulo);
+// A última escolha de cada menu fica neste aparelho, fora dos dados e da cópia. O texto escrito não se guarda
+const chaveEscolhas='fmhub.escolhas';
+try{
+  const g=JSON.parse(localStorage.getItem(chaveEscolhas))||{};
+  if(g.setor!==undefined)setor=g.setor;if(g.equipas)equipasSel=g.equipas;if(g.inverter)inverter=true;
+  Object.assign(est,g.est);Object.assign(ordemAntigos,g.antigos);Object.assign(proc,g.proc);
+  if(g.alvos)[procurarOnde,alvosArea,alvosPos,alvosLista,alvosOrdem]=g.alvos;
+  if(g.disp)[areaDisp,equipasDisp]=g.disp;
+  if(g.comparar!==undefined)compArea=g.comparar;
+  setTimeout(()=>{if(g.ordem&&[...$('ordem').options].some(o=>o.value===g.ordem))$('ordem').value=g.ordem});
+}catch{}
+function guardarEscolhas(){
+  try{localStorage.setItem(chaveEscolhas,JSON.stringify({setor,equipas:equipasSel,ordem:$('ordem').value,inverter,est:{equipas:est.equipas,setor:est.setor,juntar:est.juntar,ordem:est.ordem},antigos:{k:ordemAntigos.k,area:ordemAntigos.area},proc:{pos:proc.pos,equipas:proc.equipas},alvos:[procurarOnde,alvosArea,alvosPos,alvosLista,alvosOrdem],disp:[areaDisp,equipasDisp],comparar:compArea}))}catch{}
+}
+for(const e of['click','change'])addEventListener(e,guardarEscolhas);
 $('filtros').append(...['','GR','Defesas','Médios','Avançados'].map(s=>{
   const b=el('button',{type:'button',textContent:siglas[s]||'Todas',ariaPressed:String(s===setor)});
+  if(s)b.dataset.area=areas.indexOf(s);
   b.onclick=()=>{
     setor=s;
     for(const x of $('filtros').children)x.ariaPressed=String(x===b);
