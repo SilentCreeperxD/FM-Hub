@@ -277,11 +277,11 @@ teste('sem estatísticas não há alertas de minutos nem de salário',async p=>{
 teste('procurar: DEF até 21 com Velocidade 14; guarda, reabre e apaga',async p=>{
   const j=(id,P,Idade,Vel)=>[id,'2035-02-12',{'Posição':P,Idade,...(Vel?{Vel}:{})}];
   await gravar(p,[j('1','D (C)','20','15'),j('2','D (C)','22','16'),j('3','D (E)','21','14'),j('4','M (C)','19','18'),j('5','D (D)','18')]);
-  await p.evaluate(()=>{location.hash='#procurar'});await p.locator('#vProcurar').getByLabel('Posição').selectOption('Defesas');await p.getByRole('button',{name:'Juntar critério'}).click();
+  await p.evaluate(()=>{procurarOnde='plantel';location.hash='#procurar'});await p.locator('#vProcurar').getByLabel('Posição').selectOption('Defesas');await p.getByRole('button',{name:'Juntar critério'}).click();
   const nomes=()=>p.locator('#vProcurar .cand a').allTextContents();
   assert.deepEqual(await nomes(),['Teste 1','Teste 3']);assert.match(await p.textContent('#vProcurar'),/1 de fora por faltar/);
   await p.getByRole('button',{name:'Guardar pesquisa'}).click();await p.locator('.pergunta input').fill('Rápidos');await p.click('.pergunta button:not(.sec)');
-  await p.waitForFunction(()=>pesquisas.length);await p.reload();await p.getByRole('button',{name:'Rápidos',exact:true}).click();assert.deepEqual(await nomes(),['Teste 1','Teste 3']);
+  await p.waitForFunction(()=>pesquisas.length);await p.reload();await p.evaluate(()=>{procurarOnde='plantel';paginaProcurar()});await p.getByRole('button',{name:'Rápidos',exact:true}).click();assert.deepEqual(await nomes(),['Teste 1','Teste 3']);
   await p.getByRole('button',{name:'Apagar Rápidos'}).click();await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>!pesquisas.length);
 });
 // ---- 10.4: índice, várias equipas, menu inicial, atributos por tipo de jogador
@@ -313,7 +313,7 @@ teste('várias equipas ao mesmo tempo em Plantel, Estatísticas, Procurar e grá
     await p.evaluate(h=>{location.hash=h},h);if(h==='#financas')await aba(p,'Orçamentos');assert.equal(await p.locator(`${sel} ${q}`).count()>=3,true);
     const antes=await p.locator(`${sel} ${q}`).count();await p.locator(sel).getByRole('button',{name:/^U-19/}).click();assert.equal(await p.locator(`${sel} ${q}`).count(),antes+1);
   }
-  await p.evaluate(()=>{location.hash='#procurar';proc={pos:'',equipas:['U-23','U-19'],criterios:[]};paginaProcurar()});assert.equal(await p.locator('#vProcurar .cand').count(),2);
+  await p.evaluate(()=>{procurarOnde='plantel';location.hash='#procurar';proc={pos:'',equipas:['U-23','U-19'],criterios:[]};paginaProcurar()});assert.equal(await p.locator('#vProcurar .cand').count(),2);
   assert.deepEqual(await p.evaluate(()=>[equipasDe({equipa:'U-23'}),equipasDe({equipa:''}),equipasDe({equipas:['U-19','Loans']})]),[['U-23'],[],['U-19','Loans']]);
 });
 teste('atributos: campo sem os de baliza, guarda-redes sem os de campo',async p=>{
@@ -622,7 +622,7 @@ teste('outro save: avisa pelo clube, pelo nascimento ou por ninguém em comum; e
 teste('índice: não aparece fora de Desempenho; pesquisas antigas com ele continuam a abrir',async p=>{
   await gravar(p,gente);await p.evaluate(async()=>{await gravar([],[],[],[{id:'pesquisa-1',tipo:'pesquisa',nome:'Velha',pos:'',equipas:[],criterios:[{c:'indice',op:'min',v:5},{c:'idade',op:'max',v:30}],quando:1}]);await mostrar()});
   for(const h of['#plantel','#financas','#comparar','#j/1','#onze','#alertas'])assert.doesNotMatch(await p.evaluate(async h=>{escolhidos=['1','2'];location.hash=h;await new Promise(r=>setTimeout(r,60));return[...document.querySelectorAll('body>div:not([hidden]) :is(h2,strong,option,small,th,span):not([hidden])')].filter(e=>!e.closest('[role=tabpanel][hidden],#vDados')).map(e=>e.textContent).join('|').replaceAll('Índice de trabalho','')},h),/[ÍíIi]ndice/,h);
-  await p.evaluate(()=>{location.hash='#procurar'});await p.getByRole('button',{name:'Velha',exact:true}).click();assert.match(await p.textContent('#vProcurar'),/usava o índice/);assert.equal(await p.locator('.criterio').count(),1);
+  await p.evaluate(()=>{procurarOnde='plantel';location.hash='#procurar'});await p.getByRole('button',{name:'Velha',exact:true}).click();assert.match(await p.textContent('#vProcurar'),/usava o índice/);assert.equal(await p.locator('.criterio').count(),1);
   assert.equal(await p.evaluate(()=>pesquisas[0].criterios.length),2);
   await p.evaluate(()=>{location.hash='#j/1'});await aba(p,'Desempenho');assert.ok(await p.locator('.nota-indice .indice').isVisible());
 });
@@ -1269,7 +1269,7 @@ teste('plano: sucessor escolhido ou sugerido, épocas seguintes pelos contratos,
 /* ---------- 0.150: alvos ---------- */
 teste('alvos: escrever, corrigir, filtrar, mudar o estado e levar para o Simulador, sem entrar no plantel',async p=>{
   await gravar(p,[est('1',{Jogador:'Titular','Posição':'PL (C)'}),est('2',{Jogador:'Ja Chegou','Posição':'M (C)'})]);await p.evaluate(()=>{location.hash='#procurar'});
-  const v=p.locator('#vProcurar'),d=p.locator('dialog');await v.getByRole('button',{name:'Alvos'}).click();await v.getByRole('button',{name:'Novo alvo'}).click();
+  const v=p.locator('#vProcurar'),d=p.locator('dialog');await v.getByRole('button',{name:/^A contratar/}).click();await v.getByRole('button',{name:'Novo alvo'}).click();
   await d.getByLabel('Preço que esperas pagar').fill('muito');await d.getByRole('button',{name:'Guardar'}).click();await d.getByText('Falta o nome').waitFor();
   await d.getByLabel('Nome').fill('Craque');await d.getByRole('button',{name:'Guardar'}).click();await d.getByText('Não percebi o preço').waitFor();
   await d.getByLabel('Preço que esperas pagar').fill('12,5M');await d.getByLabel('Salário por semana').fill('50.000');await d.getByLabel('Posição').selectOption('PL-C');await d.getByLabel('Idade').fill('19');await d.getByLabel('Lista (opcional)').fill('Verão');await d.getByRole('button',{name:'Guardar'}).click();
@@ -1328,7 +1328,7 @@ teste('alvos: as listas do FM filtram-se, passam a alvo, seguem o save e saem qu
   const o=(i,nome,x={})=>({id:'o|'+i,tipo:'observado',idJogador:i,nome,nascimento:'2015-03-01',nac:'POR',posicao:'M/MO (C)',clube:'Rival',expira:'2037-06-30',valor:'10M €',listas:[['Jovens','2034-01-01']],data:'2035-02-12',quando:5,...x});
   const por=l=>p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},l);
   await por([o('7','Craque'),o('8','Veterano',{nascimento:'2005-03-01',posicao:'PL (C)',valor:null,expira:null,listas:[['','2034-01-01']]}),o('1','Meu',{valor:'50M €'}),o('9','Saiu',{quando:4})]);
-  await p.evaluate(()=>{location.hash='#procurar'});const v=p.locator('#vProcurar'),t=()=>v.innerText();await v.getByRole('button',{name:'Alvos'}).click();
+  await p.evaluate(()=>{location.hash='#procurar'});const v=p.locator('#vProcurar'),t=()=>v.innerText();await v.getByRole('button',{name:/^A contratar/}).click();
   assert.match(await t(),/Das tuas listas do FM \(3\)[^]*Craque\s*M\/MO \(C\) · 19 anos · Rival · Portugal\s*Valor de base 10 M€ · contrato até 30 jun\. 2037[^]*Veterano[^]*Meu[^]*Já está no plantel/);assert.doesNotMatch(await t(),/Saiu|undefined|null|NaN|false/);
   await v.getByLabel('Idade até').fill('20');assert.match(await t(),/FM \(2\)/);await v.getByLabel('Idade até').fill('');
   await v.getByRole('combobox',{name:'Lista'}).selectOption('Lista sem nome');assert.match(await t(),/FM \(1\)[^]*Veterano/);await v.getByRole('combobox',{name:'Lista'}).selectOption('');

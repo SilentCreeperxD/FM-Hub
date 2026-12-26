@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VjDqDlTmsVZff1cVMSnaSkI34bd+amxISq6Nsv+wy+I='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HVO9tjH0kK8m9BEEAy/Ous8WPMT0lF4b2alJtyHcnLI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -382,6 +382,9 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 #vPerfil .cabeca .identidade .retrato.grande{width:82px;height:82px}
 #vPerfil .cabeca .identidade .figura:not(.solta) img{inset:14px;width:120px;height:120px}
 @media(max-width:359px){#vPerfil .cabeca .identidade .retrato.grande{width:70px;height:70px}#vPerfil .cabeca .identidade .figura:not(.solta) img{inset:12px;width:94px;height:94px}}
+/* As seis vistas do Plantel numa só linha */
+.vistas-p.vistas-p{flex-wrap:nowrap;gap:4px}.vistas-p.vistas-p button{flex:1 0 auto;width:auto;min-width:0;padding-left:6px;padding-right:6px;font-size:12.5px}
+@media(max-width:379px){.vistas-p.vistas-p{gap:2px}.vistas-p.vistas-p button{padding-left:3px;padding-right:3px;font-size:12px}}
 /* Pesquisa no topo */
 .busca{position:relative;flex:1;min-width:0;max-width:340px}.busca input{width:100%;box-sizing:border-box;margin:0;min-height:42px;padding:0 36px 0 14px;border-radius:21px;border:1px solid #35c2a866;background:#ffffff0a;font-size:14px}.busca input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px #35c2a82e}
 .busca input::-webkit-search-cancel-button{display:none}.busca>svg{position:absolute;right:12px;top:12px;width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;pointer-events:none}
@@ -629,7 +632,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.163</small>
+<small class="versao">FM HUB, versão 0.164</small>
 </div>
 
 <script>
@@ -1342,7 +1345,7 @@ function cabecalho(j,pr,foto,eq,msg){
     linhaDatas(j),msg);
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
-const nomesVista={hoje:'Hoje',plantel:'Plantel',onze:'Onze',plano:'Plano',alertas:'Alertas',procurar:'Procurar',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
+const nomesVista={hoje:'Hoje',plantel:'Plantel',onze:'Onze',plano:'Plano',alertas:'Alertas',procurar:'Alvos',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
 function barraPerfil(j,foto,escolher,remover,comparar){
   const de=history.state?.de||{vista:'plantel',passos:0},voltar=el('a',{className:'voltar',href:'#plantel',textContent:nomesVista[de.vista]||'Plantel'});
   voltar.ariaLabel='Voltar: '+voltar.textContent;
@@ -1940,7 +1943,7 @@ function paginaFormacao(){
 }
 /* ---------- Alvos: quem se quer contratar, escrito à mão e à parte do plantel ---------- */
 const estadosAlvo=[['prioritario','Prioritário'],['acompanhar','A acompanhar'],['alternativa','Alternativa'],['proposta','Proposta planeada'],['contratado','Contratado'],['desisti','Desisti']];
-let procurarOnde='plantel',alvosPos='',alvosLista='',alvosNome='',alvosIdade='',alvosTodos=false,alvosOrdem='valor';
+let procurarOnde='alvos',alvosPos='',alvosLista='',alvosNome='',alvosIdade='',alvosTodos=false,alvosOrdem='valor';
 const nomeLista=t=>t||'Lista sem nome',idadeA=(nasc,data)=>nasc&&data?+data.slice(0,4)-+nasc.slice(0,4)-(data.slice(5)<nasc.slice(5)?1:0):null;
 // Um alvo tirado das listas do jogo leva o que o save diz agora; o preço, o estado e as notas são dele
 function alvoAgora(x){const o=x.idJogador&&observados.find(y=>y.idJogador===x.idJogador);return o?{...x,o,idade:idadeA(o.nascimento,o.data)??x.idade,clube:o.clube||x.clube,salario:x.salario??valorNum(o.salario),valor:x.valor===valorNum(o.valor)?null:x.valor}:x} // até à 0.159 o preço vinha preenchido com o valor de base
@@ -3634,7 +3637,7 @@ function fichaSalarial(){
 }
 
 /* ---------- Onze e profundidade ---------- */
-const ecraPlantel=v=>Object.assign(botoes([['hoje','Hoje'],['plantel','Jogadores'],['onze','Onze'],['plano','Plano'],['formacao','Formação'],['procurar','Procurar']],v,x=>{location.hash='#'+x},'Vista do plantel'),{className:'filtros camadas',style:'margin:12px 0 0'});
+const ecraPlantel=v=>Object.assign(botoes([['hoje','Hoje'],['plantel','Jogadores'],['onze','Onze'],['plano','Plano'],['formacao','Formação'],['procurar','Alvos']],v,x=>{location.hash='#'+x},'Vista do plantel'),{className:'filtros camadas vistas-p',style:'margin:12px 0 0'});
 $('modoPlantel').replaceWith(ecraPlantel('plantel'));
 const idadeJovem=21,oz={tactica:'',camada:'titular'};
 const camadas=[['titular','Titulares'],['suplente','Suplentes'],['jovem','Jovens'],['sugestao','Sugestão']];
@@ -4158,7 +4161,7 @@ function procurar(q){
   return{l,semDado,ks};
 }
 function paginaProcurar(nota=''){
-  const onde=botoes([['plantel','No plantel'],['alvos','Alvos'+(alvos.length?` (${alvos.length})`:'')]],procurarOnde,x=>{procurarOnde=x;paginaProcurar()},'Onde procurar');
+  const onde=botoes([['alvos','A contratar'+(alvos.length?` (${alvos.length})`:'')],['plantel','No plantel']],procurarOnde,x=>{procurarOnde=x;paginaProcurar()},'Onde procurar');
   if(procurarOnde==='alvos')return $('vProcurar').replaceChildren(ecraPlantel('procurar'),onde,...paginaAlvos());
   const v=$('vProcurar'),res=el('section'),caixa=el('div'),erro=el('p',{className:'mau',role:'status'});
   const opc=(pares,actual)=>pares.map(([k,t])=>new Option(t,k,k===actual,k===actual));
