@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CQr2PyNj97ySWzoNKpjihWNL4gT7GpWl0soqUX+Kato='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1ksj00KxVwwzpt22SF0q1pAlGZVgT3XQ3TzhqVNetJg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -385,10 +385,12 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 /* As seis vistas do Plantel numa só linha */
 .vistas-p.vistas-p{flex-wrap:nowrap;gap:4px}.vistas-p.vistas-p button{flex:1 0 auto;width:auto;min-width:0;padding-left:6px;padding-right:6px;font-size:12.5px}
 @media(max-width:379px){.vistas-p.vistas-p{gap:2px}.vistas-p.vistas-p button{padding-left:3px;padding-right:3px;font-size:12px}}
-/* Carrossel da época: esbate à direita e mostra uma seta enquanto há mais */
-.fila-caixa{position:relative}.fila-caixa.ha-mais::after{content:"";position:absolute;top:0;bottom:0;right:-14px;width:54px;background:linear-gradient(90deg,transparent,var(--painel));pointer-events:none}
-.fila-caixa .seta-fila{position:absolute;z-index:1;right:-6px;top:50%;translate:0 -50%;width:34px;height:34px;min-height:0;margin:0;padding:0 0 3px;border-radius:50%;background:#101826e6;border:1px solid #35c2a866;color:var(--teal);font:24px/1 system-ui}
-.fila-caixa .seta-fila[hidden]{display:none}
+/* Filas que deslizam: esbatem-se do lado onde há mais e mostram uma seta */
+.fila-caixa{position:relative}.fila-caixa::before,.fila-caixa::after{content:"";position:absolute;z-index:1;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+.fila-caixa::before{left:-12px;background:linear-gradient(270deg,transparent,var(--fade))}.fila-caixa::after{right:-12px;background:linear-gradient(90deg,transparent,var(--fade))}
+.fila-caixa.ha-antes::before,.fila-caixa.ha-mais::after{opacity:1}
+.fila-caixa .seta-fila{position:absolute;z-index:2;top:50%;translate:0 -50%;width:30px;height:30px;min-height:0;margin:0;padding:0 0 3px;border-radius:50%;background:#101826e6;border:1px solid #35c2a866;color:var(--teal);font:22px/1 system-ui}
+.fila-caixa .seta-fila.e{left:-8px}.fila-caixa .seta-fila.d{right:-8px}.fila-caixa .seta-fila[hidden]{display:none}
 .marcos-h b{text-align:right;line-height:1.15}.marcos-h b small{display:block;font-size:11.5px;font-weight:500;color:var(--suave);text-align:right}
 /* Pesquisa no topo */
 .busca{position:relative;flex:1;min-width:0;max-width:340px}.busca input{width:100%;box-sizing:border-box;margin:0;min-height:42px;padding:0 36px 0 14px;border-radius:21px;border:1px solid #35c2a866;background:#ffffff0a;font-size:14px}.busca input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px #35c2a82e}
@@ -637,7 +639,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.165</small>
+<small class="versao">FM HUB, versão 0.167</small>
 </div>
 
 <script>
@@ -4138,13 +4140,34 @@ function resumo(){
   const facto=(t,v,href)=>el(href?'a':'div',href?{href}:{},el('small',{textContent:t}),el('b',{},v));
   const de=(t,x,v)=>x&&facto(t,`${curtoNome(jogadores.get(x.id))} · ${v}`,'#j/'+encodeURIComponent(x.id));
   const g=topo('golos'),as=topo('assist'),n=topo('nota'),caro=[...l].sort((x,y)=>valor(y)-valor(x))[0],pais=contar(l.map(codigoPais)),mag=a.filter(lesionado).length,trofeus=historia.filter(x=>x.tipo==='trofeu').length;
+  const salarios=l.reduce((x,j)=>x+(salarioDe(j)||0),0),acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')}).length,fora=l.filter(j=>equipaDe(j).g==='Loans').length;
   const[troca,erro]=trocaEmblema();
   s.replaceChildren(troca,el('div',{},el('div',{className:'titulo'},el('strong',{textContent:clubeBase||'Plantel'}),el('small',{textContent:divisao})),erro,
     el('div',{className:'factos'},...[total>0&&facto('Valor do plantel',valorTotal(total)),
       pos?facto(`${pos.nome} ${pos.epoca}`,pos.lugar+'.º lugar','#clube'):facto('Classificação','Registar','#clube'),
       de('Melhor marcador',g,g&&mostrarMetrica(metrica.golos,g.campos)),de('Mais assistências',as,as&&mostrarMetrica(metrica.assist,as.campos)),de('Melhor nota',n,n&&mostrarMetrica(metrica.nota,n.campos)),
       caro&&valor(caro)>0&&de('Mais valioso',caro,curto(valor(caro))),idades.length&&facto('Idade média (A)',virgula(idades.reduce((x,y)=>x+y,0)/idades.length)),
-      pais.length&&facto('Nacionalidades',el('span',{},bandeira(pais[0][0])||'',`${pais.length}`)),mag>0&&facto('Lesionados (A)',String(mag)),trofeus>0&&facto('Troféus',el('span',{className:'m1 com-icone'},icone('trofeu'),String(trofeus)),'#clube')].filter(Boolean))));
+      pais.length&&facto('Nacionalidades',el('span',{},bandeira(pais[0][0])||'',`${pais.length}`)),mag>0&&facto('Lesionados (A)',String(mag)),trofeus>0&&facto('Troféus',el('span',{className:'m1 com-icone'},icone('trofeu'),String(trofeus)),'#clube'),
+      facto('Jogadores',String(l.length)),salarios>0&&facto('Salários por semana',curto(salarios),'#financas'),fora>0&&facto('Emprestados',String(fora)),acabam>0&&facto('Contratos a acabar (A)',String(acabam),'#alertas')].filter(Boolean))));
+  correr(s.querySelector('.factos'));
+}
+// A barra anda sozinha, devagar, e volta ao início. Um toque pára-a por uns segundos; quem pede menos movimento não a vê andar
+function correr(fila){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  let x=0,antes=0,espera=0;
+  const parar=()=>{espera=performance.now()+5000};
+  for(const e of['pointerdown','wheel','focusin','touchmove'])fila.addEventListener(e,parar,{passive:true});
+  const passo=t=>{
+    if(!fila.isConnected)return;
+    const dt=Math.min(t-antes,100),max=fila.scrollWidth-fila.clientWidth;antes=t;
+    if(t<espera)x=fila.scrollLeft;
+    else if(fila.offsetParent&&max>0){
+      if(x>=max){x=0;fila.scrollLeft=0;espera=t+2500}
+      else{x+=dt*.025;fila.scrollLeft=x;if(x>=max)espera=t+2500}
+    }
+    requestAnimationFrame(passo);
+  };
+  espera=performance.now()+2000;requestAnimationFrame(passo);
 }
 
 /* ---------- Procurar por critérios ---------- */
@@ -4324,18 +4347,10 @@ function destaquesEpoca(){
     const j=jogadores.get(x.id),iguais=l.filter(y=>y!==x&&v(y)===v(x)).length;
     return el('a',{className:'feito',href:'#j/'+encodeURIComponent(j.id)},figuraDe(j),el('i',{className:'veu'}),el('b',{textContent:mostrarMetrica(m,x.campos)}),el('small',{textContent:rot+(iguais?` · mais ${iguais} igual${iguais>1?'ais':''}`.replace('igualais','iguais'):'')}),el('strong',{textContent:curtoNome(j)}));
   }).filter(Boolean);
-  return feitos.length>0&&el('section',{className:'destaques-h'},el('h2',{textContent:`A época ${ep}`}),comSeta(el('div',{className:'feitos'},...feitos)),epocasDoClube().some(x=>epocaDoAno(x[0])===ep)&&el('button',{type:'button',className:'sec partilhar',style:'margin-top:12px',onclick:()=>abrirResumo(+ep.slice(0,4))},icone('partilhar'),el('span',{textContent:'Resumo da época'})));
+  return feitos.length>0&&el('section',{className:'destaques-h'},el('h2',{textContent:`A época ${ep}`}),el('div',{className:'feitos'},...feitos),epocasDoClube().some(x=>epocaDoAno(x[0])===ep)&&el('button',{type:'button',className:'sec partilhar',style:'margin-top:12px',onclick:()=>abrirResumo(+ep.slice(0,4))},icone('partilhar'),el('span',{textContent:'Resumo da época'})));
 }
 // Quem está mais perto da moldura seguinte. Com o historial incompleto, os jogos são um mínimo e o que falta é um máximo
 const pertoDe=50;
-// Seta por cima do carrossel enquanto houver cartões à direita
-function comSeta(fila){
-  const seta=el('button',{type:'button',className:'seta-fila',textContent:'›',ariaLabel:'Ver mais cartões',hidden:true,onclick:()=>fila.scrollBy({left:152,behavior:'smooth'})});
-  const caixa=el('div',{className:'fila-caixa'},fila,seta);
-  const ver=()=>{seta.hidden=fila.scrollLeft+fila.clientWidth>=fila.scrollWidth-8;caixa.classList.toggle('ha-mais',!seta.hidden)};
-  fila.addEventListener('scroll',ver,{passive:true});new ResizeObserver(ver).observe(fila);
-  return caixa;
-}
 function aCaminho(){
   const l=plantelAtual().map(j=>({j,q:conquistas(j)})).filter(x=>x.q.jogos>0&&x.q.seguinte).map(x=>({...x,faltam:x.q.seguinte[2]-x.q.jogos})).filter(x=>x.faltam<=pertoDe).sort((a,b)=>a.faltam-b.faltam||b.q.jogos-a.q.jogos).slice(0,4);
   return l.length>0&&el('section',{className:'marcos-h'},el('h2',{textContent:'A caminho da história'}),el('ul',{className:'mov'},...l.map(({j,q,faltam})=>{
@@ -4413,6 +4428,21 @@ addEventListener('hashchange',navegar);
 /* ---------- Deslizar para o lado: o separador seguinte ou o anterior ---------- */
 const entrar=(e,passo)=>{e.classList.remove('entra-d','entra-e');void e.offsetWidth;e.classList.add(passo>0?'entra-d':'entra-e')};
 const ecrasPlantel=['hoje','plantel','onze','plano','formacao','procurar'];
+// Todas as filas que andam para o lado ganham setas; a barra de informações não, porque já anda sozinha
+const filas='.feitos,.fama,.mini-lista,.separadores,.filtros.fila,#quem .filtros';
+function comSetas(fila){
+  if(fila.comSetas)return;fila.comSetas=true;
+  const caixa=el('div',{className:'fila-caixa'}),fundo=getComputedStyle(fila),cor=fundo.backgroundColor;
+  caixa.style.setProperty('--fade',cor==='rgba(0, 0, 0, 0)'?'var(--painel)':cor);
+  // a barra de separadores fica presa no topo: passa a ser a caixa a prender-se
+  if(fundo.position==='sticky'){Object.assign(caixa.style,{position:'sticky',top:fundo.top,zIndex:fundo.zIndex});fila.style.position='static'}
+  const seta=(lado,sinal,t,nome)=>el('button',{type:'button',className:'seta-fila '+lado,textContent:t,ariaLabel:nome,tabIndex:-1,hidden:true,onclick:()=>fila.scrollBy({left:sinal*fila.clientWidth*.7,behavior:'smooth'})});
+  const e=seta('e',-1,'‹','Ver os anteriores'),d=seta('d',1,'›','Ver os seguintes');
+  fila.replaceWith(caixa);caixa.append(fila,e,d);
+  const ver=()=>{e.hidden=fila.scrollLeft<=8;d.hidden=fila.scrollLeft+fila.clientWidth>=fila.scrollWidth-8;caixa.classList.toggle('ha-antes',!e.hidden);caixa.classList.toggle('ha-mais',!d.hidden)};
+  fila.addEventListener('scroll',ver,{passive:true});new ResizeObserver(ver).observe(fila);
+}
+new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSetas(f)}).observe(document.body,{childList:true,subtree:true});
 function deslizar(passo){
   const i=ecrasPlantel.indexOf(atual);
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);
