@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9S93rnojxzup2eFkxKdwr3317dNj55pvcVa43OpkbXA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JXzmowyCmFr55S4ZLy8bhwISjWW71r7YFvnXDkZp+kA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -321,7 +321,12 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 /* Destaques de Hoje: uma foto com outro fundo fica no círculo, porque esticada cortava a cara */
 .feito .figura:not(.solta) img{inset:4px auto auto calc(50% - 48px);width:96px;height:96px;border-radius:50%}
 .cartao :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),.antigos :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze){border:3px solid var(--m)}.aro-lenda{--m:var(--lenda)}.aro-ouro{--m:#d9b362}.aro-prata{--m:#c6ced9}.aro-bronze{--m:#d08a5a}
-.cartao:active{border-color:var(--teal)}.cartao .retrato{margin-bottom:2px}.cartao small{display:block;font-size:12px;line-height:1.4}.cartao .bandeira{width:18px;height:13.5px;vertical-align:-2px;margin-right:6px}
+.cartao:active{border-color:var(--teal)}
+:is(.cartao,.antigos) .retrato:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),.peca:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze) .retrato{border:3px solid transparent;background:linear-gradient(var(--ret,#35455f),var(--ret,#35455f)) padding-box,repeating-linear-gradient(135deg,var(--m) 0,color-mix(in srgb,var(--m) 50%,#fff) 9px,var(--m) 18px) border-box}
+.m-lenda{--mc:var(--lenda)}.m-ouro{--mc:#d9b362}.m-prata{--mc:#c6ced9}.m-bronze{--mc:#d08a5a}
+:is(.cartao,.feito):is(.m-lenda,.m-ouro,.m-prata,.m-bronze){--brilho:repeating-linear-gradient(135deg,var(--mc) 0,color-mix(in srgb,var(--mc) 55%,#fff) 24px,var(--mc) 48px);border:2px solid transparent}
+.cartao:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){background:linear-gradient(180deg,var(--claro),var(--painel) 70%) padding-box,var(--brilho) border-box}
+.feito:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){background:radial-gradient(circle at 50% 32%,#2c8579,#1b4a4c 45%,var(--base) 78%) padding-box,var(--brilho) border-box}.cartao .retrato{margin-bottom:2px}.cartao small{display:block;font-size:12px;line-height:1.4}.cartao .bandeira{width:18px;height:13.5px;vertical-align:-2px;margin-right:6px}
 .cartao strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;font-weight:650;line-height:1.25;letter-spacing:-.01em;margin-bottom:3px;overflow-wrap:anywhere}.quem-e{width:100%;min-width:0}
 .quanto b{display:block;font-size:15px;line-height:1.35}.quanto .estrelas{font-size:13px;line-height:1.4}.quanto .destaque{font-size:18px}
 .sinais{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;margin-top:auto}.sinais small{font-weight:550}
@@ -407,10 +412,15 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] :is(.resumo-indice,.atalho,.mini,.cartao){color:var(--texto)}
 :root[data-tema=claro] .feito{background:radial-gradient(circle at 50% 30%,#a8ddd2,#fff 64%);box-shadow:0 0 0 1px var(--linha)}
 :root[data-tema=claro] .feito .iniciais{color:#14685a}
-:root[data-tema=claro] :is(section,.atalho,.resumo-indice,.cartao,.mini,.escolhido,.saldo,.kpi,.sec,#vHoje .botao){border:1px solid var(--botao)}
-:root[data-tema=claro] section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--al)}
+:root[data-tema=claro][data-tema] :is(section,.atalho,.resumo-indice,.cartao,.mini,.escolhido,.saldo,.kpi,.sec),:root[data-tema=claro][data-tema] #vHoje .botao{border:1px solid var(--botao)}
+:root[data-tema=claro][data-tema] section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--al)}
 :root[data-tema=claro] .feito{box-shadow:0 0 0 1px var(--botao)}
 :root[data-tema=claro] .feito .veu{background:linear-gradient(transparent 62px,color-mix(in srgb,var(--base) 14%,transparent) 84px,color-mix(in srgb,var(--base) 45%,transparent) 102px,color-mix(in srgb,var(--base) 82%,transparent) 118px,var(--base) 142px)}
+:root[data-tema=claro] {--ret:#dde6ee}
+:root[data-tema=claro] .m-prata{--mc:#8e9db0}
+:root[data-tema=claro] .cartao.cartao:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){border:2px solid transparent;background:linear-gradient(180deg,#fff,#f4f7fa 70%) padding-box,var(--brilho) border-box}
+:root[data-tema=claro] :is(.cartao,.antigos) .retrato.retrato:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),:root[data-tema=claro] .peca:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze) .retrato.retrato{border:3px solid transparent;background:linear-gradient(#dde5ee,#dde5ee) padding-box,repeating-linear-gradient(135deg,var(--m) 0,color-mix(in srgb,var(--m) 50%,#fff) 9px,var(--m) 18px) border-box}
+:root[data-tema=claro] .feito:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){border:2px solid transparent;box-shadow:none;background:radial-gradient(circle at 50% 30%,#a8ddd2,#fff 64%) padding-box,var(--brilho) border-box}
 :root[data-tema=claro] .aro-prata{--m:#77869a}
 :root[data-tema=claro] body{background:var(--fundo) linear-gradient(180deg,#dfe7f0,var(--fundo) 260px) no-repeat}
 :root[data-tema=claro] section,:root[data-tema=claro] .atalho,:root[data-tema=claro] .resumo-indice,:root[data-tema=claro] .cartao,:root[data-tema=claro] .mini,:root[data-tema=claro] .escolhido,:root[data-tema=claro] .saldo{border-color:var(--linha);box-shadow:0 1px 4px #1b2b4514}
@@ -681,7 +691,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section><h2>Aspeto</h2><div class="tema-p" role="group" aria-label="Aspeto"><button type="button" data-tema="escuro">Escuro</button><button type="button" data-tema="claro">Claro</button></div></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.173</small>
+<small class="versao">FM HUB, versão 0.174</small>
 </div>
 
 <script>
@@ -1303,7 +1313,7 @@ function plantel(){
     const titulo=nova&&el('h2',{className:'area'},[varias&&eq.g,porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
       porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
-    const cartao=el('a',{className:'cartao',href:'#j/'+encodeURIComponent(j.id)},
+    const cartao=el('a',{className:'cartao'+classeMoldura(j),href:'#j/'+encodeURIComponent(j.id)},
       retrato(j,fotos.get(j.id),'aro-'+conquistas(j).nivel[0]),
       el('div',{className:'quem-e'},el('strong',{title:nomeDe(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
         el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
@@ -4402,13 +4412,14 @@ function seccaoFavoritos(gente){
     return cadaUm(j,[j.campos['Posição'],as&&(as.length===1?tiposAlerta[as[0].k][2]:as.length+' alertas'),j.ultima!==ultimaData&&'visto em '+diaCurto(j.ultima)].filter(Boolean).join(' · '),n>0&&el('b',{textContent:valorCurto(j.campos['Valor Estimado'])}));
   })):vazio('Toca na estrela, no perfil de um jogador, para o teres sempre aqui.'));
 }
+const classeMoldura=j=>{const n=conquistas(j).nivel[0];return n?' m-'+n:''};
 // O melhor de cada coluna na época mais recente, só na equipa A; sem jogos suficientes para a nota, não aparece
 function destaquesEpoca(){
   const ep=epocasComDados()[0],l=ep?linhasEpoca(ep).filter(x=>equipaDe(x).g==='Equipa A'):[];
   const feitos=[['golos','Golos'],['assist','Assistências'],['nota','Nota média'],['mec','Homem do jogo']].map(([k,rot])=>{
     const m=metrica[k],v=x=>valorRank(m,x.campos)||0,x=l.filter(x=>v(x)>0).sort((a,b)=>v(b)-v(a)||nomeDe(a).localeCompare(nomeDe(b),'pt'))[0];if(!x)return null;
     const j=jogadores.get(x.id),iguais=l.filter(y=>y!==x&&v(y)===v(x)).length;
-    return el('a',{className:'feito',href:'#j/'+encodeURIComponent(j.id)},figuraDe(j),el('i',{className:'veu'}),el('b',{textContent:mostrarMetrica(m,x.campos)}),el('small',{textContent:rot+(iguais?` · mais ${iguais} igual${iguais>1?'ais':''}`.replace('igualais','iguais'):'')}),el('strong',{textContent:curtoNome(j)}));
+    return el('a',{className:'feito'+classeMoldura(j),href:'#j/'+encodeURIComponent(j.id)},figuraDe(j),el('i',{className:'veu'}),el('b',{textContent:mostrarMetrica(m,x.campos)}),el('small',{textContent:rot+(iguais?` · mais ${iguais} igual${iguais>1?'ais':''}`.replace('igualais','iguais'):'')}),el('strong',{textContent:curtoNome(j)}));
   }).filter(Boolean);
   return feitos.length>0&&el('section',{className:'destaques-h'},el('h2',{textContent:`A época ${ep}`}),el('div',{className:'feitos'},...feitos),epocasDoClube().some(x=>epocaDoAno(x[0])===ep)&&el('button',{type:'button',className:'sec partilhar',style:'margin-top:12px',onclick:()=>abrirResumo(+ep.slice(0,4))},icone('partilhar'),el('span',{textContent:'Resumo da época'})));
 }
