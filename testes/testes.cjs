@@ -204,7 +204,7 @@ teste('onze: não propõe trocar um titular sem print por outro só por ter prin
 });
 teste('táctica criada e editada no ecrã; principal é só uma',async p=>{
   await gravar(p,plantel);await p.evaluate(()=>{location.hash='#onze'});
-  for(const n of ['Um','Dois']){await p.getByRole('button',{name:'Nova táctica'}).click();await p.getByRole('textbox',{name:'Nome',exact:true}).fill(n);await p.getByLabel('Táctica principal').check();
+  for(const n of ['Um','Dois']){await p.getByRole('button',{name:'Nova tática'}).click();await p.getByRole('textbox',{name:'Nome',exact:true}).fill(n);await p.getByLabel('Tática principal').check();
     await p.getByLabel('Papel 11').fill('Avançado Centro');await p.getByRole('button',{name:'Guardar',exact:true}).last().click();await p.waitForSelector('.peca')}
   const r=await p.evaluate(()=>tacticas.map(t=>[t.nome,t.principal,t.onze[10].papel]));
   assert.deepEqual(r,[['Dois',true,'Avançado Centro'],['Um',false,'Avançado Centro']]);
@@ -447,7 +447,7 @@ teste('estatísticas: só o separador aberto tem conteúdo e os filtros mantêm-
   for(const n of ['Equipa','Posições','Individuais']){await aba(p,n);assert.equal(await p.evaluate(()=>[...document.querySelectorAll('#vEst .aba')].filter(x=>x.children.length).length),1);assert.equal(await p.locator('#vEst .fila [aria-pressed=true]').count(),2)}
   await p.evaluate(()=>{location.hash='#dados'});assert.match(await p.textContent('#estadoCopia'),/Sem cópia guardada/);
   await copia(p);await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>/Cópia em dia/.test(document.getElementById('estadoCopia').textContent));
-  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'x',quando:Date.now()}]);await mostrar()});assert.match(await p.textContent('#estadoCopia'),/por actualizar.*1 alteração/);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'x',quando:Date.now()}]);await mostrar()});assert.match(await p.textContent('#estadoCopia'),/por atualizar.*1 alteração/);
 });
 teste('cartões: os jogos de todos os prints juntam-se, o número do cartão decide a moldura, e nada se inventa',async p=>{
   await gravar(p,['1','2','3','4','5','6','7'].map(i=>est(i,{Jogador:'J'+i+'-'+i})));
