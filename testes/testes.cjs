@@ -456,8 +456,8 @@ teste('cartões: os jogos de todos os prints juntam-se, o número do cartão dec
     print('6',{data:'2034-02-12',carreira:c(11,33).map(x=>({...x,ano:'20'+x.ano})),carreiraTotal:{jogos:80,golos:310}}),print('6',{carreira:[...c(3),{ano:'20/21',equipa:'Meu',jogos:0}],carreiraTotal:{jogos:400,golos:305}})]);
   const ver=()=>p.evaluate(()=>['1','2','3','4','5','6','7'].map(i=>{const q=conquistas(jogadores.get(i));return[q.nivel[1],q.jogos,q.falta,q.golos.map(g=>g.n+' '+g.data).join()]}));
   const q=await ver();
-  assert.deepEqual(q,[['Normal',40,false,''],['Bronze',100,false,''],['Prata',250,false,''],['Ouro',400,false,''],['Club Legend',700,false,''],['Bronze',120,true,'200 2034-02-12,300 2034-02-12'],['Normal',null,false,'']]);
-  await p.evaluate(()=>{location.hash='#clube'});await aba(p,'Cartas');assert.equal(await p.locator('.album .colecao').count(),7);assert.match(await p.textContent('.album button'),/Club Legend/);
+  assert.deepEqual(q,[['Normal',40,false,''],['Bronze',100,false,''],['Prata',250,false,''],['Ouro',400,false,''],['Lenda do Clube',700,false,''],['Bronze',120,true,'200 2034-02-12,300 2034-02-12'],['Normal',null,false,'']]);
+  await p.evaluate(()=>{location.hash='#clube'});await aba(p,'Cartas');assert.equal(await p.locator('.album .colecao').count(),7);assert.match(await p.textContent('.album button'),/Lenda do Clube/);
   await p.getByRole('button',{name:/^Com conquistas \(5\)/}).click();assert.equal(await p.locator('.album .colecao').count(),5);
   await p.getByRole('button',{name:/^Carta de J6-6/}).click();const t=await p.innerText('.mostra');assert.match(t,/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média[^]*Pelo menos 120 jogos no clube\s*Há épocas em que só contam os jogos de liga\. O ficheiro do FM HUB Sync traz os outros\. Próxima moldura aos 250 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
   await p.getByRole('button',{name:'Ver perfil'}).click();await p.waitForSelector('.atalho-cartao.bronze');assert.equal(await p.locator('dialog').count(),0);
@@ -809,11 +809,11 @@ teste('passaporte: com quase nada diz o que falta; quem saiu mantém-no; o botã
 });
 
 /* ---------- 0.121: épocas na cor da moldura ---------- */
-teste('cartões: nenhum texto diz Bronze, Prata ou Ouro; os jogos têm a cor da moldura; só Club Legend se escreve',async p=>{
+teste('cartões: nenhum texto diz Bronze, Prata ou Ouro; os jogos têm a cor da moldura; só Lenda do Clube se escreve',async p=>{
   await gravar(p,['1','2','3','4','5'].map(i=>est(i,{Jogador:'J'+i})));
   await comPrints(p,[['1',9],['2',100],['3',250],['4',400],['5',700]].map(([id,jogos])=>print(id,{carreira:[{ano:'34/35',equipa:'Meu',jogos}]})));await p.evaluate(()=>{location.hash='#clube'});await aba(p,'Cartas');
   const v=await p.evaluate(()=>[...document.querySelectorAll('.album button')].map(b=>[b.querySelector('.nivel').textContent,b.querySelector('.anos-c b').textContent,getComputedStyle(b.querySelector('.anos-c b')).color]));
-  assert.deepEqual(v.map(x=>x.slice(0,2)),[['Club Legend','700'],['Meu','400'],['Meu','250'],['Meu','100'],['Meu','9']]);assert.equal(new Set(v.map(x=>x[2])).size,5);
+  assert.deepEqual(v.map(x=>x.slice(0,2)),[['Lenda do Clube','700'],['Meu','400'],['Meu','250'],['Meu','100'],['Meu','9']]);assert.equal(new Set(v.map(x=>x[2])).size,5);
   assert.match(await p.textContent('#vClube'),/100 a 249 jogos \(1\)/);const sem=t=>assert.doesNotMatch(t.replaceAll('Bola de Ouro',''),/Bronze|Prata|Ouro/);
   sem(await p.innerText('.aba:not([hidden])'));sem((await p.locator('.album button').evaluateAll(l=>l.map(b=>b.ariaLabel))).join());
   for(const i of[1,2,3,4,5]){await p.evaluate(i=>{location.hash='#j/'+i},i);await p.waitForFunction(i=>document.querySelector('#vPerfil .cabeca h2')?.textContent==='J'+i,i);sem(await p.innerText('#vPerfil'));await p.click('.atalho-cartao');sem(await p.innerText('.mostra'));await p.getByRole('button',{name:'Fechar'}).click()}

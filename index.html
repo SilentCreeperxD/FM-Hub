@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6YAUvdlKEtjjY4trJ9bEhnzlMdUL6VzaiCPUUDwkMEg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NlrAwyD5nX077PZ5oCSGrYKIfwQUzGAAlyKW1j1WhU0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -14,7 +14,7 @@
 <style>
 *{box-sizing:border-box}
 /* Sistema de design: todas as cores, raios e tempos vêm daqui.
-   Turquesa = o que se toca ou está escolhido. Verde, âmbar e coral = bom, atenção, mau. Roxo só para Club Legend. */
+   Turquesa = o que se toca ou está escolhido. Verde, âmbar e coral = bom, atenção, mau. Roxo só para Lenda do Clube. */
 :root{color-scheme:dark;
 --fundo:#141d2b;--painel:#1e293a;--claro:#27344a;--activa:#1f5049;--linha:#33435c;--divide:#ffffff12;
 --texto:#eef2f7;--suave:#9dabc0;--teal:#35c2a8;--botao:#1a8573;--desejavel:#6fa8a2;
@@ -639,7 +639,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.168</small>
+<small class="versao">FM HUB, versão 0.169</small>
 </div>
 
 <script>
@@ -2341,9 +2341,9 @@ function seccaoSempre(){
    Nas épocas sem esse dado contam os do historial de carreira, onde o jogo só põe os de liga. Todas as passagens somam; a equipa B não conta. Sem historial não há moldura.
    As épocas no clube, dos prints e das datas de entrada (campo "estadias", junto da nota), são só informação.
    Golos: total de carreira escrito no print. Bola de Ouro: só anos confirmados à mão (campo "bolas", junto da nota). */
-const molduras=[['lenda','Club Legend',700],['ouro','Ouro',400],['prata','Prata',250],['bronze','Bronze',100],['normal','Normal',0]];
-// Só o Club Legend se escreve: nos outros níveis fala o número de jogos, na cor da moldura
-const nomeNivel=q=>q.nivel[0]==='lenda'?'Club Legend':'';
+const molduras=[['lenda','Lenda do Clube',700],['ouro','Ouro',400],['prata','Prata',250],['bronze','Bronze',100],['normal','Normal',0]];
+// Só o Lenda do Clube se escreve: nos outros níveis fala o número de jogos, na cor da moldura
+const nomeNivel=q=>q.nivel[0]==='lenda'?'Lenda do Clube':'';
 // Estadias no clube. As registadas à mão mandam; senão, as entradas e saídas definitivas das transferências.
 // Uma estadia aberta conta até à última exportação em que o jogador aparece.
 function estadiasDe(j){
@@ -2647,7 +2647,7 @@ function abrirCartao(id,comPerfil){
     const quais=q.anos.length>0&&(q.anos.length>1?`De ${epocaDoAno(q.anos[0])} a ${epocaDoAno(q.anos.at(-1))}`:epocaDoAno(q.anos[0]));
     d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),
       el('ul',{className:'mov marcos'},
-        q.jogos!=null?marco(jogosCartao(q),[nomeNivel(q),q.soLiga?'Há épocas em que só contam os jogos de liga. O ficheiro do FM HUB Sync traz os outros':'Liga, taças e provas continentais',q.seguinte&&(q.seguinte[0]==='lenda'?'Club Legend':'Próxima moldura')+` aos ${q.seguinte[2]} jogos`].filter(Boolean).join('. ')+'.')
+        q.jogos!=null?marco(jogosCartao(q),[nomeNivel(q),q.soLiga?'Há épocas em que só contam os jogos de liga. O ficheiro do FM HUB Sync traz os outros':'Liga, taças e provas continentais',q.seguinte&&(q.seguinte[0]==='lenda'?'Lenda do Clube':'Próxima moldura')+` aos ${q.seguinte[2]} jogos`].filter(Boolean).join('. ')+'.')
           :marco('Jogos no clube por saber','Importa o ficheiro do FM HUB Sync ou o print da carreira.'),
         q.epocas!=null&&marco(tempoCartao(q),quais||'Sem ano nos dados'),
         ...q.estadias.map(x=>marco(x.ate?`No clube de ${diaCurto(x.de)} a ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`,x.minha?'Registada por ti':'Das transferências',x.minha&&tirarDatas(x))),
@@ -2675,10 +2675,10 @@ function coleccao(painel){
   const pintar=()=>{
     const f=filtros.find(x=>x[0]===filtroCartoes)||filtros[0],x0=painel.querySelector('.fila')?.scrollLeft||0;
     const com=l.filter(x=>x.q.jogos!=null).length,liga=l.filter(x=>x.q.soLiga).length,m=molduras.slice(0,4).map(x=>x[2]).reverse();
-    painel.replaceChildren(...l.length?[el('section',{},el('h2',{textContent:'Colecção'}),filtros.length>1&&Object.assign(botoes(filtros.map(x=>[x[0],`${x[1]} (${x[3]})`]),f[0],v=>{filtroCartoes=v;pintar()},'Que cartas mostrar'),{className:'filtros fila'}),
-        vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Club Legend. Contam a liga, as taças e as provas continentais. ${com} de ${l.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)),
+    painel.replaceChildren(...l.length?[el('section',{},el('h2',{textContent:'Coleção'}),filtros.length>1&&Object.assign(botoes(filtros.map(x=>[x[0],`${x[1]} (${x[3]})`]),f[0],v=>{filtroCartoes=v;pintar()},'Que cartas mostrar'),{className:'filtros fila'}),
+        vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Lenda do Clube. Contam a liga, as taças e as provas continentais. ${com} de ${l.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)),
       el('div',{className:'album'},...l.filter(f[2]).map(x=>{const b=el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);return b}))]
-      :[el('section',{},el('h2',{textContent:'Colecção'}),vazio('Ainda não há jogadores. Importa uma exportação em Dados.'))]);
+      :[el('section',{},el('h2',{textContent:'Coleção'}),vazio('Ainda não há jogadores. Importa uma exportação em Dados.'))]);
     const fila=painel.querySelector('.fila');if(fila)fila.scrollLeft=x0;
   };
   pintar();
@@ -4354,7 +4354,7 @@ const pertoDe=50;
 function aCaminho(){
   const l=plantelAtual().map(j=>({j,q:conquistas(j)})).filter(x=>x.q.jogos>0&&x.q.seguinte).map(x=>({...x,faltam:x.q.seguinte[2]-x.q.jogos})).filter(x=>x.faltam<=pertoDe).sort((a,b)=>a.faltam-b.faltam||b.q.jogos-a.q.jogos).slice(0,4);
   return l.length>0&&el('section',{className:'marcos-h'},el('h2',{textContent:'A caminho da história'}),el('ul',{className:'mov'},...l.map(({j,q,faltam})=>{
-    const[classe,,meta]=q.seguinte,li=cadaUm(j,`${q.falta||q.soLiga?'No máximo, falta':'Falta'}${faltam===1?'':'m'} ${faltam===1?'1 jogo':faltam+' jogos'} para ${classe==='lenda'?'ser Club Legend':'os '+meta}`,el('b',{},milhar(q.jogos),el('small',{textContent:q.jogos===1?'jogo':'jogos'})));
+    const[classe,,meta]=q.seguinte,li=cadaUm(j,`${q.falta||q.soLiga?'No máximo, falta':'Falta'}${faltam===1?'':'m'} ${faltam===1?'1 jogo':faltam+' jogos'} para ${classe==='lenda'?'ser Lenda do Clube':'os '+meta}`,el('b',{},milhar(q.jogos),el('small',{textContent:q.jogos===1?'jogo':'jogos'})));
     li.classList.add('aro-'+classe);li.querySelector('.quem').append(el('span',{className:'barra-m'},el('i',{style:`width:${Math.floor(q.jogos/meta*100)}%`})));return li;
   })),el('a',{className:'botao sec',href:'#clube',textContent:'Ver as cartas',onclick:()=>Object.assign(abaClube,{id:'clube',nome:'Cartas'})}));
 }
