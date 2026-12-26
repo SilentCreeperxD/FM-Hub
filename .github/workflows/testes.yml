@@ -1,0 +1,25 @@
+# Corre os testes em cada envio. Só com dados inventados.
+name: Testes
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Instalar o Playwright e o Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: App
+        run: node testes/testes.cjs
+      - name: Sync
+        run: cargo test --locked
+        working-directory: sync
+      - name: Sync importado na app
+        run: node sync/tests/app.cjs

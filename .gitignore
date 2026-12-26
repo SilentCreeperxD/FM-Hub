@@ -12,6 +12,9 @@
 !testes/
 !testes/testes.cjs
 !testes/assinar.cjs
+!.github/
+!.github/workflows/
+!.github/workflows/testes.yml
 !sync/
 !sync/README.md
 !sync/NOTAS.md

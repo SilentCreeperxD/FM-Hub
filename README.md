@@ -10,4 +10,7 @@ Os dados ficam só no navegador de quem usa a app. Este repositório tem apenas 
 3. Correr `node testes/testes.cjs` (precisa do Playwright).
 4. Enviar para `main`. O GitHub Pages publica a partir daí.
 
+O GitHub corre os testes da app e do Sync em cada envio (`.github/workflows/testes.yml`). Não impede a publicação: enviar primeiro para outro ramo e só passar para `main` com os testes certos.
+Um tipo novo em `historia` tem de entrar em `historiaOk` e em `tiposHistoria`; a app deixa de fora os que não conhece.
+
 Bandeiras: [flag-icons](https://github.com/lipis/flag-icons), licença MIT.
