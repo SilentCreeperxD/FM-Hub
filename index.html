@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9S93rnojxzup2eFkxKdwr3317dNj55pvcVa43OpkbXA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nQzGJbdY4Fv8R7cHyNTZWWuRmTSx5kjsn+WRuwiJX2E='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -396,33 +396,6 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .filtros button[data-area="0"]{border-color:var(--area0)}.filtros button[data-area="1"]{border-color:var(--area1)}.filtros button[data-area="2"]{border-color:var(--area2)}.filtros button[data-area="3"]{border-color:var(--area3)}
 .barra-p input[type=search]{margin:0 0 8px}.barra-p .filtros{margin-bottom:10px}
 .achados-p button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 0;background:none;border:0;border-top:1px solid var(--linha);border-radius:0;color:var(--texto);text-align:left}.achados-p .retrato{width:36px;height:36px;margin:0;font-size:13px}.achados-p small{display:block;font-weight:400}.achados-p:not(:empty){margin-bottom:10px}
-/* Modo claro. As cartas, os destaques com fotografia e o campo ficam escuros: são "posters" e perdem-se em fundo branco.
-   Para outro aspeto no futuro basta um bloco como este com outro nome. */
-:root[data-tema=claro]{color-scheme:light;--fundo:#eef1f5;--painel:#ffffff;--claro:#f0f3f7;--activa:#d5f0ea;--linha:#d3dae4;--divide:#0000000f;
---texto:#17202e;--suave:#586577;--teal:#0f7f6c;--botao:#137a69;--desejavel:#3f7d77;--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
---v18:#00874a;--v15:#1f8a1f;--v13:#857f00;--v10:#b86200;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
---area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b}
-:root[data-tema=claro] :is(.resumo-indice,.atalho,.mini,.cartao){color:var(--texto)}
-:root[data-tema=claro] .aro-prata{--m:#77869a}
-:root[data-tema=claro] body{background:var(--fundo) linear-gradient(180deg,#dfe7f0,var(--fundo) 260px) no-repeat}
-:root[data-tema=claro] section,:root[data-tema=claro] .atalho,:root[data-tema=claro] .resumo-indice,:root[data-tema=claro] .cartao,:root[data-tema=claro] .mini,:root[data-tema=claro] .escolhido,:root[data-tema=claro] .saldo{border-color:var(--linha);box-shadow:0 1px 4px #1b2b4514}
-:root[data-tema=claro] nav{background:#fff}:root[data-tema=claro] .simbolo{background:linear-gradient(145deg,#fff,#e3ebf3)}
-:root[data-tema=claro] .separadores,:root[data-tema=claro] :is(#vFin,#vClube,#vEst) .separadores,:root[data-tema=claro] .barra-perfil{background:#e6ecf3}
-:root[data-tema=claro] .fila-caixa .seta-fila{background:#fffffff2}:root[data-tema=claro] #balao{background:#fff;border:1px solid var(--linha)}
-:root[data-tema=claro] .cartao{background:linear-gradient(180deg,#fff,#f4f7fa 70%)}
-:root[data-tema=claro] .retrato{background:#dde5ee;color:#33465e}
-:root[data-tema=claro] .topo-hoje{background:radial-gradient(circle at 12% 0,#bfe6de,transparent 62%),var(--painel)}
-:root[data-tema=claro] #vPerfil .cabeca:not(.moldura-cartao){background:radial-gradient(circle at 88% 0,#bfe6de,transparent 58%),var(--painel)}
-:root[data-tema=claro] #vFin section.conta{background:linear-gradient(155deg,#d3eee8,var(--painel) 46%)}
-:root[data-tema=claro] #resumo{background:linear-gradient(90deg,#d3eee8,var(--painel) 58%)}
-:root[data-tema=claro] .busca input{background:#fff}
-:root[data-tema=claro] :is(.tag,.pendentes button,.trilho,.marcos-h .barra-m,.dados-f>div){background:#1b2b4512}
-:root[data-tema=claro] .disp line{stroke:#0000000f}:root[data-tema=claro] .disp .eixo{stroke:#00000040}
-:root[data-tema=claro] td.s1{background:#cdebd6}:root[data-tema=claro] td.s2{background:#a9e0bb}:root[data-tema=claro] td.d1{background:#f6d5d1}:root[data-tema=claro] td.d2{background:#f0b9b2}
-/* o que fica escuro volta às cores escuras */
-:root[data-tema=claro] :is(.feito,.colecao,.cabeca.moldura-cartao,.relvado,.ficha-img,.resumo-img,.prateleira,.meta-c,dialog.conquista){color-scheme:dark;--painel:#1e293a;--claro:#27344a;--linha:#33435c;--texto:#eef2f7;--suave:#9dabc0;--teal:#35c2a8;--botao:#1a8573;--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--fundo:#141d2b;color:var(--texto)}
-:root[data-tema=claro] :is(.feito,.colecao,.cabeca.moldura-cartao,.relvado,.ficha-img,.resumo-img) .retrato{background:#35455f;color:#c5d6e5}
-.tema-p{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tema-p button[aria-pressed=false]{background:var(--claro);color:var(--texto)}
 /* Pesquisa no topo */
 .busca{position:relative;flex:1;min-width:0;max-width:340px}.busca input{width:100%;box-sizing:border-box;margin:0;min-height:42px;padding:0 36px 0 14px;border-radius:21px;border:1px solid #35c2a866;background:#ffffff0a;font-size:14px}.busca input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px #35c2a82e}
 .busca input::-webkit-search-cancel-button{display:none}.busca>svg{position:absolute;right:12px;top:12px;width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;pointer-events:none}
@@ -670,10 +643,8 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 
 <section id="aparelho" hidden></section>
 
-<section><h2>Aspeto</h2><div class="tema-p" role="group" aria-label="Aspeto"><button type="button" data-tema="escuro">Escuro</button><button type="button" data-tema="claro">Claro</button></div></section>
-
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.171</small>
+<small class="versao">FM HUB, versão 0.170</small>
 </div>
 
 <script>
@@ -4534,14 +4505,6 @@ function guardarEscolhas(){
   try{localStorage.setItem(chaveEscolhas,JSON.stringify({setor,equipas:equipasSel,ordem:$('ordem').value,inverter,est:{equipas:est.equipas,setor:est.setor,juntar:est.juntar,ordem:est.ordem},antigos:{k:ordemAntigos.k,area:ordemAntigos.area},proc:{pos:proc.pos,equipas:proc.equipas},alvos:[procurarOnde,alvosArea,alvosPos,alvosLista,alvosOrdem],disp:[areaDisp,equipasDisp],comparar:compArea}))}catch{}
 }
 for(const e of['click','change'])addEventListener(e,guardarEscolhas);
-// Escuro ou claro: preferência deste aparelho, fora dos dados e da cópia
-function pintarTema(t){
-  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#dfe7f0':'#22324a';
-  for(const b of document.querySelectorAll('.tema-p button'))b.setAttribute('aria-pressed',String(b.dataset.tema===t));
-}
-let tema='escuro';try{if(localStorage.getItem('fmhub.tema')==='claro')tema='claro'}catch{}
-pintarTema(tema);
-for(const b of document.querySelectorAll('.tema-p button'))b.onclick=()=>{pintarTema(b.dataset.tema);try{localStorage.setItem('fmhub.tema',b.dataset.tema)}catch{}};
 $('filtros').append(...['','GR','Defesas','Médios','Avançados'].map(s=>{
   const b=el('button',{type:'button',textContent:siglas[s]||'Todas',ariaPressed:String(s===setor)});
   if(s)b.dataset.area=areas.indexOf(s);
