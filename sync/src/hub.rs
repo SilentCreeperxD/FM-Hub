@@ -1,0 +1,516 @@
+//! Ligação ao FM HUB: ler uma cópia da app, conferir a extracção contra ela e preparar o que se importa.
+
+use crate::extraccao::{Extraccao, Jogador, Transferencia, ATRIBUTOS};
+use crate::percurso::{EpocaNoClube, Numeros};
+use crate::premios::Premio;
+use crate::tacticas::Lado;
+use crate::{erro, Resultado};
+use serde::Serialize;
+use serde_json::{json, Map, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Um jogador na cópia: os campos de cada data, da mais antiga para a mais recente.
+#[derive(Debug, Default)]
+struct NaCopia {
+    datas: BTreeMap<String, Map<String, Value>>,
+    nascimento: Option<String>,
+}
+
+#[derive(Debug)]
+pub struct Copia {
+    jogadores: BTreeMap<String, NaCopia>,
+    /// Os salários da app estão todos em euros por semana. O jogo deixa escolher outra moeda e outro período.
+    euros_por_semana: bool,
+    transferencias: Vec<Map<String, Value>>,
+}
+
+/// "1/6/2004 (30 anos)" ou "01/06/2004" → "2004-06-01"
+fn data_iso(t: &str) -> Option<String> {
+    let mut p = t.split_whitespace().next()?.split('/').map(|x| x.parse::<u32>().ok());
+    let (d, m, a) = (p.next()??, p.next()??, p.next()??);
+    ((1..=31).contains(&d) && (1..=12).contains(&m) && (1900..2300).contains(&a)).then(|| format!("{a:04}-{m:02}-{d:02}"))
+}
+
+/// Valor de um campo; vazio e "-" querem dizer que não há.
+fn valor<'a>(c: &'a Map<String, Value>, k: &str) -> Option<&'a str> {
+    c.get(k)?.as_str().map(str::trim).filter(|v| !v.is_empty() && *v != "-")
+}
+
+impl Copia {
+    pub fn ler(texto: &str) -> Resultado<Copia> {
+        let Ok(c) = serde_json::from_str::<Value>(texto.trim_start_matches('\u{feff}')) else { return erro("A cópia do FM HUB não se consegue ler.") };
+        let registos = c["registos"].as_array();
+        if c["app"] != "fmclubhub" || c["versao"] != 1 || registos.is_none() {
+            return erro("Este ficheiro não é uma cópia do FM HUB.");
+        }
+        let mut jogadores: BTreeMap<String, NaCopia> = BTreeMap::new();
+        for r in registos.into_iter().flatten() {
+            let (Some(id), Some(data), Some(campos)) = (r["id"].as_str(), r["data"].as_str(), r["campos"].as_object()) else { return erro("A cópia do FM HUB tem um registo estragado.") };
+            jogadores.entry(id.into()).or_default().datas.insert(data.into(), campos.clone());
+        }
+        if jogadores.is_empty() {
+            return erro("A cópia do FM HUB não tem jogadores.");
+        }
+        for j in jogadores.values_mut() {
+            j.nascimento = j.datas.values().rev().find_map(|c| data_iso(valor(c, "Data Nasc.")?));
+        }
+        for p in c["prints"].as_array().into_iter().flatten() {
+            if let Some(j) = p["id"].as_str().and_then(|i| jogadores.get_mut(i)) {
+                j.nascimento = j.nascimento.take().or_else(|| data_iso(p["dados"]["Nascimento"].as_str()?));
+            }
+        }
+        let euros_por_semana = jogadores.values().flat_map(|j| j.datas.values()).filter_map(|c| valor(c, "Salário")).all(|v| v.ends_with("€ p/s"));
+        let transferencias = c["historia"].as_array().into_iter().flatten().filter(|x| x["tipo"] == "transferencia").filter_map(|x| x.as_object().cloned()).collect();
+        Ok(Copia { jogadores, euros_por_semana, transferencias })
+    }
+
+    /// Já está na app, talvez com o nome que o jogador tinha na altura.
+    fn tem(&self, t: &Transferencia) -> bool {
+        self.transferencias.iter().any(|x| {
+            let v = |k| valor(x, k);
+            v("data") == Some(&t.data) && v("sentido") == Some(sentido(t)) && (v("idJogador") == Some(&t.idu) || v("nome") == Some(&t.nome) || (v("clube"), v("valor")) == (Some(&t.clube), Some(&t.valor)))
+        })
+    }
+
+    pub fn ids(&self) -> BTreeSet<String> {
+        self.jogadores.keys().cloned().collect()
+    }
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Campo {
+    pub comparados: usize,
+    pub iguais: usize,
+    /// IDU, no FM HUB, no save.
+    pub diferentes: Vec<[String; 3]>,
+}
+
+impl Campo {
+    fn juntar(&mut self, id: &str, hub: &str, save: &str) {
+        self.comparados += 1;
+        if hub == save {
+            self.iguais += 1;
+        } else {
+            self.diferentes.push([id.into(), hub.into(), save.into()]);
+        }
+    }
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Comparacao {
+    /// Prova da identidade: o nascimento da app é igual ao do save.
+    pub confirmados: Vec<String>,
+    /// O mesmo ID com outro nascimento. Nunca se importam.
+    pub conflitos: Vec<String>,
+    /// Encontrados, mas sem nascimento na app para confirmar.
+    pub por_confirmar: Vec<String>,
+    /// No plantel e ainda fora do FM HUB: IDU e nome no save.
+    pub novos: Vec<[String; 2]>,
+    /// Campos lidos na app na mesma data do save: têm de ser todos iguais.
+    pub mesma_data: BTreeMap<String, Campo>,
+    /// Atributos face à observação anterior da app: aqui as diferenças são evolução.
+    pub evolucao: Campo,
+    pub data_anterior: Option<String>,
+}
+
+fn texto_data(iso: &str) -> String {
+    let p: Vec<u32> = iso.split('-').filter_map(|x| x.parse().ok()).collect();
+    format!("{}/{}/{}", p[2], p[1], p[0])
+}
+
+/// Só o que já foi validado contra o jogo. O salário só vai para uma app que já o tenha em euros por semana.
+fn campos_validados(j: &Jogador, salario: bool) -> Map<String, Value> {
+    let mut c = Map::new();
+    let mut por = |k: &str, v: String| c.insert(k.into(), json!(v));
+    if let (Some(n), Some(i)) = (&j.nascimento, j.idade) {
+        por("Data Nasc.", format!("{} ({i} anos)", texto_data(n)));
+        por("Idade", i.to_string());
+    }
+    if let Some(v) = j.nacionalidade {
+        por("Nac", v.into());
+    }
+    for (k, v) in ["Pé Preferido", "Pé Esquerdo", "Pé Direito"].iter().zip(j.pes.iter().flatten()) {
+        por(k, v.to_string());
+    }
+    for (_, k) in ATRIBUTOS {
+        if let Some(v) = j.atributos.get(k) {
+            c.insert(k.into(), json!(v.to_string()));
+        }
+    }
+    if let Some(v) = j.altura_cm {
+        c.insert("Altura".into(), json!(format!("{v} cm")));
+    }
+    if let Some(v) = j.peso_kg {
+        c.insert("Peso".into(), json!(format!("{v} kg")));
+    }
+    if !j.posicao.is_empty() {
+        c.insert("Posição".into(), json!(j.posicao));
+    }
+    if let Some(v) = &j.clube {
+        c.insert("Clube".into(), json!(v));
+    }
+    // "Equipa", na exportação do jogo, é a da selecção
+    if let Some(v) = j.equipa {
+        c.insert("Equipa do Clube".into(), json!(v));
+    }
+    if let Some(v) = &j.fim_contrato {
+        c.insert("Expira".into(), json!(texto_data(v)));
+    }
+    if let Some(v) = j.salario.as_ref().filter(|_| salario) {
+        c.insert("Salário".into(), json!(v));
+    }
+    if let Some(v) = j.valor.as_ref().filter(|_| salario) {
+        c.insert("Valor Estimado".into(), json!(v));
+    }
+    // valem em conjunto: a app esquece as de outra data quando vêm estas
+    for (k, v) in j.estatisticas.iter().flat_map(|e| &e.colunas) {
+        c.insert((*k).into(), json!(v));
+    }
+    c
+}
+
+pub fn comparar(e: &Extraccao, copia: &Copia) -> Comparacao {
+    let mut r = Comparacao::default();
+    for j in &e.jogadores {
+        let Some(h) = copia.jogadores.get(&j.idu) else {
+            if j.do_plantel {
+                r.novos.push([j.idu.clone(), j.nome.clone().unwrap_or_default()]);
+            }
+            continue;
+        };
+        match (&h.nascimento, &j.nascimento) {
+            (Some(a), Some(b)) if a == b => r.confirmados.push(j.idu.clone()),
+            (Some(_), Some(_)) => {
+                r.conflitos.push(j.idu.clone());
+                continue;
+            }
+            _ => r.por_confirmar.push(j.idu.clone()),
+        }
+        let validados = campos_validados(j, copia.euros_por_semana);
+        if let Some(c) = h.datas.get(&e.origem.data_jogo) {
+            if let (Some(x), Some(n)) = (valor(c, "Jogador"), j.alcunha.as_ref().or(j.nome.as_ref())) {
+                r.mesma_data.entry("Jogador".into()).or_default().juntar(&j.idu, x, n);
+            }
+            for (k, v) in &validados {
+                if let Some(x) = valor(c, k) {
+                    let grupo = if j.atributos.contains_key(k.as_str()) { "Atributos" } else { k };
+                    r.mesma_data.entry(grupo.into()).or_default().juntar(&j.idu, x, v.as_str().unwrap_or(""));
+                }
+            }
+        }
+        let anterior = h.datas.range(..e.origem.data_jogo.clone()).rev().find(|(_, c)| j.atributos.keys().any(|k| valor(c, k).is_some()));
+        if let Some((data, c)) = anterior {
+            r.data_anterior = r.data_anterior.take().max(Some(data.clone()));
+            for (k, v) in &j.atributos {
+                if let Some(x) = valor(c, k) {
+                    r.evolucao.comparados += 1;
+                    if x == v.to_string() {
+                        r.evolucao.iguais += 1;
+                    } else {
+                        r.evolucao.diferentes.push([format!("{} {k}", j.idu), x.into(), v.to_string()]);
+                    }
+                }
+            }
+        }
+    }
+    r
+}
+
+fn sentido(t: &Transferencia) -> &'static str {
+    if t.entrada {
+        "entrada"
+    } else {
+        "saida"
+    }
+}
+
+/// Transferências e finanças. Vão com `quando` 1: o que já estiver na app com o mesmo ID, lido de um print
+/// ou escrito à mão, é mais recente e fica como está.
+fn historia(e: &Extraccao, copia: Option<&Copia>) -> Vec<Value> {
+    let mut v: Vec<Value> = e
+        .transferencias
+        .iter()
+        .filter(|t| !copia.is_some_and(|c| c.tem(t)))
+        .map(|t| {
+            let s = sentido(t);
+            json!({"id": format!("t|{}|{}|{s}", t.data, t.nome), "tipo": "transferencia", "sentido": s, "data": t.data, "nome": t.nome, "idJogador": t.idu, "clube": t.clube, "valor": t.valor, "quando": 1})
+        })
+        .collect();
+    if let Some(f) = &e.financas {
+        v.extend(f.meses.iter().map(|m| json!({
+            "id": format!("f|{}", m.data), "tipo": "financas", "data": m.data, "quando": 1,
+            "saldo": m.saldo, "lucroMes": m.lucro, "receitaMes": m.receita, "despesaMes": m.despesa,
+            "orcTransf": m.orcamento_transferencias, "orcSalarial": m.orcamento_salarios, "gastoSalarial": m.salarios,
+        })));
+        let d = &e.origem.data_jogo;
+        v.push(json!({
+            "id": format!("f|{d}"), "tipo": "financas", "data": d, "quando": 1,
+            "saldo": f.saldo, "lucroMes": f.lucro_mes, "lucroEpoca": f.lucro_epoca, "lucroUltima": f.lucro_epoca_passada,
+            "receitaMes": f.receita_mes, "despesaMes": f.despesa_mes,
+            "orcTransf": f.orcamento_transferencias, "orcSalarial": f.orcamento_salarios, "gastoSalarial": f.salarios,
+            "receitas": f.receitas, "despesas": f.despesas,
+        }));
+    }
+    v
+}
+
+/// Quem já saiu do clube, com os jogos que lá fez. Não vai nos registos, que são o plantel. Aqui vale o save mais recente.
+fn antigos(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
+    e.antigos.iter().map(|a| {
+        let gr = a.posicao == "GR";
+        let oficiais: Vec<Value> = a.oficiais.iter().map(|x| json!(epoca(x, gr))).collect();
+        json!({"id": format!("a|{}", a.idu), "tipo": "antigo", "idJogador": a.idu, "nome": a.nome, "nascimento": a.nascimento, "nac": a.nacionalidade,
+            "posicao": a.posicao, "clube": a.clube, "data": e.origem.data_jogo, "oficiais": oficiais, "premios": premios(&a.premios), "quando": e.origem.gravado_em})
+    })
+}
+
+/// As listas preferenciais. Todos levam a hora do save: na app contam só os do save mais recente.
+fn observados(e: &Extraccao, euros: bool) -> impl Iterator<Item = Value> + '_ {
+    e.observados.iter().flatten().map(move |o| {
+        let listas: Vec<Value> = o.listas.iter().map(|(nome, entrou)| json!([nome, entrou])).collect();
+        json!({"id": format!("o|{}", o.idu), "tipo": "observado", "idJogador": o.idu, "nome": o.nome, "nascimento": o.nascimento, "nac": o.nacionalidade, "posicao": o.posicao,
+            "clube": o.clube, "expira": o.fim_contrato, "valor": o.valor.as_ref().filter(|_| euros), "salario": o.salario.as_ref().filter(|_| euros), "atributos": o.atributos, "listas": listas, "data": e.origem.data_jogo, "quando": e.origem.gravado_em})
+    })
+}
+
+/// Classificações e troféus do clube, com `quando` 1 e um ID que não muda de save para save: o que se emendar ou
+/// apagar na app fica como lá está.
+fn palmares(e: &Extraccao) -> Vec<Value> {
+    let Some(p) = &e.palmares else { return vec![] };
+    let epoca = |ano: u16| format!("{ano}/{:02}", (ano + 1) % 100);
+    let lugares = p.classificacoes.iter().map(|c| {
+        json!({"id": format!("e|{}|{}", c.ano, c.prova), "tipo": "epoca", "epoca": epoca(c.ano), "nome": c.prova, "lugar": c.lugar, "notas": "", "quando": 1,
+            "tabela": {"equipas": c.equipas, "jogos": c.jogos, "v": c.vitorias, "e": c.empates, "d": c.derrotas, "gm": c.marcados, "gs": c.sofridos, "pontos": c.pontos}})
+    });
+    let trofeus = p.trofeus.iter().map(|t| json!({"id": format!("p|{}|{}", t.ano, t.prova), "tipo": "trofeu", "epoca": epoca(t.ano), "nome": t.prova, "lugar": null, "notas": "", "quando": 1}));
+    let perdidas = p.finais_perdidas.iter().map(|t| json!({"id": format!("e|{}|{}", t.ano, t.prova), "tipo": "epoca", "epoca": epoca(t.ano), "nome": t.prova, "lugar": 2, "notas": "Final perdida", "quando": 1}));
+    lugares.chain(trofeus).chain(perdidas).collect()
+}
+
+/// As tácticas, com a hora do save: vale a mais recente. A app só mostra as que não estiverem lá com o mesmo nome, feitas à mão.
+fn tacticas(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
+    e.tacticas.iter().enumerate().map(|(i, t)| {
+        let onze: Vec<Value> = t
+            .onze
+            .iter()
+            .map(|l| {
+                let mut v = json!({"pos": l.pos, "sigla": l.sigla, "papel": l.papel, "tarefa": l.tarefa, "titular": l.titular});
+                if let Some(x) = l.lado {
+                    v["x"] = json!(if x == Lado::Esquerda { 37 } else { 63 });
+                }
+                v
+            })
+            .collect();
+        json!({"id": format!("s|{}", t.nome), "tipo": "tactica", "nome": t.nome, "mentalidade": t.mentalidade.unwrap_or(""), "principal": i == 0, "onze": onze, "quando": e.origem.gravado_em})
+    })
+}
+
+fn premios(l: &[Premio]) -> Value {
+    l.iter().map(|p| json!([p.ano, p.nome, p.lugar])).collect()
+}
+
+/// Uma época num clube. O historial do jogo não mostra suplentes nem cartões.
+fn epoca(e: &EpocaNoClube, guarda_redes: bool) -> Map<String, Value> {
+    let mut m = numeros(&e.numeros, guarda_redes);
+    m.retain(|k, _| if e.so_jogos_e_golos { ["jogos", "golos"].contains(&k.as_str()) } else { !["suplente", "am", "verm"].contains(&k.as_str()) });
+    m.insert("ano".into(), json!(e.ano));
+    m.insert("equipa".into(), json!(e.equipa));
+    m
+}
+
+/// Como a app guarda uma linha de números lida de um print.
+fn numeros(n: &Numeros, guarda_redes: bool) -> Map<String, Value> {
+    let mut m = Map::new();
+    for (k, v) in [("jogos", n.jogos), ("suplente", n.suplente), ("golos", n.golos), ("assist", n.assistencias), ("mec", n.homem_do_jogo), ("am", n.amarelos), ("verm", n.vermelhos)] {
+        m.insert(k.into(), json!(v));
+    }
+    if let Some(v) = n.nota.as_ref().and_then(|v| v.parse::<f64>().ok()) {
+        m.insert("nota".into(), json!(v));
+    }
+    if guarda_redes {
+        m.insert("sofridos".into(), json!(n.sofridos));
+        m.insert("semSofrer".into(), json!(n.sem_sofrer));
+    }
+    m
+}
+
+/// As estatísticas por competição e o historial, no sítio onde a app põe os dos prints. Também com `quando` 1:
+/// um print do utilizador, da mesma data, vale mais e só recebe o que lhe faltar.
+fn print(j: &Jogador, data: &str, euros: bool, lesoes: bool) -> Option<Value> {
+    let gr = j.posicao == "GR";
+    let com = |mut m: Map<String, Value>, k: &str, v: &str| {
+        m.insert(k.into(), json!(v));
+        m
+    };
+    let mut r = json!({"id": j.idu, "data": data, "quando": 1, "posicoes": j.posicoes, "funcoes": [], "dados": {}, "stats": [], "carreira": []});
+    if let Some(e) = j.estatisticas.as_ref().filter(|e| !e.por_prova.is_empty()) {
+        r["stats"] = e.por_prova.iter().map(|(k, n)| com(numeros(n, gr), "comp", k)).collect();
+        r["total"] = json!(numeros(&e.total, gr));
+        r["dataStats"] = json!(data);
+    }
+    if let Some(h) = j.historico.as_ref().filter(|h| !h.epocas.is_empty()) {
+        // o historial do jogo não mostra suplentes nem cartões
+        let so = |n: &Numeros| {
+            let mut m = numeros(n, gr);
+            m.retain(|k, _| !["suplente", "am", "verm"].contains(&k.as_str()));
+            m
+        };
+        let linha = |e: &EpocaNoClube| {
+            let m = epoca(e, gr);
+            match e.info.as_ref().filter(|i| euros || !i.contains('€')) {
+                Some(i) => com(m, "info", i),
+                None => m,
+            }
+        };
+        r["carreira"] = h.epocas.iter().map(linha).collect();
+        r["oficiais"] = h.oficiais.iter().filter(|e| e.numeros.jogos > 0).map(|e| json!(epoca(e, gr))).collect();
+        r["dataCarreira"] = json!(data);
+        if let Some(t) = &h.total {
+            r["carreiraTotal"] = json!(so(t));
+        }
+    }
+    if let Some(n) = j.camisola {
+        r["camisola"] = json!(n);
+    }
+    if !j.premios.is_empty() {
+        r["premios"] = premios(&j.premios);
+    }
+    // sem lesão vai `null`, que é diferente de não saber
+    if lesoes {
+        r["lesao"] = json!(j.lesao);
+        r["dataLesao"] = json!(data);
+    }
+    if let Some(l) = &j.caracteristicas {
+        let mut l: Vec<String> = l.iter().map(|x| x.to_string()).collect();
+        match j.caracteristicas_por_ler {
+            0 if l.is_empty() => l.push("Nenhuma".into()),
+            0 => {}
+            n => l.push(format!("{}{n} por identificar", if l.is_empty() { "" } else { "mais " })),
+        }
+        r["dados"]["Características"] = json!(l.join("; "));
+    }
+    if let Some(v) = j.estatuto {
+        r["dados"]["Tempo de jogo acordado"] = json!(v);
+    }
+    if let Some(inicio) = j.provisorio.inicio_contrato.as_ref().filter(|_| euros && !j.condicoes.is_empty()) {
+        let l = |premio: bool| j.condicoes.iter().filter(|x| x.premio == premio).map(|x| json!([x.nome, x.valor])).collect::<Vec<_>>();
+        r["contrato"] = json!({"data": data, "inicio": inicio, "premios": l(true), "clausulas": l(false)});
+    }
+    let tem = !j.posicoes.is_empty() || ["dataStats", "dataCarreira", "contrato"].iter().any(|k| !r[*k].is_null());
+    tem.then_some(r)
+}
+
+/// Ficheiro que a app aceita em "Repor cópia", com o plantel do clube, as estatísticas, os historiais,
+/// as transferências e as finanças. Notas e fotografias não vão, por isso não podem ser alteradas. Com uma cópia da app, serve de protecção: o save tem de ser da mesma carreira
+/// e ninguém com o mesmo ID e outro nascimento passa.
+pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Resultado<Value> {
+    if let Some((c, _)) = com_copia {
+        mesma_carreira(c)?;
+    }
+    let fora: BTreeSet<&String> = com_copia.iter().flat_map(|(c, _)| c.conflitos.iter().chain(&c.por_confirmar)).collect();
+    let salario = com_copia.is_none_or(|(_, x)| x.euros_por_semana);
+    // a app toma por plantel quem vem na data mais recente: quem já saiu do clube não pode ir
+    let vai = |j: &Jogador| j.do_plantel && !fora.contains(&j.idu);
+    let registos: Vec<Value> = e
+        .jogadores
+        .iter()
+        .filter(|j| vai(j))
+        .filter_map(|j| {
+            // o nome fica como o utilizador o tem na app
+            let na_app = com_copia.and_then(|(_, x)| x.jogadores.get(&j.idu)?.datas.values().rev().find_map(|c| valor(c, "Jogador")));
+            let nome = na_app.or(j.alcunha.as_deref()).or(j.nome.as_deref())?;
+            let mut campos = Map::new();
+            campos.insert("IDU".into(), json!(j.idu));
+            campos.insert("Jogador".into(), json!(nome));
+            campos.extend(campos_validados(j, salario));
+            // a hora do save, e não a de agora: repetir a extracção dá sempre o mesmo ficheiro
+            Some(json!({"id": j.idu, "data": e.origem.data_jogo, "campos": campos, "quando": e.origem.gravado_em}))
+        })
+        .collect();
+    if registos.is_empty() {
+        return erro("Não encontrei jogadores do teu clube neste save. Não preparei nada para importar.");
+    }
+    // os valores são em euros: numa app noutra moeda não se misturam
+    let mut historia = if salario { historia(e, com_copia.map(|x| x.1)) } else { vec![] };
+    historia.extend(antigos(e));
+    historia.extend(observados(e, salario));
+    historia.extend(palmares(e));
+    historia.extend(tacticas(e));
+    let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario, e.lesoes_lidas)).collect();
+    // é por "carreira" que a app sabe onde guardar o ficheiro, sem misturar saves
+    Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": historia, "prints": prints}))
+}
+
+/// Na mesma carreira ninguém muda de nascimento. Tolera-se um engano na app, não mais do que isso.
+fn mesma_carreira(c: &Comparacao) -> Resultado<()> {
+    let n = c.conflitos.len();
+    if c.confirmados.is_empty() || n > 1 && n * 10 > n + c.confirmados.len() {
+        return erro("Este save não parece ser da mesma carreira que a cópia do FM HUB: os jogadores não coincidem. Não preparei nada, para não misturar as duas.");
+    }
+    Ok(())
+}
+
+/// Resumo para o ecrã.
+pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
+    let mut l = vec![format!("Data no jogo: {}", texto_data(&e.origem.data_jogo)), format!("Jogadores no save: {} ({} com ID provado)", e.diagnostico.jogadores_no_save, e.diagnostico.com_identidade)];
+    if let Some(n) = &e.clube {
+        l.push(format!("Clube: {n}, com {} jogadores", e.jogadores.iter().filter(|j| j.do_plantel).count()));
+    }
+    let b = e.jogadores.iter().filter(|j| j.equipa_b).count();
+    if b > 0 {
+        l.push(format!("Da equipa B, que ficam de fora: {b}"));
+    }
+    l.push(format!("Já jogaram no clube e saíram: {}", e.antigos.len()));
+    if let Some(o) = &e.observados {
+        let n = e.diagnostico.observados_por_identificar;
+        l.push(format!("Nas listas preferenciais e nos relatórios dos olheiros: {}{}", o.len(), if n > 0 { format!(", mais {n} que não consegui identificar") } else { String::new() }));
+    }
+    let quantos = |f: &dyn Fn(&&Jogador) -> bool| e.jogadores.iter().filter(|j| j.do_plantel).filter(f).count();
+    let na = |n: &str| quantos(&|j| j.equipa == Some(n));
+    l.push(format!("Equipa A: {}, sub-23: {}, sub-19: {} (com os emprestados)", na("Equipa A"), na("U-23"), na("U-19")));
+    l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));
+    l.push(format!("Com historial: {}, {} deles com a carreira toda", quantos(&|j| j.historico.is_some()), quantos(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some()))));
+    l.push(format!("Com prémios e cláusulas do contrato: {}", quantos(&|j| !j.condicoes.is_empty())));
+    let por_ler: usize = e.jogadores.iter().filter(|j| j.do_plantel).map(|j| j.clausulas_por_ler).sum();
+    if por_ler > 0 {
+        l.push(format!("Cláusulas que ainda não sei ler, e ficam de fora: {por_ler}"));
+    }
+    l.push(format!("Classificações e troféus: {}", match &e.palmares {
+        Some(p) => format!("{} e {}", p.classificacoes.len(), p.trofeus.len()),
+        None => "não os consegui provar, ficam de fora".into(),
+    }));
+    l.push(match e.lesoes_lidas {
+        true => format!("Lesionados: {}", quantos(&|j| j.lesao.is_some())),
+        false => "Lesionados: não os consegui ler".into(),
+    });
+    l.push(format!("Tácticas: {}", e.tacticas.len()));
+    l.push(format!("Prémios individuais: {}", e.jogadores.iter().filter(|j| j.do_plantel).map(|j| j.premios.len()).sum::<usize>()));
+    l.push(format!("Transferências: {}", e.transferencias.len()));
+    l.push(format!("Finanças: {}", match &e.financas {
+        Some(f) => format!("lidas, com {} meses para trás", f.meses.len()),
+        None => "não encontradas".into(),
+    }));
+    if let Some(c) = c {
+        l.push(format!("Do teu FM HUB: {} confirmados, {} por confirmar, {} em conflito, {} não encontrados", c.confirmados.len(), c.por_confirmar.len(), c.conflitos.len(), e.em_falta.len()));
+        for (k, v) in &c.mesma_data {
+            l.push(format!("{k} na mesma data: {} de {} iguais", v.iguais, v.comparados));
+        }
+        if let Some(d) = &c.data_anterior {
+            l.push(format!("Atributos que mudaram desde {}: {}", texto_data(d), c.evolucao.diferentes.len()));
+        }
+        l.push(format!("No clube e ainda fora do FM HUB: {}", c.novos.len()));
+    }
+    l.join("\n")
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn datas_como_a_app_os_guarda() {
+        assert_eq!(data_iso("1/6/2004 (30 anos)").as_deref(), Some("2004-06-01"));
+        assert_eq!(data_iso("16/12/2008").as_deref(), Some("2008-12-16"));
+        assert_eq!(data_iso("-"), None);
+    }
+}

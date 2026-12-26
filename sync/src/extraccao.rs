@@ -1,0 +1,923 @@
+//! Do save para uma extracção neutra, sem nada que o jogo esconda.
+
+use crate::anteriores::{self, Anterior};
+use crate::carreira::{self, Treinador};
+use crate::clinica::{self, Lesao};
+use crate::contratos;
+use crate::equipas;
+use crate::estatisticas::{self, Epoca, Historial, Passada};
+use crate::contratos::{Contrato, Linha};
+use crate::financas::{self, Financas, Totais};
+use crate::identidade::{self, Identidade, Motivo};
+use crate::leitura::Save;
+use crate::observacao;
+use crate::palmares::{self, Palmares};
+use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
+use crate::pessoa;
+use crate::premios::{self, Premio};
+use crate::tacticas::{self, Tactica};
+use crate::transferencias::{self, Tipo};
+use crate::{erro, Erro, Resultado};
+use fm_save_parser::bytes::u32_at;
+use fm_save_parser::players::{self, NameLimits, Player};
+use fm_save_parser::{clubs, layout, names, nations, version};
+use serde::Serialize;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+pub const ESQUEMA: &str = "fmhub.sync.extraccao.v1";
+
+/// Versões cujo registo da pessoa já foi confirmado. As outras só se abrem para investigar.
+pub const VERSOES: &[u16] = &[24];
+
+/// Atributo no leitor → coluna do FM HUB. O que não está aqui não sai do programa.
+pub const ATRIBUTOS: [(&str, &str); 47] = [
+    ("crossing", "Cruz"),
+    ("dribbling", "Fnt"),
+    ("finishing", "Fnl"),
+    ("heading", "Cab"),
+    ("long_shots", "Rem Lo"),
+    ("marking", "Mar"),
+    ("off_the_ball", "SB"),
+    ("passing", "Pas"),
+    ("penalty_taking", "Pen"),
+    ("tackling", "Des"),
+    ("vision", "Vis"),
+    ("handling", "Jg Mãos"),
+    ("aerial_reach", "Aer"),
+    ("command_of_area", "Cmd"),
+    ("communication", "Com"),
+    ("kicking", "Pont"),
+    ("throwing", "Lan"),
+    ("anticipation", "Ant"),
+    ("decisions", "Decis"),
+    ("one_on_ones", "1x1"),
+    ("positioning", "Pos"),
+    ("reflexes", "Ref"),
+    ("first_touch", "Pri"),
+    ("technique", "Téc"),
+    ("flair", "Imp"),
+    ("corners", "Cnt"),
+    ("teamwork", "Tr Eq"),
+    ("work_rate", "In Tr"),
+    ("long_throws", "LnçL"),
+    ("eccentricity", "Exc"),
+    ("rushing_out", "TSB"),
+    ("tendency_to_punch", "Soc"),
+    ("acceleration", "Acl"),
+    ("free_kicks", "Liv"),
+    ("strength", "For"),
+    ("stamina", "Res"),
+    ("pace", "Vel"),
+    ("jumping_reach", "Imp#2"),
+    ("leadership", "Lid"),
+    ("balance", "Eql"),
+    ("bravery", "Bra"),
+    ("aggression", "Agr"),
+    ("agility", "Agi"),
+    ("natural_fitness", "AF"),
+    ("determination", "Det"),
+    ("composure", "Cmp"),
+    ("concentration", "Cnc"),
+];
+
+#[derive(Debug, Serialize)]
+pub struct Origem {
+    pub sha256: String,
+    pub bytes: u64,
+    pub gravado_em: u64,
+    pub titulo: String,
+    pub versao_criacao: Option<String>,
+    pub versao_gravacao: Option<String>,
+    pub data_jogo: String,
+}
+
+/// Lidos do save mas ainda por validar contra o jogo. Nunca passam para a app.
+#[derive(Debug, Serialize)]
+pub struct Provisorio {
+    pub entrada_clube: Option<String>,
+    pub inicio_contrato: Option<String>,
+    /// Libras por semana, como está no save.
+    pub salario_gbp: Option<u32>,
+    pub clube_do_emprestimo: Option<String>,
+    pub fim_emprestimo: Option<String>,
+    /// Só com `investigar`: o jogo mostra cores e palavras, não estes números.
+    #[serde(rename = "posicoes_1_a_20", skip_serializing_if = "Option::is_none")]
+    pub posicoes: Option<BTreeMap<&'static str, u8>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pes: Option<[u8; 2]>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Jogador {
+    pub idu: String,
+    /// O nome verdadeiro.
+    pub nome: Option<String>,
+    /// O que o treinador lhe deu no jogo, e que o jogo mostra em vez do verdadeiro.
+    pub alcunha: Option<String>,
+    pub nascimento: Option<String>,
+    pub idade: Option<u32>,
+    pub nacionalidade: Option<&'static str>,
+    /// Preferido, esquerdo e direito.
+    pub pes: Option<[&'static str; 3]>,
+    pub altura_cm: Option<u8>,
+    pub peso_kg: Option<u8>,
+    /// Como o jogo a escreve em português: "D/DA (DE), M (D)".
+    pub posicao: String,
+    pub clube: Option<String>,
+    /// Pertence ao clube da carreira ou joga nele.
+    pub do_plantel: bool,
+    /// Tem contrato com o clube, mas é da equipa B, que o jogo mostra à parte.
+    pub equipa_b: bool,
+    /// Em que lista do clube o jogo o mostra, com o nome que a app lhe dá: a da sub-23 ou da sub-19 a que foi entregue ou,
+    /// sem isso, a da equipa em que está. `None` se está emprestado sem equipa destinada ou se é outra equipa das camadas jovens.
+    pub equipa: Option<&'static str>,
+    /// Do contrato com o clube a que pertence, mesmo que esteja emprestado.
+    pub fim_contrato: Option<String>,
+    /// Euros por semana, arredondados como o jogo os mostra: "32.500 € p/s".
+    pub salario: Option<String>,
+    /// Tempo de jogo acordado no contrato, nas palavras do jogo.
+    pub estatuto: Option<&'static str>,
+    /// Prémios e cláusulas do mesmo contrato, em euros. Vazio também quando não os consegui ler.
+    pub condicoes: Vec<Linha>,
+    /// Cláusulas de um tipo que ainda não sei ler.
+    pub clausulas_por_ler: usize,
+    /// No clube a que pertence.
+    pub camisola: Option<u8>,
+    /// Quanto o jogo diz que vale, arredondado como ele. O ecrã mostra um intervalo que o contém, ou o preço que o clube pediu.
+    pub valor: Option<String>,
+    /// À-vontade em cada posição, como a app o guarda: 5 é natural, 1 é desajeitado.
+    pub posicoes: BTreeMap<&'static str, u8>,
+    /// Características, nas palavras do jogo. `None` se não as consegui ler.
+    pub caracteristicas: Option<Vec<&'static str>>,
+    /// Características que tem e ainda não sei nomear.
+    pub caracteristicas_por_ler: u32,
+    pub lesao: Option<Lesao>,
+    pub premios: Vec<Premio>,
+    pub atributos: BTreeMap<&'static str, u8>,
+    /// Da época actual.
+    pub estatisticas: Option<Estatisticas>,
+    /// Desde que a carreira começou.
+    pub historico: Option<Historico>,
+    pub provisorio: Provisorio,
+}
+
+/// Quem já jogou pelo clube e saiu. Só há os que o jogo ainda guarda: dos retirados pode não ficar registo.
+#[derive(Debug, Serialize)]
+pub struct Antigo {
+    pub idu: String,
+    pub nome: String,
+    pub nascimento: Option<String>,
+    pub nacionalidade: Option<&'static str>,
+    pub posicao: String,
+    /// Onde está agora.
+    pub clube: Option<String>,
+    /// Todos os jogos oficiais pelo clube, da época mais recente para a mais antiga.
+    pub oficiais: Vec<EpocaNoClube>,
+    pub premios: Vec<Premio>,
+}
+
+/// Quem está nas listas preferenciais do treinador ou já foi observado pelos olheiros dele. Só o que é público: nem atributos, nem salário.
+#[derive(Debug, Serialize)]
+pub struct Observado {
+    pub idu: String,
+    pub nome: String,
+    pub nascimento: Option<String>,
+    pub idade: Option<u32>,
+    pub nacionalidade: Option<&'static str>,
+    pub posicao: String,
+    pub clube: Option<String>,
+    pub fim_contrato: Option<String>,
+    pub valor: Option<String>,
+    pub salario: Option<String>,
+    /// Porque é que o fim do contrato ou o salário ficou vazio, quando é por causa do contrato.
+    pub falta_no_contrato: Option<&'static str>,
+    /// Os 47 atributos à vista. A app só os mostra a quem joga com eles todos à vista.
+    pub atributos: BTreeMap<&'static str, u8>,
+    /// Nome da lista e dia em que lá entrou.
+    pub listas: Vec<(String, String)>,
+}
+
+/// Uma entrada ou saída, escrita como no histórico de transferências do jogo.
+#[derive(Debug, Clone, Serialize)]
+pub struct Transferencia {
+    pub idu: String,
+    pub nome: String,
+    pub data: String,
+    pub entrada: bool,
+    /// De onde veio ou para onde foi.
+    pub clube: String,
+    /// "70M €", "42M € (58M €)", "Empréstimo - 1,5M €", "Livre".
+    pub valor: String,
+}
+
+/// Finanças em euros inteiros.
+#[derive(Debug, Clone, Serialize)]
+pub struct FinancasEmEuros {
+    pub saldo: Option<i64>,
+    pub lucro_mes: Option<i64>,
+    pub lucro_epoca: Option<i64>,
+    pub lucro_epoca_passada: Option<i64>,
+    pub receita_mes: Option<i64>,
+    pub despesa_mes: Option<i64>,
+    pub orcamento_transferencias: i64,
+    pub orcamento_salarios: i64,
+    pub salarios: i64,
+    pub receitas: [(&'static str, i64); 3],
+    pub despesas: [(&'static str, i64); 3],
+    pub meses: Vec<MesEmEuros>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct MesEmEuros {
+    /// Último dia do mês.
+    pub data: String,
+    pub saldo: i64,
+    pub lucro: i64,
+    pub receita: i64,
+    pub despesa: i64,
+    pub orcamento_transferencias: i64,
+    pub orcamento_salarios: i64,
+    pub salarios: i64,
+}
+
+fn em_euros(f: &Financas, taxa: f32, hoje: &str) -> FinancasEmEuros {
+    // o save guarda libras inteiras: face ao jogo, alguns valores ficam com 1 € de diferença
+    let e = |v: i64| (v as f64 * taxa as f64).round() as i64;
+    FinancasEmEuros {
+        saldo: f.saldo.map(e),
+        lucro_mes: f.mes.map(|t| e(t.lucro())),
+        lucro_epoca: f.epoca.map(|t| e(t.lucro())),
+        lucro_epoca_passada: f.epoca_passada.map(|t| e(t.lucro())),
+        receita_mes: f.mes.map(|t| e(t.receita)),
+        despesa_mes: f.mes.map(|t| e(t.despesa)),
+        orcamento_transferencias: e(f.orcamento_transferencias),
+        orcamento_salarios: e(f.orcamento_salarios),
+        salarios: e(f.salarios),
+        receitas: [("Receitas de Bilheteira", e(f.bilheteira)), ("Bilhetes Anuais", e(f.bilhetes_anuais)), ("Receitas Televisivas", e(f.televisao))],
+        despesas: [("Salários de Jogadores", e(f.salarios_de_jogadores)), ("Prémios", e(f.premios)), ("Bónus de Fidelidade", e(f.bonus_de_fidelidade))],
+        // no primeiro dia do mês, só sei que o jogo já fechou o anterior se as contas deste estiverem a zeros
+        meses: if hoje.ends_with("-01") && f.mes != Some(Totais { receita: 0, despesa: 0 }) { vec![] } else { f.meses.iter().rev().zip(1..).filter_map(|(m, atras)| {
+            Some(MesEmEuros {
+                data: pessoa::fim_do_mes(hoje, atras)?,
+                saldo: e(m.saldo),
+                lucro: e(m.totais.lucro()),
+                receita: e(m.totais.receita),
+                despesa: e(m.totais.despesa),
+                orcamento_transferencias: e(m.orcamento_transferencias),
+                orcamento_salarios: e(m.orcamento_salarios),
+                salarios: e(m.salarios),
+            })
+        }).collect::<Vec<_>>().into_iter().rev().collect() },
+    }
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Diagnostico {
+    pub jogadores_no_save: usize,
+    /// Jogadores do save com IDU provado.
+    pub com_identidade: usize,
+    pub sem_registo: usize,
+    pub ambiguas: usize,
+    pub repetidas: usize,
+    pub do_clube_sem_identidade: usize,
+    /// Transferências do clube de quem não consegui saber o nome ou o outro clube.
+    pub transferencias_incompletas: usize,
+    /// Estão numa lista preferencial, mas não consegui saber quem são.
+    pub observados_por_identificar: usize,
+}
+
+/// Material para decifrar o que falta sem precisar outra vez do save inteiro. Só com `investigar`.
+/// Os registos vão em bruto, tal como estão no save, e por isso trazem também o que o jogo esconde.
+#[derive(Debug, Serialize)]
+pub struct Investigacao {
+    /// Ficheiros da raiz do save e o seu tamanho.
+    pub ficheiros: BTreeMap<String, u64>,
+    /// IDU → bytes em hexadecimal, do início do bloco até ao jogador seguinte.
+    pub registos: BTreeMap<String, String>,
+    /// ID em falta → sítios onde aparece duas vezes seguidas.
+    pub em_falta: BTreeMap<String, Vec<Ocorrencia>>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Ocorrencia {
+    /// Distância ao início do bloco de jogador anterior.
+    pub distancia: Option<usize>,
+    pub bytes: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Extraccao {
+    pub esquema: &'static str,
+    pub programa: &'static str,
+    pub origem: Origem,
+    /// De quem é o save. `None` se não o consegui ler com certeza.
+    pub treinador: Option<Treinador>,
+    /// Igual em todos os saves da mesma carreira.
+    pub carreira: Option<String>,
+    pub clube: Option<String>,
+    pub diagnostico: Diagnostico,
+    /// IDs pedidos que não foram encontrados com identidade provada.
+    pub em_falta: Vec<String>,
+    pub jogadores: Vec<Jogador>,
+    /// Do que tem mais jogos para o que tem menos.
+    pub antigos: Vec<Antigo>,
+    /// Pela ordem das listas do save. `None` se não as consegui procurar.
+    pub observados: Option<Vec<Observado>>,
+    /// Classificações e troféus do clube. `None` se não os consegui provar.
+    pub palmares: Option<Palmares>,
+    /// As da equipa principal.
+    pub tacticas: Vec<Tactica>,
+    /// Consegui ler a lista de lesionados: quem não tem lesão está bom.
+    pub lesoes_lidas: bool,
+    pub transferencias: Vec<Transferencia>,
+    pub financas: Option<FinancasEmEuros>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub investigacao: Option<Investigacao>,
+}
+
+#[derive(Debug, Default)]
+pub struct Pedido {
+    /// IDs que já estão no FM HUB.
+    pub ids: BTreeSet<String>,
+    /// Nome do clube no save. Sem ele, é o do treinador; sem esse, o da maioria dos `ids`.
+    pub clube: Option<String>,
+    pub investigar: bool,
+}
+
+pub fn versao(s: &Save) -> Resultado<version::SaveVersion> {
+    version::detect(&s.conteudo).map_err(|e| Erro(format!("Não reconheço a versão deste save ({e}).")))
+}
+
+fn clube_uid(p: &Player) -> Option<u32> {
+    p.club.as_ref().map(|c| c.uid)
+}
+
+/// Clube de mais de metade dos jogadores pedidos.
+fn clube_da_maioria<'a>(l: impl Iterator<Item = &'a Player>) -> Option<u32> {
+    let mut m: BTreeMap<u32, usize> = BTreeMap::new();
+    let mut n = 0;
+    for c in l.filter_map(clube_uid) {
+        *m.entry(c).or_default() += 1;
+        n += 1;
+    }
+    m.into_iter().max_by_key(|x| x.1).filter(|x| x.1 * 2 > n).map(|x| x.0)
+}
+
+/// O valor em libras, depois do bloco do jogador.
+const VALOR: usize = 92;
+/// O preço pedido pelo clube, em libras, ou `0xFFFFFFFF` se não há. O ecrã mostra-o no lugar do valor.
+const PRECO_PEDIDO: usize = 149;
+
+/// O campo só se aceita com os dois bytes que se lhe seguem: há registos mais curtos, onde isto seria outra coisa.
+fn preco_pedido(d: &[u8], registo: usize) -> Option<u32> {
+    let o = registo + PRECO_PEDIDO;
+    (d.get(o + 4..o + 6)? == [7, 6]).then(|| u32_at(d, o))?
+}
+
+/// 300 milhões de libras, às vezes menos uns trocos, é o limite do jogo, para quem o clube não quer vender: não é um valor.
+const LIMITE_DO_VALOR: u32 = 299_000_000;
+
+fn valor_em_libras(p: &Player, x: &Contexto) -> Option<u32> {
+    [preco_pedido(x.db, p.db_offset), u32_at(x.db, p.db_offset + VALOR)].into_iter().flatten().find(|v| (1..1_000_000_000).contains(v))
+}
+
+/// Como o jogo o mostra, com o preço pedido à frente do estimado.
+fn valor(p: &Player, x: &Contexto) -> Option<String> {
+    Some(contratos::valor_estimado(valor_em_libras(p, x)?, x.euros_por_libra?))
+}
+
+/// Posição do leitor → posição da app.
+const NO_CAMPO: [(&str, &str); 14] = [
+    ("GK", "GR-C"), ("DL", "D-E"), ("DC", "D-C"), ("DR", "D-D"), ("WBL", "DA-E"), ("WBR", "DA-D"), ("DM", "MD-C"), ("ML", "M-E"), ("MC", "M-C"), ("MR", "M-D"), ("AML", "MO-E"), ("AMC", "MO-C"), ("AMR", "MO-D"), ("ST", "PL-C"),
+];
+
+/// As cores do jogo. Ele tem duas para o que a app chama desajeitado: laranja de 5 a 8 e vermelho de 2 a 4.
+fn a_vontade(v: u8) -> Option<u8> {
+    match v {
+        18..=20 => Some(5),
+        15..=17 => Some(4),
+        12..=14 => Some(3),
+        9..=11 => Some(2),
+        2..=8 => Some(1),
+        _ => None,
+    }
+}
+
+/// Todos os ficheiros dos jogos trazem a mesma tabela; se o primeiro falhar, tenta mais alguns.
+fn nomes_das_lesoes(s: &Save) -> HashMap<u16, String> {
+    let jogos = s.conteudo.entries.iter().map(|e| e.file_name()).filter(|n| n.ends_with(".apm"));
+    jogos.take(4).find_map(|n| clinica::nomes(&s.interno(&n).ok()?)).unwrap_or_default()
+}
+
+/// O jogo só escreve as posições com 15 ou mais, e junta com "/" as linhas seguidas com os mesmos lados.
+pub fn posicao(valor: impl Fn(&str) -> u8) -> String {
+    const LINHAS: [(&str, &str, &str, &str); 6] = [("D", "DR", "DL", "DC"), ("DA", "WBR", "WBL", ""), ("MD", "", "", "DM"), ("M", "MR", "ML", "MC"), ("MO", "AMR", "AML", "AMC"), ("PL", "", "", "ST")];
+    let ha = |k: &str| !k.is_empty() && valor(k) >= 15;
+    let mut grupos: Vec<(String, String)> = vec![];
+    for (nome, d, e, c) in LINHAS {
+        let lados: String = [(d, 'D'), (e, 'E'), (c, 'C')].into_iter().filter(|x| ha(x.0)).map(|x| x.1).collect();
+        if lados.is_empty() {
+            continue;
+        }
+        // MD e PL escrevem-se sempre à parte
+        let sozinha = |n: &str| n == "MD" || n == "PL";
+        match grupos.last_mut() {
+            Some(g) if g.1 == lados && !sozinha(nome) && !sozinha(&g.0) => g.0 = format!("{}/{nome}", g.0),
+            _ => grupos.push((nome.into(), lados)),
+        }
+    }
+    let mut l: Vec<String> = grupos.into_iter().map(|(n, s)| if n == "MD" { n } else { format!("{n} ({s})") }).collect();
+    if ha("GK") {
+        l.insert(0, "GR".into());
+    }
+    l.join(", ")
+}
+
+/// O que é preciso, além do jogador, para ler os contratos.
+struct Contexto<'a> {
+    db: &'a [u8],
+    paises: &'a [u32],
+    treinador: Option<Treinador>,
+    clubes: Option<&'a clubs::ClubTable>,
+    clube: Option<u32>,
+    /// As equipas do clube da carreira.
+    equipas: HashMap<u32, &'static str>,
+    hoje: &'a str,
+    euros_por_libra: Option<f32>,
+    /// Onde começam os nomes de uma pessoa, entre duas posições.
+    nomes: &'a dyn Fn(usize, usize) -> Option<usize>,
+    epocas: Option<HashMap<u32, Epoca>>,
+    historial: Option<Historial>,
+    primeiro_ano: u16,
+    /// Épocas de antes da carreira, por IDU, e os clubes pelo ID do jogo.
+    anteriores: HashMap<u32, Vec<Anterior>>,
+    clubes_por_id: HashMap<u32, &'a clubs::Club>,
+    lesionados: Option<HashMap<u32, (String, String)>>,
+    lesoes: HashMap<u16, String>,
+    premios: HashMap<u32, Vec<Premio>>,
+}
+
+impl Contexto<'_> {
+    /// A equipa é do clube da carreira.
+    fn nossa(&self, equipa: u32) -> bool {
+        self.clube.is_some() && self.clubes.and_then(|c| c.team(equipa)).map(|c| c.0.uid) == self.clube
+    }
+
+    fn nome_da_equipa(&self, equipa: u32) -> Option<String> {
+        self.clubes?.team(equipa).and_then(|c| c.0.short_name.clone().or_else(|| c.0.name.clone()))
+    }
+
+    fn pais_da_equipa(&self, equipa: u32) -> Option<&'static str> {
+        pessoa::pais(*self.paises.get(self.clubes?.team(equipa)?.0.nation_index? as usize)?)
+    }
+}
+
+/// O número da pessoa de um jogador: o da identificação que está antes dele, mais um.
+fn numero(d: &[u8], p: &Player) -> Option<u32> {
+    u32_at(d, p.db_offset - identidade::INICIO_DO_BLOCO)?.checked_add(1)
+}
+
+/// As linhas do historial guardado e, no fim, as da época em curso.
+fn passadas(p: &Player, fim: usize, epoca: Option<&Epoca>, x: &Contexto) -> Option<Vec<Passada>> {
+    let mut l = match estatisticas::lista_da_pessoa(x.db, (x.nomes)(p.db_offset, fim)?) {
+        Some(n) => x.historial.as_ref()?.lista(n)?,
+        None => vec![],
+    };
+    if let (Some(e), Some(equipa)) = (epoca, p.club_id) {
+        let equipa = equipa as u32;
+        let (ano, mes) = (x.hoje.get(..4)?.parse::<u16>().ok()?, x.hoje.get(5..7)?.parse::<u8>().ok()?);
+        let actual = |e: u32| if mes < 7 && x.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro) { ano - 1 } else { ano };
+        let nova = |equipa, tipo, linha| Passada { equipa: Some(equipa), ano: actual(equipa), tipo, saida: None, emprestado: false, linha };
+        let provas = [estatisticas::LIGA, estatisticas::TACA, estatisticas::CONTINENTAL];
+        for (o, prova) in &e.outras {
+            l.extend(provas.iter().filter_map(|t| Some(nova(*o, *t, prova[*t].filter(|l| l.jogos() > 0)?))));
+        }
+        l.extend(provas.iter().map(|t| nova(equipa, *t, e.propria[*t].unwrap_or_default())));
+    }
+    Some(l)
+}
+
+fn historico(l: &[Passada], x: &Contexto) -> Option<Historico> {
+    let equipa = |e: u32| Some((x.nome_da_equipa(e)?, x.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro)));
+    Some(percurso::historico(l, &Escrita { equipa: &equipa, euros_por_libra: x.euros_por_libra, primeiro_ano: x.primeiro_ano })).filter(|h| !h.epocas.is_empty())
+}
+
+/// O registo do jogador vai do bloco até à identificação que o fecha: o que vem depois já é de outra pessoa.
+fn fim_do_registo(d: &[u8], p: &Player, idu: u32) -> usize {
+    let par = [idu.to_le_bytes(), idu.to_le_bytes()].concat();
+    memchr::memmem::find(&d[p.db_offset..], &par).map_or(p.db_offset, |x| p.db_offset + x.saturating_sub(4))
+}
+
+/// Os emprestados jogam noutro clube, mas pertencem ao nosso.
+fn tem_contrato_com(p: &Player, idu: u32, x: &Contexto) -> bool {
+    let contratos = contratos::em_vigor(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.hoje);
+    x.clube.is_some_and(|c| contratos::do_clube(&contratos, c, x.clubes).is_some())
+}
+
+/// Os clubes pelo ID que o jogo mostra. O leitor de origem dá a cada um o ID que fecha o registo anterior, tal como
+/// nos jogadores ([`identidade`]): o verdadeiro é o da entrada seguinte.
+fn clubes_por_id(t: &clubs::ClubTable) -> HashMap<u32, &clubs::Club> {
+    t.clubs.windows(2).filter(|w| w[1].index == w[0].index + 1).map(|w| (w[1].uid, &w[0])).collect()
+}
+
+/// Junta no fim as épocas de antes da carreira. O total fica como estava: dessas não se sabem todas as colunas.
+fn com_anteriores(mut h: Historico, idu: u32, x: &Contexto) -> Historico {
+    let clube = |id: u32| {
+        let c = x.clubes_por_id.get(&id)?;
+        let pais = c.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?));
+        Some((c.short_name.clone().or_else(|| c.name.clone())?, pais.is_some_and(pessoa::de_um_ano_ao_outro)))
+    };
+    let escrita = Escrita { equipa: &clube, euros_por_libra: x.euros_por_libra, primeiro_ano: x.primeiro_ano };
+    h.epocas.extend(x.anteriores.get(&idu).into_iter().flat_map(|l| percurso::anteriores(l, &escrita)));
+    h
+}
+
+/// Tem no historial guardado alguma linha pelo clube.
+fn jogou_no_clube(p: &Player, idu: u32, x: &Contexto) -> bool {
+    passadas(p, fim_do_registo(x.db, p, idu), None, x).is_some_and(|l| l.iter().any(|p| p.equipa.is_some_and(|e| x.nossa(e))))
+}
+
+/// Os jogos oficiais pelo clube de quem já lá não está. `None` se não chegou a jogar.
+fn antigo(p: &Player, idu: u32, x: &Contexto) -> Option<Antigo> {
+    let fim = fim_do_registo(x.db, p, idu);
+    let epoca = numero(x.db, p).and_then(|n| x.epocas.as_ref()?.get(&n));
+    let mut l = passadas(p, fim, epoca, x)?;
+    l.retain(|p| p.equipa.is_some_and(|e| x.nossa(e)));
+    let oficiais: Vec<_> = historico(&l, x)?.oficiais.into_iter().filter(|e| e.numeros.jogos > 0).collect();
+    (!oficiais.is_empty()).then_some(Antigo {
+        idu: idu.to_string(),
+        nome: nome_no_jogo(p, idu, x)?,
+        nascimento: p.date_of_birth.clone(),
+        nacionalidade: p.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?)),
+        posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
+        clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
+        oficiais,
+        premios: premios_de(p, x),
+    })
+}
+
+fn atributos(p: &Player) -> BTreeMap<&'static str, u8> {
+    ATRIBUTOS.iter().filter_map(|&(a, k)| Some((k, p.attributes.get(a)?))).collect()
+}
+
+/// `quem` dá o jogador de cada número de pessoa.
+fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Contexto, dg: &mut Diagnostico) -> Vec<Observado> {
+    let mut l: Vec<Observado> = vec![];
+    let mut onde: HashMap<u32, usize> = HashMap::new();
+    let olheiros = observacao::olheiros(d, dono).into_iter().map(|l| observacao::Lista { nome: format!("Olheiros{}{}", if l.nome.is_empty() { "" } else { ": " }, l.nome), ..l });
+    for lista in observacao::listas(d, dono).into_iter().chain(olheiros) {
+        for (pessoa, entrou) in lista.pessoas {
+            if let Some(&i) = onde.get(&pessoa) {
+                if !l[i].listas.iter().any(|x| x.0 == lista.nome) {
+                    l[i].listas.push((lista.nome.clone(), entrou));
+                }
+                continue;
+            }
+            let Some((p, idu, nome)) = quem.get(&pessoa).and_then(|&(p, u)| Some((p, u, nome_no_jogo(p, u, x)?))) else {
+                dg.observados_por_identificar += 1;
+                continue;
+            };
+            let contrato = contratos::de_fora(&contratos::todos(x.db, p.db_offset, fim_do_registo(x.db, p, idu)), clube_uid(p), |e| Some(x.clubes?.team(e)?.0.uid), x.hoje);
+            onde.insert(pessoa, l.len());
+            l.push(Observado {
+                idu: idu.to_string(),
+                nome,
+                nascimento: p.date_of_birth.clone(),
+                idade: p.date_of_birth.as_ref().and_then(|n| pessoa::idade(n, x.hoje)),
+                nacionalidade: p.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?)),
+                posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
+                clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
+                fim_contrato: contrato.fim,
+                salario: contrato.libras_por_semana.zip(x.euros_por_libra).and_then(|(l, t)| contratos::como_no_ecra(l, t)),
+                falta_no_contrato: contrato.motivo,
+                valor: valor_em_libras(p, x).filter(|v| *v < LIMITE_DO_VALOR).and_then(|_| valor(p, x)),
+                atributos: atributos(p),
+                listas: vec![(lista.nome.clone(), entrou)],
+            });
+        }
+    }
+    l
+}
+
+/// Entradas e saídas do clube, da mais antiga para a mais recente.
+fn transferencias(s: &Save, todos: &[Player], ids: &[Identidade], x: &Contexto, dg: &mut Diagnostico) -> Vec<Transferencia> {
+    let (Some(clubes), Some(clube), Some(taxa), Ok(d)) = (x.clubes, x.clube, x.euros_por_libra, s.interno("transfer_man.dat")) else { return vec![] };
+    let nossa = |e: u32| clubes.team(e).is_some_and(|c| c.0.uid == clube);
+    let l = transferencias::do_clube(&d, nossa);
+    // cada pessoa tem o número a seguir ao da identificação que está antes dela
+    let precisos: BTreeSet<u32> = l.iter().map(|m| m.pessoa).collect();
+    let pessoas: HashMap<u32, (&Player, u32)> = todos
+        .iter()
+        .zip(ids)
+        .filter_map(|(p, i)| Some((numero(x.db, p)?, (p, i.ok()?))))
+        .filter(|(n, _)| precisos.contains(n))
+        .collect();
+    let mut v: Vec<Transferencia> = vec![];
+    for m in &l {
+        let entrada = m.para.is_some_and(nossa);
+        let outro = if entrada { m.de } else { m.para };
+        let clube = match outro {
+            Some(e) => x.nome_da_equipa(e),
+            // quem sai sem clube não é uma transferência
+            None if entrada => Some("Transferência Livre".into()),
+            None => continue,
+        };
+        let pessoa = pessoas.get(&m.pessoa).and_then(|&(p, u)| Some((u, nome_no_jogo(p, u, x)?)));
+        let (Some(clube), Some((idu, nome))) = (clube, pessoa) else {
+            dg.transferencias_incompletas += 1;
+            continue;
+        };
+        let euros = |v| contratos::valor_no_ecra(v, taxa);
+        let valor = match m.tipo {
+            Tipo::Livre => "Livre".into(),
+            Tipo::Emprestimo if m.libras == 0 => "Empréstimo".into(),
+            Tipo::Emprestimo => format!("Empréstimo - {}", euros(m.libras)),
+            Tipo::Compra if m.libras == m.libras_com_objectivos => euros(m.libras),
+            Tipo::Compra => format!("{} ({})", euros(m.libras), euros(m.libras_com_objectivos)),
+        };
+        v.push(Transferencia { idu: idu.to_string(), nome, data: m.data.clone(), entrada, clube, valor });
+    }
+    v.sort_by(|a, b| (&a.data, !a.entrada, &a.nome).cmp(&(&b.data, !b.entrada, &b.nome)));
+    v
+}
+
+/// A alcunha dada pelo treinador ou, sem ela, o nome.
+fn nome_no_jogo(p: &Player, idu: u32, x: &Contexto) -> Option<String> {
+    x.treinador.and_then(|t| pessoa::alcunha(&x.db[p.db_offset..fim_do_registo(x.db, p, idu)], t.numero)).or_else(|| p.name.clone())
+}
+
+fn premios_de(p: &Player, x: &Contexto) -> Vec<Premio> {
+    numero(x.db, p).and_then(|n| x.premios.get(&n)).cloned().unwrap_or_default()
+}
+
+fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
+    let fim = fim_do_registo(x.db, p, idu);
+    let contratos = contratos::em_vigor(x.db, p.db_offset, fim, x.hoje);
+    let nosso = x.clube.and_then(|c| contratos::do_clube(&contratos, c, x.clubes));
+    let numero = numero(x.db, p);
+    let epoca = numero.and_then(|n| x.epocas.as_ref()?.get(&n));
+    let equipa_b = nosso.is_some_and(|c| contratos::e_da_equipa_b(&contratos, c));
+    let (condicoes, clausulas_por_ler) = nosso.and_then(|c| condicoes(c, x)).unwrap_or_default();
+    let emprestimo = contratos::emprestimo(&contratos);
+    let caracteristicas = (x.nomes)(p.db_offset, fim).and_then(|n| pessoa::caracteristicas(x.db, n));
+    Jogador {
+        idu: idu.to_string(),
+        nome: p.name.clone(),
+        alcunha: x.treinador.and_then(|t| pessoa::alcunha(&x.db[p.db_offset..fim], t.numero)),
+        nascimento: p.date_of_birth.clone(),
+        idade: p.date_of_birth.as_ref().and_then(|n| pessoa::idade(n, x.hoje)),
+        nacionalidade: p.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?)),
+        pes: p.attributes.get("left_foot").zip(p.attributes.get("right_foot")).and_then(|(e, d)| pessoa::pes(e, d)),
+        altura_cm: p.height_cm,
+        peso_kg: p.weight_kg,
+        posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
+        clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
+        do_plantel: x.clube.is_some() && !equipa_b && (nosso.is_some() || clube_uid(p) == x.clube),
+        equipa_b,
+        equipa: nosso.and_then(|c| contratos::outra_equipa(x.db, c)).or(p.club_id.map(|e| e as u32)).and_then(|e| x.equipas.get(&e).copied()),
+        fim_contrato: nosso.map(|c| c.fim.clone()),
+        salario: nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
+        estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto)),
+        condicoes,
+        clausulas_por_ler,
+        valor: valor(p, x),
+        posicoes: NO_CAMPO.iter().filter_map(|&(k, c)| Some((c, a_vontade(p.positions.get(k)?)?))).collect(),
+        caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
+        caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
+        lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes))),
+        premios: premios_de(p, x),
+        camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
+        atributos: atributos(p),
+        estatisticas: epoca.map(percurso::estatisticas),
+        historico: passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)).map(|h| com_anteriores(h, idu, x)),
+        provisorio: Provisorio {
+            entrada_clube: p.joined_club.clone(),
+            inicio_contrato: nosso.map(|c| c.renovado.clone()),
+            salario_gbp: nosso.map(|c| c.libras_por_semana),
+            clube_do_emprestimo: emprestimo.and_then(|c| x.nome_da_equipa(c.equipa)),
+            fim_emprestimo: emprestimo.map(|c| c.fim.clone()),
+            posicoes: investigar.then(|| p.positions.names.iter().copied().zip(p.positions.values.iter().copied()).filter(|x| x.1 > 1).collect()),
+            pes: if investigar { p.attributes.get("left_foot").zip(p.attributes.get("right_foot")).map(|(e, d)| [e, d]) } else { None },
+        },
+    }
+}
+
+fn condicoes(c: &Contrato, x: &Contexto) -> Option<(Vec<Linha>, usize)> {
+    let d = |t: &str| pessoa::dias(t);
+    // o prémio de lealdade paga-se todas as semanas; só contam as inteiras que faltam até ao fim do contrato
+    let semanas = ((d(&c.fim)? - d(x.hoje)?) / 7).max(0) as u32;
+    Some(contratos::escrever(&contratos::condicoes(x.db, c)?, semanas, x.euros_por_libra?))
+}
+
+const MAIOR_REGISTO: usize = 16 * 1024;
+const MAIS_OCORRENCIAS: usize = 5;
+
+fn hexadecimal(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn investigar(s: &Save, d: &[u8], todos: &[Player], ids: &[Identidade], pedidos: &BTreeSet<String>, em_falta: &[String]) -> Investigacao {
+    let inicio = |i: usize| todos[i].db_offset - identidade::INICIO_DO_BLOCO;
+    let mut registos = BTreeMap::new();
+    for (i, u) in ids.iter().enumerate() {
+        let Some(u) = u.ok().map(|u| u.to_string()).filter(|u| pedidos.contains(u)) else { continue };
+        let fim = if i + 1 < todos.len() { inicio(i + 1) } else { d.len() };
+        registos.insert(u, hexadecimal(&d[inicio(i)..fim.min(inicio(i) + MAIOR_REGISTO)]));
+    }
+    let procurados: HashMap<u32, &String> = em_falta.iter().filter_map(|t| Some((t.parse().ok()?, t))).collect();
+    let mut achados: BTreeMap<String, Vec<Ocorrencia>> = em_falta.iter().map(|t| (t.clone(), vec![])).collect();
+    if !procurados.is_empty() {
+        for (k, w) in d.windows(8).enumerate().filter(|(_, w)| w[..4] == w[4..]) {
+            let Some(v) = procurados.get(&u32::from_le_bytes([w[0], w[1], w[2], w[3]])).and_then(|t| achados.get_mut(*t)) else { continue };
+            if v.len() == MAIS_OCORRENCIAS {
+                continue;
+            }
+            let antes = todos.partition_point(|p| p.db_offset - identidade::INICIO_DO_BLOCO <= k).checked_sub(1);
+            v.push(Ocorrencia {
+                distancia: antes.map(|i| k - inicio(i)),
+                bytes: hexadecimal(&d[k.saturating_sub(24)..(k + 24).min(d.len())]),
+            });
+        }
+    }
+    let ficheiros = s.conteudo.entries.iter().filter(|e| e.path == format!("{}/{}", s.conteudo.title, e.file_name())).map(|e| (e.file_name(), e.uncompressed_size)).collect();
+    Investigacao { ficheiros, registos, em_falta: achados }
+}
+
+pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
+    let v = versao(s)?;
+    if !VERSOES.contains(&v.layout_major()) && !pedido.investigar {
+        return erro(format!("Este save é do FM{} e por agora só o FM24 está confirmado.", v.layout_major()));
+    }
+    let Some(lay) = layout::layout_for(v.layout_major()) else {
+        return erro(format!("Não conheço o formato do FM{}.", v.layout_major()));
+    };
+    let Some(data_jogo) = v.current_date.clone() else { return erro("Não encontrei a data do jogo dentro do save.") };
+    let db = s.interno("game_db.dat")?;
+    let Some(nomes) = names::locate(&db) else { return erro("Não encontrei a lista de nomes dentro do save.") };
+    let clubes = clubs::locate(&db, lay.club_entry);
+    let paises = nations::locate_table(&db).unwrap_or_default();
+    let limites = NameLimits {
+        nations: if paises.is_empty() { NameLimits::default().nations } else { paises.len() as u16 },
+        latest_birth: Some(data_jogo.clone()),
+    };
+    let todos = players::extract_players(&db, lay, Some(&nomes), clubes.as_ref(), &limites);
+    let blocos: Vec<usize> = todos.iter().map(|p| p.db_offset).collect();
+    let tem_nome = |de, ate| players::find_name_block(&db, de, ate, &nomes, lay.nation_after_name, &limites).is_some();
+    let ids = identidade::resolver(&db, &blocos, lay, tem_nome);
+    if ids.iter().all(|i| i.is_err()) {
+        return erro("Não encontrei nenhum jogador neste save.");
+    }
+
+    let treinador = clubes.as_ref().zip(s.interno("humans.dat").ok()).and_then(|(c, h)| carreira::treinador(&h, &db, c));
+    let pedido_tem = |i: &Identidade| i.is_ok_and(|u| pedido.ids.contains(&u.to_string()));
+    let clube = match &pedido.clube {
+        Some(nome) => {
+            let uids: BTreeMap<u32, usize> = todos.iter().filter_map(|p| p.club.as_ref()).filter(|c| c.short_name.as_ref() == Some(nome) || c.name.as_ref() == Some(nome)).fold(BTreeMap::new(), |mut m, c| {
+                *m.entry(c.uid).or_default() += 1;
+                m
+            });
+            match uids.len() {
+                0 => return erro(format!("Não encontrei o clube \"{nome}\" neste save.")),
+                1 => uids.into_keys().next(),
+                n => return erro(format!("Há {n} clubes chamados \"{nome}\" neste save. Usa uma cópia do FM HUB em vez do nome.")),
+            }
+        }
+        None if treinador.is_some() => treinador.map(|t| t.clube),
+        None => clube_da_maioria(todos.iter().zip(&ids).filter(|x| pedido_tem(x.1)).map(|x| x.0)),
+    };
+    if clube.is_none() && pedido.ids.is_empty() {
+        return erro("Não consegui ver neste save qual é o teu clube. Usa uma cópia do FM HUB, ou indica o clube com --clube.");
+    }
+
+    let nomes_entre = |de, ate| players::find_name_block(&db, de + lay.tail(), ate, &nomes, lay.nation_after_name, &limites).map(|b| b.start);
+    let mut contexto = Contexto {
+        db: &db,
+        paises: &paises,
+        treinador,
+        clubes: clubes.as_ref(),
+        clube,
+        equipas: clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)).map(|c| equipas::do_clube(&db, c)).unwrap_or_default(),
+        hoje: &data_jogo,
+        euros_por_libra: contratos::euros_por_libra(&db),
+        nomes: &nomes_entre,
+        epocas: None,
+        historial: None,
+        primeiro_ano: 0,
+        anteriores: anteriores::ler(s, &db).unwrap_or_default(),
+        clubes_por_id: clubes.as_ref().map(clubes_por_id).unwrap_or_default(),
+        lesionados: s.interno("injury_manager.dat").ok().and_then(|b| clinica::lesionados(&b)),
+        lesoes: nomes_das_lesoes(s),
+        premios: premios::ler(s).unwrap_or_default(),
+    };
+
+    let mut dg = Diagnostico { jogadores_no_save: todos.len(), ..Default::default() };
+    let mut escolhidos: Vec<(&Player, u32)> = vec![];
+    for (p, i) in todos.iter().zip(&ids) {
+        match i {
+            Ok(u) => {
+                dg.com_identidade += 1;
+                // fazer a ficha de todos só para saber de que clube são demorava muito: primeiro a pergunta barata
+                if pedido_tem(i) || clube_uid(p) == clube && clube.is_some() || tem_contrato_com(p, *u, &contexto) {
+                    escolhidos.push((p, *u));
+                }
+            }
+            Err(m) => {
+                match m {
+                    Motivo::SemRegisto => dg.sem_registo += 1,
+                    Motivo::Ambigua => dg.ambiguas += 1,
+                    Motivo::Repetida => dg.repetidas += 1,
+                }
+                dg.do_clube_sem_identidade += (clube.is_some() && clube_uid(p) == clube) as usize;
+            }
+        }
+    }
+    contexto.historial = estatisticas::historial(s);
+    let no_clube: BTreeSet<u32> = escolhidos.iter().filter(|(p, u)| clube_uid(p) == clube || tem_contrato_com(p, *u, &contexto)).map(|x| x.1).collect();
+    let sairam: Vec<(&Player, u32)> = todos.iter().zip(&ids).filter_map(|(p, i)| Some((p, i.ok()?))).filter(|(p, u)| !no_clube.contains(u) && jogou_no_clube(p, *u, &contexto)).collect();
+    contexto.epocas = estatisticas::epoca(s, &escolhidos.iter().chain(&sairam).filter_map(|x| numero(&db, x.0)).collect());
+    contexto.primeiro_ano = contexto.historial.as_ref().and_then(Historial::primeiro_ano).unwrap_or(0);
+    let mut jogadores: Vec<Jogador> = escolhidos.iter().map(|(p, u)| converter(p, *u, pedido.investigar, &contexto)).collect();
+    jogadores.sort_by_key(|j| j.idu.parse::<u32>().unwrap_or(0));
+    let mut antigos: Vec<Antigo> = sairam.iter().filter_map(|(p, u)| antigo(p, *u, &contexto)).collect();
+    let jogos = |a: &Antigo| a.oficiais.iter().map(|e| e.numeros.jogos).sum::<u32>();
+    antigos.sort_by(|a, b| jogos(b).cmp(&jogos(a)).then_with(|| a.idu.cmp(&b.idu)));
+    let ha: BTreeSet<&str> = jogadores.iter().map(|j| j.idu.as_str()).collect();
+    let observados = treinador.zip(s.interno("scout_man.dat").ok()).map(|(t, d)| {
+        let quem = todos.iter().zip(&ids).filter_map(|(p, i)| Some((numero(&db, p)?, (p, i.ok()?)))).collect();
+        observados(&d, t.numero, &quem, &contexto, &mut dg)
+    });
+    let transferencias = transferencias(s, &todos, &ids, &contexto, &mut dg);
+    let financas = clubes
+        .as_ref()
+        .and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube))
+        .and_then(|c| financas::ler(&db, c))
+        .zip(contexto.euros_por_libra)
+        .map(|(f, t)| em_euros(&f, t, contexto.hoje));
+    let equipa = clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)?.teams.first().copied());
+    let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
+    let palmares = equipa.filter(|_| contexto.primeiro_ano > 0).and_then(|e| palmares::ler(s, e, &clube_de, contexto.primeiro_ano));
+    let mut tacticas = equipa.zip(s.interno("tactics_man.dat").ok()).map(|(e, b)| tacticas::ler(&b, e)).unwrap_or_default();
+    let quem: HashMap<u32, u32> = escolhidos.iter().filter_map(|(p, u)| Some((numero(&db, p)?, *u))).collect();
+    for l in tacticas.iter_mut().flat_map(|t| &mut t.onze) {
+        l.titular = l.pessoa.and_then(|p| quem.get(&p)).map(u32::to_string);
+    }
+    let lesoes_lidas = contexto.lesionados.is_some();
+    let em_falta: Vec<String> = pedido.ids.iter().filter(|i| !ha.contains(i.as_str())).cloned().collect();
+    let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));
+    let nome_clube = todos.iter().filter_map(|p| p.club.as_ref()).find(|c| Some(c.uid) == clube).and_then(|c| c.short_name.clone().or_else(|| c.name.clone()));
+    Ok(Extraccao {
+        esquema: ESQUEMA,
+        programa: concat!("fmhub-sync ", env!("CARGO_PKG_VERSION")),
+        origem: Origem {
+            sha256: s.sha256.clone(),
+            bytes: s.bytes,
+            gravado_em: s.gravado_em,
+            titulo: s.conteudo.title.clone(),
+            versao_criacao: v.game_version,
+            versao_gravacao: v.saved_with,
+            data_jogo,
+        },
+        carreira: treinador.zip(s.interno("game_info.dat").ok().and_then(|i| carreira::criacao(&i))).map(|(t, c)| format!("{}-{c:08x}", t.idu)),
+        treinador,
+        clube: nome_clube,
+        diagnostico: dg,
+        em_falta,
+        jogadores,
+        antigos,
+        observados,
+        palmares,
+        tacticas,
+        lesoes_lidas,
+        transferencias,
+        financas,
+        investigacao,
+    })
+}
+
+#[cfg(test)]
+mod testes {
+    use super::{em_euros, preco_pedido, Financas, Totais};
+    use crate::financas::Mes;
+
+    #[test]
+    fn no_dia_1_os_meses_so_saem_se_o_mes_estiver_a_zeros() {
+        let f = |receita| Financas {
+            saldo: Some(50), orcamento_transferencias: 0, orcamento_salarios: 0, salarios: 0,
+            mes: Some(Totais { receita, despesa: 0 }), epoca: None, epoca_passada: None,
+            bilheteira: 0, bilhetes_anuais: 0, televisao: 0, salarios_de_jogadores: 0, premios: 0, bonus_de_fidelidade: 0,
+            meses: vec![Mes { saldo: 50, orcamento_transferencias: 0, orcamento_salarios: 0, salarios: 0, totais: Totais { receita: 9, despesa: 4 } }],
+        };
+        let datas = |receita, hoje| em_euros(&f(receita), 1., hoje).meses.into_iter().map(|m| m.data).collect::<Vec<_>>();
+        assert_eq!(datas(0, "2031-03-01"), ["2031-02-28"]);
+        assert!(datas(7, "2031-03-01").is_empty());
+        assert_eq!(datas(7, "2031-03-02"), ["2031-02-28"]);
+    }
+
+    #[test]
+    fn o_preco_pedido_so_sai_com_a_marca_a_seguir() {
+        let registo = |preco: u32, marca: [u8; 2]| [vec![0; 10 + 149], preco.to_le_bytes().to_vec(), marca.to_vec()].concat();
+        assert_eq!(preco_pedido(&registo(5_000_000, [7, 6]), 10), Some(5_000_000));
+        assert_eq!(preco_pedido(&registo(5_000_000, [6, 7]), 10), None);
+        assert_eq!(preco_pedido(&[0; 40], 10), None);
+    }
+}

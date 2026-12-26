@@ -1,0 +1,204 @@
+//! Passar os dados para o telemóvel pela rede de casa, sem internet, contas nem servidores de ninguém.
+//!
+//! Uma página https não pode ir buscar dados a um endereço http da rede de casa, mas pode ir até lá e voltar.
+//! O telemóvel abre `http://<PC>:47124/<chave>`; a resposta é uma página que volta logo para a app com os dados a
+//! seguir ao `#`. O que vem depois do `#` fica no telemóvel: o navegador nunca o envia ao site.
+//!
+//! O endereço só responde a quem está numa rede privada e sabe a chave, que vai no código QR.
+
+use crate::{Erro, Resultado};
+use qrcodegen::{QrCode, QrCodeEcc};
+use std::hash::{BuildHasher, Hasher};
+use std::io::{Read, Write};
+use std::net::{IpAddr, Ipv4Addr, TcpListener, TcpStream, UdpSocket};
+use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+pub const APP: &str = "https://silentcreeperxd.github.io/FM-Hub/";
+pub const PORTA: u16 = 47124;
+const LETRAS: &[u8; 32] = b"abcdefghijkmnpqrstuvwxyz23456789";
+const TAMANHO_DA_CHAVE: usize = 16;
+const PACIENCIA: Duration = Duration::from_secs(5);
+/// O navegador abre ligações a mais, por precaução. Acima disto não é um telemóvel.
+const LIGACOES: usize = 16;
+
+/// O JSON da última leitura, já pronto a enviar. `None` enquanto não houver nenhuma.
+pub type Dados = Arc<Mutex<Option<String>>>;
+
+/// A chave guarda-se na pasta do programa, para o telemóvel só ter de ler o código uma vez.
+pub fn chave(ficheiro: &Path) -> Resultado<String> {
+    if let Some(k) = std::fs::read_to_string(ficheiro).ok().map(|t| t.trim().to_string()).filter(|k| chave_valida(k)) {
+        return Ok(k);
+    }
+    // cada RandomState nasce com números ao acaso do sistema
+    let k: String = (0..TAMANHO_DA_CHAVE)
+        .map(|_| LETRAS[(std::collections::hash_map::RandomState::new().build_hasher().finish() >> 59) as usize] as char)
+        .collect();
+    std::fs::write(ficheiro, &k).map_err(|e| Erro(format!("Não consigo guardar a chave da ligação: {e}")))?;
+    Ok(k)
+}
+
+fn chave_valida(k: &str) -> bool {
+    k.len() == TAMANHO_DA_CHAVE && k.bytes().all(|b| LETRAS.contains(&b))
+}
+
+/// O endereço deste PC na rede de casa. Escolher o caminho para fora não envia nada.
+/// `FMHUB_IP` serve para o indicar à mão, por exemplo com uma VPN ligada.
+pub fn endereco() -> Option<Ipv4Addr> {
+    if let Some(ip) = std::env::var("FMHUB_IP").ok().and_then(|t| t.parse::<Ipv4Addr>().ok()).filter(Ipv4Addr::is_private) {
+        return Some(ip);
+    }
+    let s = UdpSocket::bind("0.0.0.0:0").ok()?;
+    s.connect("192.0.2.1:9").ok()?;
+    match s.local_addr().ok()?.ip() {
+        IpAddr::V4(ip) if ip.is_private() => Some(ip),
+        _ => None,
+    }
+}
+
+/// Fica a responder em segundo plano, até o programa fechar.
+pub fn servir(porta: TcpListener, chave: String, dados: Dados) {
+    std::thread::spawn(move || {
+        let abertas = Arc::new(AtomicUsize::new(0));
+        for l in porta.incoming().flatten() {
+            if abertas.fetch_add(1, Ordering::SeqCst) >= LIGACOES {
+                abertas.fetch_sub(1, Ordering::SeqCst);
+                continue;
+            }
+            let (chave, dados, abertas) = (chave.clone(), dados.clone(), abertas.clone());
+            std::thread::spawn(move || {
+                let _ = atender(l, &chave, &dados);
+                abertas.fetch_sub(1, Ordering::SeqCst);
+            });
+        }
+    });
+}
+
+fn da_rede_de_casa(ip: IpAddr) -> bool {
+    matches!(ip, IpAddr::V4(v) if v.is_private() || v.is_loopback())
+}
+
+fn atender(mut l: TcpStream, chave: &str, dados: &Dados) -> std::io::Result<()> {
+    if !da_rede_de_casa(l.peer_addr()?.ip()) {
+        return Ok(());
+    }
+    l.set_read_timeout(Some(PACIENCIA))?;
+    l.set_write_timeout(Some(PACIENCIA))?;
+    let (aqui, inicio) = (l.local_addr()?, Instant::now());
+    let mut pedido = vec![];
+    let mut bloco = [0; 1024];
+    while !pedido.windows(4).any(|w| w == b"\r\n\r\n") {
+        let n = l.read(&mut bloco)?;
+        if n == 0 || pedido.len() > 16_384 || inicio.elapsed() > PACIENCIA {
+            return Ok(());
+        }
+        pedido.extend(&bloco[..n]);
+    }
+    let certo = pedido.starts_with(format!("GET /{chave} HTTP/1.").as_bytes());
+    let (estado, pagina) = if !certo {
+        ("404 Not Found", pagina("Nada aqui", "Lê outra vez o código que está na janela do FM HUB Sync.", ""))
+    } else {
+        // não se prende o cadeado enquanto se envia
+        let d = dados.lock().map(|d| d.clone()).unwrap_or_default();
+        ("200 OK", match d {
+            Some(d) => volta(&format!("{APP}#receber={aqui}/{chave}.{d}")),
+            None => pagina("A ler o save", "Os dados ainda não estão prontos. Esta página tenta outra vez sozinha.", "<meta http-equiv=\"refresh\" content=\"3\">"),
+        })
+    };
+    let cabecalho = format!(
+        "HTTP/1.1 {estado}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'\r\nConnection: close\r\n\r\n",
+        pagina.len()
+    );
+    l.write_all(cabecalho.as_bytes())?;
+    l.write_all(pagina.as_bytes())?;
+    l.flush()
+}
+
+fn pagina(titulo: &str, texto: &str, extra: &str) -> String {
+    format!(
+        "<!doctype html><html lang=\"pt-PT\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">{extra}<title>FM HUB Sync</title>\
+         <style>body{{background:#141d2b;color:#e8eef6;font:17px/1.5 system-ui;margin:0;padding:22vh 24px;text-align:center}}h1{{font-size:22px}}a{{color:#35c2a8}}</style><h1>{titulo}</h1><p>{texto}</p>"
+    )
+}
+
+/// `destino` só tem letras, algarismos e sinais de endereço: não há nada a escapar.
+fn volta(destino: &str) -> String {
+    pagina("A voltar ao FM HUB", &format!("Se não abrir sozinho, <a href=\"{destino}\">toca aqui</a>."), "") + "<script>location.replace(document.querySelector('a').href)</script>"
+}
+
+/// Comprimido e escrito só com caracteres que podem ir num endereço.
+pub fn empacotar(json: &[u8]) -> String {
+    const B: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let z = miniz_oxide::deflate::compress_to_vec(json, 9);
+    let mut t = String::with_capacity(z.len() * 4 / 3 + 4);
+    for c in z.chunks(3) {
+        let n = c.iter().fold(0u32, |n, b| n << 8 | *b as u32) << (8 * (3 - c.len()));
+        (0..=c.len()).for_each(|i| t.push(B[(n >> (18 - 6 * i) & 63) as usize] as char));
+    }
+    t
+}
+
+/// O código para o telemóvel ler. Numa janela preta, o que se pinta são os quadrados claros.
+pub fn qr(texto: &str) -> Option<String> {
+    let q = QrCode::encode_text(texto, QrCodeEcc::Low).ok()?;
+    let (de, ate) = (-3, q.size() + 3);
+    let claro = |x, y| y < ate && !q.get_module(x, y);
+    let linha = |y| (de..ate).map(|x| match (claro(x, y), claro(x, y + 1)) { (true, true) => '█', (true, false) => '▀', (false, true) => '▄', _ => ' ' }).collect::<String>();
+    Some((de..ate).step_by(2).map(linha).collect::<Vec<_>>().join("\n"))
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    fn pedir(porta: u16, caminho: &str) -> String {
+        let mut l = TcpStream::connect(("127.0.0.1", porta)).unwrap();
+        write!(l, "GET {caminho} HTTP/1.1\r\nHost: x\r\n\r\n").unwrap();
+        let mut t = String::new();
+        l.read_to_string(&mut t).unwrap();
+        t
+    }
+
+    #[test]
+    fn so_responde_a_quem_tem_a_chave() {
+        let porta = TcpListener::bind("127.0.0.1:0").unwrap();
+        let n = porta.local_addr().unwrap().port();
+        let dados = Dados::default();
+        let k = "abcdefghijkmnpqr";
+        servir(porta, k.into(), dados.clone());
+        // uma ligação parada não atrasa as outras
+        let _parada = TcpStream::connect(("127.0.0.1", n)).unwrap();
+        assert!(pedir(n, &format!("/{k}")).contains("ainda não estão prontos"));
+        *dados.lock().unwrap() = Some("SEGREDO".into());
+        for mau in ["/", "/favicon.ico", "/abcdefghijkmnpqs", "/abcdefghijkmnpqrs", "/abcdefghijkmnpqr?x"] {
+            let r = pedir(n, mau);
+            assert!(r.starts_with("HTTP/1.1 404") && !r.contains("SEGREDO") && !r.contains(k), "{mau}");
+        }
+        let r = pedir(n, &format!("/{k}"));
+        assert!(r.contains(&format!("{APP}#receber=127.0.0.1:{n}/{k}.SEGREDO")) && r.contains("no-store"));
+    }
+
+    #[test]
+    fn a_chave_guarda_se_e_uma_estragada_refaz_se() {
+        let f = std::env::temp_dir().join(format!("fmhub-chave-{}.txt", std::process::id()));
+        let _ = std::fs::remove_file(&f);
+        let a = chave(&f).unwrap();
+        assert!(chave_valida(&a));
+        assert_eq!(chave(&f).unwrap(), a);
+        std::fs::write(&f, "../../x").unwrap();
+        let b = chave(&f).unwrap();
+        assert!(chave_valida(&b) && a != b);
+        std::fs::remove_file(&f).unwrap();
+    }
+
+    #[test]
+    fn cabe_na_janela_e_so_leva_caracteres_de_endereco() {
+        let l = qr("http://192.168.100.100:47124/abcdefghijkmnpqr").unwrap();
+        assert!(l.lines().all(|x| x.chars().count() <= 40) && l.lines().count() <= 20);
+        let t = empacotar("{\"a\":\"ção\"}".repeat(50).as_bytes());
+        assert!(t.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') && t.len() < 100);
+        assert!(!da_rede_de_casa("8.8.8.8".parse().unwrap()) && da_rede_de_casa("192.168.1.9".parse().unwrap()));
+    }
+}

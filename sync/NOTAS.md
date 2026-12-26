@@ -1,0 +1,229 @@
+# FM HUB Sync: registo técnico
+
+Ler antes de continuar o trabalho. Repositório público: aqui não entram nomes, clubes, IDs nem dados de saves reais.
+
+## Estado (25/12/2026)
+
+O extractor corre sobre um save real de FM24 (24.3.0, gravado com 24.4.2, 307 MB) em cerca de 3 segundos. Comparado com a exportação HTML e com prints do jogo, tudo da mesma data:
+
+| | iguais |
+|---|---|
+| Jogadores da app encontrados e confirmados pelo nascimento | 71 de 71 |
+| Atributos, contra prints de 10 jogadores, um deles guarda-redes | 362 de 362 |
+| Altura, peso, posição escrita e clube | 71 de 71 cada |
+| Fim do contrato e salário, como o jogo o escreve | 71 de 71 cada |
+| Início do contrato, contra prints | 3 de 3 |
+| Clube do empréstimo | igual ao da app em todos os emprestados |
+| Transferências da época, contra a lista do jogo: data, sentido, nome, clube e valor | 74 de 74 |
+| Estatísticas da época, contra a exportação: 13 colunas de 71 jogadores | 923 de 923 |
+| Historial de 3 jogadores, contra prints, época a época | igual; num, o valor da compra é mais baixo |
+| Prémios e cláusulas, contra prints de 3 contratos: todos os valores | 25 de 25 |
+| Tempo de jogo acordado, contra prints; e quantos há de cada, contra o quadro de salários do jogo | 19 de 19; 6 de 6 tipos |
+| Finanças: saldo, lucros, receita, despesa, orçamentos, salários e 6 parcelas do mês | 15 de 15; 3 com 1 € de diferença |
+
+A versão 0.1.0 correu até ao fim num Windows verdadeiro, com o mesmo save. A 0.2.0 só foi ensaiada em Linux e Wine.
+
+Sem nenhuma cópia da app, só com o save, o plantel que sai é o mesmo: 71 jogadores, os da exportação, sem nenhum a mais nem a menos, com nome (ou alcunha), nascimento, idade, nacionalidade e pés iguais em todos.
+
+**Segundo save, de uma carreira nova** (primeiro dia, 45 MB, mesma versão): 94 jogadores lidos sem mais nada, um segundo, e aparecem numa app vazia. 2 ficam sem salário por causa do arredondamento (eram 31 antes da 0.6.0).
+- Teste às cegas: valores escritos antes de ver os prints. Três perfis, 108 de 108 atributos visíveis, e nascimento, altura, pés, fim do contrato e salário iguais nos três.
+- Lista do plantel, 30 jogadores: posição, clube, nacionalidade, altura e idade 30 de 30; peso 29 de 30, com um em branco e nenhum errado.
+- O peso em branco está a zero no próprio save (58 dos 94, quase todos das camadas jovens). O jogo mostra um valor que não está no registo, portanto calculado por ele. Fica vazio: não se inventa.
+
+**Terceiro save, a mesma carreira do primeiro 17 dias de jogo depois** (Sync 0.15.1, app 0.161): `carreira.id` igual. Os 71 jogadores são os mesmos, os 59 meses de finanças comuns aos dois saves são iguais e o saldo do último encadeia. Na app, importado por cima do anterior, não pergunta pela carreira, os registos e prints do dia anterior ficam iguais, nada desaparece (quem saiu das listas dos olheiros continua lá) e repetir não muda nada.
+
+São três saves da mesma versão, de duas carreiras. Não prova que funcione em todos nem noutras versões.
+
+## Leitores estudados
+
+| | fm-open-scout | FM-SaveLens-24 |
+|---|---|---|
+| Licença | MIT | nenhuma: não se pode copiar código |
+| Linguagem | Rust | Rust, com uma versão antiga em TypeScript |
+| Versões | FM24, FM26, FM27 | só FM24 |
+| Ensaiado pelo autor em | poucos saves de cada versão | 61 saves de FM24 |
+| Contratos e transferências | sim | não |
+| Saves sem compressão | não | sim |
+| ID mostrado pelo jogo | **não** (dá o do bloco) | sim |
+
+Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença e o commit de origem. Do outro aproveitaram-se factos sobre o formato, com código escrito de novo. O formato está descrito no `FORMAT.md` do fm-open-scout e em `docs/FORMAT.md` do FM-SaveLens-24.
+
+**fmsave** (MIT, Python, lido na versão 0.25.0 do PyPI): só FM26 e FM27, recusa FM24. Tem o que os outros não têm: historial, estatísticas, competições, tácticas, lesões, treino, finanças. Serve de referência e, no FM26 e FM27, de segundo leitor para comparar. O que se traduzir para Rust leva o aviso de autoria em `LICENCAS.txt`.
+- Mesma versão de ficheiro no FM24 e no fmsave: estatísticas da época (15), `tactics_man` (26), `feeder_man` (5), `job_centre` (1), `match_stats_cfg` (6). São os candidatos mais fáceis.
+- Versões diferentes (FM24 / fmsave): `game_db` 3569 / 4000, `game_info` 42 / 46, `humans` 19 / 21, `training_man` 29 / 31, `injury_manager` 7 / 8, `save_game_summary` 22 / 29. É preciso confirmar cada campo.
+
+## Descobertas
+
+**Identidade.** As pessoas vêm seguidas e numeradas, e cada registo *fecha* com `u32 n, u32 IDU, u32 IDU`. O registo seguinte começa logo depois, muitas vezes pelos atributos.
+- Por isso, a identificação encostada aos atributos é a da **pessoa anterior**. É essa que o fm-open-scout devolve como uid, e o FORMAT.md dele também: os IDs que lá dá não são os que o FMScout mostra para os mesmos jogadores.
+- Era essa a origem da regra "IDU − 1" da prova de conceito: nos jogadores criados pelo jogo os IDs costumam ser seguidos. Quando a pessoa anterior tem outro número qualquer, a regra falha.
+- Regra adoptada: a identificação tem de trazer o número seguinte ao da pessoa anterior e de vir depois do nome. Se faltar, houver duas possíveis ou sair repetida, o jogador fica sem ID e não se importa. No save real ficam assim 381 em 173 589.
+- Caminho errado, para não repetir: supor que o registo da pessoa é um segundo bloco do mesmo jogador, e saltá-lo. Trocava jogadores.
+- Bases de dados editadas podem ter os dois números diferentes. Ficam de fora até haver um exemplo real.
+- Segunda prova, já na conversão: o nascimento no save tem de ser igual ao da app.
+
+**Posições.** O jogo escreve as que têm 15 ou mais. Nos prints, a cor 4 corresponde a 15 a 17 e a cor 5 a 18 a 20.
+
+**Contratos.** Leitor próprio em `src/contratos.rs`, com a estrutura descrita no topo. O de origem falhava em 41 de 71 por três exigências que não são gerais: 8 bytes FF antes do fim (nem 4 são certos, ver abaixo), tipo até 2 (há até 0x74) e fecho FF FF FF.
+- Um jogador tem vários contratos seguidos: o do clube, o do empréstimo, antigos e propostas (início em 1900). Os últimos 4 bytes dizem qual é: `FFFFFFFF`, `FF03xxxx` e `01 0/1 0/1 1/3` são do clube a que pertence, os últimos com o jogador emprestado; `FFFFFF00` a `07` e `03xxxx00` são o empréstimo.
+- Só conta se houver um único contrato em vigor com o clube. Dois, nenhum ou outro fecho: fica vazio.
+- **Os 4 bytes em `k-8`** são o salário de antes de o clube subir ou descer de divisão, ou FF. O salário em vigor continua a ser o do fecho: em metade dos 3 000 casos do save sai desse valor pela percentagem exacta das cláusulas 4, 5, 11 ou 14 do próprio contrato. Confirmado num print. Por isso os FF não servem de marca: os do clube reconhecem-se por `03 04 00 00 00` em `k-25` (em todos os que têm FF e fecho do clube, menos um) e os da equipa B por virem logo a seguir ao fecho do contrato principal (`01 xx 00 FF 03`).
+- **Quem é de outro clube** (`contratos::de_fora`). Emprestado: vale o contrato com o clube a que pertence, como no ecrã do contrato (6 de 6 iguais ao plantel). Equipa B que é outro clube: há dois contratos com o mesmo início, e o jogo mostra o do clube principal (visto num print em que fim e salário eram diferentes). O motivo do que fica vazio vai em `falta_no_contrato`, só na extracção completa (`--saida`).
+- Contas num save, em 307 jogadores de fora: sem fim de contrato passaram de 65 para 3: 2 sem clube e 1 com contrato sem fim nem salário (o fim está a 1900).
+- **Início.** O de `k+4` é o do primeiro contrato e serve para juntar os do clube e da equipa B. O que o ecrã mostra é o da última renovação, 1 byte depois dos acontecimentos (`Contrato::renovado`); sem renovação são iguais.
+- O registo acaba na identificação da pessoa. Procurar para lá dela apanhava contratos de outras pessoas.
+- Falta um exemplo de jogador que esteja no clube por empréstimo.
+- O que tem 29 bytes e começa por 07 são acontecimentos do contrato, não cláusulas. Ainda não se usam.
+- **Prémios e cláusulas** vêm logo antes, e lêem-se de trás para a frente: estrutura em `contratos::condicoes`. É a do fmsave para o FM26, com um byte a menos no fecho. Nos dois saves há exactamente uma tabela por contrato (165 em 165), e muitos valores dão números redondos em euros.
+- **Prémio de lealdade por pagar.** A prestação semanal está em `k-12` (u32, libras). O jogo mostra a prestação vezes as semanas inteiras que faltam até ao fim do contrato: certo em 11 de 11 prints, 2 deles de jogadores de fora. O total em `condicoes` não serve: dividi-lo por dias falhava em 2, um deles de um clube que mudou de divisão, em que a prestação já não é o total a dividir pelas semanas.
+- Tipos vistos nos prints: 3, 8, 13, 32, 33, 34, 35, 38, 39, 40. Só pelo fmsave: 0, 10, 19, 22, 41. O 63 aparece uma vez e não se sabe o que é: fica de fora e o resumo conta-o.
+- O prémio por vencer uma competição traz o número interno dela (639 é a Liga dos Campeões num dos saves). O nome não está em `game_db.dat`: escreve-se "Vencer uma competição".
+- O primeiro byte a seguir às datas do contrato é o tempo de jogo acordado. Os códigos 10, 11 e 13 são dos mais novos e ainda não os vi escritos em português.
+
+**Camisola.** Na ligação do jogador à equipa, descrita em `contratos::camisola`: 17 bytes antes do par número da pessoa e equipa. Igual ao jogo em 7 de 7 (3 num save, 4 no outro), uma só ligação ao clube por jogador e nenhum número repetido em nenhum dos planteis. Num save os números do clube vêm positivos, no outro negativos (`-2 - número`); porquê, não sei. Quem está emprestado tem outra ligação, com o número do outro clube. Sai na extracção, mas não vai para a app, que ainda não tem esse campo.
+
+**Equipa dentro do clube** (`src/equipas.rs`). O jogador guarda o número da equipa, mas o lugar dela na lista do clube (`team_slot`) não diz qual é: muda de clube para clube. Diz o registo da equipa em `game_db.dat`, 20 bytes antes do número dela: tipo, idade máxima e índice do clube mais um. Há um só registo para cada uma das 58 848 equipas lidas num save.
+- Tipos: 0 principal, 9 sub-23, 11 sub-19. As idades máximas confirmam (23 e 19; 100 ou 255 quando não há limite). Há ainda 10 sub-21, 12 sub-18, 18 sub-20 e outros, que a app não distingue: saem vazios e a app continua a adivinhar pela idade, com "?".
+- **A lista que o jogo mostra** junta quem está na equipa e quem lhe foi entregue sem sair da principal (etiquetas S-23 e S-19). Esse número de equipa está no contrato com o clube, nos 4 bytes antes da data do fim (`contratos::outra_equipa`), e manda sobre a equipa em que o jogador está. Fica também nos emprestados.
+- Conferido no ecrã do jogo, jogador a jogador: 14 de 14 na sub-23 (4 estão lá, 10 entregues) e 7 de 7 na sub-19 (1 entregue e 6 emprestados), sem ninguém a mais. A lista da sub-23 estava filtrada e não mostrava emprestados.
+- Vai para a app em `Equipa do Clube` ("Equipa A", "U-23", "U-19"); `Equipa`, na exportação do jogo, é a da selecção. Na app mandam primeiro o clube (um emprestado continua em Loans) e a escolha manual.
+- Um campo vazio não apaga o da data anterior: quem passar para uma equipa de outro tipo fica na app com a última que se soube.
+
+**Atributos.** 54 bytes de 1 a 100; o jogo mostra o valor a dividir por 5, arredondado, entre 1 e 20. A ordem está em `src/extraccao.rs`.
+
+**Compressão.** O byte 0x19 é 3 (zstd) ou 0 (sem compressão). A maioria dos saves do autor do FM-SaveLens-24 não tem compressão, por isso o leitor passou a aceitar os dois.
+
+**O treinador e o clube dele.** `humans.dat`: cabeçalho de 8 bytes, um u16 (1 num save, 2 no outro; deve ser o número de treinadores), e o número de pessoa do treinador. No registo dessa pessoa, `u32 número, u32 equipa`, pouco antes da identificação que o fecha. Se não houver uma só resposta, pede-se o clube. Por ensaiar: treinador sem clube e saves com dois treinadores activos.
+
+**Plantel.** Quem tem contrato em vigor com o clube, mesmo emprestado, mais quem joga nele. A equipa B pode ser outro clube para o jogo: quem é dela tem dois contratos com o mesmo início, um com cada, e o ecrã do plantel não o mostra. Quem subiu tem com o clube um contrato mais recente. Regra tirada de 7 e 5 exemplos num só save.
+
+**Alcunha.** No fim do registo: `u32 tamanho, texto, u32 número do treinador, 12 bytes`, antes da identificação. É o que o jogo mostra em vez do nome.
+
+**Nacionalidade.** O save tem o número do país, não o código. A tabela em `src/pessoa.rs` só tem os confirmados: por exportação, pelo nome no save ou por jogadores conhecidos com o nascimento certo. Não completar por ordem alfabética: a Bélgica não está onde devia.
+
+**Pés.** Muito Forte 18 a 20, Forte 15 a 17, Bastante Forte 12 a 14, Razoável 9 a 11, Fraco 8, Muito Fraco 1. De 2 a 7 não há exemplos, e aí os três campos ficam vazios.
+
+**Carreira.** `game_info.dat`, 50 bytes depois da versão: data e hora do computador, que no save novo é o dia em que foi criado. Com o IDU do treinador dá a identificação que vai em `carreira.id`. Falta confirmar que se mantém entre dois saves da mesma carreira. A app ainda não a usa.
+
+**Estatísticas e historial.** Código em `src/estatisticas.rs` (formato) e `src/percurso.rs` (como o jogo os escreve). A pista veio do fmsave (MIT). O que faltava está na subpasta `rgman` do save: `player_stats.dat` (época) e `player_stats_hist_ls.dat` (índice do historial). Escaparam às primeiras pesquisas por só se terem visto os ficheiros da raiz.
+- **Historial.** Linhas em `player_stats_hist_dt.cmt`: 8 bytes e registos de 152: `0` u8, `1` u32 equipa, `5` u16 divisão, `7` i32 valor da transferência em libras (-1 nenhum), `11` u16 ano em que a época começa, `13` u16 soma das classificações × 10, `15` u16 minutos, `17` u8 golos sofridos, `18` penáltis batidos, `19` marcados, `20` vermelhos e `21` amarelos (por confirmar), `22` u8 jogos sem sofrer, `24` u8 a titular, `25` u8 a suplente, `26` u8 jogos com classificação, `27` golos, `28` assistências, `29` homem do jogo, `31` tipo (0 particulares, 1 liga, 2 taça, 3 continental, 4 selecção), `32` o resto da linha de 139 bytes abaixo, a partir do byte 19.
+- **Índice do historial.** `rgman/player_stats_hist_ls.dat`: `03 01 "tad." 04 00`, e termina em `u32 152, 06 00`. Tem `u32 n` + n u32 (linhas soltas), `u32 n` + n listas (`u32 n` + n u32) e `u32 n` + n u32 (listas livres). Dentro de cada lista, a posição é **o valor mais o valor anterior em bruto** (não é soma acumulada), em bytes, sem contar o cabeçalho. Por isso falharam todas as pesquisas por posição.
+- **Do jogador à lista.** u32 que está 21 bytes antes do bloco dos nomes, ou seja, 36 antes do tamanho do nome completo (que pode ser zero nos gerados pelo jogo). `FFFFFFFF` quer dizer sem historial. Procurar só por `01006c07` duas vezes dá mais do que uma resposta.
+- Provas: no save antigo cada linha é referida exactamente uma vez; as listas livres são as vazias; os 71 jogadores têm listas diferentes; três historiais iguais aos prints, época a época. Os zeros de uma época podem ter mais do que uma linha.
+- **Época actual.** `rgman/player_stats.dat`: `03 01 "tad." 0f 00`, igual ao do fmsave para o FM26: um registo por jogador (`01`, u32 número da pessoa, 16 bytes), 8 linhas (particulares, liga, taça, continental, selecção, total, ano civil, selecção no ano civil), 20 bytes, outras equipas da época com 6 linhas cada, lista de 8 bytes, forma de 3 bytes. Cada linha é `00` (não há) ou `01` + 138 bytes: `2` u16 soma das classificações × 10, `4` u16 minutos, `6` titular, `7` suplente, `8` com classificação, `9` golos, `10` assistências, `11` sofridos, `12` penáltis batidos, `13` marcados, `14` homem do jogo, `15` vermelhos, `16` amarelos, `17` sem sofrer, `27/29` passes tentados e certos, `31/33` desarmes tentados e ganhos, `39` fintas, `45/47` remates e à baliza, `91/93` xG e xA × 100. Os outros campos estão no fmsave e faltam confirmar no FM24.
+- O ficheiro lê-se do princípio ao fim nos dois saves. No antigo tem um registo por cada jogador do save.
+- Contra a exportação do jogo, liga + taça + continental, somando as outras equipas: 13 colunas de 71 jogadores, 923 de 923. A coluna "Pens" são os batidos. As percentagens arredondam 0,5 para cima.
+- Por competição, contra prints: tudo igual nos clubes. Na selecção a linha junta todas as provas, por isso pode ter mais jogos do que uma prova sozinha.
+- **Como o jogo escreve o historial:** só jogos de liga, do mais recente para o mais antigo; as linhas da mesma equipa no mesmo ano somam-se no lugar da primeira. O valor de uma saída está na linha da equipa de onde se saiu e aparece na equipa seguinte. Quem saiu sem jogar não aparece nessa equipa. O byte `30` a 1 quer dizer empréstimo.
+- **Jogos oficiais das épocas passadas:** as linhas de taça e continentais estão no mesmo ficheiro e lêem-se da mesma maneira, mas o jogo não as mostra no historial. Prova: somando os titulares do clube e dividindo por 11, a liga dá exactamente os jogos do campeonato em 5 das 6 épocas mais recentes e as provas continentais dão um número inteiro nas 6. Nas taças há pequenas falhas (10,9 em vez de 11), por jogadores que já não estão no save.
+- Na época actual, quem mudou de clube a meio tem a primeira parte no historial e a segunda no registo da época: somam-se os dois.
+- **Antigos jogadores (0.9.0).** Lê-se o historial de todos os jogadores do save e ficam os que têm linhas por uma equipa do clube e já lá não estão. No save antigo são 118; o que muda no resto do ficheiro: nada. Nas primeiras épocas a soma dos jogos fica muito abaixo do que um clube joga: faltam os que o jogo já apagou.
+- **Classificações e troféus (0.10.0).** Formatos no topo de `src/palmares.rs`. O que custou a descobrir:
+  - O save não tem os nomes das provas. Reconhecem-se pelos vencedores reais de 2019 a 2022, que estão em `comp_history_dt.cmt`, e pelo segundo de 2022: sem este, a liga confunde-se com a supertaça, e a Liga dos Campeões com a Supertaça Europeia e o Mundial de clubes. Por agora são 10: as portuguesas e as europeias. Uma prova que não se reconhece não sai.
+  - A última época ainda não está em `comp_history`, mas já está nas listas de cada equipa.
+  - Nas taças, a fase é um número à parte. A final é aquela em que o vencido é sempre o segundo do pódio.
+  - Na Liga 3 o primeiro lugar pode ser de um grupo: só conta quando o pódio o confirma.
+  - A ligação da equipa às listas (`tc_record_man.dat`) falhou em 9 de 50 equipas estrangeiras experimentadas à mão, sem se perceber porquê. Por isso só se aceitam listas que digam o mesmo que todos os pódios da equipa. Um clube sem nenhum pódio desde o início da carreira fica sem palmarés.
+  - Conferido no save antigo em 11 clubes portugueses: os lugares de cada época não se repetem entre eles e os troféus batem com os pódios. Em dois clubes estrangeiros não saiu nada. No save novo ainda não há épocas acabadas.
+  - Por fazer: finais perdidas, que já se lêem mas não têm sítio na app, e provas de outros países.
+- O valor é o da compra sem os objectivos: num jogador o historial do jogo mostra mais do que o save tem na linha.
+- A classificação arredonda 0,5 para o par (6,625 dá 6,62).
+- "2033/34" só se escreve nos países cujo campeonato vai de um ano ao outro (lista em `src/pessoa.rs`). Nos outros vai só o ano.
+- **Historial anterior ao início da carreira** (`src/anteriores.rs`). `pl_hist_dt.cmt`, linhas de 40 bytes: `0` u16 época, `2` u16 ano em que acabou, `4` tipo (0 principal, 1 empréstimo, 2 formação), `5` jogos, `6` golos (255 = não se sabe), `7` i32 libras, `11` u32 ID do clube, `27` ordem dentro da época, `28` e `32` datas de entrada e saída. O índice `pl_hist_ls.dat` lê-se como o outro. Num save do primeiro dia está vazio.
+  - **Do jogador à lista:** não está no registo dele, por isso falharam as pesquisas à volta do nome. É uma tabela à parte em `game_db.dat`: `u32 n` + n × (`u32 IDU · u32 lista`), por ordem de IDU. A seguir há outra igual para `non_pl_hist_*`. Reconhece-se por ser a primeira que fala de todas as listas com linhas que não estão livres (10 761 de 10 761 no save antigo). Quem foi criado pelo jogo não está lá: não tem nada para trás.
+  - Uma lista livre pode ainda ter linhas, mas já são de outra pessoa (idades impossíveis em 520 de 1202). Uma com dois donos também não serve. Nas outras, a idade na primeira linha é plausível em 6202 de 6291, e nas restantes que vi eram anos de formação.
+  - **O ID do clube é o verdadeiro**, o que o jogo mostra. O `uid` que o leitor de origem dá a cada clube é o que fecha o registo anterior, como acontecia nos jogadores: o verdadeiro é o da entrada seguinte. Em `extraccao.rs` o `uid` antigo só serve para comparar clubes entre si, por isso não mudou.
+  - **Provas:** um print do historial completo de um jogador do plantel, igual em todas as linhas, valores incluídos (7 épocas de antes da carreira). E cinco jogadores conhecidos, encontrados primeiro só pelos jogos e golos reais de cada época, estão na tabela com essa mesma lista; clubes e empréstimos de outros quatro batem certo com a carreira real.
+  - **O que sai:** por época e clube, jogos e golos, e a coluna Info. A formação e as épocas sem jogos aparecem, como no jogo, mesmo que tenha saído nessa época. O valor está na linha de onde saiu e mostra-se na seguinte, como no historial do save; -2 é "Descon.". O jogo também não mostra as assistências nem a classificação. A linha da época em que a carreira começa não aparece no print (estava a zeros) e não sai.
+  - **Falta provar, e por isso não sai:** números por saber (255), o preço de um empréstimo e as saídas a zero. Clubes que já não estão no save ficam sem nome e a linha não sai. O total continua vazio nestes jogadores.
+- **Restos de empréstimos** (mesmo print). Um empréstimo que acaba no fim da época deixa no save uma linha a zeros na época seguinte, no clube onde esteve emprestado, antes do regresso. O jogo não a mostra e agora também não sai (`resto_de_emprestimo`). Eram 37 linhas em 29 jogadores do plantel, provadas num só.
+- Falta: nome das divisões a partir do número, e saber porque em 734 de 110 046 jogadores a linha do total não é igual à soma das três.
+
+**Transferências.** `transfer_man.dat`, linhas de 77 bytes, descritas em `src/transferencias.rs`. Traz as de todos os clubes, só da época actual e da anterior. Tipos 1 compra, 3 empréstimo, 4 livre; 7 e 8 existem e não se sabe o que são (nunca saem). O segundo valor é o que se mostra entre parênteses, com os objectivos. Nos empréstimos só conta o primeiro. No save do primeiro dia não há nenhuma linha: as do início vêm da base de dados do jogo.
+- A pessoa é o número da pessoa, o mesmo que fecha o registo em `game_db.dat`.
+- O arredondamento segue a regra dos salários, com os mesmos passos à escala dos milhares e dos milhões. Fora dos intervalos vistos sai o valor exacto.
+
+**Finanças.** No registo do clube, a seguir ao nome curto; estrutura em `src/financas.rs`. O lucro é receita menos despesa de cada bloco, e fecha ao cêntimo com o saldo e com o histórico mensal. Dos 47 valores de cada bloco, o 30 não conta e o 43 nunca apareceu preenchido (com ele os totais ficam vazios).
+- O histórico tem um registo por mês, até 60: saldo, orçamento de transferências original e actual, orçamento e gasto de salários, receita e despesa sem transferências, lucro, total de receita e de despesa. O último é o mês antes do actual, e vai com a data do fim do mês (o gráfico do jogo põe-lhe o dia 1 do seguinte). Em 2 de 60 meses o saldo mudou por fora do lucro. No save do primeiro dia não há nenhum. Num save de dia 1, o mês anterior só conta como fechado se as contas do mês actual estiverem todas a zeros (visto num save); com algum valor, os meses não saem.
+- O orçamento de observação não está no save com o valor que o jogo mostra, por isso não vai.
+- No save novo só se confirmou que as contas fecham; falta comparar com o jogo.
+
+**Dinheiro.** O save guarda libras por semana. A taxa está no próprio save, na tabela de moedas: depois de "European Euro", "Euro", um u32 e "€" vem um f32 com os euros por libra. Não usar um valor fixo.
+- O jogo arredonda primeiro ao euro (4 249,7 aparece como 4 300) e depois conforme o tamanho, com a mesma tabela para salários, cláusulas e transferências (`PASSOS`, em `src/contratos.rs`): de 5 em 5 até 100, 10 até 250, 25 até 1 000, 100 até 5 000, 250 até 20 000, 500 até 50 000, 1 000 até 100 000, 5 000 até 250 000 e 25 000 daí para cima.
+- Quatro prints da página Contrato, com a previsão escrita antes: 240 979 dá 240 000, 203 952 dá 205 000, 4 926 dá 4 900 e 5 096 dá 5 000, como previsto. Falhou 233, que dá 230 e não 235 (146 dá 150 e 155 dá 160): a tabela não se repete tal e qual de mil em mil vezes, por isso não se deduz um intervalo a partir de outro.
+- Mais dois prints, também com a previsão escrita antes: 192 dá 190, 241 dá 240, 289 dá 300, 1 092 dá 1 100, 1 165 dá 1 200 e 1 459 dá 1 500. Todos os passos até 450 000 estão vistos. O limite exacto entre dois passos é o número redondo entre os valores vistos (por exemplo, 250 000 entre 240 979 e 250 000).
+- Nos milhões continuam intervalos sem prova. Aí o valor só sai arredondado se os dois arredondamentos possíveis derem o mesmo.
+- Só se importa quando os salários da app estão em "€ p/s". O jogo deixa escolher outra moeda ou o salário anual.
+
+**Ficheiro bloqueado.** O leitor de origem mapeia o save em memória, o que no Windows pode impedir o jogo de gravar por cima. Aqui lê-se tudo de uma vez, fecha-se o ficheiro e confirma-se que não mudou. Nunca usar `FmContainer::open`.
+
+### Descobertas da 0.11.0
+
+- **Lesões** (`src/clinica.rs`). `injury_manager.dat`, esquema 7: as listas 0 e 1 têm quem está lesionado, com a data de regresso aos treinos, a de recuperação e o número da pessoa. Quem se lesiona outra vez antes de recuperar está nas duas, e fica a que acaba mais tarde. O tipo está no registo do jogador (`01 · u8 n`, e depois n vezes `02 · u16 tipo · u8 jogo · 26 bytes se foi num jogo · data · u16 · u16 · 21 bytes`) e só se aceita se as datas baterem certo. Os nomes vêm do `.apm`, onde os tipos 0 a 4 não existem: essas lesões ficam sem nome.
+- **Tácticas** (`src/tacticas.rs`). 13 papéis provados, um bit cada, tarefas nos bits 21, 22, 23 e 34, mentalidades 4 (Equilibrada) e 5 (Positiva). Os outros papéis saem em branco. Os jogadores são os escolhidos nesse momento.
+- **Posições.** De 1 a 20 no registo; o jogo pinta 18 a 20, 15 a 17, 12 a 14, 9 a 11 e 2 a 8. Contra prints: os dois níveis de cima todos iguais (52), nos baixos 6 diferenças de um nível, em prints lidos a olho.
+- **Valor estimado.** `u32` em libras a 92 bytes do princípio do registo. Dentro do intervalo do jogo em 65 de 71; os outros 6 têm preço pedido fixo.
+- **Listas preferenciais** (0.12.0, `src/observacao.rs`). `scout_man.dat`: `04 · u32 pessoa do dono · 01 · u32 tipo`, tipo 0 para as listas, nome a 33 bytes, filtros de tamanho variável, contagem e linhas de 22 bytes (`02 · u32 pessoa · data em que entrou · u32 · data até quando fica, ou 1900 · u32 · u8`). Num save real, as 3 listas inteiras e 136 de 137 pessoas identificadas; entre elas, jogadores que o treinador contratou depois de os pôr na lista. **Olheiros** (0.13.0), tipo 3: um bloco por pessoa da equipa técnica, com o mesmo formato. O byte a +23 é 1 num olheiro com tarefa dada (0 nos relatórios gerais, que ficam de fora) e a +24 está a pessoa do olheiro. Logo depois das linhas, `u32 0 · u32 1` quer dizer que tem um foco em curso, com o nome (comprimento em u32) a 82 bytes do fim das linhas; `0 · 0`, só tarefas antigas. Os jogadores são os que esse olheiro observou desde sempre e não os do foco (há idades fora do foco), por isso a app diz «Olheiros: nome» e explica. Saem no mesmo tipo `observado`, como mais uma lista. `shortlist_man.dat` é outra coisa: tabelas de todos os clubes. 
+- **Conhecimento dos jogadores** (não sai). `fog_of_war.dat`: 13 bytes de cabeçalho e, por dono, `u32 pessoa · u32 n` + n × (`u8 nível · u32 pessoa`), até ao fim exacto do ficheiro. Níveis de 18 a 99, e ninguém do plantel lá está. Conferido com 3 prints (níveis 57, 98 e nenhum): o jogo mostrava tudo nos três, sem intervalos. Nessa carreira a ocultação está desligada, mas o ficheiro existe na mesma: não serve para saber se está ligada. Falta encontrar essa opção no save.
+- **Jogadores de fora** (0.14.0). Atributos certos em 108 de 108 e salário em 3 de 3, contra esses prints. A app só mostra os atributos a quem disser que o jogo os mostra todos. O **valor** guardado (92 bytes) não é o do ecrã: a razão entre o meio do intervalo e o número do save foi de 0,8, 1,4 e 3,1. O jogo calcula o preço na altura e não o guarda perto do registo; na app chama-se «valor de base».
+- **Preço pedido** (0.11.1). `u32` em libras a 149 bytes, `0xFFFFFFFF` se não há, sempre seguido de `07 06`. Igual ao ecrã nos 6 casos, ao euro, e vazio nos outros 64; um registo mais curto (tudo recuado 2 bytes) fica sem ele. Sai no lugar do valor, como no jogo. Numa carreira acabada de começar o campo parece estar a 137, por provar.
+- **Características** (`pessoa::caracteristicas`). Máscara de 64 bits, 8 bytes antes dos nomes. O perfil do jogo mostra-as pela ordem dos bits, e só as primeiras quando a lista tem barra de deslocar. 37 nomes provados em prints, e com eles ficam nomeadas todas as do plantel. Os bits 48 e 49 não aparecem no jogo (o 48 num perfil, o 49 em três, sempre com lugar na lista para eles), por isso não contam como por identificar. Sem nome, por só aparecerem em jogadores de fora: bits 0, 9, 16, 18, 21, 25, 26, 28, 30, 33, 37, 39, 40, 43, 44, 45, 50, 54, 58, 59, 60, 61 e 62. Se um deles entrar no plantel, sai como "por identificar".
+- **Prémios** (`src/premios.rs`). 15 prémios reconhecidos pelos vencedores reais. Nos das ligas o ano é aquele em que a época acaba.
+- **Lista de lesões passadas** (`injury_histories`): `u32` no registo do jogador, seguido de `03 00 00 00` (3998 de 4000). Por usar.
+
+## O que vai para a app
+
+| Campo | Estado |
+|---|---|
+| Atributos visíveis, altura, peso, posição, clube, fim do contrato, salário | vai |
+| Nome ou alcunha, nascimento, idade, nacionalidade, pés | vai; o nome não muda em quem já está na app |
+| Início do contrato, entrada no clube, clube e fim do empréstimo | lidos; a app não tem campo para eles |
+| Números de 1 a 20 das posições e dos pés | só em modo de investigação |
+| Transferências e finanças | vão, com `quando` 1: o que já estiver na app com o mesmo ID fica como está |
+| Prémios, cláusulas e tempo de jogo acordado | vão no print, em `contrato` e `dados`; a app mostra-os desde a 0.126 |
+| Meses das finanças | vão, um registo por mês |
+| Camisola, posições (cinco níveis), características, prémios individuais e lesão | vão no print; a app mostra-os desde a 0.145. `lesao: null` quer dizer que não está lesionado |
+| Tácticas | vão em `historia`, tipo `tactica`, id `s\|nome`, com a hora do save. A app esconde a que tiver o mesmo nome de uma feita à mão |
+| Finais perdidas | vão como `epoca`, 2.º lugar |
+| Estatísticas da época (13 colunas, e por tipo de prova) | vão |
+| Todos os jogos oficiais por época (liga, taças e continentais) | vão no print, em `oficiais`; os cartões da app usam-nos desde a 0.129 |
+| Historial desde o início da carreira | vai, no sítio dos prints e com `quando` 1: um print da mesma data fica como está |
+| Listas preferenciais | vão em `historia`, tipo `observado`, com a hora do save: na app contam só os do save mais recente. Só a app 0.154 os aceita |
+| Antigos jogadores do clube | vão em `historia`, tipo `antigo`, com a hora do save (vale o mais recente). Nunca nos `registos`, que são o plantel. Só a app 0.142 os aceita: uma anterior recusa o ficheiro |
+| Classificações e troféus do clube | vão em `historia`, tipos `epoca` (com `tabela`) e `trofeu`, com `quando` 1: o que se emendar ou apagar na app fica assim. A app mostra a tabela desde a 0.143 e esconde o que já lá estiver registado à mão |
+| Historial anterior à carreira | vai no fim de `carreira`, só com jogos, golos e Info. Conferido com um print |
+| Valor estimado | vai; o jogo mostra um intervalo, aqui sai um só número |
+| Estrelas de capacidade e potencial | não vão: saem de CA e PA, que são ocultos |
+| CA, PA, personalidade, atributos ocultos | nunca, por defeito |
+
+O ficheiro de importação usa o formato das cópias da app e leva o plantel inteiro do clube. Não precisa de nenhuma cópia. Quem já saiu do clube não vai, porque a app toma por plantel quem vem na data mais recente. Os que faltam não se apagam. A chave da app (ID e data de jogo) evita duplicados.
+
+## Plano
+
+1. **Extractor autónomo.** Feito.
+2. **Validar com um save real.** Feito, incluindo posições e clube.
+3. **Contratos, salários e empréstimos.** Feito. Um campo só passa a "vai" com 100% de coincidência com o jogo.
+4. **Transferências e finanças.** Feito. **Estatísticas da época e historial desde o início da carreira.** Feito.
+5. **Importação na app.** Mostra o que muda antes de gravar e separa as carreiras. Feito na 0.125 da app.
+6. **Detecção automática.** Feito na 0.8.0 (`src/vigia.rs`): olha para o nome, o tamanho e a hora de 3 em 3 segundos e só lê um save parado há 12. Um save estragado tenta-se três vezes e nunca toca no ficheiro já criado. A carreira fica em `carreira.json`: as outras são ignoradas, também ao abrir, a não ser que o save esteja na pasta do programa.
+7. **Passagem para o telemóvel.** Feito na 0.8.0 e na app 0.131, por Wi-Fi (`src/rede.rs`). Uma página https não pode pedir dados a um endereço http da rede de casa, mas pode ir até lá e voltar: o telemóvel abre `http://<PC>:47124/<chave>` e a resposta volta para a app com o JSON comprimido (deflate, base64url) a seguir ao `#`, que o navegador não envia ao site. A app trata-o como uma cópia, com as mesmas verificações e o mesmo resumo.
+   - Só responde a endereços privados e a quem tem a chave de 16 caracteres, que vai no código QR e fica em `chave-do-telemovel.txt`. A ligação de casa não é cifrada: quem controlar o router pode ver os dados.
+   - `FMHUB_IP` indica o endereço à mão, se uma VPN trocar as voltas.
+   - A documentação do Chrome diz que o aviso de http não aparece em endereços locais, e que a autorização de rede local se aplica a pedidos, recursos e iframes. Falta confirmar num Android real.
+8. **Mais saves e versões.** Pelo menos mais dois saves de FM24 antes de o dar como compatível, e só depois FM26 e FM27.
+
+### Não misturar carreiras
+
+- Com uma cópia na pasta, o programa recusa se os jogadores não coincidirem pelo nascimento.
+- Desde a 0.125, a app guarda cada carreira numa base de dados própria: `fmclubhub` (a de sempre, sem migração) e `fmclubhub-…`. A identificação do save fica em `definicoes.carreira.ids` e vai na cópia, no campo `carreira` do topo. A lista em `localStorage` (`fmhub.carreiras`) é só um índice: refaz-se a partir das bases.
+- Ficheiro com `carreira.id` conhecido: vai para a carreira que o tem, mesmo com outra aberta. Com um `id` novo: a app pergunta. Se o `id` e os jogadores (clube ou nascimentos) disserem ambos que é outra, juntar não é opção. Se só o `id` for diferente, propõe carreira nova mas deixa juntar.
+- Exportações HTML e cópias antigas não trazem `id`: vale o aviso pelo clube e pelos nascimentos, com a carreira nova como proposta.
+- Mudar de carreira recarrega a página, para nenhum ecrã ficar com escolhas da outra.
+
+O OCR, a importação HTML e a introdução manual mantêm-se.
+
+## Por resolver
+
+- Bases de dados editadas com dois IDs.
+- Arredondamento ainda sem print: parte dos milhões.
+- Assinatura do `.exe`: sem ela o Windows pode avisar ou bloquear. Precisa de um certificado. Nunca aconselhar a desligar protecções.
