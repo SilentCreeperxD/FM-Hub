@@ -62,6 +62,23 @@ teste('um tipo de dados que a app não conhece fica de fora, com aviso, e o rest
   assert.match(await p.textContent('#msgCopia'),/não conhece, ficam de fora: 1/);
   assert.deepEqual(await p.evaluate(async()=>[jogadores.size,(await todos('historia')).map(x=>x.id).filter(x=>x!=='definicoes')]),[1,['e1']]);
 });
+teste('registos e prints só se voltam a ler depois de se escrever neles, aqui ou noutro separador',async p=>{
+  await gravar(p,[['1','2035-02-12',{Pas:'10'}]]);
+  const r=await p.evaluate(async()=>{
+    const a=await guardados('registos');
+    await gravar([],[],[{id:'1',texto:'nota',quando:1}]);
+    const semMexer=a===await guardados('registos');
+    await gravar([{id:'1',data:'2035-03-12',campos:{}}]);
+    const b=await guardados('registos');
+    await new Promise(ok=>{const t=db.transaction('notas','readwrite');t.oncomplete=ok;t.objectStore('notas').delete('1')});
+    return[semMexer,a!==b,b===await guardados('registos')];
+  });
+  assert.deepEqual(r,[true,true,true]);
+  const q=await p.context().newPage();await q.goto(p.url());await q.waitForFunction(()=>typeof jogadores!=='undefined'&&jogadores.size===1);
+  await gravar(q,[['2','2035-02-12',{Pas:'11'}]]);await q.close();
+  await p.waitForFunction(async()=>(await guardados('registos')).length===3);
+  await p.evaluate(()=>mostrar());assert.equal(await p.evaluate(()=>jogadores.size),2);
+});
 teste('falha a meio não grava nada',async p=>{
   const r=await p.evaluate(async()=>{
     const out=[];

@@ -20,11 +20,32 @@ function abrir(base=carreiras.aberta){
     if(e.oldVersion<5)r.result.createObjectStore('prints',{keyPath:['id','data']});
   };
   r.onblocked=()=>aviso('Há outra janela do FM HUB aberta com uma versão antiga. Fecha todos os separadores e volta a abrir.');
-  return pedido(r);
+  return pedido(r).then(vigiar);
 }
 const aviso=t=>{$('estado').className='mau';$('estado').textContent=t};
 const todos=loja=>pedido(db.transaction(loja).objectStore(loja).getAll());
 const dataPt=d=>d.split('-').reverse().join('/');
+
+/* Ler os registos e os prints é o que mais demora a actualizar o ecrã: ficam em memória até alguém escrever
+   numa dessas lojas, neste separador ou noutro. Quem os recebe não os pode alterar. */
+const emMemoria=['registos','prints'],lidos=new Map(),canal=new BroadcastChannel('fmhub');
+canal.onmessage=()=>lidos.clear();
+// toda a escrita passa por aqui, venha de onde vier
+function vigiar(base){
+  const transaccao=base.transaction.bind(base);
+  base.transaction=(lojas,modo,...resto)=>{
+    const t=transaccao(lojas,modo,...resto);
+    if(modo==='readwrite'&&emMemoria.some(l=>[lojas].flat().includes(l))){lidos.clear();t.addEventListener('complete',()=>canal.postMessage(1))}
+    return t;
+  };
+  lidos.clear(); // outra base de dados: nada do que estava lido serve
+  return base;
+}
+function guardados(loja){
+  if(!emMemoria.includes(loja))return todos(loja);
+  if(!lidos.has(loja))lidos.set(loja,todos(loja).catch(e=>{lidos.delete(loja);throw e}));
+  return lidos.get(loja);
+}
 
 /* ---------- Limites dos ficheiros ---------- */
 // Muito acima do que o FM exporta: servem para recusar um ficheiro errado antes de bloquear o telemóvel
@@ -80,13 +101,16 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
     const k=r.id+'|'+r.data,a=unicos.get(k);
     unicos.set(k,{...r,campos:juntarCampos(a?.campos||{},r.campos)});
   }
-  const t=db.transaction(['registos','fotos','notas','historia','prints'],'readwrite'),loja=t.objectStore('registos'),fim=feito(t);
+  // abrem-se só as lojas com alguma coisa para gravar: mexer numa nota não obriga a reler os registos
+  const listas=[['registos',registos],['fotos',fotos],['notas',notas],['historia',historia],['prints',prints]],comDados=listas.filter(x=>x[1].length);
+  const t=db.transaction((comDados.length?comDados:listas).map(x=>x[0]),'readwrite'),fim=feito(t);
   try{
+    const loja=unicos.size?t.objectStore('registos'):null;
     for(const r of unicos.values())loja.get([r.id,r.data]).onsuccess=e=>{
       const a=e.target.result,quando=copia?Math.max(a?.quando||0,r.quando||0):Date.now();
       loja.put(copia==='recente'&&a?fundir(a,r):{id:r.id,data:r.data,campos:juntarCampos(a?.campos||{},r.campos),...quando?{quando}:{}});
     };
-    for(const[nome,itens]of[['fotos',fotos],['notas',notas],['historia',historia],['prints',prints]]){
+    for(const[nome,itens]of comDados.filter(x=>x[0]!=='registos')){
       const l=t.objectStore(nome);
       for(const x of itens)l.get(nome==='prints'?[x.id,x.data]:x.id).onsuccess=e=>{
         const a=e.target.result;
