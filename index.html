@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J09fg4YC8bQSJsVz/wR7wvqk17EBkUEOZTT3GVfaE9U='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dVOXS+YP6W1vLP1BVU9gSS50QhJQ69ygI858kq3j1BE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -403,8 +403,8 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .vistas-p.vistas-p{flex-wrap:nowrap;gap:4px}.vistas-p.vistas-p button{flex:1 0 auto;width:auto;min-width:0;padding-left:6px;padding-right:6px;font-size:12.5px}
 @media(max-width:379px){.vistas-p.vistas-p{gap:2px}.vistas-p.vistas-p button{padding-left:3px;padding-right:3px;font-size:12px}}
 /* Filas que deslizam: esbatem-se do lado onde há mais e mostram uma seta */
-.fila-caixa{position:relative}.fila-caixa::before,.fila-caixa::after{content:"";position:absolute;z-index:1;top:0;bottom:1px;width:52px;pointer-events:none;opacity:0}
-.fila-caixa::before{left:-12px;background:linear-gradient(270deg,transparent,var(--fade) 65%)}.fila-caixa::after{right:-12px;background:linear-gradient(90deg,transparent,var(--fade) 65%)}
+.fila-caixa{position:relative}.fila-caixa::before,.fila-caixa::after{content:"";position:absolute;z-index:1;top:0;bottom:1px;width:80px;pointer-events:none;opacity:0}
+.fila-caixa::before{left:-12px;background:linear-gradient(270deg,transparent,var(--fade) 55%)}.fila-caixa::after{right:-12px;background:linear-gradient(90deg,transparent,var(--fade) 55%)}
 .fila-caixa.ha-antes::before,.fila-caixa.ha-mais::after{opacity:1}
 .fila-caixa .seta-fila{position:absolute;z-index:2;top:50%;translate:0 -50%;width:30px;height:30px;min-height:0;margin:0;padding:0 0 3px;border-radius:50%;background:#101826e6;border:1px solid #35c2a866;color:var(--teal);font:22px/1 system-ui}
 .fila-caixa .seta-fila.e{left:-8px}.fila-caixa .seta-fila.d{right:-8px}.fila-caixa .seta-fila[hidden]{display:none}
@@ -663,7 +663,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.174</small>
+<small class="versao">FM HUB, versão 0.175</small>
 </div>
 
 <script>
@@ -1315,6 +1315,8 @@ const icones={
 const icone=n=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:icones[n]}));
 const noCabecalho=['Nascimento','Altura','Peso','Salário','Contrato até','Selecção','Selecção sub-21','Nacionalidade','Pé esquerdo','Pé direito','Descrição da imprensa','Personalidade','Relação com a imprensa'];
 
+// Valores escritos como no FM ("3M €") mostram-se como os outros: "3 M€"
+const comUnidade=v=>(v||'').replace(/(\d)\s*(mM|M|m)\s*€/g,(_,n,u)=>n+' '+{mM:'mil M€',M:'M€',m:'mil €'}[u]);
 // "37M € - 41M €" -> "37–41 M€"; "105m € p/s" -> "105 mil €". O texto do FM fica ao tocar.
 function valorCurto(v){
   const l=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)].map(([,n,u])=>[n.replace('.',','),{mM:'mil M€',M:'M€',m:'mil €'}[u]||'€']);
@@ -1699,7 +1701,7 @@ function passaporte(j){
     em(+ep.slice(0,4)).linhas.unshift(['Na exportação',[plural(n,'jogo','jogos'),!gr&&plural(g,'golo','golos'),!gr&&plural(a,'assistência','assistências'),nota&&'nota '+dec(nota)].filter(Boolean).join(', ')+' · até '+diaCurto(ate)]);
   }
   // acontecimentos com data
-  for(const x of mercado)if(donoDe(x)===j)marco(x.data,`${x.sentido==='entrada'?'Chegou de':'Saiu para'} ${x.clube}`,[diaCurto(x.data),x.valor].filter(Boolean).join(' · '));
+  for(const x of mercado)if(donoDe(x)===j)marco(x.data,`${x.sentido==='entrada'?'Chegou de':'Saiu para'} ${x.clube}`,[diaCurto(x.data),comUnidade(x.valor)].filter(Boolean).join(' · '));
   for(const x of q.estadias)if(x.minha){marco(x.de,'Entrou no clube',diaCurto(x.de)+' · registada por ti');if(x.ate)marco(x.ate,'Saiu do clube',diaCurto(x.ate)+' · registada por ti')}
   for(const g of q.golos)marco(g.data,g.n+' golos na carreira','Já no print de '+diaCurto(g.data));
   for(const a of q.bolas)marco(a+'-10-31','Bola de Ouro '+a,bolasDoSave(j).includes(a)?'Lida do save':'Registada por ti');
@@ -1751,7 +1753,7 @@ function carreira(j,pr){
     el('th',{scope:'row'},equipa,info&&el('small',{textContent:' '+info})),
     ...['jogos','golos','assist','mec'].map(k=>el('td',{textContent:x[k]??'-'})),el('td',{textContent:dec(x.nota)}));
   return el('section',{},el('h2',{textContent:'Carreira e transferências'}),
-    suas.length&&listaValores(suas.map(x=>[`${dataPt(x.data)} · ${x.sentido==='entrada'?'Chegou de':'Saiu para'} ${x.clube}`,x.valor,pago(x)]),['Data','Valor']),
+    suas.length&&listaValores(suas.map(x=>[`${dataPt(x.data)} · ${x.sentido==='entrada'?'Chegou de':'Saiu para'} ${x.clube}`,comUnidade(x.valor),pago(x)]),['Data','Valor']),
     t.length&&el('div',{className:'rolar'},ordenavel(tabela('carreira',
       el('tr',{},...['Ano','Equipa','J','G','A','MC','Nota'].map(x=>el('th',{textContent:x}))),
       [...t.map((x,i)=>fila(x.ano,x.equipa,x.info,x,i?'':'actual')),
@@ -1760,7 +1762,7 @@ function carreira(j,pr){
 }
 
 const euros=n=>n==null?'-':Math.round(n).toLocaleString('pt-PT',{useGrouping:'always'})+' €';
-const curto=n=>(n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+'M':Math.round(n/1e3)+'m')+' €';
+const curto=n=>(n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M€':Math.round(n/1e3)+' mil €');
 // "19M € (34M €)" conta 19M: o que está entre parênteses são cláusulas
 const pago=x=>valorNum(x.valor.split('(')[0])||0;
 const epocaDe=d=>{const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${String(a+1).slice(2)}`};
@@ -1789,7 +1791,7 @@ function movimentosDe(sentido,titulo,cor,itens){
       return comChaves(el('li',{},retrato(j||{campos:{Jogador:x.nome},id:x.nome},j&&fotos.get(j.id)),
         el('span',{className:'quem'},j?ligacao(j):el('span',{textContent:x.nome}),
           el('small',{textContent:`${sentido==='entrada'?'De':'Para'} ${x.clube} · ${dataCurta(dataPt(x.data))}`})),
-        el('b',{},etiqueta(x.valor))),simples(x.nome),x.data,pago(x));
+        el('b',{},etiqueta(comUnidade(x.valor)))),simples(x.nome),x.data,pago(x));
     })),[['Valor',2,true],['Data',1,true],['Nome',0]]));
 }
 // Montante curto para títulos; o completo aparece ao tocar
@@ -2067,7 +2069,7 @@ function paginaAlvos(){
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
 let planoAberto='';
 const lerDinheiro=t=>{const n=t.trim()?valorNum(t.trim().replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
-const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+'M €':euros(n);
+const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M€':euros(n);
 // Efeito de um plano. O que falta preencher não entra nas contas e vai em `falta`
 function contasDoPlano(c){
   const f=contas.at(-1)||{},aqui=new Map(plantelAtual().map(j=>[j.id,j])),falta=[],r={vendas:0,compras:0,sai:0,entra:0,falta,fora:new Set()};
@@ -2710,6 +2712,8 @@ function coleccao(painel){
 }
 const divisaoActual=()=>{const m={};for(const j of plantelAtual())if(j.campos.Clube===clubeBase&&j.campos['Divisão'])m[j.campos['Divisão']]=(m[j.campos['Divisão']]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])[0]?.[0]||''};
 // Classificação: a da liga na época mais recente que tiver sido registada
+// "Primeira Liga" não cabe bem nos destaques
+const liga=n=>n.replace(/^Primeira\b/,'1.ª');
 const ultimaClassificacao=d=>historia.filter(x=>x.tipo==='epoca'&&x.lugar).sort((x,y)=>y.epoca.localeCompare(x.epoca)||(simples(y.nome)===simples(d))-(simples(x.nome)===simples(d)))[0];
 
 // Troféus a partir dos quais o cabeçalho do Clube muda de moldura: as mesmas cores dos cartões
@@ -2817,7 +2821,7 @@ function abrirFecho(a){
       bloco('Os melhores',[m('golos','golo','golos'),m('assist','assistência','assistências'),m('nota','de média','de média',f.l.filter(y=>y.x.jogos>=minimoNota),dec),m('jogos','jogo','jogos')].filter(Boolean)),
       bloco('Revelação',f.novos.slice(0,1).map(y=>li(y.j,`${idadeNaEpoca(y.j,a)} anos no início da época`,b(jg(y.x.jogos)))),`Até ${jovemAte} anos, com mais jogos, na primeira época a sério no clube.`),
       bloco('Quem mais evoluiu',f.evolucao.slice(0,3).map(x=>li(x.j,'',el('b',{},...setas(x.e)))),periodo),bloco('Quem mais valorizou',f.valor.slice(0,3).map(x=>li(x.j,`${valorCurto(x.a.campos['Valor Estimado'])} → ${valorCurto(x.b.campos['Valor Estimado'])}`,b('+'+curto(x.n),'ok'))),periodo),
-      bloco('Contratações',f.entradas.slice(0,5).map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[x.clube,x.valor].filter(Boolean).join(' · ')})),b(x.y?jg(x.y.x.jogos):'sem jogos nos dados'))),f.entradas.length>5?`E mais ${f.entradas.length-5}.`:''),
+      bloco('Contratações',f.entradas.slice(0,5).map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[x.clube,comUnidade(x.valor)].filter(Boolean).join(' · ')})),b(x.y?jg(x.y.x.jogos):'sem jogos nos dados'))),f.entradas.length>5?`E mais ${f.entradas.length-5}.`:''),
       f.contasEp&&bloco('Contas',[el('li',{},el('span',{className:'quem'},el('strong',{textContent:'Resultado da época'}),(f.contasEp.ate||f.contasEp.cerca)&&el('small',{textContent:f.contasEp.ate?'até '+diaCurto(f.contasEp.ate):'soma aproximada dos meses'})),b((f.contasEp.cerca?'≈ ':'')+euros(f.contasEp.lucro),f.contasEp.lucro<0?'mau':'ok'))])].filter(Boolean).flat().filter(Boolean),
     f.falta.length>0&&el('p',{className:'aviso-data',textContent:`Ainda falta nos dados: ${f.falta.join('; ')}.`}),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),f.l.length>0&&el('button',{type:'button',textContent:'Imagem para partilhar',onclick:()=>{d.close();abrirResumo(a)}}))].filter(Boolean));
@@ -2913,7 +2917,7 @@ function clube(){
   const lt=[...trofeus.values()].sort((a,b)=>b.epocas.length-a.epocas.length||a.nome.localeCompare(b.nome,'pt')),nt=lt.reduce((a,t)=>a+t.epocas.length,0);
   const div=divisaoActual(),pos=ultimaClassificacao(div),[troca,erro]=trocaEmblema(),np=plantelAtual().length;
   const nivel=moldurasClube.find(x=>nt>=x[1]);
-  const kpis=[nt&&Object.assign(kpi(nt===1?'Troféu':'Troféus',String(nt)),{id:'kpiTrofeus'}),pos&&kpi(`${pos.nome} ${pos.epoca}`,pos.lugar+'.º lugar')].filter(Boolean);
+  const kpis=[nt&&Object.assign(kpi(nt===1?'Troféu':'Troféus',String(nt)),{id:'kpiTrofeus'}),pos&&kpi(`${liga(pos.nome)} ${pos.epoca}`,pos.lugar+'.º lugar')].filter(Boolean);
   const cab=el('section',{className:'cabeca'+(nivel?' moldura-cartao '+nivel[0]:'')},el('div',{className:'identidade'},troca,el('div',{},el('h2',{textContent:clubeBase||'O teu clube'}),
     el('small',{className:'origem',textContent:[div,ultimaData&&'Época '+epocaDe(ultimaData)].filter(Boolean).join(' · ')}),np>0&&el('small',{className:'origem',textContent:`${np===1?'1 jogador':np+' jogadores'} no plantel`}),erro)),kpis.length&&el('div',{className:'kpis'},...kpis));
 
@@ -3677,7 +3681,7 @@ function fichaSalarial(){
   const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Jogador','Equipa','Por semana','%','Expira','Valor'].map(x=>el('th',{textContent:x}))),
     [...l.map(j=>{const s=salarioDe(j),e=expiraDe(j),n=el('th',{scope:'row'},ligacao(j));n.dataset.v=nomeDe(j);
       return el('tr',{},n,cel(equipaDe(j).g,ordemEquipa(j)),cel(euros(s),s),cel(pct(s),s),cel(e||'-',undefined,valorOrd(e)<=limite?'mau':''),
-        (()=>{const c=el('td',{},etiqueta(j.campos['Valor Estimado'])||'-');c.dataset.v=valorNum(j.campos['Valor Estimado'])??'';return c})())}),
+        (()=>{const c=el('td',{},etiqueta(valorCurto(j.campos['Valor Estimado']))||'-');c.dataset.v=valorNum(j.campos['Valor Estimado'])??'';return c})())}),
      fixa(el('tr',{},el('th',{scope:'row',textContent:'Total'}),cel(l.length),cel(euros(total)),cel('100%'),cel(''),cel('')),'fim')]),{ini:[2,true]});
   return[el('section',{},el('h2',{textContent:'Ficha salarial'}),
     el('div',{className:'kpis'},kpi('Por semana',milhoes(total),inteiro(total),l.length===1?'1 jogador':l.length+' jogadores'),kpi('Por ano',milhoes(total*52),inteiro(total*52),'52 semanas')),
@@ -4038,7 +4042,7 @@ function salarioRendimento(){
     const X=s=>e+s/maxS*(W-e-8),Y=n=>H-b-(n-n0)/(n1-n0)*(H-b-22),R=m=>4+Math.sqrt(m/maxM)*7;
     const activos=l.filter(x=>!areaDisp||x.a===areaDisp),g=[];
     for(let n=n0;n<=n1+.001;n+=.2)g.push(svg('line',{x1:e,x2:W-6,y1:Y(n),y2:Y(n)}),svg('text',{x:e-5,y:Y(n)+3,'text-anchor':'end'},dec(n)));
-    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(' €',''):'0'));
+    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(/ M€$/,'M').replace(/ mil €$/,'m'):'0'));
     g.push(svg('line',{class:'eixo',x1:e,x2:e,y1:17,y2:H-b}),svg('line',{class:'eixo',x1:e,x2:W-6,y1:H-b,y2:H-b}),
       svg('text',{x:2,y:8},'Nota média'),svg('text',{x:W-6,y:H-10,'text-anchor':'end'},'Salário por semana (€)'));
     // nomes só nos extremos, e só onde cabem
@@ -4186,7 +4190,7 @@ function resumo(){
   const[troca,erro]=trocaEmblema();
   s.replaceChildren(troca,el('div',{},el('div',{className:'titulo'},el('strong',{textContent:clubeBase||'Plantel'}),el('small',{textContent:divisao})),erro,
     el('div',{className:'factos'},...[total>0&&facto('Valor do plantel',valorTotal(total)),
-      pos?facto(`${pos.nome} ${pos.epoca}`,pos.lugar+'.º lugar','#clube'):facto('Classificação','Registar','#clube'),
+      pos?facto(`${liga(pos.nome)} ${pos.epoca}`,pos.lugar+'.º lugar','#clube'):facto('Classificação','Registar','#clube'),
       de('Melhor marcador',g,g&&mostrarMetrica(metrica.golos,g.campos)),de('Mais assistências',as,as&&mostrarMetrica(metrica.assist,as.campos)),de('Melhor nota',n,n&&mostrarMetrica(metrica.nota,n.campos)),
       caro&&valor(caro)>0&&de('Mais valioso',caro,curto(valor(caro))),idades.length&&facto('Idade média (A)',virgula(idades.reduce((x,y)=>x+y,0)/idades.length)),
       pais.length&&facto('Nacionalidades',el('span',{},bandeira(pais[0][0])||'',`${pais.length}`)),mag>0&&facto('Lesionados (A)',String(mag)),trofeus>0&&facto('Troféus',el('span',{className:'m1 com-icone'},icone('trofeu'),String(trofeus)),'#clube'),
@@ -4337,7 +4341,7 @@ function oQueMudou(){
     const novos=plantelAtual().filter(j=>historias.get(j.id)[0].data>antes&&(!mudouEquipa||equipaDe(j).g===mudouEquipa));
     if(novos.length)bloco('Novos nos dados','desde '+diaCurto(antes),novos.map(j=>cadaUm(j,[equipaDe(j).g,j.campos['Posição']].filter(Boolean).join(' · '))));
     const tr=mercado.filter(x=>x.data>antes&&x.data<=ultimaData);
-    if(tr.length)bloco('Transferências','desde '+diaCurto(antes),tr.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:`${x.sentido==='entrada'?'De':'Para'} ${x.clube} · ${diaCurto(x.data)}`})),el('b',{textContent:x.valor}))));
+    if(tr.length)bloco('Transferências','desde '+diaCurto(antes),tr.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:`${x.sentido==='entrada'?'De':'Para'} ${x.clube} · ${diaCurto(x.data)}`})),el('b',{textContent:comUnidade(x.valor)}))));
   }
   return el('section',{},el('h2',{textContent:'O que mudou'}),filtros||'',...blocos.length?blocos:[vazio(datas.length<2?'Só há uma importação. As mudanças aparecem quando trouxeres outra data.':mudouDesde||mudouEquipa?'Nada mudou com esta escolha.':'Nada mudou entre as duas últimas datas.')],
     datas.length>1&&sem.length>0&&el('details',{className:'mais-h'},el('summary',{textContent:'O que ficou igual ou não dá para comparar'}),el('ul',{},...sem.map(t=>el('li',{},el('small',{textContent:t}))))));

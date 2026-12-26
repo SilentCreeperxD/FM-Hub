@@ -400,7 +400,7 @@ teste('resumo do clube: classificação da liga mais recente, valor e emblema na
   await gravar(p,[est('1',{Jogador:'Goleador-1',Gls:'9','Valor Estimado':'10M €','Divisão':'Liga X'}),est('2',{Jogador:'Outro-2','Valor Estimado':'5M €','Divisão':'Liga X'})]);
   await p.evaluate(async()=>{const e=(id,epoca,nome,lugar)=>({id,tipo:'epoca',epoca,nome,lugar,notas:'',quando:1});
     await gravar([],[],[],[e('a','2033/34','Liga X',4),e('b','2034/35','Taça',1),e('c','2034/35','Liga X',2)]);await mostrar()});
-  const t=await p.textContent('#resumo');assert.match(t,/Meu/);assert.match(t,/15M €/);assert.match(t,/Liga X 2034\/352\.º lugar/);assert.match(t,/Goleador · 9/);
+  const t=await p.textContent('#resumo');assert.match(t,/Meu/);assert.match(t,/15 M€/);assert.match(t,/Liga X 2034\/352\.º lugar/);assert.match(t,/Goleador · 9/);
   await p.setInputFiles('#resumo input',{name:'e.png',mimeType:'image/png',buffer:fs.readFileSync(path.join(raiz,'icone-192.png'))});await p.waitForSelector('#resumo img.emblema');
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);await q.evaluate(()=>{location.hash='#plantel'});await q.waitForSelector('#resumo img.emblema');
 });
@@ -796,7 +796,7 @@ teste('passaporte: épocas, acontecimentos e anos sem dados, cada fonte na sua l
   await p.evaluate(()=>document.querySelectorAll('.passaporte details').forEach(d=>{d.open=true}));
   const t=await p.locator('.passaporte').innerText();assert.doesNotMatch(t,/undefined|null|NaN|false/);
   assert.match(t,/Época 2034\/35\s*Na exportação\s*15 jogos, 9 golos, nota 7,20 · até 12 fev\. 2035\s*Meu\s*10 jogos, 5 golos/);assert.match(t,/Contrato: de 30 jun\. 2036 para 30 jun\. 2039/);assert.match(t,/200 golos na carreira/);assert.match(t,/Bola de Ouro 2034/);
-  assert.match(t,/Época 2033\/34[^]*Primeira vez nos dados[^]*Chegou de Outro\s*1 ago\. 2033 · 3M €/);assert.match(t,/2030\/31 a 2032\/33\s*Sem dados/);assert.match(t,/Valor estimado\s*10 M€\s*12 fev\. 2034\s*20 M€\s*12 fev\. 2035/);
+  assert.match(t,/Época 2033\/34[^]*Primeira vez nos dados[^]*Chegou de Outro\s*1 ago\. 2033 · 3 M€/);assert.match(t,/2030\/31 a 2032\/33\s*Sem dados/);assert.match(t,/Valor estimado\s*10 M€\s*12 fev\. 2034\s*20 M€\s*12 fev\. 2035/);
   assert.match(t,/No clube desde 1 ago\. 2033 · 2 épocas no clube/);assert.match(t,/O que falta saber[^]*Linhas da carreira[^]*Épocas 2030\/31 a 2032\/33/);assert.doesNotMatch(t,/A data em que entrou/);
   // com todos os jogos oficiais, a época de cada patamar sai da soma
   await p.evaluate(async()=>{await gravar([],[],[],[],[{id:'2',data:'2035-02-12',quando:1,dados:{},oficiais:[['32/33',60],['33/34',60],['34/35',131]].map(([ano,jogos])=>({ano,equipa:'Meu',jogos,golos:1,assist:0,nota:7}))}]);await gravar([{id:'2',data:'2035-02-12',quando:1,campos:{Jogador:'Dois-2',Clube:'Meu',Idade:'25'}}]);await mostrar();location.hash='#j/2'});await p.waitForFunction(()=>/Dois/.test(document.querySelector('.cabeca h2')?.textContent));await aba(p,'Carreira');
@@ -859,7 +859,7 @@ teste('hoje: o que mudou, só com duas datas do mesmo tipo, e sem inventar mudan
   await gravar(p,[['1','2035-02-01',{Jogador:'Um-1',Clube:'Meu','Posição':'PL (C)',Idade:'25','Valor Estimado':'10M €',...at(10)}]]);let t=await ver();
   assert.match(t,/Só há uma importação/);assert.doesNotMatch(t,/undefined|null|NaN|false/);
   await gravar(p,[['1','2035-02-10',{Jogador:'Um-1','Valor Estimado':'12M €',Jogos:'10',Mins:'900',Gls:'3',Expira:'30/6/2036',Inf:'-'}],['2','2035-02-10',{Jogador:'Dois-2',Clube:'Meu',Idade:'25',Jogos:'5',Mins:'400',Expira:'30/6/2037'}]]);t=await ver();
-  assert.match(t,/Valor estimado \(1\)\s*1 fev\. 2035 → 10 fev\. 2035\s*U\s*Um\s*10 M€ → 12 M€\s*\+2M €/);assert.match(t,/Novos nos dados \(1\)\s*desde 1 fev\. 2035\s*D\s*Dois/);
+  assert.match(t,/Valor estimado \(1\)\s*1 fev\. 2035 → 10 fev\. 2035\s*U\s*Um\s*10 M€ → 12 M€\s*\+2 M€/);assert.match(t,/Novos nos dados \(1\)\s*desde 1 fev\. 2035\s*D\s*Dois/);
   assert.match(await p.locator('#vHoje').textContent(),/Atributos: só há uma data, 1 fev\. 2035\.[^]*Minutos jogados: só há uma data/);
   await gravar(p,[['1','2035-03-01',{Jogador:'Um-1',Jogos:'12',Mins:'1.080',Gls:'5',Expira:'30/6/2039',Inf:'Les',...at(10,{Fnl:'12',SB:'9'})}],['2','2035-03-01',{Jogador:'Dois-2',Jogos:'5',Mins:'400',Expira:'30/6/2037',Inf:'-'}]]);t=await ver();
   assert.match(t,/Atributos \(1\)\s*1 fev\. 2035 → 1 mar\. 2035[^]*▲2 ▼1/);assert.match(t,/Minutos jogados \(1\)\s*10 fev\. 2035 → 1 mar\. 2035\s*U\s*Um\s*mais 2 golos\s*\+180 min/);assert.match(t,/Contratos \(1\)[^]*30 jun\. 2036 → 30 jun\. 2039/);assert.match(t,/Lesões \(1\)[^]*lesionou-se/);assert.doesNotMatch(t,/Novos nos dados|undefined|null|NaN|false/);
@@ -1067,7 +1067,7 @@ teste('resumo da época: imagem com os melhores, os marcos e as transferências 
   const t=await p.evaluate(()=>{const f=document.createElement('div'),l=epocasDoClube();f.className='fora-ecra';f.append(desenharResumo(...l[0]));document.body.append(f);const t=f.innerText;f.remove();return[l.length,t]});
   assert.equal(t[0],1); // 2033/34 só tem um jogador
   assert.match(t[1],/Época 2034\/35 · até 12 fev\. 2035\s*20\s*golos\s*J1\s*9\s*assistências\s*J2\s*7,50\s*cl\. média\s*J4\s*45\s*jogos\s*J1/);
-  assert.match(t[1],/Troféu\s*Taça A\s*100 jogos no clube\s*J1\s*Entradas\s*1 · 3M €/);assert.doesNotMatch(t[1],/Saídas|J5|undefined|null|NaN|false/);
+  assert.match(t[1],/Troféu\s*Taça A\s*100 jogos no clube\s*J1\s*Entradas\s*1 · 3 M€/);assert.doesNotMatch(t[1],/Saídas|J5|undefined|null|NaN|false/);
   await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.getByRole('button',{name:'Resumo da época'}).click();await p.waitForFunction(()=>document.querySelector('.ver-ficha')?.naturalWidth===1080);
   const[f]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Guardar'}).last().click()]);assert.equal(f.suggestedFilename(),'fmhub-epoca-2034-35.png');
 });
@@ -1306,7 +1306,7 @@ teste('fecho da época: junta o que há, diz o que falta e avisa em Maio',async 
   await p.evaluate(async l=>{await gravar([],[],[],[{id:'t1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'J4',clube:'Y',valor:'3M €',quando:1},{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1}],l);location.hash='#hoje';await mostrar()},[o('1',e('34/35',30,20)),o('2',e('33/34',20,1),e('34/35',35,2)),o('3',e('34/35',15,1)),o('4',e('34/35',12,0))]);
   await p.getByRole('button',{name:'Ver o fecho da época'}).click();const d=p.locator('dialog'),t=await d.innerText();
   assert.match(t,/Época 2034\/35\s*Provisório, com dados até 20 maio 2035/);assert.match(t,/Taça A\s*Troféu/);assert.match(t,/J1\s*20 golos/);assert.match(t,/Revelação\s*J\s*J3\s*19 anos no início da época\s*15 jogos/);
-  assert.match(t,/Quem mais evoluiu\s*J\s*J1\s*▲6/);assert.match(t,/5 M€ → 9 M€\s*\+4M €/);assert.match(t,/J4\s*Y · 3M €\s*12 jogos/);assert.match(t,/Ainda falta nos dados: a classificação; as contas\./);assert.doesNotMatch(t,/undefined|null|NaN|false/);
+  assert.match(t,/Quem mais evoluiu\s*J\s*J1\s*▲6/);assert.match(t,/5 M€ → 9 M€\s*\+4 M€/);assert.match(t,/J4\s*Y · 3 M€\s*12 jogos/);assert.match(t,/Ainda falta nos dados: a classificação; as contas\./);assert.doesNotMatch(t,/undefined|null|NaN|false/);
   await d.getByRole('button',{name:'Fechar'}).click();await gravar(p,[r('1','2035-08-20',{})]);await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});assert.equal(await p.locator('.fecho-h').count(),0);
   assert.equal(await p.evaluate(()=>dadosFecho(2034).decorre),false);
 });
