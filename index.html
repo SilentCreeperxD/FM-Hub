@@ -394,6 +394,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .marcos-h b{text-align:right;line-height:1.15}.marcos-h b small{display:block;font-size:11.5px;font-weight:500;color:var(--suave);text-align:right}
 /* Posições: contorno na cor de cada uma, a mesma dos gráficos */
 .filtros button[data-area="0"]{border-color:var(--area0)}.filtros button[data-area="1"]{border-color:var(--area1)}.filtros button[data-area="2"]{border-color:var(--area2)}.filtros button[data-area="3"]{border-color:var(--area3)}
+.filtros button[data-area][aria-pressed=true]{color:#fff}.filtros button[data-area="0"][aria-pressed=true]{background:color-mix(in srgb,var(--area0) 65%,transparent);color:#111722}.filtros button[data-area="1"][aria-pressed=true]{background:color-mix(in srgb,var(--area1) 65%,transparent)}.filtros button[data-area="2"][aria-pressed=true]{background:color-mix(in srgb,var(--area2) 65%,transparent)}.filtros button[data-area="3"][aria-pressed=true]{background:color-mix(in srgb,var(--area3) 65%,transparent)}
 .barra-p input[type=search]{margin:0 0 8px}.barra-p .filtros{margin-bottom:10px}
 .achados-p button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 0;background:none;border:0;border-top:1px solid var(--linha);border-radius:0;color:var(--texto);text-align:left}.achados-p .retrato{width:36px;height:36px;margin:0;font-size:13px}.achados-p small{display:block;font-weight:400}.achados-p:not(:empty){margin-bottom:10px}
 /* Pesquisa no topo */
@@ -644,7 +645,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section id="aparelho" hidden></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.170</small>
+<small class="versao">FM HUB, versão 0.171</small>
 </div>
 
 <script>
