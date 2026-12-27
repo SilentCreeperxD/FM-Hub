@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.198',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.199',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.198',obrigatoria:true,
-  adicionado:['Quando há uma versão nova, esta janela aparece sozinha ao abrir a app.','No menu lateral, o botão "Procurar atualização".'],
-  alterado:['Atualizar passa a ser obrigatório para continuar.'],
+const NOVIDADES={versao:'0.199',obrigatoria:true,
+  adicionado:['Modo dinâmico, no menu lateral e em Definições: a app fica com as cores do emblema do teu clube.'],
+  alterado:['Em Definições, o Aspeto passa a ter a escolha entre as cores da app e o modo dinâmico.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

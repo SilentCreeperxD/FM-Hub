@@ -1692,6 +1692,45 @@ teste('reforços: o campo diz o que falta em cada época e um toque mostra quem 
   await p.locator('#vSimulador').getByLabel('Juntar um alvo').selectOption({label:'Da Lista · PL'});await p.waitForFunction(()=>cenarios[0].entradas.length===2);
 });
 
+teste('modo dinâmico: qualquer combinação de cores de emblema dá um tema legível',async p=>{
+  const maus=await p.evaluate(()=>{
+    const base=['#ffffff','#111214','#8a8f98','#c8102e','#0a3fa8','#067a46','#ffd400','#e8690b','#7a1f45','#6cabdd','#e8b21e','#4b2a85','#f4a6c0'];
+    const tom=h=>{const[L,A,B]=oklabDe(...rgbDe(h));return{l:L,c:Math.hypot(A,B),h:Math.round((Math.atan2(B,A)*180/Math.PI+360)%360)}};
+    const maus=[];
+    for(const a of base)for(const b of base)for(const c of[null,'#e8b21e','#0a3fa8']){
+      if(a===b)continue;
+      const{vars:v,topo}=temaDe(papeisDe([a,b,c].filter(Boolean).map(tom)));
+      for(const[t,f]of[['--texto','--fundo'],['--texto','--painel'],['--texto','--claro'],['--suave','--fundo'],['--suave','--painel'],['--teal','--fundo'],['--teal','--painel'],['--teal','--claro'],['--sobre','--botao']])
+        if(contraste(v[t],v[f])<4.5)maus.push([a,b,c,t,f,contraste(v[t],v[f]).toFixed(2)].join(' '));
+      if(contraste(v['--texto'],topo)<4.5)maus.push([a,b,c,'--texto no topo'].join(' '));
+    }
+    return maus;
+  });
+  assert.deepEqual(maus,[]);
+});
+
+teste('modo dinâmico: usa as cores do emblema, fica guardado e desliga sem deixar nada',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);
+  const vars=()=>p.evaluate(()=>[document.documentElement.dataset.clube||'',document.documentElement.dataset.tema,document.documentElement.getAttribute('style')||'',getComputedStyle(document.body).getPropertyValue('--teal').trim()]);
+  const antes=await vars();
+  await p.evaluate(()=>{location.hash='#definicoes'});
+  await p.getByRole('button',{name:'Modo dinâmico'}).click();
+  await p.getByText('Falta o emblema do clube').waitFor();assert.deepEqual(await vars(),antes,'sem emblema nada muda');
+  // fundo branco, aro dourado e faixa azul
+  const png=await p.evaluate(()=>{const t=document.createElement('canvas');t.width=t.height=96;const c=t.getContext('2d');
+    c.fillStyle='#e8b21e';c.beginPath();c.arc(48,48,46,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(48,48,36,0,7);c.fill();c.fillStyle='#00408f';c.fillRect(16,40,64,12);return t.toDataURL().split(',')[1]});
+  await p.setInputFiles('#dinamico input[type=file]',ficheiro('emblema.png',Buffer.from(png,'base64'),'image/png'));
+  await p.waitForFunction(()=>document.documentElement.dataset.clube);
+  const[,tema,,teal]=await vars();assert.equal(tema,'claro','principal branca dá fundo claro');
+  const[r,g,b]=[1,3,5].map(i=>parseInt(teal.slice(i,i+2),16));assert.ok(r>b&&g>b,'a secundária é o dourado: '+teal);
+  assert.equal(await p.locator('.topo .tema-alt').isVisible(),false);
+  await p.reload();await p.waitForFunction(()=>document.documentElement.dataset.clube);
+  await p.evaluate(()=>{location.hash='#definicoes'});
+  await p.getByRole('button',{name:'Cores da app'}).click();
+  await p.waitForFunction(()=>!document.documentElement.dataset.clube);
+  assert.deepEqual(await vars(),antes);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
