@@ -55,7 +55,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .duas select{margin-bottom:6px}.com-sentido{align-items:end}
 p:empty{margin:0}p[role=status]{scroll-margin-bottom:90px}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
-.retrato{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--a-35455f,#35455f);border:2px solid var(--d-35c2a866,#35c2a866);color:var(--a-c5d6e5,#c5d6e5);letter-spacing:-.03em;display:grid;place-items:center;font-weight:650;font-size:22px;flex:none;margin-bottom:6px}
+.retrato{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--a-35455f,#35455f);border:2px solid #35c2a866;color:var(--a-c5d6e5,#c5d6e5);letter-spacing:-.03em;display:grid;place-items:center;font-weight:650;font-size:22px;flex:none;margin-bottom:6px}
 .ficha{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
 .ficha li{flex-direction:column;gap:0}.ficha li.larga{grid-column:1/-1}
 .ficha span{color:var(--suave);font-size:12.5px}.ficha small{text-align:left;color:var(--texto);font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
@@ -388,7 +388,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .al-urgente{--al:#ff5c5c}.al-acompanhar{--al:#ff9a2e}.al-minutos{--al:#ffe14d}
 section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--al)}:is(.al-urgente,.al-acompanhar,.al-minutos) h2{color:var(--al)}:is(.al-urgente,.al-acompanhar,.al-minutos) .motivo svg{stroke:var(--al)}
 /* Perfil: aro metálico na cor da moldura, à volta da fotografia */
-#vPerfil .cabeca .identidade :is(.retrato.grande,.figura:not(.solta) img,label .retrato){--a:var(--m,var(--d-35c2a8,#35c2a8));border:4px solid transparent;background:linear-gradient(var(--a-35455f,#35455f),var(--a-35455f,#35455f)) padding-box,conic-gradient(from 210deg,color-mix(in srgb,var(--a) 35%,#fff),var(--a) 14%,color-mix(in srgb,var(--a) 45%,#000) 30%,var(--a) 44%,color-mix(in srgb,var(--a) 45%,#fff) 57%,var(--a) 70%,color-mix(in srgb,var(--a) 50%,#000) 84%,color-mix(in srgb,var(--a) 35%,#fff)) border-box;box-shadow:0 0 0 1px #0008,0 3px 10px #0007}
+#vPerfil .cabeca .identidade :is(.retrato.grande,.figura:not(.solta) img,label .retrato){--a:var(--m,#35c2a8);border:4px solid transparent;background:linear-gradient(var(--a-35455f,#35455f),var(--a-35455f,#35455f)) padding-box,conic-gradient(from 210deg,color-mix(in srgb,var(--a) 35%,#fff),var(--a) 14%,color-mix(in srgb,var(--a) 45%,#000) 30%,var(--a) 44%,color-mix(in srgb,var(--a) 45%,#fff) 57%,var(--a) 70%,color-mix(in srgb,var(--a) 50%,#000) 84%,color-mix(in srgb,var(--a) 35%,#fff)) border-box;box-shadow:0 0 0 1px #0008,0 3px 10px #0007}
 #vPerfil .cabeca .identidade .retrato.grande{width:82px;height:82px}
 #vPerfil .cabeca .identidade .figura:not(.solta) img{inset:14px;width:120px;height:120px}
 @media(max-width:359px){#vPerfil .cabeca .identidade .retrato.grande{width:70px;height:70px}#vPerfil .cabeca .identidade .figura:not(.solta) img{inset:12px;width:94px;height:94px}}
@@ -471,7 +471,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .estrelas{letter-spacing:1.5px;-webkit-text-stroke:.35px currentColor}
 :root[data-tema=claro] .estrelas.estimadas{opacity:.92}
 :root[data-tema=claro] .quanto .estrelas{font-size:14px}:root[data-tema=claro] .lista .quanto .estrelas{font-size:12px}
-:root[data-tema=claro] .retrato:not([class*=aro-]){border-color:var(--d-bfded6,#bfded6)}
+:root[data-tema=claro] .retrato:not([class*=aro-]){border-color:#bfded6}
 /* Atributos: o fundo fica suave e o algarismo escuro, para se ler primeiro o número */
 :root[data-tema=claro] .atributos b[class]:not([class=""]){background:color-mix(in srgb,var(--cor) 20%,var(--painel));color:color-mix(in srgb,var(--cor) 48%,var(--d-06130f,#06130f));font-weight:800}
 :root[data-tema=claro] .atributos li.chave .m3{color:#7a3d0c}
@@ -583,7 +583,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .linhas-r{position:relative;display:flex;flex-direction:column;gap:9px;margin-top:20px;padding-top:16px;border-top:1px solid #ffffff24}.linhas-r>div{display:flex;gap:10px;justify-content:space-between;align-items:baseline;font-size:14.5px}.linhas-r span{color:var(--a-b9c6d6,#b9c6d6);flex:none}.linhas-r b{font-weight:650;text-align:right;font-size:14.5px}
 .resumo-img .pe-f{margin-top:auto;padding-top:26px;align-items:flex-end;position:relative}.resumo-img .pe-f span{max-width:225px}
 .epoca-a{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.epoca-a h3{margin:0!important;flex:1}.epoca-a .icone{border:0;margin:-6px -8px -6px 0}
-.quem-f{display:flex;gap:14px;align-items:center}.quem-f>div{flex:1;min-width:0}.quem-f .retrato{width:96px;height:96px;font-size:30px;margin:0;border:2px solid var(--teal)}
+.quem-f{display:flex;gap:14px;align-items:center}.quem-f>div{flex:1;min-width:0}.quem-f .retrato{width:96px;height:96px;font-size:30px;margin:0;border:2px solid #35c2a8}
 .quem-f strong{display:block;font-size:25px;font-weight:750;line-height:1.12;letter-spacing:-.03em;margin:3px 0 4px}.quem-f small{display:block;font-size:13px;color:var(--a-b9c6d6,#b9c6d6);line-height:1.35}.quem-f .bandeira{width:20px;height:14px;margin-right:6px;vertical-align:-2px}.quem-f .desc{color:var(--teal)}
 .dados-f{display:flex;flex-wrap:wrap;gap:8px}.dados-f>div{flex:1 1 20%;min-width:max-content;white-space:nowrap;padding:8px 10px;background:#ffffff0f;border-radius:10px}.dados-f small{display:block;font-size:11px;color:var(--a-b9c6d6,#b9c6d6)}.dados-f b{display:block;font-size:16px;line-height:1.25;letter-spacing:-.02em}
 .ficha-img h3{margin:0 0 6px;font-size:12.5px;font-weight:650;color:var(--teal);letter-spacing:.01em}
@@ -928,8 +928,6 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] .topo>.marca-app h1 a{color:#fff}
 :root[data-clube][data-tema=claro] .topo>.marca-app h1 a{color:#000}
 :root[data-clube] section:not(.moldura-cartao){border-top:2px solid var(--detalhe)!important}
-/* quem tem moldura fica com o metal dela */
-:root[data-clube] .retrato:not(.emblema):where(:not(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze,.moldura-cartao .retrato)){border-color:var(--detalhe)}
 :root[data-clube] :is(.filtros button[aria-pressed=true],.vistas-p button[aria-pressed=true]){color:var(--sobre)}
 .emblema-dinamico{margin-top:10px}.emblema-dinamico label{display:inline-block;cursor:pointer}.emblema-dinamico .retrato{width:56px;height:56px;margin:0}
 :root[data-clube][data-tema=claro] .retrato.sem-foto::before{background:color-mix(in srgb,var(--cor2) 45%,transparent)}

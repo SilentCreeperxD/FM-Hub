@@ -6,7 +6,7 @@ const NOVIDADES={versao:'0.205',obrigatoria:true,
   adicionado:['Tocar no círculo com a foto de um jogador abre a ficha dele.'],
   alterado:['No modo dinâmico, as letras FM HUB ficam brancas ou pretas.','O retângulo do clube, em Hoje, já não tem o botão Atualizar (continua no menu Dados).'],
   removido:[],
-  corrigido:['O modo dinâmico já não muda as molduras metálicas nem o logótipo.']};
+  corrigido:['O modo dinâmico já não muda os círculos à volta das fotos nem o logótipo.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

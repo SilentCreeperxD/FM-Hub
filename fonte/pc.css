@@ -188,8 +188,6 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] .topo>.marca-app h1 a{color:#fff}
 :root[data-clube][data-tema=claro] .topo>.marca-app h1 a{color:#000}
 :root[data-clube] section:not(.moldura-cartao){border-top:2px solid var(--detalhe)!important}
-/* quem tem moldura fica com o metal dela */
-:root[data-clube] .retrato:not(.emblema):where(:not(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze,.moldura-cartao .retrato)){border-color:var(--detalhe)}
 :root[data-clube] :is(.filtros button[aria-pressed=true],.vistas-p button[aria-pressed=true]){color:var(--sobre)}
 .emblema-dinamico{margin-top:10px}.emblema-dinamico label{display:inline-block;cursor:pointer}.emblema-dinamico .retrato{width:56px;height:56px;margin:0}
 :root[data-clube][data-tema=claro] .retrato.sem-foto::before{background:color-mix(in srgb,var(--cor2) 45%,transparent)}
