@@ -228,6 +228,8 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
    - Página no PC (0.16.0, `src/painel.rs`): `http://127.0.0.1:47124/pc/<chave>`, só para ligações de dentro do PC. A janela preta fica aberta de propósito: um programa sem assinatura, escondido e a usar a rede parece malicioso aos antivírus.
    - A chave e a carreira ficam em `%LOCALAPPDATA%\FM HUB Sync`. Escolher um save na página vale mais do que um que já esteja na pasta do programa.
    - Endereço com o nome do PC (`<nome>.local`), para o código não mudar: ensaiado num Android real em 27/12/2026 e não abriu, enquanto o código normal, com o mesmo programa e a mesma porta, abriu. Saiu da página; em vez disso explica-se a reserva de endereço no router.
+   - Botão "Atualizar" (0.17.0, `src/actualizar.rs`): é a página, e não o programa, que descarrega `fmhub-sync.exe` do site e o entrega ao programa por POST. O programa confere o SHA-256 de `versao.json`, corre o ficheiro com `versao`, só aceita um número maior, troca os nomes (`-anterior` fica ao lado) e abre o novo. Um pedido só vale se vier do próprio PC e da própria página (`Origin`): a chave do código QR não chega, porque quem a tivesse podia fazer correr um programa neste PC.
+   - Sem assinatura, a confiança é a de quem controla a conta do GitHub, como ao descarregar o .zip. O passo seguinte seria assinar os ficheiros com uma chave fora do repositório.
 8. **Mais saves e versões.** Pelo menos mais dois saves de FM24 antes de o dar como compatível, e só depois FM26 e FM27.
 
 ### Não misturar carreiras

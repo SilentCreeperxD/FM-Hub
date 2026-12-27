@@ -22,7 +22,9 @@ Estima também as estrelas de capacidade, potencial e reputação (precisa da ap
 0.182). São aproximadas, vêm marcadas com ≈ e nunca tapam as que puseste à mão.
 Podem revelar o que os teus olheiros ainda não sabem: desde a app 0.190 só
 aparecem se as pedires, em Dados, Definições.
-O save só é lido, nunca é alterado, e o programa não usa a internet.
+O save só é lido, nunca é alterado, e os teus dados não saem de casa. À internet
+vai só a página do programa, para ver se há uma versão nova e a descarregar
+quando carregas em "Atualizar".
 
 COMO SE USA
 1. Extrai este .zip para uma pasta (botão direito, "Extrair tudo").
@@ -39,6 +41,11 @@ Deixa a janela preta aberta enquanto jogas (podes minimizá-la). Quando gravares
 o programa espera que o jogo acabe, lê o save novo e actualiza os dados. No
 telemóvel, em Dados, toca em "Ir buscar ao PC". Para parar, fecha a janela preta.
 Se fechares a página, abre outra vez o fmhub-sync: volta à mesma.
+
+VERSÕES NOVAS
+Quando houver uma, a página mostra o botão "Atualizar". O programa troca-se a si
+próprio, na mesma pasta, e volta a abrir. A versão anterior fica ao lado, com o
+nome fmhub-sync-anterior.exe: se a nova der problemas, fecha-a e abre essa.
 
 SE O TELEMÓVEL NÃO CONSEGUIR IR BUSCAR
 - Depois de reiniciares o PC, abre outra vez o fmhub-sync: não abre sozinho.

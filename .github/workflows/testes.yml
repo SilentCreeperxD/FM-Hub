@@ -22,7 +22,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq gcc-mingw-w64-x86-64 > /dev/null
           rustup target add x86_64-pc-windows-gnu
-          sh sync/empacotar.sh "$RUNNER_TEMP/sync.zip"
+          sh sync/empacotar.sh "$RUNNER_TEMP/sync.zip" "$RUNNER_TEMP/fmhub-sync.exe" && test -s "$RUNNER_TEMP/fmhub-sync.exe"
       - name: App
         run: node testes/testes.cjs
       - name: Recuperação dos dados
@@ -36,3 +36,5 @@ jobs:
         run: node sync/tests/ligacao.cjs
       - name: Página do Sync no PC
         run: node sync/tests/painel.cjs
+      - name: Botão de atualizar o Sync
+        run: node sync/tests/actualizar.cjs

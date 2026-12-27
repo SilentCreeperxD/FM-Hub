@@ -23,6 +23,7 @@ details{margin-top:12px}summary{cursor:pointer}textarea{width:100%;height:170px;
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><main>
 <header><h1>FM HUB Sync</h1><small id="versao"></small></header>
+<section class="larga" id="novidade" hidden><h2 id="tituloNovo"></h2><p class="fraco">Descarrega-se do site do FM HUB e o programa volta a abrir sozinho. A carreira e o código do telemóvel ficam iguais.</p><button type="button" id="atualizar">Atualizar</button> <small id="aAtualizar" role="status"></small></section>
 <section class="larga"><p id="estado" role="status">A abrir…</p><small id="lido"></small><p id="mensagem" hidden></p></section>
 <section><h2>Passar para o telemóvel</h2><div id="comRede" hidden>
 <p>Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código e abre o endereço.</p><div class="qr" id="qr"></div>
@@ -38,9 +39,13 @@ details{margin-top:12px}summary{cursor:pointer}textarea{width:100%;height:170px;
 </main><script>
 const $=i=>document.getElementById(i),base=location.pathname.replace(/\/$/,''),nomes={lido:'Lido',falhas:'Incompleto',estimado:'Estimado',nao:'Não lido',futuro:'Ainda não suportado'};
 const el=(t,p,...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e},hora=ms=>new Date(ms).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});
-let antes='',pedido='';
+let antes='',pedido='',versao='',nova=null,aTrocar=false;
+const site='https://silentcreeperxd.github.io/FM-Hub/',maior=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return(a[i]||0)>(b[i]||0);return false};
 function pintar(v){
   const l=v.leitura,fase=v.fase;
+  // depois de atualizar, a página também é outra
+  if(versao&&versao!==v.versao)return location.reload();
+  if(!versao){versao=v.versao;procurar()}
   $('versao').textContent='Versão '+v.versao;$('estado').dataset.fase=fase;
   $('estado').textContent=fase==='ler'?v.mensagem||'A procurar saves…':fase==='erro'?'Ainda não há dados para passar':'Pronto'+(l.clube?': '+l.clube:'');
   $('lido').textContent=l?`Data no jogo: ${l.data_jogo.split('-').reverse().join('/')}. Quando gravares o jogo, atualizo sozinho.`:'';
@@ -59,6 +64,24 @@ async function usar(id){
   try{const r=await fetch(base+'/usar/'+id,{method:'POST'});if(!r.ok)throw 0}catch{pedido=''}
   setTimeout(()=>{pedido='';antes='';ver()},1500);ver();
 }
+// Só a página vai à internet, e só ao site do FM HUB. Sem rede, não diz nada
+async function procurar(){
+  if(aTrocar)return;
+  try{const r=await fetch(site+'versao.json',{cache:'no-store'}),n=await r.json();nova=/^[\d.]+$/.test(n.sync)&&/^[0-9a-f]{64}$/.test(n.sync_sha256)&&maior(n.sync,versao)?n:null}catch{return}
+  $('novidade').hidden=!nova;if(nova)$('tituloNovo').textContent='Há uma versão nova: '+nova.sync;
+}
+$('atualizar').onclick=async()=>{
+  const b=$('atualizar'),diz=t=>{$('aAtualizar').textContent=t};b.disabled=aTrocar=true;
+  try{
+    diz('A descarregar…');const r=await fetch(site+'fmhub-sync.exe?v='+nova.sync_sha256,{cache:'no-store'}).catch(()=>null);
+    if(!r?.ok)throw Error('Não consegui descarregar. Vê a ligação à internet e tenta outra vez.');
+    const f=await r.arrayBuffer();diz('A conferir e a trocar…');
+    const p=await fetch(base+'/actualizar/'+nova.sync_sha256,{method:'POST',body:f}).catch(()=>null);
+    if(p&&!p.ok)throw Error(await p.text()||'Não consegui atualizar.');
+    diz('A abrir a versão nova…');setTimeout(()=>{if(aTrocar){diz('Está a demorar. Se não abrir, abre outra vez o fmhub-sync.');b.disabled=aTrocar=false}},30000);
+  }catch(e){diz(e.message);b.disabled=aTrocar=false}
+};
+setInterval(procurar,3600000);
 async function ver(){
   try{const r=await fetch(base+'/estado',{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();if(t!==antes){antes=t;pintar(JSON.parse(t))}}
   catch{antes='';$('estado').dataset.fase='fechado';$('estado').textContent='O FM HUB Sync está fechado';$('lido').textContent='Abre outra vez o programa. Os dados que já passaste não se perdem.'}

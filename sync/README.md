@@ -20,6 +20,7 @@ Pela linha de comandos, `fmhub-sync ajuda` mostra as opções. `--saida` com `--
     node tests/app.cjs               # importa o resultado na app verdadeira (precisa do Playwright)
     node tests/ligacao.cjs           # emparelhar, reiniciar, PC desligado e endereço novo, com um navegador a fazer de telemóvel
     node tests/painel.cjs            # a página do PC: estado, escolha da carreira e segunda abertura
+    node tests/actualizar.cjs        # o botão "Atualizar": troca o programa por uma versão mais recente
     cargo build --release
     sh empacotar.sh sync.zip         # .zip para Windows, só com o programa e dois textos
 

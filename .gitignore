@@ -40,6 +40,7 @@
 !sync/tests/app.cjs
 !sync/tests/ligacao.cjs
 !sync/tests/painel.cjs
+!sync/tests/actualizar.cjs
 !sync/tests/comum/
 !sync/tests/comum/mod.rs
 !sync/examples/

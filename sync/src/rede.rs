@@ -7,7 +7,7 @@
 //! O endereço só responde a quem está numa rede privada e sabe a chave, que vai no código QR.
 
 use crate::painel::Painel;
-use crate::{Erro, Resultado};
+use crate::{actualizar, Erro, Resultado};
 use qrcodegen::{QrCode, QrCodeEcc};
 use std::hash::{BuildHasher, Hasher};
 use std::io::{Read, Write};
@@ -130,6 +130,23 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
         pedido.extend(&bloco[..n]);
     }
     if let Some((metodo, caminho)) = pedido_do_pc(&pedido, chave).filter(|_| l.peer_addr().is_ok_and(|a| a.ip().is_loopback())) {
+        // outra página aberta no navegador não pode mandar nada, mesmo que saiba a chave
+        if metodo == "POST" && cabecalho(&pedido, "origin") != Some(&format!("http://127.0.0.1:{}", aqui.port())) {
+            return enviar(&mut l, "403 Forbidden", "text/plain; charset=utf-8", "");
+        }
+        if let ("POST", Some(sha256)) = (metodo.as_str(), caminho.strip_prefix("/actualizar/")) {
+            let r = receber(&mut l, &pedido).and_then(|b| actualizar::actualizar(&b, sha256));
+            let (estado, texto) = match &r {
+                Ok(()) => ("200 OK", String::new()),
+                Err(e) => ("409 Conflict", e.to_string()),
+            };
+            let enviado = enviar(&mut l, estado, "text/plain; charset=utf-8", &texto);
+            if r.is_ok() {
+                println!("\nA versão nova abriu noutra janela. Esta fecha-se.");
+                std::process::exit(0);
+            }
+            return enviado;
+        }
         let (estado, (tipo, corpo)) = match painel.responder(&metodo, &caminho) {
             Some(r) => ("200 OK", r),
             None => ("404 Not Found", ("text/plain; charset=utf-8", "Nada aqui".into())),
@@ -151,6 +168,23 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
     enviar(&mut l, estado, "text/html; charset=utf-8", &pagina)
 }
 
+fn cabecalho<'a>(pedido: &'a [u8], nome: &str) -> Option<&'a str> {
+    let fim = pedido.windows(4).position(|w| w == b"\r\n\r\n")?;
+    let mut l = std::str::from_utf8(&pedido[..fim]).ok()?.split("\r\n").skip(1).filter_map(|l| l.split_once(':'));
+    l.find(|(k, _)| k.eq_ignore_ascii_case(nome)).map(|(_, v)| v.trim())
+}
+
+/// O programa novo, que vem no corpo do pedido.
+fn receber(l: &mut TcpStream, pedido: &[u8]) -> Resultado<Vec<u8>> {
+    let falha = || Erro("O ficheiro da versão nova não chegou inteiro. Tenta outra vez.".to_string());
+    let n: usize = cabecalho(pedido, "content-length").and_then(|t| t.parse().ok()).filter(|n| *n <= actualizar::MAIOR).ok_or_else(falha)?;
+    let de = pedido.windows(4).position(|w| w == b"\r\n\r\n").ok_or_else(falha)? + 4;
+    let mut b = pedido[de..].to_vec();
+    let falta = n.checked_sub(b.len()).ok_or_else(falha)?;
+    l.take(falta as u64).read_to_end(&mut b).map_err(|_| falha())?;
+    if b.len() == n { Ok(b) } else { Err(falha()) }
+}
+
 /// O método e o que vem depois de `/pc/<chave>`, se for um pedido para a página do PC.
 fn pedido_do_pc(pedido: &[u8], chave: &str) -> Option<(String, String)> {
     let linha = std::str::from_utf8(pedido.split(|b| *b == b'\r').next()?).ok()?;
@@ -162,7 +196,7 @@ fn pedido_do_pc(pedido: &[u8], chave: &str) -> Option<(String, String)> {
 
 fn enviar(l: &mut TcpStream, estado: &str, tipo: &str, corpo: &str) -> std::io::Result<()> {
     let cabecalho = format!(
-        "HTTP/1.1 {estado}\r\nContent-Type: {tipo}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 {estado}\r\nContent-Type: {tipo}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://silentcreeperxd.github.io\r\nConnection: close\r\n\r\n",
         corpo.len()
     );
     l.write_all(cabecalho.as_bytes())?;
@@ -238,6 +272,16 @@ mod testes {
         // a página do PC, só com a chave
         assert!(pedir(n, &format!("/pc/{k}")).contains("FM HUB Sync") && pedir(n, &format!("/pc/{k}/estado")).contains("\"fase\":\"ler\""));
         assert!(pedir(n, "/pc/abcdefghijkmnpqs").starts_with("HTTP/1.1 404") && pedir(n, &format!("/pc/{k}x")).starts_with("HTTP/1.1 404"));
+        // um pedido vindo de outra página, ou sem dizer de onde vem, não manda nada
+        for origem in ["", "Origin: https://mau.example\r\n", "Origin: null\r\n"] {
+            for que in ["usar/0", "actualizar/0"] {
+                let mut l = TcpStream::connect(("127.0.0.1", n)).unwrap();
+                write!(l, "POST /pc/{k}/{que} HTTP/1.1\r\nHost: x\r\n{origem}Content-Length: 0\r\n\r\n").unwrap();
+                let mut t = String::new();
+                l.read_to_string(&mut t).unwrap();
+                assert!(t.starts_with("HTTP/1.1 403"), "{que} {origem}");
+            }
+        }
         assert!(crate::painel::ja_aberto(k, n) && !crate::painel::ja_aberto("abcdefghijkmnpqs", n));
         assert!(r.contains(&format!("{APP}#receber=127.0.0.1:{n}/{k}.SEGREDO")) && r.contains("no-store"));
     }

@@ -2,7 +2,7 @@ use fmhub_sync::extraccao::{self, Extraccao, Pedido};
 use fmhub_sync::hub::{self, Copia};
 use fmhub_sync::painel::{self, Painel};
 use fmhub_sync::vigia::{Vigia, Visto, INTERVALO};
-use fmhub_sync::{erro, leitura, rede, Erro, Resultado};
+use fmhub_sync::{actualizar, erro, leitura, rede, Erro, Resultado};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -37,8 +37,14 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let l: Vec<&str> = args.iter().map(String::as_str).collect();
     let r = match l[..] {
-        [] => automatico(true),
-        ["uma-vez"] => automatico(false),
+        [] => automatico(true, false),
+        [actualizar::DEPOIS] => automatico(true, true),
+        ["uma-vez"] => automatico(false, false),
+        // é assim que uma versão nova prova que abre, antes de tomar o lugar desta
+        ["versao"] => {
+            println!("{}{}", actualizar::APRESENTACAO, actualizar::VERSAO);
+            Ok(())
+        }
         ["saves"] => saves(),
         ["info", s] => info(Path::new(s)),
         ["extrair", s, ref o @ ..] => opcoes(o).and_then(|o| extrair(Path::new(s), &o, None, None)).map(|_| ()),
@@ -158,11 +164,19 @@ struct Ligacao {
 
 impl Ligacao {
     /// `None` se o programa já estiver aberto noutra janela: nesse caso só se volta a mostrar a página.
-    fn abrir(dados_do_programa: &Path) -> Option<Ligacao> {
+    fn abrir(dados_do_programa: &Path, depois_de_actualizar: bool) -> Option<Ligacao> {
         let dados = rede::Dados::default();
         let painel = Painel::novo(env!("CARGO_PKG_VERSION"));
         let ficheiro = dados_do_programa.join(CHAVE);
-        let chave = match std::net::TcpListener::bind(("0.0.0.0", rede::PORTA)) {
+        let inicio = Instant::now();
+        let porta = loop {
+            match std::net::TcpListener::bind(("0.0.0.0", rede::PORTA)) {
+                // a versão anterior ainda está a fechar
+                Err(_) if depois_de_actualizar && inicio.elapsed().as_secs() < 15 => std::thread::sleep(std::time::Duration::from_millis(200)),
+                r => break r,
+            }
+        };
+        let chave = match porta {
             Ok(porta) => rede::chave(&ficheiro).map(|chave| {
                 rede::servir(porta, chave.clone(), dados.clone(), painel.clone());
                 chave
@@ -184,7 +198,10 @@ impl Ligacao {
             let url = painel::endereco(chave, rede::PORTA);
             println!("A página do FM HUB Sync abre no navegador. Se não abrir, copia este endereço:\n{url}\n\nDeixa esta janela aberta enquanto jogas. Podes minimizá-la.\n");
             println!("O Windows pode perguntar se deixas o programa usar a rede. Serve só para o telemóvel vir buscar os dados\npelo Wi-Fi de casa: chega permitir em redes privadas. Se não quiseres, continuas a poder passar o ficheiro.\n");
-            painel::abrir_no_navegador(&url);
+            // a página que pediu a actualização ainda está aberta e liga-se sozinha
+            if !depois_de_actualizar {
+                painel::abrir_no_navegador(&url);
+            }
         }
         Some(Ligacao { chave, dados, painel, ..Ligacao::default() })
     }
@@ -305,12 +322,12 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
 }
 
 /// Duplo clique: tudo na pasta do programa, sem perguntas.
-fn automatico(ficar: bool) -> Resultado<()> {
+fn automatico(ficar: bool, depois_de_actualizar: bool) -> Resultado<()> {
     println!("FM HUB Sync {}\nO save só é lido: nada é alterado nem enviado pela internet.\n", env!("CARGO_PKG_VERSION"));
     let pasta = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default();
     let dados = pasta_de_dados(&pasta);
     let mut ligacao = if ficar {
-        let Some(l) = Ligacao::abrir(&dados) else { return Ok(()) };
+        let Some(l) = Ligacao::abrir(&dados, depois_de_actualizar) else { return Ok(()) };
         l
     } else {
         Ligacao::default()
