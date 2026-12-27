@@ -52,6 +52,15 @@ teste('computador: a seta deixa um menu aberto ao mudar de menu; no telemóvel n
   assert.equal(await seta.isVisible(),false);await p.locator('#submenu').waitFor({state:'visible'});
 });
 
+teste('computador: o menu fica encostado à esquerda em qualquer largura, com o conteúdo ao meio do resto',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>{location.hash='#plantel'});
+  for(const w of [1024,1366,1536,1920,2560]){
+    await p.setViewportSize({width:w,height:800});
+    const m=await p.evaluate(()=>{const n=document.querySelector('nav').getBoundingClientRect(),c=document.getElementById('vPlantel').getBoundingClientRect();return{menu:n.left,antes:c.left-n.right,depois:document.documentElement.clientWidth-c.right,sobra:document.documentElement.scrollWidth-document.documentElement.clientWidth}});
+    assert.equal(m.menu,0,'menu a '+w);assert.ok(Math.abs(m.antes-m.depois)<=1,w+': '+m.antes+' e '+m.depois);assert.equal(m.sobra,0,'não anda para o lado a '+w);
+  }
+});
+
 teste('o index.html é o que sai de fonte/',async()=>{
   assert.ok(require('./montar.cjs')()===fs.readFileSync(path.join(raiz,'index.html'),'utf8'),'correr node testes/montar.cjs (e nunca mexer no index.html à mão)');
 });
