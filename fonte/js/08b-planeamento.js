@@ -49,7 +49,7 @@ const idadeNo=(a,n)=>a.alvo?a.alvo.idade&&a.alvo.idade+n:idadeEm(a.j,n)||null;
 const nomeNo=a=>a.alvo?a.alvo.nome:curtoNome(a.j);
 const fotoNo=a=>retrato(a.alvo?{campos:{Jogador:a.alvo.nome}}:a.j,!a.alvo&&fotos.get(a.j.id));
 // o mesmo círculo do campo, com a cor do nível nesta posição
-const caraNoLugar=a=>{const f=fotoNo(a);f.style.borderColor=niveis[a.nivel]?.[0]||'#64748b';return f};
+const caraNoLugar=a=>{const f=fotoNo(a);f.style.borderColor=niveis[a.nivel]?.[0]||'var(--a-64748b,#64748b)';return f};
 const estrelasNo=a=>{const p=!a.alvo&&prints.get(a.j.id);return p&&estrelas(p.capAtual,estimada(p,'capAtual'))};
 const estadoLugar=l=>!l.lista.length?'vazio':l.lista.length<2?'curto':'bom';
 // o que há a dizer sobre um jogador numa época
@@ -66,7 +66,7 @@ function marcaNo(a,n){
 // a mesma peça do campo do Onze: círculo, nome, posição e estrelas
 function pecaDoPlano(p,l){
   const{t,n}=p,[x,y]=sitio(t,l.i),a=plano_.modo==='jovem'?p.jovens[l.i]:l.lista[plano_.modo==='suplente'?1:0],nome=a?nomeNo(a):'ninguém';
-  const b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'#64748b'}`},
+  const b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
     a?fotoNo(a):el('span',{className:'retrato',textContent:'?'}),el('b',{},!n&&a?.j&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),nome),
     el('small',{textContent:(l.v.sigla||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
   b.onclick=()=>abrirLugar(l.i);return b;
@@ -110,7 +110,7 @@ function paginaPlaneamento(){
     linha('',`${modosDoPlano.find(m=>m[0]===plano_.modo)[1]} · ${resumoDoPlano(p)}`),
     linha(vazios?'mau':curtos?'aviso':'',[vazios&&`${vazios} ${vazios===1?'posição sem ninguém':'posições sem ninguém'}`,curtos&&`${curtos} sem suplente`].filter(Boolean).join(' · ')||'Todas as posições com suplente.'),
     campo_,
-    !exp&&el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:#64748b',textContent:'tracejado: nível desconhecido'})),
+    !exp&&el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),
     !exp&&el('small',{style:'display:block',textContent:'Toca numa posição para ver as opções e os alvos.'+(t.modelo?' Sem tática do save ou criada no Onze, mostra-se um 4-2-3-1.':'')})),mudancasDoPlano(p));
 }
 // Alvos para um lugar: primeiro os teus, depois quem vem nas listas do FM e faz a posição

@@ -110,7 +110,7 @@ function paginaOnze(){
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
     const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
-      ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'#64748b'}`},
+      ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
       a?retrato(a.j,fotos.get(a.j.id)):el('span',{className:'retrato',textContent:'?'}),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
     b.onclick=()=>escolherLugar(t,i,o);return b;
@@ -133,7 +133,7 @@ function paginaOnze(){
       t.mentalidade&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Mentalidade: '+t.mentalidade}),
       taticaDoSave(t)&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Lida do save, com os jogadores que lá estão escolhidos.'}),
       Object.assign(botoes(camadas,oz.camada,x=>{oz.camada=x;paginaOnze()},'O que mostrar'),{className:'filtros camadas'}),relvado,
-      el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:#64748b',textContent:'tracejado: nível desconhecido'})),
+      el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),
       el('small',{style:'display:block',textContent:textos[oz.camada]+' Toca num jogador para ver o motivo e trocar.'})),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação por falta de perfil: ${semBase.join(', ')}.`})),

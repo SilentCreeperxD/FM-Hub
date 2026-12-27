@@ -71,6 +71,7 @@ function temaDe({um,dois,tres,claro}){
     '--fundo':fundo,'--painel':painel,'--claro':claroF,'--linha':claro?corDe(.9,c,h):corDe(L+.2,C*.8,h),'--divide':claro?'#172b3012':'#ffffff12',
     '--texto':legivel(claro?.24:.97,claro?.04:.005,tres.h,[...fundos,topo],passo),'--suave':legivel(claro?.47:.8,.02,claro?tres.h:h,[...fundos,topo,misturar(topo,fundo,.5)],passo,5),
     '--teal':teal,'--botao':botao,'--sobre':sobre,'--cor2':botao,'--activa':misturar(botao,painel,claro?.16:.3),'--topo':topo,'--nav':claro?'#ffffff':corDe(L-.04,C,h),
+    '--noite':legivel(entre(dois.l,.74,.95),dc,dois.h,[corDe(base.L+.09,base.C,base.h)],.01),
     '--detalhe':corDe(claro?entre(tres.l,.45,.8):entre(tres.l,.65,.9),tres.c<.05?0:Math.min(tres.c,.17),tres.h)}};
 }
 // Os turquesas escritos na folha de estilo são var(--d-rrggbb): cada um passa a um tom da secundária

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kQ5Z0oO9KtkP1Q+lyiCYIu4p4TMXWhOId0gbm0/eE/w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pbentKx3NqQv66a4xUarrN5sGXed+Rv5UuSGqOZi048='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -947,6 +947,11 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] #lateral>a:is(:hover,[aria-current]){background:var(--activa);color:var(--teal)}
 :root[data-clube] .lateral-linha{border-top-color:var(--linha)}
 :root[data-clube] #msgVersao{color:var(--suave)}
+:root[data-clube] .marca-app .simbolo circle{fill:var(--a-1c2b3b,#1c2b3b)}
+/* no tema claro, as molduras claras e os cartões escuros também seguem o clube */
+:root[data-clube][data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola){--fundo:inherit;--painel:inherit;--claro:inherit;--activa:inherit;--linha:inherit;--divide:inherit;--texto:inherit;--suave:inherit;--teal:inherit;--botao:inherit;color:var(--texto)}
+:root[data-clube][data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola) .retrato,:root[data-clube][data-tema=claro] .retrato{background-color:var(--claro);color:var(--texto)}
+:root[data-clube][data-tema=claro] :is(.colecao,.cabeca.com-bola,.meta-c,.relvado,.ficha-img,.resumo-img,dialog.conquista){--teal:var(--noite);--botao:var(--cor2)}
 </style>
 </head>
 <body>
@@ -2567,7 +2572,7 @@ const idadeNo=(a,n)=>a.alvo?a.alvo.idade&&a.alvo.idade+n:idadeEm(a.j,n)||null;
 const nomeNo=a=>a.alvo?a.alvo.nome:curtoNome(a.j);
 const fotoNo=a=>retrato(a.alvo?{campos:{Jogador:a.alvo.nome}}:a.j,!a.alvo&&fotos.get(a.j.id));
 // o mesmo círculo do campo, com a cor do nível nesta posição
-const caraNoLugar=a=>{const f=fotoNo(a);f.style.borderColor=niveis[a.nivel]?.[0]||'#64748b';return f};
+const caraNoLugar=a=>{const f=fotoNo(a);f.style.borderColor=niveis[a.nivel]?.[0]||'var(--a-64748b,#64748b)';return f};
 const estrelasNo=a=>{const p=!a.alvo&&prints.get(a.j.id);return p&&estrelas(p.capAtual,estimada(p,'capAtual'))};
 const estadoLugar=l=>!l.lista.length?'vazio':l.lista.length<2?'curto':'bom';
 // o que há a dizer sobre um jogador numa época
@@ -2584,7 +2589,7 @@ function marcaNo(a,n){
 // a mesma peça do campo do Onze: círculo, nome, posição e estrelas
 function pecaDoPlano(p,l){
   const{t,n}=p,[x,y]=sitio(t,l.i),a=plano_.modo==='jovem'?p.jovens[l.i]:l.lista[plano_.modo==='suplente'?1:0],nome=a?nomeNo(a):'ninguém';
-  const b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'#64748b'}`},
+  const b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
     a?fotoNo(a):el('span',{className:'retrato',textContent:'?'}),el('b',{},!n&&a?.j&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),nome),
     el('small',{textContent:(l.v.sigla||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
   b.onclick=()=>abrirLugar(l.i);return b;
@@ -2628,7 +2633,7 @@ function paginaPlaneamento(){
     linha('',`${modosDoPlano.find(m=>m[0]===plano_.modo)[1]} · ${resumoDoPlano(p)}`),
     linha(vazios?'mau':curtos?'aviso':'',[vazios&&`${vazios} ${vazios===1?'posição sem ninguém':'posições sem ninguém'}`,curtos&&`${curtos} sem suplente`].filter(Boolean).join(' · ')||'Todas as posições com suplente.'),
     campo_,
-    !exp&&el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:#64748b',textContent:'tracejado: nível desconhecido'})),
+    !exp&&el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),
     !exp&&el('small',{style:'display:block',textContent:'Toca numa posição para ver as opções e os alvos.'+(t.modelo?' Sem tática do save ou criada no Onze, mostra-se um 4-2-3-1.':'')})),mudancasDoPlano(p));
 }
 // Alvos para um lugar: primeiro os teus, depois quem vem nas listas do FM e faz a posição
@@ -4633,7 +4638,7 @@ function paginaOnze(){
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
     const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
-      ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'#64748b'}`},
+      ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
       a?retrato(a.j,fotos.get(a.j.id)):el('span',{className:'retrato',textContent:'?'}),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
     b.onclick=()=>escolherLugar(t,i,o);return b;
@@ -4656,7 +4661,7 @@ function paginaOnze(){
       t.mentalidade&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Mentalidade: '+t.mentalidade}),
       taticaDoSave(t)&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Lida do save, com os jogadores que lá estão escolhidos.'}),
       Object.assign(botoes(camadas,oz.camada,x=>{oz.camada=x;paginaOnze()},'O que mostrar'),{className:'filtros camadas'}),relvado,
-      el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:#64748b',textContent:'tracejado: nível desconhecido'})),
+      el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),
       el('small',{style:'display:block',textContent:textos[oz.camada]+' Toca num jogador para ver o motivo e trocar.'})),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação por falta de perfil: ${semBase.join(', ')}.`})),
@@ -6025,6 +6030,7 @@ function temaDe({um,dois,tres,claro}){
     '--fundo':fundo,'--painel':painel,'--claro':claroF,'--linha':claro?corDe(.9,c,h):corDe(L+.2,C*.8,h),'--divide':claro?'#172b3012':'#ffffff12',
     '--texto':legivel(claro?.24:.97,claro?.04:.005,tres.h,[...fundos,topo],passo),'--suave':legivel(claro?.47:.8,.02,claro?tres.h:h,[...fundos,topo,misturar(topo,fundo,.5)],passo,5),
     '--teal':teal,'--botao':botao,'--sobre':sobre,'--cor2':botao,'--activa':misturar(botao,painel,claro?.16:.3),'--topo':topo,'--nav':claro?'#ffffff':corDe(L-.04,C,h),
+    '--noite':legivel(entre(dois.l,.74,.95),dc,dois.h,[corDe(base.L+.09,base.C,base.h)],.01),
     '--detalhe':corDe(claro?entre(tres.l,.45,.8):entre(tres.l,.65,.9),tres.c<.05?0:Math.min(tres.c,.17),tres.h)}};
 }
 // Os turquesas escritos na folha de estilo são var(--d-rrggbb): cada um passa a um tom da secundária
