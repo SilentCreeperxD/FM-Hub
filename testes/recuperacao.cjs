@@ -23,7 +23,7 @@ const semear=p=>p.evaluate(async foto=>{
     [{id:'p1',data:'2035-02-12',quando:1,capAtual:4,posicoes:{'D-C':5},funcoes:[],dados:{},stats:[]}]);
   await mostrar()},foto);
 const tudo=p=>p.evaluate(async()=>Object.fromEntries(await Promise.all(['registos','fotos','notas','historia','prints'].map(async l=>[l,await todos(l)]))));
-const dados=p=>p.evaluate(()=>{location.hash='#dados'});
+const dados=p=>p.evaluate(()=>{location.hash='#copias'});
 async function exportar(p){
   await dados(p);
   const[d]=await Promise.all([p.waitForEvent('download'),p.click('#exportar')]);
@@ -70,7 +70,7 @@ teste('cópia incompleta ou estragada: recusa-se com aviso e nada muda',async p=
 });
 
 teste('exportação HTML cortada a meio: recusa-se e nada se grava',async p=>{
-  await semear(p);const antes=await tudo(p);await dados(p);await p.fill('#data','2035-04-12');
+  await semear(p);const antes=await tudo(p);await p.evaluate(()=>{location.hash='#dados'});await p.fill('#data','2035-04-12');
   const inteiro='<table><tr><td>IDU</td><td>Jogador</td><td>Pas</td></tr><tr><td>p1</td><td>Teste 1</td><td>14</td></tr></table>';
   await p.setInputFiles('#ficheiro',ficheiro('a.html',Buffer.from(inteiro.slice(0,inteiro.indexOf('14')+1)),'text/html'));await p.click('#importar');
   await acabou(p,'msg','incompleto');assert.deepEqual(await tudo(p),antes);
