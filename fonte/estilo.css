@@ -216,8 +216,8 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 .save strong{font-size:17px;font-weight:650}.save::after{content:"›";margin-left:auto;font-size:26px;line-height:1;color:var(--teal)}.save .retrato{width:52px;height:52px;font-size:17px;margin:0}
 .emblema{object-fit:contain!important;background:none!important;border:0!important;border-radius:0!important}
 #quem .filtros,:is(#vAlvos,#vCriterios) section>div>.filtros{margin-bottom:10px}
-.factos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px 16px;margin-top:2px}
-.factos>*{min-width:0;display:flex;flex-direction:column;line-height:1.3;color:inherit;text-decoration:none}.factos small{font-size:10.5px}.factos b{font-size:13.5px}
+.factos{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;margin-top:2px}.factos::-webkit-scrollbar{display:none}
+.factos>*{flex:none;display:flex;flex-direction:column;line-height:1.3;color:inherit;text-decoration:none}.factos small{font-size:10.5px}.factos b{font-size:13.5px;white-space:nowrap}
 .factos .bandeira{width:18px;height:13.5px;display:inline-block;vertical-align:-1px;margin-right:4px}
 .indice{font-weight:700;font-variant-numeric:tabular-nums;color:var(--cor);border:1.5px solid var(--cor);border-radius:8px;padding:0 6px;line-height:1.5}
 .indice.parcial{border-style:dashed}
@@ -637,3 +637,8 @@ ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;marg
 :root[data-tema=claro] .al-urgente{--al:#c62f2f}:root[data-tema=claro] .al-acompanhar{--al:#a85400}:root[data-tema=claro] .al-minutos{--al:#7a6200}
 :root[data-tema=claro] li.aro-bronze>b{color:#965630}:root[data-tema=claro] .selo.m1{color:#8a6405}
 .epocas-p small{font-size:10px;letter-spacing:-.02em;white-space:nowrap}.epocas-p>span{overflow:visible}.lideres-a a{white-space:normal}
+/* Nos círculos de quem não tem fotografia, a camisola fica por trás das iniciais */
+.retrato.sem-foto{position:relative;isolation:isolate}
+.retrato.sem-foto::before{content:'';position:absolute;inset:6%;z-index:-1;border-radius:0;background:#35c2a86b;-webkit-mask:var(--camisola) center/contain no-repeat;mask:var(--camisola) center/contain no-repeat}
+:root[data-tema=claro] .retrato.sem-foto::before{background:#087f6938}
+:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.relvado,.ficha-img,.resumo-img) .retrato.sem-foto::before{background:#35c2a86b}

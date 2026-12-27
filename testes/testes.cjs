@@ -1621,6 +1621,18 @@ teste('correções visíveis: sem "null épocas", empate no homem do jogo igual,
   const fundos=await p.evaluate(()=>[...document.querySelectorAll('.relvado .retrato')].map(e=>{const s=getComputedStyle(e);return[s.color,s.backgroundColor+' '+s.backgroundImage.slice(0,60)]}));
   assert.ok(fundos.length);for(const[cor,fundo]of fundos){assert.equal(cor,'rgb(197, 214, 229)');assert.ok(fundo.includes('rgb(53, 69, 95)'),fundo)}
 });
+teste('hoje: a barra de factos anda sozinha e dá a volta, para os dois lados',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um',Gls:'3'}),est('2',{Jogador:'Dois',Ast:'2'})]);await p.evaluate(()=>{location.hash='#hoje'});await p.waitForSelector('#vHoje .factos');
+  const volta=await p.evaluate(()=>{const f=document.querySelector('#vHoje .factos'),n=f.children.length/5;return f.children[n].offsetLeft-f.children[0].offsetLeft});
+  const onde=()=>p.evaluate(()=>document.querySelector('#vHoje .factos').scrollLeft);
+  await p.waitForFunction(w=>document.querySelector('#vHoje .factos').scrollLeft>=2*w-1,volta);
+  const a=await onde();await p.waitForFunction(a=>document.querySelector('#vHoje .factos').scrollLeft>a+5,a);
+  for(const destino of[0,99999]){
+    await p.evaluate(d=>{const f=document.querySelector('#vHoje .factos');f.dispatchEvent(new Event('pointerdown'));f.scrollLeft=d},destino);
+    await p.waitForTimeout(400);const s=await onde();assert.ok(s>=volta*1.5-1&&s<volta*3.5,`${s} fora do meio (volta ${volta})`);
+  }
+  assert.equal(await p.locator('#vHoje .factos>[aria-hidden]').count(),await p.locator('#vHoje .factos>:not([aria-hidden])').count()*4);
+});
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

@@ -37,7 +37,7 @@ function trocaEmblema(){
   const troca=el('label',{title:'Escolher o emblema',tabIndex:0},emblema(),escolher);troca.setAttribute('aria-label','Escolher o emblema');troca.onkeydown=e=>{if(e.key==='Enter')escolher.click()};
   return[troca,erro];
 }
-// Os factos do clube, parados: quatro à vista e os outros a um toque
+// Os factos do clube, numa barra que anda sozinha
 function resumo(){
   const l=plantelAtual(),a=l.filter(j=>equipaDe(j).g==='Equipa A'),valor=j=>valorNum(j.campos['Valor Estimado'])||0;
   const contar=x=>{const m={};for(const k of x)if(k)m[k]=(m[k]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])};
@@ -53,8 +53,35 @@ function resumo(){
       de('Melhor marcador',g,g&&mostrarMetrica(metrica.golos,g.campos)),de('Mais assistências',as,as&&mostrarMetrica(metrica.assist,as.campos)),de('Melhor nota',n,n&&mostrarMetrica(metrica.nota,n.campos)),
       caro&&valor(caro)>0&&de('Mais valioso',caro,curto(valor(caro))),      pais.length&&facto('Nacionalidades',el('span',{},bandeira(pais[0][0])||'',`${pais.length}`)),mag>0&&facto('Lesionados (A)',String(mag)),trofeus>0&&facto('Troféus',el('span',{className:'m1 com-icone'},icone('trofeu'),String(trofeus)),'#museu'),
       salarios>0&&facto('Soma dos salários por semana',milhoes(salarios),'#salarios',notaCobertura(coberturaDados(l,'salario'),'com salário')||'soma do plantel'),fora>0&&facto('Emprestados',String(fora)),acabam>0&&facto('Contratos a acabar (A)',String(acabam),'#contratos')].filter(Boolean);
-  const fila=l=>el('div',{className:'factos'},...l);
-  return el('div',{},fila(todos_.slice(0,4)),todos_.length>4&&el('details',{className:'mais-h'},el('summary',{textContent:'Mais sobre o clube'}),fila(todos_.slice(4))));
+  return barraSemFim(todos_);
+}
+// A barra anda sozinha, devagar, e não acaba: os factos repetem-se em volta, para os dois lados.
+// Um toque pára-a por uns segundos; quem pede menos movimento não a vê andar, mas pode puxá-la
+const voltas=5,meio=2;
+function barraSemFim(factos){
+  const copias=Array.from({length:voltas-1},()=>factos.map(e=>{const c=e.cloneNode(true);c.setAttribute('aria-hidden','true');c.tabIndex=-1;return c})).flat();
+  const fila=el('div',{className:'factos'},...factos,...copias);
+  const volta=()=>fila.children[factos.length].offsetLeft-fila.children[0].offsetLeft;
+  const parada=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let x=0,antes=0,espera=performance.now()+2000,posta=false,assente;
+  const parar=()=>{espera=performance.now()+5000};
+  for(const e of['pointerdown','wheel','focusin','touchmove'])fila.addEventListener(e,parar,{passive:true});
+  // quando o deslize à mão assenta, volta à volta do meio, onde o que se vê é igual
+  fila.addEventListener('scroll',()=>{clearTimeout(assente);assente=setTimeout(()=>{
+    const w=volta(),s=fila.scrollLeft;if(w>0&&(s<w*(meio-.5)||s>=w*(meio+1.5)))x=fila.scrollLeft=w*meio+(s%w);
+  },150)},{passive:true});
+  let vista=false;
+  const passo=t=>{
+    if(fila.isConnected)vista=true;else if(vista)return;
+    const dt=Math.min(t-antes,100),w=fila.isConnected&&fila.offsetParent?volta():0;antes=t;
+    if(!w)posta=false; // escondida: ao voltar, recomeça do meio
+    else if(!posta){x=fila.scrollLeft=w*meio;posta=true}
+    else if(t<espera)x=fila.scrollLeft;
+    else if(!parada){x+=dt*.025;if(x>=w*(meio+1))x-=w;fila.scrollLeft=x}
+    requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+  return fila;
 }
 
 /* ---------- Procurar por critérios ---------- */

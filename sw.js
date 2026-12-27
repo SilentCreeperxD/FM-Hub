@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.192',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.193',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.192',
-  adicionado:['Em Dados → Definições, escolhes se os nomes aparecem com ou sem as alcunhas do FM.','Os ecrãs ainda vazios mostram um exemplo do que lá vai aparecer.','Comparar sugere logo os dois jogadores mais valiosos de cada setor.'],
-  alterado:['Lendas, Formação e Transferências mostram os primeiros e um botão para ver o resto.','Os factos do clube no Hoje estão parados.','Sem fotografia, aparece uma camisola com as iniciais.','O aviso de cópia já não aparece à primeira alteração, e os planos do Simulador não contam.'],
+const NOVIDADES={versao:'0.193',
+  adicionado:['Quem não tem fotografia passa a ter a camisola por trás das iniciais, também nas listas, no perfil e no Onze.'],
+  alterado:['Os factos do clube, no Hoje, voltam a andar sozinhos, agora em volta e sem fim.'],
   removido:[],
-  corrigido:['Contraste no modo claro, total dos anéis das transferências, "Emprestados" em todo o lado e pesquisa sem filtro à partida.','O Hoje deixa de dizer "Nada de urgente" quando há assuntos à tua espera.','Valores acima de mil milhões e salários ficam mais claros.']};
+  corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
