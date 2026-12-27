@@ -278,16 +278,20 @@ fn observados(e: &Extraccao, euros: bool) -> impl Iterator<Item = Value> + '_ {
 
 /// Classificações e troféus do clube, com `quando` 1 e um ID que não muda de save para save: o que se emendar ou
 /// apagar na app fica como lá está.
+///
+/// Vai sempre um registo a dizer o que se conseguiu ler, para a app não tomar por falta de títulos o que não se leu.
 fn palmares(e: &Extraccao) -> Vec<Value> {
-    let Some(p) = &e.palmares else { return vec![] };
     let epoca = |ano: u16| format!("{ano}/{:02}", (ano + 1) % 100);
+    let (sem_nome, tacas) = e.palmares.as_ref().map(|p| (p.sem_nome.iter().map(|a| epoca(*a)).collect(), p.tacas_por_ler.clone())).unwrap_or((vec![], vec![]));
+    let leitura = json!({"id": "palmares", "tipo": "palmares", "lido": e.palmares.is_some(), "semNome": sem_nome, "tacasPorLer": tacas, "quando": e.origem.gravado_em});
+    let Some(p) = &e.palmares else { return vec![leitura] };
     let lugares = p.classificacoes.iter().map(|c| {
         json!({"id": format!("e|{}|{}", c.ano, c.prova), "tipo": "epoca", "epoca": epoca(c.ano), "nome": c.prova, "lugar": c.lugar, "notas": "", "quando": 1,
             "tabela": {"equipas": c.equipas, "jogos": c.jogos, "v": c.vitorias, "e": c.empates, "d": c.derrotas, "gm": c.marcados, "gs": c.sofridos, "pontos": c.pontos}})
     });
     let trofeus = p.trofeus.iter().map(|t| json!({"id": format!("p|{}|{}", t.ano, t.prova), "tipo": "trofeu", "epoca": epoca(t.ano), "nome": t.prova, "lugar": null, "notas": "", "quando": 1}));
     let perdidas = p.finais_perdidas.iter().map(|t| json!({"id": format!("e|{}|{}", t.ano, t.prova), "tipo": "epoca", "epoca": epoca(t.ano), "nome": t.prova, "lugar": 2, "notas": "Final perdida", "quando": 1}));
-    lugares.chain(trofeus).chain(perdidas).collect()
+    lugares.chain(trofeus).chain(perdidas).chain([leitura]).collect()
 }
 
 /// As tácticas, com a hora do save: vale a mais recente. A app só mostra as que não estiverem lá com o mesmo nome, feitas à mão.
@@ -488,7 +492,9 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
         l.push(format!("Transferências que ficaram de fora, por não saber o nome ou o outro clube: {}", e.diagnostico.transferencias_incompletas));
     }
     let na = |n: &str| quantos(&|j| j.equipa == Some(n));
-    l.push(format!("Equipa A: {}, sub-23: {}, sub-19: {} (com os emprestados)", na("Equipa A"), na("U-23"), na("U-19")));
+    let escaloes = [("U-23", "sub-23"), ("U-21", "sub-21"), ("U-19", "sub-19"), ("U-18", "sub-18")].map(|(k, t)| (na(k), t));
+    let jovens: String = escaloes.iter().filter(|x| x.0 > 0).map(|(n, t)| format!(", {t}: {n}")).collect();
+    l.push(format!("Equipa A: {}{jovens}, por identificar: {} (com os emprestados)", na("Equipa A"), quantos(&|j| j.equipa.is_none() && j.provisorio.clube_do_emprestimo.is_none())));
     l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));
     l.push(format!("Com historial: {}, {} deles com a carreira toda", quantos(&|j| j.historico.is_some()), quantos(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some()))));
     l.push(format!("Com prémios e cláusulas do contrato: {}", quantos(&|j| !j.condicoes.is_empty())));
@@ -497,6 +503,7 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
         l.push(format!("Cláusulas que ainda não sei ler, e ficam de fora: {por_ler}"));
     }
     l.push(format!("Classificações e troféus: {}", match &e.palmares {
+        Some(p) if !p.sem_nome.is_empty() => format!("{} e {} (épocas numa liga que ainda não reconheço: {})", p.classificacoes.len(), p.trofeus.len(), p.sem_nome.len()),
         Some(p) => format!("{} e {}", p.classificacoes.len(), p.trofeus.len()),
         None => "não os consegui provar, ficam de fora".into(),
     }));

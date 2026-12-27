@@ -7,12 +7,13 @@
 //!                           u16 grupo · i32 · u8 jogos marcados · u8 jogos · u8 V · u8 E · u16 D · u16 GM · u16 GS · u16 pontos
 //! tc_cup_history_*          índice e linhas de 18 bytes: u32 fase · u16 ano em que começa · u16 ano em que acaba ·
 //!                           u8 resultado (3 ganha, 2 perdida, 0 grupo) · 5 bytes · u32 adversário
-//! tc_record_man.dat         por equipa: 8 ou mais vezes o número dela em 260 bytes · u16 ano · 00 00 · u32 lista das ligas · u32 lista das taças
+//! tc_record_man.dat         por equipa: 8 ou mais vezes o número dela em 260 bytes · u32 (não sei o que é) · u32 lista das ligas · u32 lista das taças
 //! ```
 //!
 //! O save não tem os nomes das provas, e a ligação entre a equipa e as listas não está provada em todos os
 //! casos. Por isso há duas provas: uma competição só se nomeia se os vencedores reais de antes da carreira
-//! forem os dela, e as listas só valem se baterem certo com todos os pódios da equipa. Sem isso não sai nada.
+//! forem os dela, e as listas só valem se baterem certo com os pódios da equipa, os da carreira ou, à falta
+//! deles, os reais de antes. Sem isso não sai nada.
 
 use crate::estatisticas::apontadas;
 use crate::leitura::Save;
@@ -49,13 +50,26 @@ const fn prova(nome: &'static str, tipo: Tipo, vencedores: [u32; 4], segundo: u3
     Prova { nome, tipo, vencedores, segundo }
 }
 
-const PROVAS: [Prova; 10] = [
+const PROVAS: [Prova; 22] = [
     prova("Primeira Liga Portuguesa", Tipo::Liga, [1486, 1477, 1488, 1477], 1488),
     prova("Segunda Liga Portuguesa", Tipo::Liga, [2385, 0, 2389, 2378], 2442),
     prova("Liga 3", Tipo::LigaPorGrupos, [0, 0, 0, 2421], 2415),
     prova("Taça de Portugal", Tipo::Taca, [1488, 1477, 1487, 1477], 2423),
     prova("Taça da Liga", Tipo::Taca, [1488, 1487, 1488, 1488], 1486),
     prova("Supertaça", Tipo::Taca, [1486, 1477, 1488, 1477], 2423),
+    prova("Premier League", Tipo::Liga, [678, 675, 678, 678], 675),
+    prova("Championship", Tipo::Liga, [690, 670, 690, 653], 599),
+    prova("League One", Tipo::Liga, [676, 638, 664, 736], 703),
+    prova("League Two", Tipo::Liga, [674, 724, 630, 109192], 650),
+    prova("National League", Tipo::Liga, [673, 606, 722, 719], 740),
+    // a de 2021 não se acabou
+    prova("National League North", Tipo::Liga, [719, 90018556, 0, 654], 5100086),
+    prova("National League South", Tipo::Liga, [726, 5100216, 0, 8325048], 29106538),
+    prova("FA Cup", Tipo::Taca, [678, 601, 672, 675], 629),
+    prova("League Cup", Tipo::Taca, [678, 678, 678, 675], 629),
+    prova("Community Shield", Tipo::Taca, [678, 601, 672, 675], 678),
+    prova("EFL Trophy", Tipo::Taca, [698, 5103841, 721, 703], 722),
+    prova("FA Trophy", Tipo::Taca, [8601357, 5100045, 29233953, 5100151], 740),
     prova("Liga dos Campeões", Tipo::Taca, [675, 913, 629, 1733], 675),
     prova("Liga Europa", Tipo::Taca, [629, 1753, 1776, 911], 1569),
     prova("Liga Conferência", Tipo::Taca, [0, 0, 0, 1099], 1012),
@@ -92,6 +106,10 @@ pub struct Palmares {
     pub classificacoes: Vec<Classificacao>,
     pub trofeus: Vec<Trofeu>,
     pub finais_perdidas: Vec<Trofeu>,
+    /// Anos em que começam as épocas numa liga que não sei nomear: podem faltar troféus.
+    pub sem_nome: BTreeSet<u16>,
+    /// As taças que reconheci mas de que não sei qual é a final.
+    pub tacas_por_ler: Vec<&'static str>,
 }
 
 struct Podio {
@@ -173,8 +191,8 @@ fn candidatas(b: &[u8], equipa: u32, ligas: usize, tacas: usize) -> BTreeSet<(u3
     let cabe = |n: u32, quantas: usize| n == NENHUMA || (n as usize) < quantas;
     for g in onde.windows(VEZES) {
         for o in g[VEZES - 1] + 4..=g[0] + PERTO {
-            let (Some(ano), Some(0), Some(liga), Some(taca)) = (u16_at(b, o), u16_at(b, o + 2), u32_at(b, o + 4), u32_at(b, o + 8)) else { continue };
-            if (1851..2100).contains(&ano) && liga != NENHUMA && cabe(liga, ligas) && cabe(taca, tacas) {
+            let (Some(0), Some(liga), Some(taca)) = (u16_at(b, o + 2), u32_at(b, o + 4), u32_at(b, o + 8)) else { continue };
+            if liga != NENHUMA && cabe(liga, ligas) && cabe(taca, tacas) {
                 v.insert((liga, taca));
             }
         }
@@ -192,15 +210,39 @@ struct Tabelas<'a> {
 }
 
 impl Tabelas<'_> {
+    /// Os lugares reais, de antes da carreira, dizem de quem é a lista. A história do jogo tem enganos: basta que
+    /// acerte em duas épocas e mais vezes do que falha. A lista de outra equipa falha sempre.
+    fn do_passado(&self, equipa: u32, liga: &[&[u8]]) -> bool {
+        let (mut certos, mut errados) = (0, 0);
+        for r in liga {
+            let (Some(fim), Some(id)) = (u16_at(r, 0), u16_at(r, 2)) else { continue };
+            let Some(p) = self.podios.get(&(id as u32)).and_then(|p| p.get(&fim)).filter(|p| p.inicio == 0 && p.equipas.iter().any(|e| *e != 0 && *e != NENHUMA)) else { continue };
+            let no_podio = p.equipas.iter().position(|e| *e == equipa);
+            match (r[4] as usize, no_podio) {
+                (l, Some(p)) if l == p => certos += 1,
+                (l, None) if l > 2 => {}
+                _ => errados += 1,
+            }
+        }
+        certos >= 2 && certos > errados
+    }
+
     /// O palmarés de duas listas, se elas disserem o mesmo que os pódios da equipa: tudo o que lá está, e nada ao contrário.
     fn confirmar(&self, equipa: u32, (liga, taca): (u32, u32), desde: u16) -> Option<Palmares> {
         let mut p = Palmares::default();
         let mut provados = 0;
         // (prova, ano em que acaba, lugar) que as listas dizem
         let mut ditos: BTreeSet<(u32, u16, usize)> = BTreeSet::new();
-        for r in self.ligas.get(liga as usize)? {
+        let linhas = self.ligas.get(liga as usize)?;
+        for r in linhas {
             let (fim, id, lugar) = (u16_at(r, 0)?, u16_at(r, 2)? as u32, r[4] as usize);
+            if fim > desde && r[13] > 0 && !self.provas.contains_key(&id) {
+                p.sem_nome.insert(fim - 1);
+            }
             let Some(prova) = self.provas.get(&id).filter(|_| fim > desde) else { continue };
+            if r[13] == 0 {
+                continue; // as épocas reais, de antes da carreira, não têm os jogos
+            }
             let podio = self.podios[&id].get(&fim);
             if prova.tipo == Tipo::LigaPorGrupos {
                 // o primeiro de um grupo não é o campeão
@@ -246,6 +288,7 @@ impl Tabelas<'_> {
         }
         for (id, prova) in &self.provas {
             if prova.tipo == Tipo::Taca && !self.finais.values().any(|x| x == id) {
+                p.tacas_por_ler.push(prova.nome);
                 continue; // não sei qual é a final: não se pode comparar
             }
             let lugares = match prova.tipo {
@@ -265,7 +308,7 @@ impl Tabelas<'_> {
         p.classificacoes.sort_by_key(|c| (c.ano, c.prova));
         p.trofeus.sort_by_key(|t| (t.ano, t.prova));
         p.finais_perdidas.sort_by_key(|t| (t.ano, t.prova));
-        (provados > 0).then_some(p)
+        (provados > 0 || self.do_passado(equipa, linhas)).then_some(p)
     }
 }
 
@@ -275,6 +318,8 @@ pub fn ler(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, desde: u16
     let f = |nome: &str| s.interno(nome).ok();
     let podios = podios(&f("comp_history_dt.cmt")?)?;
     let provas = reconhecer(&podios, clube);
+    // há saves com historiais de um ano antes: as provas dizem qual foi a primeira época jogada
+    let desde = provas.keys().flat_map(|id| podios[id].values()).map(|p| p.inicio).filter(|a| *a > 0).min().map_or(desde, |a| a.max(desde));
     let (il, dl) = (f("tc_league_history_ls.dat")?, f("tc_league_history_dt.cmt")?);
     let (it, dt) = (f("tc_cup_history_ls.dat")?, f("tc_cup_history_dt.cmt")?);
     let (ligas, tacas) = (apontadas(&il, &dl, LIGA)?, apontadas(&it, &dt, TACA)?);
@@ -443,5 +488,41 @@ mod testes {
         assert!(candidatas(&b, NOSSA, 1, 3).is_empty() && candidatas(&b, RIVAL, 2, 3).is_empty());
         b.drain(50..54);
         assert!(candidatas(&b, NOSSA, 2, 3).is_empty());
+    }
+
+    /// Um clube que não ganhou nada desde que a carreira começou, com os lugares reais de antes a dizerem de quem é a lista.
+    #[test]
+    fn sem_podios_na_carreira_vale_o_passado() {
+        let real = |fim, lugar| {
+            let mut r = liga(fim, lugar);
+            r[12..14].copy_from_slice(&[0, 0]);
+            r
+        };
+        let mut b = PODIOS.to_vec();
+        for (fim, inicio, e) in [(2010, 0, [NOSSA, RIVAL]), (2012, 0, [RIVAL, NOSSA]), (2031, 2030, [RIVAL, 5])] {
+            b.extend(podio(TABELA as u32, fim, inicio, e));
+        }
+        let ler = |lista: Vec<Vec<u8>>, com_nome: bool| {
+            let podios = podios(&b).unwrap();
+            let provas = if com_nome { BTreeMap::from([(TABELA as u32, &PROVAS[0])]) } else { BTreeMap::new() };
+            let lista: Vec<&[u8]> = lista.iter().map(|r| &r[..]).collect();
+            Tabelas { podios, provas, finais: BTreeMap::new(), ligas: vec![lista], tacas: vec![] }.confirmar(NOSSA, (0, NENHUMA), DESDE)
+        };
+        let nossa = vec![real(2010, 0), real(2012, 1), real(2030, 0), liga(2031, 6)];
+        let p = ler(nossa.clone(), true).unwrap();
+        assert_eq!((p.classificacoes.iter().map(|c| (c.ano, c.lugar)).collect::<Vec<_>>(), p.trofeus.len(), p.sem_nome.len()), (vec![(2030, 7)], 0, 0));
+        // a mesma lista numa prova que não reconheço: diz-se a época em que falta
+        let p = ler(nossa, false).unwrap();
+        assert_eq!((p.classificacoes.len(), p.sem_nome), (0, BTreeSet::from([2030])));
+        // uma época certa não chega, e a lista do rival falha
+        assert_eq!(ler(vec![real(2010, 0), liga(2031, 6)], true), None);
+        assert_eq!(ler(vec![real(2010, 1), real(2012, 0), liga(2031, 6)], true), None);
+    }
+
+    #[test]
+    fn duas_provas_nunca_tem_o_mesmo_passado() {
+        let l: BTreeSet<_> = PROVAS.iter().map(|p| (p.vencedores, p.segundo)).collect();
+        let nomes: BTreeSet<_> = PROVAS.iter().map(|p| p.nome).collect();
+        assert_eq!((l.len(), nomes.len()), (PROVAS.len(), PROVAS.len()));
     }
 }

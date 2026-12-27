@@ -1247,7 +1247,9 @@ teste('deslizar para o lado muda de separador; na vertical, nas margens e no que
   const sep=()=>p.locator('#vPerfil [role=tab][aria-selected=true]').innerText(),y=await p.evaluate(()=>{const r=document.querySelector('#vPerfil .aba:not([hidden]) section').getBoundingClientRect();return Math.min(r.top+20,innerHeight-90)});
   await dedo(300,y,120,y+8);assert.equal(await sep(),'Atributos');
   await dedo(100,y,290,y+8);assert.equal(await sep(),'Geral');await dedo(100,y,290,y+8);assert.equal(await sep(),'Geral');
-  const b=await p.locator('#vPerfil .separadores').boundingBox();/* os cinco separadores cabem: em cima deles o gesto também muda */await dedo(300,b.y+15,120,b.y+15);assert.equal(await sep(),'Atributos');
+  const b=await p.locator('#vPerfil .separadores').boundingBox();
+  // em cima dos separadores, o gesto só muda se eles couberem todos (depende da letra do aparelho)
+  const rola=await p.locator('#vPerfil .separadores').evaluate(e=>e.scrollWidth>e.clientWidth+2);await dedo(300,b.y+15,120,b.y+15);assert.equal(await sep(),rola?'Geral':'Atributos');
 });
 
 /* ---------- 0.146 ---------- */
@@ -1453,6 +1455,23 @@ teste('partilhar só uma parte: sem dinheiro nem notas por defeito, o ficheiro a
   const antes=await p.evaluate(()=>Promise.all(['registos','notas','historia','prints'].map(todos)).then(JSON.stringify));
   const depois=await p.evaluate(async t=>{const l=lerCopia(t);await gravar(l.registos,l.fotos,l.notas,l.historia,l.prints,'recente');return JSON.stringify(await Promise.all(['registos','notas','historia','prints'].map(todos)))},t);
   const[a,b]=[antes,depois].map(JSON.parse);for(const i of[3,2,1,0])assert.equal(JSON.stringify(ord(b[i])),JSON.stringify(ord(a[i])));
+});
+teste('sub-18 e sub-21 lidas do save; quem não vem identificado estima-se pelos escalões do clube',async p=>{
+  const x=(id,eq,idade)=>[id,'2035-02-12',{'Equipa do Clube':eq,Idade:idade}];
+  await gravar(p,[x('1','Equipa A','30'),x('2','U-18','17'),x('3','U-21','20'),x('4','','18'),x('5','','21'),x('6','','22')]);
+  const ver=()=>p.evaluate(()=>[...jogadores.values()].sort((a,b)=>a.id-b.id).map(j=>{const e=equipaDe(j);return e.g+(e.duvida?'?':'')}));
+  assert.deepEqual(await ver(),['Equipa A','U-18','U-21','U-18?','U-21?','Equipa A?']);
+  await p.evaluate(()=>{location.hash='#plantel'});await p.getByRole('button',{name:'Equipas e ordem'}).click();
+  await p.locator('#quem').getByRole('button',{name:/^U-18/}).click();assert.equal(await p.locator('.cartao').count(),4); // junta-se à equipa A
+  await p.goto(p.url().split('#')[0]+'#j/4');await aba(p,'Ficha');await p.locator('#vPerfil select').filter({hasText:'Automático'}).selectOption('U-21');
+  await p.waitForFunction(()=>equipaDe(jogadores.get('4')).manual);assert.equal((await ver())[3],'U-21');
+});
+teste('sem troféus: distingue o que o Sync leu do que não conseguiu ler',async p=>{
+  const c=x=>Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:[{id:'palmares',tipo:'palmares',lido:true,semNome:[],tacasPorLer:[],...x}]}));
+  const ver=async()=>{await p.evaluate(async()=>{location.hash='#epocas';await mostrar()});return p.evaluate(()=>document.getElementById('vLegado').textContent)};
+  await repor(p,c({quando:1}));assert.match(await ver(),/Sem troféus nem classificações nas competições que o Sync reconhece/);
+  await repor(p,c({quando:2,semNome:['2033/34']}));let t=await ver();assert.match(t,/ainda não reconhece a liga de 2033\/34/);assert.match(t,/Ainda não há épocas nem troféus registados/);
+  await repor(p,c({quando:3,lido:false}));t=await ver();assert.match(t,/não conseguiu confirmar/);assert.doesNotMatch(t,/Sem troféus nem/);
 });
 teste('alvos: atributos de fora só depois de dizer que o jogo os mostra; ordenar pelos essenciais e comparar',async p=>{
   const at=n=>Object.fromEntries(['Aer','Cmd','Jg Mãos','Ref','1x1','Pos','Cnc','Cab','Des','Mar','For','Imp#2','Ant','Fnl','Vis'].map(k=>[k,n]));

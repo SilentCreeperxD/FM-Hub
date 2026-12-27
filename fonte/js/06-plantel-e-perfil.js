@@ -397,7 +397,7 @@ function perfil(j){
   };
 
   const gr=setoresDe(c['Posição']).has('GR');
-  const escolhaEq=el('select',{},...[['','Automático ('+equipaDe({...j,id:'\0'}).g+')'],...equipas.slice(0,3).map(g=>[g,g])].map(([v,t])=>{
+  const escolhaEq=el('select',{},...[['','Automático ('+equipaDe({...j,id:'\0'}).g+')'],...equipas.filter(g=>g==='Equipa A'||/^U-/.test(g)).map(g=>[g,g])].map(([v,t])=>{
     const s=v===(eq.manual?eq.g:'');return new Option(t,v,s,s)}));
   escolhaEq.onchange=async()=>{
     clearTimeout(espera);

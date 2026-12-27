@@ -1,4 +1,4 @@
-//! Que equipa do clube é cada uma: a principal, a sub-23 ou a sub-19.
+//! Que equipa do clube é cada uma: a principal, a sub-23, a sub-21, a sub-19 ou a sub-18.
 //!
 //! O jogador guarda o número da equipa em que está (e o contrato, o daquela a que foi entregue: `contratos::outra_equipa`), e o clube a lista das suas, mas a ordem dessa lista
 //! muda de clube para clube. O que cada uma é está no registo da equipa em `game_db.dat`:
@@ -17,12 +17,14 @@ use std::collections::HashMap;
 /// Do início do registo até ao número da equipa.
 const ATE_AO_NUMERO: usize = 20;
 
-/// Os únicos que a app distingue. Os outros (reservas, sub-21, sub-20, sub-18…) ficam por dizer.
+/// Os únicos que a app distingue. Os outros (reservas, sub-20…) ficam por dizer.
 fn nome(tipo: u8, secundaria: u8) -> Option<&'static str> {
     match (tipo, secundaria) {
         (0, 0) => Some("Equipa A"),
         (9, 1) => Some("U-23"),
+        (10, 1) => Some("U-21"),
         (11, 1) => Some("U-19"),
+        (12, 1) => Some("U-18"),
         _ => None,
     }
 }
@@ -52,9 +54,9 @@ mod testes {
 
     #[test]
     fn o_tipo_e_que_diz_a_equipa_e_nao_a_ordem_nem_a_idade() {
-        let d = [registo(0, 0, 100, 5, 40), registo(11, 1, 255, 5, 41), registo(9, 1, 23, 5, 42), registo(12, 1, 18, 5, 43)].concat();
-        let l: Vec<_> = [40, 41, 42, 43].iter().map(|e| tipo(&d, 5, *e).and_then(|(t, s)| nome(t, s))).collect();
-        assert_eq!(l, [Some("Equipa A"), Some("U-19"), Some("U-23"), None]);
+        let d = [registo(0, 0, 100, 5, 40), registo(11, 1, 255, 5, 41), registo(9, 1, 23, 5, 42), registo(12, 1, 18, 5, 43), registo(10, 1, 21, 5, 44), registo(44, 1, 100, 5, 45)].concat();
+        let l: Vec<_> = [40, 41, 42, 43, 44, 45].iter().map(|e| tipo(&d, 5, *e).and_then(|(t, s)| nome(t, s))).collect();
+        assert_eq!(l, [Some("Equipa A"), Some("U-19"), Some("U-23"), Some("U-18"), Some("U-21"), None]);
     }
 
     #[test]
