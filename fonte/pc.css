@@ -153,7 +153,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 
 /* Perfil: resumo fixo à esquerda, detalhe à direita */
 #vPerfil:not([hidden]){display:grid;grid-template-columns:minmax(300px,30%) minmax(0,1fr);gap:0 20px;align-items:start}
-.barra-perfil{grid-column:1/-1;margin:0;padding:12px 0}.cabeca{position:sticky;top:72px}.separadores{top:68px;background:#1c283c;margin:0;padding:0 4px;gap:28px}
+.barra-perfil{grid-column:1/-1;margin:0;padding:12px 0}.cabeca{position:sticky;top:72px}.separadores{top:68px;background:var(--a-1c283c,#1c283c);margin:0;padding:0 4px;gap:28px}
 :is(#vFinancas,#vLegado,#vEstatisticas) .separadores{top:0}
 .aba>.resumo-indice{max-width:none}
 .lideres{flex-wrap:wrap}
@@ -186,7 +186,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button[aria-pressed=true]{color:var(--teal);background:var(--activa)}
 :root[data-clube] .topo>.marca-app,:root[data-clube] .topo>.marca-app *{color:var(--texto)}
 :root[data-clube] .marca-app .simbolo{border-color:var(--detalhe)}
-:root[data-clube] section{border-top:2px solid var(--detalhe)!important}
+:root[data-clube] section:not(.moldura-cartao){border-top:2px solid var(--detalhe)!important}
 :root[data-clube] .retrato:not(.emblema){border-color:var(--detalhe)}
 :root[data-clube] :is(.filtros button[aria-pressed=true],.vistas-p button[aria-pressed=true]){color:var(--sobre)}
 .emblema-dinamico{margin-top:10px}.emblema-dinamico label{display:inline-block;cursor:pointer}.emblema-dinamico .retrato{width:56px;height:56px;margin:0}

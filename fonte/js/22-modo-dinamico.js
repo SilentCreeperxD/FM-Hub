@@ -65,7 +65,9 @@ function temaDe({um,dois,tres,claro}){
   if(contraste(botao,sobre)<4.5)botao=legivel(oklabDe(...rgbDe(botao))[0],dc,dois.h,[sobre],sobre==='#ffffff'?-.01:.01);
   const topo=misturar(botao,fundo,claro?.34:.22),fundos=[fundo,painel,claroF,misturar(botao,painel,claro?.16:.3)],passo=claro?-.01:.01;
   const teal=legivel(claro?entre(dois.l,.3,.55):entre(dois.l,.74,.95),dc,dois.h,fundos,passo);
-  return{claro,topo,vars:{
+  // onde os azuis da folha de estilo assentam; no tema claro são os cartões que ficam escuros
+  const base=claro?{L:.22,C:Math.min(c,.06),h}:{L,C,h};
+  return{claro,topo,base,vars:{
     '--fundo':fundo,'--painel':painel,'--claro':claroF,'--linha':claro?corDe(.9,c,h):corDe(L+.2,C*.8,h),'--divide':claro?'#172b3012':'#ffffff12',
     '--texto':legivel(claro?.24:.97,claro?.04:.005,tres.h,[...fundos,topo],passo),'--suave':legivel(claro?.47:.8,.02,claro?tres.h:h,[...fundos,topo,misturar(topo,fundo,.5)],passo,5),
     '--teal':teal,'--botao':botao,'--sobre':sobre,'--cor2':botao,'--activa':misturar(botao,painel,claro?.16:.3),'--topo':topo,'--nav':claro?'#ffffff':corDe(L-.04,C,h),
@@ -82,6 +84,13 @@ function derivada(nome,{vars,claro}){
   let final=c;
   if(claro?l>.6:l<.4&&!alfa)for(let p=.9;p>=0&&contraste(final,vars['--suave'])<4.6;p-=.1)final=misturar(c,vars['--painel'],p);
   return final+(!claro&&alfa?menos(alfa):alfa);
+}
+// Os azuis escritos na folha de estilo são var(--a-rrggbb): mantêm a distância ao fundo, com o tom da principal
+function doFundo(nome,{base}){
+  const hex='#'+nome.slice(0,6),[L,A,B]=oklabDe(...rgbDe(hex)),ref=oklabDe(...rgbDe('#141d2b'));
+  const forca=base.C*Math.min(1.3,Math.hypot(A,B)/Math.hypot(ref[1],ref[2]));
+  // acima de .6 é texto: fica com a claridade que tinha e só um toque de cor
+  return corDe(L>.6?L:entre(L-ref[0]+base.L,0,1),L>.6?Math.min(forca,.02):forca,base.h)+nome.slice(6);
 }
 // no escuro, um véu claro por cima do fundo tira leitura ao texto: fica com metade da força
 const menos=a=>Math.round(parseInt(a,16)*.55).toString(16).padStart(2,'0');
@@ -103,7 +112,7 @@ async function modoDinamico(){
   if(emblemaLido.url!==url)try{emblemaLido={url,cores:coresDosPixeis(await pixeisDe(url),96)}}catch{return tirarTemaDoClube()}
   if(minha!==vez)return;
   const tema=temaDe(papeisDe(emblemaLido.cores)),r=document.documentElement,vars={...tema.vars};
-  for(const[,n]of document.querySelector('style').textContent.matchAll(/var\(--d-([0-9a-f]{6}(?:[0-9a-f]{2})?),/g))vars['--d-'+n]=derivada(n,tema);
+  for(const[,f,n]of document.querySelector('style').textContent.matchAll(/var\(--([ad])-([0-9a-f]{6}(?:[0-9a-f]{2})?),/g))vars[`--${f}-${n}`]=(f==='a'?doFundo:derivada)(n,tema);
   pintarTema(tema.claro?'claro':'escuro');r.dataset.clube='1';
   for(const[k,v]of Object.entries(vars))r.style.setProperty(k,v);
   postas=Object.keys(vars);document.querySelector('meta[name=theme-color]').content=tema.topo;

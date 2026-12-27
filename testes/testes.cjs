@@ -1724,6 +1724,8 @@ teste('modo dinâmico: usa as cores do emblema, fica guardado e desliga sem deix
   const[,tema,,teal]=await vars();assert.equal(tema,'claro','principal branca dá fundo claro');
   const[r,g,b]=[1,3,5].map(i=>parseInt(teal.slice(i,i+2),16));assert.ok(r>b&&g>b,'a secundária é o dourado: '+teal);
   assert.equal(await p.locator('.topo .tema-alt').isVisible(),false);
+  // nenhum azul da folha de estilo fica por trocar
+  assert.deepEqual(await p.evaluate(()=>[...new Set([...document.querySelector('style').textContent.matchAll(/var\(--([ad]-[0-9a-f]+),/g)].map(m=>'--'+m[1]))].filter(n=>!document.documentElement.style.getPropertyValue(n))),[]);
   await p.reload();await p.waitForFunction(()=>document.documentElement.dataset.clube);
   await p.evaluate(()=>{location.hash='#definicoes'});
   await p.getByRole('button',{name:'Cores da app'}).click();
