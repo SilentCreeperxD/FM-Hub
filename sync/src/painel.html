@@ -57,7 +57,7 @@ function pintar(v){
     s.em_uso?el('span',{className:'etiqueta uso',textContent:'Em uso'}):el('button',{type:'button',className:'sec',textContent:'Usar',ariaLabel:'Usar '+s.nome,disabled:fase==='ler'||!!pedido,onclick:()=>usar(s.id)}))));
   $('cobertura').hidden=!l;
   $('linhas').replaceChildren(...(l?.cobertura||[]).map(c=>el('li',{},el('div',{},c.nome,el('small',{textContent:c.nota})),el('span',{className:'etiqueta '+c.estado,textContent:nomes[c.estado]}))));
-  $('relatorio').value=['FM HUB Sync '+v.versao,'Jogo: '+(l?.versao_jogo||'?'),'Estado: '+fase+(v.mensagem&&fase!=='ler'?', com aviso':''),'Rede: '+(v.endereco?'sim':'não'),'Saves encontrados: '+v.saves.length,...(l?.cobertura||[]).map(c=>`${c.nome}: ${nomes[c.estado]}. ${c.nota}`)].join('\n');
+  $('relatorio').value=['FM HUB Sync '+v.versao,'Jogo: '+(l?.versao_jogo||'?'),'Estado: '+fase+(v.motivo?', com aviso':''),...(v.motivo?['Motivo: '+v.motivo]:[]),'Rede: '+(v.endereco?'sim':'não'),'Saves encontrados: '+v.saves.length,...(l?.cobertura||[]).map(c=>`${c.nome}: ${nomes[c.estado]}. ${c.nota}`)].join('\n');
 }
 async function usar(id){
   pedido=id;antes='';

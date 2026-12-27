@@ -34,6 +34,7 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     certo('mudar de carreira na página');
     // um save novo da outra carreira fica de fora e a página diz porquê
     por('Carreira.fm',path.join(jogos,'Ana - Nosso.fm'),Date.now()/1000);await p.waitForFunction(()=>/outra carreira/.test(document.getElementById('mensagem').textContent),null,{timeout:30000});assert.match(ficheiro(),/^1999000777-/);
+    assert.match(await p.inputValue('#relatorio'),/Motivo: O save «…» é de outra carreira/);assert.doesNotMatch(await p.inputValue('#relatorio'),/Nosso|Ana|Terra/);
     certo('um save novo da outra carreira não se mistura');
     await desligar();await estado('O FM HUB Sync está fechado');await ligar();await estado('Pronto: Terra Clube');certo('a escolha fica depois de reabrir');
     // na pasta do programa, um save tem prioridade até se escolher outro na página
@@ -41,7 +42,7 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     await linha('Ana - Terra').getByRole('button').click();await estado('Pronto: Terra Clube');await desligar();await ligar();await estado('Pronto: Terra Clube');certo('a escolha na página vale mais do que um save já posto na pasta');
     // um save estragado escolhido na página não estraga o que havia
     fs.writeFileSync(path.join(jogos,'Mau.fm'),'x');fs.utimesSync(path.join(jogos,'Mau.fm'),hora-99999,hora-99999);await linha('Mau').getByRole('button').click();await p.waitForFunction(()=>/não é um save/.test(document.getElementById('mensagem').textContent));
-    await estado('Pronto: Terra Clube');assert.match(ficheiro(),/^1999000777-/);certo('um save estragado não estraga nada');
+    await estado('Pronto: Terra Clube');assert.match(await p.inputValue('#relatorio'),/Motivo: Este ficheiro não é um save/);assert.match(ficheiro(),/^1999000777-/);certo('um save estragado não estraga nada');
     await p.setViewportSize({width:390,height:800});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(erros,[]);console.log('Certo: página do Sync no PC.');
   }finally{await desligar();await b?.close();for(const d of[casa,pasta,dados,origem])fs.rmSync(d,{recursive:true,force:true})}

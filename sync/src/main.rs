@@ -2,7 +2,7 @@ use fmhub_sync::extraccao::{self, Extraccao, Pedido};
 use fmhub_sync::hub::{self, Copia};
 use fmhub_sync::painel::{self, Painel};
 use fmhub_sync::vigia::{Vigia, Visto, INTERVALO};
-use fmhub_sync::{actualizar, erro, leitura, rede, Erro, Resultado};
+use fmhub_sync::{actualizar, erro, leitura, protegido, rede, Erro, Resultado};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -34,6 +34,7 @@ const LICENCAS: &str = concat!(
 );
 
 fn main() {
+    fmhub_sync::registar_erros_internos();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let l: Vec<&str> = args.iter().map(String::as_str).collect();
     let r = match l[..] {
@@ -123,7 +124,7 @@ fn escrever(p: &Path, v: &Value) -> Resultado<()> {
     if !p.extension().is_some_and(|e| e.eq_ignore_ascii_case("json")) {
         return erro("O ficheiro de saída tem de acabar em .json.");
     }
-    let falha = |e: std::io::Error| Erro(format!("Não consigo gravar {}: {e}", p.display()));
+    let falha = |e: std::io::Error| Erro(format!("Não consigo gravar «{}»: {e}", p.display()));
     let a_meio = p.with_extension("json.tmp");
     std::fs::write(&a_meio, v.to_string()).map_err(falha)?;
     std::fs::rename(&a_meio, p).map_err(falha)?;
@@ -303,7 +304,7 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
     if so_desta.is_some_and(|c| c.outra(&carreira)) {
         println!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, escolhe-o na página do programa.", carreira.clube.as_deref().unwrap_or("sem clube"));
         if let Some(p) = painel {
-            p.aviso(format!("O save {} é de outra carreira e ficou de fora. Se é essa que queres, escolhe-o na lista.", save.file_stem().unwrap_or_default().to_string_lossy()));
+            p.aviso(format!("O save «{}» é de outra carreira e ficou de fora. Se é essa que queres, escolhe-o na lista.", save.file_stem().unwrap_or_default().to_string_lossy()));
         }
         return Ok(None);
     }
@@ -387,15 +388,20 @@ fn ao_abrir(pasta: &Path, dados: &Path, painel: &Painel) -> Resultado<Option<Car
 fn da_carreira(saves: &[PathBuf], pasta: &Path, c: &Carreira, painel: &Painel) -> Resultado<Option<Carreira>> {
     let clube = c.clube.as_deref().unwrap_or("da última vez");
     println!("À procura do save mais recente da tua carreira ({clube}).");
+    let mut falhou = None;
     for s in saves.iter().take(PROCURAR) {
         match preparar(s, pasta, Some(c), painel) {
             Ok(None) => {}
             // um save estragado não impede de usar o anterior
-            Err(e) => println!("\nNão deu com este: {e}"),
+            Err(e) => {
+                println!("\nNão deu com este: {e}");
+                falhou.get_or_insert(e);
+            }
             r => return r,
         }
     }
-    erro(format!("Nenhum dos saves mais recentes é da tua carreira ({clube}). Escolhe o save que queres na página do programa."))
+    let falhou = falhou.map(|e| format!(" Houve um que não se conseguiu ler: {e}")).unwrap_or_default();
+    erro(format!("Nenhum dos saves mais recentes é da tua carreira («{clube}»). Escolhe o save que queres na página do programa.{falhou}"))
 }
 
 /// Lê um save e cria o ficheiro para a app na pasta do programa.
@@ -411,7 +417,8 @@ fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>, painel: &Pai
         Some(c) => println!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
         None => println!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
     }
-    let c = extrair(save, &Opcoes { copia, app: Some(pasta.join(FICHEIRO)), ..Default::default() }, so_desta, Some(painel))?;
+    let o = Opcoes { copia, app: Some(pasta.join(FICHEIRO)), ..Default::default() };
+    let c = protegido(|| extrair(save, &o, so_desta, Some(painel)))?;
     if c.is_some() {
         println!("\nPronto. Junta-se ao que já tens no FM HUB: nada é apagado.\nSe não usares o Wi-Fi, passa o ficheiro {FICHEIRO} para o telemóvel e carrega-o em Dados, como uma cópia.");
     }

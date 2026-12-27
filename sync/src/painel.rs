@@ -53,6 +53,8 @@ pub struct Vista {
     pub fase: Fase,
     /// O que está a acontecer ou correu mal, numa frase.
     pub mensagem: String,
+    /// A mesma frase sem nomes, para o relatório. Vazia quando correu tudo bem.
+    pub motivo: String,
     pub leitura: Option<Leitura>,
     pub saves: Vec<SaveVisto>,
     /// O endereço que vai no código. `None` sem rede.
@@ -91,7 +93,7 @@ impl Painel {
 
     pub fn a_ler(&self, save: &Path) {
         let nome = save.file_stem().unwrap_or_default().to_string_lossy().into_owned();
-        self.mudar(|v| (v.fase, v.mensagem) = (Fase::Ler, format!("A ler {nome}. Pode demorar um minuto.")));
+        self.mudar(|v| (v.fase, v.mensagem, v.motivo) = (Fase::Ler, format!("A ler {nome}. Pode demorar um minuto."), String::new()));
     }
 
     pub fn pronto(&self, save: &Path, l: Leitura) {
@@ -99,13 +101,14 @@ impl Painel {
             i.em_uso = Some(save.into());
             i.vista.saves.iter_mut().for_each(|s| s.em_uso = s.caminho == save);
             (i.vista.fase, i.vista.mensagem, i.vista.leitura) = (Fase::Pronto, String::new(), Some(l));
+            i.vista.motivo.clear();
         }
     }
 
     /// Correu mal, ou ficou de fora. O que já estava lido continua à vista e a servir o telemóvel.
     pub fn aviso(&self, t: impl Into<String>) {
         let t = t.into();
-        self.mudar(|v| (v.fase, v.mensagem) = (if v.leitura.is_some() { Fase::Pronto } else { Fase::Erro }, t));
+        self.mudar(|v| (v.fase, v.motivo, v.mensagem) = (if v.leitura.is_some() { Fase::Pronto } else { Fase::Erro }, crate::sem_nomes(&t), t));
     }
 
     /// Os saves que há, do mais recente para o mais antigo.
@@ -208,8 +211,9 @@ mod testes {
         assert_eq!(p.esperar(Duration::from_secs(9)), Some(b));
         assert_eq!(p.esperar(Duration::ZERO), None, "um pedido só conta uma vez");
         // um erro depois de uma leitura boa não a esconde
-        p.aviso("x");
-        assert!(p.responder("GET", "/estado").unwrap().1.contains("\"fase\":\"pronto\""));
+        p.aviso("O save «Ana - Um» ficou de fora.");
+        let t = p.responder("GET", "/estado").unwrap().1;
+        assert!(t.contains("\"fase\":\"pronto\"") && t.contains("\"motivo\":\"O save «…» ficou de fora.\""), "{t}");
         std::fs::remove_dir_all(&d).unwrap();
     }
 

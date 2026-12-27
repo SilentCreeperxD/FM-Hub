@@ -796,9 +796,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
                 m
             });
             match uids.len() {
-                0 => return erro(format!("Não encontrei o clube \"{nome}\" neste save.")),
+                0 => return erro(format!("Não encontrei o clube «{nome}» neste save.")),
                 1 => uids.into_keys().next(),
-                n => return erro(format!("Há {n} clubes chamados \"{nome}\" neste save. Usa uma cópia do FM HUB em vez do nome.")),
+                n => return erro(format!("Há {n} clubes chamados «{nome}» neste save. Usa uma cópia do FM HUB em vez do nome.")),
             }
         }
         None if treinador.is_some() => treinador.map(|t| t.clube),

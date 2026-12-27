@@ -247,6 +247,11 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
 
 O OCR, a importação HTML e a introdução manual mantêm-se.
 
+## 0.17.1: quando corre mal
+
+- O relatório da página passa a levar o motivo. Nas mensagens, o que for nome de save, clube ou pasta vai entre «» (`sem_nomes` tira-o do relatório). Uma mensagem nova com um nome tem de seguir a regra.
+- Um erro interno a ler um save (`protegido`) já não fecha o programa: fica o aviso na página, com o ficheiro e a linha, sem a frase do erro, que pode levar texto do save.
+
 ## Por resolver
 
 - Bases de dados editadas com dois IDs.
