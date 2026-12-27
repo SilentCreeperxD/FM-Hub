@@ -1,0 +1,75 @@
+# Publica a app no GitHub Pages só depois de os testes do main passarem. À mão, volta a publicar uma versão anterior.
+# Precisa de Settings → Pages → Source = GitHub Actions.
+name: Publicar
+on:
+  workflow_run:
+    workflows: [Testes]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: Etiqueta publicada/... a repor
+        required: true
+permissions:
+  contents: write # só para criar a etiqueta
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publicar:
+    # um pedido de um fork com um ramo chamado main não conta: tem de ser um envio para este repositório
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Escolher a versão
+        id: versao
+        env:
+          ETIQUETA: ${{ inputs.etiqueta }}
+          TESTADO: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            case "$ETIQUETA" in publicada/*) ;; *) echo "::error::Só se repõem etiquetas publicada/..."; exit 1 ;; esac
+            git checkout --quiet "refs/tags/$ETIQUETA"
+          elif [ "$(git rev-parse HEAD)" != "$TESTADO" ]; then
+            echo "O main já avançou: publica quando os testes do commit novo passarem."
+            exit 0
+          fi
+          commit=$(git rev-parse HEAD)
+          app=$(grep -oP "VERSAO='\K[0-9.]+" sw.js)
+          sync=$(grep -m1 -oP '^version = "\K[^"]+' sync/Cargo.toml)
+          mkdir _site
+          cp index.html sw.js manifest.webmanifest icone-*.png _site/
+          printf '{"commit":"%s","app":"%s","sync":"%s"}\n' "$commit" "$app" "$sync" > _site/versao.json
+          cat _site/versao.json >> "$GITHUB_STEP_SUMMARY"
+          echo "etiqueta=publicada/app-$app-sync-$sync-${commit:0:7}" >> "$GITHUB_OUTPUT"
+          echo "publicar=sim" >> "$GITHUB_OUTPUT"
+      - if: steps.versao.outputs.publicar
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - if: steps.versao.outputs.publicar
+        id: pages
+        uses: actions/deploy-pages@v5
+      - name: Marcar a versão publicada
+        if: steps.versao.outputs.publicar && github.event_name == 'workflow_run'
+        env:
+          ETIQUETA: ${{ steps.versao.outputs.etiqueta }}
+        run: |
+          if ! git ls-remote --exit-code --tags origin "$ETIQUETA" >/dev/null; then
+            git tag "$ETIQUETA"
+            git push origin "refs/tags/$ETIQUETA"
+          fi
