@@ -71,7 +71,8 @@ fn situacao(b: &[u8]) -> Situacao {
     }
 }
 
-fn contrato_em(d: &[u8], k: usize) -> Option<Contrato> {
+/// `sem_fim`: aceitar também os que não têm data de fim (o jogo escreve 1900), que ficam com o fim vazio.
+fn contrato_em(d: &[u8], k: usize, sem_fim: bool) -> Option<Contrato> {
     if d.get(k.checked_sub(8)?..k - 4)? != [255; 4] {
         // os do clube têm a marca; o da equipa B vem logo a seguir ao fecho do principal
         let antes = d.get(k.checked_sub(25)?..k - 8)?;
@@ -79,7 +80,9 @@ fn contrato_em(d: &[u8], k: usize) -> Option<Contrato> {
             return None;
         }
     }
-    let (fim, inicio) = (data(d, k)?, data(d, k + 4)?);
+    let marcado = data(d, k);
+    let aberto = sem_fim && FmDate::read(d, k).is_some_and(|x| x.year == 1900);
+    let (fim, inicio) = (marcado.or_else(|| aberto.then(String::new))?, data(d, k + 4)?);
     let n = u32_em(d, k + 14)? as usize;
     if n > MAIS_ACONTECIMENTOS || (0..n).any(|i| d.get(k + 18 + i * ACONTECIMENTO) != Some(&7)) {
         return None;
@@ -96,7 +99,15 @@ fn contrato_em(d: &[u8], k: usize) -> Option<Contrato> {
 
 /// Todos os contratos entre `de` e `ate`, também os que já acabaram e os que ainda não começaram.
 pub fn todos(d: &[u8], de: usize, ate: usize) -> Vec<Contrato> {
-    (de + 8..ate.min(d.len())).filter_map(|k| contrato_em(&d[..ate.min(d.len())], k)).collect()
+    (de + 8..ate.min(d.len())).filter_map(|k| contrato_em(&d[..ate.min(d.len())], k, false)).collect()
+}
+
+/// Há um contrato já começado e sem data de fim com este clube. Não sai nenhum valor dele: ainda não vi como o jogo o mostra.
+pub fn sem_termo(d: &[u8], de: usize, ate: usize, hoje: &str, clube: u32, clubes: Option<&ClubTable>) -> bool {
+    let d = &d[..ate.min(d.len())];
+    (de + 8..d.len()).filter_map(|k| contrato_em(d, k, true)).any(|c| {
+        c.fim.is_empty() && c.inicio.as_str() <= hoje && c.situacao == Situacao::DoClube && clubes.and_then(|t| t.team(c.equipa)).is_some_and(|x| x.0.uid == clube)
+    })
 }
 
 /// Os que já começaram e ainda não acabaram.
@@ -533,6 +544,11 @@ mod testes {
         d[60 + 19..60 + 23].copy_from_slice(&[1, 0, 0xef, 7]);
         let c = todos(&d, 0, d.len());
         assert_eq!((c[0].inicio.as_str(), c[0].renovado.as_str()), ("2029-07-02", "2031-01-01"));
+        // sem data de fim não conta como contrato lido, mas sabe-se que existe
+        let mut s = d.clone();
+        s[60..64].copy_from_slice(&[1, 0, 0x6c, 7]);
+        assert!(todos(&s, 0, s.len()).is_empty());
+        assert_eq!(contrato_em(&s, 60, true).map(|c| (c.fim, c.libras_por_semana)), Some((String::new(), 100)));
         // o da equipa B não a tem: vem logo depois do fecho do principal
         d[60 - 25] = 0;
         d[60 - 17..60 - 12].copy_from_slice(&[1, 0, 0, 255, 3]);

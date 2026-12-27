@@ -196,6 +196,12 @@ function coberturaDados(l,k){
 }
 // "21 de 29 avaliados · 3 de importações anteriores"; vazio quando está tudo e é tudo da última
 const notaCobertura=(c,palavra='')=>[c.n<c.de&&`${c.n} de ${c.de}${palavra&&' '+palavra}`,c.antigos>0&&`${c.antigos} de ${c.antigos===1?'importação anterior':'importações anteriores'}`].filter(Boolean).join(' · ');
+// Quem não tem salário ou contrato, junto pelo motivo que o Sync escreveu
+function porMotivo(l){
+  const m=new Map();
+  for(const j of l){const k=j.campos['Falta no contrato']||'';m.set(k,[...m.get(k)||[],curtoNome(j)])}
+  return[...m].map(([k,nomes])=>(k?k+': ':m.size>1?'Sem motivo registado: ':'')+nomes.join(', ')).join('. ');
+}
 const intervalo=l=>l.length>1?`${diaCurto(l[0])} a ${diaCurto(l.at(-1))}`:l.length?diaCurto(l[0]):'';
 // Uma linha: a exportação mais recente e só o que for de outra data
 function linhaDatas(j){

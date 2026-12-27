@@ -114,7 +114,7 @@ async function mostrar(){
   const plantel=plantelAtual();
   if(plantel.length)$('estadoDados').append(el('div',{className:'sub',textContent:'O que se sabe do plantel'}),el('ul',{},...[['Valor estimado','valor'],['Salário','salario'],['Fim de contrato','contrato']].map(([t,k])=>{
     const c=coberturaDados(plantel,k),li=linha(t,c.n<c.de?notaCobertura(c):[`${c.n} de ${c.de}`,notaCobertura(c)].filter(Boolean).join(' · '));
-    if(c.faltam.length)(li.style.flexWrap='wrap',li).append(el('details',{style:'flex-basis:100%'},el('summary',{textContent:`Quem falta (${c.faltam.length})`}),el('small',{textContent:c.faltam.map(curtoNome).join(', ')})));
+    if(c.faltam.length)(li.style.flexWrap='wrap',li).append(el('details',{style:'flex-basis:100%'},el('summary',{textContent:`Quem falta (${c.faltam.length})`}),el('small',{textContent:k==='valor'?c.faltam.map(curtoNome).join(', '):porMotivo(c.faltam)})));
     return li;
   })));
   mostrarAparelho();

@@ -133,6 +133,8 @@ pub struct Jogador {
     pub equipa: Option<&'static str>,
     /// Do contrato com o clube a que pertence, mesmo que esteja emprestado.
     pub fim_contrato: Option<String>,
+    /// Porque é que o fim do contrato ou o salário de alguém do plantel ficou vazio.
+    pub falta_no_contrato: Option<&'static str>,
     /// Euros por semana, arredondados como o jogo os mostra: "32.500 € p/s".
     pub salario: Option<String>,
     /// Tempo de jogo acordado no contrato, nas palavras do jogo.
@@ -659,6 +661,15 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
     let equipa_b = nosso.is_some_and(|c| contratos::e_da_equipa_b(&contratos, c));
     let (condicoes, clausulas_por_ler) = nosso.and_then(|c| condicoes(c, x)).unwrap_or_default();
     let emprestimo = contratos::emprestimo(&contratos);
+    let do_plantel = x.clube.is_some() && !equipa_b && (nosso.is_some() || clube_uid(p) == x.clube);
+    let salario = nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t));
+    let falta_no_contrato = match (do_plantel, nosso, x.clube) {
+        (true, Some(_), _) if salario.is_none() => Some("Não sei como o jogo mostra este salário"),
+        (true, None, Some(c)) if contratos::sem_termo(x.db, p.db_offset, fim, x.hoje, c, x.clubes) => Some("Contrato sem data de fim"),
+        (true, None, _) if contratos.iter().any(|c| c.situacao == contratos::Situacao::DoClube) => Some("O contrato é com outro clube"),
+        (true, None, _) => Some("Não consegui ler o contrato"),
+        _ => None,
+    };
     let caracteristicas = (x.nomes)(p.db_offset, fim).and_then(|n| pessoa::caracteristicas(x.db, n));
     Jogador {
         idu: idu.to_string(),
@@ -672,11 +683,12 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         peso_kg: p.weight_kg,
         posicao: posicao(|k| p.positions.get(k).unwrap_or(1)),
         clube: p.club.as_ref().and_then(|c| c.short_name.clone().or_else(|| c.name.clone())),
-        do_plantel: x.clube.is_some() && !equipa_b && (nosso.is_some() || clube_uid(p) == x.clube),
+        do_plantel,
         equipa_b,
         equipa: nosso.and_then(|c| contratos::outra_equipa(x.db, c)).or(p.club_id.map(|e| e as u32)).and_then(|e| x.equipas.get(&e).copied()),
         fim_contrato: nosso.map(|c| c.fim.clone()),
-        salario: nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t)),
+        salario,
+        falta_no_contrato,
         estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto)),
         condicoes,
         clausulas_por_ler,

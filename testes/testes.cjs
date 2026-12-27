@@ -87,6 +87,8 @@ teste('totais com cobertura: o que falta não é zero e o herdado fica assinalad
   assert.deepEqual(r,[[2,3,1,['3']],[2,3,1,['3']],[3,3,1,[]]]);
   await p.evaluate(()=>{location.hash='#dados'});
   assert.match(await p.textContent('#estadoDados'),/2 de 3 · 1 de importação anterior/);
+  await gravar(p,[['3','2035-02-12',{Idade:'20','Falta no contrato':'Contrato sem data de fim'}]]);
+  assert.match(await p.textContent('#estadoDados'),/Contrato sem data de fim: Teste 3/);
   await p.evaluate(()=>{location.hash='#hoje'});
   await p.waitForFunction(()=>/valor do plantel · 2 de 3 avaliados/.test(document.getElementById('vHoje').textContent));
 });

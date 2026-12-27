@@ -156,6 +156,9 @@ fn campos_validados(j: &Jogador, salario: bool) -> Map<String, Value> {
     if let Some(v) = &j.fim_contrato {
         c.insert("Expira".into(), json!(texto_data(v)));
     }
+    if let Some(v) = j.falta_no_contrato {
+        c.insert("Falta no contrato".into(), json!(v));
+    }
     if let Some(v) = j.salario.as_ref().filter(|_| salario) {
         c.insert("Salário".into(), json!(v));
     }
@@ -466,6 +469,20 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
         l.push(format!("Nas listas preferenciais e nos relatórios dos olheiros: {}{}", o.len(), if n > 0 { format!(", mais {n} que não consegui identificar") } else { String::new() }));
     }
     let quantos = |f: &dyn Fn(&&Jogador) -> bool| e.jogadores.iter().filter(|j| j.do_plantel).filter(f).count();
+    let mut faltas: BTreeMap<&str, usize> = BTreeMap::new();
+    for m in e.jogadores.iter().filter(|j| j.do_plantel).filter_map(|j| j.falta_no_contrato) {
+        *faltas.entry(m).or_default() += 1;
+    }
+    for (m, n) in faltas {
+        l.push(format!("Sem salário ou fim de contrato: {n} ({m})"));
+    }
+    let sem_valor = quantos(&|j| j.valor.is_none());
+    if sem_valor > 0 {
+        l.push(format!("Sem valor no save: {sem_valor}"));
+    }
+    if e.diagnostico.transferencias_incompletas > 0 {
+        l.push(format!("Transferências que ficaram de fora, por não saber o nome ou o outro clube: {}", e.diagnostico.transferencias_incompletas));
+    }
     let na = |n: &str| quantos(&|j| j.equipa == Some(n));
     l.push(format!("Equipa A: {}, sub-23: {}, sub-19: {} (com os emprestados)", na("Equipa A"), na("U-23"), na("U-19")));
     l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));

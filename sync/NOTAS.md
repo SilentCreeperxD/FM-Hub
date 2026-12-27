@@ -229,3 +229,5 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 - Bases de dados editadas com dois IDs.
 - Arredondamento ainda sem print: parte dos milhões.
 - Assinatura do `.exe`: sem ela o Windows pode avisar ou bloquear. Precisa de um certificado. Nunca aconselhar a desligar protecções.
+
+**Contratos sem data de fim** (27/12/2026, um save inglês de divisão não profissional). Os 12 do plantel sem salário têm todos um só contrato com o clube, com o fim em 1900 (não há). O salário no save é 0 na maioria e um valor pequeno nos outros; 8 têm também o valor do jogador a 0. Por agora sai só o motivo (`falta_no_contrato`, na app «Falta no contrato»): falta um print para saber o que o jogo mostra nestes casos.
