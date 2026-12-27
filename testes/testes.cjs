@@ -41,6 +41,17 @@ async function repor(p,b,escolhas={}){
   await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));return t;
 }
 
+teste('computador: a seta deixa um menu aberto ao mudar de menu; no telemóvel não há setas',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);
+  const seta=p.locator('.seta-menu[data-menu=financas]'),outro=p.locator('.sub-aberto');
+  await p.setViewportSize({width:1280,height:800});await p.evaluate(()=>{location.hash='#plantel'});
+  await seta.click();assert.equal(await seta.getAttribute('aria-expanded'),'true');assert.equal(await outro.count(),1);
+  await outro.getByRole('button',{name:'Salários'}).click();await p.waitForFunction(()=>location.hash==='#salarios');
+  await p.evaluate(()=>{location.hash='#hoje'});await outro.getByRole('button',{name:'Salários'}).waitFor();
+  await p.setViewportSize({width:390,height:844});await p.waitForFunction(()=>!document.querySelector('.sub-aberto'));
+  assert.equal(await seta.isVisible(),false);await p.locator('#submenu').waitFor({state:'visible'});
+});
+
 teste('o index.html é o que sai de fonte/',async()=>{
   assert.ok(require('./montar.cjs')()===fs.readFileSync(path.join(raiz,'index.html'),'utf8'),'correr node testes/montar.cjs (e nunca mexer no index.html à mão)');
 });

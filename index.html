@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-muiT00PtF/z5CS6ZBBnBqEt2ar2pY+oAEJT5GVYgP0Q='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AyYjep0d/19KgewHkcbsDlOe2yuxx+DEYyLKIJujMQ8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -413,18 +413,21 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .achados-p button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 0;background:none;border:0;border-top:1px solid var(--linha);border-radius:0;color:var(--texto);text-align:left}.achados-p .retrato{width:36px;height:36px;margin:0;font-size:13px}.achados-p small{display:block;font-weight:400}.achados-p:not(:empty){margin-bottom:10px}
 /* Modo claro. As cartas, os destaques com fotografia e o campo ficam escuros: são "posters" e perdem-se em fundo branco.
    Para outro aspeto no futuro basta um bloco como este com outro nome. */
-:root[data-tema=claro]{color-scheme:light;--fundo:#eef1f5;--painel:#ffffff;--claro:#f0f3f7;--activa:#d5f0ea;--linha:#d3dae4;--divide:#0000000f;
---texto:#17202e;--suave:#586577;--teal:#0f7f6c;--botao:#137a69;--desejavel:#3f7d77;--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
+:root[data-tema=claro]{color-scheme:light;--fundo:#f6f8f7;--painel:#ffffff;--claro:#f4f7f6;--activa:#e4f1ed;--linha:#e2e9e7;--divide:#172b3012;
+--texto:#172b30;--suave:#62716f;--teal:#087f69;--botao:#087f69;--sombra:0 1px 2px #172b300a,0 8px 24px #172b300d;--desejavel:#3f7d77;--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#b5851a;
 --v18:#00874a;--v15:#1f8a1f;--v13:#857f00;--v10:#b86200;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
 --area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;--prata:#77869a;--bronze:#a8623a;--branca:#8d9aac}
 :root[data-tema=claro] :is(.resumo-indice,.atalho,.mini,.cartao){color:var(--texto)}
 :root[data-tema=claro] .feito{background:radial-gradient(circle at 50% 30%,#a8ddd2,#fff 64%);box-shadow:0 0 0 1px var(--linha)}
 :root[data-tema=claro] .feito .iniciais{color:#14685a}
-:root[data-tema=claro][data-tema] :is(section,.atalho,.resumo-indice,.cartao,.mini,.escolhido,.saldo,.kpi,.sec),:root[data-tema=claro][data-tema] #vHoje .botao{border:1px solid var(--botao)}
-:root[data-tema=claro][data-tema] section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--al)}
-:root[data-tema=claro] .feito{box-shadow:0 0 0 1px var(--botao)}
+:root[data-tema=claro][data-tema] :is(section,.atalho,.resumo-indice,.cartao:not(.m-lenda,.m-ouro,.m-prata,.m-bronze),.mini,.escolhido,.saldo,.kpi){border:1px solid var(--linha)}
+:root[data-tema=claro][data-tema] :is(.sec,#vHoje .botao){border:1px solid color-mix(in srgb,var(--botao) 38%,var(--linha))}
+:root[data-tema=claro][data-tema] section.topo-hoje,:root[data-tema=claro][data-tema] .topo-hoje{border-color:color-mix(in srgb,var(--botao) 45%,var(--linha))}
+:root[data-tema=claro] .filtros button:not([aria-pressed=true],[aria-selected=true],[data-area]){background:#fff;border-color:var(--linha)}
+:root[data-tema=claro][data-tema][data-tema] section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--al)}
+:root[data-tema=claro] .feito{box-shadow:var(--sombra),0 0 0 1px var(--linha)}
 :root[data-tema=claro] .feito .veu{background:linear-gradient(transparent 62px,color-mix(in srgb,var(--base) 14%,transparent) 84px,color-mix(in srgb,var(--base) 45%,transparent) 102px,color-mix(in srgb,var(--base) 82%,transparent) 118px,var(--base) 142px)}
-:root[data-tema=claro] {--ret:#dde6ee}
+:root[data-tema=claro] {--ret:#eef2f1}
 :root[data-tema=claro] .m-prata{--mc:#8e9db0}
 :root[data-tema=claro] .cartao.cartao:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){border:2px solid transparent;background:linear-gradient(180deg,#fff,#f4f7fa 70%) padding-box,var(--brilho) border-box}
 :root[data-tema=claro] :is(.cartao,.antigos) .retrato.retrato:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),:root[data-tema=claro] .peca:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze) .retrato.retrato{border:3px solid transparent;background:linear-gradient(var(--ret,#dde5ee),var(--ret,#dde5ee)) padding-box,repeating-linear-gradient(135deg,var(--m) 0,color-mix(in srgb,var(--m),#fff var(--luz,50%)) 9px,var(--m) 18px) border-box}
@@ -433,32 +436,44 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .fila-caixa:has(>.feitos)::before,:root[data-tema=claro] .fila-caixa:has(>.feitos)::after{display:none}
 :root[data-tema=claro] .r1{--r:#b8690a}
 :root[data-tema=claro] .aro-prata{--m:#77869a}
-:root[data-tema=claro] body{background:var(--fundo) linear-gradient(180deg,#dfe7f0,var(--fundo) 260px) no-repeat}
-:root[data-tema=claro] section,:root[data-tema=claro] .atalho,:root[data-tema=claro] .resumo-indice,:root[data-tema=claro] .cartao,:root[data-tema=claro] .mini,:root[data-tema=claro] .escolhido,:root[data-tema=claro] .saldo{border-color:var(--linha);box-shadow:0 1px 4px #1b2b4514}
+:root[data-tema=claro] body{background:var(--fundo) linear-gradient(180deg,#dcebe7,var(--fundo) 300px) no-repeat}
+:root[data-tema=claro] section,:root[data-tema=claro] .atalho,:root[data-tema=claro] .resumo-indice,:root[data-tema=claro] .cartao,:root[data-tema=claro] .mini,:root[data-tema=claro] .escolhido,:root[data-tema=claro] .saldo{box-shadow:var(--sombra)}
 :root[data-tema=claro] nav{background:#fff}:root[data-tema=claro] .simbolo{--teal:#35c2a8}
-:root[data-tema=claro] .separadores,:root[data-tema=claro] :is(#vFinancas,#vLegado,#vEstatisticas) .separadores,:root[data-tema=claro] .barra-perfil{background:#e6ecf3}
+:root[data-tema=claro] .separadores,:root[data-tema=claro] :is(#vFinancas,#vLegado,#vEstatisticas) .separadores,:root[data-tema=claro] .barra-perfil{background:#eef2f1}
 :root[data-tema=claro] .fila-caixa .seta-fila{background:#fffffff2}:root[data-tema=claro] #balao{background:#fff;border:1px solid var(--linha)}
-:root[data-tema=claro] .cartao{background:linear-gradient(180deg,#fff,#f4f7fa 70%)}
-:root[data-tema=claro] .retrato{background:#dde5ee;color:#33465e}
-:root[data-tema=claro] .topo-hoje{background:radial-gradient(circle at 12% 0,#bfe6de,transparent 62%),var(--painel)}
-:root[data-tema=claro] :is(#vPerfil,#vLegado) .cabeca:not(.moldura-cartao){background:radial-gradient(circle at 88% 0,#bfe6de,transparent 58%),var(--painel)}
+:root[data-tema=claro] .cartao{background:linear-gradient(180deg,#fff,#fbfcfc 70%)}
+:root[data-tema=claro] .retrato{background:#eef2f1;color:#2c4247}
+:root[data-tema=claro] .topo-hoje{background:radial-gradient(circle at 12% 0,#d6eee8,transparent 62%),var(--painel)}
+:root[data-tema=claro] :is(#vPerfil,#vLegado) .cabeca:not(.moldura-cartao){background:radial-gradient(circle at 88% 0,#d6eee8,transparent 58%),var(--painel)}
 :root[data-tema=claro] #vFinancas section.conta{background:linear-gradient(155deg,#d3eee8,var(--painel) 46%)}
 :root[data-tema=claro] .busca input{background:#fff}
 :root[data-tema=claro] :is(.tag,.pendentes button,.trilho,.marcos-h .barra-m,.dados-f>div){background:#1b2b4512}
 :root[data-tema=claro] .disp line{stroke:#0000000f}:root[data-tema=claro] .disp .eixo{stroke:#00000040}
 :root[data-tema=claro] td.s1{background:#cdebd6}:root[data-tema=claro] td.s2{background:#a9e0bb}:root[data-tema=claro] td.d1{background:#f6d5d1}:root[data-tema=claro] td.d2{background:#f0b9b2}
 /* o que fica escuro volta às cores escuras */
-:root[data-tema=claro] :is(.feito,.colecao,.cabeca.moldura-cartao,.relvado,.ficha-img,.resumo-img,.meta-c,dialog.conquista){color-scheme:dark;--painel:#1e293a;--claro:#27344a;--linha:#33435c;--texto:#eef2f7;--suave:#9dabc0;--teal:#35c2a8;--botao:#1a8573;--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--fundo:#141d2b;color:var(--texto)}
+:root[data-tema=claro] :is(.colecao,.meta-c,.relvado,.ficha-img,.resumo-img,dialog.conquista){color-scheme:dark;--painel:#1e293a;--claro:#27344a;--linha:#33435c;--texto:#eef2f7;--suave:#9dabc0;--teal:#35c2a8;--botao:#1a8573;--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--fundo:#141d2b;color:var(--texto)}
 :root[data-tema=claro] .relvado{--ret:#35455f}
-:root[data-tema=claro] :is(.feito,.colecao,.cabeca.moldura-cartao,.relvado,.ficha-img,.resumo-img) .retrato{background:#35455f;color:#c5d6e5}
+:root[data-tema=claro] :is(.colecao,.relvado,.ficha-img,.resumo-img) .retrato{background:#35455f;color:#c5d6e5}
 :root[data-tema=claro][data-tema] .cabeca.moldura-cartao{border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--painel),inset 0 0 0 4px color-mix(in srgb,var(--m) 50%,transparent),0 2px 14px color-mix(in srgb,var(--m) 18%,transparent)}
 :root[data-tema=claro] .cabeca.moldura-cartao.prata{--m:#8e9db0}
-:root[data-tema=claro] #vLegado .cabeca.moldura-cartao{color-scheme:light;--fundo:#eef1f5;--painel:#ffffff;--claro:#f0f3f7;--activa:#d5f0ea;--linha:#d3dae4;--divide:#0000000f;
+:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao{color-scheme:light;--fundo:#eef1f5;--painel:#ffffff;--claro:#f0f3f7;--activa:#d5f0ea;--linha:#d3dae4;--divide:#0000000f;
 --texto:#17202e;--suave:#586577;--teal:#0f7f6c;--botao:#137a69;--desejavel:#3f7d77;--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
 --v18:#00874a;--v15:#1f8a1f;--v13:#857f00;--v10:#b86200;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
---area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;color:var(--texto);background:radial-gradient(circle at calc(100% - 6px) 6px,transparent 73px,color-mix(in srgb,var(--m) 34%,transparent) 74px 75px,transparent 76px 111px,color-mix(in srgb,var(--m) 18%,transparent) 112px 113px,transparent 114px) padding-box,radial-gradient(circle at 12% 0,#bfe6de,transparent 62%) padding-box,linear-gradient(var(--painel),var(--painel)) padding-box,var(--liga) border-box}
+--area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;color:var(--texto);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--m) 22%,transparent),var(--sombra);background:radial-gradient(circle at calc(100% - 6px) 6px,transparent 73px,color-mix(in srgb,var(--m) 34%,transparent) 74px 75px,transparent 76px 111px,color-mix(in srgb,var(--m) 18%,transparent) 112px 113px,transparent 114px) padding-box,radial-gradient(circle at 12% 0,#d6eee8,transparent 62%) padding-box,linear-gradient(var(--painel),var(--painel)) padding-box,var(--liga) border-box}
 :root[data-tema=claro] .moldura-cartao #kpiTrofeus small{color:var(--suave)}:root[data-tema=claro] .moldura-cartao #kpiTrofeus b{color:var(--texto)}
-:root[data-tema=claro] #vLegado .cabeca.moldura-cartao .retrato{background:#dde5ee;color:#33465e}
+:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao .retrato{background:#eef2f1;color:#2c4247}
+:root[data-tema=claro] #vPerfil .cabeca .identidade :is(.retrato.grande,.figura:not(.solta) img,label .retrato){background:linear-gradient(#eef2f1,#eef2f1) padding-box,conic-gradient(from 210deg,color-mix(in srgb,var(--a) 35%,#fff),var(--a) 14%,color-mix(in srgb,var(--a) 70%,#000) 30%,var(--a) 44%,color-mix(in srgb,var(--a) 45%,#fff) 57%,var(--a) 70%,color-mix(in srgb,var(--a) 70%,#000) 84%,color-mix(in srgb,var(--a) 35%,#fff)) border-box;box-shadow:0 4px 14px #172b3026}
+:root[data-tema=claro] .moldura-cartao .avaliacao small{color:var(--suave)}
+/* Destaques da época: a fotografia dissolve-se em branco */
+:root[data-tema=claro] .feito{--base:#fff;background:radial-gradient(circle at 50% 30%,#d9efe9,#f3f8f7 55%,#fff 75%)}
+:root[data-tema=claro] .feito:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--mc) 24%,#fff),color-mix(in srgb,var(--mc) 7%,#fff) 55%,#fff 75%) padding-box,var(--brilho) border-box}
+:root[data-tema=claro] .feito .veu{background:linear-gradient(#fff0 56px,#ffffff12 70px,#ffffff38 84px,#ffffff70 97px,#ffffffab 108px,#ffffffdb 119px,#fffffff5 129px,#fff 138px)}
+:root[data-tema=claro] .feito b{color:var(--teal)}:root[data-tema=claro] .feito small{color:var(--suave)}:root[data-tema=claro] .feito .iniciais{color:#1d6f60}
+/* Estrelas mais cheias; as estimadas quase não se apagam */
+:root[data-tema=claro] .estrelas{letter-spacing:1.5px;-webkit-text-stroke:.35px currentColor}
+:root[data-tema=claro] .estrelas.estimadas{opacity:.92}
+:root[data-tema=claro] .quanto .estrelas{font-size:14px}:root[data-tema=claro] .lista .quanto .estrelas{font-size:12px}
+:root[data-tema=claro] .retrato:not([class*=aro-]){border-color:#bfded6}
 .tema-alt{display:block;position:relative;width:84px;height:40px;min-height:0;margin:0;padding:0;border-radius:999px;background:#fff;border:1.25px solid #35c2a8;cursor:pointer}
 .tema-alt span{position:absolute;top:3px;left:3px;width:31px;height:31px;box-sizing:border-box;border-radius:50%;background:#fff;border:1.25px solid #35c2a8;display:grid;place-items:center;transition:translate .2s}
 .tema-alt svg{width:23px;height:23px;fill:none;stroke:#35c2a8;stroke-width:2;stroke-linecap:round}.tema-alt[aria-checked=false],.tema-alt[aria-checked=false] span{background:#141d2b}.tema-alt[aria-checked=false] span{translate:44px 0}
@@ -599,7 +614,7 @@ body:not(.inicio,[data-menu=dados])>#versaoNova,body:not([data-menu=dados])>#lem
 .novidades{margin:-4px 0 14px}.novidades h3{margin:10px 0 2px;font-size:14px;font-weight:700;color:var(--teal)}.novidades ul{padding-left:18px}.novidades li{display:list-item;list-style:disc;padding:2px 0;border:0;font-size:14px;line-height:1.45}
 /* ---------- Submenus, iguais em todos os menus ---------- */
 #submenu{margin-top:12px}#submenu[hidden],#vDados>.fora,#foraUltima.vazio{display:none}
-nav a{position:relative}nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;padding:1px 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;line-height:15px;text-align:center}nav b[hidden]{display:none}
+nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;padding:1px 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;line-height:15px;text-align:center}nav b[hidden]{display:none}
 .botao.sec{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none}.atalhos-p{margin:10px 0}
 .pendentes a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--texto);background:#ffffff14;text-decoration:none}.pendentes a.mau{color:var(--negativo);background:color-mix(in srgb,var(--negativo) 15%,transparent)}
 .topo-hoje .factos{margin-top:14px}.topo-hoje .clube-h label{cursor:pointer;flex:none}
@@ -624,7 +639,6 @@ nav{right:auto;left:max(0px,calc(50% - var(--pagina)/2));top:0;width:var(--lado)
 nav a{flex:none;width:100%;max-width:none;min-height:46px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:14px}
 nav b{position:static;margin-left:auto}
 nav a:hover{background:#ffffff0d;color:var(--texto)}nav a[aria-current]:hover{background:#35c2a81a;color:var(--teal)}
-:root[data-tema=claro] nav a:hover{background:#0000000a}
 
 /* Topo: a marca vai para cima dos menus e a pesquisa fica sempre aberta */
 .topo{justify-content:flex-start;min-height:72px;padding:12px 0 0}
@@ -633,12 +647,30 @@ body>header.topo.topo>.marca-app.marca-app{visibility:visible}
 #pontoDados{left:29px}#pontoDados:not(:empty){left:27px}
 /* O submenu do menu escolhido abre entre ele e o seguinte */
 nav{overflow-y:auto}
-nav #submenu{flex:none;margin:0 0 4px 24px;padding-left:10px;border-left:1px solid var(--linha);overflow:hidden}
-nav #submenu .vistas-p.vistas-p{flex-direction:column;gap:2px;margin:0}
-nav #submenu .vistas-p.vistas-p button{flex:none;width:100%;min-width:0;min-height:36px;padding:0 12px;text-align:left;font-size:13.5px;font-weight:550;border:0;border-radius:10px;background:none;color:var(--suave)}
-nav #submenu .vistas-p.vistas-p button:hover{background:#ffffff0d;color:var(--texto)}
-nav #submenu .vistas-p.vistas-p button[aria-pressed=true]{background:var(--claro);color:var(--texto)}
-:root[data-tema=claro] nav #submenu button:hover{background:#0000000a}
+nav #submenu[hidden]{display:none}
+nav :is(#submenu,.sub-aberto){flex:none;margin:0 0 4px 24px;padding-left:10px;border-left:1px solid var(--linha);overflow:hidden}
+nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p{flex-direction:column;gap:2px;margin:0}
+nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button{flex:none;width:100%;min-width:0;min-height:36px;padding:0 12px;text-align:left;font-size:13.5px;font-weight:550;border:0;border-radius:10px;background:none;color:var(--suave)}
+nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button:hover{background:#ffffff0d;color:var(--texto)}
+nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button[aria-pressed=true]{background:var(--claro);color:var(--texto)}
+/* Setas: cada menu pode ficar aberto, para saltar entre submenus sem mudar de menu primeiro */
+nav a{padding-right:44px}
+nav .seta-menu{display:grid;place-items:center;flex:none;align-self:flex-end;position:relative;width:40px;min-height:46px;margin:-50px 2px 0 0;padding:0;border:0;border-radius:12px;background:none;color:var(--suave)}
+nav .seta-menu svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .seta-menu[aria-expanded=true] svg{transform:rotate(180deg)}
+nav .seta-menu:hover{color:var(--texto)}
+nav .sub-aberto{display:block}
+/* Modo claro: a coluna dos menus em petróleo, com uma sombra que se desvanece para a página */
+:root[data-tema=claro] nav{background:linear-gradient(180deg,#123f3b,#0d2e2d);border-right:0}
+:root[data-tema=claro] body:not(.inicio)::before{content:"";position:fixed;z-index:-1;pointer-events:none;top:0;bottom:0;left:calc(max(0px,50% - var(--pagina)/2) + var(--lado));width:260px;background:linear-gradient(90deg,#123f3b66,#123f3b38 18%,#123f3b1a 42%,#123f3b08 70%,#123f3b00)}
+:root[data-tema=claro] nav a,:root[data-tema=claro] nav .seta-menu,:root[data-tema=claro] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button{color:#a9cfc8}
+:root[data-tema=claro] nav a[aria-current],:root[data-tema=claro] nav a[aria-current]:hover{background:#35c2a833;color:#fff}
+:root[data-tema=claro] nav a[aria-current]+.seta-menu{color:#fff}
+:root[data-tema=claro] nav a:hover,:root[data-tema=claro] nav .seta-menu:hover,:root[data-tema=claro] nav :is(#submenu,.sub-aberto) button:hover{background:#ffffff14;color:#fff}
+:root[data-tema=claro] nav :is(#submenu,.sub-aberto){border-left-color:#ffffff33}
+:root[data-tema=claro] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button[aria-pressed=true]{background:#ffffff1f;color:#fff}
+:root[data-tema=claro] .topo>.marca-app,:root[data-tema=claro] .topo>.marca-app *{color:#fff}
+:root[data-tema=claro] .marca-app .simbolo{border-color:#ffffff40}
 @media(prefers-reduced-motion:no-preference){nav #submenu{animation:abre-submenu .2s ease-out}}
 body .topo .busca.busca{position:relative;left:auto;right:auto;top:auto;width:360px}
 body .topo .busca.busca input{padding:0 36px 0 14px;cursor:text}
@@ -887,7 +919,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.188</small>
+<small class="versao">FM HUB, versão 0.189</small>
 </div>
 
 <script>
@@ -4794,9 +4826,29 @@ const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,pl
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
 const deLado=matchMedia('(min-width:1000px)');
+// Cada menu tem uma seta: aberto à mão fica aberto, mesmo depois de se ir a outro. Sem escolha, abre só o do ecrã
+const chaveAbertos='fmhub.menusAbertos';
+let abertos={},menuAtual,menuPintado;try{abertos=JSON.parse(localStorage.getItem(chaveAbertos))||{}}catch{}
+const estaAberto=id=>abertos[id]??id===menuAtual;
+const ligacaoDe=m=>$(maiusculaId(m[0]).replace('v','nav'));
+for(const m of menus){
+  const a=ligacaoDe(m);if(a.parentElement.tagName!=='NAV')continue;
+  const seta=el('button',{type:'button',className:'seta-menu',ariaLabel:'Submenu de '+m[1]});
+  seta.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  seta.dataset.menu=m[0];
+  seta.onclick=()=>{abertos[m[0]]=!estaAberto(m[0]);try{localStorage.setItem(chaveAbertos,JSON.stringify(abertos))}catch{}arrumarSubmenu()};
+  a.after(seta);
+}
 function arrumarSubmenu(){
   const s=$('submenu'),barra=document.querySelector('nav'),a=barra.querySelector('a[aria-current]');
-  if(deLado.matches&&a){if(s.previousElementSibling!==a)a.after(s)}else if(s.parentElement===barra)barra.after(s);
+  for(const x of barra.querySelectorAll('.sub-aberto'))x.remove();
+  for(const m of menus){
+    const seta=barra.querySelector(`.seta-menu[data-menu="${m[0]}"]`);if(!seta)continue;
+    const aberto=estaAberto(m[0]);seta.ariaExpanded=String(aberto);
+    if(deLado.matches&&aberto&&m[0]!==menuAtual)seta.after(el('div',{className:'sub-aberto'},Object.assign(botoes(m[2],'',x=>{location.hash='#'+x},'Submenu de '+m[1]),{className:'filtros camadas vistas-p'})));
+  }
+  if(deLado.matches&&a){const depois=a.nextElementSibling?.classList.contains('seta-menu')?a.nextElementSibling:a;if(s.previousElementSibling!==depois)depois.after(s)}else if(s.parentElement===barra)barra.after(s);
+  s.hidden=!menuPintado||!!(deLado.matches&&a&&!estaAberto(menuAtual));
 }
 deLado.addEventListener('change',arrumarSubmenu);
 function pintarMenus(vista){
@@ -4807,7 +4859,9 @@ function pintarMenus(vista){
     // cada menu reabre no submenu onde ficou; tocar no que já está aberto volta ao primeiro
     if(aqui&&vista!=='perfil')m.ultimo=aberto;a.href='#'+(aqui&&vista!=='perfil'?m[2][0][0]:m.ultimo||m[2][0][0]);
   }
-  $('submenu').hidden=!menu||vista==='perfil';
+  // entrar num menu volta a mostrar o submenu, mesmo que se tivesse fechado
+  if(menu&&menu[0]!==menuAtual&&abertos[menu[0]]===false)delete abertos[menu[0]];
+  menuAtual=menu?.[0];menuPintado=!!menu&&vista!=='perfil';
   if(menu)$('submenu').replaceChildren(Object.assign(botoes(menu[2],aberto,x=>{location.hash='#'+x},'Submenu de '+menu[1]),{className:'filtros camadas vistas-p'}));
   arrumarSubmenu();
 }
@@ -4894,7 +4948,7 @@ function guardarEscolhas(){
 for(const e of['click','change'])addEventListener(e,guardarEscolhas);
 // Escuro ou claro: preferência deste aparelho, fora dos dados e da cópia
 function pintarTema(t){
-  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#dfe7f0':'#22324a';
+  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#dcebe7':'#22324a';
   for(const b of document.querySelectorAll('.tema-alt'))b.setAttribute('aria-checked',String(t==='claro'));
   for(const c of document.querySelectorAll('.fila-caixa'))corDoEsbatido(c,c.firstElementChild);
 }

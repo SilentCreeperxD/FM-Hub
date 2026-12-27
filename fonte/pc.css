@@ -11,7 +11,6 @@ nav{right:auto;left:max(0px,calc(50% - var(--pagina)/2));top:0;width:var(--lado)
 nav a{flex:none;width:100%;max-width:none;min-height:46px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:14px}
 nav b{position:static;margin-left:auto}
 nav a:hover{background:#ffffff0d;color:var(--texto)}nav a[aria-current]:hover{background:#35c2a81a;color:var(--teal)}
-:root[data-tema=claro] nav a:hover{background:#0000000a}
 
 /* Topo: a marca vai para cima dos menus e a pesquisa fica sempre aberta */
 .topo{justify-content:flex-start;min-height:72px;padding:12px 0 0}
@@ -20,12 +19,30 @@ body>header.topo.topo>.marca-app.marca-app{visibility:visible}
 #pontoDados{left:29px}#pontoDados:not(:empty){left:27px}
 /* O submenu do menu escolhido abre entre ele e o seguinte */
 nav{overflow-y:auto}
-nav #submenu{flex:none;margin:0 0 4px 24px;padding-left:10px;border-left:1px solid var(--linha);overflow:hidden}
-nav #submenu .vistas-p.vistas-p{flex-direction:column;gap:2px;margin:0}
-nav #submenu .vistas-p.vistas-p button{flex:none;width:100%;min-width:0;min-height:36px;padding:0 12px;text-align:left;font-size:13.5px;font-weight:550;border:0;border-radius:10px;background:none;color:var(--suave)}
-nav #submenu .vistas-p.vistas-p button:hover{background:#ffffff0d;color:var(--texto)}
-nav #submenu .vistas-p.vistas-p button[aria-pressed=true]{background:var(--claro);color:var(--texto)}
-:root[data-tema=claro] nav #submenu button:hover{background:#0000000a}
+nav #submenu[hidden]{display:none}
+nav :is(#submenu,.sub-aberto){flex:none;margin:0 0 4px 24px;padding-left:10px;border-left:1px solid var(--linha);overflow:hidden}
+nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p{flex-direction:column;gap:2px;margin:0}
+nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button{flex:none;width:100%;min-width:0;min-height:36px;padding:0 12px;text-align:left;font-size:13.5px;font-weight:550;border:0;border-radius:10px;background:none;color:var(--suave)}
+nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button:hover{background:#ffffff0d;color:var(--texto)}
+nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button[aria-pressed=true]{background:var(--claro);color:var(--texto)}
+/* Setas: cada menu pode ficar aberto, para saltar entre submenus sem mudar de menu primeiro */
+nav a{padding-right:44px}
+nav .seta-menu{display:grid;place-items:center;flex:none;align-self:flex-end;position:relative;width:40px;min-height:46px;margin:-50px 2px 0 0;padding:0;border:0;border-radius:12px;background:none;color:var(--suave)}
+nav .seta-menu svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .seta-menu[aria-expanded=true] svg{transform:rotate(180deg)}
+nav .seta-menu:hover{color:var(--texto)}
+nav .sub-aberto{display:block}
+/* Modo claro: a coluna dos menus em petróleo, com uma sombra que se desvanece para a página */
+:root[data-tema=claro] nav{background:linear-gradient(180deg,#123f3b,#0d2e2d);border-right:0}
+:root[data-tema=claro] body:not(.inicio)::before{content:"";position:fixed;z-index:-1;pointer-events:none;top:0;bottom:0;left:calc(max(0px,50% - var(--pagina)/2) + var(--lado));width:260px;background:linear-gradient(90deg,#123f3b66,#123f3b38 18%,#123f3b1a 42%,#123f3b08 70%,#123f3b00)}
+:root[data-tema=claro] nav a,:root[data-tema=claro] nav .seta-menu,:root[data-tema=claro] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button{color:#a9cfc8}
+:root[data-tema=claro] nav a[aria-current],:root[data-tema=claro] nav a[aria-current]:hover{background:#35c2a833;color:#fff}
+:root[data-tema=claro] nav a[aria-current]+.seta-menu{color:#fff}
+:root[data-tema=claro] nav a:hover,:root[data-tema=claro] nav .seta-menu:hover,:root[data-tema=claro] nav :is(#submenu,.sub-aberto) button:hover{background:#ffffff14;color:#fff}
+:root[data-tema=claro] nav :is(#submenu,.sub-aberto){border-left-color:#ffffff33}
+:root[data-tema=claro] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button[aria-pressed=true]{background:#ffffff1f;color:#fff}
+:root[data-tema=claro] .topo>.marca-app,:root[data-tema=claro] .topo>.marca-app *{color:#fff}
+:root[data-tema=claro] .marca-app .simbolo{border-color:#ffffff40}
 @media(prefers-reduced-motion:no-preference){nav #submenu{animation:abre-submenu .2s ease-out}}
 body .topo .busca.busca{position:relative;left:auto;right:auto;top:auto;width:360px}
 body .topo .busca.busca input{padding:0 36px 0 14px;cursor:text}

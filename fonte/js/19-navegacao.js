@@ -20,9 +20,29 @@ const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,pl
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
 const deLado=matchMedia('(min-width:1000px)');
+// Cada menu tem uma seta: aberto à mão fica aberto, mesmo depois de se ir a outro. Sem escolha, abre só o do ecrã
+const chaveAbertos='fmhub.menusAbertos';
+let abertos={},menuAtual,menuPintado;try{abertos=JSON.parse(localStorage.getItem(chaveAbertos))||{}}catch{}
+const estaAberto=id=>abertos[id]??id===menuAtual;
+const ligacaoDe=m=>$(maiusculaId(m[0]).replace('v','nav'));
+for(const m of menus){
+  const a=ligacaoDe(m);if(a.parentElement.tagName!=='NAV')continue;
+  const seta=el('button',{type:'button',className:'seta-menu',ariaLabel:'Submenu de '+m[1]});
+  seta.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  seta.dataset.menu=m[0];
+  seta.onclick=()=>{abertos[m[0]]=!estaAberto(m[0]);try{localStorage.setItem(chaveAbertos,JSON.stringify(abertos))}catch{}arrumarSubmenu()};
+  a.after(seta);
+}
 function arrumarSubmenu(){
   const s=$('submenu'),barra=document.querySelector('nav'),a=barra.querySelector('a[aria-current]');
-  if(deLado.matches&&a){if(s.previousElementSibling!==a)a.after(s)}else if(s.parentElement===barra)barra.after(s);
+  for(const x of barra.querySelectorAll('.sub-aberto'))x.remove();
+  for(const m of menus){
+    const seta=barra.querySelector(`.seta-menu[data-menu="${m[0]}"]`);if(!seta)continue;
+    const aberto=estaAberto(m[0]);seta.ariaExpanded=String(aberto);
+    if(deLado.matches&&aberto&&m[0]!==menuAtual)seta.after(el('div',{className:'sub-aberto'},Object.assign(botoes(m[2],'',x=>{location.hash='#'+x},'Submenu de '+m[1]),{className:'filtros camadas vistas-p'})));
+  }
+  if(deLado.matches&&a){const depois=a.nextElementSibling?.classList.contains('seta-menu')?a.nextElementSibling:a;if(s.previousElementSibling!==depois)depois.after(s)}else if(s.parentElement===barra)barra.after(s);
+  s.hidden=!menuPintado||!!(deLado.matches&&a&&!estaAberto(menuAtual));
 }
 deLado.addEventListener('change',arrumarSubmenu);
 function pintarMenus(vista){
@@ -33,7 +53,9 @@ function pintarMenus(vista){
     // cada menu reabre no submenu onde ficou; tocar no que já está aberto volta ao primeiro
     if(aqui&&vista!=='perfil')m.ultimo=aberto;a.href='#'+(aqui&&vista!=='perfil'?m[2][0][0]:m.ultimo||m[2][0][0]);
   }
-  $('submenu').hidden=!menu||vista==='perfil';
+  // entrar num menu volta a mostrar o submenu, mesmo que se tivesse fechado
+  if(menu&&menu[0]!==menuAtual&&abertos[menu[0]]===false)delete abertos[menu[0]];
+  menuAtual=menu?.[0];menuPintado=!!menu&&vista!=='perfil';
   if(menu)$('submenu').replaceChildren(Object.assign(botoes(menu[2],aberto,x=>{location.hash='#'+x},'Submenu de '+menu[1]),{className:'filtros camadas vistas-p'}));
   arrumarSubmenu();
 }
@@ -120,7 +142,7 @@ function guardarEscolhas(){
 for(const e of['click','change'])addEventListener(e,guardarEscolhas);
 // Escuro ou claro: preferência deste aparelho, fora dos dados e da cópia
 function pintarTema(t){
-  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#dfe7f0':'#22324a';
+  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#dcebe7':'#22324a';
   for(const b of document.querySelectorAll('.tema-alt'))b.setAttribute('aria-checked',String(t==='claro'));
   for(const c of document.querySelectorAll('.fila-caixa'))corDoEsbatido(c,c.firstElementChild);
 }
