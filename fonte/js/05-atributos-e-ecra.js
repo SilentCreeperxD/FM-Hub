@@ -64,6 +64,7 @@ async function mostrar(){
   const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(guardados));
   prints=new Map();printsTodos=pr;
   for(const x of pr.sort((a,b)=>a.data.localeCompare(b.data)))prints.set(x.id,juntarPrint(prints.get(x.id)||{},x));
+  for(const[id,p]of prints)prints.set(id,comEstimativa(p));
   // o que se registou à mão vale mais do que o mesmo lido do save
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));

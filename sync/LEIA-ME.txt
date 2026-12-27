@@ -15,6 +15,8 @@ atributos só se vêem na 0.160, e só se disseres que o teu jogo os mostra). Tr
 o mesmo de quem os teus olheiros já observaram, com o nome do foco de cada um.
 Quem tem contrato sem data de fim sai como no jogo, e o resumo diz porque
 falta um salário ou um fim de contrato (a app 0.181 mostra-o em Dados).
+Estima também as estrelas de capacidade, potencial e reputação (precisa da app
+0.182). São aproximadas, vêm marcadas com ≈ e nunca tapam as que puseste à mão.
 O save só é lido, nunca é alterado, e o programa não usa a internet.
 
 COMO SE USA

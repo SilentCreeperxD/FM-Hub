@@ -67,7 +67,7 @@ function correr(fila){
 
 /* ---------- Procurar por critérios ---------- */
 const camposProc=[['idade','Idade',j=>nEst(j.campos.Idade)],['meses','Meses de contrato',mesesContrato],['salario','Salário por semana (milhares €)',j=>{const s=salarioDe(j);return s===null?null:s/1e3}],
-  ['valor','Valor estimado (milhões €)',j=>{const v=valorNum(j.campos['Valor Estimado']);return v===null?null:v/1e6}],['cap','Capacidade (estrelas, prints)',j=>prints.get(j.id)?.capAtual??null],['pot','Potencial (estrelas, prints)',j=>prints.get(j.id)?.capPotencial??null]];
+  ['valor','Valor estimado (milhões €)',j=>{const v=valorNum(j.campos['Valor Estimado']);return v===null?null:v/1e6}],['cap','Capacidade (estrelas)',j=>prints.get(j.id)?.capAtual??null],['pot','Potencial (estrelas)',j=>prints.get(j.id)?.capPotencial??null]];
 const campoProc=k=>k.startsWith('s:')?[k,metrica[k.slice(2)]?.n,j=>valorRank(metrica[k.slice(2)],j.campos)]:k.startsWith('a:')?[k,nomes[k.slice(2)],j=>Number(j.campos[k.slice(2)])||null]:camposProc.find(x=>x[0]===k);
 const criterioOk=k=>k.c.startsWith('s:')?!!metrica[k.c.slice(2)]:k.c.startsWith('a:')?!!nomes[k.c.slice(2)]:camposProc.some(x=>x[0]===k.c);
 const equipasDe=x=>x.equipas||(x.equipa?[x.equipa]:[]); // até à 10.3 guardava-se só uma

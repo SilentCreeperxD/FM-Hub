@@ -78,11 +78,19 @@ function lerCaracteristicas(d){
   return{l:l.filter(x=>x!=='Nenhuma'&&!/por identificar$/.test(x)),faltam};
 }
 
+// O Sync estima as estrelas do jogo. Só enchem o que ninguém pôs, e fica dito quais são: `estimadas` nunca se grava.
+function comEstimativa(p){
+  const falta=['capAtual','capPotencial','reputacao'].filter(k=>p[k]==null&&p.estimativa?.[k]!=null);
+  return falta.length?{...p,...Object.fromEntries(falta.map(k=>[k,p.estimativa[k]])),estimadas:falta}:p;
+}
+const estimada=(p,k)=>!!p?.estimadas?.includes(k),aprox=(p,k)=>estimada(p,k)?'≈ ':'';
+
 // Junta dois prints do mesmo jogador: o que vem vazio no novo não apaga o antigo.
 // Cada secção guarda a data do print de onde veio.
 function juntarPrint(a,b){
   const r={...a,id:b.id,data:b.data,quando:b.quando};
   for(const k of ['capAtual','capPotencial','reputacao','destaque','atributosChave','contrato','oficiais','camisola','premios'])if(b[k]!=null)r[k]=b[k];
+  if(b.estimativa)r.estimativa=b.estimativa;
   // `null` quer dizer que não está lesionado; sem o campo, não se sabe
   if('lesao' in b){r.lesao=b.lesao;r.dataLesao=b.dataLesao||b.data}
   r.posicoes=Object.keys(b.posicoes||{}).length?b.posicoes:a.posicoes||{};

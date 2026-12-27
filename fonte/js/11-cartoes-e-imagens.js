@@ -212,7 +212,7 @@ function camposFicha(j){
   return[
     ['foto','Fotografia',fotos.has(j.id),true],
     ['clube','Clube',eq.g==='Loans'?c.Clube&&`Emprestado · ${c.Clube}`:[clubeBase,eq.g].filter(Boolean).join(' · '),true],
-    ['estrelas','Estrelas',[caixa('Capacidade',pr?.capAtual!=null&&dec1(pr.capAtual)+' ★'),caixa('Potencial',pr?.capPotencial!=null&&dec1(pr.capPotencial)+' ★')].filter(Boolean),true],
+    ['estrelas','Estrelas',[caixa('Capacidade',pr?.capAtual!=null&&aprox(pr,'capAtual')+dec1(pr.capAtual)+' ★'),caixa('Potencial',pr?.capPotencial!=null&&aprox(pr,'capPotencial')+dec1(pr.capPotencial)+' ★')].filter(Boolean),true],
     ['valor','Valor',[caixa('Valor estimado',valorCurto(c['Valor Estimado']))].filter(Boolean),true],
     ['contrato','Contrato',[caixa('Contrato até',contrato)].filter(Boolean),true],
     ['selecao','Seleção',[caixa('Seleção A',sel)].filter(Boolean),true],

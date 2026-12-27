@@ -131,7 +131,7 @@ function plantel(){
       el('div',{className:'quem-e'},el('strong',{title:nomeDe(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
         el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
-      el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual),
+      el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
         numero?el('b',{className:'destaque',textContent:numero}):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
       (lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
         lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
@@ -206,14 +206,14 @@ const intervalo=l=>l.length>1?`${diaCurto(l[0])} a ${diaCurto(l.at(-1))}`:l.leng
 // Uma linha: a exportação mais recente e só o que for de outra data
 function linhaDatas(j){
   const d=datasDe(j),outra=(t,x)=>x&&x!==diaCurto(j.ultima)&&`${t} de ${x}`;
-  return el('p',{className:'fisico datas',textContent:['Dados de '+diaCurto(j.ultima),outra('atributos',intervalo(d.atributos)),outra('estrelas',d.estrelas&&diaCurto(d.estrelas))].filter(Boolean).join(' · ')});
+  return el('p',{className:'fisico datas',textContent:['Dados de '+diaCurto(j.ultima),outra('atributos',intervalo(d.atributos)),outra('estrelas',d.estrelas&&diaCurto(d.estrelas)),prints.get(j.id)?.estimadas&&'estrelas com ≈ estimadas pelo Sync'].filter(Boolean).join(' · ')});
 }
 function cabecalho(j,pr,foto,eq,msg){
   // a exportação mensal manda; o print completa o que faltar
   const c=j.campos,d=pr?.dados||{},cod=codigoPais(j),pais=paises[cod]?.[0]||d.Nacionalidade||cod;
   const ep=epocasComDados()[0],eu=ep&&linhasEpoca(ep).find(x=>x.id===j.id),jogos=eu&&jogosDe(eu.campos),nota=eu&&nEst(eu.campos['Cl Med']);
   const sel=selecao(c['Internacionalizações'],c.Golos)||d['Selecção']||'',salario=c['Salário']||d['Salário']||'',fim=expiraDe(j);
-  const estrela=(t,n)=>n!=null&&el('div',{},el('small',{textContent:t}),estrelas(n));
+  const estrela=(t,k)=>pr?.[k]!=null&&el('div',{},el('small',{textContent:aprox(pr,k)+t}),estrelas(pr[k],estimada(pr,k)));
   const pe=c['Pé Preferido']||d['Pé preferido']||(n=>n&&(n[0]===n[1]?'Dois pés':n[0]>n[1]?'Pé esquerdo':'Pé direito'))(niveisPes(j));
   const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
   const q=conquistas(j),comBola=q.bolas.length>0;
@@ -223,7 +223,7 @@ function cabecalho(j,pr,foto,eq,msg){
       el('h2',{textContent:curtoNome(j),title:nomeDe(j)}),
       (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
       el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
-    [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade',pr.capAtual),estrela('Potencial',pr.capPotencial),estrela('Reputação',pr.reputacao)),
+    [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade','capAtual'),estrela('Potencial','capPotencial'),estrela('Reputação','reputacao')),
     el('div',{className:'kpis'},...[
       kpi('Valor estimado',valorCurto(c['Valor Estimado']),c['Valor Estimado']),
       kpi(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',valorCurto(salario),salario),

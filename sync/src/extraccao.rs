@@ -6,6 +6,7 @@ use crate::clinica::{self, Lesao};
 use crate::contratos;
 use crate::equipas;
 use crate::estatisticas::{self, Epoca, Historial, Passada};
+use crate::estrelas::{self, Estrelas};
 use crate::contratos::{Contrato, Linha};
 use crate::financas::{self, Financas, Totais};
 use crate::identidade::{self, Identidade, Motivo};
@@ -153,6 +154,8 @@ pub struct Jogador {
     pub caracteristicas: Option<Vec<&'static str>>,
     /// Características que tem e ainda não sei nomear.
     pub caracteristicas_por_ler: u32,
+    /// Estimativa das que o jogo mostra. Só quem é do plantel.
+    pub estrelas: Option<Estrelas>,
     pub lesao: Option<Lesao>,
     pub premios: Vec<Premio>,
     pub atributos: BTreeMap<&'static str, u8>,
@@ -699,6 +702,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         posicoes: NO_CAMPO.iter().filter_map(|&(k, c)| Some((c, a_vontade(p.positions.get(k)?)?))).collect(),
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
+        estrelas: None,
         lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes))),
         premios: premios_de(p, x),
         camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
@@ -852,6 +856,11 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     contexto.epocas = estatisticas::epoca(s, &escolhidos.iter().chain(&sairam).filter_map(|x| numero(&db, x.0)).collect());
     contexto.primeiro_ano = contexto.historial.as_ref().and_then(Historial::primeiro_ano).unwrap_or(0);
     let mut jogadores: Vec<Jogador> = escolhidos.iter().map(|(p, u)| converter(p, *u, pedido.investigar, &contexto)).collect();
+    // comparam-se com o plantel, por isso só depois de se saber quem lá está
+    let forca = estrelas::forca(escolhidos.iter().zip(&jogadores).filter(|x| x.1.do_plantel).map(|x| x.0 .0.current_ability));
+    for ((p, _), j) in escolhidos.iter().zip(&mut jogadores).filter(|x| x.1.do_plantel) {
+        j.estrelas = forca.zip(j.idade).and_then(|(f, i)| estrelas::estimar(p.current_ability, p.potential_ability, p.reputation.world, i, f));
+    }
     jogadores.sort_by_key(|j| j.idu.parse::<u32>().unwrap_or(0));
     let mut antigos: Vec<Antigo> = sairam.iter().filter_map(|(p, u)| antigo(p, *u, &contexto)).collect();
     let jogos = |a: &Antigo| a.oficiais.iter().map(|e| e.numeros.jogos).sum::<u32>();

@@ -24,7 +24,7 @@ function avaliar(j,v){
   const f=pr?.funcoes||[],exacta=f.find(x=>simples(x[0])===simples(nomePapel(v))),mesma=exacta||f.filter(x=>semTarefa(x[0])===simples(v.papel||'')).sort((a,b)=>b[1]-a[1])[0];
   if(mesma?.[1]!=null){estr=mesma[1];por.push(`${dec1(estr)}★ em ${mesma[0]}`)}
   else if(f.length&&v.papel&&pr.destaque===v.pos&&f.at(-1)[1]!=null){estr=f.at(-1)[1];por.push(`Até ${dec1(estr)}★ em ${v.papel} (não está nas funções visíveis do print)`)}
-  else if(pr?.capAtual!=null){estr=pr.capAtual;semPapel=true;por.push(`${dec1(estr)}★ de capacidade; papel sem estrelas no print`)}
+  else if(pr?.capAtual!=null){estr=pr.capAtual;semPapel=true;por.push(`${aprox(pr,'capAtual')}${dec1(estr)}★ de capacidade; papel sem estrelas no print`)}
   let nota=valorRank(metrica.nota,c);
   if(nota!==null)por.push(`Nota ${dec(nota)}`);
   else if(pr?.total?.nota!=null&&(pr.total.jogos||0)+(pr.total.suplente||0)>=5){nota=pr.total.nota;por.push(`Nota ${dec(nota)} em ${(pr.total.jogos||0)+(pr.total.suplente||0)} jogos (print)`)}
