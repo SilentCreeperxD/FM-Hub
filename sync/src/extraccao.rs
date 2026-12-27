@@ -662,10 +662,12 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
     let (condicoes, clausulas_por_ler) = nosso.and_then(|c| condicoes(c, x)).unwrap_or_default();
     let emprestimo = contratos::emprestimo(&contratos);
     let do_plantel = x.clube.is_some() && !equipa_b && (nosso.is_some() || clube_uid(p) == x.clube);
-    let salario = nosso.zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t));
+    let aberto = x.clube.filter(|_| do_plantel && nosso.is_none()).and_then(|c| contratos::sem_termo(x.db, p.db_offset, fim, x.hoje, c, x.clubes));
+    let salario = nosso.or(aberto.as_ref()).zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t));
     let falta_no_contrato = match (do_plantel, nosso, x.clube) {
         (true, Some(_), _) if salario.is_none() => Some("Não sei como o jogo mostra este salário"),
-        (true, None, Some(c)) if contratos::sem_termo(x.db, p.db_offset, fim, x.hoje, c, x.clubes) => Some("Contrato sem data de fim"),
+        (true, None, _) if aberto.as_ref().is_some_and(|c| c.libras_por_semana == 0) => Some("Sem data de fim nem salário, como no jogo (N/D)"),
+        (true, None, _) if aberto.is_some() => Some("Contrato sem data de fim"),
         (true, None, _) if contratos.iter().any(|c| c.situacao == contratos::Situacao::DoClube) => Some("O contrato é com outro clube"),
         (true, None, _) => Some("Não consegui ler o contrato"),
         _ => None,
@@ -692,7 +694,8 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto)),
         condicoes,
         clausulas_por_ler,
-        valor: valor(p, x),
+        // quem não tem data de fim e tem o valor a zero aparece no jogo com "0 €": é um zero verdadeiro
+        valor: valor(p, x).or_else(|| (aberto.is_some() && u32_at(x.db, p.db_offset + VALOR) == Some(0)).then(|| "0 €".into())),
         posicoes: NO_CAMPO.iter().filter_map(|&(k, c)| Some((c, a_vontade(p.positions.get(k)?)?))).collect(),
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),

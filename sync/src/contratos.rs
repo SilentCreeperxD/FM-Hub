@@ -102,12 +102,14 @@ pub fn todos(d: &[u8], de: usize, ate: usize) -> Vec<Contrato> {
     (de + 8..ate.min(d.len())).filter_map(|k| contrato_em(&d[..ate.min(d.len())], k, false)).collect()
 }
 
-/// Há um contrato já começado e sem data de fim com este clube. Não sai nenhum valor dele: ainda não vi como o jogo o mostra.
-pub fn sem_termo(d: &[u8], de: usize, ate: usize, hoje: &str, clube: u32, clubes: Option<&ClubTable>) -> bool {
+/// O contrato já começado e sem data de fim com este clube, se for um só. O jogo mostra "-" em "Expira" e, no salário,
+/// o que o save tem ou "N/D" quando é zero.
+pub fn sem_termo(d: &[u8], de: usize, ate: usize, hoje: &str, clube: u32, clubes: Option<&ClubTable>) -> Option<Contrato> {
     let d = &d[..ate.min(d.len())];
-    (de + 8..d.len()).filter_map(|k| contrato_em(d, k, true)).any(|c| {
+    let mut l = (de + 8..d.len()).filter_map(|k| contrato_em(d, k, true)).filter(|c| {
         c.fim.is_empty() && c.inicio.as_str() <= hoje && c.situacao == Situacao::DoClube && clubes.and_then(|t| t.team(c.equipa)).is_some_and(|x| x.0.uid == clube)
-    })
+    });
+    l.next().filter(|_| l.next().is_none())
 }
 
 /// Os que já começaram e ainda não acabaram.
