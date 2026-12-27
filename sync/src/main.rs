@@ -132,7 +132,8 @@ const FICHEIRO: &str = "importar-no-FM-HUB.json";
 struct Ligacao {
     chave: Option<String>,
     dados: rede::Dados,
-    /// O último endereço mostrado: o do PC pode mudar.
+    /// O endereço que está no código: o do PC pode mudar.
+    morada: rede::Morada,
     mostrado: Option<String>,
 }
 
@@ -153,13 +154,28 @@ impl Ligacao {
                 None
             }
         };
-        Ligacao { chave, dados, mostrado: None }
+        Ligacao { chave, dados, ..Ligacao::default() }
     }
 
     fn actualizar(&mut self, pasta: &Path) {
         let novo = std::fs::read(pasta.join(FICHEIRO)).ok().map(|b| rede::empacotar(&b));
         if let (Some(novo), Ok(mut d)) = (novo, self.dados.lock()) {
-            *d = Some(novo);
+            *d = rede::Estado::Pronto(novo);
+        }
+    }
+
+    /// A primeira leitura não deu: o telemóvel fica a saber, em vez de esperar para sempre.
+    fn falhou(&self) {
+        if let Ok(mut d) = self.dados.lock() {
+            *d = rede::Estado::Falhou;
+        }
+    }
+
+    /// O código mostra-se outra vez assim que o endereço muda, sem esperar pelo save seguinte.
+    fn vigiar(&mut self) {
+        if self.chave.is_some() && self.morada.mudou(rede::endereco()) {
+            println!("\n----------\n{}", if self.mostrado.is_some() { "O endereço deste PC na rede mudou. O telemóvel tem de ler o código novo." } else { "Este PC já está na rede." });
+            self.mostrar();
         }
     }
 
@@ -167,9 +183,10 @@ impl Ligacao {
     fn mostrar(&mut self) {
         let Some(chave) = &self.chave else { return };
         let Some(ip) = rede::endereco() else {
-            println!("\nEste PC não parece estar numa rede de casa: para já, passa o ficheiro à mão.");
+            println!("\nEste PC não parece estar numa rede de casa. Quando estiver, mostro aqui o código.\nPara já, podes passar o ficheiro à mão.");
             return;
         };
+        self.morada.mostrou(ip);
         let url = format!("http://{ip}:{}/{chave}", rede::PORTA);
         if self.mostrado.as_ref() == Some(&url) {
             println!("\nNo telemóvel, em Dados, toca em \"Ir buscar ao PC\".");
@@ -255,8 +272,9 @@ fn automatico(ficar: bool) -> Resultado<()> {
         println!("\nNão deu: {e}");
         None
     });
-    if carreira.is_some() {
-        ligacao.actualizar(&pasta);
+    match carreira {
+        Some(_) => ligacao.actualizar(&pasta),
+        None => ligacao.falhou(),
     }
     esperar(vigia, carreira, &pasta, &mais_recente, ligacao)
 }
@@ -327,6 +345,7 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, mais_
     let inicio = Instant::now();
     loop {
         std::thread::sleep(INTERVALO);
+        ligacao.vigiar();
         let Some(v) = vigia.olhar(mais_recente().as_deref().and_then(Visto::de), inicio.elapsed()) else { continue };
         println!("\n----------\nHá um save novo.");
         match preparar(&v.caminho, pasta, carreira.as_ref()) {

@@ -209,6 +209,8 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
 7. **Passagem para o telemóvel.** Feito na 0.8.0 e na app 0.131, por Wi-Fi (`src/rede.rs`). Uma página https não pode pedir dados a um endereço http da rede de casa, mas pode ir até lá e voltar: o telemóvel abre `http://<PC>:47124/<chave>` e a resposta volta para a app com o JSON comprimido (deflate, base64url) a seguir ao `#`, que o navegador não envia ao site. A app trata-o como uma cópia, com as mesmas verificações e o mesmo resumo.
    - Só responde a endereços privados e a quem tem a chave de 16 caracteres, que vai no código QR e fica em `chave-do-telemovel.txt`. A ligação de casa não é cifrada: quem controlar o router pode ver os dados.
    - `FMHUB_IP` indica o endereço à mão, se uma VPN trocar as voltas.
+   - Desde a 0.15.2 o endereço confere-se de 3 em 3 segundos (`rede::Morada`): se mudar, ou se o programa abrir antes de haver rede, o código aparece logo, sem esperar pelo save seguinte. Se a primeira leitura falhar, o telemóvel mostra-o em vez de ficar em "A ler o save".
+   - `tests/ligacao.cjs` faz o caminho todo com o programa e a app verdadeiros. A rede é imitada: não prova a firewall do Windows, o Wi-Fi nem a passagem da câmara para a app instalada.
    - A documentação do Chrome diz que o aviso de http não aparece em endereços locais, e que a autorização de rede local se aplica a pedidos, recursos e iframes. Falta confirmar num Android real.
 8. **Mais saves e versões.** Pelo menos mais dois saves de FM24 antes de o dar como compatível, e só depois FM26 e FM27.
 

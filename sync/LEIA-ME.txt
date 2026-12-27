@@ -28,6 +28,15 @@ Deixa a janela aberta enquanto jogas. Quando gravares, o programa espera que o
 jogo acabe, lê o save novo e actualiza os dados. No telemóvel, em Dados, toca em
 "Ir buscar ao PC". Para parar, fecha a janela.
 
+SE O TELEMÓVEL NÃO CONSEGUIR IR BUSCAR
+- Depois de reiniciares o PC, abre outra vez o fmhub-sync: não abre sozinho.
+- Confirma que o PC e o telemóvel estão no mesmo Wi-Fi.
+- O PC pode ter mudado de endereço. A janela mostra então um código novo: lê-o
+  com a câmara, uma vez, e o botão volta a funcionar.
+- Mantém os ficheiros do programa na mesma pasta. Sem chave-do-telemovel.txt é
+  preciso ler o código outra vez.
+Nada disto apaga dados: a app abre sempre com o que recebeu da última vez.
+
 SEM WI-FI
 O programa cria também o ficheiro importar-no-FM-HUB.json. Passa-o para o
 telemóvel e, no FM HUB, em Dados, carrega-o como uma cópia.

@@ -23,3 +23,5 @@ jobs:
         working-directory: sync
       - name: Sync importado na app
         run: node sync/tests/app.cjs
+      - name: Ligação entre o PC e o telemóvel
+        run: node sync/tests/ligacao.cjs

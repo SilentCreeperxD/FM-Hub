@@ -18,6 +18,7 @@ Pela linha de comandos, `fmhub-sync ajuda` mostra as opções. `--saida` com `--
     cd sync
     cargo test                       # leitor, identidade e conversão, com saves inventados
     node tests/app.cjs               # importa o resultado na app verdadeira (precisa do Playwright)
+    node tests/ligacao.cjs           # emparelhar, reiniciar, PC desligado e endereço novo, com um navegador a fazer de telemóvel
     cargo build --release
     sh empacotar.sh sync.zip         # .zip para Windows, só com o programa e dois textos
 

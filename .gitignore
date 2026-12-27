@@ -34,6 +34,7 @@
 !sync/tests/
 !sync/tests/*.rs
 !sync/tests/app.cjs
+!sync/tests/ligacao.cjs
 !sync/tests/comum/
 !sync/tests/comum/mod.rs
 !sync/examples/

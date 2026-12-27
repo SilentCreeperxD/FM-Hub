@@ -24,8 +24,40 @@ const PACIENCIA: Duration = Duration::from_secs(5);
 /// O navegador abre ligações a mais, por precaução. Acima disto não é um telemóvel.
 const LIGACOES: usize = 16;
 
-/// O JSON da última leitura, já pronto a enviar. `None` enquanto não houver nenhuma.
-pub type Dados = Arc<Mutex<Option<String>>>;
+/// O que há para o telemóvel.
+#[derive(Default, Clone)]
+pub enum Estado {
+    #[default]
+    ALer,
+    /// O JSON da última leitura, já pronto a enviar.
+    Pronto(String),
+    /// Ainda não houve nenhuma leitura com sucesso. O motivo só aparece na janela, no PC.
+    Falhou,
+}
+
+pub type Dados = Arc<Mutex<Estado>>;
+
+/// O endereço que o código mostra. O router pode dar outro ao PC, ou o programa abrir antes de haver rede.
+#[derive(Default)]
+pub struct Morada {
+    mostrada: Option<Ipv4Addr>,
+    candidata: Option<Ipv4Addr>,
+}
+
+impl Morada {
+    /// O que se mostrou no código.
+    pub fn mostrou(&mut self, ip: Ipv4Addr) {
+        (self.mostrada, self.candidata) = (Some(ip), None);
+    }
+
+    /// Verdadeiro quando há um endereço novo, visto duas vezes seguidas. Ficar sem rede não conta como mudança.
+    pub fn mudou(&mut self, actual: Option<Ipv4Addr>) -> bool {
+        let novo = actual.filter(|ip| self.mostrada != Some(*ip));
+        let certo = novo.is_some() && novo == self.candidata;
+        self.candidata = novo;
+        certo
+    }
+}
 
 /// A chave guarda-se na pasta do programa, para o telemóvel só ter de ler o código uma vez.
 pub fn chave(ficheiro: &Path) -> Resultado<String> {
@@ -103,8 +135,9 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados) -> std::io::Result<()> 
         // não se prende o cadeado enquanto se envia
         let d = dados.lock().map(|d| d.clone()).unwrap_or_default();
         ("200 OK", match d {
-            Some(d) => volta(&format!("{APP}#receber={aqui}/{chave}.{d}")),
-            None => pagina("A ler o save", "Os dados ainda não estão prontos. Esta página tenta outra vez sozinha.", "<meta http-equiv=\"refresh\" content=\"3\">"),
+            Estado::Pronto(d) => volta(&format!("{APP}#receber={aqui}/{chave}.{d}")),
+            Estado::Falhou => pagina("O save não foi lido", &format!("Vê o motivo na janela do FM HUB Sync, no PC. Esta página tenta outra vez sozinha. Os dados que já tens não mudaram.</p><p><a href=\"{APP}#dados\">Voltar ao FM HUB</a>"), "<meta http-equiv=\"refresh\" content=\"10\">"),
+            Estado::ALer => pagina("A ler o save", "Os dados ainda não estão prontos. Esta página tenta outra vez sozinha.", "<meta http-equiv=\"refresh\" content=\"3\">"),
         })
     };
     let cabecalho = format!(
@@ -171,13 +204,30 @@ mod testes {
         // uma ligação parada não atrasa as outras
         let _parada = TcpStream::connect(("127.0.0.1", n)).unwrap();
         assert!(pedir(n, &format!("/{k}")).contains("ainda não estão prontos"));
-        *dados.lock().unwrap() = Some("SEGREDO".into());
+        *dados.lock().unwrap() = Estado::Falhou;
+        let r = pedir(n, &format!("/{k}"));
+        assert!(r.contains("não foi lido") && r.contains(&format!("{APP}#dados")) && !r.contains("#receber"));
+        *dados.lock().unwrap() = Estado::Pronto("SEGREDO".into());
         for mau in ["/", "/favicon.ico", "/abcdefghijkmnpqs", "/abcdefghijkmnpqrs", "/abcdefghijkmnpqr?x"] {
             let r = pedir(n, mau);
             assert!(r.starts_with("HTTP/1.1 404") && !r.contains("SEGREDO") && !r.contains(k), "{mau}");
         }
         let r = pedir(n, &format!("/{k}"));
         assert!(r.contains(&format!("{APP}#receber=127.0.0.1:{n}/{k}.SEGREDO")) && r.contains("no-store"));
+    }
+
+    #[test]
+    fn um_endereco_novo_so_conta_a_segunda_vez() {
+        let (a, b) = ("192.168.1.9".parse().unwrap(), "192.168.1.20".parse().unwrap());
+        let mut m = Morada::default();
+        // abriu sem rede e ela só chegou depois
+        assert!(!m.mudou(None) && !m.mudou(Some(a)) && m.mudou(Some(a)));
+        m.mostrou(a);
+        assert!(!m.mudou(Some(a)) && !m.mudou(None) && !m.mudou(None) && !m.mudou(Some(a)), "ficar sem rede não é mudar");
+        assert!(!m.mudou(Some(b)) && !m.mudou(Some(a)) && !m.mudou(Some(b)), "um salto não chega");
+        assert!(m.mudou(Some(b)));
+        m.mostrou(b);
+        assert!(!m.mudou(Some(b)) && !m.mudou(Some(b)));
     }
 
     #[test]
