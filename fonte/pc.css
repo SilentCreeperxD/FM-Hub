@@ -206,3 +206,4 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] #lateral :is(a,.lateral-linha,#fecharMenu){color:var(--suave)}
 :root[data-clube] #lateral>a:is(:hover,[aria-current]){background:var(--activa);color:var(--teal)}
 :root[data-clube] .lateral-linha{border-top-color:var(--linha)}
+:root[data-clube] #msgVersao{color:var(--suave)}
