@@ -125,7 +125,7 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
   }catch(e){fim.catch(()=>{});t.abort();throw e}
   // uma transacção cancelada pelo navegador pode não dizer porquê
   await fim.catch(e=>{throw e?.name==='QuotaExceededError'?claro(semEspaco):e||claro('A gravação foi interrompida. Nada foi gravado: tenta outra vez.')});
-  marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
+  marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.filter(x=>x.tipo!=='cenario').map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
 }
 
 /* ---------- O que uma importação muda, antes de gravar ---------- */

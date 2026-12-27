@@ -47,7 +47,7 @@ function editarCarreira(){
   const botao=(t,classe,f)=>el('button',{type:'button',className:classe,textContent:t,onclick:f});
   const guardar=async()=>{try{await guardarDefs({carreira:{ids:idsDaqui(),nome:nome.value.trim()}});d.close()}catch{erro.textContent='Não consegui guardar.'}};
   const apagar=async()=>{
-    d.close();if(!await perguntar(`Apagar a carreira ${descreverCarreira(carreiras.aberta)}?\nSaem deste aparelho os jogadores, fotografias, notas e prints dela. As outras carreiras ficam como estão. Para voltar atrás é preciso uma cópia de segurança.`,'Apagar carreira'))return;
+    d.close();if(!await perguntar(`Apagar a carreira ${descreverCarreira(carreiras.aberta)}?\nSaem deste aparelho os jogadores, fotografias, notas e perfis dela. As outras carreiras ficam como estão. Para voltar atrás é preciso uma cópia de segurança.`,'Apagar carreira'))return;
     try{await apagarBase(carreiras.aberta);mudarCarreira(Object.keys(carreiras.lista)[0]||basePrincipal,null,'#dados')}
     catch{await ligarBase(carreiras.aberta);await mostrar();$('msgCarreiras').className='resultado mau';$('msgCarreiras').textContent='Não consegui apagar. Fecha as outras janelas da app e tenta outra vez.'}
   };

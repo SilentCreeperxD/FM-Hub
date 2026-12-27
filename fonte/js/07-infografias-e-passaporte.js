@@ -123,7 +123,7 @@ function passaporte(j){
     blocos.push(el('li',{className:'marco epoca'},el('h3',{textContent:'Época '+epocaDoAno(a)}),el('ul',{className:'mov'},...e.linhas.map(x=>li(...x)),...e.marcos.sort((x,y)=>y.data.localeCompare(x.data)).map(x=>li(x.t,x.de)))));
     const b=anos[i+1];if(b!==undefined&&a-b>1){const t=a-b===2?epocaDoAno(b+1):`${epocaDoAno(b+1)} a ${epocaDoAno(a-1)}`;buracos.push(t);blocos.push(el('li',{className:'marco falta'},el('h3',{textContent:t}),el('small',{textContent:'Sem dados'})))}
   });
-  const comAtr=h.filter(temAtrib).length,faltas=[!q.estadias.length&&'A data em que entrou no clube',!q.linhas.length&&'O print da carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do print tem mais jogos do que as épocas',
+  const comAtr=h.filter(temAtrib).length,faltas=[!q.estadias.length&&'A data em que entrou no clube',!q.linhas.length&&'O historial de carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do print tem mais jogos do que as épocas',
     buracos.length&&'Épocas '+buracos.join(', '),comAtr<2&&(comAtr?'Uma segunda importação com atributos, para ver a evolução':'Atributos')].filter(Boolean);
   const registar=el('button',{type:'button',className:'sec',textContent:'Registar datas no clube',onclick:()=>{abrirCartao(j.id);const d=[...document.querySelectorAll('.mostra details')][0];d.open=true;d.scrollIntoView({block:'center'})}});
   // jogos por época: no nosso clube, os oficiais; nos outros, o que o historial do jogo traz (só liga)
@@ -146,7 +146,7 @@ function passaporte(j){
       el('ul',{className:'mov clubes-p'},...[...clubes.values()].map(c=>{const de=Math.min(...c.anos),ate=Math.max(...c.anos);return el('li',{},el('i',{className:c.nosso?'nosso':''}),el('span',{className:'quem'},el('strong',{textContent:c.nome}),el('small',{textContent:de===ate?epocaDoAno(de):`${epocaDoAno(de)} a ${epocaDoAno(ate)}`})),el('b',{textContent:[plural(c.jogos,'jogo','jogos'),!gr&&!c.semGolos&&plural(c.golos,'golo','golos')].filter(Boolean).join(' · ')}))})),
       (temFora||q.soLiga)&&el('small',{textContent:q.soLiga?'Há épocas em que só contam os jogos de liga.':'Nos outros clubes contam só os jogos de liga.'})),
     marcos.length>0&&el('div',{},el('div',{className:'sub',textContent:'Marcos'}),el('ul',{className:'mov marcos-p'},...marcos.map(x=>el('li',{className:x.classe?'aro-'+x.classe:''},el('span',{className:'insignia',style:x.classe?'color:var(--m)':''},icone(x.ic)),el('span',{className:'quem'},el('strong',{textContent:x.t}),el('small',{textContent:x.de})))))),
-    el('details',{},el('summary',{textContent:'Época a época'}),el('ol',{className:'cronologia'},...blocos),el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm dos prints da carreira. As da exportação podem contar outras provas, por isso não se somam.'})),
+    el('details',{},el('summary',{textContent:'Época a época'}),el('ol',{className:'cronologia'},...blocos),el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm do historial de carreira. As da exportação podem contar outras provas, por isso não se somam.'})),
     compara.length>0&&el('details',{},el('summary',{textContent:'Primeira e última observação'}),el('ul',{className:'antes-depois'},...compara.map(([t,[a,b]])=>el('li',{},el('span',{textContent:t}),...[a,b].map(x=>el('span',{},el('b',{textContent:x[0]}),el('small',{textContent:diaCurto(x[1])}))))))),
     faltas.length>0&&el('details',{className:'faltas',open:!q.estadias.length&&!q.linhas.length},el('summary',{textContent:'O que falta saber'}),el('ul',{},...faltas.map(t=>el('li',{textContent:t}))),!q.estadias.length&&registar));
 }
@@ -184,11 +184,18 @@ function rosca(itens,cor,total){
     }),svg('text',{x:50,y:54.500},milhoes(total)));
 }
 const comBarra=(ul,modos)=>ul.children.length>1?[barraOrdem([ul],modos),ul]:[ul];
+// Só os primeiros cinco à vista, seja qual for a ordem escolhida
+const primeiros=5,abertas_=new Set();
+function verTodos(ul,chave){
+  const n=ul.children.length;if(n<=primeiros+1||abertas_.has(chave))return'';
+  ul.classList.add('curta');
+  return el('button',{type:'button',className:'sec ver-todos',textContent:`Ver os ${n}`,onclick:e=>{abertas_.add(chave);ul.classList.remove('curta');e.target.remove()}});
+}
 function movimentosDe(sentido,titulo,cor,itens){
   const l=itens.filter(x=>x.sentido===sentido);
   if(!l.length)return null;
   const total=l.reduce((a,x)=>a+pago(x),0),comValor=l.filter(x=>pago(x)>0).length;
-  return el('section',{},el('h2',{className:'entre'},el('span',{textContent:titulo,style:'color:'+cor}),el('small',{textContent:l.length===1?'1 jogador':l.length+' jogadores'})),
+  const sec=el('section',{},el('h2',{className:'entre'},el('span',{textContent:titulo,style:'color:'+cor}),el('small',{textContent:l.length===1?'1 jogador':l.length+' jogadores'})),
     comValor>1&&rosca(l,cor,total),
     ...comBarra(el('ul',{className:'mov'},...l.map(x=>{
       const j=donoDe(x);
@@ -197,10 +204,12 @@ function movimentosDe(sentido,titulo,cor,itens){
           el('small',{textContent:`${sentido==='entrada'?'De':'Para'} ${x.clube} · ${dataCurta(dataPt(x.data))}`})),
         el('b',{},etiqueta(comUnidade(x.valor)))),simples(x.nome),x.data,pago(x));
     })),[['Valor',2,true],['Data',1,true],['Nome',0]]));
+  sec.append(verTodos(sec.querySelector('ul.mov'),sentido+epocaDe(l[0].data)));
+  return sec;
 }
 // Montante curto para títulos; o completo aparece ao tocar
-// Acima de mil milhões: "2,15 mil M€" lê-se melhor no telemóvel do que "2 151M €"
-const valorTotal=t=>t>=1e9?(t/1e9).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' mil M€':curto(t);
+// Acima de mil milhões, em milhões inteiros: "2 151 M€" lê-se melhor do que "2,15 mil M€"
+const valorTotal=t=>t>=1e9?Math.round(t/1e6).toLocaleString('pt-PT',{useGrouping:'always'})+' M€':curto(t);
 const milhoes=n=>n==null?'':Math.abs(n)>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:2}).replace('-','−')+' M€':euros(n).replace('-','−');
 const inteiro=n=>euros(n).replace('-','−');
 const kpiConta=(rotulo,n,extra)=>{const k=n!=null&&kpi(rotulo,milhoes(n),inteiro(n),extra);if(k&&n)k.querySelector('b').classList.add(n<0?'mau':'ok');return k};

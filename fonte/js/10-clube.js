@@ -3,6 +3,9 @@
 const ligacao=j=>j.antigo?el('a',{href:'#lendas',textContent:curtoNome(j),title:nomeDe(j),onclick:e=>{e.preventDefault();abrirCartao(j.id)}}):el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:curtoNome(j),title:nomeDe(j)});
 const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
+// Onde ainda não há nada para mostrar: como vai ficar, com nomes inventados
+const exemplo=linhas=>el('div',{className:'exemplo',inert:true},el('small',{className:'etiqueta-ex',textContent:'Exemplo'}),
+  el('ul',{className:'mov'},...linhas.map(([nome,de,v,classe])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:nome}),el('small',{textContent:de})),el('b',{textContent:v,className:classe||''})))));
 // "2033/34" termina a meio de 2034; "2034" no fim de 2034
 const fimEpoca=e=>e.includes('/')?`${+e.slice(0,4)+1}-06-30`:`${e}-12-31`;
 const textoRegisto=x=>x.tipo==='trofeu'?x.nome:x.nome+(x.lugar?`: ${x.lugar}.º lugar`:'');
@@ -96,9 +99,9 @@ function seccaoSempre(){
     s.replaceChildren(el('h2',{textContent:'Melhores de sempre'}),...comPrint||antigos.size?[
       botoes([['clube','No clube'],['total','Carreira toda']],melhoresSempre.onde,v=>{melhoresSempre.onde=v;pintar()},'Que carreira contar'),
       Object.assign(botoes([['jogos','Jogos'],['golos','Golos'],['assist','Assistências']],melhoresSempre.k,v=>{melhoresSempre.k=v;pintar()},'O que contar'),{className:'ordenar'}),
-      l.length?el('ul',{className:'mov'},...l.slice(0,5).map(x=>linhaMarca(x.j,x.nota+(x.minimo?' · faltam linhas no print':''),(x.minimo?'pelo menos ':'')+milhar(x.v),1+l.filter(y=>y.v>x.v).length))):vazio('Ninguém com este número nos prints.'),
-      vazio(`Só conta quem tem print da carreira: ${comPrint} de ${jogadores.size} jogadores${antigos.size&&melhoresSempre.onde==='clube'?`, e ${antigos.size===1?'1 que já saiu':antigos.size+' que já saíram'}`:''}.`)]
-      :[vazio('Precisa dos prints de carreira dos jogadores. Importa-os em Dados.')]);
+      l.length?el('ul',{className:'mov'},...l.slice(0,5).map(x=>linhaMarca(x.j,x.nota+(x.minimo?' · faltam linhas no historial':''),(x.minimo?'pelo menos ':'')+milhar(x.v),1+l.filter(y=>y.v>x.v).length))):vazio('Ninguém com este número no historial.'),
+      vazio(`Só conta quem tem historial de carreira: ${comPrint} de ${jogadores.size} jogadores${antigos.size&&melhoresSempre.onde==='clube'?`, e ${antigos.size===1?'1 que já saiu':antigos.size+' que já saíram'}`:''}.`)]
+      :[vazio('Precisa do historial de carreira dos jogadores. Vem com o FM HUB Sync, em Dados.')]);
   };
   pintar();return s;
 }

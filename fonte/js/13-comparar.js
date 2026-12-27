@@ -60,6 +60,13 @@ function radarComparar(js){
       semAtr.length>0&&vazio(`Faltam atributos de ${semAtr.map(curtoNome).join(' e ')} para fechar o desenho.`),
       el('small',{className:'pe-grupo',textContent:'Médias nossas dos atributos, de 1 a 20, com os mesmos eixos do perfil. Não são avaliações do FM.'}))].filter(Boolean));
 }
+// Sem ninguém escolhido, o ecrã não fica em branco: os dois mais valiosos de cada setor, a um toque
+function sugestoesComparar(){
+  const valor=j=>valorNum(j.campos['Valor Estimado'])||0,gente=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A').sort((a,b)=>valor(b)-valor(a));
+  const pares=areas.map(a=>[a,gente.filter(j=>areaDe(j)===a).slice(0,2)]).filter(x=>x[1].length===2);
+  return pares.length>0&&el('div',{className:'sugestoes-c'},el('small',{textContent:'Ou começa por aqui: os dois mais valiosos de cada setor'}),
+    ...pares.map(([a,l])=>el('button',{type:'button',className:'sec',onclick:()=>{escolhidos=l.map(j=>j.id);comparacao()}},el('b',{textContent:siglas[a]}),el('span',{textContent:l.map(curtoNome).join(' e ')}))));
+}
 function comparacao(){
   escolhidos=escolhidos.filter(id=>jogadores.has(id));
   const js=escolhidos.map(id=>jogadores.get(id));
@@ -87,6 +94,7 @@ function comparacao(){
     x.onclick=()=>{escolhidos=escolhidos.filter(id=>id!==j.id);comparacao()};
     return el('div',{className:'escolhido'},retrato(j,fotos.get(j.id)),el('span',{},Object.assign(ligacao(j),{textContent:nomeTopo(j),title:nomeDe(j)}),el('small',{textContent:[j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · ')}),el('small',{textContent:valorCurto(j.campos['Valor Estimado'])})),x);
   }));
+  if(!js.length)$('escolhidos').append(sugestoesComparar()||'');
   $('avisoComparar').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados.':!js.length?'Escolhe 2 a 4 jogadores.':js.length<2?'Escolhe mais um jogador.':'';
   $('tabela').hidden=js.length<2;
   radarComparar(js);

@@ -64,7 +64,7 @@ function corrigirImportacao(data){
   const apagar=async()=>{
     const so=daqui.filter(r=>historias.get(r.id).length===1).length;
     if(await perguntar(`Apagar os dados de ${nJogadores(daqui.length)} importados em ${dataPt(data)}?\n`+(so?`${so===1?'1 deles só existe':so+' deles só existem'} nesta data e ${so===1?'deixa':'deixam'} de aparecer no plantel.\n`:'')
-      +'As outras datas, fotografias, notas e prints ficam como estão. Para voltar atrás é preciso uma cópia de segurança.','Apagar'))fazer('',`Importação de ${dataPt(data)} apagada.`);
+      +'As outras datas, fotografias, notas e perfis ficam como estão. Para voltar atrás é preciso uma cópia de segurança.','Apagar'))fazer('',`Importação de ${dataPt(data)} apagada.`);
   };
   d.append(...[el('p',{textContent:`Importação de ${dataPt(data)}, com ${nJogadores(daqui.length)}.`}),aviso_&&el('p',{className:'aviso-data',textContent:aviso_}),el('label',{},'Data certa no jogo',nova),erro,
     el('div',{className:'accoes tres-accoes'},botao('Mudar data','',mudar),botao('Apagar importação','sec apaga',apagar),botao('Cancelar','sec',()=>d.close()))].filter(Boolean));

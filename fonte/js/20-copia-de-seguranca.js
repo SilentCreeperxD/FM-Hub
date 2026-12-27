@@ -4,15 +4,19 @@ const chaveCopia=base=>'fmhub.copia'+base.slice(basePrincipal.length);
 const lerPorGuardar=()=>{try{return JSON.parse(localStorage.getItem(chaveCopia(carreiras.aberta)))}catch{return null}};
 function escreverPorGuardar(v){try{localStorage.setItem(chaveCopia(carreiras.aberta),JSON.stringify(v))}catch{}}
 function marcarAlteracoes(l){
+  if(!l.length)return; // os planos do Simulador são só hipóteses: não contam
   const e=lerPorGuardar()||{feita:null,mudou:[]};
-  escreverPorGuardar({...e,mudou:[...new Set([...e.mudou,...l])]});
+  escreverPorGuardar({...e,desde:e.mudou.length&&e.desde||Date.now(),mudou:[...new Set([...e.mudou,...l])]});
   mostrarLembrete(1);
 }
+// Com uma cópia já feita, o aviso só aparece quando há dados novos, várias alterações ou uma alteração com alguns dias
+const poucasAlteracoes=5,diasSemAviso=3;
+const pedeCopia=e=>!e?.feita||e.mudou.some(x=>x.startsWith('importação '))||e.mudou.length>=poucasAlteracoes||Date.now()-e.desde>=diasSemAviso*864e5;
 function mostrarLembrete(haDados){
   const e=lerPorGuardar(),n=e?.mudou.length||0;
   $('estadoCopia').replaceChildren(...haDados?[el('div',{className:'estado-copia '+(e?.feita&&!n?'em-dia':'falta')},el('strong',{textContent:!e?.feita?'Sem cópia guardada':n?'Cópia por atualizar':'Cópia em dia'}),
     el('small',{textContent:!e?.feita?'Os dados estão só neste aparelho.':`Última cópia: ${new Date(e.feita).toLocaleDateString('pt-PT')}`+(n?` · ${n} ${n===1?'alteração':'alterações'} desde então`:'')}))]:[]);
-  $('lembrete').hidden=!haDados||!!e&&!n;
+  $('lembrete').hidden=!haDados||!!e&&(!n||!pedeCopia(e));
   $('lembrete').firstChild.textContent=e?.feita?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
     :'Ainda não guardaste nenhuma cópia dos dados.';
   pintarPonto();
@@ -232,7 +236,7 @@ async function importarCopia(f,aoGravar){
     msg.className='resultado ok';
     const semPlantel=(c.prints||[]).filter(p=>!jogadores.has(p.id)).map(p=>p.id);
     if(semPlantel.length||c.semDono.length||c.historiaFora)msg.className='resultado mau';
-    msg.textContent=`Cópia reposta: ${new Set(c.registos.map(r=>r.id)).size} jogadores, ${c.fotos.length} fotografias, ${c.notas?.length||0} notas, ${c.historia?.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)).length||0} épocas e troféus, ${c.historia?.filter(x=>x.tipo==='transferencia').length||0} transferências, ${c.historia?.filter(x=>x.tipo==='financas').length||0} registos de finanças, ${c.prints?.length||0} prints, ${c.historia?.filter(x=>x.tipo==='tactica'&&!x.apagado).length||0} táticas.`
+    msg.textContent=`Cópia reposta: ${new Set(c.registos.map(r=>r.id)).size} jogadores, ${c.fotos.length} fotografias, ${c.notas?.length||0} notas, ${c.historia?.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)).length||0} épocas e troféus, ${c.historia?.filter(x=>x.tipo==='transferencia').length||0} transferências, ${c.historia?.filter(x=>x.tipo==='financas').length||0} registos de finanças, ${c.prints?.length||0} perfis de jogador, ${c.historia?.filter(x=>x.tipo==='tactica'&&!x.apagado).length||0} táticas.`
       +(c.historiaFora?' '+avisoFora(c.historiaFora):'')
       +(c.semDono.length?` Atenção: não encontrei no plantel: ${c.semDono.join(', ')}.`:'')
       +(semPlantel.length?` Atenção: ID sem jogador no plantel: ${semPlantel.join(', ')}. Importa primeiro a exportação do FM.`:'');

@@ -37,7 +37,7 @@ function simulador(){
   const novo=()=>{let n=1;while(cenarios.some(x=>simples(x.nome)===`plano ${n}`))n++;return{id:'cenario-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'cenario',nome:'Plano '+n,volta:100,saidas:[],entradas:[],renovacoes:[]}};
   const intro=vazio('Experimenta vendas, compras e renovações. São só hipóteses tuas: não mexem nos dados do clube. Cada mudança guarda-se sozinha, neste aparelho.');
   if(!gente.length)return[el('section',{},el('h2',{textContent:'Simulador'}),vazio('Traz primeiro o plantel, em Dados.'))];
-  if(!c)return[el('section',{},el('h2',{textContent:'Simulador'}),intro,el('button',{type:'button',textContent:'Criar um plano',onclick:()=>guardar(novo())}),erro)];
+  if(!c)return[el('section',{},el('h2',{textContent:'Simulador'}),intro,el('button',{type:'button',textContent:'Criar um plano',onclick:()=>guardar(novo())}),erro,exemplo([['Salários por semana','Vendes um jogador e renovas com outro','−40 mil €','ok'],['Orçamento de transferências','Depois da venda','+8 M€','ok'],['Equipa A','Posições sem suplente','1','mau']]))];
   planoAberto=c.id;
   const r=contasDoPlano(c),botaoP=(t,x,classe='sec')=>el('button',{type:'button',className:classe,textContent:t,onclick:x});
   const mudarNome=async()=>{const i=el('input',{value:c.nome,maxLength:30,ariaLabel:'Nome do plano'});if(await perguntar('Nome do plano','Guardar',i)&&i.value.trim())guardar({...c,nome:i.value.trim()})};
@@ -84,14 +84,14 @@ function simulador(){
 const paginaSimulador=()=>$('vSimulador').replaceChildren(...simulador());
 function financas(vista){
   const f=contas.at(-1),antes=contas.at(-2),semNada=(titulo,texto)=>el('section',{},el('h2',{textContent:titulo}),vazio(texto));
-  if(!f&&!mercado.length&&!plantelAtual().some(j=>salarioDe(j)!==null))return $('vFinancas').replaceChildren(semNada('Finanças e transferências','Ainda não há dados. Vêm com o FM HUB Sync ou num ficheiro de prints, em Dados.'));
+  if(!f&&!mercado.length&&!plantelAtual().some(j=>salarioDe(j)!==null))return $('vFinancas').replaceChildren(semNada('Finanças e transferências','Ainda não há dados. Vêm com o FM HUB Sync ou num ficheiro de perfis, em Dados.'));
   const u=f&&usoSalarial(f),temMes=f&&(f.receitaMes!=null||f.despesaMes!=null||f.receitas?.length||f.despesas?.length);
-  const falta='Vem no ficheiro de prints, com o ecrã de finanças do FM. Importa-o em Dados.';
+  const falta='Vem com o FM HUB Sync ou num ficheiro de perfis. Importa-o em Dados.';
   // orçamentos
   const temOrc=f&&(u||f.orcTransf!=null||f.orcObs!=null);
   const caixaOrc=(rotulo,v)=>v!=null&&el('div',{className:'kpi'},el('small',{textContent:rotulo}),el('b',{textContent:inteiro(v),className:'longo'+(v<0?' mau':'')}));
   const orcamentos=temOrc?el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Orçamentos'}),el('small',{textContent:diaCurto(f.data)})),
-    u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota}),f.gastoSalarial!=null&&el('small',{className:'pe-grupo',textContent:'Gasto segundo o próprio jogo. Pode não ser igual à soma dos jogadores, na Ficha salarial.'})),
+    u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários nas contas do jogo'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota}),f.gastoSalarial!=null&&el('small',{className:'pe-grupo',textContent:'Gasto segundo o próprio jogo. Pode não ser igual à soma dos jogadores, na Ficha salarial.'})),
     el('div',{className:'kpis'},...[caixaOrc('Transferências',f.orcTransf),caixaOrc('Observação',f.orcObs)].filter(Boolean))):semNada('Orçamentos','Ainda não há orçamentos. '+falta);
   // resumo
   const geral=!f?[semNada('Contas do clube','Ainda não há contas. '+falta)]:[
@@ -101,13 +101,13 @@ function financas(vista){
           antes?.saldo!=null&&el('small',{textContent:`${f.saldo>=antes.saldo?'Mais':'Menos'} ${milhoes(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}`}));
         b.dataset.dica='Saldo global: '+inteiro(f.saldo);return b})(),
       el('div',{className:'kpis'},...[kpiConta('Resultado do mês',f.lucroMes),kpiConta('Resultado da época',f.lucroEpoca),kpiConta('Resultado da última época',f.lucroUltima)].filter(Boolean)),
-      ultimaData&&ultimaData!==f.data&&el('small',{className:'pe-grupo',textContent:`Contas dos prints de ${diaCurto(f.data)}. Salários dos jogadores da exportação de ${diaCurto(ultimaData)}.`})),
-    f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do print de '+diaCurto(f.data)}))),
+      ultimaData&&ultimaData!==f.data&&el('small',{className:'pe-grupo',textContent:`Contas de ${diaCurto(f.data)}. Salários dos jogadores da exportação de ${diaCurto(ultimaData)}.`})),
+    f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do FM, de '+diaCurto(f.data)}))),
     orcamentos,
     temMes&&(()=>{const maior=Math.max(f.receitaMes||0,f.despesaMes||0);return el('section',{},el('h2',{textContent:'Este mês'}),composicao('Receita',f.receitaMes,'positivo',f.receitas,maior),composicao('Despesa',f.despesaMes,'negativo',f.despesas,maior))})()
   ].filter(Boolean);
   // mercado
-  let transferencias=[semNada('Transferências','Ainda não há transferências registadas. Vêm num ficheiro de prints.')];
+  let transferencias=[semNada('Transferências','Ainda não há transferências registadas. Vêm com o FM HUB Sync ou num ficheiro de perfis.')];
   if(mercado.length){
     const epocas=[...new Set(mercado.map(x=>epocaDe(x.data)))];
     if(!epocas.includes(epocaMercado))epocaMercado=epocas[0];
@@ -127,7 +127,7 @@ function financas(vista){
     const nome=ha.find(x=>x[0]===k)[1],pts=(barrasConta[k]?mesAMes(k):contas.filter(x=>x[k]!=null)).map(x=>({d:x.data,v:x[k]}));
     evolucaoContas.replaceChildren(el('h2',{textContent:'Contas no tempo'}),
       ...[ha.length>1&&Object.assign(botoes(ha,k,x=>{const s=evolucaoContas.querySelector('.fila').scrollLeft;metricaConta=x;pintarContas();evolucaoContas.querySelector('.fila').scrollLeft=s},'O que mostrar'),{className:'filtros fila'}),
-      pts.length>1?linhaTempo(pts,nome,{barras:barrasConta[k]}):vazio('Só há uma data com este valor. A linha aparece quando importares prints de outra data.'),
+      pts.length>1?linhaTempo(pts,nome,{barras:barrasConta[k]}):vazio('Só há uma data com este valor. A linha aparece quando trouxeres dados de outra data.'),
       (l=>pts.length>13?el('details',{className:'ajuda-importar'},el('summary',{textContent:`Ver os ${pts.length} valores`}),l):l)(listaValores([...pts].reverse().map(x=>[diaCurto(x.d),inteiro(x.v),x.v]),['','Valor']))].filter(Boolean));
   };
   pintarContas();
