@@ -1563,6 +1563,20 @@ teste('primeiro acesso: receber do computador vem primeiro; registar abre por ci
   await p.locator('#vLegado').getByRole('button',{name:'Registar',exact:true}).first().click();assert.equal(await p.inputValue('#hNome'),'');await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('dialog'));
   assert.equal(await p.evaluate(()=>historia.length),0);
 });
+teste('correções visíveis: sem "null épocas", empate no homem do jogo igual, Dados com 44 px e iniciais legíveis em modo claro',async p=>{
+  const pos=['GR-C','D-E','D-C','D-C','D-D','MD-C','MD-C','MO-E','MO-C','MO-D','PL-C'];
+  // o primeiro a entrar não é o primeiro pelo nome: o empate resolve-se pelo nome em todo o lado
+  await gravar(p,pos.map((x,i)=>est(String(i+1),{Jogador:i?i===1?'Abel':'Meio '+i:'Zeca',HdJ:i<2?'7':'1'})));
+  await comPrints(p,pos.map((x,i)=>print(String(i+1),{posicoes:{[x]:5},carreira:[{ano:'33/34',equipa:'Meu',jogos:110,golos:1,assist:1,nota:7}]})));
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'a|90',tipo:'antigo',idJogador:'90',nome:'Antigo Sem Ano',nascimento:'2001-02-03',nac:'POR',posicao:'PL (C)',clube:'Longe',data:'2035-02-12',oficiais:[{ano:'',equipa:'Meu',jogos:900,golos:500,assist:1,nota:7}],quando:5}]);await mostrar();location.hash='#recordes'});
+  const r=await p.innerText('#vLegado');assert.match(r,/Antigo Sem Ano/);assert.doesNotMatch(r,/null|undefined|NaN/);
+  await p.evaluate(()=>{location.hash='#estatisticas'});await p.getByRole('button',{name:'Equipa',exact:true}).click();
+  assert.match(await p.locator('#vEstatisticas').innerText(),/Abel\s+Vezes homem do jogo/);
+  const b=await p.locator('#navDados').boundingBox();assert.deepEqual([b.width,b.height],[44,44]);
+  await p.evaluate(()=>{pintarTema('claro');location.hash='#lendas'});
+  const fundos=await p.evaluate(()=>[...document.querySelectorAll('.relvado .retrato')].map(e=>{const s=getComputedStyle(e);return[s.color,s.backgroundColor+' '+s.backgroundImage.slice(0,60)]}));
+  assert.ok(fundos.length);for(const[cor,fundo]of fundos){assert.equal(cor,'rgb(197, 214, 229)');assert.ok(fundo.includes('rgb(53, 69, 95)'),fundo)}
+});
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

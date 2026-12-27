@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.187',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.188',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.187',
-  adicionado:['No computador, os menus passam para o lado e os ecrãs usam várias colunas.','Um ponto no símbolo dos dados avisa quando há algo para ver.','Antes de atualizar, vês o que muda.'],
-  alterado:['Os avisos de cópia por guardar e de versão nova passaram para Dados.'],
+const NOVIDADES={versao:'0.188',
+  adicionado:['Em Finanças, uma nota explica que o gasto salarial do jogo pode não bater com a soma dos jogadores.'],
+  alterado:['O botão Dados no telemóvel passa a ser mais fácil de carregar.','Em modo claro, o Museu passa a ficar claro.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['"null épocas" nos Recordes de antigos jogadores.','Iniciais invisíveis no Onze histórico em modo claro.','Nos empates, o Hoje e as Estatísticas mostram o mesmo jogador.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

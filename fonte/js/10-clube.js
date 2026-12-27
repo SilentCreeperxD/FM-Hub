@@ -72,7 +72,7 @@ function recordes(){
 function recordesEpoca(){
   const l=epocasComDados().flatMap(ep=>linhasEpoca(ep).filter(x=>equipaDe(x).g==='Equipa A').map(x=>({...x,ep})));
   return[['golos','Mais golos'],['assist','Mais assistências'],['nota','Melhor nota média'],['mec','Mais vezes homem do jogo'],['jogos','Mais jogos']].map(([k,titulo])=>{
-    const m=metrica[k],v=x=>valorRank(m,x.campos)||0,x=l.filter(x=>v(x)>0).sort((a,b)=>v(b)-v(a)||a.ep.localeCompare(b.ep))[0];
+    const m=metrica[k],v=x=>valorRank(m,x.campos)||0,x=l.filter(x=>v(x)>0).sort((a,b)=>v(b)-v(a)||a.ep.localeCompare(b.ep)||nomeDe(a).localeCompare(nomeDe(b),'pt'))[0];
     if(!x)return null;
     const iguais=l.filter(y=>y!==x&&v(y)===v(x)).length;
     return linhaMarca(jogadores.get(x.id),`${titulo} · ${x.ep}${iguais?` · mais ${iguais} com o mesmo`:''}`,mostrarMetrica(m,x.campos));
@@ -86,7 +86,7 @@ function topoCarreira(){
   return(onde==='clube'?deSempre():[...jogadores.values()]).map(j=>{
     const pr=prints.get(j.id);if(!sairam.has(j.id)&&!pr?.carreira?.length&&!pr?.oficiais?.length)return null;
     if(onde!=='clube')return{j,v:pr.carreiraTotal?.[k]??null,nota:'Carreira toda, só liga'};
-    const q=conquistas(j);return{j,v:q[{jogos:'jogos',golos:'golosClube',assist:'assistClube'}[k]],minimo:q.falta,nota:(q.epocas===1?'1 época':q.epocas+' épocas')+(q.soLiga?' · só liga':'')};
+    const q=conquistas(j);return{j,v:q[{jogos:'jogos',golos:'golosClube',assist:'assistClube'}[k]],minimo:q.falta,nota:[q.epocas!=null&&(q.epocas===1?'1 época':q.epocas+' épocas'),q.soLiga&&'só liga'].filter(Boolean).join(' · ')};
   }).filter(x=>x?.v>0).sort((a,b)=>b.v-a.v||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
 }
 function seccaoSempre(){

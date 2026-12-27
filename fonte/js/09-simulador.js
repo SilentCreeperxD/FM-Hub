@@ -91,7 +91,7 @@ function financas(vista){
   const temOrc=f&&(u||f.orcTransf!=null||f.orcObs!=null);
   const caixaOrc=(rotulo,v)=>v!=null&&el('div',{className:'kpi'},el('small',{textContent:rotulo}),el('b',{textContent:inteiro(v),className:'longo'+(v<0?' mau':'')}));
   const orcamentos=temOrc?el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Orçamentos'}),el('small',{textContent:diaCurto(f.data)})),
-    u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota})),
+    u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota}),f.gastoSalarial!=null&&el('small',{className:'pe-grupo',textContent:'Gasto segundo o próprio jogo. Pode não ser igual à soma dos jogadores, na Ficha salarial.'})),
     el('div',{className:'kpis'},...[caixaOrc('Transferências',f.orcTransf),caixaOrc('Observação',f.orcObs)].filter(Boolean))):semNada('Orçamentos','Ainda não há orçamentos. '+falta);
   // resumo
   const geral=!f?[semNada('Contas do clube','Ainda não há contas. '+falta)]:[
