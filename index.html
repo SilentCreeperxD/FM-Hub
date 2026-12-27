@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pbentKx3NqQv66a4xUarrN5sGXed+Rv5UuSGqOZi048='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#22324a">
@@ -26,7 +26,7 @@
 --v18:#3dffa0;--v15:#2fc72f;--v13:#e3e02a;--v10:#ff9f2e;--v6:#ff6a55;--v0:#e2584d;
 --sobe:#48e820;--desce:#ffa04a;--cai:#ff7a6e;
 --r-painel:16px;--r-cartao:12px;--r-controlo:10px;--r-valor:7px;--tempo:.15s}
-body{margin:0 auto;padding:0 12px calc(84px + env(safe-area-inset-bottom));background:var(--fundo) linear-gradient(180deg,var(--a-22324a,#22324a),var(--fundo) 260px) no-repeat;color:var(--texto);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:0 max(12px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--fundo) linear-gradient(180deg,var(--a-22324a,#22324a),var(--fundo) 260px) no-repeat;color:var(--texto);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;-webkit-tap-highlight-color:transparent}
 b,strong,td,th,select,time{font-variant-numeric:tabular-nums}
 .topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 2px}
 .marca-app{display:flex;align-items:center;gap:11px}.simbolo{flex:none;width:38px;height:38px;padding:6px;border-radius:12px;border:1px solid var(--d-35c2a85c,#35c2a85c);background:linear-gradient(145deg,var(--a-293b4e,#293b4e),var(--a-152332,#152332));fill:none;stroke:var(--teal);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -44,7 +44,7 @@ label{color:var(--suave);font-size:13px}label :is(input,select,textarea){font-si
 button,.sec,.ficheiro,.cartao,.icone,nav a{transition:background-color var(--tempo),border-color var(--tempo),color var(--tempo),opacity var(--tempo)}
 button:active{opacity:.82}button:disabled{background:var(--claro);color:var(--suave);opacity:.65;cursor:default}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--a-101826,#101826);border-top:1px solid var(--linha)}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--a-101826,#101826);border-top:1px solid var(--linha)}
 nav a{flex:1;max-width:176px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;color:var(--suave);text-decoration:none;font-size:12px;font-weight:600}
 nav a[aria-current]{background:var(--d-35c2a81a,#35c2a81a);color:var(--teal)}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -747,7 +747,7 @@ body{--lado:208px;--pagina:1460px;max-width:none;padding:0 calc(max(0px,(100% - 
 body.inicio{max-width:720px;padding:0 12px}
 
 /* Os mesmos menus, de pé */
-nav{right:auto;left:0;top:0;width:var(--lado);flex-direction:column;justify-content:flex-start;gap:4px;padding:84px 12px 16px;border-top:0;border-right:1px solid var(--linha)}
+nav{right:auto;left:0;top:0;width:var(--lado);flex-direction:column;justify-content:flex-start;gap:4px;padding:84px 12px calc(16px + env(safe-area-inset-bottom));border-top:0;border-right:1px solid var(--linha)}
 nav a{flex:none;width:100%;max-width:none;min-height:46px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:14px}
 nav b{position:static;margin-left:auto}
 nav a:hover{background:#ffffff0d;color:var(--texto)}nav a[aria-current]:hover{background:var(--d-35c2a81a,#35c2a81a);color:var(--teal)}
@@ -1081,7 +1081,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.202</small>
+<small class="versao">FM HUB, versão 0.203</small>
 </div>
 
 <script>

@@ -65,6 +65,18 @@ teste('computador: o menu fica encostado à esquerda em qualquer largura, com o 
 teste('o index.html é o que sai de fonte/',async()=>{
   assert.ok(require('./montar.cjs')()===fs.readFileSync(path.join(raiz,'index.html'),'utf8'),'correr node testes/montar.cjs (e nunca mexer no index.html à mão)');
 });
+teste('a barra de menus chega ao fundo do ecrã, com a margem do sistema, em vários tamanhos',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>{location.hash='#plantel'});
+  assert.match(await p.getAttribute('meta[name=viewport]','content'),/viewport-fit=cover/);
+  const cdp=await p.context().newCDPSession(p);
+  for(const[w,h,i]of [[320,568,{bottom:34}],[360,800,{bottom:24}],[390,844,{bottom:34}],[412,915,{bottom:48}],[768,1024,{bottom:20}],[844,390,{left:44,right:44,bottom:21}],[1280,800,{bottom:20}],[1920,1080,{}]]){
+    await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:i});await p.setViewportSize({width:w,height:h});
+    const m=await p.evaluate(()=>{const n=document.querySelector('nav'),r=n.getBoundingClientRect(),a=[...n.querySelectorAll(':scope>a')].map(x=>x.getBoundingClientRect()).filter(x=>x.width);return{fundo:r.bottom,baixo:parseFloat(getComputedStyle(n).paddingBottom),esq:Math.min(...a.map(x=>x.left)),dir:Math.max(...a.map(x=>x.right)),ult:Math.max(...a.map(x=>x.bottom)),larg:document.documentElement.scrollWidth}});
+    const onde=`${w}x${h} ${JSON.stringify(m)}`;
+    assert.equal(Math.round(m.fundo),h,onde);assert.ok(m.baixo>=(i.bottom||0),onde);assert.ok(m.larg<=w,onde);
+    if(w<1000){assert.ok(m.esq>=(i.left||0)&&m.dir<=w-(i.right||0),onde);assert.ok(m.ult<=h-(i.bottom||0),onde)}
+  }
+});
 teste('a versão é a mesma no index.html e no sw.js',async()=>{
   const v=/versão ([\d.]+)</.exec(fs.readFileSync(path.join(raiz,'index.html'),'utf8'))[1];
   const sw=fs.readFileSync(path.join(raiz,'sw.js'),'utf8');
