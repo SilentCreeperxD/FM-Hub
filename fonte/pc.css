@@ -34,7 +34,7 @@ nav .seta-menu:hover{color:var(--texto)}
 nav .sub-aberto{display:block}
 /* Modo claro: a coluna dos menus em petróleo, com uma sombra que se desvanece para a página */
 :root[data-tema=claro] nav{background:linear-gradient(180deg,#123f3b,#0d2e2d);border-right:0}
-:root[data-tema=claro] body:not(.inicio)::before{content:"";position:fixed;z-index:-1;pointer-events:none;top:0;bottom:0;left:calc(max(0px,50% - var(--pagina)/2) + var(--lado));width:260px;background:linear-gradient(90deg,#123f3b66,#123f3b38 18%,#123f3b1a 42%,#123f3b08 70%,#123f3b00)}
+:root[data-tema=claro] body:not(.inicio)::before{content:"";position:fixed;z-index:-1;pointer-events:none;top:0;bottom:0;left:calc(max(0px,50% - var(--pagina)/2) + var(--lado));width:120px;background:linear-gradient(90deg,#123f3b1f,#123f3b0f 30%,#123f3b05 65%,#123f3b00)}
 :root[data-tema=claro] nav a,:root[data-tema=claro] nav .seta-menu,:root[data-tema=claro] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button{color:#a9cfc8}
 :root[data-tema=claro] nav a[aria-current],:root[data-tema=claro] nav a[aria-current]:hover{background:#35c2a833;color:#fff}
 :root[data-tema=claro] nav a[aria-current]+.seta-menu{color:#fff}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AyYjep0d/19KgewHkcbsDlOe2yuxx+DEYyLKIJujMQ8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9klqJH38Zva4CjDZAzI8GJJnWUeyzKm262RLHf2eHXk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -436,7 +436,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .fila-caixa:has(>.feitos)::before,:root[data-tema=claro] .fila-caixa:has(>.feitos)::after{display:none}
 :root[data-tema=claro] .r1{--r:#b8690a}
 :root[data-tema=claro] .aro-prata{--m:#77869a}
-:root[data-tema=claro] body{background:var(--fundo) linear-gradient(180deg,#dcebe7,var(--fundo) 300px) no-repeat}
+:root[data-tema=claro] body{background:var(--fundo) linear-gradient(180deg,#e5efec,var(--fundo) 260px) no-repeat}
 :root[data-tema=claro] section,:root[data-tema=claro] .atalho,:root[data-tema=claro] .resumo-indice,:root[data-tema=claro] .cartao,:root[data-tema=claro] .mini,:root[data-tema=claro] .escolhido,:root[data-tema=claro] .saldo{box-shadow:var(--sombra)}
 :root[data-tema=claro] nav{background:#fff}:root[data-tema=claro] .simbolo{--teal:#35c2a8}
 :root[data-tema=claro] .separadores,:root[data-tema=claro] :is(#vFinancas,#vLegado,#vEstatisticas) .separadores,:root[data-tema=claro] .barra-perfil{background:#eef2f1}
@@ -451,17 +451,17 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .disp line{stroke:#0000000f}:root[data-tema=claro] .disp .eixo{stroke:#00000040}
 :root[data-tema=claro] td.s1{background:#cdebd6}:root[data-tema=claro] td.s2{background:#a9e0bb}:root[data-tema=claro] td.d1{background:#f6d5d1}:root[data-tema=claro] td.d2{background:#f0b9b2}
 /* o que fica escuro volta às cores escuras */
-:root[data-tema=claro] :is(.colecao,.meta-c,.relvado,.ficha-img,.resumo-img,dialog.conquista){color-scheme:dark;--painel:#1e293a;--claro:#27344a;--linha:#33435c;--texto:#eef2f7;--suave:#9dabc0;--teal:#35c2a8;--botao:#1a8573;--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--fundo:#141d2b;color:var(--texto)}
+:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.meta-c,.relvado,.ficha-img,.resumo-img,dialog.conquista){color-scheme:dark;--painel:#1e293a;--claro:#27344a;--linha:#33435c;--texto:#eef2f7;--suave:#9dabc0;--teal:#35c2a8;--botao:#1a8573;--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--fundo:#141d2b;color:var(--texto)}
 :root[data-tema=claro] .relvado{--ret:#35455f}
-:root[data-tema=claro] :is(.colecao,.relvado,.ficha-img,.resumo-img) .retrato{background:#35455f;color:#c5d6e5}
+:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.relvado,.ficha-img,.resumo-img) .retrato{background:#35455f;color:#c5d6e5}
 :root[data-tema=claro][data-tema] .cabeca.moldura-cartao{border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--painel),inset 0 0 0 4px color-mix(in srgb,var(--m) 50%,transparent),0 2px 14px color-mix(in srgb,var(--m) 18%,transparent)}
 :root[data-tema=claro] .cabeca.moldura-cartao.prata{--m:#8e9db0}
-:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao{color-scheme:light;--fundo:#eef1f5;--painel:#ffffff;--claro:#f0f3f7;--activa:#d5f0ea;--linha:#d3dae4;--divide:#0000000f;
---texto:#17202e;--suave:#586577;--teal:#0f7f6c;--botao:#137a69;--desejavel:#3f7d77;--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
+:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola){color-scheme:light;--fundo:#f6f8f7;--painel:#ffffff;--claro:#f4f7f6;--activa:#e4f1ed;--linha:#e2e9e7;--divide:#172b3012;
+--texto:#172b30;--suave:#62716f;--teal:#087f69;--botao:#087f69;--desejavel:#3f7d77;--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
 --v18:#00874a;--v15:#1f8a1f;--v13:#857f00;--v10:#b86200;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
 --area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;color:var(--texto);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--m) 22%,transparent),var(--sombra);background:radial-gradient(circle at calc(100% - 6px) 6px,transparent 73px,color-mix(in srgb,var(--m) 34%,transparent) 74px 75px,transparent 76px 111px,color-mix(in srgb,var(--m) 18%,transparent) 112px 113px,transparent 114px) padding-box,radial-gradient(circle at 12% 0,#d6eee8,transparent 62%) padding-box,linear-gradient(var(--painel),var(--painel)) padding-box,var(--liga) border-box}
 :root[data-tema=claro] .moldura-cartao #kpiTrofeus small{color:var(--suave)}:root[data-tema=claro] .moldura-cartao #kpiTrofeus b{color:var(--texto)}
-:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao .retrato{background:#eef2f1;color:#2c4247}
+:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola) .retrato{background:#eef2f1;color:#2c4247}
 :root[data-tema=claro] #vPerfil .cabeca .identidade :is(.retrato.grande,.figura:not(.solta) img,label .retrato){background:linear-gradient(#eef2f1,#eef2f1) padding-box,conic-gradient(from 210deg,color-mix(in srgb,var(--a) 35%,#fff),var(--a) 14%,color-mix(in srgb,var(--a) 70%,#000) 30%,var(--a) 44%,color-mix(in srgb,var(--a) 45%,#fff) 57%,var(--a) 70%,color-mix(in srgb,var(--a) 70%,#000) 84%,color-mix(in srgb,var(--a) 35%,#fff)) border-box;box-shadow:0 4px 14px #172b3026}
 :root[data-tema=claro] .moldura-cartao .avaliacao small{color:var(--suave)}
 /* Destaques da época: a fotografia dissolve-se em branco */
@@ -474,6 +474,10 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .estrelas.estimadas{opacity:.92}
 :root[data-tema=claro] .quanto .estrelas{font-size:14px}:root[data-tema=claro] .lista .quanto .estrelas{font-size:12px}
 :root[data-tema=claro] .retrato:not([class*=aro-]){border-color:#bfded6}
+/* Atributos: o fundo fica suave e o algarismo escuro, para se ler primeiro o número */
+:root[data-tema=claro] .atributos b[class]:not([class=""]){background:color-mix(in srgb,var(--cor) 20%,var(--painel));color:color-mix(in srgb,var(--cor) 48%,#06130f);font-weight:800}
+:root[data-tema=claro] .atributos li.chave .m3{color:#7a3d0c}
+:root[data-tema=claro] .cabeca:not(.com-bola) .descricao{color:#3d5451;font-weight:550}
 .tema-alt{display:block;position:relative;width:84px;height:40px;min-height:0;margin:0;padding:0;border-radius:999px;background:#fff;border:1.25px solid #35c2a8;cursor:pointer}
 .tema-alt span{position:absolute;top:3px;left:3px;width:31px;height:31px;box-sizing:border-box;border-radius:50%;background:#fff;border:1.25px solid #35c2a8;display:grid;place-items:center;transition:translate .2s}
 .tema-alt svg{width:23px;height:23px;fill:none;stroke:#35c2a8;stroke-width:2;stroke-linecap:round}.tema-alt[aria-checked=false],.tema-alt[aria-checked=false] span{background:#141d2b}.tema-alt[aria-checked=false] span{translate:44px 0}
@@ -662,7 +666,7 @@ nav .seta-menu:hover{color:var(--texto)}
 nav .sub-aberto{display:block}
 /* Modo claro: a coluna dos menus em petróleo, com uma sombra que se desvanece para a página */
 :root[data-tema=claro] nav{background:linear-gradient(180deg,#123f3b,#0d2e2d);border-right:0}
-:root[data-tema=claro] body:not(.inicio)::before{content:"";position:fixed;z-index:-1;pointer-events:none;top:0;bottom:0;left:calc(max(0px,50% - var(--pagina)/2) + var(--lado));width:260px;background:linear-gradient(90deg,#123f3b66,#123f3b38 18%,#123f3b1a 42%,#123f3b08 70%,#123f3b00)}
+:root[data-tema=claro] body:not(.inicio)::before{content:"";position:fixed;z-index:-1;pointer-events:none;top:0;bottom:0;left:calc(max(0px,50% - var(--pagina)/2) + var(--lado));width:120px;background:linear-gradient(90deg,#123f3b1f,#123f3b0f 30%,#123f3b05 65%,#123f3b00)}
 :root[data-tema=claro] nav a,:root[data-tema=claro] nav .seta-menu,:root[data-tema=claro] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button{color:#a9cfc8}
 :root[data-tema=claro] nav a[aria-current],:root[data-tema=claro] nav a[aria-current]:hover{background:#35c2a833;color:#fff}
 :root[data-tema=claro] nav a[aria-current]+.seta-menu{color:#fff}
@@ -919,7 +923,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.189</small>
+<small class="versao">FM HUB, versão 0.189.1</small>
 </div>
 
 <script>
@@ -4948,7 +4952,7 @@ function guardarEscolhas(){
 for(const e of['click','change'])addEventListener(e,guardarEscolhas);
 // Escuro ou claro: preferência deste aparelho, fora dos dados e da cópia
 function pintarTema(t){
-  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#dcebe7':'#22324a';
+  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#e5efec':'#22324a';
   for(const b of document.querySelectorAll('.tema-alt'))b.setAttribute('aria-checked',String(t==='claro'));
   for(const c of document.querySelectorAll('.fila-caixa'))corDoEsbatido(c,c.firstElementChild);
 }
