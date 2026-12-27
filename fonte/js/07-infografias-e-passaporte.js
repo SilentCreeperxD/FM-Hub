@@ -89,7 +89,7 @@ const dec=n=>n==null?'-':n.toFixed(2).replace('.',',');
 // Jogador de uma transferência: pelo ID, se vier; pelo nome só quando há um único com esse nome
 function donoDe(x){
   if(x.idJogador)return pessoa(x.idJogador);
-  const l=[...jogadores.values()].filter(j=>simples(nomeDe(j))===simples(x.nome));
+  const l=[...jogadores.values()].filter(j=>simples(nomeFM(j))===simples(x.nome));
   return l.length===1?l[0]:undefined;
 }
 /* ---------- Passaporte: o percurso do jogador, só com o que os dados provam ---------- */
@@ -158,6 +158,7 @@ function carreira(j,pr){
     ...['jogos','golos','assist','mec'].map(k=>el('td',{textContent:x[k]??'-'})),el('td',{textContent:dec(x.nota)}));
   return el('section',{},el('h2',{textContent:'Carreira e transferências'}),
     suas.length&&listaValores(suas.map(x=>[`${dataPt(x.data)} · ${x.sentido==='entrada'?'Chegou de':'Saiu para'} ${x.clube}`,comUnidade(x.valor),pago(x)]),['Data','Valor']),
+    t.length&&pr.oficiais?.length&&el('small',{className:'pe-grupo so-liga',textContent:'Esta tabela conta só os jogos de liga. Com taças e provas continentais, vê "Época a época".'}),
     t.length&&el('div',{className:'rolar'},ordenavel(tabela('carreira',
       el('tr',{},...['Ano','Equipa','J','G','A','MC','Nota'].map(x=>el('th',{textContent:x}))),
       [...t.map((x,i)=>fila(x.ano,x.equipa,x.info,x,i?'':'actual')),
@@ -176,12 +177,15 @@ const epocaDe=d=>{const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${Str
 const tonsRosca=[0,35,50,60];
 function rosca(itens,cor,total){
   let feito=0;
-  return svg('svg',{class:'rosca',viewBox:'0 0 100 100',role:'img','aria-label':milhoes(total)},
+  const maiores=itens.filter(x=>pago(x)>0).sort((a,b)=>pago(b)-pago(a)),cores=i=>`color-mix(in srgb,${cor},#000 ${tonsRosca[Math.min(i,3)]}%)`;
+  const chave=(t,v,i)=>el('li',{},el('i',{style:'background:'+cores(i)}),el('span',{textContent:t}),el('b',{textContent:milhoes(v)}));
+  const legenda=el('ul',{className:'legenda-rosca'},...maiores.slice(0,3).map((x,i)=>chave(separarNome(x.nome).nome,pago(x),i)),maiores.length>3?chave(`Outros ${maiores.length-3}`,maiores.slice(3).reduce((a,x)=>a+pago(x),0),3):'');
+  return el('div',{},svg('svg',{class:'rosca',viewBox:'0 0 100 100',role:'img','aria-label':milhoes(total)},
     ...itens.map(pago).filter(v=>v>0).sort((a,b)=>b-a).map((v,i)=>{
-      const parte=v/total*100,c=svg('circle',{cx:50,cy:50,r:38,fill:'none',style:`stroke:color-mix(in srgb,${cor},#000 ${tonsRosca[Math.min(i,3)]}%)`,'stroke-width':18,
+      const parte=v/total*100,c=svg('circle',{cx:50,cy:50,r:40,fill:'none',style:`stroke:${cores(i)}`,'stroke-width':13,
         pathLength:100,'stroke-dasharray':i?`${100-feito} 100`:'none','stroke-dashoffset':-feito,transform:'rotate(-90 50 50)'});
       feito+=parte;return c;
-    }),svg('text',{x:50,y:54.500},milhoes(total)));
+    }),svg('text',{x:50,y:53.5},milhoes(total))),legenda);
 }
 const comBarra=(ul,modos)=>ul.children.length>1?[barraOrdem([ul],modos),ul]:[ul];
 // Só os primeiros cinco à vista, seja qual for a ordem escolhida
@@ -200,7 +204,7 @@ function movimentosDe(sentido,titulo,cor,itens){
     ...comBarra(el('ul',{className:'mov'},...l.map(x=>{
       const j=donoDe(x);
       return comChaves(el('li',{},retrato(j||{campos:{Jogador:x.nome},id:x.nome},j&&fotos.get(j.id)),
-        el('span',{className:'quem'},j?ligacao(j):el('span',{textContent:x.nome}),
+        el('span',{className:'quem'},j?ligacao(j):el('span',{textContent:defs.nomesFM?x.nome:separarNome(x.nome).nome}),
           el('small',{textContent:`${sentido==='entrada'?'De':'Para'} ${x.clube} · ${dataCurta(dataPt(x.data))}`})),
         el('b',{},etiqueta(comUnidade(x.valor)))),simples(x.nome),x.data,pago(x));
     })),[['Valor',2,true],['Data',1,true],['Nome',0]]));

@@ -19,7 +19,7 @@ function mudarGrupo(n,g,duvida){
 }
 // Clube diferente do nosso manda; depois a escolha manual; depois a equipa lida do save; depois o sufixo do nome; por fim a idade (por confirmar).
 function equipaDe(j){
-  const c=j.campos,n=nomeDe(j);
+  const c=j.campos,n=nomeFM(j);
   if(c.Clube==='VIZ')return{g:'VIZ (B)',fixo:true};
   if(c.Inf==='Emp'||c.Clube&&clubeBase&&c.Clube!==clubeBase)return{g:'Loans',fixo:true};
   const manual=grupoEm(notas.get(j.id),j.data||ultimaData);
@@ -139,11 +139,11 @@ function ordenavel(tab,{ini,aoMudar}={}){
 function barraOrdem(listas,modos){
   const originais=listas.map(u=>[...u.children]);
   let modo=-1,desc=false;
-  const bots=[['Original'],...modos].map(([nome,k,d],i)=>{
+  const bots=[['Padrão'],...modos].map(([nome,k,d],i)=>{
     const b=el('button',{type:'button',textContent:nome,ariaPressed:String(!i)});
     b.onclick=()=>{
       if(!i)modo=-1;else if(modo===i)desc=!desc;else{modo=i;desc=!!d}
-      bots.forEach((x,n)=>{x.ariaPressed=String(n===(i?modo:0));x.textContent=(n?modos[n-1][0]:'Original')+(i&&n===modo?desc?' ↓':' ↑':'')});
+      bots.forEach((x,n)=>{x.ariaPressed=String(n===(i?modo:0));x.textContent=(n?modos[n-1][0]:'Padrão')+(i&&n===modo?desc?' ↓':' ↑':'')});
       listas.forEach((u,n)=>u.append(...i?[...originais[n]].sort((a,b)=>cmp(a.chaves?.[k],b.chaves?.[k],desc)):originais[n]));
     };
     return b;

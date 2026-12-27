@@ -15,7 +15,7 @@ const pedeCopia=e=>!e?.feita||e.mudou.some(x=>x.startsWith('importação '))||e.
 function mostrarLembrete(haDados){
   const e=lerPorGuardar(),n=e?.mudou.length||0;
   $('estadoCopia').replaceChildren(...haDados?[el('div',{className:'estado-copia '+(e?.feita&&!n?'em-dia':'falta')},el('strong',{textContent:!e?.feita?'Sem cópia guardada':n?'Cópia por atualizar':'Cópia em dia'}),
-    el('small',{textContent:!e?.feita?'Os dados estão só neste aparelho.':`Última cópia: ${new Date(e.feita).toLocaleDateString('pt-PT')}`+(n?` · ${n} ${n===1?'alteração':'alterações'} desde então`:'')}))]:[]);
+    el('small',{textContent:!e?.feita?'Os dados estão só neste aparelho.':`${e.reposta?'Reposta de um ficheiro a':'Última cópia:'} ${new Date(e.feita).toLocaleDateString('pt-PT')}`+(n?` · ${n} ${n===1?'alteração':'alterações'} desde então`:'')}))]:[]);
   $('lembrete').hidden=!haDados||!!e&&(!n||!pedeCopia(e));
   $('lembrete').firstChild.textContent=e?.feita?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
     :'Ainda não guardaste nenhuma cópia dos dados.';
@@ -82,7 +82,7 @@ $('partilharParte').onclick=async()=>{
 // Ficheiros de prints podem trazer o nome em vez do ID. Só liga quando há um único jogador possível.
 const chaveNome=t=>simples(t||'').replace(/[^a-z0-9]/g,'');
 function porNome(nome,gente=jogadores){
-  const k=chaveNome(nome),l=[...gente.values()].map(j=>[j.id,chaveNome(nomeDe(j))]);
+  const k=chaveNome(nome),l=[...gente.values()].map(j=>[j.id,chaveNome(nomeFM(j))]);
   if(k.length<4)return null;
   const exactos=l.filter(x=>x[1]===k),perto=exactos.length?exactos:l.filter(x=>x[1].length>3&&(x[1].endsWith(k)||k.endsWith(x[1])));
   return perto.length===1?perto[0][0]:null;
@@ -101,7 +101,7 @@ function resolverNomes(c,escolhas){
 async function escolherNomes(nomes_,gente){
   const pares=t=>{const k=chaveNome(t).replace(/(sub|u)?\d+$/,'');return new Set(Array.from({length:Math.max(0,k.length-1)},(_,i)=>k.slice(i,i+2)))};
   const listas=nomes_.map(n=>{
-    const a=pares(n),l=[...gente.values()].map(j=>{const b=pares(nomeDe(j));return{j,s:[...b].filter(x=>a.has(x)).length*2/(a.size+b.size||1)}})
+    const a=pares(n),l=[...gente.values()].map(j=>{const b=pares(nomeFM(j));return{j,s:[...b].filter(x=>a.has(x)).length*2/(a.size+b.size||1)}})
       .sort((x,y)=>y.s-x.s||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
     return[n,el('select',{},new Option('Deixar de fora',''),...l.map(({j})=>new Option([nomeDe(j),j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · '),j.id)))];
   });
@@ -174,7 +174,7 @@ function resumoCopia(nome,c){
   return[nome,'',ids.size&&`${n(ids.size,'jogador','jogadores')} (${novos} ainda não estão aqui)`,
     datas.length&&`${n(datas.length,'data','datas')}: ${dataPt(datas[0])}${datas.length>1?' a '+dataPt(datas.at(-1)):''}`,
     n(c.fotos.length,'fotografia','fotografias'),c.fotosFora&&`Fotografias num formato que a app não aceita, ficam de fora: ${c.fotosFora}`,n((c.notas||[]).length,'nota','notas'),n(h.length,'registo do clube','registos do clube'),
-    n(de('antigo'),'antigo jogador','antigos jogadores'),n((c.prints||[]).length,'print','prints'),n(de('tactica'),'tática','táticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('alvo'),'alvo','alvos'),n(de('observado'),'jogador das listas do FM','jogadores das listas do FM'),n(de('cenario'),'plano do simulador','planos do simulador'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
+    n(de('antigo'),'antigo jogador','antigos jogadores'),n((c.prints||[]).length,'perfil de jogador','perfis de jogador'),n(de('tactica'),'tática','táticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('alvo'),'alvo','alvos'),n(de('observado'),'jogador das listas do FM','jogadores das listas do FM'),n(de('cenario'),'plano do simulador','planos do simulador'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
     c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,c.historiaFora&&avisoFora(c.historiaFora),'',nadaGuardado()&&outrasCarreiras().length?'Fica numa carreira à parte. As outras não mudam.':'Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
 }
 // Antes de repor: o que na cópia contraria o que está aqui, e as importações que já saíram
@@ -230,7 +230,7 @@ async function importarCopia(f,aoGravar){
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
     if(novosIds.length){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:novosIds}}])}
     // repor uma cópia numa app vazia: não há nada por guardar
-    if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[]});
+    if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[],reposta:true});
     await mostrar();
     if(escolhas.trazidas().length){const apagadas={...defs.apagadas};for(const d of escolhas.trazidas())delete apagadas[d];await guardarDefs({apagadas})}
     msg.className='resultado ok';

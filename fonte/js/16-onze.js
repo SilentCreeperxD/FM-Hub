@@ -126,7 +126,7 @@ function paginaOnze(){
   const doJogo=!taticaDoSave(t)&&noSave.find(x=>simples(x.nome)===simples(t.nome)),usar=doJogo&&el('button',{type:'button',className:'sec',textContent:'Usar a do save'});
   if(usar)usar.onclick=async()=>{if(await perguntar(`Usar a tática "${t.nome}" como está no save?\nA tua versão, com as escolhas feitas nela, é apagada. A do save atualiza-se em cada importação.`,'Usar a do save')){oz.tactica=doJogo.id;await guardarTactica({...t,apagado:true})}};
   const avisos=[...new Set(t.onze.map(x=>x.pos))].map(p=>({p,...cobertura(t,p)}));
-  const nomeLig=a=>a?[ligacao(a.j),el('small',{textContent:[a.g!=='Equipa A'&&a.g,a.repetido&&'cobre 2 lugares',a.nivel==null&&'sem perfil'].filter(Boolean).join(' · ')})]:[el('span',{textContent:'ninguém'})];
+  const nomeLig=a=>a?[ligacao(a.j),el('small',{textContent:[a.g!=='Equipa A'&&nomeGrupo(a.g),a.repetido&&'cobre 2 lugares',a.nivel==null&&'sem perfil'].filter(Boolean).join(' · ')})]:[el('span',{textContent:'ninguém'})];
   v.replaceChildren(...[
     el('section',{},el('h2',{painel:'Tática',textContent:t.nome}),
       tacticas.length>1&&botoes(tacticas.map(x=>[x.id,x.nome+(x.principal?' ★':'')]),t.id,x=>{oz.tactica=x;paginaOnze()},'Tática'),
@@ -171,7 +171,7 @@ function escolherLugar(t,i,o){
     const eu=agora?.j===a.j,b=el('button',{type:'button',className:'sec',textContent:'Escolher'}),nota_=onde(a.j);
     b.onclick=()=>escolher(a.j);
     return el('div',{className:'cand'},retrato(a.j,fotos.get(a.j.id)),el('div',{},ligacao(a.j),
-      el('small',{textContent:[a.g,a.j.campos.Idade&&a.j.campos.Idade+' anos',nota_].filter(Boolean).join(' · ')}),el('small',{textContent:a.por.join(' · ')}),
+      el('small',{textContent:[nomeGrupo(a.g),a.j.campos.Idade&&a.j.campos.Idade+' anos',nota_].filter(Boolean).join(' · ')}),el('small',{textContent:a.por.join(' · ')}),
       sugerido?.j===a.j&&el('small',{className:'ok',textContent:'Sugestão da app'})),
       eu&&a.j&&agora.tua?el('small',{className:'ok',textContent:'Tua escolha'}):b);
   };

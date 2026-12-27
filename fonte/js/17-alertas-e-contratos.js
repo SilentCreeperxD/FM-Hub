@@ -60,7 +60,7 @@ function cartaoAlerta(as,botao){
     ...as.map(a=>el('div',{className:'motivo'+(a.urg>1?' mau':'')},icone(tiposAlerta[a.k][1]),el('span',{},el('strong',{textContent:tiposAlerta[a.k][2]}),el('small',{textContent:a.texto}))))),botao);
 }
 // Quem só tem poucos minutos: uma linha, sem repetir o motivo
-const linhaMinutos=(as,botao)=>el('div',{className:'alerta curta'},el('div',{},ligacao(as[0].j),el('small',{textContent:as[0].g+' · '+as[0].texto.replace(/, (\d+%) do mais utilizado$/,' ($1)')})),botao);
+const linhaMinutos=(as,botao)=>el('div',{className:'alerta curta'},el('div',{},ligacao(as[0].j),el('small',{textContent:nomeGrupo(as[0].g)+' · '+as[0].texto.replace(/, (\d+%) do mais utilizado$/,' ($1)')})),botao);
 function contarAlertas(){
   const a=$('navHoje'),n=jogadores.size?porJogador(alertas().filter(x=>x.urg>0&&!adiado(x))).length:0,b=a.lastChild;
   b.hidden=!n;b.textContent=n>99?'99+':n;

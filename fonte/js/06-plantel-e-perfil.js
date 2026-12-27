@@ -128,7 +128,7 @@ function plantel(){
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
     const cartao=el('a',{className:'cartao'+classeMoldura(j),href:'#j/'+encodeURIComponent(j.id)},
       retrato(j,fotos.get(j.id),'aro-'+conquistas(j).nivel[0]),
-      el('div',{className:'quem-e'},el('strong',{title:nomeDe(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
+      el('div',{className:'quem-e'},el('strong',{title:nomeFM(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
         el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
       el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
@@ -136,7 +136,7 @@ function plantel(){
       (lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
         lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
         e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
-        eq.duvida&&el('small',{className:'duvida',textContent:eq.g+'?'}),
+        eq.duvida&&el('small',{className:'duvida',textContent:nomeGrupo(eq.g)+'?'}),
         j.ultima!==ultimaData&&el('small',{textContent:'visto em '+dataPt(j.ultima)})));
     return titulo?[titulo,cartao]:[cartao];
   }));
@@ -158,6 +158,8 @@ const noCabecalho=['Nascimento','Altura','Peso','Salário','Contrato até','Sele
 
 // Valores escritos como no FM ("3M €") mostram-se como os outros: "3 M€"
 const comUnidade=v=>(v||'').replace(/(\d)\s*(mM|M|m)\s*€/g,(_,n,u)=>n+' '+{mM:'mil M€',M:'M€',m:'mil €'}[u]);
+// O save traz o salário por extenso ("82.000 € p/s"): escreve-se como no resto da app
+const salarioCurto=v=>/\d\s*€/.test(v||'')&&valorNum(v)!==null?euros(valorNum(v)):valorCurto(v);
 // "37M € - 41M €" -> "37–41 M€"; "105m € p/s" -> "105 mil €". O texto do FM fica ao tocar.
 function valorCurto(v){
   const l=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)].map(([,n,u])=>[n.replace('.',','),{mM:'mil M€',M:'M€',m:'mil €'}[u]||'€']);
@@ -220,13 +222,13 @@ function cabecalho(j,pr,foto,eq,msg){
   return el('section',{className:'cabeca'+(q.nivel[2]||comBola?' moldura-cartao '+q.nivel[0]:'')+(comBola?' com-bola':'')},
     el('div',{className:'identidade'+(foto?' com-busto':'')},foto?figuraDe(j):retrato(j,foto,'grande'),el('div',{},
       el('small',{className:'origem'},bandeira(cod)||'',[pais,c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
-      el('h2',{textContent:curtoNome(j),title:nomeDe(j)}),
+      el('h2',{textContent:curtoNome(j),title:nomeFM(j)}),
       (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
       el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
     [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade','capAtual'),estrela('Potencial','capPotencial'),estrela('Reputação','reputacao')),
     el('div',{className:'kpis'},...[
       kpi('Valor estimado',valorCurto(c['Valor Estimado']),c['Valor Estimado']),
-      kpi(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',valorCurto(salario),salario),
+      kpi(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',salarioCurto(salario),salario),
       kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
       nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
     textoLesao(j)&&el('p',{className:'fisico mau',textContent:'✚ '+textoLesao(j)}),
@@ -397,7 +399,7 @@ function perfil(j){
   };
 
   const gr=setoresDe(c['Posição']).has('GR');
-  const escolhaEq=el('select',{},...[['','Automático ('+equipaDe({...j,id:'\0'}).g+')'],...equipas.filter(g=>g==='Equipa A'||/^U-/.test(g)).map(g=>[g,g])].map(([v,t])=>{
+  const escolhaEq=el('select',{},...[['','Automático ('+nomeGrupo(equipaDe({...j,id:'\0'}).g)+')'],...equipas.filter(g=>g==='Equipa A'||/^U-/.test(g)).map(g=>[g,g])].map(([v,t])=>{
     const s=v===(eq.manual?eq.g:'');return new Option(t,v,s,s)}));
   escolhaEq.onchange=async()=>{
     clearTimeout(espera);

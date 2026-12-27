@@ -32,24 +32,24 @@ function el(tag,props={},...filhos){
   e.append(...filhos.filter(Boolean));return e;
 }
 const linha=(esq,dir)=>el('li',{},el('span',{textContent:esq}),el('small',{textContent:dir}));
-const nomeDe=j=>j.campos.Jogador||j.id;
+const nomeFM=j=>j.campos.Jogador||j.id;
+// Sem as alcunhas (o normal) ou tal como está no FM, conforme a escolha em Definições
+const nomeDe=j=>{const n=nomeFM(j);if(defs.nomesFM)return n;const x=separarNome(n).nome;return nomesIguais.has(x)?n:x};
 /* O sufixo de gestão ("-7", "-SUB-6", " 23", "-u19", "Loan") mostra-se em etiquetas, tal como foi escrito.
    É só apresentação: o nome importado não muda, e a pesquisa e as ligações continuam a usá-lo inteiro */
-const sufixos=[[/[\s-]+sub[\s-]*(\d+)$/i,m=>'SUB '+m[1]],[/[\s-]+u-?(\d\d)$/i,m=>'U-'+m[1]],[/-(\d+)$/,m=>'#'+m[1]],[/\s23$/,()=>'U-23'],[/[\s-]+loan$/i,()=>'Loan'],[/\s*\(\s*(loan[^()]*?)\s*\)$/i,m=>m[1]]];
+const sufixos=[[/[\s-]+sub[\s-]*(\d+)$/i,m=>'SUB '+m[1]],[/[\s-]+u-?(\d\d)$/i,m=>'U-'+m[1]],[/-(\d+)$/,m=>'#'+m[1]],[/\s23$/,()=>'U-23'],[/[\s-]+loan$/i,()=>'Loan'],[/\s*\(\s*(loan[^()]*?)\s*\)$/i,m=>m[1]],[/\s*\(\s*b\s*-?\s*(\d+)\s*\)$/i,m=>'B-'+m[1]],[/\s*(€+)$/,m=>m[1]]];
 function separarNome(n){
   const tags=[];
   for(let i=0;i<sufixos.length;i++){const m=n.match(sufixos[i][0]);if(m&&m.index>0){tags.unshift(sufixos[i][1](m));n=n.slice(0,m.index);i=-1}}
   return{nome:n,tags};
 }
 let nomesIguais=new Set(); // sem o sufixo ficariam dois com o mesmo nome: esses mostram-se inteiros
-const curtoNome=j=>{const n=nomeDe(j),x=separarNome(n).nome;return nomesIguais.has(x)?n:x};
-const etiquetas=j=>{
-  const{nome,tags}=separarNome(nomeDe(j)),g=equipaDe(j).g;
-  return nomesIguais.has(nome)?[]:tags.filter(t=>t!==g&&!(t==='Loan'&&g==='Loans')).map(t=>el('span',{className:'tag',textContent:t,title:'Do nome no FM: '+nomeDe(j)}));
-};
+const curtoNome=j=>nomeDe(j);
+// Com as alcunhas à vista, o nome já as traz: não há etiquetas à parte
+const etiquetas=()=>[];
 function retrato(j,foto,classe=''){
   if(foto)return el('img',{className:'retrato '+classe,src:foto.dados,alt:''});
-  const iniciais=separarNome(nomeDe(j)).nome.split(/[\s.\-]+/).filter(p=>/^\p{L}/u.test(p)).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+  const iniciais=separarNome(nomeFM(j)).nome.split(/[\s.\-]+/).filter(p=>/^\p{L}/u.test(p)).slice(0,2).map(p=>p[0]).join('').toUpperCase();
   return el('span',{className:'retrato '+classe,textContent:iniciais||'?',ariaHidden:'true'});
 }
 
@@ -87,7 +87,7 @@ async function mostrar(){
   jogadores=atuais(registos);
   sairam=new Map(ht.filter(x=>x.tipo==='antigo').map(x=>[x.idJogador,x]));
   antigos=new Map([...sairam.values()].filter(x=>!jogadores.has(x.idJogador)).map(x=>[x.idJogador,{id:x.idJogador,antigo:true,ultima:'',campos:{Jogador:x.nome,...x.nascimento?{'Data Nasc.':dataPt(x.nascimento)}:{},Nac:x.nac||'','Posição':x.posicao,Clube:x.clube||''}}]));
-  {const vistos=new Set();nomesIguais=new Set();for(const j of jogadores.values()){const n=separarNome(nomeDe(j)).nome;(vistos.has(n)?nomesIguais:vistos).add(n)}}
+  {const vistos=new Set();nomesIguais=new Set();for(const j of jogadores.values()){const n=separarNome(nomeFM(j)).nome;(vistos.has(n)?nomesIguais:vistos).add(n)}}
   historias=new Map();
   for(const x of [...registos].sort((a,b)=>a.data.localeCompare(b.data)))
     (historias.get(x.id)||historias.set(x.id,[]).get(x.id)).push(x);

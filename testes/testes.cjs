@@ -352,7 +352,8 @@ teste('sem estatísticas não há alertas de minutos nem de salário',async p=>{
 teste('procurar: DEF até 21 com Velocidade 14; guarda, reabre e apaga',async p=>{
   const j=(id,P,Idade,Vel)=>[id,'2035-02-12',{'Posição':P,Idade,...(Vel?{Vel}:{})}];
   await gravar(p,[j('1','D (C)','20','15'),j('2','D (C)','22','16'),j('3','D (E)','21','14'),j('4','M (C)','19','18'),j('5','D (D)','18')]);
-  await p.evaluate(()=>{location.hash='#criterios'});await p.locator('#vCriterios').getByLabel('Posição').selectOption('Defesas');await p.getByRole('button',{name:'Juntar critério'}).click();
+  await p.evaluate(()=>{location.hash='#criterios'});await p.locator('#vCriterios').getByLabel('Posição').selectOption('Defesas');await p.getByRole('button',{name:'Juntar critério'}).click();await p.getByRole('button',{name:'Juntar critério'}).click();
+  await p.getByLabel('Critério 2',{exact:true}).selectOption('idade');await p.getByLabel('Mínimo ou máximo 2').selectOption('max');await p.getByLabel('Valor 2').fill('21');
   const nomes=()=>p.locator('#vCriterios .cand a').allTextContents();
   assert.deepEqual(await nomes(),['Teste 1','Teste 3']);assert.match(await p.textContent('#vCriterios'),/1 de fora por faltar/);
   await p.getByRole('button',{name:'Guardar pesquisa'}).click();await p.locator('.pergunta input').fill('Rápidos');await p.click('.pergunta button:not(.sec)');
@@ -401,7 +402,7 @@ teste('atributos: campo sem os de baliza, guarda-redes sem os de campo',async p=
 });
 teste('funções do perfil não se ordenam por nome',async p=>{
   await gravar(p,[est('1',{})]);await comPrints(p,[print('1',{capAtual:3,funcoes:[['Ala',3],['Zé',2]]})]);await p.evaluate(()=>{location.hash='#j/1'});
-  assert.deepEqual(await p.locator('#vPerfil section',{has:p.getByRole('heading',{name:'Funções',exact:true})}).locator('.ordenar button').allTextContents(),['Original','Estrelas']);
+  assert.deepEqual(await p.locator('#vPerfil section',{has:p.getByRole('heading',{name:'Funções',exact:true})}).locator('.ordenar button').allTextContents(),['Padrão','Estrelas']);
 });
 teste('perfil: separadores guardam tudo, um aberto de cada vez, e a nota grava ao mudar',async p=>{
   await gravar(p,[['1','2035-02-12',{...atributos('10'),'Posição':'M (C)','Valor Estimado':'37M € - 41M €','Salário':'105m € p/s',Expira:'30/06/2038'}],['2','2035-02-12',{'Posição':'GR'}]]);
@@ -534,7 +535,7 @@ teste('cartões: os jogos de todos os prints juntam-se, o número do cartão dec
   assert.deepEqual(q,[['Normal',40,false,''],['Bronze',100,false,''],['Prata',250,false,''],['Ouro',400,false,''],['Lenda do Clube',700,false,''],['Bronze',120,true,'200 2034-02-12,300 2034-02-12'],['Normal',null,false,'']]);
   await p.evaluate(()=>{location.hash='#lendas'});assert.equal(await p.locator('.album .colecao').count(),7);assert.match(await p.textContent('.album button'),/Lenda do Clube/);
   await p.getByRole('button',{name:/^Com conquistas \(5\)/}).click();assert.equal(await p.locator('.album .colecao').count(),5);
-  await p.locator('#colecao').getByRole('button',{name:/^Carta de J6-6/}).click();const t=await p.innerText('.mostra');assert.match(t,/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média[^]*Pelo menos 120 jogos no clube\s*Há épocas em que só contam os jogos de liga\. O ficheiro do FM HUB Sync traz os outros\. Próxima moldura aos 250 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
+  await p.locator('#colecao').getByRole('button',{name:/^Carta de J6\b/}).click();const t=await p.innerText('.mostra');assert.match(t,/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média[^]*Pelo menos 120 jogos no clube\s*Há épocas em que só contam os jogos de liga\. O ficheiro do FM HUB Sync traz os outros\. Próxima moldura aos 250 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
   await p.getByRole('button',{name:'Ver perfil'}).click();await p.waitForSelector('.atalho-cartao.bronze');assert.equal(await p.locator('dialog').count(),0);
 });
 teste('cartões: Bola de Ouro só com ano registado, guarda a nota e vai na cópia',async(p,novo)=>{
@@ -909,14 +910,17 @@ teste('comparar: perfis sobrepostos, dois de cada vez, com os mesmos números do
 });
 
 /* ---------- 0.123: etiquetas e primeiro acesso ---------- */
-teste('nomes: o sufixo passa a etiqueta só no ecrã; o nome importado, a pesquisa e a cópia ficam iguais',async p=>{
+teste('nomes: o sufixo sai do ecrã, com opção de o manter; o nome importado, a pesquisa e a cópia ficam iguais',async p=>{
   assert.deepEqual(await p.evaluate(()=>['Rui Sá-7','A.Bê-SUB-6','Cê-sub8','Dê 23','E. Efe-u19','Gê Loan','Agá - loan','I. Jota Loan-u19','Cá ( Loan 12 M )','Éle ( B-3 )','Ana-Maria','23','Loan','Ó 7'].map(n=>{const x=separarNome(n);return[x.nome,...x.tags].join('|')})),
-    ['Rui Sá|#7','A.Bê|SUB 6','Cê|SUB 8','Dê|U-23','E. Efe|U-19','Gê|Loan','Agá|Loan','I. Jota|Loan|U-19','Cá|Loan 12 M','Éle ( B-3 )','Ana-Maria','23','Loan','Ó 7']);
+    ['Rui Sá|#7','A.Bê|SUB 6','Cê|SUB 8','Dê|U-23','E. Efe|U-19','Gê|Loan','Agá|Loan','I. Jota|Loan|U-19','Cá|Loan 12 M','Éle|B-3','Ana-Maria','23','Loan','Ó 7']);
   await gravar(p,[est('1',{Jogador:'Rui Sá-7'}),est('2',{Jogador:'Dê 23',Idade:'22'}),est('3',{Jogador:'Igual-3'}),est('4',{Jogador:'Igual-SUB-4'}),est('5',{Jogador:'Gê Loan',Clube:'Outro'})]);
   await p.evaluate(()=>{equipasSel=[];location.hash='#plantel';plantel()});const nomes=()=>p.locator('.cartao strong').allTextContents();
-  assert.deepEqual((await nomes()).map(x=>x.trim()).sort(),['Dê','Gê','Igual-3','Igual-SUB-4','Rui Sá #7']);
+  assert.deepEqual((await nomes()).map(x=>x.trim()).sort(),['Dê','Gê','Igual-3','Igual-SUB-4','Rui Sá']);
   assert.equal(await p.locator('.cartao strong[title="Rui Sá-7"]').count(),1);await p.getByPlaceholder('Pesquisar por nome').fill('sub-4');assert.deepEqual(await nomes(),['Igual-SUB-4']);
-  await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');assert.equal(await p.textContent('#vPerfil .cabeca h2'),'Rui Sá');assert.match(await p.textContent('#vPerfil .tags'),/#7/);
+  await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');assert.equal(await p.textContent('#vPerfil .cabeca h2'),'Rui Sá');
+  // em Definições pode-se voltar aos nomes tal como estão no FM
+  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByLabel('Tirar as alcunhas dos nomes').uncheck();await p.waitForFunction(()=>defs.nomesFM===true);
+  await p.evaluate(()=>{location.hash='#j/1'});await p.waitForFunction(()=>document.querySelector('#vPerfil .cabeca h2')?.textContent==='Rui Sá-7');
   assert.match(String(await copia(p)),/"Rui Sá-7"/);
 });
 teste('primeiro acesso: três caminhos em cada ecrã vazio, que desaparecem com dados',async(p,novo)=>{

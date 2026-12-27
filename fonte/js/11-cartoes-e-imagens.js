@@ -12,7 +12,7 @@ function estadiasDe(j){
   const minhas=notas.get(j.id)?.estadias;let l=[];
   if(minhas?.length)l=minhas.map(x=>({...x,minha:true}));
   else for(const x of [...mercado].reverse()){
-    if(/empr[ée]st/i.test(x.valor)||(x.idJogador?x.idJogador!==j.id:simples(x.nome)!==simples(nomeDe(j)))||donoDe(x)?.id!==j.id)continue;
+    if(/empr[ée]st/i.test(x.valor)||(x.idJogador?x.idJogador!==j.id:simples(x.nome)!==simples(nomeFM(j)))||donoDe(x)?.id!==j.id)continue;
     const u=l.at(-1);
     if(x.sentido==='entrada'){if(!u||u.ate)l.push({de:x.data,ate:''})}else if(u&&!u.ate)u.ate=x.data;
   }

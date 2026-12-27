@@ -63,7 +63,7 @@ const camposProc=[['idade','Idade',j=>nEst(j.campos.Idade)],['meses','Meses de c
 const campoProc=k=>k.startsWith('s:')?[k,metrica[k.slice(2)]?.n,j=>valorRank(metrica[k.slice(2)],j.campos)]:k.startsWith('a:')?[k,nomes[k.slice(2)],j=>Number(j.campos[k.slice(2)])||null]:camposProc.find(x=>x[0]===k);
 const criterioOk=k=>k.c.startsWith('s:')?!!metrica[k.c.slice(2)]:k.c.startsWith('a:')?!!nomes[k.c.slice(2)]:camposProc.some(x=>x[0]===k.c);
 const equipasDe=x=>x.equipas||(x.equipa?[x.equipa]:[]); // até à 10.3 guardava-se só uma
-const procNova=()=>({pos:'',equipas:[],criterios:[{c:'idade',op:'max',v:21}]});
+const procNova=()=>({pos:'',equipas:[],criterios:[]});
 let proc=procNova();
 function procurar(q){
   let semDado=0;const ks=q.criterios.filter(k=>criterioOk(k)&&Number.isFinite(k.v)).map(k=>({...k,f:campoProc(k.c)[2]}));

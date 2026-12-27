@@ -154,6 +154,11 @@ function definirAtributos(){
     defs.tudoVisivel?el('button',{type:'button',className:'sec',textContent:'Esconder os atributos dos jogadores de fora',onclick:()=>guardarDefs({tudoVisivel:false})}):el('button',{type:'button',textContent:'O meu jogo mostra tudo',onclick:()=>guardarDefs({tudoVisivel:true})}));
 }
 // As estrelas estimadas vêm de números escondidos do save: só aparecem a quem as pedir
+function definirNomes(){
+  const marca=el('input',{type:'checkbox',checked:!defs.nomesFM});
+  marca.onchange=()=>guardarDefs({nomesFM:!marca.checked});
+  $('defNomes').replaceChildren(el('h2',{textContent:'Nomes dos jogadores'}),el('label',{className:'linha-marca'},marca,'Tirar as alcunhas dos nomes'),vazio('Mostra "Tom Moro" em vez de "Tom Moro-2" ou "Tom Moro-SUB-9". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.'));
+}
 function definirEstrelas(){
   $('defEstrelas').replaceChildren(el('h2',{textContent:'Estrelas estimadas'}),vazio('O Sync pode estimar as estrelas de capacidade, potencial e reputação. A conta usa a capacidade e o potencial escondidos no save, por isso pode revelar o que os teus olheiros e treinadores ainda não sabem. É aproximada, sobretudo no potencial, e aparece sempre com ≈. As estrelas que puseste à mão ficam sempre à vista.'),
     defs.estrelasEstimadas?el('button',{type:'button',className:'sec',textContent:'Esconder as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:false})}):el('button',{type:'button',textContent:'Mostrar as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:true})}));
