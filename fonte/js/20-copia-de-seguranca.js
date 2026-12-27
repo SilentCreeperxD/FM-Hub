@@ -135,7 +135,7 @@ function lerCopia(texto,escolhas={}){
   const num=v=>v==null||Number.isFinite(v),estrela=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=5&&v*2%1===0);
   const linhaOk=x=>objeto(x)&&['jogos','suplente','golos','assist','mec','am','verm','nota','sofridos','semSofrer'].every(k=>num(x[k]));
   const printOk=p=>objeto(p)&&typeof p.id==='string'&&p.id&&/^\d{4}-\d\d-\d\d$/.test(p.data)
-    &&[p.capAtual,p.capPotencial,p.reputacao].every(estrela)&&(p.estimativa==null||objeto(p.estimativa)&&['capAtual','capPotencial','reputacao'].every(k=>estrela(p.estimativa[k])))
+    &&[p.capAtual,p.capPotencial,p.reputacao].every(estrela)&&(p.estimativa==null||objeto(p.estimativa)&&['capAtual','capPotencial','capPotencialMax','reputacao'].every(k=>estrela(p.estimativa[k])))
     &&objeto(p.posicoes)&&objeto(p.dados)&&Object.values(p.dados).every(v=>typeof v==='string')
     &&Array.isArray(p.funcoes)&&p.funcoes.every(f=>Array.isArray(f)&&typeof f[0]==='string'&&estrela(f[1]))
     &&Array.isArray(p.stats)&&p.stats.every(x=>linhaOk(x)&&typeof x.comp==='string')&&(p.total==null||linhaOk(p.total))

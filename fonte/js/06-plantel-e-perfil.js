@@ -213,7 +213,7 @@ function cabecalho(j,pr,foto,eq,msg){
   const c=j.campos,d=pr?.dados||{},cod=codigoPais(j),pais=paises[cod]?.[0]||d.Nacionalidade||cod;
   const ep=epocasComDados()[0],eu=ep&&linhasEpoca(ep).find(x=>x.id===j.id),jogos=eu&&jogosDe(eu.campos),nota=eu&&nEst(eu.campos['Cl Med']);
   const sel=selecao(c['Internacionalizações'],c.Golos)||d['Selecção']||'',salario=c['Salário']||d['Salário']||'',fim=expiraDe(j);
-  const estrela=(t,k)=>pr?.[k]!=null&&el('div',{},el('small',{textContent:aprox(pr,k)+t}),estrelas(pr[k],estimada(pr,k)));
+  const estrela=(t,k)=>pr?.[k]!=null&&el('div',{},el('small',{textContent:aprox(pr,k)+t}),estrelas(pr[k],estimada(pr,k),ate(pr,k)));
   const pe=c['Pé Preferido']||d['Pé preferido']||(n=>n&&(n[0]===n[1]?'Dois pés':n[0]>n[1]?'Pé esquerdo':'Pé direito'))(niveisPes(j));
   const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
   const q=conquistas(j),comBola=q.bolas.length>0;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1ZcJMaboEcwQ49MVamV0JtFNZu7gBicj6spnp03PC60='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sUqEj8xwGHFtBcbWY7vh5BCUZjExx72/w9iaKcS58uA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -18,7 +18,7 @@
 :root{color-scheme:dark;
 --fundo:#141d2b;--painel:#1e293a;--claro:#27344a;--activa:#1f5049;--linha:#33435c;--divide:#ffffff12;
 --texto:#eef2f7;--suave:#9dabc0;--teal:#35c2a8;--botao:#1a8573;--desejavel:#6fa8a2;
---positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--prata:#d3dbe6;--bronze:#e09a5c;--lenda:#b483f2;
+--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--prata:#d3dbe6;--branca:#f4f7fb;--bronze:#e09a5c;--lenda:#b483f2;
 --liga-ouro:linear-gradient(135deg,#8c6428,#d2aa5c 18%,#f0dcaa 30%,#b98d3e 46%,#80591f 62%,#cfa656 78%,#ecd59d 88%,#94692b);
 --liga-prata:linear-gradient(135deg,#6d7683,#b9c2cd 18%,#f4f7fa 30%,#98a2af 46%,#626b78 62%,#b3bcc8 78%,#eaeef3 88%,#747d8a);
 --liga-lenda:linear-gradient(135deg,#4d2a86,#9a63e6 18%,#dcc4ff 30%,#7d49c9 46%,#432377 62%,#9660e2 78%,#d3b6ff 88%,#5a3399);
@@ -83,6 +83,8 @@ svg{display:block;width:100%;height:auto;fill:currentColor}
 .estrelas{color:var(--ouro);white-space:nowrap;letter-spacing:1px}
 .estrelas i{font-style:normal}.estrelas.estimadas{opacity:.72}
 .estrelas i.m{background:linear-gradient(90deg,var(--ouro) 50%,color-mix(in srgb,var(--ouro) 30%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.estrelas i.b{color:var(--branca)}.estrelas i.m.b{background-image:linear-gradient(90deg,var(--ouro) 50%,var(--branca) 50%);color:transparent}
+.estrelas i.mb{background:linear-gradient(90deg,var(--branca) 50%,color-mix(in srgb,var(--ouro) 30%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .area{grid-column:1/-1;margin:6px 2px -2px;display:flex;justify-content:space-between}.area small{letter-spacing:0;text-transform:none;font-weight:400}
 .icone{width:44px;height:44px;flex:none;border-radius:14px;background:none;border:1px solid var(--linha);display:grid;place-items:center;padding:0;margin:0;cursor:pointer;color:var(--teal)}
 .icone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -414,7 +416,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro]{color-scheme:light;--fundo:#eef1f5;--painel:#ffffff;--claro:#f0f3f7;--activa:#d5f0ea;--linha:#d3dae4;--divide:#0000000f;
 --texto:#17202e;--suave:#586577;--teal:#0f7f6c;--botao:#137a69;--desejavel:#3f7d77;--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
 --v18:#00874a;--v15:#1f8a1f;--v13:#857f00;--v10:#b86200;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
---area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;--prata:#77869a;--bronze:#a8623a}
+--area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;--prata:#77869a;--bronze:#a8623a;--branca:#8d9aac}
 :root[data-tema=claro] :is(.resumo-indice,.atalho,.mini,.cartao){color:var(--texto)}
 :root[data-tema=claro] .feito{background:radial-gradient(circle at 50% 30%,#a8ddd2,#fff 64%);box-shadow:0 0 0 1px var(--linha)}
 :root[data-tema=claro] .feito .iniciais{color:#14685a}
@@ -727,7 +729,7 @@ nav a{position:relative}nav b{position:absolute;top:3px;left:calc(50% + 6px);min
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.184</small>
+<small class="versao">FM HUB, versão 0.185</small>
 </div>
 
 <script>
@@ -1088,6 +1090,9 @@ function comEstimativa(p){
   return falta.length?{...p,...Object.fromEntries(falta.map(k=>[k,p.estimativa[k]])),estimadas:falta}:p;
 }
 const estimada=(p,k)=>!!p?.estimadas?.includes(k),aprox=(p,k)=>estimada(p,k)?'≈ ':'';
+// Nos jovens o jogo mostra um intervalo de potencial: estrelas douradas até ao mínimo e brancas até ao máximo
+const ate=(p,k)=>k==='capPotencial'&&estimada(p,k)&&p.estimativa.capPotencialMax>p[k]?p.estimativa.capPotencialMax:null;
+const textoEstrelas=(p,k)=>aprox(p,k)+dec1(p[k])+(ate(p,k)?' a '+dec1(ate(p,k)):'')+'★';
 
 // Junta dois prints do mesmo jogador: o que vem vazio no novo não apaga o antigo.
 // Cada secção guarda a data do print de onde veio.
@@ -1479,7 +1484,7 @@ function cabecalho(j,pr,foto,eq,msg){
   const c=j.campos,d=pr?.dados||{},cod=codigoPais(j),pais=paises[cod]?.[0]||d.Nacionalidade||cod;
   const ep=epocasComDados()[0],eu=ep&&linhasEpoca(ep).find(x=>x.id===j.id),jogos=eu&&jogosDe(eu.campos),nota=eu&&nEst(eu.campos['Cl Med']);
   const sel=selecao(c['Internacionalizações'],c.Golos)||d['Selecção']||'',salario=c['Salário']||d['Salário']||'',fim=expiraDe(j);
-  const estrela=(t,k)=>pr?.[k]!=null&&el('div',{},el('small',{textContent:aprox(pr,k)+t}),estrelas(pr[k],estimada(pr,k)));
+  const estrela=(t,k)=>pr?.[k]!=null&&el('div',{},el('small',{textContent:aprox(pr,k)+t}),estrelas(pr[k],estimada(pr,k),ate(pr,k)));
   const pe=c['Pé Preferido']||d['Pé preferido']||(n=>n&&(n[0]===n[1]?'Dois pés':n[0]>n[1]?'Pé esquerdo':'Pé direito'))(niveisPes(j));
   const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
   const q=conquistas(j),comBola=q.bolas.length>0;
@@ -1753,8 +1758,8 @@ function posicoesDe(p){
   }
   return s;
 }
-const estrelas=(n,est)=>n==null?null:el('span',{className:'estrelas'+(est?' estimadas':''),role:'img',ariaLabel:n+' estrelas'+(est?', estimativa':''),title:est?'Estimativa do Sync':''},
-  ...[0,1,2,3,4].map(i=>el('i',{textContent:n>i?'★':'☆',className:n>=i+1?'c':n>i?'m':''})));
+const estrelas=(n,est,max)=>n==null?null:el('span',{className:'estrelas'+(est?' estimadas':''),role:'img',ariaLabel:n+(max?' a '+max:'')+' estrelas'+(est?', estimativa':''),title:est?'Estimativa do Sync':''},
+  ...[0,1,2,3,4].map(i=>el('i',{textContent:Math.max(n,max||0)>i?'★':'☆',className:n>=i+1?'c':n>i?max>n?'m b':'m':max>=i+1?'b':max>i?'mb':''})));
 // Campo na horizontal, ataque para a direita; a esquerda do jogador fica em cima.
 const lugares={'GR-C':[12,50],'D-E':[35,17],'D-C':[35,50],'D-D':[35,83],'DA-E':[55,17],'DA-D':[55,83],
   'MD-C':[55,50],'M-E':[78,17],'M-C':[78,50],'M-D':[78,83],'MO-E':[103,17],'MO-C':[103,50],'MO-D':[103,83],'PL-C':[130,50]};
@@ -2712,7 +2717,7 @@ function camposFicha(j){
   return[
     ['foto','Fotografia',fotos.has(j.id),true],
     ['clube','Clube',eq.g==='Loans'?c.Clube&&`Emprestado · ${c.Clube}`:[clubeBase,eq.g].filter(Boolean).join(' · '),true],
-    ['estrelas','Estrelas',[caixa('Capacidade',pr?.capAtual!=null&&aprox(pr,'capAtual')+dec1(pr.capAtual)+' ★'),caixa('Potencial',pr?.capPotencial!=null&&aprox(pr,'capPotencial')+dec1(pr.capPotencial)+' ★')].filter(Boolean),true],
+    ['estrelas','Estrelas',[caixa('Capacidade',pr?.capAtual!=null&&textoEstrelas(pr,'capAtual')),caixa('Potencial',pr?.capPotencial!=null&&textoEstrelas(pr,'capPotencial'))].filter(Boolean),true],
     ['valor','Valor',[caixa('Valor estimado',valorCurto(c['Valor Estimado']))].filter(Boolean),true],
     ['contrato','Contrato',[caixa('Contrato até',contrato)].filter(Boolean),true],
     ['selecao','Seleção',[caixa('Seleção A',sel)].filter(Boolean),true],
@@ -3267,7 +3272,7 @@ function comparacao(){
   // três perguntas separadas, sem as somar: serve para a função, está a render, quanto custa
   const aval=js.map(j=>pos?avaliar(j,{pos}):null),mediaDe=l=>js.map(j=>{const v=lista(l).map(k=>Number(j.campos[k])).filter(Boolean);return{v:v.length>=lista(l).length/2?v.reduce((a,b)=>a+b)/v.length:NaN,n:v.length,t:lista(l).length}});
   const filaMedia=(nome,l)=>{const m=mediaDe(l);return fila(nome,m.map(x=>Number.isFinite(x.v)?virgula(x.v)+(x.n<x.t?` (${x.n} de ${x.t})`:''):'–'),m.map(x=>x.v),{cores:true,vence:m.every(x=>x.n===x.t)})};
-  const estrelasDe=k=>js.map(j=>prints.get(j.id)?.[k]??null),filaEstrelas=(nome,k)=>{const v=estrelasDe(k);return v.some(x=>x!==null)&&fila(nome,v.map((x,i)=>x===null?'–':aprox(prints.get(js[i].id),k)+dec1(x)+'★'),v.map(x=>x??NaN),{vence:v.every(x=>x!==null)})};
+  const estrelasDe=k=>js.map(j=>prints.get(j.id)?.[k]??null),filaEstrelas=(nome,k)=>{const v=estrelasDe(k);return v.some(x=>x!==null)&&fila(nome,v.map((x,i)=>x===null?'–':textoEstrelas(prints.get(js[i].id),k)),v.map(x=>x??NaN),{vence:v.every(x=>x!==null)})};
   const temEst=js.some(j=>j.campos.Jogos!==undefined),divisoes=new Set(js.map(j=>j.campos['Divisão']).filter(x=>x&&x!=='-')),semPrint=js.filter(j=>prints.get(j.id)?.capAtual==null);
   const metricasComp=['nota','min',...soGR?[]:['golos','assist','ga90']].map(k=>metrica[k]).filter(m=>js.some(j=>m.f(j.campos)!==null));
   const bloco=(t,...l)=>(l=>l.length?[[titulo(t),...l].map(x=>fixa(x,'topo'))]:[])(l.filter(Boolean));
@@ -4240,7 +4245,7 @@ function calcularIndice(j,pos){
   const pr=prints.get(j.id),c=j.campos,gr=pos==='GR-C',l=[];
   const por=(n,v,t)=>l.push({n,t,v:v===null?null:entre0e10(v),peso:pesosIndice[n]});
   const cap=pr?.capAtual??null,pot=pr?.capPotencial??null,idade=nEst(c.Idade),valor=valorNum(c['Valor Estimado']);
-  por('Capacidade',cap===null?null:cap*2,cap===null?'sem print':aprox(pr,'capAtual')+dec1(cap)+'★');
+  por('Capacidade',cap===null?null:cap*2,cap===null?'sem print':textoEstrelas(pr,'capAtual'));
   // com poucos minutos a nota pesa menos e aproxima-se de 6,70
   const min=a.min||((pr?.total?.jogos||0)+(pr?.total?.suplente||0))*60,nota=a.nota===null?null:6.7+(a.nota-6.7)*min/(min+900);
   por('Desempenho',nota===null?null:(nota-6.2)/1.6*10,a.nota===null?`menos de ${minimoMin} minutos`:`nota ${dec(a.nota)}`+(a.min?` em ${milhar(a.min)} min`:''));
@@ -4248,7 +4253,7 @@ function calcularIndice(j,pos){
   const papeis=(tacticas[0]?.onze||[]).filter(v=>v.pos===pos&&v.papel).flatMap(v=>(pr?.funcoes||[]).filter(f=>f[1]!=null&&semTarefa(f[0])===simples(v.papel)).map(f=>f[1]));
   const falta=papeis.length&&cap!==null?Math.max(0,cap-Math.max(...papeis)):0;
   por('Adequação à posição',(a.nivel===null?9:a.nivel*2)-falta*2,(a.nivel===null?'faz a posição':niveis[a.nivel][2])+(falta?`, ${dec1(falta)}★ a menos no papel`:''));
-  por('Potencial',pot===null?null:pot*2,pot===null?'sem print':aprox(pr,'capPotencial')+dec1(pot)+'★');
+  por('Potencial',pot===null?null:pot*2,pot===null?'sem print':textoEstrelas(pr,'capPotencial'));
   por('Valor estimado',valor&&maxValor?10+5*Math.log10(valor/maxValor):null,c['Valor Estimado']||'sem valor');
   por('Idade',idade===null?null:10-Math.max(0,idade-(gr?27:23)),idade===null?'sem idade':idade+' anos');
   if(l[0].v===null&&l[1].v===null)return null; // sem capacidade nem desempenho não há base
@@ -4923,7 +4928,7 @@ function lerCopia(texto,escolhas={}){
   const num=v=>v==null||Number.isFinite(v),estrela=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=5&&v*2%1===0);
   const linhaOk=x=>objeto(x)&&['jogos','suplente','golos','assist','mec','am','verm','nota','sofridos','semSofrer'].every(k=>num(x[k]));
   const printOk=p=>objeto(p)&&typeof p.id==='string'&&p.id&&/^\d{4}-\d\d-\d\d$/.test(p.data)
-    &&[p.capAtual,p.capPotencial,p.reputacao].every(estrela)&&(p.estimativa==null||objeto(p.estimativa)&&['capAtual','capPotencial','reputacao'].every(k=>estrela(p.estimativa[k])))
+    &&[p.capAtual,p.capPotencial,p.reputacao].every(estrela)&&(p.estimativa==null||objeto(p.estimativa)&&['capAtual','capPotencial','capPotencialMax','reputacao'].every(k=>estrela(p.estimativa[k])))
     &&objeto(p.posicoes)&&objeto(p.dados)&&Object.values(p.dados).every(v=>typeof v==='string')
     &&Array.isArray(p.funcoes)&&p.funcoes.every(f=>Array.isArray(f)&&typeof f[0]==='string'&&estrela(f[1]))
     &&Array.isArray(p.stats)&&p.stats.every(x=>linhaOk(x)&&typeof x.comp==='string')&&(p.total==null||linhaOk(p.total))

@@ -1054,6 +1054,22 @@ teste('estrelas estimadas: enchem só o que falta, dizem que são estimativa, n�
   c.prints[0].estimativa={capAtual:7};await p.setInputFiles('#copia',ficheiro('x.json',Buffer.from(JSON.stringify(c)),'application/json'));await p.waitForFunction(()=>document.getElementById('msgCopia').className.includes('mau'));
 });
 
+teste('estrelas estimadas: o potencial de um jovem é um intervalo, com as certas a dourado e a outra a branco',async p=>{
+  const e=(a,b)=>({capAtual:1.5,capPotencial:a,...b&&{capPotencialMax:b},reputacao:1});
+  await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J-'+i,'Posição':'D (C)'})));
+  // o 3 tem um valor só; no 4 o potencial foi posto à mão e o intervalo já não conta
+  await comPrints(p,[print('1',{estimativa:e(4,5)}),print('2',{estimativa:e(2.5,3.5)}),print('3',{estimativa:e(3)}),print('4',{capPotencial:3,estimativa:e(4,5)})]);
+  const ver=async i=>{await p.evaluate(i=>{location.hash='#j/'+i},i);await p.waitForFunction(i=>document.querySelector('.cabeca h2')?.title==='J-'+i,i);
+    return p.locator('.avaliacao .estrelas').nth(1).evaluate(x=>[x.getAttribute('aria-label'),[...x.children].map(i=>i.className)])};
+  assert.deepEqual(await ver('1'),['4 a 5 estrelas, estimativa',['c','c','c','c','b']]);
+  assert.deepEqual(await ver('2'),['2.5 a 3.5 estrelas, estimativa',['c','c','m b','mb','']]);
+  assert.deepEqual(await ver('3'),['3 estrelas, estimativa',['c','c','c','','']]);
+  assert.deepEqual(await ver('4'),['3 estrelas',['c','c','c','','']]);
+  assert.deepEqual(await p.evaluate(()=>['1','3','4'].map(i=>textoEstrelas(prints.get(i),'capPotencial'))),['≈ 4 a 5★','≈ 3★','3★']);
+  const c=JSON.parse(await copia(p));assert.equal(c.prints.find(x=>x.id==='1').estimativa.capPotencialMax,5);
+  c.prints[0].estimativa.capPotencialMax=9;await p.setInputFiles('#copia',ficheiro('x.json',Buffer.from(JSON.stringify(c)),'application/json'));await p.waitForFunction(()=>document.getElementById('msgCopia').className.includes('mau'));
+});
+
 /* ---------- 0.131: receber do PC ---------- */
 teste('receber do PC: vai lá, volta com os dados e só grava depois de confirmar; endereços de fora e dados estragados não passam',async(p,novo)=>{
   const {deflateRawSync}=require('zlib'),dados={app:'fmclubhub',versao:1,registos:[{id:'1',data:'2035-02-12',quando:1,campos:{IDU:'1',Jogador:'Ana Ção',Clube:'Meu'}}],fotos:[],notas:[],historia:[],prints:[]};

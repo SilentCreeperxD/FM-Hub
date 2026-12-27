@@ -33,8 +33,8 @@ function posicoesDe(p){
   }
   return s;
 }
-const estrelas=(n,est)=>n==null?null:el('span',{className:'estrelas'+(est?' estimadas':''),role:'img',ariaLabel:n+' estrelas'+(est?', estimativa':''),title:est?'Estimativa do Sync':''},
-  ...[0,1,2,3,4].map(i=>el('i',{textContent:n>i?'★':'☆',className:n>=i+1?'c':n>i?'m':''})));
+const estrelas=(n,est,max)=>n==null?null:el('span',{className:'estrelas'+(est?' estimadas':''),role:'img',ariaLabel:n+(max?' a '+max:'')+' estrelas'+(est?', estimativa':''),title:est?'Estimativa do Sync':''},
+  ...[0,1,2,3,4].map(i=>el('i',{textContent:Math.max(n,max||0)>i?'★':'☆',className:n>=i+1?'c':n>i?max>n?'m b':'m':max>=i+1?'b':max>i?'mb':''})));
 // Campo na horizontal, ataque para a direita; a esquerda do jogador fica em cima.
 const lugares={'GR-C':[12,50],'D-E':[35,17],'D-C':[35,50],'D-D':[35,83],'DA-E':[55,17],'DA-D':[55,83],
   'MD-C':[55,50],'M-E':[78,17],'M-C':[78,50],'M-D':[78,83],'MO-E':[103,17],'MO-C':[103,50],'MO-D':[103,83],'PL-C':[130,50]};

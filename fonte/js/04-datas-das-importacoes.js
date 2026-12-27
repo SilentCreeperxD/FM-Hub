@@ -84,6 +84,9 @@ function comEstimativa(p){
   return falta.length?{...p,...Object.fromEntries(falta.map(k=>[k,p.estimativa[k]])),estimadas:falta}:p;
 }
 const estimada=(p,k)=>!!p?.estimadas?.includes(k),aprox=(p,k)=>estimada(p,k)?'≈ ':'';
+// Nos jovens o jogo mostra um intervalo de potencial: estrelas douradas até ao mínimo e brancas até ao máximo
+const ate=(p,k)=>k==='capPotencial'&&estimada(p,k)&&p.estimativa.capPotencialMax>p[k]?p.estimativa.capPotencialMax:null;
+const textoEstrelas=(p,k)=>aprox(p,k)+dec1(p[k])+(ate(p,k)?' a '+dec1(ate(p,k)):'')+'★';
 
 // Junta dois prints do mesmo jogador: o que vem vazio no novo não apaga o antigo.
 // Cada secção guarda a data do print de onde veio.

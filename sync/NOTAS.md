@@ -203,8 +203,9 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 **Estrelas estimadas.** Não estão no save: são a opinião da equipa técnica, comparada com o plantel. Não há fórmula publicada. A regra foi ajustada aos prints das listas de dois plantéis de carreiras diferentes, um forte (71 jogadores) e um fraco (29), em 27/12/2026. São os acertos nos mesmos jogadores com que se ajustou:
 
 - A mesma CA vale mais num plantel mais fraco, mas não na proporção da média: com os limites do forte multiplicados pela razão das médias, só 2 de 24 acertavam no fraco. Por isso há limites para cada um e vai-se em linha recta entre os dois, pela média dos 23 melhores (`forca`). Entre eles, e para lá deles, é uma suposição.
-- Capacidade: 62 de 71 e 27 de 29 iguais, todos os outros a meia estrela. Reajustando os limites sem um jogador de cada vez, no plantel forte: 58 iguais e 71 a meia estrela.
-- Potencial, contra o valor mais baixo que o jogo mostra: 47 de 71 e 15 de 29 iguais, 67 e 25 a meia estrela ou menos. É o mais incerto: conta menos com a idade e, nos jovens, o jogo mostra um intervalo de uma estrela.
+- Capacidade: 63 de 71 e 27 de 29 iguais, todos os outros a meia estrela. Reajustando os limites sem um jogador de cada vez, no plantel forte: 58 iguais e 71 a meia estrela.
+- Potencial, intervalo: antes dos 22 anos e com 5 pontos ou mais entre a CA e a PA, o jogo mostra um intervalo de uma estrela (as certas a dourado, a outra a branco); fora disso, um valor só. 100 de 100. Não há casos com margem entre 1 e 5 pontos que mostrem o limite exacto.
+- Potencial, ponto mais baixo: 48 de 71 e 18 de 29 iguais, 70 e 28 a meia estrela ou menos. Na 0.15.5 eram 47 e 15, 67 e 25. Nos jovens sai de uma recta com a PA, a CA, os anos que faltam para os 20 e a força do plantel; deixando de fora um jogador de cada vez, dos 50 e 15 jovens acertam 31 e 6, e ficam a meia estrela 48 e 12. É o mais incerto, sobretudo num plantel fraco. Dos 29 que o jogo põe em 4 a 5, 24 saem iguais.
 - Reputação: meia estrela por cada mil da reputação mundial, 20 de 20 no plantel forte. Não se conferiu no fraco.
 - As estrelas prateadas do jogo (jovens abaixo de meia dourada) saem como meia ou pouco mais.
 

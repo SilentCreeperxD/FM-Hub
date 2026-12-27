@@ -170,7 +170,7 @@ function calcularIndice(j,pos){
   const pr=prints.get(j.id),c=j.campos,gr=pos==='GR-C',l=[];
   const por=(n,v,t)=>l.push({n,t,v:v===null?null:entre0e10(v),peso:pesosIndice[n]});
   const cap=pr?.capAtual??null,pot=pr?.capPotencial??null,idade=nEst(c.Idade),valor=valorNum(c['Valor Estimado']);
-  por('Capacidade',cap===null?null:cap*2,cap===null?'sem print':aprox(pr,'capAtual')+dec1(cap)+'★');
+  por('Capacidade',cap===null?null:cap*2,cap===null?'sem print':textoEstrelas(pr,'capAtual'));
   // com poucos minutos a nota pesa menos e aproxima-se de 6,70
   const min=a.min||((pr?.total?.jogos||0)+(pr?.total?.suplente||0))*60,nota=a.nota===null?null:6.7+(a.nota-6.7)*min/(min+900);
   por('Desempenho',nota===null?null:(nota-6.2)/1.6*10,a.nota===null?`menos de ${minimoMin} minutos`:`nota ${dec(a.nota)}`+(a.min?` em ${milhar(a.min)} min`:''));
@@ -178,7 +178,7 @@ function calcularIndice(j,pos){
   const papeis=(tacticas[0]?.onze||[]).filter(v=>v.pos===pos&&v.papel).flatMap(v=>(pr?.funcoes||[]).filter(f=>f[1]!=null&&semTarefa(f[0])===simples(v.papel)).map(f=>f[1]));
   const falta=papeis.length&&cap!==null?Math.max(0,cap-Math.max(...papeis)):0;
   por('Adequação à posição',(a.nivel===null?9:a.nivel*2)-falta*2,(a.nivel===null?'faz a posição':niveis[a.nivel][2])+(falta?`, ${dec1(falta)}★ a menos no papel`:''));
-  por('Potencial',pot===null?null:pot*2,pot===null?'sem print':aprox(pr,'capPotencial')+dec1(pot)+'★');
+  por('Potencial',pot===null?null:pot*2,pot===null?'sem print':textoEstrelas(pr,'capPotencial'));
   por('Valor estimado',valor&&maxValor?10+5*Math.log10(valor/maxValor):null,c['Valor Estimado']||'sem valor');
   por('Idade',idade===null?null:10-Math.max(0,idade-(gr?27:23)),idade===null?'sem idade':idade+' anos');
   if(l[0].v===null&&l[1].v===null)return null; // sem capacidade nem desempenho não há base

@@ -124,7 +124,7 @@ function comparacao(){
   // três perguntas separadas, sem as somar: serve para a função, está a render, quanto custa
   const aval=js.map(j=>pos?avaliar(j,{pos}):null),mediaDe=l=>js.map(j=>{const v=lista(l).map(k=>Number(j.campos[k])).filter(Boolean);return{v:v.length>=lista(l).length/2?v.reduce((a,b)=>a+b)/v.length:NaN,n:v.length,t:lista(l).length}});
   const filaMedia=(nome,l)=>{const m=mediaDe(l);return fila(nome,m.map(x=>Number.isFinite(x.v)?virgula(x.v)+(x.n<x.t?` (${x.n} de ${x.t})`:''):'–'),m.map(x=>x.v),{cores:true,vence:m.every(x=>x.n===x.t)})};
-  const estrelasDe=k=>js.map(j=>prints.get(j.id)?.[k]??null),filaEstrelas=(nome,k)=>{const v=estrelasDe(k);return v.some(x=>x!==null)&&fila(nome,v.map((x,i)=>x===null?'–':aprox(prints.get(js[i].id),k)+dec1(x)+'★'),v.map(x=>x??NaN),{vence:v.every(x=>x!==null)})};
+  const estrelasDe=k=>js.map(j=>prints.get(j.id)?.[k]??null),filaEstrelas=(nome,k)=>{const v=estrelasDe(k);return v.some(x=>x!==null)&&fila(nome,v.map((x,i)=>x===null?'–':textoEstrelas(prints.get(js[i].id),k)),v.map(x=>x??NaN),{vence:v.every(x=>x!==null)})};
   const temEst=js.some(j=>j.campos.Jogos!==undefined),divisoes=new Set(js.map(j=>j.campos['Divisão']).filter(x=>x&&x!=='-')),semPrint=js.filter(j=>prints.get(j.id)?.capAtual==null);
   const metricasComp=['nota','min',...soGR?[]:['golos','assist','ga90']].map(k=>metrica[k]).filter(m=>js.some(j=>m.f(j.campos)!==null));
   const bloco=(t,...l)=>(l=>l.length?[[titulo(t),...l].map(x=>fixa(x,'topo'))]:[])(l.filter(Boolean));

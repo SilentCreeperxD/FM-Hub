@@ -859,7 +859,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     // comparam-se com o plantel, por isso só depois de se saber quem lá está
     let forca = estrelas::forca(escolhidos.iter().zip(&jogadores).filter(|x| x.1.do_plantel).map(|x| x.0 .0.current_ability));
     for ((p, _), j) in escolhidos.iter().zip(&mut jogadores).filter(|x| x.1.do_plantel) {
-        j.estrelas = forca.zip(j.idade).and_then(|(f, i)| estrelas::estimar(p.current_ability, p.potential_ability, p.reputation.world, i, f));
+        let idade = p.date_of_birth.as_ref().and_then(|n| Some((pessoa::dias(contexto.hoje)? - pessoa::dias(n)?) as f32 / 365.25));
+        j.estrelas = forca.zip(idade).and_then(|(f, i)| estrelas::estimar(p.current_ability, p.potential_ability, p.reputation.world, i, f));
     }
     jogadores.sort_by_key(|j| j.idu.parse::<u32>().unwrap_or(0));
     let mut antigos: Vec<Antigo> = sairam.iter().filter_map(|(p, u)| antigo(p, *u, &contexto)).collect();

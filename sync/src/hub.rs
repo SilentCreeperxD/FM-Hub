@@ -379,6 +379,10 @@ fn print(j: &Jogador, data: &str, euros: bool, lesoes: bool) -> Option<Value> {
     // num campo à parte: as estrelas que o utilizador pôs na app valem sempre mais
     if let Some(e) = &j.estrelas {
         r["estimativa"] = json!({"capAtual": e.capacidade, "capPotencial": e.potencial, "reputacao": e.reputacao});
+        // o potencial de um jovem é um intervalo: as estrelas brancas do jogo
+        if e.potencial_max > e.potencial {
+            r["estimativa"]["capPotencialMax"] = json!(e.potencial_max);
+        }
     }
     if let Some(n) = j.camisola {
         r["camisola"] = json!(n);

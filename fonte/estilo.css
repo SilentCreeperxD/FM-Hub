@@ -4,7 +4,7 @@
 :root{color-scheme:dark;
 --fundo:#141d2b;--painel:#1e293a;--claro:#27344a;--activa:#1f5049;--linha:#33435c;--divide:#ffffff12;
 --texto:#eef2f7;--suave:#9dabc0;--teal:#35c2a8;--botao:#1a8573;--desejavel:#6fa8a2;
---positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--prata:#d3dbe6;--bronze:#e09a5c;--lenda:#b483f2;
+--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--prata:#d3dbe6;--branca:#f4f7fb;--bronze:#e09a5c;--lenda:#b483f2;
 --liga-ouro:linear-gradient(135deg,#8c6428,#d2aa5c 18%,#f0dcaa 30%,#b98d3e 46%,#80591f 62%,#cfa656 78%,#ecd59d 88%,#94692b);
 --liga-prata:linear-gradient(135deg,#6d7683,#b9c2cd 18%,#f4f7fa 30%,#98a2af 46%,#626b78 62%,#b3bcc8 78%,#eaeef3 88%,#747d8a);
 --liga-lenda:linear-gradient(135deg,#4d2a86,#9a63e6 18%,#dcc4ff 30%,#7d49c9 46%,#432377 62%,#9660e2 78%,#d3b6ff 88%,#5a3399);
@@ -69,6 +69,8 @@ svg{display:block;width:100%;height:auto;fill:currentColor}
 .estrelas{color:var(--ouro);white-space:nowrap;letter-spacing:1px}
 .estrelas i{font-style:normal}.estrelas.estimadas{opacity:.72}
 .estrelas i.m{background:linear-gradient(90deg,var(--ouro) 50%,color-mix(in srgb,var(--ouro) 30%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.estrelas i.b{color:var(--branca)}.estrelas i.m.b{background-image:linear-gradient(90deg,var(--ouro) 50%,var(--branca) 50%);color:transparent}
+.estrelas i.mb{background:linear-gradient(90deg,var(--branca) 50%,color-mix(in srgb,var(--ouro) 30%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .area{grid-column:1/-1;margin:6px 2px -2px;display:flex;justify-content:space-between}.area small{letter-spacing:0;text-transform:none;font-weight:400}
 .icone{width:44px;height:44px;flex:none;border-radius:14px;background:none;border:1px solid var(--linha);display:grid;place-items:center;padding:0;margin:0;cursor:pointer;color:var(--teal)}
 .icone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -400,7 +402,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro]{color-scheme:light;--fundo:#eef1f5;--painel:#ffffff;--claro:#f0f3f7;--activa:#d5f0ea;--linha:#d3dae4;--divide:#0000000f;
 --texto:#17202e;--suave:#586577;--teal:#0f7f6c;--botao:#137a69;--desejavel:#3f7d77;--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
 --v18:#00874a;--v15:#1f8a1f;--v13:#857f00;--v10:#b86200;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
---area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;--prata:#77869a;--bronze:#a8623a}
+--area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;--prata:#77869a;--bronze:#a8623a;--branca:#8d9aac}
 :root[data-tema=claro] :is(.resumo-indice,.atalho,.mini,.cartao){color:var(--texto)}
 :root[data-tema=claro] .feito{background:radial-gradient(circle at 50% 30%,#a8ddd2,#fff 64%);box-shadow:0 0 0 1px var(--linha)}
 :root[data-tema=claro] .feito .iniciais{color:#14685a}
