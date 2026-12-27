@@ -17,7 +17,6 @@ nav a:hover{background:#ffffff0d;color:var(--texto)}nav a[aria-current]:hover{ba
 .topo{justify-content:flex-start;min-height:72px;padding:12px 0 0}
 .topo>.marca-app{position:fixed;z-index:6;top:18px;left:16px}
 body>header.topo.topo>.marca-app.marca-app{visibility:visible}
-#pontoDados{left:29px}#pontoDados:not(:empty){left:27px}
 /* O submenu do menu escolhido abre entre ele e o seguinte */
 nav{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8886 transparent}
 nav #submenu[hidden]{display:none}
@@ -45,14 +44,12 @@ nav .sub-aberto{display:block}
 :root[data-tema=claro] .topo>.marca-app,:root[data-tema=claro] .topo>.marca-app *{color:#fff}
 :root[data-tema=claro] .marca-app .simbolo{border-color:#ffffff40}
 @media(prefers-reduced-motion:no-preference){nav #submenu{animation:abre-submenu .2s ease-out}}
-body .topo .busca.busca{position:relative;left:auto;right:auto;top:auto;width:360px}
+body .topo .busca.busca{position:relative;flex:none;left:auto;right:auto;top:auto;width:520px}
 body .topo .busca.busca input{padding:0 36px 0 14px;cursor:text}
 body .topo .busca.busca input::placeholder{color:var(--suave)}
 #achados{position:absolute;top:100%;left:0;right:0;max-width:none}
 body[data-vista=perfil]>.topo{display:flex!important}
-.atalhos{width:auto;gap:20px;justify-content:flex-end}.atalhos::before{content:none}
-.atalhos>#navDados{display:flex;align-items:center;gap:8px;width:auto;margin:0;padding:0 14px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600}
-.atalhos>#navDados::after{content:"Dados"}.atalhos>#navDados:hover{background:#ffffff0d}
+.atalhos{width:auto;margin-right:0;justify-content:flex-end}
 .faixa{width:max-content;max-width:100%;margin-top:4px}
 
 /* Submenus e filtros: botões à medida do texto, em vez de esticados */
@@ -75,7 +72,9 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 #vHoje>:is(.topo-hoje,.fecho-h){grid-column:1/-1}
 #vHoje>section:nth-child(even):last-child{grid-column:1/-1}
 .topo-hoje .numeros-h{gap:10px 48px}
-.feitos .feito{width:158px;height:216px}
+/* os quatro destaques à vista, sem cortar nenhum: lado a lado, ou dois a dois numa coluna estreita */
+.destaques-h{container-type:inline-size}.destaques-h .feitos{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center}.feitos .feito{width:auto;height:216px}
+@container (min-width:500px){.destaques-h .feitos{grid-template-columns:repeat(4,minmax(0,220px))}}
 
 /* Por tratar: os alertas à esquerda e as tarefas ao lado */
 #vAlertas{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(7,auto) 1fr}

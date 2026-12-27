@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SVp4+EcP4tyNu/xccdK8k4qRBu4eu39b+7EDLWvEymA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8G91mycrR6fZPA4d8tn5Yixz9iD9njmZl16sfQHsgYY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -116,9 +116,6 @@ li.coluna small{text-align:left}
 .topo h1{white-space:nowrap}
 #dataJogo{display:block;line-height:1.35;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;width:max-content}
 #estado{display:block;max-width:none;text-align:left}#estado:empty{display:none}
-#navDados{width:44px;height:44px;margin-right:-8px;display:grid;place-items:center;color:var(--suave);border-radius:50%}
-#navDados svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
-#navDados[aria-current]{color:var(--teal);background:#35c2a824}
 nav a{min-width:min-content;font-size:11.5px;font-weight:550}
 .filtros{gap:8px}.filtros:last-child{margin-bottom:0}
 .filtros button{font-size:13.5px;font-weight:550;padding:4px 12px}
@@ -200,7 +197,7 @@ p.ok,p.mau,#estado.mau{white-space:normal}
 .disp line{stroke:#ffffff0d}.disp .eixo{stroke:#ffffff33}.disp .pt{--sem:#9dabc0;fill:var(--cor,var(--sem));fill-opacity:.45;stroke:var(--cor,var(--sem));stroke-opacity:.8;stroke-width:1;pointer-events:none}:root{--area0:#e7b963;--area1:#6aa5e8;--area2:#6ccc3c;--area3:#f38c85}.disp .pt.a0{--cor:var(--area0)}.disp .pt.a1{--cor:var(--area1)}.disp .pt.a2{--cor:var(--area2)}.disp .pt.a3{--cor:var(--area3)}.disp .pt.fora{fill:#64748b;fill-opacity:.2;stroke:none}.disp .alvo{fill:transparent;cursor:pointer}
 #balao{white-space:pre-line}
 h1 a{color:inherit;text-decoration:none}
-.atalhos{display:flex;align-items:center;gap:2px}.atalhos{display:flex;align-items:center;justify-content:space-between;width:calc(50% - 21px);margin-left:auto}.atalhos::before{content:""}.atalhos .tema-alt{zoom:.59;flex:none}.atalhos>#navDados{flex:none;margin:0 -11px}
+.atalhos{display:flex;flex:none;margin-left:auto;margin-right:-11px}
 #vInicio{display:none}
 body.inicio{padding-bottom:0}
 body.inicio>:not(#vInicio,#versaoNova,#estado,#balao,dialog){display:none!important}
@@ -485,8 +482,9 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .tema-alt .nuvens{position:absolute;right:1px;top:0;width:44px;height:37px}.tema-alt .nuvens path{vector-effect:non-scaling-stroke;stroke-width:1.1;opacity:.55;stroke-linejoin:round}.tema-alt[aria-checked=true] span{background:#d5f3ec}
 .tema-alt .estrelas{position:absolute;left:0;top:0;width:48px;height:37px;fill:#35c2a8;stroke:none}.tema-alt .lua{width:25px;height:25px;fill:#35c2a8}
 /* Pesquisa no topo */
-.topo{position:relative;gap:8px}.topo:has(.busca:is(:focus-within,:has(input:not(:placeholder-shown))))>.marca-app{visibility:hidden}.busca{position:relative;position:absolute;left:calc(50% - 21px);top:13px;width:42px}.busca:not(:focus-within):has(input:placeholder-shown) input{padding:0;cursor:pointer}.busca:not(:focus-within):has(input:placeholder-shown) input::placeholder{color:transparent}.busca:not(:focus-within):has(input:placeholder-shown)>svg{right:11px}
-.busca:is(:focus-within,:has(input:not(:placeholder-shown))){position:absolute;z-index:21;left:0;right:0;top:12px;width:auto}.busca:is(:focus-within,:has(input:not(:placeholder-shown))) input{background:var(--painel)}.busca input{width:100%;box-sizing:border-box;margin:0;min-height:42px;padding:0 36px 0 14px;border-radius:21px;border:1px solid #35c2a866;background:#ffffff0a;font-size:14px}.busca input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px #35c2a82e}
+.topo{position:relative;gap:12px}.topo>.marca-app{flex:none}.topo:has(.busca:is(:focus-within,:has(input:not(:placeholder-shown))))>.marca-app{visibility:hidden}.busca{position:relative;flex:1;min-width:0}
+.busca:is(:focus-within,:has(input:not(:placeholder-shown))){position:absolute;z-index:21;left:0;right:0;top:12px}.busca:is(:focus-within,:has(input:not(:placeholder-shown))) input{background:var(--painel)}.busca input{width:100%;box-sizing:border-box;margin:0;min-height:42px;padding:0 36px 0 14px;border-radius:21px;border:1px solid #35c2a866;background:#ffffff0a;font-size:14px}.busca input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px #35c2a82e}
+@media(max-width:359px){.topo{gap:8px}.marca-app .simbolo{display:none}}
 .busca input::-webkit-search-cancel-button{display:none}.busca>svg{position:absolute;right:12px;top:12px;width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;pointer-events:none}
 #achados{position:fixed;z-index:20;left:12px;right:12px;margin:6px auto 0;max-width:520px;padding:4px 12px;background:var(--painel);border:1px solid #35c2a866;border-radius:var(--r-painel);box-shadow:0 12px 30px #000a}
 #achados a{display:flex;align-items:center;gap:10px;min-height:52px;color:var(--texto);text-decoration:none;font-weight:600}#achados a+a{border-top:1px solid var(--linha)}#achados .retrato{width:36px;height:36px;margin:0;font-size:13px}#achados small{display:block;font-weight:400}#achados p{margin:12px 0;color:var(--suave)}
@@ -612,7 +610,7 @@ body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
 @media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}
 /* Os avisos da app vivem em Dados; no símbolo fica um ponto */
 body:not(.inicio,[data-menu=dados])>#versaoNova,body:not([data-menu=dados])>#lembrete,body[data-vista=copias]>#lembrete{display:none}
-#navDados{position:relative}
+#abrirMenu{position:relative}
 #pontoDados{position:absolute;left:calc(50% + 4px);top:9px;width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 2px var(--fundo);pointer-events:none}
 #pontoDados:not(:empty){left:calc(50% + 2px);top:5px;width:16px;height:16px;color:var(--fundo);font-size:12px;font-weight:800;line-height:16px;text-align:center}
 .novidades{margin:-4px 0 14px}.novidades h3{margin:10px 0 2px;font-size:14px;font-weight:700;color:var(--teal)}.novidades ul{padding-left:18px}.novidades li{display:list-item;list-style:disc;padding:2px 0;border:0;font-size:14px;line-height:1.45}
@@ -656,6 +654,23 @@ ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;marg
 .retrato.sem-foto::before{content:'';position:absolute;inset:6%;z-index:-1;border-radius:0;background:#35c2a86b;-webkit-mask:var(--camisola) center/contain no-repeat;mask:var(--camisola) center/contain no-repeat}
 :root[data-tema=claro] .retrato.sem-foto::before{background:#087f6938}
 :root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.relvado,.ficha-img,.resumo-img) .retrato.sem-foto::before{background:#35c2a86b}
+.li-alerta{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0}.li-alerta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* Menu lateral: abre à mão, à direita */
+#abrirMenu{width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:none;display:grid;place-items:center;color:var(--suave);cursor:pointer}
+#abrirMenu>svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#lateral{position:fixed;inset:0 0 0 auto;width:min(280px,84vw);height:100%;max-height:none;max-width:none;margin:0 0 0 auto;box-sizing:border-box;padding:12px 12px calc(16px + env(safe-area-inset-bottom));border:0;border-left:1px solid var(--linha);border-radius:0;background:#101826;color:var(--texto);overflow-y:auto}
+#lateral:popover-open{display:flex;flex-direction:column;gap:4px}#lateral::backdrop{background:#0008}
+.lateral-topo{display:flex;align-items:center;justify-content:space-between;padding:0 0 8px 14px}
+#fecharMenu{width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--suave);display:grid;place-items:center;cursor:pointer}
+#lateral svg:not(.tema-alt svg){width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lateral>a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;color:var(--suave);text-decoration:none;font-size:14px;font-weight:600}
+#lateral>a:hover{background:#ffffff0d;color:var(--texto)}#lateral>a[aria-current]{background:#35c2a81a;color:var(--teal)}
+.lateral-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:12px 6px 0 14px;border-top:1px solid var(--linha);font-size:14px;font-weight:600;color:var(--suave)}.lateral-linha .tema-alt{zoom:.66;flex:none}
+:root[data-tema=claro] #lateral{background:linear-gradient(180deg,#123f3b,#0d2e2d);border-left:0;color:#fff}
+:root[data-tema=claro] #lateral :is(a,.lateral-linha,#fecharMenu){color:#a9cfc8}
+:root[data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:#35c2a833;color:#fff}
+:root[data-tema=claro] .lateral-linha{border-top-color:#ffffff33}
+@media(prefers-reduced-motion:no-preference){#lateral:popover-open{animation:entra-lateral .2s ease-out}}@keyframes entra-lateral{from{translate:100% 0}}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -675,7 +690,6 @@ nav a:hover{background:#ffffff0d;color:var(--texto)}nav a[aria-current]:hover{ba
 .topo{justify-content:flex-start;min-height:72px;padding:12px 0 0}
 .topo>.marca-app{position:fixed;z-index:6;top:18px;left:16px}
 body>header.topo.topo>.marca-app.marca-app{visibility:visible}
-#pontoDados{left:29px}#pontoDados:not(:empty){left:27px}
 /* O submenu do menu escolhido abre entre ele e o seguinte */
 nav{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8886 transparent}
 nav #submenu[hidden]{display:none}
@@ -703,14 +717,12 @@ nav .sub-aberto{display:block}
 :root[data-tema=claro] .topo>.marca-app,:root[data-tema=claro] .topo>.marca-app *{color:#fff}
 :root[data-tema=claro] .marca-app .simbolo{border-color:#ffffff40}
 @media(prefers-reduced-motion:no-preference){nav #submenu{animation:abre-submenu .2s ease-out}}
-body .topo .busca.busca{position:relative;left:auto;right:auto;top:auto;width:360px}
+body .topo .busca.busca{position:relative;flex:none;left:auto;right:auto;top:auto;width:520px}
 body .topo .busca.busca input{padding:0 36px 0 14px;cursor:text}
 body .topo .busca.busca input::placeholder{color:var(--suave)}
 #achados{position:absolute;top:100%;left:0;right:0;max-width:none}
 body[data-vista=perfil]>.topo{display:flex!important}
-.atalhos{width:auto;gap:20px;justify-content:flex-end}.atalhos::before{content:none}
-.atalhos>#navDados{display:flex;align-items:center;gap:8px;width:auto;margin:0;padding:0 14px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600}
-.atalhos>#navDados::after{content:"Dados"}.atalhos>#navDados:hover{background:#ffffff0d}
+.atalhos{width:auto;margin-right:0;justify-content:flex-end}
 .faixa{width:max-content;max-width:100%;margin-top:4px}
 
 /* Submenus e filtros: botões à medida do texto, em vez de esticados */
@@ -733,7 +745,9 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 #vHoje>:is(.topo-hoje,.fecho-h){grid-column:1/-1}
 #vHoje>section:nth-child(even):last-child{grid-column:1/-1}
 .topo-hoje .numeros-h{gap:10px 48px}
-.feitos .feito{width:158px;height:216px}
+/* os quatro destaques à vista, sem cortar nenhum: lado a lado, ou dois a dois numa coluna estreita */
+.destaques-h{container-type:inline-size}.destaques-h .feitos{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center}.feitos .feito{width:auto;height:216px}
+@container (min-width:500px){.destaques-h .feitos{grid-template-columns:repeat(4,minmax(0,220px))}}
 
 /* Por tratar: os alertas à esquerda e as tarefas ao lado */
 #vAlertas{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(7,auto) 1fr}
@@ -835,7 +849,8 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <div class="meio"><img class="logo" src="icone-192.png" alt=""><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#hoje"><strong>Entrar</strong></a><div id="outras"></div></div>
 <small id="versaoInicio"></small>
 </div>
-<header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="busca" id="busca" hidden><input id="buscaTopo" type="search" placeholder="Jogador" aria-label="Procurar jogador" autocomplete="off" enterkeyhint="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21"/></svg><div id="achados" hidden></div></div><div class="atalhos"><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button><a href="#dados" id="navDados" aria-label="Dados" title="Dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg><b id="pontoDados" hidden></b></a></div></header>
+<header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="busca" id="busca" hidden><input id="buscaTopo" type="search" placeholder="Jogador" aria-label="Procurar jogador" autocomplete="off" enterkeyhint="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21"/></svg><div id="achados" hidden></div></div><div class="atalhos"><button type="button" class="icone" id="abrirMenu" aria-label="Menu" title="Menu" popovertarget="lateral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><b id="pontoDados" hidden></b></button></div></header>
+<aside id="lateral" popover aria-label="Menu"><div class="lateral-topo"><strong>Menu</strong><button type="button" class="icone" id="fecharMenu" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-6 8-6s8 2 8 6"/></svg>Perfil e carreiras</a><a href="#dados" id="navDados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>Dados</a><a href="#copias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Cópias</a><a href="#definicoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Definições</a><div class="lateral-linha"><span>Modo claro</span><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></div></aside>
 <small id="estado">A verificar…</small>
 <div class="faixa" id="versaoNova" role="status" hidden><span>Há uma versão nova da app.</span><button type="button">Atualizar</button></div>
 <div class="faixa" id="lembrete" role="status" hidden><span></span><button type="button">Guardar</button></div>
@@ -954,7 +969,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.193</small>
+<small class="versao">FM HUB, versão 0.194</small>
 </div>
 
 <script>
@@ -4362,6 +4377,7 @@ function editarTactica(t){
 
 /* ---------- Alertas ---------- */
 icones.cruz='M9 4h6v5h5v6h-5v5H9v-5H4V9h5z';
+icones.visto='M5 12.5l4.5 4.5L19 7';
 function mesesContrato(j){
   const fim=valorOrd(expiraDe(j));
   return fim&&ultimaData?(Math.floor(fim/1e4)-+ultimaData.slice(0,4))*12+Math.floor(fim/100)%100-+ultimaData.slice(5,7):null;
@@ -4413,7 +4429,14 @@ function alertas(){
   const ordem=Object.keys(tiposAlerta);
   return l.sort((p,q)=>q.urg-p.urg||ordem.indexOf(p.k)-ordem.indexOf(q.k)||equipas.indexOf(p.g)-equipas.indexOf(q.g)||nomeDe(p.j).localeCompare(nomeDe(q.j),'pt'));
 }
-const adiado=a=>(defs.adiados?.[a.chave]||'')>ultimaData;
+// Um alerta dado como lido não volta a contar enquanto for o mesmo: se ficar mais urgente, ou for outro contrato, promessa ou lesão, volta
+function assinatura(a){
+  const j=a.j,d=prints.get(j.id)?.dados||{},l=a.k==='lesao'&&lesaoDe(j);
+  return[a.urg,a.k==='contrato'?expiraDe(j):a.k==='promessa'?d['Tempo de jogo actual']+'>'+d['Tempo de jogo acordado']:l?l.nome+' '+(l.volta||''):''].join('|');
+}
+const lido=a=>defs.lidos?.[a.chave]===assinatura(a);
+// Lido, ou ainda dentro de um adiamento feito numa versão anterior
+const adiado=a=>lido(a)||(defs.adiados?.[a.chave]||'')>ultimaData;
 // Cada jogador uma vez, com todos os motivos; fica na ordem do motivo mais urgente
 const porJogador=l=>[...l.reduce((m,a)=>m.set(a.j.id,[...m.get(a.j.id)||[],a]),new Map()).values()];
 const soMinutos=as=>as.length===1&&as[0].k==='minutos';
@@ -4433,21 +4456,22 @@ function paginaAlertas(){
   if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));
   const todos_=alertas(),l=todos_.filter(a=>!adiado(a)),fora=todos_.filter(adiado),erro=el('p',{className:'mau',role:'status'});
   const mudar=m=>guardarDefs(m).catch(()=>{erro.textContent='Não consegui guardar.'});
-  const ate=()=>new Date(Date.parse(ultimaData)+30*864e5).toISOString().slice(0,10);
-  const adiar=as=>{const b=el('button',{type:'button',className:'sec',textContent:'Adiar',title:'Esconder durante 30 dias de jogo',ariaLabel:'Adiar os alertas de '+nomeDe(as[0].j)});
-    b.onclick=()=>mudar({adiados:{...defs.adiados,...Object.fromEntries(as.map(a=>[a.chave,ate()]))}});return b};
+  // ao marcar, esquecem-se as marcas de alertas que já não existem
+  const marcar=as=>{const agora=new Set(todos_.map(a=>a.chave));return{...Object.fromEntries(Object.entries(defs.lidos||{}).filter(([k])=>agora.has(k))),...Object.fromEntries(as.map(a=>[a.chave,assinatura(a)]))}};
+  const li=as=>{const b=el('button',{type:'button',className:'sec li-alerta',title:'Marcar como lido: deixa de contar, a não ser que mude',ariaLabel:'Marcar como lidos os alertas de '+nomeDe(as[0].j)},icone('visto'));
+    b.onclick=()=>mudar({lidos:marcar(as)});return b};
   const repor=as=>{const b=el('button',{type:'button',className:'sec',textContent:'Repor',ariaLabel:'Repor os alertas de '+nomeDe(as[0].j)});
-    b.onclick=()=>{const x={...defs.adiados};for(const a of as)delete x[a.chave];mudar({adiados:x})};return b};
+    b.onclick=()=>{const x={...defs.adiados},y={...defs.lidos};for(const a of as){delete x[a.chave];delete y[a.chave]}mudar({adiados:x,lidos:y})};return b};
   const gente=porJogador(l),deFora=porJogador(fora),notas_=Object.keys(tiposAlerta).filter(k=>l.some(a=>a.k===k)&&tiposAlerta[k][3]).map(k=>tiposAlerta[k]);
   const semEst=!plantelAtual().some(j=>j.campos.Jogos!==undefined);
   v.replaceChildren(...[seccaoDecisoes(),erro,
     semEst&&el('section',{},vazio('Faltam estatísticas: os alertas de minutos, salários e notas só aparecem com uma exportação que traga Jogos, Mins e Cl Med.')),
     !l.length&&el('section',{},vazio('Nada a assinalar com os limites atuais.')),
     ...[['Urgente','al-urgente',g=>g.some(a=>a.urg>1),cartaoAlerta],['A acompanhar','al-acompanhar',g=>!g.some(a=>a.urg>1)&&!soMinutos(g),cartaoAlerta],['Só poucos minutos','al-minutos',soMinutos,linhaMinutos]].map(([nome,cor,entra,mostra])=>{
-      const x=gente.filter(entra),linhas=x.map(g=>mostra(g,adiar(g)));
+      const x=gente.filter(entra),linhas=x.map(g=>mostra(g,li(g)));
       return x.length&&el('section',{className:cor},el('h2',{textContent:`${nome} (${x.length})`}),...linhas.slice(0,5),x.length>5&&el('details',{},el('summary',{textContent:`Mais ${x.length-5}`}),...linhas.slice(5)));
     }),
-    deFora.length&&el('section',{},el('details',{},el('summary',{textContent:`Adiados (${deFora.length})`}),...deFora.map(g=>cartaoAlerta(g.map(a=>({...a,texto:`${a.texto} · volta a ${dataPt(defs.adiados[a.chave])}`})),repor(g))))),
+    deFora.length&&el('section',{},el('details',{},el('summary',{textContent:`Lidos (${deFora.length})`}),...deFora.map(g=>cartaoAlerta(g.map(a=>lido(a)?a:{...a,texto:`${a.texto} · volta a ${dataPt(defs.adiados[a.chave])}`}),repor(g))))),
     notas_.length>0&&el('section',{},el('details',{},el('summary',{textContent:'Como ler estes alertas'}),el('ul',{},...notas_.map(([nome,,,nota])=>el('li',{className:'coluna'},el('span',{textContent:nome}),el('small',{textContent:nota})))))),
     el('section',{},el('div',{className:'accoes'},l.some(a=>a.k==='contrato')&&el('a',{className:'botao sec',href:'#contratos',textContent:'Decidir contratos'}),el('a',{className:'botao sec',href:'#definicoes',textContent:'Limites dos alertas'})))].filter(Boolean));
 }
@@ -4984,10 +5008,16 @@ function navegar(){
   if(j)perfil(j);else $('vPerfil').replaceChildren();
   pintores[vista]?.(vista);
   esconderBalao();
+  $('lateral').togglePopover(false);
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
   atual=vista;idPerfil=j?.id;
 }
 addEventListener('hashchange',navegar);
+/* ---------- Menu lateral: perfil, dados, definições e modo claro ---------- */
+const lateral=$('lateral');
+$('abrirMenu').addEventListener('click',()=>{for(const a of lateral.querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')===location.hash)});
+// abre e fecha sozinho (toque fora e Esc); fecha também no botão e ao escolher um destino
+lateral.addEventListener('click',e=>{if(e.target.closest('#fecharMenu,a'))lateral.togglePopover(false)});
 
 /* ---------- Deslizar para o lado: o separador seguinte ou o anterior ---------- */
 const entrar=(e,passo)=>{e.classList.remove('entra-d','entra-e');void e.offsetWidth;e.classList.add(passo>0?'entra-d':'entra-e')};
@@ -5174,9 +5204,9 @@ function mostrarLembrete(haDados){
 }
 // Os avisos vivem em Dados. No símbolo fica um ponto, com "!" quando há uma versão nova da app
 function pintarPonto(){
-  const nova=!$('versaoNova').hidden,copia=!$('lembrete').hidden,ponto=$('pontoDados'),a=$('navDados');
+  const nova=!$('versaoNova').hidden,copia=!$('lembrete').hidden,ponto=$('pontoDados'),a=$('abrirMenu');
   ponto.hidden=!nova&&!copia;ponto.textContent=nova?'!':'';
-  a.title=a.ariaLabel=nova?'Dados: há uma versão nova':copia?'Dados: falta guardar uma cópia':'Dados';
+  a.title=a.ariaLabel=nova?'Menu: há uma versão nova em Dados':copia?'Menu: falta guardar uma cópia':'Menu';
 }
 $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').parentNode,false);$('exportar').click()};
 
@@ -5282,7 +5312,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='transferencia'?dia(x.data)&&['entrada','saida'].includes(x.sentido)&&[x.nome,x.clube,x.valor].every(texto_)&&(x.idJogador==null||texto_(x.idJogador)):
     x.tipo==='financas'?dia(x.data)&&['saldo','lucroMes','lucroEpoca','lucroUltima','receitaMes','despesaMes','orcTransf','orcSalarial','gastoSalarial','orcObs'].every(k=>x[k]==null||Number.isFinite(x[k]))
       &&[x.receitas,x.despesas].every(l=>l==null||Array.isArray(l)&&l.every(i=>Array.isArray(i)&&texto_(i[0])&&Number.isFinite(i[1]))):
-    x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
+    x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.lidos==null||objeto(x.lidos)&&Object.values(x.lidos).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
       &&(x.carreira==null||objeto(x.carreira)&&Array.isArray(x.carreira.ids)&&x.carreira.ids.every(texto_)&&(x.carreira.nome==null||texto_(x.carreira.nome))):
     x.tipo==='antigo'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&(x.nascimento==null||dia(x.nascimento))&&premiosOk(x.premios)&&[x.nac,x.clube].every(v=>v==null||texto_(v))&&Array.isArray(x.oficiais)&&x.oficiais.every(y=>linhaOk(y)&&texto_(y.ano)&&texto_(y.equipa)):
     x.tipo==='observado'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&[x.nascimento,x.expira].every(d=>d==null||dia(d))&&[x.nac,x.clube,x.valor,x.salario].every(v=>v==null||texto_(v))&&(x.atributos==null||objeto(x.atributos)&&Object.values(x.atributos).every(v=>Number.isInteger(v)&&v>0&&v<=20))&&Array.isArray(x.listas)&&x.listas.every(l=>Array.isArray(l)&&texto_(l[0])&&dia(l[1])):

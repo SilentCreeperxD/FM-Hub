@@ -18,6 +18,7 @@ const aba=(p,nome)=>p.getByRole('tab',{name:nome}).click();
 const sub=async(p,nome)=>{const b=p.locator('#submenu').getByRole('button',{name:nome,exact:true});await b.click();await p.locator('#submenu [aria-pressed=true]').filter({hasText:nome}).waitFor()};
 const noTempo=async p=>{await aba(p,'Atributos');await p.getByRole('button',{name:'No tempo'}).click()};
 // o número vermelho só conta quem pede ação
+const abrirDados=async p=>{await p.click('#abrirMenu');await p.click('#navDados')};
 const pedem=p=>p.evaluate(()=>new Set(alertas().filter(a=>a.urg>0&&!adiado(a)).map(a=>a.j.id)).size);
 const atributos=v=>({Pas:v,'Téc':'10',Des:'10',Mar:'10',Vel:'10',Cab:'10'});
 async function importar(p,fs_,datas){
@@ -190,7 +191,7 @@ teste('lembrete de cópia: aparece, só sai depois de confirmar, cópia vai e vo
   await gravar(p,[['1','2035-02-12',atributos('10')]]);
   // o aviso está em Dados; fora de lá fica só o ponto no símbolo
   assert.ok(await p.isHidden('#lembrete'));assert.ok(await p.isVisible('#pontoDados'));assert.equal(await p.textContent('#pontoDados'),'');
-  await p.click('#navDados');await p.waitForSelector('#lembrete');
+  await abrirDados(p);await p.waitForSelector('#lembrete');
   await copia(p);await p.click('.pergunta .sec');assert.ok(await p.isVisible('#pontoDados'));
   const b=await copia(p);await p.click('.pergunta button:not(.sec)');await p.waitForSelector('#pontoDados',{state:'hidden'});
   const q=await novo(),t=await repor(q,b);assert.match(t,/1 jogador \(1 ainda/);assert.ok(await q.isHidden('#lembrete'));
@@ -217,7 +218,7 @@ teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
     'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
   await p.reload();await p.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});
   assert.equal(await p.textContent('#pontoDados'),'!');assert.ok(await p.isHidden('#versaoNova'));
-  await p.click('#navDados');await p.click('#versaoNova button');
+  await abrirDados(p);await p.click('#versaoNova button');
   // antes de atualizar mostra a versão e o que muda; cancelar não faz nada
   await p.waitForSelector('dialog.pergunta');const t=await p.textContent('dialog.pergunta');
   assert.match(t,/versão 99\.0/);assert.match(t,/Adicionado/);assert.match(t,/Alterado/);assert.doesNotMatch(t,/Removido/);
@@ -230,7 +231,7 @@ teste('duas janelas abertas: o botão Actualizar funciona nas duas',async(p,_,ct
   await p.waitForFunction(()=>navigator.serviceWorker.controller);const q=await ctx.newPage();await q.goto(p.url());await q.waitForFunction(()=>navigator.serviceWorker.controller);
   trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'"),'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
   await p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()));
-  for(const x of [p,q]){await x.bringToFront();await x.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});await x.click('#navDados');await x.click('#versaoNova button');await Promise.all([x.waitForEvent('load'),x.getByRole('button',{name:'Atualizar agora'}).click()]);assert.match(await x.textContent('#vDados'),/versão 99.0/);assert.ok(await x.isHidden('#versaoNova'))}
+  for(const x of [p,q]){await x.bringToFront();await x.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});await abrirDados(x);await x.click('#versaoNova button');await Promise.all([x.waitForEvent('load'),x.getByRole('button',{name:'Atualizar agora'}).click()]);assert.match(await x.textContent('#vDados'),/versão 99.0/);assert.ok(await x.isHidden('#versaoNova'))}
 });
 teste('todos os ecrãs abrem sem erros, com e sem dados',async p=>{
   const ver=async()=>{for(const h of ['#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#alertas','#procurar','#dados','#j/1'])await p.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,60))},h)};
@@ -316,14 +317,16 @@ teste('alertas: contratos, minutos, salário, destaque, lesão e promessa',async
   assert.deepEqual(await p.evaluate(()=>alertas().filter(a=>a.k==='contrato').map(a=>a.urg)),[2,1]);
   assert.match(await p.evaluate(()=>alertas().find(a=>a.k==='destaque').texto),/Liga X.*Titular em M \(C\)/);
 });
-teste('alertas: limites mudam a lista, adiar esconde 30 dias e tudo vai na cópia',async(p,novo)=>{
+teste('alertas: limites mudam a lista, o que se marca como lido não volta até mudar e tudo vai na cópia',async(p,novo)=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#definicoes'});
   await p.getByText('Mudar os limites').click();await p.getByLabel(/avisar a/).fill('6');await p.getByRole('button',{name:'Guardar limites'}).click();
   await p.waitForFunction(()=>defs.limites);assert.deepEqual((await dosTipos(p)).contrato,['8']);await p.evaluate(()=>{location.hash='#alertas'});
-  await p.locator('.alerta',{hasText:'Fim Perto'}).getByRole('button',{name:'Adiar'}).click();await p.waitForFunction(()=>defs.adiados);
+  await p.locator('.alerta',{hasText:'Fim Perto'}).getByRole('button',{name:/Marcar como lidos/}).click();await p.waitForFunction(()=>defs.lidos);
   assert.equal((await dosTipos(p)).contrato,undefined);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.equal((await dosTipos(q)).contrato,undefined);
-  await gravar(q,[['8','2035-03-20',{Expira:'30/6/2035'}]]);assert.deepEqual((await dosTipos(q)).contrato,['8']);
+  // o mesmo contrato continua lido mais tarde; com outra data de fim, volta
+  await gravar(q,[['8','2035-03-20',{Expira:'30/6/2035'}]]);assert.equal((await dosTipos(q)).contrato,undefined);
+  await gravar(q,[['8','2035-03-21',{Expira:'31/7/2035'}]]);assert.deepEqual((await dosTipos(q)).contrato,['8']);
 });
 teste('finanças: contratos por ano e gráfico que diz quem é ao tocar',async p=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#contratos'});
@@ -819,15 +822,18 @@ teste('ficha: só mostra o que está ligado e o que existe; sem dados também sa
 });
 
 /* ---------- 0.118: alertas por jogador ---------- */
-teste('alertas: cada jogador aparece uma vez, com todos os motivos; adiar e repor levam todos',async p=>{
+teste('alertas: cada jogador aparece uma vez, com todos os motivos; marcar como lido e repor levam todos',async p=>{
   await gravar(p,gente);await comTactica(p,{6:{titular:'12'}});await p.evaluate(()=>{location.hash='#alertas'});
   const v=p.locator('#vAlertas'),todos=await p.evaluate(()=>alertas().length),n=await p.evaluate(()=>new Set(alertas().map(a=>a.j.id)).size);
   assert.ok(n<todos);assert.equal(await v.locator('.alerta').count(),n);assert.equal(await p.textContent('#navHoje b'),String(await pedem(p)));
   const s=v.locator('.alerta',{hasText:'Pouco Usado'});assert.deepEqual(await s.locator('.motivo strong').allTextContents(),['Salário alto para o que joga','Poucos minutos']);
   const urg=v.locator('section',{has:p.getByRole('heading',{name:/^Urgente \(2\)/})});assert.match(await urg.textContent(),/Fim Perto/);assert.match(await urg.textContent(),/Titular lesionado/);
-  await s.getByRole('button',{name:'Adiar'}).click();await p.waitForFunction(()=>/Adiados \(1\)/.test(document.getElementById('vAlertas').textContent));
-  assert.equal(await p.evaluate(()=>Object.keys(defs.adiados).length),2);assert.equal(await p.textContent('#navHoje b'),String(await pedem(p)));
-  await v.getByText('Adiados (1)').click();await v.getByRole('button',{name:'Repor'}).click();await p.waitForFunction(()=>!Object.keys(defs.adiados).length);assert.equal(await v.locator('.alerta').count(),n);
+  await s.getByRole('button',{name:/Marcar como lidos/}).click();await p.waitForFunction(()=>/Lidos \(1\)/.test(document.getElementById('vAlertas').textContent));
+  assert.equal(await p.evaluate(()=>Object.keys(defs.lidos).length),2);assert.equal(await p.textContent('#navHoje b'),String(await pedem(p)));
+  await v.getByText('Lidos (1)').click();await v.getByRole('button',{name:'Repor'}).click();await p.waitForFunction(()=>!Object.keys(defs.lidos).length);assert.equal(await v.locator('.alerta').count(),n);
+  // lido sai do número vermelho e volta se ficar mais urgente
+  const antes=await pedem(p);await v.locator('.alerta',{hasText:'Fim Perto'}).getByRole('button',{name:/Marcar como lidos/}).click();await p.waitForFunction(()=>Object.keys(defs.lidos).length);assert.equal(await pedem(p),antes-1);
+  await p.evaluate(()=>{for(const k in defs.lidos)defs.lidos[k]=defs.lidos[k].replace(/^\d/,'0')});assert.equal(await pedem(p),antes);
 });
 teste('alertas: quem só tem poucos minutos fica em linhas curtas, cinco à vista',async p=>{
   await gravar(p,[...[1,2,3].map(i=>est('t'+i,{Mins:'3.000'})),...[1,2,3,4,5,6,7].map(i=>est('p'+i,{Mins:'100','Salário':'100 € p/s'}))]);await p.evaluate(()=>{location.hash='#alertas'});
@@ -1616,7 +1622,7 @@ teste('correções visíveis: sem "null épocas", empate no homem do jogo igual,
   const r=await p.innerText('#vLegado');assert.match(r,/Antigo Sem Ano/);assert.doesNotMatch(r,/null|undefined|NaN/);
   await p.evaluate(()=>{location.hash='#estatisticas'});await p.getByRole('button',{name:'Equipa',exact:true}).click();
   assert.match(await p.locator('#vEstatisticas').innerText(),/Abel\s+Vezes homem do jogo/);
-  const b=await p.locator('#navDados').boundingBox();assert.deepEqual([b.width,b.height],[44,44]);
+  const b=await p.locator('#abrirMenu').boundingBox();assert.deepEqual([b.width,b.height],[44,44]);
   await p.evaluate(()=>{pintarTema('claro');location.hash='#lendas'});
   const fundos=await p.evaluate(()=>[...document.querySelectorAll('.relvado .retrato')].map(e=>{const s=getComputedStyle(e);return[s.color,s.backgroundColor+' '+s.backgroundImage.slice(0,60)]}));
   assert.ok(fundos.length);for(const[cor,fundo]of fundos){assert.equal(cor,'rgb(197, 214, 229)');assert.ok(fundo.includes('rgb(53, 69, 95)'),fundo)}

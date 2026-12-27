@@ -1,5 +1,6 @@
 /* ---------- Alertas ---------- */
 icones.cruz='M9 4h6v5h5v6h-5v5H9v-5H4V9h5z';
+icones.visto='M5 12.5l4.5 4.5L19 7';
 function mesesContrato(j){
   const fim=valorOrd(expiraDe(j));
   return fim&&ultimaData?(Math.floor(fim/1e4)-+ultimaData.slice(0,4))*12+Math.floor(fim/100)%100-+ultimaData.slice(5,7):null;
@@ -51,7 +52,14 @@ function alertas(){
   const ordem=Object.keys(tiposAlerta);
   return l.sort((p,q)=>q.urg-p.urg||ordem.indexOf(p.k)-ordem.indexOf(q.k)||equipas.indexOf(p.g)-equipas.indexOf(q.g)||nomeDe(p.j).localeCompare(nomeDe(q.j),'pt'));
 }
-const adiado=a=>(defs.adiados?.[a.chave]||'')>ultimaData;
+// Um alerta dado como lido não volta a contar enquanto for o mesmo: se ficar mais urgente, ou for outro contrato, promessa ou lesão, volta
+function assinatura(a){
+  const j=a.j,d=prints.get(j.id)?.dados||{},l=a.k==='lesao'&&lesaoDe(j);
+  return[a.urg,a.k==='contrato'?expiraDe(j):a.k==='promessa'?d['Tempo de jogo actual']+'>'+d['Tempo de jogo acordado']:l?l.nome+' '+(l.volta||''):''].join('|');
+}
+const lido=a=>defs.lidos?.[a.chave]===assinatura(a);
+// Lido, ou ainda dentro de um adiamento feito numa versão anterior
+const adiado=a=>lido(a)||(defs.adiados?.[a.chave]||'')>ultimaData;
 // Cada jogador uma vez, com todos os motivos; fica na ordem do motivo mais urgente
 const porJogador=l=>[...l.reduce((m,a)=>m.set(a.j.id,[...m.get(a.j.id)||[],a]),new Map()).values()];
 const soMinutos=as=>as.length===1&&as[0].k==='minutos';
@@ -71,21 +79,22 @@ function paginaAlertas(){
   if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));
   const todos_=alertas(),l=todos_.filter(a=>!adiado(a)),fora=todos_.filter(adiado),erro=el('p',{className:'mau',role:'status'});
   const mudar=m=>guardarDefs(m).catch(()=>{erro.textContent='Não consegui guardar.'});
-  const ate=()=>new Date(Date.parse(ultimaData)+30*864e5).toISOString().slice(0,10);
-  const adiar=as=>{const b=el('button',{type:'button',className:'sec',textContent:'Adiar',title:'Esconder durante 30 dias de jogo',ariaLabel:'Adiar os alertas de '+nomeDe(as[0].j)});
-    b.onclick=()=>mudar({adiados:{...defs.adiados,...Object.fromEntries(as.map(a=>[a.chave,ate()]))}});return b};
+  // ao marcar, esquecem-se as marcas de alertas que já não existem
+  const marcar=as=>{const agora=new Set(todos_.map(a=>a.chave));return{...Object.fromEntries(Object.entries(defs.lidos||{}).filter(([k])=>agora.has(k))),...Object.fromEntries(as.map(a=>[a.chave,assinatura(a)]))}};
+  const li=as=>{const b=el('button',{type:'button',className:'sec li-alerta',title:'Marcar como lido: deixa de contar, a não ser que mude',ariaLabel:'Marcar como lidos os alertas de '+nomeDe(as[0].j)},icone('visto'));
+    b.onclick=()=>mudar({lidos:marcar(as)});return b};
   const repor=as=>{const b=el('button',{type:'button',className:'sec',textContent:'Repor',ariaLabel:'Repor os alertas de '+nomeDe(as[0].j)});
-    b.onclick=()=>{const x={...defs.adiados};for(const a of as)delete x[a.chave];mudar({adiados:x})};return b};
+    b.onclick=()=>{const x={...defs.adiados},y={...defs.lidos};for(const a of as){delete x[a.chave];delete y[a.chave]}mudar({adiados:x,lidos:y})};return b};
   const gente=porJogador(l),deFora=porJogador(fora),notas_=Object.keys(tiposAlerta).filter(k=>l.some(a=>a.k===k)&&tiposAlerta[k][3]).map(k=>tiposAlerta[k]);
   const semEst=!plantelAtual().some(j=>j.campos.Jogos!==undefined);
   v.replaceChildren(...[seccaoDecisoes(),erro,
     semEst&&el('section',{},vazio('Faltam estatísticas: os alertas de minutos, salários e notas só aparecem com uma exportação que traga Jogos, Mins e Cl Med.')),
     !l.length&&el('section',{},vazio('Nada a assinalar com os limites atuais.')),
     ...[['Urgente','al-urgente',g=>g.some(a=>a.urg>1),cartaoAlerta],['A acompanhar','al-acompanhar',g=>!g.some(a=>a.urg>1)&&!soMinutos(g),cartaoAlerta],['Só poucos minutos','al-minutos',soMinutos,linhaMinutos]].map(([nome,cor,entra,mostra])=>{
-      const x=gente.filter(entra),linhas=x.map(g=>mostra(g,adiar(g)));
+      const x=gente.filter(entra),linhas=x.map(g=>mostra(g,li(g)));
       return x.length&&el('section',{className:cor},el('h2',{textContent:`${nome} (${x.length})`}),...linhas.slice(0,5),x.length>5&&el('details',{},el('summary',{textContent:`Mais ${x.length-5}`}),...linhas.slice(5)));
     }),
-    deFora.length&&el('section',{},el('details',{},el('summary',{textContent:`Adiados (${deFora.length})`}),...deFora.map(g=>cartaoAlerta(g.map(a=>({...a,texto:`${a.texto} · volta a ${dataPt(defs.adiados[a.chave])}`})),repor(g))))),
+    deFora.length&&el('section',{},el('details',{},el('summary',{textContent:`Lidos (${deFora.length})`}),...deFora.map(g=>cartaoAlerta(g.map(a=>lido(a)?a:{...a,texto:`${a.texto} · volta a ${dataPt(defs.adiados[a.chave])}`}),repor(g))))),
     notas_.length>0&&el('section',{},el('details',{},el('summary',{textContent:'Como ler estes alertas'}),el('ul',{},...notas_.map(([nome,,,nota])=>el('li',{className:'coluna'},el('span',{textContent:nome}),el('small',{textContent:nota})))))),
     el('section',{},el('div',{className:'accoes'},l.some(a=>a.k==='contrato')&&el('a',{className:'botao sec',href:'#contratos',textContent:'Decidir contratos'}),el('a',{className:'botao sec',href:'#definicoes',textContent:'Limites dos alertas'})))].filter(Boolean));
 }

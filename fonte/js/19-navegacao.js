@@ -81,10 +81,16 @@ function navegar(){
   if(j)perfil(j);else $('vPerfil').replaceChildren();
   pintores[vista]?.(vista);
   esconderBalao();
+  $('lateral').togglePopover(false);
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
   atual=vista;idPerfil=j?.id;
 }
 addEventListener('hashchange',navegar);
+/* ---------- Menu lateral: perfil, dados, definições e modo claro ---------- */
+const lateral=$('lateral');
+$('abrirMenu').addEventListener('click',()=>{for(const a of lateral.querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')===location.hash)});
+// abre e fecha sozinho (toque fora e Esc); fecha também no botão e ao escolher um destino
+lateral.addEventListener('click',e=>{if(e.target.closest('#fecharMenu,a'))lateral.togglePopover(false)});
 
 /* ---------- Deslizar para o lado: o separador seguinte ou o anterior ---------- */
 const entrar=(e,passo)=>{e.classList.remove('entra-d','entra-e');void e.offsetWidth;e.classList.add(passo>0?'entra-d':'entra-e')};
