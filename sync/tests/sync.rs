@@ -304,7 +304,10 @@ fn transferencias_do_clube_como_no_jogo() {
     v["historia"] = serde_json::json!([{"id": "x", "tipo": "transferencia", "sentido": "entrada", "data": "2029-07-20", "nome": "Nome antigo", "clube": "Outro Clube", "valor": "10M € (15M €)"}]);
     let c = Copia::ler(&v.to_string()).unwrap();
     let a = para_a_app(&e, Some((&comparar(&e, &c), &c))).unwrap();
-    assert_eq!(a["historia"].as_array().unwrap().len(), 2);
+    assert_eq!(a["historia"].as_array().unwrap().iter().filter(|x| x["tipo"] == "transferencia").count(), 2);
+    // sem as listas do palmarés no save, diz-se que não se leu
+    let palmares = a["historia"].as_array().unwrap().iter().find(|x| x["tipo"] == "palmares").unwrap();
+    assert_eq!((palmares["lido"].as_bool(), palmares["semNome"].as_array().unwrap().len()), (Some(false), 0));
     assert_eq!(para_a_app(&e, None).unwrap()["historia"][1]["idJogador"], p[0].id().as_str());
 }
 

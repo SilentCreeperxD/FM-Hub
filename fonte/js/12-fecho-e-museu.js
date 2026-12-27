@@ -111,6 +111,13 @@ function museu(){
       vazio('Troféus do clube nas épocas em que cada um jogou por ele, mesmo que não tenha entrado nessa prova.')),
     perdidas.length>0&&el('section',{className:'sala'},el('h2',{textContent:'Finais perdidas'}),el('div',{className:'prateleira nomes'},...perdidas.sort(recente).map(x=>peca(x,x.nome))))].filter(Boolean);
 }
+// O que o Sync conseguiu ler do palmarés: não ter lido não é o mesmo que não ter ganho
+function avisoPalmares(){
+  const x=leituraPalmares;if(!x)return'';
+  if(!x.lido)return'O Sync não conseguiu confirmar as classificações e os troféus neste save. Podem faltar aqui.';
+  return[x.semNome.length&&`O Sync ainda não reconhece a liga de ${x.semNome.join(', ')}. Podem faltar troféus e classificações.`,
+    x.tacasPorLer.length&&`Finais por confirmar no save: ${x.tacasPorLer.join(', ')}.`].filter(Boolean).join(' ');
+}
 function clube(){
   const trofeus=new Map(),registar=(texto,tipo)=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>{limparForm();$('hTipo').value=tipo;formTipo();sepsClube.abrir('Registar')}});
   for(const x of historia)if(x.tipo==='trofeu'){
@@ -124,9 +131,10 @@ function clube(){
   const cab=el('section',{className:'cabeca'+(nivel?' moldura-cartao '+nivel[0]:'')},el('div',{className:'identidade'},troca,el('div',{},el('h2',{textContent:clubeBase||'O teu clube'}),
     el('small',{className:'origem',textContent:[div,ultimaData&&'Época '+epocaDe(ultimaData)].filter(Boolean).join(' · ')}),np>0&&el('small',{className:'origem',textContent:`${np===1?'1 jogador':np+' jogadores'} no plantel`}),erro)),kpis.length&&el('div',{className:'kpis'},...kpis));
 
+  const aviso=avisoPalmares(),lidoSemFalhas=leituraPalmares?.lido&&!aviso;
   const vitrina=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Troféus'}),nt>0&&registar('Registar','trofeu')),lt.length?el('ul',{className:'vitrina'},...lt.map(t=>
     el('li',{},el('span',{className:'taca'},icone('trofeu')),el('strong',{textContent:t.nome}),t.epocas.length>1&&el('b',{textContent:'×'+t.epocas.length}),el('small',{textContent:t.epocas.sort().reverse().join(', ')}))))
-    :el('div',{className:'sem-nada'},vazio('Ainda não há troféus registados.'),registar('Registar troféu','trofeu')));
+    :el('div',{className:'sem-nada'},vazio(lidoSemFalhas?'Sem troféus nas competições que o Sync reconhece no save.':'Ainda não há troféus registados.'),registar('Registar troféu','trofeu')),aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
   const lugares=historia.filter(x=>x.tipo==='epoca').sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt')),melhor=new Map();
   for(const x of lugares)if(x.lugar){const k=simples(x.nome),m=melhor.get(k);if(!m||x.lugar<m.lugar||x.lugar===m.lugar&&(x.tabela?.pontos||0)>=(m.tabela?.pontos||0))melhor.set(k,x)}
   const percurso=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Classificações'}),lugares.length>0&&registar('Registar','epoca')),lugares.length?el('ul',{className:'mov'},...lugares.map(x=>

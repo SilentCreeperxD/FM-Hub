@@ -1,5 +1,12 @@
 /* ---------- Versão 8: equipas, ícones, explicações, ordenar ---------- */
-const equipas=['Equipa A','U-23','U-19','VIZ (B)','Loans'];
+const equipas=['Equipa A','U-23','U-21','U-19','U-18','VIZ (B)','Loans'];
+// Os escalões jovens por que se estima quem não vem identificado: os que o save diz que o clube tem ou, sem isso, os portugueses
+let escaloes=[['U-19',19],['U-23',23]];
+function lerEscaloes(){
+  const l=[...jogadores.values()].filter(j=>j.ultima===ultimaData).map(j=>j.campos['Equipa do Clube']);
+  const ha=['U-18','U-19','U-21','U-23'].filter(g=>l.includes(g));
+  escaloes=ha.some(g=>g==='U-18'||g==='U-21')?[...new Set([...ha,'U-21'])].sort().map(g=>[g,+g.slice(2)]):[['U-19',19],['U-23',23]];
+}
 let clubeBase='';
 // Equipa escolhida à mão, com a data de jogo a partir da qual vale ('' = desde sempre)
 const gruposDe=n=>n?.grupos||(n?.grupo?[{de:'',em:'',g:n.grupo}]:[]);
@@ -19,11 +26,11 @@ function equipaDe(j){
   if(equipas.includes(manual))return{g:manual,manual:true};
   if(equipas.includes(c['Equipa do Clube']))return{g:c['Equipa do Clube'],save:true};
   if(/sub[- ]?\d+$|-\d+$/i.test(n))return{g:'Equipa A'};
-  if(/u-?19$/i.test(n))return{g:'U-19'};
+  {const m=/u-?(18|19|21)$/i.exec(n);if(m)return{g:'U-'+m[1]}}
   if(/\s23$/.test(n))return{g:'U-23'};
   if(!c.Clube&&/loan/i.test(n))return{g:'Loans'};
   const i=Number(c.Idade);
-  return{g:!i||i>23?'Equipa A':i>19?'U-23':'U-19',duvida:true};
+  return{g:i&&escaloes.find(e=>i<=e[1])?.[0]||'Equipa A',duvida:true};
 }
 const ordemEquipa=j=>equipas.indexOf(equipaDe(j).g);
 
