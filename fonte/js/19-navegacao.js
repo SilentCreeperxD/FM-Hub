@@ -18,6 +18,13 @@ const caixaDe=v=>['financas','legado','dados'].includes(menuDe(v)?.[0])?maiuscul
 const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,plano:paginaPlano,contratos:paginaContratos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirLimites();definirAtributos()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
+// no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
+const deLado=matchMedia('(min-width:1000px)');
+function arrumarSubmenu(){
+  const s=$('submenu'),barra=document.querySelector('nav'),a=barra.querySelector('a[aria-current]');
+  if(deLado.matches&&a){if(s.previousElementSibling!==a)a.after(s)}else if(s.parentElement===barra)barra.after(s);
+}
+deLado.addEventListener('change',arrumarSubmenu);
 function pintarMenus(vista){
   const menu=vista==='perfil'?menus[1]:menuDe(vista),aberto=filhos[vista]?.[0]||vista;
   if(menu)document.body.dataset.menu=menu[0];else delete document.body.dataset.menu;
@@ -28,6 +35,7 @@ function pintarMenus(vista){
   }
   $('submenu').hidden=!menu||vista==='perfil';
   if(menu)$('submenu').replaceChildren(Object.assign(botoes(menu[2],aberto,x=>{location.hash='#'+x},'Submenu de '+menu[1]),{className:'filtros camadas vistas-p'}));
+  arrumarSubmenu();
 }
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());

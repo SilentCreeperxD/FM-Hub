@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kDSbbgIe1kgMXHCAvbxHKxpScNKQpVXM1anFys1/mM0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hwsB97lF8SK9+UicMBaweBa2kB2Dc96RPLvYwFmUJIg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -607,6 +607,7 @@ nav a{position:relative}nav b{position:absolute;top:3px;left:calc(50% + 6px);min
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
+@keyframes abre-submenu{from{max-height:0;opacity:0}to{max-height:220px;opacity:1}}
 @media screen and (min-width:1000px){
 body{--lado:208px;--pagina:1460px;max-width:var(--pagina);padding:0 32px 48px calc(var(--lado) + 32px)}
 body.inicio{max-width:720px;padding:0 12px}
@@ -622,6 +623,15 @@ nav a:hover{background:#ffffff0d;color:var(--texto)}nav a[aria-current]:hover{ba
 .topo{justify-content:flex-start;min-height:72px;padding:12px 0 0}
 .topo>.marca-app{position:fixed;z-index:6;top:18px;left:calc(max(0px,50% - var(--pagina)/2) + 16px)}
 body>header.topo.topo>.marca-app.marca-app{visibility:visible}
+/* O submenu do menu escolhido abre entre ele e o seguinte */
+nav{overflow-y:auto}
+nav #submenu{flex:none;margin:0 0 4px 24px;padding-left:10px;border-left:1px solid var(--linha);overflow:hidden}
+nav #submenu .vistas-p.vistas-p{flex-direction:column;gap:2px;margin:0}
+nav #submenu .vistas-p.vistas-p button{flex:none;width:100%;min-width:0;min-height:36px;padding:0 12px;text-align:left;font-size:13.5px;font-weight:550;border:0;border-radius:10px;background:none;color:var(--suave)}
+nav #submenu .vistas-p.vistas-p button:hover{background:#ffffff0d;color:var(--texto)}
+nav #submenu .vistas-p.vistas-p button[aria-pressed=true]{background:var(--claro);color:var(--texto)}
+:root[data-tema=claro] nav #submenu button:hover{background:#0000000a}
+@media(prefers-reduced-motion:no-preference){nav #submenu{animation:abre-submenu .2s ease-out}}
 body .topo .busca.busca{position:relative;left:auto;right:auto;top:auto;width:360px}
 body .topo .busca.busca input{padding:0 36px 0 14px;cursor:text}
 body .topo .busca.busca input::placeholder{color:var(--suave)}
@@ -4774,6 +4784,13 @@ const caixaDe=v=>['financas','legado','dados'].includes(menuDe(v)?.[0])?maiuscul
 const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,plano:paginaPlano,contratos:paginaContratos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirLimites();definirAtributos()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
+// no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
+const deLado=matchMedia('(min-width:1000px)');
+function arrumarSubmenu(){
+  const s=$('submenu'),barra=document.querySelector('nav'),a=barra.querySelector('a[aria-current]');
+  if(deLado.matches&&a){if(s.previousElementSibling!==a)a.after(s)}else if(s.parentElement===barra)barra.after(s);
+}
+deLado.addEventListener('change',arrumarSubmenu);
 function pintarMenus(vista){
   const menu=vista==='perfil'?menus[1]:menuDe(vista),aberto=filhos[vista]?.[0]||vista;
   if(menu)document.body.dataset.menu=menu[0];else delete document.body.dataset.menu;
@@ -4784,6 +4801,7 @@ function pintarMenus(vista){
   }
   $('submenu').hidden=!menu||vista==='perfil';
   if(menu)$('submenu').replaceChildren(Object.assign(botoes(menu[2],aberto,x=>{location.hash='#'+x},'Submenu de '+menu[1]),{className:'filtros camadas vistas-p'}));
+  arrumarSubmenu();
 }
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
