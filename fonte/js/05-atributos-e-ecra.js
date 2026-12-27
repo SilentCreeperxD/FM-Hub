@@ -105,7 +105,7 @@ async function mostrar(){
   const caixa=(t,v)=>el('div',{className:'kpi'},el('small',{textContent:t}),el('b',{textContent:v}));
   $('estadoDados').replaceChildren(el('h2',{textContent:'Guardado neste aparelho'}),datas.length||prints.size||ht.length?el('div',{className:'kpis'},
     caixa('Jogadores',milhar(jogadores.size)),caixa('Última importação',datas.length?diaCurto(datas[0]):'—'),caixa('Fotografias',milhar([...fotos.keys()].filter(k=>k!==idEmblema).length)),caixa('Com dados do perfil',milhar(prints.size)))
-    :vazio('Ainda não há dados. Importa uma exportação do FM ou repõe uma cópia de segurança.'));
+    :vazio('Ainda não há dados. Recebe-os do PC, importa uma exportação do FM ou repõe uma cópia de segurança.'));
   // de quando é cada tipo de dados, em todo o plantel
   const ultimaCom=t=>{const d=registos.filter(t).map(r=>r.data).sort().at(-1);return d&&[diaCurto(d),registos.filter(r=>r.data===d&&t(r)).length]};
   const tipos=[['Valores e contratos',ultimaCom(r=>r.campos['Valor Estimado']||r.campos.Expira)],['Atributos',ultimaCom(temAtrib)],['Estatísticas',ultimaCom(r=>r.campos.Jogos!==undefined)],

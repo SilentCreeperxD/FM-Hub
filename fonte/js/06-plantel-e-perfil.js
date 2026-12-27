@@ -115,7 +115,7 @@ function plantel(){
     ||(comEstrelas(bloco(a))?cmp(prints.get(a.id).capAtual,prints.get(b.id).capAtual,desce):0)||cmp(valor(a),valor(b),desce)
     :cmp(chave(a),chave(b),desce))||nomeDe(a).localeCompare(nomeDe(b),'pt'));
   $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
-  const ajuda=[lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Informação.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
+  const ajuda=[lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Ficha.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
   $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
   $('cartoes').classList.toggle('lista',emLista);
   let antes;
@@ -234,15 +234,14 @@ function cabecalho(j,pr,foto,eq,msg){
     linhaDatas(j),msg);
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
-const nomesVista={hoje:'Hoje',plantel:'Plantel',onze:'Onze',plano:'Plano',alertas:'Alertas',procurar:'Alvos',comparar:'Comparar',clube:'Clube',financas:'Finanças',est:'Estatísticas',dados:'Dados'};
 function barraPerfil(j,foto,escolher,remover,comparar){
-  const de=history.state?.de||{vista:'plantel',passos:0},voltar=el('a',{className:'voltar',href:'#plantel',textContent:nomesVista[de.vista]||'Plantel'});
+  const de=history.state?.de||{vista:'plantel',passos:0},voltar=el('a',{className:'voltar',href:'#plantel',textContent:nomeVista(de.vista)});
   voltar.ariaLabel='Voltar: '+voltar.textContent;
   if(de.passos)voltar.onclick=e=>{e.preventDefault();history.go(-de.passos)};
   const mais=el('button',{type:'button',className:'icone',title:'Mais opções',ariaLabel:'Mais opções'},icone('mais'));
   mais.setAttribute('aria-expanded','false');
   const item=(t,ic,f)=>{const b=el('button',{type:'button'},icone(ic),t);b.onclick=()=>{fechar();f()};return b};
-  const menu=el('div',{className:'menu',hidden:true},item('Partilhar ficha','partilhar',()=>abrirFicha(j.id)),item('Nova decisão','epoca',()=>novaDecisao(j.id)),item(foto?'Mudar fotografia':'Escolher fotografia','foto',()=>escolher.click()),foto&&Object.assign(item('Remover fotografia','lixo',remover),{className:'mau'}));
+  const menu=el('div',{className:'menu',hidden:true},item('Partilhar ficha','partilhar',()=>abrirFicha(j.id)),item('Nova tarefa','epoca',()=>novaDecisao(j.id)),item(foto?'Mudar fotografia':'Escolher fotografia','foto',()=>escolher.click()),foto&&Object.assign(item('Remover fotografia','lixo',remover),{className:'mau'}));
   const fechar=()=>{menu.hidden=true;mais.setAttribute('aria-expanded','false')};
   mais.onclick=()=>{menu.hidden=!menu.hidden;mais.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)menu.firstChild.focus()};
   const caixa=el('div',{className:'com-menu'},mais,menu,escolher);
@@ -256,7 +255,8 @@ function barraPerfil(j,foto,escolher,remover,comparar){
   return el('div',{className:'barra-perfil'},voltar,el('strong',{textContent:curtoNome(j),ariaHidden:'true'}),estrela,juntar,caixa);
 }
 // Separadores do perfil. Fica aberto o mesmo enquanto se está no mesmo jogador.
-const abaPerfil={id:'',nome:''},abaFin={id:'',nome:''},abaClube={id:'',nome:''},abaEst={id:'',nome:''};let vigiaNome;
+let atributosNoTempo=false;
+const abaPerfil={id:'',nome:''};let vigiaNome;
 function separadores(id,abas,aberta=abaPerfil,rotulo='Secções do perfil',pre='',aoAbrir){
   if(aberta.id!==id)Object.assign(aberta,{id,nome:abas[0][0]});
   const paineis=abas.map(([,...l],i)=>{const p=el('div',{className:'aba',role:'tabpanel',id:pre+'aba'+i},...l);p.setAttribute('aria-labelledby',pre+'sep'+i);return p});
@@ -269,6 +269,7 @@ function separadores(id,abas,aberta=abaPerfil,rotulo='Secções do perfil',pre='
     abas.forEach(([n],i)=>{paineis[i].hidden=n!==nome;bots[i].ariaSelected=String(n===nome);bots[i].tabIndex=n===nome?0:-1});
     aoAbrir?.(nome,paineis);
     if(!mexe)return;
+    history.replaceState(history.state,'','#j/'+encodeURIComponent(id)+'/'+simples(nome)); // recarregar volta ao mesmo separador; o "voltar" sai do jogador
     centrar(nome);
     // com o separador preso ao topo, o conteúdo novo começa do princípio
     const topo=paineis[0].parentNode.getBoundingClientRect().top+scrollY-barra.offsetHeight-alturaBarra();
@@ -357,7 +358,7 @@ function perfil(j){
       minhas.length&&el('div',{className:'importancia'},el('span',{textContent:'Essencial'}),el('span',{className:'desejavel',textContent:'Desejável'})),
       el('div',{className:'grupos'},...blocos),
       temLugares&&el('small',{className:'pe-grupo nota-lugares',textContent:`1.º, 2.º e 3.º: lugar dentro de ${eq.g}.`}),
-      temSetas&&el('small',{className:'pe-grupo nota-setas',textContent:'Setas: mudança entre as datas escolhidas em Evolução; a direito para cima ou para baixo são 3 pontos ou mais.'}),
+      temSetas&&el('small',{className:'pe-grupo nota-setas',textContent:'Setas: mudança entre as datas escolhidas em «No tempo»; a direito para cima ou para baixo são 3 pontos ou mais.'}),
       escala()));
   };
 
@@ -404,14 +405,15 @@ function perfil(j){
     catch{msg.textContent='Não consegui guardar a equipa.'}
   };
   const semNada=(titulo,texto)=>el('section',{className:'sem-dados'},el('h2',{textContent:titulo}),vazio(texto));
+  // os atributos de agora e a mudança entre datas são duas vistas do mesmo separador
+  const agora=el('div',{},atributos),noTempo=el('div',{},...[evo,mapa].filter(Boolean)),modoAtr=el('div'),verAtr=()=>{agora.hidden=atributosNoTempo;noTempo.hidden=!atributosNoTempo;modoAtr.replaceChildren(botoes([[false,'Agora'],[true,'No tempo']],atributosNoTempo,x=>{atributosNoTempo=x;verAtr();const c=noTempo.querySelector('.calor');if(x&&c)c.scrollLeft=c.scrollWidth},'Que atributos mostrar'))};verAtr();
   const seps=separadores(id,[
-    ['Visão geral',...[atalhoCartao(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),planeamento(j),resumoPessoal(j,pr),
+    ['Geral',...[atalhoCartao(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),planeamento(j),resumoPessoal(j,pr),
       el('section',{},el('h2',{},el('label',{htmlFor:'nota',textContent:'Notas'})),nota,estadoNota)].filter(Boolean)],
-    ['Atributos',atributos],
+    ['Atributos',modoAtr,agora,noTempo],
     ['Desempenho',...(l=>l.length?l:[semNada('Desempenho','Sem estatísticas nesta época. Vêm na exportação do FM com as colunas de jogos e minutos, ou num print do perfil.')])([estatisticasPerfil(j),estatisticas(pr),seccaoIndice(j)].filter(Boolean))],
-    ['Evolução',...[evo,mapa].filter(Boolean)],
     ['Carreira',...[passaporte(j),premios(j),carreira(j,pr)].filter(Boolean)],
-    ['Informação',...fichaJogador(j,pr,eq,escolhaEq)]
+    ['Ficha',...fichaJogador(j,pr,eq,escolhaEq)]
   ]);
   const barra=barraPerfil(j,foto,escolher,remover,comparar),cabeca=cabecalho(j,pr,foto,eq,msg);
   $('vPerfil').replaceChildren(barra,cabeca,el('div',{className:'conteudo'},seps.barra,seps.corpo));

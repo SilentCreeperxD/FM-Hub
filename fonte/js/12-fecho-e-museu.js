@@ -111,28 +111,17 @@ function museu(){
       vazio('Troféus do clube nas épocas em que cada um jogou por ele, mesmo que não tenha entrado nessa prova.')),
     perdidas.length>0&&el('section',{className:'sala'},el('h2',{textContent:'Finais perdidas'}),el('div',{className:'prateleira nomes'},...perdidas.sort(recente).map(x=>peca(x,x.nome))))].filter(Boolean);
 }
-function clube(){
-  const trofeus=new Map(),registar=(texto,tipo)=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>{limparForm();$('hTipo').value=tipo;formTipo();sepsClube.abrir('Registar')}});
-  for(const x of historia)if(x.tipo==='trofeu'){
-    const k=simples(x.nome),t=trofeus.get(k)||trofeus.set(k,{nome:x.nome,epocas:[]}).get(k);
-    t.epocas.push(x.epoca);
-  }
-  const lt=[...trofeus.values()].sort((a,b)=>b.epocas.length-a.epocas.length||a.nome.localeCompare(b.nome,'pt')),nt=lt.reduce((a,t)=>a+t.epocas.length,0);
+const registar=(texto,tipo)=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>{limparForm();$('hTipo').value=tipo;formTipo();abrirRegisto()}});
+function legado(vista){
+  const nt=historia.filter(x=>x.tipo==='trofeu').length;
   const div=divisaoActual(),pos=ultimaClassificacao(div),[troca,erro]=trocaEmblema(),np=plantelAtual().length;
   const nivel=moldurasClube.find(x=>nt>=x[1]);
   const kpis=[nt&&Object.assign(kpi(nt===1?'Troféu':'Troféus',String(nt)),{id:'kpiTrofeus'}),pos&&kpi(`${liga(pos.nome)} ${pos.epoca}`,pos.lugar+'.º lugar')].filter(Boolean);
   const cab=el('section',{className:'cabeca'+(nivel?' moldura-cartao '+nivel[0]:'')},el('div',{className:'identidade'},troca,el('div',{},el('h2',{textContent:clubeBase||'O teu clube'}),
     el('small',{className:'origem',textContent:[div,ultimaData&&'Época '+epocaDe(ultimaData)].filter(Boolean).join(' · ')}),np>0&&el('small',{className:'origem',textContent:`${np===1?'1 jogador':np+' jogadores'} no plantel`}),erro)),kpis.length&&el('div',{className:'kpis'},...kpis));
 
-  const vitrina=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Troféus'}),nt>0&&registar('Registar','trofeu')),lt.length?el('ul',{className:'vitrina'},...lt.map(t=>
-    el('li',{},el('span',{className:'taca'},icone('trofeu')),el('strong',{textContent:t.nome}),t.epocas.length>1&&el('b',{textContent:'×'+t.epocas.length}),el('small',{textContent:t.epocas.sort().reverse().join(', ')}))))
-    :el('div',{className:'sem-nada'},vazio('Ainda não há troféus registados.'),registar('Registar troféu','trofeu')));
   const lugares=historia.filter(x=>x.tipo==='epoca').sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt')),melhor=new Map();
   for(const x of lugares)if(x.lugar){const k=simples(x.nome),m=melhor.get(k);if(!m||x.lugar<m.lugar||x.lugar===m.lugar&&(x.tabela?.pontos||0)>=(m.tabela?.pontos||0))melhor.set(k,x)}
-  const percurso=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Classificações'}),lugares.length>0&&registar('Registar','epoca')),lugares.length?el('ul',{className:'mov'},...lugares.map(x=>
-    el('li',{className:'registo'},insignia(x),el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:x.epoca}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)})),melhor.get(simples(x.nome))===x&&lugares.filter(y=>y.lugar&&simples(y.nome)===simples(x.nome)).length>1&&el('small',{className:'melhor-marca',textContent:'Melhor registo'}))))
-    :el('div',{className:'sem-nada'},vazio('Ainda não há classificações registadas.'),registar('Registar época','epoca')));
-
   const re=recordesEpoca(),ro=recordes();
   const abaRecordes=[seccaoSempre(),el('section',{},el('h2',{textContent:'Recordes de uma época'}),re.length?el('ul',{className:'mov'},...re):vazio('Precisa de uma exportação com estatísticas.'),re.length>0&&vazio(`Equipa A, nas épocas importadas. Nota média a partir de ${minimoMin} minutos.`)),
     el('section',{},el('h2',{textContent:'Outros recordes'}),ro.length?el('ul',{className:'mov'},...ro):vazio('Ainda não há dados.'),ro.length>0&&vazio('Calculados só com as importações guardadas aqui.'))];
@@ -140,21 +129,27 @@ function clube(){
   // cronologia: do mais recente para o mais antigo
   const epocas=new Map();
   for(const x of historia)(epocas.get(x.epoca)||epocas.set(x.epoca,[]).get(x.epoca)).push(x);
-  const blocos=[
-    ...[...epocas].map(([epoca,itens])=>({quando:fimEpoca(epoca),no:el('li',{className:'marco epoca'},el('h3',{textContent:'Época '+epoca}),
-      el('ul',{className:'mov'},...itens.sort((a,b)=>b.tipo.localeCompare(a.tipo)||a.nome.localeCompare(b.nome,'pt')).map(itemRegisto)))})),
-    ...movimentos().map(m=>({quando:m.data,no:el('li',{className:'marco'},el('h3',{textContent:diaCurto(m.data)}),
+  const eMelhor=x=>melhor.get(simples(x.nome))===x&&lugares.filter(y=>y.lugar&&simples(y.nome)===simples(x.nome)).length>1;
+  const blocos=[...epocas].map(([epoca,itens])=>({quando:fimEpoca(epoca),no:el('li',{className:'marco epoca'},el('h3',{textContent:'Época '+epoca}),
+      el('ul',{className:'mov'},...itens.sort((a,b)=>b.tipo.localeCompare(a.tipo)||a.nome.localeCompare(b.nome,'pt')).map(x=>itemRegisto(x,...eMelhor(x)?[el('small',{className:'melhor-marca',textContent:'Melhor registo'})]:[]))))}))
+    .sort((a,b)=>b.quando.localeCompare(a.quando));
+  const registos=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Classificações e troféus'}),registar('Registar','epoca')),blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio('Ainda não há épocas nem troféus registados.'));
+  const vistas={epocas:()=>[cab,registos,arquivoEpocas()],lendas:()=>{const cartas=el('div',{id:'colecao'});coleccao(cartas);return[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos(),cartas]},museu:()=>[...museu(),el('section',{},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
+  $('vLegado').replaceChildren(...vistas[vista]().filter(Boolean));
+}
+// Quem entrou, saiu ou voltou em cada importação
+function historicoImportacoes(){
+  const l=movimentos().reverse();
+  return l.length>0&&el('section',{},el('details',{className:'mais-h'},el('summary',{textContent:`Entradas e saídas por importação (${l.length})`}),el('ol',{className:'cronologia'},...l.map(m=>el('li',{className:'marco'},el('h3',{textContent:diaCurto(m.data)}),
       vazio(m.primeira?`Primeira importação: ${m.total} jogadores.`:`Importação com ${m.total} jogadores.`+(m.grupos.length?'':' Sem entradas nem saídas.')),
       ...m.grupos.map(([titulo,ids])=>el('details',{},el('summary',{textContent:`${titulo}: ${ids.length}`}),
-        el('ul',{className:'mov'},...ids.map(id=>{const j=jogadores.get(id);return el('li',{},retrato(j,fotos.get(id)),el('span',{className:'quem'},ligacao(j)))})))))}))
-  ].sort((a,b)=>b.quando.localeCompare(a.quando));
-  const fora=[...jogadores.values()].filter(j=>j.ultima!==ultimaData).sort((a,b)=>b.ultima.localeCompare(a.ultima));
-  const cronologia=[el('section',{},el('h2',{textContent:'Cronologia'}),blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio('Ainda não há nada para mostrar.')),
-    fora.length>0&&el('section',{},el('h2',{textContent:'Fora da última importação'}),el('ul',{className:'mov'},...fora.map(j=>
-      el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:'Visto em '+diaCurto(j.ultima)}))))))].filter(Boolean);
-
-  sepsClube=separadores('clube',[['Visão geral',...[nt>0&&vitrina,hallOfFame(),seccaoOnzeHistorico(),arquivoEpocas(),arquivoAntigos(),!nt&&vitrina,percurso].filter(Boolean)],['Museu',...museu()],['Recordes',...abaRecordes],['Cartas'],['Cronologia',...cronologia],['Registar',formRegisto]],abaClube,'Secções do clube','clube-',(nome,paineis)=>{if(nome==='Cartas'&&!paineis[3].firstChild)coleccao(paineis[3])}); // os cartões só se desenham ao abrir
-  $('corpoClube').replaceChildren(cab,sepsClube.barra,sepsClube.corpo);
+        el('ul',{className:'mov'},...ids.map(id=>{const j=jogadores.get(id);return el('li',{},retrato(j,fotos.get(id)),el('span',{className:'quem'},ligacao(j)))})))))))));
+}
+// Quem não veio na importação mais recente
+function foraDaUltima(){
+  const s=$('foraUltima'),fora=[...jogadores.values()].filter(j=>j.ultima!==ultimaData).sort((a,b)=>b.ultima.localeCompare(a.ultima));
+  s.classList.toggle('vazio',!fora.length);
+  s.replaceChildren(...fora.length?[el('h2',{textContent:`Fora da última importação (${fora.length})`}),el('ul',{className:'mov'},...fora.map(j=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:'Visto em '+diaCurto(j.ultima)})))))]:[]);
 }
 
 // Sem argumento, limpa o formulário
@@ -171,12 +166,18 @@ function editarHistoria(x){
   if(x){$('hTipo').value=x.tipo;$('hEpoca').value=x.epoca;$('hNome').value=x.nome;$('hLugar').value=x.lugar||'';$('hNotas').value=x.notas||''}
   formTipo();
   $('tituloForm').textContent=x?'Editar registo':'Registar época ou troféu';
-  $('hCancelar').hidden=!x;
   $('msgHistoria').textContent='';
-  if(x)sepsClube.abrir('Registar');
+  if(x)abrirRegisto();
 }
 $('hTipo').onchange=formTipo;
-$('hCancelar').onclick=()=>{limparForm();sepsClube.abrir('Cronologia')};
+// O formulário abre por cima do ecrã e volta ao seu sítio quando se fecha
+const abrirRegisto=()=>{
+  const caixa=$('registo');if(caixa.closest('dialog'))return;
+  const casa=caixa.parentNode,seguinte=caixa.nextSibling,d=el('dialog',{className:'pergunta mostra registo-d',ariaLabel:$('tituloForm').textContent},caixa);
+  caixa.hidden=false;d.onclose=()=>{caixa.hidden=true;casa.insertBefore(caixa,seguinte);d.remove();limparForm()};d.onclick=e=>{if(e.target===d)d.close()};
+  document.body.append(d);d.showModal();
+};
+$('hCancelar').onclick=()=>$('registo').closest('dialog')?.close();
 $('formHistoria').onsubmit=async ev=>{
   ev.preventDefault();
   const msg=$('msgHistoria'),tipo=$('hTipo').value,nome=$('hNome').value.trim();

@@ -62,13 +62,13 @@ function cartaoAlerta(as,botao){
 // Quem só tem poucos minutos: uma linha, sem repetir o motivo
 const linhaMinutos=(as,botao)=>el('div',{className:'alerta curta'},el('div',{},ligacao(as[0].j),el('small',{textContent:as[0].g+' · '+as[0].texto.replace(/, (\d+%) do mais utilizado$/,' ($1)')})),botao);
 function contarAlertas(){
-  const a=$('navAlertas'),n=jogadores.size?porJogador(alertas().filter(x=>!adiado(x))).length:0,b=a.lastChild;
-  a.hidden=!jogadores.size;b.hidden=!n;b.textContent=n>99?'99+':n;
-  a.title=n?`${n} ${n===1?'jogador':'jogadores'} com alertas`:'Sem alertas';a.setAttribute('aria-label',a.title);
+  const a=$('navHoje'),n=jogadores.size?porJogador(alertas().filter(x=>!adiado(x))).length:0,b=a.lastChild;
+  b.hidden=!n;b.textContent=n>99?'99+':n;
+  a.title=n?`Hoje: ${n} ${n===1?'jogador':'jogadores'} com alertas`:'Hoje';a.setAttribute('aria-label',a.title);
 }
 function paginaAlertas(){
   const v=$('vAlertas');
-  if(!jogadores.size)return v.replaceChildren(ecraPlantel('alertas'),el('section',{},vazio('Importa primeiro uma exportação do FM, em Dados.')));
+  if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));
   const todos_=alertas(),l=todos_.filter(a=>!adiado(a)),fora=todos_.filter(adiado),erro=el('p',{className:'mau',role:'status'});
   const mudar=m=>guardarDefs(m).catch(()=>{erro.textContent='Não consegui guardar.'});
   const ate=()=>new Date(Date.parse(ultimaData)+30*864e5).toISOString().slice(0,10);
@@ -78,10 +78,7 @@ function paginaAlertas(){
     b.onclick=()=>{const x={...defs.adiados};for(const a of as)delete x[a.chave];mudar({adiados:x})};return b};
   const gente=porJogador(l),deFora=porJogador(fora),notas_=Object.keys(tiposAlerta).filter(k=>l.some(a=>a.k===k)&&tiposAlerta[k][3]).map(k=>tiposAlerta[k]);
   const semEst=!plantelAtual().some(j=>j.campos.Jogos!==undefined);
-  const campos=limitesDe.map(([k,nome,,uni])=>[k,el('input',{type:'number',min:0,step:'any',inputMode:'decimal',value:limite(k),required:true}),nome,uni]);
-  const f=el('form',{},...campos.map(([,i,nome,uni])=>el('label',{},`${nome} (${uni||'nota'})`,i)),el('button',{textContent:'Guardar limites'}));
-  f.onsubmit=e=>{e.preventDefault();mudar({limites:Object.fromEntries(campos.map(([k,i])=>[k,Number(i.value)]))})};
-  v.replaceChildren(...[ecraPlantel('alertas'),erro,
+  v.replaceChildren(...[seccaoDecisoes(),erro,
     semEst&&el('section',{},vazio('Faltam estatísticas: os alertas de minutos, salários e notas só aparecem com uma exportação que traga Jogos, Mins e Cl Med.')),
     !l.length&&el('section',{},vazio('Nada a assinalar com os limites atuais.')),
     ...[['Urgente','al-urgente',g=>g.some(a=>a.urg>1),cartaoAlerta],['A acompanhar','al-acompanhar',g=>!g.some(a=>a.urg>1)&&!soMinutos(g),cartaoAlerta],['Só poucos minutos','al-minutos',soMinutos,linhaMinutos]].map(([nome,cor,entra,mostra])=>{
@@ -90,7 +87,14 @@ function paginaAlertas(){
     }),
     deFora.length&&el('section',{},el('details',{},el('summary',{textContent:`Adiados (${deFora.length})`}),...deFora.map(g=>cartaoAlerta(g.map(a=>({...a,texto:`${a.texto} · volta a ${dataPt(defs.adiados[a.chave])}`})),repor(g))))),
     notas_.length>0&&el('section',{},el('details',{},el('summary',{textContent:'Como ler estes alertas'}),el('ul',{},...notas_.map(([nome,,,nota])=>el('li',{className:'coluna'},el('span',{textContent:nome}),el('small',{textContent:nota})))))),
-    el('section',{},el('details',{},el('summary',{textContent:'Limites dos alertas'}),f))].filter(Boolean));
+    el('section',{},el('div',{className:'accoes'},l.some(a=>a.k==='contrato')&&el('a',{className:'botao sec',href:'#contratos',textContent:'Decidir contratos'}),el('a',{className:'botao sec',href:'#definicoes',textContent:'Limites dos alertas'})))].filter(Boolean));
+}
+function definirLimites(){
+  const erro=el('p',{className:'mau',role:'status'});
+  const campos=limitesDe.map(([k,nome,,uni])=>[k,el('input',{type:'number',min:0,step:'any',inputMode:'decimal',value:limite(k),required:true}),nome,uni]);
+  const f=el('form',{},...campos.map(([,i,nome,uni])=>el('label',{},`${nome} (${uni||'nota'})`,i)),el('button',{textContent:'Guardar limites'}));
+  f.onsubmit=e=>{e.preventDefault();guardarDefs({limites:Object.fromEntries(campos.map(([k,i])=>[k,Number(i.value)]))}).catch(()=>{erro.textContent='Não consegui guardar.'})};
+  $('defLimites').replaceChildren(el('h2',{textContent:'Limites dos alertas'}),el('details',{},el('summary',{textContent:'Mudar os limites'}),f),erro);
 }
 
 /* ---------- Contratos e salários ---------- */

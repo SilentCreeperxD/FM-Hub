@@ -1,49 +1,53 @@
 /* ---------- Navegação (o botão "voltar" do telemóvel funciona) ---------- */
+// O esqueleto da app: [menu, nome, [[endereço, nome], ...]]. Um ecrã novo entra aqui, e a barra, o submenu e o "voltar" seguem-no
+const menus=[
+  ['hoje','Hoje',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
+  ['plantel','Plantel',[['plantel','Jogadores'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
+  ['planear','Planear',[['plano','Sucessão'],['contratos','Contratos'],['alvos','Alvos'],['simulador','Simulador']]],
+  ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['transferencias','Transferências'],['evolucao','Evolução']]],
+  ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['museu','Museu'],['recordes','Recordes']]],
+  ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]
+];
+// ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
+const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios']},antigosEnderecos={clube:'epocas',procurar:'alvos'};
+const maiusculaId=t=>'v'+t[0].toUpperCase()+t.slice(1);
+const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
+const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
+// vários submenus partilham a mesma caixa, que é a do menu
+const caixaDe=v=>['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
+const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,plano:paginaPlano,contratos:paginaContratos,alvos:paginaAlvos,simulador:paginaSimulador,
+  financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirLimites();definirAtributos()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
+function pintarMenus(vista){
+  const menu=vista==='perfil'?menus[1]:menuDe(vista),aberto=filhos[vista]?.[0]||vista;
+  if(menu)document.body.dataset.menu=menu[0];else delete document.body.dataset.menu;
+  for(const m of menus){
+    const a=$(maiusculaId(m[0]).replace('v','nav')),aqui=m===menu;a.toggleAttribute('aria-current',aqui);
+    // cada menu reabre no submenu onde ficou; tocar no que já está aberto volta ao primeiro
+    if(aqui&&vista!=='perfil')m.ultimo=aberto;a.href='#'+(aqui&&vista!=='perfil'?m[2][0][0]:m.ultimo||m[2][0][0]);
+  }
+  $('submenu').hidden=!menu||vista==='perfil';
+  if(menu)$('submenu').replaceChildren(Object.assign(botoes(menu[2],aberto,x=>{location.hash='#'+x},'Submenu de '+menu[1]),{className:'filtros camadas vistas-p'}));
+}
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
-  const h=location.hash,m=h.match(/^#j\/(.+)$/),j=m&&jogadores.get(decodeURIComponent(m[1]));
-  const vista=noInicio()?'inicio':j?'perfil':h==='#dados'?'dados':h==='#comparar'?'comparar':h==='#clube'?'clube':h==='#financas'?'financas':h==='#estatisticas'?'est':['#hoje','#onze','#plano','#formacao','#alertas','#procurar'].includes(h)?h.slice(1):'plantel';
+  const m=location.hash.match(/^#j\/([^/]+)(?:\/(.+))?$/),j=m&&jogadores.get(decodeURIComponent(m[1])),pedido=location.hash.slice(1),h=antigosEnderecos[pedido]||pedido;
+  const vista=noInicio()?'inicio':j?'perfil':Object.hasOwn(pintores,h)?h:'plantel';
   if(atual==='plantel'&&vista!=='plantel')rolagem=scrollY;
   if(vista==='perfil'){
     const de=history.state?.de||(!navegou||atual==='inicio'?{vista:'plantel',passos:0}:atual==='perfil'?{vista:dePerfil.vista,passos:dePerfil.passos&&dePerfil.passos+1}:{vista:atual,passos:1});
     if(!history.state?.de)history.replaceState({...history.state,de},'');
     dePerfil=de;
+    const aba=m[2]&&['Geral','Atributos','Desempenho','Carreira','Ficha'].find(n=>simples(n)===m[2]);if(aba)Object.assign(abaPerfil,{id:j.id,nome:aba});
   }
-  navegou=true;document.body.dataset.vista=vista;
-  $('vPlantel').hidden=vista!=='plantel';
+  navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
   $('vPerfil').hidden=vista!=='perfil';
-  $('vHoje').hidden=vista!=='hoje';
-  $('vOnze').hidden=vista!=='onze';
-  $('vAlertas').hidden=vista!=='alertas';
-  $('vProcurar').hidden=vista!=='procurar';
-  $('vPlano').hidden=vista!=='plano';
-  $('vFormacao').hidden=vista!=='formacao';
+  const caixa=vista in pintores&&caixaDe(vista);
+  for(const v of Object.keys(pintores))$(caixaDe(v)).hidden=caixaDe(v)!==caixa;
+  for(const s of document.querySelectorAll('#vDados>[data-sub]'))s.classList.toggle('fora',s.dataset.sub!==vista);
   document.querySelector('dialog.escolha')?.close();if(vista!==atual||j&&j.id!==idPerfil)document.querySelector('dialog.mostra')?.close();
-  $('vDados').hidden=vista!=='dados';
-  $('vComparar').hidden=vista!=='comparar';
-  $('vClube').hidden=vista!=='clube';
-  $('navClube').toggleAttribute('aria-current',vista==='clube');
-  $('vFin').hidden=vista!=='financas';
-  $('navFin').toggleAttribute('aria-current',vista==='financas');
-  $('vEst').hidden=vista!=='est';
-  $('navEst').toggleAttribute('aria-current',vista==='est');
-  $('navPlantel').toggleAttribute('aria-current',['hoje','plantel','perfil','onze','plano','formacao','procurar'].includes(vista));
-  $('navAlertas').toggleAttribute('aria-current',vista==='alertas');
-  $('navComparar').toggleAttribute('aria-current',vista==='comparar');
-  $('navDados').toggleAttribute('aria-current',vista==='dados');
   if(j)perfil(j);else $('vPerfil').replaceChildren();
-  if(vista==='plantel'){resumo();destaques();plantel()}
-  if(vista==='hoje')paginaHoje();
-  if(vista==='onze')paginaOnze();
-  if(vista==='alertas')paginaAlertas();
-  if(vista==='procurar')paginaProcurar();
-  if(vista==='plano')paginaPlano();
-  if(vista==='formacao')paginaFormacao();
-  if(vista==='comparar')comparacao();
-  if(vista==='clube')clube();
-  if(vista==='financas')financas();
-  if(vista==='est')paginaEstatisticas();
+  pintores[vista]?.(vista);
   esconderBalao();
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
   atual=vista;idPerfil=j?.id;
@@ -52,7 +56,6 @@ addEventListener('hashchange',navegar);
 
 /* ---------- Deslizar para o lado: o separador seguinte ou o anterior ---------- */
 const entrar=(e,passo)=>{e.classList.remove('entra-d','entra-e');void e.offsetWidth;e.classList.add(passo>0?'entra-d':'entra-e')};
-const ecrasPlantel=['hoje','plantel','onze','plano','formacao','procurar'];
 // Todas as filas que andam para o lado ganham setas; a barra de informações não, porque já anda sozinha
 const filas='.feitos,.fama,.mini-lista,.separadores,.filtros.fila,#quem .filtros';
 // o esbatido das setas tem a cor do fundo da fila, que muda com o tema
@@ -71,10 +74,10 @@ function comSetas(fila){
 }
 new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSetas(f)}).observe(document.body,{childList:true,subtree:true});
 function deslizar(passo){
-  const i=ecrasPlantel.indexOf(atual);
+  const subs=menuDe(atual)?.[2].map(s=>s[0])||[],i=subs.indexOf(atual);
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);
-  const v=ecrasPlantel[i+passo];if(!v)return;
-  addEventListener('hashchange',()=>entrar($('v'+v[0].toUpperCase()+v.slice(1)),passo),{once:true});location.hash='#'+v;
+  const v=subs[i+passo];if(!v)return;
+  addEventListener('hashchange',()=>entrar($(caixaDe(v)),passo),{once:true});location.hash='#'+v;
 }
 {
   let de=null;
@@ -97,13 +100,13 @@ try{
   const g=JSON.parse(localStorage.getItem(chaveEscolhas))||{};
   if(g.setor!==undefined)setor=g.setor;if(g.equipas)equipasSel=g.equipas;if(g.inverter)inverter=true;
   Object.assign(est,g.est);Object.assign(ordemAntigos,g.antigos);Object.assign(proc,g.proc);
-  if(g.alvos)[procurarOnde,alvosArea,alvosPos,alvosLista,alvosOrdem]=g.alvos;
+  if(g.alvos)[,alvosArea,alvosPos,alvosLista,alvosOrdem]=g.alvos;
   if(g.disp)[areaDisp,equipasDisp]=g.disp;
   if(g.comparar!==undefined)compArea=g.comparar;
   setTimeout(()=>{if(g.ordem&&[...$('ordem').options].some(o=>o.value===g.ordem))$('ordem').value=g.ordem});
 }catch{}
 function guardarEscolhas(){
-  try{localStorage.setItem(chaveEscolhas,JSON.stringify({setor,equipas:equipasSel,ordem:$('ordem').value,inverter,est:{equipas:est.equipas,setor:est.setor,juntar:est.juntar,ordem:est.ordem},antigos:{k:ordemAntigos.k,area:ordemAntigos.area},proc:{pos:proc.pos,equipas:proc.equipas},alvos:[procurarOnde,alvosArea,alvosPos,alvosLista,alvosOrdem],disp:[areaDisp,equipasDisp],comparar:compArea}))}catch{}
+  try{localStorage.setItem(chaveEscolhas,JSON.stringify({setor,equipas:equipasSel,ordem:$('ordem').value,inverter,est:{equipas:est.equipas,setor:est.setor,juntar:est.juntar,ordem:est.ordem},antigos:{k:ordemAntigos.k,area:ordemAntigos.area},proc:{pos:proc.pos,equipas:proc.equipas},alvos:['',alvosArea,alvosPos,alvosLista,alvosOrdem],disp:[areaDisp,equipasDisp],comparar:compArea}))}catch{}
 }
 for(const e of['click','change'])addEventListener(e,guardarEscolhas);
 // Escuro ou claro: preferência deste aparelho, fora dos dados e da cópia

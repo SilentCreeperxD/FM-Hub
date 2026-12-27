@@ -1,6 +1,4 @@
 /* ---------- Onze e profundidade ---------- */
-const ecraPlantel=v=>Object.assign(botoes([['hoje','Hoje'],['plantel','Jogadores'],['onze','Onze'],['plano','Plano'],['formacao','Formação'],['procurar','Alvos']],v,x=>{location.hash='#'+x},'Vista do plantel'),{className:'filtros camadas vistas-p',style:'margin:12px 0 0'});
-$('modoPlantel').replaceWith(ecraPlantel('plantel'));
 const idadeJovem=21,oz={tactica:'',camada:'titular'};
 const camadas=[['titular','Titulares'],['suplente','Suplentes'],['jovem','Jovens'],['sugestao','Sugestão']];
 const nomePapel=v=>(v.papel||v.sigla||chaves[v.pos][0])+(v.tarefa?` (${v.tarefa})`:'');
@@ -106,8 +104,8 @@ function paginaOnze(){
   const v=$('vOnze'),t=tacticas.find(x=>x.id===oz.tactica)||tacticas[0];
   const nova=el('button',{type:'button',className:'sec',textContent:'Nova tática'});
   nova.onclick=()=>editarTactica();
-  if(!jogadores.size||!t)return v.replaceChildren(ecraPlantel('onze'),el('section',{},el('h2',{textContent:'Onze'}),
-    vazio(jogadores.size?'Ainda não há táticas. Cria uma aqui ou importa em Dados o ficheiro com as tuas.':'Importa primeiro uma exportação do FM, em Dados.'),jogadores.size&&nova));
+  if(!jogadores.size||!t)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onze'}),
+    vazio(jogadores.size?'Ainda não há táticas. Cria uma aqui ou importa em Dados o ficheiro com as tuas.':'Traz primeiro os dados do jogo, em Dados.'),jogadores.size&&nova));
   oz.tactica=t.id;
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
@@ -129,7 +127,7 @@ function paginaOnze(){
   if(usar)usar.onclick=async()=>{if(await perguntar(`Usar a tática "${t.nome}" como está no save?\nA tua versão, com as escolhas feitas nela, é apagada. A do save atualiza-se em cada importação.`,'Usar a do save')){oz.tactica=doJogo.id;await guardarTactica({...t,apagado:true})}};
   const avisos=[...new Set(t.onze.map(x=>x.pos))].map(p=>({p,...cobertura(t,p)}));
   const nomeLig=a=>a?[ligacao(a.j),el('small',{textContent:[a.g!=='Equipa A'&&a.g,a.repetido&&'cobre 2 lugares',a.nivel==null&&'sem print'].filter(Boolean).join(' · ')})]:[el('span',{textContent:'ninguém'})];
-  v.replaceChildren(...[ecraPlantel('onze'),
+  v.replaceChildren(...[
     el('section',{},el('h2',{painel:'Tática',textContent:t.nome}),
       tacticas.length>1&&botoes(tacticas.map(x=>[x.id,x.nome+(x.principal?' ★':'')]),t.id,x=>{oz.tactica=x;paginaOnze()},'Tática'),
       t.mentalidade&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Mentalidade: '+t.mentalidade}),

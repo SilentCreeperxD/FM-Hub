@@ -1,6 +1,6 @@
 /* ---------- Clube ---------- */
 // quem já saiu não tem perfil: abre-se o cartão
-const ligacao=j=>j.antigo?el('a',{href:'#clube',textContent:curtoNome(j),title:nomeDe(j),onclick:e=>{e.preventDefault();abrirCartao(j.id)}}):el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:curtoNome(j),title:nomeDe(j)});
+const ligacao=j=>j.antigo?el('a',{href:'#lendas',textContent:curtoNome(j),title:nomeDe(j),onclick:e=>{e.preventDefault();abrirCartao(j.id)}}):el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:curtoNome(j),title:nomeDe(j)});
 const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
 // "2033/34" termina a meio de 2034; "2034" no fim de 2034
@@ -14,7 +14,7 @@ const textoTabela=t=>t?`${t.pontos} pontos · ${t.v}V ${t.e}E ${t.d}D · ${t.gm}
 const insignia=x=>x.tipo==='trofeu'?el('span',{className:'insignia m1'},icone('trofeu')):el('span',{className:'insignia'+(x.lugar<=3&&x.lugar?' m'+x.lugar:''),textContent:x.lugar?x.lugar+'.º':'–'});
 const linhaRegisto=(x,...mais)=>el('li',{className:'registo'},insignia(x),el('span',{className:'quem'},el('strong',{textContent:x.nome}),
   el('small',{textContent:x.tipo==='trofeu'?'Troféu':x.lugar?x.lugar+'.º lugar':'Sem classificação registada'}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)}),x.notas&&el('small',{className:'nota',textContent:x.notas})),...mais);
-function itemRegisto(x){
+function itemRegisto(x,...extra){
   const botao=(nome,texto)=>{const b=el('button',{type:'button',className:'icone',title:texto,ariaLabel:`${texto} ${x.nome}, ${x.epoca}`},icone(nome));return b};
   const editar=botao('lapis','Editar'),apagar=botao('lixo','Apagar');
   editar.onclick=()=>editarHistoria(x);
@@ -22,9 +22,9 @@ function itemRegisto(x){
     if(!await perguntar(`Apagar "${textoRegisto(x)}" (${x.epoca})?`,'Apagar'))return;
     // fica marcado como apagado, para uma cópia antiga não o trazer de volta
     try{await gravar([],[],[],[{...x,apagado:true,quando:Date.now()}]);if(aEditar===x.id)limparForm();await mostrar()}
-    catch{sepsClube.abrir('Registar');$('msgHistoria').className='resultado mau';$('msgHistoria').textContent='Não consegui apagar.'}
+    catch{await perguntar('Não consegui apagar.','Está bem')}
   };
-  return linhaRegisto(x,editar,apagar);
+  return linhaRegisto(x,...extra,editar,apagar);
 }
 
 // Entradas, saídas e regressos, comparando cada importação com a anterior

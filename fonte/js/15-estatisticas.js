@@ -131,10 +131,11 @@ const media90=(l,m)=>{ // média pesada pelos minutos
 const soma=(l,m)=>l.reduce((a,x)=>a+(m.f(x.campos)||0),0);
 const cabMetrica=m=>{const h=el('th',{textContent:m.t,title:m.n});h.dataset.nome=m.n;return h};
 
+let vistaEst='Individuais';
 function paginaEstatisticas(){
-  const v=$('vEst'),eps=epocasComDados();
+  const v=$('vEstatisticas'),eps=epocasComDados();
   if(!eps.length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Estatísticas'}),
-    vazio('Ainda não há estatísticas. Importa uma exportação do FM com as colunas Jogos, Mins, Gls, Ast e Cl Med (símbolo dos dados, em cima à direita).')));
+    vazio('Ainda não há estatísticas. Importa uma exportação do FM com as colunas Jogos, Mins, Gls, Ast e Cl Med, em Dados.')));
   if(!eps.includes(est.epoca))est.epoca=eps[0];
   const vistas={Individuais:'ind','Posições':'pos',Equipa:'eq','Análise':'an'};
   const pintar=(nome,painel)=>{
@@ -159,9 +160,8 @@ function paginaEstatisticas(){
     filtrarRanking(painel);
     painel.querySelectorAll('.fila').forEach((x,i)=>{x.scrollLeft=rolagens[i]||0});
   };
-  // só o separador aberto tem conteúdo: as tabelas são grandes
-  const seps=separadores('est',Object.keys(vistas).map(n=>[n]),abaEst,'Tipo de estatísticas','est-',(nome,paineis)=>paineis.forEach((p,i)=>Object.keys(vistas)[i]===nome?pintar(nome,p):p.replaceChildren()));
-  v.replaceChildren(seps.barra,seps.corpo);
+  const escolha=el('div',{className:'tipo-est'}),painel=el('div'),abrir=nome=>{vistaEst=nome;escolha.replaceChildren(botoes(Object.keys(vistas).map(n=>[n,n]),nome,abrir,'Tipo de estatísticas'));painel.replaceChildren();pintar(nome,painel)};
+  abrir(vistaEst);v.replaceChildren(escolha,painel);
 }
 
 // Esconde do ranking quem não tem o nome escrito; a posição no ranking mantém-se

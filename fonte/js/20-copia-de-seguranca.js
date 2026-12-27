@@ -16,7 +16,7 @@ function mostrarLembrete(haDados){
   $('lembrete').firstChild.textContent=e?.feita?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
     :'Ainda não guardaste nenhuma cópia dos dados.';
 }
-$('lembrete').lastChild.onclick=()=>{location.hash='#dados';mudarPainel($('exportar').parentNode,false);$('exportar').click()};
+$('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').parentNode,false);$('exportar').click()};
 
 $('exportar').onclick=async()=>{
   const msg=$('msgCopia');
