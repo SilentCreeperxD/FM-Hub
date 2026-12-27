@@ -62,6 +62,8 @@ function lerExportacao(texto){
   // DOMParser não executa scripts do ficheiro
   const tabela=new DOMParser().parseFromString(texto,'text/html').querySelector('table');
   if(!tabela)throw new Error('O ficheiro não tem nenhuma tabela. É a exportação HTML do FM24?');
+  // o navegador aceita uma tabela a meio: uma cópia ou transferência interrompida gravava valores cortados
+  if(!/<\/table\s*>/i.test(texto))throw new Error('O ficheiro está incompleto: a tabela não chega ao fim. Exporta de novo no FM.');
   const linhas=[...tabela.rows].map(tr=>[...tr.cells].map(c=>c.textContent.trim()));
   if(linhas.length>limites_.linhas||linhas[0]?.length>limites_.colunas)throw new Error('A tabela é grande demais para ser um plantel do FM.');
   // cabeçalhos repetidos (ex.: "Imp") ficam "Imp" e "Imp#2"
@@ -121,7 +123,8 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
       };
     }
   }catch(e){fim.catch(()=>{});t.abort();throw e}
-  await fim.catch(e=>{throw e?.name==='QuotaExceededError'?claro(semEspaco):e});
+  // uma transacção cancelada pelo navegador pode não dizer porquê
+  await fim.catch(e=>{throw e?.name==='QuotaExceededError'?claro(semEspaco):e||claro('A gravação foi interrompida. Nada foi gravado: tenta outra vez.')});
   marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
 }
 

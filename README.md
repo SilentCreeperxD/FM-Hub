@@ -15,10 +15,15 @@ Depois de mexer em `fonte/`, correr `node testes/montar.cjs`.
 ## Publicar uma versão
 1. Mudar o número da versão em `fonte/pagina.html` e em `sw.js` (têm de ser iguais).
 2. Correr `node testes/montar.cjs`: refaz o `index.html` e a impressão digital da política de segurança.
-3. Correr `node testes/testes.cjs` (precisa do Playwright).
-4. Enviar para `main`. O GitHub Pages publica a partir daí.
+3. Correr `node testes/testes.cjs` e `node testes/recuperacao.cjs` (precisam do Playwright).
+4. Enviar para `main`. O GitHub corre os testes (`.github/workflows/testes.yml`) e só se passarem publica (`.github/workflows/publicar.yml`).
 
-O GitHub corre os testes da app e do Sync em cada envio (`.github/workflows/testes.yml`). Não impede a publicação: enviar primeiro para outro ramo e só passar para `main` com os testes certos.
+No GitHub, em Settings → Pages → Source, tem de estar **GitHub Actions**. Com "Deploy from a branch" tudo o que entra no `main` é publicado, mesmo com testes falhados.
+
+Cada publicação fica marcada com uma etiqueta `publicada/app-X-sync-Y-commit`, e o site diz o mesmo em `versao.json`.
+
+### Voltar a uma versão anterior
+Actions → Publicar → Run workflow, no `main`, e escrever a etiqueta `publicada/...` da versão pretendida. É temporário: o próximo envio para `main` com testes certos publica outra vez o `main`, por isso reverter lá o que estava mal. Se a versão nova mudou o número da base de dados (`indexedDB.open` em `fonte/js/02-base-e-leitura.js`), a antiga não a consegue abrir: nesse caso corrigir para a frente.
 Um tipo novo em `historia` tem de entrar em `historiaOk` e em `tiposHistoria`; a app deixa de fora os que não conhece.
 
 Bandeiras: [flag-icons](https://github.com/lipis/flag-icons), licença MIT.

@@ -13,6 +13,8 @@ Das tuas listas preferenciais traz o nome, clube, idade, posição, valor e fim 
 contrato de cada jogador, com salário e atributos (precisa da app 0.154; os
 atributos só se vêem na 0.160, e só se disseres que o teu jogo os mostra). Traz
 o mesmo de quem os teus olheiros já observaram, com o nome do foco de cada um.
+Quem tem contrato sem data de fim sai como no jogo, e o resumo diz porque
+falta um salário ou um fim de contrato (a app 0.181 mostra-o em Dados).
 O save só é lido, nunca é alterado, e o programa não usa a internet.
 
 COMO SE USA
