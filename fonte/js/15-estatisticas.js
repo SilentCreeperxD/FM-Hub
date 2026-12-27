@@ -172,7 +172,7 @@ function filtrarRanking(painel){
 // Os primeiros da época no filtro escolhido
 function lideres(l){
   const m=['golos','assist','nota','mec'].map(k=>metrica[k]).map(m=>{
-    const v=x=>valorRank(m,x.campos)||0,x=l.filter(x=>v(x)>0).sort((a,b)=>v(b)-v(a))[0];
+    const v=x=>valorRank(m,x.campos)||0,x=l.filter(x=>v(x)>0).sort((a,b)=>v(b)-v(a)||nomeDe(a).localeCompare(nomeDe(b),'pt'))[0];
     if(!x)return null;
     const j=jogadores.get(x.id);
     return el('a',{className:'mini',href:'#j/'+encodeURIComponent(j.id)},retrato(j,fotos.get(j.id)),el('span',{},el('small',{textContent:m.n}),el('strong',{textContent:curtoNome(j)})),el('b',{textContent:mostrarMetrica(m,x.campos)}));
@@ -234,7 +234,7 @@ function vistaEquipa(l){
   const nums=el('div',{className:'blocos'},caixa('Jogadores',jogou.length),
     ...agregadas.filter(([k])=>!['jogos','min'].includes(k)).map(([k,f])=>caixa({golos:'Golos',assist:'Assistências',ga:'Golos + assist.',nota:'Nota média',passe:'% Passe',mec:'Homem do jogo',des:'Desarmes ganhos',am:'Amarelos',verm:'Vermelhos'}[k],textoAgregado(k,f(jogou,metrica[k])))));
   const top=['golos','assist','ga','nota','mec','min','passe','des'].map(k=>metrica[k]).map(m=>{
-    const x=jogou.filter(y=>valorRank(m,y.campos)>0).sort((a,b)=>valorRank(m,b.campos)-valorRank(m,a.campos))[0];
+    const x=jogou.filter(y=>valorRank(m,y.campos)>0).sort((a,b)=>valorRank(m,b.campos)-valorRank(m,a.campos)||nomeDe(a).localeCompare(nomeDe(b),'pt'))[0];
     return x&&lider(m,x)}).filter(Boolean);
   const reg=historia.filter(x=>x.epoca===est.epoca);
   return[el('section',{},el('h2',{painel:'Equipa',textContent:est.equipas.join(' + ')||'Todas as equipas'}),nums,vazio('Calculado a partir dos números dos jogadores. O FM não exporta aqui pontos nem classificação.')),
@@ -328,6 +328,6 @@ function fichaSalarial(){
     el('div',{style:'margin:14px 0'},...porEquipa.map(([g,v,n])=>el('div',{},el('div',{className:'entre'},el('span',{textContent:`${g} (${n})`}),el('small',{textContent:`${euros(v)} · ${pct(v)}`})),
       el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${v/total*100}%`}))))),
     el('div',{className:'rolar alto'},t),
-    vazio(`Exportação de ${dataPt(ultimaData)}. É o salário de contrato: o que os clubes dos emprestados pagam não vem no ficheiro. A vermelho, contratos a acabar em 12 meses.`))];
+    vazio(`Exportação de ${dataPt(ultimaData)}. É o salário de contrato: o que os clubes dos emprestados pagam não vem no ficheiro. O gasto em Orçamentos é o número do próprio jogo e pode não ser igual a esta soma. A vermelho, contratos a acabar em 12 meses.`))];
 }
 
