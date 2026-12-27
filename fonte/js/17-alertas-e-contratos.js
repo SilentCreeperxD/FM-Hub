@@ -101,10 +101,10 @@ function planoContratos(){
   for(const j of l){const a=Math.floor(valorOrd(expiraDe(j))/1e4);(anos.get(a)||anos.set(a,[]).get(a)).push(j)}
   const sem=plantelAtual().length-l.length;
   return[el('section',{},el('h2',{textContent:'Plano de contratos'}),...[...anos].sort((a,b)=>a[0]-b[0]).map(([ano,js])=>{
-    const s=js.reduce((x,j)=>x+(salarioDe(j)||0),0);
-    return el('div',{},el('details',{},el('summary',{},`${ano}: ${js.length} ${js.length===1?'jogador':'jogadores'}`,total>0&&el('small',{style:'margin-left:auto',textContent:`${euros(s)} (${Math.round(s/total*100)}%)`})),
+    const s=js.reduce((x,j)=>x+(salarioDe(j)||0),0),semSal=js.filter(j=>salarioDe(j)===null).length;
+    return el('div',{},el('details',{},el('summary',{},`${ano}: ${js.length} ${js.length===1?'jogador':'jogadores'}`,total>0&&el('small',{style:'margin-left:auto',textContent:semSal===js.length?'salário por saber':`${euros(s)} (${Math.round(s/total*100)}%)`+(semSal?` · ${semSal} sem salário`:'')})),
       el('ul',{},...js.sort((a,b)=>(salarioDe(b)||0)-(salarioDe(a)||0)).map(j=>el('li',{},ligacao(j),el('small',{textContent:[equipaDe(j).g,expiraDe(j),salarioDe(j)&&euros(salarioDe(j))].filter(Boolean).join(' · ')}))))),
-      total>0&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${s/total*100}%`})));
+      total>0&&semSal<js.length&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${s/total*100}%`})));
   }),vazio('Ano em que o contrato acaba e salário por semana. O que os clubes dos emprestados pagam não vem na exportação.'+(sem?` Sem data de contrato: ${sem}.`:'')))];
 }
 let areaDisp='',equipasDisp=['Equipa A'];

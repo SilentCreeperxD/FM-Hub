@@ -187,6 +187,21 @@ function datasDe(j){
   const estr=printsTodos.filter(p=>p.id===j.id&&(p.capAtual??p.capPotencial??p.reputacao)!=null).map(p=>p.data).sort().at(-1);
   return{valor:com('Valor Estimado'),salario:com('Salário'),contrato:com('Expira'),estatisticas:h.find(r=>r.campos.Jogos!==undefined)?.data,atributos:at,estrelas:estr};
 }
+// Quantos jogadores têm mesmo um dado: quem falta nunca conta como zero. `antigos` são os que vêm de uma importação anterior à última.
+const camposCobertos={valor:['Valor Estimado',j=>valorNum(j.campos['Valor Estimado'])!==null],salario:['Salário',j=>salarioDe(j)!==null],contrato:['Expira',j=>!!valorOrd(expiraDe(j))]};
+function coberturaDados(l,k){
+  const[campo,ha]=camposCobertos[k],com=l.filter(ha);
+  const antigos=com.filter(j=>{const d=[...historias.get(j.id)||[]].reverse().find(r=>r.campos[campo]&&r.campos[campo]!=='-')?.data;return d&&d<ultimaData});
+  return{de:l.length,n:com.length,antigos:antigos.length,faltam:l.filter(j=>!ha(j))};
+}
+// "21 de 29 avaliados · 3 de importações anteriores"; vazio quando está tudo e é tudo da última
+const notaCobertura=(c,palavra='')=>[c.n<c.de&&`${c.n} de ${c.de}${palavra&&' '+palavra}`,c.antigos>0&&`${c.antigos} de ${c.antigos===1?'importação anterior':'importações anteriores'}`].filter(Boolean).join(' · ');
+// Quem não tem salário ou contrato, junto pelo motivo que o Sync escreveu
+function porMotivo(l){
+  const m=new Map();
+  for(const j of l){const k=j.campos['Falta no contrato']||'';m.set(k,[...m.get(k)||[],curtoNome(j)])}
+  return[...m].map(([k,nomes])=>(k?k+': ':m.size>1?'Sem motivo registado: ':'')+nomes.join(', ')).join('. ');
+}
 const intervalo=l=>l.length>1?`${diaCurto(l[0])} a ${diaCurto(l.at(-1))}`:l.length?diaCurto(l[0]):'';
 // Uma linha: a exportação mais recente e só o que for de outra data
 function linhaDatas(j){
