@@ -496,7 +496,7 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
         l.push(format!("Transferências que ficaram de fora, por não saber o nome ou o outro clube: {}", e.diagnostico.transferencias_incompletas));
     }
     let na = |n: &str| quantos(&|j| j.equipa == Some(n));
-    let escaloes = [("U-23", "sub-23"), ("U-21", "sub-21"), ("U-19", "sub-19"), ("U-18", "sub-18")].map(|(k, t)| (na(k), t));
+    let escaloes = [("Equipa B", "equipa B"), ("U-23", "sub-23"), ("U-21", "sub-21"), ("U-19", "sub-19"), ("U-18", "sub-18")].map(|(k, t)| (na(k), t));
     let jovens: String = escaloes.iter().filter(|x| x.0 > 0).map(|(n, t)| format!(", {t}: {n}")).collect();
     l.push(format!("Equipa A: {}{jovens}, por identificar: {} (com os emprestados)", na("Equipa A"), quantos(&|j| j.equipa.is_none() && j.provisorio.clube_do_emprestimo.is_none())));
     l.push(format!("Com estatísticas da época: {}", quantos(&|j| j.estatisticas.is_some())));

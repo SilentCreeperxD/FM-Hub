@@ -274,6 +274,8 @@ pub struct Linha {
     pub valor: String,
 }
 
+const INVISIVEL: Clausula = Clausula { tipo: 63, numero: None, libras: None };
+
 /// O que não sei ler não aparece; quantas ficaram por ler vem no segundo valor.
 pub fn escrever(c: &Condicoes, semanas: u32, taxa: f32) -> (Vec<Linha>, usize) {
     let euros = |v: u32| euros_no_ecra(v as f64 * taxa as f64);
@@ -286,6 +288,10 @@ pub fn escrever(c: &Condicoes, semanas: u32, taxa: f32) -> (Vec<Linha>, usize) {
     l.extend(c.por_competicao.iter().map(|&v| premio("Vencer uma competição", v)));
     let mut por_ler = 0;
     for x in &c.clausulas {
+        // vem sem número nem valor, e o ecrã do contrato não mostra nada por ela
+        if *x == INVISIVEL {
+            continue;
+        }
         let clausula = |nome, valor| Some(Linha { premio: false, nome, valor });
         let linha = match (x.tipo, x.numero, x.libras) {
             (32, None, Some(v)) => Some(premio("Bónus por presença", v)),

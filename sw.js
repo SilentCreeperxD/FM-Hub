@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.190',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.191',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.190',
-  adicionado:['Em Dados, Definições, escolhes se queres ver as estrelas estimadas pelo Sync.'],
-  alterado:['As estrelas estimadas (≈) começam escondidas, porque podem revelar o que os teus olheiros ainda não sabem. As que puseste à mão continuam à vista.'],
+const NOVIDADES={versao:'0.191',
+  adicionado:['Com o Sync 0.17, os jogadores da equipa B ou das reservas aparecem na Equipa B.'],
+  alterado:['O Sync no PC passa a atualizar-se com um botão, sem descarregar o ZIP outra vez.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

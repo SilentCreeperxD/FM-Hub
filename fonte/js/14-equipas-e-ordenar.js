@@ -1,5 +1,5 @@
 /* ---------- Versão 8: equipas, ícones, explicações, ordenar ---------- */
-const equipas=['Equipa A','U-23','U-21','U-19','U-18','VIZ (B)','Loans'];
+const equipas=['Equipa A','Equipa B','U-23','U-21','U-19','U-18','VIZ (B)','Loans'];
 // Os escalões jovens por que se estima quem não vem identificado: os que o save diz que o clube tem ou, sem isso, os portugueses
 let escaloes=[['U-19',19],['U-23',23]];
 function lerEscaloes(){

@@ -34,6 +34,11 @@ Sem nenhuma cópia da app, só com o save, o plantel que sai é o mesmo: 71 joga
 
 São três saves da mesma versão, de duas carreiras. Não prova que funcione em todos nem noutras versões.
 
+**Quarto save, uma carreira nova num clube com equipa B nas ligas** (27/12/2026, primeiro dia, 53 MB, Sync 0.17.0): 94 jogadores, todos com salário, valor e fim de contrato.
+- Equipa B, contra prints da lista: 34 de 34, com os 2 que estão emprestados. O registo dela traz nome próprio; antes da 0.17.0 os 32 que lá estão ficavam por identificar.
+- Um contrato conferido com o print: salário, início, fim e 4 prémios iguais. A cláusula de tipo 63, sem número nem valor, não aparece no jogo e deixou de contar como falta.
+- Três jogadores editados com o FMRTE: lidos sem erros e com ID provado. Falta conferir os valores.
+
 ## Leitores estudados
 
 | | fm-open-scout | FM-SaveLens-24 |

@@ -1073,6 +1073,12 @@ teste('cartões: contam todos os oficiais; as épocas sem esse dado ficam com os
   await comPrints(p,[print('1',{data:'2034-02-12',carreira:[velha]})]);assert.deepEqual((await ver()).slice(0,1).concat((await ver())[4]),[94,true]);
 });
 
+teste('a equipa B lida do save tem grupo próprio e não conta como equipa A nem como escalão',async p=>{
+  await gravar(p,[est('1',{'Equipa do Clube':'Equipa A',Idade:'25'}),est('2',{'Equipa do Clube':'Equipa B',Idade:'19'}),est('3',{'Equipa do Clube':'U-18',Idade:'17'})]);
+  assert.deepEqual(await p.evaluate(()=>['1','2','3'].map(i=>{const x=equipaDe(jogadores.get(i));return[x.g,!!x.duvida]})),[['Equipa A',false],['Equipa B',false],['U-18',false]]);
+  await p.evaluate(()=>{location.hash='#plantel'});await p.click('#abrirFiltros');await p.locator('#quem').getByText(/Equipa B/).first().waitFor();
+});
+
 /* ---------- Estrelas estimadas pelo Sync ---------- */
 teste('estrelas estimadas: enchem só o que falta, dizem que são estimativa, não tapam as postas à mão e não se gravam como tal',async p=>{
   const e={capAtual:2.5,capPotencial:4,reputacao:2};
