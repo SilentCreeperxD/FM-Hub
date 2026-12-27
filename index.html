@@ -128,7 +128,7 @@ nav a{min-width:min-content;font-size:11.5px;font-weight:550}
 td .etiqueta,.mov .etiqueta{font-size:12px;font-weight:600;padding:3px 9px 3px 20px}td .etiqueta::before,.mov .etiqueta::before{left:8px;width:6px;height:6px;margin-top:-3px}
 .mov b:has(.etiqueta){max-width:48%}.mov .etiqueta{white-space:normal}
 .pes{background:none;width:64px;min-height:44px;padding:0;margin:0 auto}.pes svg{width:60px}
-.pe{fill:#4d6078}.pe.bom{fill:var(--botao)}.pes text{font-weight:700;font-size:16px;fill:#fff;text-anchor:middle}
+.pe{fill:#4d6078}.pe.bom{fill:var(--botao)}.pes text{font-weight:700;font-size:16px;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#0a1018a6;stroke-width:3px}
 .dica{background:var(--d-35c2a81c,#35c2a81c);border:0;border-radius:50%;width:36px;height:36px;min-height:36px;padding:7px;color:var(--teal);flex:none;display:inline-grid;place-items:center;cursor:help}
 .dica svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .numeros div:has(>.dica){display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px}.numeros div>.dica~small{grid-column:2}
@@ -411,9 +411,9 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 /* Modo claro. As cartas, os destaques com fotografia e o campo ficam escuros: são "posters" e perdem-se em fundo branco.
    Para outro aspeto no futuro basta um bloco como este com outro nome. */
 :root[data-tema=claro]{color-scheme:light;--fundo:#ddf3ef;--painel:#ffffff;--claro:#f4f7f6;--activa:#e4f1ed;--linha:#e2e9e7;--divide:#172b3012;
---texto:#172b30;--suave:#62716f;--teal:#087f69;--botao:#087f69;--sombra:0 1px 2px #172b300a,0 8px 24px #172b300d;--desejavel:var(--d-3f7d77,#3f7d77);--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#b5851a;
---v18:#00874a;--v15:#1f8a1f;--v13:#857f00;--v10:#b86200;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
---area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;--prata:#77869a;--bronze:#a8623a;--branca:#8d9aac}
+--texto:#172b30;--suave:#53625f;--teal:#06705c;--botao:#087f69;--sombra:0 1px 2px #172b300a,0 8px 24px #172b300d;--desejavel:var(--d-3f7d77,#3f7d77);--positivo:#15703c;--atencao:#a85f00;--negativo:#c4342c;--ouro:#b5851a;
+--v18:#00874a;--v15:#1b7a1b;--v13:#726d00;--v10:#a25600;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
+--area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;--prata:#5c6a7e;--bronze:#955530;--branca:#8d9aac}
 :root[data-tema=claro] :is(.resumo-indice,.atalho,.mini,.cartao){color:var(--texto)}
 :root[data-tema=claro] .feito{background:radial-gradient(circle at 50% 30%,var(--d-a8ddd2,#a8ddd2),#fff 64%);box-shadow:0 0 0 1px var(--linha)}
 :root[data-tema=claro] .feito .iniciais{color:var(--d-14685a,#14685a)}
@@ -454,8 +454,8 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro][data-tema] .cabeca.moldura-cartao{border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--painel),inset 0 0 0 4px color-mix(in srgb,var(--m) 50%,transparent),0 2px 14px color-mix(in srgb,var(--m) 18%,transparent)}
 :root[data-tema=claro] .cabeca.moldura-cartao.prata{--m:#8e9db0}
 :root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola){color-scheme:light;--fundo:#f6f8f7;--painel:#ffffff;--claro:#f4f7f6;--activa:#e4f1ed;--linha:#e2e9e7;--divide:#172b3012;
---texto:#172b30;--suave:#62716f;--teal:#087f69;--botao:#087f69;--desejavel:var(--d-3f7d77,#3f7d77);--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
---v18:#00874a;--v15:#1f8a1f;--v13:#857f00;--v10:#b86200;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
+--texto:#172b30;--suave:#53625f;--teal:#06705c;--botao:#087f69;--desejavel:var(--d-3f7d77,#3f7d77);--positivo:#15703c;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
+--v18:#00874a;--v15:#1b7a1b;--v13:#726d00;--v10:#a25600;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
 --area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;color:var(--texto);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--m) 22%,transparent),var(--sombra);background:radial-gradient(circle at calc(100% - 6px) 6px,transparent 73px,color-mix(in srgb,var(--m) 34%,transparent) 74px 75px,transparent 76px 111px,color-mix(in srgb,var(--m) 18%,transparent) 112px 113px,transparent 114px) padding-box,radial-gradient(circle at 12% 0,var(--d-d6eee8,#d6eee8),transparent 62%) padding-box,linear-gradient(var(--painel),var(--painel)) padding-box,var(--liga) border-box}
 :root[data-tema=claro] .moldura-cartao #kpiTrofeus small{color:var(--suave)}:root[data-tema=claro] .moldura-cartao #kpiTrofeus b{color:var(--texto)}
 :root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola) .retrato{background:#eef2f1;color:#2c4247}
@@ -631,7 +631,7 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 /* Listas longas: os primeiros à vista, o resto a um toque */
 ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;margin-top:10px;grid-column:1/-1}.album .ver-todos{padding:8px}
 /* Onde ainda não há nada: um exemplo esbatido do que lá vai aparecer */
-.exemplo{margin-top:14px;padding:8px 12px;border:1px dashed var(--linha);border-radius:12px;opacity:.6}.etiqueta-ex{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
+.exemplo{margin-top:14px;padding:8px 12px;border:1px dashed var(--linha);border-radius:12px;opacity:.88}.etiqueta-ex{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
 .sugestoes-c{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;width:100%}.sugestoes-c button{display:flex;gap:10px;justify-content:flex-start;width:100%;margin:0;text-align:left}.sugestoes-c b{min-width:34px}
 /* Sem fotografia: a camisola com as iniciais, em vez de uma letra gigante */
 .figura .iniciais{position:relative;z-index:0;display:grid;place-items:center;width:70cqi;height:70cqi;font-size:17cqi;letter-spacing:0;color:#fff}
@@ -724,6 +724,19 @@ ul>.obs-linha:first-child{border-top:0}
 /* cinco menus com "Observação" têm de caber num telemóvel estreito */
 @media(max-width:430px){nav{gap:1px;padding-left:2px;padding-right:2px}nav a{font-size:11px;letter-spacing:-.15px}}
 #procurarVersao{width:100%;margin:12px 0 0;min-height:44px}#msgVersao{display:block;padding:6px 14px 0;text-align:left}:root[data-tema=claro] #msgVersao{color:var(--d-a9cfc8,#a9cfc8)}
+/* Leitura: o texto pequeno ou de cor tem de se distinguir do fundo, nos dois modos */
+input::placeholder,textarea::placeholder{color:var(--suave);opacity:1}
+:root:not([data-tema=claro]) .retrato.sem-foto::before,:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.relvado,.ficha-img,.resumo-img) .retrato.sem-foto::before{opacity:.5}
+.nivel{color:color-mix(in srgb,var(--m) 45%,#fff)}.normal .nivel{color:#c3cfdc}
+td.fraco{color:#8494ab}:root[data-tema=claro] td.fraco{color:#5c6a7e}
+:root:not([data-tema=claro]) .filtros button[data-area="2"][aria-pressed=true]{background:color-mix(in srgb,var(--area2) 55%,transparent)}
+:root:not([data-tema=claro]) .filtros button[data-area="3"][aria-pressed=true]{background:color-mix(in srgb,var(--area3) 55%,transparent)}
+.hexa .marcas{paint-order:stroke;stroke:var(--painel);stroke-width:2.5px}
+.topo-hoje small,.identidade small.origem{color:color-mix(in srgb,var(--suave) 55%,var(--texto))}
+:root[data-tema=claro] :is(.melhor-marca,.ordem-n.m1,.insignia.m1,.com-icone.m1){color:#8a6405}
+:root[data-tema=claro] .filtros button[data-area="1"][aria-pressed=true]{background:color-mix(in srgb,var(--area1) 80%,#000)}
+:root[data-tema=claro] .filtros button[data-area="2"][aria-pressed=true]{background:color-mix(in srgb,var(--area2) 68%,#000)}
+:root[data-tema=claro] .filtros button[data-area="3"][aria-pressed=true]{background:color-mix(in srgb,var(--area3) 76%,#000)}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -923,6 +936,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] .lateral-linha:has(.tema-alt){display:none}
 :root[data-clube] :is(.resumo-indice,.atalho,.mini,.menu button){color:var(--texto)}
 :root[data-clube] .filtros button[data-area][aria-pressed=true]{color:#fff}
+:root[data-clube] .filtros button[data-area="0"][aria-pressed=true]{color:#111722}
 :root[data-clube] .hexa .marcas{fill:var(--texto)}
 :root[data-clube][data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola) :is(small,.origem){color:var(--texto)}
 :root[data-clube] .feito small{color:var(--texto)}
@@ -1062,7 +1076,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.199</small>
+<small class="versao">FM HUB, versão 0.200</small>
 </div>
 
 <script>

@@ -197,6 +197,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] .lateral-linha:has(.tema-alt){display:none}
 :root[data-clube] :is(.resumo-indice,.atalho,.mini,.menu button){color:var(--texto)}
 :root[data-clube] .filtros button[data-area][aria-pressed=true]{color:#fff}
+:root[data-clube] .filtros button[data-area="0"][aria-pressed=true]{color:#111722}
 :root[data-clube] .hexa .marcas{fill:var(--texto)}
 :root[data-clube][data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola) :is(small,.origem){color:var(--texto)}
 :root[data-clube] .feito small{color:var(--texto)}

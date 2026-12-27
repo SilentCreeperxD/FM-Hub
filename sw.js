@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.199',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.200',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.199',obrigatoria:true,
-  adicionado:['Modo dinâmico, no menu lateral e em Definições: a app fica com as cores do emblema do teu clube.'],
-  alterado:['Em Definições, o Aspeto passa a ter a escolha entre as cores da app e o modo dinâmico.'],
+const NOVIDADES={versao:'0.200',obrigatoria:true,
+  adicionado:['Contorno à volta dos números do gráfico de atributos, para se lerem por cima das cores.'],
+  alterado:['No modo claro, o texto cinzento, turquesa, dourado e prateado é um pouco mais escuro.','Os exemplos do que ainda não há estão menos esbatidos.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['Textos pouco legíveis nos dois modos: filtro de posição escolhido, iniciais sem fotografia, campos de pesquisa, notas fracas e nível nas cartas.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
