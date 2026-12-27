@@ -153,6 +153,11 @@ function definirAtributos(){
   $('defAtributos').replaceChildren(el('h2',{textContent:'Atributos dos jogadores de fora'}),vazio('O save traz os atributos completos. Mostra-os só se o teu jogo já tos mostra todos, sem intervalos nem espaços em branco: senão ficas a saber mais do que o treinador sabe.'),
     defs.tudoVisivel?el('button',{type:'button',className:'sec',textContent:'Esconder os atributos dos jogadores de fora',onclick:()=>guardarDefs({tudoVisivel:false})}):el('button',{type:'button',textContent:'O meu jogo mostra tudo',onclick:()=>guardarDefs({tudoVisivel:true})}));
 }
+// As estrelas estimadas vêm de números escondidos do save: só aparecem a quem as pedir
+function definirEstrelas(){
+  $('defEstrelas').replaceChildren(el('h2',{textContent:'Estrelas estimadas'}),vazio('O Sync pode estimar as estrelas de capacidade, potencial e reputação. A conta usa a capacidade e o potencial escondidos no save, por isso pode revelar o que os teus olheiros e treinadores ainda não sabem. É aproximada, sobretudo no potencial, e aparece sempre com ≈. As estrelas que puseste à mão ficam sempre à vista.'),
+    defs.estrelasEstimadas?el('button',{type:'button',className:'sec',textContent:'Esconder as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:false})}):el('button',{type:'button',textContent:'Mostrar as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:true})}));
+}
 function paginaAlvos(){$('vAlvos').replaceChildren(...conteudoAlvos())}
 function conteudoAlvos(){
   const novo=el('button',{type:'button',textContent:'Novo alvo',onclick:()=>editarAlvo()}),meus_=alvos.map(alvoAgora),seguidos=new Set(alvos.map(x=>x.idJogador).filter(Boolean)),livres=observados.filter(o=>!seguidos.has(o.idJogador));

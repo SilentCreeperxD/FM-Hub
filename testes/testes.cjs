@@ -1077,6 +1077,7 @@ teste('cartões: contam todos os oficiais; as épocas sem esse dado ficam com os
 teste('estrelas estimadas: enchem só o que falta, dizem que são estimativa, não tapam as postas à mão e não se gravam como tal',async p=>{
   const e={capAtual:2.5,capPotencial:4,reputacao:2};
   await gravar(p,[est('1',{Jogador:'Um-1','Posição':'D (C)'}),est('2',{Jogador:'Dois-2','Posição':'D (C)'})]);
+  await p.evaluate(()=>guardarDefs({estrelasEstimadas:true}));
   // à mão numa data anterior; a estimativa mais recente não a tapa
   await comPrints(p,[print('1',{data:'2035-02-02',quando:9,capAtual:4.5}),print('1',{estimativa:e}),print('2',{estimativa:e})]);
   assert.deepEqual(await p.evaluate(()=>['1','2'].map(i=>{const x=prints.get(i);return[x.capAtual,x.capPotencial,x.reputacao,x.estimadas]})),[[4.5,4,2,['capPotencial','reputacao']],[2.5,4,2,['capAtual','capPotencial','reputacao']]]);
@@ -1089,9 +1090,21 @@ teste('estrelas estimadas: enchem só o que falta, dizem que são estimativa, n�
   c.prints[0].estimativa={capAtual:7};await p.setInputFiles('#copia',ficheiro('x.json',Buffer.from(JSON.stringify(c)),'application/json'));await p.waitForFunction(()=>document.getElementById('msgCopia').className.includes('mau'));
 });
 
+teste('estrelas estimadas: escondidas até se pedirem, a escolha fica na carreira e as postas à mão vêem-se sempre',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um-1','Posição':'D (C)'}),est('2',{Jogador:'Dois-2','Posição':'D (C)'})]);
+  await comPrints(p,[print('1',{capAtual:4.5,estimativa:{capAtual:2,capPotencial:4,reputacao:2}}),print('2',{estimativa:{capAtual:2.5,capPotencial:4,reputacao:2}})]);
+  const ver=()=>p.evaluate(()=>['1','2'].map(i=>[prints.get(i).capAtual??null,prints.get(i).capPotencial??null]));
+  assert.deepEqual(await ver(),[[4.5,null],[null,null]]);
+  await p.evaluate(()=>{location.hash='#definicoes'});const s=p.locator('#defEstrelas');assert.match(await s.innerText(),/pode revelar[^]*aproximada/);
+  await s.getByRole('button',{name:'Mostrar as estrelas estimadas'}).click();await s.getByRole('button',{name:'Esconder as estrelas estimadas'}).waitFor();assert.deepEqual(await ver(),[[4.5,4],[2.5,4]]);
+  await p.reload();await p.waitForFunction(()=>prints.size===2);assert.deepEqual(await ver(),[[4.5,4],[2.5,4]]);
+  await p.evaluate(()=>{location.hash='#definicoes'});await s.getByRole('button',{name:'Esconder as estrelas estimadas'}).click();await s.getByRole('button',{name:'Mostrar as estrelas estimadas'}).waitFor();assert.deepEqual(await ver(),[[4.5,null],[null,null]]);
+});
+
 teste('estrelas estimadas: o potencial de um jovem é um intervalo, com as certas a dourado e a outra a branco',async p=>{
   const e=(a,b)=>({capAtual:1.5,capPotencial:a,...b&&{capPotencialMax:b},reputacao:1});
   await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J-'+i,'Posição':'D (C)'})));
+  await p.evaluate(()=>guardarDefs({estrelasEstimadas:true}));
   // o 3 tem um valor só; no 4 o potencial foi posto à mão e o intervalo já não conta
   await comPrints(p,[print('1',{estimativa:e(4,5)}),print('2',{estimativa:e(2.5,3.5)}),print('3',{estimativa:e(3)}),print('4',{capPotencial:3,estimativa:e(4,5)})]);
   const ver=async i=>{await p.evaluate(i=>{location.hash='#j/'+i},i);await p.waitForFunction(i=>document.querySelector('.cabeca h2')?.title==='J-'+i,i);

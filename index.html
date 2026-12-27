@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9klqJH38Zva4CjDZAzI8GJJnWUeyzKm262RLHf2eHXk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WlxmxXy2Vn8uxYTiSQyOmqqKMpsVxVAMmS/6mqqpMKs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -919,12 +919,14 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 
 <section id="defAtributos" data-sub="definicoes"></section>
 
+<section id="defEstrelas" data-sub="definicoes"></section>
+
 <section data-sub="definicoes"><h2>Aspeto</h2><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></section>
 
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.189.2</small>
+<small class="versao">FM HUB, versão 0.190</small>
 </div>
 
 <script>
@@ -1399,7 +1401,9 @@ async function mostrar(){
   const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(guardados));
   prints=new Map();printsTodos=pr;
   for(const x of pr.sort((a,b)=>a.data.localeCompare(b.data)))prints.set(x.id,juntarPrint(prints.get(x.id)||{},x));
-  for(const[id,p]of prints)prints.set(id,comEstimativa(p));
+  // antes de tudo o resto: as estrelas estimadas só entram se o utilizador as quiser
+  defs=ht.find(x=>x.tipo==='definicoes')||{};
+  if(defs.estrelasEstimadas)for(const[id,p]of prints)prints.set(id,comEstimativa(p));
   // o que se registou à mão vale mais do que o mesmo lido do save
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
@@ -1416,7 +1420,6 @@ async function mostrar(){
   {const l=ht.filter(x=>x.tipo==='observado'),hora=Math.max(...l.map(x=>x.quando||0));observados=l.filter(x=>(x.quando||0)===hora)}
   cenarios=ht.filter(x=>!x.apagado&&x.tipo==='cenario').sort((a,b)=>a.nome.localeCompare(b.nome,'pt',{numeric:true}));
   pesquisas=ht.filter(x=>!x.apagado&&x.tipo==='pesquisa').sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
-  defs=ht.find(x=>x.tipo==='definicoes')||{};
   contas=ht.filter(x=>x.tipo==='financas').sort((a,b)=>a.data.localeCompare(b.data));
   jogadores=atuais(registos);
   sairam=new Map(ht.filter(x=>x.tipo==='antigo').map(x=>[x.idJogador,x]));
@@ -2366,6 +2369,11 @@ function compararAlvo(x,outros){
 function definirAtributos(){
   $('defAtributos').replaceChildren(el('h2',{textContent:'Atributos dos jogadores de fora'}),vazio('O save traz os atributos completos. Mostra-os só se o teu jogo já tos mostra todos, sem intervalos nem espaços em branco: senão ficas a saber mais do que o treinador sabe.'),
     defs.tudoVisivel?el('button',{type:'button',className:'sec',textContent:'Esconder os atributos dos jogadores de fora',onclick:()=>guardarDefs({tudoVisivel:false})}):el('button',{type:'button',textContent:'O meu jogo mostra tudo',onclick:()=>guardarDefs({tudoVisivel:true})}));
+}
+// As estrelas estimadas vêm de números escondidos do save: só aparecem a quem as pedir
+function definirEstrelas(){
+  $('defEstrelas').replaceChildren(el('h2',{textContent:'Estrelas estimadas'}),vazio('O Sync pode estimar as estrelas de capacidade, potencial e reputação. A conta usa a capacidade e o potencial escondidos no save, por isso pode revelar o que os teus olheiros e treinadores ainda não sabem. É aproximada, sobretudo no potencial, e aparece sempre com ≈. As estrelas que puseste à mão ficam sempre à vista.'),
+    defs.estrelasEstimadas?el('button',{type:'button',className:'sec',textContent:'Esconder as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:false})}):el('button',{type:'button',textContent:'Mostrar as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:true})}));
 }
 function paginaAlvos(){$('vAlvos').replaceChildren(...conteudoAlvos())}
 function conteudoAlvos(){
@@ -4827,7 +4835,7 @@ const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
 const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,plano:paginaPlano,contratos:paginaContratos,alvos:paginaAlvos,simulador:paginaSimulador,
-  financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirLimites();definirAtributos()}};
+  financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
 const deLado=matchMedia('(min-width:1000px)');

@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.189.2',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.190',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.189.2',
-  adicionado:['No computador, o menu lateral adapta-se a ecrãs largos, encostado à margem.'],
-  alterado:['A barra de deslocar do menu lateral é mais discreta.'],
+const NOVIDADES={versao:'0.190',
+  adicionado:['Em Dados, Definições, escolhes se queres ver as estrelas estimadas pelo Sync.'],
+  alterado:['As estrelas estimadas (≈) começam escondidas, porque podem revelar o que os teus olheiros ainda não sabem. As que puseste à mão continuam à vista.'],
   removido:[],
-  corrigido:['Espaço branco à esquerda do menu em ecrãs largos.']};
+  corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
