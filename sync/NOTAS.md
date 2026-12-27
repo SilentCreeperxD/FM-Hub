@@ -210,8 +210,8 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
    - Só responde a endereços privados e a quem tem a chave de 16 caracteres, que vai no código QR e fica em `chave-do-telemovel.txt`. A ligação de casa não é cifrada: quem controlar o router pode ver os dados.
    - `FMHUB_IP` indica o endereço à mão, se uma VPN trocar as voltas.
    - Desde a 0.15.2 o endereço confere-se de 3 em 3 segundos (`rede::Morada`): se mudar, ou se o programa abrir antes de haver rede, o código aparece logo, sem esperar pelo save seguinte. Se a primeira leitura falhar, o telemóvel mostra-o em vez de ficar em "A ler o save".
-   - `tests/ligacao.cjs` faz o caminho todo com o programa e a app verdadeiros. A rede é imitada: não prova a firewall do Windows, o Wi-Fi nem a passagem da câmara para a app instalada.
-   - A documentação do Chrome diz que o aviso de http não aparece em endereços locais, e que a autorização de rede local se aplica a pedidos, recursos e iframes. Falta confirmar num Android real.
+   - `tests/ligacao.cjs` faz o caminho todo com o programa e a app verdadeiros. A rede é imitada: não prova a firewall do Windows, o Wi-Fi nem a passagem da câmara para a app instalada. Isso foi visto à mão com a 0.15.2, num Windows e num Android (27/12/2026): instalar e emparelhar, save novo, fechar e reabrir, reiniciar os dois, abrir sem internet, PC desligado, PC com outro endereço, e fotografias, notas e históricos iguais no fim.
+   - A documentação do Chrome diz que o aviso de http não aparece em endereços locais, e que a autorização de rede local se aplica a pedidos, recursos e iframes. Confirmado num Android real, com a app instalada pelo Chrome (27/12/2026).
 8. **Mais saves e versões.** Pelo menos mais dois saves de FM24 antes de o dar como compatível, e só depois FM26 e FM27.
 
 ### Não misturar carreiras
