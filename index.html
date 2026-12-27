@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HrySsOvIlYJLpIFvtE+DybWLOIi0esHGcFoJswqlrDU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yhQAX+Ih3AekicJUEiGL8AfH6i8csQP5D3EvShF8DWI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -410,7 +410,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .achados-p button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 0;background:none;border:0;border-top:1px solid var(--linha);border-radius:0;color:var(--texto);text-align:left}.achados-p .retrato{width:36px;height:36px;margin:0;font-size:13px}.achados-p small{display:block;font-weight:400}.achados-p:not(:empty){margin-bottom:10px}
 /* Modo claro. As cartas, os destaques com fotografia e o campo ficam escuros: são "posters" e perdem-se em fundo branco.
    Para outro aspeto no futuro basta um bloco como este com outro nome. */
-:root[data-tema=claro]{color-scheme:light;--fundo:#f6f8f7;--painel:#ffffff;--claro:#f4f7f6;--activa:#e4f1ed;--linha:#e2e9e7;--divide:#172b3012;
+:root[data-tema=claro]{color-scheme:light;--fundo:#ddf3ef;--painel:#ffffff;--claro:#f4f7f6;--activa:#e4f1ed;--linha:#e2e9e7;--divide:#172b3012;
 --texto:#172b30;--suave:#62716f;--teal:#087f69;--botao:#087f69;--sombra:0 1px 2px #172b300a,0 8px 24px #172b300d;--desejavel:#3f7d77;--positivo:#1a7f45;--atencao:#a85f00;--negativo:#c4342c;--ouro:#b5851a;
 --v18:#00874a;--v15:#1f8a1f;--v13:#857f00;--v10:#b86200;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
 --area0:#b5820f;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;--prata:#77869a;--bronze:#a8623a;--branca:#8d9aac}
@@ -433,7 +433,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .fila-caixa:has(>.feitos)::before,:root[data-tema=claro] .fila-caixa:has(>.feitos)::after{display:none}
 :root[data-tema=claro] .r1{--r:#b8690a}
 :root[data-tema=claro] .aro-prata{--m:#77869a}
-:root[data-tema=claro] body{background:var(--fundo) linear-gradient(180deg,#e5efec,var(--fundo) 260px) no-repeat}
+:root[data-tema=claro] body{background:var(--fundo) linear-gradient(180deg,#c5e9e3,var(--fundo) 260px) no-repeat}
 :root[data-tema=claro] section,:root[data-tema=claro] .atalho,:root[data-tema=claro] .resumo-indice,:root[data-tema=claro] .cartao,:root[data-tema=claro] .mini,:root[data-tema=claro] .escolhido,:root[data-tema=claro] .saldo{box-shadow:var(--sombra)}
 :root[data-tema=claro] nav{background:#fff}:root[data-tema=claro] .simbolo{--teal:#35c2a8}
 :root[data-tema=claro] .separadores,:root[data-tema=claro] :is(#vFinancas,#vLegado,#vEstatisticas) .separadores,:root[data-tema=claro] .barra-perfil{background:#eef2f1}
@@ -1009,7 +1009,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.195</small>
+<small class="versao">FM HUB, versão 0.196</small>
 </div>
 
 <script>
@@ -5272,7 +5272,7 @@ function guardarEscolhas(){
 for(const e of['click','change'])addEventListener(e,guardarEscolhas);
 // Escuro ou claro: preferência deste aparelho, fora dos dados e da cópia
 function pintarTema(t){
-  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#e5efec':'#22324a';
+  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#c5e9e3':'#22324a';
   for(const b of document.querySelectorAll('.tema-alt'))b.setAttribute('aria-checked',String(t==='claro'));
   for(const c of document.querySelectorAll('.fila-caixa'))corDoEsbatido(c,c.firstElementChild);
 }

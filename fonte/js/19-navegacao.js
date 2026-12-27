@@ -149,7 +149,7 @@ function guardarEscolhas(){
 for(const e of['click','change'])addEventListener(e,guardarEscolhas);
 // Escuro ou claro: preferência deste aparelho, fora dos dados e da cópia
 function pintarTema(t){
-  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#e5efec':'#22324a';
+  document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#c5e9e3':'#22324a';
   for(const b of document.querySelectorAll('.tema-alt'))b.setAttribute('aria-checked',String(t==='claro'));
   for(const c of document.querySelectorAll('.fila-caixa'))corDoEsbatido(c,c.firstElementChild);
 }
