@@ -298,7 +298,7 @@ function paginaHoje(){
   const ir=(t,classe='')=>el('a',{className:classe,href:'#alertas',textContent:t}),[troca,erro]=trocaEmblema();
   v.replaceChildren(
     boasVindas()||'',
-    el('section',{className:'topo-hoje'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`})),el('a',{className:'botao sec',href:'#dados',textContent:'Atualizar'})),erro,
+    el('section',{className:'topo-hoje'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
       el('div',{className:'numeros-h'},...[[l.length,l.length===1?'jogador':'jogadores'],total>0&&[valorTotal(total),['valor do plantel',notaCobertura(coberturaDados(l,'valor'),'avaliados')].filter(Boolean).join(' · ')],idades.length&&[virgula(idades.reduce((a,b)=>a+b,0)/idades.length),'idade média (A)']].filter(Boolean).map(([v,t])=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t})))),
       agora(urgentes.length?0:gente.length)||'',(urgentes.length>0||abertas>0)&&el('div',{className:'pendentes'},urgentes.length>0&&ir(urgentes.length===1?'1 alerta urgente':urgentes.length+' alertas urgentes','mau'),abertas>0&&ir(abertas===1?'1 tarefa':abertas+' tarefas')),resumo()),
     avisoFecho()||'',destaquesEpoca()||'',aCaminho()||'',

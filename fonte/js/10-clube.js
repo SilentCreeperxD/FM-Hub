@@ -1,6 +1,14 @@
 /* ---------- Clube ---------- */
 // quem já saiu não tem perfil: abre-se o cartão
 const ligacao=j=>j.antigo?el('a',{href:'#lendas',textContent:curtoNome(j),title:nomeDe(j),onclick:e=>{e.preventDefault();abrirCartao(j.id)}}):el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:curtoNome(j),title:nomeDe(j)});
+// onde o círculo já está numa ligação, num botão ou a trocar a foto, manda esse
+addEventListener('click',e=>{
+  const id=e.target.closest?.('.retrato[data-j]')?.dataset.j;
+  if(!id||e.defaultPrevented||e.target.closest('a,button,label,summary'))return;
+  const j=pessoa(id);if(!j)return;
+  if(j.antigo)return abrirCartao(id);
+  e.target.closest('dialog')?.close();location.hash='#j/'+encodeURIComponent(id);
+});
 const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
 // Onde ainda não há nada para mostrar: como vai ficar, com nomes inventados

@@ -185,9 +185,11 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] nav :is(#submenu,.sub-aberto){border-left-color:var(--linha)}
 :root[data-clube] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button[aria-pressed=true]{color:var(--teal);background:var(--activa)}
 :root[data-clube] .topo>.marca-app,:root[data-clube] .topo>.marca-app *{color:var(--texto)}
-:root[data-clube] .marca-app .simbolo{border-color:var(--detalhe)}
+:root[data-clube] .topo>.marca-app h1 a{color:#fff}
+:root[data-clube][data-tema=claro] .topo>.marca-app h1 a{color:#000}
 :root[data-clube] section:not(.moldura-cartao){border-top:2px solid var(--detalhe)!important}
-:root[data-clube] .retrato:not(.emblema){border-color:var(--detalhe)}
+/* quem tem moldura fica com o metal dela */
+:root[data-clube] .retrato:not(.emblema):where(:not(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze,.moldura-cartao .retrato)){border-color:var(--detalhe)}
 :root[data-clube] :is(.filtros button[aria-pressed=true],.vistas-p button[aria-pressed=true]){color:var(--sobre)}
 .emblema-dinamico{margin-top:10px}.emblema-dinamico label{display:inline-block;cursor:pointer}.emblema-dinamico .retrato{width:56px;height:56px;margin:0}
 :root[data-clube][data-tema=claro] .retrato.sem-foto::before{background:color-mix(in srgb,var(--cor2) 45%,transparent)}
@@ -208,7 +210,6 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] #lateral>a:is(:hover,[aria-current]){background:var(--activa);color:var(--teal)}
 :root[data-clube] .lateral-linha{border-top-color:var(--linha)}
 :root[data-clube] #msgVersao{color:var(--suave)}
-:root[data-clube] .marca-app .simbolo circle{fill:var(--a-1c2b3b,#1c2b3b)}
 /* no tema claro, as molduras claras e os cartões escuros também seguem o clube */
 :root[data-clube][data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola){--fundo:inherit;--painel:inherit;--claro:inherit;--activa:inherit;--linha:inherit;--divide:inherit;--texto:inherit;--suave:inherit;--teal:inherit;--botao:inherit;color:var(--texto)}
 :root[data-clube][data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola) .retrato,:root[data-clube][data-tema=claro] .retrato{background-color:var(--claro);color:var(--texto)}

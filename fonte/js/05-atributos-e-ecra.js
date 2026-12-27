@@ -48,9 +48,11 @@ const curtoNome=j=>nomeDe(j);
 // Com as alcunhas à vista, o nome já as traz: não há etiquetas à parte
 const etiquetas=()=>[];
 function retrato(j,foto,classe=''){
-  if(foto)return el('img',{className:'retrato '+classe,src:foto.dados,alt:''});
+  // o círculo de um jogador do clube abre a ficha, como o nome
+  const abre=x=>{if(j.id&&pessoa(j.id))x.dataset.j=j.id;return x};
+  if(foto)return abre(el('img',{className:'retrato '+classe,src:foto.dados,alt:''}));
   const iniciais=separarNome(nomeFM(j)).nome.split(/[\s.\-]+/).filter(p=>/^\p{L}/u.test(p)).slice(0,2).map(p=>p[0]).join('').toUpperCase();
-  return el('span',{className:'retrato '+classe+(j.id?' sem-foto':''),textContent:iniciais||'?',ariaHidden:'true'});
+  return abre(el('span',{className:'retrato '+classe+(j.id?' sem-foto':''),textContent:iniciais||'?',ariaHidden:'true'}));
 }
 
 let jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],alvos=[],observados=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',escolhidos=[];

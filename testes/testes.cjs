@@ -62,6 +62,16 @@ teste('computador: o menu fica encostado à esquerda em qualquer largura, com o 
   }
 });
 
+teste('o círculo com a foto abre a ficha do jogador; no modo dinâmico as molduras e o logótipo não mudam',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>{location.hash='#plantel'});
+  await p.evaluate(()=>{const j=jogadores.get('1');document.getElementById('vPlantel').prepend(el('div',{id:'so'},retrato(j)))});
+  await p.click('#so .retrato');await p.waitForFunction(()=>location.hash.startsWith('#j/1'));
+  const cores=()=>p.evaluate(()=>{const x=el('div',{className:'cartao'},el('span',{className:'retrato aro-ouro'}));document.body.append(x);const s=getComputedStyle(document.querySelector('.simbolo')),r=[getComputedStyle(x.firstChild).borderTopColor,s.stroke,s.borderTopColor,s.backgroundImage];x.remove();return r});
+  const antes=await cores();
+  await p.evaluate(()=>{const r=document.documentElement,v=temaDe(papeisDe([{l:.5,c:.2,h:25}])).vars;r.dataset.clube='1';for(const[k,x]of Object.entries(v))r.style.setProperty(k,x)});
+  assert.deepEqual(await cores(),antes);
+});
+
 teste('o index.html é o que sai de fonte/',async()=>{
   assert.ok(require('./montar.cjs')()===fs.readFileSync(path.join(raiz,'index.html'),'utf8'),'correr node testes/montar.cjs (e nunca mexer no index.html à mão)');
 });

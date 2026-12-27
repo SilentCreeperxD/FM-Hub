@@ -15,7 +15,7 @@
 body{margin:0 auto;padding:0 max(12px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--fundo) linear-gradient(180deg,var(--a-22324a,#22324a),var(--fundo) 260px) no-repeat;color:var(--texto);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:720px;-webkit-tap-highlight-color:transparent}
 b,strong,td,th,select,time{font-variant-numeric:tabular-nums}
 .topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0 2px}
-.marca-app{display:flex;align-items:center;gap:11px}.simbolo{flex:none;width:38px;height:38px;padding:6px;border-radius:12px;border:1px solid var(--d-35c2a85c,#35c2a85c);background:linear-gradient(145deg,var(--a-293b4e,#293b4e),var(--a-152332,#152332));fill:none;stroke:var(--teal);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.marca-app{display:flex;align-items:center;gap:11px}.simbolo{flex:none;width:38px;height:38px;padding:6px;border-radius:12px;border:1px solid #35c2a85c;background:linear-gradient(145deg,#293b4e,#152332);fill:none;stroke:#35c2a8;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 h1{font-size:18px;font-weight:800;margin:0;line-height:1.2;letter-spacing:.085em}
 #estado{text-align:right;max-width:50%}
 h2{font-size:16px;font-weight:650;margin:0 0 10px;letter-spacing:-.015em;line-height:1.3}
@@ -299,6 +299,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 /* Destaques de Hoje: uma foto com outro fundo fica no círculo, porque esticada cortava a cara */
 .feito .figura:not(.solta) img{inset:4px auto auto calc(50% - 48px);width:96px;height:96px;border-radius:50%}
 .cartao :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),.antigos :is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze){border:3px solid var(--m)}.aro-lenda{--m:var(--lenda)}.aro-ouro{--m:#d9b362}.aro-prata{--m:#c6ced9}.aro-bronze{--m:#d08a5a}
+.retrato[data-j]{cursor:pointer}
 .cartao:active{border-color:var(--teal)}
 :is(.cartao,.antigos) .retrato:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze),.peca:is(.aro-lenda,.aro-ouro,.aro-prata,.aro-bronze) .retrato{border:3px solid transparent;background:linear-gradient(var(--ret,var(--a-35455f,#35455f)),var(--ret,var(--a-35455f,#35455f))) padding-box,repeating-linear-gradient(135deg,var(--m) 0,color-mix(in srgb,var(--m),#fff var(--luz,50%)) 9px,var(--m) 18px) border-box}
 /* desenho de fundo que cresce com a carta: riscas, losangos, aros e estrelas */
@@ -421,7 +422,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .aro-prata{--m:#77869a}
 :root[data-tema=claro] body{background:var(--fundo) linear-gradient(180deg,var(--d-c5e9e3,#c5e9e3),var(--fundo) 260px) no-repeat}
 :root[data-tema=claro] section,:root[data-tema=claro] .atalho,:root[data-tema=claro] .resumo-indice,:root[data-tema=claro] .cartao,:root[data-tema=claro] .mini,:root[data-tema=claro] .escolhido,:root[data-tema=claro] .saldo{box-shadow:var(--sombra)}
-:root[data-tema=claro] nav{background:#fff}:root[data-tema=claro] .simbolo{--teal:#35c2a8}
+:root[data-tema=claro] nav{background:#fff}
 :root[data-tema=claro] .separadores,:root[data-tema=claro] :is(#vFinancas,#vLegado,#vEstatisticas) .separadores,:root[data-tema=claro] .barra-perfil{background:#eef2f1}
 :root[data-tema=claro] .fila-caixa .seta-fila{background:#fffffff2}:root[data-tema=claro] #balao{background:#fff;border:1px solid var(--linha)}
 :root[data-tema=claro] .cartao{background:linear-gradient(180deg,#fff,#fbfcfc 70%)}

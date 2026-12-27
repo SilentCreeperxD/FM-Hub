@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.204',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.205',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.204',obrigatoria:true,
-  adicionado:['Margem preta por baixo do menu na app instalada no telemóvel.'],
-  alterado:['A cor do sistema declarada pela app passa a preto.'],
+const NOVIDADES={versao:'0.205',obrigatoria:true,
+  adicionado:['Tocar no círculo com a foto de um jogador abre a ficha dele.'],
+  alterado:['No modo dinâmico, as letras FM HUB ficam brancas ou pretas.','O retângulo do clube, em Hoje, já não tem o botão Atualizar (continua no menu Dados).'],
   removido:[],
-  corrigido:[]};
+  corrigido:['O modo dinâmico já não muda as molduras metálicas nem o logótipo.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
