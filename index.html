@@ -952,6 +952,13 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube][data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola){--fundo:inherit;--painel:inherit;--claro:inherit;--activa:inherit;--linha:inherit;--divide:inherit;--texto:inherit;--suave:inherit;--teal:inherit;--botao:inherit;color:var(--texto)}
 :root[data-clube][data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola) .retrato,:root[data-clube][data-tema=claro] .retrato{background-color:var(--claro);color:var(--texto)}
 :root[data-clube][data-tema=claro] :is(.colecao,.cabeca.com-bola,.meta-c,.relvado,.ficha-img,.resumo-img,dialog.conquista){--teal:var(--noite);--botao:var(--cor2)}
+/* Telemóvel: a barra de menus é preta em todos os modos, como a margem do sistema (theme_color no manifest) */
+@media screen and (max-width:999px){
+:root:root nav{background:#000}
+:root:root[data-tema=claro] nav{border-color:#000}
+:root:root[data-tema=claro] nav a{color:#b4bcc8}
+:root:root[data-tema=claro] nav a[aria-current]{color:#fff;background:color-mix(in srgb,var(--botao) 55%,#000)}
+}
 </style>
 </head>
 <body>
@@ -1081,7 +1088,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.203</small>
+<small class="versao">FM HUB, versão 0.204</small>
 </div>
 
 <script>
