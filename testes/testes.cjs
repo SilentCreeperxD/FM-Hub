@@ -217,21 +217,33 @@ teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
   trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace(/versao:'[\d.]+'/,"versao:'99.0'"),
     'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
   await p.reload();await p.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});
-  assert.equal(await p.textContent('#pontoDados'),'!');assert.ok(await p.isHidden('#versaoNova'));
-  await abrirDados(p);await p.click('#versaoNova button');
-  // antes de atualizar mostra a versão e o que muda; cancelar não faz nada
+  // a janela aparece sozinha, com a versão e o que muda, e não se consegue fechar sem atualizar
   await p.waitForSelector('dialog.pergunta');const t=await p.textContent('dialog.pergunta');
   assert.match(t,/versão 99\.0/);assert.match(t,/Adicionado/);assert.match(t,/Alterado/);assert.doesNotMatch(t,/Removido/);
-  await p.getByRole('button',{name:'Cancelar'}).click();await p.waitForSelector('#versaoNova button:enabled');
-  await p.click('#versaoNova button');await Promise.all([p.waitForEvent('load'),p.getByRole('button',{name:'Atualizar agora'}).click()]);await p.waitForSelector('#vDados:not([hidden])');
+  assert.equal(await p.textContent('#pontoDados'),'!');assert.equal(await p.getByRole('button',{name:'Cancelar'}).count(),0);
+  await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForSelector('dialog.pergunta[open]');
+  await Promise.all([p.waitForEvent('load'),p.getByRole('button',{name:'Atualizar agora'}).click()]);await p.evaluate(()=>{location.hash='#dados'});await p.waitForSelector('#vDados:not([hidden])');
   assert.match(await p.textContent('#vDados'),/versão 99.0/);
   assert.deepEqual(await p.evaluate(()=>caches.keys()),['fmhub-99.0']);
+});
+teste('menu lateral: procurar atualização diz que está em dia, e com versão nova abre a janela',async(p,_,ctx,trocar)=>{
+  await p.waitForFunction(()=>navigator.serviceWorker.controller);
+  await p.click('#abrirMenu');await p.click('#procurarVersao');await p.waitForFunction(()=>/mais recente/.test(document.getElementById('msgVersao').textContent));
+  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace(/versao:'[\d.]+'/,"versao:'99.0'")});
+  await p.click('#procurarVersao');await p.waitForSelector('dialog.pergunta');assert.match(await p.textContent('dialog.pergunta'),/versão 99\.0/);
+});
+teste('versão opcional: não abre a janela sozinha e pode cancelar-se',async(p,_,ctx,trocar)=>{
+  await p.waitForFunction(()=>navigator.serviceWorker.controller);
+  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace('obrigatoria:true','obrigatoria:false')});
+  await p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()));await p.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});
+  await p.waitForTimeout(500);assert.equal(await p.locator('dialog.pergunta').count(),0);
+  await abrirDados(p);await p.click('#versaoNova button');await p.getByRole('button',{name:'Cancelar'}).click();await p.waitForSelector('#versaoNova button:enabled');
 });
 teste('duas janelas abertas: o botão Actualizar funciona nas duas',async(p,_,ctx,trocar)=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller);const q=await ctx.newPage();await q.goto(p.url());await q.waitForFunction(()=>navigator.serviceWorker.controller);
   trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'"),'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
   await p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()));
-  for(const x of [p,q]){await x.bringToFront();await x.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});await abrirDados(x);await x.click('#versaoNova button');await Promise.all([x.waitForEvent('load'),x.getByRole('button',{name:'Atualizar agora'}).click()]);assert.match(await x.textContent('#vDados'),/versão 99.0/);assert.ok(await x.isHidden('#versaoNova'))}
+  for(const x of [p,q]){await x.bringToFront();await x.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});await x.waitForSelector('dialog.pergunta');await Promise.all([x.waitForEvent('load'),x.getByRole('button',{name:'Atualizar agora'}).click()]);await x.evaluate(()=>{location.hash='#dados'});assert.match(await x.textContent('#vDados'),/versão 99.0/);assert.ok(await x.isHidden('#versaoNova'))}
 });
 teste('todos os ecrãs abrem sem erros, com e sem dados',async p=>{
   const ver=async()=>{for(const h of ['#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#alertas','#procurar','#dados','#j/1'])await p.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,60))},h)};

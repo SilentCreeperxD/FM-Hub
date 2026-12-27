@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.197',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.198',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.197',
-  adicionado:['Reforços, na Observação: o campo mostra onde falta gente em cada época, e um toque diz quem podes contratar.'],
-  alterado:['Os Alvos ocupam uma linha cada, com o resto na ficha e os filtros recolhidos.','O Simulador começa pelo orçamento e pela folga salarial, e deixa juntar um alvo diretamente.'],
+const NOVIDADES={versao:'0.198',obrigatoria:true,
+  adicionado:['Quando há uma versão nova, esta janela aparece sozinha ao abrir a app.','No menu lateral, o botão "Procurar atualização".'],
+  alterado:['Atualizar passa a ser obrigatório para continuar.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

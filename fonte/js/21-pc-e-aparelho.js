@@ -102,19 +102,40 @@ const listaNovidades=n=>el('div',{className:'novidades'},...[['adicionado','Adic
   .filter(([k])=>n?.[k]?.length).map(([k,titulo])=>el('div',{},el('h3',{textContent:titulo}),el('ul',{},...n[k].map(x=>el('li',{textContent:x}))))));
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
   const sw=navigator.serviceWorker;let tinha=!!sw.controller; // na primeira visita não há nada para actualizar
+  let aPerguntar=false,registo;
+  // Mostra a versão e o que muda. Uma versão obrigatória (todas, salvo "obrigatoria:false" no sw.js) aparece sozinha e não se cancela
+  const atualizar=async sozinha=>{
+    if(aPerguntar)return;aPerguntar=true;
+    const b=$('versaoNova').lastChild,r=registo,n=await novidadesDe(r?.waiting||sw.controller),obrigatoria=n?.obrigatoria!==false;
+    if(sozinha&&!obrigatoria){aPerguntar=false;return}
+    b.disabled=true;
+    if(!await perguntar(n?.versao?`Vai ser transferida a versão ${n.versao}.`:'Vai ser transferida a versão nova da app.','Atualizar agora',listaNovidades(n),obrigatoria)){b.disabled=aPerguntar=false;return}
+    b.textContent='A atualizar…';
+    // recarrega sempre, mesmo que outra janela já tenha activado a versão nova
+    if(!r?.waiting)return location.reload();
+    sw.addEventListener('controllerchange',()=>location.reload());
+    r.waiting.postMessage('actualizar');setTimeout(()=>location.reload(),3000);
+  };
   const oferecer=r=>{
     if(!tinha)return;
-    const b=$('versaoNova').lastChild;$('versaoNova').hidden=false;pintarPonto();
-    // recarrega sempre, mesmo que outra janela já tenha activado a versão nova
-    b.onclick=async()=>{
-      b.disabled=true;
-      const n=await novidadesDe(r?.waiting||sw.controller);
-      if(!await perguntar(n?.versao?`Vai ser transferida a versão ${n.versao}.`:'Vai ser transferida a versão nova da app.','Atualizar agora',listaNovidades(n))){b.disabled=false;return}
-      b.textContent='A atualizar…';
-      if(!r?.waiting)return location.reload();
-      sw.addEventListener('controllerchange',()=>location.reload());
-      r.waiting.postMessage('actualizar');setTimeout(()=>location.reload(),3000);
-    };
+    registo=r;$('versaoNova').hidden=false;pintarPonto();
+    $('versaoNova').lastChild.onclick=()=>atualizar();
+    atualizar(true);
+  };
+  // um sítio sempre à mão, no menu lateral, para atualizar sem esperar pelo aviso
+  const procurar=$('procurarVersao');procurar.hidden=false;
+  procurar.onclick=async()=>{
+    const msg=$('msgVersao');procurar.disabled=true;msg.textContent='A procurar…';
+    try{
+      const r=await sw.getRegistration();await r.update();
+      const w=r.installing||r.waiting;
+      if(w&&w.state!=='installed')await new Promise(ok=>{const ver=()=>['installed','activated','redundant'].includes(w.state)&&ok();w.addEventListener('statechange',ver);ver()});
+      if(r.waiting)oferecer(r);
+      // a versão nova pode demorar um instante a tomar conta da página
+      for(let i=0;i<10&&w&&$('versaoNova').hidden;i++)await new Promise(ok=>setTimeout(ok,200));
+      if($('versaoNova').hidden)msg.textContent='Já tens a versão mais recente.';else{msg.textContent='';atualizar()}
+    }catch{msg.textContent='Não consegui procurar. Vê se tens internet.'}
+    procurar.disabled=false;
   };
   sw.addEventListener('controllerchange',()=>{if(tinha)oferecer();tinha=true;mostrarAparelho()});
   sw.register('sw.js',{updateViaCache:'none'}).then(r=>{

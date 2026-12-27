@@ -178,11 +178,13 @@ async function reduzir(ficheiro,lado=480,tipo='image/jpeg'){
 }
 
 // Pergunta dentro da página: há visualizadores que bloqueiam o confirm() do navegador e respondem "não"
-const perguntar=(texto,sim,extra)=>new Promise(ok=>{
+const perguntar=(texto,sim,extra,obrigatoria)=>new Promise(ok=>{
   const nao=el('button',{type:'button',className:'sec',textContent:'Cancelar'}),faz=el('button',{type:'button',textContent:sim});
-  const d=el('dialog',{className:'pergunta'},el('p',{textContent:texto}),extra,el('div',{className:'accoes'},nao,faz));
+  const d=el('dialog',{className:'pergunta'},el('p',{textContent:texto}),extra,el('div',{className:'accoes'},...obrigatoria?[faz]:[nao,faz]));
   nao.onclick=()=>d.close();faz.onclick=()=>d.close('sim');
-  d.onclose=()=>{d.remove();ok(d.returnValue==='sim')};
+  // uma pergunta obrigatória não tem saída: nem com Esc nem com o "voltar" do telemóvel
+  d.oncancel=e=>obrigatoria&&e.preventDefault();
+  d.onclose=()=>{if(obrigatoria&&d.returnValue!=='sim')return d.showModal();d.remove();ok(d.returnValue==='sim')};
   document.body.append(d);d.showModal();
 });
 
