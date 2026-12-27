@@ -156,6 +156,11 @@ fn campos_validados(j: &Jogador, salario: bool) -> Map<String, Value> {
     if let Some(v) = &j.fim_contrato {
         c.insert("Expira".into(), json!(texto_data(v)));
     }
+    // o empréstimo: para onde (se for o nosso clube, veio emprestado) e quando acaba
+    if let (Some(clube), Some(fim)) = (&j.provisorio.clube_do_emprestimo, &j.provisorio.fim_emprestimo) {
+        c.insert("Emprestado a".into(), json!(clube));
+        c.insert("Fim do empréstimo".into(), json!(texto_data(fim)));
+    }
     if let Some(v) = j.falta_no_contrato {
         c.insert("Falta no contrato".into(), json!(v));
     }

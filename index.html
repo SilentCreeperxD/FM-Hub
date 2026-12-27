@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8G91mycrR6fZPA4d8tn5Yixz9iD9njmZl16sfQHsgYY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HrySsOvIlYJLpIFvtE+DybWLOIi0esHGcFoJswqlrDU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -222,7 +222,7 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 .mudou+.mudou{margin-top:14px}.mudou .entre{align-items:baseline}.mudou .sub{margin:0}.mudou b{white-space:nowrap}.mais-h summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}
 .decisoes li{gap:4px}.decisoes .marca{flex:none;display:grid;place-items:center;width:40px;height:44px;margin:0 0 0 -8px}.decisoes .marca input{width:22px;height:22px;margin:0;accent-color:var(--teal)}.decisoes li strong{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.decisoes .icone{border:0;flex:none}.feita strong{text-decoration:line-through;color:var(--suave)}.decisoes>.sec{margin-top:8px}
 .favorito[aria-pressed=true] svg{fill:#f7c948;stroke:#f7c948}
-#semNada{display:none}body.vazia:is([data-menu=hoje],[data-menu=plantel],[data-menu=planear],[data-menu=financas]){#semNada{display:block}#estado,#submenu,[id^=v]:not(#versaoNova){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
+#semNada{display:none}body.vazia:is([data-menu=hoje],[data-menu=plantel],[data-menu=observacao],[data-menu=financas]){#semNada{display:block}#estado,#submenu,[id^=v]:not(#versaoNova){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
 .save:active{border-color:var(--teal)}.save div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .save strong{font-size:17px;font-weight:650}.save::after{content:"›";margin-left:auto;font-size:26px;line-height:1;color:var(--teal)}.save .retrato{width:52px;height:52px;font-size:17px;margin:0}
 .emblema{object-fit:contain!important;background:none!important;border:0!important;border-radius:0!important}
@@ -392,8 +392,8 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 #vPerfil .cabeca .identidade .figura:not(.solta) img{inset:14px;width:120px;height:120px}
 @media(max-width:359px){#vPerfil .cabeca .identidade .retrato.grande{width:70px;height:70px}#vPerfil .cabeca .identidade .figura:not(.solta) img{inset:12px;width:94px;height:94px}}
 /* As seis vistas do Plantel numa só linha */
-.vistas-p.vistas-p{flex-wrap:nowrap;gap:4px}.vistas-p.vistas-p button{flex:1 0 auto;width:auto;min-width:0;padding-left:6px;padding-right:6px;font-size:12.5px}
-@media(max-width:379px){.vistas-p.vistas-p{gap:2px}.vistas-p.vistas-p button{padding-left:3px;padding-right:3px;font-size:12px}}
+.vistas-p.vistas-p{flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none}.vistas-p.vistas-p button{flex:1 0 auto;width:auto;min-width:0;padding-left:6px;padding-right:6px;font-size:12.5px}
+@media(max-width:430px){.vistas-p.vistas-p{gap:2px}.vistas-p.vistas-p button{padding-left:3px;padding-right:3px;font-size:12px}}
 /* Filas que deslizam: esbatem-se do lado onde há mais e mostram uma seta */
 .fila-caixa{position:relative}.fila-caixa::before,.fila-caixa::after{content:"";position:absolute;z-index:1;top:0;bottom:1px;width:52px;pointer-events:none;opacity:0}
 .fila-caixa::before{left:-12px;background:linear-gradient(270deg,transparent,var(--fade) 65%)}.fila-caixa::after{right:-12px;background:linear-gradient(90deg,transparent,var(--fade) 65%)}
@@ -671,6 +671,42 @@ ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;marg
 :root[data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:#35c2a833;color:#fff}
 :root[data-tema=claro] .lateral-linha{border-top-color:#ffffff33}
 @media(prefers-reduced-motion:no-preference){#lateral:popover-open{animation:entra-lateral .2s ease-out}}@keyframes entra-lateral{from{translate:100% 0}}
+
+/* ---------- Planeamento ---------- */
+.novo,.quem small.novo{color:var(--teal)}.aviso,.quem small.aviso{color:var(--atencao)}.quem small.mau{color:var(--negativo)}
+dialog.pl-folha{width:min(460px,100vw);max-width:100vw;max-height:86vh;margin:auto auto 0;border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0008}
+.pl-folha[open]{animation:pl-sobe .22s ease-out}@keyframes pl-sobe{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pl-folha[open]{animation:none}}
+.pl-cabeca{display:flex;justify-content:space-between;align-items:center;gap:8px}.pl-cabeca h2{margin:0}.pl-cabeca button{width:44px;min-height:44px;font-size:22px;padding:0}
+.pl-folha ol,.pl-folha ul{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pl-folha h3{font-size:13px;color:var(--teal);margin:16px 0 0;text-transform:uppercase;letter-spacing:.6px}
+.pl-opcao{display:flex;align-items:center;gap:10px;background:var(--claro);border:1px solid var(--linha);border-radius:14px;padding:10px;margin:0}
+.pl-opcao.titular{border-color:var(--teal);background:linear-gradient(100deg,#35c2a824,var(--claro) 60%)}
+.pl-opcao .retrato{width:44px;height:44px;border-width:3px;flex:none;border-radius:50%;display:grid;place-items:center;object-fit:cover;margin:0;font-size:14px}
+.pl-opcao>button{width:auto;flex:none;min-height:44px;font-size:13px;padding:4px 10px;margin:0}
+.pl-ordem{width:12px;color:var(--suave);font-weight:700;flex:none}
+.pl-quem{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pl-quem a,.pl-quem strong{font-weight:700}.pl-quem select{margin:4px 0 0;min-height:44px;font-size:13px}
+.pl-marcas{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pl-marcas:empty{display:none}
+.pl-marca{font-size:11px;border:1px solid currentColor;border-radius:7px;padding:0 6px}.pl-marca.mau{color:var(--negativo)}
+.pl-matriz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;align-items:start}
+.pl-matriz h3{display:flex;justify-content:space-between;margin:0;font-size:14px;border-bottom:2px solid var(--teal);padding-bottom:4px}
+.pl-matriz>div{display:flex;flex-direction:column;gap:6px;min-width:0}.pl-pe{grid-column:1/-1}
+.pl-mini{display:flex;gap:8px;align-items:center;padding:6px;border-radius:12px;background:var(--claro);border:1px solid var(--linha);color:var(--texto);text-decoration:none;min-height:44px}
+.pl-mini.titular{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 16%,var(--claro))}.pl-mini.novo{border-style:dashed;border-color:var(--teal)}
+.pl-mini .retrato{width:30px;height:30px;flex:none;margin:0;font-size:11px;border-radius:50%;display:grid;place-items:center;object-fit:cover}
+.pl-mini span:last-child{min-width:0;display:flex;flex-direction:column;line-height:1.25}.pl-mini b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-mini small{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-reforcar{display:flex;flex-wrap:wrap;gap:8px}.pl-reforcar button{width:auto;flex:1 0 96px;min-height:52px;display:flex;flex-direction:column;align-items:center;margin:0;border-color:var(--atencao)}
+.pl-reforcar button.vazio{border-color:var(--negativo)}.pl-reforcar button[aria-pressed=true]{background:var(--botao);color:#fff}
+#vPlaneamento h3{margin:12px 0 4px;font-size:13.5px}
+.pl-sucessor{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--suave);margin-top:4px}.pl-sucessor select{margin:0}.pl-quem .aceitar{margin:4px 0 0;min-height:44px}
+.pl-quem,.pl-quem small{text-align:left}
+.pl-escolha{display:flex;gap:6px;align-items:center;margin-bottom:10px}.pl-escolha .filtros{flex:1;margin:0}
+.pl-escolha>button{width:44px;min-height:44px;flex:none;margin:0;padding:0;display:grid;place-items:center}.pl-escolha>button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.pl-escolha>button[aria-expanded=true]{background:var(--botao);color:#fff}
+.pl-modos .filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}.pl-modos .filtros button{white-space:nowrap}.pl-modos .filtros::-webkit-scrollbar{display:none}
+:root[data-tema=claro] .peca .retrato.retrato:not([class*=aro-]){border-color:var(--n,#64748b)}
+:root[data-tema=claro] .relvado{--v18:#3dffa0;--v15:#2fc72f;--v13:#e3e02a;--v10:#ff9f2e;--v6:#ff6a55;--v0:#e2584d}
+/* cinco menus com "Observação" têm de caber num telemóvel estreito */
+@media(max-width:430px){nav{gap:1px;padding-left:2px;padding-right:2px}nav a{font-size:11px;letter-spacing:-.15px}}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -771,8 +807,8 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 /* Onze: o campo fica à vista enquanto se lê o resto */
 #vOnze{grid-template-columns:minmax(0,600px) minmax(300px,1fr);grid-template-rows:repeat(5,auto) 1fr}
 #vOnze>*{grid-column:2}#vOnze>section:first-child{grid-column:1;grid-row:1/-1;position:sticky;top:12px}
-#vOnze .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
-#vOnze .peca{width:108px}#vOnze .peca :is(b,small){max-width:106px}
+#vOnze .relvado,#vPlaneamento .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
+:is(#vOnze,#vPlaneamento) .peca{width:108px}:is(#vOnze,#vPlaneamento) .peca :is(b,small){max-width:106px}
 
 /* Estatísticas */
 .filtros-est .barra-p input{max-width:360px}
@@ -785,7 +821,6 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 body[data-vista=copias] #vDados{max-width:760px}
 
 /* Sucessão e Contratos */
-#vPlano .lista-plano{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 24px;align-items:start}
 #vContratos{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(5,auto) 1fr}
 #vContratos>*{grid-column:2}#vContratos>section:first-child{grid-column:1;grid-row:1/-1}
 #vContratos>section:only-child{grid-column:1/-1}
@@ -837,9 +872,14 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 #vPerfil:not([hidden]){grid-template-columns:360px minmax(0,1fr)}
 }
 @media screen and (min-width:1400px){
-#vPlano .lista-plano{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grupos{columns:3}
 #vPerfil:not([hidden]){grid-template-columns:400px minmax(0,1fr)}
+}
+@media (min-width:1000px){
+  #vPlaneamento:not([hidden]){display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:0 16px;align-items:start}
+  #vPlaneamento>section:only-child{grid-column:1/-1}
+  .pl-matriz{grid-template-columns:repeat(4,minmax(0,1fr))}
+  dialog.pl-folha{margin:auto;border-radius:22px}
 }
 </style>
 </head>
@@ -854,7 +894,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <small id="estado">A verificar…</small>
 <div class="faixa" id="versaoNova" role="status" hidden><span>Há uma versão nova da app.</span><button type="button">Atualizar</button></div>
 <div class="faixa" id="lembrete" role="status" hidden><span></span><button type="button">Guardar</button></div>
-<nav aria-label="Menus"><a href="#hoje" id="navHoje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M9.500 20v-6h5v6"/></svg>Hoje<b hidden></b></a><a href="#plantel" id="navPlantel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c2.5.7 4 2.7 4 6"/></svg>Plantel</a><a href="#plano" id="navPlanear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5.500H5V21h14V5.500h-4M8.500 14l2.500 2.500 4.500-5"/></svg>Planear</a><a href="#financas" id="navFinancas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h8"/></svg>Finanças</a><a href="#epocas" id="navLegado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z"/></svg>Legado</a></nav>
+<nav aria-label="Menus"><a href="#hoje" id="navHoje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M9.500 20v-6h5v6"/></svg>Hoje<b hidden></b></a><a href="#plantel" id="navPlantel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c2.5.7 4 2.7 4 6"/></svg>Plantel</a><a href="#alvos" id="navObservacao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5"/></svg>Observação</a><a href="#financas" id="navFinancas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h8"/></svg>Finanças<b hidden></b></a><a href="#epocas" id="navLegado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z"/></svg>Legado</a></nav>
 <div id="submenu"></div>
 
 <section id="semNada" hidden></section>
@@ -864,7 +904,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <div id="vMudancas" hidden><section id="destaques" hidden></section><div id="corpoMudancas"></div></div>
 <div id="vAlvos" hidden></div>
 <div id="vCriterios" hidden></div>
-<div id="vPlano" hidden></div>
+<div id="vPlaneamento" hidden></div>
 <div id="vContratos" hidden></div>
 <div id="vSimulador" hidden></div>
 <div id="vFormacao" hidden></div>
@@ -969,7 +1009,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.194</small>
+<small class="versao">FM HUB, versão 0.195</small>
 </div>
 
 <script>
@@ -2293,36 +2333,7 @@ function planeamento(j){
   const p=planoDe(j.id),k=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],e=el('select',{ariaLabel:'O que fazer'},new Option('Por decidir',''),...estadosPlano.map(([v,t])=>new Option(t,v,v===p.estado,v===p.estado))),de=plantelAtual().filter(x=>planoDe(x.id).sucessor===j.id);
   e.onchange=()=>guardarPlano(j.id,{estado:e.value});
   return el('section',{className:'planeamento'},el('h2',{textContent:'Planeamento'}),el('div',{className:'campos-plano'},el('label',{},'O que fazer',e),el('label',{},'Sucessor',campoSucessor(j,{pos:k}))),
-    de.length>0&&el('p',{className:'pe-grupo'},'Escolhido para suceder a ',...de.flatMap((x,i)=>[i?', ':'',ligacao(x)]).filter(Boolean),'.'),el('a',{className:'botao sec',href:'#plano',textContent:'Ver o plano do plantel'}));
-}
-let horizonte=0;
-function paginaPlano(){
-  const v=$('vPlano'),l=plantelAtual();if(!l.length)return v.replaceChildren(el('section',{},vazio('Traz primeiro o plantel, em Dados.')));
-  const t=tacticas[0],n=horizonte,ep=a=>epocaDoAno(anoEpoca()+a);
-  // mapa de sucessão
-  const mapa=el('section',{},el('h2',{textContent:'Sucessão'}));
-  if(!t)mapa.append(vazio('Cria uma tática no Onze para ver aqui quem se segue em cada posição.'));
-  else{
-    const tit=onzeDe(t).titular,usados=new Set(tit.filter(Boolean).map(a=>a.j.id));for(const a of tit)if(a&&planoDe(a.j.id).sucessor)usados.add(planoDe(a.j.id).sucessor);
-    const linhas=t.onze.map((lugar,i)=>{
-      const a=tit[i];if(!a)return{lugar};const esc=jogadores.get(planoDe(a.j.id).sucessor),certo=esc&&l.includes(esc)?esc:null,sug=!certo&&sucessoresDe(a.j,lugar,usados)[0]?.j;if(sug)usados.add(sug.id);
-      const fica=x=>x&&!(n&&planoDe(x.id).estado==='sair')&&ligadoEm(x,n)!==false,quem=fica(a.j)?a.j:fica(certo)?certo:fica(sug)?sug:null;
-      return{lugar,j:a.j,certo,sug,quem};
-    });
-    const sem=linhas.filter(x=>!x.quem).length,porEscolher=linhas.filter(x=>x.j&&!x.certo).length;
-    mapa.append(Object.assign(botoes([0,1,2,3,5].map(a=>[a,a?ep(a):'Agora']),n,a=>{horizonte=a;paginaPlano()},'Época'),{className:'filtros fila'}),
-      el('p',{className:sem?'aviso-data':'pe-grupo',textContent:n?sem?`Em ${ep(n)}, ${sem===1?'há 1 posição':`há ${sem} posições`} sem titular nem sucessor.`:`Em ${ep(n)}, todas as posições têm titular ou sucessor.`:porEscolher?`${porEscolher} de 11 ainda sem sucessor escolhido por ti.`:'Todos os titulares têm sucessor escolhido.'}),
-      el('ul',{className:'lista-plano'},...linhas.map(({lugar,j,certo,sug,quem})=>{
-        if(!j)return el('li',{className:'item-plano'},el('strong',{textContent:chaves[lugar.pos][0]}),el('small',{className:'mau',textContent:'Sem titular na tática'}));
-        const f=expiraDe(j),notasL=x=>[idadeEm(x,n)&&(n?`terá ${idadeEm(x,n)} anos`:`${idadeEm(x,n)} anos`),expiraDe(x)?'contrato até '+dataCurta(expiraDe(x)):'contrato por saber',estadosPlano.find(e=>e[0]===planoDe(x.id).estado)?.[1]].filter(Boolean).join(' · ');
-        const segue=certo||sug,mostra=n?quem:j;
-        return el('li',{className:'item-plano'},el('small',{textContent:nomePapel(lugar)+' · '+chaves[lugar.pos][0]}),
-          mostra?el('div',{className:'entre'},retrato(mostra,fotos.get(mostra.id)),el('span',{className:'quem'},ligacao(mostra),el('small',{textContent:notasL(mostra)+(n&&mostra!==j?` · sucede a ${curtoNome(j)}${certo?'':' (sugestão)'}`:'')}))):el('p',{className:'mau',textContent:`Ninguém em ${ep(n)}: ${curtoNome(j)} ${planoDe(j.id).estado==='sair'?'pode sair':'fica sem contrato'}${segue?` e ${curtoNome(segue)} também não chega lá`:' e não há sucessor'}.`}),
-          !n&&el('label',{},certo?'Sucessor':sug?`Sucessor (sugestão: ${curtoNome(sug)})`:'Sucessor',campoSucessor(j,lugar)),
-          !n&&sug&&el('button',{type:'button',className:'sec aceitar',textContent:'Aceitar sugestão',ariaLabel:`Aceitar sugestão: ${curtoNome(sug)} depois de ${curtoNome(j)}`,onclick:()=>guardarPlano(j.id,{sucessor:sug.id})}));
-      })),vazio(`Titulares da tática ${t.nome}. Conta quem tem contrato no princípio da época e não está marcado como "Pode sair". As sugestões são os mais novos que fazem bem a posição.`));
-  }
-  v.replaceChildren(mapa);
+    de.length>0&&el('p',{className:'pe-grupo'},'Escolhido para suceder a ',...de.flatMap((x,i)=>[i?', ':'',ligacao(x)]).filter(Boolean),'.'),el('a',{className:'botao sec',href:'#planeamento',textContent:'Ver no Planeamento'}));
 }
 // Tudo o que é contrato: quem falta decidir, o que já se decidiu e quando acaba cada um
 let prazoContratos=1;
@@ -2438,7 +2449,7 @@ function definirEstrelas(){
   $('defEstrelas').replaceChildren(el('h2',{textContent:'Estrelas estimadas'}),vazio('O Sync pode estimar as estrelas de capacidade, potencial e reputação. A conta usa a capacidade e o potencial escondidos no save, por isso pode revelar o que os teus olheiros e treinadores ainda não sabem. É aproximada, sobretudo no potencial, e aparece sempre com ≈. As estrelas que puseste à mão ficam sempre à vista.'),
     defs.estrelasEstimadas?el('button',{type:'button',className:'sec',textContent:'Esconder as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:false})}):el('button',{type:'button',textContent:'Mostrar as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:true})}));
 }
-function paginaAlvos(){$('vAlvos').replaceChildren(...conteudoAlvos())}
+function paginaAlvos(){$('vAlvos').replaceChildren(...[aReforcar(),...conteudoAlvos()].filter(Boolean))}
 function conteudoAlvos(){
   const novo=el('button',{type:'button',textContent:'Novo alvo',onclick:()=>editarAlvo()}),meus_=alvos.map(alvoAgora),seguidos=new Set(alvos.map(x=>x.idJogador).filter(Boolean)),livres=observados.filter(o=>!seguidos.has(o.idJogador));
   if(!meus_.length&&!livres.length)return[el('section',{},el('h2',{textContent:'Alvos'}),vazio('Escreve aqui quem queres contratar, com o preço e o salário que esperas. Com o FM HUB Sync, as tuas listas preferenciais do FM também aparecem aqui.'),novo)];
@@ -2473,6 +2484,184 @@ function conteudoAlvos(){
   nome.oninput=()=>{alvosNome=nome.value;pintar()};idade.oninput=()=>{alvosIdade=idade.value;pintar()};pintar();
   return[el('section',{},el('h2',{textContent:`Alvos (${alvos.length})`}),novo,el('div',{className:'barra-p'},tudo.length>1&&nome,tudo.length>1&&(()=>{const c=el('div'),ver=()=>c.replaceChildren(chipsArea(alvosArea,a=>{alvosArea=a;ver();pintar()}));ver();return c})()),(posicoes.length>1||listas.length>0||livres.length>0)&&el('div',{className:'campos-plano'},posicoes.length>1&&filtro('Posição',[['','Todas'],...posicoes.map(k=>[k,chaves[k][0]])],alvosPos,v=>{alvosPos=v}),listas.length>0&&filtro('Lista',[['','Todas'],...listas.map(k=>[k,k])],alvosLista,v=>{alvosLista=v}),livres.length>0&&el('label',{},'Idade até',idade),defs.tudoVisivel&&temAtributos&&filtro('Ordenar por',[['valor','Valor de base'],['atributos','Atributos essenciais']],alvosOrdem,v=>{alvosOrdem=v}))),
     ...temAtributos&&!defs.tudoVisivel?[el('section',{},vazio('O save traz os atributos dos jogadores de fora, mas estão escondidos.'),el('a',{className:'botao sec',href:'#definicoes',textContent:'Escolher em Definições'}))]:[],res];
+}
+/* ---------- Planeamento: o plantel no campo, época a época ---------- */
+const plano_={epoca:0,modo:'titular',aberto:false};
+const modosDoPlano=[['titular','Titulares'],['suplente','Suplentes'],['jovem','Jovens'],['experiencia','Experiência']];
+const nomesEpoca=['Época atual','Próxima época','Época seguinte'];
+const inicioDaEpoca=n=>(anoEpoca()+n)*1e4+701;
+const emprestimoDe=j=>{const c=j.campos,fim=valorOrd(c['Fim do empréstimo']||'');return{fim,paraNos:!!c['Emprestado a']&&c['Emprestado a']===clubeBase}};
+// porque é que um jogador não conta na época daqui a n; vazio se conta
+function foraEm(j,n){
+  const e=emprestimoDe(j),fora=equipaDe(j).g==='Loans'&&!e.paraNos;
+  if(!n)return fora?'emprestado':'';
+  if(planoDe(j.id).estado==='sair')return'marcado para sair';
+  if(e.paraNos&&e.fim&&e.fim<=inicioDaEpoca(n))return'acaba o empréstimo';
+  if(!e.paraNos&&ligadoEm(j,n)===false)return'fim de contrato';
+  if(fora&&e.fim>inicioDaEpoca(n))return'ainda emprestado';
+  return'';
+}
+const regressaEm=(j,n)=>n>0&&equipaDe(j).g==='Loans'&&!emprestimoDe(j).paraNos;
+// quem é de fora e está no plano entra a partir da próxima época
+const planeados=()=>{const meus=new Set(plantelAtual().map(j=>simples(separarNome(nomeFM(j)).nome))),ids=new Set(plantelAtual().map(j=>j.id));
+  return alvos.map(alvoAgora).filter(x=>['proposta','contratado'].includes(x.estado)&&!ids.has(x.idJogador)&&!meus.has(simples(x.nome)))};
+const tacticaDoPlano=()=>{const t=tacticas.find(x=>x.id===oz.tactica)||tacticas[0];return t||{id:'',nome:'4-2-3-1',onze:modelo4231.map(pos=>({pos})),modelo:true}};
+const chaveLugar=(t,i)=>i+'|'+t.onze[i].pos;
+/* Cada lugar da táctica fica com até três: primeiro a ordem feita pelo utilizador, depois a melhor distribuição
+   dos que sobram, camada a camada, para o mesmo jogador não tapar dois buracos */
+function planoDaEpoca(n){
+  const t=tacticaDoPlano(),gente=plantelAtual().filter(j=>!foraEm(j,n)),porId=new Map(gente.map(j=>[j.id,j])),usados=new Set();
+  const ver=(j,v)=>avaliar(j,v)||{j,g:equipaDe(j).g,nivel:null,grau:0,estr:null,min:0,por:['Fora das posições que se conhecem']};
+  const lugares_=t.onze.map((v,i)=>{
+    const ordem=(defs.planeamento?.[chaveLugar(t,i)]||(!n&&[v.titular,v.suplente].filter(Boolean))||[]);
+    const lista=ordem.filter(id=>porId.has(id)&&!usados.has(id)).map(id=>{usados.add(id);return{...ver(porId.get(id),v),tua:true}});
+    return{v,i,lista};
+  });
+  for(let camada_=0;camada_<3;camada_++){
+    // o sucessor escolhido no perfil vem logo a seguir ao titular
+    if(camada_===1)for(const l of lugares_){const s=l.lista.length===1&&porId.get(planoDe(l.lista[0].j.id).sucessor);if(s&&!usados.has(s.id)){usados.add(s.id);l.lista.push(ver(s,l.v))}}
+    const vagos=lugares_.filter(l=>l.lista.length<=camada_),r=distribuir(vagos.map(l=>l.v),gente.filter(j=>!usados.has(j.id)),false);
+    r.forEach((a,k)=>{if(a){usados.add(a.j.id);vagos[k].lista.push(a)}});
+  }
+  if(n)for(const x of planeados()){
+    const l=lugares_.filter(l=>l.v.pos===x.pos).sort((a,b)=>a.lista.length-b.lista.length)[0];
+    if(l)l.lista.push({alvo:x});
+  }
+  // como no Onze: os jovens são quem fica fora dos dois primeiros de cada lugar
+  const tapados=new Set(lugares_.flatMap(l=>l.lista.slice(0,2).map(a=>a.j?.id)));
+  const jovens=distribuir(t.onze,gente.filter(j=>!tapados.has(j.id)&&idadeEm(j,n)&&idadeEm(j,n)<=idadeJovem),true);
+  return{t,n,gente,jovens,lugares:lugares_};
+}
+const idadeNo=(a,n)=>a.alvo?a.alvo.idade&&a.alvo.idade+n:idadeEm(a.j,n)||null;
+const nomeNo=a=>a.alvo?a.alvo.nome:curtoNome(a.j);
+const fotoNo=a=>retrato(a.alvo?{campos:{Jogador:a.alvo.nome}}:a.j,!a.alvo&&fotos.get(a.j.id));
+// o mesmo círculo do campo, com a cor do nível nesta posição
+const caraNoLugar=a=>{const f=fotoNo(a);f.style.borderColor=niveis[a.nivel]?.[0]||'#64748b';return f};
+const estrelasNo=a=>{const p=!a.alvo&&prints.get(a.j.id);return p&&estrelas(p.capAtual,estimada(p,'capAtual'))};
+const estadoLugar=l=>!l.lista.length?'vazio':l.lista.length<2?'curto':'bom';
+// o que há a dizer sobre um jogador numa época
+function marcaNo(a,n){
+  if(a.alvo)return[a.alvo.estado==='contratado'?'Contratado':'No plano','novo'];
+  const j=a.j,e=emprestimoDe(j),f=valorOrd(expiraDe(j));
+  if(regressaEm(j,n))return[e.fim?'Regressa':'Regressa?','novo'];
+  if(lesionado(j)&&!n)return['Lesionado','mau'];
+  if(planoDe(j.id).estado==='sair')return['Pode sair','aviso'];
+  if(e.paraNos)return['Emprestado a nós','aviso'];
+  if(f&&f<inicioDaEpoca(n+1))return['Último ano','aviso'];
+  return null;
+}
+// a mesma peça do campo do Onze: círculo, nome, posição e estrelas
+function pecaDoPlano(p,l){
+  const{t,n}=p,[x,y]=sitio(t,l.i),a=plano_.modo==='jovem'?p.jovens[l.i]:l.lista[plano_.modo==='suplente'?1:0],nome=a?nomeNo(a):'ninguém';
+  const b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'#64748b'}`},
+    a?fotoNo(a):el('span',{className:'retrato',textContent:'?'}),el('b',{},!n&&a?.j&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),nome),
+    el('small',{textContent:(l.v.sigla||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
+  b.onclick=()=>abrirLugar(l.i);return b;
+}
+function resumoDoPlano(p){
+  const{n,lugares:l,gente}=p,idades=l.map(x=>x.lista[0]&&idadeNo(x.lista[0],n)).filter(Boolean),sal=gente.map(salarioDe),comSal=sal.filter(x=>x!==null);
+  return[idades.length&&`Onze com ${dec1((idades.reduce((a,b)=>a+b,0)/idades.length).toFixed(1))} anos de média`,
+    comSal.length&&`${milhoes(comSal.reduce((a,b)=>a+b,0))} por semana em salários${comSal.length<sal.length?` (${comSal.length} de ${sal.length} jogadores)`:''}`].filter(Boolean).join(' · ');
+}
+function mudancasDoPlano(p){
+  const{n}=p,todos_=plantelAtual(),linha=(j,texto,cl)=>el('li',{},retrato(j,j.id&&fotos.get(j.id)),el('span',{className:'quem'},j.id?ligacao(j):el('strong',{textContent:j.campos.Jogador}),el('small',{className:cl,textContent:texto})));
+  const saem=n?todos_.map(j=>[j,foraEm(j,n)]).filter(x=>x[1]&&!foraEm(x[0],0)):[],entram=n?[...todos_.filter(j=>regressaEm(j,n)&&!foraEm(j,n)).map(j=>[j,emprestimoDe(j).fim?'regressa de empréstimo':'emprestado; regresso por confirmar']),
+    ...planeados().map(x=>[{campos:{Jogador:x.nome}},x.estado==='contratado'?'contratado':'no plano'])]:[];
+  if(!n){const acaba=todos_.filter(j=>{const f=valorOrd(expiraDe(j));return f&&f<inicioDaEpoca(1)&&!emprestimoDe(j).paraNos});
+    return el('section',{},el('h2',{textContent:`Acabam contrato esta época (${acaba.length})`}),acaba.length?el('ul',{className:'mov'},...ateN(acaba.map(j=>linha(j,[expiraDe(j)&&'até '+dataCurta(expiraDe(j)),estadosPlano.find(e=>e[0]===planoDe(j.id).estado)?.[1]||'por decidir'].join(' · '),'aviso')),5)):vazio('Ninguém, com as datas que se conhecem.'),el('a',{className:'botao sec',href:'#contratos',textContent:'Decidir nas Finanças'}))}
+  return el('section',{},el('h2',{textContent:`O que muda em ${epocaDoAno(anoEpoca()+n)}`}),
+    el('h3',{textContent:`Entram (${entram.length})`}),entram.length?el('ul',{className:'mov'},...ateN(entram.map(([j,t])=>linha(j,t,'novo')),5)):vazio('Ninguém por agora.'),
+    el('h3',{textContent:`Saem (${saem.length})`}),saem.length?el('ul',{className:'mov'},...ateN(saem.map(([j,t])=>linha(j,t,'mau')),5)):vazio('Ninguém, com o que se sabe.'),
+    vazio('Sai quem fica sem contrato ou marcaste como "Pode sair". Os jogadores de fora entram quando os juntas ao plano.'));
+}
+function experienciaDoPlano(p){
+  const{n}=p,titulares=new Set(p.lugares.map(l=>l.lista[0]?.j?.id).filter(Boolean)),todos_=[...p.gente.map(j=>({j})),...n?planeados().map(alvo=>({alvo})):[]];
+  const colunas=[['Formação','até 20 anos',0,20],['Emergentes','21 a 24',21,24],['No auge','25 a 30',25,30],['Experientes','31 ou mais',31,99]];
+  return el('div',{className:'pl-matriz'},...colunas.map(([t,r,de,ate])=>{
+    const l=todos_.filter(a=>{const i=idadeNo(a,n);return i&&i>=de&&i<=ate}).sort((a,b)=>idadeNo(a,n)-idadeNo(b,n));
+    return el('div',{},el('h3',{},t,el('b',{textContent:l.length})),el('small',{textContent:r}),...l.map(a=>el(a.alvo?'div':'a',{className:'pl-mini'+(a.alvo?' novo':titulares.has(a.j.id)?' titular':''),...a.alvo?{}:{href:'#j/'+encodeURIComponent(a.j.id)}},
+      fotoNo(a),el('span',{},el('b',{textContent:nomeNo(a)}),el('small',{textContent:[a.alvo?chaves[a.alvo.pos][0]:a.j.campos['Posição'],idadeNo(a,n)+' anos'].filter(Boolean).join(' · ')})))));
+  }),el('small',{className:'pl-pe',textContent:'A turquesa, os titulares do plano.'}));
+}
+function paginaPlaneamento(){
+  const v=$('vPlaneamento');if(!plantelAtual().length)return v.replaceChildren(el('section',{},vazio('Traz primeiro o plantel, em Dados.')));
+  const p=planoDaEpoca(plano_.epoca),{t,n}=p,pintar=(k,x)=>{plano_[k]=x;paginaPlaneamento()},linha=(classe,texto)=>el('small',{className:classe,style:'display:block;margin-bottom:8px',textContent:texto});
+  const filtros=(l,actual,k,nome)=>Object.assign(botoes(l,actual,x=>pintar(k,x),nome),{className:'filtros camadas'});
+  const vazios=p.lugares.filter(l=>!l.lista.length).length,curtos=p.lugares.filter(l=>l.lista.length===1).length,exp=plano_.modo==='experiencia';
+  const campo_=exp?experienciaDoPlano(p):el('div',{className:'relvado'},...p.lugares.map(l=>pecaDoPlano(p,l)));
+  // o que o campo mostra escolhe-se como as equipas no Plantel: um botão que abre a fila, e fecha depois de escolher
+  const afinar=el('button',{type:'button',className:'sec',ariaExpanded:String(plano_.aberto),ariaLabel:'O que mostrar',title:'O que mostrar',onclick:()=>pintar('aberto',!plano_.aberto)},icone('afinar'));
+  const modos=plano_.aberto&&el('div',{className:'pl-modos'},Object.assign(botoes(modosDoPlano,plano_.modo,x=>{plano_.aberto=false;pintar('modo',x)},'O que mostrar'),{className:'filtros'}));
+  v.replaceChildren(el('section',{},el('h2',{textContent:t.nome}),
+    el('div',{className:'pl-escolha'},filtros(nomesEpoca.map((x,i)=>[i,epocaDoAno(anoEpoca()+i)]),n,'epoca','Época'),afinar),modos||'',
+    linha('',`${modosDoPlano.find(m=>m[0]===plano_.modo)[1]} · ${resumoDoPlano(p)}`),
+    linha(vazios?'mau':curtos?'aviso':'',[vazios&&`${vazios} ${vazios===1?'posição sem ninguém':'posições sem ninguém'}`,curtos&&`${curtos} sem suplente`].filter(Boolean).join(' · ')||'Todas as posições com suplente.'),
+    campo_,
+    !exp&&el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:#64748b',textContent:'tracejado: nível desconhecido'})),
+    !exp&&el('small',{style:'display:block',textContent:'Toca numa posição para ver as opções e os alvos.'+(t.modelo?' Sem tática do save ou criada no Onze, mostra-se um 4-2-3-1.':'')})),mudancasDoPlano(p));
+}
+// Alvos para um lugar: primeiro os teus, depois quem vem nas listas do FM e faz a posição
+function alvosPara(pos){
+  const meus=alvos.map(alvoAgora).filter(x=>x.pos===pos&&x.estado!=='desisti'),vistos=new Set(alvos.map(x=>x.idJogador).filter(Boolean)),ids=new Set(plantelAtual().map(j=>j.id));
+  const nota=o=>mediaEssenciais(atributosDe(o),pos),fora=observados.filter(o=>!vistos.has(o.idJogador)&&!ids.has(o.idJogador)&&posicoesDe(o.posicao).has(pos))
+    .sort((a,b)=>(nota(b)??-1)-(nota(a)??-1)||b.listas.length-a.listas.length||(valorNum(b.valor)||0)-(valorNum(a.valor)||0));
+  return[...meus.map(x=>({x,nome:x.nome,idade:x.idade,motivo:[estadosAlvo.find(e=>e[0]===x.estado)?.[1],x.clube,x.valor!=null&&milhoes(x.valor),x.o?.expira&&'contrato até '+dataCurta(dataPt(x.o.expira))]})),
+    ...fora.map(o=>({o,nome:separarNome(o.nome).nome,idade:idadeA(o.nascimento,o.data),motivo:[...o.listas.slice(0,1).map(l=>nomeLista(l[0])),o.clube,valorNum(o.valor)>0&&'base '+valorCurto(o.valor),o.expira&&'contrato até '+dataCurta(dataPt(o.expira)),nota(o)!=null&&'essenciais '+virgula(nota(o))]}))].slice(0,4);
+}
+function abrirLugar(i){
+  document.querySelector('dialog.pl-folha')?.close();
+  const n=plano_.epoca,p=planoDaEpoca(n),l=p.lugares[i],v=l.v,d=el('dialog',{className:'pergunta escolha pl-folha'}),erro=el('p',{className:'mau',role:'status'});
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
+  // gravar volta a pintar o ecrã e fecha a folha: abre-se outra vez no mesmo lugar
+  const depois=async f=>{try{await f();abrirLugar(i)}catch{erro.textContent='Não consegui guardar.'}};
+  const meus=l.lista.filter(a=>a.j),subir=k=>depois(()=>{const ids=meus.map(a=>a.j.id);[ids[k-1],ids[k]]=[ids[k],ids[k-1]];return guardarDefs({planeamento:{...defs.planeamento,[chaveLugar(p.t,i)]:ids}})});
+  const porTitular=j=>depois(()=>guardarDefs({planeamento:{...defs.planeamento,[chaveLugar(p.t,i)]:[j.id,...meus.map(a=>a.j.id).filter(x=>x!==j.id)].slice(0,3)}}));
+  // o sucessor do titular é o mesmo do perfil; escolhê-lo aqui passa-o para segundo
+  const escolherSucessor=(j,id)=>depois(async()=>{const k=chaveLugar(p.t,i);if(defs.planeamento?.[k])await guardarDefs({planeamento:{...defs.planeamento,[k]:[j.id,id].filter(Boolean)}});await guardarPlano(j.id,{sucessor:id})});
+  const sucessao=j=>{
+    const campo=campoSucessor(j,v),sug=!jogadores.has(planoDe(j.id).sucessor)&&sucessoresDe(j,v)[0]?.j;campo.onchange=()=>escolherSucessor(j,campo.value);
+    return[el('label',{className:'pl-sucessor'},sug?`Sucessor (sugestão: ${curtoNome(sug)})`:'Sucessor',campo),
+      sug?el('button',{type:'button',className:'sec aceitar',textContent:'Aceitar sugestão',ariaLabel:`Aceitar sugestão: ${curtoNome(sug)} depois de ${curtoNome(j)}`,onclick:()=>escolherSucessor(j,sug.id)}):''];
+  };
+  const opcao=(a,k)=>{
+    const marca=marcaNo(a,n),j=a.j;
+    const decidir=j&&el('select',{ariaLabel:'O que fazer com '+curtoNome(j)},new Option('Por decidir',''),...estadosPlano.map(([e,t])=>new Option(t,e,e===planoDe(j.id).estado,e===planoDe(j.id).estado)));
+    if(decidir)decidir.onchange=()=>depois(()=>guardarPlano(j.id,{estado:decidir.value}));
+    return el('li',{className:'pl-opcao'+(k?'':' titular')},el('span',{className:'pl-ordem',textContent:k+1}),caraNoLugar(a),
+      el('div',{className:'pl-quem'},j?ligacao(j):el('strong',{textContent:a.alvo.nome}),
+        el('small',{textContent:[idadeNo(a,n)&&idadeNo(a,n)+' anos',j&&nomeGrupo(equipaDe(j).g),j&&expiraDe(j)&&'contrato até '+dataCurta(expiraDe(j)),a.alvo?.clube].filter(Boolean).join(' · ')}),
+        el('span',{className:'pl-marcas'},estrelasNo(a),marca&&el('span',{className:'pl-marca '+marca[1],textContent:marca[0]}),a.grau===0&&el('span',{className:'pl-marca aviso',textContent:'adaptado'})),decidir,...!k&&j&&!n?sucessao(j):[]),
+      j&&k>0&&k<meus.length&&el('button',{type:'button',className:'sec pl-subir',textContent:'↑',ariaLabel:'Subir '+curtoNome(j),onclick:()=>subir(k)}));
+  };
+  const naLista=new Set(meus.map(a=>a.j.id)),outros=p.gente.filter(j=>!naLista.has(j.id)).map(j=>avaliar(j,v)).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a));
+  const alvo=({x,o,nome,idade,motivo})=>{
+    const no=x&&['proposta','contratado'].includes(x.estado),b=el('button',{type:'button',className:no?'':'sec',textContent:x?.estado==='contratado'?'Contratado':no?'No plano ✓':'Juntar ao plano',disabled:x?.estado==='contratado',ariaPressed:String(!!no),ariaLabel:(no?'Tirar do plano: ':'Juntar ao plano: ')+nome});
+    b.onclick=()=>depois(async()=>{
+      const cru=x&&alvos.find(y=>y.id===x.id);
+      if(!no&&!plano_.epoca){plano_.epoca=1;paginaPlaneamento()}
+      await(x?guardarAlvo({...cru,estado:no?'acompanhar':'proposta',pos:v.pos}):guardarAlvo({id:'alvo-'+o.idJogador,tipo:'alvo',idJogador:o.idJogador,nome,pos:v.pos,idade,clube:o.clube||'',valor:null,salario:null,estado:'proposta',lista:'',nota:'',criado:ultimaData||''}));
+    });
+    return el('li',{className:'pl-opcao'},fotoNo({alvo:{nome}}),el('div',{className:'pl-quem'},el('strong',{textContent:nome}),el('small',{textContent:[idade&&idade+' anos',...motivo].filter(Boolean).join(' · ')})),b);
+  };
+  const al=alvosPara(v.pos);
+  d.append(el('div',{className:'pl-cabeca'},el('div',{},el('h2',{textContent:`${chaves[v.pos][0]}${v.papel?' · '+nomePapel(v):''}`}),el('small',{textContent:`${nomesEpoca[n]} · ${epocaDoAno(anoEpoca()+n)}`})),
+      el('button',{type:'button',className:'sec',textContent:'×',ariaLabel:'Fechar',onclick:()=>d.close()})),erro,
+    l.lista.length?el('ol',{},...l.lista.map(opcao)):el('p',{className:'mau',textContent:'Ninguém do clube para esta posição nesta época.'}),
+    ...outros.length?[el('h3',{textContent:'Também fazem a posição'}),el('ul',{},...outros.slice(0,6).map(a=>el('li',{className:'pl-opcao'},caraNoLugar(a),el('div',{className:'pl-quem'},ligacao(a.j),el('small',{textContent:[idadeNo(a,n)&&idadeNo(a,n)+' anos',nomeGrupo(a.g)].filter(Boolean).join(' · ')})),
+      el('button',{type:'button',className:'sec',textContent:'Pôr aqui',ariaLabel:'Pôr '+curtoNome(a.j)+' como primeira escolha',onclick:()=>porTitular(a.j)}))))]:[],
+    el('h3',{textContent:'Alvos para esta posição'}),al.length?el('ul',{},...al.map(alvo)):vazio('Ainda não há alvos para esta posição.'),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Procurar mais na Observação',onclick:()=>{alvosPos=v.pos;d.close();location.hash='#alvos'}}),
+      defs.planeamento?.[chaveLugar(p.t,i)]&&el('button',{type:'button',className:'sec',textContent:'Voltar à sugestão',onclick:()=>depois(()=>{const x={...defs.planeamento};delete x[chaveLugar(p.t,i)];return guardarDefs({planeamento:x})})})));
+  document.body.append(d);d.showModal();
+}
+// Na Observação: as posições que ficam curtas na próxima época, ligadas aos alvos que as resolvem
+function aReforcar(){
+  if(!plantelAtual().length)return null;
+  const p=planoDaEpoca(1),curtas=new Map();
+  for(const l of p.lugares)if(l.lista.length<2)curtas.set(l.v.pos,Math.min(curtas.get(l.v.pos)??9,l.lista.length));
+  if(!curtas.size)return null;
+  return el('section',{},el('h2',{textContent:`A reforçar em ${epocaDoAno(anoEpoca()+1)}`}),el('div',{className:'pl-reforcar'},...[...curtas].sort((a,b)=>a[1]-b[1]).map(([pos,q])=>el('button',{type:'button',className:'sec'+(q?'':' vazio'),
+    onclick:()=>{alvosPos=alvosPos===pos?'':pos;paginaAlvos()},ariaPressed:String(alvosPos===pos)},el('b',{textContent:chaves[pos][0]}),el('small',{textContent:q?'sem reserva':'sem ninguém'})))));
 }
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
 let planoAberto='';
@@ -4448,8 +4637,15 @@ function cartaoAlerta(as,botao){
 const linhaMinutos=(as,botao)=>el('div',{className:'alerta curta'},el('div',{},ligacao(as[0].j),el('small',{textContent:nomeGrupo(as[0].g)+' · '+as[0].texto.replace(/, (\d+%) do mais utilizado$/,' ($1)')})),botao);
 function contarAlertas(){
   const a=$('navHoje'),n=jogadores.size?porJogador(alertas().filter(x=>x.urg>0&&!adiado(x))).length:0,b=a.lastChild;
-  b.hidden=!n;b.textContent=n>99?'99+':n;
+  b.hidden=!n;b.textContent=n>99?'99+':n;contarContratos();
   a.title=n?`Hoje: ${n} ${n===1?'jogador pede':'jogadores pedem'} atenção`:'Hoje';a.setAttribute('aria-label',a.title);
+}
+// contratos a acabar e ainda por decidir: o aviso das Finanças
+const aExpirar=()=>plantelAtual().filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&!planoDe(j.id).estado&&equipaDe(j).g!=='VIZ (B)'}).length;
+function contarContratos(){
+  const a=$('navFinancas'),n=jogadores.size?aExpirar():0,b=a.lastChild;
+  b.hidden=!n;b.textContent=n>99?'99+':n;
+  a.title=n?`Finanças: ${n===1?'1 contrato a expirar':n+' contratos a expirar'}`:'Finanças';a.setAttribute('aria-label',a.title);
 }
 function paginaAlertas(){
   const v=$('vAlertas');
@@ -4929,20 +5125,20 @@ function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[oQu
 // O esqueleto da app: [menu, nome, [[endereço, nome], ...]]. Um ecrã novo entra aqui, e a barra, o submenu e o "voltar" seguem-no
 const menus=[
   ['hoje','Hoje',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
-  ['plantel','Plantel',[['plantel','Jogadores'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
-  ['planear','Planear',[['plano','Sucessão'],['contratos','Contratos'],['alvos','Alvos'],['simulador','Simulador']]],
-  ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['transferencias','Transferências'],['evolucao','Evolução']]],
+  ['plantel','Plantel',[['plantel','Jogadores'],['planeamento','Planeamento'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
+  ['observacao','Observação',[['alvos','Alvos'],['simulador','Simulador']]],
+  ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['contratos','Contratos'],['transferencias','Transferências'],['evolucao','Evolução']]],
   ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['museu','Museu'],['recordes','Recordes']]],
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]
 ];
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
-const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios']},antigosEnderecos={clube:'epocas',procurar:'alvos'};
+const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios']},antigosEnderecos={clube:'epocas',procurar:'alvos',plano:'planeamento'};
 const maiusculaId=t=>'v'+t[0].toUpperCase()+t.slice(1);
 const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
 const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
 // vários submenus partilham a mesma caixa, que é a do menu
-const caixaDe=v=>['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
-const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,plano:paginaPlano,contratos:paginaContratos,alvos:paginaAlvos,simulador:paginaSimulador,
+const caixaDe=v=>v!=='contratos'&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
+const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
@@ -5312,7 +5508,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='transferencia'?dia(x.data)&&['entrada','saida'].includes(x.sentido)&&[x.nome,x.clube,x.valor].every(texto_)&&(x.idJogador==null||texto_(x.idJogador)):
     x.tipo==='financas'?dia(x.data)&&['saldo','lucroMes','lucroEpoca','lucroUltima','receitaMes','despesaMes','orcTransf','orcSalarial','gastoSalarial','orcObs'].every(k=>x[k]==null||Number.isFinite(x[k]))
       &&[x.receitas,x.despesas].every(l=>l==null||Array.isArray(l)&&l.every(i=>Array.isArray(i)&&texto_(i[0])&&Number.isFinite(i[1]))):
-    x.tipo==='definicoes'?(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.lidos==null||objeto(x.lidos)&&Object.values(x.lidos).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
+    x.tipo==='definicoes'?(x.planeamento==null||objeto(x.planeamento)&&Object.values(x.planeamento).every(v=>Array.isArray(v)&&v.every(texto_)))&&(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.lidos==null||objeto(x.lidos)&&Object.values(x.lidos).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
       &&(x.carreira==null||objeto(x.carreira)&&Array.isArray(x.carreira.ids)&&x.carreira.ids.every(texto_)&&(x.carreira.nome==null||texto_(x.carreira.nome))):
     x.tipo==='antigo'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&(x.nascimento==null||dia(x.nascimento))&&premiosOk(x.premios)&&[x.nac,x.clube].every(v=>v==null||texto_(v))&&Array.isArray(x.oficiais)&&x.oficiais.every(y=>linhaOk(y)&&texto_(y.ano)&&texto_(y.equipa)):
     x.tipo==='observado'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&[x.nascimento,x.expira].every(d=>d==null||dia(d))&&[x.nac,x.clube,x.valor,x.salario].every(v=>v==null||texto_(v))&&(x.atributos==null||objeto(x.atributos)&&Object.values(x.atributos).every(v=>Number.isInteger(v)&&v>0&&v<=20))&&Array.isArray(x.listas)&&x.listas.every(l=>Array.isArray(l)&&texto_(l[0])&&dia(l[1])):

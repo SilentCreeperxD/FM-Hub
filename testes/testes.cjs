@@ -1268,8 +1268,8 @@ teste('primeira entrada: diz onde arranjar o Sync, abre o Hoje uma vez com o que
   // segunda importação: fica em Dados
   await importar(p,ficheiro('b.html',html(cab,linha('1','30','30/6/2035'))),['2035-03-12']);assert.equal(await p.evaluate(()=>location.hash),'#dados');
   await gravar(p,[['1','2035-03-12',{Clube:'Meu','Posição':'PL (C)',Idade:'30'}],['2','2035-03-12',{Clube:'Meu','Posição':'PL (C)',Idade:'20'}]]);
-  await p.evaluate(async()=>{await gravar([],[],[],[{id:'t',tipo:'tactica',nome:'T',onze:[{pos:'PL-C',titular:'1'},...Array.from({length:10},()=>({pos:'GR-C'}))],quando:1}]);location.hash='#plano';await mostrar()});
-  await p.getByRole('button',{name:/^Aceitar sugestão/}).click();await p.waitForFunction(()=>notas.get('1')?.plano?.sucessor==='2');
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'t',tipo:'tactica',nome:'T',onze:[{pos:'PL-C',titular:'1'},...Array.from({length:10},()=>({pos:'GR-C'}))],quando:1}]);location.hash='#planeamento';await mostrar()});
+  await p.locator('#vPlaneamento .relvado .peca').nth(0).click();await p.getByRole('button',{name:/^Aceitar sugestão/}).click();await p.waitForFunction(()=>notas.get('1')?.plano?.sucessor==='2');
 });
 
 /* ---------- 0.144: gráficos das finanças ---------- */
@@ -1403,24 +1403,47 @@ teste('simulador: vendas, compras e renovações mudam orçamento, salários e p
 });
 
 /* ---------- 0.149: plano do plantel ---------- */
-teste('plano: sucessor escolhido ou sugerido, épocas seguintes pelos contratos, decisões guardadas e levadas para o Simulador',async p=>{
+teste('planeamento: campo por época, sucessor do perfil, contratos nas Finanças com aviso, decisões e Simulador',async p=>{
   const j=(i,x)=>est(i,{Jogador:'J'+i,'Posição':'PL (C)','Valor Estimado':'10M €',...x});
-  await gravar(p,[j('1',{Idade:'30',Expira:'30/6/2036'}),j('2',{Idade:'20',Expira:'30/6/2040'}),j('3',{Idade:'19',Expira:'30/6/2036'}),j('4',{Idade:'33',Expira:'30/6/2040'})]);
-  await p.evaluate(async pos=>{await gravar([],[],[{id:'1',texto:'nota',quando:1}],[{id:'t',tipo:'tactica',nome:'T',principal:true,quando:1,onze:pos.map((pos,i)=>({pos,...i===10?{titular:'1'}:{}}))}]);location.hash='#plano';await mostrar()},pos4231);
-  // só mais novos e que fazem a posição
-  assert.deepEqual(await p.evaluate(()=>sucessoresDe(jogadores.get('1'),{pos:'PL-C'}).map(a=>a.j.id).sort()),['2','3']);
-  const v=p.locator('#vPlano');await p.evaluate(()=>{location.hash='#contratos'});await p.waitForSelector('#vContratos:not([hidden]) section');const k=p.locator('#vContratos');assert.match(await k.innerText(),/Contratos por decidir \(2\)/);await sub(p,'Sucessão');
-  await v.getByLabel('Sucessor de J1').selectOption('3');await p.waitForFunction(()=>notas.get('1')?.plano?.sucessor==='3');assert.equal(await p.evaluate(()=>notas.get('1').texto),'nota');
-  // em 2036/37 acabaram os dois contratos
-  await v.getByRole('button',{name:'2036/37'}).click();assert.match(await v.innerText(),/Ninguém em 2036\/37: J1 fica sem contrato e J3 também não chega lá/);
-  await v.getByRole('button',{name:'Agora'}).click();await v.getByLabel('Sucessor de J1').selectOption('2');await p.waitForFunction(()=>notas.get('1')?.plano?.sucessor==='2');
-  await v.getByRole('button',{name:'2036/37'}).click();assert.match(await v.innerText(),/J2\s*terá 22 anos · contrato até 30 jun\. 2040 · sucede a J1/);
-  await sub(p,'Contratos');await k.getByLabel('O que fazer com J1').selectOption('sair');await p.waitForFunction(()=>notas.get('1')?.plano?.estado==='sair'&&notas.get('1')?.plano?.sucessor==='2');
-  const t=await k.innerText();assert.match(t,/Contratos por decidir \(1\)/);assert.match(t,/Podem sair \(1\)\s*J\s*J1/);
+  await gravar(p,[j('1',{Idade:'30',Expira:'30/6/2035'}),j('2',{Idade:'20',Expira:'30/6/2040'}),j('3',{Idade:'19',Expira:'30/6/2035'}),j('4',{Idade:'33',Expira:'30/6/2040'})]);
+  await p.evaluate(async pos=>{await gravar([],[],[{id:'1',texto:'nota',quando:1,plano:{sucessor:'3'}}],[{id:'t',tipo:'tactica',nome:'T',principal:true,quando:1,onze:pos.map((pos,i)=>({pos,...i===10?{titular:'1'}:{}}))}]);location.hash='#planeamento';await mostrar()},pos4231);
+  const nomes=n=>p.evaluate(n=>planoDaEpoca(n).lugares[10].lista.map(a=>a.alvo?a.alvo.nome:a.j.id),n);
+  assert.deepEqual((await nomes(0)).slice(0,2),['1','3']);
+  assert.deepEqual((await nomes(1)).sort(),['2','4']);
+  const v=p.locator('#vPlaneamento');assert.equal(await v.locator('.relvado .peca').count(),11);
+  assert.match(await v.innerText(),/Acabam contrato esta época \(2\)/);
+  assert.match(await p.getAttribute('#navFinancas','aria-label'),/2 contratos a expirar/);
+  await v.getByRole('button',{name:'2035/36'}).click();assert.match(await v.innerText(),/Saem \(2\)[^]*fim de contrato/);
+  await v.getByRole('button',{name:'2034/35'}).click();await v.locator('.relvado .peca').nth(10).click();
+  const d=p.locator('dialog.pl-folha');await d.getByRole('button',{name:'Subir J3'}).click();await p.waitForFunction(()=>defs.planeamento);
+  assert.equal((await nomes(0))[0],'3');await d.getByRole('button',{name:'Voltar à sugestão'}).click();await p.waitForFunction(()=>!defs.planeamento['10|PL-C']);assert.equal((await nomes(0))[0],'1');
+  await d.getByLabel('O que fazer com J1').selectOption('sair');await p.waitForFunction(()=>notas.get('1')?.plano?.estado==='sair'&&notas.get('1')?.plano?.sucessor==='3');
+  assert.equal(await p.evaluate(()=>notas.get('1').texto),'nota');await d.getByRole('button',{name:'Fechar'}).click();
+  await p.evaluate(()=>{location.hash='#contratos'});const k=p.locator('#vContratos');await k.locator('section').first().waitFor();
+  assert.match(await k.innerText(),/Contratos por decidir \(1\)[^]*Podem sair \(1\)\s*J\s*J1/);assert.equal(await p.locator('#vFinancas').isVisible(),false);
   await k.getByRole('button',{name:'Experimentar no Simulador'}).click();await p.waitForSelector('#vSimulador:not([hidden]) [data-campo="saidas0valor"]');assert.deepEqual(await p.evaluate(()=>cenarios[0].saidas),[{id:'1',valor:1e7,poupa:100}]);
-  await p.evaluate(()=>{location.hash='#j/2'});assert.match(await p.locator('.planeamento').innerText(),/Escolhido para suceder a\s*J1/);
-  await p.getByLabel('O que fazer',{exact:true}).selectOption('intransferivel');await p.waitForFunction(()=>notas.get('2')?.plano?.estado==='intransferivel');
+  await p.evaluate(()=>{location.hash='#j/3'});assert.match(await p.locator('.planeamento').innerText(),/Ver no Planeamento/);
   assert.deepEqual(await p.evaluate(()=>[{estado:1},{estado:'sair'}].map(plano=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[{id:'1',texto:'',plano}]}));return'passou'}catch{return'recusada'}})),['recusada','passou']);
+  assert.deepEqual(await p.evaluate(()=>[{a:'x'},{a:['1']}].map(planeamento=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{id:'definicoes',tipo:'definicoes',planeamento,quando:1}]}));return'passou'}catch{return'recusada'}})),['recusada','passou']);
+});
+teste('planeamento: a barra e o ecrã cabem num telemóvel estreito',async p=>{
+  await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)',Idade:'22'}]]);
+  for(const w of [360,390]){
+    await p.setViewportSize({width:w,height:800});
+    for(const h of ['plantel','planeamento','alvos','contratos','financas','hoje']){await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForFunction(h=>document.body.dataset.vista===h,h);
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0,h+' a '+w);}
+  }
+});
+teste('planeamento: empréstimos regressam ou acabam, e um alvo junta-se ao plano da época seguinte',async p=>{
+  const j=(i,x)=>est(i,{Jogador:'J'+i,'Posição':'PL (C)',Idade:'22',Expira:'30/6/2040',...x});
+  await gravar(p,[j('1',{}),j('2',{}),j('3',{}),j('4',{Clube:'Outro','Fim do empréstimo':'30/6/2035','Emprestado a':'Outro'})]);
+  await p.evaluate(async()=>{clubeBase='Nós';await gravar([],[],[],[{id:'alvo-x',tipo:'alvo',nome:'Reforço',pos:'PL-C',idade:25,clube:'Rival',valor:null,salario:null,estado:'acompanhar',lista:'',nota:'',criado:''}]);location.hash='#planeamento';await mostrar();clubeBase='Nós'});
+  const fora=await p.evaluate(()=>{clubeBase='Nós';return[0,1].map(n=>[foraEm(jogadores.get('4'),n),foraEm({id:'9',campos:{Clube:'Nós','Emprestado a':'Nós','Fim do empréstimo':'30/6/2035',Expira:'30/6/2040'}},n)])});
+  assert.deepEqual(fora,[['emprestado',''],['','acaba o empréstimo']]);
+  const v=p.locator('#vPlaneamento');await v.locator('.relvado .peca').nth(10).click();
+  await p.locator('dialog.pl-folha').getByRole('button',{name:'Juntar ao plano: Reforço'}).click();await p.waitForFunction(()=>alvos[0].estado==='proposta');
+  await p.locator('dialog.pl-folha').getByRole('button',{name:'Tirar do plano: Reforço'}).waitFor();
+  assert.equal(await p.evaluate(()=>planoDaEpoca(1).lugares.flatMap(l=>l.lista).filter(a=>a.alvo).length),1);
 });
 
 /* ---------- 0.150: alvos ---------- */
@@ -1599,8 +1622,8 @@ teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; o
 });
 teste('menus: cada um reabre onde ficou, tocar outra vez volta ao primeiro, e recarregar o perfil mantém o separador',async p=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#contratos'});await p.waitForSelector('#vContratos:not([hidden])');
-  await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden])');await p.click('#navPlanear');await p.waitForSelector('#vContratos:not([hidden])');
-  await p.click('#navPlanear');await p.waitForSelector('#vPlano:not([hidden])');
+  await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden])');await p.click('#navFinancas');await p.waitForSelector('#vContratos:not([hidden])');
+  await p.click('#navFinancas');await p.waitForSelector('#vFinancas:not([hidden])');
   await p.evaluate(()=>{location.hash='#formacao'});await p.waitForSelector('#vFormacao:not([hidden])');await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');
   await aba(p,'Carreira');assert.match(await p.evaluate(()=>location.hash),/^#j\/1\/carreira$/);await p.reload();await p.waitForSelector('#vPerfil .cabeca');
   assert.equal(await p.locator('#vPerfil [role=tab][aria-selected=true]').innerText(),'Carreira');
