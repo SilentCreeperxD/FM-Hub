@@ -3,8 +3,8 @@
 const VERSAO='0.204',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.204',obrigatoria:true,
-  adicionado:['Barra de menus preta no telemóvel, nos modos claro, escuro e dinâmico.'],
-  alterado:['A margem do sistema por baixo do menu passa a preto.'],
+  adicionado:['Margem preta por baixo do menu na app instalada no telemóvel.'],
+  alterado:['A cor do sistema declarada pela app passa a preto.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
