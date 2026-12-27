@@ -657,7 +657,7 @@ teste('datas à vista: atributos e estrelas dizem de quando são, no perfil e em
   await gravar(p,[['1','2035-02-01',{...atributos('10'),'Valor Estimado':'1M €'}],['1','2035-02-12',{Jogos:'10',Mins:'900'}],['2','2035-02-12',atributos('9')]]);
   await p.evaluate(async()=>{await gravar([],[],[],[],[{id:'1',data:'2035-02-02',quando:1,capAtual:3,posicoes:{},dados:{},funcoes:[],stats:[]},{id:'1',data:'2035-02-07',quando:2,posicoes:{},dados:{},funcoes:[],stats:[]}]);await mostrar();location.hash='#j/1'});
   await p.waitForSelector('.datas');assert.equal(await p.textContent('.datas'),'Dados de 12 fev. 2035 · atributos de 1 fev. 2035 · estrelas de 2 fev. 2035');
-  await aba(p,'Ficha');const t=await p.textContent('.origem-dados');assert.match(t,/Atributos01\/02\/2035/);assert.match(t,/Estatísticas12\/02\/2035/);assert.match(t,/Valor estimado01\/02\/2035/);assert.match(t,/\(print\)02\/02\/2035/);
+  await aba(p,'Ficha');const t=await p.textContent('.origem-dados');assert.match(t,/Atributos01\/02\/2035/);assert.match(t,/Estatísticas12\/02\/2035/);assert.match(t,/Valor estimado01\/02\/2035/);assert.match(t,/\(perfil\)02\/02\/2035/);
   await p.evaluate(()=>{location.hash='#j/2'});await p.waitForFunction(()=>document.querySelector('.datas').textContent==='Dados de 12 fev. 2035');
   await p.evaluate(()=>{location.hash='#dados'});const d=await p.textContent('#estadoDados');assert.match(d,/Atributos12 fev. 2035 · 1 jogador/);assert.match(d,/Estatísticas12 fev. 2035 · 1 jogador/);assert.match(d,/Perfis7 fev. 2035/);assert.doesNotMatch(d,/undefined|null|false|NaN/);
 });

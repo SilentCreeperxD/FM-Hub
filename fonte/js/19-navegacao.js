@@ -161,7 +161,7 @@ $('filtros').append(...['','GR','Defesas','Médios','Avançados'].map(s=>{
   return b;
 }));
 $('ordem').append(
-  new Option('Área do campo','area'),new Option('Nome','nome'),new Option('Idade','idade'),new Option('Valor estimado','valor'),new Option('Capacidade (prints)','cap'),new Option('Evolução','evo'),new Option('Salário','salario'),new Option('Fim de contrato','expira'),
+  new Option('Área do campo','area'),new Option('Nome','nome'),new Option('Idade','idade'),new Option('Valor estimado','valor'),new Option('Capacidade (perfis)','cap'),new Option('Evolução','evo'),new Option('Salário','salario'),new Option('Fim de contrato','expira'),
   el('optgroup',{label:'Estatísticas'},...metricas.map(m=>new Option(m.n,'s:'+m.k))),
   ...grupos.map(([titulo,l])=>el('optgroup',{label:titulo},...l.map(([abr,nome])=>new Option(nome,'a:'+abr)))));
 $('pesquisa').oninput=plantel;

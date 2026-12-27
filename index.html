@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AnsAYd3+eC7h7l0QBwg3lNLn3CTCNU72HoY6hs8bUeA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZQWQ3QAbcBlJKqhINPS/jN3l1vlXIbKlCu498e1Zsb8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -647,6 +647,10 @@ ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;marg
 .so-rato{display:none}@media(pointer:fine){.so-toque{display:none}.so-rato{display:inline}}
 :root[data-tema=claro] .etiqueta{background:#dce9e6}
 :root[data-tema=claro] .escala span{color:color-mix(in srgb,var(--cor) 40%,#000)}
+.peca b{white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}
+:root[data-tema=claro] .al-urgente{--al:#c62f2f}:root[data-tema=claro] .al-acompanhar{--al:#a85400}:root[data-tema=claro] .al-minutos{--al:#7a6200}
+:root[data-tema=claro] li.aro-bronze>b{color:#965630}:root[data-tema=claro] .selo.m1{color:#8a6405}
+.epocas-p small{font-size:10px;letter-spacing:-.02em;white-space:nowrap}.epocas-p>span{overflow:visible}.lideres-a a{white-space:normal}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2007,7 +2011,7 @@ function campo(j,pr){
       ...Object.entries(lugares).flatMap(([k,xy])=>bola(k,xy)).filter(Boolean)),
     pr&&el('small',{className:'legenda pontos'},...Object.values(niveis).reverse().map(([cor,,nome])=>
       el('span',{style:'--cor:'+cor,textContent:nome}))),
-    el('small',{className:'pe-grupo',textContent:'Ataque para a direita. O aro marca a posição preferida.'+(pr?' Os pontos pequenos não têm avaliação visível.':' O nível em cada posição vem nos prints e no ficheiro do FM HUB Sync.')}));
+    el('small',{className:'pe-grupo',textContent:'Ataque para a direita. O aro marca a posição preferida.'+(pr?' Os pontos pequenos não têm avaliação visível.':' O nível em cada posição vem no ficheiro de perfis e no ficheiro do FM HUB Sync.')}));
 }
 
 function funcoesPrint(pr){
@@ -2042,7 +2046,7 @@ function passaporte(j){
   const q=conquistas(j),h=historias.get(j.id),gr=areaDe(j)==='GR',epocas=new Map(),em=a=>epocas.get(a)||epocas.set(a,{linhas:[],marcos:[]}).get(a);
   const marco=(data,t,de)=>em(+epocaDe(data).slice(0,4)).marcos.push({data,t,de:de||diaCurto(data)}),plural=(n,um,varios)=>n==null?'':`${n} ${n===1?um:varios}`;
   // épocas: cada fonte na sua linha, porque os âmbitos podem ser diferentes e não se somam
-  for(const x of q.linhas)if(anoDe(x.ano))em(anoDe(x.ano)).linhas.push([x.equipa,[plural(x.jogos,'jogo','jogos'),!gr&&plural(x.golos,'golo','golos'),!gr&&plural(x.assist,'assistência','assistências'),x.nota&&'nota '+dec(x.nota)].filter(Boolean).join(', ')||'Sem números no print']);
+  for(const x of q.linhas)if(anoDe(x.ano))em(anoDe(x.ano)).linhas.push([x.equipa,[plural(x.jogos,'jogo','jogos'),!gr&&plural(x.golos,'golo','golos'),!gr&&plural(x.assist,'assistência','assistências'),x.nota&&'nota '+dec(x.nota)].filter(Boolean).join(', ')||'Sem números no perfil']);
   for(const ep of epocasComDados()){
     const x=linhasEpoca(ep).find(x=>x.id===j.id);if(!x||jogosDe(x.campos)===null)continue;
     const c=x.campos,n=jogosDe(c),g=metrica.golos.f(c),a=metrica.assist.f(c),nota=metrica.nota.f(c),ate=h.filter(r=>epocaDe(r.data)===ep&&r.campos.Jogos!==undefined).at(-1).data;
@@ -2051,7 +2055,7 @@ function passaporte(j){
   // acontecimentos com data
   for(const x of mercado)if(donoDe(x)===j)marco(x.data,`${x.sentido==='entrada'?'Chegou de':'Saiu para'} ${x.clube}`,[diaCurto(x.data),comUnidade(x.valor)].filter(Boolean).join(' · '));
   for(const x of q.estadias)if(x.minha){marco(x.de,'Entrou no clube',diaCurto(x.de)+' · registada por ti');if(x.ate)marco(x.ate,'Saiu do clube',diaCurto(x.ate)+' · registada por ti')}
-  for(const g of q.golos)marco(g.data,g.n+' golos na carreira','Já no print de '+diaCurto(g.data));
+  for(const g of q.golos)marco(g.data,g.n+' golos na carreira','Já no perfil de '+diaCurto(g.data));
   for(const a of q.bolas)marco(a+'-10-31','Bola de Ouro '+a,bolasDoSave(j).includes(a)?'Lida do save':'Registada por ti');
   let fim='';for(const r of h){const f=r.campos.Expira;if(!f||f==='-')continue;if(fim&&f!==fim)marco(r.data,`Contrato: de ${dataCurta(fim)} para ${dataCurta(f)}`,'Visto em '+diaCurto(r.data));fim=f}
   marco(h[0].data,'Primeira vez nos dados');if(j.ultima!==ultimaData)marco(j.ultima,'Última vez nos dados');
@@ -2067,7 +2071,7 @@ function passaporte(j){
     blocos.push(el('li',{className:'marco epoca'},el('h3',{textContent:'Época '+epocaDoAno(a)}),el('ul',{className:'mov'},...e.linhas.map(x=>li(...x)),...e.marcos.sort((x,y)=>y.data.localeCompare(x.data)).map(x=>li(x.t,x.de)))));
     const b=anos[i+1];if(b!==undefined&&a-b>1){const t=a-b===2?epocaDoAno(b+1):`${epocaDoAno(b+1)} a ${epocaDoAno(a-1)}`;buracos.push(t);blocos.push(el('li',{className:'marco falta'},el('h3',{textContent:t}),el('small',{textContent:'Sem dados'})))}
   });
-  const comAtr=h.filter(temAtrib).length,faltas=[!q.estadias.length&&'A data em que entrou no clube',!q.linhas.length&&'O historial de carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do print tem mais jogos do que as épocas',
+  const comAtr=h.filter(temAtrib).length,faltas=[!q.estadias.length&&'A data em que entrou no clube',!q.linhas.length&&'O historial de carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do perfil tem mais jogos do que as épocas',
     buracos.length&&'Épocas '+buracos.join(', '),comAtr<2&&(comAtr?'Uma segunda importação com atributos, para ver a evolução':'Atributos')].filter(Boolean);
   const registar=el('button',{type:'button',className:'sec',textContent:'Registar datas no clube',onclick:()=>{abrirCartao(j.id);const d=[...document.querySelectorAll('.mostra details')][0];d.open=true;d.scrollIntoView({block:'center'})}});
   // jogos por época: no nosso clube, os oficiais; nos outros, o que o historial do jogo traz (só liga)
@@ -2339,7 +2343,7 @@ function paginaFormacao(){
   const grupos=equipas.map(g=>{const m=jovens.filter(j=>equipaDe(j).g===g).sort((a,b)=>(min(b)??-1)-(min(a)??-1)||valor(b)-valor(a));
     return m.length>0&&el('section',{},el('h2',{textContent:`${g==='Loans'?'Emprestados':g} (${m.length})`}),...ateN(m.map(j=>linha(j,el('b',{textContent:tempo(j)}),g==='Loans'&&j.campos.Clube,valorCurto(j.campos['Valor Estimado']),decisao(j))),5))}).filter(Boolean);
   const la=lancados(formacao.idade),ver=formacao.todos?la:la.slice(0,5);
-  const historico=el('section',{},el('h2',{textContent:`Lançados por ti (${la.length})`}),la.length?el('ul',{className:'mov'},...ver.map(x=>el('li',{},retrato(x.j,fotos.get(x.j.id)),el('span',{className:'quem'},ligacao(x.j),el('small',{textContent:`${x.idade} anos no início de ${epocaDoAno(x.ano)}${x.j.antigo?' · já saiu':''}`})),el('b',{textContent:x.jogos===1?'1 jogo':milhar(x.jogos)+' jogos'})))):vazio('Ainda ninguém. Precisa do historial de carreira, que vem do FM HUB Sync ou dos prints.'),
+  const historico=el('section',{},el('h2',{textContent:`Lançados por ti (${la.length})`}),la.length?el('ul',{className:'mov'},...ver.map(x=>el('li',{},retrato(x.j,fotos.get(x.j.id)),el('span',{className:'quem'},ligacao(x.j),el('small',{textContent:`${x.idade} anos no início de ${epocaDoAno(x.ano)}${x.j.antigo?' · já saiu':''}`})),el('b',{textContent:x.jogos===1?'1 jogo':milhar(x.jogos)+' jogos'})))):vazio('Ainda ninguém. Precisa do historial de carreira, que vem do FM HUB Sync, em Dados.'),
     la.length>ver.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${la.length}`,onclick:()=>{formacao.todos=true;paginaFormacao()}}),
     la.length>0&&vazio(`Primeiro jogo oficial pela equipa principal com ${formacao.idade} anos ou menos, da casa ou contratados: o save não diz aqui quem veio da academia. A primeira época guardada não conta, e faltam os antigos que o jogo já apagou.`));
   v.replaceChildren(...[topo,rever,...grupos,historico].filter(Boolean));
@@ -3894,7 +3898,7 @@ function fichaJogador(j,pr,eq,escolhaEq){
   const ficha=l=>el('ul',{className:'ficha'},...l.map(x=>Object.assign(linha(...x),{className:String(x[1]).length>24?'larga':''})));
   const q=datasDe(j),quando=x=>x&&dataPt(x);
   const origem=[['Exportação mais recente',dataPt(j.ultima)],['Atributos',q.atributos.length>1?dataPt(q.atributos[0])+' a '+dataPt(q.atributos.at(-1)):quando(q.atributos[0])],['Estatísticas',quando(q.estatisticas)],
-    ['Valor estimado',quando(q.valor)],['Salário',quando(q.salario)],['Contrato',quando(q.contrato)],['Prémios e cláusulas',quando(pr?.contrato?.data)],['Capacidade e potencial (print)',quando(q.estrelas)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Print mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
+    ['Valor estimado',quando(q.valor)],['Salário',quando(q.salario)],['Contrato',quando(q.contrato)],['Prémios e cláusulas',quando(pr?.contrato?.data)],['Capacidade e potencial (perfil)',quando(q.estrelas)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Perfil mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
     ['Equipa',nomeGrupo(eq.g)+(eq.fixo?', pelo clube':eq.manual?', escolhida por ti':eq.save?', lida do save':', automática')]].filter(x=>x[1]);
   return[...temas.map(([t,l])=>el('section',{},el('h2',{textContent:t}),ficha(l))),
     el('section',{},el('details',{className:'origem-dados',open:!!eq.duvida},el('summary',{},el('h2',{textContent:'Dados e origem'})),ficha(origem),
@@ -3988,7 +3992,7 @@ function vistaIndividual(l){
   const i0=est.ordem[0]==='nome'?1:metricas.findIndex(m=>m.k===est.ordem[0])+2;
   ordenavel(t,{ini:[i0,est.ordem[1]],aoMudar:(i,d)=>{est.ordem=[i===1?'nome':metricas[i-2].k,d];diz(est.ordem[0])}});
   diz(est.ordem[0]);
-  return[lideres(l),el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Ranking'}),explica),el('div',{className:'rolar alta'},t),
+  return[lideres(l),el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Ranking'}),explica),acertarLinhas(el('div',{className:'rolar alta'},t)),
     vazio(`Toca num cabeçalho para ordenar. Verde: o melhor da sua equipa. A cinzento: menos de ${minimoMin} minutos, fora do ranking.`))];
 }
 
@@ -4090,6 +4094,17 @@ function vistaAnalise(l){
   return[el('section',{},el('h2',{textContent:'O que os números mostram'}),el('ul',{className:'conclusoes'},...diz),vazio('Toca numa frase para ver as contas. Só usa dados do teu clube: o save não dá aqui médias da liga.')),...seccoes.map(x=>x[1])];
 }
 
+// A caixa que rola acaba sempre no fim de uma linha: uma linha a meio parece um erro
+function acertarLinhas(caixa){
+  new ResizeObserver(()=>{
+    caixa.style.maxHeight='';if(caixa.scrollHeight<=caixa.clientHeight+1)return;
+    const limite=caixa.clientHeight,topo=caixa.getBoundingClientRect().top-caixa.scrollTop;
+    const fim=[...caixa.querySelectorAll('tr')].map(l=>l.getBoundingClientRect().bottom-topo).filter(y=>y<=limite).sort((a,b)=>a-b).at(-1);
+    if(fim)caixa.style.maxHeight=fim+caixa.offsetHeight-limite+'px';
+  }).observe(caixa.firstElementChild);
+  return caixa;
+}
+
 /* ---------- Ficha salarial ---------- */
 const plantelAtual=()=>[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31);
 const salarioDe=j=>valorNum(j.campos['Salário']);
@@ -4103,7 +4118,7 @@ function fichaSalarial(){
   const pct=v=>(v/total*100).toFixed(1).replace('.',',')+'%';
   const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Jogador','Equipa','Por semana','%','Expira','Valor'].map(x=>el('th',{textContent:x}))),
     [...l.map(j=>{const s=salarioDe(j),e=expiraDe(j),n=el('th',{scope:'row'},ligacao(j));n.dataset.v=nomeDe(j);
-      return el('tr',{},n,cel(equipaDe(j).g,ordemEquipa(j)),cel(euros(s),s),cel(pct(s),s),cel(e||'-',undefined,valorOrd(e)<=limite?'mau':''),
+      return el('tr',{},n,cel(nomeGrupo(equipaDe(j).g),ordemEquipa(j)),cel(euros(s),s),cel(pct(s),s),cel(e||'-',undefined,valorOrd(e)<=limite?'mau':''),
         (()=>{const c=el('td',{},etiqueta(valorCurto(j.campos['Valor Estimado']))||'-');c.dataset.v=valorNum(j.campos['Valor Estimado'])??'';return c})())}),
      fixa(el('tr',{},el('th',{scope:'row',textContent:'Total'}),cel(l.length),cel(euros(total)),cel('100%'),cel(''),cel('')),'fim')]),{ini:[2,true]});
   return[el('section',{},el('h2',{textContent:'Ficha salarial'}),
@@ -4111,7 +4126,7 @@ function fichaSalarial(){
     l.length<plantelAtual().length&&vazio('Sem salário conhecido, fora das somas: '+coberturaDados(plantelAtual(),'salario').faltam.map(curtoNome).join(', ')+'.'),
     el('div',{style:'margin:14px 0'},...porEquipa.map(([g,v,n])=>el('div',{},el('div',{className:'entre'},el('span',{textContent:`${nomeGrupo(g)} (${n})`}),el('small',{textContent:`${euros(v)} · ${pct(v)}`})),
       el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${v/total*100}%`}))))),
-    el('div',{className:'rolar alto'},t),
+    acertarLinhas(el('div',{className:'rolar alto'},t)),
     vazio(`Exportação de ${dataPt(ultimaData)}. É o salário de contrato: o que os clubes dos emprestados pagam não vem no ficheiro. O gasto em Orçamentos é o número do próprio jogo e pode não ser igual a esta soma. A vermelho, contratos a acabar em 12 meses.`))];
 }
 
@@ -4144,7 +4159,7 @@ function avaliar(j,v){
   else if(pr?.capAtual!=null){estr=pr.capAtual;semPapel=true;por.push(`${aprox(pr,'capAtual')}${dec1(estr)}★ de capacidade; papel sem estrelas no perfil`)}
   let nota=valorRank(metrica.nota,c);
   if(nota!==null)por.push(`Nota ${dec(nota)}`);
-  else if(pr?.total?.nota!=null&&(pr.total.jogos||0)+(pr.total.suplente||0)>=5){nota=pr.total.nota;por.push(`Nota ${dec(nota)} em ${(pr.total.jogos||0)+(pr.total.suplente||0)} jogos (print)`)}
+  else if(pr?.total?.nota!=null&&(pr.total.jogos||0)+(pr.total.suplente||0)>=5){nota=pr.total.nota;por.push(`Nota ${dec(nota)} em ${(pr.total.jogos||0)+(pr.total.suplente||0)} jogos (perfil)`)}
   const min=nEst(c.Mins);
   if(min)por.push(min.toLocaleString('pt-PT',{useGrouping:'always'})+' minutos');
   const valor=valorNum(c['Valor Estimado']);
@@ -4262,7 +4277,7 @@ function paginaOnze(){
       el('small',{className:c.aviso&&c.aviso!=='a mais'?'mau':'',textContent:`${c.q} para ${c.n} ${c.n===1?'lugar':'lugares'}${c.aviso?' · '+c.aviso:''}`})))),
       vazio('Conta quem faz a posição muito à vontade, natural ou segundo a exportação. O mesmo jogador pode contar em várias.')),
     el('section',{},el('h2',{textContent:'Como a app sugere'}),
-      vazio('Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem print fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigos não vêm na exportação.'),
+      vazio('Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem perfil fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigos não vêm na exportação.'),
       el('div',{className:'accoes'},editar,tacticas.length<3&&nova,usar))].filter(Boolean));
 }
 
@@ -4353,7 +4368,7 @@ const limite=k=>defs.limites?.[k]??limitesDe.find(x=>x[0]===k)[2];
 const guardarDefs=async m=>{await gravar([],[],[],[{...defs,id:'definicoes',tipo:'definicoes',...m,quando:Date.now()}]);await mostrar()};
 // [nome, ícone, motivo no cartão do jogador, como ler]
 const tiposAlerta={lesao:['Titulares lesionados','cruz','Titular lesionado','Titulares das tuas táticas com "Les" na exportação ou lesionados no save.'],contrato:['Contratos a acabar','epoca','Contrato a acabar',''],
-  promessa:['Tempo de jogo abaixo do prometido','relogio','Tempo de jogo abaixo do prometido','Compara o tempo de jogo atual com o acordado, dos prints.'],salario:['Salário alto para o que joga','carteira','Salário alto para o que joga','Só Equipa A. Não conta o motivo: pode ser lesão ou chegada recente.'],destaque:['Emprestados e VIZ (B) em destaque','estrela','Em destaque','Notas de divisões diferentes não valem o mesmo.'],
+  promessa:['Tempo de jogo abaixo do prometido','relogio','Tempo de jogo abaixo do prometido','Compara o tempo de jogo atual com o acordado.'],salario:['Salário alto para o que joga','carteira','Salário alto para o que joga','Só Equipa A. Não conta o motivo: pode ser lesão ou chegada recente.'],destaque:['Emprestados e VIZ (B) em destaque','estrela','Em destaque','Notas de divisões diferentes não valem o mesmo.'],
   minutos:['Poucos minutos','relogio','Poucos minutos','Só Equipa A e emprestados. A percentagem é face aos minutos do mais utilizado da equipa. Quem saiu ou voltou há pouco também aparece.']};
 const temposJogo=['estrela','jogador importante','titular regular','jogador do plantel','suplente de impacto','suplente'];
 const minutosDe=j=>j.campos.Jogos===undefined?null:nEst(j.campos.Mins)||0; // "-" numa exportação com estatísticas: não jogou
@@ -4388,7 +4403,7 @@ function alertas(){
     // compara com o titular de nota mais baixa entre os lugares que sabe fazer
     tit??=t?onzeDe(t).titular:[];
     const lug=(t?.onze||[]).map((v,i)=>({v,a:tit[i]})).filter(({v,a})=>a&&a.nota!=null&&avaliar(x.j,v)).sort((p,q)=>p.a.nota-q.a.nota)[0];
-    por('destaque',x,`Nota ${dec(n)} em ${milhar(x.min)} minutos, ${c.Clube||'?'} (${c['Divisão']||'divisão desconhecida'})${lug?`. Titular em ${chaves[lug.v.pos][0]}: ${curtoNome(lug.a.j)}, ${dec(lug.a.nota)} (${lug.a.j.campos['Divisão']||'?'})`:''}`);
+    por('destaque',x,`Nota ${dec(n)} em ${milhar(x.min)} minutos, ${[c.Clube,c['Divisão']&&`(${c['Divisão']})`].filter(Boolean).join(' ')||'clube por saber'}${lug?`. Titular em ${chaves[lug.v.pos][0]}: ${curtoNome(lug.a.j)}, ${dec(lug.a.nota)}${lug.a.j.campos['Divisão']?` (${lug.a.j.campos['Divisão']})`:''}`:''}`);
   }
   const ordem=Object.keys(tiposAlerta);
   return l.sort((p,q)=>q.urg-p.urg||ordem.indexOf(p.k)-ordem.indexOf(q.k)||equipas.indexOf(p.g)-equipas.indexOf(q.g)||nomeDe(p.j).localeCompare(nomeDe(q.j),'pt'));
@@ -4468,7 +4483,7 @@ function salarioRendimento(){
     const X=s=>e+s/maxS*(W-e-8),Y=n=>H-b-(n-n0)/(n1-n0)*(H-b-22),R=m=>4+Math.sqrt(m/maxM)*7;
     const activos=l.filter(x=>!areaDisp||x.a===areaDisp),g=[];
     for(let n=n0;n<=n1+.001;n+=.2)g.push(svg('line',{x1:e,x2:W-6,y1:Y(n),y2:Y(n)}),svg('text',{x:e-5,y:Y(n)+3,'text-anchor':'end'},dec(n)));
-    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(/ M€$/,'M').replace(/ mil €$/,'m'):'0'));
+    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(/ M€$/,'M').replace(/ €$/,''):'0'));
     g.push(svg('line',{class:'eixo',x1:e,x2:e,y1:17,y2:H-b}),svg('line',{class:'eixo',x1:e,x2:W-6,y1:H-b,y2:H-b}),
       svg('text',{x:2,y:8},'Nota média'),svg('text',{x:W-6,y:H-10,'text-anchor':'end'},'Salário por semana (€)'));
     // nomes só nos extremos, e só onde cabem
@@ -5017,7 +5032,7 @@ $('filtros').append(...['','GR','Defesas','Médios','Avançados'].map(s=>{
   return b;
 }));
 $('ordem').append(
-  new Option('Área do campo','area'),new Option('Nome','nome'),new Option('Idade','idade'),new Option('Valor estimado','valor'),new Option('Capacidade (prints)','cap'),new Option('Evolução','evo'),new Option('Salário','salario'),new Option('Fim de contrato','expira'),
+  new Option('Área do campo','area'),new Option('Nome','nome'),new Option('Idade','idade'),new Option('Valor estimado','valor'),new Option('Capacidade (perfis)','cap'),new Option('Evolução','evo'),new Option('Salário','salario'),new Option('Fim de contrato','expira'),
   el('optgroup',{label:'Estatísticas'},...metricas.map(m=>new Option(m.n,'s:'+m.k))),
   ...grupos.map(([titulo,l])=>el('optgroup',{label:titulo},...l.map(([abr,nome])=>new Option(nome,'a:'+abr)))));
 $('pesquisa').oninput=plantel;

@@ -27,7 +27,7 @@ function avaliar(j,v){
   else if(pr?.capAtual!=null){estr=pr.capAtual;semPapel=true;por.push(`${aprox(pr,'capAtual')}${dec1(estr)}★ de capacidade; papel sem estrelas no perfil`)}
   let nota=valorRank(metrica.nota,c);
   if(nota!==null)por.push(`Nota ${dec(nota)}`);
-  else if(pr?.total?.nota!=null&&(pr.total.jogos||0)+(pr.total.suplente||0)>=5){nota=pr.total.nota;por.push(`Nota ${dec(nota)} em ${(pr.total.jogos||0)+(pr.total.suplente||0)} jogos (print)`)}
+  else if(pr?.total?.nota!=null&&(pr.total.jogos||0)+(pr.total.suplente||0)>=5){nota=pr.total.nota;por.push(`Nota ${dec(nota)} em ${(pr.total.jogos||0)+(pr.total.suplente||0)} jogos (perfil)`)}
   const min=nEst(c.Mins);
   if(min)por.push(min.toLocaleString('pt-PT',{useGrouping:'always'})+' minutos');
   const valor=valorNum(c['Valor Estimado']);
@@ -145,7 +145,7 @@ function paginaOnze(){
       el('small',{className:c.aviso&&c.aviso!=='a mais'?'mau':'',textContent:`${c.q} para ${c.n} ${c.n===1?'lugar':'lugares'}${c.aviso?' · '+c.aviso:''}`})))),
       vazio('Conta quem faz a posição muito à vontade, natural ou segundo a exportação. O mesmo jogador pode contar em várias.')),
     el('section',{},el('h2',{textContent:'Como a app sugere'}),
-      vazio('Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem print fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigos não vêm na exportação.'),
+      vazio('Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem perfil fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigos não vêm na exportação.'),
       el('div',{className:'accoes'},editar,tacticas.length<3&&nova,usar))].filter(Boolean));
 }
 

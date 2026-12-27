@@ -11,7 +11,7 @@ const limite=k=>defs.limites?.[k]??limitesDe.find(x=>x[0]===k)[2];
 const guardarDefs=async m=>{await gravar([],[],[],[{...defs,id:'definicoes',tipo:'definicoes',...m,quando:Date.now()}]);await mostrar()};
 // [nome, ícone, motivo no cartão do jogador, como ler]
 const tiposAlerta={lesao:['Titulares lesionados','cruz','Titular lesionado','Titulares das tuas táticas com "Les" na exportação ou lesionados no save.'],contrato:['Contratos a acabar','epoca','Contrato a acabar',''],
-  promessa:['Tempo de jogo abaixo do prometido','relogio','Tempo de jogo abaixo do prometido','Compara o tempo de jogo atual com o acordado, dos prints.'],salario:['Salário alto para o que joga','carteira','Salário alto para o que joga','Só Equipa A. Não conta o motivo: pode ser lesão ou chegada recente.'],destaque:['Emprestados e VIZ (B) em destaque','estrela','Em destaque','Notas de divisões diferentes não valem o mesmo.'],
+  promessa:['Tempo de jogo abaixo do prometido','relogio','Tempo de jogo abaixo do prometido','Compara o tempo de jogo atual com o acordado.'],salario:['Salário alto para o que joga','carteira','Salário alto para o que joga','Só Equipa A. Não conta o motivo: pode ser lesão ou chegada recente.'],destaque:['Emprestados e VIZ (B) em destaque','estrela','Em destaque','Notas de divisões diferentes não valem o mesmo.'],
   minutos:['Poucos minutos','relogio','Poucos minutos','Só Equipa A e emprestados. A percentagem é face aos minutos do mais utilizado da equipa. Quem saiu ou voltou há pouco também aparece.']};
 const temposJogo=['estrela','jogador importante','titular regular','jogador do plantel','suplente de impacto','suplente'];
 const minutosDe=j=>j.campos.Jogos===undefined?null:nEst(j.campos.Mins)||0; // "-" numa exportação com estatísticas: não jogou
@@ -46,7 +46,7 @@ function alertas(){
     // compara com o titular de nota mais baixa entre os lugares que sabe fazer
     tit??=t?onzeDe(t).titular:[];
     const lug=(t?.onze||[]).map((v,i)=>({v,a:tit[i]})).filter(({v,a})=>a&&a.nota!=null&&avaliar(x.j,v)).sort((p,q)=>p.a.nota-q.a.nota)[0];
-    por('destaque',x,`Nota ${dec(n)} em ${milhar(x.min)} minutos, ${c.Clube||'?'} (${c['Divisão']||'divisão desconhecida'})${lug?`. Titular em ${chaves[lug.v.pos][0]}: ${curtoNome(lug.a.j)}, ${dec(lug.a.nota)} (${lug.a.j.campos['Divisão']||'?'})`:''}`);
+    por('destaque',x,`Nota ${dec(n)} em ${milhar(x.min)} minutos, ${[c.Clube,c['Divisão']&&`(${c['Divisão']})`].filter(Boolean).join(' ')||'clube por saber'}${lug?`. Titular em ${chaves[lug.v.pos][0]}: ${curtoNome(lug.a.j)}, ${dec(lug.a.nota)}${lug.a.j.campos['Divisão']?` (${lug.a.j.campos['Divisão']})`:''}`:''}`);
   }
   const ordem=Object.keys(tiposAlerta);
   return l.sort((p,q)=>q.urg-p.urg||ordem.indexOf(p.k)-ordem.indexOf(q.k)||equipas.indexOf(p.g)-equipas.indexOf(q.g)||nomeDe(p.j).localeCompare(nomeDe(q.j),'pt'));
@@ -126,7 +126,7 @@ function salarioRendimento(){
     const X=s=>e+s/maxS*(W-e-8),Y=n=>H-b-(n-n0)/(n1-n0)*(H-b-22),R=m=>4+Math.sqrt(m/maxM)*7;
     const activos=l.filter(x=>!areaDisp||x.a===areaDisp),g=[];
     for(let n=n0;n<=n1+.001;n+=.2)g.push(svg('line',{x1:e,x2:W-6,y1:Y(n),y2:Y(n)}),svg('text',{x:e-5,y:Y(n)+3,'text-anchor':'end'},dec(n)));
-    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(/ M€$/,'M').replace(/ mil €$/,'m'):'0'));
+    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(/ M€$/,'M').replace(/ €$/,''):'0'));
     g.push(svg('line',{class:'eixo',x1:e,x2:e,y1:17,y2:H-b}),svg('line',{class:'eixo',x1:e,x2:W-6,y1:H-b,y2:H-b}),
       svg('text',{x:2,y:8},'Nota média'),svg('text',{x:W-6,y:H-10,'text-anchor':'end'},'Salário por semana (€)'));
     // nomes só nos extremos, e só onde cabem

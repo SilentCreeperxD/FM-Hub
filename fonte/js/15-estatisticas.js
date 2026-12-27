@@ -110,7 +110,7 @@ function fichaJogador(j,pr,eq,escolhaEq){
   const ficha=l=>el('ul',{className:'ficha'},...l.map(x=>Object.assign(linha(...x),{className:String(x[1]).length>24?'larga':''})));
   const q=datasDe(j),quando=x=>x&&dataPt(x);
   const origem=[['Exportação mais recente',dataPt(j.ultima)],['Atributos',q.atributos.length>1?dataPt(q.atributos[0])+' a '+dataPt(q.atributos.at(-1)):quando(q.atributos[0])],['Estatísticas',quando(q.estatisticas)],
-    ['Valor estimado',quando(q.valor)],['Salário',quando(q.salario)],['Contrato',quando(q.contrato)],['Prémios e cláusulas',quando(pr?.contrato?.data)],['Capacidade e potencial (print)',quando(q.estrelas)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Print mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
+    ['Valor estimado',quando(q.valor)],['Salário',quando(q.salario)],['Contrato',quando(q.contrato)],['Prémios e cláusulas',quando(pr?.contrato?.data)],['Capacidade e potencial (perfil)',quando(q.estrelas)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Perfil mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
     ['Equipa',nomeGrupo(eq.g)+(eq.fixo?', pelo clube':eq.manual?', escolhida por ti':eq.save?', lida do save':', automática')]].filter(x=>x[1]);
   return[...temas.map(([t,l])=>el('section',{},el('h2',{textContent:t}),ficha(l))),
     el('section',{},el('details',{className:'origem-dados',open:!!eq.duvida},el('summary',{},el('h2',{textContent:'Dados e origem'})),ficha(origem),
@@ -204,7 +204,7 @@ function vistaIndividual(l){
   const i0=est.ordem[0]==='nome'?1:metricas.findIndex(m=>m.k===est.ordem[0])+2;
   ordenavel(t,{ini:[i0,est.ordem[1]],aoMudar:(i,d)=>{est.ordem=[i===1?'nome':metricas[i-2].k,d];diz(est.ordem[0])}});
   diz(est.ordem[0]);
-  return[lideres(l),el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Ranking'}),explica),el('div',{className:'rolar alta'},t),
+  return[lideres(l),el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Ranking'}),explica),acertarLinhas(el('div',{className:'rolar alta'},t)),
     vazio(`Toca num cabeçalho para ordenar. Verde: o melhor da sua equipa. A cinzento: menos de ${minimoMin} minutos, fora do ranking.`))];
 }
 
@@ -306,6 +306,17 @@ function vistaAnalise(l){
   return[el('section',{},el('h2',{textContent:'O que os números mostram'}),el('ul',{className:'conclusoes'},...diz),vazio('Toca numa frase para ver as contas. Só usa dados do teu clube: o save não dá aqui médias da liga.')),...seccoes.map(x=>x[1])];
 }
 
+// A caixa que rola acaba sempre no fim de uma linha: uma linha a meio parece um erro
+function acertarLinhas(caixa){
+  new ResizeObserver(()=>{
+    caixa.style.maxHeight='';if(caixa.scrollHeight<=caixa.clientHeight+1)return;
+    const limite=caixa.clientHeight,topo=caixa.getBoundingClientRect().top-caixa.scrollTop;
+    const fim=[...caixa.querySelectorAll('tr')].map(l=>l.getBoundingClientRect().bottom-topo).filter(y=>y<=limite).sort((a,b)=>a-b).at(-1);
+    if(fim)caixa.style.maxHeight=fim+caixa.offsetHeight-limite+'px';
+  }).observe(caixa.firstElementChild);
+  return caixa;
+}
+
 /* ---------- Ficha salarial ---------- */
 const plantelAtual=()=>[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31);
 const salarioDe=j=>valorNum(j.campos['Salário']);
@@ -319,7 +330,7 @@ function fichaSalarial(){
   const pct=v=>(v/total*100).toFixed(1).replace('.',',')+'%';
   const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Jogador','Equipa','Por semana','%','Expira','Valor'].map(x=>el('th',{textContent:x}))),
     [...l.map(j=>{const s=salarioDe(j),e=expiraDe(j),n=el('th',{scope:'row'},ligacao(j));n.dataset.v=nomeDe(j);
-      return el('tr',{},n,cel(equipaDe(j).g,ordemEquipa(j)),cel(euros(s),s),cel(pct(s),s),cel(e||'-',undefined,valorOrd(e)<=limite?'mau':''),
+      return el('tr',{},n,cel(nomeGrupo(equipaDe(j).g),ordemEquipa(j)),cel(euros(s),s),cel(pct(s),s),cel(e||'-',undefined,valorOrd(e)<=limite?'mau':''),
         (()=>{const c=el('td',{},etiqueta(valorCurto(j.campos['Valor Estimado']))||'-');c.dataset.v=valorNum(j.campos['Valor Estimado'])??'';return c})())}),
      fixa(el('tr',{},el('th',{scope:'row',textContent:'Total'}),cel(l.length),cel(euros(total)),cel('100%'),cel(''),cel('')),'fim')]),{ini:[2,true]});
   return[el('section',{},el('h2',{textContent:'Ficha salarial'}),
@@ -327,7 +338,7 @@ function fichaSalarial(){
     l.length<plantelAtual().length&&vazio('Sem salário conhecido, fora das somas: '+coberturaDados(plantelAtual(),'salario').faltam.map(curtoNome).join(', ')+'.'),
     el('div',{style:'margin:14px 0'},...porEquipa.map(([g,v,n])=>el('div',{},el('div',{className:'entre'},el('span',{textContent:`${nomeGrupo(g)} (${n})`}),el('small',{textContent:`${euros(v)} · ${pct(v)}`})),
       el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${v/total*100}%`}))))),
-    el('div',{className:'rolar alto'},t),
+    acertarLinhas(el('div',{className:'rolar alto'},t)),
     vazio(`Exportação de ${dataPt(ultimaData)}. É o salário de contrato: o que os clubes dos emprestados pagam não vem no ficheiro. O gasto em Orçamentos é o número do próprio jogo e pode não ser igual a esta soma. A vermelho, contratos a acabar em 12 meses.`))];
 }
 

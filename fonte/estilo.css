@@ -633,3 +633,7 @@ ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;marg
 .so-rato{display:none}@media(pointer:fine){.so-toque{display:none}.so-rato{display:inline}}
 :root[data-tema=claro] .etiqueta{background:#dce9e6}
 :root[data-tema=claro] .escala span{color:color-mix(in srgb,var(--cor) 40%,#000)}
+.peca b{white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}
+:root[data-tema=claro] .al-urgente{--al:#c62f2f}:root[data-tema=claro] .al-acompanhar{--al:#a85400}:root[data-tema=claro] .al-minutos{--al:#7a6200}
+:root[data-tema=claro] li.aro-bronze>b{color:#965630}:root[data-tema=claro] .selo.m1{color:#8a6405}
+.epocas-p small{font-size:10px;letter-spacing:-.02em;white-space:nowrap}.epocas-p>span{overflow:visible}.lideres-a a{white-space:normal}

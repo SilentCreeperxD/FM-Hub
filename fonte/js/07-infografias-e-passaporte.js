@@ -63,7 +63,7 @@ function campo(j,pr){
       ...Object.entries(lugares).flatMap(([k,xy])=>bola(k,xy)).filter(Boolean)),
     pr&&el('small',{className:'legenda pontos'},...Object.values(niveis).reverse().map(([cor,,nome])=>
       el('span',{style:'--cor:'+cor,textContent:nome}))),
-    el('small',{className:'pe-grupo',textContent:'Ataque para a direita. O aro marca a posição preferida.'+(pr?' Os pontos pequenos não têm avaliação visível.':' O nível em cada posição vem nos prints e no ficheiro do FM HUB Sync.')}));
+    el('small',{className:'pe-grupo',textContent:'Ataque para a direita. O aro marca a posição preferida.'+(pr?' Os pontos pequenos não têm avaliação visível.':' O nível em cada posição vem no ficheiro de perfis e no ficheiro do FM HUB Sync.')}));
 }
 
 function funcoesPrint(pr){
@@ -98,7 +98,7 @@ function passaporte(j){
   const q=conquistas(j),h=historias.get(j.id),gr=areaDe(j)==='GR',epocas=new Map(),em=a=>epocas.get(a)||epocas.set(a,{linhas:[],marcos:[]}).get(a);
   const marco=(data,t,de)=>em(+epocaDe(data).slice(0,4)).marcos.push({data,t,de:de||diaCurto(data)}),plural=(n,um,varios)=>n==null?'':`${n} ${n===1?um:varios}`;
   // épocas: cada fonte na sua linha, porque os âmbitos podem ser diferentes e não se somam
-  for(const x of q.linhas)if(anoDe(x.ano))em(anoDe(x.ano)).linhas.push([x.equipa,[plural(x.jogos,'jogo','jogos'),!gr&&plural(x.golos,'golo','golos'),!gr&&plural(x.assist,'assistência','assistências'),x.nota&&'nota '+dec(x.nota)].filter(Boolean).join(', ')||'Sem números no print']);
+  for(const x of q.linhas)if(anoDe(x.ano))em(anoDe(x.ano)).linhas.push([x.equipa,[plural(x.jogos,'jogo','jogos'),!gr&&plural(x.golos,'golo','golos'),!gr&&plural(x.assist,'assistência','assistências'),x.nota&&'nota '+dec(x.nota)].filter(Boolean).join(', ')||'Sem números no perfil']);
   for(const ep of epocasComDados()){
     const x=linhasEpoca(ep).find(x=>x.id===j.id);if(!x||jogosDe(x.campos)===null)continue;
     const c=x.campos,n=jogosDe(c),g=metrica.golos.f(c),a=metrica.assist.f(c),nota=metrica.nota.f(c),ate=h.filter(r=>epocaDe(r.data)===ep&&r.campos.Jogos!==undefined).at(-1).data;
@@ -107,7 +107,7 @@ function passaporte(j){
   // acontecimentos com data
   for(const x of mercado)if(donoDe(x)===j)marco(x.data,`${x.sentido==='entrada'?'Chegou de':'Saiu para'} ${x.clube}`,[diaCurto(x.data),comUnidade(x.valor)].filter(Boolean).join(' · '));
   for(const x of q.estadias)if(x.minha){marco(x.de,'Entrou no clube',diaCurto(x.de)+' · registada por ti');if(x.ate)marco(x.ate,'Saiu do clube',diaCurto(x.ate)+' · registada por ti')}
-  for(const g of q.golos)marco(g.data,g.n+' golos na carreira','Já no print de '+diaCurto(g.data));
+  for(const g of q.golos)marco(g.data,g.n+' golos na carreira','Já no perfil de '+diaCurto(g.data));
   for(const a of q.bolas)marco(a+'-10-31','Bola de Ouro '+a,bolasDoSave(j).includes(a)?'Lida do save':'Registada por ti');
   let fim='';for(const r of h){const f=r.campos.Expira;if(!f||f==='-')continue;if(fim&&f!==fim)marco(r.data,`Contrato: de ${dataCurta(fim)} para ${dataCurta(f)}`,'Visto em '+diaCurto(r.data));fim=f}
   marco(h[0].data,'Primeira vez nos dados');if(j.ultima!==ultimaData)marco(j.ultima,'Última vez nos dados');
@@ -123,7 +123,7 @@ function passaporte(j){
     blocos.push(el('li',{className:'marco epoca'},el('h3',{textContent:'Época '+epocaDoAno(a)}),el('ul',{className:'mov'},...e.linhas.map(x=>li(...x)),...e.marcos.sort((x,y)=>y.data.localeCompare(x.data)).map(x=>li(x.t,x.de)))));
     const b=anos[i+1];if(b!==undefined&&a-b>1){const t=a-b===2?epocaDoAno(b+1):`${epocaDoAno(b+1)} a ${epocaDoAno(a-1)}`;buracos.push(t);blocos.push(el('li',{className:'marco falta'},el('h3',{textContent:t}),el('small',{textContent:'Sem dados'})))}
   });
-  const comAtr=h.filter(temAtrib).length,faltas=[!q.estadias.length&&'A data em que entrou no clube',!q.linhas.length&&'O historial de carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do print tem mais jogos do que as épocas',
+  const comAtr=h.filter(temAtrib).length,faltas=[!q.estadias.length&&'A data em que entrou no clube',!q.linhas.length&&'O historial de carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do perfil tem mais jogos do que as épocas',
     buracos.length&&'Épocas '+buracos.join(', '),comAtr<2&&(comAtr?'Uma segunda importação com atributos, para ver a evolução':'Atributos')].filter(Boolean);
   const registar=el('button',{type:'button',className:'sec',textContent:'Registar datas no clube',onclick:()=>{abrirCartao(j.id);const d=[...document.querySelectorAll('.mostra details')][0];d.open=true;d.scrollIntoView({block:'center'})}});
   // jogos por época: no nosso clube, os oficiais; nos outros, o que o historial do jogo traz (só liga)
