@@ -576,15 +576,6 @@ input[type=file]{padding:10px 12px;border-style:dashed}
 /* No perfil a barra própria substitui o topo da app */
 body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
 @media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}
-@media(min-width:1000px){
-body:is([data-vista=perfil],[data-vista=plantel]){max-width:1160px}
-body:is([data-vista=comparar],[data-vista=estatisticas],[data-menu=financas],[data-menu=legado]){max-width:900px}
-:is(#vFinancas,#vLegado,#vEstatisticas) .separadores{top:0}#vLegado .cabeca{position:static}.lideres{flex-wrap:wrap}
-.cartoes:not(.lista){grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
-#vPerfil:not([hidden]){display:grid;grid-template-columns:380px minmax(0,1fr);gap:0 20px;align-items:start}
-.barra-perfil{grid-column:1/-1;margin:0;padding:12px 0}.cabeca{position:sticky;top:72px}.separadores{top:68px;background:#1c283c;margin:0;padding:0 4px;gap:28px}
-.grupos{columns:2;column-gap:24px}.grupo{break-inside:avoid;margin-top:0}
-.aba>.resumo-indice{max-width:none}}
 /* ---------- Submenus, iguais em todos os menus ---------- */
 #submenu{margin-top:12px}#submenu[hidden],#vDados>.fora,#foraUltima.vazio{display:none}
 nav a{position:relative}nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;padding:1px 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;line-height:15px;text-align:center}nav b[hidden]{display:none}

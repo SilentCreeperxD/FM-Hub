@@ -8,6 +8,7 @@ Os dados ficam só no navegador de quem usa a app. Este repositório tem apenas 
 O `index.html` é **montado**: não se edita à mão. O código está em `fonte/`:
 - `fonte/pagina.html`: o HTML e o número da versão;
 - `fonte/estilo.css`: o aspecto;
+- `fonte/pc.css`: a disposição em ecrãs de computador (a partir de 1000px);
 - `fonte/js/`: o código, um ficheiro por assunto. É um só script, juntado pela ordem do número no nome.
 
 Depois de mexer em `fonte/`, correr `node testes/montar.cjs`.

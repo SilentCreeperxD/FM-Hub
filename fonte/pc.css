@@ -1,0 +1,142 @@
+/* ---------- Computador (ecrãs a partir de 1000px) ----------
+   Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
+   Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
+@media screen and (min-width:1000px){
+body{--lado:208px;--pagina:1460px;max-width:var(--pagina);padding:0 32px 48px calc(var(--lado) + 32px)}
+body.inicio{max-width:720px;padding:0 12px}
+
+/* Os mesmos menus, de pé */
+nav{right:auto;left:max(0px,calc(50% - var(--pagina)/2));top:0;width:var(--lado);flex-direction:column;justify-content:flex-start;gap:4px;padding:84px 12px 16px;border-top:0;border-right:1px solid var(--linha)}
+nav a{flex:none;width:100%;max-width:none;min-height:46px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:14px}
+nav b{position:static;margin-left:auto}
+nav a:hover{background:#ffffff0d;color:var(--texto)}nav a[aria-current]:hover{background:#35c2a81a;color:var(--teal)}
+:root[data-tema=claro] nav a:hover{background:#0000000a}
+
+/* Topo: a marca vai para cima dos menus e a pesquisa fica sempre aberta */
+.topo{justify-content:flex-start;min-height:72px;padding:12px 0 0}
+.topo>.marca-app{position:fixed;z-index:6;top:18px;left:calc(max(0px,50% - var(--pagina)/2) + 16px)}
+body>header.topo.topo>.marca-app.marca-app{visibility:visible}
+body .topo .busca.busca{position:relative;left:auto;right:auto;top:auto;width:360px}
+body .topo .busca.busca input{padding:0 36px 0 14px;cursor:text}
+body .topo .busca.busca input::placeholder{color:var(--suave)}
+#achados{position:absolute;top:100%;left:0;right:0;max-width:none}
+body[data-vista=perfil]>.topo{display:flex!important}
+.atalhos{width:auto;gap:20px;justify-content:flex-end}.atalhos::before{content:none}
+.atalhos>#navDados{display:flex;align-items:center;gap:8px;width:auto;padding:0 14px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600}
+.atalhos>#navDados::after{content:"Dados"}.atalhos>#navDados:hover{background:#ffffff0d}
+.faixa{width:max-content;max-width:100%;margin-top:4px}
+
+/* Submenus e filtros: botões à medida do texto, em vez de esticados */
+.vistas-p.vistas-p{gap:8px}.vistas-p.vistas-p button{flex:0 0 auto;min-width:128px;padding:0 22px;font-size:13.5px}
+.filtros:not(.fila) button{flex:0 0 auto;min-width:88px;padding-left:18px;padding-right:18px}
+.separadores{justify-content:flex-start}
+/* nas colunas estreitas os botões de posição e de equipa enchem a linha, como no telemóvel */
+:is(#vAlvos,#vCriterios,#vFinancas,#vLegado) .filtros:not(.fila) button{flex:1 0 auto;min-width:0;padding-left:12px;padding-right:12px}
+section>button:not(.atalho,.saldo,.seta-painel,.sec,.conclusao){display:block;max-width:360px}
+section>label>select{max-width:420px}
+
+/* ----- Ecrãs em colunas ----- */
+#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vContratos,#vAlvos,#vSimulador,#vComparar,#vCriterios,
+body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+/* um painel sozinho (ecrã vazio, sem plantel) não se estica */
+:is(#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vContratos,#vAlvos,#vSimulador,#vComparar,#vCriterios,#vFinancas,#vLegado)>section:only-child{grid-column:1/-1;width:100%;max-width:760px;justify-self:start}
+
+/* Hoje: o clube em cima; o resto aos pares, da mesma altura */
+#vHoje{align-items:stretch}
+#vHoje>:is(.topo-hoje,.fecho-h){grid-column:1/-1}
+#vHoje>section:nth-child(even):last-child{grid-column:1/-1}
+.topo-hoje .numeros-h{gap:10px 48px}
+.feitos .feito{width:158px;height:216px}
+
+/* Por tratar: os alertas à esquerda e as tarefas ao lado */
+#vAlertas{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(7,auto) 1fr}
+#vAlertas>*{grid-column:1}#vAlertas>.decisoes{grid-column:2;grid-row:1/-1}
+
+/* O que mudou */
+#corpoMudancas{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#corpoMudancas>section:first-child:not(.recolhido){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-content:start;align-items:start}
+#corpoMudancas>section:first-child>:is(h2,.campos-plano,details,p,small){grid-column:1/-1}
+#corpoMudancas .mudou+.mudou{margin-top:0}#corpoMudancas .mudou{margin-bottom:14px}
+
+/* Plantel */
+#vPlantel #filtros button{min-width:0;padding-left:12px;padding-right:12px;flex:1 0 auto;max-width:130px}
+#vPlantel>section:first-child{display:grid;grid-template-columns:minmax(240px,360px) minmax(0,1fr);gap:0 16px;align-items:center}
+#vPlantel>section:first-child>*{margin-top:0;margin-bottom:8px}
+#vPlantel>section:first-child>#maisFiltros{grid-column:1/-1;grid-row:2}
+#vPlantel>section:first-child>.atalhos-p{grid-column:1}#vPlantel>section:first-child>.contagem{grid-column:2;margin-bottom:0}
+.cartoes:not(.lista){grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.cartoes.lista{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+
+/* Onze: o campo fica à vista enquanto se lê o resto */
+#vOnze{grid-template-columns:minmax(0,600px) minmax(300px,1fr);grid-template-rows:repeat(5,auto) 1fr}
+#vOnze>*{grid-column:2}#vOnze>section:first-child{grid-column:1;grid-row:1/-1;position:sticky;top:12px}
+#vOnze .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
+#vOnze .peca{width:108px}#vOnze .peca :is(b,small){max-width:106px}
+
+/* Estatísticas */
+.filtros-est .barra-p input{max-width:360px}
+
+/* Formação e Dados: painéis de alturas diferentes, em duas colunas seguidas */
+#vFormacao,body:is([data-vista=dados],[data-vista=definicoes]) #vDados{columns:2;column-gap:16px}
+#vFormacao>section,body:is([data-vista=dados],[data-vista=definicoes]) #vDados>section:not(.fora,.vazio){break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
+#vFormacao>section:first-child,#vDados>:is(.resultado,.versao){column-span:all}
+#vFormacao>section:only-child{display:block;column-span:all}
+body[data-vista=copias] #vDados{max-width:760px}
+
+/* Sucessão e Contratos */
+#vPlano .lista-plano{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 24px;align-items:end}
+#vContratos{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(5,auto) 1fr}
+#vContratos>*{grid-column:2}#vContratos>section:first-child{grid-column:1;grid-row:1/-1}
+#vContratos>section:only-child{grid-column:1/-1}
+
+/* Alvos e Critérios: escolher à esquerda, resultados à direita */
+#vAlvos{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+#vCriterios{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:repeat(2,auto) 1fr}
+#vCriterios>*{grid-column:1}#vCriterios>section:last-child{grid-column:2;grid-row:1/-1}
+
+/* Simulador */
+#vSimulador .accoes-plano,#vSimulador>section:first-child .accoes{max-width:640px}
+#vAlvos>section:first-child>button{max-width:none}
+#vSimulador>:is(.resultado-plano,section:first-child){grid-column:1/-1}
+
+/* Comparar */
+#vComparar>section:first-child{grid-column:1/-1}
+#vComparar:has(>#tabela[hidden])>section:first-child{max-width:760px}
+#vComparar>#tabela:only-of-type{grid-column:1/-1}
+
+/* Finanças */
+body[data-vista=financas] #vFinancas>section:nth-child(n+3){grid-column:1/-1}
+body[data-vista=financas] #vFinancas>section:nth-child(3):not(.recolhido){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start}
+body[data-vista=financas] #vFinancas>section:nth-child(3)>h2{grid-column:1/-1}
+body[data-vista=financas] .composicao+.composicao{margin-top:0;padding-top:0;border-top:0}
+body[data-vista=financas] #vFinancas>section:is(:first-child,:nth-child(2)){align-self:stretch}
+body[data-vista=salarios] #vFinancas{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(5,auto) 1fr}
+body[data-vista=salarios] #vFinancas>*{grid-column:2}body[data-vista=salarios] #vFinancas>section:first-child{grid-column:1;grid-row:1/-1}
+body[data-vista=transferencias] #vFinancas>section:first-child{grid-column:1/-1}
+body[data-vista=evolucao] #vFinancas{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+#vFinancas svg.disp{max-width:640px;margin-inline:auto}
+
+/* Legado */
+body:is([data-vista=epocas],[data-vista=lendas]) #vLegado>:is(.cabeca,section:first-child),#colecao{grid-column:1/-1}
+#vLegado .cabeca{position:static}
+body[data-vista=museu] #vLegado>section:last-child{grid-column:1/-1}
+body[data-vista=recordes] #vLegado{grid-template-rows:repeat(3,auto) 1fr}
+body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vLegado>section:first-child{grid-column:1;grid-row:1/-1}
+#vLegado .relvado{max-width:560px;width:100%;margin-inline:auto}
+
+/* Perfil: resumo fixo à esquerda, detalhe à direita */
+#vPerfil:not([hidden]){display:grid;grid-template-columns:minmax(300px,30%) minmax(0,1fr);gap:0 20px;align-items:start}
+.barra-perfil{grid-column:1/-1;margin:0;padding:12px 0}.cabeca{position:sticky;top:72px}.separadores{top:68px;background:#1c283c;margin:0;padding:0 4px;gap:28px}
+:is(#vFinancas,#vLegado,#vEstatisticas) .separadores{top:0}
+.aba>.resumo-indice{max-width:none}
+.lideres{flex-wrap:wrap}
+}
+@media screen and (min-width:1200px){
+.grupos{columns:2;column-gap:24px}.grupo{break-inside:avoid;margin-top:0}
+#vPerfil:not([hidden]){grid-template-columns:360px minmax(0,1fr)}
+}
+@media screen and (min-width:1400px){
+#vPlano .lista-plano{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grupos{columns:3}
+#vPerfil:not([hidden]){grid-template-columns:400px minmax(0,1fr)}
+}
