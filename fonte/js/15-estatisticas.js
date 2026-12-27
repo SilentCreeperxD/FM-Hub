@@ -102,7 +102,7 @@ function fichaJogador(j,pr,eq,escolhaEq){
       ['Descrição da imprensa',v('Descrição da Imprensa')||d['Descrição da imprensa']],['País de nascimento',pais(v('PdN'))],['Satisfação',v('Satisfação Global')]]],
     ['Clube e contrato',[['Clube atual',v('Clube')],['Divisão',v('Divisão')],['Joga em',pais(v('Baseado Em'))],['Situação',eq.g==='Loans'?'Emprestado':''],
       ['Valor estimado',v('Valor Estimado')],['Salário',v('Salário')||d['Salário']],['Início do contrato',pr?.contrato&&dataPt(pr.contrato.inicio)],['Fim do contrato',dataCurta(expiraDe(j))],['Falta para acabar',falta],['Salário por ano',sal?euros(sal*52):''],
-      ['Lugar nos salários de '+eq.g,sal?`${1+porEquipa.filter(x=>salarioDe(x)>sal).length}.º de ${porEquipa.length}`:'']]],
+      ['Lugar nos salários de '+nomeGrupo(eq.g),sal?`${1+porEquipa.filter(x=>salarioDe(x)>sal).length}.º de ${porEquipa.length}`:'']]],
     ['Seleção',[['Seleção A',selecao(c['Internacionalizações'],c.Golos)||d['Selecção']],['Seleção jovem',selecao(c['Presenças For'],c['Gol For'])||d['Selecção sub-21']],['Escalão atual',v('Equipa')==='A'?'Seleção A':v('Equipa').replace('S-','Sub-')],['Golos por jogo na A',caps&&golosSel?dec(golosSel/caps):'']]],
     ['Prémios do contrato',pr?.contrato?.premios||[]],['Cláusulas do contrato',pr?.contrato?.clausulas||[]],
     ['Outros dados do perfil',Object.entries(d).filter(([k])=>!usados.includes(k))]
@@ -111,7 +111,7 @@ function fichaJogador(j,pr,eq,escolhaEq){
   const q=datasDe(j),quando=x=>x&&dataPt(x);
   const origem=[['Exportação mais recente',dataPt(j.ultima)],['Atributos',q.atributos.length>1?dataPt(q.atributos[0])+' a '+dataPt(q.atributos.at(-1)):quando(q.atributos[0])],['Estatísticas',quando(q.estatisticas)],
     ['Valor estimado',quando(q.valor)],['Salário',quando(q.salario)],['Contrato',quando(q.contrato)],['Prémios e cláusulas',quando(pr?.contrato?.data)],['Capacidade e potencial (print)',quando(q.estrelas)],['Visto pela primeira vez',dataPt(historias.get(j.id)[0].data)],['Print mais recente',pr?.data&&dataPt(pr.data)],['ID',j.id],
-    ['Equipa',eq.g+(eq.fixo?', pelo clube':eq.manual?', escolhida por ti':eq.save?', lida do save':', automática')]].filter(x=>x[1]);
+    ['Equipa',nomeGrupo(eq.g)+(eq.fixo?', pelo clube':eq.manual?', escolhida por ti':eq.save?', lida do save':', automática')]].filter(x=>x[1]);
   return[...temas.map(([t,l])=>el('section',{},el('h2',{textContent:t}),ficha(l))),
     el('section',{},el('details',{className:'origem-dados',open:!!eq.duvida},el('summary',{},el('h2',{textContent:'Dados e origem'})),ficha(origem),
       !eq.fixo&&el('label',{},eq.duvida?el('span',{className:'duvida',textContent:'Equipa (por confirmar)'}):'Equipa',escolhaEq)))];
@@ -237,7 +237,7 @@ function vistaEquipa(l){
     const x=jogou.filter(y=>valorRank(m,y.campos)>0).sort((a,b)=>valorRank(m,b.campos)-valorRank(m,a.campos))[0];
     return x&&lider(m,x)}).filter(Boolean);
   const reg=historia.filter(x=>x.epoca===est.epoca);
-  return[el('section',{},el('h2',{painel:'Equipa',textContent:est.equipas.join(' + ')||'Todas as equipas'}),nums,vazio('Calculado a partir dos números dos jogadores. O FM não exporta aqui pontos nem classificação.')),
+  return[el('section',{},el('h2',{painel:'Equipa',textContent:est.equipas.map(nomeGrupo).join(' + ')||'Todas as equipas'}),nums,vazio('Calculado a partir dos números dos jogadores. O FM não exporta aqui pontos nem classificação.')),
     el('section',{},el('h2',{textContent:'Os melhores'}),el('ul',{className:'mov'},...top)),
     el('section',{},el('h2',{textContent:'Resultados da época'}),reg.length?el('ul',{className:'mov'},...reg.map(x=>linhaRegisto(x))):vazio('Regista classificações e troféus no separador Clube para aparecerem aqui.'))];
 }
@@ -258,7 +258,7 @@ function evolucaoNotas(l){
     return agora&&antes&&{id:x.id,agora,antes,d:agora.nota-antes.nota}}).filter(Boolean).sort((a,b)=>b.d-a.d);
 }
 function vistaAnalise(l){
-  const jogou=l.filter(x=>nEst(x.campos.Mins)>0),liga=campeonatos(),nome=est.equipas.join(' + ')||'Todas as equipas',seccoes=[],diz=[];
+  const jogou=l.filter(x=>nEst(x.campos.Mins)>0),liga=campeonatos(),nome=est.equipas.map(nomeGrupo).join(' + ')||'Todas as equipas',seccoes=[],diz=[];
   const conclui=(frase,alvo)=>diz.push(el('li',{},el('button',{type:'button',className:'sec conclusao',textContent:frase,onclick:()=>seccoes.find(s=>s[0]===alvo)[1].scrollIntoView({block:'start'})})));
   const junta=(id,...x)=>seccoes.push([id,el('section',{},...x)]);
   const sinal=v=>(v>0?'mais ':'menos ')+dec(Math.abs(v));

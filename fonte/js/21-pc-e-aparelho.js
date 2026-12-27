@@ -13,7 +13,7 @@ function mostrarPC(){
     el('button',{type:'button',textContent:'Ir buscar ao PC',onclick:()=>{location.href='http://'+pc}}),
     el('div',{},vazio('O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se a página não abrir, volta atrás e lê outra vez o código do PC: o endereço pode ter mudado.')),
     el('button',{type:'button',className:'sec',textContent:'Esquecer este PC',onclick:()=>guardarPC(null)})
-  ]:[vazio('Abre o FM HUB Sync no PC e aponta a câmara do telemóvel ao código que ele mostra. Depois da primeira vez, basta um botão aqui.')]);
+  ]:[vazio('Abre o FM HUB Sync no PC e aponta a câmara do telemóvel ao código que ele mostra. Depois da primeira vez, basta um botão aqui.'),passosSync()]);
 }
 async function descomprimir(t){
   const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),partes=[];let n=0;
@@ -67,7 +67,7 @@ function pintarPainel(s,b,fechado){
 // Os ecrãs refazem-se muitas vezes: a seta junta-se a cada painel novo, antes de se ver.
 // Ficam de fora o cabeçalho, os filtros, os avisos e os formulários, que têm de estar sempre à vista.
 function porSetas(){
-  for(const s of document.querySelectorAll('section:not(.cabeca,.filtros-est,.sem-dados,#registo)')){
+  for(const s of document.querySelectorAll('section:not(.cabeca,.chegada,.filtros-est,.sem-dados,#registo)')){
     if(s.querySelector(':scope>.seta-painel'))continue;
     const h=tituloPainel(s);
     if(!h||s.children.length<2||s.querySelector(':scope>form')){s.classList.remove('recolhe','recolhido');continue}

@@ -56,15 +56,15 @@ const adiado=a=>(defs.adiados?.[a.chave]||'')>ultimaData;
 const porJogador=l=>[...l.reduce((m,a)=>m.set(a.j.id,[...m.get(a.j.id)||[],a]),new Map()).values()];
 const soMinutos=as=>as.length===1&&as[0].k==='minutos';
 function cartaoAlerta(as,botao){
-  return el('div',{className:'alerta'},el('div',{},el('div',{},ligacao(as[0].j),el('small',{textContent:as[0].g})),
+  return el('div',{className:'alerta'},el('div',{},el('div',{},ligacao(as[0].j),el('small',{textContent:nomeGrupo(as[0].g)})),
     ...as.map(a=>el('div',{className:'motivo'+(a.urg>1?' mau':'')},icone(tiposAlerta[a.k][1]),el('span',{},el('strong',{textContent:tiposAlerta[a.k][2]}),el('small',{textContent:a.texto}))))),botao);
 }
 // Quem só tem poucos minutos: uma linha, sem repetir o motivo
 const linhaMinutos=(as,botao)=>el('div',{className:'alerta curta'},el('div',{},ligacao(as[0].j),el('small',{textContent:as[0].g+' · '+as[0].texto.replace(/, (\d+%) do mais utilizado$/,' ($1)')})),botao);
 function contarAlertas(){
-  const a=$('navHoje'),n=jogadores.size?porJogador(alertas().filter(x=>!adiado(x))).length:0,b=a.lastChild;
+  const a=$('navHoje'),n=jogadores.size?porJogador(alertas().filter(x=>x.urg>0&&!adiado(x))).length:0,b=a.lastChild;
   b.hidden=!n;b.textContent=n>99?'99+':n;
-  a.title=n?`Hoje: ${n} ${n===1?'jogador':'jogadores'} com alertas`:'Hoje';a.setAttribute('aria-label',a.title);
+  a.title=n?`Hoje: ${n} ${n===1?'jogador pede':'jogadores pedem'} atenção`:'Hoje';a.setAttribute('aria-label',a.title);
 }
 function paginaAlertas(){
   const v=$('vAlertas');
@@ -107,7 +107,7 @@ function planoContratos(){
   return[el('section',{},el('h2',{textContent:'Plano de contratos'}),...[...anos].sort((a,b)=>a[0]-b[0]).map(([ano,js])=>{
     const s=js.reduce((x,j)=>x+(salarioDe(j)||0),0),semSal=js.filter(j=>salarioDe(j)===null).length;
     return el('div',{},el('details',{},el('summary',{},`${ano}: ${js.length} ${js.length===1?'jogador':'jogadores'}`,total>0&&el('small',{style:'margin-left:auto',textContent:semSal===js.length?'salário por saber':`${euros(s)} (${Math.round(s/total*100)}%)`+(semSal?` · ${semSal} sem salário`:'')})),
-      el('ul',{},...js.sort((a,b)=>(salarioDe(b)||0)-(salarioDe(a)||0)).map(j=>el('li',{},ligacao(j),el('small',{textContent:[equipaDe(j).g,expiraDe(j),salarioDe(j)&&euros(salarioDe(j))].filter(Boolean).join(' · ')}))))),
+      el('ul',{},...js.sort((a,b)=>(salarioDe(b)||0)-(salarioDe(a)||0)).map(j=>el('li',{},ligacao(j),el('small',{textContent:[nomeGrupo(equipaDe(j).g),expiraDe(j),salarioDe(j)&&euros(salarioDe(j))].filter(Boolean).join(' · ')}))))),
       total>0&&semSal<js.length&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${s/total*100}%`})));
   }),vazio('Ano em que o contrato acaba e salário por semana. O que os clubes dos emprestados pagam não vem na exportação.'+(sem?` Sem data de contrato: ${sem}.`:'')))];
 }
@@ -197,7 +197,7 @@ function seccaoIndice(j){
         x.parcial&&el('small',{style:'display:block',textContent:'Incompleto: falta '+x.l.filter(y=>y.v===null).map(y=>y.n.toLowerCase()).join(' e ')+'.'}))):vazio(`Sem índice: falta um print com a capacidade ou uma nota com ${minimoMin} minutos.`),
       x&&el('ul',{className:'criterios'},...x.l.map(y=>el('li',{className:y.v===null?'':corIndice(y.v)},el('span',{textContent:`${y.n} (${y.peso}%)`}),el('small',{textContent:y.t}),el('b',{textContent:virgula(y.v)}),y.v!==null&&el('div',{className:'barra',style:`width:${y.v*10}%`})))),
       l.length>1&&el('div',{className:'sub',textContent:`Os melhores em ${chaves[p][0]}`}),
-      l.length>1&&el('ul',{className:'mov'},...l.slice(0,3).map(y=>el('li',{},retrato(y.j,fotos.get(y.j.id)),el('span',{className:'quem'},ligacao(y.j),el('small',{textContent:[equipaDe(y.j).g,y.j.campos.Idade&&y.j.campos.Idade+' anos'].filter(Boolean).join(' · ')})),seloIndice(y.i)))),
+      l.length>1&&el('ul',{className:'mov'},...l.slice(0,3).map(y=>el('li',{},retrato(y.j,fotos.get(y.j.id)),el('span',{className:'quem'},ligacao(y.j),el('small',{textContent:[nomeGrupo(equipaDe(y.j).g),y.j.campos.Idade&&y.j.campos.Idade+' anos'].filter(Boolean).join(' · ')})),seloIndice(y.i)))),
       vazio('Cálculo nosso, não do FM. As notas de divisões diferentes contam por igual e as estrelas são as do teu clube. Tracejado: índice incompleto, menos seguro.')].filter(Boolean));
   };
   pintar();return s;

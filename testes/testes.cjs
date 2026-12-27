@@ -17,6 +17,8 @@ const gravar=(p,l)=>p.evaluate(async l=>{await gravar(l.map(([id,data,campos])=>
 const aba=(p,nome)=>p.getByRole('tab',{name:nome}).click();
 const sub=async(p,nome)=>{const b=p.locator('#submenu').getByRole('button',{name:nome,exact:true});await b.click();await p.locator('#submenu [aria-pressed=true]').filter({hasText:nome}).waitFor()};
 const noTempo=async p=>{await aba(p,'Atributos');await p.getByRole('button',{name:'No tempo'}).click()};
+// o número vermelho só conta quem pede ação
+const pedem=p=>p.evaluate(()=>new Set(alertas().filter(a=>a.urg>0&&!adiado(a)).map(a=>a.j.id)).size);
 const atributos=v=>({Pas:v,'Téc':'10',Des:'10',Mar:'10',Vel:'10',Cab:'10'});
 async function importar(p,fs_,datas){
   await p.goto(p.url().split('#')[0]+'#dados');
@@ -434,7 +436,7 @@ teste('menu inicial: só nome, versão e entrada; Hoje com o número de alertas'
   const raizP=p.url().split('#')[0];await p.goto(raizP+'#inicio');assert.ok(await p.isVisible('#vInicio'));assert.ok(await p.isHidden('nav'));assert.ok(await p.isHidden('#save'));assert.equal(await p.locator('#comecar .caminho').count(),3);
   assert.match(await p.textContent('#versaoInicio'),/^Versão [\d.]+$/);await p.click('.idioma');assert.match(await p.textContent('#balao'),/português/);
   await gravar(p,gente);await p.reload();await p.waitForFunction(()=>/Continuar.*Meu/.test(document.getElementById('save').textContent));await p.click('#save');await p.waitForSelector('nav');assert.ok(await p.isHidden('#vInicio'));
-  assert.equal(await p.textContent('#navHoje b'),String(await p.evaluate(()=>new Set(alertas().map(a=>a.j.id)).size)));await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden])');await sub(p,'Por tratar');await p.waitForSelector('#vAlertas .alerta');
+  assert.equal(await p.textContent('#navHoje b'),String(await pedem(p)));await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden])');await sub(p,'Por tratar');await p.waitForSelector('#vAlertas .alerta');
   await p.click('h1 a');await p.waitForSelector('#vInicio');
 });
 teste('resumo do clube: classificação da liga mais recente, valor e emblema na cópia',async(p,novo)=>{
@@ -451,6 +453,7 @@ teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor c
   await sub(p,'Museu');await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
   await por('trofeu','2032/33','Taça');await por('trofeu','2033/34','taça');await por('epoca','2032/33','Liga',"5");await por('epoca','2033/34','Liga',"2");
   await p.click('#hCancelar');await sub(p,'Épocas');assert.match(await p.locator('.cronologia').innerText(),/2033\/34[^]*2\.º[^]*Melhor registo[^]*2032\/33[^]*5\.º/);
+  assert.equal(await p.getByRole('button',{name:'Editar Liga, 2032/33'}).count(),0);await p.getByRole('button',{name:'Editar ou apagar registos'}).click();
   await p.getByRole('button',{name:'Editar Liga, 2032/33'}).click();assert.equal(await p.inputValue('#hLugar'),'5');
   await p.click('#hCancelar');assert.ok(await p.isVisible('.cronologia'));
   await p.getByRole('button',{name:'Editar Liga, 2032/33'}).click();await p.fill('#hLugar','4');await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(()=>historia.some(x=>x.lugar===4));assert.equal(await p.evaluate(()=>historia.length),4);
@@ -786,11 +789,11 @@ teste('ficha: só mostra o que está ligado e o que existe; sem dados também sa
 teste('alertas: cada jogador aparece uma vez, com todos os motivos; adiar e repor levam todos',async p=>{
   await gravar(p,gente);await comTactica(p,{6:{titular:'12'}});await p.evaluate(()=>{location.hash='#alertas'});
   const v=p.locator('#vAlertas'),todos=await p.evaluate(()=>alertas().length),n=await p.evaluate(()=>new Set(alertas().map(a=>a.j.id)).size);
-  assert.ok(n<todos);assert.equal(await v.locator('.alerta').count(),n);assert.equal(await p.textContent('#navHoje b'),String(n));
+  assert.ok(n<todos);assert.equal(await v.locator('.alerta').count(),n);assert.equal(await p.textContent('#navHoje b'),String(await pedem(p)));
   const s=v.locator('.alerta',{hasText:'Pouco Usado'});assert.deepEqual(await s.locator('.motivo strong').allTextContents(),['Salário alto para o que joga','Poucos minutos']);
   const urg=v.locator('section',{has:p.getByRole('heading',{name:/^Urgente \(2\)/})});assert.match(await urg.textContent(),/Fim Perto/);assert.match(await urg.textContent(),/Titular lesionado/);
   await s.getByRole('button',{name:'Adiar'}).click();await p.waitForFunction(()=>/Adiados \(1\)/.test(document.getElementById('vAlertas').textContent));
-  assert.equal(await p.evaluate(()=>Object.keys(defs.adiados).length),2);assert.equal(await p.textContent('#navHoje b'),String(n-1));
+  assert.equal(await p.evaluate(()=>Object.keys(defs.adiados).length),2);assert.equal(await p.textContent('#navHoje b'),String(await pedem(p)));
   await v.getByText('Adiados (1)').click();await v.getByRole('button',{name:'Repor'}).click();await p.waitForFunction(()=>!Object.keys(defs.adiados).length);assert.equal(await v.locator('.alerta').count(),n);
 });
 teste('alertas: quem só tem poucos minutos fica em linhas curtas, cinco à vista',async p=>{
@@ -889,7 +892,7 @@ teste('primeiro acesso: três caminhos em cada ecrã vazio, que desaparecem com 
   assert.equal((await q.textContent('#estado')).trim(),'Ainda não há dados guardados.');
   await q.locator('.caminho:visible').nth(1).click();await q.waitForSelector('#vDados:not([hidden])');await q.waitForFunction(()=>document.activeElement.id==='ficheiro');assert.ok(await q.isHidden('#exportar'));
   await q.evaluate(()=>{location.hash='#plantel'});const[fc]=await Promise.all([q.waitForEvent('filechooser'),q.locator('.caminho:visible').nth(2).click()]);await fc.setFiles({name:'c.json',mimeType:'application/json',buffer:Buffer.from(b)});
-  await q.click('.pergunta button:not(.sec)');await q.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));assert.ok(await q.isVisible('#exportar'));
+  await q.click('.pergunta button:not(.sec)');await q.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));await q.waitForSelector('#vHoje .chegada');
   await q.evaluate(()=>{location.hash='#plantel'});await q.waitForSelector('.cartao');assert.equal(await q.locator('.caminho:visible').count(),0);await q.evaluate(()=>{location.hash='#inicio'});assert.ok(await q.isVisible('#save'));
 });
 
@@ -1079,7 +1082,7 @@ teste('receber do PC: vai lá, volta com os dados e só grava depois de confirma
   assert.match(await p.evaluate(()=>document.getElementById('doPC').textContent),/aponta a câmara/);
   for(const mau of[pc+'.'+z(dados).slice(0,-20),'8.8.8.8:47124/abcdefghijkmnpqr.'+z(dados),'192.168.1.9:47124/../x.'+z(dados),z(dados),'']){if(!mau)continue;await ir(p,mau);assert.deepEqual(await estado(p),[0,null,'#dados'],mau)}
   await ir(p,pc+'.'+z(dados));assert.match(await p.innerText('.pergunta'),/Dados do PC[^]*1 jogador/);await p.click('.pergunta .sec');assert.deepEqual(await estado(p),[0,null,'#dados']);
-  await ir(p,pc+'.'+z(dados));await p.click('.pergunta .accoes button:not(.sec)');await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));assert.deepEqual(await estado(p),[1,pc,'#dados']);assert.equal(await p.evaluate(()=>jogadores.get('1').campos.Jogador),'Ana Ção');
+  await ir(p,pc+'.'+z(dados));await p.click('.pergunta .accoes button:not(.sec)');await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));assert.deepEqual(await estado(p),[1,pc,'#hoje']);await p.waitForSelector('#vHoje .chegada');assert.equal(await p.evaluate(()=>jogadores.get('1').campos.Jogador),'Ana Ção');await p.evaluate(()=>{location.hash='#dados'});
   // o botão vai ao PC, que responde com a volta; recarregar não repete
   await p.reload();await p.waitForFunction(()=>jogadores.size===1);assert.equal(await p.locator('.pergunta').count(),0);
   dados.registos[0].campos.Jogador='Ana Nova';let pedidos=0;
@@ -1182,12 +1185,29 @@ teste('troféus e classificações do save: aparecem no Clube, o que se registou
   await importar();
   assert.deepEqual(await p.evaluate(()=>historia.filter(x=>x.tipo==='trofeu').map(x=>x.id).sort()),['amao','p|2032|Taça','p|2033|Liga']);
   assert.match(await p.locator('.cabeca').innerText(),/3[\s\S]*Troféus|Troféus[\s\S]*3/i);
-  assert.match(await p.locator('section',{has:p.getByRole('heading',{name:'Classificações e troféus'})}).last().innerText(),/2033\/34[^]*1\.º\s*Liga\s*1\.º lugar\s*88 pontos · 29V 1E 4D · 84-17/);
+  assert.match(await p.locator('section',{has:p.getByRole('heading',{name:'Classificações e troféus'})}).last().innerText(),/2033\/34[^]*Liga\s*Campeão · 1\.º lugar\s*88 pontos · 29V 1E 4D · 84-17/);
   const mudar=(id,campo,v)=>p.evaluate(async([id,campo,v])=>{editarHistoria(historia.find(x=>x.id===id));document.getElementById(campo).value=v;document.getElementById('formHistoria').requestSubmit();await new Promise(r=>setTimeout(r,300));return historia.find(x=>x.id===id)},[id,campo,v]);
   let x=await mudar('e|2033|Liga','hNotas','Festa');assert.equal(x.notas,'Festa');assert.equal(x.tabela.pontos,88);
   x=await mudar('e|2032|Liga','hLugar','5');assert.equal(x.lugar,5);assert.equal(x.tabela,undefined);
   // voltar a importar não desfaz o que se emendou
   await importar();assert.deepEqual(await p.evaluate(()=>['e|2033|Liga','e|2032|Liga'].map(id=>historia.find(x=>x.id===id)).map(x=>[x.notas,x.lugar])),[['Festa',1],['',5]]);
+});
+
+/* ---------- Primeira entrada ---------- */
+teste('primeira entrada: diz onde arranjar o Sync, abre o Hoje uma vez com o que importa, e a sugestão de sucessor aceita-se num toque',async p=>{
+  const raizP=p.url().split('#')[0];await p.goto(raizP+'#inicio');
+  const sync=p.locator('#comecar .passos-sync');assert.equal(await sync.locator('a').getAttribute('href'),'FM-HUB-Sync-Windows.zip');assert.equal(await sync.locator('li').count(),3);
+  await p.goto(raizP+'#dados');assert.equal(await p.locator('#doPC .passos-sync a').count(),1);
+  const cab=['IDU','Jogador','Clube','Posição','Idade','Expira','Inf'],linha=(i,idade,expira,inf='-')=>[i,'J'+i,'Meu','PL (C)',idade,expira,inf];
+  await importar(p,ficheiro('a.html',html(cab,linha('1','30','30/6/2035','Les'),linha('2','20','30/6/2039'),linha('3','19','30/6/2039'))),['2035-02-12']);
+  await p.waitForSelector('#vHoje .chegada');
+  const agora=await p.locator('.agora-h').innerText();assert.match(agora,/1 lesionado na Equipa A/);assert.match(agora,/1 contrato por decidir/);
+  await p.click('#navPlantel');await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden]) .topo-hoje');assert.equal(await p.locator('.chegada').count(),0);
+  // segunda importação: fica em Dados
+  await importar(p,ficheiro('b.html',html(cab,linha('1','30','30/6/2035'))),['2035-03-12']);assert.equal(await p.evaluate(()=>location.hash),'#dados');
+  await gravar(p,[['1','2035-03-12',{Clube:'Meu','Posição':'PL (C)',Idade:'30'}],['2','2035-03-12',{Clube:'Meu','Posição':'PL (C)',Idade:'20'}]]);
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'t',tipo:'tactica',nome:'T',onze:[{pos:'PL-C',titular:'1'},...Array.from({length:10},()=>({pos:'GR-C'}))],quando:1}]);location.hash='#plano';await mostrar()});
+  await p.getByRole('button',{name:/^Aceitar sugestão/}).click();await p.waitForFunction(()=>notas.get('1')?.plano?.sucessor==='2');
 });
 
 /* ---------- 0.144: gráficos das finanças ---------- */

@@ -72,7 +72,7 @@ let equipasSel=['Equipa A'],inverter=false; // [] = todas
 function escolheEquipas(sel,conta,mudar,...extra){
   const b=(t,sim,novo)=>{const x=el('button',{type:'button',textContent:t,ariaPressed:String(sim)});x.onclick=()=>mudar(novo);return x};
   return el('div',{className:'filtros',role:'group',ariaLabel:'Equipas, podes escolher várias'},b(`Todas (${conta('')})`,!sel.length,[]),
-    ...equipas.filter(g=>conta(g)||sel.includes(g)).map(g=>b(`${g} (${conta(g)})`,sel.includes(g),sel.includes(g)?sel.filter(x=>x!==g):equipas.filter(x=>x===g||sel.includes(x)))),...extra.map(([t,v])=>b(t,sel.includes(v),[v])));
+    ...equipas.filter(g=>conta(g)||sel.includes(g)).map(g=>b(`${nomeGrupo(g)} (${conta(g)})`,sel.includes(g),sel.includes(g)?sel.filter(x=>x!==g):equipas.filter(x=>x===g||sel.includes(x)))),...extra.map(([t,v])=>b(t,sel.includes(v),[v])));
 }
 const naEquipa=(sel,j)=>!sel.length||sel.includes(equipaDe(j).g);
 function filtroEquipa(){
@@ -114,8 +114,8 @@ function plantel(){
   lista.sort((a,b)=>ordemEquipa(a)-ordemEquipa(b)||(porArea?idx(a)-idx(b)
     ||(comEstrelas(bloco(a))?cmp(prints.get(a.id).capAtual,prints.get(b.id).capAtual,desce):0)||cmp(valor(a),valor(b),desce)
     :cmp(chave(a),chave(b),desce))||nomeDe(a).localeCompare(nomeDe(b),'pt'));
-  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
-  const ajuda=[lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Ficha.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
+  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.map(nomeGrupo).join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
+  const ajuda=[lista.some(j=>equipaDe(j).g==='VIZ (B)')&&'VIZ (B): jogadores no Vizela, a equipa B do clube.',lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Ficha.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
   $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
   $('cartoes').classList.toggle('lista',emLista);
   let antes;
@@ -123,7 +123,7 @@ function plantel(){
   $('cartoes').replaceChildren(...lista.flatMap(j=>{
     const c=j.campos,a=ordem.startsWith('a:')&&ordem.slice(2),e=evolucao(j.id),eq=equipaDe(j),b=bloco(j);
     const nova=b!==antes&&(porArea||varias);antes=b;
-    const titulo=nova&&el('h2',{className:'area'},[varias&&eq.g,porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
+    const titulo=nova&&el('h2',{className:'area'},[varias&&nomeGrupo(eq.g),porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
       porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
     const cartao=el('a',{className:'cartao'+classeMoldura(j),href:'#j/'+encodeURIComponent(j.id)},

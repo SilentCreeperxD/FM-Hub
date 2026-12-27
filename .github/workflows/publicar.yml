@@ -26,7 +26,7 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
@@ -57,6 +57,12 @@ jobs:
           cat _site/versao.json >> "$GITHUB_STEP_SUMMARY"
           echo "etiqueta=publicada/app-$app-sync-$sync-${commit:0:7}" >> "$GITHUB_OUTPUT"
           echo "publicar=sim" >> "$GITHUB_OUTPUT"
+      - name: Juntar o Sync para Windows ao site
+        if: steps.versao.outputs.publicar
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq gcc-mingw-w64-x86-64 > /dev/null
+          rustup target add x86_64-pc-windows-gnu
+          sh sync/empacotar.sh "$PWD/_site/FM-HUB-Sync-Windows.zip"
       - if: steps.versao.outputs.publicar
         uses: actions/upload-pages-artifact@v5
         with:

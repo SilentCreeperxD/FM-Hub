@@ -14,6 +14,7 @@ const textoTabela=t=>t?`${t.pontos} pontos · ${t.v}V ${t.e}E ${t.d}D · ${t.gm}
 const insignia=x=>x.tipo==='trofeu'?el('span',{className:'insignia m1'},icone('trofeu')):el('span',{className:'insignia'+(x.lugar<=3&&x.lugar?' m'+x.lugar:''),textContent:x.lugar?x.lugar+'.º':'–'});
 const linhaRegisto=(x,...mais)=>el('li',{className:'registo'},insignia(x),el('span',{className:'quem'},el('strong',{textContent:x.nome}),
   el('small',{textContent:x.tipo==='trofeu'?'Troféu':x.lugar?x.lugar+'.º lugar':'Sem classificação registada'}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)}),x.notas&&el('small',{className:'nota',textContent:x.notas})),...mais);
+let aArrumar=false;
 function itemRegisto(x,...extra){
   const botao=(nome,texto)=>{const b=el('button',{type:'button',className:'icone',title:texto,ariaLabel:`${texto} ${x.nome}, ${x.epoca}`},icone(nome));return b};
   const editar=botao('lapis','Editar'),apagar=botao('lixo','Apagar');
@@ -24,7 +25,7 @@ function itemRegisto(x,...extra){
     try{await gravar([],[],[],[{...x,apagado:true,quando:Date.now()}]);if(aEditar===x.id)limparForm();await mostrar()}
     catch{await perguntar('Não consegui apagar.','Está bem')}
   };
-  return linhaRegisto(x,...extra,editar,apagar);
+  return linhaRegisto(x,...extra,...aArrumar?[editar,apagar]:[]);
 }
 
 // Entradas, saídas e regressos, comparando cada importação com a anterior

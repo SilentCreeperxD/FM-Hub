@@ -40,6 +40,7 @@ function navegar(){
     dePerfil=de;
     const aba=m[2]&&['Geral','Atributos','Desempenho','Carreira','Ficha'].find(n=>simples(n)===m[2]);if(aba)Object.assign(abaPerfil,{id:j.id,nome:aba});
   }
+  if(atual==='hoje'&&vista!=='hoje')chegada=false;
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
   $('vPerfil').hidden=vista!=='perfil';
   const caixa=vista in pintores&&caixaDe(vista);
@@ -137,7 +138,7 @@ function procurarTopo(){
   const q=simples($('buscaTopo').value.trim()),caixa=$('achados');caixa.hidden=!q;if(!q)return;
   // quem começa pelo que se escreveu aparece primeiro
   const l=[...jogadores.values()].map(j=>({j,n:simples(nomeDe(j))})).filter(x=>x.n.includes(q)).sort((a,b)=>(b.n.startsWith(q))-(a.n.startsWith(q))||a.n.localeCompare(b.n)).slice(0,6);
-  caixa.replaceChildren(...l.length?l.map(({j})=>el('a',{href:'#j/'+encodeURIComponent(j.id),onclick:fecharBusca},retrato(j,fotos.get(j.id)),el('span',{},curtoNome(j),el('small',{textContent:[j.campos['Posição'],equipaDe(j).g].filter(Boolean).join(' · ')})))):[el('p',{textContent:'Ninguém com esse nome.'})]);
+  caixa.replaceChildren(...l.length?l.map(({j})=>el('a',{href:'#j/'+encodeURIComponent(j.id),onclick:fecharBusca},retrato(j,fotos.get(j.id)),el('span',{},curtoNome(j),el('small',{textContent:[j.campos['Posição'],nomeGrupo(equipaDe(j).g)].filter(Boolean).join(' · ')})))):[el('p',{textContent:'Ninguém com esse nome.'})]);
 }
 function fecharBusca(){$('buscaTopo').value='';$('achados').hidden=true;$('buscaTopo').blur()}
 $('buscaTopo').oninput=procurarTopo;
@@ -195,6 +196,7 @@ $('importar').onclick=async()=>{
       +(ultimaAntes&&datasNovas.at(-1)<ultimaAntes?`\nÉ anterior à última importação (${dataPt(ultimaAntes)}): entra no histórico e só completa o que falta no plantel.`:''),estranhas?'Importar mesmo assim':'Importar',vistaPrevia(previaImportacao(registos,antigos),avisos))){
       await onde.desistir();msg.textContent='Importação cancelada.';return;
     }
+    const vazia=nadaGuardado();
     await gravar(registos);
     await mostrar();
     // exportação incompleta: quem estava na data anterior e falta nesta
@@ -208,6 +210,7 @@ $('importar').onclick=async()=>{
       +(semId.length?` Atenção: sem ID ficaram de fora ${semId.length}: ${semId.join(', ')}.`:'')
       +(faltam.length?` Atenção: ${faltam.length} jogadores de ${dataPt(antes)} não estão em ${dataPt(d)}: ${faltam.slice(0,6).join(', ')}${faltam.length>6?'…':''}. Se vierem noutro ficheiro, importa-o com a mesma data. Ninguém foi apagado.`:'');
     await onde.acabar({onde:'msg',classe:msg.className,texto:msg.textContent});
+    if(vazia&&!onde.mudou&&msg.className==='resultado ok')abrirNoHoje();
   }catch(e){await onde?.desistir().catch(()=>{});msg.className='resultado mau';msg.textContent=e.message}
   finally{botao.disabled=false}
 };

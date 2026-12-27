@@ -3,11 +3,20 @@
 const idEmblema='#clube';
 const emblema=()=>retrato({id:'',campos:{Jogador:clubeBase}},fotos.get(idEmblema),fotos.has(idEmblema)?'emblema':'');
 const nadaGuardado=()=>!jogadores.size&&!decisoes.length&&!historia.length&&!tacticas.length&&!mercado.length&&!contas.length&&!prints.size;
+// O Sync vem publicado ao lado da app (.github/workflows/publicar.yml). No telemóvel é preciso dizer onde o ir buscar no PC
+const pacoteSync='FM-HUB-Sync-Windows.zip';
+function passosSync(){
+  const morada=(location.host+location.pathname).replace(/(index\.html)?\/?$/,'');
+  return el('div',{className:'passos-sync'},el('strong',{textContent:'Ainda não tens o FM HUB Sync?'}),el('ol',{className:'passos'},
+    el('li',{},'No PC, ',el('a',{href:pacoteSync,download:pacoteSync,textContent:'descarrega o FM HUB Sync (Windows)'}),'.',el('small',{className:'so-telemovel',textContent:`Estás no telemóvel? Abre ${morada} no PC.`})),
+    el('li',{textContent:'Extrai o .zip e abre o fmhub-sync. O programa ainda não é assinado: o Windows pode avisar que não o conhece.'}),
+    el('li',{textContent:'Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código que aparece no PC.'})));
+}
 // Sem dados há três caminhos: o FM HUB Sync no PC, a exportação do FM ou uma cópia já feita
 function comecar(){
   const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
   const opcao=(classe,t,de,f)=>el('button',{type:'button',className:'caminho '+classe,onclick:f},el('strong',{textContent:t}),el('small',{textContent:de}));
-  return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),
+  return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),passosSync(),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),
     el('details',{className:'ajuda-importar'},el('summary',{textContent:'Como tiro a exportação do FM?'}),el('ol',{className:'passos'},
       ...['No FM, abre o plantel numa vista com as colunas IDU e Jogador.','Carrega em Ctrl+P, escolhe "Página Web" e guarda o ficheiro.','Passa o ficheiro para este aparelho e importa-o aqui, com a data do jogo.'].map(t=>el('li',{textContent:t})))));
 }
@@ -43,7 +52,7 @@ function resumo(){
       pos?facto(`${liga(pos.nome)} ${pos.epoca}`,pos.lugar+'.º lugar','#epocas'):facto('Classificação','Registar','#epocas'),
       de('Melhor marcador',g,g&&mostrarMetrica(metrica.golos,g.campos)),de('Mais assistências',as,as&&mostrarMetrica(metrica.assist,as.campos)),de('Melhor nota',n,n&&mostrarMetrica(metrica.nota,n.campos)),
       caro&&valor(caro)>0&&de('Mais valioso',caro,curto(valor(caro))),      pais.length&&facto('Nacionalidades',el('span',{},bandeira(pais[0][0])||'',`${pais.length}`)),mag>0&&facto('Lesionados (A)',String(mag)),trofeus>0&&facto('Troféus',el('span',{className:'m1 com-icone'},icone('trofeu'),String(trofeus)),'#museu'),
-      salarios>0&&facto('Salários por semana',curto(salarios),'#salarios',notaCobertura(coberturaDados(l,'salario'),'com salário')),fora>0&&facto('Emprestados',String(fora)),acabam>0&&facto('Contratos a acabar (A)',String(acabam),'#contratos')].filter(Boolean));
+      salarios>0&&facto('Salários por semana',milhoes(salarios),'#salarios',notaCobertura(coberturaDados(l,'salario'),'com salário')||'soma do plantel'),fora>0&&facto('Emprestados',String(fora)),acabam>0&&facto('Contratos a acabar (A)',String(acabam),'#contratos')].filter(Boolean));
   correr(f);return f;
 }
 // A barra anda sozinha, devagar, e volta ao início. Um toque pára-a por uns segundos; quem pede menos movimento não a vê andar
@@ -92,7 +101,7 @@ function paginaCriterios(nota=''){
   const pintar=()=>{
     const{l:todos_,semDado,ks}=procurar(proc),l=todos_.filter(j=>simples(nomeDe(j)).includes(simples(proc.texto||'')));
     res.replaceChildren(el('h2',{painel:'Resultados',textContent:`${l.length} ${l.length===1?'jogador':'jogadores'}`}),
-      ...l.map(j=>el('div',{className:'cand'},retrato(j,fotos.get(j.id)),el('div',{},ligacao(j),el('small',{textContent:[equipaDe(j).g,j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · ')}),
+      ...l.map(j=>el('div',{className:'cand'},retrato(j,fotos.get(j.id)),el('div',{},ligacao(j),el('small',{textContent:[nomeGrupo(equipaDe(j).g),j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · ')}),
         el('small',{textContent:ks.filter(k=>k.c!=='idade').map(k=>`${campoProc(k.c)[1].replace(/ \(.*/,'')} ${num(k.f(j))}`).join(' · ')})))),
       ...(l.length?[]:[vazio('Ninguém cumpre todos os critérios.')]),
       ...(semDado?[el('small',{style:'display:block;margin-top:8px',textContent:`${semDado} de fora por faltar algum dos dados pedidos.`})]:[]));
@@ -175,7 +184,7 @@ function oQueMudou(){
   const todas=[...new Set([...historias.values()].flat().map(r=>r.data))].sort(),grupos=[...new Set(plantelAtual().map(j=>equipaDe(j).g))].sort();
   if(!todas.slice(0,-1).includes(mudouDesde))mudouDesde='';if(!grupos.includes(mudouEquipa))mudouEquipa='';
   const escolha=(rotulo,itens,v,f)=>{const x=el('select',{},...itens.map(([k,t])=>new Option(t,k,k===v,k===v)));x.onchange=()=>{f(x.value);const novo=oQueMudou();x.closest('section').replaceWith(novo);novo.querySelector(`select[data-k="${rotulo}"]`)?.focus()};x.dataset.k=rotulo;return el('label',{},rotulo,x)};
-  const filtros=(todas.length>2||grupos.length>1)&&el('div',{className:'campos-plano'},todas.length>2&&escolha('Desde',[['','A vez anterior'],...todas.slice(0,-1).reverse().map(d=>[d,diaCurto(d)])],mudouDesde,v=>{mudouDesde=v}),grupos.length>1&&escolha('Equipa',[['','Todas'],...grupos.map(g=>[g,g])],mudouEquipa,v=>{mudouEquipa=v}));
+  const filtros=(todas.length>2||grupos.length>1)&&el('div',{className:'campos-plano'},todas.length>2&&escolha('Desde',[['','A vez anterior'],...todas.slice(0,-1).reverse().map(d=>[d,diaCurto(d)])],mudouDesde,v=>{mudouDesde=v}),grupos.length>1&&escolha('Equipa',[['','Todas'],...grupos.map(g=>[g,nomeGrupo(g)])],mudouEquipa,v=>{mudouEquipa=v}));
   const blocos=[],sem=[],bloco=(t,quando,l)=>blocos.push(el('div',{className:'mudou'},el('div',{className:'entre'},el('div',{className:'sub',textContent:`${t} (${l.length})`}),el('small',{textContent:quando})),...ateN(l,3)));
   for(const[t,tem,compara]of tiposMudanca){
     const m=mudancas(tem,compara),quando=`${intervalo(m.de.length>1?[m.de[0],m.de.at(-1)]:m.de)} → ${diaCurto(m.ate)}`;
@@ -186,7 +195,7 @@ function oQueMudou(){
   const datas=todas,antes=mudouDesde||datas.at(-2);
   if(antes){
     const novos=plantelAtual().filter(j=>historias.get(j.id)[0].data>antes&&(!mudouEquipa||equipaDe(j).g===mudouEquipa));
-    if(novos.length)bloco('Novos nos dados','desde '+diaCurto(antes),novos.map(j=>cadaUm(j,[equipaDe(j).g,j.campos['Posição']].filter(Boolean).join(' · '))));
+    if(novos.length)bloco('Novos nos dados','desde '+diaCurto(antes),novos.map(j=>cadaUm(j,[nomeGrupo(equipaDe(j).g),j.campos['Posição']].filter(Boolean).join(' · '))));
     const tr=mercado.filter(x=>x.data>antes&&x.data<=ultimaData);
     if(tr.length)bloco('Transferências','desde '+diaCurto(antes),tr.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:`${x.sentido==='entrada'?'De':'Para'} ${x.clube} · ${diaCurto(x.data)}`})),el('b',{textContent:comUnidade(x.valor)}))));
   }
@@ -255,15 +264,31 @@ function aCaminho(){
     li.classList.add('aro-'+classe);li.querySelector('.quem').append(el('span',{className:'barra-m'},el('i',{style:`width:${Math.floor(q.jogos/meta*100)}%`})));return li;
   })),el('a',{className:'botao sec',href:'#lendas',textContent:'Ver as cartas'}));
 }
+// Primeira vez que os dados entram: o Hoje abre a dizer que o clube chegou
+let chegada=false;
+function abrirNoHoje(){chegada=true;location.hash='#hoje'}
+const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
+  vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),el('button',{type:'button',className:'sec',textContent:'Percebido',onclick:e=>{chegada=false;e.target.closest('section').remove()}}));
+// No máximo três coisas que pedem atenção, das mais graves para as menos
+function agora(){
+  const a=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'),saldo=contas.at(-1)?.saldo,les=a.filter(lesionado);
+  const acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&!planoDe(j.id).estado});
+  const nomes_=l=>l.slice(0,3).map(curtoNome).join(', ')+(l.length>3?` e mais ${l.length-3}`:'');
+  const l=[saldo<0&&['#financas','Saldo negativo: '+milhoes(saldo),`Contas de ${diaCurto(contas.at(-1).data)}`],
+    les.length>0&&['#onze',les.length===1?'1 lesionado na Equipa A':`${les.length} lesionados na Equipa A`,nomes_(les)],
+    acabam.length>0&&['#contratos',acabam.length===1?'1 contrato por decidir':`${acabam.length} contratos por decidir`,`Acabam em ${limite('contrato')} meses ou menos: ${nomes_(acabam)}`]].filter(Boolean);
+  return l.length>0&&el('ul',{className:'agora-h','aria-label':'O que importa agora'},...l.map(([href,t,d])=>el('li',{},el('a',{href},el('strong',{textContent:t}),el('small',{textContent:d})))));
+}
 function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size)return v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));
   const gente=porJogador(alertas().filter(a=>!adiado(a))),urgentes=gente.filter(g=>g.some(a=>a.urg>1)),resto=gente.length-urgentes.length;
   const l=plantelAtual(),total=l.reduce((a,j)=>a+(valorNum(j.campos['Valor Estimado'])||0),0),idades=l.filter(j=>equipaDe(j).g==='Equipa A').map(j=>nEst(j.campos.Idade)).filter(Boolean),abertas=decisoes.filter(x=>!x.feita).length;
   const ir=(t,classe='')=>el('a',{className:classe,href:'#alertas',textContent:t}),[troca,erro]=trocaEmblema();
   v.replaceChildren(
+    boasVindas()||'',
     el('section',{className:'topo-hoje'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`})),el('a',{className:'botao sec',href:'#dados',textContent:'Atualizar'})),erro,
       el('div',{className:'numeros-h'},...[[l.length,l.length===1?'jogador':'jogadores'],total>0&&[valorTotal(total),['valor do plantel',notaCobertura(coberturaDados(l,'valor'),'avaliados')].filter(Boolean).join(' · ')],idades.length&&[virgula(idades.reduce((a,b)=>a+b,0)/idades.length),'idade média (A)']].filter(Boolean).map(([v,t])=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t})))),
-      (urgentes.length>0||abertas>0)&&el('div',{className:'pendentes'},urgentes.length>0&&ir(urgentes.length===1?'1 alerta urgente':urgentes.length+' alertas urgentes','mau'),abertas>0&&ir(abertas===1?'1 tarefa':abertas+' tarefas')),resumo()),
+      agora()||'',(urgentes.length>0||abertas>0)&&el('div',{className:'pendentes'},urgentes.length>0&&ir(urgentes.length===1?'1 alerta urgente':urgentes.length+' alertas urgentes','mau'),abertas>0&&ir(abertas===1?'1 tarefa':abertas+' tarefas')),resumo()),
     avisoFecho()||'',destaquesEpoca()||'',aCaminho()||'',
     el('section',{className:'urgentes-h'+(urgentes.length?' al-urgente':'')},el('h2',{textContent:`Alertas urgentes (${urgentes.length})`}),...urgentes.length?urgentes.slice(0,3).map(g=>cartaoAlerta(g,'')):[vazio('Nada de urgente.')],
       gente.length>0&&el('a',{className:'botao sec',href:'#alertas',textContent:resto||urgentes.length>3?`Ver os alertas de ${nJogadores(gente.length)}`:'Abrir os alertas'})),
