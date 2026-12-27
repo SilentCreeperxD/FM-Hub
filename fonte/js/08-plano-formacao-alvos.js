@@ -18,36 +18,7 @@ function planeamento(j){
   const p=planoDe(j.id),k=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],e=el('select',{ariaLabel:'O que fazer'},new Option('Por decidir',''),...estadosPlano.map(([v,t])=>new Option(t,v,v===p.estado,v===p.estado))),de=plantelAtual().filter(x=>planoDe(x.id).sucessor===j.id);
   e.onchange=()=>guardarPlano(j.id,{estado:e.value});
   return el('section',{className:'planeamento'},el('h2',{textContent:'Planeamento'}),el('div',{className:'campos-plano'},el('label',{},'O que fazer',e),el('label',{},'Sucessor',campoSucessor(j,{pos:k}))),
-    de.length>0&&el('p',{className:'pe-grupo'},'Escolhido para suceder a ',...de.flatMap((x,i)=>[i?', ':'',ligacao(x)]).filter(Boolean),'.'),el('a',{className:'botao sec',href:'#plano',textContent:'Ver o plano do plantel'}));
-}
-let horizonte=0;
-function paginaPlano(){
-  const v=$('vPlano'),l=plantelAtual();if(!l.length)return v.replaceChildren(el('section',{},vazio('Traz primeiro o plantel, em Dados.')));
-  const t=tacticas[0],n=horizonte,ep=a=>epocaDoAno(anoEpoca()+a);
-  // mapa de sucessão
-  const mapa=el('section',{},el('h2',{textContent:'Sucessão'}));
-  if(!t)mapa.append(vazio('Cria uma tática no Onze para ver aqui quem se segue em cada posição.'));
-  else{
-    const tit=onzeDe(t).titular,usados=new Set(tit.filter(Boolean).map(a=>a.j.id));for(const a of tit)if(a&&planoDe(a.j.id).sucessor)usados.add(planoDe(a.j.id).sucessor);
-    const linhas=t.onze.map((lugar,i)=>{
-      const a=tit[i];if(!a)return{lugar};const esc=jogadores.get(planoDe(a.j.id).sucessor),certo=esc&&l.includes(esc)?esc:null,sug=!certo&&sucessoresDe(a.j,lugar,usados)[0]?.j;if(sug)usados.add(sug.id);
-      const fica=x=>x&&!(n&&planoDe(x.id).estado==='sair')&&ligadoEm(x,n)!==false,quem=fica(a.j)?a.j:fica(certo)?certo:fica(sug)?sug:null;
-      return{lugar,j:a.j,certo,sug,quem};
-    });
-    const sem=linhas.filter(x=>!x.quem).length,porEscolher=linhas.filter(x=>x.j&&!x.certo).length;
-    mapa.append(Object.assign(botoes([0,1,2,3,5].map(a=>[a,a?ep(a):'Agora']),n,a=>{horizonte=a;paginaPlano()},'Época'),{className:'filtros fila'}),
-      el('p',{className:sem?'aviso-data':'pe-grupo',textContent:n?sem?`Em ${ep(n)}, ${sem===1?'há 1 posição':`há ${sem} posições`} sem titular nem sucessor.`:`Em ${ep(n)}, todas as posições têm titular ou sucessor.`:porEscolher?`${porEscolher} de 11 ainda sem sucessor escolhido por ti.`:'Todos os titulares têm sucessor escolhido.'}),
-      el('ul',{className:'lista-plano'},...linhas.map(({lugar,j,certo,sug,quem})=>{
-        if(!j)return el('li',{className:'item-plano'},el('strong',{textContent:chaves[lugar.pos][0]}),el('small',{className:'mau',textContent:'Sem titular na tática'}));
-        const f=expiraDe(j),notasL=x=>[idadeEm(x,n)&&(n?`terá ${idadeEm(x,n)} anos`:`${idadeEm(x,n)} anos`),expiraDe(x)?'contrato até '+dataCurta(expiraDe(x)):'contrato por saber',estadosPlano.find(e=>e[0]===planoDe(x.id).estado)?.[1]].filter(Boolean).join(' · ');
-        const segue=certo||sug,mostra=n?quem:j;
-        return el('li',{className:'item-plano'},el('small',{textContent:nomePapel(lugar)+' · '+chaves[lugar.pos][0]}),
-          mostra?el('div',{className:'entre'},retrato(mostra,fotos.get(mostra.id)),el('span',{className:'quem'},ligacao(mostra),el('small',{textContent:notasL(mostra)+(n&&mostra!==j?` · sucede a ${curtoNome(j)}${certo?'':' (sugestão)'}`:'')}))):el('p',{className:'mau',textContent:`Ninguém em ${ep(n)}: ${curtoNome(j)} ${planoDe(j.id).estado==='sair'?'pode sair':'fica sem contrato'}${segue?` e ${curtoNome(segue)} também não chega lá`:' e não há sucessor'}.`}),
-          !n&&el('label',{},certo?'Sucessor':sug?`Sucessor (sugestão: ${curtoNome(sug)})`:'Sucessor',campoSucessor(j,lugar)),
-          !n&&sug&&el('button',{type:'button',className:'sec aceitar',textContent:'Aceitar sugestão',ariaLabel:`Aceitar sugestão: ${curtoNome(sug)} depois de ${curtoNome(j)}`,onclick:()=>guardarPlano(j.id,{sucessor:sug.id})}));
-      })),vazio(`Titulares da tática ${t.nome}. Conta quem tem contrato no princípio da época e não está marcado como "Pode sair". As sugestões são os mais novos que fazem bem a posição.`));
-  }
-  v.replaceChildren(mapa);
+    de.length>0&&el('p',{className:'pe-grupo'},'Escolhido para suceder a ',...de.flatMap((x,i)=>[i?', ':'',ligacao(x)]).filter(Boolean),'.'),el('a',{className:'botao sec',href:'#planeamento',textContent:'Ver no Planeamento'}));
 }
 // Tudo o que é contrato: quem falta decidir, o que já se decidiu e quando acaba cada um
 let prazoContratos=1;
@@ -163,7 +134,7 @@ function definirEstrelas(){
   $('defEstrelas').replaceChildren(el('h2',{textContent:'Estrelas estimadas'}),vazio('O Sync pode estimar as estrelas de capacidade, potencial e reputação. A conta usa a capacidade e o potencial escondidos no save, por isso pode revelar o que os teus olheiros e treinadores ainda não sabem. É aproximada, sobretudo no potencial, e aparece sempre com ≈. As estrelas que puseste à mão ficam sempre à vista.'),
     defs.estrelasEstimadas?el('button',{type:'button',className:'sec',textContent:'Esconder as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:false})}):el('button',{type:'button',textContent:'Mostrar as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:true})}));
 }
-function paginaAlvos(){$('vAlvos').replaceChildren(...conteudoAlvos())}
+function paginaAlvos(){$('vAlvos').replaceChildren(...[aReforcar(),...conteudoAlvos()].filter(Boolean))}
 function conteudoAlvos(){
   const novo=el('button',{type:'button',textContent:'Novo alvo',onclick:()=>editarAlvo()}),meus_=alvos.map(alvoAgora),seguidos=new Set(alvos.map(x=>x.idJogador).filter(Boolean)),livres=observados.filter(o=>!seguidos.has(o.idJogador));
   if(!meus_.length&&!livres.length)return[el('section',{},el('h2',{textContent:'Alvos'}),vazio('Escreve aqui quem queres contratar, com o preço e o salário que esperas. Com o FM HUB Sync, as tuas listas preferenciais do FM também aparecem aqui.'),novo)];

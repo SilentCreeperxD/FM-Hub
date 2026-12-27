@@ -98,8 +98,8 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 /* Onze: o campo fica à vista enquanto se lê o resto */
 #vOnze{grid-template-columns:minmax(0,600px) minmax(300px,1fr);grid-template-rows:repeat(5,auto) 1fr}
 #vOnze>*{grid-column:2}#vOnze>section:first-child{grid-column:1;grid-row:1/-1;position:sticky;top:12px}
-#vOnze .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
-#vOnze .peca{width:108px}#vOnze .peca :is(b,small){max-width:106px}
+#vOnze .relvado,#vPlaneamento .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
+:is(#vOnze,#vPlaneamento) .peca{width:108px}:is(#vOnze,#vPlaneamento) .peca :is(b,small){max-width:106px}
 
 /* Estatísticas */
 .filtros-est .barra-p input{max-width:360px}
@@ -112,7 +112,6 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 body[data-vista=copias] #vDados{max-width:760px}
 
 /* Sucessão e Contratos */
-#vPlano .lista-plano{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 24px;align-items:start}
 #vContratos{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(5,auto) 1fr}
 #vContratos>*{grid-column:2}#vContratos>section:first-child{grid-column:1;grid-row:1/-1}
 #vContratos>section:only-child{grid-column:1/-1}
@@ -164,7 +163,12 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 #vPerfil:not([hidden]){grid-template-columns:360px minmax(0,1fr)}
 }
 @media screen and (min-width:1400px){
-#vPlano .lista-plano{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grupos{columns:3}
 #vPerfil:not([hidden]){grid-template-columns:400px minmax(0,1fr)}
+}
+@media (min-width:1000px){
+  #vPlaneamento:not([hidden]){display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:0 16px;align-items:start}
+  #vPlaneamento>section:only-child{grid-column:1/-1}
+  .pl-matriz{grid-template-columns:repeat(4,minmax(0,1fr))}
+  dialog.pl-folha{margin:auto;border-radius:22px}
 }
