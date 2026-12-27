@@ -36,18 +36,18 @@ function resumo(){
   const divisao=divisaoActual(),pos=ultimaClassificacao(divisao);
   const ep=epocasComDados()[0],le=ep?linhasEpoca(ep).filter(x=>equipaDe(x).g==='Equipa A'):[];
   const topo=k=>le.filter(x=>valorRank(metrica[k],x.campos)>0).sort((x,y)=>valorRank(metrica[k],y.campos)-valorRank(metrica[k],x.campos))[0];
-  const facto=(t,v,href)=>el(href?'a':'div',href?{href}:{},el('small',{textContent:t}),el('b',{},v));
+  const facto=(t,v,href,nota)=>el(href?'a':'div',href?{href}:{},el('small',{textContent:t}),el('b',{},v),nota&&el('small',{textContent:nota}));
   const de=(t,x,v)=>x&&facto(t,`${curtoNome(jogadores.get(x.id))} · ${v}`,'#j/'+encodeURIComponent(x.id));
   const g=topo('golos'),as=topo('assist'),n=topo('nota'),caro=[...l].sort((x,y)=>valor(y)-valor(x))[0],pais=contar(l.map(codigoPais)),mag=a.filter(lesionado).length,trofeus=historia.filter(x=>x.tipo==='trofeu').length;
   const salarios=l.reduce((x,j)=>x+(salarioDe(j)||0),0),acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')}).length,fora=l.filter(j=>equipaDe(j).g==='Loans').length;
   const[troca,erro]=trocaEmblema();
   s.replaceChildren(troca,el('div',{},el('div',{className:'titulo'},el('strong',{textContent:clubeBase||'Plantel'}),el('small',{textContent:divisao})),erro,
-    el('div',{className:'factos'},...[total>0&&facto('Valor do plantel',valorTotal(total)),
+    el('div',{className:'factos'},...[total>0&&facto('Valor do plantel',valorTotal(total),null,notaCobertura(coberturaDados(l,'valor'),'avaliados')),
       pos?facto(`${liga(pos.nome)} ${pos.epoca}`,pos.lugar+'.º lugar','#clube'):facto('Classificação','Registar','#clube'),
       de('Melhor marcador',g,g&&mostrarMetrica(metrica.golos,g.campos)),de('Mais assistências',as,as&&mostrarMetrica(metrica.assist,as.campos)),de('Melhor nota',n,n&&mostrarMetrica(metrica.nota,n.campos)),
       caro&&valor(caro)>0&&de('Mais valioso',caro,curto(valor(caro))),idades.length&&facto('Idade média (A)',virgula(idades.reduce((x,y)=>x+y,0)/idades.length)),
       pais.length&&facto('Nacionalidades',el('span',{},bandeira(pais[0][0])||'',`${pais.length}`)),mag>0&&facto('Lesionados (A)',String(mag)),trofeus>0&&facto('Troféus',el('span',{className:'m1 com-icone'},icone('trofeu'),String(trofeus)),'#clube'),
-      facto('Jogadores',String(l.length)),salarios>0&&facto('Salários por semana',curto(salarios),'#financas'),fora>0&&facto('Emprestados',String(fora)),acabam>0&&facto('Contratos a acabar (A)',String(acabam),'#alertas')].filter(Boolean))));
+      facto('Jogadores',String(l.length)),salarios>0&&facto('Salários por semana',curto(salarios),'#financas',notaCobertura(coberturaDados(l,'salario'),'com salário')),fora>0&&facto('Emprestados',String(fora)),acabam>0&&facto('Contratos a acabar (A)',String(acabam),'#alertas')].filter(Boolean))));
   correr(s.querySelector('.factos'));
 }
 // A barra anda sozinha, devagar, e volta ao início. Um toque pára-a por uns segundos; quem pede menos movimento não a vê andar
@@ -268,7 +268,7 @@ function paginaHoje(){
   const ir=(t,onde,classe='')=>el('button',{type:'button',className:classe,textContent:t,onclick:()=>v.querySelector(onde).scrollIntoView({block:'center'})});
   v.replaceChildren(ecraPlantel('hoje'),
     el('section',{className:'topo-hoje'},el('div',{className:'clube-h'},emblema(),el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`})),el('a',{className:'botao sec',href:'#dados',textContent:'Importar'})),
-      el('div',{className:'numeros-h'},...[[l.length,l.length===1?'jogador':'jogadores'],total>0&&[valorTotal(total),'valor do plantel'],idades.length&&[virgula(idades.reduce((a,b)=>a+b,0)/idades.length),'idade média (A)']].filter(Boolean).map(([v,t])=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t})))),
+      el('div',{className:'numeros-h'},...[[l.length,l.length===1?'jogador':'jogadores'],total>0&&[valorTotal(total),['valor do plantel',notaCobertura(coberturaDados(l,'valor'),'avaliados')].filter(Boolean).join(' · ')],idades.length&&[virgula(idades.reduce((a,b)=>a+b,0)/idades.length),'idade média (A)']].filter(Boolean).map(([v,t])=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t})))),
       (urgentes.length>0||abertas>0)&&el('div',{className:'pendentes'},urgentes.length>0&&ir(urgentes.length===1?'1 alerta urgente':urgentes.length+' alertas urgentes','.urgentes-h','mau'),abertas>0&&ir(abertas+' por decidir','.decisoes'))),
     avisoFecho()||'',destaquesEpoca()||'',aCaminho()||'',
     el('section',{className:'urgentes-h'+(urgentes.length?' al-urgente':'')},el('h2',{textContent:`Alertas urgentes (${urgentes.length})`}),...urgentes.length?urgentes.slice(0,3).map(g=>cartaoAlerta(g,'')):[vazio('Nada de urgente.')],

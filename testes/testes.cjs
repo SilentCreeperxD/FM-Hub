@@ -79,6 +79,17 @@ teste('registos e prints só se voltam a ler depois de se escrever neles, aqui o
   await p.waitForFunction(async()=>(await guardados('registos')).length===3);
   await p.evaluate(()=>mostrar());assert.equal(await p.evaluate(()=>jogadores.size),2);
 });
+teste('totais com cobertura: o que falta não é zero e o herdado fica assinalado',async p=>{
+  const c={'Valor Estimado':'2M €','Salário':'1.000 € p/s',Expira:'30/6/2036',Idade:'24'};
+  await gravar(p,[['1','2035-01-12',c],['2','2035-01-12',c]]);
+  await gravar(p,[['1','2035-02-12',c],['2','2035-02-12',{Idade:'24'}],['3','2035-02-12',{Idade:'20',Expira:'30/6/2037'}]]);
+  const r=await p.evaluate(()=>{const l=plantelAtual();return['valor','salario','contrato'].map(k=>{const x=coberturaDados(l,k);return[x.n,x.de,x.antigos,x.faltam.map(j=>j.id)]})});
+  assert.deepEqual(r,[[2,3,1,['3']],[2,3,1,['3']],[3,3,1,[]]]);
+  await p.evaluate(()=>{location.hash='#dados'});
+  assert.match(await p.textContent('#estadoDados'),/2 de 3 · 1 de importação anterior/);
+  await p.evaluate(()=>{location.hash='#hoje'});
+  await p.waitForFunction(()=>/valor do plantel · 2 de 3 avaliados/.test(document.getElementById('vHoje').textContent));
+});
 teste('falha a meio não grava nada',async p=>{
   const r=await p.evaluate(async()=>{
     const out=[];

@@ -111,6 +111,12 @@ async function mostrar(){
   const tipos=[['Valores e contratos',ultimaCom(r=>r.campos['Valor Estimado']||r.campos.Expira)],['Atributos',ultimaCom(temAtrib)],['Estatísticas',ultimaCom(r=>r.campos.Jogos!==undefined)],
     ['Perfis',pr.length&&[diaCurto(pr.map(x=>x.data).sort().at(-1)),prints.size]],['Finanças',contas.length&&[diaCurto(contas.at(-1).data)]]].filter(x=>x[1]);
   if(tipos.length)$('estadoDados').append(el('div',{className:'sub',textContent:'De quando são os dados'}),el('ul',{},...tipos.map(([t,[d,n]])=>linha(t,d+(n?` · ${nJogadores(n)}`:'')))));
+  const plantel=plantelAtual();
+  if(plantel.length)$('estadoDados').append(el('div',{className:'sub',textContent:'O que se sabe do plantel'}),el('ul',{},...[['Valor estimado','valor'],['Salário','salario'],['Fim de contrato','contrato']].map(([t,k])=>{
+    const c=coberturaDados(plantel,k),li=linha(t,c.n<c.de?notaCobertura(c):[`${c.n} de ${c.de}`,notaCobertura(c)].filter(Boolean).join(' · '));
+    if(c.faltam.length)(li.style.flexWrap='wrap',li).append(el('details',{style:'flex-basis:100%'},el('summary',{textContent:`Quem falta (${c.faltam.length})`}),el('small',{textContent:c.faltam.map(curtoNome).join(', ')})));
+    return li;
+  })));
   mostrarAparelho();
   $('msgHistorico').textContent='';
   $('historico').replaceChildren(...datas.map(d=>{

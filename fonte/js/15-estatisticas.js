@@ -323,7 +323,8 @@ function fichaSalarial(){
         (()=>{const c=el('td',{},etiqueta(valorCurto(j.campos['Valor Estimado']))||'-');c.dataset.v=valorNum(j.campos['Valor Estimado'])??'';return c})())}),
      fixa(el('tr',{},el('th',{scope:'row',textContent:'Total'}),cel(l.length),cel(euros(total)),cel('100%'),cel(''),cel('')),'fim')]),{ini:[2,true]});
   return[el('section',{},el('h2',{textContent:'Ficha salarial'}),
-    el('div',{className:'kpis'},kpi('Por semana',milhoes(total),inteiro(total),l.length===1?'1 jogador':l.length+' jogadores'),kpi('Por ano',milhoes(total*52),inteiro(total*52),'52 semanas')),
+    el('div',{className:'kpis'},kpi('Por semana',milhoes(total),inteiro(total),notaCobertura(coberturaDados(plantelAtual(),'salario'),'com salário')||nJogadores(l.length)),kpi('Por ano',milhoes(total*52),inteiro(total*52),'52 semanas')),
+    l.length<plantelAtual().length&&vazio('Sem salário conhecido, fora das somas: '+coberturaDados(plantelAtual(),'salario').faltam.map(curtoNome).join(', ')+'.'),
     el('div',{style:'margin:14px 0'},...porEquipa.map(([g,v,n])=>el('div',{},el('div',{className:'entre'},el('span',{textContent:`${g} (${n})`}),el('small',{textContent:`${euros(v)} · ${pct(v)}`})),
       el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${v/total*100}%`}))))),
     el('div',{className:'rolar alto'},t),
