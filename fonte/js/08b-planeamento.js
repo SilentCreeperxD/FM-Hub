@@ -167,12 +167,3 @@ function abrirLugar(i){
       defs.planeamento?.[chaveLugar(p.t,i)]&&el('button',{type:'button',className:'sec',textContent:'Voltar à sugestão',onclick:()=>depois(()=>{const x={...defs.planeamento};delete x[chaveLugar(p.t,i)];return guardarDefs({planeamento:x})})})));
   document.body.append(d);d.showModal();
 }
-// Na Observação: as posições que ficam curtas na próxima época, ligadas aos alvos que as resolvem
-function aReforcar(){
-  if(!plantelAtual().length)return null;
-  const p=planoDaEpoca(1),curtas=new Map();
-  for(const l of p.lugares)if(l.lista.length<2)curtas.set(l.v.pos,Math.min(curtas.get(l.v.pos)??9,l.lista.length));
-  if(!curtas.size)return null;
-  return el('section',{},el('h2',{textContent:`A reforçar em ${epocaDoAno(anoEpoca()+1)}`}),el('div',{className:'pl-reforcar'},...[...curtas].sort((a,b)=>a[1]-b[1]).map(([pos,q])=>el('button',{type:'button',className:'sec'+(q?'':' vazio'),
-    onclick:()=>{alvosPos=alvosPos===pos?'':pos;paginaAlvos()},ariaPressed:String(alvosPos===pos)},el('b',{textContent:chaves[pos][0]}),el('small',{textContent:q?'sem reserva':'sem ninguém'})))));
-}
