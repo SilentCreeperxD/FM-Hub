@@ -57,8 +57,6 @@ pub struct Vista {
     pub saves: Vec<SaveVisto>,
     /// O endereço que vai no código. `None` sem rede.
     pub endereco: Option<String>,
-    /// O mesmo com o nome do PC, que não muda quando o router lhe dá outro endereço. Por provar em telemóveis reais.
-    pub endereco_pelo_nome: Option<String>,
 }
 
 #[derive(Default)]
@@ -144,7 +142,6 @@ impl Painel {
                 let v = self.0 .0.lock().ok()?.vista.clone();
                 let mut j = serde_json::to_value(&v).ok()?;
                 j["qr"] = v.endereco.as_deref().and_then(qr_svg).into();
-                j["qr_pelo_nome"] = v.endereco_pelo_nome.as_deref().and_then(qr_svg).into();
                 Some(("application/json", j.to_string()))
             }
             ("POST", c) => self.escolher(c.strip_prefix("/usar/")?).then(|| ("application/json", "{}".into())),
@@ -164,12 +161,6 @@ fn qr_svg(texto: &str) -> Option<String> {
 
 pub fn endereco(chave: &str, porta: u16) -> String {
     format!("http://127.0.0.1:{porta}/pc/{chave}")
-}
-
-/// O nome deste PC na rede de casa, se couber num endereço.
-pub fn nome_do_pc() -> Option<String> {
-    let n = std::env::var("COMPUTERNAME").ok()?.to_lowercase();
-    (!n.is_empty() && n.len() <= 63 && n.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')).then(|| format!("{n}.local"))
 }
 
 /// Verdadeiro se o programa já está aberto noutra janela, com esta chave.

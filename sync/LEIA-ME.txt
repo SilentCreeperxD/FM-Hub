@@ -44,7 +44,8 @@ SE O TELEMÓVEL NÃO CONSEGUIR IR BUSCAR
 - Depois de reiniciares o PC, abre outra vez o fmhub-sync: não abre sozinho.
 - Confirma que o PC e o telemóvel estão no mesmo Wi-Fi.
 - O PC pode ter mudado de endereço. A página mostra então um código novo: lê-o
-  com a câmara e o botão volta a funcionar.
+  com a câmara e o botão volta a funcionar. Se mudar muitas vezes, reserva no
+  router um endereço fixo para o PC.
 Nada disto apaga dados: a app abre sempre com o que recebeu da última vez.
 
 SEM WI-FI

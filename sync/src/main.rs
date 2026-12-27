@@ -220,8 +220,7 @@ impl Ligacao {
         };
         self.morada.mostrou(ip);
         let url = format!("http://{ip}:{}/{chave}", rede::PORTA);
-        let pelo_nome = painel::nome_do_pc().map(|n| format!("http://{n}:{}/{chave}", rede::PORTA));
-        self.painel.mudar(|v| (v.endereco, v.endereco_pelo_nome) = (Some(url.clone()), pelo_nome));
+        self.painel.mudar(|v| v.endereco = Some(url.clone()));
         if self.mostrado.as_ref() == Some(&url) {
             println!("\nNo telemóvel, em Dados, toca em \"Ir buscar ao PC\".");
             return;

@@ -4,7 +4,7 @@ const sync=path.join(__dirname,'..'),imagens=process.argv[2],nova=n=>fs.mkdtempS
 const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(sync,'Cargo.toml'),...a.slice(1)],{stdio:['ignore','pipe','inherit']});
 (async()=>{
   const casa=nova('casa'),pasta=nova('pc'),dados=nova('dados'),origem=nova('origem'),jogos=path.join(casa,'Documents','Sports Interactive','Football Manager 2024','games');
-  const exe=path.join(pasta,'fmhub-sync'+(process.platform==='win32'?'.exe':'')),env={...process.env,HOME:casa,USERPROFILE:casa,LOCALAPPDATA:dados,COMPUTERNAME:'PC-DA-SALA',FMHUB_IP:'192.168.1.9',FMHUB_SEM_NAVEGADOR:'1'};
+  const exe=path.join(pasta,'fmhub-sync'+(process.platform==='win32'?'.exe':'')),env={...process.env,HOME:casa,USERPROFILE:casa,LOCALAPPDATA:dados,FMHUB_IP:'192.168.1.9',FMHUB_SEM_NAVEGADOR:'1'};
   let processo,janela='',b;
   const ate=async(f,oque)=>{for(const fim=Date.now()+30000;Date.now()<fim;await new Promise(r=>setTimeout(r,100)))if(await f())return;throw Error('à espera de: '+oque+'\n'+janela.slice(-800))};
   const ligar=async()=>{janela='';processo=spawn(exe,[],{env});for(const s of['stdout','stderr'])processo[s].on('data',x=>janela+=x);await ate(()=>/Fico à espera/.test(janela),'o programa abrir')};
@@ -23,7 +23,7 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     const estado=t=>p.waitForFunction(t=>document.getElementById('estado').textContent===t,t),linha=n=>p.locator('#saves li').filter({hasText:n});
     await p.goto(url());await estado('Pronto: Nosso Clube');assert.equal(await linha('Ana - Nosso').locator('.uso').count(),1);assert.equal(await p.locator('#qr svg').count(),1);
     assert.match(await p.innerText('#cobertura'),/Plantel e atributos\s*4 jogadores[^]*Ainda não suportado/);
-    assert.equal(await p.getAttribute('#aqui','href'),'http://192.168.1.9:47124/abcdefghijkmnpqr');
+    assert.equal(await p.textContent('#ip'),'192.168.1.9');assert.equal(await p.getAttribute('#aqui','href'),'http://192.168.1.9:47124/abcdefghijkmnpqr');
     const r=await p.inputValue('#relatorio');assert.match(r,/FM HUB Sync \d/);assert.doesNotMatch(r,/Nosso|Ana|Terra|192\.168|abcdefgh/);
     if(imagens)await p.screenshot({path:path.join(imagens,'painel.png'),fullPage:true});
     certo('estado, código, cobertura e relatório sem nomes');

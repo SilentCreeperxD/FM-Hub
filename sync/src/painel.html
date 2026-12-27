@@ -29,7 +29,7 @@ details{margin-top:12px}summary{cursor:pointer}textarea{width:100%;height:170px;
 <p>Depois, no FM HUB, em Dados, basta tocar em «Ir buscar ao PC». Se este PC mudar de endereço na rede, lê aqui o código novo.</p>
 <p><a id="aqui" target="_blank" rel="noopener">Abrir o FM HUB neste PC</a></p>
 <small>Não partilhes o código: quem estiver na tua rede e o tiver pode ver estes dados.</small>
-<details id="experimentar" hidden><summary>Ajudar a testar: código com o nome do PC</summary><p class="fraco">Este código usa o nome do PC, que não muda com o endereço. Ainda não sei se funciona em todos os telemóveis. Lê-o e diz se o FM HUB abriu.</p><div class="qr" id="qrNome"></div></details>
+<details><summary>O código está sempre a mudar?</summary><p class="fraco">O router pode dar outro endereço ao PC. Nas definições do router, procura a reserva de endereço (ou DHCP estático) e reserva o atual para este PC: <span id="ip"></span>. Assim o código deixa de mudar nesta rede.</p></details>
 </div><p id="semRede">Este PC não parece estar numa rede de casa. Quando estiver, o código aparece aqui.</p></section>
 <section><h2>Carreira</h2><p class="fraco">Os saves deste PC, do mais recente para o mais antigo. Escolhe um para mudar de carreira. O save nunca é alterado.</p><ul id="saves"></ul><p id="semSaves" hidden>Ainda não encontrei saves do Football Manager 2024. Grava o jogo e aparece aqui.</p></section>
 <section class="larga" id="cobertura" hidden><h2>O que veio do save</h2><ul id="linhas"></ul></section>
@@ -46,7 +46,7 @@ function pintar(v){
   $('lido').textContent=l?`Data no jogo: ${l.data_jogo.split('-').reverse().join('/')}. Quando gravares o jogo, atualizo sozinho.`:'';
   $('mensagem').hidden=fase==='ler'||!v.mensagem;$('mensagem').textContent=v.mensagem;
   $('comRede').hidden=!v.qr;$('semRede').hidden=!!v.qr;$('qr').innerHTML=v.qr||'';if(v.endereco)$('aqui').href=v.endereco;
-  $('experimentar').hidden=!v.qr_pelo_nome;$('qrNome').innerHTML=v.qr_pelo_nome||'';
+  $('ip').textContent=v.endereco?new URL(v.endereco).hostname:'';
   $('semSaves').hidden=v.saves.length>0;
   $('saves').replaceChildren(...v.saves.map(s=>el('li',{},el('div',{},s.nome,el('small',{textContent:'Gravado a '+hora(s.gravado)})),
     s.em_uso?el('span',{className:'etiqueta uso',textContent:'Em uso'}):el('button',{type:'button',className:'sec',textContent:'Usar',ariaLabel:'Usar '+s.nome,disabled:fase==='ler'||!!pedido,onclick:()=>usar(s.id)}))));
