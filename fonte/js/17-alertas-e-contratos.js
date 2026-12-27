@@ -170,7 +170,7 @@ function calcularIndice(j,pos){
   const pr=prints.get(j.id),c=j.campos,gr=pos==='GR-C',l=[];
   const por=(n,v,t)=>l.push({n,t,v:v===null?null:entre0e10(v),peso:pesosIndice[n]});
   const cap=pr?.capAtual??null,pot=pr?.capPotencial??null,idade=nEst(c.Idade),valor=valorNum(c['Valor Estimado']);
-  por('Capacidade',cap===null?null:cap*2,cap===null?'sem print':textoEstrelas(pr,'capAtual'));
+  por('Capacidade',cap===null?null:cap*2,cap===null?'sem perfil':textoEstrelas(pr,'capAtual'));
   // com poucos minutos a nota pesa menos e aproxima-se de 6,70
   const min=a.min||((pr?.total?.jogos||0)+(pr?.total?.suplente||0))*60,nota=a.nota===null?null:6.7+(a.nota-6.7)*min/(min+900);
   por('Desempenho',nota===null?null:(nota-6.2)/1.6*10,a.nota===null?`menos de ${minimoMin} minutos`:`nota ${dec(a.nota)}`+(a.min?` em ${milhar(a.min)} min`:''));
@@ -178,7 +178,7 @@ function calcularIndice(j,pos){
   const papeis=(tacticas[0]?.onze||[]).filter(v=>v.pos===pos&&v.papel).flatMap(v=>(pr?.funcoes||[]).filter(f=>f[1]!=null&&semTarefa(f[0])===simples(v.papel)).map(f=>f[1]));
   const falta=papeis.length&&cap!==null?Math.max(0,cap-Math.max(...papeis)):0;
   por('Adequação à posição',(a.nivel===null?9:a.nivel*2)-falta*2,(a.nivel===null?'faz a posição':niveis[a.nivel][2])+(falta?`, ${dec1(falta)}★ a menos no papel`:''));
-  por('Potencial',pot===null?null:pot*2,pot===null?'sem print':textoEstrelas(pr,'capPotencial'));
+  por('Potencial',pot===null?null:pot*2,pot===null?'sem perfil':textoEstrelas(pr,'capPotencial'));
   por('Valor estimado',valor&&maxValor?10+5*Math.log10(valor/maxValor):null,c['Valor Estimado']||'sem valor');
   por('Idade',idade===null?null:10-Math.max(0,idade-(gr?27:23)),idade===null?'sem idade':idade+' anos');
   if(l[0].v===null&&l[1].v===null)return null; // sem capacidade nem desempenho não há base
@@ -194,7 +194,7 @@ function seccaoIndice(j){
     const x=indice(j,p),l=melhoresEm(p),n=l.findIndex(y=>y.j.id===j.id)+1;
     s.replaceChildren(...[el('h2',{textContent:'Índice'}),pos.length>1&&botoes(pos.map(k=>[k,chaves[k][0]]),p,k=>{p=k;pintar()},'Posição do índice'),
       x?el('div',{className:'nota-indice'},seloIndice(x),el('div',{},n>0&&el('strong',{textContent:`${n}.º de ${l.length} em ${chaves[p][0]}`}),
-        x.parcial&&el('small',{style:'display:block',textContent:'Incompleto: falta '+x.l.filter(y=>y.v===null).map(y=>y.n.toLowerCase()).join(' e ')+'.'}))):vazio(`Sem índice: falta um print com a capacidade ou uma nota com ${minimoMin} minutos.`),
+        x.parcial&&el('small',{style:'display:block',textContent:'Incompleto: falta '+x.l.filter(y=>y.v===null).map(y=>y.n.toLowerCase()).join(' e ')+'.'}))):vazio(`Sem índice: falta um perfil com a capacidade ou uma nota com ${minimoMin} minutos.`),
       x&&el('ul',{className:'criterios'},...x.l.map(y=>el('li',{className:y.v===null?'':corIndice(y.v)},el('span',{textContent:`${y.n} (${y.peso}%)`}),el('small',{textContent:y.t}),el('b',{textContent:virgula(y.v)}),y.v!==null&&el('div',{className:'barra',style:`width:${y.v*10}%`})))),
       l.length>1&&el('div',{className:'sub',textContent:`Os melhores em ${chaves[p][0]}`}),
       l.length>1&&el('ul',{className:'mov'},...l.slice(0,3).map(y=>el('li',{},retrato(y.j,fotos.get(y.j.id)),el('span',{className:'quem'},ligacao(y.j),el('small',{textContent:[nomeGrupo(equipaDe(y.j).g),y.j.campos.Idade&&y.j.campos.Idade+' anos'].filter(Boolean).join(' · ')})),seloIndice(y.i)))),
@@ -205,7 +205,7 @@ function seccaoIndice(j){
 function caracteristicas(pr){
   const x=lerCaracteristicas(pr?.dados);if(!x)return null;
   return el('section',{className:'caracteristicas'},el('h2',{textContent:'Características'}),x.l.length?el('div',{className:'tags'},...x.l.map(t=>el('span',{className:'tag',textContent:t}))):!x.faltam&&vazio('Nenhuma.'),
-    x.faltam>0&&el('small',{textContent:`${x.l.length?'E mais ':'Tem '}${x.faltam} que a app ainda não sabe nomear. Um print do perfil mostra ${x.faltam===1?'qual é':'quais são'}.`}));
+    x.faltam>0&&el('small',{textContent:`${x.l.length?'E mais ':'Tem '}${x.faltam} que a app ainda não sabe nomear. Um ficheiro de perfis mostra ${x.faltam===1?'qual é':'quais são'}.`}));
 }
 /* Prémios individuais lidos do save: [ano, nome, lugar]. Nos que são de uma época, o ano é aquele em que ela acaba. */
 const premiosDe=j=>prints.get(j.id)?.premios||sairam.get(j.id)?.premios||[];

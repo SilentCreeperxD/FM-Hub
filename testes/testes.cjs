@@ -276,7 +276,7 @@ teste('onze: trocar dois titulares troca-os entre si; escolha manual sai das out
 teste('onze: não propõe trocar um titular sem print por outro só por ter print',async p=>{
   await gravar(p,plantel);await p.evaluate(()=>gravar([],[],[],[],[{id:'13',data:'2035-02-12',quando:1,capAtual:3,posicoes:{'GR-C':5},dados:{},funcoes:[],stats:[]}]));
   await comTactica(p,{0:{titular:'1'}});const t=await p.locator('section',{hasText:'A app mudaria'}).textContent();
-  assert.doesNotMatch(t,/Teste 13/);assert.match(t,/falta de print: .*Nome1/);
+  assert.doesNotMatch(t,/Teste 13/);assert.match(t,/falta de perfil: .*Nome1/);
 });
 teste('táctica criada e editada no ecrã; principal é só uma',async p=>{
   await gravar(p,plantel);await p.evaluate(()=>{location.hash='#onze'});
@@ -708,8 +708,8 @@ teste('comparar: função, desempenho e custo separados, sem recomendado, com fa
   await p.evaluate(()=>{escolhidos=['1','2'];location.hash='#comparar'});await p.waitForSelector('.comparar');const t=await p.textContent('#tabela');
   assert.doesNotMatch(t,/Recomendado|Quase iguais|undefined|NaN|null|false/);for(const x of['Função: D (C)','Desempenho','Custo'])assert.ok(t.includes(x),x);
   const l=n=>p.locator('.comparar tr',{has:p.getByRole('rowheader',{name:n,exact:true})}).locator('td').evaluateAll(x=>x.map(c=>c.firstChild.textContent+(c.classList.contains('melhor')?'*':'')));
-  assert.deepEqual(await l('À vontade'),['natural','sem print']);assert.deepEqual(await l('Média dos essenciais'),['14,0','12,0 (5 de 6)']);assert.deepEqual(await l('Média dos desejáveis'),['14,0*','12,0']);
-  assert.deepEqual(await l('Capacidade'),['4★','–']);assert.deepEqual(await l('Nota média'),['6,90','7,50']);assert.match((await l('Salário por semana'))[0],/^10.000 €$/);assert.match(t,/Sem estrelas, por falta de print: Teste 2/);
+  assert.deepEqual(await l('À vontade'),['natural','sem perfil']);assert.deepEqual(await l('Média dos essenciais'),['14,0','12,0 (5 de 6)']);assert.deepEqual(await l('Média dos desejáveis'),['14,0*','12,0']);
+  assert.deepEqual(await l('Capacidade'),['4★','–']);assert.deepEqual(await l('Nota média'),['6,90','7,50']);assert.match((await l('Salário por semana'))[0],/^10.000 €$/);assert.match(t,/Sem estrelas, por falta de perfil: Teste 2/);
   await gravar(p,[est('2',{'Divisão':'Dois',Mins:'2.000','Cl Med':'7.50'})]);assert.deepEqual(await l('Nota média'),['6,90','7,50']);assert.match(await p.textContent('#tabela'),/divisões diferentes/);
 });
 

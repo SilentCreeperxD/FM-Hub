@@ -23,8 +23,8 @@ function avaliar(j,v){
   let estr=null,semPapel=false;
   const f=pr?.funcoes||[],exacta=f.find(x=>simples(x[0])===simples(nomePapel(v))),mesma=exacta||f.filter(x=>semTarefa(x[0])===simples(v.papel||'')).sort((a,b)=>b[1]-a[1])[0];
   if(mesma?.[1]!=null){estr=mesma[1];por.push(`${dec1(estr)}★ em ${mesma[0]}`)}
-  else if(f.length&&v.papel&&pr.destaque===v.pos&&f.at(-1)[1]!=null){estr=f.at(-1)[1];por.push(`Até ${dec1(estr)}★ em ${v.papel} (não está nas funções visíveis do print)`)}
-  else if(pr?.capAtual!=null){estr=pr.capAtual;semPapel=true;por.push(`${aprox(pr,'capAtual')}${dec1(estr)}★ de capacidade; papel sem estrelas no print`)}
+  else if(f.length&&v.papel&&pr.destaque===v.pos&&f.at(-1)[1]!=null){estr=f.at(-1)[1];por.push(`Até ${dec1(estr)}★ em ${v.papel} (não está nas funções visíveis do perfil)`)}
+  else if(pr?.capAtual!=null){estr=pr.capAtual;semPapel=true;por.push(`${aprox(pr,'capAtual')}${dec1(estr)}★ de capacidade; papel sem estrelas no perfil`)}
   let nota=valorRank(metrica.nota,c);
   if(nota!==null)por.push(`Nota ${dec(nota)}`);
   else if(pr?.total?.nota!=null&&(pr.total.jogos||0)+(pr.total.suplente||0)>=5){nota=pr.total.nota;por.push(`Nota ${dec(nota)} em ${(pr.total.jogos||0)+(pr.total.suplente||0)} jogos (print)`)}
@@ -126,7 +126,7 @@ function paginaOnze(){
   const doJogo=!taticaDoSave(t)&&noSave.find(x=>simples(x.nome)===simples(t.nome)),usar=doJogo&&el('button',{type:'button',className:'sec',textContent:'Usar a do save'});
   if(usar)usar.onclick=async()=>{if(await perguntar(`Usar a tática "${t.nome}" como está no save?\nA tua versão, com as escolhas feitas nela, é apagada. A do save atualiza-se em cada importação.`,'Usar a do save')){oz.tactica=doJogo.id;await guardarTactica({...t,apagado:true})}};
   const avisos=[...new Set(t.onze.map(x=>x.pos))].map(p=>({p,...cobertura(t,p)}));
-  const nomeLig=a=>a?[ligacao(a.j),el('small',{textContent:[a.g!=='Equipa A'&&a.g,a.repetido&&'cobre 2 lugares',a.nivel==null&&'sem print'].filter(Boolean).join(' · ')})]:[el('span',{textContent:'ninguém'})];
+  const nomeLig=a=>a?[ligacao(a.j),el('small',{textContent:[a.g!=='Equipa A'&&a.g,a.repetido&&'cobre 2 lugares',a.nivel==null&&'sem perfil'].filter(Boolean).join(' · ')})]:[el('span',{textContent:'ninguém'})];
   v.replaceChildren(...[
     el('section',{},el('h2',{painel:'Tática',textContent:t.nome}),
       tacticas.length>1&&botoes(tacticas.map(x=>[x.id,x.nome+(x.principal?' ★':'')]),t.id,x=>{oz.tactica=x;paginaOnze()},'Tática'),
@@ -136,7 +136,7 @@ function paginaOnze(){
       el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:#64748b',textContent:'tracejado: nível desconhecido'})),
       el('small',{style:'display:block',textContent:textos[oz.camada]+' Toca num jogador para ver o motivo e trocar.'})),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
-      semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação por falta de print: ${semBase.join(', ')}.`})),
+      semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação por falta de perfil: ${semBase.join(', ')}.`})),
     el('section',{},el('h2',{textContent:'Profundidade'}),el('ul',{className:'fundo'},...t.onze.map((l,i)=>{
       const c=avisos.find(x=>x.p===l.pos);
       return el('li',{},el('div',{className:'entre'},el('strong',{textContent:`${chaves[l.pos][0]} · ${nomePapel(l)}`}),c.aviso&&el('small',{className:c.aviso==='a mais'?'':'mau',textContent:c.aviso})),

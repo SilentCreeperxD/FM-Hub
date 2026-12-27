@@ -144,7 +144,7 @@ function comparacao(){
     el('tr',{},el('th',{textContent:'Atributo',className:'nomes'}),...js.map(j=>{
       const h=el('th',{},retrato(j,fotos.get(j.id)),el('a',{href:'#j/'+encodeURIComponent(j.id),textContent:nomeTopo(j),title:nomeDe(j)}));h.dataset.nome=nomeDe(j);return h})),
     [fila('Idade',campo('Idade'),campo('Idade').map(v=>Number(v||NaN)),{vence:false}),fila('Posição',campo('Posição'))].map(x=>fixa(x,'topo')),
-    ...bloco(pos?'Função: '+chaves[pos][0]:'Função',pos&&fila('À vontade',aval.map(a=>!a?'não joga aqui':a.nivel===null?'sem print':niveis[a.nivel][2])),
+    ...bloco(pos?'Função: '+chaves[pos][0]:'Função',pos&&fila('À vontade',aval.map(a=>!a?'não joga aqui':a.nivel===null?'sem perfil':niveis[a.nivel][2])),
       pos&&filaMedia('Média dos essenciais',chave),pos&&filaMedia('Média dos desejáveis',desejavel),filaEstrelas('Capacidade','capAtual'),filaEstrelas('Potencial','capPotencial')),
     ...bloco('Desempenho',js.length<3&&temEst&&divisoes.size>0&&fila('Divisão',campo('Divisão')),...metricasComp.map(m=>fila(m.k==='ga90'?'Golos e assist. por 90':m.n,js.map(j=>mostrarMetrica(m,j.campos)),js.map(j=>valorRank(m,j.campos)??NaN),{vence:m.k!=='min'&&divisoes.size<2}))),
     ...bloco('Custo',fila('Valor estimado',campo('Valor Estimado').map(valorCurto),campo('Valor Estimado').map(v=>valorNum(v)??NaN),{vence:false}),
@@ -152,7 +152,7 @@ function comparacao(){
       fins.some(Boolean)&&fila('Contrato até',fins.map(x=>x?dataCurta(x):'–'))),
     ...(soGR?gruposGR:js.some(j=>setoresDe(j.campos['Posição']).has('GR'))?grupos:grupos.slice(0,3)).map(([t,l])=>[fixa(titulo(t),'topo'),
       ...l.map(([k,nome])=>fila(nome,campo(k),campo(k).map(v=>Number(v||NaN)),{cores:true,atributo:true,vence:!comportamentos.has(k),classe:marca(k)}))]))),
-    el('small',{className:'pe-grupo',textContent:['As médias são cálculo nosso, não do FM.',js.length>2&&temEst&&divisoes.size>0&&`Divisão: ${[...divisoes].map(d=>divisoes.size<2?d:`${d} (${js.filter(j=>j.campos['Divisão']===d).map(nomeTopo).join(', ')})`).join('; ')}.`,divisoes.size>1&&'Jogam em divisões diferentes, por isso as notas não se comparam diretamente.',`Nota e valores por 90 só contam para o destaque a partir de ${minimoMin} minutos.`,semPrint.length&&`Sem estrelas, por falta de print: ${semPrint.map(nomeDe).join(', ')}.`].filter(Boolean).join(' ')}),
+    el('small',{className:'pe-grupo',textContent:['As médias são cálculo nosso, não do FM.',js.length>2&&temEst&&divisoes.size>0&&`Divisão: ${[...divisoes].map(d=>divisoes.size<2?d:`${d} (${js.filter(j=>j.campos['Divisão']===d).map(nomeTopo).join(', ')})`).join('; ')}.`,divisoes.size>1&&'Jogam em divisões diferentes, por isso as notas não se comparam diretamente.',`Nota e valores por 90 só contam para o destaque a partir de ${minimoMin} minutos.`,semPrint.length&&`Sem estrelas, por falta de perfil: ${semPrint.map(nomeDe).join(', ')}.`].filter(Boolean).join(' ')}),
     el('small',{className:'pe-grupo',textContent:(verDiferenca?`Diferença de cada um para ${curtoNome(js[0])}.`:'A cor é o nível do atributo. O fundo e a seta marcam o maior valor da linha.')+(js.some(j=>setoresDe(j.campos['Posição']).has('GR'))?' A cinzento, comportamentos: não têm melhor nem pior.':'')}),
     !verDiferenca&&escala()].filter(Boolean));
 }
