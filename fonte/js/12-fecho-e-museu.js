@@ -137,11 +137,19 @@ function legado(vista){
   const epocas=new Map();
   for(const x of historia)(epocas.get(x.epoca)||epocas.set(x.epoca,[]).get(x.epoca)).push(x);
   const eMelhor=x=>melhor.get(simples(x.nome))===x&&lugares.filter(y=>y.lugar&&simples(y.nome)===simples(x.nome)).length>1;
+  // o campeonato ganho vem como troféu e como 1.º lugar: mostra-se uma vez, com a taça. A editar, aparecem os dois
+  const campeao=(x,itens)=>x.tipo==='epoca'&&x.lugar===1&&itens.some(y=>y.tipo==='trofeu'&&simples(y.nome)===simples(x.nome));
+  const linhasDe=itens=>aArrumar?itens:itens.filter(x=>!(x.tipo==='trofeu'&&!x.notas&&itens.some(y=>campeao(y,itens)&&simples(y.nome)===simples(x.nome))));
+  const itemDe=(x,itens)=>{
+    const li=itemRegisto(x,...eMelhor(x)?[el('small',{className:'melhor-marca',textContent:'Melhor registo'})]:[]);
+    if(!aArrumar&&campeao(x,itens)){li.querySelector('.insignia').replaceWith(insignia({tipo:'trofeu'}));li.querySelector('.quem small').textContent='Campeão · 1.º lugar'}
+    return li;
+  };
   const blocos=[...epocas].map(([epoca,itens])=>({quando:fimEpoca(epoca),no:el('li',{className:'marco epoca'},el('h3',{textContent:'Época '+epoca}),
-      el('ul',{className:'mov'},...itens.sort((a,b)=>b.tipo.localeCompare(a.tipo)||a.nome.localeCompare(b.nome,'pt')).map(x=>itemRegisto(x,...eMelhor(x)?[el('small',{className:'melhor-marca',textContent:'Melhor registo'})]:[]))))}))
+      el('ul',{className:'mov'},...linhasDe(itens).sort((a,b)=>b.tipo.localeCompare(a.tipo)||a.nome.localeCompare(b.nome,'pt')).map(x=>itemDe(x,itens))))}))
     .sort((a,b)=>b.quando.localeCompare(a.quando));
   const aviso=avisoPalmares(),lidoSemFalhas=leituraPalmares?.lido&&!aviso;
-  const registos=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Classificações e troféus'}),registar('Registar','epoca')),blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
+  const registos=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Classificações e troféus'}),el('div',{className:'accoes-registos'},blocos.length>0&&el('button',{type:'button',className:'sec',textContent:aArrumar?'Concluir':'Editar',ariaPressed:String(aArrumar),ariaLabel:aArrumar?'Concluir a edição':'Editar ou apagar registos',onclick:()=>{aArrumar=!aArrumar;legado('epocas')}})||'',registar('Registar','epoca'))),blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
   const vistas={epocas:()=>[cab,registos,arquivoEpocas()],lendas:()=>{const cartas=el('div',{id:'colecao'});coleccao(cartas);return[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos(),cartas]},museu:()=>[...museu(),el('section',{},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
   $('vLegado').replaceChildren(...vistas[vista]().filter(Boolean));

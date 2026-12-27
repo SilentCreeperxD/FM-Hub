@@ -9,8 +9,8 @@ function sucessoresDe(j,pos,fora=new Set()){
   return plantelAtual().filter(x=>x!==j&&!fora.has(x.id)&&planoDe(x.id).estado!=='sair'&&nEst(x.campos.Idade)<nEst(j.campos.Idade)).map(x=>avaliar(x,pos)).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b,true)-pesoDe(a,true));
 }
 function campoSucessor(j,pos){
-  const p=planoDe(j.id),l=sucessoresDe(j,pos).slice(0,12),nomeS=x=>`${curtoNome(x)}${x.campos.Idade?`, ${x.campos.Idade} anos`:''} · ${equipaDe(x).g}`,actual=jogadores.get(p.sucessor),resto=plantelAtual().filter(x=>x!==j&&!l.some(a=>a.j===x)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt'));
-  const op=x=>new Option(nomeS(x),x.id,x.id===p.sucessor,x.id===p.sucessor),s=el('select',{ariaLabel:'Sucessor de '+curtoNome(j)},new Option('Por escolher',''),l.length?el('optgroup',{label:'Fazem a posição e são mais novos'},...l.map(a=>op(a.j))):'',el('optgroup',{label:'Todos'},...(actual&&!l.some(a=>a.j===actual)&&!resto.includes(actual)?[actual]:[]).concat(resto).map(op)));
+  const p=planoDe(j.id),l=sucessoresDe(j,pos).slice(0,12),nomeS=x=>`${curtoNome(x)}${x.campos.Idade?`, ${x.campos.Idade} anos`:''} · ${nomeGrupo(equipaDe(x).g)}`,actual=jogadores.get(p.sucessor),resto=plantelAtual().filter(x=>x!==j&&avaliar(x,pos)&&!l.some(a=>a.j===x)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt'));
+  const op=x=>new Option(nomeS(x),x.id,x.id===p.sucessor,x.id===p.sucessor),s=el('select',{ariaLabel:'Sucessor de '+curtoNome(j)},new Option('Por escolher',''),l.length?el('optgroup',{label:'Fazem a posição e são mais novos'},...l.map(a=>op(a.j))):'',el('optgroup',{label:'Outros que fazem a posição'},...(actual&&!l.some(a=>a.j===actual)&&!resto.includes(actual)?[actual]:[]).concat(resto).map(op)));
   s.onchange=()=>guardarPlano(j.id,{sucessor:s.value});return s;
 }
 function planeamento(j){
@@ -43,7 +43,8 @@ function paginaPlano(){
         const segue=certo||sug,mostra=n?quem:j;
         return el('li',{className:'item-plano'},el('small',{textContent:nomePapel(lugar)+' · '+chaves[lugar.pos][0]}),
           mostra?el('div',{className:'entre'},retrato(mostra,fotos.get(mostra.id)),el('span',{className:'quem'},ligacao(mostra),el('small',{textContent:notasL(mostra)+(n&&mostra!==j?` · sucede a ${curtoNome(j)}${certo?'':' (sugestão)'}`:'')}))):el('p',{className:'mau',textContent:`Ninguém em ${ep(n)}: ${curtoNome(j)} ${planoDe(j.id).estado==='sair'?'pode sair':'fica sem contrato'}${segue?` e ${curtoNome(segue)} também não chega lá`:' e não há sucessor'}.`}),
-          !n&&el('label',{},certo?'Sucessor':sug?`Sucessor (sugestão: ${curtoNome(sug)})`:'Sucessor',campoSucessor(j,lugar)));
+          !n&&el('label',{},certo?'Sucessor':sug?`Sucessor (sugestão: ${curtoNome(sug)})`:'Sucessor',campoSucessor(j,lugar)),
+          !n&&sug&&el('button',{type:'button',className:'sec aceitar',textContent:'Aceitar sugestão',ariaLabel:`Aceitar sugestão: ${curtoNome(sug)} depois de ${curtoNome(j)}`,onclick:()=>guardarPlano(j.id,{sucessor:sug.id})}));
       })),vazio(`Titulares da tática ${t.nome}. Conta quem tem contrato no princípio da época e não está marcado como "Pode sair". As sugestões são os mais novos que fazem bem a posição.`));
   }
   v.replaceChildren(mapa);
@@ -81,7 +82,7 @@ function paginaFormacao(){
   const poucos=andada?jovens.filter(j=>min(j)!==null&&min(j)<poucoTempo&&!planoDe(j.id).estado).sort((a,b)=>valor(b)-valor(a)):[];
   const rever=poucos.length>0&&el('section',{},el('h2',{textContent:`Jogam pouco e estão por decidir (${poucos.length})`}),el('ul',{className:'lista-plano'},...(formacao.poucos?poucos:poucos.slice(0,10)).map(j=>{
     const e=el('select',{ariaLabel:'O que fazer com '+curtoNome(j)},new Option('Por decidir',''),...estadosPlano.map(([v,t])=>new Option(t,v)));e.onchange=()=>guardarPlano(j.id,{estado:e.value});
-    return el('li',{className:'item-plano'},el('div',{className:'entre'},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos.Idade+' anos',j.campos['Posição'],equipaDe(j).g==='Loans'?'emprestado'+(j.campos.Clube?': '+j.campos.Clube:''):equipaDe(j).g,tempo(j),valorCurto(j.campos['Valor Estimado'])].filter(Boolean).join(' · ')})),e))})),
+    return el('li',{className:'item-plano'},el('div',{className:'entre'},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos.Idade+' anos',j.campos['Posição'],equipaDe(j).g==='Loans'?'emprestado'+(j.campos.Clube?': '+j.campos.Clube:''):nomeGrupo(equipaDe(j).g),tempo(j),valorCurto(j.campos['Valor Estimado'])].filter(Boolean).join(' · ')})),e))})),
     !formacao.poucos&&poucos.length>10&&el('button',{type:'button',className:'sec',textContent:`Ver os ${poucos.length}`,onclick:()=>{formacao.poucos=true;paginaFormacao()}}),
     vazio(`Menos de ${poucoTempo} minutos em ${epoca}, o mesmo que cinco jogos inteiros, em qualquer equipa. Conta o que vem na exportação: jogos de sub-19 e sub-23 podem não entrar.`));
   const grupos=equipas.map(g=>{const m=jovens.filter(j=>equipaDe(j).g===g).sort((a,b)=>(min(b)??-1)-(min(a)??-1)||valor(b)-valor(a));
@@ -138,7 +139,7 @@ function compararAlvo(x,outros){
   const meus=plantelAtual().map(j=>avaliar(j,{pos:x.pos})).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a)).slice(0,5).map(a=>a.j);
   const data=d=>[d?dataCurta(d):'-',d?valorOrd(d):null],num=(v,t)=>[v==null?'-':t(v),v],nota=j=>valorRank(metrica.nota,j.campos);
   const doAlvo=y=>({nome:y===x?el('strong',{textContent:y.nome}):y.nome,ordem:y.nome,sub:y===x?'Este alvo':'Outro alvo',cels:[num(y.idade||null,String),y.valor==null&&y.o?.valor?['base '+valorCurto(y.o.valor),valorNum(y.o.valor)]:num(y.valor,milhoes),num(y.salario,euros),data(y.o?.expira&&dataPt(y.o.expira)),['-',null]]});
-  const linhas=[doAlvo(x),...meus.map(j=>({nome:ligacao(j),ordem:nomeDe(j),sub:[equipaDe(j).g==='Loans'?'Emprestado':equipaDe(j).g,estadosPlano.find(e=>e[0]===planoDe(j.id).estado)?.[1]].filter(Boolean).join(' · '),cels:[num(nEst(j.campos.Idade)||null,String),num(valorNum(j.campos['Valor Estimado']),milhoes),num(salarioDe(j),euros),data(expiraDe(j)),num(nota(j),dec)]})),
+  const linhas=[doAlvo(x),...meus.map(j=>({nome:ligacao(j),ordem:nomeDe(j),sub:[equipaDe(j).g==='Loans'?'Emprestado':nomeGrupo(equipaDe(j).g),estadosPlano.find(e=>e[0]===planoDe(j.id).estado)?.[1]].filter(Boolean).join(' · '),cels:[num(nEst(j.campos.Idade)||null,String),num(valorNum(j.campos['Valor Estimado']),milhoes),num(salarioDe(j),euros),data(expiraDe(j)),num(nota(j),dec)]})),
     ...outros.filter(y=>y.id!==x.id&&y.pos===x.pos&&!['desisti','contratado'].includes(y.estado)).map(doAlvo)];
   const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Jogador','Idade','Valor','Por semana','Contrato','Nota'].map(c=>el('th',{textContent:c}))),linhas.map(l=>{
     const n=el('th',{scope:'row'},l.nome,el('small',{textContent:l.sub}));n.dataset.v=l.ordem;return el('tr',{},n,...l.cels.map(([a,b])=>cel(a,b)))})));

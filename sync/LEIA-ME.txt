@@ -66,6 +66,6 @@ SE O WINDOWS BLOQUEAR O PROGRAMA
 Este programa ainda não tem assinatura digital, por isso o Windows não sabe de
 quem é. Não desligues o antivírus nem nenhuma protecção para o abrir. Se for
 bloqueado, deixa ficar. O código está à vista em:
-https://github.com/SilentCreeperxD/fm-hub/tree/feature/fm-hub-sync/sync
+https://github.com/SilentCreeperxD/fm-hub/tree/main/sync
 
 O ficheiro criado tem os dados da tua carreira: não o publiques.

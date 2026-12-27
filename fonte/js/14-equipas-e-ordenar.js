@@ -32,6 +32,8 @@ function equipaDe(j){
   const i=Number(c.Idade);
   return{g:i&&escaloes.find(e=>i<=e[1])?.[0]||'Equipa A',duvida:true};
 }
+// 'Loans' continua a ser a chave guardada; no ecrã diz-se Emprestados
+const nomeGrupo=g=>g==='Loans'?'Emprestados':g;
 const ordemEquipa=j=>equipas.indexOf(equipaDe(j).g);
 
 Object.assign(icones,{

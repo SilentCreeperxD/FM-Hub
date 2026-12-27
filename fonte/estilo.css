@@ -592,3 +592,10 @@ nav a{position:relative}nav b{position:absolute;top:3px;left:calc(50% + 6px);min
 .pendentes a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--texto);background:#ffffff14;text-decoration:none}.pendentes a.mau{color:var(--negativo);background:color-mix(in srgb,var(--negativo) 15%,transparent)}
 .topo-hoje .factos{margin-top:14px}.topo-hoje .clube-h label{cursor:pointer;flex:none}
 .tipo-est{margin-top:12px}.tipo-est .filtros{margin:0}
+/* ---------- Primeira entrada ---------- */
+.passos-sync{margin:2px 0 6px;font-size:14px;line-height:1.45;text-align:left}.passos-sync>strong{display:block;margin-bottom:10px}.passos-sync .passos li{font-size:14px;padding-bottom:10px}.passos-sync .passos li::before,.passos-sync .passos li:last-child::before{top:-2px}.passos-sync a{color:var(--teal);font-weight:650}
+@media(pointer:fine){.passos-sync .so-telemovel{display:none}}
+.chegada small{display:block;text-align:left}.chegada button{margin-top:12px}
+.agora-h{list-style:none;margin:14px 0 0;padding:0}.agora-h li{display:block;padding:0;border-top:1px solid var(--linha)}.agora-h a{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:44px;padding:9px 0;color:inherit;text-decoration:none}.agora-h a::after{content:"›";grid-column:2;grid-row:1/3;font-size:22px;color:var(--teal)}.agora-h strong{grid-column:1;font-size:15px}.agora-h small{grid-column:1;text-align:left}
+.accoes-registos{display:flex;gap:8px}.accoes-registos button{width:auto;margin:0}
+.aceitar{margin-top:8px}

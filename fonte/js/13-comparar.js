@@ -153,7 +153,7 @@ function procurarJuntar(){
   const q=simples($('juntarNome').value.trim());
   $('juntarChips').replaceChildren(chipsArea(compArea,a=>{compArea=a;procurarJuntar()}));
   const l=q||compArea?[...jogadores.values()].filter(j=>!escolhidos.includes(j.id)&&(!compArea||areaDe(j)===compArea)&&simples(nomeDe(j)).includes(q)).sort((a,b)=>(valorNum(b.campos['Valor Estimado'])||0)-(valorNum(a.campos['Valor Estimado'])||0)):[];
-  $('juntarAchados').replaceChildren(...l.slice(0,8).map(j=>el('button',{type:'button',onclick:()=>{$('juntarNome').value='';juntarJogador(j.id)}},retrato(j,fotos.get(j.id)),el('span',{},curtoNome(j),el('small',{textContent:[j.campos['Posição'],equipaDe(j).g].filter(Boolean).join(' · ')})))),
+  $('juntarAchados').replaceChildren(...l.slice(0,8).map(j=>el('button',{type:'button',onclick:()=>{$('juntarNome').value='';juntarJogador(j.id)}},retrato(j,fotos.get(j.id)),el('span',{},curtoNome(j),el('small',{textContent:[j.campos['Posição'],nomeGrupo(equipaDe(j).g)].filter(Boolean).join(' · ')})))),
     ...(q||compArea)&&!l.length?[el('small',{textContent:'Ninguém com este filtro.'})]:[]);
 }
 $('juntarNome').oninput=procurarJuntar;

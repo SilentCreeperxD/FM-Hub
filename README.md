@@ -20,6 +20,8 @@ Depois de mexer em `fonte/`, correr `node testes/montar.cjs`.
 
 No GitHub, em Settings → Pages → Source, tem de estar **GitHub Actions**. Com "Deploy from a branch" tudo o que entra no `main` é publicado, mesmo com testes falhados.
 
+A publicação junta ao site o Sync para Windows (`FM-HUB-Sync-Windows.zip`), feito na altura com `sync/empacotar.sh`; a app aponta para ele na primeira entrada.
+
 Cada publicação fica marcada com uma etiqueta `publicada/app-X-sync-Y-commit`, e o site diz o mesmo em `versao.json`.
 
 ### Voltar a uma versão anterior
