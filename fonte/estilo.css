@@ -160,7 +160,7 @@ p.ok,p.mau,#estado.mau{white-space:normal}
 .pergunta p{margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
 .faixa{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--claro);font-size:13px}
 .faixa span{flex:1}.faixa button{width:auto;flex:none;font-size:13px;padding:4px 14px}
-.relvado{position:relative;height:600px;border-radius:12px;border:1px solid var(--linha);background:linear-gradient(#ffffff14,#ffffff14) 0 50%/100% 1px no-repeat,radial-gradient(circle at 50% 50%,transparent 54px,#ffffff14 55px 56px,transparent 57px),repeating-linear-gradient(180deg,var(--d-1b3a3a,#1b3a3a) 0 60px,var(--d-193535,#193535) 60px 120px)}
+.relvado{position:relative;height:600px;border-radius:12px;border:1px solid var(--linha);background:linear-gradient(#ffffff14,#ffffff14) 0 50%/100% 1px no-repeat,radial-gradient(circle at 50% 50%,transparent 54px,#ffffff14 55px 56px,transparent 57px),repeating-linear-gradient(180deg,#26392a 0 60px,#223326 60px 120px)}
 .peca{position:absolute;transform:translate(-50%,-50%);width:88px;min-height:0;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;line-height:1.25;color:var(--texto)}
 .peca .retrato{width:44px;height:44px;font-size:14px;border:3px solid var(--n,var(--a-64748b,#64748b));margin:0}
 #vLegado .relvado{margin-bottom:10px}
@@ -275,9 +275,9 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 #vPerfil h2 label{font:inherit;color:inherit}#vPerfil .calor+.sec{margin-top:12px}#vPerfil .ficha li{border-bottom:0;padding:6px 0}
 .origem-dados h2{margin:0}.origem-dados label{display:block;margin-top:10px}
 /* Campo e radar */
-.campo{max-width:460px;margin:0 auto}.campo .relva{fill:var(--a-182536,#182536)}.campo .risco{fill:none;stroke:var(--a-587183,#587183);stroke-width:.5;stroke-opacity:.8}
-.campo .vazio{fill:var(--a-415463,#415463)}.campo .joga{fill:var(--teal)}.campo .aro{fill:none;stroke:var(--ouro);stroke-width:.9}.campo .toque{fill:transparent}.campo g[data-dica]{cursor:help}
-.campo text{font-size:5px;font-weight:650;fill:var(--a-cfdae5,#cfdae5);paint-order:stroke;stroke:var(--a-182536,#182536);stroke-width:1.6px}
+.campo{max-width:460px;margin:0 auto}.campo .relva{fill:#223326}.campo .risco{fill:none;stroke:#fff;stroke-width:.5;stroke-opacity:.2}
+.campo .vazio{fill:#ffffff33}.campo .joga{fill:var(--teal)}.campo .aro{fill:none;stroke:var(--ouro);stroke-width:.9}.campo .toque{fill:transparent}.campo g[data-dica]{cursor:help}
+.campo text{font-size:5px;font-weight:650;fill:#cfdae5;paint-order:stroke;stroke:#223326;stroke-width:1.6px}
 .hexa{max-width:380px;margin:0 auto}
 .hexa .grelha{fill:none;stroke:var(--linha);stroke-width:1}.hexa .area{fill:var(--d-35c2a826,#35c2a826);stroke:var(--teal);stroke-width:2;stroke-linejoin:round}.hexa .ponto{fill:var(--cor);stroke:var(--fundo)}
 .hexa text{font-size:12.5px;font-weight:600}.hexa .marcas{font-size:8.5px;font-weight:400;fill:var(--suave)}.hexa .valor{font-weight:700;font-size:15px;fill:var(--cor)}
