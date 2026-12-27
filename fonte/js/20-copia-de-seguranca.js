@@ -15,6 +15,13 @@ function mostrarLembrete(haDados){
   $('lembrete').hidden=!haDados||!!e&&!n;
   $('lembrete').firstChild.textContent=e?.feita?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
     :'Ainda não guardaste nenhuma cópia dos dados.';
+  pintarPonto();
+}
+// Os avisos vivem em Dados. No símbolo fica um ponto, com "!" quando há uma versão nova da app
+function pintarPonto(){
+  const nova=!$('versaoNova').hidden,copia=!$('lembrete').hidden,ponto=$('pontoDados'),a=$('navDados');
+  ponto.hidden=!nova&&!copia;ponto.textContent=nova?'!':'';
+  a.title=a.ariaLabel=nova?'Dados: há uma versão nova':copia?'Dados: falta guardar uma cópia':'Dados';
 }
 $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').parentNode,false);$('exportar').click()};
 

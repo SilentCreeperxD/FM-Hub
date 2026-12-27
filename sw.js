@@ -1,11 +1,18 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.186',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.187',CACHE='fmhub-'+VERSAO;
+// O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
+const NOVIDADES={versao:'0.187',
+  adicionado:['No computador, os menus passam para o lado e os ecrãs usam várias colunas.','Um ponto no símbolo dos dados avisa quando há algo para ver.','Antes de atualizar, vês o que muda.'],
+  alterado:['Os avisos de cópia por guardar e de versão nova passaram para Dados.'],
+  removido:[],
+  corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('fmhub-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{
+  if(e.data==='novidades')return e.ports[0]?.postMessage(NOVIDADES);
   if(e.data!=='actualizar')return;
   if(self.registration.waiting)self.skipWaiting();
   else e.waitUntil(e.source.navigate(e.source.url).catch(()=>{})); // até à 10.4 a página ficava à espera e não recarregava

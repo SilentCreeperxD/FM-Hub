@@ -14,7 +14,7 @@ O `index.html` é **montado**: não se edita à mão. O código está em `fonte/
 Depois de mexer em `fonte/`, correr `node testes/montar.cjs`.
 
 ## Publicar uma versão
-1. Mudar o número da versão em `fonte/pagina.html` e em `sw.js` (têm de ser iguais).
+1. Mudar o número da versão em `fonte/pagina.html` e em `sw.js` (têm de ser iguais) e reescrever `NOVIDADES` em `sw.js`: é o que a app mostra antes de atualizar.
 2. Correr `node testes/montar.cjs`: refaz o `index.html` e a impressão digital da política de segurança.
 3. Correr `node testes/testes.cjs` e `node testes/recuperacao.cjs` (precisam do Playwright).
 4. Enviar para `main`. O GitHub corre os testes (`.github/workflows/testes.yml`) e só se passarem publica (`.github/workflows/publicar.yml`).

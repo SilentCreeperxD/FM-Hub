@@ -46,7 +46,9 @@ teste('o index.html é o que sai de fonte/',async()=>{
 });
 teste('a versão é a mesma no index.html e no sw.js',async()=>{
   const v=/versão ([\d.]+)</.exec(fs.readFileSync(path.join(raiz,'index.html'),'utf8'))[1];
-  assert.equal(/VERSAO='([\d.]+)'/.exec(fs.readFileSync(path.join(raiz,'sw.js'),'utf8'))[1],v);
+  const sw=fs.readFileSync(path.join(raiz,'sw.js'),'utf8');
+  assert.equal(/VERSAO='([\d.]+)'/.exec(sw)[1],v);
+  assert.equal(/NOVIDADES=\{versao:'([\d.]+)'/.exec(sw)[1],v,'reescrever NOVIDADES no sw.js');
 });
 teste('importar duas vezes não duplica; scripts não correm; campos vazios não apagam',async p=>{
   const cab=['IDU','Jogador','Pas','Imp','Imp'],f=html(cab,['1','Ana<script>window.mau=1</script>','10','5','6'],['2','Rui','11','7','8']);
@@ -164,9 +166,13 @@ teste('transferências: ID primeiro, nome só se for único',async p=>{
 });
 teste('lembrete de cópia: aparece, só sai depois de confirmar, cópia vai e volta',async(p,novo)=>{
   assert.ok(await p.isHidden('#lembrete'));
-  await gravar(p,[['1','2035-02-12',atributos('10')]]);assert.ok(await p.isVisible('#lembrete'));
-  await copia(p);await p.click('.pergunta .sec');assert.ok(await p.isVisible('#lembrete'));
-  const b=await copia(p);await p.click('.pergunta button:not(.sec)');await p.waitForSelector('#lembrete',{state:'hidden'});
+  assert.ok(await p.isHidden('#pontoDados'));
+  await gravar(p,[['1','2035-02-12',atributos('10')]]);
+  // o aviso está em Dados; fora de lá fica só o ponto no símbolo
+  assert.ok(await p.isHidden('#lembrete'));assert.ok(await p.isVisible('#pontoDados'));assert.equal(await p.textContent('#pontoDados'),'');
+  await p.click('#navDados');await p.waitForSelector('#lembrete');
+  await copia(p);await p.click('.pergunta .sec');assert.ok(await p.isVisible('#pontoDados'));
+  const b=await copia(p);await p.click('.pergunta button:not(.sec)');await p.waitForSelector('#pontoDados',{state:'hidden'});
   const q=await novo(),t=await repor(q,b);assert.match(t,/1 jogador \(1 ainda/);assert.ok(await q.isHidden('#lembrete'));
   assert.deepEqual(JSON.parse(await copia(q)),JSON.parse(b));
   await gravar(q,[['2','2035-02-12',{}]]);assert.match(await q.textContent('#lembrete'),/1 alteração desde/);
@@ -187,10 +193,16 @@ teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
   await gravar(p,[['1','2035-02-12',atributos('10')]]);
   await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>navigator.serviceWorker.controller);
   await ctx.setOffline(true);await p.reload();await p.waitForSelector('.cartao');await ctx.setOffline(false);
-  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'"),
+  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace(/versao:'[\d.]+'/,"versao:'99.0'"),
     'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
-  await p.reload();await p.waitForSelector('#versaoNova:not([hidden])');
-  await Promise.all([p.waitForEvent('load'),p.click('#versaoNova button')]);await p.waitForSelector('.cartao');
+  await p.reload();await p.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});
+  assert.equal(await p.textContent('#pontoDados'),'!');assert.ok(await p.isHidden('#versaoNova'));
+  await p.click('#navDados');await p.click('#versaoNova button');
+  // antes de atualizar mostra a versão e o que muda; cancelar não faz nada
+  await p.waitForSelector('dialog.pergunta');const t=await p.textContent('dialog.pergunta');
+  assert.match(t,/versão 99\.0/);assert.match(t,/Adicionado/);assert.match(t,/Alterado/);assert.doesNotMatch(t,/Removido/);
+  await p.getByRole('button',{name:'Cancelar'}).click();await p.waitForSelector('#versaoNova button:enabled');
+  await p.click('#versaoNova button');await Promise.all([p.waitForEvent('load'),p.getByRole('button',{name:'Atualizar agora'}).click()]);await p.waitForSelector('#vDados:not([hidden])');
   assert.match(await p.textContent('#vDados'),/versão 99.0/);
   assert.deepEqual(await p.evaluate(()=>caches.keys()),['fmhub-99.0']);
 });
@@ -198,7 +210,7 @@ teste('duas janelas abertas: o botão Actualizar funciona nas duas',async(p,_,ct
   await p.waitForFunction(()=>navigator.serviceWorker.controller);const q=await ctx.newPage();await q.goto(p.url());await q.waitForFunction(()=>navigator.serviceWorker.controller);
   trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'"),'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
   await p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()));
-  for(const x of [p,q]){await x.waitForSelector('#versaoNova:not([hidden])');await Promise.all([x.waitForEvent('load'),x.click('#versaoNova button')]);assert.match(await x.textContent('#vDados'),/versão 99.0/);assert.ok(await x.isHidden('#versaoNova'))}
+  for(const x of [p,q]){await x.bringToFront();await x.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});await x.click('#navDados');await x.click('#versaoNova button');await Promise.all([x.waitForEvent('load'),x.getByRole('button',{name:'Atualizar agora'}).click()]);assert.match(await x.textContent('#vDados'),/versão 99.0/);assert.ok(await x.isHidden('#versaoNova'))}
 });
 teste('todos os ecrãs abrem sem erros, com e sem dados',async p=>{
   const ver=async()=>{for(const h of ['#plantel','#comparar','#clube','#financas','#estatisticas','#onze','#alertas','#procurar','#dados','#j/1'])await p.evaluate(async h=>{location.hash=h;await new Promise(r=>setTimeout(r,60))},h)};
@@ -752,7 +764,7 @@ teste('painéis: vale para todos os jogadores, e o mesmo título noutro ecrã n�
 });
 teste('painéis: botões no título não recolhem; o lembrete abre o painel da cópia; formulários não se recolhem',async p=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#copias'});await painel(p,'Cópia de segurança').locator('.seta-painel').click();assert.ok(await p.isHidden('#exportar'));
-  await p.evaluate(()=>{location.hash='#plantel'});await Promise.all([p.waitForEvent('download'),p.locator('#lembrete button').click()]);await p.click('.pergunta .sec');assert.ok(await p.isVisible('#msgCopia'));
+  await p.evaluate(()=>{location.hash='#dados'});await Promise.all([p.waitForEvent('download'),p.locator('#lembrete button').click()]);await p.click('.pergunta .sec');assert.ok(await p.isVisible('#msgCopia'));
   await p.evaluate(async()=>{await gravar([],[],[],[{id:'t1',tipo:'trofeu',epoca:'2034/35',nome:'Taça',quando:1}]);await mostrar();location.hash='#museu'});await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.locator('#vLegado .recolhido').count(),0);assert.ok(await p.isVisible('#registo'));
   assert.equal(await p.locator('#registo .seta-painel,.filtros-est .seta-painel').count(),0);
 });

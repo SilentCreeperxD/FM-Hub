@@ -90,14 +90,26 @@ async function mostrarAparelho(){
 }
 
 /* ---------- App instalada: abre sem internet e avisa quando há versão nova ---------- */
+// As novidades vêm escritas no sw.js da versão nova: pergunta-se a ele. Sem resposta, atualiza-se na mesma
+const novidadesDe=worker=>new Promise(ok=>{
+  if(!worker)return ok(null);
+  const canal=new MessageChannel(),espera=setTimeout(()=>ok(null),2000);
+  canal.port1.onmessage=e=>{clearTimeout(espera);ok(e.data)};
+  worker.postMessage('novidades',[canal.port2]);
+});
+const listaNovidades=n=>el('div',{className:'novidades'},...[['adicionado','Adicionado'],['alterado','Alterado'],['removido','Removido'],['corrigido','Corrigido']]
+  .filter(([k])=>n?.[k]?.length).map(([k,titulo])=>el('div',{},el('h3',{textContent:titulo}),el('ul',{},...n[k].map(x=>el('li',{textContent:x}))))));
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
   const sw=navigator.serviceWorker;let tinha=!!sw.controller; // na primeira visita não há nada para actualizar
   const oferecer=r=>{
     if(!tinha)return;
-    const b=$('versaoNova').lastChild;$('versaoNova').hidden=false;
+    const b=$('versaoNova').lastChild;$('versaoNova').hidden=false;pintarPonto();
     // recarrega sempre, mesmo que outra janela já tenha activado a versão nova
-    b.onclick=()=>{
-      b.disabled=true;b.textContent='A atualizar…';
+    b.onclick=async()=>{
+      b.disabled=true;
+      const n=await novidadesDe(r?.waiting||sw.controller);
+      if(!await perguntar(n?.versao?`Vai ser transferida a versão ${n.versao}.`:'Vai ser transferida a versão nova da app.','Atualizar agora',listaNovidades(n))){b.disabled=false;return}
+      b.textContent='A atualizar…';
       if(!r?.waiting)return location.reload();
       sw.addEventListener('controllerchange',()=>location.reload());
       r.waiting.postMessage('actualizar');setTimeout(()=>location.reload(),3000);
