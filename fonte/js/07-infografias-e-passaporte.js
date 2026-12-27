@@ -33,7 +33,7 @@ function posicoesDe(p){
   }
   return s;
 }
-const estrelas=n=>n==null?null:el('span',{className:'estrelas',role:'img',ariaLabel:n+' estrelas'},
+const estrelas=(n,est)=>n==null?null:el('span',{className:'estrelas'+(est?' estimadas':''),role:'img',ariaLabel:n+' estrelas'+(est?', estimativa':''),title:est?'Estimativa do Sync':''},
   ...[0,1,2,3,4].map(i=>el('i',{textContent:n>i?'★':'☆',className:n>=i+1?'c':n>i?'m':''})));
 // Campo na horizontal, ataque para a direita; a esquerda do jogador fica em cima.
 const lugares={'GR-C':[12,50],'D-E':[35,17],'D-C':[35,50],'D-D':[35,83],'DA-E':[55,17],'DA-D':[55,83],

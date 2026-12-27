@@ -197,8 +197,16 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Classificações e troféus do clube | vão em `historia`, tipos `epoca` (com `tabela`) e `trofeu`, com `quando` 1: o que se emendar ou apagar na app fica assim. A app mostra a tabela desde a 0.143 e esconde o que já lá estiver registado à mão |
 | Historial anterior à carreira | vai no fim de `carreira`, só com jogos, golos e Info. Conferido com um print |
 | Valor estimado | vai; o jogo mostra um intervalo, aqui sai um só número |
-| Estrelas de capacidade e potencial | não vão: saem de CA e PA, que são ocultos |
+| Estrelas de capacidade, potencial e reputação | vão como estimativa, em `estimativa`, num campo à parte do print (`src/estrelas.rs`). A app só as usa onde o utilizador não pôs as dele, com o sinal ≈ |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |
+
+**Estrelas estimadas.** Não estão no save: são a opinião da equipa técnica, comparada com o plantel. Não há fórmula publicada. A regra foi ajustada aos prints das listas de dois plantéis de carreiras diferentes, um forte (71 jogadores) e um fraco (29), em 27/12/2026. São os acertos nos mesmos jogadores com que se ajustou:
+
+- A mesma CA vale mais num plantel mais fraco, mas não na proporção da média: com os limites do forte multiplicados pela razão das médias, só 2 de 24 acertavam no fraco. Por isso há limites para cada um e vai-se em linha recta entre os dois, pela média dos 23 melhores (`forca`). Entre eles, e para lá deles, é uma suposição.
+- Capacidade: 62 de 71 e 27 de 29 iguais, todos os outros a meia estrela. Reajustando os limites sem um jogador de cada vez, no plantel forte: 58 iguais e 71 a meia estrela.
+- Potencial, contra o valor mais baixo que o jogo mostra: 47 de 71 e 15 de 29 iguais, 67 e 25 a meia estrela ou menos. É o mais incerto: conta menos com a idade e, nos jovens, o jogo mostra um intervalo de uma estrela.
+- Reputação: meia estrela por cada mil da reputação mundial, 20 de 20 no plantel forte. Não se conferiu no fraco.
+- As estrelas prateadas do jogo (jovens abaixo de meia dourada) saem como meia ou pouco mais.
 
 O ficheiro de importação usa o formato das cópias da app e leva o plantel inteiro do clube. Não precisa de nenhuma cópia. Quem já saiu do clube não vai, porque a app toma por plantel quem vem na data mais recente. Os que faltam não se apagam. A chave da app (ID e data de jogo) evita duplicados.
 

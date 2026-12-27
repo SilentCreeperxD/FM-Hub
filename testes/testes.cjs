@@ -1038,6 +1038,22 @@ teste('cartões: contam todos os oficiais; as épocas sem esse dado ficam com os
   await comPrints(p,[print('1',{data:'2034-02-12',carreira:[velha]})]);assert.deepEqual((await ver()).slice(0,1).concat((await ver())[4]),[94,true]);
 });
 
+/* ---------- Estrelas estimadas pelo Sync ---------- */
+teste('estrelas estimadas: enchem só o que falta, dizem que são estimativa, não tapam as postas à mão e não se gravam como tal',async p=>{
+  const e={capAtual:2.5,capPotencial:4,reputacao:2};
+  await gravar(p,[est('1',{Jogador:'Um-1','Posição':'D (C)'}),est('2',{Jogador:'Dois-2','Posição':'D (C)'})]);
+  // à mão numa data anterior; a estimativa mais recente não a tapa
+  await comPrints(p,[print('1',{data:'2035-02-02',quando:9,capAtual:4.5}),print('1',{estimativa:e}),print('2',{estimativa:e})]);
+  assert.deepEqual(await p.evaluate(()=>['1','2'].map(i=>{const x=prints.get(i);return[x.capAtual,x.capPotencial,x.reputacao,x.estimadas]})),[[4.5,4,2,['capPotencial','reputacao']],[2.5,4,2,['capAtual','capPotencial','reputacao']]]);
+  assert.equal(await p.evaluate(async()=>(await todos('prints')).some(x=>'estimadas'in x||x.id==='2'&&x.capAtual!=null)),false);
+  await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('.avaliacao');
+  assert.deepEqual(await p.locator('.avaliacao .estrelas').evaluateAll(l=>l.map(x=>x.getAttribute('aria-label'))),['4.5 estrelas','4 estrelas, estimativa','2 estrelas, estimativa']);
+  assert.match(await p.innerText('.avaliacao'),/^Capacidade[^]*≈ Potencial[^]*≈ Reputação/);assert.match(await p.innerText('.datas'),/estimadas pelo Sync/);
+  // vai na cópia e volta; uma estimativa impossível recusa o ficheiro
+  const c=JSON.parse(await copia(p));assert.deepEqual(c.prints.find(x=>x.id==='2').estimativa,e);
+  c.prints[0].estimativa={capAtual:7};await p.setInputFiles('#copia',ficheiro('x.json',Buffer.from(JSON.stringify(c)),'application/json'));await p.waitForFunction(()=>document.getElementById('msgCopia').className.includes('mau'));
+});
+
 /* ---------- 0.131: receber do PC ---------- */
 teste('receber do PC: vai lá, volta com os dados e só grava depois de confirmar; endereços de fora e dados estragados não passam',async(p,novo)=>{
   const {deflateRawSync}=require('zlib'),dados={app:'fmclubhub',versao:1,registos:[{id:'1',data:'2035-02-12',quando:1,campos:{IDU:'1',Jogador:'Ana Ção',Clube:'Meu'}}],fotos:[],notas:[],historia:[],prints:[]};

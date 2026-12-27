@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fQwh85EUc91aeqtmc3zEWKQx1oR2l20h0OwmzRy9AoI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-weTiXBjj1RnTP8HxuZVUuj21sXV8SYS5uQA9Q74jgHM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -81,7 +81,7 @@ li small{text-align:right}
 ul{list-style:none;padding:0;margin:0}small{color:var(--suave)}
 svg{display:block;width:100%;height:auto;fill:currentColor}
 .estrelas{color:var(--ouro);white-space:nowrap;letter-spacing:1px}
-.estrelas i{font-style:normal}
+.estrelas i{font-style:normal}.estrelas.estimadas{opacity:.72}
 .estrelas i.m{background:linear-gradient(90deg,var(--ouro) 50%,color-mix(in srgb,var(--ouro) 30%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .area{grid-column:1/-1;margin:6px 2px -2px;display:flex;justify-content:space-between}.area small{letter-spacing:0;text-transform:none;font-weight:400}
 .icone{width:44px;height:44px;flex:none;border-radius:14px;background:none;border:1px solid var(--linha);display:grid;place-items:center;padding:0;margin:0;cursor:pointer;color:var(--teal)}
@@ -721,7 +721,7 @@ body:is([data-vista=comparar],[data-vista=financas],[data-vista=clube],[data-vis
 <section><h2>Aspeto</h2><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></section>
 
 <section><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.182</small>
+<small class="versao">FM HUB, versão 0.183</small>
 </div>
 
 <script>
@@ -1076,11 +1076,19 @@ function lerCaracteristicas(d){
   return{l:l.filter(x=>x!=='Nenhuma'&&!/por identificar$/.test(x)),faltam};
 }
 
+// O Sync estima as estrelas do jogo. Só enchem o que ninguém pôs, e fica dito quais são: `estimadas` nunca se grava.
+function comEstimativa(p){
+  const falta=['capAtual','capPotencial','reputacao'].filter(k=>p[k]==null&&p.estimativa?.[k]!=null);
+  return falta.length?{...p,...Object.fromEntries(falta.map(k=>[k,p.estimativa[k]])),estimadas:falta}:p;
+}
+const estimada=(p,k)=>!!p?.estimadas?.includes(k),aprox=(p,k)=>estimada(p,k)?'≈ ':'';
+
 // Junta dois prints do mesmo jogador: o que vem vazio no novo não apaga o antigo.
 // Cada secção guarda a data do print de onde veio.
 function juntarPrint(a,b){
   const r={...a,id:b.id,data:b.data,quando:b.quando};
   for(const k of ['capAtual','capPotencial','reputacao','destaque','atributosChave','contrato','oficiais','camisola','premios'])if(b[k]!=null)r[k]=b[k];
+  if(b.estimativa)r.estimativa=b.estimativa;
   // `null` quer dizer que não está lesionado; sem o campo, não se sabe
   if('lesao' in b){r.lesao=b.lesao;r.dataLesao=b.dataLesao||b.data}
   r.posicoes=Object.keys(b.posicoes||{}).length?b.posicoes:a.posicoes||{};
@@ -1185,6 +1193,7 @@ async function mostrar(){
   const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(guardados));
   prints=new Map();printsTodos=pr;
   for(const x of pr.sort((a,b)=>a.data.localeCompare(b.data)))prints.set(x.id,juntarPrint(prints.get(x.id)||{},x));
+  for(const[id,p]of prints)prints.set(id,comEstimativa(p));
   // o que se registou à mão vale mais do que o mesmo lido do save
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
@@ -1382,7 +1391,7 @@ function plantel(){
       el('div',{className:'quem-e'},el('strong',{title:nomeDe(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
         el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
-      el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual),
+      el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
         numero?el('b',{className:'destaque',textContent:numero}):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
       (lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
         lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
@@ -1457,14 +1466,14 @@ const intervalo=l=>l.length>1?`${diaCurto(l[0])} a ${diaCurto(l.at(-1))}`:l.leng
 // Uma linha: a exportação mais recente e só o que for de outra data
 function linhaDatas(j){
   const d=datasDe(j),outra=(t,x)=>x&&x!==diaCurto(j.ultima)&&`${t} de ${x}`;
-  return el('p',{className:'fisico datas',textContent:['Dados de '+diaCurto(j.ultima),outra('atributos',intervalo(d.atributos)),outra('estrelas',d.estrelas&&diaCurto(d.estrelas))].filter(Boolean).join(' · ')});
+  return el('p',{className:'fisico datas',textContent:['Dados de '+diaCurto(j.ultima),outra('atributos',intervalo(d.atributos)),outra('estrelas',d.estrelas&&diaCurto(d.estrelas)),prints.get(j.id)?.estimadas&&'estrelas com ≈ estimadas pelo Sync'].filter(Boolean).join(' · ')});
 }
 function cabecalho(j,pr,foto,eq,msg){
   // a exportação mensal manda; o print completa o que faltar
   const c=j.campos,d=pr?.dados||{},cod=codigoPais(j),pais=paises[cod]?.[0]||d.Nacionalidade||cod;
   const ep=epocasComDados()[0],eu=ep&&linhasEpoca(ep).find(x=>x.id===j.id),jogos=eu&&jogosDe(eu.campos),nota=eu&&nEst(eu.campos['Cl Med']);
   const sel=selecao(c['Internacionalizações'],c.Golos)||d['Selecção']||'',salario=c['Salário']||d['Salário']||'',fim=expiraDe(j);
-  const estrela=(t,n)=>n!=null&&el('div',{},el('small',{textContent:t}),estrelas(n));
+  const estrela=(t,k)=>pr?.[k]!=null&&el('div',{},el('small',{textContent:aprox(pr,k)+t}),estrelas(pr[k],estimada(pr,k)));
   const pe=c['Pé Preferido']||d['Pé preferido']||(n=>n&&(n[0]===n[1]?'Dois pés':n[0]>n[1]?'Pé esquerdo':'Pé direito'))(niveisPes(j));
   const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
   const q=conquistas(j),comBola=q.bolas.length>0;
@@ -1474,7 +1483,7 @@ function cabecalho(j,pr,foto,eq,msg){
       el('h2',{textContent:curtoNome(j),title:nomeDe(j)}),
       (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
       el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
-    [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade',pr.capAtual),estrela('Potencial',pr.capPotencial),estrela('Reputação',pr.reputacao)),
+    [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade','capAtual'),estrela('Potencial','capPotencial'),estrela('Reputação','reputacao')),
     el('div',{className:'kpis'},...[
       kpi('Valor estimado',valorCurto(c['Valor Estimado']),c['Valor Estimado']),
       kpi(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',valorCurto(salario),salario),
@@ -1736,7 +1745,7 @@ function posicoesDe(p){
   }
   return s;
 }
-const estrelas=n=>n==null?null:el('span',{className:'estrelas',role:'img',ariaLabel:n+' estrelas'},
+const estrelas=(n,est)=>n==null?null:el('span',{className:'estrelas'+(est?' estimadas':''),role:'img',ariaLabel:n+' estrelas'+(est?', estimativa':''),title:est?'Estimativa do Sync':''},
   ...[0,1,2,3,4].map(i=>el('i',{textContent:n>i?'★':'☆',className:n>=i+1?'c':n>i?'m':''})));
 // Campo na horizontal, ataque para a direita; a esquerda do jogador fica em cima.
 const lugares={'GR-C':[12,50],'D-E':[35,17],'D-C':[35,50],'D-D':[35,83],'DA-E':[55,17],'DA-D':[55,83],
@@ -2684,7 +2693,7 @@ function camposFicha(j){
   return[
     ['foto','Fotografia',fotos.has(j.id),true],
     ['clube','Clube',eq.g==='Loans'?c.Clube&&`Emprestado · ${c.Clube}`:[clubeBase,eq.g].filter(Boolean).join(' · '),true],
-    ['estrelas','Estrelas',[caixa('Capacidade',pr?.capAtual!=null&&dec1(pr.capAtual)+' ★'),caixa('Potencial',pr?.capPotencial!=null&&dec1(pr.capPotencial)+' ★')].filter(Boolean),true],
+    ['estrelas','Estrelas',[caixa('Capacidade',pr?.capAtual!=null&&aprox(pr,'capAtual')+dec1(pr.capAtual)+' ★'),caixa('Potencial',pr?.capPotencial!=null&&aprox(pr,'capPotencial')+dec1(pr.capPotencial)+' ★')].filter(Boolean),true],
     ['valor','Valor',[caixa('Valor estimado',valorCurto(c['Valor Estimado']))].filter(Boolean),true],
     ['contrato','Contrato',[caixa('Contrato até',contrato)].filter(Boolean),true],
     ['selecao','Seleção',[caixa('Seleção A',sel)].filter(Boolean),true],
@@ -3238,7 +3247,7 @@ function comparacao(){
   // três perguntas separadas, sem as somar: serve para a função, está a render, quanto custa
   const aval=js.map(j=>pos?avaliar(j,{pos}):null),mediaDe=l=>js.map(j=>{const v=lista(l).map(k=>Number(j.campos[k])).filter(Boolean);return{v:v.length>=lista(l).length/2?v.reduce((a,b)=>a+b)/v.length:NaN,n:v.length,t:lista(l).length}});
   const filaMedia=(nome,l)=>{const m=mediaDe(l);return fila(nome,m.map(x=>Number.isFinite(x.v)?virgula(x.v)+(x.n<x.t?` (${x.n} de ${x.t})`:''):'–'),m.map(x=>x.v),{cores:true,vence:m.every(x=>x.n===x.t)})};
-  const estrelasDe=k=>js.map(j=>prints.get(j.id)?.[k]??null),filaEstrelas=(nome,k)=>{const v=estrelasDe(k);return v.some(x=>x!==null)&&fila(nome,v.map(x=>x===null?'–':dec1(x)+'★'),v.map(x=>x??NaN),{vence:v.every(x=>x!==null)})};
+  const estrelasDe=k=>js.map(j=>prints.get(j.id)?.[k]??null),filaEstrelas=(nome,k)=>{const v=estrelasDe(k);return v.some(x=>x!==null)&&fila(nome,v.map((x,i)=>x===null?'–':aprox(prints.get(js[i].id),k)+dec1(x)+'★'),v.map(x=>x??NaN),{vence:v.every(x=>x!==null)})};
   const temEst=js.some(j=>j.campos.Jogos!==undefined),divisoes=new Set(js.map(j=>j.campos['Divisão']).filter(x=>x&&x!=='-')),semPrint=js.filter(j=>prints.get(j.id)?.capAtual==null);
   const metricasComp=['nota','min',...soGR?[]:['golos','assist','ga90']].map(k=>metrica[k]).filter(m=>js.some(j=>m.f(j.campos)!==null));
   const bloco=(t,...l)=>(l=>l.length?[[titulo(t),...l].map(x=>fixa(x,'topo'))]:[])(l.filter(Boolean));
@@ -3842,7 +3851,7 @@ function avaliar(j,v){
   const f=pr?.funcoes||[],exacta=f.find(x=>simples(x[0])===simples(nomePapel(v))),mesma=exacta||f.filter(x=>semTarefa(x[0])===simples(v.papel||'')).sort((a,b)=>b[1]-a[1])[0];
   if(mesma?.[1]!=null){estr=mesma[1];por.push(`${dec1(estr)}★ em ${mesma[0]}`)}
   else if(f.length&&v.papel&&pr.destaque===v.pos&&f.at(-1)[1]!=null){estr=f.at(-1)[1];por.push(`Até ${dec1(estr)}★ em ${v.papel} (não está nas funções visíveis do print)`)}
-  else if(pr?.capAtual!=null){estr=pr.capAtual;semPapel=true;por.push(`${dec1(estr)}★ de capacidade; papel sem estrelas no print`)}
+  else if(pr?.capAtual!=null){estr=pr.capAtual;semPapel=true;por.push(`${aprox(pr,'capAtual')}${dec1(estr)}★ de capacidade; papel sem estrelas no print`)}
   let nota=valorRank(metrica.nota,c);
   if(nota!==null)por.push(`Nota ${dec(nota)}`);
   else if(pr?.total?.nota!=null&&(pr.total.jogos||0)+(pr.total.suplente||0)>=5){nota=pr.total.nota;por.push(`Nota ${dec(nota)} em ${(pr.total.jogos||0)+(pr.total.suplente||0)} jogos (print)`)}
@@ -4209,7 +4218,7 @@ function calcularIndice(j,pos){
   const pr=prints.get(j.id),c=j.campos,gr=pos==='GR-C',l=[];
   const por=(n,v,t)=>l.push({n,t,v:v===null?null:entre0e10(v),peso:pesosIndice[n]});
   const cap=pr?.capAtual??null,pot=pr?.capPotencial??null,idade=nEst(c.Idade),valor=valorNum(c['Valor Estimado']);
-  por('Capacidade',cap===null?null:cap*2,cap===null?'sem print':dec1(cap)+'★');
+  por('Capacidade',cap===null?null:cap*2,cap===null?'sem print':aprox(pr,'capAtual')+dec1(cap)+'★');
   // com poucos minutos a nota pesa menos e aproxima-se de 6,70
   const min=a.min||((pr?.total?.jogos||0)+(pr?.total?.suplente||0))*60,nota=a.nota===null?null:6.7+(a.nota-6.7)*min/(min+900);
   por('Desempenho',nota===null?null:(nota-6.2)/1.6*10,a.nota===null?`menos de ${minimoMin} minutos`:`nota ${dec(a.nota)}`+(a.min?` em ${milhar(a.min)} min`:''));
@@ -4217,7 +4226,7 @@ function calcularIndice(j,pos){
   const papeis=(tacticas[0]?.onze||[]).filter(v=>v.pos===pos&&v.papel).flatMap(v=>(pr?.funcoes||[]).filter(f=>f[1]!=null&&semTarefa(f[0])===simples(v.papel)).map(f=>f[1]));
   const falta=papeis.length&&cap!==null?Math.max(0,cap-Math.max(...papeis)):0;
   por('Adequação à posição',(a.nivel===null?9:a.nivel*2)-falta*2,(a.nivel===null?'faz a posição':niveis[a.nivel][2])+(falta?`, ${dec1(falta)}★ a menos no papel`:''));
-  por('Potencial',pot===null?null:pot*2,pot===null?'sem print':dec1(pot)+'★');
+  por('Potencial',pot===null?null:pot*2,pot===null?'sem print':aprox(pr,'capPotencial')+dec1(pot)+'★');
   por('Valor estimado',valor&&maxValor?10+5*Math.log10(valor/maxValor):null,c['Valor Estimado']||'sem valor');
   por('Idade',idade===null?null:10-Math.max(0,idade-(gr?27:23)),idade===null?'sem idade':idade+' anos');
   if(l[0].v===null&&l[1].v===null)return null; // sem capacidade nem desempenho não há base
@@ -4341,7 +4350,7 @@ function correr(fila){
 
 /* ---------- Procurar por critérios ---------- */
 const camposProc=[['idade','Idade',j=>nEst(j.campos.Idade)],['meses','Meses de contrato',mesesContrato],['salario','Salário por semana (milhares €)',j=>{const s=salarioDe(j);return s===null?null:s/1e3}],
-  ['valor','Valor estimado (milhões €)',j=>{const v=valorNum(j.campos['Valor Estimado']);return v===null?null:v/1e6}],['cap','Capacidade (estrelas, prints)',j=>prints.get(j.id)?.capAtual??null],['pot','Potencial (estrelas, prints)',j=>prints.get(j.id)?.capPotencial??null]];
+  ['valor','Valor estimado (milhões €)',j=>{const v=valorNum(j.campos['Valor Estimado']);return v===null?null:v/1e6}],['cap','Capacidade (estrelas)',j=>prints.get(j.id)?.capAtual??null],['pot','Potencial (estrelas)',j=>prints.get(j.id)?.capPotencial??null]];
 const campoProc=k=>k.startsWith('s:')?[k,metrica[k.slice(2)]?.n,j=>valorRank(metrica[k.slice(2)],j.campos)]:k.startsWith('a:')?[k,nomes[k.slice(2)],j=>Number(j.campos[k.slice(2)])||null]:camposProc.find(x=>x[0]===k);
 const criterioOk=k=>k.c.startsWith('s:')?!!metrica[k.c.slice(2)]:k.c.startsWith('a:')?!!nomes[k.c.slice(2)]:camposProc.some(x=>x[0]===k.c);
 const equipasDe=x=>x.equipas||(x.equipa?[x.equipa]:[]); // até à 10.3 guardava-se só uma
@@ -4812,7 +4821,7 @@ function parteDe({registos,fotos,notas,historia,prints},com){
     historia:historia.filter(x=>Object.hasOwn(tiposPartilha,x.tipo)&&(!tiposPartilha[x.tipo]||com[tiposPartilha[x.tipo]])&&(com.dinheiro||x.tipo!=='cenario')).map(x=>{
       if(['epoca','trofeu'].includes(x.tipo)&&!com.pessoal)return{...x,notas:'',quando:0};
       return!com.dinheiro&&['alvo','observado'].includes(x.tipo)?{...sem(x,k=>['valor','salario','expira'].includes(k)),quando:0}:x}).map(x=>!com.atributos&&x.atributos?{...sem(x,k=>k==='atributos'),quando:0}:x),
-    prints:prints.map(x=>{const y=sem(x,k=>!com.dinheiro&&k==='contrato'||!com.atributos&&['capAtual','capPotencial','reputacao','destaque','atributosChave','dataFuncoes'].includes(k));
+    prints:prints.map(x=>{const y=sem(x,k=>!com.dinheiro&&k==='contrato'||!com.atributos&&['capAtual','capPotencial','reputacao','estimativa','destaque','atributosChave','dataFuncoes'].includes(k));
       return{...y,dados:sem(x.dados||{},campo),funcoes:com.atributos?x.funcoes:[],...x.carreira?{carreira:x.carreira.map(l=>com.dinheiro||!/[€£$]/.test(l.info||'')?l:sem(l,k=>k==='info'))}:{},quando:com.dinheiro&&com.atributos?x.quando:0}})};
 }
 $('partilharParte').onclick=async()=>{
@@ -4894,7 +4903,7 @@ function lerCopia(texto,escolhas={}){
   const num=v=>v==null||Number.isFinite(v),estrela=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=5&&v*2%1===0);
   const linhaOk=x=>objeto(x)&&['jogos','suplente','golos','assist','mec','am','verm','nota','sofridos','semSofrer'].every(k=>num(x[k]));
   const printOk=p=>objeto(p)&&typeof p.id==='string'&&p.id&&/^\d{4}-\d\d-\d\d$/.test(p.data)
-    &&[p.capAtual,p.capPotencial,p.reputacao].every(estrela)
+    &&[p.capAtual,p.capPotencial,p.reputacao].every(estrela)&&(p.estimativa==null||objeto(p.estimativa)&&['capAtual','capPotencial','reputacao'].every(k=>estrela(p.estimativa[k])))
     &&objeto(p.posicoes)&&objeto(p.dados)&&Object.values(p.dados).every(v=>typeof v==='string')
     &&Array.isArray(p.funcoes)&&p.funcoes.every(f=>Array.isArray(f)&&typeof f[0]==='string'&&estrela(f[1]))
     &&Array.isArray(p.stats)&&p.stats.every(x=>linhaOk(x)&&typeof x.comp==='string')&&(p.total==null||linhaOk(p.total))
