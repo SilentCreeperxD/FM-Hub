@@ -22,7 +22,7 @@ body .topo .busca.busca input::placeholder{color:var(--suave)}
 #achados{position:absolute;top:100%;left:0;right:0;max-width:none}
 body[data-vista=perfil]>.topo{display:flex!important}
 .atalhos{width:auto;gap:20px;justify-content:flex-end}.atalhos::before{content:none}
-.atalhos>#navDados{display:flex;align-items:center;gap:8px;width:auto;padding:0 14px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600}
+.atalhos>#navDados{display:flex;align-items:center;gap:8px;width:auto;margin:0;padding:0 14px;border-radius:12px;text-decoration:none;font-size:14px;font-weight:600}
 .atalhos>#navDados::after{content:"Dados"}.atalhos>#navDados:hover{background:#ffffff0d}
 .faixa{width:max-content;max-width:100%;margin-top:4px}
 
