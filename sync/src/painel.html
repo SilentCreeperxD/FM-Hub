@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>FM HUB Sync</title>
+<style>
+:root{color-scheme:dark;--fundo:#141d2b;--caixa:#1c2b3b;--linha:#2d4056;--texto:#e8eef6;--fraco:#a9b8c9;--cor:#35c2a8;--aviso:#f0b657}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 20px 60px;display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+header,.larga{grid-column:1/-1}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 8px}p{margin:0 0 10px}small,.fraco{color:var(--fraco);font-size:14px}
+section{background:var(--caixa);border:1px solid var(--linha);border-radius:14px;padding:18px}
+#estado{font-size:20px;font-weight:600;margin:0}#estado::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:10px;background:var(--cor)}
+#estado[data-fase=ler]::before,#estado[data-fase=erro]::before,#estado[data-fase=fechado]::before{background:var(--aviso)}
+#mensagem{color:var(--aviso);margin:8px 0 0}
+.qr svg{display:block;width:min(260px,100%);border-radius:10px;margin:0 0 12px}
+a{color:var(--cor)}button{font:inherit;color:#0d1722;background:var(--cor);border:0;border-radius:9px;padding:7px 14px;cursor:pointer}
+button.sec{background:none;color:var(--texto);border:1px solid var(--linha)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--texto);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--linha)}li:first-child{border:0}
+li>div{min-width:0;overflow-wrap:anywhere}li small{display:block}
+#saves{max-height:340px;overflow:auto;padding-right:6px}
+.etiqueta{flex:none;font-size:13px;border:1px solid;border-radius:99px;padding:1px 10px;color:var(--fraco)}
+.etiqueta.lido,.etiqueta.uso{color:var(--cor)}.etiqueta.falhas,.etiqueta.estimado{color:var(--aviso)}
+details{margin-top:12px}summary{cursor:pointer}textarea{width:100%;height:170px;margin:10px 0;background:var(--fundo);color:var(--texto);border:1px solid var(--linha);border-radius:9px;padding:10px;font:13px/1.45 ui-monospace,Consolas,monospace}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<header><h1>FM HUB Sync</h1><small id="versao"></small></header>
+<section class="larga"><p id="estado" role="status">A abrir…</p><small id="lido"></small><p id="mensagem" hidden></p></section>
+<section><h2>Passar para o telemóvel</h2><div id="comRede" hidden>
+<p>Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código e abre o endereço.</p><div class="qr" id="qr"></div>
+<p>Depois, no FM HUB, em Dados, basta tocar em «Ir buscar ao PC». Se este PC mudar de endereço na rede, lê aqui o código novo.</p>
+<p><a id="aqui" target="_blank" rel="noopener">Abrir o FM HUB neste PC</a></p>
+<small>Não partilhes o código: quem estiver na tua rede e o tiver pode ver estes dados.</small>
+<details id="experimentar" hidden><summary>Ajudar a testar: código com o nome do PC</summary><p class="fraco">Este código usa o nome do PC, que não muda com o endereço. Ainda não sei se funciona em todos os telemóveis. Lê-o e diz se o FM HUB abriu.</p><div class="qr" id="qrNome"></div></details>
+</div><p id="semRede">Este PC não parece estar numa rede de casa. Quando estiver, o código aparece aqui.</p></section>
+<section><h2>Carreira</h2><p class="fraco">Os saves deste PC, do mais recente para o mais antigo. Escolhe um para mudar de carreira. O save nunca é alterado.</p><ul id="saves"></ul><p id="semSaves" hidden>Ainda não encontrei saves do Football Manager 2024. Grava o jogo e aparece aqui.</p></section>
+<section class="larga" id="cobertura" hidden><h2>O que veio do save</h2><ul id="linhas"></ul></section>
+<section class="larga"><h2>Correu alguma coisa mal?</h2><p class="fraco">Este relatório não leva nomes de jogadores, do clube nem dos teus ficheiros. Copia-o e junta o que estavas a fazer.</p>
+<button type="button" class="sec" id="copiar">Copiar relatório</button> <small id="copiado" role="status"></small><details><summary>Ver o relatório</summary><textarea id="relatorio" readonly aria-label="Relatório"></textarea></details></section>
+</main><script>
+const $=i=>document.getElementById(i),base=location.pathname.replace(/\/$/,''),nomes={lido:'Lido',falhas:'Incompleto',estimado:'Estimado',nao:'Não lido',futuro:'Ainda não suportado'};
+const el=(t,p,...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e},hora=ms=>new Date(ms).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});
+let antes='',pedido='';
+function pintar(v){
+  const l=v.leitura,fase=v.fase;
+  $('versao').textContent='Versão '+v.versao;$('estado').dataset.fase=fase;
+  $('estado').textContent=fase==='ler'?v.mensagem||'A procurar saves…':fase==='erro'?'Ainda não há dados para passar':'Pronto'+(l.clube?': '+l.clube:'');
+  $('lido').textContent=l?`Data no jogo: ${l.data_jogo.split('-').reverse().join('/')}. Quando gravares o jogo, atualizo sozinho.`:'';
+  $('mensagem').hidden=fase==='ler'||!v.mensagem;$('mensagem').textContent=v.mensagem;
+  $('comRede').hidden=!v.qr;$('semRede').hidden=!!v.qr;$('qr').innerHTML=v.qr||'';if(v.endereco)$('aqui').href=v.endereco;
+  $('experimentar').hidden=!v.qr_pelo_nome;$('qrNome').innerHTML=v.qr_pelo_nome||'';
+  $('semSaves').hidden=v.saves.length>0;
+  $('saves').replaceChildren(...v.saves.map(s=>el('li',{},el('div',{},s.nome,el('small',{textContent:'Gravado a '+hora(s.gravado)})),
+    s.em_uso?el('span',{className:'etiqueta uso',textContent:'Em uso'}):el('button',{type:'button',className:'sec',textContent:'Usar',ariaLabel:'Usar '+s.nome,disabled:fase==='ler'||!!pedido,onclick:()=>usar(s.id)}))));
+  $('cobertura').hidden=!l;
+  $('linhas').replaceChildren(...(l?.cobertura||[]).map(c=>el('li',{},el('div',{},c.nome,el('small',{textContent:c.nota})),el('span',{className:'etiqueta '+c.estado,textContent:nomes[c.estado]}))));
+  $('relatorio').value=['FM HUB Sync '+v.versao,'Jogo: '+(l?.versao_jogo||'?'),'Estado: '+fase+(v.mensagem&&fase!=='ler'?', com aviso':''),'Rede: '+(v.endereco?'sim':'não'),'Saves encontrados: '+v.saves.length,...(l?.cobertura||[]).map(c=>`${c.nome}: ${nomes[c.estado]}. ${c.nota}`)].join('\n');
+}
+async function usar(id){
+  pedido=id;antes='';
+  try{const r=await fetch(base+'/usar/'+id,{method:'POST'});if(!r.ok)throw 0}catch{pedido=''}
+  setTimeout(()=>{pedido='';antes='';ver()},1500);ver();
+}
+async function ver(){
+  try{const r=await fetch(base+'/estado',{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();if(t!==antes){antes=t;pintar(JSON.parse(t))}}
+  catch{antes='';$('estado').dataset.fase='fechado';$('estado').textContent='O FM HUB Sync está fechado';$('lido').textContent='Abre outra vez o programa. Os dados que já passaste não se perdem.'}
+}
+$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText($('relatorio').value);$('copiado').textContent='Copiado.'}catch{$('copiado').textContent='Não consegui copiar. Abre o relatório e copia à mão.'}};
+ver();setInterval(ver,1000);
+</script></body></html>

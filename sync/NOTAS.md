@@ -197,7 +197,7 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Classificações e troféus do clube | vão em `historia`, tipos `epoca` (com `tabela`) e `trofeu`, com `quando` 1: o que se emendar ou apagar na app fica assim. A app mostra a tabela desde a 0.143 e esconde o que já lá estiver registado à mão |
 | Historial anterior à carreira | vai no fim de `carreira`, só com jogos, golos e Info. Conferido com um print |
 | Valor estimado | vai; o jogo mostra um intervalo, aqui sai um só número |
-| Estrelas de capacidade, potencial e reputação | vão como estimativa, em `estimativa`, num campo à parte do print (`src/estrelas.rs`). A app só as usa onde o utilizador não pôs as dele, com o sinal ≈ |
+| Estrelas de capacidade, potencial e reputação | vão como estimativa, em `estimativa`, num campo à parte do print (`src/estrelas.rs`). A app só as usa onde o utilizador não pôs as dele, com o sinal ≈, e desde a 0.190 só se ele as pedir (`definicoes.estrelasEstimadas`), porque saem da CA e da PA |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |
 
 **Estrelas estimadas.** Não estão no save: são a opinião da equipa técnica, comparada com o plantel. Não há fórmula publicada. A regra foi ajustada aos prints das listas de dois plantéis de carreiras diferentes, um forte (71 jogadores) e um fraco (29), em 27/12/2026. São os acertos nos mesmos jogadores com que se ajustou:
@@ -225,6 +225,9 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
    - Desde a 0.15.2 o endereço confere-se de 3 em 3 segundos (`rede::Morada`): se mudar, ou se o programa abrir antes de haver rede, o código aparece logo, sem esperar pelo save seguinte. Se a primeira leitura falhar, o telemóvel mostra-o em vez de ficar em "A ler o save".
    - `tests/ligacao.cjs` faz o caminho todo com o programa e a app verdadeiros. A rede é imitada: não prova a firewall do Windows, o Wi-Fi nem a passagem da câmara para a app instalada. Isso foi visto à mão com a 0.15.2, num Windows e num Android (27/12/2026): instalar e emparelhar, save novo, fechar e reabrir, reiniciar os dois, abrir sem internet, PC desligado, PC com outro endereço, e fotografias, notas e históricos iguais no fim.
    - A documentação do Chrome diz que o aviso de http não aparece em endereços locais, e que a autorização de rede local se aplica a pedidos, recursos e iframes. Confirmado num Android real, com a app instalada pelo Chrome (27/12/2026).
+   - Página no PC (0.16.0, `src/painel.rs`): `http://127.0.0.1:47124/pc/<chave>`, só para ligações de dentro do PC. A janela preta fica aberta de propósito: um programa sem assinatura, escondido e a usar a rede parece malicioso aos antivírus.
+   - A chave e a carreira ficam em `%LOCALAPPDATA%\FM HUB Sync`. Escolher um save na página vale mais do que um que já esteja na pasta do programa.
+   - Por provar: o endereço com o nome do PC (`<nome>.local`), que não mudaria com o do router. O Android tem mDNS no sistema desde o fim de 2021 e o Windows 10 responde, mas falta ver em aparelhos reais. Se resultar, a app tem de aceitar esse endereço em `enderecoPC`.
 8. **Mais saves e versões.** Pelo menos mais dois saves de FM24 antes de o dar como compatível, e só depois FM26 e FM27.
 
 ### Não misturar carreiras

@@ -1,0 +1,48 @@
+// A página do Sync no PC, com o programa verdadeiro e duas carreiras inventadas. Correr: node sync/tests/painel.cjs [pasta para as imagens]
+const {chromium}=require('playwright'),{execFileSync,spawn,spawnSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert');
+const sync=path.join(__dirname,'..'),imagens=process.argv[2],nova=n=>fs.mkdtempSync(path.join(os.tmpdir(),'fmhub-'+n+'-'));
+const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(sync,'Cargo.toml'),...a.slice(1)],{stdio:['ignore','pipe','inherit']});
+(async()=>{
+  const casa=nova('casa'),pasta=nova('pc'),dados=nova('dados'),origem=nova('origem'),jogos=path.join(casa,'Documents','Sports Interactive','Football Manager 2024','games');
+  const exe=path.join(pasta,'fmhub-sync'+(process.platform==='win32'?'.exe':'')),env={...process.env,HOME:casa,USERPROFILE:casa,LOCALAPPDATA:dados,COMPUTERNAME:'PC-DA-SALA',FMHUB_IP:'192.168.1.9',FMHUB_SEM_NAVEGADOR:'1'};
+  let processo,janela='',b;
+  const ate=async(f,oque)=>{for(const fim=Date.now()+30000;Date.now()<fim;await new Promise(r=>setTimeout(r,100)))if(await f())return;throw Error('à espera de: '+oque+'\n'+janela.slice(-800))};
+  const ligar=async()=>{janela='';processo=spawn(exe,[],{env});for(const s of['stdout','stderr'])processo[s].on('data',x=>janela+=x);await ate(()=>/Fico à espera/.test(janela),'o programa abrir')};
+  const desligar=()=>new Promise(r=>{if(!processo)return r();processo.once('exit',r);processo.kill();processo=null});
+  const url=()=>janela.match(/http:\/\/127\.0\.0\.1:\d+\/pc\/[a-z0-9]{16}/)[0],certo=t=>console.log('  certo: '+t);
+  try{
+    cargo('run','--example','save_inventado','--',origem);cargo('build');
+    fs.copyFileSync(path.join(sync,'target','debug',path.basename(exe)),exe);fs.chmodSync(exe,0o755);fs.mkdirSync(jogos,{recursive:true});
+    const por=(de,para,h)=>{fs.copyFileSync(path.join(origem,de),para);fs.utimesSync(para,h,h)},hora=Date.now()/1000;
+    por('Outra.fm',path.join(jogos,'Ana - Terra.fm'),hora-7200);por('Carreira.fm',path.join(jogos,'Ana - Nosso.fm'),hora-3600);
+    // uma versão antiga deixou a chave na pasta do programa
+    fs.writeFileSync(path.join(pasta,'chave-do-telemovel.txt'),'abcdefghijkmnpqr');
+    await ligar();assert.ok(url().endsWith('/abcdefghijkmnpqr'));assert.ok(!fs.existsSync(path.join(pasta,'chave-do-telemovel.txt'))&&fs.existsSync(path.join(dados,'FM HUB Sync','chave-do-telemovel.txt')));
+    certo('a chave de uma versão antiga passa para a pasta de dados');
+    b=await chromium.launch();const p=await b.newPage({viewport:{width:1100,height:900}}),erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_CONNECTION_REFUSED/.test(m.text())&&erros.push(m.text()));
+    const estado=t=>p.waitForFunction(t=>document.getElementById('estado').textContent===t,t),linha=n=>p.locator('#saves li').filter({hasText:n});
+    await p.goto(url());await estado('Pronto: Nosso Clube');assert.equal(await linha('Ana - Nosso').locator('.uso').count(),1);assert.equal(await p.locator('#qr svg').count(),1);
+    assert.match(await p.innerText('#cobertura'),/Plantel e atributos\s*4 jogadores[^]*Ainda não suportado/);
+    assert.equal(await p.getAttribute('#aqui','href'),'http://192.168.1.9:47124/abcdefghijkmnpqr');
+    const r=await p.inputValue('#relatorio');assert.match(r,/FM HUB Sync \d/);assert.doesNotMatch(r,/Nosso|Ana|Terra|192\.168|abcdefgh/);
+    if(imagens)await p.screenshot({path:path.join(imagens,'painel.png'),fullPage:true});
+    certo('estado, código, cobertura e relatório sem nomes');
+    const segunda=spawnSync(exe,[],{env,encoding:'utf8',timeout:15000});assert.equal(segunda.status,0);assert.match(segunda.stdout,/já está aberto/);
+    certo('abrir duas vezes volta à mesma página');
+    await linha('Ana - Terra').getByRole('button').click();await estado('Pronto: Terra Clube');await linha('Ana - Terra').locator('.uso').waitFor();
+    const ficheiro=()=>JSON.parse(fs.readFileSync(path.join(pasta,'importar-no-FM-HUB.json'),'utf8')).carreira.id;assert.match(ficheiro(),/^1999000777-/);
+    certo('mudar de carreira na página');
+    // um save novo da outra carreira fica de fora e a página diz porquê
+    por('Carreira.fm',path.join(jogos,'Ana - Nosso.fm'),Date.now()/1000);await p.waitForFunction(()=>/outra carreira/.test(document.getElementById('mensagem').textContent),null,{timeout:30000});assert.match(ficheiro(),/^1999000777-/);
+    certo('um save novo da outra carreira não se mistura');
+    await desligar();await estado('O FM HUB Sync está fechado');await ligar();await estado('Pronto: Terra Clube');certo('a escolha fica depois de reabrir');
+    // na pasta do programa, um save tem prioridade até se escolher outro na página
+    await desligar();por('Carreira.fm',path.join(pasta,'Carreira.fm'),hora-9000);await ligar();await estado('Pronto: Nosso Clube');
+    await linha('Ana - Terra').getByRole('button').click();await estado('Pronto: Terra Clube');await desligar();await ligar();await estado('Pronto: Terra Clube');certo('a escolha na página vale mais do que um save já posto na pasta');
+    // um save estragado escolhido na página não estraga o que havia
+    fs.writeFileSync(path.join(jogos,'Mau.fm'),'x');fs.utimesSync(path.join(jogos,'Mau.fm'),hora-99999,hora-99999);await linha('Mau').getByRole('button').click();await p.waitForFunction(()=>/não é um save/.test(document.getElementById('mensagem').textContent));
+    await estado('Pronto: Terra Clube');assert.match(ficheiro(),/^1999000777-/);certo('um save estragado não estraga nada');
+    await p.setViewportSize({width:390,height:800});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.deepEqual(erros,[]);console.log('Certo: página do Sync no PC.');
+  }finally{await desligar();await b?.close();for(const d of[casa,pasta,dados,origem])fs.rmSync(d,{recursive:true,force:true})}
+})().catch(e=>{console.error('FALHA',e.message);process.exitCode=1});

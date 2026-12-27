@@ -34,10 +34,12 @@
 !sync/Cargo.lock
 !sync/src/
 !sync/src/*.rs
+!sync/src/painel.html
 !sync/tests/
 !sync/tests/*.rs
 !sync/tests/app.cjs
 !sync/tests/ligacao.cjs
+!sync/tests/painel.cjs
 !sync/tests/comum/
 !sync/tests/comum/mod.rs
 !sync/examples/

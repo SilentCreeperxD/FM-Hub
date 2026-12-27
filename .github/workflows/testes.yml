@@ -34,3 +34,5 @@ jobs:
         run: node sync/tests/app.cjs
       - name: Ligação entre o PC e o telemóvel
         run: node sync/tests/ligacao.cjs
+      - name: Página do Sync no PC
+        run: node sync/tests/painel.cjs

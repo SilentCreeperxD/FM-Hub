@@ -21,6 +21,7 @@ pub mod hub;
 pub mod identidade;
 pub mod leitura;
 pub mod observacao;
+pub mod painel;
 pub mod palmares;
 pub mod percurso;
 pub mod pessoa;

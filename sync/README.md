@@ -6,7 +6,7 @@ Lê um save do Football Manager 2024 no computador e prepara os dados para o FM 
 
 ## Usar no Windows
 
-1. Pôr `fmhub-sync.exe` numa pasta e abrir com duplo clique. Usa o save mais recente da pasta do jogo, ou um `.fm` que esteja na mesma pasta.
+1. Pôr `fmhub-sync.exe` numa pasta e abrir com duplo clique. Abre-se uma página no navegador com o estado, o código para o telemóvel e a lista de saves. Usa o mais recente da pasta do jogo, ou um `.fm` que esteja na mesma pasta.
 2. Fica um `importar-no-FM-HUB.json` com o plantel inteiro do clube do treinador. Na app, em Dados, carrega-se como uma cópia: junta-se ao que já existe.
 
 Não precisa de uma cópia da app. Se houver uma na pasta (`fmhub-....json`), serve só para conferir e para recusar um save de outra carreira.
@@ -19,6 +19,7 @@ Pela linha de comandos, `fmhub-sync ajuda` mostra as opções. `--saida` com `--
     cargo test                       # leitor, identidade e conversão, com saves inventados
     node tests/app.cjs               # importa o resultado na app verdadeira (precisa do Playwright)
     node tests/ligacao.cjs           # emparelhar, reiniciar, PC desligado e endereço novo, com um navegador a fazer de telemóvel
+    node tests/painel.cjs            # a página do PC: estado, escolha da carreira e segunda abertura
     cargo build --release
     sh empacotar.sh sync.zip         # .zip para Windows, só com o programa e dois textos
 

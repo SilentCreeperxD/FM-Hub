@@ -535,6 +535,64 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
     l.join("\n")
 }
 
+/// Uma linha da cobertura, para a página do PC. As notas vão no relatório de problemas: nunca levam nomes.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Linha {
+    pub nome: &'static str,
+    pub estado: &'static str,
+    pub nota: String,
+}
+
+/// O que se leu, o que ficou com falhas, o que é estimativa e o que ainda não se sabe ler.
+pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
+    let plantel: Vec<&Jogador> = e.jogadores.iter().filter(|j| j.do_plantel).collect();
+    let n = plantel.len();
+    let com = |f: &dyn Fn(&Jogador) -> bool| plantel.iter().filter(|j| f(j)).count();
+    // "lido" se nada faltar; senão "falhas", com a explicação
+    let linha = |nome, falhas: bool, nota: String| Linha { nome, estado: if falhas { "falhas" } else { "lido" }, nota };
+    let nao = |nome, nota: &str| Linha { nome, estado: "nao", nota: nota.into() };
+    let mut l = vec![linha("Plantel e atributos", n == 0, format!("{n} jogadores"))];
+    let mut faltas: BTreeMap<&str, usize> = BTreeMap::new();
+    for m in plantel.iter().filter_map(|j| j.falta_no_contrato) {
+        *faltas.entry(m).or_default() += 1;
+    }
+    let motivos: String = faltas.iter().map(|(m, q)| format!(". {q}: {m}")).collect();
+    let (salario, valor) = (com(&|j| j.salario.is_some()), com(&|j| j.valor.is_some()));
+    l.push(linha("Salário e fim do contrato", faltas.keys().any(|m| !m.contains("em data de fim")), format!("Salário de {salario} em {n}{motivos}")));
+    l.push(linha("Valor estimado", valor < n, format!("{valor} em {n}")));
+    let sem_equipa = com(&|j| j.equipa.is_none() && j.provisorio.clube_do_emprestimo.is_none());
+    l.push(linha("Equipa A e escalões", sem_equipa > 0, if sem_equipa > 0 { format!("{sem_equipa} em {n} por identificar") } else { "Todos identificados".into() }));
+    let por_ler: usize = plantel.iter().map(|j| j.clausulas_por_ler).sum();
+    l.push(linha("Prémios e cláusulas", por_ler > 0, format!("{} jogadores{}", com(&|j| !j.condicoes.is_empty()), if por_ler > 0 { format!(". De fora, por ainda não as saber ler: {por_ler} cláusulas") } else { String::new() })));
+    l.push(linha("Estatísticas da época", false, format!("{} em {n} jogadores", com(&|j| j.estatisticas.is_some()))));
+    l.push(linha("Historial", false, format!("{} em {n} jogadores, {} com a carreira toda", com(&|j| j.historico.is_some()), com(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some())))));
+    let fora = e.diagnostico.transferencias_incompletas;
+    l.push(linha("Transferências", fora > 0, format!("{} lidas{}", e.transferencias.len(), if fora > 0 { format!(". De fora: {fora}, por não saber o nome ou o outro clube") } else { String::new() })));
+    l.push(match &e.palmares {
+        Some(p) => linha("Classificações e troféus", !p.sem_nome.is_empty(), format!("{} classificações e {} troféus{}", p.classificacoes.len(), p.trofeus.len(), if p.sem_nome.is_empty() { String::new() } else { format!(". {} épocas numa liga que ainda não reconheço", p.sem_nome.len()) })),
+        None => nao("Classificações e troféus", "Não os consegui confirmar, por isso ficam de fora"),
+    });
+    l.push(match &e.financas {
+        Some(f) => linha("Finanças", false, format!("{} meses para trás", f.meses.len())),
+        None => nao("Finanças", "Não as encontrei neste save"),
+    });
+    l.push(match e.lesoes_lidas {
+        true => linha("Lesões atuais", false, format!("{} lesionados", com(&|j| j.lesao.is_some()))),
+        false => nao("Lesões atuais", "Não as consegui ler"),
+    });
+    l.push(linha("Táticas", false, format!("{} lidas", e.tacticas.len())));
+    let por_identificar = e.diagnostico.observados_por_identificar;
+    l.push(match &e.observados {
+        Some(o) => linha("Listas preferenciais e olheiros", por_identificar > 0, format!("{} jogadores{}", o.len(), if por_identificar > 0 { format!(". {por_identificar} por identificar") } else { String::new() })),
+        None => nao("Listas preferenciais e olheiros", "Não as consegui ler"),
+    });
+    if com(&|j| j.estrelas.is_some()) > 0 {
+        l.push(Linha { nome: "Estrelas", estado: "estimado", nota: "Aproximadas, menos certas no potencial. Desde a app 0.190 só aparecem se pedires, porque podem revelar o que ainda não sabes".into() });
+    }
+    l.push(Linha { nome: "Equipa técnica, historial médico completo, FM26 e FM27", estado: "futuro", nota: "Não vêm nesta versão".into() });
+    l
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;

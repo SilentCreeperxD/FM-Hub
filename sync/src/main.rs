@@ -1,5 +1,6 @@
 use fmhub_sync::extraccao::{self, Extraccao, Pedido};
 use fmhub_sync::hub::{self, Copia};
+use fmhub_sync::painel::{self, Painel};
 use fmhub_sync::vigia::{Vigia, Visto, INTERVALO};
 use fmhub_sync::{erro, leitura, rede, Erro, Resultado};
 use serde_json::{json, Value};
@@ -40,7 +41,7 @@ fn main() {
         ["uma-vez"] => automatico(false),
         ["saves"] => saves(),
         ["info", s] => info(Path::new(s)),
-        ["extrair", s, ref o @ ..] => opcoes(o).and_then(|o| extrair(Path::new(s), &o, None)).map(|_| ()),
+        ["extrair", s, ref o @ ..] => opcoes(o).and_then(|o| extrair(Path::new(s), &o, None, None)).map(|_| ()),
         ["licencas"] => {
             print!("{LICENCAS}");
             Ok(())
@@ -126,35 +127,66 @@ fn escrever(p: &Path, v: &Value) -> Resultado<()> {
 
 /// O que se passa para o telemóvel.
 const FICHEIRO: &str = "importar-no-FM-HUB.json";
+/// A chave que vai no código do telemóvel.
+const CHAVE: &str = "chave-do-telemovel.txt";
+
+/// Onde ficam a chave e a carreira escolhida: fora da pasta do programa, para uma versão nova, extraída para outra
+/// pasta, não obrigar a ler outra vez o código. O que uma versão antiga deixou na pasta do programa passa para lá.
+fn pasta_de_dados(pasta: &Path) -> PathBuf {
+    let Some(d) = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("FM HUB Sync")).filter(|d| std::fs::create_dir_all(d).is_ok()) else {
+        return pasta.into();
+    };
+    for f in [CHAVE, CARREIRA] {
+        let (velho, novo) = (pasta.join(f), d.join(f));
+        if !novo.exists() && std::fs::copy(&velho, &novo).is_ok() {
+            let _ = std::fs::remove_file(velho);
+        }
+    }
+    d
+}
 
 /// A passagem para o telemóvel. Se não der para a abrir, o resto do programa trabalha na mesma.
 #[derive(Default)]
 struct Ligacao {
     chave: Option<String>,
     dados: rede::Dados,
+    painel: Painel,
     /// O endereço que está no código: o do PC pode mudar.
     morada: rede::Morada,
     mostrado: Option<String>,
 }
 
 impl Ligacao {
-    fn abrir(pasta: &Path) -> Ligacao {
-        println!("O Windows pode perguntar se deixas o programa usar a rede. Serve só para o telemóvel vir buscar os dados\npelo Wi-Fi de casa: chega permitir em redes privadas. Se não quiseres, continuas a poder passar o ficheiro.\n");
+    /// `None` se o programa já estiver aberto noutra janela: nesse caso só se volta a mostrar a página.
+    fn abrir(dados_do_programa: &Path) -> Option<Ligacao> {
         let dados = rede::Dados::default();
-        let aberta = std::net::TcpListener::bind(("0.0.0.0", rede::PORTA))
-            .map_err(|e| Erro(format!("Não consigo abrir a ligação para o telemóvel. O programa já está aberto noutra janela? ({e})")))
-            .and_then(|p| Ok((p, rede::chave(&pasta.join("chave-do-telemovel.txt"))?)));
-        let chave = match aberta {
-            Ok((porta, chave)) => {
-                rede::servir(porta, chave.clone(), dados.clone());
-                Some(chave)
-            }
+        let painel = Painel::novo(env!("CARGO_PKG_VERSION"));
+        let ficheiro = dados_do_programa.join(CHAVE);
+        let chave = match std::net::TcpListener::bind(("0.0.0.0", rede::PORTA)) {
+            Ok(porta) => rede::chave(&ficheiro).map(|chave| {
+                rede::servir(porta, chave.clone(), dados.clone(), painel.clone());
+                chave
+            }),
             Err(e) => {
-                println!("{e}\n");
-                None
+                if let Some(chave) = ficheiro.exists().then(|| rede::chave(&ficheiro).ok()).flatten().filter(|c| painel::ja_aberto(c, rede::PORTA)) {
+                    println!("O FM HUB Sync já está aberto. Volto a mostrar a página dele.");
+                    painel::abrir_no_navegador(&painel::endereco(&chave, rede::PORTA));
+                    return None;
+                }
+                Err(Erro(format!("Não consigo abrir a ligação para o telemóvel. Há outra versão do programa aberta? ({e})")))
             }
         };
-        Ligacao { chave, dados, ..Ligacao::default() }
+        if let Err(e) = &chave {
+            println!("{e}\n");
+        }
+        let chave = chave.ok();
+        if let Some(chave) = &chave {
+            let url = painel::endereco(chave, rede::PORTA);
+            println!("A página do FM HUB Sync abre no navegador. Se não abrir, copia este endereço:\n{url}\n\nDeixa esta janela aberta enquanto jogas. Podes minimizá-la.\n");
+            println!("O Windows pode perguntar se deixas o programa usar a rede. Serve só para o telemóvel vir buscar os dados\npelo Wi-Fi de casa: chega permitir em redes privadas. Se não quiseres, continuas a poder passar o ficheiro.\n");
+            painel::abrir_no_navegador(&url);
+        }
+        Some(Ligacao { chave, dados, painel, ..Ligacao::default() })
     }
 
     fn actualizar(&mut self, pasta: &Path) {
@@ -188,6 +220,8 @@ impl Ligacao {
         };
         self.morada.mostrou(ip);
         let url = format!("http://{ip}:{}/{chave}", rede::PORTA);
+        let pelo_nome = painel::nome_do_pc().map(|n| format!("http://{n}:{}/{chave}", rede::PORTA));
+        self.painel.mudar(|v| (v.endereco, v.endereco_pelo_nome) = (Some(url.clone()), pelo_nome));
         if self.mostrado.as_ref() == Some(&url) {
             println!("\nNo telemóvel, em Dados, toca em \"Ir buscar ao PC\".");
             return;
@@ -206,23 +240,32 @@ const CARREIRA: &str = "carreira.json";
 struct Carreira {
     id: Option<String>,
     clube: Option<String>,
+    /// Quando se escolhe na página, um save que já estava na pasta do programa deixa de ter prioridade.
+    ignorar: Option<String>,
+}
+
+/// Um save da pasta do programa, para o reconhecer da próxima vez.
+fn marca(p: &Path) -> Option<String> {
+    let v = Visto::de(p)?;
+    let ms = v.gravado.duration_since(std::time::UNIX_EPOCH).ok()?.as_millis();
+    Some(format!("{}|{}|{ms}", p.file_name()?.to_string_lossy(), v.bytes))
 }
 
 impl Carreira {
     fn de(e: &Extraccao) -> Carreira {
-        Carreira { id: e.carreira.clone(), clube: e.clube.clone() }
+        Carreira { id: e.carreira.clone(), clube: e.clube.clone(), ignorar: None }
     }
 
     /// A que se usou da última vez, nesta pasta.
     fn lembrada(pasta: &Path) -> Option<Carreira> {
         let v: Value = serde_json::from_str(&std::fs::read_to_string(pasta.join(CARREIRA)).ok()?).ok()?;
         let t = |k: &str| v[k].as_str().map(str::to_string);
-        Some(Carreira { id: t("id"), clube: t("clube") }).filter(|c| c.id.is_some() || c.clube.is_some())
+        Some(Carreira { id: t("id"), clube: t("clube"), ignorar: t("ignorar") }).filter(|c| c.id.is_some() || c.clube.is_some())
     }
 
     /// Se não der para gravar, da próxima vez vale o save mais recente, como na primeira.
     fn lembrar(&self, pasta: &Path) {
-        let _ = std::fs::write(pasta.join(CARREIRA), json!({"id": self.id, "clube": self.clube}).to_string());
+        let _ = std::fs::write(pasta.join(CARREIRA), json!({"id": self.id, "clube": self.clube, "ignorar": self.ignorar}).to_string());
     }
 
     /// Só com o ID e o clube diferentes é que se diz que é outra: quem muda de clube continua na mesma carreira.
@@ -232,7 +275,7 @@ impl Carreira {
 }
 
 /// `None` se o save for de outra carreira que não `so_desta`: nesse caso não se cria nada.
-fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>) -> Resultado<Option<Carreira>> {
+fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<&Painel>) -> Resultado<Option<Carreira>> {
     if o.copia.is_some() && [&o.saida, &o.app].into_iter().flatten().any(|x| Some(x) == o.copia.as_ref()) {
         return erro("O ficheiro de saída não pode ser a própria cópia.");
     }
@@ -242,7 +285,10 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>) -> Resultado<Op
     let e = extraccao::extrair(&leitura::abrir(save)?, &pedido)?;
     let carreira = Carreira::de(&e);
     if so_desta.is_some_and(|c| c.outra(&carreira)) {
-        println!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, copia-o para a pasta deste programa e abre-o outra vez.", carreira.clube.as_deref().unwrap_or("sem clube"));
+        println!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, escolhe-o na página do programa.", carreira.clube.as_deref().unwrap_or("sem clube"));
+        if let Some(p) = painel {
+            p.aviso(format!("O save {} é de outra carreira e ficou de fora. Se é essa que queres, escolhe-o na lista.", save.file_stem().unwrap_or_default().to_string_lossy()));
+        }
         return Ok(None);
     }
     let c = copia.as_ref().map(|x| hub::comparar(&e, x));
@@ -253,6 +299,9 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>) -> Resultado<Op
     if let Some(p) = &o.app {
         escrever(p, &hub::para_a_app(&e, c.as_ref().zip(copia.as_ref()))?)?;
     }
+    if let Some(p) = painel {
+        p.pronto(save, painel::Leitura { clube: e.clube.clone(), data_jogo: e.origem.data_jogo.clone(), versao_jogo: e.origem.versao_gravacao.clone(), cobertura: hub::cobertura(&e) });
+    }
     Ok(Some(carreira))
 }
 
@@ -260,23 +309,32 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>) -> Resultado<Op
 fn automatico(ficar: bool) -> Resultado<()> {
     println!("FM HUB Sync {}\nO save só é lido: nada é alterado nem enviado pela internet.\n", env!("CARGO_PKG_VERSION"));
     let pasta = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default();
-    let mut ligacao = if ficar { Ligacao::abrir(&pasta) } else { Ligacao::default() };
+    let dados = pasta_de_dados(&pasta);
+    let mut ligacao = if ficar {
+        let Some(l) = Ligacao::abrir(&dados) else { return Ok(()) };
+        l
+    } else {
+        Ligacao::default()
+    };
     // o jogo pode criar a pasta dele só mais tarde
-    let mais_recente = || leitura::mais_recente(&[leitura::pastas_de_saves(), vec![pasta.clone()]].concat());
-    let vigia = Vigia::novo(mais_recente().as_deref().and_then(Visto::de));
-    let r = ao_abrir(&pasta);
+    let saves = || leitura::por_data(&[leitura::pastas_de_saves(), vec![pasta.clone()]].concat());
+    ligacao.painel.saves(saves());
+    ligacao.mostrar();
+    let vigia = Vigia::novo(saves().first().and_then(|p| Visto::de(p)));
+    let r = ao_abrir(&pasta, &dados, &ligacao.painel);
     if !ficar {
         return r.map(|_| ());
     }
     let carreira = r.unwrap_or_else(|e| {
         println!("\nNão deu: {e}");
+        ligacao.painel.aviso(e.to_string());
         None
     });
     match carreira {
         Some(_) => ligacao.actualizar(&pasta),
         None => ligacao.falhou(),
     }
-    esperar(vigia, carreira, &pasta, &mais_recente, ligacao)
+    esperar(vigia, carreira, &pasta, &dados, &saves, ligacao)
 }
 
 /// Quantos saves de outras carreiras se lêem à procura da que se usou da última vez: cada um demora uns segundos.
@@ -284,42 +342,49 @@ const PROCURAR: usize = 10;
 
 /// Um save posto na pasta do programa tem prioridade: é assim que se muda de carreira. Sem ele, é o mais recente
 /// da carreira que se usou da última vez, ou o mais recente de todos se for a primeira.
-fn ao_abrir(pasta: &Path) -> Resultado<Option<Carreira>> {
-    let c = match leitura::mais_recente(&[pasta.to_path_buf()]) {
-        Some(save) => preparar(&save, pasta, None)?,
+fn ao_abrir(pasta: &Path, dados: &Path, painel: &Painel) -> Resultado<Option<Carreira>> {
+    let lembrada = Carreira::lembrada(dados);
+    let ignorar = lembrada.as_ref().and_then(|c| c.ignorar.clone());
+    let c = match leitura::mais_recente(&[pasta.to_path_buf()]).filter(|s| ignorar.is_none() || marca(s) != ignorar) {
+        Some(save) => preparar(&save, pasta, None, painel)?,
         None => {
-            let saves = leitura::por_data(&leitura::pastas_de_saves());
-            if saves.is_empty() {
-                return erro("Não encontrei saves do Football Manager. Copia o save (.fm) para esta pasta e abre outra vez o programa.");
+            let mut saves = leitura::por_data(&leitura::pastas_de_saves());
+            if ignorar.is_some() {
+                // a carreira escolhida pode também ter saves na pasta do programa
+                saves = leitura::por_data(&[leitura::pastas_de_saves(), vec![pasta.into()]].concat());
             }
-            match Carreira::lembrada(pasta) {
-                Some(c) => da_carreira(&saves, pasta, &c)?,
-                None => preparar(&saves[0], pasta, None)?,
+            if saves.is_empty() {
+                return erro("Não encontrei saves do Football Manager. Grava o jogo, ou copia o save (.fm) para a pasta do programa.");
+            }
+            match lembrada {
+                Some(c) => da_carreira(&saves, pasta, &c, painel)?.map(|x| Carreira { ignorar: c.ignorar.clone(), ..x }),
+                None => preparar(&saves[0], pasta, None, painel)?,
             }
         }
     };
     if let Some(c) = &c {
-        c.lembrar(pasta);
+        c.lembrar(dados);
     }
     Ok(c)
 }
 
-fn da_carreira(saves: &[PathBuf], pasta: &Path, c: &Carreira) -> Resultado<Option<Carreira>> {
+fn da_carreira(saves: &[PathBuf], pasta: &Path, c: &Carreira, painel: &Painel) -> Resultado<Option<Carreira>> {
     let clube = c.clube.as_deref().unwrap_or("da última vez");
     println!("À procura do save mais recente da tua carreira ({clube}).");
     for s in saves.iter().take(PROCURAR) {
-        match preparar(s, pasta, Some(c)) {
+        match preparar(s, pasta, Some(c), painel) {
             Ok(None) => {}
             // um save estragado não impede de usar o anterior
             Err(e) => println!("\nNão deu com este: {e}"),
             r => return r,
         }
     }
-    erro(format!("Nenhum dos saves mais recentes é da tua carreira ({clube}). Copia o save que queres para esta pasta e abre outra vez o programa."))
+    erro(format!("Nenhum dos saves mais recentes é da tua carreira ({clube}). Escolhe o save que queres na página do programa."))
 }
 
 /// Lê um save e cria o ficheiro para a app na pasta do programa.
-fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>) -> Resultado<Option<Carreira>> {
+fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>, painel: &Painel) -> Resultado<Option<Carreira>> {
+    painel.a_ler(save);
     let l = std::fs::read_dir(pasta).into_iter().flatten().flatten().map(|f| f.path());
     let copia = l
         .filter(|p| p.extension().is_some_and(|e| e == "json") && p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("fmhub-")))
@@ -330,7 +395,7 @@ fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>) -> Resultado
         Some(c) => println!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
         None => println!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
     }
-    let c = extrair(save, &Opcoes { copia, app: Some(pasta.join(FICHEIRO)), ..Default::default() }, so_desta)?;
+    let c = extrair(save, &Opcoes { copia, app: Some(pasta.join(FICHEIRO)), ..Default::default() }, so_desta, Some(painel))?;
     if c.is_some() {
         println!("\nPronto. Junta-se ao que já tens no FM HUB: nada é apagado.\nSe não usares o Wi-Fi, passa o ficheiro {FICHEIRO} para o telemóvel e carrega-o em Dados, como uma cópia.");
     }
@@ -338,30 +403,52 @@ fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>) -> Resultado
 }
 
 /// Só acaba quando se fecha a janela. Um save que não se consegue ler nunca estraga o ficheiro já criado.
-fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, mais_recente: &dyn Fn() -> Option<PathBuf>, mut ligacao: Ligacao) -> ! {
+fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados: &Path, saves: &dyn Fn() -> Vec<PathBuf>, mut ligacao: Ligacao) -> ! {
     ligacao.mostrar();
     let aviso = || println!("\nFico à espera: quando gravares o jogo, actualizo os dados sozinho. Para parar, fecha esta janela.");
     aviso();
     let inicio = Instant::now();
     loop {
-        std::thread::sleep(INTERVALO);
+        let escolhido = ligacao.painel.esperar(INTERVALO);
         ligacao.vigiar();
-        let Some(v) = vigia.olhar(mais_recente().as_deref().and_then(Visto::de), inicio.elapsed()) else { continue };
+        let l = saves();
+        let recente = l.first().and_then(|p| Visto::de(p));
+        ligacao.painel.saves(l);
+        if let Some(save) = escolhido {
+            println!("\n----------\nEscolheste outro save na página.");
+            match preparar(&save, pasta, None, &ligacao.painel) {
+                Ok(Some(c)) => {
+                    let c = Carreira { ignorar: leitura::mais_recente(&[pasta.to_path_buf()]).as_deref().and_then(marca), ..c };
+                    c.lembrar(dados);
+                    carreira = Some(c);
+                    ligacao.actualizar(pasta);
+                }
+                Ok(None) => {}
+                Err(e) => {
+                    println!("\nNão deu: {e}");
+                    ligacao.painel.aviso(e.to_string());
+                }
+            }
+            aviso();
+            continue;
+        }
+        let Some(v) = vigia.olhar(recente, inicio.elapsed()) else { continue };
         println!("\n----------\nHá um save novo.");
-        match preparar(&v.caminho, pasta, carreira.as_ref()) {
+        match preparar(&v.caminho, pasta, carreira.as_ref(), &ligacao.painel) {
             Ok(c) => {
                 if c.is_some() {
                     ligacao.actualizar(pasta);
                     ligacao.mostrar();
                 }
                 if let Some(c) = c.as_ref().filter(|_| carreira.is_none()) {
-                    c.lembrar(pasta);
+                    c.lembrar(dados);
                 }
                 carreira = carreira.or(c);
                 vigia.tratado(v);
             }
             Err(e) => {
                 println!("\nNão deu: {e}");
+                ligacao.painel.aviso(e.to_string());
                 if vigia.falhou(v, inicio.elapsed()) {
                     println!("Tento outra vez daqui a pouco.");
                     continue;

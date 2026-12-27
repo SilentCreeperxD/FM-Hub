@@ -6,6 +6,7 @@
 //!
 //! O endereço só responde a quem está numa rede privada e sabe a chave, que vai no código QR.
 
+use crate::painel::Painel;
 use crate::{Erro, Resultado};
 use qrcodegen::{QrCode, QrCodeEcc};
 use std::hash::{BuildHasher, Hasher};
@@ -91,7 +92,7 @@ pub fn endereco() -> Option<Ipv4Addr> {
 }
 
 /// Fica a responder em segundo plano, até o programa fechar.
-pub fn servir(porta: TcpListener, chave: String, dados: Dados) {
+pub fn servir(porta: TcpListener, chave: String, dados: Dados, painel: Painel) {
     std::thread::spawn(move || {
         let abertas = Arc::new(AtomicUsize::new(0));
         for l in porta.incoming().flatten() {
@@ -99,9 +100,9 @@ pub fn servir(porta: TcpListener, chave: String, dados: Dados) {
                 abertas.fetch_sub(1, Ordering::SeqCst);
                 continue;
             }
-            let (chave, dados, abertas) = (chave.clone(), dados.clone(), abertas.clone());
+            let (chave, dados, painel, abertas) = (chave.clone(), dados.clone(), painel.clone(), abertas.clone());
             std::thread::spawn(move || {
-                let _ = atender(l, &chave, &dados);
+                let _ = atender(l, &chave, &dados, &painel);
                 abertas.fetch_sub(1, Ordering::SeqCst);
             });
         }
@@ -112,7 +113,7 @@ fn da_rede_de_casa(ip: IpAddr) -> bool {
     matches!(ip, IpAddr::V4(v) if v.is_private() || v.is_loopback())
 }
 
-fn atender(mut l: TcpStream, chave: &str, dados: &Dados) -> std::io::Result<()> {
+fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std::io::Result<()> {
     if !da_rede_de_casa(l.peer_addr()?.ip()) {
         return Ok(());
     }
@@ -128,6 +129,13 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados) -> std::io::Result<()> 
         }
         pedido.extend(&bloco[..n]);
     }
+    if let Some((metodo, caminho)) = pedido_do_pc(&pedido, chave).filter(|_| l.peer_addr().is_ok_and(|a| a.ip().is_loopback())) {
+        let (estado, (tipo, corpo)) = match painel.responder(&metodo, &caminho) {
+            Some(r) => ("200 OK", r),
+            None => ("404 Not Found", ("text/plain; charset=utf-8", "Nada aqui".into())),
+        };
+        return enviar(&mut l, estado, tipo, &corpo);
+    }
     let certo = pedido.starts_with(format!("GET /{chave} HTTP/1.").as_bytes());
     let (estado, pagina) = if !certo {
         ("404 Not Found", pagina("Nada aqui", "Lê outra vez o código que está na janela do FM HUB Sync.", ""))
@@ -140,12 +148,25 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados) -> std::io::Result<()> 
             Estado::ALer => pagina("A ler o save", "Os dados ainda não estão prontos. Esta página tenta outra vez sozinha.", "<meta http-equiv=\"refresh\" content=\"3\">"),
         })
     };
+    enviar(&mut l, estado, "text/html; charset=utf-8", &pagina)
+}
+
+/// O método e o que vem depois de `/pc/<chave>`, se for um pedido para a página do PC.
+fn pedido_do_pc(pedido: &[u8], chave: &str) -> Option<(String, String)> {
+    let linha = std::str::from_utf8(pedido.split(|b| *b == b'\r').next()?).ok()?;
+    let mut p = linha.split(' ');
+    let (metodo, caminho) = (p.next()?, p.next()?);
+    let resto = caminho.strip_prefix("/pc/")?.strip_prefix(chave)?;
+    (resto.is_empty() || resto.starts_with('/')).then(|| (metodo.into(), resto.into()))
+}
+
+fn enviar(l: &mut TcpStream, estado: &str, tipo: &str, corpo: &str) -> std::io::Result<()> {
     let cabecalho = format!(
-        "HTTP/1.1 {estado}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'\r\nConnection: close\r\n\r\n",
-        pagina.len()
+        "HTTP/1.1 {estado}\r\nContent-Type: {tipo}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'\r\nConnection: close\r\n\r\n",
+        corpo.len()
     );
     l.write_all(cabecalho.as_bytes())?;
-    l.write_all(pagina.as_bytes())?;
+    l.write_all(corpo.as_bytes())?;
     l.flush()
 }
 
@@ -200,7 +221,8 @@ mod testes {
         let n = porta.local_addr().unwrap().port();
         let dados = Dados::default();
         let k = "abcdefghijkmnpqr";
-        servir(porta, k.into(), dados.clone());
+        let painel = Painel::novo("0");
+        servir(porta, k.into(), dados.clone(), painel);
         // uma ligação parada não atrasa as outras
         let _parada = TcpStream::connect(("127.0.0.1", n)).unwrap();
         assert!(pedir(n, &format!("/{k}")).contains("ainda não estão prontos"));
@@ -213,6 +235,10 @@ mod testes {
             assert!(r.starts_with("HTTP/1.1 404") && !r.contains("SEGREDO") && !r.contains(k), "{mau}");
         }
         let r = pedir(n, &format!("/{k}"));
+        // a página do PC, só com a chave
+        assert!(pedir(n, &format!("/pc/{k}")).contains("FM HUB Sync") && pedir(n, &format!("/pc/{k}/estado")).contains("\"fase\":\"ler\""));
+        assert!(pedir(n, "/pc/abcdefghijkmnpqs").starts_with("HTTP/1.1 404") && pedir(n, &format!("/pc/{k}x")).starts_with("HTTP/1.1 404"));
+        assert!(crate::painel::ja_aberto(k, n) && !crate::painel::ja_aberto("abcdefghijkmnpqs", n));
         assert!(r.contains(&format!("{APP}#receber=127.0.0.1:{n}/{k}.SEGREDO")) && r.contains("no-store"));
     }
 
