@@ -227,7 +227,7 @@ O ficheiro de importação usa o formato das cópias da app e leva o plantel int
    - A documentação do Chrome diz que o aviso de http não aparece em endereços locais, e que a autorização de rede local se aplica a pedidos, recursos e iframes. Confirmado num Android real, com a app instalada pelo Chrome (27/12/2026).
    - Página no PC (0.16.0, `src/painel.rs`): `http://127.0.0.1:47124/pc/<chave>`, só para ligações de dentro do PC. A janela preta fica aberta de propósito: um programa sem assinatura, escondido e a usar a rede parece malicioso aos antivírus.
    - A chave e a carreira ficam em `%LOCALAPPDATA%\FM HUB Sync`. Escolher um save na página vale mais do que um que já esteja na pasta do programa.
-   - Endereço com o nome do PC (`<nome>.local`), para o código não mudar: ensaiado num Android real em 27/12/2026 e não abriu. Não se sabe ao certo se foi o nome ou a firewall. Saiu da página; em vez disso explica-se a reserva de endereço no router.
+   - Endereço com o nome do PC (`<nome>.local`), para o código não mudar: ensaiado num Android real em 27/12/2026 e não abriu, enquanto o código normal, com o mesmo programa e a mesma porta, abriu. Saiu da página; em vez disso explica-se a reserva de endereço no router.
 8. **Mais saves e versões.** Pelo menos mais dois saves de FM24 antes de o dar como compatível, e só depois FM26 e FM27.
 
 ### Não misturar carreiras
