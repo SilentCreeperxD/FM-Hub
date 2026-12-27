@@ -193,8 +193,15 @@ Decisão: usar o leitor do fm-open-scout, copiado para `vendor/` com a licença 
 | Classificações e troféus do clube | vão em `historia`, tipos `epoca` (com `tabela`) e `trofeu`, com `quando` 1: o que se emendar ou apagar na app fica assim. A app mostra a tabela desde a 0.143 e esconde o que já lá estiver registado à mão |
 | Historial anterior à carreira | vai no fim de `carreira`, só com jogos, golos e Info. Conferido com um print |
 | Valor estimado | vai; o jogo mostra um intervalo, aqui sai um só número |
-| Estrelas de capacidade e potencial | não vão: saem de CA e PA, que são ocultos |
+| Estrelas de capacidade, potencial e reputação | vão como estimativa, em `estimativa`, num campo à parte do print (`src/estrelas.rs`). A app só as usa onde o utilizador não pôs as dele, com o sinal ≈ |
 | CA, PA, personalidade, atributos ocultos | nunca, por defeito |
+
+**Estrelas estimadas.** Não estão no save: são a opinião da equipa técnica, comparada com o plantel. Não há fórmula publicada. Contra os prints da lista de um plantel de 71 jogadores (27/12/2026):
+
+- Capacidade: 59 de 71 iguais, 71 de 71 a meia estrela. Limites da CA nesse plantel em `LIMITES`; validados com um jogador de fora de cada vez, 58 e 71.
+- Potencial, contra o valor mais baixo que o jogo mostra: 47 e 67 de 71. É o mais incerto, sobretudo nos jovens, em que o jogo mostra um intervalo de uma estrela.
+- Reputação: meia estrela por cada mil da reputação mundial, 20 de 20.
+- **Por provar:** a que se comparam. A média dos 23 melhores é uma hipótese, e só se ajustou a um plantel. Falta conferir com um plantel mais fraco.
 
 O ficheiro de importação usa o formato das cópias da app e leva o plantel inteiro do clube. Não precisa de nenhuma cópia. Quem já saiu do clube não vai, porque a app toma por plantel quem vem na data mais recente. Os que faltam não se apagam. A chave da app (ID e data de jogo) evita duplicados.
 

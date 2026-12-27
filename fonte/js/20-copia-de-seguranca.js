@@ -53,7 +53,7 @@ function parteDe({registos,fotos,notas,historia,prints},com){
     historia:historia.filter(x=>Object.hasOwn(tiposPartilha,x.tipo)&&(!tiposPartilha[x.tipo]||com[tiposPartilha[x.tipo]])&&(com.dinheiro||x.tipo!=='cenario')).map(x=>{
       if(['epoca','trofeu'].includes(x.tipo)&&!com.pessoal)return{...x,notas:'',quando:0};
       return!com.dinheiro&&['alvo','observado'].includes(x.tipo)?{...sem(x,k=>['valor','salario','expira'].includes(k)),quando:0}:x}).map(x=>!com.atributos&&x.atributos?{...sem(x,k=>k==='atributos'),quando:0}:x),
-    prints:prints.map(x=>{const y=sem(x,k=>!com.dinheiro&&k==='contrato'||!com.atributos&&['capAtual','capPotencial','reputacao','destaque','atributosChave','dataFuncoes'].includes(k));
+    prints:prints.map(x=>{const y=sem(x,k=>!com.dinheiro&&k==='contrato'||!com.atributos&&['capAtual','capPotencial','reputacao','estimativa','destaque','atributosChave','dataFuncoes'].includes(k));
       return{...y,dados:sem(x.dados||{},campo),funcoes:com.atributos?x.funcoes:[],...x.carreira?{carreira:x.carreira.map(l=>com.dinheiro||!/[€£$]/.test(l.info||'')?l:sem(l,k=>k==='info'))}:{},quando:com.dinheiro&&com.atributos?x.quando:0}})};
 }
 $('partilharParte').onclick=async()=>{
@@ -134,7 +134,7 @@ function lerCopia(texto,escolhas={}){
   const num=v=>v==null||Number.isFinite(v),estrela=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=5&&v*2%1===0);
   const linhaOk=x=>objeto(x)&&['jogos','suplente','golos','assist','mec','am','verm','nota','sofridos','semSofrer'].every(k=>num(x[k]));
   const printOk=p=>objeto(p)&&typeof p.id==='string'&&p.id&&/^\d{4}-\d\d-\d\d$/.test(p.data)
-    &&[p.capAtual,p.capPotencial,p.reputacao].every(estrela)
+    &&[p.capAtual,p.capPotencial,p.reputacao].every(estrela)&&(p.estimativa==null||objeto(p.estimativa)&&['capAtual','capPotencial','reputacao'].every(k=>estrela(p.estimativa[k])))
     &&objeto(p.posicoes)&&objeto(p.dados)&&Object.values(p.dados).every(v=>typeof v==='string')
     &&Array.isArray(p.funcoes)&&p.funcoes.every(f=>Array.isArray(f)&&typeof f[0]==='string'&&estrela(f[1]))
     &&Array.isArray(p.stats)&&p.stats.every(x=>linhaOk(x)&&typeof x.comp==='string')&&(p.total==null||linhaOk(p.total))
