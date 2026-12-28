@@ -9,7 +9,25 @@ function faltaNo(l,n){
   if(ultimo)return[b?1:2,'último ano'];
   if(!b)return[1,'sem reserva'];
   if(idade>=32)return[1,idade+' anos'];
+  if(b.j&&b.grau<2)return[1,'reserva adaptada'];
+  const ia=a.j&&indice(a.j,l.v.pos),ib=b.j&&indice(b.j,l.v.pos);
+  if(ia&&ib&&ia.ordem-ib.ordem>=quedaGrande)return[1,'reserva fraca'];
   return[0,'coberto'];
+}
+const quedaGrande=1.5;
+// Porque é que o lugar está assim: a qualidade do titular e da reserva, e quantos fazem a posição
+function porqueDe(p,l){
+  const pos=l.v.pos,dos=p.lugares.filter(x=>x.v.pos===pos).length,fazem=p.gente.filter(j=>avaliar(j,{pos})?.grau===2).length;
+  const titulares=p.lugares.map(x=>x.lista[0]?.j&&indice(x.lista[0].j,x.v.pos)?.v).filter(v=>v!=null).sort((a,b)=>a-b),meio=titulares.length>2?(titulares[(titulares.length-1)>>1]+titulares[titulares.length>>1])/2:null;
+  const linha=(rotulo,a)=>{
+    if(!a)return el('li',{},el('strong',{textContent:rotulo+': ninguém'}));
+    if(a.alvo)return el('li',{className:'coluna'},el('strong',{textContent:`${rotulo}: ${a.alvo.nome}`}),el('small',{textContent:'Está no plano, ainda não no clube: qualidade por saber.'}));
+    const i=indice(a.j,pos),compara=i&&meio!=null&&(i.v>=meio+.5?'acima dos teus titulares':i.v<=meio-.5?'abaixo dos teus titulares':'ao nível dos teus titulares');
+    return el('li',{className:'coluna'},el('strong',{textContent:`${rotulo}: ${curtoNome(a.j)}`}),el('small',{textContent:[a.nivel!=null?niveis[a.nivel][2]:'posição por confirmar',a.estr!=null&&dec1(a.estr)+'★'].filter(Boolean).join(' · ')}),
+      el('small',{textContent:i?`Índice ${virgula(i.v)}${i.parcial?` (incompleto, sabe-se ${i.sabe}%)`:''}${compara?', '+compara:''}`:'Sem índice: falta o perfil ou a nota.'}));
+  };
+  return[el('ul',{},linha('Titular',l.lista[0]),linha('Reserva',l.lista[1])),
+    el('small',{style:'display:block',textContent:`${fazem} ${fazem===1?'jogador faz':'jogadores fazem'} bem esta posição, para ${dos} ${dos===1?'lugar':'lugares'} na tática.`})];
 }
 const coresFalta=['#4bbf73','#e8a53c','#ef6b62'];
 function paginaReforcos(){
@@ -76,6 +94,7 @@ function abrirReforco(i){
   };
   const rec=recomendados(v.pos,n,l.lista[0]);
   const d=folha(`${chaves[v.pos][0]}${v.papel?' · '+nomePapel(v):''}`,`${epocaDoAno(anoEpoca()+n)} · ${texto}`,erro,
+    el('h3',{textContent:g?'Porquê':'Porque está coberta'}),...porqueDe(p,l),
     el('h3',{textContent:'Quem tens'}),l.lista.length?el('ul',{},...l.lista.map(meu)):el('p',{className:g?'mau':'',textContent:'Ninguém do clube para esta posição.'}),
     el('h3',{textContent:'Quem podes contratar'}),rec.length?el('ul',{},...rec.map(linha)):vazio('Ainda não há alvos nem jogadores das tuas listas para esta posição. Junta jogadores a uma lista no FM ou escreve um alvo.'),
     el('div',{className:'accoes'},botaoS('Ver todos nos Alvos',null,()=>{d.close();alvosPos=v.pos;alvosFiltrar=true;alvosSeg=alvos.some(x=>x.pos===v.pos)?'meus':'listas';location.hash='#alvos'}),

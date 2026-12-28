@@ -65,10 +65,10 @@ const porJogador=l=>[...l.reduce((m,a)=>m.set(a.j.id,[...m.get(a.j.id)||[],a]),n
 const soMinutos=as=>as.length===1&&as[0].k==='minutos';
 function cartaoAlerta(as,botao){
   return el('div',{className:'alerta'},el('div',{},el('div',{},ligacao(as[0].j),el('small',{textContent:nomeGrupo(as[0].g)})),
-    ...as.map(a=>el('div',{className:'motivo'+(a.urg>1?' mau':'')},icone(tiposAlerta[a.k][1]),el('span',{},el('strong',{textContent:tiposAlerta[a.k][2]}),el('small',{textContent:a.texto}))))),botao);
+    ...as.map(a=>el('div',{className:'motivo'+(a.urg>1?' mau':'')},icone(tiposAlerta[a.k][1]),el('span',{},el('strong',{textContent:tiposAlerta[a.k][2]}),el('small',{textContent:a.texto}),linhaDecisao(a))))),botao);
 }
 // Quem só tem poucos minutos: uma linha, sem repetir o motivo
-const linhaMinutos=(as,botao)=>el('div',{className:'alerta curta'},el('div',{},ligacao(as[0].j),el('small',{textContent:nomeGrupo(as[0].g)+' · '+as[0].texto.replace(/, (\d+%) do mais utilizado$/,' ($1)')})),botao);
+const linhaMinutos=(as,botao)=>el('div',{className:'alerta curta'},el('div',{},ligacao(as[0].j),el('small',{textContent:nomeGrupo(as[0].g)+' · '+as[0].texto.replace(/, (\d+%) do mais utilizado$/,' ($1)')})),linhaDecisao(as[0]),botao);
 function contarAlertas(){
   const a=$('navHoje'),n=jogadores.size?porJogador(alertas().filter(x=>x.urg>0&&!adiado(x))).length:0,b=a.lastChild;
   b.hidden=!n;b.textContent=n>99?'99+':n;contarContratos();
@@ -94,7 +94,7 @@ function paginaAlertas(){
     b.onclick=()=>{const x={...defs.adiados},y={...defs.lidos};for(const a of as){delete x[a.chave];delete y[a.chave]}mudar({adiados:x,lidos:y})};return b};
   const gente=porJogador(l),deFora=porJogador(fora),notas_=Object.keys(tiposAlerta).filter(k=>l.some(a=>a.k===k)&&tiposAlerta[k][3]).map(k=>tiposAlerta[k]);
   const semEst=!plantelAtual().some(j=>j.campos.Jogos!==undefined);
-  v.replaceChildren(...[seccaoDecisoes(),erro,
+  v.replaceChildren(...[seccaoSeguimento(),seccaoDecisoes(),erro,
     semEst&&el('section',{},vazio('Faltam estatísticas: os alertas de minutos, salários e notas só aparecem com uma exportação que traga Jogos, Mins e Cl Med.')),
     !l.length&&el('section',{},vazio('Nada a assinalar com os limites atuais.')),
     ...[['Urgente','al-urgente',g=>g.some(a=>a.urg>1),cartaoAlerta],['A acompanhar','al-acompanhar',g=>!g.some(a=>a.urg>1)&&!soMinutos(g),cartaoAlerta],['Só poucos minutos','al-minutos',soMinutos,linhaMinutos]].map(([nome,cor,entra,mostra])=>{
@@ -171,6 +171,7 @@ function salarioRendimento(){
 
 /* ---------- Índice de 0 a 10 (cálculo nosso, não do FM) ---------- */
 // Cada critério vale de 0 a 10 e tem um peso. O que não se sabe não conta: o peso reparte-se pelos outros.
+const semSaber=4;
 const pesosIndice={Capacidade:30,Desempenho:25,'Adequação à posição':15,Potencial:12,'Valor estimado':10,Idade:8};
 const indices=new Map();let maxValor=0;
 const entre0e10=v=>Math.max(0,Math.min(10,v));
@@ -198,11 +199,12 @@ function calcularIndice(j,pos){
   por('Valor estimado',valor&&maxValor?10+5*Math.log10(valor/maxValor):null,c['Valor Estimado']||'sem valor');
   por('Idade',idade===null?null:10-Math.max(0,idade-(gr?27:23)),idade===null?'sem idade':idade+' anos');
   if(l[0].v===null&&l[1].v===null)return null; // sem capacidade nem desempenho não há base
-  const sei=l.filter(x=>x.v!==null);
-  return{v:sei.reduce((s,x)=>s+x.v*x.peso,0)/sei.reduce((s,x)=>s+x.peso,0),l,pos,parcial:sei.length<l.length};
+  const sei=l.filter(x=>x.v!==null),sabe=sei.reduce((s,x)=>s+x.peso,0),v=sei.reduce((s,x)=>s+x.v*x.peso,0)/sabe;
+  // ordem: o que não se sabe conta como fraco, para um índice incompleto não passar à frente só por lhe faltarem dados
+  return{v,ordem:(v*sabe+semSaber*(100-sabe))/100,sabe,l,pos,parcial:sei.length<l.length};
 }
 const seloIndice=x=>x&&el('span',{className:`indice ${corIndice(x.v)}${x.parcial?' parcial':''}`,textContent:virgula(x.v),title:`Índice em ${chaves[x.pos][0]}, cálculo nosso`});
-const melhoresEm=pos=>plantelAtual().map(j=>({j,i:indice(j,pos)})).filter(x=>x.i).sort((a,b)=>b.i.v-a.i.v);
+const melhoresEm=pos=>plantelAtual().map(j=>({j,i:indice(j,pos)})).filter(x=>x.i).sort((a,b)=>b.i.ordem-a.i.ordem);
 function seccaoIndice(j){
   const pos=posicoesJoga(j),s=el('section');if(!pos.length)return null;
   let p=indice(j)?.pos||pos[0];
@@ -210,7 +212,7 @@ function seccaoIndice(j){
     const x=indice(j,p),l=melhoresEm(p),n=l.findIndex(y=>y.j.id===j.id)+1;
     s.replaceChildren(...[el('h2',{textContent:'Índice'}),pos.length>1&&botoes(pos.map(k=>[k,chaves[k][0]]),p,k=>{p=k;pintar()},'Posição do índice'),
       x?el('div',{className:'nota-indice'},seloIndice(x),el('div',{},n>0&&el('strong',{textContent:`${n}.º de ${l.length} em ${chaves[p][0]}`}),
-        x.parcial&&el('small',{style:'display:block',textContent:'Incompleto: falta '+x.l.filter(y=>y.v===null).map(y=>y.n.toLowerCase()).join(' e ')+'.'}))):vazio(`Sem índice: falta um perfil com a capacidade ou uma nota com ${minimoMin} minutos.`),
+        x.parcial&&el('small',{style:'display:block',textContent:`Incompleto: falta ${x.l.filter(y=>y.v===null).map(y=>y.n.toLowerCase()).join(' e ')}. Só se sabe ${x.sabe}% do índice, por isso conta menos na ordem.`}))):vazio(`Sem índice: falta um perfil com a capacidade ou uma nota com ${minimoMin} minutos.`),
       x&&el('ul',{className:'criterios'},...x.l.map(y=>el('li',{className:y.v===null?'':corIndice(y.v)},el('span',{textContent:`${y.n} (${y.peso}%)`}),el('small',{textContent:y.t}),el('b',{textContent:virgula(y.v)}),y.v!==null&&el('div',{className:'barra',style:`width:${y.v*10}%`})))),
       l.length>1&&el('div',{className:'sub',textContent:`Os melhores em ${chaves[p][0]}`}),
       l.length>1&&el('ul',{className:'mov'},...l.slice(0,3).map(y=>el('li',{},retrato(y.j,fotos.get(y.j.id)),el('span',{className:'quem'},ligacao(y.j),el('small',{textContent:[nomeGrupo(equipaDe(y.j).g),y.j.campos.Idade&&y.j.campos.Idade+' anos'].filter(Boolean).join(' · ')})),seloIndice(y.i)))),

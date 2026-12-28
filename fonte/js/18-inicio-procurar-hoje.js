@@ -238,7 +238,8 @@ function seccaoDecisoes(){
     editar.onclick=()=>novaDecisao('',x);tirar.onclick=async()=>{if(await perguntar(`Apagar "${x.texto}"?`,'Apagar'))guardarDecisao({...x,apagado:true})};
     return el('li',{className:x.feita?'feita':''},el('label',{className:'marca'},marca),el('span',{className:'quem'},el('strong',{textContent:x.texto}),el('small',{},x.prioridade&&!x.feita&&'Prioritária · ',est_&&est_+' · ',j&&ligacao(j),alvo&&'Alvo: '+alvo.nome,(j||alvo)&&' · ',passou?el('span',{className:'mau',textContent:quando}):quando)),x.feita?tirar:editar,!x.feita&&tirar);
   };
-  const abertas=decisoes.filter(x=>!x.feita).sort((a,b)=>!!b.prioridade-!!a.prioridade),feitas=decisoes.filter(x=>x.feita).sort((a,b)=>b.feita.localeCompare(a.feita));
+  // as que nasceram de um alerta têm a sua lista, com a situação lida dos dados
+  const abertas=decisoes.filter(x=>!x.feita&&!x.alerta).sort((a,b)=>!!b.prioridade-!!a.prioridade),feitas=decisoes.filter(x=>x.feita).sort((a,b)=>b.feita.localeCompare(a.feita));
   const listaD=el('div'),pintar=()=>{const l=abertas.filter(x=>(!filtroDecisao||(filtroDecisao==='prioridade'?x.prioridade:x.estado===filtroDecisao))&&simples([x.texto,jogadores.has(x.jogador)?nomeDe(jogadores.get(x.jogador)):alvos.find(y=>y.id===x.jogador)?.nome].join(' ')).includes(simples(procuraDecisao)));listaD.replaceChildren(l.length?el('ul',{className:'mov'},...l.map(linhaD)):vazio('Nada com esta escolha.'))};
   if(abertas.length<5)filtroDecisao=procuraDecisao='';
   const mostra=el('select',{ariaLabel:'Mostrar tarefas'},...[['','Todas'],['prioridade','Prioritárias'],...estadosDecisao].map(([k,t])=>new Option(t,k,k===filtroDecisao,k===filtroDecisao))),procura=el('input',{type:'search',placeholder:'Pesquisar',ariaLabel:'Pesquisar tarefas',value:procuraDecisao}),filtrosD=el('div',{className:'campos-plano'},procura,mostra);
@@ -280,7 +281,7 @@ let chegada=false;
 function abrirNoHoje(){chegada=true;location.hash='#hoje'}
 const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
   vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),el('button',{type:'button',className:'sec',textContent:'Percebido',onclick:e=>{chegada=false;e.target.closest('section').remove()}}));
-// No máximo três coisas que pedem atenção, das mais graves para as menos
+// No máximo três coisas que pedem atenção, mais o que mudou desde a importação anterior, das mais graves para as menos
 function agora(aAcompanhar=0){
   const a=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'),saldo=contas.at(-1)?.saldo,les=a.filter(lesionado);
   const acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&!planoDe(j.id).estado});
@@ -288,6 +289,7 @@ function agora(aAcompanhar=0){
   const l=[saldo<0&&['#financas','Saldo negativo: '+milhoes(saldo),`Contas de ${diaCurto(contas.at(-1).data)}`],
     les.length>0&&['#onze',les.length===1?'1 lesionado na Equipa A':`${les.length} lesionados na Equipa A`,nomes_(les)],
     acabam.length>0&&['#contratos',acabam.length===1?'1 contrato por decidir':`${acabam.length} contratos por decidir`,`Acabam em ${limite('contrato')} meses ou menos: ${nomes_(acabam)}`],
+    ...[continuidade()].map(c=>c&&resumoContinuidade(c)&&['#mudancas','Desde a última importação',resumoContinuidade(c)]),
     aAcompanhar>0&&['#alertas',`${nJogadores(aAcompanhar)} com alertas a acompanhar`,'Nenhum alerta urgente']].filter(Boolean);
   return l.length>0&&el('ul',{className:'agora-h','aria-label':'O que importa agora'},...l.map(([href,t,d])=>el('li',{},el('a',{href},el('strong',{textContent:t}),el('small',{textContent:d})))));
 }
@@ -306,5 +308,5 @@ function paginaHoje(){
       el('a',{className:'botao sec',href:'#alertas',textContent:resto||urgentes.length>3?`Ver os alertas de ${nJogadores(gente.length)}`:'Abrir os alertas'})),
     seccaoFavoritos(gente));
 }
-function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[oQueMudou(),historicoImportacoes()].filter(Boolean))}
+function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[seccaoContinuidade(),oQueMudou(),historicoImportacoes()].filter(Boolean))}
 

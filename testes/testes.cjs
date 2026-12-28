@@ -1755,6 +1755,38 @@ teste('modo dinâmico: usa as cores do emblema, fica guardado e desliga sem deix
   assert.deepEqual(await vars(),antes);
 });
 
+// ---- Decisões a partir dos alertas
+const emData=(data,l)=>l.map(([id,,c])=>[id,data,c]);
+teste('decisões: decidir num alerta, esperar pela importação e confirmar pelos dados',async(p,novo)=>{
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#alertas'});
+  for(const[nome,acao]of[['Fim Perto','Renovar'],['Fim Médio','Deixar sair']]){
+    await p.locator('#vAlertas .alerta',{hasText:nome}).getByRole('button',{name:/^Decidir/}).click();
+    await p.locator('.pl-folha').getByRole('button',{name:acao,exact:true}).click();await p.waitForFunction(n=>decisoes.some(x=>x.texto.includes(n)),nome);
+  }
+  assert.equal(await p.evaluate(()=>planoDe('8').estado),'renovar');
+  const estados=()=>p.evaluate(()=>Object.fromEntries(decisoes.map(x=>[x.jogador,seguimento(x,alertas())[0]])));
+  assert.deepEqual(await estados(),{8:'espera',9:'espera'});
+  await gravar(p,emData('2035-03-12',gente.map(x=>x[0]==='8'?['8','',{...x[2],Expira:'30/6/2040'}]:x)));
+  assert.deepEqual(await estados(),{8:'resolvido',9:'aberto'});
+  const c=await p.evaluate(()=>{const c=continuidade();return{resolvidos:c.resolvidos.map(a=>a.chave),novos:c.novos.map(a=>a.chave),resumo:resumoContinuidade(c)}});
+  assert.ok(c.resolvidos.includes('contrato:8'),c.resumo);assert.match(c.resumo,/1 decisão por cumprir · 1 decisão cumprida/);
+  await p.evaluate(()=>{location.hash='#mudancas'});assert.match(await p.textContent('#corpoMudancas'),/Desde a última importação.*Deixou de ser problema.*As tuas decisões \(2\)/);
+  const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
+  assert.equal(await q.evaluate(()=>seguimento(decisoes.find(x=>x.jogador==='8'),alertas())[0]),'resolvido');
+  await p.evaluate(()=>{location.hash='#alertas'});await p.waitForSelector('#vAlertas .seguimento');await p.getByRole('button',{name:'Fechar: Renovar: Fim Perto'}).click();await p.waitForFunction(()=>decisoes.find(x=>x.jogador==='8').feita);
+});
+teste('decisões: sem estatísticas nos dados novos não se dá um alerta de minutos como resolvido',async p=>{
+  await gravar(p,gente);
+  await p.evaluate(async()=>{const a=alertas().find(a=>a.chave==='minutos:7');await decidir(a,acoesDe.minutos[0])});
+  await gravar(p,emData('2035-03-12',gente.map(([id,,{Jogos,Mins,...c}])=>[id,'',c])));
+  assert.equal(await p.evaluate(()=>seguimento(decisoes[0],alertas())[0]),'semdados');
+  assert.ok(!await p.evaluate(()=>continuidade().resolvidos.some(a=>a.k==='minutos')));
+});
+teste('índice incompleto conta menos na ordem do que um completo',async p=>{
+  await gravar(p,gente);
+  assert.ok(await p.evaluate(()=>{const i=indice(jogadores.get('1'),'M-C');return i.parcial&&i.ordem<i.v&&i.sabe<100}));
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
