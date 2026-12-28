@@ -144,9 +144,9 @@ body[data-vista=evolucao] #vFinancas{grid-template-columns:minmax(0,3fr) minmax(
 #vFinancas svg.disp{max-width:640px;margin-inline:auto}
 
 /* Legado */
-body:is([data-vista=epocas],[data-vista=lendas]) #vLegado>:is(.cabeca,section:first-child){grid-column:1/-1}
+body:is([data-vista=epocas],[data-vista=lendas]) #vLegado>:is(.cabeca,.linha-epocas,.registos-h,section:first-child){grid-column:1/-1}
 #vLegado .cabeca{position:static}
-body[data-vista=museu] #vLegado>section:last-child{grid-column:1/-1}
+body[data-vista=museu] #vLegado>:is(.sala,section:last-child){grid-column:1/-1}
 body[data-vista=recordes] #vLegado{grid-template-rows:repeat(3,auto) 1fr}
 body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vLegado>section:first-child{grid-column:1;grid-row:1/-1}
 #vLegado .relvado{max-width:560px;width:100%;margin-inline:auto}
@@ -224,3 +224,4 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-pessoal][data-tema=claro] #lateral{background:var(--pri);color:#fff;border-left-color:var(--detalhe)}
 :root[data-pessoal][data-tema=claro] #lateral :is(a,.lateral-linha,#fecharMenu){color:#fff}
 :root[data-pessoal][data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:#ffffff2b;color:#fff}
+@media(min-width:1000px){#vLegado .quadros-e{grid-template-columns:repeat(4,minmax(0,1fr))}#vLegado .linha-epocas{--alto:calc((100cqw - 94px)/4)}#vLegado .linha-epocas>.linha-g{grid-template-columns:70px minmax(0,1fr)}#vLegado .quadro-e li strong{font-size:14px}#vLegado .quadro-e li b{font-size:22px}#vLegado .quadro-e li small{font-size:13px}#vLegado .quadro-e ul{gap:12px}#vLegado .quadro-e h3{font-size:11px}}

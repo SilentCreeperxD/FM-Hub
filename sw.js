@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.217',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.219',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.217',obrigatoria:true,
-  adicionado:['Botão Abrir na capa do álbum e dos Desbloqueáveis.','Bolinha vermelha na carta do jogador quando há algo por ver.'],
-  alterado:['A capa fica fechada até lhe tocares.','Saiu o aviso de selos novos no topo da Coleção.'],
+const NOVIDADES={versao:'0.219',obrigatoria:true,
+  adicionado:['Contracapa no álbum e no Livro de Selos.','Livros de Temas e de Molduras na Coleção, ainda por abrir.','No menu de um selo, tocar num nome abre a carta no álbum.'],
+  alterado:['Desbloqueáveis passa a chamar-se Livro de Selos.','Filtros novos numa só linha, com quadrados e ícones.','Álbum em papel antigo, capas com filete dourado e páginas dos selos com mais enfeite a cada raridade.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
