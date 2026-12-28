@@ -887,8 +887,9 @@ teste('épocas no clube: prints e datas juntam-se sem repetir, somam regressos e
 teste('cartões: o número mostrado e a moldura nunca se contradizem',async p=>{
   const n=[0,1,99,100,249,250,399,400,699,700,812];await gravar(p,n.map((_,i)=>est('j'+i,{Jogador:'J'+i})));
   await comPrints(p,n.map((n,i)=>print('j'+i,{carreira:[{ano:'05/06',equipa:'Outro',jogos:1},{ano:'34/35',equipa:'Meu',jogos:n}]})));await p.evaluate(()=>{location.hash='#cartas'});
-  await p.getByRole('button',{name:`Ver as ${n.length} cartas`}).click();
-  const v=await p.locator('.album .colecao').evaluateAll(l=>l.map(c=>[+c.querySelector('.anos-c b').textContent,c.classList[1]]));assert.equal(v.length,n.length);for(const[a,m]of v)assert.equal(m,a>=700?'lenda':a>=400?'ouro':a>=250?'prata':a>=100?'bronze':'normal',a+' '+m);
+  // 9 bolsas por página: a segunda leva as duas que sobram e sete vazias numeradas
+  const cartas=()=>p.locator('.album .colecao').evaluateAll(l=>l.map(c=>[+c.querySelector('.anos-c b').textContent,c.classList[1]]));
+  const v=await cartas();assert.equal(v.length,9);await p.getByRole('button',{name:'Página seguinte'}).click();v.push(...await cartas());assert.equal(await p.locator('.bolsa:not(:has(button))').count(),7);assert.equal(v.length,n.length);for(const[a,m]of v)assert.equal(m,a>=700?'lenda':a>=400?'ouro':a>=250?'prata':a>=100?'bronze':'normal',a+' '+m);
 });
 teste('épocas no clube: registar, recusar datas erradas, apagar; vai na cópia',async(p,novo)=>{
   await gravar(p,[est('1',{Jogador:'Um-1','Data Nasc.':'1/1/2010 (25)'})]);await comPrints(p,[print('1',{carreira:Array.from({length:6},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:20}))})]);
@@ -1647,7 +1648,7 @@ teste('alvos: atributos de fora só depois de dizer que o jogo os mostra; ordena
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,25);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,26);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
@@ -1891,13 +1892,17 @@ teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha at
   assert.equal(await p.locator('.album button').first().locator('.stamps-c img').count(),4);
   const selos=p.getByRole('switch',{name:'Mostrar selos'}),um1=p.locator('.album button').first().locator('.stamps-c');
   await selos.click();assert.equal(await um1.isVisible(),false);await p.reload();await p.waitForSelector('.album .colecao');assert.equal(await um1.isVisible(),false);await selos.click();assert.equal(await um1.isVisible(),true);
-  await p.locator('#vCartas .marcadores .m-stamps').click();await p.waitForSelector('#vStamps .folha');
+  // a Coleção abre nos dois álbuns fechados, mesmo depois de se ter estado dentro de um
+  await p.evaluate(()=>{location.hash='#hoje'});await p.click('#navColecao');await p.waitForSelector('#vEstante .estante');assert.equal(await p.locator('#vEstante .folha,#vEstante .album').count(),0);
+  await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.getByRole('button',{name:'Voltar à Coleção'}).click();
+  await p.getByRole('button',{name:/^Desbloqueáveis/}).click();await p.waitForSelector('#vStamps .folha');
   assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Comum');await p.getByRole('button',{name:'Página seguinte'}).click();assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Incomum');
   await p.evaluate(()=>deslizar(1));await p.evaluate(()=>deslizar(1));await p.evaluate(()=>deslizar(1));assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Ultimate');
   await p.getByRole('button',{name:'Selo secreto'}).first().click();assert.match(await p.innerText('.folha-stamp'),/\? \? \?[\s\S]*«/);assert.doesNotMatch(await p.innerText('.folha-stamp'),/Three-Peat|Capitão/);await p.getByRole('button',{name:'Fechar'}).click();
   await p.getByRole('button',{name:'Triplete'}).click();assert.match(await p.innerText('.folha-stamp'),/Triplete[\s\S]*Ganho por J1/);await p.getByRole('button',{name:'Fechar'}).click();
   // o capitão na final marca-se à mão na carta
-  await p.locator('#vStamps .marcadores .m-cartas').click();await p.locator('.album').getByRole('button',{name:/^Carta de J1\b/}).click();
+  await p.locator('#vStamps').getByRole('button',{name:'Voltar à Coleção'}).click();await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.locator('.album').getByRole('button',{name:/^Carta de J1\b/}).click();
+  const grande=p.locator('dialog.mostra');await grande.getByRole('switch',{name:'Mostrar selos'}).click();assert.equal(await grande.locator('.stamps-c').isVisible(),false);await grande.getByRole('switch',{name:'Mostrar selos'}).click();
   await p.getByRole('button',{name:'Foi capitão e jogou a final de 2033/34'}).click();await p.getByRole('button',{name:'✓ Foi capitão e jogou a final de 2033/34'}).waitFor();assert.ok((await ganhos('1')).includes('capitao'));
   // um novo com a carta cheia pergunta se troca; a escolha nunca passa de 4
   const jan=p.getByRole('dialog',{name:'Selos desbloqueados'});assert.match(await jan.innerText(),/Capitão Eterno[\s\S]*carta cheia/);

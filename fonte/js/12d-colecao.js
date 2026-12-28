@@ -159,17 +159,33 @@ function stampsNoCartao(id,depois){
 /* ---- o livro ---- */
 let paginaDoLivro=0;
 const duasPaginas=matchMedia('(min-width:1000px)');
-function marcadoresLivro(actual){
-  return el('div',{className:'marcadores',role:'group',ariaLabel:'Partes do livro'},...[['cartas','Cartas'],['stamps','Selos']].map(([v,t])=>el('button',{type:'button',className:'m-'+v,textContent:t,ariaPressed:String(v===actual),onclick:()=>{location.hash='#'+v}})));
+// O mesmo interruptor em todos os ecrãs que mostram selos nas cartas; muda em todos ao mesmo tempo
+function verSelos(){
+  const b=el('button',{type:'button',role:'switch',className:'ver-selos',textContent:'Mostrar selos',ariaChecked:String(!escondidos.has('selos'))});
+  b.onclick=()=>{
+    const esconder=!escondidos.has('selos');escondidos[esconder?'add':'delete']('selos');try{localStorage.setItem('fmhub.selos',esconder?'0':'1')}catch{}
+    document.body.classList.toggle('sem-selos',esconder);for(const x of document.querySelectorAll('.ver-selos'))x.ariaChecked=String(!esconder);
+  };
+  return b;
 }
-// escondidos continuam escondidos também nas cartas abertas fora da Coleção
+// escondidos continuam escondidos logo ao abrir a app
 document.body.classList.toggle('sem-selos',escondidos.has('selos'));
+const voltarColecao=titulo=>el('div',{className:'volta-c'},el('button',{type:'button',textContent:'‹',ariaLabel:'Voltar à Coleção',onclick:()=>{location.hash='#estante'}}),el('h2',{textContent:titulo}));
+// A entrada da Coleção: o álbum das cartas e o livro dos desbloqueáveis, fechados
+const argolas=()=>el('span',{className:'argolas',ariaHidden:'true'},...[0,1,2,3].map(()=>el('i')));
+function paginaEstante(){
+  const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Coleção'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size,a=avisoStamps();
+  const capa=(destino,classe,titulo,conta,...dentro)=>el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
+    el('span',{className:'capa-c '+classe},...dentro,el('strong',{textContent:titulo})),el('small',{textContent:conta}));
+  v.replaceChildren(...[a,el('h2',{className:'titulo-c',textContent:'Coleção'}),el('div',{className:'estante'},
+    capa('cartas','pasta','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
+    capa('stamps','livro-d','Desbloqueáveis',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))))].filter(Boolean));
+  if(a&&defs.stamps)abrirNovos(true);
+}
 function paginaCartas(){
-  const v=$('vCartas'),livro=v.querySelector('.livro');
-  v.querySelector('.marcadores')?.remove();v.querySelector('.aviso-stamps')?.remove();
-  livro.append(marcadoresLivro('cartas'));const a=avisoStamps();if(a)v.prepend(a);
-  coleccao($('colecao'));
-  v.querySelector('.ver-selos')?.remove();const ver=interruptor('selos','Mostrar selos',document.body);ver.className='ver-selos';livro.before(ver);
+  const v=$('vCartas');coleccao($('colecao'));
+  v.querySelector('.aviso-stamps')?.remove();const a=avisoStamps();if(a)v.prepend(a);
   if(a&&defs.stamps)abrirNovos(true);
 }
 const quemTem=id=>[...todosOsStamps().values()].filter(x=>x.g.has(id));
@@ -198,8 +214,8 @@ function paginaStamps(){
   paginaDoLivro=Math.min(total-1,Math.max(0,paginaDoLivro-paginaDoLivro%passo));
   const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoLivro===0:paginaDoLivro+passo>=total,onclick:()=>virarPagina(s)});
   const a=avisoStamps();
-  v.replaceChildren(...[a,el('div',{className:'livro'},el('div',{className:'capa'},el('div',{className:'folhas'},...niveisStamp.map((_,i)=>i).slice(paginaDoLivro,paginaDoLivro+passo).map(folhaDoLivro)),
-    el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:passo===2&&paginaDoLivro+1<total?`${paginaDoLivro+1}–${paginaDoLivro+2} de ${total}`:`${paginaDoLivro+1} de ${total}`}),seta(1,'›','Página seguinte'))),marcadoresLivro('stamps'))].filter(Boolean));
+  v.replaceChildren(...[a,voltarColecao('Desbloqueáveis'),el('div',{className:'livro'},el('div',{className:'capa'},el('div',{className:'folhas'},...niveisStamp.map((_,i)=>i).slice(paginaDoLivro,paginaDoLivro+passo).map(folhaDoLivro)),
+    el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:passo===2&&paginaDoLivro+1<total?`${paginaDoLivro+1}–${paginaDoLivro+2} de ${total}`:`${paginaDoLivro+1} de ${total}`}),seta(1,'›','Página seguinte'))))].filter(Boolean));
   if(a&&defs.stamps)abrirNovos(true);
 }
 function virarPagina(s){
