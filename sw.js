@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.206',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.207',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.206',obrigatoria:true,
-  adicionado:['Decidir a partir de um alerta e acompanhar se ficou resolvido.','Desde a última importação: o que passou a exigir atenção e o que se resolveu.','Em Onde reforçar, porque é que uma posição está como está.'],
-  alterado:['Uma posição com reserva adaptada ou muito mais fraca passa a «a vigiar».','Um índice incompleto conta menos na ordem.'],
+const NOVIDADES={versao:'0.207',obrigatoria:true,
+  adicionado:['Tema personalizado em Definições → Aspeto: escolhes a cor principal, a secundária e a dos detalhes, no claro e no escuro.'],
+  alterado:['Cada carreira guarda as suas cores.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

@@ -1787,6 +1787,27 @@ teste('índice incompleto conta menos na ordem do que um completo',async p=>{
   assert.ok(await p.evaluate(()=>{const i=indice(jogadores.get('1'),'M-C');return i.parcial&&i.ordem<i.v&&i.sabe<100}));
 });
 
+teste('tema personalizado: nunca principal e secundária iguais, mantém o claro/escuro e guarda-se por carreira',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);
+  await p.evaluate(()=>{location.hash='#definicoes'});
+  await p.getByRole('button',{name:'Personalizado'}).click();
+  await p.waitForFunction(()=>document.documentElement.hasAttribute('data-pessoal'));
+  const cor=(grupo,nome)=>p.getByRole('group',{name:grupo}).getByRole('button',{name:nome,exact:true});
+  await cor('Secundária','Vermelho').click();
+  await cor('Principal','Vermelho').click();
+  await p.waitForFunction(()=>defs.cores?.p==='vermelho');
+  await p.locator('[aria-label="Secundária"] button[aria-label="Vermelho"]:disabled').waitFor();
+  assert.notEqual(await p.evaluate(()=>defs.cores.s),'vermelho');
+  // o interruptor claro/escuro continua à vista e muda o fundo sem largar as cores
+  const fundo=()=>p.evaluate(()=>document.documentElement.style.getPropertyValue('--fundo'));
+  const escuro=await fundo();await p.locator('#vDefinicoes .tema-alt, [data-sub=definicoes] .tema-alt').first().click();
+  await p.waitForFunction(()=>document.documentElement.dataset.tema==='claro');assert.notEqual(await fundo(),escuro);
+  await p.reload();await p.waitForFunction(()=>document.documentElement.hasAttribute('data-pessoal')&&defs.cores?.p==='vermelho');
+  await p.evaluate(()=>{location.hash='#definicoes'});
+  await p.getByRole('button',{name:'Cores da app'}).click();
+  await p.waitForFunction(()=>!document.documentElement.dataset.clube&&!document.documentElement.hasAttribute('data-pessoal'));
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
