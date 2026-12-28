@@ -887,16 +887,7 @@ dialog.folha-stamp{text-align:center}
 .escolher-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.escolher-s button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 4px;background:none;border:2px solid var(--linha);color:var(--texto);font-size:11.5px}.escolher-s button[aria-pressed=true]{border-color:var(--teal);background:var(--activa)}.escolher-s img{width:64px;height:66px}
 .final-s{display:block;width:100%;margin-top:8px}
 @media(max-width:999px){body[data-menu=colecao]>#submenu{display:none}}
-.sem-selos .stamps-c{display:none}
 @media(max-width:999px){body[data-menu=colecao]>#submenu{display:none}}
-.sem-selos .stamps-c{display:none}
-.ver-selos{display:flex;align-items:center;gap:8px;width:auto;margin:0 0 8px auto;padding:6px 12px;min-height:40px;font-size:13px}
-.ver-selos::after{content:'';width:34px;height:20px;border-radius:12px;background:radial-gradient(circle at 10px 10px,#fff 7px,transparent 8px),#5b6b82}
-.ver-selos[aria-checked=true]::after{background:radial-gradient(circle at 24px 10px,#fff 7px,transparent 8px),var(--teal)}
-.sem-selos .stamps-c{display:none}
-.ver-selos,.ver-selos[aria-checked]{display:flex;align-items:center;gap:8px;width:auto;margin:0 0 6px auto;padding:4px;min-height:40px;font-size:13px;background:none;border:0;color:inherit}
-.ver-selos::after{content:'';width:34px;height:20px;border-radius:12px;background:radial-gradient(circle at 10px 10px,#fff 7px,transparent 8px),#5b6b82}
-.ver-selos[aria-checked=true]::after{background:radial-gradient(circle at 24px 10px,#fff 7px,transparent 8px),var(--teal)}
 /* ---------- Coleção: a entrada e o álbum de argolas ---------- */
 #vEstante,#vCartas,#vStamps{max-width:760px;margin-inline:auto}
 .titulo-c{margin:4px 0 14px}
@@ -932,14 +923,14 @@ dialog.folha-stamp{text-align:center}
 .quem-c>.bandeira{flex:none;margin:0 0 0 auto;font-size:max(12px,6.4cqi)}.quem-c small{position:absolute;right:0;top:100%;margin:1.6cqi 0 0;font-size:max(11px,5.6cqi);font-weight:700;white-space:nowrap}.fila-c .selos-c{padding-right:24cqi}
 /* o desenho acaba num traço da cor da moldura */
 .dentro .veu{background:linear-gradient(transparent calc(var(--fim) - .7cqi),var(--m) calc(var(--fim) - .7cqi),var(--m) var(--fim),var(--base) var(--fim))}
-.fila-c{position:relative;display:flex;align-items:center;min-height:14.6cqi;margin-top:2.4cqi}.fila-c .selos-c{margin:0}.fila-c:has(.stamps-c) .selos-c{display:none}body.sem-selos .fila-c .selos-c{display:flex}
+.fila-c{position:relative;display:flex;align-items:center;min-height:14.6cqi;margin-top:2.4cqi}.fila-c .selos-c{margin:0}.fila-c:has(.stamps-c) .selos-c{display:none}
 .dentro .dados-c{margin-top:2.4cqi}.dentro .meta-c{position:absolute;left:5.4cqi;right:5.4cqi;bottom:1.6cqi;margin:0;gap:0;font-size:0}.dentro .meta-c>i{height:max(2px,1cqi)}
 /* Temas sazonais */
 .tema-fundo,.tema-frente{position:absolute;left:0;top:0;width:100%;pointer-events:none}.tema-fundo{height:100%;object-fit:cover}.tema-frente{height:var(--fim);object-fit:cover;object-position:50% 100%}
 body:not(.sem-temas) .colecao.tema>.dentro::before{display:none}body:not(.sem-temas) .colecao.tema .dentro{--fundo-c:linear-gradient(var(--base),var(--base))}
 body:not(.sem-temas) .colecao.tema-natal{--base:#4d0d15}body:not(.sem-temas) .colecao.tema-halloween{--base:#140b24}body:not(.sem-temas) .colecao.tema-pascoa{--base:#2c5f66}body:not(.sem-temas) .colecao.tema-verao{--base:#5a1f4e}
 body:not(.sem-temas) .colecao.tema :is(.nivel,.losangos){background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start}body:not(.sem-temas) .colecao.tema .losangos{justify-self:end;color:color-mix(in srgb,var(--m) 80%,#fff)}
-.sem-temas :is(.tema-fundo,.tema-frente){display:none}.ver-temas{margin-top:0}
+.sem-temas :is(.tema-fundo,.tema-frente){display:none}
 /* na carta pequena as letras têm um tamanho mínimo: o desenho acaba mais acima */
 @container(max-width:240px){.dentro{--fim:81cqi}}
 body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
@@ -947,3 +938,31 @@ body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
 /* a mesma distância entre o traço, o nome, os selos, os números e a barra */
 .colecao .dentro{padding-bottom:4.95cqi;--fim:85.3cqi}.colecao .fila-c{margin-top:1.43cqi}.colecao .dentro .dados-c{margin-top:1.38cqi}
 @container(max-width:240px){.colecao .dentro{padding-bottom:5.63cqi;--fim:81.2cqi}.colecao .fila-c{margin-top:1.7cqi}.colecao .dentro .dados-c{margin-top:1.57cqi}}
+/* Álbum: os dois menus, o canto dobrado, a capa e a folha a virar */
+.menus-album{display:flex;gap:8px;margin-bottom:10px}
+.menu-album{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;width:auto;min-height:46px;margin:0;padding:6px 12px;border-radius:999px;background:var(--claro);border:1px solid var(--linha);color:var(--texto);font-size:14px}
+.menu-album svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu-album span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-album b{display:grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--botao);color:var(--sobre,#fff);font-size:12px}
+.folha-album fieldset{margin:0 0 12px;padding:0;border:0;min-width:0}.folha-album legend{padding:0;margin-bottom:6px;font-size:13px;font-weight:700;color:var(--suave)}
+.folha-album .filtros i{font-style:normal;opacity:.65;font-size:12px}.folha-album .filtros button{flex:0 0 auto}.folha-album .filtros button:disabled{opacity:.35}
+.ordens button{display:flex;justify-content:space-between;width:100%;min-height:46px;margin:0 0 6px;padding:6px 14px;background:var(--claro);border:1px solid transparent;color:var(--texto);border-radius:12px;font-size:14px}
+.ordens button[aria-pressed=true]{background:var(--botao);color:var(--sobre,#fff)}.ordens i{font-style:normal}
+.paginas{position:relative}
+.folha-a,.folhas>.folha{padding-bottom:30px}
+.canto{position:absolute;right:0;bottom:0;z-index:2;width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;cursor:pointer}
+/* por baixo da dobra vê-se a capa; a ponta dobrada fica por cima da folha */
+.canto::before{content:'';position:absolute;right:0;bottom:0;width:30px;height:30px;border-top-left-radius:7px;background:linear-gradient(135deg,#fbfaf6 0,#d5d3cc 49%,#0004 50%,var(--sob) 56%);box-shadow:-3px -3px 7px #0004}
+.album-pasta{--sob:#23365c}.livro{--sob:#0e453f}
+.virando{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;backface-visibility:hidden}
+.virando>*{backface-visibility:hidden}.virando>.vazia{flex:1;min-width:0}
+.capa-album{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:8px 16px 16px 8px;background:linear-gradient(135deg,#2a4270,#1a2946);color:#f4efe0;transform-origin:left center;box-shadow:0 12px 30px #0006;backface-visibility:hidden}
+.capa-album::after{content:'';position:absolute;inset:14px 14px 14px 34px;border:1.5px solid #ffffff38;border-radius:3px 10px 10px 3px}
+.capa-album .argolas{left:9px;top:8%;bottom:8%}
+.capa-meio{position:absolute;top:26%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 20px;text-align:center}
+.capa-meio img,.capa-meio .emblema{width:96px;height:96px;object-fit:contain}
+.capa-meio strong{font:700 26px/1.25 Georgia,serif}.capa-meio small{font-size:14px;opacity:.75}
+.livro>.capa{position:relative}
+.livro .capa-album{background:linear-gradient(135deg,#155e55,#0c3a36)}.livro .capa-album .argolas{display:none}
+.folha>h2:not([class^=n-]){color:#2b2a26}
+.album-pasta.aberta .folha-a,.album-pasta.aberta .folha-a:first-child{padding-bottom:30px}

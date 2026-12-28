@@ -180,7 +180,7 @@ async function pintarElemento(c,o,e,limite=1e6){
 }
 async function imagemCartao(j){
   if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
-  const L=1080,A=1350,larg=300,e=850/larg,cartao=cartaoColecao(j),semSelos=escondidos.has('selos')&&cartao.querySelector('.stamps-c')?.remove(),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
+  const L=1080,A=1350,larg=300,e=850/larg,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
   document.body.append(fora);
   try{
     await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
@@ -309,7 +309,7 @@ function abrirCartao(id,comPerfil){
       guardarEstadias([...minhas,x].sort((a,b)=>a.de.localeCompare(b.de)))};
     const tirarDatas=x=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar a estadia desde '+diaCurto(x.de)},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a estadia desde ${diaCurto(x.de)}?`,'Apagar'))guardarEstadias(minhas.filter(y=>y.de!==x.de))};return b};
     const quais=q.anos.length>0&&(q.anos.length>1?`De ${epocaDoAno(q.anos[0])} a ${epocaDoAno(q.anos.at(-1))}`:epocaDoAno(q.anos[0]));
-    d.replaceChildren(...[stampsDe(id).size>0&&verSelos(),cartaoColecao(j,q),botaoPartilhar(id),...stampsNoCartao(id,()=>pintar()),
+    d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),...stampsNoCartao(id,()=>pintar()),
       el('ul',{className:'mov marcos'},
         q.jogos!=null?marco(jogosCartao(q),[nomeNivel(q),q.soLiga?'Há épocas em que só contam os jogos de liga. O ficheiro do FM HUB Sync traz os outros':'Liga, taças e provas continentais',q.seguinte&&(q.seguinte[0]==='lenda'?'Lenda do Clube':'Próxima moldura')+` aos ${q.seguinte[2]} jogos`].filter(Boolean).join('. ')+'.')
           :marco('Jogos no clube por saber','Importa o ficheiro do FM HUB Sync.'),
@@ -331,42 +331,6 @@ function atalhoCartao(j){
     el('span',{},el('strong',{textContent:'Carta'+(nomeNivel(q)&&' '+nomeNivel(q))}),el('small',{textContent:resumoCartao(q)})),el('i',{textContent:'›',ariaHidden:'true'}));
   b.onclick=()=>abrirCartao(j.id);return b;
 }
-let filtroCartoes='',paginaDoAlbum=0,paginasDoAlbum=1,repintarAlbum=()=>{};
-const duasFolhas=matchMedia('(min-width:1100px)');
-// cada carta desenha-se sempre com 170 px de largo e encolhe inteira para caber na bolsa
-const medirBolsas=new ResizeObserver(l=>{for(const{target:t}of l){const b=t.querySelector('.bolsa');if(b?.clientWidth)t.style.setProperty('--z',(b.clientWidth-4)/170)}});
-function virarAlbum(s){
-  const p=paginaDoAlbum+s*(duasFolhas.matches?2:1);if(p<0||p>=paginasDoAlbum)return false;
-  paginaDoAlbum=p;repintarAlbum();return true;
-}
-duasFolhas.addEventListener('change',()=>repintarAlbum());
-function coleccao(painel){
-  const l=[...jogadores.values()].map(j=>({j,q:conquistas(j)})).sort((a,b)=>molduras.indexOf(a.q.nivel)-molduras.indexOf(b.q.nivel)||b.q.bolas.length-a.q.bolas.length||(b.q.jogos||0)-(a.q.jogos||0)||(b.q.epocas||0)-(a.q.epocas||0)||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
-  const filtros=[['','Todos',()=>true],['marcos','Com conquistas',x=>temConquista(x.q)],...molduras.slice(0,4).map((n,i,l)=>[n[0],i?`${n[2]} a ${l[i-1][2]-1} jogos`:n[1],x=>x.q.nivel===n]),['golos','200+ golos',x=>x.q.golos.length],['bola','Bola de Ouro',x=>x.q.bolas.length]]
-    .map(f=>[...f,l.filter(f[2]).length]).filter(f=>!f[0]||f[3]);
-  const pintar=repintarAlbum=()=>{
-    const f=filtros.find(x=>x[0]===filtroCartoes)||filtros[0],x0=painel.querySelector('.fila')?.scrollLeft||0;
-    const com=l.filter(x=>x.q.jogos!=null).length,liga=l.filter(x=>x.q.soLiga).length,m=molduras.slice(0,4).map(x=>x[2]).reverse();
-    const cartas=l.filter(f[2]),duas=duasFolhas.matches,passo=duas?2:1;
-    paginasDoAlbum=Math.max(1,Math.ceil(cartas.length/9));
-    paginaDoAlbum=Math.max(0,Math.min(paginasDoAlbum-1,paginaDoAlbum-paginaDoAlbum%passo));
-    const folha=n=>el('div',{className:'folha-a'},...Array.from({length:9},(_,i)=>{
-      const x=cartas[n*9+i];if(!x)return el('div',{className:'bolsa',textContent:String(n*9+i+1),ariaHidden:'true'});
-      const b=el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);
-      return el('div',{className:'bolsa'},b);
-    }));
-    const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoAlbum===0:paginaDoAlbum+passo>=paginasDoAlbum,onclick:()=>virarAlbum(s)});
-    const album=el('div',{className:'album'},folha(paginaDoAlbum),...duas?[folha(paginaDoAlbum+1)]:[]);
-    painel.replaceChildren(...l.length?[voltarColecao('Álbum de cartas'),...filtros.length>1?[Object.assign(botoes(filtros.map(x=>[x[0],`${x[1]} (${x[3]})`]),f[0],v=>{filtroCartoes=v;paginaDoAlbum=0;pintar()},'Que cartas mostrar'),{className:'filtros fila'})]:[],verSelos(),verTemas(),
-      el('div',{className:'album-pasta'+(duas?' aberta':'')},argolas(),album,
-        el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:duas&&paginaDoAlbum+1<paginasDoAlbum?`${paginaDoAlbum+1}–${paginaDoAlbum+2} de ${paginasDoAlbum}`:`${paginaDoAlbum+1} de ${paginasDoAlbum}`}),seta(1,'›','Página seguinte'))),
-      vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Lenda do Clube. Contam a liga, as taças e as provas continentais. ${com} de ${l.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)]
-      :[voltarColecao('Álbum de cartas'),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')]);
-    medirBolsas.disconnect();medirBolsas.observe(album);
-    const fila=painel.querySelector('.fila');if(fila)fila.scrollLeft=x0;
-  };
-  pintar();
-}
 const divisaoActual=()=>{const m={};for(const j of plantelAtual())if(j.campos.Clube===clubeBase&&j.campos['Divisão'])m[j.campos['Divisão']]=(m[j.campos['Divisão']]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])[0]?.[0]||''};
 // Classificação: a da liga na época mais recente que tiver sido registada
 // "Primeira Liga" não cabe bem nos destaques
@@ -379,7 +343,6 @@ const moldurasClube=[['lenda',100],['ouro',50],['prata',25],['bronze',10]];
 function hallOfFame(){
   const l=deSempre().map(j=>({j,q:conquistas(j)})).filter(x=>x.q.nivel[2]).sort((a,b)=>b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
   return l.length>0&&el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Hall of Fame'}),el('button',{type:'button',className:'sec',textContent:'Todas as cartas',onclick:()=>{location.hash='#cartas'}})),
-    l.slice(0,10).some(x=>stampsDe(x.j.id).size)&&verSelos(),
     el('div',{className:'fama'},...l.slice(0,10).map(({j,q})=>el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(j)}: ${resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},cartaoColecao(j,q)))),
     vazio(l.length>10?`Os 10 com mais jogos, dos ${l.length} que chegaram aos ${molduras.at(-2)[2]} pelo clube.`:`Quem chegou aos ${molduras.at(-2)[2]} jogos pelo clube, por ordem.`));
 }

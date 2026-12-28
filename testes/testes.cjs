@@ -571,7 +571,7 @@ teste('cartões: os jogos de todos os prints juntam-se, o número do cartão dec
   const q=await ver();
   assert.deepEqual(q,[['Normal',40,false,''],['Bronze',100,false,''],['Prata',250,false,''],['Ouro',400,false,''],['Lenda do Clube',700,false,''],['Bronze',120,true,'200 2034-02-12,300 2034-02-12'],['Normal',null,false,'']]);
   await p.evaluate(()=>{location.hash='#cartas'});assert.equal(await p.locator('.album .colecao').count(),7);assert.match(await p.textContent('.album button'),/Lenda do Clube/);
-  await p.getByRole('button',{name:/^Com conquistas \(5\)/}).click();assert.equal(await p.locator('.album .colecao').count(),5);
+  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Com conquistas 5'}).click();await p.getByRole('button',{name:'Ver 5 cartas'}).click();assert.equal(await p.locator('.album .colecao').count(),5);
   await p.locator('#colecao').getByRole('button',{name:/^Carta de J6\b/}).click();const t=await p.innerText('.mostra');assert.match(t,/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média[^]*Pelo menos 120 jogos no clube\s*Há épocas em que só contam os jogos de liga\. O ficheiro do FM HUB Sync traz os outros\. Próxima moldura aos 250 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
   await p.getByRole('button',{name:'Ver perfil'}).click();await p.waitForSelector('.atalho-cartao.bronze');assert.equal(await p.locator('dialog').count(),0);
 });
@@ -932,8 +932,8 @@ teste('cartões: nenhum texto diz Bronze, Prata ou Ouro; os jogos têm a cor da 
   await comPrints(p,[['1',9],['2',100],['3',250],['4',400],['5',700]].map(([id,jogos])=>print(id,{carreira:[{ano:'34/35',equipa:'Meu',jogos}]})));await p.evaluate(()=>{location.hash='#cartas'});
   const v=await p.evaluate(()=>[...document.querySelectorAll('.album button')].map(b=>[b.querySelector('.nivel').textContent,b.querySelector('.anos-c b').textContent,getComputedStyle(b.querySelector('.anos-c b')).color]));
   assert.deepEqual(v.map(x=>x.slice(0,2)),[['Lenda do Clube','700'],['Meu','400'],['Meu','250'],['Meu','100'],['Meu','9']]);assert.equal(new Set(v.map(x=>x[2])).size,5);
-  assert.match(await p.textContent('#vCartas'),/100 a 249 jogos \(1\)/);const sem=t=>assert.doesNotMatch(t.replaceAll('Bola de Ouro',''),/Bronze|Prata|Ouro/);
-  sem(await p.innerText('#vCartas'));sem((await p.locator('.album button').evaluateAll(l=>l.map(b=>b.ariaLabel))).join());
+  await p.getByRole('button',{name:'Filtros'}).click();assert.equal(await p.getByRole('button',{name:'100 a 249 jogos 1'}).count(),1);const janela=await p.innerText('.folha-album');await p.getByRole('button',{name:/^Ver \d+ cartas$/}).click();const sem=t=>assert.doesNotMatch(t.replaceAll('Bola de Ouro',''),/Bronze|Prata|Ouro/);
+  sem(janela);sem(await p.innerText('#vCartas'));sem((await p.locator('.album button').evaluateAll(l=>l.map(b=>b.ariaLabel))).join());
   for(const i of[1,2,3,4,5]){await p.evaluate(i=>{location.hash='#j/'+i},i);await p.waitForFunction(i=>document.querySelector('#vPerfil .cabeca h2')?.textContent==='J'+i,i);sem(await p.innerText('#vPerfil'));await p.click('.atalho-cartao');sem(await p.innerText('.mostra'));await p.getByRole('button',{name:'Fechar'}).click()}
 });
 
@@ -1693,6 +1693,7 @@ teste('correções visíveis: sem "null épocas", empate no homem do jogo igual,
   assert.ok(fundos.length);for(const[cor,fundo]of fundos){assert.equal(cor,'rgb(197, 214, 229)');assert.ok(fundo.includes('rgb(53, 69, 95)'),fundo)}
 });
 teste('hoje: a barra de factos anda sozinha e dá a volta, para os dois lados',async p=>{
+  await p.emulateMedia({reducedMotion:'no-preference'});
   await gravar(p,[est('1',{Jogador:'Um',Gls:'3'}),est('2',{Jogador:'Dois',Ast:'2'})]);await p.evaluate(()=>{location.hash='#hoje'});await p.waitForSelector('#vHoje .factos');
   const volta=await p.evaluate(()=>{const f=document.querySelector('#vHoje .factos'),n=f.children.length/5;return f.children[n].offsetLeft-f.children[0].offsetLeft});
   const onde=()=>p.evaluate(()=>document.querySelector('#vHoje .factos').scrollLeft);
@@ -1878,6 +1879,33 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','nao'],['4','nao']]);
 });
 
+teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu lateral',async p=>{
+  await gravar(p,Array.from({length:12},(_,i)=>[String(i+1),'2035-02-12',{Clube:'Meu',Jogador:'J'+String(i+1).padStart(2,'0'),'Posição':i<2?'GR':'PL (C)'}]));
+  await p.emulateMedia({reducedMotion:'no-preference'});await p.evaluate(()=>{location.hash='#cartas'});
+  await p.waitForSelector('.capa-album');await p.waitForSelector('.capa-album',{state:'detached'});
+  const nomes=()=>p.locator('#colecao .album:not(.virando) .quem-c strong').allTextContents();
+  const canto=p.getByRole('button',{name:'Virar a página'});await canto.click();await p.waitForSelector('.virando',{state:'detached'});
+  assert.equal((await nomes()).length,3);assert.equal(await canto.count(),0,'a última página não tem canto');
+  await p.getByRole('button',{name:'Página anterior'}).click();await p.waitForSelector('.virando',{state:'detached'});assert.equal((await nomes()).length,9);
+  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'GR 2'}).click();await p.getByRole('button',{name:'Ver 2 cartas'}).click();
+  assert.equal((await nomes()).length,2);assert.equal(await p.locator('.menu-album b').textContent(),'1');
+  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 12 cartas'}).click();
+  await p.getByRole('button',{name:'Moldura'}).click();await p.getByRole('button',{name:'Nome'}).click();assert.equal((await nomes())[0],'J01');
+  await p.getByRole('button',{name:'Nome'}).click();await p.locator('.ordens').getByRole('button',{name:'Nome'}).click();await p.getByRole('button',{name:'Fechar'}).click();assert.equal((await nomes())[0],'J12');
+  // voltar a entrar mostra a capa outra vez e um toque salta-a
+  await p.evaluate(()=>{location.hash='#estante'});await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.locator('.capa-album').click({position:{x:60,y:60}});assert.equal(await p.locator('.capa-album').count(),0);
+  // o livro dos selos: capa, canto, filtros e ordem
+  await p.evaluate(()=>{location.hash='#stamps'});await p.waitForSelector('.livro .capa-album');await p.waitForSelector('.capa-album',{state:'detached'});
+  const titulo=()=>p.locator('#vStamps .folhas:not(.virando) h2').first().innerText();assert.equal(await titulo(),'Comum');
+  await canto.click();await p.waitForSelector('.virando',{state:'detached'});assert.equal(await titulo(),'Incomum');
+  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:/^Ultimate \d/}).click();await p.getByRole('button',{name:/^Ver \d+ selos$/}).click();assert.equal(await titulo(),'Ultimate');assert.equal(await canto.count(),0);
+  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 23 selos'}).click();
+  await p.locator('.menus-album').getByRole('button',{name:'Raridade'}).click();await p.locator('.ordens').getByRole('button',{name:'Nome'}).click();assert.equal(await titulo(),'Nome');
+  assert.equal(await p.locator('#vStamps .casas button').count(),9);assert.doesNotMatch(await p.innerText('#vStamps'),/Three-Peat|Capitão Eterno/);
+  await p.click('#abrirMenu');const t=p.getByRole('switch',{name:'Temas sazonais'});assert.equal(await t.getAttribute('aria-checked'),'true');await t.click();
+  assert.ok(await p.evaluate(()=>document.body.classList.contains('sem-temas')));await p.reload();await p.waitForFunction(()=>document.body.classList.contains('sem-temas'));
+});
+
 /* ---------- Coleção: stamps ---------- */
 teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha até 4, aviso dos novos e cópia',async(p,novo)=>{
   await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu','Posição':i==='4'?'GR':'PL (C)'})));
@@ -1894,8 +1922,7 @@ teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha at
   // na primeira vez há aviso, mas nenhuma janela
   assert.equal(await p.locator('dialog').count(),0);await p.locator('.aviso-stamps').click();await p.getByRole('button',{name:'Visto'}).click();await p.waitForSelector('.aviso-stamps',{state:'detached'});
   assert.equal(await p.locator('.album button').first().locator('.stamps-c img').count(),4);
-  const selos=p.getByRole('switch',{name:'Mostrar selos'}),um1=p.locator('.album button').first().locator('.stamps-c');
-  await selos.click();assert.equal(await um1.isVisible(),false);await p.reload();await p.waitForSelector('.album .colecao');assert.equal(await um1.isVisible(),false);await selos.click();assert.equal(await um1.isVisible(),true);
+  assert.equal(await p.getByRole('switch',{name:'Mostrar selos'}).count(),0);assert.equal(await p.locator('#vCartas [role=switch]').count(),0);
   // a Coleção abre nos dois álbuns fechados, mesmo depois de se ter estado dentro de um
   await p.evaluate(()=>{location.hash='#hoje'});await p.click('#navColecao');await p.waitForSelector('#vEstante .estante');assert.equal(await p.locator('#vEstante .folha,#vEstante .album').count(),0);
   await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.getByRole('button',{name:'Voltar à Coleção'}).click();
@@ -1906,7 +1933,7 @@ teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha at
   await p.getByRole('button',{name:'Triplete'}).click();assert.match(await p.innerText('.folha-stamp'),/Triplete[\s\S]*Ganho por J1/);await p.getByRole('button',{name:'Fechar'}).click();
   // o capitão na final marca-se à mão na carta
   await p.locator('#vStamps').getByRole('button',{name:'Voltar à Coleção'}).click();await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.locator('.album').getByRole('button',{name:/^Carta de J1\b/}).click();
-  const grande=p.locator('dialog.mostra');await grande.getByRole('switch',{name:'Mostrar selos'}).click();assert.equal(await grande.locator('.stamps-c').isVisible(),false);await grande.getByRole('switch',{name:'Mostrar selos'}).click();
+  const grande=p.locator('dialog.mostra');
   await p.getByRole('button',{name:'Foi capitão e jogou a final de 2033/34'}).click();await p.getByRole('button',{name:'✓ Foi capitão e jogou a final de 2033/34'}).waitFor();assert.ok((await ganhos('1')).includes('capitao'));
   // um novo com a carta cheia pergunta se troca; a escolha nunca passa de 4
   const jan=p.getByRole('dialog',{name:'Selos desbloqueados'});assert.match(await jan.innerText(),/Capitão Eterno[\s\S]*carta cheia/);
@@ -1924,7 +1951,7 @@ teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha at
   const b=await chromium.launch();let maus=0,seguinte=0;
   const correr=async([n,f],i)=>{
     const abertos=[],erros=[],trocar=x=>{trocas['t'+i]=x};
-    const novo=async()=>{const c=await b.newContext({viewport:{width:390,height:840},acceptDownloads:true}),p=await c.newPage();abertos.push(c);
+    const novo=async()=>{const c=await b.newContext({viewport:{width:390,height:840},acceptDownloads:true,reducedMotion:'reduce'}),p=await c.newPage();abertos.push(c);
       p.setDefaultTimeout(8000);p.on('pageerror',e=>erros.push(e.message));await p.goto(`${base}t${i}/#plantel`);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return p};
     try{const p=await novo();await f(p,novo,p.context(),trocar);assert.deepEqual(erros.filter(e=>!/could not be cloned|valid key/.test(e)),[]);console.log('ok   ',n)}
     catch(e){maus++;console.log('FALHA',n,'\n     ',e.message)}

@@ -32,7 +32,7 @@ const setaAtributo=(x,neutro)=>{
 };
 
 // O que se mostra ao lado dos atributos. Preferência deste aparelho: fora da base de dados e da cópia
-const escondidos=new Set();try{for(const k of['setas','lugares','selos','temas'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
+const escondidos=new Set();try{for(const k of['setas','lugares','temas'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
 const interruptor=(k,texto,caixa)=>{
   const aplicar=()=>{const on=!escondidos.has(k);caixa.classList.toggle('sem-'+k,!on);b.ariaChecked=String(on)};
   const b=el('button',{type:'button',role:'switch',textContent:texto,onclick:()=>{escondidos[escondidos.has(k)?'delete':'add'](k);try{localStorage.setItem('fmhub.'+k,escondidos.has(k)?'0':'1')}catch{}aplicar()}});
@@ -151,6 +151,7 @@ const icones={
   trofeu:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z',lapis:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   partilhar:'M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1',
   afinar:'M4 7h9M19 7h1M13 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M4 17h1M11 17h9M5 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  ordenar:'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4',
   lixo:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'
 };
 const icone=n=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:icones[n]}));

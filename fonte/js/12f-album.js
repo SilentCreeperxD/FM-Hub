@@ -1,0 +1,153 @@
+/* ---------- Álbum de cartas e livro dos selos: filtros, ordem, capa e folhear ---------- */
+const semMovimento=matchMedia('(prefers-reduced-motion:reduce)');
+// Vira a(s) folha(s): s>0 a da frente sai para a esquerda, s<0 a anterior volta a assentar por cima
+function folhear(seletor,s,mudar){
+  const antes=document.querySelector(seletor);
+  if(semMovimento.matches||!antes?.animate||!antes.offsetParent)return mudar();
+  const velha=antes.cloneNode(true);mudar();
+  const nova=document.querySelector(seletor);if(!nova)return;
+  nova.parentElement.querySelectorAll('.virando').forEach(x=>x.remove());
+  const copia=x=>{x.classList.add('virando');x.setAttribute('aria-hidden','true');x.inert=true;x.style.cssText=(x===velha?antes:nova).style.cssText;return x};
+  const anima=(x,quadros,o)=>x.animate(quadros,{duration:520,easing:'cubic-bezier(.45,.05,.35,1)',fill:'both',...o});
+  const rodar=(g,sombra=0)=>({transform:`perspective(1600px) rotateY(${g}deg)`,filter:`brightness(${1-sombra})`});
+  if(nova.children.length<2){
+    const por=s>0?copia(velha):copia(nova.cloneNode(true)),base=s<0&&copia(velha);
+    nova.parentElement.append(...[base,por].filter(Boolean));por.style.transformOrigin='left center';
+    anima(por,s>0?[rodar(0),rodar(-90,.35)]:[rodar(-90,.35),rodar(0)]).onfinish=()=>{por.remove();if(base)base.remove()};
+    return;
+  }
+  // duas páginas abertas: a folha roda em torno das argolas, meia volta de cada lado
+  const sai=s>0?1:0,entra=1-sai,base=copia(velha),cima=copia(nova.cloneNode(true));
+  nova.parentElement.append(base,cima);
+  base.children[entra].style.visibility='';base.children[sai].style.visibility='hidden';
+  cima.children[sai].style.visibility='hidden';
+  const de=velha.children[sai].cloneNode(true),solta=copia(velha.cloneNode(true));
+  solta.replaceChildren(de,el('div',{className:'vazia'}));if(sai)solta.prepend(solta.lastChild);
+  nova.parentElement.append(solta);
+  de.style.visibility='';de.style.transformOrigin=s>0?'left center':'right center';
+  const folha=cima.children[entra];folha.style.transformOrigin=s>0?'right center':'left center';folha.style.visibility='hidden';
+  anima(de,[rodar(0),rodar(-90*s,.35)],{duration:280,easing:'ease-in'}).onfinish=()=>{
+    solta.remove();folha.style.visibility='';
+    anima(folha,[rodar(90*s,.35),rodar(0)],{duration:280,easing:'ease-out'}).onfinish=()=>{base.remove();cima.remove()};
+  };
+}
+const cantoDobrado=virar=>el('button',{type:'button',className:'canto',ariaLabel:'Virar a página',onclick:virar});
+
+/* ---- que cartas e por que ordem (fica até se fechar a app) ---- */
+const semFiltros={moldura:'',selos:0,raridade:'',area:'',quem:'',feito:''};
+let filtrosAlbum={...semFiltros},ordemAlbum='moldura',inverterAlbum=false;
+const opcoesFiltro=()=>[
+  ['moldura','Moldura',[['','Todas'],...molduras.slice(0,4).map((n,i,l)=>[n[0],i?`${n[2]} a ${l[i-1][2]-1} jogos`:n[1],x=>x.q.nivel===n])]],
+  ['selos','Selos desbloqueados',[[0,'Todos'],...[1,2,3,5].map(n=>[n,`${n} ou mais`,x=>x.selos.size>=n])]],
+  ['raridade','Raridade dos selos',[['','Todas'],...niveisStamp.map(([k,nome])=>[k,nome,x=>[...x.selos.keys()].some(id=>stampDe(id)[1]===k)])]],
+  ['area','Posição',[['','Todas'],...areas.map(a=>[a,siglas[a],x=>x.area===a])]],
+  ['quem','Situação',[['','Todos'],['plantel','No plantel',x=>x.ca],['saiu','Já saíram',x=>!x.ca]]],
+  ['feito','Conquistas',[['','Todos'],['marcos','Com conquistas',x=>temConquista(x.q)],['golos','200+ golos',x=>x.q.golos.length],['bola','Bola de Ouro',x=>x.q.bolas.length]]]
+];
+const raridade=x=>[...x.selos.keys()].reduce((s,id)=>s+10**niveisStamp.findIndex(n=>n[0]===stampDe(id)[1]),0);
+// [chave, nome, valor, o menor primeiro]. Sem valor vai sempre para o fim
+const ordens=[
+  ['moldura','Moldura',null,false],
+  ['posicao','Posição',x=>areas.indexOf(x.area),true],
+  ['jogos','Jogos no clube',x=>x.q.jogos],
+  ['selos','Selos desbloqueados',x=>x.selos.size],
+  ['raridade','Selos mais raros',raridade],
+  ['golos','Golos no clube',x=>x.q.golosClube],
+  ['ga','Golos + assistências',x=>x.q.participa],
+  ['nota','Classificação média',x=>x.q.nota||null],
+  ['nome','Nome',x=>nomeDe(x.j),true]
+];
+function ordenarCartas(l){
+  const[,,valor,subir]=ordens.find(o=>o[0]===ordemAlbum),base=(a,b)=>molduras.indexOf(a.q.nivel)-molduras.indexOf(b.q.nivel)||b.q.bolas.length-a.q.bolas.length||(b.q.jogos||0)-(a.q.jogos||0)||(b.q.epocas||0)-(a.q.epocas||0)||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt');
+  const s=(subir?1:-1)*(inverterAlbum?-1:1),sem=v=>v==null||v===-1;
+  if(!valor)return l.sort((a,b)=>(inverterAlbum?-1:1)*base(a,b));
+  return l.sort((a,b)=>{const x=valor(a),y=valor(b);return sem(x)||sem(y)?sem(x)-sem(y)||base(a,b):s*(typeof x==='string'?x.localeCompare(y,'pt'):x-y)||base(a,b)});
+}
+/* ---- o álbum ---- */
+let paginaDoAlbum=0,paginasDoAlbum=1,repintarAlbum=()=>{};
+const duasFolhas=matchMedia('(min-width:1100px)');
+// cada carta desenha-se sempre com 170 px de largo e encolhe inteira para caber na bolsa
+const medirBolsas=new ResizeObserver(l=>{for(const{target:t}of l){const b=t.querySelector('.bolsa');if(b?.clientWidth)t.style.setProperty('--z',(b.clientWidth-4)/170)}});
+function virarAlbum(s){
+  const p=paginaDoAlbum+s*(duasFolhas.matches?2:1);if(p<0||p>=paginasDoAlbum)return false;
+  folhear('#colecao .album',s,()=>{paginaDoAlbum=p;repintarAlbum()});return true;
+}
+duasFolhas.addEventListener('change',()=>repintarAlbum());
+/* ---- comum ao álbum e ao livro ---- */
+// Ao entrar aparece a capa, que abre sobre a primeira página. Um toque salta a espera
+let capaViva=null;
+const capaDe=onde=>capaViva?.dataset.de===onde?[capaViva]:[];
+function abrirCapa(onde,titulo,repintar){
+  capaViva?.remove();capaViva=null;
+  const alvo=document.querySelector(onde);if(!alvo||semMovimento.matches||!alvo.animate)return repintar();
+  const capa=capaViva=el('div',{className:'capa-album',ariaHidden:'true'},argolas(),el('span',{className:'capa-meio'},...[fotos.has(idEmblema)&&emblema()].filter(Boolean),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''})));
+  capa.dataset.de=onde;
+  const tirar=()=>{capa.remove();if(capaViva===capa)capaViva=null};
+  capa.onclick=tirar;repintar();
+  capa.animate([{transform:'perspective(1600px) rotateY(0deg)',filter:'brightness(1)'},{transform:'perspective(1600px) rotateY(-92deg)',filter:'brightness(.6)'}],{delay:700,duration:750,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).onfinish=tirar;
+}
+function janelaDeEscolha(titulo,pintarCorpo){
+  const d=janela(titulo,'folha-album'),corpo=el('div');
+  const pintar=()=>corpo.replaceChildren(...pintarCorpo(pintar,d));
+  pintar();d.append(el('h2',{textContent:titulo}),corpo);abrirJanela(d);
+}
+// opcoes: [chave, nome, [[valor, texto, teste], ...]]; a primeira de cada grupo não filtra
+const passaFiltros=(x,opcoes,escolha,menos)=>opcoes.every(([k,,l])=>{if(k===menos)return true;const o=l.find(o=>o[0]===escolha[k]);return!o?.[2]||o[2](x)});
+const filtrosAtivos=(opcoes,escolha)=>opcoes.filter(([k,,l])=>escolha[k]!==l[0][0]).length;
+function janelaDeFiltros({opcoes,escolha,lista,mudar,um,varios}){
+  janelaDeEscolha('Filtros',(repor,d)=>[
+    ...opcoes.map(([k,nome,l])=>{
+      const base=lista.filter(x=>passaFiltros(x,opcoes,escolha,k));
+      return el('fieldset',{},el('legend',{textContent:nome}),el('div',{className:'filtros'},...l.map(([v,t,passa])=>{
+        const n=passa?base.filter(passa).length:base.length;
+        return el('button',{type:'button',ariaPressed:String(escolha[k]===v),disabled:!n&&escolha[k]!==v,onclick:()=>{escolha[k]=v;mudar();repor()}},t,el('i',{textContent:' '+n}));
+      })));
+    }),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Limpar',onclick:()=>{for(const[k,,l]of opcoes)escolha[k]=l[0][0];mudar();repor()}}),
+      el('button',{type:'button',textContent:(n=>n===1?'Ver 1 '+um:`Ver ${n} ${varios}`)(lista.filter(x=>passaFiltros(x,opcoes,escolha)).length),onclick:()=>d.close()}))]);
+}
+// ordens: [chave, nome, valor, o menor primeiro]. Tocar na escolhida inverte
+function janelaDeOrdem(ordens,chave,inverter,mudar){
+  janelaDeEscolha('Ordenar por',(repor,d)=>[
+    el('div',{className:'ordens'},...ordens.map(([k,nome,,subir])=>{
+      const esta=k===chave(),sobe=!!subir!==inverter();
+      return el('button',{type:'button',ariaPressed:String(esta),onclick:()=>{mudar(k,esta&&!inverter());if(esta)repor();else d.close()}},el('span',{textContent:nome}),el('i',{textContent:esta?sobe?'↑':'↓':'',ariaHidden:'true'}));
+    })),
+    vazio('Toca outra vez na ordem escolhida para a inverter.'),
+    el('div',{className:'accoes'},fechar(d))]);
+}
+const botaoMenu=(nome,texto,abrir,n)=>el('button',{type:'button',className:'menu-album',onclick:abrir},icone(nome),el('span',{textContent:texto}),n?el('b',{textContent:String(n)}):'');
+const menusDoAlbum=(filtrar,ativos,ordenar,ordem)=>el('div',{className:'menus-album'},botaoMenu('afinar','Filtros',filtrar,ativos),botaoMenu('ordenar',ordem,ordenar));
+
+function coleccao(painel){
+  const meus=new Set(plantelAtual().map(j=>j.id));
+  const todas=[...jogadores.values()].map(j=>({j,q:conquistas(j),selos:stampsDe(j.id),area:areaDe(j),ca:meus.has(j.id)}));
+  const opcoes=opcoesFiltro();
+  const escolhidas=()=>ordenarCartas(todas.filter(x=>passaFiltros(x,opcoes,filtrosAlbum)));
+  const mudou=()=>{paginaDoAlbum=0;pintar()};
+  const filtrar=()=>janelaDeFiltros({opcoes,escolha:filtrosAlbum,lista:todas,mudar:mudou,um:'carta',varios:'cartas'});
+  const ordenar=()=>janelaDeOrdem(ordens,()=>ordemAlbum,()=>inverterAlbum,(k,inv)=>{ordemAlbum=k;inverterAlbum=inv;mudou()});
+  const pintar=repintarAlbum=()=>{
+    const com=todas.filter(x=>x.q.jogos!=null).length,liga=todas.filter(x=>x.q.soLiga).length,m=molduras.slice(0,4).map(x=>x[2]).reverse();
+    const cartas=escolhidas(),duas=duasFolhas.matches,passo=duas?2:1,ativos=filtrosAtivos(opcoes,filtrosAlbum);
+    paginasDoAlbum=Math.max(1,Math.ceil(cartas.length/9));
+    paginaDoAlbum=Math.max(0,Math.min(paginasDoAlbum-1,paginaDoAlbum-paginaDoAlbum%passo));
+    const folha=n=>el('div',{className:'folha-a'},...Array.from({length:9},(_,i)=>{
+      const x=cartas[n*9+i];if(!x)return el('div',{className:'bolsa',textContent:String(n*9+i+1),ariaHidden:'true'});
+      const b=el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);
+      return el('div',{className:'bolsa'},b);
+    }));
+    const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoAlbum===0:paginaDoAlbum+passo>=paginasDoAlbum,onclick:()=>virarAlbum(s)});
+    const album=el('div',{className:'album'},folha(paginaDoAlbum),...duas?[folha(paginaDoAlbum+1)]:[]);
+    painel.replaceChildren(...todas.length?[voltarColecao('Álbum de cartas'),
+      menusDoAlbum(filtrar,ativos,ordenar,ordens.find(o=>o[0]===ordemAlbum)[1]),
+      ...cartas.length?[]:[vazio('Nenhuma carta com estes filtros.')],
+      el('div',{className:'album-pasta'+(duas?' aberta':'')},argolas(),el('div',{className:'paginas'},album,paginaDoAlbum+passo<paginasDoAlbum?cantoDobrado(()=>virarAlbum(1)):''),
+        el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:duas&&paginaDoAlbum+1<paginasDoAlbum?`${paginaDoAlbum+1}–${paginaDoAlbum+2} de ${paginasDoAlbum}`:`${paginaDoAlbum+1} de ${paginasDoAlbum}`}),seta(1,'›','Página seguinte')),
+        ...capaDe('#colecao .album-pasta')),
+      vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Lenda do Clube. Contam a liga, as taças e as provas continentais. ${com} de ${todas.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)]
+      :[voltarColecao('Álbum de cartas'),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')]);
+    medirBolsas.disconnect();medirBolsas.observe(album);
+  };
+  pintar();
+}
