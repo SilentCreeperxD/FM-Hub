@@ -13,3 +13,4 @@ Em `src/container.rs` e `src/version.rs`, assinaladas com "FM HUB patch":
 1. Aceita saves sem compressão (byte 0x19 igual a 0).
 2. Limita a 64 MB o índice descomprimido.
 3. Um cabeçalho estragado dá erro em vez de rebentar.
+4. Lê os arquivos de imagens do próprio jogo (data/*.fmf), que cortam cada ficheiro em blocos com o tamanho à frente.

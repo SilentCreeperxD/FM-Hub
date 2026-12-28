@@ -48,7 +48,7 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     fs.writeFileSync(path.join(caras,'um.jpg'),Buffer.from(imagens[0].split(',')[1],'base64'));
     fs.writeFileSync(path.join(caras,'um_[mask].png'),Buffer.from(imagens[1].split(',')[1],'base64'));
     fs.writeFileSync(path.join(caras,'config.xml'),`<record><list id="maps"><record from="um" to="graphics/pictures/person/${id}/portrait"/></list></record>`);
-    await desligarPC();await ligarPC('192.168.1.9');await ate(()=>/Pronto\./.test(pc.janela),'ler com as caras');assert.match(pc.janela,/pasta de imagens do jogo: 1\./);
+    await desligarPC();await ligarPC('192.168.1.9');await ate(()=>/Pronto\./.test(pc.janela),'ler com as caras');assert.match(pc.janela,/Fotografias encontradas: 1\./);
     await abrirApp();await botao().click();await confirmar();
     const[tipo,esquerda,direita]=await p.evaluate(async id=>{const f=(await todos('fotos')).find(x=>x.id===id),i=await createImageBitmap(new Blob([Uint8Array.from(atob(f.dados.split(',')[1]),x=>x.charCodeAt(0))])),t=el('canvas',{width:8,height:8}),c=t.getContext('2d');c.drawImage(i,0,0);return[f.dados.slice(0,15),c.getImageData(1,4,1,1).data[3],c.getImageData(6,4,1,1).data[3]]},id);
     assert.equal(tipo,'data:image/webp');assert.ok(esquerda>200&&direita<60,`recorte: ${esquerda} ${direita}`);

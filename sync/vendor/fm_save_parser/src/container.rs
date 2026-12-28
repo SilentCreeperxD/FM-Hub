@@ -146,8 +146,10 @@ impl FmContainer {
         let header = ContainerHeader { container_version, body_length, header_length, header_flag, data_start, directory_offset };
 
         let mut dir_bytes = Vec::new();
-        zstd::stream::Decoder::new(&d[dir_sig_end..])
-            .and_then(|z| z.take(MAX_DIRECTORY + 1).read_to_end(&mut dir_bytes))
+        match em_blocos(&d[dir_sig_end..], MAX_DIRECTORY as usize + 1) {
+            Some(r) => r.map(|b| dir_bytes = b),
+            None => zstd::stream::Decoder::new(&d[dir_sig_end..]).and_then(|z| z.take(MAX_DIRECTORY + 1).read_to_end(&mut dir_bytes)).map(|_| ()),
+        }
             .map_err(|e| FmError::DecompressionError(format!("directory: {e}")))?;
         if dir_bytes.len() as u64 > MAX_DIRECTORY {
             return Err(invalid("directory tree is too large"));
@@ -201,7 +203,8 @@ impl FmContainer {
             }
             return Ok(out);
         }
-        let out = zstd::bulk::decompress(self.compressed(entry), entry.uncompressed_size as usize)
+        let out = em_blocos(self.compressed(entry), entry.uncompressed_size as usize)
+            .unwrap_or_else(|| zstd::bulk::decompress(self.compressed(entry), entry.uncompressed_size as usize))
             .map_err(|e| FmError::DecompressionError(format!("{}: {e}", entry.path)))?;
         if out.len() as u64 != entry.uncompressed_size {
             return Err(FmError::DecompressionError(format!(
@@ -218,6 +221,27 @@ impl FmContainer {
         let entry = self.find(name).ok_or_else(|| FmError::MissingEntry(name.to_string()))?;
         self.read_entry(entry)
     }
+}
+
+/// FM HUB patch: the game's own archives (data/*.fmf) cut each file into blocks, each a u32 size and one zstd frame.
+/// `None` when the bytes are not laid out like that (a save: one plain frame).
+fn em_blocos(mut b: &[u8], max: usize) -> Option<std::io::Result<Vec<u8>>> {
+    if b.get(4..8)? != ZSTD_MAGIC || b[..4] == ZSTD_MAGIC {
+        return None;
+    }
+    let mut out = Vec::new();
+    while b.len() >= 8 && b[4..8] == ZSTD_MAGIC {
+        let n = u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize;
+        let Some(frame) = b.get(4..4usize.saturating_add(n)) else { break };
+        if let Err(e) = zstd::stream::Decoder::new(frame).and_then(|z| z.take((max - out.len()) as u64).read_to_end(&mut out)) {
+            return Some(Err(e));
+        }
+        if out.len() >= max {
+            break;
+        }
+        b = &b[4 + n..];
+    }
+    Some(Ok(out))
 }
 
 fn opt_timestamp(t: i64) -> Option<i64> {
