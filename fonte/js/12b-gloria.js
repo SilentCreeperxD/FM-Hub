@@ -67,7 +67,8 @@ const folhasDe={prata:3,ouro:7,lenda:8};
 // os metais até ao ouro têm o degradê das etiquetas; o roxo da lenda fica liso
 const tonsDe={bronze:['#a5602f','#ecb790','#bf7444'],prata:['#98a2af','#f4f7fa','#b3bcc8'],ouro:['#a9802f','#f0dcaa','#c49a48']};
 let enfeites=0;
-Object.assign(icones,{livro:'M12 6c-2-1.500-5-2-8-1v13c3-1 6-.500 8 1 2-1.500 5-2 8-1V5c-3-1-6-.500-8 1zM12 6v13',carta:'M5 3h14v14l-7 4-7-4zM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M8.500 15.500h7'});
+// o certo é desenhado: o símbolo do teclado muda de aparelho para aparelho
+Object.assign(icones,{certo:'M5 12.500l4.500 4.500L19 7.500',livro:'M12 6c-2-1.500-5-2-8-1v13c3-1 6-.500 8 1 2-1.500 5-2 8-1V5c-3-1-6-.500-8 1zM12 6v13',carta:'M5 3h14v14l-7 4-7-4zM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M8.500 15.500h7'});
 function insigniaGloria(metal,aro=19,raio=21){
   const s=svg('svg',{viewBox:'0 0 56 56',class:'enfeite','aria-hidden':'true'});
   // as folhas sobem pelos dois lados, a partir de baixo, onde os ramos se cruzam
@@ -95,7 +96,7 @@ const cantos=()=>el('span',{className:'cantos-g',ariaHidden:'true'},el('i'),el('
 const classeEstatuto=metal=>'cartao-g '+(metal?'e-'+metal+' m-'+metal:'e-novato');
 const corGloria=m=>m==='ouro'?'var(--rg-ouro)':`var(--${m})`;
 // um passo do caminho; o metal só entra nos que já foram alcançados
-const passo=(feito,titulo,detalhe,{metal='',agora=false,seg='',extra}={})=>{const li=el('li',{className:[feito?'ok':agora?'ag':'pf',metal&&'m-'+metal].filter(Boolean).join(' ')},el('span',{className:'marca-g'},metal?insigniaGloria(metal):'',el('i',{textContent:feito?'✓':'',ariaHidden:'true'})),el('div',{},el('strong',{textContent:titulo}),el('small',{textContent:detalhe}),extra||''));if(metal)li.dataset.metal=metal;if(seg){li.dataset.seg=seg;li.style.setProperty('--seg',corGloria(seg))}return li};
+const passo=(feito,titulo,detalhe,{metal='',agora=false,seg='',extra}={})=>{const li=el('li',{className:[feito?'ok':agora?'ag':'pf',metal&&'m-'+metal].filter(Boolean).join(' ')},el('span',{className:'marca-g'},metal?insigniaGloria(metal):'',el('i',{ariaHidden:'true'},feito?icone('certo'):'')),el('div',{},el('strong',{textContent:titulo}),el('small',{textContent:detalhe}),extra||''));if(metal)li.dataset.metal=metal;if(seg){li.dataset.seg=seg;li.style.setProperty('--seg',corGloria(seg))}return li};
 function percursoGloria(j){
   const c=caminho(j),{q,jogos:n}=c,gr=areaDe(j)==='GR',onde=ondeEsta(j),campos=j.campos;
   const estreia=Math.min(...q.casa.filter(x=>x.jogos>0&&anoDe(x.ano)).map(x=>anoDe(x.ano))),quando=new Map(patamaresDe(q).map(x=>[x.n,'Na época '+epocaDoAno(x.ano)]));
