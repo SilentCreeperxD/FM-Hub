@@ -1486,7 +1486,7 @@ teste('alvos: escrever, corrigir, filtrar, mudar o estado e levar para o Simulad
   const v=p.locator('#vAlvos'),d=p.locator('dialog');await v.getByRole('button',{name:'Novo alvo'}).click();
   await d.getByLabel('Preço que esperas pagar').fill('muito');await d.getByRole('button',{name:'Guardar'}).click();await d.getByText('Falta o nome').waitFor();
   await d.getByLabel('Nome').fill('Craque');await d.getByRole('button',{name:'Guardar'}).click();await d.getByText('Não percebi o preço').waitFor();
-  await d.getByLabel('Preço que esperas pagar').fill('12,5M');await d.getByLabel('Salário por semana').fill('50.000');await d.getByLabel('Posição').selectOption('PL-C');await d.getByLabel('Idade').fill('19');await d.getByLabel('Lista (opcional)').fill('Verão');await d.getByRole('button',{name:'Guardar'}).click();
+  await d.getByLabel('Preço que esperas pagar').fill('12,5M');await d.getByLabel('Salário por semana').fill('50.000');await d.getByLabel('Posição').selectOption('PL-C');await d.getByLabel('Idade').fill('19');await d.getByLabel('Lista (opcional)').fill('Verão');await d.getByRole('button',{name:'Guardar',exact:true}).click();
   await p.waitForFunction(()=>alvos.length===1);assert.deepEqual(await p.evaluate(()=>[alvos[0].valor,alvos[0].salario,alvos[0].idade,alvos[0].estado,jogadores.size]),[12.5e6,50000,19,'acompanhar',2]);
   assert.match(await v.innerText(),/Craque\s*PL · 19 anos\s*12,5 M€/);
   const ficha=p.locator('dialog.pl-folha');await v.getByRole('button',{name:'Ficha de Craque'}).click();assert.match(await ficha.innerText(),/PL · 19 anos · Verão[\s\S]*12,5 M€ · 50.000 € por semana[\s\S]*Tens em PL: Titular/);await ficha.getByRole('button',{name:'Fechar'}).click();
@@ -1509,7 +1509,7 @@ teste('caderno: prioridade, estado, alvo, filtro e pesquisa nas decisões',async
   await gravar(p,[est('1',{Jogador:'Um'})]);
   await p.evaluate(async()=>{const d=(i,x)=>({id:'d'+i,tipo:'decisao',texto:'Tarefa '+i,criada:'2035-02-01',feita:'',jogador:'',prazo:'',quando:1,...x});await gravar([],[],[],[{id:'a1',tipo:'alvo',nome:'Craque',pos:'PL-C',estado:'acompanhar',quando:1},d(1),d(2),d(3),d(4,{estado:'analisar'}),d(5,{jogador:'a1'})]);location.hash='#alertas';await mostrar()});
   const s=p.locator('.decisoes'),d=p.locator('dialog');assert.match(await s.innerText(),/Tarefa 5\s*Alvo: Craque/);
-  await s.getByRole('button',{name:'Editar: Tarefa 3'}).click();await d.getByLabel('Estado').selectOption('decidido');await d.getByLabel('Prioritária').check();await d.getByRole('button',{name:'Guardar'}).click();
+  await s.getByRole('button',{name:'Editar: Tarefa 3'}).click();await d.getByLabel('Estado').selectOption('decidido');await d.getByLabel('Prioritária').check();await d.getByRole('button',{name:'Guardar',exact:true}).click();
   await p.waitForFunction(()=>decisoes.find(x=>x.id==='d3').prioridade);assert.match(await s.locator('li').first().innerText(),/Tarefa 3\s*Prioritária · Decidido, falta fazer no FM/);
   await s.getByLabel('Mostrar tarefas',{exact:true}).selectOption('analisar');assert.equal(await s.locator('li').count(),1);await s.getByLabel('Mostrar tarefas',{exact:true}).selectOption('');
   await s.getByLabel('Pesquisar tarefas').fill('craque');assert.equal(await s.locator('li').count(),1);assert.match(await s.innerText(),/Tarefas \(5\)/);
@@ -1647,7 +1647,7 @@ teste('alvos: atributos de fora só depois de dizer que o jogo os mostra; ordena
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,24);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,25);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
@@ -1871,6 +1871,41 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.getByText('1 de 1').waitFor();
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
   assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','nao'],['4','nao']]);
+});
+
+/* ---------- Coleção: stamps ---------- */
+teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha até 4, aviso dos novos e cópia',async(p,novo)=>{
+  await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu','Posição':i==='4'?'GR':'PL (C)'})));
+  const e=(ano,jogos,golos,extra,equipa='Meu')=>({ano,equipa,jogos,golos,assist:10,nota:7,...extra});
+  await comPrints(p,[print('1',{carreira:[e('32/33',40,40),e('33/34',40,40),e('34/35',40,40,{nota:7.6,mec:15})]}),print('2',{carreira:[e('31/32',9,0,{},'Outro'),e('34/35',20,0)]}),print('3',{carreira:[e('34/35',5,0)]}),print('4',{carreira:[e('33/34',130,0,{semSofrer:110})]})]);
+  const t=(id,epoca,nome)=>({id,tipo:'trofeu',epoca,nome,lugar:null,notas:'',quando:1});
+  await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},[t('a','2032/33','Liga dos Campeões'),t('b','2033/34','Liga dos Campeões'),t('c','2033/34','Liga Nacional'),t('d','2033/34','Taça do País'),t('e','2033/34','Supertaça')]);
+  const ganhos=id=>p.evaluate(id=>[...stampsDe(id)].map(x=>x[0]).sort(),id);
+  const um=await ganhos('1');for(const x of['jogos','golos','golos100','assist','hdj','champions','campeao','taca','triplete','casa'])assert.ok(um.includes(x),x);
+  for(const x of['threepeat','golos200','lenda','capitao','limpo25','dez'])assert.ok(!um.includes(x),x);
+  // quem não jogou a época não ganha o troféu dela, e quem veio de fora não é da academia
+  assert.deepEqual(await ganhos('2'),[]);assert.deepEqual((await ganhos('4')).filter(x=>x.startsWith('limpo')),['limpo100','limpo25']);
+  await p.evaluate(()=>{location.hash='#cartas'});await p.waitForSelector('.album .colecao');
+  // na primeira vez há aviso, mas nenhuma janela
+  assert.equal(await p.locator('dialog').count(),0);await p.locator('.aviso-stamps').click();await p.getByRole('button',{name:'Visto'}).click();await p.waitForSelector('.aviso-stamps',{state:'detached'});
+  assert.equal(await p.locator('.album button').first().locator('.stamps-c img').count(),4);
+  await p.locator('#vCartas .marcadores .m-stamps').click();await p.waitForSelector('#vStamps .folha');
+  assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Comum');await p.getByRole('button',{name:'Página seguinte'}).click();assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Incomum');
+  await p.evaluate(()=>deslizar(1));await p.evaluate(()=>deslizar(1));await p.evaluate(()=>deslizar(1));assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Ultimate');
+  await p.getByRole('button',{name:'Stamp secreto'}).first().click();assert.match(await p.innerText('.folha-stamp'),/\? \? \?[\s\S]*«/);assert.doesNotMatch(await p.innerText('.folha-stamp'),/Three-Peat|Capitão/);await p.getByRole('button',{name:'Fechar'}).click();
+  await p.getByRole('button',{name:'Triplete'}).click();assert.match(await p.innerText('.folha-stamp'),/Triplete[\s\S]*Ganho por J1/);await p.getByRole('button',{name:'Fechar'}).click();
+  // o capitão na final marca-se à mão na carta
+  await p.locator('#vStamps .marcadores .m-cartas').click();await p.locator('.album').getByRole('button',{name:/^Carta de J1\b/}).click();
+  await p.getByRole('button',{name:'Foi capitão e jogou a final de 2033/34'}).click();await p.getByRole('button',{name:'✓ Foi capitão e jogou a final de 2033/34'}).waitFor();assert.ok((await ganhos('1')).includes('capitao'));
+  // um novo com a carta cheia pergunta se troca; a escolha nunca passa de 4
+  const jan=p.getByRole('dialog',{name:'Stamps desbloqueados'});assert.match(await jan.innerText(),/Capitão Eterno[\s\S]*carta cheia/);
+  assert.equal(await p.evaluate(()=>postosDe('1').includes('capitao')),false);await jan.getByRole('button',{name:'Mais tarde'}).click();
+  await p.getByRole('button',{name:'Escolher stamps'}).click();const c=p.locator('.escolher-s');
+  assert.equal(await c.locator('[aria-pressed=true]').count(),4);await c.locator('[aria-pressed=false]').first().click();assert.equal(await c.locator('[aria-pressed=true]').count(),4);
+  await c.locator('[aria-pressed=true]').first().click();await c.getByRole('button',{name:'Capitão Eterno'}).click();await p.getByRole('button',{name:'Guardar',exact:true}).click();
+  await p.waitForFunction(()=>postosDe('1').includes('capitao'));
+  const b=await copia(p);const q=await novo();await repor(q,b);
+  assert.deepEqual(await q.evaluate(()=>[postosDe('1').length,postosDe('1').includes('capitao'),stampsNovos().filter(x=>x.j.id==='1').length]),[4,true,0]);
 });
 
 (async()=>{

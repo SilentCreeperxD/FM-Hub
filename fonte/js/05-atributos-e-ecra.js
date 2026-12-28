@@ -73,6 +73,7 @@ async function mostrar(){
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
   leituraPalmares=ht.find(x=>x.tipo==='palmares'&&!x.apagado)||null;
+  finais=ht.filter(x=>x.tipo==='final'&&!x.apagado);
   mercado=ht.filter(x=>x.tipo==='transferencia').sort((a,b)=>b.data.localeCompare(a.data));
   // as tácticas do save vêm todas com a hora dele; uma feita na app com o mesmo nome vale mais
   {const l=ht.filter(x=>!x.apagado&&x.tipo==='tactica'),minhas=l.filter(x=>!taticaDoSave(x)),dele=l.filter(taticaDoSave),hora=Math.max(...dele.map(x=>x.quando||0)),temPrincipal=minhas.some(x=>x.principal);
@@ -106,7 +107,7 @@ async function mostrar(){
   for(const j of jogadores.values())if(j.campos.Clube&&j.campos.Clube!=='VIZ')clubes[j.campos.Clube]=(clubes[j.campos.Clube]||0)+1;
   clubeBase=Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'';
   indices.clear();maxValor=Math.max(0,...plantelAtual().map(j=>valorNum(j.campos['Valor Estimado'])||0));
-  anotarCarreira();mostrarCarreiras();contarAlertas();inicio();modoDinamico();
+  anotarCarreira();mostrarCarreiras();contarAlertas();contarStamps();inicio();modoDinamico();
   mostrarLembrete(registos.length+ht.length+pr.length);
   const caixa=(t,v)=>el('div',{className:'kpi'},el('small',{textContent:t}),el('b',{textContent:v}));
   $('estadoDados').replaceChildren(el('h2',{textContent:'Guardado neste aparelho'}),datas.length||prints.size||ht.length?el('div',{className:'kpis'},

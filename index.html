@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NHFx13GnMokrsSBRJFQYKVux06dgc3Y2P8Bqa7+hHl8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qy4CWtMMqIVr2M0YhA2Im335w4W/ul6zdt/YAmH1XcY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -877,6 +877,34 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .troca-g.cartao-g.e-ouro,.troca-g.cartao-g.e-lenda{outline:0}
 .troca-g strong{display:block;color:var(--cor);font-size:18px;line-height:1.25;overflow-wrap:anywhere}.troca-g small{color:var(--suave);font-size:12px}
 .troca-g button{background:none;border:0;color:var(--cor);font-size:34px;line-height:1;min-height:48px;padding:0}.troca-g button:disabled{opacity:.25}
+/* ---------- Coleção: stamps nas cartas e o livro ---------- */
+.stamps-c{position:absolute;right:5cqi;top:15cqi;z-index:2;display:flex;flex-direction:column;gap:1.5cqi}.stamps-c img{display:block;width:14cqi;height:14.6cqi;filter:drop-shadow(0 1px 2px #0008)}
+.stamp{display:block;object-fit:contain;-webkit-user-drag:none}
+.aviso-stamps{display:block;width:100%;margin:0 0 10px}
+.livro{display:flex;align-items:flex-start;justify-content:center}
+.livro>.capa{flex:1;min-width:0;max-width:760px;padding:6px;border-radius:8px 16px 16px 8px;background:linear-gradient(135deg,#155e55,#0c3a36);box-shadow:0 12px 30px #0006}
+.capa.noite>#colecao{background:var(--fundo);border-radius:4px 11px 11px 4px;padding:0 6px 6px}
+.marcadores{display:flex;flex-direction:column;gap:6px;padding-top:34px;flex:none}
+.livro .marcadores button{writing-mode:vertical-rl;width:26px;min-height:0;margin:0;padding:12px 0;font-size:11px;font-weight:700;color:#fff;border:0;border-radius:0 9px 9px 0;opacity:.7}
+.livro .marcadores button[aria-pressed=true]{width:30px;opacity:1;color:#fff}.marcadores .m-cartas{background:#2f7f73}.marcadores .m-stamps{background:#a8762b}
+.folhas{display:flex}.folha{flex:1;min-width:0;display:flex;flex-direction:column;box-sizing:border-box;min-height:520px;padding:18px 10px 8px;border-radius:4px 11px 11px 4px;background:linear-gradient(90deg,#0000001f,transparent 9%),radial-gradient(circle at 70% 20%,#fbf6ea,#eee5d0);color:#2b2a26;font-family:Georgia,serif;text-align:center}
+.folha h2{margin:0;font:700 21px Georgia,serif}.folha h2.n-comum{color:#4d5c6e}.folha h2.n-rara{color:#2f6b40}.folha h2.n-epica{color:#2b5a94}.folha h2.n-lendaria{color:#5f3f8d}.folha h2.n-mitica{color:#2b2a26}
+.conta-s{display:block;padding-bottom:10px;margin-bottom:14px;border-bottom:3px double #cfc3a6;font:italic 12px Georgia,serif;color:#6e6656}
+.casas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px;align-content:start;flex:1}
+.casas button{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;min-height:0;margin:0;padding:0;background:none;border:0;color:#2b2a26;font-family:Georgia,serif}
+.casas strong{font-size:12px;line-height:1.25}.casas small{font:italic 10.5px/1.3 Georgia,serif;color:#6e6656}
+.casa-s{display:grid;place-items:center;width:72px;height:72px;border:1.5px dashed #a99d80;border-radius:50%;color:#a99d80;font:italic 700 24px Georgia,serif}
+.casa-s img{width:66px;height:68px}.casas button:not(.ganho) img{filter:grayscale(1);opacity:.3}
+.numero-s{font-size:12px;color:#6e6656;padding-top:10px}
+.virar{display:flex;justify-content:center;align-items:center;gap:14px;color:#cfe4df;font-size:13px;padding-top:6px}.virar button{width:44px;min-height:38px;margin:0;padding:0;font-size:22px;background:none;border:0;color:#fff}.virar button:disabled{opacity:.3}
+dialog.folha-stamp{text-align:center}
+.folha-stamp .fechar-s{position:absolute;right:8px;top:8px;width:40px;margin:0}
+.folha-stamp .grande{width:150px;height:156px;margin:8px auto}.folha-stamp .casa-s.grande{display:grid;height:140px;width:140px;font-size:54px;margin:8px auto}.folha-stamp .por-ganhar{filter:grayscale(1);opacity:.45}
+.nivel-s{display:block;font-weight:700}
+.novos-s{list-style:none;margin:10px 0;padding:0;text-align:left}.novos-s li{display:flex;align-items:center;gap:10px;padding:6px 0}.novos-s img{width:52px;height:54px;flex:none}.novos-s li>span{flex:1;min-width:0}.novos-s strong,.novos-s small{display:block}.novos-s button{width:auto;margin:0}
+.escolher-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.escolher-s button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 4px;background:none;border:2px solid var(--linha);color:var(--texto);font-size:11.5px}.escolher-s button[aria-pressed=true]{border-color:var(--teal);background:var(--activa)}.escolher-s img{width:64px;height:66px}
+.final-s{display:block;width:100%;margin-top:8px}
+@media(max-width:999px){body[data-menu=colecao]>#submenu{display:none}}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1116,7 +1144,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <small id="estado">A verificar…</small>
 <div class="faixa" id="versaoNova" role="status" hidden><span>Há uma versão nova da app.</span><button type="button">Atualizar</button></div>
 <div class="faixa" id="lembrete" role="status" hidden><span></span><button type="button">Guardar</button></div>
-<nav aria-label="Menus"><a href="#hoje" id="navHoje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M9.500 20v-6h5v6"/></svg>Hoje<b hidden></b></a><a href="#plantel" id="navPlantel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c2.5.7 4 2.7 4 6"/></svg>Plantel</a><a href="#cartas" id="navColecao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h9a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM4 17V4a1 1 0 0 1 1-1h10M12.5 11l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg>Coleção</a><a href="#financas" id="navFinancas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h8"/></svg>Finanças<b hidden></b></a><a href="#epocas" id="navLegado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z"/></svg>Legado</a></nav>
+<nav aria-label="Menus"><a href="#hoje" id="navHoje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M9.500 20v-6h5v6"/></svg>Hoje<b hidden></b></a><a href="#plantel" id="navPlantel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c2.5.7 4 2.7 4 6"/></svg>Plantel</a><a href="#cartas" id="navColecao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h9a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM4 17V4a1 1 0 0 1 1-1h10M12.5 11l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg>Coleção<b hidden></b></a><a href="#financas" id="navFinancas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h8"/></svg>Finanças<b hidden></b></a><a href="#epocas" id="navLegado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z"/></svg>Legado</a></nav>
 <div id="submenu"></div>
 
 <section id="semNada" hidden></section>
@@ -1131,7 +1159,8 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <div id="vPlaneamento" hidden></div>
 <div id="vContratos" hidden></div>
 <div id="vSimulador" hidden></div>
-<div id="vCartas" hidden><div id="colecao"></div></div>
+<div id="vCartas" hidden><div class="livro"><div class="capa noite"><div id="colecao"></div></div></div></div>
+<div id="vStamps" hidden></div>
 <div id="vFormacao" hidden></div>
 
 <div id="vPlantel">
@@ -1718,6 +1747,7 @@ async function mostrar(){
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
   leituraPalmares=ht.find(x=>x.tipo==='palmares'&&!x.apagado)||null;
+  finais=ht.filter(x=>x.tipo==='final'&&!x.apagado);
   mercado=ht.filter(x=>x.tipo==='transferencia').sort((a,b)=>b.data.localeCompare(a.data));
   // as tácticas do save vêm todas com a hora dele; uma feita na app com o mesmo nome vale mais
   {const l=ht.filter(x=>!x.apagado&&x.tipo==='tactica'),minhas=l.filter(x=>!taticaDoSave(x)),dele=l.filter(taticaDoSave),hora=Math.max(...dele.map(x=>x.quando||0)),temPrincipal=minhas.some(x=>x.principal);
@@ -1751,7 +1781,7 @@ async function mostrar(){
   for(const j of jogadores.values())if(j.campos.Clube&&j.campos.Clube!=='VIZ')clubes[j.campos.Clube]=(clubes[j.campos.Clube]||0)+1;
   clubeBase=Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'';
   indices.clear();maxValor=Math.max(0,...plantelAtual().map(j=>valorNum(j.campos['Valor Estimado'])||0));
-  anotarCarreira();mostrarCarreiras();contarAlertas();inicio();modoDinamico();
+  anotarCarreira();mostrarCarreiras();contarAlertas();contarStamps();inicio();modoDinamico();
   mostrarLembrete(registos.length+ht.length+pr.length);
   const caixa=(t,v)=>el('div',{className:'kpi'},el('small',{textContent:t}),el('b',{textContent:v}));
   $('estadoDados').replaceChildren(el('h2',{textContent:'Guardado neste aparelho'}),datas.length||prints.size||ht.length?el('div',{className:'kpis'},
@@ -3427,7 +3457,7 @@ function cartaoColecao(j,q=conquistas(j)){
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
   return el('span',{className:'colecao '+classe+(q.bolas.length?' bola':'')},el('span',{className:'dentro'},
-    figura,el('i',{className:'veu'}),
+    figura,el('i',{className:'veu'}),stampsDaCarta(j.id),
     el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:classe==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),el('small',{},bandeira(codigoPais(j))||'',j.campos['Posição']||'')),
     (q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'})),
@@ -3640,7 +3670,7 @@ function abrirCartao(id,comPerfil){
       guardarEstadias([...minhas,x].sort((a,b)=>a.de.localeCompare(b.de)))};
     const tirarDatas=x=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar a estadia desde '+diaCurto(x.de)},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a estadia desde ${diaCurto(x.de)}?`,'Apagar'))guardarEstadias(minhas.filter(y=>y.de!==x.de))};return b};
     const quais=q.anos.length>0&&(q.anos.length>1?`De ${epocaDoAno(q.anos[0])} a ${epocaDoAno(q.anos.at(-1))}`:epocaDoAno(q.anos[0]));
-    d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),
+    d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),...stampsNoCartao(id,()=>pintar()),
       el('ul',{className:'mov marcos'},
         q.jogos!=null?marco(jogosCartao(q),[nomeNivel(q),q.soLiga?'Há épocas em que só contam os jogos de liga. O ficheiro do FM HUB Sync traz os outros':'Liga, taças e provas continentais',q.seguinte&&(q.seguinte[0]==='lenda'?'Lenda do Clube':'Próxima moldura')+` aos ${q.seguinte[2]} jogos`].filter(Boolean).join('. ')+'.')
           :marco('Jogos no clube por saber','Importa o ficheiro do FM HUB Sync.'),
@@ -4337,6 +4367,263 @@ function paginaGoat(){
       el('small',{className:'nota',textContent:'Jogadores reais: ordem cruzada de várias listas de melhores de sempre; conquistas da Wikipédia (dezembro de 2026). Os pontos deles seguem a posição.'})].filter(Boolean));
   };
   pintar();return s;
+}
+/* ---------- Stamps: os desenhos ----------
+   Cada um é um SVG entregue como imagem: o CSS da app não lhe mexe e a imagem da carta consegue copiá-lo. */
+const svgStamp=(()=>{
+const poli=(n,R,r,rot=-Math.PI/2)=>'M'+Array.from({length:2*n},(_,i)=>{const a=rot+Math.PI*i/n,q=i%2?r:R;return `${(100+q*Math.cos(a)).toFixed(1)} ${(100+q*Math.sin(a)).toFixed(1)}`}).join('L')+'z';
+// meio termo: cores lisas e linhas limpas, sem brilhos; a raridade lê-se na forma e na cor
+const cor={comum:['#5f6f82','#3d4a5a'],rara:['#4b9a5e','#2b5e3a'],epica:['#3f74b8','#244a7d'],lendaria:['#7a55b0','#4f347a'],mitica:['#7a5fd0','#1d1b26']},creme='#f6efdf';
+const iris=['#e0525c','#ee8a3a','#e9c23f','#57b368','#35a9b5','#4a7fd6','#7a5fd0','#c455a8'];
+const fatias=()=>{const P=a=>`${(100+120*Math.cos(a)).toFixed(1)} ${(100+120*Math.sin(a)).toFixed(1)}`;return Array.from({length:16},(_,i)=>`<path d="M100 100L${P(i*Math.PI/8-Math.PI/2)}L${P((i+1)*Math.PI/8-Math.PI/2)}z" fill="${iris[i%8]}" stroke="${iris[i%8]}"/>`).join('')};
+function moldura(k){const[a,f]=cor[k];
+ let s=k==='comum'?`<circle cx="100" cy="100" r="92" fill="${a}"/>`:k==='rara'?`<path d="${poli(16,95,85)}" fill="${a}"/>`:k==='epica'?`<path d="${poli(12,98,85)}" fill="${a}"/>`:`<path d="${poli(24,97,87)}" fill="${a}"/>`;
+ if(k==='mitica')s=`<clipPath id="arco"><path d="${poli(20,99,86)}"/></clipPath><g clip-path="url(#arco)">${fatias()}</g>`;
+ s+=`<circle cx="100" cy="100" r="76" fill="${f}"/><circle cx="100" cy="100" r="76" fill="none" stroke="${creme}" stroke-width="3"/>`;
+ if(k==='epica'||k==='lendaria')s+=`<circle cx="100" cy="100" r="68" fill="none" stroke="${a}" stroke-width="2.500"/>`;
+ if(k==='mitica')s+=iris.map((c,i)=>`<circle cx="100" cy="100" r="68" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="${(2*Math.PI*68/8).toFixed(2)} ${(2*Math.PI*68*7/8).toFixed(2)}" transform="rotate(${i*45-90} 100 100)"/>`).join('');
+ return s}
+const estrela=(x,y,R,c)=>`<path d="M${Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?R*.45:R;return `${(x+q*Math.cos(a)).toFixed(1)} ${(y+q*Math.sin(a)).toFixed(1)}`}).join('L')}z" fill="${c}"/>`;
+const bola=(x,y,r,c,e)=>{const P=(cx,cy,q,rot)=>`<path d="M${Array.from({length:5},(_,i)=>{const a=rot+i*2*Math.PI/5;return `${(cx+q*Math.cos(a)).toFixed(1)} ${(cy+q*Math.sin(a)).toFixed(1)}`}).join('L')}z" fill="${e}"/>`;let s=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,g='';g+=P(x,y,r*.36,-Math.PI/2);for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;g+=`<path d="M${x+r*.36*Math.cos(a)} ${y+r*.36*Math.sin(a)}L${x+r*.72*Math.cos(a)} ${y+r*.72*Math.sin(a)}" stroke="${e}" stroke-width="${r*.07}"/>`+P(x+r*.98*Math.cos(a),y+r*.98*Math.sin(a),r*.27,a+Math.PI)}const id='c'+x+y+r;return s+`<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#${id})">${g}</g><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${e}" stroke-width="1.5"/>`};
+const copo=(x,y,z,c)=>`<g transform="translate(${x} ${y}) scale(${z}) translate(-100 -100)" fill="${c}"><path d="M72 52h56v22c0 22-12 34-28 34S72 96 72 74z"/><path d="M72 60H56c0 18 9 27 22 28M128 60h16c0 18-9 27-22 28" fill="none" stroke="${c}" stroke-width="8"/><path d="M93 106h14v18H93zM80 124h40l6 14H74z"/></g>`;
+const desenhos={
+ num:(n,t,c,dy=0)=>`<text x="100" y="${112+dy}" text-anchor="middle" font-size="46" font-weight="900" fill="${c}">${n}</text><text x="100" y="${134+dy}" text-anchor="middle" font-size="13" font-weight="800" letter-spacing="2" fill="${c}">${t}</text>`,
+ assist:(c,f)=>`<circle cx="62" cy="82" r="9" fill="${c}"/><path d="M70 76c18-30 48-28 62-4" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 11"/>${bola(137,84,13,c,f)}<text x="100" y="128" text-anchor="middle" font-size="32" font-weight="900" fill="${c}">25</text><text x="100" y="146" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1" fill="${c}">ASSISTÊNCIAS</text>`,
+ casa:(c,f)=>`<path d="M52 98l48-42 48 42h-13v42H65V98z" fill="${c}"/>${bola(100,112,19,f,c)}`,
+ luvas:(n,c,f)=>`<g fill="${c}"><path d="M76 100V62a5.500 5.500 0 0 1 11 0v18-24a5.500 5.500 0 0 1 11 0v24-22a5.500 5.500 0 0 1 11 0v22-17a5.500 5.500 0 0 1 11 0v30l7-9c6-6 13 0 9 6l-16 26H83z"/><rect x="83" y="108" width="31" height="9" rx="2"/></g><text x="100" y="147" text-anchor="middle" font-size="28" font-weight="900" fill="${c}">${n}</text>`,
+ limpo25:(c,f)=>desenhos.luvas(25,c,f), limpo100:(c,f)=>desenhos.luvas(100,c,f),
+ hdj:(c,f)=>`${estrela(100,80,32,c)}<text x="100" y="140" text-anchor="middle" font-size="32" font-weight="900" fill="${c}">15×</text>`,
+ epoca:(c,f)=>`${estrela(70,72,10,c)}${estrela(100,62,14,c)}${estrela(130,72,10,c)}<text x="100" y="120" text-anchor="middle" font-size="40" font-weight="900" fill="${c}">7,50</text><text x="100" y="141" text-anchor="middle" font-size="12" font-weight="800" letter-spacing="2" fill="${c}">MÉDIA</text>`,
+ golos100:(c,f,m)=>desenhos.golosN(100,c,f), golos200:(c,f)=>desenhos.golosN(200,c,f), golos300:(c,f)=>desenhos.golosN(300,c,f),
+ golosN:(n,c,f)=>desenhos.golos(c,f,c).replace('>50<',`>${n}<`),
+ premio:(c,f)=>`<path d="M74 46h18l14 36H90zM126 46h-18L94 82h16z" fill="${c}" opacity=".75"/><circle cx="100" cy="108" r="32" fill="${c}"/>${estrela(100,108,19,f)}`,
+ artilheiro:(c,f)=>`<path d="M54 72h30l8 22c14 12 30 14 48 20 8 3 10 9 9 17H54z" fill="${c}"/><path d="M84 92l14-6M92 100l14-7" stroke="${f}" stroke-width="3.500"/><g fill="${c}">${[62,80,98,116,134].map(x=>`<rect x="${x}" y="134" width="8" height="9" rx="2"/>`).join('')}</g>${bola(130,76,17,c,f)}`,
+ dez:(c,f)=>`<rect x="62" y="56" width="76" height="86" rx="10" fill="none" stroke="${c}" stroke-width="6"/><path d="M62 78h76M80 46v20M120 46v20" stroke="${c}" stroke-width="6" stroke-linecap="round"/><text x="100" y="118" text-anchor="middle" font-size="38" font-weight="900" fill="${c}">10</text><text x="100" y="134" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="1.500" fill="${c}">ÉPOCAS</text>`,
+ lenda:(c,f)=>`<path d="M62 54h76v42c0 28-16 42-38 52-22-10-38-24-38-52z" fill="${c}"/>${estrela(100,77,13,f)}<text x="100" y="120" text-anchor="middle" font-size="31" font-weight="900" fill="${f}">700</text>`,
+ maior:(c,f)=>`<path d="M54 118h30V92h32v34h30v20H54z" fill="${c}"/><text x="100" y="122" text-anchor="middle" font-size="30" font-weight="900" fill="${f}">1</text>${estrela(100,62,20,c)}`,
+ threepeat:(c,f)=>{const g=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z}) translate(-100 -102)"><path d="M80 64h40c0 34-5 56-13 62v10l12 7v6H81v-6l12-7v-10c-8-6-13-28-13-62z" fill="${c}"/><path d="M81 72C52 56 44 100 88 116M119 72c29-16 37 28-7 44" fill="none" stroke="${c}" stroke-width="8"/></g>`;return g(63,100,.46)+g(137,100,.46)+g(100,94,.6)+`<text x="100" y="152" text-anchor="middle" font-size="22" font-weight="900" fill="${c}">3×</text>`+estrela(100,48,9,c)},
+ capitao:(c,f)=>`<path d="M52 76q48 18 96 0v48q-48 18-96 0z" fill="${c}"/><path d="M52 86q48 18 96 0M52 114q48 18 96 0" fill="none" stroke="${f}" stroke-width="3"/><text x="100" y="123" text-anchor="middle" font-size="36" font-weight="900" fill="${f}">C</text>${estrela(100,58,12,c)}`,
+ triplete:c=>copo(68,114,.44,c)+copo(132,114,.44,c)+copo(100,92,.66,c)+estrela(100,48,11,c),
+ jogos:(c,e,m)=>`<path d="M78 48l-24 12 8 20 10-4v30h56V76l10 4 8-20-24-12c-4 8-12 11-22 11s-18-3-22-11z" fill="${m}" stroke="${c}" stroke-width="2.500" stroke-linejoin="round" opacity=".25"/><text x="100" y="112" text-anchor="middle" font-size="46" font-weight="900" fill="${c}">100</text><text x="100" y="134" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="3" fill="${c}">JOGOS</text>`,
+ golos:(c,e,m)=>`<path d="M58 106V60h84v46" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><g stroke="${c}" stroke-width="1" opacity=".45">${[72,86,100,114,128].map(x=>`<path d="M${x} 62v42"/>`).join('')}${[74,88].map(y=>`<path d="M60 ${y}h80"/>`).join('')}</g>${bola(118,90,15,c,e)}<text x="100" y="140" text-anchor="middle" font-size="32" font-weight="900" fill="${c}">50</text><text x="100" y="154" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="2" fill="${c}">GOLOS</text>`,
+ taca:(c,e,m)=>`<path d="M72 52h56v22c0 22-12 34-28 34S72 96 72 74z" fill="${m}"/><path d="M72 60H56c0 18 9 27 22 28M128 60h16c0 18-9 27-22 28" fill="none" stroke="${m}" stroke-width="7" stroke-linecap="round"/><path d="M93 106h14v18H93z" fill="${m}"/><path d="M80 124h40l6 14H74z" fill="${m}"/><rect x="68" y="138" width="64" height="9" rx="3" fill="${m}"/>`,
+ campeao:(c,e,m)=>`<path d="M54 76l24 20 22-42 22 42 24-20-9 48H63z" fill="${m}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><rect x="63" y="128" width="74" height="13" rx="4" fill="${m}"/><circle cx="54" cy="72" r="6" fill="${c}"/><circle cx="100" cy="50" r="7" fill="${c}"/><circle cx="146" cy="72" r="6" fill="${c}"/><circle cx="100" cy="108" r="7" fill="${e}"/><circle cx="80" cy="114" r="4.500" fill="${e}"/><circle cx="120" cy="114" r="4.500" fill="${e}"/>`,
+ champions:(c,e,m)=>`${estrela(100,46,13,c)}${estrela(74,55,6,c)}${estrela(126,55,6,c)}<path d="M80 64h40c0 34-5 56-13 62v10l12 7v6H81v-6l12-7v-10c-8-6-13-28-13-62z" fill="${m}"/><path d="M81 72C52 56 44 100 88 116M119 72c29-16 37 28-7 44" fill="none" stroke="${m}" stroke-width="7" stroke-linecap="round"/><rect x="76" y="62" width="48" height="6" rx="3" fill="${c}"/>`,
+ boladeouro:(c,e,m)=>`${bola(100,86,37,m,e)}<path d="M84 121h32l-5 12H89z" fill="${m}"/><path d="M78 133h44l5 12H73z" fill="${m}"/>`};
+const stamp=(k,d,ano)=>{const[a,f]=cor[k],c=creme;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 208" font-family="Arial,sans-serif">${moldura(k)}${desenhos[d](c,f,c)}${ano?`<rect x="66" y="164" width="68" height="28" rx="6" fill="${creme}" stroke="${f}" stroke-width="3"/><text x="100" y="185" text-anchor="middle" font-size="18" font-weight="800" fill="${f}">${ano}</text>`:''}</svg>`};
+return stamp;
+})();
+/* ---------- Coleção: stamps ganhos pelos jogadores ----------
+   Nada se grava ao ganhar: refaz-se sempre a partir dos dados desta carreira. Guardam-se só os 4 escolhidos de cada carta
+   (nota do jogador, campo "stamps"), o "capitão na final" marcado à mão ("capitao") e o que já foi visto (definições, "stamps"). */
+const niveisStamp=[['comum','Comum'],['rara','Incomum'],['epica','Raro'],['lendaria','Épico'],['mitica','Ultimate']];
+// [id, nível, nome, como se ganha, pista dos secretos]
+const stamps=[
+  ['jogos','comum','Cliente habitual','100 jogos pelo clube.'],
+  ['golos','comum','Faro de golo','50 golos pelo clube.'],
+  ['assist','comum','Servido à mesa','25 assistências pelo clube.'],
+  ['limpo25','comum','Porta fechada','25 jogos sem sofrer golos.'],
+  ['casa','comum','Feito em casa','Saiu da academia e chegou à equipa principal.','Já cá andava antes de ter cacifo.'],
+  ['taca','rara','Noite de taça','Ganhou uma taça.'],
+  ['hdj','rara','Dono do espetáculo','15 vezes homem do jogo.'],
+  ['golos100','rara','Três dígitos','100 golos pelo clube.'],
+  ['limpo100','rara','Muralha','100 jogos sem sofrer golos.'],
+  ['premio','rara','Para a vitrina','Ganhou um prémio individual.'],
+  ['epoca','rara','Época de sonho','Fechou uma época com média de 7,50 em pelo menos 25 jogos.','Nem o treinador se atreveu a mexer.'],
+  ['campeao','epica','Campeão','Ganhou o campeonato.'],
+  ['artilheiro','epica','Artilheiro','Melhor marcador do clube numa época.'],
+  ['golos200','epica','Máquina de golos','200 golos pelo clube.'],
+  ['dez','epica','Já é mobília','10 épocas no clube.','Sabe onde se guarda cada chave.'],
+  ['champions','lendaria','Rei da Europa','Ganhou a Liga dos Campeões.'],
+  ['boladeouro','lendaria','Bola de Ouro','O melhor do mundo nesse ano.'],
+  ['golos300','lendaria','Fora de série','300 golos pelo clube.'],
+  ['maior','lendaria','O Maior','1.º de sempre em jogos ou golos do clube.','Nos recordes, só há um nome no topo.'],
+  ['triplete','mitica','Triplete','Campeonato, taça e Liga dos Campeões na mesma época.'],
+  ['threepeat','mitica','Three-Peat','Três Ligas dos Campeões seguidas.','Uma é sorte, duas é classe, e depois?'],
+  ['capitao','mitica','Capitão Eterno','Da academia, capitão na época da Liga dos Campeões e jogou a final.','Entrou pela mão dos pais, saiu de orelhuda na mão.'],
+  ['lenda','mitica','Lenda do Clube','700 jogos pelo clube.']
+];
+const lugaresStamp=4,stampDe=id=>stamps.find(s=>s[0]===id),ordemStamp=id=>niveisStamp.findIndex(n=>n[0]===stampDe(id)[1]);
+const imagens=new Map();
+const imagemStamp=(id,ano,extra)=>{const k=id+'|'+(ano||'');if(!imagens.has(k))imagens.set(k,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgStamp(stampDe(id)[1],id,ano||0)));return el('img',{src:imagens.get(k),alt:extra??stampDe(id)[2],draggable:false,className:'stamp'})};
+// Os títulos de cada época (pelo ano em que começa): os troféus e o 1.º lugar do campeonato
+function titulosDasEpocas(){
+  const m=new Map();
+  for(const x of historia){
+    if(x.apagado||x.tipo!=='trofeu'&&!(x.tipo==='epoca'&&x.lugar===1))continue;
+    const n=simples(x.nome),f=formaTaca(x.nome),t=f!=='super'&&/campeoes|champions|libertadores/.test(n)?'cl':f==='liga'||f==='divisao'?'liga':f==='taca'||f==='tacaliga'?'taca':'',a=anoDe(x.epoca);
+    if(t&&a)(m.get(a)||m.set(a,new Set()).get(a)).add(t);
+  }
+  return m;
+}
+// da academia: a primeira época conhecida da carreira é no nosso clube
+const daAcademia=q=>{const l=q.linhas.filter(x=>anoDe(x.ano));if(!clubeBase||q.falta||!l.length)return false;const p=Math.min(...l.map(x=>anoDe(x.ano)));return l.some(x=>anoDe(x.ano)===p&&simples(x.equipa)===simples(clubeBase))};
+// O que se calcula uma vez para todos; refaz-se quando os dados mudam
+let stampsCalculados=null,finais=[];
+function todosOsStamps(){
+  if(stampsCalculados)return stampsCalculados;
+  const titulos=titulosDasEpocas(),gente=deSempre().map(j=>({j,q:conquistas(j)}));
+  const marcadores=new Map();
+  for(const[a,l]of epocasDoClube()){if(a>=anoEpoca())continue;const max=Math.max(0,...l.map(y=>y.x.golos||0));if(max)marcadores.set(a,new Set(l.filter(y=>y.x.golos===max).map(y=>y.j.id)))}
+  const maxJogos=Math.max(0,...gente.map(x=>x.q.jogos||0)),maxGolos=Math.max(0,...gente.map(x=>x.q.golosClube||0));
+  const ctx={titulos,marcadores,maxJogos,maxGolos,finais};
+  return stampsCalculados=new Map(gente.map(({j,q})=>[j.id,{j,q,g:ganhosDe(j,q,ctx)}]));
+}
+// Map id -> ano a escrever no stamp (0: sem ano)
+function ganhosDe(j,q,c){
+  const g=new Map(),dar=(id,se,ano=0)=>{if(se)g.set(id,Math.max(ano,g.get(id)||0))};
+  const jogou=new Set(q.casa.filter(x=>x.jogos>0).map(x=>anoDe(x.ano))),ganhou=(a,t)=>jogou.has(a)&&c.titulos.get(a)?.has(t);
+  dar('jogos',q.jogos>=100);dar('lenda',q.jogos>=700);
+  for(const[id,n]of[['golos',50],['golos100',100],['golos200',200],['golos300',300]])dar(id,q.golosClube>=n);
+  dar('assist',q.assistClube>=25);dar('casa',q.jogos>0&&daAcademia(q));
+  if(areaDe(j)==='GR'){dar('limpo25',q.semSofrer>=25);dar('limpo100',q.semSofrer>=100)}
+  dar('hdj',q.casa.reduce((s,x)=>s+(x.mec||0),0)>=15);dar('dez',q.anos.length>=10);
+  for(const x of q.casa){const a=anoDe(x.ano);dar('epoca',a<anoEpoca()&&x.jogos>=25&&x.nota>=7.5,a+1)}
+  for(const a of jogou){
+    dar('taca',ganhou(a,'taca'),a+1);dar('campeao',ganhou(a,'liga'),a+1);dar('champions',ganhou(a,'cl'),a+1);
+    dar('triplete',ganhou(a,'taca')&&ganhou(a,'liga')&&ganhou(a,'cl'),a+1);
+    dar('threepeat',ganhou(a,'cl')&&ganhou(a+1,'cl')&&ganhou(a+2,'cl'),a+3);
+    dar('artilheiro',c.marcadores.get(a)?.has(j.id),a+1);
+    if(ganhou(a,'cl')&&daAcademia(q))dar('capitao',notas.get(j.id)?.capitao?.includes(String(a))||c.finais.some(f=>anoDe(f.epoca)===a&&f.capitao===j.id&&f.jogaram?.includes(j.id)),a+1);
+  }
+  // prémios e Bolas de Ouro só contam ganhos ao serviço do clube
+  const aoServico=a=>jogou.has(a)||jogou.has(a-1);
+  for(const x of premiosDe(j))if(x[2]===1&&x[1]!=='Bola de Ouro')dar('premio',aoServico(x[0]),x[0]);
+  for(const a of q.bolas)dar('boladeouro',aoServico(+a),+a);
+  dar('maior',q.jogos>=100&&q.jogos===c.maxJogos||q.golosClube>=50&&q.golosClube===c.maxGolos);
+  return g;
+}
+const stampsDe=id=>todosOsStamps().get(id)?.g||new Map();
+const porRaridade=l=>[...l].sort((a,b)=>ordemStamp(b)-ordemStamp(a));
+// Os que a carta mostra. Sem escolha tua, os 4 mais raros; com escolha, um novo entra se houver lugar
+function postosDe(id){
+  const g=stampsDe(id),meus=notas.get(id)?.stamps;
+  if(!meus)return porRaridade(g.keys()).slice(0,lugaresStamp);
+  const l=meus.filter(x=>g.has(x)),vistos=defs.stamps?.[id]||[];
+  return[...l,...porRaridade(g.keys()).filter(x=>!l.includes(x)&&!vistos.includes(x))].slice(0,lugaresStamp);
+}
+function stampsDaCarta(id){
+  const g=stampsDe(id),l=postosDe(id);
+  return l.length>0&&el('span',{className:'stamps-c'},...l.map(x=>imagemStamp(x,g.get(x))));
+}
+/* ---- o que é novo ---- */
+const stampsNovos=()=>[...todosOsStamps().values()].flatMap(({j,g})=>[...g].filter(([id])=>!defs.stamps?.[j.id]?.includes(id)).map(([id,ano])=>({j,id,ano})));
+async function marcarVistos(){
+  const vistos={...defs.stamps},minhas=[];
+  for(const[id,{g}]of todosOsStamps()){
+    if(notas.get(id)?.stamps||g.size>=lugaresStamp)minhas.push({...notas.get(id),id,texto:notas.get(id)?.texto||'',stamps:postosDe(id),quando:Date.now()});
+    if(g.size)vistos[id]=[...new Set([...vistos[id]||[],...g.keys()])];
+  }
+  await gravar([],[],minhas,[{...defs,id:'definicoes',tipo:'definicoes',stamps:vistos,quando:Date.now()}]);await mostrar();
+}
+function janela(rotulo,classe){
+  const d=el('dialog',{className:'pergunta mostra '+classe,ariaLabel:rotulo});
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};return d;
+}
+const abrirJanela=d=>{document.body.append(d);d.showModal();d.scrollTop=0};
+const fechar=(d,texto='Fechar')=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>d.close()});
+// A janela salta sozinha uma vez por cada leva de stamps novos
+let avisados='';
+function abrirNovos(sozinha){
+  const l=stampsNovos();if(!l.length||document.querySelector('dialog.folha-stamp[open]'))return;
+  const leva=l.map(x=>x.j.id+':'+x.id).sort().join();
+  if(sozinha===true&&leva===avisados)return;
+  avisados=leva;
+  const d=janela('Stamps desbloqueados','folha-stamp'),ordem=[...l].sort((a,b)=>ordemStamp(b.id)-ordemStamp(a.id));
+  d.append(el('h2',{textContent:l.length===1?'Stamp desbloqueado':`${l.length} stamps desbloqueados`}),
+    el('ul',{className:'novos-s'},...ordem.slice(0,30).map(({j,id,ano})=>{
+      const fora=!postosDe(j.id).includes(id);
+      return el('li',{},imagemStamp(id,ano),el('span',{},el('strong',{textContent:stampDe(id)[2]}),el('small',{textContent:curtoNome(j)+(fora?' · carta cheia':'')})),
+        fora&&el('button',{type:'button',className:'sec',textContent:'Trocar',onclick:()=>{d.close();escolherStamps(j.id,()=>abrirNovos())}}));
+    })),
+    ...[l.length>30&&vazio(`E mais ${l.length-30}. Estão todos no livro.`)].filter(Boolean),
+    el('div',{className:'accoes'},fechar(d,'Mais tarde'),el('button',{type:'button',textContent:'Visto',onclick:async()=>{d.close();await marcarVistos()}})));
+  abrirJanela(d);
+}
+// Aviso no topo da Coleção: na primeira vez não salta nenhuma janela
+function avisoStamps(){
+  const n=stampsNovos().length;
+  return n>0&&el('button',{type:'button',className:'aviso-stamps',textContent:n===1?'1 stamp novo · Ver':`${n} stamps novos · Ver`,onclick:()=>abrirNovos()});
+}
+function escolherStamps(id,depois){
+  const j=pessoa(id),g=stampsDe(id),d=janela('Stamps de '+nomeDe(j),'folha-stamp'),erro=el('small',{className:'mau',role:'alert'});let l=postosDe(id);
+  const corpo=el('div',{className:'escolher-s'});
+  const pintar=()=>corpo.replaceChildren(...porRaridade(g.keys()).map(x=>el('button',{type:'button',ariaPressed:String(l.includes(x)),onclick:()=>{
+    erro.textContent='';
+    if(l.includes(x))l=l.filter(y=>y!==x);else if(l.length<lugaresStamp)l=[...l,x];else erro.textContent='A carta já tem 4. Toca num dos escolhidos para o tirar.';
+    pintar();
+  }},imagemStamp(x,g.get(x),''),el('span',{textContent:stampDe(x)[2]}))));
+  pintar();
+  d.append(el('h2',{textContent:'Stamps de '+curtoNome(j)}),vazio('Escolhe até 4 para a carta.'),corpo,erro,el('div',{className:'accoes'},fechar(d,'Cancelar'),
+    el('button',{type:'button',textContent:'Guardar',onclick:async()=>{
+      try{
+        // o que já se ganhou fica visto, para um que tiraste não voltar a entrar
+        await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',stamps:l,quando:Date.now()}],[{...defs,id:'definicoes',tipo:'definicoes',stamps:{...defs.stamps,[id]:[...g.keys()]},quando:Date.now()}]);
+        await mostrar();d.close();depois?.();
+      }catch{erro.textContent='Não consegui guardar.'}
+    }})));
+  abrirJanela(d);
+}
+// Na carta grande: escolher os stamps e, para os da academia, dizer quem foi capitão na final
+function stampsNoCartao(id,depois){
+  const{q,g}=todosOsStamps().get(id)||{},t=titulosDasEpocas(),finais=q&&daAcademia(q)?q.casa.filter(x=>x.jogos>0&&t.get(anoDe(x.ano))?.has('cl')).map(x=>anoDe(x.ano)):[];
+  const marcar=async a=>{const l=notas.get(id)?.capitao||[],s=String(a);await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',capitao:l.includes(s)?l.filter(x=>x!==s):[...l,s],quando:Date.now()}]);await mostrar();depois()};
+  return[g?.size>0&&el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Escolher stamps',onclick:()=>escolherStamps(id,depois)})),
+    ...finais.map(a=>el('button',{type:'button',className:'sec final-s',ariaPressed:String(!!notas.get(id)?.capitao?.includes(String(a))),textContent:(notas.get(id)?.capitao?.includes(String(a))?'✓ ':'')+`Foi capitão e jogou a final de ${epocaDoAno(a)}`,onclick:()=>marcar(a)}))].filter(Boolean);
+}
+/* ---- o livro ---- */
+let paginaDoLivro=0;
+const duasPaginas=matchMedia('(min-width:1000px)');
+function marcadoresLivro(actual){
+  return el('div',{className:'marcadores',role:'group',ariaLabel:'Partes do livro'},...[['cartas','Cartas'],['stamps','Stamps']].map(([v,t])=>el('button',{type:'button',className:'m-'+v,textContent:t,ariaPressed:String(v===actual),onclick:()=>{location.hash='#'+v}})));
+}
+function paginaCartas(){
+  const v=$('vCartas'),livro=v.querySelector('.livro');
+  v.querySelector('.marcadores')?.remove();v.querySelector('.aviso-stamps')?.remove();
+  livro.append(marcadoresLivro('cartas'));const a=avisoStamps();if(a)v.prepend(a);
+  coleccao($('colecao'));
+  if(a&&defs.stamps)abrirNovos(true);
+}
+const quemTem=id=>[...todosOsStamps().values()].filter(x=>x.g.has(id));
+function abrirStamp(id){
+  const[,nivel,nome,como,pista]=stampDe(id),quem=quemTem(id),secreto=pista&&!quem.length,d=janela(secreto?'Stamp secreto':nome,'folha-stamp');
+  const ano=Math.max(0,...quem.map(x=>x.g.get(id)));
+  d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),
+    secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
+    el('small',{className:'nivel-s n-'+nivel,textContent:niveisStamp.find(n=>n[0]===nivel)[1]}),
+    el('h2',{textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como}),
+    el('p',{className:'rodape-s',textContent:secreto?`«${pista}»`:quem.length?'Ganho por '+quem.map(x=>curtoNome(x.j)).slice(0,8).join(', ')+(quem.length>8?` e mais ${quem.length-8}`:''):'Ainda ninguém o ganhou.'}));
+  abrirJanela(d);
+}
+function folhaDoLivro(n){
+  const[nivel,nome]=niveisStamp[n],l=stamps.filter(s=>s[1]===nivel),tem=l.map(s=>quemTem(s[0]));
+  return el('div',{className:'folha'},el('h2',{className:'n-'+nivel,textContent:nome}),el('small',{className:'conta-s',textContent:`${tem.filter(x=>x.length).length} de ${l.length}`}),
+    el('div',{className:'casas'},...l.map(([id,,titulo,,pista],i)=>{
+      const q=tem[i],secreto=pista&&!q.length;
+      return el('button',{type:'button',className:q.length?'ganho':'',ariaLabel:secreto?'Stamp secreto':titulo+(q.length?'':', por ganhar'),onclick:()=>abrirStamp(id)},
+        el('span',{className:'casa-s'},secreto?el('b',{textContent:'?'}):imagemStamp(id,0,'')),el('strong',{textContent:secreto?'? ? ?':titulo}),secreto&&el('small',{textContent:pista}));
+    })),el('span',{className:'numero-s',textContent:String(n+1)}));
+}
+function paginaStamps(){
+  const v=$('vStamps');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Stamps'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  const passo=duasPaginas.matches?2:1,total=niveisStamp.length;
+  paginaDoLivro=Math.min(total-1,Math.max(0,paginaDoLivro-paginaDoLivro%passo));
+  const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoLivro===0:paginaDoLivro+passo>=total,onclick:()=>virarPagina(s)});
+  const a=avisoStamps();
+  v.replaceChildren(...[a,el('div',{className:'livro'},el('div',{className:'capa'},el('div',{className:'folhas'},...niveisStamp.map((_,i)=>i).slice(paginaDoLivro,paginaDoLivro+passo).map(folhaDoLivro)),
+    el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:passo===2&&paginaDoLivro+1<total?`${paginaDoLivro+1}–${paginaDoLivro+2} de ${total}`:`${paginaDoLivro+1} de ${total}`}),seta(1,'›','Página seguinte'))),marcadoresLivro('stamps'))].filter(Boolean));
+  if(a&&defs.stamps)abrirNovos(true);
+}
+function virarPagina(s){
+  const p=paginaDoLivro+s*(duasPaginas.matches?2:1);if(p<0||p>=niveisStamp.length)return false;
+  paginaDoLivro=p;paginaStamps();return true;
+}
+duasPaginas.addEventListener('change',()=>{if(atual==='stamps')paginaStamps()});
+// O número no menu: quantos stamps há por ver
+function contarStamps(){
+  stampsCalculados=null;
+  const b=$('navColecao').querySelector('b'),n=defs.stamps?stampsNovos().length:0;
+  b.hidden=!n;b.textContent=n>99?'99+':String(n);
 }
 /* ---------- Comparar ---------- */
 // Por posição: [nome, chave, desejáveis]. MD vem do destaque do FM num print; as outras são listas nossas.
@@ -5951,7 +6238,7 @@ function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[sec
 const menus=[
   ['hoje','Hoje',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
   ['plantel','Plantel',[['plantel','Jogadores'],['planeamento','Planeamento'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
-  ['colecao','Coleção',[['cartas','Cartas']]],
+  ['colecao','Coleção',[['cartas','Cartas'],['stamps','Stamps']]],
   ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['contratos','Contratos'],['transferencias','Transferências'],['evolucao','Evolução'],['simulador','Simulador']]],
   ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['gloria','Glória'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]
@@ -5964,7 +6251,7 @@ const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
 const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>!['contratos','simulador'].includes(v)&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
-const pintores={cartas:()=>coleccao($('colecao')),hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
+const pintores={cartas:paginaCartas,stamps:paginaStamps,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
@@ -6068,6 +6355,7 @@ function deslizar(passo){
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);
   // na Glória o dedo percorre primeiro os jogadores que segues; no fim deles passa ao separador
   if(atual==='gloria'&&trocarGloria(passo))return;
+  if(atual==='stamps'&&virarPagina(passo))return;
   const v=subs[i+passo];if(!v)return;
   addEventListener('hashchange',()=>entrar($(caixaDe(v)),passo),{once:true});location.hash='#'+v;
 }
@@ -6262,13 +6550,13 @@ $('exportar').onclick=async()=>{
 /* ---------- Partilhar só uma parte: um ficheiro para mostrar a alguém, que não serve de cópia ----------
    Só passa o que está escrito aqui. Vai com `quando` a zero no que foi cortado, para nunca tapar os dados completos de quem o abrir. */
 const partesPartilha=[['fotos','Fotografias',true],['atributos','Atributos, estrelas e funções',true],['dinheiro','Finanças, transferências, salários, valores e contratos',false],['pessoal','Notas, planos, decisões, alvos e pesquisas',false]];
-const tiposPartilha={tactica:'',epoca:'',trofeu:'',palmares:'',antigo:'',financas:'dinheiro',transferencia:'dinheiro',decisao:'pessoal',alvo:'pessoal',observado:'pessoal',cenario:'pessoal',pesquisa:'pessoal'};
+const tiposPartilha={tactica:'',epoca:'',trofeu:'',palmares:'',antigo:'',final:'',financas:'dinheiro',transferencia:'dinheiro',decisao:'pessoal',alvo:'pessoal',observado:'pessoal',cenario:'pessoal',pesquisa:'pessoal'};
 const colunasAtributo=new Set(grupos.flatMap(([,l])=>l.map(x=>x[0])));
 const deDinheiro=(k,v)=>/sal[áa]rio|valor|expira|contrat|cl[áa]usula|pre[çc]o|pr[ée]mio|tempo de jogo/i.test(k)||k!=='Jogador'&&/\d.*[€£$]/.test(v);
 function parteDe({registos,fotos,notas,historia,prints},com){
   const sem=(o,fora)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!fora(k,v))),campo=(k,v)=>!com.dinheiro&&deDinheiro(k,v)||!com.atributos&&colunasAtributo.has(k);
   return{registos:registos.map(x=>({...x,campos:sem(x.campos,campo)})),fotos:com.fotos?fotos:[],
-    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao'].includes(k)),quando:0}),
+    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao','stamps','capitao'].includes(k)),quando:0}),
     historia:historia.filter(x=>Object.hasOwn(tiposPartilha,x.tipo)&&(!tiposPartilha[x.tipo]||com[tiposPartilha[x.tipo]])&&(com.dinheiro||x.tipo!=='cenario')).map(x=>{
       if(['epoca','trofeu'].includes(x.tipo)&&!com.pessoal)return{...x,notas:'',quando:0};
       return!com.dinheiro&&['alvo','observado'].includes(x.tipo)?{...sem(x,k=>['valor','salario','expira'].includes(k)),quando:0}:x}).map(x=>!com.atributos&&x.atributos?{...sem(x,k=>k==='atributos'),quando:0}:x),
@@ -6317,7 +6605,7 @@ async function escolherNomes(nomes_,gente){
   return Object.fromEntries(listas.filter(x=>x[1].value).map(([n,s])=>[n,s.value]));
 }
 // Os tipos que o historiaOk sabe conferir. Um tipo novo tem de entrar nos dois.
-const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','gloria']);
+const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','gloria','final']);
 const avisoFora=n=>`Dados que esta versão da app não conhece, ficam de fora: ${n}. Atualiza a app e volta a importar.`;
 function lerCopia(texto,escolhas={}){
   const c=JSON.parse(texto),objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -6333,6 +6621,8 @@ function lerCopia(texto,escolhas={}){
     &&(n.favorito==null||typeof n.favorito==='boolean')
     &&(n.plano==null||objeto(n.plano)&&[n.plano.estado,n.plano.sucessor].every(v=>v==null||typeof v==='string'))
     &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'))
+    &&(n.stamps==null||Array.isArray(n.stamps)&&n.stamps.every(x=>typeof x==='string'))
+    &&(n.capitao==null||Array.isArray(n.capitao)&&n.capitao.every(a=>typeof a==='string'&&/^\d{4}$/.test(a)))
     &&(n.selecao==null||Array.isArray(n.selecao)&&n.selecao.every(x=>objeto(x)&&['mundial','cont','sel'].includes(x.t)&&typeof x.a==='string'&&/^\d{4}$/.test(x.a)));
   const dia=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),texto_=v=>typeof v==='string';
   const premiosOk=l=>l==null||Array.isArray(l)&&l.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&texto_(x[1])&&[1,2,3].includes(x[2]));
@@ -6340,7 +6630,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='transferencia'?dia(x.data)&&['entrada','saida'].includes(x.sentido)&&[x.nome,x.clube,x.valor].every(texto_)&&(x.idJogador==null||texto_(x.idJogador)):
     x.tipo==='financas'?dia(x.data)&&['saldo','lucroMes','lucroEpoca','lucroUltima','receitaMes','despesaMes','orcTransf','orcSalarial','gastoSalarial','orcObs'].every(k=>x[k]==null||Number.isFinite(x[k]))
       &&[x.receitas,x.despesas].every(l=>l==null||Array.isArray(l)&&l.every(i=>Array.isArray(i)&&texto_(i[0])&&Number.isFinite(i[1]))):
-    x.tipo==='definicoes'?(x.planeamento==null||objeto(x.planeamento)&&Object.values(x.planeamento).every(v=>Array.isArray(v)&&v.every(texto_)))&&(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.lidos==null||objeto(x.lidos)&&Object.values(x.lidos).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
+    x.tipo==='definicoes'?(x.stamps==null||objeto(x.stamps)&&Object.values(x.stamps).every(v=>Array.isArray(v)&&v.every(texto_)))&&(x.planeamento==null||objeto(x.planeamento)&&Object.values(x.planeamento).every(v=>Array.isArray(v)&&v.every(texto_)))&&(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.lidos==null||objeto(x.lidos)&&Object.values(x.lidos).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
       &&(x.carreira==null||objeto(x.carreira)&&Array.isArray(x.carreira.ids)&&x.carreira.ids.every(texto_)&&(x.carreira.nome==null||texto_(x.carreira.nome))):
     x.tipo==='antigo'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&(x.nascimento==null||dia(x.nascimento))&&premiosOk(x.premios)&&[x.nac,x.clube].every(v=>v==null||texto_(v))&&Array.isArray(x.oficiais)&&x.oficiais.every(y=>linhaOk(y)&&texto_(y.ano)&&texto_(y.equipa)):
     x.tipo==='observado'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&[x.nascimento,x.expira].every(d=>d==null||dia(d))&&[x.nac,x.clube,x.valor,x.salario].every(v=>v==null||texto_(v))&&(x.atributos==null||objeto(x.atributos)&&Object.values(x.atributos).every(v=>Number.isInteger(v)&&v>0&&v<=20))&&Array.isArray(x.listas)&&x.listas.every(l=>Array.isArray(l)&&texto_(l[0])&&dia(l[1])):
@@ -6350,6 +6640,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='pesquisa'?texto_(x.nome)&&(x.equipas==null||Array.isArray(x.equipas)&&x.equipas.every(texto_))&&(x.apagado||Array.isArray(x.criterios)&&x.criterios.every(k=>objeto(k)&&texto_(k.c)&&['min','max'].includes(k.op)&&Number.isFinite(k.v))):
     x.tipo==='tactica'?texto_(x.nome)&&(x.apagado||Array.isArray(x.onze)&&x.onze.length===11&&x.onze.every(v=>objeto(v)&&Object.hasOwn(lugares,v.pos)&&[v.papel,v.sigla,v.tarefa,v.titular,v.suplente,v.jovem].every(k=>k==null||texto_(k))&&(v.x==null||Number.isFinite(v.x)))):
     x.tipo==='decisao'?texto_(x.texto)&&dia(x.criada)&&[x.prazo,x.feita].every(d=>d==null||d===''||dia(d))&&(x.jogador==null||texto_(x.jogador))&&(x.estado==null||texto_(x.estado))&&(x.alerta==null||texto_(x.alerta)&&x.alerta.includes(':')&&(x.acao==null||texto_(x.acao))&&objeto(x.base)&&dia(x.base.data)&&Number.isFinite(x.base.urg)&&texto_(x.base.texto)):
+    x.tipo==='final'?texto_(x.epoca)&&texto_(x.nome)&&Array.isArray(x.jogaram)&&x.jogaram.every(texto_)&&(x.capitao==null||texto_(x.capitao)):
     x.tipo==='gloria'?texto_(x.idJogador)&&['segue','nao'].includes(x.estado):
     x.tipo==='palmares'?typeof x.lido==='boolean'&&[x.semNome,x.tacasPorLer].every(l=>Array.isArray(l)&&l.every(texto_)):
     ['epoca','trofeu'].includes(x.tipo)&&texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&texto_(x.nome)&&(x.tabela==null||objeto(x.tabela)&&['pontos','v','e','d','gm','gs'].every(k=>Number.isFinite(x.tabela[k]))));
