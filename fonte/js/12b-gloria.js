@@ -1,6 +1,6 @@
 /* ---------- Road to Glory: os miúdos da formação a caminho de lendas ---------- */
 const escaloesJovens=['U-23','U-21','U-19','U-18'],idadeFormacao=21;
-let gloria={recusados:false,todas:false},gloriaAberto='';
+let gloria={recusados:false,todas:false},gloriaAberto='',gloriaVista='';
 const marcarGloria=async(id,estado)=>{await gravar([],[],[],[{id:'g|'+id,tipo:'gloria',idJogador:id,estado,quando:Date.now()}]);await mostrar()};
 // O save não diz quem saiu da formação: aceita-se quem está num escalão jovem ou fez a primeira época conhecida no nosso clube
 function daFormacao(j,q){
@@ -29,10 +29,14 @@ function metaGloria(j){
   const meta=c.seguinte?.[2]||700,falta=meta-n;
   return[barraMeta(n,meta,c.metal),el('div',{className:'meta'+(c.metal?' m-'+c.metal:'')},el('span',{textContent:c.seguinte?`${n}${mais} de ${meta} jogos`:`${n}${mais} jogos`}),el('b',{textContent:!c.seguinte?'Lenda do Clube':onde.saiu?'só se voltar':'faltam '+falta}))];
 }
-function listaGloria(){
-  const ids=[...seguidos].filter(x=>x[1]==='segue').map(x=>x[0]).filter(id=>pessoa(id));
-  // primeiro quem está mais perto do patamar seguinte; quem saiu fica no fim
-  const lista=ids.map(id=>{const j=pessoa(id),c=caminho(j);return{j,perto:ondeEsta(j).saiu?-1:(c.jogos||0)/(c.seguinte?.[2]||700)}}).sort((a,b)=>b.perto-a.perto||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
+// primeiro quem está mais perto do patamar seguinte; quem saiu fica no fim
+function ordemGloria(){
+  return[...seguidos].filter(x=>x[1]==='segue').map(x=>x[0]).filter(id=>pessoa(id)).map(id=>{const j=pessoa(id),c=caminho(j);return{j,perto:ondeEsta(j).saiu?-1:(c.jogos||0)/(c.seguinte?.[2]||700)}}).sort((a,b)=>b.perto-a.perto||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
+}
+function todosGloria(lista){
+  return el('section',{},el('h2',{textContent:'A caminho da glória'}),lista.length?el('ul',{className:'lista-g'},...lista.map(({j})=>el('li',{},quemGloria(j,[sobre(j),ondeEsta(j).texto].join(' · '),'#gloria/'+encodeURIComponent(j.id)),...metaGloria(j)))):vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
+}
+function sugestoesGloria(){
   const candidatos=plantelAtual().filter(j=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao&&seguidos.get(j.id)!=='segue').map(j=>{const q=conquistas(j);return{j,q,porque:daFormacao(j,q)}});
   const sugestoes=candidatos.filter(x=>x.porque&&seguidos.get(x.j.id)!=='nao').sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0)||nEst(a.j.campos.Idade)-nEst(b.j.campos.Idade));
   const recusados=candidatos.filter(x=>seguidos.get(x.j.id)==='nao'),outros=candidatos.filter(x=>!x.porque&&seguidos.get(x.j.id)!=='nao');
@@ -40,12 +44,23 @@ function listaGloria(){
   const sugestao=(x,recusado)=>el('li',{},quemGloria(x.j,[sobre(x.j),x.q.jogos>0&&x.q.jogos+' jogos'].filter(Boolean).join(' · ')),el('small',{textContent:x.porque}),
     el('div',{className:'accoes'},botao('Seguir','',()=>marcarGloria(x.j.id,'segue')),!recusado&&botao('Agora não','sec',()=>marcarGloria(x.j.id,'nao'))||''));
   const juntar=outros.length>0&&el('select',{ariaLabel:'Juntar outro jovem',onchange:e=>marcarGloria(e.target.value,'segue')},new Option('Falta alguém? Juntar outro jovem',''),...outros.map(x=>new Option(`${curtoNome(x.j)} (${x.j.campos.Idade} anos)`,x.j.id)));
-  return[el('section',{},el('h2',{textContent:'A caminho da glória'}),lista.length?el('ul',{className:'lista-g'},...lista.map(({j})=>el('li',{},quemGloria(j,[sobre(j),ondeEsta(j).texto].join(' · '),'#gloria/'+encodeURIComponent(j.id)),...metaGloria(j)))):vazio('Ainda não segues ninguém. Escolhe nas sugestões.')),
-    (sugestoes.length||recusados.length||juntar)&&el('section',{},el('h2',{textContent:'Sugestões da formação'}),
+  return(sugestoes.length||recusados.length||juntar)&&el('section',{},el('h2',{textContent:'Sugestões da formação'}),
       sugestoes.length?el('ul',{className:'lista-g'},...(gloria.todas?sugestoes:sugestoes.slice(0,3)).map(x=>sugestao(x))):vazio('Sem sugestões novas.'),
       !gloria.todas&&sugestoes.length>3&&botao(`Ver as ${sugestoes.length}`,'sec',()=>{gloria.todas=true;paginaGloria()})||'',
       recusados.length>0&&el('details',{open:gloria.recusados,ontoggle:e=>gloria.recusados=e.target.open},el('summary',{textContent:`Deixados de fora (${recusados.length})`}),el('ul',{className:'lista-g'},...recusados.map(x=>sugestao(x,true))))||'',
-      juntar||'')];
+      juntar||'');
+}
+// A barra por cima do jogador: o nome com a cor da moldura, e as setas para os outros que segues
+const abrirGloria=id=>location.replace('#gloria/'+encodeURIComponent(id));
+function trocarGloria(passo){
+  const ids=ordemGloria().map(x=>x.j.id),i=ids.indexOf(gloriaAberto),id=i<0?null:ids[i+passo];
+  if(!id||location.hash==='#gloria/todos')return false;
+  addEventListener('hashchange',()=>entrar($('vLegado'),passo),{once:true});abrirGloria(id);return true;
+}
+function barraTroca(j){
+  const ids=ordemGloria().map(x=>x.j.id),i=ids.indexOf(j.id),{metal}=caminho(j);
+  const seta=(passo,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:!ids[i+passo],onclick:()=>trocarGloria(passo)});
+  return el('nav',{className:'troca-g '+classeEstatuto(metal),ariaLabel:'Jogadores que segues'},seta(-1,'‹','Jogador anterior'),el('div',{},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:`${i+1} de ${ids.length}`})),seta(1,'›','Jogador seguinte'));
 }
 /* A insígnia de cada patamar ganha enfeite à medida que sobe: aro (bronze), dois ramos (prata), coroa de louros (ouro) e coroa de louros com estrela (lenda) */
 const folhasDe={prata:3,ouro:7,lenda:8};
@@ -103,15 +118,20 @@ function percursoGloria(j){
   janela.append(opcao('livro','A história dele',()=>j.antigo?abrirCartao(j.id):location.hash='#j/'+encodeURIComponent(j.id)+'/carreira'),opcao('carta','Carta dele',()=>abrirCartao(j.id)));
   // abre por baixo do "+", encostada à direita dele
   mais.onclick=()=>{janela.togglePopover();const r=mais.getBoundingClientRect();janela.style.top=r.bottom+6+'px';janela.style.right=document.documentElement.clientWidth-r.right+'px'};
-  return[el('a',{className:'voltar-g',href:'#gloria',textContent:'‹ Todos os que segues'}),
+  return[barraTroca(j),
     el('section',{className:'topo-g '+classeEstatuto(c.metal)},el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},retrato({...j,id:''},fotos.get(j.id)),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):''),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
       numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),mais,janela,cantos()),
     el('section',{className:'estatuto-g '+classeEstatuto(c.metal)},Object.assign(el('h2',{className:'titulo-g'},el('span',{textContent:estatutos[c.metal]})),{painel:'Estatuto'}),el('ol',{className:'caminho-g'},...clube),cantos()),
     el('section',{},el('h2',{textContent:'Lenda mundial'}),el('ol',{className:'caminho-g'},...save)),
-    el('button',{type:'button',className:'sec deixar-g',textContent:'Deixar de seguir',onclick:async()=>{await marcarGloria(j.id,'nao');location.hash='#gloria'}})];
+    sugestoesGloria(),
+    el('a',{className:'voltar-g',href:'#gloria/todos',textContent:'Ver todos os que segues'}),
+    el('button',{type:'button',className:'sec deixar-g',textContent:'Deixar de seguir',onclick:async()=>{await marcarGloria(j.id,'nao');location.replace('#gloria')}})];
 }
+// O separador abre logo num jogador: o último que viste, ou o primeiro da ordem
 function paginaGloria(){
-  const m=location.hash.match(/^#gloria\/(.+)$/),j=m&&pessoa(decodeURIComponent(m[1])),id=j?j.id:'';
-  $('vLegado').replaceChildren(...(j&&seguidos.get(id)==='segue'?percursoGloria(j):listaGloria()).filter(Boolean));
-  if(id!==gloriaAberto){gloriaAberto=id;scrollTo(0,0)}
+  const m=location.hash.match(/^#gloria\/(.+)$/),pedido=m?decodeURIComponent(m[1]):'',ids=ordemGloria().map(x=>x.j.id);
+  const id=pedido==='todos'?'':[pedido,gloriaAberto,ids[0]].find(x=>ids.includes(x))||'';
+  $('vLegado').replaceChildren(...(id?percursoGloria(pessoa(id)):[todosGloria(ordemGloria()),sugestoesGloria()]).filter(Boolean));
+  if(id!==gloriaVista){gloriaVista=id;scrollTo(0,0)}
+  if(id)gloriaAberto=id;
 }

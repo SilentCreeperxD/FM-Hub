@@ -772,7 +772,7 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 :root[data-tema=claro] .caminho-g li[class*=m-] strong{background:none;color:var(--mt)}
 .lista-g .accoes button{white-space:nowrap}
 .caminho-g small,.jogador-g small,.lista-g li>small{text-align:left}
-#vLegado>.voltar-g,#vLegado>section.topo-g{grid-column:1/-1}
+#vLegado>.voltar-g,#vLegado>.troca-g,#vLegado>section.topo-g{grid-column:1/-1}
 :root[data-tema=claro] .m-prata{--mt:#77869a}:root[data-tema=claro] .m-bronze{--mt:#965630}:root[data-tema=claro]{--rg-ouro:#98742a}
 .voltar-g{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--teal);text-decoration:none;font-weight:650}
 .deixar-g{width:100%;margin-top:12px}
@@ -857,3 +857,9 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 /* na cor sólida da moldura do cartão */
 .topo-g .mais-g,.topo-g.e-lenda .mais-g{background:radial-gradient(circle,#0000 8px,var(--cor) 8.5px 9.5px,#0000 10px)}
 .mais-g::before,.mais-g::after{background:var(--cor)}
+
+/* a barra ‹ nome › que percorre os jogadores seguidos */
+.troca-g.cartao-g{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;border-radius:18px;padding:4px;margin:8px 0 12px;background:var(--painel);text-align:center}
+.troca-g.cartao-g.e-ouro,.troca-g.cartao-g.e-lenda{outline:0}
+.troca-g strong{display:block;color:var(--cor);font-size:18px;line-height:1.25;overflow-wrap:anywhere}.troca-g small{color:var(--suave);font-size:12px}
+.troca-g button{background:none;border:0;color:var(--cor);font-size:34px;line-height:1;min-height:48px;padding:0}.troca-g button:disabled{opacity:.25}

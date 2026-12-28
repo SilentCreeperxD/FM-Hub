@@ -1843,12 +1843,23 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   });
   const v=p.locator('#vLegado');await v.getByRole('button',{name:'Seguir'}).first().waitFor();
   assert.equal(await v.getByRole('button',{name:'Seguir'}).count(),2,'só os jovens cujo primeiro clube é o nosso');
-  await v.getByRole('button',{name:'Seguir'}).first().click();await v.locator('.meta.m-bronze').waitFor();
+  await v.getByRole('button',{name:'Seguir'}).first().click();await v.locator('.troca-g').waitFor();
+  await p.evaluate(()=>location.hash='#gloria/todos');await v.locator('.meta.m-bronze').waitFor();await p.evaluate(()=>location.hash='#gloria');
   await v.getByRole('button',{name:'Agora não'}).click();await v.getByText('Deixados de fora (1)').waitFor();
-  await v.locator('a.jogador-g').click();await v.getByRole('heading',{name:'Regular'}).waitFor();
+  await v.getByRole('heading',{name:'Regular'}).waitFor();
   assert.equal(await v.locator('.caminho-g li.ok.m-bronze').count(),1,'os 100 jogos a bronze, a estreia na cor do tema');
+  // abre logo num jogador; as setas e o dedo passam aos outros, e a lista continua à mão
+  const nome=v.locator('.troca-g strong'),seguinte=v.getByRole('button',{name:'Jogador seguinte'});
+  assert.equal(await seguinte.isDisabled(),true,'com um só seguido não há para onde ir');
+  await v.getByRole('combobox',{name:'Juntar outro jovem'}).selectOption('4');await v.getByText('1 de 2').waitFor();
+  const primeiro=await nome.textContent();await seguinte.click();await v.getByText('2 de 2').waitFor();
+  assert.notEqual(await nome.textContent(),primeiro);
+  await p.evaluate(()=>deslizar(-1));await v.getByText('1 de 2').waitFor();
+  await p.evaluate(()=>deslizar(-1));await p.waitForFunction(()=>location.hash==='#lendas');
+  await p.evaluate(()=>location.hash='#gloria/todos');await v.locator('a.jogador-g').nth(1).click();await v.getByText('2 de 2').waitFor();
+  await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.getByText('1 de 1').waitFor();
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
-  assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','nao']]);
+  assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','nao'],['4','nao']]);
 });
 
 (async()=>{

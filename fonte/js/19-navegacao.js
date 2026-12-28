@@ -114,6 +114,8 @@ new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSet
 function deslizar(passo){
   const subs=menuDe(atual)?.[2].map(s=>s[0])||[],i=subs.indexOf(atual);
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);
+  // na Glória o dedo percorre primeiro os jogadores que segues; no fim deles passa ao separador
+  if(atual==='gloria'&&trocarGloria(passo))return;
   const v=subs[i+passo];if(!v)return;
   addEventListener('hashchange',()=>entrar($(caixaDe(v)),passo),{once:true});location.hash='#'+v;
 }
