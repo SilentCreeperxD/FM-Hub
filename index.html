@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qy4CWtMMqIVr2M0YhA2Im335w4W/ul6zdt/YAmH1XcY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1Ctvh7bzlSg9d3QdkjhFM+sBrH0RIH1ACiJSUDE2dwg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -905,6 +905,11 @@ dialog.folha-stamp{text-align:center}
 .escolher-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.escolher-s button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 4px;background:none;border:2px solid var(--linha);color:var(--texto);font-size:11.5px}.escolher-s button[aria-pressed=true]{border-color:var(--teal);background:var(--activa)}.escolher-s img{width:64px;height:66px}
 .final-s{display:block;width:100%;margin-top:8px}
 @media(max-width:999px){body[data-menu=colecao]>#submenu{display:none}}
+.sem-selos .stamps-c{display:none}
+.ver-selos{display:flex;align-items:center;gap:8px;width:auto;margin:0 0 8px auto;padding:6px 12px;min-height:40px;font-size:13px}
+.ver-selos::after{content:'';width:34px;height:20px;border-radius:12px;background:radial-gradient(circle at 10px 10px,#fff 7px,transparent 8px),#5b6b82}
+.ver-selos[aria-checked=true]::after{background:radial-gradient(circle at 24px 10px,#fff 7px,transparent 8px),var(--teal)}
+.ver-selos,.ver-selos[aria-checked]{background:none;border:0;color:inherit}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1842,7 +1847,7 @@ const setaAtributo=(x,neutro)=>{
 };
 
 // O que se mostra ao lado dos atributos. Preferência deste aparelho: fora da base de dados e da cópia
-const escondidos=new Set();try{for(const k of['setas','lugares'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
+const escondidos=new Set();try{for(const k of['setas','lugares','selos'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
 const interruptor=(k,texto,caixa)=>{
   const aplicar=()=>{const on=!escondidos.has(k);caixa.classList.toggle('sem-'+k,!on);b.ariaChecked=String(on)};
   const b=el('button',{type:'button',role:'switch',textContent:texto,onclick:()=>{escondidos[escondidos.has(k)?'delete':'add'](k);try{localStorage.setItem('fmhub.'+k,escondidos.has(k)?'0':'1')}catch{}aplicar()}});
@@ -3541,7 +3546,7 @@ async function pintarElemento(c,o,e,limite=1e6){
 }
 async function imagemCartao(j){
   if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
-  const L=1080,A=1350,larg=300,e=850/larg,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
+  const L=1080,A=1350,larg=300,e=850/larg,cartao=cartaoColecao(j),semSelos=escondidos.has('selos')&&cartao.querySelector('.stamps-c')?.remove(),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
   document.body.append(fora);
   try{
     await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
@@ -4529,8 +4534,8 @@ function abrirNovos(sozinha){
   const leva=l.map(x=>x.j.id+':'+x.id).sort().join();
   if(sozinha===true&&leva===avisados)return;
   avisados=leva;
-  const d=janela('Stamps desbloqueados','folha-stamp'),ordem=[...l].sort((a,b)=>ordemStamp(b.id)-ordemStamp(a.id));
-  d.append(el('h2',{textContent:l.length===1?'Stamp desbloqueado':`${l.length} stamps desbloqueados`}),
+  const d=janela('Selos desbloqueados','folha-stamp'),ordem=[...l].sort((a,b)=>ordemStamp(b.id)-ordemStamp(a.id));
+  d.append(el('h2',{textContent:l.length===1?'Selo desbloqueado':`${l.length} selos desbloqueados`}),
     el('ul',{className:'novos-s'},...ordem.slice(0,30).map(({j,id,ano})=>{
       const fora=!postosDe(j.id).includes(id);
       return el('li',{},imagemStamp(id,ano),el('span',{},el('strong',{textContent:stampDe(id)[2]}),el('small',{textContent:curtoNome(j)+(fora?' · carta cheia':'')})),
@@ -4543,10 +4548,10 @@ function abrirNovos(sozinha){
 // Aviso no topo da Coleção: na primeira vez não salta nenhuma janela
 function avisoStamps(){
   const n=stampsNovos().length;
-  return n>0&&el('button',{type:'button',className:'aviso-stamps',textContent:n===1?'1 stamp novo · Ver':`${n} stamps novos · Ver`,onclick:()=>abrirNovos()});
+  return n>0&&el('button',{type:'button',className:'aviso-stamps',textContent:n===1?'1 selo novo · Ver':`${n} selos novos · Ver`,onclick:()=>abrirNovos()});
 }
 function escolherStamps(id,depois){
-  const j=pessoa(id),g=stampsDe(id),d=janela('Stamps de '+nomeDe(j),'folha-stamp'),erro=el('small',{className:'mau',role:'alert'});let l=postosDe(id);
+  const j=pessoa(id),g=stampsDe(id),d=janela('Selos de '+nomeDe(j),'folha-stamp'),erro=el('small',{className:'mau',role:'alert'});let l=postosDe(id);
   const corpo=el('div',{className:'escolher-s'});
   const pintar=()=>corpo.replaceChildren(...porRaridade(g.keys()).map(x=>el('button',{type:'button',ariaPressed:String(l.includes(x)),onclick:()=>{
     erro.textContent='';
@@ -4554,7 +4559,7 @@ function escolherStamps(id,depois){
     pintar();
   }},imagemStamp(x,g.get(x),''),el('span',{textContent:stampDe(x)[2]}))));
   pintar();
-  d.append(el('h2',{textContent:'Stamps de '+curtoNome(j)}),vazio('Escolhe até 4 para a carta.'),corpo,erro,el('div',{className:'accoes'},fechar(d,'Cancelar'),
+  d.append(el('h2',{textContent:'Selos de '+curtoNome(j)}),vazio('Escolhe até 4 para a carta.'),corpo,erro,el('div',{className:'accoes'},fechar(d,'Cancelar'),
     el('button',{type:'button',textContent:'Guardar',onclick:async()=>{
       try{
         // o que já se ganhou fica visto, para um que tiraste não voltar a entrar
@@ -4568,25 +4573,28 @@ function escolherStamps(id,depois){
 function stampsNoCartao(id,depois){
   const{q,g}=todosOsStamps().get(id)||{},t=titulosDasEpocas(),finais=q&&daAcademia(q)?q.casa.filter(x=>x.jogos>0&&t.get(anoDe(x.ano))?.has('cl')).map(x=>anoDe(x.ano)):[];
   const marcar=async a=>{const l=notas.get(id)?.capitao||[],s=String(a);await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',capitao:l.includes(s)?l.filter(x=>x!==s):[...l,s],quando:Date.now()}]);await mostrar();depois()};
-  return[g?.size>0&&el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Escolher stamps',onclick:()=>escolherStamps(id,depois)})),
+  return[g?.size>0&&el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Escolher selos',onclick:()=>escolherStamps(id,depois)})),
     ...finais.map(a=>el('button',{type:'button',className:'sec final-s',ariaPressed:String(!!notas.get(id)?.capitao?.includes(String(a))),textContent:(notas.get(id)?.capitao?.includes(String(a))?'✓ ':'')+`Foi capitão e jogou a final de ${epocaDoAno(a)}`,onclick:()=>marcar(a)}))].filter(Boolean);
 }
 /* ---- o livro ---- */
 let paginaDoLivro=0;
 const duasPaginas=matchMedia('(min-width:1000px)');
 function marcadoresLivro(actual){
-  return el('div',{className:'marcadores',role:'group',ariaLabel:'Partes do livro'},...[['cartas','Cartas'],['stamps','Stamps']].map(([v,t])=>el('button',{type:'button',className:'m-'+v,textContent:t,ariaPressed:String(v===actual),onclick:()=>{location.hash='#'+v}})));
+  return el('div',{className:'marcadores',role:'group',ariaLabel:'Partes do livro'},...[['cartas','Cartas'],['stamps','Selos']].map(([v,t])=>el('button',{type:'button',className:'m-'+v,textContent:t,ariaPressed:String(v===actual),onclick:()=>{location.hash='#'+v}})));
 }
+// escondidos continuam escondidos também nas cartas abertas fora da Coleção
+document.body.classList.toggle('sem-selos',escondidos.has('selos'));
 function paginaCartas(){
   const v=$('vCartas'),livro=v.querySelector('.livro');
   v.querySelector('.marcadores')?.remove();v.querySelector('.aviso-stamps')?.remove();
   livro.append(marcadoresLivro('cartas'));const a=avisoStamps();if(a)v.prepend(a);
   coleccao($('colecao'));
+  v.querySelector('.ver-selos')?.remove();const ver=interruptor('selos','Mostrar selos',document.body);ver.className='ver-selos';livro.before(ver);
   if(a&&defs.stamps)abrirNovos(true);
 }
 const quemTem=id=>[...todosOsStamps().values()].filter(x=>x.g.has(id));
 function abrirStamp(id){
-  const[,nivel,nome,como,pista]=stampDe(id),quem=quemTem(id),secreto=pista&&!quem.length,d=janela(secreto?'Stamp secreto':nome,'folha-stamp');
+  const[,nivel,nome,como,pista]=stampDe(id),quem=quemTem(id),secreto=pista&&!quem.length,d=janela(secreto?'Selo secreto':nome,'folha-stamp');
   const ano=Math.max(0,...quem.map(x=>x.g.get(id)));
   d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),
     secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
@@ -4600,12 +4608,12 @@ function folhaDoLivro(n){
   return el('div',{className:'folha'},el('h2',{className:'n-'+nivel,textContent:nome}),el('small',{className:'conta-s',textContent:`${tem.filter(x=>x.length).length} de ${l.length}`}),
     el('div',{className:'casas'},...l.map(([id,,titulo,,pista],i)=>{
       const q=tem[i],secreto=pista&&!q.length;
-      return el('button',{type:'button',className:q.length?'ganho':'',ariaLabel:secreto?'Stamp secreto':titulo+(q.length?'':', por ganhar'),onclick:()=>abrirStamp(id)},
+      return el('button',{type:'button',className:q.length?'ganho':'',ariaLabel:secreto?'Selo secreto':titulo+(q.length?'':', por ganhar'),onclick:()=>abrirStamp(id)},
         el('span',{className:'casa-s'},secreto?el('b',{textContent:'?'}):imagemStamp(id,0,'')),el('strong',{textContent:secreto?'? ? ?':titulo}),secreto&&el('small',{textContent:pista}));
     })),el('span',{className:'numero-s',textContent:String(n+1)}));
 }
 function paginaStamps(){
-  const v=$('vStamps');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Stamps'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  const v=$('vStamps');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Selos'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
   const passo=duasPaginas.matches?2:1,total=niveisStamp.length;
   paginaDoLivro=Math.min(total-1,Math.max(0,paginaDoLivro-paginaDoLivro%passo));
   const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoLivro===0:paginaDoLivro+passo>=total,onclick:()=>virarPagina(s)});
@@ -6238,7 +6246,7 @@ function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[sec
 const menus=[
   ['hoje','Hoje',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
   ['plantel','Plantel',[['plantel','Jogadores'],['planeamento','Planeamento'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
-  ['colecao','Coleção',[['cartas','Cartas'],['stamps','Stamps']]],
+  ['colecao','Coleção',[['cartas','Cartas'],['stamps','Selos']]],
   ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['contratos','Contratos'],['transferencias','Transferências'],['evolucao','Evolução'],['simulador','Simulador']]],
   ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['gloria','Glória'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]

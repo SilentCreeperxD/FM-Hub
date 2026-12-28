@@ -178,7 +178,7 @@ async function pintarElemento(c,o,e,limite=1e6){
 }
 async function imagemCartao(j){
   if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
-  const L=1080,A=1350,larg=300,e=850/larg,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
+  const L=1080,A=1350,larg=300,e=850/larg,cartao=cartaoColecao(j),semSelos=escondidos.has('selos')&&cartao.querySelector('.stamps-c')?.remove(),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
   document.body.append(fora);
   try{
     await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));

@@ -1889,18 +1889,20 @@ teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha at
   // na primeira vez há aviso, mas nenhuma janela
   assert.equal(await p.locator('dialog').count(),0);await p.locator('.aviso-stamps').click();await p.getByRole('button',{name:'Visto'}).click();await p.waitForSelector('.aviso-stamps',{state:'detached'});
   assert.equal(await p.locator('.album button').first().locator('.stamps-c img').count(),4);
+  const selos=p.getByRole('switch',{name:'Mostrar selos'}),um1=p.locator('.album button').first().locator('.stamps-c');
+  await selos.click();assert.equal(await um1.isVisible(),false);await p.reload();await p.waitForSelector('.album .colecao');assert.equal(await um1.isVisible(),false);await selos.click();assert.equal(await um1.isVisible(),true);
   await p.locator('#vCartas .marcadores .m-stamps').click();await p.waitForSelector('#vStamps .folha');
   assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Comum');await p.getByRole('button',{name:'Página seguinte'}).click();assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Incomum');
   await p.evaluate(()=>deslizar(1));await p.evaluate(()=>deslizar(1));await p.evaluate(()=>deslizar(1));assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Ultimate');
-  await p.getByRole('button',{name:'Stamp secreto'}).first().click();assert.match(await p.innerText('.folha-stamp'),/\? \? \?[\s\S]*«/);assert.doesNotMatch(await p.innerText('.folha-stamp'),/Three-Peat|Capitão/);await p.getByRole('button',{name:'Fechar'}).click();
+  await p.getByRole('button',{name:'Selo secreto'}).first().click();assert.match(await p.innerText('.folha-stamp'),/\? \? \?[\s\S]*«/);assert.doesNotMatch(await p.innerText('.folha-stamp'),/Three-Peat|Capitão/);await p.getByRole('button',{name:'Fechar'}).click();
   await p.getByRole('button',{name:'Triplete'}).click();assert.match(await p.innerText('.folha-stamp'),/Triplete[\s\S]*Ganho por J1/);await p.getByRole('button',{name:'Fechar'}).click();
   // o capitão na final marca-se à mão na carta
   await p.locator('#vStamps .marcadores .m-cartas').click();await p.locator('.album').getByRole('button',{name:/^Carta de J1\b/}).click();
   await p.getByRole('button',{name:'Foi capitão e jogou a final de 2033/34'}).click();await p.getByRole('button',{name:'✓ Foi capitão e jogou a final de 2033/34'}).waitFor();assert.ok((await ganhos('1')).includes('capitao'));
   // um novo com a carta cheia pergunta se troca; a escolha nunca passa de 4
-  const jan=p.getByRole('dialog',{name:'Stamps desbloqueados'});assert.match(await jan.innerText(),/Capitão Eterno[\s\S]*carta cheia/);
+  const jan=p.getByRole('dialog',{name:'Selos desbloqueados'});assert.match(await jan.innerText(),/Capitão Eterno[\s\S]*carta cheia/);
   assert.equal(await p.evaluate(()=>postosDe('1').includes('capitao')),false);await jan.getByRole('button',{name:'Mais tarde'}).click();
-  await p.getByRole('button',{name:'Escolher stamps'}).click();const c=p.locator('.escolher-s');
+  await p.getByRole('button',{name:'Escolher selos'}).click();const c=p.locator('.escolher-s');
   assert.equal(await c.locator('[aria-pressed=true]').count(),4);await c.locator('[aria-pressed=false]').first().click();assert.equal(await c.locator('[aria-pressed=true]').count(),4);
   await c.locator('[aria-pressed=true]').first().click();await c.getByRole('button',{name:'Capitão Eterno'}).click();await p.getByRole('button',{name:'Guardar',exact:true}).click();
   await p.waitForFunction(()=>postosDe('1').includes('capitao'));
