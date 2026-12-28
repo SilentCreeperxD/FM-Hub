@@ -205,8 +205,7 @@ function abrirStamp(id){
   const ano=Math.max(0,...quem.map(x=>x.g.get(id)));
   d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),
     secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
-    el('small',{className:'nivel-s n-'+nivel,textContent:niveisStamp.find(n=>n[0]===nivel)[1]}),
-    el('h2',{textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como}),
+    el('h2',{className:'n-'+nivel,textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como}),
     secreto?el('p',{className:'rodape-s',textContent:`«${pista}»`}):ganhoPor(quem,d));
   abrirJanela(d);
 }

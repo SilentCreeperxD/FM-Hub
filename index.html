@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k6CJDbDkpVQhmg8J1RL0gl3650HzWQzi4HK76hvzN1o='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O+KubuOAVhZmRfUzShG4SBVIpasLB/x+PhJbVFuto5Q='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -896,7 +896,6 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 dialog.folha-stamp{text-align:center}
 .folha-stamp .fechar-s{position:absolute;right:8px;top:8px;width:40px;margin:0}
 .folha-stamp .grande{width:150px;height:156px;margin:8px auto}.folha-stamp .casa-s.grande{display:grid;height:140px;width:140px;font-size:54px;margin:8px auto}.folha-stamp .por-ganhar{filter:grayscale(1);opacity:.45}
-.nivel-s{display:block;font-weight:700}
 .novos-s{list-style:none;margin:10px 0;padding:0;text-align:left}.novos-s li{display:flex;align-items:center;gap:10px;padding:6px 0}.novos-s img{width:52px;height:54px;flex:none}.novos-s li>span{flex:1;min-width:0}.novos-s strong,.novos-s small{display:block}.novos-s button{width:auto;margin:0}
 .escolher-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.escolher-s button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 4px;background:none;border:2px solid var(--linha);color:var(--texto);font-size:11.5px}.escolher-s button[aria-pressed=true]{border-color:var(--teal);background:var(--activa)}.escolher-s img{width:64px;height:66px}
 .final-s{display:block;width:100%;margin-top:8px}
@@ -1004,11 +1003,11 @@ dialog.folha-stamp.selo-um{--cor-s:#5f6f82;border:5px solid var(--cor-s);backgro
 .selo-um.b-rara{--cor-s:#4b9a5e}.selo-um.b-epica{--cor-s:#3f74b8}.selo-um.b-lendaria{--cor-s:#7a55b0}
 dialog.folha-stamp.selo-um.b-mitica{border-color:transparent;background:linear-gradient(var(--papel-antigo),var(--papel-antigo)) padding-box,var(--arco) border-box}
 .selo-um :is(h2,p,.fechar-s){color:#2b2a26}.selo-um .casa-s{color:#857144;border-color:#857144}
-.selo-um .nivel-s{color:var(--cor-s)}
+dialog.selo-um.selo-um h2{color:var(--cor-s)}
 .nome-s{display:inline;width:auto;min-height:0;margin:0;padding:6px 1px;background:none;border:0;color:#1d4f86;font:inherit;font-weight:700;text-decoration:underline}
 /* Ultimate em arco-íris, como o selo */
 :root{--arco:linear-gradient(90deg,#e0525c,#ee8a3a,#e9c23f,#57b368,#35a9b5,#4a7fd6,#7a5fd0,#c455a8)}
-.folha h2.n-mitica,.selo-um .nivel-s.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco);-webkit-background-clip:text;background-clip:text;color:transparent}
+.folha h2.n-mitica,dialog.selo-um.selo-um h2.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco) text;-webkit-background-clip:text;background-clip:text;color:transparent}
 .casas button.ganho .casa-s{border-color:transparent}
 /* Livros de luxo: filete duplo e cantos dourados (azuis no das molduras) */
 .capa-c.livro-t{background:#7a1f2b;border-left:12px solid #53131d}.capa-c.livro-m{background:#b07a1e;border-left:12px solid #7f560f}
@@ -4725,8 +4724,7 @@ function abrirStamp(id){
   const ano=Math.max(0,...quem.map(x=>x.g.get(id)));
   d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),
     secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
-    el('small',{className:'nivel-s n-'+nivel,textContent:niveisStamp.find(n=>n[0]===nivel)[1]}),
-    el('h2',{textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como}),
+    el('h2',{className:'n-'+nivel,textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como}),
     secreto?el('p',{className:'rodape-s',textContent:`«${pista}»`}):ganhoPor(quem,d));
   abrirJanela(d);
 }
