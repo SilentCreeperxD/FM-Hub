@@ -262,7 +262,7 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 
 ### Capitão e jogos um a um (28/12/2026)
 
-- **Capitão** (`tacticas::capitaes`). No bloco da equipa em `tactics_man.dat`, a seguir aos 26 escolhidos: `3a 00 · u32 n · n × (02 · u32 pessoa)`. O primeiro é o capitão e o segundo o subcapitão (dois saves; falta a confirmação no ecrã do jogo). A seguir há outra lista e um valor solto que não se usam: num save o solto aponta para o terceiro da lista.
+- **Capitão** (`tacticas::capitaes`). No bloco da equipa em `tactics_man.dat`, a seguir aos 26 escolhidos: `3a 00 · u32 n · n × (02 · u32 pessoa)`. O primeiro é o capitão e o segundo o subcapitão (dois saves, confirmado pelo utilizador no jogo). A seguir há outra lista e um valor solto que não se usam: num save o solto aponta para o terceiro da lista.
 - **Jogos um a um** (`src/jogos.rs`). Em `game_db.dat`, cada jogador traz os últimos 20 jogos por equipa, com data, adversário, prova e minutos. Os minutos de 3 jogadores somam os da época, ao minuto.
 - **Final da Liga dos Campeões.** O adversário vem da lista das taças; a final é o último jogo entre as duas equipas em Maio ou Junho. Só sai com pelo menos 11 em campo: a lista deixa cair os jogos antigos, e o Sync tem de correr poucas semanas depois. **Não ensaiado num save com uma final ganha.**
 - Na saída: `capitao` (1 ou 2) no print do jogador e um registo `final` em `historia`, que a app ainda não conhece.
