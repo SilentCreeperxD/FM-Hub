@@ -25,6 +25,17 @@ function recordesBatidos(a){
   }
   return r;
 }
+function tocavel(q,rotulo,abrir){
+  Object.assign(q,{tabIndex:0,role:'button',ariaLabel:rotulo,onclick:abrir});
+  q.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir()}};
+}
+function abrirTacas(a,tacas){
+  const d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:'Troféus de '+epocaDoAno(a)});
+  d.append(el('h2',{textContent:'Troféus de '+epocaDoAno(a)}),
+    el('div',{className:'todas-tacas'},...tacas.map(t=>el('button',{type:'button',className:'peca-m',ariaLabel:`${t.nome}: ver no museu`,onclick:()=>{d.close();irAoMuseu(t.nome)}},desenhoTaca(t.nome),el('strong',{textContent:t.nome})))),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
+}
 function quadrosDaEpoca(a){
   const quadro=(classe,titulo,...c)=>el('div',{className:'quadro-e '+classe},el('h3',{textContent:titulo}),...c);
   const x=ligaDaEpoca(a),tacas=registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
@@ -34,10 +45,13 @@ function quadrosDaEpoca(a){
   const destaques=[['golos','golo','golos'],['assist','ast','ast'],['jogos','jogo','jogos']].map(([k,um,varios])=>{const m=melhorDa(l,k);return m&&marca(m.v,m.v===1?um:varios,curtoNome(m.j))}).filter(Boolean);
   const dest=quadro('q-destaques','Destaques',destaques.length?el('ul',{},...destaques):vazio('Sem dados dos jogadores.'));
   // tocar nos destaques abre a época completa
-  if(l.length){Object.assign(dest,{tabIndex:0,role:'button',ariaLabel:'Ver a época '+epocaDoAno(a),onclick:()=>abrirFecho(a)});dest.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirFecho(a)}}}
+  if(l.length)tocavel(dest,'Ver a época '+epocaDoAno(a),()=>abrirFecho(a));
+  // até quatro à vista, grandes; tocar no quadro mostra todos
+  const trof=quadro('q-trofeus',tacas.length>4?`Troféus (${tacas.length})`:'Troféus',tacas.length?el('div',{className:'mini-tacas n'+Math.min(tacas.length,4)},...tacas.slice(0,4).map(t=>desenhoTaca(t.nome,false,true))):vazio('Sem troféus nesta época.'));
+  if(tacas.length)tocavel(trof,`Ver os troféus de ${epocaDoAno(a)}: ${tacas.map(t=>t.nome).join(', ')}`,()=>abrirTacas(a,tacas));
   return[
     quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:liga(x.nome)}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`})].filter(Boolean):[vazio('Sem classificação registada.')]),
-    quadro('q-trofeus','Troféus',tacas.length?el('div',{className:'mini-tacas'},...tacas.map(t=>el('button',{type:'button',ariaLabel:`${t.nome}: ver no museu`,title:t.nome,onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome,false,true)))):vazio('Sem troféus nesta época.')),
+    trof,
     dest,
     quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>marca(r.valor,r.titulo,r.quem))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}))];
 }

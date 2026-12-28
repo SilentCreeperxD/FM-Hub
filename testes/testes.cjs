@@ -1416,7 +1416,8 @@ teste('museu: um troféu por época em cada sala, finais perdidas à parte e a e
   assert.match(t,/Conquistada em 2033\/34\s*88 pontos · 29V 1E 4D · 84-17\s*Na mesma época: Taça do País\s*3\s*golos\s*J3/);assert.match(t,/J3\s*30 jogos[\s\S]*J2\s*20 jogos[\s\S]*J1\s*10 jogos/);
   await p.locator('dialog').last().getByRole('button',{name:'Fechar'}).click();await p.locator('dialog').getByRole('button',{name:'Fechar'}).click();await p.waitForFunction(()=>!document.querySelector('dialog'));
   // o troféu na linha do tempo leva ao museu; com a divisão conhecida, aparece o que falta ganhar nela
-  await sub(p,'Épocas');await p.getByRole('button',{name:'Taça do País: ver no museu'}).click();await p.waitForSelector('.peca-m.destaque[aria-label^="Taça do País"]');
+  await sub(p,'Épocas');await p.getByRole('button',{name:/^Ver os troféus de 2033\/34/}).click();assert.equal(await p.locator('.todas-tacas button').count(),2);
+  await p.getByRole('button',{name:'Taça do País: ver no museu'}).click();await p.waitForSelector('.peca-m.destaque[aria-label^="Taça do País"]');
   await p.evaluate(async()=>{await gravar([],[],[],[{id:'g',tipo:'epoca',epoca:'2034/35',nome:'Liga 3',lugar:4,notas:'',quando:1}]);await mostrar()});
   assert.deepEqual(await m.locator('.por-ganhar strong').allTextContents(),['Liga 3','Taça de Portugal']);
   await p.evaluate(async()=>{await gravar([],[],[],[{id:'h',tipo:'epoca',epoca:'2035/36',nome:'Primeira Liga Portuguesa',lugar:4,notas:'',quando:1}]);await mostrar()});
