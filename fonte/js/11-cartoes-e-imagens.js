@@ -325,10 +325,11 @@ function abrirCartao(id,comPerfil){
   };
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
   pintar();document.body.append(d);d.showModal();d.scrollTop=0;
+  verCarta(id);
 }
 function atalhoCartao(j){
   const q=conquistas(j),b=el('button',{type:'button',className:'resumo-indice atalho-cartao '+q.nivel[0]},el('span',{className:'mini-moldura',ariaHidden:'true'}),
-    el('span',{},el('strong',{textContent:'Carta'+(nomeNivel(q)&&' '+nomeNivel(q))}),el('small',{textContent:resumoCartao(q)})),el('i',{textContent:'›',ariaHidden:'true'}));
+    el('span',{},el('strong',{textContent:'Carta'+(nomeNivel(q)&&' '+nomeNivel(q))}),el('small',{textContent:resumoCartao(q)})),el('i',{textContent:'›',ariaHidden:'true'}),cartaPorVer(j.id)?el('b',{className:'ponto-novo'},el('span',{className:'so-leitor',textContent:'Por ver'})):'');
   b.onclick=()=>abrirCartao(j.id);return b;
 }
 const divisaoActual=()=>{const m={};for(const j of plantelAtual())if(j.campos.Clube===clubeBase&&j.campos['Divisão'])m[j.campos['Divisão']]=(m[j.campos['Divisão']]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])[0]?.[0]||''};

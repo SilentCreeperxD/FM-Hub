@@ -1919,8 +1919,11 @@ teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha at
   // quem não jogou a época não ganha o troféu dela, e quem veio de fora não é da academia
   assert.deepEqual(await ganhos('2'),[]);assert.deepEqual((await ganhos('4')).filter(x=>x.startsWith('limpo')),['limpo100','limpo25']);
   await p.evaluate(()=>{location.hash='#cartas'});await p.waitForSelector('.album .colecao');
-  // na primeira vez há aviso, mas nenhuma janela
-  assert.equal(await p.locator('dialog').count(),0);await p.locator('.aviso-stamps').click();await p.getByRole('button',{name:'Visto'}).click();await p.waitForSelector('.aviso-stamps',{state:'detached'});
+  // sem aviso no topo e sem janela à primeira; a bolinha está na carta até a abrires
+  assert.equal(await p.locator('dialog').count(),0);assert.equal(await p.locator('.aviso-stamps').count(),0);
+  await p.evaluate(()=>{location.hash='#j/1'});await p.locator('.atalho-cartao .ponto-novo').waitFor();await p.locator('.atalho-cartao').click();await p.waitForSelector('.atalho-cartao .ponto-novo',{state:'detached'});
+  assert.deepEqual(await p.evaluate(()=>[cartaPorVer('1'),cartaPorVer('4'),stampsNovos().length]),[false,true,0]);
+  await p.getByRole('button',{name:'Fechar'}).click();await p.evaluate(()=>{location.hash='#cartas'});await p.waitForSelector('.album .colecao');
   assert.equal(await p.locator('.album button').first().locator('.stamps-c img').count(),4);
   assert.equal(await p.getByRole('switch',{name:'Mostrar selos'}).count(),0);assert.equal(await p.locator('#vCartas [role=switch]').count(),0);
   // a Coleção abre nos dois álbuns fechados, mesmo depois de se ter estado dentro de um

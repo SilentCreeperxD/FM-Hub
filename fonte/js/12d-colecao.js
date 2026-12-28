@@ -108,12 +108,12 @@ function janela(rotulo,classe){
 const abrirJanela=d=>{document.body.append(d);d.showModal();d.scrollTop=0};
 const fechar=(d,texto='Fechar')=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>d.close()});
 // A janela salta sozinha uma vez por cada leva de stamps novos
-let avisados='';
+const avisados=new Set();
 function abrirNovos(sozinha){
   const l=stampsNovos();if(!l.length||document.querySelector('dialog.folha-stamp[open]'))return;
-  const leva=l.map(x=>x.j.id+':'+x.id).sort().join();
-  if(sozinha===true&&leva===avisados)return;
-  avisados=leva;
+  const chaves=l.map(x=>x.j.id+':'+x.id);
+  if(sozinha===true&&chaves.every(k=>avisados.has(k)))return;
+  for(const k of chaves)avisados.add(k);
   const d=janela('Selos desbloqueados','folha-stamp'),ordem=[...l].sort((a,b)=>ordemStamp(b.id)-ordemStamp(a.id));
   d.append(el('h2',{textContent:l.length===1?'Selo desbloqueado':`${l.length} selos desbloqueados`}),
     el('ul',{className:'novos-s'},...ordem.slice(0,30).map(({j,id,ano})=>{
@@ -125,10 +125,15 @@ function abrirNovos(sozinha){
     el('div',{className:'accoes'},fechar(d,'Mais tarde'),el('button',{type:'button',textContent:'Visto',onclick:async()=>{d.close();await marcarVistos()}})));
   abrirJanela(d);
 }
-// Aviso no topo da Coleção: na primeira vez não salta nenhuma janela
-function avisoStamps(){
-  const n=stampsNovos().length;
-  return n>0&&el('button',{type:'button',className:'aviso-stamps',textContent:n===1?'1 selo novo · Ver':`${n} selos novos · Ver`,onclick:()=>abrirNovos()});
+// A bolinha na carta: nunca foi aberta, ou o jogador tem selos que ainda não viste
+const cartaPorVer=id=>!defs.cartas?.includes(id)||!!defs.stamps&&[...stampsDe(id).keys()].some(x=>!defs.stamps[id]?.includes(x));
+async function verCarta(id){
+  if(!cartaPorVer(id))return;
+  const g=stampsDe(id),minhas=notas.get(id)?.stamps||g.size>=lugaresStamp?[{...notas.get(id),id,texto:notas.get(id)?.texto||'',stamps:postosDe(id),quando:Date.now()}]:[];
+  // à primeira carta aberta, o que já se ganhou passa a ser o ponto de partida: a janela só anuncia o que vier depois
+  const vistos=defs.stamps?{...defs.stamps}:Object.fromEntries([...todosOsStamps()].filter(([,x])=>x.g.size).map(([k,x])=>[k,[...x.g.keys()]]));
+  if(g.size)vistos[id]=[...new Set([...vistos[id]||[],...g.keys()])];
+  await gravar([],[],minhas,[{...defs,id:'definicoes',tipo:'definicoes',stamps:vistos,cartas:[...new Set([...defs.cartas||[],id])],quando:Date.now()}]);await mostrar();
 }
 function escolherStamps(id,depois){
   const j=pessoa(id),g=stampsDe(id),d=janela('Selos de '+nomeDe(j),'folha-stamp'),erro=el('small',{className:'mau',role:'alert'});let l=postosDe(id);
@@ -164,20 +169,19 @@ const voltarColecao=titulo=>el('div',{className:'volta-c'},el('button',{type:'bu
 const argolas=()=>el('span',{className:'argolas',ariaHidden:'true'},...[0,1,2,3].map(()=>el('i')));
 function paginaEstante(){
   const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Coleção'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
-  const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size,a=avisoStamps();
+  const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
   const capa=(destino,classe,titulo,conta,...dentro)=>el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
     el('span',{className:'capa-c '+classe},...dentro,el('strong',{textContent:titulo})),el('small',{textContent:conta}));
-  v.replaceChildren(...[a,el('h2',{className:'titulo-c',textContent:'Coleção'}),el('div',{className:'estante'},
+  v.replaceChildren(...[el('h2',{className:'titulo-c',textContent:'Coleção'}),el('div',{className:'estante'},
     capa('cartas','pasta','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d','Desbloqueáveis',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))))].filter(Boolean));
-  if(a&&defs.stamps)abrirNovos(true);
+  if(defs.stamps)abrirNovos(true);
 }
 function paginaCartas(){
-  const v=$('vCartas');coleccao($('colecao'));
+  coleccao($('colecao'));
   // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o álbum
   if(atual!=='cartas'&&atual!=='perfil'){paginaDoAlbum=0;abrirCapa('#colecao .album-pasta','Álbum de cartas',repintarAlbum)}
-  v.querySelector('.aviso-stamps')?.remove();const a=avisoStamps();if(a)v.prepend(a);
-  if(a&&defs.stamps)abrirNovos(true);
+  if(defs.stamps)abrirNovos(true);
 }
 const quemTem=id=>[...todosOsStamps().values()].filter(x=>x.g.has(id));
 function abrirStamp(id){
@@ -228,8 +232,7 @@ function desenharLivro(){
   const mudou=()=>{paginaDoLivro=0;desenharLivro()};
   const filtrar=()=>janelaDeFiltros({opcoes:opcoesLivro(),escolha:filtrosLivro,lista:selosDoLivro(),mudar:mudou,um:'selo',varios:'selos'});
   const ordenar=()=>janelaDeOrdem(ordensLivro,()=>ordemLivro,()=>inverterLivro,(k,inv)=>{ordemLivro=k;inverterLivro=inv;mudou()});
-  const a=avisoStamps();
-  v.replaceChildren(...[a,voltarColecao('Desbloqueáveis'),menusDoAlbum(filtrar,filtrosAtivos(opcoesLivro(),filtrosLivro),ordenar,ordensLivro.find(o=>o[0]===ordemLivro)[1]),
+  v.replaceChildren(...[voltarColecao('Desbloqueáveis'),menusDoAlbum(filtrar,filtrosAtivos(opcoesLivro(),filtrosLivro),ordenar,ordensLivro.find(o=>o[0]===ordemLivro)[1]),
     !total&&vazio('Nenhum selo com estes filtros.'),
     el('div',{className:'livro'},el('div',{className:'capa'},
       el('div',{className:'paginas'},el('div',{className:'folhas'},...folhas.map(folhaDoLivro).slice(paginaDoLivro,paginaDoLivro+passo)),paginaDoLivro+passo<total?cantoDobrado(()=>virarPagina(1)):''),
@@ -240,7 +243,7 @@ function paginaStamps(){
   const entra=atual!=='stamps'&&atual!=='perfil';if(entra)paginaDoLivro=0;
   desenharLivro();
   if(entra)abrirCapa('#vStamps .livro>.capa','Desbloqueáveis',desenharLivro);
-  if($('vStamps').querySelector('.aviso-stamps')&&defs.stamps)abrirNovos(true);
+  if($('vStamps').querySelector('.livro')&&defs.stamps)abrirNovos(true);
 }
 function virarPagina(s){
   const p=paginaDoLivro+s*(duasPaginas.matches?2:1);if(p<0||p>=folhasNoLivro)return false;

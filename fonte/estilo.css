@@ -866,7 +866,7 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 /* ---------- Coleção: stamps nas cartas e o livro ---------- */
 .stamps-c{display:flex;gap:2.4cqi}.stamps-c img{display:block;width:14cqi;height:14.6cqi;filter:drop-shadow(0 1px 2px #0008)}
 .stamp{display:block;object-fit:contain;-webkit-user-drag:none}
-.aviso-stamps{display:block;width:100%;margin:0 0 10px}
+.atalho-cartao{position:relative}.ponto-novo{position:absolute;top:9px;right:11px;width:11px;height:11px;border-radius:50%;background:#ff4d45}.ponto-novo .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .livro{display:flex;align-items:flex-start;justify-content:center}
 .livro>.capa{flex:1;min-width:0;max-width:760px;padding:6px;border-radius:8px 16px 16px 8px;background:linear-gradient(135deg,#155e55,#0c3a36);box-shadow:0 12px 30px #0006}
 .folhas{display:flex}.folha{flex:1;min-width:0;display:flex;flex-direction:column;box-sizing:border-box;min-height:520px;padding:18px 10px 8px;border-radius:4px 11px 11px 4px;background:linear-gradient(90deg,#0000001f,transparent 9%),radial-gradient(circle at 70% 20%,#fbf6ea,#eee5d0);color:#2b2a26;font-family:Georgia,serif;text-align:center}

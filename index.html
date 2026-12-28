@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XYGB8oNtZK18/hXoAKf0eEsuibQEulA4g3FwaX49W/M='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CtMcRrWJ4vdDRp3fxh0a+KkJ5Lg+REjpIIc9641moio='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -880,7 +880,7 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 /* ---------- Coleção: stamps nas cartas e o livro ---------- */
 .stamps-c{display:flex;gap:2.4cqi}.stamps-c img{display:block;width:14cqi;height:14.6cqi;filter:drop-shadow(0 1px 2px #0008)}
 .stamp{display:block;object-fit:contain;-webkit-user-drag:none}
-.aviso-stamps{display:block;width:100%;margin:0 0 10px}
+.atalho-cartao{position:relative}.ponto-novo{position:absolute;top:9px;right:11px;width:11px;height:11px;border-radius:50%;background:#ff4d45}.ponto-novo .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .livro{display:flex;align-items:flex-start;justify-content:center}
 .livro>.capa{flex:1;min-width:0;max-width:760px;padding:6px;border-radius:8px 16px 16px 8px;background:linear-gradient(135deg,#155e55,#0c3a36);box-shadow:0 12px 30px #0006}
 .folhas{display:flex}.folha{flex:1;min-width:0;display:flex;flex-direction:column;box-sizing:border-box;min-height:520px;padding:18px 10px 8px;border-radius:4px 11px 11px 4px;background:linear-gradient(90deg,#0000001f,transparent 9%),radial-gradient(circle at 70% 20%,#fbf6ea,#eee5d0);color:#2b2a26;font-family:Georgia,serif;text-align:center}
@@ -3766,10 +3766,11 @@ function abrirCartao(id,comPerfil){
   };
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
   pintar();document.body.append(d);d.showModal();d.scrollTop=0;
+  verCarta(id);
 }
 function atalhoCartao(j){
   const q=conquistas(j),b=el('button',{type:'button',className:'resumo-indice atalho-cartao '+q.nivel[0]},el('span',{className:'mini-moldura',ariaHidden:'true'}),
-    el('span',{},el('strong',{textContent:'Carta'+(nomeNivel(q)&&' '+nomeNivel(q))}),el('small',{textContent:resumoCartao(q)})),el('i',{textContent:'›',ariaHidden:'true'}));
+    el('span',{},el('strong',{textContent:'Carta'+(nomeNivel(q)&&' '+nomeNivel(q))}),el('small',{textContent:resumoCartao(q)})),el('i',{textContent:'›',ariaHidden:'true'}),cartaPorVer(j.id)?el('b',{className:'ponto-novo'},el('span',{className:'so-leitor',textContent:'Por ver'})):'');
   b.onclick=()=>abrirCartao(j.id);return b;
 }
 const divisaoActual=()=>{const m={};for(const j of plantelAtual())if(j.campos.Clube===clubeBase&&j.campos['Divisão'])m[j.campos['Divisão']]=(m[j.campos['Divisão']]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])[0]?.[0]||''};
@@ -4585,12 +4586,12 @@ function janela(rotulo,classe){
 const abrirJanela=d=>{document.body.append(d);d.showModal();d.scrollTop=0};
 const fechar=(d,texto='Fechar')=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>d.close()});
 // A janela salta sozinha uma vez por cada leva de stamps novos
-let avisados='';
+const avisados=new Set();
 function abrirNovos(sozinha){
   const l=stampsNovos();if(!l.length||document.querySelector('dialog.folha-stamp[open]'))return;
-  const leva=l.map(x=>x.j.id+':'+x.id).sort().join();
-  if(sozinha===true&&leva===avisados)return;
-  avisados=leva;
+  const chaves=l.map(x=>x.j.id+':'+x.id);
+  if(sozinha===true&&chaves.every(k=>avisados.has(k)))return;
+  for(const k of chaves)avisados.add(k);
   const d=janela('Selos desbloqueados','folha-stamp'),ordem=[...l].sort((a,b)=>ordemStamp(b.id)-ordemStamp(a.id));
   d.append(el('h2',{textContent:l.length===1?'Selo desbloqueado':`${l.length} selos desbloqueados`}),
     el('ul',{className:'novos-s'},...ordem.slice(0,30).map(({j,id,ano})=>{
@@ -4602,10 +4603,15 @@ function abrirNovos(sozinha){
     el('div',{className:'accoes'},fechar(d,'Mais tarde'),el('button',{type:'button',textContent:'Visto',onclick:async()=>{d.close();await marcarVistos()}})));
   abrirJanela(d);
 }
-// Aviso no topo da Coleção: na primeira vez não salta nenhuma janela
-function avisoStamps(){
-  const n=stampsNovos().length;
-  return n>0&&el('button',{type:'button',className:'aviso-stamps',textContent:n===1?'1 selo novo · Ver':`${n} selos novos · Ver`,onclick:()=>abrirNovos()});
+// A bolinha na carta: nunca foi aberta, ou o jogador tem selos que ainda não viste
+const cartaPorVer=id=>!defs.cartas?.includes(id)||!!defs.stamps&&[...stampsDe(id).keys()].some(x=>!defs.stamps[id]?.includes(x));
+async function verCarta(id){
+  if(!cartaPorVer(id))return;
+  const g=stampsDe(id),minhas=notas.get(id)?.stamps||g.size>=lugaresStamp?[{...notas.get(id),id,texto:notas.get(id)?.texto||'',stamps:postosDe(id),quando:Date.now()}]:[];
+  // à primeira carta aberta, o que já se ganhou passa a ser o ponto de partida: a janela só anuncia o que vier depois
+  const vistos=defs.stamps?{...defs.stamps}:Object.fromEntries([...todosOsStamps()].filter(([,x])=>x.g.size).map(([k,x])=>[k,[...x.g.keys()]]));
+  if(g.size)vistos[id]=[...new Set([...vistos[id]||[],...g.keys()])];
+  await gravar([],[],minhas,[{...defs,id:'definicoes',tipo:'definicoes',stamps:vistos,cartas:[...new Set([...defs.cartas||[],id])],quando:Date.now()}]);await mostrar();
 }
 function escolherStamps(id,depois){
   const j=pessoa(id),g=stampsDe(id),d=janela('Selos de '+nomeDe(j),'folha-stamp'),erro=el('small',{className:'mau',role:'alert'});let l=postosDe(id);
@@ -4641,20 +4647,19 @@ const voltarColecao=titulo=>el('div',{className:'volta-c'},el('button',{type:'bu
 const argolas=()=>el('span',{className:'argolas',ariaHidden:'true'},...[0,1,2,3].map(()=>el('i')));
 function paginaEstante(){
   const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Coleção'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
-  const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size,a=avisoStamps();
+  const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
   const capa=(destino,classe,titulo,conta,...dentro)=>el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
     el('span',{className:'capa-c '+classe},...dentro,el('strong',{textContent:titulo})),el('small',{textContent:conta}));
-  v.replaceChildren(...[a,el('h2',{className:'titulo-c',textContent:'Coleção'}),el('div',{className:'estante'},
+  v.replaceChildren(...[el('h2',{className:'titulo-c',textContent:'Coleção'}),el('div',{className:'estante'},
     capa('cartas','pasta','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d','Desbloqueáveis',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))))].filter(Boolean));
-  if(a&&defs.stamps)abrirNovos(true);
+  if(defs.stamps)abrirNovos(true);
 }
 function paginaCartas(){
-  const v=$('vCartas');coleccao($('colecao'));
+  coleccao($('colecao'));
   // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o álbum
   if(atual!=='cartas'&&atual!=='perfil'){paginaDoAlbum=0;abrirCapa('#colecao .album-pasta','Álbum de cartas',repintarAlbum)}
-  v.querySelector('.aviso-stamps')?.remove();const a=avisoStamps();if(a)v.prepend(a);
-  if(a&&defs.stamps)abrirNovos(true);
+  if(defs.stamps)abrirNovos(true);
 }
 const quemTem=id=>[...todosOsStamps().values()].filter(x=>x.g.has(id));
 function abrirStamp(id){
@@ -4705,8 +4710,7 @@ function desenharLivro(){
   const mudou=()=>{paginaDoLivro=0;desenharLivro()};
   const filtrar=()=>janelaDeFiltros({opcoes:opcoesLivro(),escolha:filtrosLivro,lista:selosDoLivro(),mudar:mudou,um:'selo',varios:'selos'});
   const ordenar=()=>janelaDeOrdem(ordensLivro,()=>ordemLivro,()=>inverterLivro,(k,inv)=>{ordemLivro=k;inverterLivro=inv;mudou()});
-  const a=avisoStamps();
-  v.replaceChildren(...[a,voltarColecao('Desbloqueáveis'),menusDoAlbum(filtrar,filtrosAtivos(opcoesLivro(),filtrosLivro),ordenar,ordensLivro.find(o=>o[0]===ordemLivro)[1]),
+  v.replaceChildren(...[voltarColecao('Desbloqueáveis'),menusDoAlbum(filtrar,filtrosAtivos(opcoesLivro(),filtrosLivro),ordenar,ordensLivro.find(o=>o[0]===ordemLivro)[1]),
     !total&&vazio('Nenhum selo com estes filtros.'),
     el('div',{className:'livro'},el('div',{className:'capa'},
       el('div',{className:'paginas'},el('div',{className:'folhas'},...folhas.map(folhaDoLivro).slice(paginaDoLivro,paginaDoLivro+passo)),paginaDoLivro+passo<total?cantoDobrado(()=>virarPagina(1)):''),
@@ -4717,7 +4721,7 @@ function paginaStamps(){
   const entra=atual!=='stamps'&&atual!=='perfil';if(entra)paginaDoLivro=0;
   desenharLivro();
   if(entra)abrirCapa('#vStamps .livro>.capa','Desbloqueáveis',desenharLivro);
-  if($('vStamps').querySelector('.aviso-stamps')&&defs.stamps)abrirNovos(true);
+  if($('vStamps').querySelector('.livro')&&defs.stamps)abrirNovos(true);
 }
 function virarPagina(s){
   const p=paginaDoLivro+s*(duasPaginas.matches?2:1);if(p<0||p>=folhasNoLivro)return false;
@@ -6923,7 +6927,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='transferencia'?dia(x.data)&&['entrada','saida'].includes(x.sentido)&&[x.nome,x.clube,x.valor].every(texto_)&&(x.idJogador==null||texto_(x.idJogador)):
     x.tipo==='financas'?dia(x.data)&&['saldo','lucroMes','lucroEpoca','lucroUltima','receitaMes','despesaMes','orcTransf','orcSalarial','gastoSalarial','orcObs'].every(k=>x[k]==null||Number.isFinite(x[k]))
       &&[x.receitas,x.despesas].every(l=>l==null||Array.isArray(l)&&l.every(i=>Array.isArray(i)&&texto_(i[0])&&Number.isFinite(i[1]))):
-    x.tipo==='definicoes'?(x.stamps==null||objeto(x.stamps)&&Object.values(x.stamps).every(v=>Array.isArray(v)&&v.every(texto_)))&&(x.planeamento==null||objeto(x.planeamento)&&Object.values(x.planeamento).every(v=>Array.isArray(v)&&v.every(texto_)))&&(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.lidos==null||objeto(x.lidos)&&Object.values(x.lidos).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
+    x.tipo==='definicoes'?(x.cartas==null||Array.isArray(x.cartas)&&x.cartas.every(texto_))&&(x.stamps==null||objeto(x.stamps)&&Object.values(x.stamps).every(v=>Array.isArray(v)&&v.every(texto_)))&&(x.planeamento==null||objeto(x.planeamento)&&Object.values(x.planeamento).every(v=>Array.isArray(v)&&v.every(texto_)))&&(x.limites==null||objeto(x.limites)&&Object.values(x.limites).every(Number.isFinite))&&(x.adiados==null||objeto(x.adiados)&&Object.values(x.adiados).every(texto_))&&(x.lidos==null||objeto(x.lidos)&&Object.values(x.lidos).every(texto_))&&(x.apagadas==null||objeto(x.apagadas)&&Object.values(x.apagadas).every(Number.isFinite))
       &&(x.carreira==null||objeto(x.carreira)&&Array.isArray(x.carreira.ids)&&x.carreira.ids.every(texto_)&&(x.carreira.nome==null||texto_(x.carreira.nome))):
     x.tipo==='antigo'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&(x.nascimento==null||dia(x.nascimento))&&premiosOk(x.premios)&&[x.nac,x.clube].every(v=>v==null||texto_(v))&&Array.isArray(x.oficiais)&&x.oficiais.every(y=>linhaOk(y)&&texto_(y.ano)&&texto_(y.equipa)):
     x.tipo==='observado'?dia(x.data)&&[x.idJogador,x.nome,x.posicao].every(texto_)&&x.idJogador&&[x.nascimento,x.expira].every(d=>d==null||dia(d))&&[x.nac,x.clube,x.valor,x.salario].every(v=>v==null||texto_(v))&&(x.atributos==null||objeto(x.atributos)&&Object.values(x.atributos).every(v=>Number.isInteger(v)&&v>0&&v<=20))&&Array.isArray(x.listas)&&x.listas.every(l=>Array.isArray(l)&&texto_(l[0])&&dia(l[1])):

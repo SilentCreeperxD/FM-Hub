@@ -3,8 +3,8 @@
 const VERSAO='0.217',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.217',obrigatoria:true,
-  adicionado:['Botão Abrir na capa do álbum e dos Desbloqueáveis.'],
-  alterado:['A capa fica fechada até lhe tocares.'],
+  adicionado:['Botão Abrir na capa do álbum e dos Desbloqueáveis.','Bolinha vermelha na carta do jogador quando há algo por ver.'],
+  alterado:['A capa fica fechada até lhe tocares.','Saiu o aviso de selos novos no topo da Coleção.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
