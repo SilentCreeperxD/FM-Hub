@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.217',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.218',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.217',obrigatoria:true,
-  adicionado:['Botão Abrir na capa do álbum e dos Desbloqueáveis.','Bolinha vermelha na carta do jogador quando há algo por ver.'],
-  alterado:['A capa fica fechada até lhe tocares.','Saiu o aviso de selos novos no topo da Coleção.'],
+const NOVIDADES={versao:'0.218',obrigatoria:true,
+  adicionado:['Épocas em linha do tempo: lugar na liga, troféus, destaques e recordes batidos de cada época.','Museu: troféus em almofadas, com o número de vitórias, a sequência seguida e o que falta ganhar.'],
+  alterado:['O registo de épocas e troféus passou para o fundo das Épocas.','Tocar num troféu do museu mostra os anos em que foi ganho.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
