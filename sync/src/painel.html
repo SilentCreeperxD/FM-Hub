@@ -32,6 +32,7 @@ details{margin-top:12px}summary{cursor:pointer}textarea{width:100%;height:170px;
 <small>Não partilhes o código: quem estiver na tua rede e o tiver pode ver estes dados.</small>
 <details><summary>O código está sempre a mudar?</summary><p class="fraco">O router pode dar outro endereço ao PC. Nas definições do router, procura a reserva de endereço (ou DHCP estático) e reserva o atual para este PC: <span id="ip"></span>. Assim o código deixa de mudar nesta rede.</p></details>
 </div><p id="semRede">Este PC não parece estar numa rede de casa. Quando estiver, o código aparece aqui.</p></section>
+<section id="telemovel" hidden><h2>Do telemóvel</h2><p class="fraco">Chegou a <span id="quando"></span>. A app mostra o que muda antes de juntar.</p><button type="button" id="abrirTelemovel">Abrir no FM HUB</button></section>
 <section><h2>Carreira</h2><p class="fraco">Os saves deste PC, do mais recente para o mais antigo. Escolhe um para mudar de carreira. O save nunca é alterado.</p><ul id="saves"></ul><p id="semSaves" hidden>Ainda não encontrei saves do Football Manager 2024. Grava o jogo e aparece aqui.</p></section>
 <section class="larga" id="cobertura" hidden><h2>O que veio do save</h2><ul id="linhas"></ul></section>
 <section class="larga"><h2>Correu alguma coisa mal?</h2><p class="fraco">Este relatório não leva nomes de jogadores, do clube nem dos teus ficheiros. Copia-o e junta o que estavas a fazer.</p>
@@ -52,6 +53,7 @@ function pintar(v){
   $('mensagem').hidden=fase==='ler'||!v.mensagem;$('mensagem').textContent=v.mensagem;
   $('comRede').hidden=!v.qr;$('semRede').hidden=!!v.qr;$('qr').innerHTML=v.qr||'';if(v.endereco)$('aqui').href=v.endereco;
   $('ip').textContent=v.endereco?new URL(v.endereco).hostname:'';
+  $('telemovel').hidden=!v.telemovel;if(v.telemovel)$('quando').textContent=hora(v.telemovel);
   $('semSaves').hidden=v.saves.length>0;
   $('saves').replaceChildren(...v.saves.map(s=>el('li',{},el('div',{},s.nome,el('small',{textContent:'Gravado a '+hora(s.gravado)})),
     s.em_uso?el('span',{className:'etiqueta uso',textContent:'Em uso'}):el('button',{type:'button',className:'sec',textContent:'Usar',ariaLabel:'Usar '+s.nome,disabled:fase==='ler'||!!pedido,onclick:()=>usar(s.id)}))));
@@ -81,6 +83,13 @@ $('atualizar').onclick=async()=>{
     diz('A abrir a versão nova…');setTimeout(()=>{if(aTrocar){diz('Está a demorar. Se não abrir, abre outra vez o fmhub-sync.');b.disabled=aTrocar=false}},30000);
   }catch(e){diz(e.message);b.disabled=aTrocar=false}
 };
+// A app abre noutro separador e pede os dados quando estiver pronta: assim não há limite de tamanho
+let janela=null;
+$('abrirTelemovel').onclick=()=>{janela=window.open(site+'#telemovel','_blank')};
+addEventListener('message',async e=>{
+  if(!janela||e.source!==janela||e.origin!==new URL(site).origin||e.data!=='fmhub:pronto')return;
+  const r=await fetch(base+'/telemovel',{cache:'no-store'});if(r.ok)janela.postMessage({telemovel:await r.text()},e.origin);
+});
 setInterval(procurar,3600000);
 async function ver(){
   try{const r=await fetch(base+'/estado',{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();if(t!==antes){antes=t;pintar(JSON.parse(t))}}

@@ -7,8 +7,11 @@ const lerPC=()=>{try{return enderecoPC(localStorage.getItem('fmhub.pc'))}catch{r
 const guardarPC=v=>{try{v?localStorage.setItem('fmhub.pc',v):localStorage.removeItem('fmhub.pc')}catch{}mostrarPC()};
 const chegou=location.hash.startsWith('#receber=')?location.hash.slice(9):'';
 if(chegou)history.replaceState(null,'','#dados');
+const voltaEnvio=location.hash.startsWith('#enviado=')?location.hash.slice(9):'',doTelemovel=location.hash==='#telemovel';
+if(voltaEnvio||doTelemovel)history.replaceState(null,'','#copias');
 function mostrarPC(){
   const pc=lerPC();
+  $('paraPC').hidden=!pc;
   $('doPC').replaceChildren(...pc?[
     el('button',{type:'button',textContent:'Ir buscar ao PC',onclick:()=>{location.href='http://'+pc}}),
     el('div',{},vazio('O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se a página não abrir, volta atrás e lê outra vez o código do PC: o endereço pode ter mudado.')),
@@ -28,6 +31,47 @@ async function receber(){
   catch{msg.className='resultado mau';msg.textContent='Os dados do PC não chegaram inteiros. Nada foi alterado. Tenta outra vez.';return msg.scrollIntoView({block:'nearest'})}
   await importarCopia(f,()=>guardarPC(pc));
 }
+/* ---------- Enviar para o PC ----------
+   O caminho ao contrário: o telemóvel vai à página do FM HUB Sync com a cópia a seguir ao #, e essa página entrega-a ao programa.
+   Um endereço tem limite de tamanho (2 MB no Chrome), por isso uma cópia grande vai em partes, uma viagem cada. */
+const tamanhoParte=18e5;
+async function comprimir(texto){
+  const b=new Uint8Array(await new Response(new Blob([texto]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  let t='';for(let i=0;i<b.length;i+=32768)t+=String.fromCharCode(...b.subarray(i,i+32768));
+  return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function enviarAoPC(i=0){
+  const pc=lerPC(),msg=$('msgCopia');
+  try{
+    const texto=pc&&await copiaTexto();
+    if(!texto){msg.className='resultado mau';return msg.textContent='Ainda não há dados para enviar.'}
+    msg.className='resultado';msg.textContent='A preparar o envio…';
+    const d=await comprimir(texto),n=Math.ceil(d.length/tamanhoParte);
+    location.href=`http://${pc}/receber#${i}.${n}.${d.slice(i*tamanhoParte,(i+1)*tamanhoParte)}`;
+  }catch(e){msg.className='resultado mau';msg.textContent=dizer(e,'Não consegui preparar o envio.')}
+}
+$('paraPC').onclick=()=>enviarAoPC();
+// De volta do PC: falta outra parte, ou já chegou tudo
+async function enviado(){
+  const[i,n]=voltaEnvio.split('.').map(Number),msg=$('msgCopia');
+  if(i+1<n)return enviarAoPC(i+1);
+  msg.className='resultado ok';msg.textContent='Enviado. No PC, na página do FM HUB Sync, carrega em "Abrir no FM HUB".';
+  msg.scrollIntoView({block:'nearest'});
+}
+// No PC: a página do Sync abriu a app e passa-lhe o que o telemóvel enviou. Só se aceita dela.
+const paginaSync='http://127.0.0.1:47124';
+function esperarTelemovel(){
+  if(!window.opener)return;
+  const ouvir=async e=>{
+    if(e.origin!==paginaSync||e.source!==window.opener||typeof e.data?.telemovel!=='string')return;
+    removeEventListener('message',ouvir);
+    let f;try{f=await descomprimir(e.data.telemovel)}
+    catch{$('msgCopia').className='resultado mau';return $('msgCopia').textContent='Os dados do telemóvel não chegaram inteiros. Nada foi alterado.'}
+    await importarCopia(f);
+  };
+  addEventListener('message',ouvir);
+  window.opener.postMessage('fmhub:pronto',paginaSync);
+}
 mostrarPC();
 
 (async()=>{
@@ -42,6 +86,8 @@ mostrarPC();
     await mostrar();
     try{const r=JSON.parse(sessionStorage.getItem('fmhub.recado'));sessionStorage.removeItem('fmhub.recado');if(r){$(r.onde).className=r.classe;$(r.onde).textContent=r.texto;$(r.onde).scrollIntoView({block:'nearest'})}}catch{}
     if(chegou)await receber();
+    if(voltaEnvio)await enviado();
+    if(doTelemovel)esperarTelemovel();
   }catch(e){
     $('estado').className='mau';
     $('estado').textContent=e?.name==='VersionError'?'Estes dados foram guardados por uma versão mais recente da app. Abre o index.html mais novo.'

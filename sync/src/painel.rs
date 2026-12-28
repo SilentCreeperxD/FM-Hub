@@ -59,6 +59,8 @@ pub struct Vista {
     pub saves: Vec<SaveVisto>,
     /// O endereço que vai no código. `None` sem rede.
     pub endereco: Option<String>,
+    /// Quando chegou a última cópia inteira do telemóvel, em milissegundos desde 1970.
+    pub telemovel: Option<u64>,
 }
 
 #[derive(Default)]
@@ -66,7 +68,12 @@ struct Interior {
     vista: Vista,
     em_uso: Option<PathBuf>,
     pedido: Option<PathBuf>,
+    /// O que o telemóvel está a enviar e o último envio completo. Fica só na memória.
+    partes: Vec<String>,
+    telemovel: String,
 }
+/// Partes de um envio: 40 chegam para mais de 70 MB.
+const PARTES: usize = 40;
 
 /// Partilhado entre quem lê os saves e quem responde ao navegador.
 #[derive(Clone, Default)]
@@ -89,6 +96,26 @@ impl Painel {
         if let Ok(mut i) = self.0 .0.lock() {
             f(&mut i.vista);
         }
+    }
+
+    /// Uma parte do que o telemóvel envia, por ordem. Falso se não for a que se esperava.
+    pub fn do_telemovel(&self, parte: usize, de: usize, dados: String) -> bool {
+        let Ok(mut i) = self.0 .0.lock() else { return false };
+        if de == 0 || de > PARTES || parte >= de || dados.is_empty() {
+            return false;
+        }
+        if parte == 0 {
+            i.partes.clear();
+        }
+        if parte != i.partes.len() {
+            return false;
+        }
+        i.partes.push(dados);
+        if parte + 1 == de {
+            i.telemovel = std::mem::take(&mut i.partes).concat();
+            i.vista.telemovel = std::time::SystemTime::now().duration_since(UNIX_EPOCH).ok().map(|d| d.as_millis() as u64);
+        }
+        true
     }
 
     pub fn a_ler(&self, save: &Path) {
@@ -146,6 +173,10 @@ impl Painel {
                 let mut j = serde_json::to_value(&v).ok()?;
                 j["qr"] = v.endereco.as_deref().and_then(qr_svg).into();
                 Some(("application/json", j.to_string()))
+            }
+            ("GET", "/telemovel") => {
+                let t = self.0 .0.lock().ok()?.telemovel.clone();
+                (!t.is_empty()).then_some(("text/plain; charset=utf-8", t))
             }
             ("POST", c) => self.escolher(c.strip_prefix("/usar/")?).then(|| ("application/json", "{}".into())),
             _ => None,

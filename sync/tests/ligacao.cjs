@@ -20,7 +20,8 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     await c.route(APP+'**',r=>{const n=new URL(r.request().url()).pathname.replace('/FM-Hub/','')||'index.html';try{r.fulfill({contentType:tipos[n.split('.').pop()],body:fs.readFileSync(path.join(raiz,n))})}catch{r.fulfill({status:404})}});
     // só há resposta no endereço que o PC tem agora
     await c.route(/^http:\/\/192\.168\./,r=>{const u=new URL(r.request().url());if(u.hostname!==pc.ip)return r.abort('addressunreachable');
-      http.get({host:'127.0.0.1',port:PORTA,path:u.pathname},x=>{let t='';x.setEncoding('utf8').on('data',b=>t+=b).on('end',()=>r.fulfill({status:x.statusCode,contentType:'text/html; charset=utf-8',body:t.replace('#receber=127.0.0.1:','#receber='+pc.ip+':')}))}).on('error',()=>r.abort('connectionrefused'))});
+      const q=r.request(),b=q.postData(),o=q.headers().origin;
+      const h=http.request({host:'127.0.0.1',port:PORTA,path:u.pathname,method:q.method(),headers:{...o&&{origin:o.replace(pc.ip,'127.0.0.1')},...b!=null&&{'content-length':Buffer.byteLength(b)}}},x=>{let t='';x.setEncoding('utf8').on('data',d=>t+=d).on('end',()=>r.fulfill({status:x.statusCode,contentType:'text/html; charset=utf-8',body:t.replace('#receber=127.0.0.1:','#receber='+pc.ip+':')}))}).on('error',()=>r.abort('connectionrefused'));h.end(b??undefined)});
   };
   const desligarTelemovel=()=>c.close(),abrirApp=async()=>{await p.goto('about:blank');await p.goto(APP+'#dados');await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
   const confirmar=async()=>{await p.waitForSelector('.pergunta');
@@ -38,6 +39,27 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     fs.copyFileSync(path.join(casa,'Carreira.fm'),save);await ate(()=>/Pronto\./.test(pc.janela),'ler o save novo');
     await p.goto(endereco());await confirmar();const url=endereco(),n=await p.evaluate(()=>jogadores.size);assert.ok(n>0);assert.equal('http://'+await guardado(),url);
     etapa(`save novo detectado e telemóvel emparelhado, ${n} jogadores`);
+
+    // o caminho ao contrário: o que se fez no telemóvel chega ao PC. A fotografia grande e ao acaso obriga a ir em partes
+    await p.evaluate(async()=>{const id=[...jogadores.keys()][0];
+      let t='';while(t.length<2_600_000){const b=crypto.getRandomValues(new Uint8Array(30000));t+=btoa(String.fromCharCode(...b))}
+      await gravar([],[{id,dados:'data:image/png;base64,'+t,quando:Date.now()}],[{id,texto:'escrita no telemóvel',quando:Date.now()}],[{id:'meu',tipo:'epoca',epoca:'2020/21',nome:'Minha liga',lugar:1,quando:Date.now()}])});
+    await p.goto(APP+'#copias');await p.evaluate(()=>{location.reload()});await p.waitForSelector('#paraPC:not([hidden])',{state:'attached'});
+    const vezes=[];p.on('framenavigated',f=>{if(f===p.mainFrame())vezes.push(f.url())});
+    await p.evaluate(()=>enviarAoPC());await p.waitForFunction(()=>/Enviado\./.test(document.getElementById('msgCopia')?.textContent),null,{timeout:30000});
+    assert.equal(vezes.filter(u=>u.includes('/receber#')).length,2,'uma viagem por parte');
+    const chave=url.split('/').pop(),pcBrowser=await chromium.launch(),pcContexto=await pcBrowser.newContext({serviceWorkers:'block'});
+    await pcContexto.route(APP+'**',r=>{const n=new URL(r.request().url()).pathname.replace('/FM-Hub/','')||'index.html';try{r.fulfill({contentType:tipos[n.split('.').pop()],body:fs.readFileSync(path.join(raiz,n))})}catch{r.fulfill({status:404})}});
+    const pagina=await pcContexto.newPage();pagina.on('pageerror',e=>erros.push(e.message));await pagina.goto(`http://127.0.0.1:${PORTA}/pc/${chave}`);
+    await pagina.waitForSelector('#telemovel:not([hidden])');
+    const[app]=await Promise.all([pcContexto.waitForEvent('page'),pagina.click('#abrirTelemovel')]);app.on('pageerror',e=>erros.push(e.message));
+    await app.waitForSelector('.pergunta',{timeout:30000});
+    if(/Onde fica/.test(await app.innerText('.pergunta'))){await app.click('.pergunta button:not(.sec)');await app.waitForFunction(()=>/Junta-se|Repor/.test(document.querySelector('.pergunta')?.innerText))}
+    await app.click('.pergunta button:not(.sec)');await app.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));
+    assert.deepEqual(await app.evaluate(async()=>[jogadores.size,(await todos('fotos'))[0].dados.length>2_600_000,(await todos('notas'))[0].texto]),[n,true,'escrita no telemóvel']);
+    await pcBrowser.close();
+    etapa('o que se fez no telemóvel chega ao PC, em duas partes, e a app do PC confirma antes de juntar');
+    await p.evaluate(async()=>{const t=db.transaction(['fotos','notas','historia'],'readwrite');for(const l of ['fotos','notas'])t.objectStore(l).clear();t.objectStore('historia').delete('meu');await feito(t)});
     // o que é do utilizador
     await p.evaluate(async png=>{const id=[...jogadores.keys()][0];await gravar([],[{id,dados:png,quando:1}],[{id,texto:'nota minha',quando:1}],[{id:'meu',tipo:'epoca',epoca:'2020/21',nome:'Minha liga',lugar:1,quando:1}])},png);const antes=await meus();assert.deepEqual(antes.map(x=>x.length),[1,1,1]);
     // 3. reiniciar os dois

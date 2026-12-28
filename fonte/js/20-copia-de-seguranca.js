@@ -29,14 +29,20 @@ function pintarPonto(){
 }
 $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').parentNode,false);$('exportar').click()};
 
+// A cópia completa, como texto: é a que se guarda em ficheiro e a que se envia para o PC
+async function copiaTexto(){
+  const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
+  return !registos.length&&!historia.length&&!prints.length?null
+    :JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints});
+}
 $('exportar').onclick=async()=>{
   const msg=$('msgCopia');
   try{
     const antes=lerPorGuardar()?.mudou||[];
-    const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
-    if(!registos.length&&!historia.length&&!prints.length){msg.className='resultado mau';return msg.textContent='Ainda não há dados para guardar.'}
+    const texto=await copiaTexto();
+    if(!texto){msg.className='resultado mau';return msg.textContent='Ainda não há dados para guardar.'}
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints})],{type:'application/json'}));
+    a.href=URL.createObjectURL(new Blob([texto],{type:'application/json'}));
     a.download=`fmhub-${outrasCarreiras().length?simples(nomeCarreira(carreiras.aberta)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-':''}${new Date().toISOString().slice(0,10)}.json`;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);

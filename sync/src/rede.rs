@@ -21,6 +21,8 @@ pub const APP: &str = "https://silentcreeperxd.github.io/FM-Hub/";
 pub const PORTA: u16 = 47124;
 const LETRAS: &[u8; 32] = b"abcdefghijkmnpqrstuvwxyz23456789";
 const TAMANHO_DA_CHAVE: usize = 16;
+/// Uma parte do envio do telemóvel cabe num endereço do navegador.
+const MAIOR_PARTE: usize = 2_000_000;
 const PACIENCIA: Duration = Duration::from_secs(5);
 /// O navegador abre ligações a mais, por precaução. Acima disto não é um telemóvel.
 const LIGACOES: usize = 16;
@@ -153,6 +155,20 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
         };
         return enviar(&mut l, estado, tipo, &corpo);
     }
+    // o telemóvel traz a cópia a seguir ao #: esta página volta a entregá-la, aqui mesmo, ao programa
+    if let Some((metodo, resto)) = pedido_de_envio(&pedido, chave) {
+        if metodo == "GET" && resto.is_empty() {
+            return enviar(&mut l, "200 OK", "text/html; charset=utf-8", &pagina_de_envio());
+        }
+        // só a página que este programa acabou de servir pode entregar
+        if metodo != "POST" || cabecalho(&pedido, "origin") != Some(&format!("http://{aqui}")) {
+            return enviar(&mut l, "403 Forbidden", "text/plain; charset=utf-8", "");
+        }
+        let parte = resto.strip_prefix('/').and_then(|r| r.split_once('/')).and_then(|(i, n)| Some((i.parse().ok()?, n.parse().ok()?)));
+        let chegou = parte.zip(corpo(&mut l, &pedido, MAIOR_PARTE)).and_then(|((i, n), b)| painel.do_telemovel(i, n, String::from_utf8(b).ok()?).then_some(()));
+        let estado = if chegou.is_some() { "200 OK" } else { "409 Conflict" };
+        return enviar(&mut l, estado, "text/plain; charset=utf-8", "");
+    }
     let certo = pedido.starts_with(format!("GET /{chave} HTTP/1.").as_bytes());
     let (estado, pagina) = if !certo {
         ("404 Not Found", pagina("Nada aqui", "Lê outra vez o código que está na janela do FM HUB Sync.", ""))
@@ -168,6 +184,21 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
     enviar(&mut l, estado, "text/html; charset=utf-8", &pagina)
 }
 
+/// O método e o que vem depois de `/<chave>/receber`.
+fn pedido_de_envio(pedido: &[u8], chave: &str) -> Option<(String, String)> {
+    let linha = std::str::from_utf8(pedido.split(|b| *b == b'\r').next()?).ok()?;
+    let mut p = linha.split(' ');
+    let (metodo, caminho) = (p.next()?, p.next()?);
+    let resto = caminho.strip_prefix('/')?.strip_prefix(chave)?.strip_prefix("/receber")?;
+    (resto.is_empty() || resto.starts_with('/')).then(|| (metodo.into(), resto.into()))
+}
+
+fn pagina_de_envio() -> String {
+    pagina("A enviar para o PC", "<span id=\"estado\">Um momento.</span>", "")
+        + &format!("<script>const m=location.hash.slice(1).match(/^(\\d+)\\.(\\d+)\\.([\\w-]+)$/),falhou=()=>{{document.getElementById('estado').textContent='Não chegou. Volta atrás e tenta outra vez.'}};\
+            if(!m)falhou();else fetch(location.pathname+'/'+m[1]+'/'+m[2],{{method:'POST',body:m[3]}}).then(r=>{{if(!r.ok)throw 0;location.replace('{APP}#enviado='+m[1]+'.'+m[2])}}).catch(falhou)</script>")
+}
+
 fn cabecalho<'a>(pedido: &'a [u8], nome: &str) -> Option<&'a str> {
     let fim = pedido.windows(4).position(|w| w == b"\r\n\r\n")?;
     let mut l = std::str::from_utf8(&pedido[..fim]).ok()?.split("\r\n").skip(1).filter_map(|l| l.split_once(':'));
@@ -176,13 +207,17 @@ fn cabecalho<'a>(pedido: &'a [u8], nome: &str) -> Option<&'a str> {
 
 /// O programa novo, que vem no corpo do pedido.
 fn receber(l: &mut TcpStream, pedido: &[u8]) -> Resultado<Vec<u8>> {
-    let falha = || Erro("O ficheiro da versão nova não chegou inteiro. Tenta outra vez.".to_string());
-    let n: usize = cabecalho(pedido, "content-length").and_then(|t| t.parse().ok()).filter(|n| *n <= actualizar::MAIOR).ok_or_else(falha)?;
-    let de = pedido.windows(4).position(|w| w == b"\r\n\r\n").ok_or_else(falha)? + 4;
+    corpo(l, pedido, actualizar::MAIOR).ok_or_else(|| Erro("O ficheiro da versão nova não chegou inteiro. Tenta outra vez.".to_string()))
+}
+
+/// O corpo inteiro de um pedido, até `maior`.
+fn corpo(l: &mut TcpStream, pedido: &[u8], maior: usize) -> Option<Vec<u8>> {
+    let n: usize = cabecalho(pedido, "content-length")?.parse().ok().filter(|n| *n <= maior)?;
+    let de = pedido.windows(4).position(|w| w == b"\r\n\r\n")? + 4;
     let mut b = pedido[de..].to_vec();
-    let falta = n.checked_sub(b.len()).ok_or_else(falha)?;
-    l.take(falta as u64).read_to_end(&mut b).map_err(|_| falha())?;
-    if b.len() == n { Ok(b) } else { Err(falha()) }
+    let falta = n.checked_sub(b.len())?;
+    l.take(falta as u64).read_to_end(&mut b).ok()?;
+    (b.len() == n).then_some(b)
 }
 
 /// O método e o que vem depois de `/pc/<chave>`, se for um pedido para a página do PC.
