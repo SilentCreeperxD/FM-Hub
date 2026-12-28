@@ -571,7 +571,7 @@ teste('cartões: os jogos de todos os prints juntam-se, o número do cartão dec
   const q=await ver();
   assert.deepEqual(q,[['Normal',40,false,''],['Bronze',100,false,''],['Prata',250,false,''],['Ouro',400,false,''],['Lenda do Clube',700,false,''],['Bronze',120,true,'200 2034-02-12,300 2034-02-12'],['Normal',null,false,'']]);
   await p.evaluate(()=>{location.hash='#cartas'});assert.equal(await p.locator('.album .colecao').count(),7);assert.match(await p.textContent('.album button'),/Lenda do Clube/);
-  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Com conquistas 5'}).click();await p.getByRole('button',{name:'Ver 5 cartas'}).click();assert.equal(await p.locator('.album .colecao').count(),5);
+  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Com conquistas'}).click();await p.getByRole('button',{name:'Ver 5 cartas'}).click();assert.equal(await p.locator('.album .colecao').count(),5);
   await p.locator('#colecao').getByRole('button',{name:/^Carta de J6\b/}).click();const t=await p.innerText('.mostra');assert.match(t,/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média[^]*Pelo menos 120 jogos no clube\s*Há épocas em que só contam os jogos de liga\. O ficheiro do FM HUB Sync traz os outros\. Próxima moldura aos 250 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
   await p.getByRole('button',{name:'Ver perfil'}).click();await p.waitForSelector('.atalho-cartao.bronze');assert.equal(await p.locator('dialog').count(),0);
 });
@@ -932,7 +932,7 @@ teste('cartões: nenhum texto diz Bronze, Prata ou Ouro; os jogos têm a cor da 
   await comPrints(p,[['1',9],['2',100],['3',250],['4',400],['5',700]].map(([id,jogos])=>print(id,{carreira:[{ano:'34/35',equipa:'Meu',jogos}]})));await p.evaluate(()=>{location.hash='#cartas'});
   const v=await p.evaluate(()=>[...document.querySelectorAll('.album button')].map(b=>[b.querySelector('.nivel').textContent,b.querySelector('.anos-c b').textContent,getComputedStyle(b.querySelector('.anos-c b')).color]));
   assert.deepEqual(v.map(x=>x.slice(0,2)),[['Lenda do Clube','700'],['Meu','400'],['Meu','250'],['Meu','100'],['Meu','9']]);assert.equal(new Set(v.map(x=>x[2])).size,5);
-  await p.getByRole('button',{name:'Filtros'}).click();assert.equal(await p.getByRole('button',{name:'100 a 249 jogos 1'}).count(),1);const janela=await p.innerText('.folha-album');await p.getByRole('button',{name:/^Ver \d+ cartas$/}).click();const sem=t=>assert.doesNotMatch(t.replaceAll('Bola de Ouro',''),/Bronze|Prata|Ouro/);
+  await p.getByRole('button',{name:'Filtros'}).click();assert.equal(await p.getByRole('button',{name:'100 a 249 jogos'}).count(),1);const janela=await p.innerText('.folha-album');await p.getByRole('button',{name:/^Ver \d+ cartas$/}).click();const sem=t=>assert.doesNotMatch(t.replaceAll('Bola de Ouro',''),/Bronze|Prata|Ouro/);
   sem(janela);sem(await p.innerText('#vCartas'));sem((await p.locator('.album button').evaluateAll(l=>l.map(b=>b.ariaLabel))).join());
   for(const i of[1,2,3,4,5]){await p.evaluate(i=>{location.hash='#j/'+i},i);await p.waitForFunction(i=>document.querySelector('#vPerfil .cabeca h2')?.textContent==='J'+i,i);sem(await p.innerText('#vPerfil'));await p.click('.atalho-cartao');sem(await p.innerText('.mostra'));await p.getByRole('button',{name:'Fechar'}).click()}
 });
@@ -1887,7 +1887,7 @@ teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu late
   const canto=p.getByRole('button',{name:'Virar a página'});await canto.click();await p.waitForSelector('.virando',{state:'detached'});
   assert.equal((await nomes()).length,3);assert.equal(await canto.count(),0,'a última página não tem canto');
   await p.getByRole('button',{name:'Página anterior'}).click();await p.waitForSelector('.virando',{state:'detached'});assert.equal((await nomes()).length,9);
-  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'GR 2'}).click();await p.getByRole('button',{name:'Ver 2 cartas'}).click();
+  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'GR',exact:true}).click();await p.getByRole('button',{name:'Ver 2 cartas'}).click();
   assert.equal((await nomes()).length,2);assert.equal(await p.locator('.menu-album b').textContent(),'1');
   await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 12 cartas'}).click();
   await p.getByRole('button',{name:'Moldura'}).click();await p.getByRole('button',{name:'Nome'}).click();assert.equal((await nomes())[0],'J01');
@@ -1898,7 +1898,10 @@ teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu late
   await p.evaluate(()=>{location.hash='#stamps'});await p.locator('.livro .capa-album').getByRole('button',{name:'Abrir'}).click();await p.waitForSelector('.capa-album',{state:'detached'});
   const titulo=()=>p.locator('#vStamps .folhas:not(.virando) h2').first().innerText();assert.equal(await titulo(),'Comum');
   await canto.click();await p.waitForSelector('.virando',{state:'detached'});assert.equal(await titulo(),'Incomum');
-  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:/^Ultimate \d/}).click();await p.getByRole('button',{name:/^Ver \d+ selos$/}).click();assert.equal(await titulo(),'Ultimate');assert.equal(await canto.count(),0);
+  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Ultimate'}).click();await p.getByRole('button',{name:/^Ver \d+ selos$/}).click();assert.equal(await titulo(),'Ultimate');
+  // depois da última folha vem a contracapa, e dela volta-se ao livro
+  await canto.click();await p.locator('.contra-capa').waitFor();assert.equal(await canto.count(),0);
+  await p.getByRole('button',{name:'Voltar a abrir'}).click();await p.waitForSelector('.contra-capa',{state:'detached'});assert.equal(await titulo(),'Ultimate');
   await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 23 selos'}).click();
   await p.locator('.menus-album').getByRole('button',{name:'Raridade'}).click();await p.locator('.ordens').getByRole('button',{name:'Nome'}).click();assert.equal(await titulo(),'Nome');
   assert.equal(await p.locator('#vStamps .casas button').count(),9);assert.doesNotMatch(await p.innerText('#vStamps'),/Three-Peat|Capitão Eterno/);
@@ -1929,11 +1932,14 @@ teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha at
   // a Coleção abre nos dois álbuns fechados, mesmo depois de se ter estado dentro de um
   await p.evaluate(()=>{location.hash='#hoje'});await p.click('#navColecao');await p.waitForSelector('#vEstante .estante');assert.equal(await p.locator('#vEstante .folha,#vEstante .album').count(),0);
   await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.getByRole('button',{name:'Voltar à Coleção'}).click();
-  await p.getByRole('button',{name:/^Desbloqueáveis/}).click();await p.waitForSelector('#vStamps .folha');
+  await p.getByRole('button',{name:/^Livro de Selos/}).click();await p.waitForSelector('#vStamps .folha');
   assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Comum');await p.getByRole('button',{name:'Página seguinte'}).click();assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Incomum');
   await p.evaluate(()=>deslizar(1));await p.evaluate(()=>deslizar(1));await p.evaluate(()=>deslizar(1));assert.equal(await p.locator('#vStamps .folha h2').innerText(),'Ultimate');
   await p.getByRole('button',{name:'Selo secreto'}).first().click();assert.match(await p.innerText('.folha-stamp'),/\? \? \?[\s\S]*«/);assert.doesNotMatch(await p.innerText('.folha-stamp'),/Three-Peat|Capitão/);await p.getByRole('button',{name:'Fechar'}).click();
-  await p.getByRole('button',{name:'Triplete'}).click();assert.match(await p.innerText('.folha-stamp'),/Triplete[\s\S]*Ganho por J1/);await p.getByRole('button',{name:'Fechar'}).click();
+  await p.getByRole('button',{name:'Triplete'}).click();assert.match(await p.innerText('.folha-stamp'),/Triplete[\s\S]*Ganho por: J1/);
+  // o nome leva à carta, aberta sobre o álbum e sem capa
+  await p.locator('.folha-stamp .nome-s').filter({hasText:/^J1$/}).click();await p.locator('dialog.mostra').waitFor();assert.equal(await p.locator('.capa-album').count(),0);assert.match(await p.getAttribute('dialog.mostra','aria-label'),/J1/);
+  await p.locator('dialog.mostra').getByRole('button',{name:'Fechar'}).click();await p.evaluate(()=>{location.hash='#stamps'});await p.waitForSelector('#vStamps .folha');
   // o capitão na final marca-se à mão na carta
   await p.locator('#vStamps').getByRole('button',{name:'Voltar à Coleção'}).click();await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.locator('.album').getByRole('button',{name:/^Carta de J1\b/}).click();
   const grande=p.locator('dialog.mostra');

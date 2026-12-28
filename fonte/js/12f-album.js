@@ -34,15 +34,21 @@ function folhear(seletor,s,mudar){
 const cantoDobrado=virar=>el('button',{type:'button',className:'canto',ariaLabel:'Virar a página',onclick:virar});
 
 /* ---- que cartas e por que ordem (fica até se fechar a app) ---- */
-const semFiltros={moldura:'',selos:0,raridade:'',area:'',quem:'',feito:''};
+const semFiltros={feito:'',moldura:'',selos:0,raridade:'',area:'',equipa:''};
 let filtrosAlbum={...semFiltros},ordemAlbum='moldura',inverterAlbum=false;
-const opcoesFiltro=()=>[
-  ['moldura','Moldura',[['','Todas'],...molduras.slice(0,4).map((n,i,l)=>[n[0],i?`${n[2]} a ${l[i-1][2]-1} jogos`:n[1],x=>x.q.nivel===n])]],
-  ['selos','Selos desbloqueados',[[0,'Todos'],...[1,2,3,5].map(n=>[n,`${n} ou mais`,x=>x.selos.size>=n])]],
-  ['raridade','Raridade dos selos',[['','Todas'],...niveisStamp.map(([k,nome])=>[k,nome,x=>[...x.selos.keys()].some(id=>stampDe(id)[1]===k)])]],
-  ['area','Posição',[['','Todas'],...areas.map(a=>[a,siglas[a],x=>x.area===a])]],
-  ['quem','Situação',[['','Todos'],['plantel','No plantel',x=>x.ca],['saiu','Já saíram',x=>!x.ca]]],
-  ['feito','Conquistas',[['','Todos'],['marcos','Com conquistas',x=>temConquista(x.q)],['golos','200+ golos',x=>x.q.golos.length],['bola','Bola de Ouro',x=>x.q.bolas.length]]]
+// quadrados dos filtros: a cor da moldura, "mais de N" selos e a forma do selo de cada raridade (sem nada dentro)
+const quadrado=(classe,...dentro)=>el('span',{className:'quadrado '+classe},...dentro);
+const chipsRaridade=passa=>[['','Todas'],...niveisStamp.map(([k,nome])=>[k,nome,x=>passa(x,k),{cont:()=>quadrado('',imagemForma(k))}])];
+const nomeEquipa={'Equipa A':'Equipa A','Equipa B':'Equipa B','U-23':'Sub-23','U-21':'Sub-21','U-19':'Sub-19','U-18':'Sub-18','VIZ (B)':'Viz (B)',Loans:'Loan'};
+// as quatro equipas pedidas aparecem sempre; as outras só quando há lá alguém
+const equipasDoFiltro=todas=>equipas.filter(g=>['Equipa A','U-23','U-19','Loans'].includes(g)||todas.some(x=>x.equipa===g));
+const opcoesFiltro=todas=>[
+  ['feito','Conquistas',[['','Todos'],['marcos','Com conquistas',x=>temConquista(x.q)]]],
+  ['moldura','Moldura',[['','Todas'],...molduras.slice(0,4).map((n,i,l)=>[n[0],i?`${n[2]} a ${l[i-1][2]-1} jogos`:n[1],x=>x.q.nivel===n,{cont:()=>quadrado('cor-m m-'+n[0])}]).reverse()]],
+  ['selos','Selos',[[0,'Todos'],...[1,2,3,4].map(n=>[n,`Mais de ${n}`,x=>x.selos.size>n,{cont:()=>quadrado('',`>${n}`)}])]],
+  ['raridade','Raridade',chipsRaridade((x,k)=>[...x.selos.keys()].some(id=>stampDe(id)[1]===k))],
+  ['area','Posição',[['','Todas'],...areas.map((a,i)=>[a,siglas[a],x=>x.area===a,{area:i}])]],
+  ['equipa','Equipa',[['','Todas'],...equipasDoFiltro(todas).map(g=>[g,nomeEquipa[g],x=>x.equipa===g])]]
 ];
 const raridade=x=>[...x.selos.keys()].reduce((s,id)=>s+10**niveisStamp.findIndex(n=>n[0]===stampDe(id)[1]),0);
 // [chave, nome, valor, o menor primeiro]. Sem valor vai sempre para o fim
@@ -90,10 +96,11 @@ function abrirCapa(onde,titulo,repintar){
   };
   repintar();
 }
+const umaLinha=corpo=>{for(const f of corpo.querySelectorAll('fieldset>.filtros')){f.classList.remove('duas');if(f.lastElementChild?.offsetTop>f.firstElementChild?.offsetTop)f.classList.add('duas')}};
 function janelaDeEscolha(titulo,pintarCorpo){
   const d=janela(titulo,'folha-album'),corpo=el('div');
-  const pintar=()=>corpo.replaceChildren(...pintarCorpo(pintar,d));
-  pintar();d.append(el('h2',{textContent:titulo}),corpo);abrirJanela(d);
+  const linhas=()=>{pintarTudo();umaLinha(corpo)},pintarTudo=()=>corpo.replaceChildren(...pintarCorpo(linhas,d));
+  linhas();d.append(el('h2',{textContent:titulo}),corpo);abrirJanela(d);umaLinha(corpo);
 }
 // opcoes: [chave, nome, [[valor, texto, teste], ...]]; a primeira de cada grupo não filtra
 const passaFiltros=(x,opcoes,escolha,menos)=>opcoes.every(([k,,l])=>{if(k===menos)return true;const o=l.find(o=>o[0]===escolha[k]);return!o?.[2]||o[2](x)});
@@ -103,8 +110,11 @@ function janelaDeFiltros({opcoes,escolha,lista,mudar,um,varios}){
     ...opcoes.map(([k,nome,l])=>{
       const base=lista.filter(x=>passaFiltros(x,opcoes,escolha,k));
       return el('fieldset',{},el('legend',{textContent:nome}),el('div',{className:'filtros'},...l.map(([v,t,passa])=>{
-        const n=passa?base.filter(passa).length:base.length;
-        return el('button',{type:'button',ariaPressed:String(escolha[k]===v),disabled:!n&&escolha[k]!==v,onclick:()=>{escolha[k]=v;mudar();repor()}},t,el('i',{textContent:' '+n}));
+        const n=passa?base.filter(passa).length:base.length,x=l.find(o=>o[0]===v)[3];
+        const b=el('button',{type:'button',ariaPressed:String(escolha[k]===v),disabled:!n&&escolha[k]!==v,onclick:()=>{escolha[k]=v;mudar();repor()}},x?.cont?x.cont():t);
+        if(x?.cont){b.className='chip-q';b.ariaLabel=b.title=t}
+        if(x?.area!=null)b.dataset.area=x.area;
+        return b;
       })));
     }),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Limpar',onclick:()=>{for(const[k,,l]of opcoes)escolha[k]=l[0][0];mudar();repor()}}),
@@ -126,7 +136,8 @@ const menusDoAlbum=(filtrar,ativos,ordenar,ordem)=>el('div',{className:'menus-al
 function coleccao(painel){
   const meus=new Set(plantelAtual().map(j=>j.id));
   const todas=[...jogadores.values()].map(j=>({j,q:conquistas(j),selos:stampsDe(j.id),area:areaDe(j),ca:meus.has(j.id)}));
-  const opcoes=opcoesFiltro();
+  for(const x of todas)x.equipa=x.ca?equipaDe(x.j).g:'';
+  const opcoes=opcoesFiltro(todas);
   const escolhidas=()=>ordenarCartas(todas.filter(x=>passaFiltros(x,opcoes,filtrosAlbum)));
   const mudou=()=>{paginaDoAlbum=0;pintar()};
   const filtrar=()=>janelaDeFiltros({opcoes,escolha:filtrosAlbum,lista:todas,mudar:mudou,um:'carta',varios:'cartas'});

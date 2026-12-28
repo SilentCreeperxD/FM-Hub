@@ -967,3 +967,45 @@ body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
 .folha>h2:not([class^=n-]){color:#2b2a26}
 .album-pasta.aberta .folha-a,.album-pasta.aberta .folha-a:first-child{padding-bottom:30px}
 .capa-album{cursor:pointer}.abrir-capa{position:relative;z-index:1;width:auto;min-width:120px;min-height:44px;margin:18px 0 0;padding:8px 28px;background:#f4efe0;color:#1a2946;border:0;border-radius:8px;font:700 16px Georgia,serif;box-shadow:0 4px 12px #0006}
+/* Filtros numa só linha, com quadrados */
+.folha-album fieldset>.filtros{flex-wrap:wrap;gap:6px}
+.folha-album .filtros:not(.fila) button{min-width:0;padding:4px 10px}
+.folha-album .filtros.duas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px 4px}
+.folha-album .filtros.duas>button:first-child{grid-column:1/-1;grid-row:1}
+.folha-album .filtros.duas:not(.fila)>button:not(:first-child){grid-row:2;width:100%;min-width:0;padding:4px 2px;font-size:12px;line-height:1.2}
+.folha-album .filtros button.chip-q:disabled{opacity:.5}
+.folha-album .filtros:not(.fila) button.chip-q{width:44px;padding:0;border-radius:10px}
+.quadrado{display:grid;place-items:center;width:100%;height:100%;font-weight:700}
+.quadrado img{width:min(30px,100%);height:31px}
+.quadrado svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quadrado.cor-m{width:24px;height:30px;border:3px solid var(--m);border-radius:5px;background:color-mix(in srgb,var(--m) 25%,transparent)}
+.m-bronze{--m:#d08a5a}.m-prata{--m:#c6ced9}.m-ouro{--m:#d9b362}.m-lenda{--m:var(--lenda)}
+.folha-album .filtros button.chip-q[aria-pressed=true]{background:color-mix(in srgb,var(--botao) 55%,transparent);border:2px solid var(--teal)}
+/* o álbum tem o papel amarelado de um livro antigo */
+:root{--papel-antigo:#ebdcb4}
+.folha-a{background:radial-gradient(circle at 70% 20%,#f1e5c2,var(--papel-antigo) 60%,#dfcb99)}
+.bolsa{border-color:#bfa975;background:#dcc891;color:#857144}
+/* o menu de um selo: moldura da cor do selo, papel do álbum */
+dialog.folha-stamp.selo-um{--cor-s:#5f6f82;border:5px solid var(--cor-s);background:var(--papel-antigo);color:#2b2a26}
+.selo-um.b-rara{--cor-s:#4b9a5e}.selo-um.b-epica{--cor-s:#3f74b8}.selo-um.b-lendaria{--cor-s:#7a55b0}
+dialog.folha-stamp.selo-um.b-mitica{border-color:transparent;background:linear-gradient(var(--papel-antigo),var(--papel-antigo)) padding-box,var(--arco) border-box}
+.selo-um :is(h2,p,.fechar-s){color:#2b2a26}.selo-um .casa-s{color:#857144;border-color:#857144}
+.selo-um .nivel-s{color:var(--cor-s)}
+.nome-s{display:inline;width:auto;min-height:0;margin:0;padding:6px 1px;background:none;border:0;color:#1d4f86;font:inherit;font-weight:700;text-decoration:underline}
+/* Ultimate em arco-íris, como o selo */
+:root{--arco:linear-gradient(90deg,#e0525c,#ee8a3a,#e9c23f,#57b368,#35a9b5,#4a7fd6,#7a5fd0,#c455a8)}
+.folha h2.n-mitica,.selo-um .nivel-s.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco);-webkit-background-clip:text;background-clip:text;color:transparent}
+.casas button.ganho .casa-s{border-color:transparent}
+/* Livros de luxo: filete duplo e cantos dourados (azuis no das molduras) */
+.capa-c.livro-t{background:#7a1f2b;border-left:12px solid #53131d}.capa-c.livro-m{background:#b07a1e;border-left:12px solid #7f560f}
+div.na-estante{cursor:default}
+#vEstante .estante{margin-top:12px}
+.fancy{--filete:#d9b362}.fancy.azul{--filete:#1f3f8f}
+.capa-c.fancy::after,.livro .capa-album::after,.contra-capa::after{content:'';position:absolute;inset:10px;border:2px solid var(--filete,#d9b362);outline:1px solid var(--filete,#d9b362);outline-offset:-7px;border-radius:4px 9px 9px 4px;pointer-events:none;
+  background:linear-gradient(135deg,var(--filete,#d9b362) 12px,transparent 13px),linear-gradient(225deg,var(--filete,#d9b362) 12px,transparent 13px),linear-gradient(45deg,var(--filete,#d9b362) 12px,transparent 13px),linear-gradient(315deg,var(--filete,#d9b362) 12px,transparent 13px)}
+.livro .capa-album strong{color:#ecd08c}
+.livro>.capa{box-shadow:inset 0 0 0 2px #d9b362,0 12px 30px #0006}
+.contra-capa{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;border-radius:8px 16px 16px 8px;background:linear-gradient(225deg,#155e55,#0c3a36);transform-origin:left center;cursor:pointer}
+.selo-fecho{display:grid;place-items:center;width:110px;height:110px;border-radius:50%;border:2px solid #d9b362;outline:1px solid #d9b362;outline-offset:5px}
+.selo-fecho{color:#d9b362;font-size:44px}
+.selo-fecho img,.selo-fecho .emblema{width:64px;height:64px;object-fit:contain;opacity:.9}
