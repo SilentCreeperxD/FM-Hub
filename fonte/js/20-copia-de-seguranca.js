@@ -210,7 +210,7 @@ function escolhasCopia(c){
 }
 $('copia').onchange=()=>{const f=$('copia').files[0];if(f)return importarCopia(f)};
 // As caras do próprio jogo trazem o fundo à parte: branco é a cara, preto é o que sai
-async function recortar(fotos){
+async function recortarCaras(fotos){
   const imagem=async u=>createImageBitmap(new Blob([Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),x=>x.charCodeAt(0))]));
   for(const f of fotos){
     const mascara=f.mascara;delete f.mascara;
@@ -251,7 +251,7 @@ async function importarCopia(f,aoGravar){
     }
     const novosIds=idsDe(c).filter(x=>!idsDaqui().includes(x));
     c.registos=escolhas.registos();
-    await recortar(c.fotos);
+    await recortarCaras(c.fotos);
     await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
     aoGravar?.();
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
