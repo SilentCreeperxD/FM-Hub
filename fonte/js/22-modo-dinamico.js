@@ -188,7 +188,10 @@ function ligarDinamico(v){ligarModo(v?'1':'0')}
 for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click',()=>{if(pessoal)modoDinamico()});
 // o interruptor do menu lateral; sem emblema, leva a Definições para o escolher
 $('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!fotos.has(idEmblema)){$('lateral').hidePopover();location.hash='#definicoes'}};
+// o mesmo para o personalizado: sem cores escolhidas, leva a Definições para as escolher
+$('pessoalMenu').onclick=()=>{ligarModo(pessoal?'0':'p');if(pessoal&&!defs.cores){$('lateral').hidePopover();location.hash='#definicoes'}};
 function pintarEscolhaDinamico(){
+  $('pessoalMenu').setAttribute('aria-checked',String(pessoal));
   $('dinamicoMenu').setAttribute('aria-checked',String(dinamico));
   const actual=pessoal?'p':dinamico?'1':'0';
   const opcao=(t,v)=>el('button',{type:'button',textContent:t,ariaPressed:String(actual===v),onclick:()=>ligarModo(v)});

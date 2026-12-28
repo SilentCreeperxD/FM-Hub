@@ -1806,6 +1806,11 @@ teste('tema personalizado: nunca principal e secundária iguais, mantém o claro
   await p.evaluate(()=>{location.hash='#definicoes'});
   await p.getByRole('button',{name:'Cores da app'}).click();
   await p.waitForFunction(()=>!document.documentElement.dataset.clube&&!document.documentElement.hasAttribute('data-pessoal'));
+  // o interruptor da barra lateral liga e desliga o mesmo tema, e o dinâmico toma-lhe o lugar
+  const estado=()=>p.evaluate(()=>[$('dinamicoMenu'),$('pessoalMenu')].map(b=>b.getAttribute('aria-checked')).join());
+  await p.evaluate(()=>$('pessoalMenu').click());await p.waitForFunction(()=>document.documentElement.hasAttribute('data-pessoal'));
+  assert.equal(await estado(),'false,true');
+  await p.evaluate(()=>$('dinamicoMenu').click());assert.equal(await estado(),'true,false');
 });
 
 teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mundo, e o título de seleção soma e vai na cópia',async(p,novo)=>{
