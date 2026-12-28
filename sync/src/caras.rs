@@ -206,7 +206,9 @@ fn ligacoes(xml: &str) -> impl Iterator<Item = (String, String)> + '_ {
     let atributo = |r: &str, nome: &str| r.split_once(&format!("{nome}=\"")).and_then(|(_, t)| t.split_once('"')).map(|(v, _)| v.to_string());
     xml.split("<record ").skip(1).filter_map(move |r| {
         let (de, para) = (atributo(r, "from")?, atributo(r, "to")?);
-        let id = para.strip_prefix("graphics/pictures/person/")?.strip_suffix("/portrait")?.to_string();
+        // os jogadores gerados pelo jogo apontam-se como "r-<ID>" (é assim que o NewGAN lhes dá cara)
+        let id = para.strip_prefix("graphics/pictures/person/")?.strip_suffix("/portrait")?;
+        let id = id.strip_prefix("r-").unwrap_or(id).to_string();
         let dentro = Path::new(&de).components().all(|c| matches!(c, Component::Normal(_)));
         (dentro && !de.contains('\\') && !de.contains(':')).then_some((de, id))
     })
@@ -236,7 +238,7 @@ mod testes {
         std::fs::write(clube.join("outro.png"), b"x").unwrap();
         std::fs::write(raiz.join("fora.png"), b"x").unwrap();
         let r = |de: &str, id: &str| format!("<record from=\"{de}\" to=\"graphics/pictures/person/{id}/portrait\"/>");
-        std::fs::write(clube.join("config.xml"), r("um", "1") + &r("outro", "9") + &r("../../fora", "2")).unwrap();
+        std::fs::write(clube.join("config.xml"), r("um", "r-1") + &r("outro", "9") + &r("../../fora", "2")).unwrap();
         let mut app = json!({"registos": [{"id": "1"}, {"id": "2"}, {"id": "3"}], "fotos": []});
         assert_eq!(juntar(&mut app, &[raiz.clone()]), 1);
         assert_eq!(app["fotos"], json!([{"id": "1", "dados": "data:image/jpeg;base64,YWJjZA==", "mascara": "data:image/png;base64,YWI=", "quando": 1}]));
