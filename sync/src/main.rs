@@ -316,10 +316,10 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
     let mut fotografias = None;
     if let Some(p) = &o.app {
         let mut dados = hub::para_a_app(&e, c.as_ref().zip(copia.as_ref()))?;
-        let pastas = caras::pastas();
-        if !pastas.is_empty() {
-            let n = caras::juntar(&mut dados, &pastas);
-            println!("Fotografias da pasta de imagens do jogo: {n}.");
+        let fontes = caras::fontes();
+        if !fontes.is_empty() {
+            let n = caras::juntar(&mut dados, &fontes);
+            println!("Fotografias encontradas: {n}.");
             fotografias = Some((n, dados["registos"].as_array().map_or(0, Vec::len)));
         }
         escrever(p, &dados)?;
