@@ -98,6 +98,9 @@ pub struct Trofeu {
     pub prova: &'static str,
     /// Ano em que a época começa. Uma supertaça é da época que abre.
     pub ano: u16,
+    /// A equipa a quem se ganhou ou perdeu a final, quando é uma taça.
+    #[serde(skip)]
+    pub adversario: Option<u32>,
 }
 
 /// Da época mais antiga para a mais recente, só desde o início da carreira.
@@ -272,7 +275,7 @@ impl Tabelas<'_> {
                 return None;
             }
             if lugar == 0 {
-                p.trofeus.push(Trofeu { prova: prova.nome, ano: c.ano });
+                p.trofeus.push(Trofeu { prova: prova.nome, ano: c.ano, adversario: None });
             }
             p.classificacoes.push(c);
         }
@@ -283,7 +286,7 @@ impl Tabelas<'_> {
                 return None;
             }
             ditos.insert((*id, j.fim, !j.ganho as usize));
-            let final_ = Trofeu { prova: self.provas[id].nome, ano: j.inicio };
+            let final_ = Trofeu { prova: self.provas[id].nome, ano: j.inicio, adversario: Some(j.adversario) };
             if j.ganho { &mut p.trofeus } else { &mut p.finais_perdidas }.push(final_);
         }
         for (id, prova) in &self.provas {

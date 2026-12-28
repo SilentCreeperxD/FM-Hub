@@ -20,6 +20,7 @@ pub mod extraccao;
 pub mod financas;
 pub mod hub;
 pub mod identidade;
+pub mod jogos;
 pub mod leitura;
 pub mod observacao;
 pub mod painel;
