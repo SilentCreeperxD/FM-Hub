@@ -69,15 +69,35 @@ function ordenarCartas(l){
   if(!valor)return l.sort((a,b)=>(inverterAlbum?-1:1)*base(a,b));
   return l.sort((a,b)=>{const x=valor(a),y=valor(b);return sem(x)||sem(y)?sem(x)-sem(y)||base(a,b):s*(typeof x==='string'?x.localeCompare(y,'pt'):x-y)||base(a,b)});
 }
+/* ---- a contracapa ---- */
+// O desenho dentro do círculo diz que livro é
+const desenhosLivro={
+  album:'<g transform="rotate(-18 50 74)"><rect x="35" y="28" width="30" height="42" rx="4"/></g><g transform="rotate(18 50 74)"><rect x="35" y="28" width="30" height="42" rx="4"/></g><rect x="34" y="26" width="32" height="46" rx="4" fill="#1a2946"/><path d="M50 39l3 7 7 .6-5.400 4.600 1.700 7-6.300-3.800-6.300 3.800 1.700-7-5.400-4.600 7-.6z" fill="#d9b362"/>',
+  selos:'<path d="M50 16l7 7 10-2 3 10 10 3-2 10 7 6-7 7 2 10-10 3-3 10-10-2-7 7-7-7-10 2-3-10-10-3 2-10-7-7 7-6-2-10 10-3 3-10 10 2z"/><circle cx="50" cy="50" r="22"/><path d="M50 37l3.500 8.500 9 .7-7 5.800 2.200 9-7.700-4.900-7.700 4.900 2.200-9-7-5.800 9-.7z" fill="#d9b362"/>',
+  temas:'<path d="M50 20c-18 0-32 13-32 30s14 30 30 30c7 0 8-5 6-9s0-9 6-9h10c8 0 12-6 12-13 0-17-14-29-32-29z"/><g fill="#d9b362"><circle cx="34" cy="44" r="5"/><circle cx="48" cy="33" r="5"/><circle cx="65" cy="39" r="5"/><circle cx="34" cy="62" r="5"/></g>',
+  molduras:'<rect x="26" y="20" width="48" height="60" rx="3"/><rect x="34" y="28" width="32" height="44" rx="2"/><g fill="#d9b362"><path d="M26 14l5 6-5 6-5-6zM74 14l5 6-5 6-5-6zM26 74l5 6-5 6-5-6zM74 74l5 6-5 6-5-6zM50 40l8 10-8 10-8-10z"/></g>'
+};
+const desenhoLivro=tipo=>el('img',{className:'desenho-livro',alt:'',draggable:false,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#d9b362" stroke-width="2.500" stroke-linejoin="round">${desenhosLivro[tipo]}</svg>`)});
+// Fecha-se sobre a última folha, como um livro a sério; tocar nela volta a abri-lo
+const contracapa=(tipo,voltar)=>el('div',{className:'contra-capa fancy de-'+tipo,onclick:voltar},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('button',{type:'button',className:'abrir-capa',textContent:'Voltar a abrir'}));
+const giroCapa=[{transform:'perspective(1600px) rotateY(-92deg)',filter:'brightness(.6)'},{transform:'perspective(1600px) rotateY(0deg)',filter:'brightness(1)'}];
+// Vira para a folha seguinte ou anterior; a posição "total", depois da última, é a contracapa
+function virarFolha({s,pagina,total,passo,folhas,onde,mudar}){
+  const fim=pagina>=total;
+  if(!total||(s>0?fim:pagina<=0))return false;
+  const ultima=total-1-(total-1)%passo;
+  const rodar=(sentido,depois)=>{const c=document.querySelector(onde+' .contra-capa');if(semMovimento.matches||!c?.animate)return depois?.();c.animate(sentido>0?giroCapa:[...giroCapa].reverse(),{duration:650,easing:'cubic-bezier(.5,0,.4,1)',fill:'both'}).onfinish=depois};
+  if(fim)rodar(-1,()=>mudar(ultima));
+  else if(s>0&&pagina+passo>=total){mudar(total);rodar(1)}
+  else folhear(folhas,s,()=>mudar(pagina+s*passo));
+  return true;
+}
 /* ---- o álbum ---- */
 let paginaDoAlbum=0,paginasDoAlbum=1,repintarAlbum=()=>{};
 const duasFolhas=matchMedia('(min-width:1100px)');
 // cada carta desenha-se sempre com 170 px de largo e encolhe inteira para caber na bolsa
 const medirBolsas=new ResizeObserver(l=>{for(const{target:t}of l){const b=t.querySelector('.bolsa');if(b?.clientWidth)t.style.setProperty('--z',(b.clientWidth-4)/170)}});
-function virarAlbum(s){
-  const p=paginaDoAlbum+s*(duasFolhas.matches?2:1);if(p<0||p>=paginasDoAlbum)return false;
-  folhear('#colecao .album',s,()=>{paginaDoAlbum=p;repintarAlbum()});return true;
-}
+const virarAlbum=s=>virarFolha({s,pagina:paginaDoAlbum,total:paginasDoAlbum,passo:duasFolhas.matches?2:1,folhas:'#colecao .album',onde:'#colecao',mudar:p=>{paginaDoAlbum=p;repintarAlbum()}});
 duasFolhas.addEventListener('change',()=>repintarAlbum());
 /* ---- comum ao álbum e ao livro ---- */
 // Ao entrar aparece a capa fechada; abre ao tocar, sobre a primeira página
@@ -86,7 +106,7 @@ const capaDe=onde=>capaViva?.dataset.de===onde?[capaViva]:[];
 function abrirCapa(onde,titulo,repintar){
   capaViva?.remove();capaViva=null;
   const alvo=document.querySelector(onde);if(!alvo||semMovimento.matches||!alvo.animate)return repintar();
-  const capa=capaViva=el('div',{className:'capa-album'},argolas(),el('span',{className:'capa-meio'},...[fotos.has(idEmblema)&&emblema()].filter(Boolean),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''}),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'})));
+  const capa=capaViva=el('div',{className:'capa-album fancy'},argolas(),el('span',{className:'capa-meio'},...[fotos.has(idEmblema)&&emblema()].filter(Boolean),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''}),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'})));
   capa.dataset.de=onde;
   const tirar=()=>{capa.remove();if(capaViva===capa)capaViva=null};
   let aAbrir=false;
@@ -146,19 +166,22 @@ function coleccao(painel){
     const com=todas.filter(x=>x.q.jogos!=null).length,liga=todas.filter(x=>x.q.soLiga).length,m=molduras.slice(0,4).map(x=>x[2]).reverse();
     const cartas=escolhidas(),duas=duasFolhas.matches,passo=duas?2:1,ativos=filtrosAtivos(opcoes,filtrosAlbum);
     paginasDoAlbum=Math.max(1,Math.ceil(cartas.length/9));
-    paginaDoAlbum=Math.max(0,Math.min(paginasDoAlbum-1,paginaDoAlbum-paginaDoAlbum%passo));
+    const fim=paginaDoAlbum>=paginasDoAlbum,ultima=paginasDoAlbum-1-(paginasDoAlbum-1)%passo;
+    paginaDoAlbum=fim?paginasDoAlbum:Math.max(0,Math.min(ultima,paginaDoAlbum-paginaDoAlbum%passo));
+    const primeira=fim?ultima:paginaDoAlbum;
     const folha=n=>el('div',{className:'folha-a'},...Array.from({length:9},(_,i)=>{
       const x=cartas[n*9+i];if(!x)return el('div',{className:'bolsa',textContent:String(n*9+i+1),ariaHidden:'true'});
       const b=el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);
       return el('div',{className:'bolsa'},b);
     }));
-    const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoAlbum===0:paginaDoAlbum+passo>=paginasDoAlbum,onclick:()=>virarAlbum(s)});
-    const album=el('div',{className:'album'},folha(paginaDoAlbum),...duas?[folha(paginaDoAlbum+1)]:[]);
+    const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoAlbum===0:fim,onclick:()=>virarAlbum(s)});
+    const album=el('div',{className:'album'},folha(primeira),...duas?[folha(primeira+1)]:[]);
     painel.replaceChildren(...todas.length?[voltarColecao('Álbum de cartas'),
       menusDoAlbum(filtrar,ativos,ordenar,ordens.find(o=>o[0]===ordemAlbum)[1]),
       ...cartas.length?[]:[vazio('Nenhuma carta com estes filtros.')],
-      el('div',{className:'album-pasta'+(duas?' aberta':'')},argolas(),el('div',{className:'paginas'},album,paginaDoAlbum+passo<paginasDoAlbum?cantoDobrado(()=>virarAlbum(1)):''),
-        el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:duas&&paginaDoAlbum+1<paginasDoAlbum?`${paginaDoAlbum+1}–${paginaDoAlbum+2} de ${paginasDoAlbum}`:`${paginaDoAlbum+1} de ${paginasDoAlbum}`}),seta(1,'›','Página seguinte')),
+      el('div',{className:'album-pasta'+(duas?' aberta':'')},argolas(),el('div',{className:'paginas'},album,!fim?cantoDobrado(()=>virarAlbum(1)):''),
+        el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:duas&&primeira+1<paginasDoAlbum?`${primeira+1}–${primeira+2} de ${paginasDoAlbum}`:`${primeira+1} de ${paginasDoAlbum}`}),seta(1,'›','Página seguinte')),
+        ...fim?[contracapa('album',()=>virarAlbum(-1))]:[],
         ...capaDe('#colecao .album-pasta')),
       vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Lenda do Clube. Contam a liga, as taças e as provas continentais. ${com} de ${todas.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)]
       :[voltarColecao('Álbum de cartas'),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')]);

@@ -1885,7 +1885,9 @@ teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu late
   await p.getByRole('button',{name:'Abrir'}).click();await p.waitForSelector('.capa-album',{state:'detached'});
   const nomes=()=>p.locator('#colecao .album:not(.virando) .quem-c strong').allTextContents();
   const canto=p.getByRole('button',{name:'Virar a página'});await canto.click();await p.waitForSelector('.virando',{state:'detached'});
-  assert.equal((await nomes()).length,3);assert.equal(await canto.count(),0,'a última página não tem canto');
+  assert.equal((await nomes()).length,3);
+  // depois da última folha do álbum vem a contracapa, e dela volta-se
+  await canto.click();await p.locator('#colecao .contra-capa').waitFor();await p.getByRole('button',{name:'Voltar a abrir'}).click();await p.waitForSelector('.contra-capa',{state:'detached'});assert.equal((await nomes()).length,3);
   await p.getByRole('button',{name:'Página anterior'}).click();await p.waitForSelector('.virando',{state:'detached'});assert.equal((await nomes()).length,9);
   await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'GR',exact:true}).click();await p.getByRole('button',{name:'Ver 2 cartas'}).click();
   assert.equal((await nomes()).length,2);assert.equal(await p.locator('.menu-album b').textContent(),'1');
