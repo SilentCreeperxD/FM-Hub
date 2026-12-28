@@ -12,6 +12,7 @@ name = "fmhub_sync"
 
 [dependencies]
 fm_save_parser = { path = "vendor/fm_save_parser" }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 memchr = "2"
 miniz_oxide = "0.8"
 qrcodegen = "1.8"
