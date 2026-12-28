@@ -107,7 +107,7 @@ async function mostrar(){
   for(const j of jogadores.values())if(j.campos.Clube&&j.campos.Clube!=='VIZ')clubes[j.campos.Clube]=(clubes[j.campos.Clube]||0)+1;
   clubeBase=Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'';
   indices.clear();maxValor=Math.max(0,...plantelAtual().map(j=>valorNum(j.campos['Valor Estimado'])||0));
-  anotarCarreira();mostrarCarreiras();contarAlertas();contarStamps();inicio();modoDinamico();
+  anotarCarreira();mostrarCarreiras();mostrarAnular();contarAlertas();contarStamps();inicio();modoDinamico();
   mostrarLembrete(registos.length+ht.length+pr.length);
   const caixa=(t,v)=>el('div',{className:'kpi'},el('small',{textContent:t}),el('b',{textContent:v}));
   $('estadoDados').replaceChildren(el('h2',{textContent:'Guardado neste aparelho'}),datas.length||prints.size||ht.length?el('div',{className:'kpis'},

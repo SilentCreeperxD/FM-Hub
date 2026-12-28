@@ -252,6 +252,7 @@ async function importarCopia(f,aoGravar){
     const novosIds=idsDe(c).filter(x=>!idsDaqui().includes(x));
     c.registos=escolhas.registos();
     await recortarCaras(c.fotos);
+    const antesDe=await fotografar();
     await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
     aoGravar?.();
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
@@ -260,6 +261,7 @@ async function importarCopia(f,aoGravar){
     if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[],reposta:true});
     await mostrar();
     if(escolhas.trazidas().length){const apagadas={...defs.apagadas};for(const d of escolhas.trazidas())delete apagadas[d];await guardarDefs({apagadas})}
+    await guardarAnulavel(f.name,antesDe);
     msg.className='resultado ok';
     const semPlantel=(c.prints||[]).filter(p=>!jogadores.has(p.id)).map(p=>p.id);
     if(semPlantel.length||c.semDono.length||c.historiaFora)msg.className='resultado mau';

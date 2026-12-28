@@ -118,6 +118,10 @@ body[data-vista=copias] #vDados{max-width:760px}
 
 /* Alvos e Critérios: escolher à esquerda, resultados à direita */
 #vAlvos{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+/* sozinhos no ecrã, os Alvos e a GOAT usam a largura toda */
+#vAlvos>section:only-child{max-width:none}
+body[data-vista=goat] #vLegado>section.goat:only-child{max-width:none;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-auto-rows:min-content;column-gap:20px;align-items:start}
+body[data-vista=goat] section.goat>*{grid-column:2}body[data-vista=goat] section.goat>.goat-podio{grid-column:1;grid-row:1/span 30;position:sticky;top:12px}
 #vCriterios{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:repeat(2,auto) 1fr}
 #vCriterios>*{grid-column:1}#vCriterios>section:last-child{grid-column:2;grid-row:1/-1}
 

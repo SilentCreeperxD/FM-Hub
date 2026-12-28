@@ -311,7 +311,7 @@ teste('onze: trocar dois titulares troca-os entre si; escolha manual sai das out
 teste('onze: não propõe trocar um titular sem print por outro só por ter print',async p=>{
   await gravar(p,plantel);await p.evaluate(()=>gravar([],[],[],[],[{id:'13',data:'2035-02-12',quando:1,capAtual:3,posicoes:{'GR-C':5},dados:{},funcoes:[],stats:[]}]));
   await comTactica(p,{0:{titular:'1'}});const t=await p.locator('section',{hasText:'A app mudaria'}).textContent();
-  assert.doesNotMatch(t,/Teste 13/);assert.match(t,/falta de perfil: .*Nome1/);
+  assert.doesNotMatch(t,/Teste 13/);assert.match(t,/faltam as estrelas de: .*Nome1/);
 });
 teste('táctica criada e editada no ecrã; principal é só uma',async p=>{
   await gravar(p,plantel);await p.evaluate(()=>{location.hash='#onze'});
@@ -747,7 +747,7 @@ teste('comparar: função, desempenho e custo separados, sem recomendado, com fa
   assert.doesNotMatch(t,/Recomendado|Quase iguais|undefined|NaN|null|false/);for(const x of['Função: D (C)','Desempenho','Custo'])assert.ok(t.includes(x),x);
   const l=n=>p.locator('.comparar tr',{has:p.getByRole('rowheader',{name:n,exact:true})}).locator('td').evaluateAll(x=>x.map(c=>c.firstChild.textContent+(c.classList.contains('melhor')?'*':'')));
   assert.deepEqual(await l('À vontade'),['natural','sem perfil']);assert.deepEqual(await l('Média dos essenciais'),['14,0','12,0 (5 de 6)']);assert.deepEqual(await l('Média dos desejáveis'),['14,0*','12,0']);
-  assert.deepEqual(await l('Capacidade'),['4★','–']);assert.deepEqual(await l('Nota média'),['6,90','7,50']);assert.match((await l('Salário por semana'))[0],/^10.000 €$/);assert.match(t,/Sem estrelas, por falta de perfil: Teste 2/);
+  assert.deepEqual(await l('Capacidade'),['4★','–']);assert.deepEqual(await l('Nota média'),['6,90','7,50']);assert.match((await l('Salário por semana'))[0],/^10.000 €$/);assert.match(t,/Faltam as estrelas de: Teste 2/);
   await gravar(p,[est('2',{'Divisão':'Dois',Mins:'2.000','Cl Med':'7.50'})]);assert.deepEqual(await l('Nota média'),['6,90','7,50']);assert.match(await p.textContent('#tabela'),/divisões diferentes/);
 });
 
@@ -1011,7 +1011,8 @@ const sim=p=>p.click('.pergunta .accoes button:not(.sec)'),nao=p=>p.click('.perg
 const marcar=p=>p.evaluate(()=>{window.velha=1}),recarregou=p=>p.waitForFunction(()=>!window.velha&&typeof jogadores!=='undefined'&&jogadores.size);
 const esperarMsg=(p,t)=>p.waitForFunction(t=>document.getElementById('msgCopia').textContent.includes(t),t);
 const estadoDe=p=>p.evaluate(async()=>JSON.stringify(Object.fromEntries(await Promise.all(['registos','fotos','notas','historia','prints'].map(async l=>[l,await todos(l)])))));
-const bases=p=>p.evaluate(async()=>(await indexedDB.databases()).map(x=>x.name).sort());
+// as bases das carreiras; a do "anular última importação" não é uma carreira
+const bases=p=>p.evaluate(async()=>(await indexedDB.databases()).map(x=>x.name).filter(x=>x!=='fmhub-anular').sort());
 const cinco=(clube,nasc,x={})=>['1','2','3','4','5'].map(i=>[i,'2035-02-12',{Clube:clube,'Data Nasc.':nasc,Idade:'25',...x}]);
 teste('carreiras: um save de outra vai para uma carreira nova e a que estava fica igual, byte a byte',async p=>{
   await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));
@@ -1970,6 +1971,18 @@ teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha at
   await p.waitForFunction(()=>postosDe('1').includes('capitao'));
   const b=await copia(p);const q=await novo();await repor(q,b);
   assert.deepEqual(await q.evaluate(()=>[postosDe('1').length,postosDe('1').includes('capitao'),stampsNovos().filter(x=>x.j.id==='1').length]),[4,true,0]);
+});
+
+teste('anular a última importação repõe o que havia e não mexe no que se mudou depois',async p=>{
+  const ver=()=>p.evaluate(async()=>(await todos('registos')).map(r=>r.data+' '+r.id+' '+r.campos.Idade).sort());
+  await importar(p,ficheiro('a.html',html(['IDU','Jogador','Idade'],['1','Um','20'])),['2035-02-01']);
+  await importar(p,ficheiro('b.html',html(['IDU','Jogador','Idade'],['1','Um','21'],['2','Dois','30'])),['2035-03-01']);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'nota minha',quando:Date.now()}]);await mostrar()});
+  await abrirDados(p);await p.getByRole('button',{name:'Anular última importação'}).click();await p.click('.pergunta button:not(.sec)');
+  await p.waitForFunction(()=>/Importação anulada/.test(document.getElementById('msgCopia').textContent));
+  assert.deepEqual(await ver(),['2035-02-01 1 20']);
+  assert.equal(await p.evaluate(async()=>(await todos('notas'))[0].texto),'nota minha');
+  assert.equal(await p.isVisible('#anular'),false);
 });
 
 (async()=>{

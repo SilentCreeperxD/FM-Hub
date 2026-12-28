@@ -40,6 +40,7 @@ async function carreiraNova(){
 async function apagarBase(base){
   if(base===carreiras.aberta)db.close();
   await new Promise((ok,erro)=>{const r=indexedDB.deleteDatabase(base);r.onsuccess=ok;r.onerror=()=>erro(r.error);r.onblocked=()=>erro(Error('blocked'))});
+  await esquecerAnular(base);
   delete carreiras.lista[base];try{localStorage.removeItem(chaveCopia(base))}catch{}
 }
 function editarCarreira(){

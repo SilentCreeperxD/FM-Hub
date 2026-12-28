@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.222',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.223',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.222',obrigatoria:true,
-  adicionado:['Enviar para o PC: passa do telemóvel o que fizeste lá, pelo FM HUB Sync 0.19.','Fotografias dos jogadores vindas sozinhas da pasta de imagens do jogo no PC.'],
-  alterado:['No telemóvel, as Cópias têm o botão Enviar para o PC.'],
+const NOVIDADES={versao:'0.223',obrigatoria:true,
+  adicionado:['Anular última importação, em Dados: os dados voltam a estar como antes dela.'],
+  alterado:['Hoje e Por tratar chamam os alertas pelos mesmos nomes.','No telemóvel, há setas quando há mais separadores ou colunas para o lado.','Textos maiores no Hoje, no Onze e nas cartas.','No computador, a GOAT e os Alvos usam a largura toda.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['Nas Definições, dois avisos deixaram de aparecer colados.','O Onze e o Comparar dizem que faltam as estrelas, em vez de falta de perfil.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

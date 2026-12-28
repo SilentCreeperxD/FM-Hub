@@ -282,15 +282,17 @@ function abrirNoHoje(){chegada=true;location.hash='#hoje'}
 const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
   vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),el('button',{type:'button',className:'sec',textContent:'Percebido',onclick:e=>{chegada=false;e.target.closest('section').remove()}}));
 // No máximo três coisas que pedem atenção, mais o que mudou desde a importação anterior, das mais graves para as menos
-function agora(aAcompanhar=0){
+function agora(acompanhar=[]){
   const a=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'),saldo=contas.at(-1)?.saldo,les=a.filter(lesionado);
   const acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&!planoDe(j.id).estado});
+  // os mesmos dois grupos, com os mesmos nomes, do ecrã Por tratar
+  const minutos=acompanhar.filter(soMinutos).length,partes=[acompanhar.length-minutos&&`${acompanhar.length-minutos} a acompanhar`,minutos&&`${minutos} só com poucos minutos`].filter(Boolean).join(' · ');
   const nomes_=l=>l.slice(0,3).map(curtoNome).join(', ')+(l.length>3?` e mais ${l.length-3}`:'');
   const l=[saldo<0&&['#financas','Saldo negativo: '+milhoes(saldo),`Contas de ${diaCurto(contas.at(-1).data)}`],
     les.length>0&&['#onze',les.length===1?'1 lesionado na Equipa A':`${les.length} lesionados na Equipa A`,nomes_(les)],
     acabam.length>0&&['#contratos',acabam.length===1?'1 contrato por decidir':`${acabam.length} contratos por decidir`,`Acabam em ${limite('contrato')} meses ou menos: ${nomes_(acabam)}`],
     ...[continuidade()].map(c=>c&&resumoContinuidade(c)&&['#mudancas','Desde a última importação',resumoContinuidade(c)]),
-    aAcompanhar>0&&['#alertas',`${nJogadores(aAcompanhar)} com alertas a acompanhar`,'Nenhum alerta urgente']].filter(Boolean);
+    acompanhar.length>0&&['#alertas',`${nJogadores(acompanhar.length)} com alertas, nenhum urgente`,partes]].filter(Boolean);
   return l.length>0&&el('ul',{className:'agora-h','aria-label':'O que importa agora'},...l.map(([href,t,d])=>el('li',{},el('a',{href},el('strong',{textContent:t}),el('small',{textContent:d})))));
 }
 function paginaHoje(){
@@ -302,7 +304,7 @@ function paginaHoje(){
     boasVindas()||'',
     el('section',{className:'topo-hoje'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
       el('div',{className:'numeros-h'},...[[l.length,l.length===1?'jogador':'jogadores'],total>0&&[valorTotal(total),['valor do plantel',notaCobertura(coberturaDados(l,'valor'),'avaliados')].filter(Boolean).join(' · ')],idades.length&&[virgula(idades.reduce((a,b)=>a+b,0)/idades.length),'idade média (A)']].filter(Boolean).map(([v,t])=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t})))),
-      agora(urgentes.length?0:gente.length)||'',(urgentes.length>0||abertas>0)&&el('div',{className:'pendentes'},urgentes.length>0&&ir(urgentes.length===1?'1 alerta urgente':urgentes.length+' alertas urgentes','mau'),abertas>0&&ir(abertas===1?'1 tarefa':abertas+' tarefas')),resumo()),
+      agora(urgentes.length?[]:gente)||'',(urgentes.length>0||abertas>0)&&el('div',{className:'pendentes'},urgentes.length>0&&ir(urgentes.length===1?'1 alerta urgente':urgentes.length+' alertas urgentes','mau'),abertas>0&&ir(abertas===1?'1 tarefa':abertas+' tarefas')),resumo()),
     avisoFecho()||'',destaquesEpoca()||'',aCaminho()||'',
     !urgentes.length?'':el('section',{className:'urgentes-h al-urgente'},el('h2',{textContent:`Alertas urgentes (${urgentes.length})`}),...urgentes.slice(0,3).map(g=>cartaoAlerta(g,'')),
       el('a',{className:'botao sec',href:'#alertas',textContent:resto||urgentes.length>3?`Ver os alertas de ${nJogadores(gente.length)}`:'Abrir os alertas'})),

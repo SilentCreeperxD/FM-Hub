@@ -136,7 +136,7 @@ function paginaOnze(){
       el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),
       el('small',{style:'display:block',textContent:textos[oz.camada]+' Toca num jogador para ver o motivo e trocar.'})),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
-      semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação por falta de perfil: ${semBase.join(', ')}.`})),
+      semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
     el('section',{},el('h2',{textContent:'Profundidade'}),el('ul',{className:'fundo'},...t.onze.map((l,i)=>{
       const c=avisos.find(x=>x.p===l.pos);
       return el('li',{},el('div',{className:'entre'},el('strong',{textContent:`${chaves[l.pos][0]} · ${nomePapel(l)}`}),c.aviso&&el('small',{className:c.aviso==='a mais'?'':'mau',textContent:c.aviso})),

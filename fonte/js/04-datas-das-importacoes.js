@@ -51,7 +51,7 @@ function corrigirImportacao(data){
   const d=el('dialog',{className:'pergunta',ariaLabel:'Corrigir importação'}),botao=(t,classe,f)=>el('button',{type:'button',className:classe,textContent:t,onclick:f});
   const fazer=async(para,feito_)=>{
     d.close();const msg=$('msgHistorico');
-    try{await mudarImportacao(data,para);await mostrar();msg.className='resultado ok';msg.textContent=feito_}
+    try{await mudarImportacao(data,para);await esquecerAnular();await mostrar();msg.className='resultado ok';msg.textContent=feito_}
     catch{msg.className='resultado mau';msg.textContent='Não consegui guardar. Nada foi alterado.'}
   };
   const mudar=async()=>{

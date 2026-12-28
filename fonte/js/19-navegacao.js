@@ -59,6 +59,8 @@ function pintarMenus(vista){
   menuAtual=menu?.[0];menuPintado=!!menu&&vista!=='perfil';
   if(menu)$('submenu').replaceChildren(Object.assign(botoes(menu[2],aberto,x=>{location.hash='#'+x},'Submenu de '+menu[1]),{className:'filtros camadas vistas-p'}));
   arrumarSubmenu();
+  // no telemóvel o separador escolhido pode ficar fora do ecrã: vai para o meio da fila
+  if(menu)requestAnimationFrame(()=>{const b=$('submenu').querySelector('[aria-pressed=true]'),f=b?.parentElement;if(f){const r=b.getBoundingClientRect(),c=f.getBoundingClientRect();f.scrollLeft+=r.left+r.width/2-c.left-c.width/2}});
 }
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
@@ -98,7 +100,7 @@ lateral.addEventListener('click',e=>{if(e.target.closest('#fecharMenu,a'))latera
 /* ---------- Deslizar para o lado: o separador seguinte ou o anterior ---------- */
 const entrar=(e,passo)=>{e.classList.remove('entra-d','entra-e');void e.offsetWidth;e.classList.add(passo>0?'entra-d':'entra-e')};
 // Todas as filas que andam para o lado ganham setas; a barra de informações não, porque já anda sozinha
-const filas='.feitos,.fama,.mini-lista,.separadores,.filtros.fila,#quem .filtros';
+const filas='.feitos,.fama,.mini-lista,.separadores,.filtros.fila,#quem .filtros,#submenu .vistas-p,.rolar';
 // o esbatido das setas tem a cor do fundo da fila, que muda com o tema
 function corDoEsbatido(caixa,fila){const cor=getComputedStyle(fila).backgroundColor;caixa.style.setProperty('--fade',cor==='rgba(0, 0, 0, 0)'?'var(--painel)':cor)}
 function comSetas(fila){
@@ -242,8 +244,10 @@ $('importar').onclick=async()=>{
       await onde.desistir();msg.textContent='Importação cancelada.';return;
     }
     const vazia=nadaGuardado();
+    const antesDe=await fotografar();
     await gravar(registos);
     await mostrar();
+    await guardarAnulavel(lidos.map(l=>l.nome).join(', '),antesDe);
     // exportação incompleta: quem estava na data anterior e falta nesta
     const d=datasNovas.at(-1),tudo=await todos('registos'),antes=tudo.map(r=>r.data).filter(x=>x<d).sort().at(-1);
     const nesta=new Set(tudo.filter(r=>r.data===d).map(r=>r.id));
