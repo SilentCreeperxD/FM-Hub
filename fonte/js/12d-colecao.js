@@ -179,6 +179,7 @@ function paginaEstante(){
     capa('cartas','pasta fancy','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d fancy','Livro de Selos',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))),
     porVir('livro-t fancy','temas','Temas'),porVir('livro-m fancy','molduras','Molduras'))].filter(Boolean));
+  caberNoEcra();
   if(defs.stamps)abrirNovos(true);
 }
 // vindo de um selo: abre o álbum na página da carta, já sem capa, com a carta aberta
@@ -229,11 +230,13 @@ const opcoesLivro=()=>[
 const ordensLivro=[['raridade','Raridade',null,true],['donos','Jogadores com o selo',x=>x.quem.length],['nome','Nome',x=>x.s[2],true]];
 const selosDoLivro=()=>stamps.map(s=>({s,quem:quemTem(s[0])}));
 const eSecreto=x=>!!x.s[4]&&!x.quem.length;
+// dentro de cada raridade: os ganhos, depois os por ganhar e por fim os secretos
+const lugarSelo=x=>x.quem.length?0:eSecreto(x)?2:1;
 // Por raridade há uma folha por nível; nas outras ordens, nove selos por folha
 function folhasDoLivro(){
   const todos=selosDoLivro(),l=todos.filter(x=>passaFiltros(x,opcoesLivro(),filtrosLivro));
   if(ordemLivro==='raridade'){
-    const f=niveisStamp.map(([nivel,titulo])=>({nivel,titulo,l:l.filter(x=>x.s[1]===nivel),todos:todos.filter(x=>x.s[1]===nivel)})).filter(x=>x.l.length);
+    const f=niveisStamp.map(([nivel,titulo])=>({nivel,titulo,l:l.filter(x=>x.s[1]===nivel).sort((a,b)=>lugarSelo(a)-lugarSelo(b)),todos:todos.filter(x=>x.s[1]===nivel)})).filter(x=>x.l.length);
     return inverterLivro?f.reverse():f;
   }
   const[,titulo,valor,subir]=ordensLivro.find(o=>o[0]===ordemLivro),d=(subir?1:-1)*(inverterLivro?-1:1);
@@ -256,9 +259,14 @@ function enfeiteCabecalho(nivel){
   const arco=['#e0525c','#ee8a3a','#e9c23f','#57b368','#35a9b5','#4a7fd6','#7a5fd0','#c455a8'].map((k,i)=>`<stop offset="${i/7}" stop-color="${k}"/>`).join('');
   return el('img',{className:'enfeite-cab',alt:'',draggable:false,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 28" fill="none" stroke="${c}" stroke-width="1.600" stroke-linecap="round"><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0">${arco}</linearGradient>${s}</svg>`)});
 }
+// filas todas iguais, com linhas ténues da cor da raridade entre os selos
+function grelha(f,...casas){
+  const filas=Math.ceil(casas.length/3),g=el('div',{className:'casas r-'+(f.nivel||'todas')+(filas>2?' juntas':filas<2?' uma':'')},...casas);
+  g.style.setProperty('--filas',filas);return g;
+}
 function folhaDoLivro(f,n){
-  return el('div',{className:'folha'},el('h2',{className:f.nivel?'n-'+f.nivel:'',textContent:f.titulo}),el('small',{className:'conta-s',textContent:`${f.todos.filter(x=>x.quem.length).length} de ${f.todos.length}`}),enfeiteCabecalho(f.nivel),
-    el('div',{className:'casas'},...f.l.map(x=>{
+  return el('div',{className:'folha'},el('div',{className:'placa'},el('h2',{className:f.nivel?'n-'+f.nivel:'',textContent:f.titulo}),el('small',{className:'conta-s',textContent:`${f.todos.filter(x=>x.quem.length).length} de ${f.todos.length}`})),enfeiteCabecalho(f.nivel),
+    grelha(f,...f.l.map(x=>{
       const[id,,titulo,,pista]=x.s,q=x.quem,secreto=eSecreto(x);
       return el('button',{type:'button',className:q.length?'ganho':'',ariaLabel:secreto?'Selo secreto':titulo+(q.length?'':', por ganhar'),onclick:()=>abrirStamp(id)},
         el('span',{className:'casa-s'},secreto?el('b',{textContent:'?'}):imagemStamp(id,0,'')),el('strong',{textContent:secreto?'? ? ?':titulo}),secreto&&el('small',{textContent:pista}));
@@ -283,6 +291,7 @@ function desenharLivro(){
       el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:passo===2&&primeira+1<total?`${primeira+1}–${primeira+2} de ${total}`:`${total?primeira+1:0} de ${total}`}),seta(1,'›','Página seguinte')),
       ...fim?[contracapa('selos',()=>virarPagina(-1))]:[],
       ...capaDe('#vStamps .livro>.capa')))].filter(Boolean));
+  caberNoEcra();
 }
 function paginaStamps(){
   const entra=atual!=='stamps'&&atual!=='perfil';if(entra)paginaDoLivro=0;

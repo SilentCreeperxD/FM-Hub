@@ -10,7 +10,7 @@ function folhear(seletor,s,mudar){
   const copia=x=>{x.classList.add('virando');x.setAttribute('aria-hidden','true');x.inert=true;x.style.cssText=(x===velha?antes:nova).style.cssText;return x};
   const anima=(x,quadros,o)=>x.animate(quadros,{duration:520,easing:'cubic-bezier(.45,.05,.35,1)',fill:'both',...o});
   const rodar=(g,sombra=0)=>({transform:`perspective(1600px) rotateY(${g}deg)`,filter:`brightness(${1-sombra})`});
-  if(nova.children.length<2){
+  if(nova.children.length<2||velha.children.length<2){
     const por=s>0?copia(velha):copia(nova.cloneNode(true)),base=s<0&&copia(velha);
     nova.parentElement.append(...[base,por].filter(Boolean));por.style.transformOrigin='left center';
     anima(por,s>0?[rodar(0),rodar(-90,.35)]:[rodar(-90,.35),rodar(0)]).onfinish=()=>{por.remove();if(base)base.remove()};
@@ -199,6 +199,42 @@ function coleccao(painel){
       vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Lenda do Clube. Contam a liga, as taças e as provas continentais. ${com} de ${todas.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)]
       :[voltarColecao('Álbum de cartas'),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')]);
     medirBolsas.disconnect();medirBolsas.observe(album);
+    caberNoEcra();
   };
   pintar();
 }
+
+/* ---- no computador: a Coleção cabe no ecrã e a roda do rato passa as páginas ---- */
+const noComputador=matchMedia('screen and (min-width:1000px)');
+// o que encolhe ou cresce em cada ecrã e a largura com que é desenhado
+const porCaber={estante:['#vEstante .estante',()=>760],cartas:['#colecao .album-pasta',()=>duasFolhas.matches?760:460],stamps:['#vStamps .livro',()=>920]};
+function ajustarAoEcra(){
+  for(const[sel,largura]of Object.values(porCaber)){
+    const e=document.querySelector(sel);if(!e)continue;
+    e.style.zoom=e.style.width=e.style.marginInline='';
+    if(!noComputador.matches||!e.offsetParent)continue;
+    const base=largura(),disponivel=e.parentElement.clientWidth;
+    e.style.width=base+'px';e.style.marginInline='auto';
+    // o que vem por baixo (a nota do álbum) também tem de caber
+    let depois=16;for(let x=e.nextElementSibling;x;x=x.nextElementSibling)depois+=x.offsetHeight+8;
+    const alto=innerHeight-(e.getBoundingClientRect().top+scrollY)-depois;
+    e.style.zoom=String(Math.max(.5,Math.min(1.7,alto/e.offsetHeight,disponivel/base)));
+  }
+}
+// outra vez no quadro seguinte, para quando o ecrã ainda está a aparecer
+function caberNoEcra(){ajustarAoEcra();requestAnimationFrame(ajustarAoEcra)}
+addEventListener('resize',ajustarAoEcra);
+let ultimaRoda=0,ultimaViragem=0;
+addEventListener('wheel',x=>{
+  if(!noComputador.matches||(atual!=='cartas'&&atual!=='stamps')||x.ctrlKey||document.querySelector('dialog[open]')||x.target.closest?.('nav,#achados'))return;
+  const agora=performance.now(),seguido=agora-ultimaRoda<120;ultimaRoda=agora;
+  // a capa fechada e a contracapa já trataram deste gesto
+  if(x.defaultPrevented){ultimaViragem=agora;return}
+  x.preventDefault();
+  const d=Math.abs(x.deltaX)>Math.abs(x.deltaY)?x.deltaX:x.deltaY;
+  // um gesto, uma página: o deslizar do painel tátil manda dezenas de sinais seguidos
+  if(Math.abs(d)<4||seguido||agora-ultimaViragem<600)return;
+  ultimaViragem=agora;
+  if(capaViva?.isConnected){if(d>0)capaViva.click();return}
+  (atual==='cartas'?virarAlbum:virarPagina)(d>0?1:-1);
+},{passive:false});

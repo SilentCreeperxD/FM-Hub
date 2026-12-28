@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.220',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.221',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.220',obrigatoria:true,
-  adicionado:['Os livros abrem também a deslizar o dedo ou com a roda do rato.','Desenho próprio na capa do álbum e do Livro de Selos.'],
-  alterado:['Folhas em tom de pergaminho.','Livro das Molduras em framboesa.','Capa sem o emblema, com o botão Abrir no canto e o texto dentro do filete.'],
+const NOVIDADES={versao:'0.221',obrigatoria:true,
+  adicionado:['No computador, a roda do rato passa as páginas do álbum e do Livro de Selos.','Grelha na cor de cada raridade no Livro de Selos.'],
+  alterado:['No computador, a Coleção cabe no ecrã sem rolar.','Cantos e floreados nas capas e folhas, e nomes das raridades mais carregados.','Em cada raridade, os selos por ganhar e os secretos ficam no fim.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['Voltar atrás a partir da última página do livro.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

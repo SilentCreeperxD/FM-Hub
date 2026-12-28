@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ck7q1h8VQ/giG5Dq6NbsdQVf58uXfsy18TdURc+HxIs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z8KKlfMDUHxgzbdHYa3oH3bbffPcQ0ytPH0GY/cRNXo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1073,6 +1073,30 @@ dialog.folha-stamp.selo-um h2{font-size:26px;line-height:1.2;margin:6px 0}
 /* a capa fica por baixo da barra da app e o livro cabe em ecrãs baixos */
 .album-pasta,.livro{isolation:isolate}
 .folha{min-height:min(520px,calc(100dvh - 310px))}
+/* o nome da raridade entre duas linhas finas */
+.placa{align-self:center;box-sizing:border-box;min-width:220px;max-width:100%;padding:6px 26px 7px;border-block:3px double #8a7040}
+.folhas .placa h2{font-size:25px;-webkit-text-stroke:.7px currentColor;letter-spacing:.3px}
+.folhas .placa h2.n-comum{color:#2f3d50}.folhas .placa h2.n-rara{color:#1c5230}.folhas .placa h2.n-epica{color:#163f78}.folhas .placa h2.n-lendaria{color:#47237a}
+.folhas .placa h2.n-mitica{color:transparent;-webkit-text-stroke:.9px transparent;filter:brightness(.72) saturate(1.5)}
+/* bordas trabalhadas: cantos de latão na capa e uma cercadura com floreados em cada folha */
+.album-pasta::after,.livro>.capa::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;--c:#d9b362;background:linear-gradient(135deg,var(--c) 14px,#8a6a2e 15px 17px,#0000 18px) top left,linear-gradient(225deg,var(--c) 14px,#8a6a2e 15px 17px,#0000 18px) top right,linear-gradient(45deg,var(--c) 14px,#8a6a2e 15px 17px,#0000 18px) bottom left,linear-gradient(315deg,var(--c) 14px,#8a6a2e 15px 17px,#0000 18px) bottom right;background-size:34px 34px;background-repeat:no-repeat}
+.folhas>.folha{position:relative}
+.folhas>.folha::before{content:'';position:absolute;inset:7px;pointer-events:none;border:1px solid #8a704080;border-radius:3px 8px 8px 3px;outline:1px solid #8a704040;outline-offset:-5px}
+.folhas>.folha::after{content:'';position:absolute;inset:4px;pointer-events:none;background:var(--floreado-1) top left,var(--floreado-2) top right,var(--floreado-3) bottom left,var(--floreado-4) bottom right;background-size:54px 54px;background-repeat:no-repeat}
+:root{--floreado-1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' fill='none' stroke='%237d5f2c' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='translate(0 0)'%3E%3Cpath d='M3 40V12Q3 3 12 3h28M8 30V14q0-6 6-6h16M14 14c10-2 13 6 8 9s-9-3-4-5M14 14c-2 10 6 13 9 8'/%3E%3Cpath d='M8 4l4 4-4 4-4-4z' fill='%237d5f2c'/%3E%3Ccircle cx='45' cy='3.5' r='1.6' fill='%237d5f2c'/%3E%3Ccircle cx='3.5' cy='45' r='1.6' fill='%237d5f2c'/%3E%3C/g%3E%3C/svg%3E");--floreado-2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' fill='none' stroke='%237d5f2c' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='matrix(-1 0 0 1 54 0)'%3E%3Cpath d='M3 40V12Q3 3 12 3h28M8 30V14q0-6 6-6h16M14 14c10-2 13 6 8 9s-9-3-4-5M14 14c-2 10 6 13 9 8'/%3E%3Cpath d='M8 4l4 4-4 4-4-4z' fill='%237d5f2c'/%3E%3Ccircle cx='45' cy='3.5' r='1.6' fill='%237d5f2c'/%3E%3Ccircle cx='3.5' cy='45' r='1.6' fill='%237d5f2c'/%3E%3C/g%3E%3C/svg%3E");--floreado-3:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' fill='none' stroke='%237d5f2c' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='matrix(1 0 0 -1 0 54)'%3E%3Cpath d='M3 40V12Q3 3 12 3h28M8 30V14q0-6 6-6h16M14 14c10-2 13 6 8 9s-9-3-4-5M14 14c-2 10 6 13 9 8'/%3E%3Cpath d='M8 4l4 4-4 4-4-4z' fill='%237d5f2c'/%3E%3Ccircle cx='45' cy='3.5' r='1.6' fill='%237d5f2c'/%3E%3Ccircle cx='3.5' cy='45' r='1.6' fill='%237d5f2c'/%3E%3C/g%3E%3C/svg%3E");--floreado-4:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54' fill='none' stroke='%237d5f2c' stroke-width='1.6' stroke-linecap='round'%3E%3Cg transform='matrix(-1 0 0 -1 54 54)'%3E%3Cpath d='M3 40V12Q3 3 12 3h28M8 30V14q0-6 6-6h16M14 14c10-2 13 6 8 9s-9-3-4-5M14 14c-2 10 6 13 9 8'/%3E%3Cpath d='M8 4l4 4-4 4-4-4z' fill='%237d5f2c'/%3E%3Ccircle cx='45' cy='3.5' r='1.6' fill='%237d5f2c'/%3E%3Ccircle cx='3.5' cy='45' r='1.6' fill='%237d5f2c'/%3E%3C/g%3E%3C/svg%3E")}
+/* a grelha dos selos: filas iguais; as verticais só vão do centro dos selos de cima ao centro dos de baixo */
+.folha>.casas{position:relative;flex:none;gap:0;margin-block:auto;grid-auto-rows:minmax(var(--alto),1fr);--alto:170px;--topo:38px;--g:2px;--risco:linear-gradient(#8a7040,#8a7040)}
+.folha>.casas.juntas{--alto:136px;--topo:20px}
+.casas>button{position:relative;z-index:1;justify-content:flex-start;padding:var(--topo) 4px 0}
+.casas::before,.casas::after{content:'';position:absolute;pointer-events:none;opacity:.6}
+/* a horizontal fica a meio caminho entre os centros dos selos, para as verticais sobrarem igual dos dois lados */
+.casas::before{inset:0;translate:0 calc(var(--topo) + 36px - 50%/var(--filas));background:var(--risco);-webkit-mask:repeating-linear-gradient(#0000 0 calc(100%/var(--filas) - var(--g)),#000 0 calc(100%/var(--filas))),linear-gradient(90deg,#0000,#000 22%,#000 78%,#0000);-webkit-mask-composite:source-in;mask:repeating-linear-gradient(#0000 0 calc(100%/var(--filas) - var(--g)),#000 0 calc(100%/var(--filas))),linear-gradient(90deg,#0000,#000 22%,#000 78%,#0000);mask-composite:intersect;clip-path:inset(calc(50%/var(--filas)) 0)}
+.casas::after{left:0;right:0;top:calc(var(--topo) + 36px);bottom:calc(100%/var(--filas) - var(--topo) - 36px);background:var(--risco);-webkit-mask:linear-gradient(90deg,#0000 calc(100%/3 - var(--g)/2),#000 0 calc(100%/3 + var(--g)/2),#0000 0 calc(200%/3 - var(--g)/2),#000 0 calc(200%/3 + var(--g)/2),#0000 0),linear-gradient(#0000,#000 30%,#000 70%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000 calc(100%/3 - var(--g)/2),#000 0 calc(100%/3 + var(--g)/2),#0000 0 calc(200%/3 - var(--g)/2),#000 0 calc(200%/3 + var(--g)/2),#0000 0),linear-gradient(#0000,#000 30%,#000 70%,#0000);mask-composite:intersect}
+.casas.uma::before,.casas.uma::after{display:none}
+.casas.r-comum{--risco:linear-gradient(#4d5c6e,#4d5c6e)}.casas.r-rara{--risco:linear-gradient(#2f7a48,#2f7a48)}.casas.r-epica{--risco:linear-gradient(#2b5a94,#2b5a94)}.casas.r-lendaria{--risco:linear-gradient(#6a4498,#6a4498)}.folha>.casas.r-mitica{--risco:var(--arco)}
+.folhas .numero-s{display:flex;align-items:center;justify-content:center;gap:10px}
+.numero-s::before,.numero-s::after{content:'';width:52px;height:7px;background:linear-gradient(#8a7040,#8a7040) center/100% 1px no-repeat}
+.numero-s::after{transform:scaleX(-1)}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1299,7 +1323,20 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-pessoal][data-tema=claro] #lateral{background:var(--pri);color:#fff;border-left-color:var(--detalhe)}
 :root[data-pessoal][data-tema=claro] #lateral :is(a,.lateral-linha,#fecharMenu){color:#fff}
 :root[data-pessoal][data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:#ffffff2b;color:#fff}
-@media(min-width:1000px){#vLegado .quadros-e{grid-template-columns:repeat(4,minmax(0,1fr))}#vLegado .linha-epocas{--alto:calc((100cqw - 94px)/4)}#vLegado .linha-epocas>.linha-g{grid-template-columns:70px minmax(0,1fr)}#vLegado .quadro-e li strong{font-size:14px}#vLegado .quadro-e li b{font-size:22px}#vLegado .quadro-e li small{font-size:13px}#vLegado .quadro-e ul{gap:12px}#vLegado .quadro-e h3{font-size:11px}}
+@media(min-width:1000px){#vLegado .quadros-e{grid-template-columns:repeat(4,minmax(0,1fr))}#vLegado .linha-epocas{--alto:calc((100cqw - 94px)/4)}#vLegado .linha-epocas>.linha-g{grid-template-columns:70px minmax(0,1fr)}#vLegado .quadro-e li strong{font-size:14px}#vLegado .quadro-e li b{font-size:22px}#vLegado .quadro-e li small{font-size:13px}#vLegado .quadro-e ul{gap:12px}#vLegado .quadro-e h3{font-size:11px}
+
+/* ----- Coleção: cabe no ecrã, sem rolar (a roda do rato passa as páginas) ----- */
+body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]){padding-bottom:0}
+body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEstante,#vCartas,#vStamps){max-width:none}
+#colecao,#vStamps:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto 420px minmax(0,1fr);align-items:center;column-gap:12px}
+:is(#colecao,#vStamps)>*{grid-column:1/-1}
+:is(#colecao,#vStamps)>.volta-c{grid-column:2;margin:0 12px 8px 0}
+:is(#colecao,#vStamps)>.menus-album{grid-column:3;margin-bottom:8px}
+#colecao>p{margin:6px 0 0;font-size:11.5px;text-align:center}
+/* folhas todas da mesma altura, para o livro não mudar de tamanho ao passar */
+#vStamps .folhas>.folha{height:580px;min-height:0}
+.livro>.capa{max-width:none;padding:10px}
+}
 </style>
 </head>
 <body>
@@ -1433,7 +1470,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.220</small>
+<small class="versao">FM HUB, versão 0.221</small>
 </div>
 
 <script>
@@ -4712,6 +4749,7 @@ function paginaEstante(){
     capa('cartas','pasta fancy','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d fancy','Livro de Selos',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))),
     porVir('livro-t fancy','temas','Temas'),porVir('livro-m fancy','molduras','Molduras'))].filter(Boolean));
+  caberNoEcra();
   if(defs.stamps)abrirNovos(true);
 }
 // vindo de um selo: abre o álbum na página da carta, já sem capa, com a carta aberta
@@ -4762,11 +4800,13 @@ const opcoesLivro=()=>[
 const ordensLivro=[['raridade','Raridade',null,true],['donos','Jogadores com o selo',x=>x.quem.length],['nome','Nome',x=>x.s[2],true]];
 const selosDoLivro=()=>stamps.map(s=>({s,quem:quemTem(s[0])}));
 const eSecreto=x=>!!x.s[4]&&!x.quem.length;
+// dentro de cada raridade: os ganhos, depois os por ganhar e por fim os secretos
+const lugarSelo=x=>x.quem.length?0:eSecreto(x)?2:1;
 // Por raridade há uma folha por nível; nas outras ordens, nove selos por folha
 function folhasDoLivro(){
   const todos=selosDoLivro(),l=todos.filter(x=>passaFiltros(x,opcoesLivro(),filtrosLivro));
   if(ordemLivro==='raridade'){
-    const f=niveisStamp.map(([nivel,titulo])=>({nivel,titulo,l:l.filter(x=>x.s[1]===nivel),todos:todos.filter(x=>x.s[1]===nivel)})).filter(x=>x.l.length);
+    const f=niveisStamp.map(([nivel,titulo])=>({nivel,titulo,l:l.filter(x=>x.s[1]===nivel).sort((a,b)=>lugarSelo(a)-lugarSelo(b)),todos:todos.filter(x=>x.s[1]===nivel)})).filter(x=>x.l.length);
     return inverterLivro?f.reverse():f;
   }
   const[,titulo,valor,subir]=ordensLivro.find(o=>o[0]===ordemLivro),d=(subir?1:-1)*(inverterLivro?-1:1);
@@ -4789,9 +4829,14 @@ function enfeiteCabecalho(nivel){
   const arco=['#e0525c','#ee8a3a','#e9c23f','#57b368','#35a9b5','#4a7fd6','#7a5fd0','#c455a8'].map((k,i)=>`<stop offset="${i/7}" stop-color="${k}"/>`).join('');
   return el('img',{className:'enfeite-cab',alt:'',draggable:false,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 28" fill="none" stroke="${c}" stroke-width="1.600" stroke-linecap="round"><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0">${arco}</linearGradient>${s}</svg>`)});
 }
+// filas todas iguais, com linhas ténues da cor da raridade entre os selos
+function grelha(f,...casas){
+  const filas=Math.ceil(casas.length/3),g=el('div',{className:'casas r-'+(f.nivel||'todas')+(filas>2?' juntas':filas<2?' uma':'')},...casas);
+  g.style.setProperty('--filas',filas);return g;
+}
 function folhaDoLivro(f,n){
-  return el('div',{className:'folha'},el('h2',{className:f.nivel?'n-'+f.nivel:'',textContent:f.titulo}),el('small',{className:'conta-s',textContent:`${f.todos.filter(x=>x.quem.length).length} de ${f.todos.length}`}),enfeiteCabecalho(f.nivel),
-    el('div',{className:'casas'},...f.l.map(x=>{
+  return el('div',{className:'folha'},el('div',{className:'placa'},el('h2',{className:f.nivel?'n-'+f.nivel:'',textContent:f.titulo}),el('small',{className:'conta-s',textContent:`${f.todos.filter(x=>x.quem.length).length} de ${f.todos.length}`})),enfeiteCabecalho(f.nivel),
+    grelha(f,...f.l.map(x=>{
       const[id,,titulo,,pista]=x.s,q=x.quem,secreto=eSecreto(x);
       return el('button',{type:'button',className:q.length?'ganho':'',ariaLabel:secreto?'Selo secreto':titulo+(q.length?'':', por ganhar'),onclick:()=>abrirStamp(id)},
         el('span',{className:'casa-s'},secreto?el('b',{textContent:'?'}):imagemStamp(id,0,'')),el('strong',{textContent:secreto?'? ? ?':titulo}),secreto&&el('small',{textContent:pista}));
@@ -4816,6 +4861,7 @@ function desenharLivro(){
       el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:passo===2&&primeira+1<total?`${primeira+1}–${primeira+2} de ${total}`:`${total?primeira+1:0} de ${total}`}),seta(1,'›','Página seguinte')),
       ...fim?[contracapa('selos',()=>virarPagina(-1))]:[],
       ...capaDe('#vStamps .livro>.capa')))].filter(Boolean));
+  caberNoEcra();
 }
 function paginaStamps(){
   const entra=atual!=='stamps'&&atual!=='perfil';if(entra)paginaDoLivro=0;
@@ -4873,7 +4919,7 @@ function folhear(seletor,s,mudar){
   const copia=x=>{x.classList.add('virando');x.setAttribute('aria-hidden','true');x.inert=true;x.style.cssText=(x===velha?antes:nova).style.cssText;return x};
   const anima=(x,quadros,o)=>x.animate(quadros,{duration:520,easing:'cubic-bezier(.45,.05,.35,1)',fill:'both',...o});
   const rodar=(g,sombra=0)=>({transform:`perspective(1600px) rotateY(${g}deg)`,filter:`brightness(${1-sombra})`});
-  if(nova.children.length<2){
+  if(nova.children.length<2||velha.children.length<2){
     const por=s>0?copia(velha):copia(nova.cloneNode(true)),base=s<0&&copia(velha);
     nova.parentElement.append(...[base,por].filter(Boolean));por.style.transformOrigin='left center';
     anima(por,s>0?[rodar(0),rodar(-90,.35)]:[rodar(-90,.35),rodar(0)]).onfinish=()=>{por.remove();if(base)base.remove()};
@@ -5062,9 +5108,45 @@ function coleccao(painel){
       vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Lenda do Clube. Contam a liga, as taças e as provas continentais. ${com} de ${todas.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)]
       :[voltarColecao('Álbum de cartas'),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')]);
     medirBolsas.disconnect();medirBolsas.observe(album);
+    caberNoEcra();
   };
   pintar();
 }
+
+/* ---- no computador: a Coleção cabe no ecrã e a roda do rato passa as páginas ---- */
+const noComputador=matchMedia('screen and (min-width:1000px)');
+// o que encolhe ou cresce em cada ecrã e a largura com que é desenhado
+const porCaber={estante:['#vEstante .estante',()=>760],cartas:['#colecao .album-pasta',()=>duasFolhas.matches?760:460],stamps:['#vStamps .livro',()=>920]};
+function ajustarAoEcra(){
+  for(const[sel,largura]of Object.values(porCaber)){
+    const e=document.querySelector(sel);if(!e)continue;
+    e.style.zoom=e.style.width=e.style.marginInline='';
+    if(!noComputador.matches||!e.offsetParent)continue;
+    const base=largura(),disponivel=e.parentElement.clientWidth;
+    e.style.width=base+'px';e.style.marginInline='auto';
+    // o que vem por baixo (a nota do álbum) também tem de caber
+    let depois=16;for(let x=e.nextElementSibling;x;x=x.nextElementSibling)depois+=x.offsetHeight+8;
+    const alto=innerHeight-(e.getBoundingClientRect().top+scrollY)-depois;
+    e.style.zoom=String(Math.max(.5,Math.min(1.7,alto/e.offsetHeight,disponivel/base)));
+  }
+}
+// outra vez no quadro seguinte, para quando o ecrã ainda está a aparecer
+function caberNoEcra(){ajustarAoEcra();requestAnimationFrame(ajustarAoEcra)}
+addEventListener('resize',ajustarAoEcra);
+let ultimaRoda=0,ultimaViragem=0;
+addEventListener('wheel',x=>{
+  if(!noComputador.matches||(atual!=='cartas'&&atual!=='stamps')||x.ctrlKey||document.querySelector('dialog[open]')||x.target.closest?.('nav,#achados'))return;
+  const agora=performance.now(),seguido=agora-ultimaRoda<120;ultimaRoda=agora;
+  // a capa fechada e a contracapa já trataram deste gesto
+  if(x.defaultPrevented){ultimaViragem=agora;return}
+  x.preventDefault();
+  const d=Math.abs(x.deltaX)>Math.abs(x.deltaY)?x.deltaX:x.deltaY;
+  // um gesto, uma página: o deslizar do painel tátil manda dezenas de sinais seguidos
+  if(Math.abs(d)<4||seguido||agora-ultimaViragem<600)return;
+  ultimaViragem=agora;
+  if(capaViva?.isConnected){if(d>0)capaViva.click();return}
+  (atual==='cartas'?virarAlbum:virarPagina)(d>0?1:-1);
+},{passive:false});
 /* ---------- Épocas: a linha do tempo, com quatro quadros da época escolhida ---------- */
 let epocaEscolhida=0,registosAbertos=false;
 // todas as épocas de que se sabe alguma coisa: registos e carreiras dos jogadores
