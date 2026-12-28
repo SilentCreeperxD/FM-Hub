@@ -209,6 +209,21 @@ function escolhasCopia(c){
     registos:()=>trazer.checked?c.registos:c.registos.filter(r=>!saiu(r)),modo:()=>usar.checked?'ficheiro':'recente',trazidas:()=>trazer.checked?datas:[]};
 }
 $('copia').onchange=()=>{const f=$('copia').files[0];if(f)return importarCopia(f)};
+// As caras do próprio jogo trazem o fundo à parte: branco é a cara, preto é o que sai
+async function recortar(fotos){
+  const imagem=async u=>createImageBitmap(new Blob([Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),x=>x.charCodeAt(0))]));
+  for(const f of fotos){
+    const mascara=f.mascara;delete f.mascara;
+    if(typeof mascara!=='string')continue;
+    try{
+      const[a,m]=await Promise.all([imagem(f.dados),imagem(mascara)]),tela=el('canvas',{width:a.width,height:a.height}),t=tela.getContext('2d',{willReadFrequently:true});
+      t.drawImage(m,0,0,a.width,a.height);const fundo=t.getImageData(0,0,a.width,a.height).data;
+      t.drawImage(a,0,0);const im=t.getImageData(0,0,a.width,a.height);
+      for(let i=3;i<im.data.length;i+=4)im.data[i]=fundo[i-3];
+      t.putImageData(im,0,0);f.dados=tela.toDataURL('image/webp',.85);
+    }catch{} // sem recorte, fica a fotografia como veio
+  }
+}
 // aoGravar corre só depois de confirmar e gravar
 async function importarCopia(f,aoGravar){
   const msg=$('msgCopia');
@@ -236,6 +251,7 @@ async function importarCopia(f,aoGravar){
     }
     const novosIds=idsDe(c).filter(x=>!idsDaqui().includes(x));
     c.registos=escolhas.registos();
+    await recortar(c.fotos);
     await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
     aoGravar?.();
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia

@@ -3,7 +3,7 @@
 const VERSAO='0.222',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.222',obrigatoria:true,
-  adicionado:['Enviar para o PC: passa do telemóvel o que fizeste lá, pelo FM HUB Sync 0.19.'],
+  adicionado:['Enviar para o PC: passa do telemóvel o que fizeste lá, pelo FM HUB Sync 0.19.','Fotografias dos jogadores vindas sozinhas da pasta de imagens do jogo no PC.'],
   alterado:['No telemóvel, as Cópias têm o botão Enviar para o PC.'],
   removido:[],
   corrigido:[]};

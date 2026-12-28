@@ -40,6 +40,22 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     await p.goto(endereco());await confirmar();const url=endereco(),n=await p.evaluate(()=>jogadores.size);assert.ok(n>0);assert.equal('http://'+await guardado(),url);
     etapa(`save novo detectado e telemóvel emparelhado, ${n} jogadores`);
 
+    // as caras de uma pasta de imagens do jogo: vêm com o resto, já recortadas
+    const[id,imagens]=await p.evaluate(()=>{const t=el('canvas',{width:8,height:8}),c=t.getContext('2d');
+      c.fillStyle='#c03030';c.fillRect(0,0,8,8);const cara=t.toDataURL('image/jpeg');
+      c.fillStyle='#000';c.fillRect(0,0,8,8);c.fillStyle='#fff';c.fillRect(0,0,4,8);return[[...jogadores.keys()][1],[cara,t.toDataURL('image/png')]]});
+    const caras=path.join(casa,'Cfm_caras','clube');fs.mkdirSync(caras,{recursive:true});
+    fs.writeFileSync(path.join(caras,'um.jpg'),Buffer.from(imagens[0].split(',')[1],'base64'));
+    fs.writeFileSync(path.join(caras,'um_[mask].png'),Buffer.from(imagens[1].split(',')[1],'base64'));
+    fs.writeFileSync(path.join(caras,'config.xml'),`<record><list id="maps"><record from="um" to="graphics/pictures/person/${id}/portrait"/></list></record>`);
+    await desligarPC();await ligarPC('192.168.1.9');await ate(()=>/Pronto\./.test(pc.janela),'ler com as caras');assert.match(pc.janela,/pasta de imagens do jogo: 1\./);
+    await abrirApp();await botao().click();await confirmar();
+    const[tipo,esquerda,direita]=await p.evaluate(async id=>{const f=(await todos('fotos')).find(x=>x.id===id),i=await createImageBitmap(new Blob([Uint8Array.from(atob(f.dados.split(',')[1]),x=>x.charCodeAt(0))])),t=el('canvas',{width:8,height:8}),c=t.getContext('2d');c.drawImage(i,0,0);return[f.dados.slice(0,15),c.getImageData(1,4,1,1).data[3],c.getImageData(6,4,1,1).data[3]]},id);
+    assert.equal(tipo,'data:image/webp');assert.ok(esquerda>200&&direita<60,`recorte: ${esquerda} ${direita}`);
+    etapa('a cara da pasta do jogo chega ao perfil, sem o fundo');
+    await p.evaluate(async()=>{const t=db.transaction('fotos','readwrite');t.objectStore('fotos').clear();await feito(t)});fs.rmSync(path.join(casa,'Cfm_caras'),{recursive:true});
+    await desligarPC();await ligarPC('192.168.1.9');await ate(()=>/Pronto\./.test(pc.janela),'ler sem as caras');
+
     // o caminho ao contrário: o que se fez no telemóvel chega ao PC. A fotografia grande e ao acaso obriga a ir em partes
     await p.evaluate(async()=>{const id=[...jogadores.keys()][0];
       let t='';while(t.length<2_600_000){const b=crypto.getRandomValues(new Uint8Array(30000));t+=btoa(String.fromCharCode(...b))}

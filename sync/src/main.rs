@@ -2,7 +2,7 @@ use fmhub_sync::extraccao::{self, Extraccao, Pedido};
 use fmhub_sync::hub::{self, Copia};
 use fmhub_sync::painel::{self, Painel};
 use fmhub_sync::vigia::{Vigia, Visto, INTERVALO};
-use fmhub_sync::{actualizar, erro, leitura, protegido, rede, Erro, Resultado};
+use fmhub_sync::{actualizar, caras, erro, leitura, protegido, rede, Erro, Resultado};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -313,11 +313,23 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
     if let Some(p) = &o.saida {
         escrever(p, &json!({"extraccao": e, "comparacao": c}))?;
     }
+    let mut fotografias = None;
     if let Some(p) = &o.app {
-        escrever(p, &hub::para_a_app(&e, c.as_ref().zip(copia.as_ref()))?)?;
+        let mut dados = hub::para_a_app(&e, c.as_ref().zip(copia.as_ref()))?;
+        let pastas = caras::pastas();
+        if !pastas.is_empty() {
+            let n = caras::juntar(&mut dados, &pastas);
+            println!("Fotografias da pasta de imagens do jogo: {n}.");
+            fotografias = Some((n, dados["registos"].as_array().map_or(0, Vec::len)));
+        }
+        escrever(p, &dados)?;
     }
     if let Some(p) = painel {
-        p.pronto(save, painel::Leitura { clube: e.clube.clone(), data_jogo: e.origem.data_jogo.clone(), versao_jogo: e.origem.versao_gravacao.clone(), cobertura: hub::cobertura(&e) });
+        p.pronto(save, painel::Leitura { clube: e.clube.clone(), data_jogo: e.origem.data_jogo.clone(), versao_jogo: e.origem.versao_gravacao.clone(), cobertura: {
+            let mut l = hub::cobertura(&e);
+            l.extend(fotografias.map(|(n, de)| hub::linha_das_caras(n, de)));
+            l
+        } });
     }
     Ok(Some(carreira))
 }
