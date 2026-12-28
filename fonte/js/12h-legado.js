@@ -70,7 +70,7 @@ function linhaDoTempo(){
 }
 
 /* ---------- Museu: os troféus em almofadas, por âmbito; os por ganhar ficam a tracejado ---------- */
-// Formas nossas, que só lembram a de cada prova e não copiam o troféu verdadeiro; todas no mesmo tom. viewBox 80x86: c corpo, a asas, l gravação
+// Formas nossas, que só lembram a de cada prova e não copiam o troféu verdadeiro; todas douradas. viewBox 80x86: c corpo, a asas, l gravação
 const silhuetas={
   champions:{a:'M25 19C9 17 9 40 27 46M55 19c16-2 16 21-2 27',c:'M24 10h32c0 24-5 38-12 46v10h-8V56c-7-8-12-22-12-46z M29 66h22v7H29z M25 73h30v11H25z',l:'M27 20h26'},
   europa:{c:'M24 10h32l-9 52v4h-14v-4z M28 66h24v7H28z M24 73h32v11H24z',l:'M32 18l5 38M48 18l-5 38'},
@@ -90,11 +90,11 @@ const silhuetaDe=nome=>{const n=simples(nome);return nomesSilhueta.find(x=>x[0].
 // sem: sem almofada, para os quadros da linha do tempo
 function desenhoTaca(nome,perdida,sem){
   const f=silhuetas[silhuetaDe(nome)];
-  if(!$('met-prata'))document.body.append(svg('svg',{width:0,height:0,style:'position:absolute','aria-hidden':'true'},svg('linearGradient',{id:'met-prata',x1:'0',y1:'0',x2:'1',y2:'.25'},...[['0','#6f7e8e'],['.3','#ffffff'],['.55','#c3ced9'],['1','#6f7e8e']].map(([o,c])=>svg('stop',{offset:o,'stop-color':c})))));
+  if(!$('douro'))document.body.append(svg('svg',{width:0,height:0,style:'position:absolute','aria-hidden':'true'},svg('linearGradient',{id:'douro'},...[['0','#ffdf83'],['.45','#f0b93a'],['1','#a86c15']].map(([o,c])=>svg('stop',{offset:o,'stop-color':c})))));
   return svg('svg',{viewBox:sem?'0 0 80 86':'0 0 80 100',class:'taca-m'+(perdida?' perdida':''),'aria-hidden':'true'},...[
     // a almofada de veludo vermelho, por baixo do troféu
     !sem&&svg('path',{class:'almofada',d:'M9 84c10-5 52-5 62 0 6 3 6 11 1 14-12 3-52 3-64 0-5-3-5-11 1-14z'}),!sem&&svg('path',{class:'debrum',d:'M7 91c14 4 52 4 66 0'}),
-    f.a&&svg('path',{class:'asa',d:f.a}),svg('path',{class:'copa',d:f.c,fill:'url(#met-prata)'}),f.l&&svg('path',{class:'gravacao',d:f.l})].filter(Boolean));
+    f.a&&svg('path',{class:'asa',d:f.a}),svg('path',{class:'copa',d:f.c,fill:'url(#douro)'}),f.l&&svg('path',{class:'gravacao',d:f.l})].filter(Boolean));
 }
 // a forma geral, que também diz por onde ordenar e que final conta como perdida
 const formaTaca=nome=>{const n=simples(nome);return/supertaca|community/.test(n)?'super':/campeoes|europa|conferencia|mundial|libertadores/.test(n)?'europa':/taca da liga|league cup/.test(n)?'tacaliga':/taca|cup|trophy/.test(n)?'taca':/segunda|liga 3|championship|league one|league two|national/.test(n)?'divisao':'liga'};
