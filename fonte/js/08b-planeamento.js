@@ -163,7 +163,7 @@ function abrirLugar(i){
     ...outros.length?[el('h3',{textContent:'Também fazem a posição'}),el('ul',{},...outros.slice(0,6).map(a=>el('li',{className:'pl-opcao'},caraNoLugar(a),el('div',{className:'pl-quem'},ligacao(a.j),el('small',{textContent:[idadeNo(a,n)&&idadeNo(a,n)+' anos',nomeGrupo(a.g)].filter(Boolean).join(' · ')})),
       el('button',{type:'button',className:'sec',textContent:'Pôr aqui',ariaLabel:'Pôr '+curtoNome(a.j)+' como primeira escolha',onclick:()=>porTitular(a.j)}))))]:[],
     el('h3',{textContent:'Alvos para esta posição'}),al.length?el('ul',{},...al.map(alvo)):vazio('Ainda não há alvos para esta posição.'),
-    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Procurar mais na Observação',onclick:()=>{alvosPos=v.pos;d.close();location.hash='#alvos'}}),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Procurar mais nos Alvos',onclick:()=>{alvosPos=v.pos;d.close();location.hash='#alvos'}}),
       defs.planeamento?.[chaveLugar(p.t,i)]&&el('button',{type:'button',className:'sec',textContent:'Voltar à sugestão',onclick:()=>depois(()=>{const x={...defs.planeamento};delete x[chaveLugar(p.t,i)];return guardarDefs({planeamento:x})})})));
   document.body.append(d);d.showModal();
 }

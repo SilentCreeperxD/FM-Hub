@@ -3,19 +3,20 @@
 const menus=[
   ['hoje','Hoje',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
   ['plantel','Plantel',[['plantel','Jogadores'],['planeamento','Planeamento'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
-  ['observacao','Observação',[['reforcos','Reforços'],['alvos','Alvos'],['simulador','Simulador']]],
-  ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['contratos','Contratos'],['transferencias','Transferências'],['evolucao','Evolução']]],
+  ['colecao','Coleção',[['cartas','Cartas']]],
+  ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['contratos','Contratos'],['transferencias','Transferências'],['evolucao','Evolução'],['simulador','Simulador']]],
   ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['gloria','Glória'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]
 ];
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
-const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios']},antigosEnderecos={clube:'epocas',procurar:'alvos',plano:'planeamento'};
+const abasPlano=[['planeamento','Plano'],['reforcos','Reforços'],['alvos','Alvos']];
+const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],reforcos:['planeamento','Reforços'],alvos:['planeamento','Alvos']},antigosEnderecos={clube:'epocas',procurar:'alvos',plano:'planeamento'};
 const maiusculaId=t=>'v'+t[0].toUpperCase()+t.slice(1);
 const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
 const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
 // vários submenus partilham a mesma caixa, que é a do menu
-const caixaDe=v=>v!=='contratos'&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
-const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
+const caixaDe=v=>!['contratos','simulador'].includes(v)&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
+const pintores={cartas:()=>coleccao($('colecao')),hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
@@ -26,7 +27,7 @@ let abertos={},menuAtual,menuPintado;try{abertos=JSON.parse(localStorage.getItem
 const estaAberto=id=>abertos[id]??id===menuAtual;
 const ligacaoDe=m=>$(maiusculaId(m[0]).replace('v','nav'));
 for(const m of menus){
-  const a=ligacaoDe(m);if(a.parentElement.tagName!=='NAV')continue;
+  const a=ligacaoDe(m);if(a.parentElement.tagName!=='NAV'||m[2].length<2)continue;
   const seta=el('button',{type:'button',className:'seta-menu',ariaLabel:'Submenu de '+m[1]});
   seta.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   seta.dataset.menu=m[0];
@@ -42,7 +43,7 @@ function arrumarSubmenu(){
     if(deLado.matches&&aberto&&m[0]!==menuAtual)seta.after(el('div',{className:'sub-aberto'},Object.assign(botoes(m[2],'',x=>{location.hash='#'+x},'Submenu de '+m[1]),{className:'filtros camadas vistas-p'})));
   }
   if(deLado.matches&&a){const depois=a.nextElementSibling?.classList.contains('seta-menu')?a.nextElementSibling:a;if(s.previousElementSibling!==depois)depois.after(s)}else if(s.parentElement===barra)barra.after(s);
-  s.hidden=!menuPintado||!!(deLado.matches&&a&&!estaAberto(menuAtual));
+  s.hidden=!menuPintado||menus.find(m=>m[0]===menuAtual)?.[2].length<2||!!(deLado.matches&&a&&!estaAberto(menuAtual));
 }
 deLado.addEventListener('change',arrumarSubmenu);
 function pintarMenus(vista){
@@ -73,6 +74,8 @@ function navegar(){
   if(atual==='hoje'&&vista!=='hoje')chegada=false;
   if(vista!==atual&&['dados','copias','definicoes'].includes(vista)&&$('msgCopia').classList.contains('ok'))$('msgCopia').textContent='';
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
+  const emPlano=abasPlano.some(a=>a[0]===vista);$('abasPlano').hidden=!emPlano;$('abasPlano').className=emPlano?'separadores':'';
+  if(emPlano)$('abasPlano').replaceChildren(...abasPlano.map(([v,nome])=>el('button',{type:'button',role:'tab',textContent:nome,ariaSelected:String(v===vista),onclick:()=>{location.hash='#'+v}})));
   $('vPerfil').hidden=vista!=='perfil';
   const caixa=vista in pintores&&caixaDe(vista);
   for(const v of Object.keys(pintores))$(caixaDe(v)).hidden=caixaDe(v)!==caixa;
@@ -112,7 +115,8 @@ function comSetas(fila){
 }
 new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSetas(f)}).observe(document.body,{childList:true,subtree:true});
 function deslizar(passo){
-  const subs=menuDe(atual)?.[2].map(s=>s[0])||[],i=subs.indexOf(atual);
+  // as abas do Planeamento contam como ecrãs seguidos
+  const subs=menuDe(atual)?.[2].flatMap(s=>s[0]==='planeamento'?abasPlano.map(a=>a[0]):s[0])||[],i=subs.indexOf(atual);
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);
   // na Glória o dedo percorre primeiro os jogadores que segues; no fim deles passa ao separador
   if(atual==='gloria'&&trocarGloria(passo))return;

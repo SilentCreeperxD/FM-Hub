@@ -208,7 +208,7 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 .mudou+.mudou{margin-top:14px}.mudou .entre{align-items:baseline}.mudou .sub{margin:0}.mudou b{white-space:nowrap}.mais-h summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}
 .decisoes li{gap:4px}.decisoes .marca{flex:none;display:grid;place-items:center;width:40px;height:44px;margin:0 0 0 -8px}.decisoes .marca input{width:22px;height:22px;margin:0;accent-color:var(--teal)}.decisoes li strong{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.decisoes .icone{border:0;flex:none}.feita strong{text-decoration:line-through;color:var(--suave)}.decisoes>.sec{margin-top:8px}
 .favorito[aria-pressed=true] svg{fill:#f7c948;stroke:#f7c948}
-#semNada{display:none}body.vazia:is([data-menu=hoje],[data-menu=plantel],[data-menu=observacao],[data-menu=financas]){#semNada{display:block}#estado,#submenu,[id^=v]:not(#versaoNova){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
+#semNada{display:none}body.vazia:is([data-menu=hoje],[data-menu=plantel],[data-menu=colecao],[data-menu=financas]){#semNada{display:block}#estado,#submenu,#abasPlano,[id^=v]:not(#versaoNova){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
 .save:active{border-color:var(--teal)}.save div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .save strong{font-size:17px;font-weight:650}.save::after{content:"›";margin-left:auto;font-size:26px;line-height:1;color:var(--teal)}.save .retrato{width:52px;height:52px;font-size:17px;margin:0}
 .emblema{object-fit:contain!important;background:none!important;border:0!important;border-radius:0!important}
@@ -601,7 +601,7 @@ body:not(.inicio,[data-menu=dados])>#versaoNova,body:not([data-menu=dados])>#lem
 #pontoDados:not(:empty){left:calc(50% + 2px);top:5px;width:16px;height:16px;color:var(--fundo);font-size:12px;font-weight:800;line-height:16px;text-align:center}
 .novidades{margin:-4px 0 14px}.novidades h3{margin:10px 0 2px;font-size:14px;font-weight:700;color:var(--teal)}.novidades ul{padding-left:18px}.novidades li{display:list-item;list-style:disc;padding:2px 0;border:0;font-size:14px;line-height:1.45}
 /* ---------- Submenus, iguais em todos os menus ---------- */
-#submenu{margin-top:12px}#submenu[hidden],#vDados>.fora,#foraUltima.vazio{display:none}
+#submenu{margin-top:12px}#submenu[hidden],#abasPlano[hidden],#vDados>.fora,#foraUltima.vazio{display:none}
 nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;padding:1px 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;line-height:15px;text-align:center}nav b[hidden]{display:none}
 .botao.sec{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none}.atalhos-p{margin:10px 0}
 .pendentes a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--texto);background:#ffffff14;text-decoration:none}.pendentes a.mau{color:var(--negativo);background:color-mix(in srgb,var(--negativo) 15%,transparent)}
@@ -707,7 +707,7 @@ ul>.obs-linha:first-child{border-top:0}
 .pl-modos .filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}.pl-modos .filtros button{white-space:nowrap}.pl-modos .filtros::-webkit-scrollbar{display:none}
 :root[data-tema=claro] .peca .retrato.retrato:not([class*=aro-]){border-color:var(--n,#64748b)}
 :root[data-tema=claro] .relvado{--v18:#3dffa0;--v15:#2fc72f;--v13:#e3e02a;--v10:#ff9f2e;--v6:#ff6a55;--v0:#e2584d}
-/* cinco menus com "Observação" têm de caber num telemóvel estreito */
+/* cinco menus têm de caber num telemóvel estreito */
 @media(max-width:430px){nav{gap:1px;padding-left:2px;padding-right:2px}nav a{font-size:11px;letter-spacing:-.15px}}
 #procurarVersao{width:100%;margin:12px 0 0;min-height:44px}#msgVersao{display:block;padding:6px 14px 0;text-align:left}:root[data-tema=claro] #msgVersao{color:var(--d-a9cfc8,#a9cfc8)}
 /* Leitura: o texto pequeno ou de cor tem de se distinguir do fundo, nos dois modos */

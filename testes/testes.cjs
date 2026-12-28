@@ -570,7 +570,7 @@ teste('cartões: os jogos de todos os prints juntam-se, o número do cartão dec
   const ver=()=>p.evaluate(()=>['1','2','3','4','5','6','7'].map(i=>{const q=conquistas(jogadores.get(i));return[q.nivel[1],q.jogos,q.falta,q.golos.map(g=>g.n+' '+g.data).join()]}));
   const q=await ver();
   assert.deepEqual(q,[['Normal',40,false,''],['Bronze',100,false,''],['Prata',250,false,''],['Ouro',400,false,''],['Lenda do Clube',700,false,''],['Bronze',120,true,'200 2034-02-12,300 2034-02-12'],['Normal',null,false,'']]);
-  await p.evaluate(()=>{location.hash='#lendas'});assert.equal(await p.locator('.album .colecao').count(),7);assert.match(await p.textContent('.album button'),/Lenda do Clube/);
+  await p.evaluate(()=>{location.hash='#cartas'});assert.equal(await p.locator('.album .colecao').count(),7);assert.match(await p.textContent('.album button'),/Lenda do Clube/);
   await p.getByRole('button',{name:/^Com conquistas \(5\)/}).click();assert.equal(await p.locator('.album .colecao').count(),5);
   await p.locator('#colecao').getByRole('button',{name:/^Carta de J6\b/}).click();const t=await p.innerText('.mostra');assert.match(t,/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média[^]*Pelo menos 120 jogos no clube\s*Há épocas em que só contam os jogos de liga\. O ficheiro do FM HUB Sync traz os outros\. Próxima moldura aos 250 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
   await p.getByRole('button',{name:'Ver perfil'}).click();await p.waitForSelector('.atalho-cartao.bronze');assert.equal(await p.locator('dialog').count(),0);
@@ -886,7 +886,7 @@ teste('épocas no clube: prints e datas juntam-se sem repetir, somam regressos e
 });
 teste('cartões: o número mostrado e a moldura nunca se contradizem',async p=>{
   const n=[0,1,99,100,249,250,399,400,699,700,812];await gravar(p,n.map((_,i)=>est('j'+i,{Jogador:'J'+i})));
-  await comPrints(p,n.map((n,i)=>print('j'+i,{carreira:[{ano:'05/06',equipa:'Outro',jogos:1},{ano:'34/35',equipa:'Meu',jogos:n}]})));await p.evaluate(()=>{location.hash='#lendas'});
+  await comPrints(p,n.map((n,i)=>print('j'+i,{carreira:[{ano:'05/06',equipa:'Outro',jogos:1},{ano:'34/35',equipa:'Meu',jogos:n}]})));await p.evaluate(()=>{location.hash='#cartas'});
   await p.getByRole('button',{name:`Ver as ${n.length} cartas`}).click();
   const v=await p.locator('.album .colecao').evaluateAll(l=>l.map(c=>[+c.querySelector('.anos-c b').textContent,c.classList[1]]));assert.equal(v.length,n.length);for(const[a,m]of v)assert.equal(m,a>=700?'lenda':a>=400?'ouro':a>=250?'prata':a>=100?'bronze':'normal',a+' '+m);
 });
@@ -928,11 +928,11 @@ teste('passaporte: com quase nada diz o que falta; quem saiu mantém-no; o botã
 /* ---------- 0.121: épocas na cor da moldura ---------- */
 teste('cartões: nenhum texto diz Bronze, Prata ou Ouro; os jogos têm a cor da moldura; só Lenda do Clube se escreve',async p=>{
   await gravar(p,['1','2','3','4','5'].map(i=>est(i,{Jogador:'J'+i})));
-  await comPrints(p,[['1',9],['2',100],['3',250],['4',400],['5',700]].map(([id,jogos])=>print(id,{carreira:[{ano:'34/35',equipa:'Meu',jogos}]})));await p.evaluate(()=>{location.hash='#lendas'});
+  await comPrints(p,[['1',9],['2',100],['3',250],['4',400],['5',700]].map(([id,jogos])=>print(id,{carreira:[{ano:'34/35',equipa:'Meu',jogos}]})));await p.evaluate(()=>{location.hash='#cartas'});
   const v=await p.evaluate(()=>[...document.querySelectorAll('.album button')].map(b=>[b.querySelector('.nivel').textContent,b.querySelector('.anos-c b').textContent,getComputedStyle(b.querySelector('.anos-c b')).color]));
   assert.deepEqual(v.map(x=>x.slice(0,2)),[['Lenda do Clube','700'],['Meu','400'],['Meu','250'],['Meu','100'],['Meu','9']]);assert.equal(new Set(v.map(x=>x[2])).size,5);
-  assert.match(await p.textContent('#vLegado'),/100 a 249 jogos \(1\)/);const sem=t=>assert.doesNotMatch(t.replaceAll('Bola de Ouro',''),/Bronze|Prata|Ouro/);
-  sem(await p.innerText('#vLegado'));sem((await p.locator('.album button').evaluateAll(l=>l.map(b=>b.ariaLabel))).join());
+  assert.match(await p.textContent('#vCartas'),/100 a 249 jogos \(1\)/);const sem=t=>assert.doesNotMatch(t.replaceAll('Bola de Ouro',''),/Bronze|Prata|Ouro/);
+  sem(await p.innerText('#vCartas'));sem((await p.locator('.album button').evaluateAll(l=>l.map(b=>b.ariaLabel))).join());
   for(const i of[1,2,3,4,5]){await p.evaluate(i=>{location.hash='#j/'+i},i);await p.waitForFunction(i=>document.querySelector('#vPerfil .cabeca h2')?.textContent==='J'+i,i);sem(await p.innerText('#vPerfil'));await p.click('.atalho-cartao');sem(await p.innerText('.mostra'));await p.getByRole('button',{name:'Fechar'}).click()}
 });
 
@@ -1097,7 +1097,7 @@ teste('cartões: G+A e classificação só do clube, com o peso dos jogos; guard
   await gravar(p,[est('1',{Jogador:'A','Posição':'PL (C)'}),est('2',{Jogador:'B','Posição':'GR'}),est('3',{Jogador:'C','Posição':'D (C)'}),est('4',{Jogador:'D'})]);
   await comPrints(p,[print('1',{carreira:[{ano:'2034/35',equipa:'Meu',jogos:30,golos:10,assist:5,nota:7.5},{ano:'2033/34',equipa:'Meu',jogos:10,golos:1,assist:0,nota:6.5},{ano:'2032/33',equipa:'Outro',jogos:90,golos:80,assist:9,nota:9}]}),
     print('2',{carreira:[{ano:'2034/35',equipa:'Meu',jogos:20,golos:0,assist:0,semSofrer:8,nota:7}]}),print('3',{carreira:[{ano:'2034/35',equipa:'Meu',jogos:20,golos:3}]})]);
-  await p.evaluate(()=>{location.hash='#lendas'});
+  await p.evaluate(()=>{location.hash='#cartas'});
   const v=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.album .colecao')].map(c=>[c.querySelector('.quem-c strong').textContent,[...c.querySelectorAll('.dados-c>span')].map(x=>x.textContent).join(' ')])));
   assert.deepEqual(v,{A:'40Jogos 16G+A 7,25Cl. média',B:'20Jogos 8Sem sofrer 7,00Cl. média',C:'20Jogos —G+A —Cl. média',D:'—Jogos —G+A —Cl. média'});
 });
@@ -1647,11 +1647,17 @@ teste('alvos: atributos de fora só depois de dizer que o jogo os mostra; ordena
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,25);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,24);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
   for(const[v,novo]of[['clube','epocas'],['procurar','alvos']]){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,novo)}
+  // a Coleção só tem um ecrã: a barra do submenu não aparece
+  await ir('cartas');assert.ok(await p.locator('#submenu').isHidden());
+  // Reforços e Alvos são abas do Planeamento; o Simulador está nas Finanças
+  for(const[v,nome]of[['reforcos','Reforços'],['alvos','Alvos'],['planeamento','Plano']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Planeamento');
+    assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);assert.equal(await p.locator('#v'+v[0].toUpperCase()+v.slice(1)).isVisible(),true,v)}
+  await ir('simulador');assert.ok(await p.locator('#vSimulador').isVisible());assert.ok(await p.locator('#abasPlano').isHidden());assert.match(await p.locator('nav [aria-current]').innerText(),/^Finanças/);
   // comparar e critérios abrem-se nos Jogadores e não acrescentam submenus
   for(const v of['comparar','criterios']){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Jogadores')}
 });

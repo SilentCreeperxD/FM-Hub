@@ -151,7 +151,7 @@ function legado(vista){
   const aviso=avisoPalmares(),lidoSemFalhas=leituraPalmares?.lido&&!aviso;
   const registos=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Classificações e troféus'}),el('div',{className:'accoes-registos'},blocos.length>0&&el('button',{type:'button',className:'sec',textContent:aArrumar?'Concluir':'Editar',ariaPressed:String(aArrumar),ariaLabel:aArrumar?'Concluir a edição':'Editar ou apagar registos',onclick:()=>{aArrumar=!aArrumar;legado('epocas')}})||'',registar('Registar','epoca'))),blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
-  const vistas={goat:()=>[paginaGoat()],epocas:()=>[cab,registos,arquivoEpocas()],lendas:()=>{const cartas=el('div',{id:'colecao'});coleccao(cartas);return[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos(),cartas]},museu:()=>[...museu(),el('section',{},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
+  const vistas={goat:()=>[paginaGoat()],epocas:()=>[cab,registos,arquivoEpocas()],lendas:()=>{const l=[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos()].filter(Boolean);return l.length?l:[el('section',{},el('h2',{textContent:'Lendas'}),vazio('Aos 100 jogos pelo clube um jogador entra no Hall of Fame. As cartas de todos estão na Coleção.'))]},museu:()=>[...museu(),el('section',{},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
   $('vLegado').replaceChildren(...vistas[vista]().filter(Boolean));
 }
 // Quem entrou, saiu ou voltou em cada importação
