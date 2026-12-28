@@ -30,3 +30,4 @@ Actions → Publicar → Run workflow, no `main`, e escrever a etiqueta `publica
 Um tipo novo em `historia` tem de entrar em `historiaOk` e em `tiposHistoria`; a app deixa de fora os que não conhece.
 
 Bandeiras: [flag-icons](https://github.com/lipis/flag-icons), licença MIT.
+Lista GOAT: conquistas dos jogadores reais tiradas da Wikipédia (CC BY-SA); ordem cruzada de listas publicadas (FourFourTwo, Daily Mail, 90min, Daily Sabah, LigaToday, IFFHS, Ranker).

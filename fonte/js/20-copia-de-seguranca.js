@@ -60,7 +60,7 @@ const deDinheiro=(k,v)=>/sal[áa]rio|valor|expira|contrat|cl[áa]usula|pre[çc]o
 function parteDe({registos,fotos,notas,historia,prints},com){
   const sem=(o,fora)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!fora(k,v))),campo=(k,v)=>!com.dinheiro&&deDinheiro(k,v)||!com.atributos&&colunasAtributo.has(k);
   return{registos:registos.map(x=>({...x,campos:sem(x.campos,campo)})),fotos:com.fotos?fotos:[],
-    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas'].includes(k)),quando:0}),
+    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao'].includes(k)),quando:0}),
     historia:historia.filter(x=>Object.hasOwn(tiposPartilha,x.tipo)&&(!tiposPartilha[x.tipo]||com[tiposPartilha[x.tipo]])&&(com.dinheiro||x.tipo!=='cenario')).map(x=>{
       if(['epoca','trofeu'].includes(x.tipo)&&!com.pessoal)return{...x,notas:'',quando:0};
       return!com.dinheiro&&['alvo','observado'].includes(x.tipo)?{...sem(x,k=>['valor','salario','expira'].includes(k)),quando:0}:x}).map(x=>!com.atributos&&x.atributos?{...sem(x,k=>k==='atributos'),quando:0}:x),
@@ -124,7 +124,8 @@ function lerCopia(texto,escolhas={}){
     &&(n.estadias==null||Array.isArray(n.estadias)&&n.estadias.every(x=>objeto(x)&&/^\d{4}-\d\d-\d\d$/.test(x.de)&&typeof x.ate==='string'&&/^(\d{4}-\d\d-\d\d)?$/.test(x.ate)))
     &&(n.favorito==null||typeof n.favorito==='boolean')
     &&(n.plano==null||objeto(n.plano)&&[n.plano.estado,n.plano.sucessor].every(v=>v==null||typeof v==='string'))
-    &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'));
+    &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'))
+    &&(n.selecao==null||Array.isArray(n.selecao)&&n.selecao.every(x=>objeto(x)&&['mundial','cont','sel'].includes(x.t)&&typeof x.a==='string'&&/^\d{4}$/.test(x.a)));
   const dia=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),texto_=v=>typeof v==='string';
   const premiosOk=l=>l==null||Array.isArray(l)&&l.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&texto_(x[1])&&[1,2,3].includes(x[2]));
   const historiaOk=x=>objeto(x)&&texto_(x.id)&&x.id&&(

@@ -410,7 +410,7 @@ function perfil(j){
   // os atributos de agora e a mudança entre datas são duas vistas do mesmo separador
   const agora=el('div',{},atributos),noTempo=el('div',{},...[evo,mapa].filter(Boolean)),modoAtr=el('div'),verAtr=()=>{agora.hidden=atributosNoTempo;noTempo.hidden=!atributosNoTempo;modoAtr.replaceChildren(botoes([[false,'Agora'],[true,'No tempo']],atributosNoTempo,x=>{atributosNoTempo=x;verAtr();const c=noTempo.querySelector('.calor');if(x&&c)c.scrollLeft=c.scrollWidth},'Que atributos mostrar'))};verAtr();
   const seps=separadores(id,[
-    ['Geral',...[atalhoCartao(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),planeamento(j),resumoPessoal(j,pr),
+    ['Geral',...[atalhoCartao(j),atalhoGoat(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),planeamento(j),resumoPessoal(j,pr),
       el('section',{},el('h2',{},el('label',{htmlFor:'nota',textContent:'Notas'})),nota,estadoNota)].filter(Boolean)],
     ['Atributos',modoAtr,agora,noTempo],
     ['Desempenho',...(l=>l.length?l:[semNada('Desempenho','Sem estatísticas nesta época. Vêm na exportação do FM com as colunas de jogos e minutos, ou num print do perfil.')])([estatisticasPerfil(j),estatisticas(pr),seccaoIndice(j)].filter(Boolean))],

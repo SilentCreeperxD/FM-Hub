@@ -1,0 +1,111 @@
+/* ---------- Lista GOAT: os jogadores da carreira no meio dos reais ----------
+   Cada prémio, título, jogo e golo vale pontos. O lugar é o que se tem na lista junta, com os reais. O que os dados não dizem não soma */
+const goatValor={bdo:2000,bdo2:1000,bdo3:500,bota:1000,uefa:700,pliga:300,cl:600,mundial:500,cont:300,le:200,lf:200,tt:150,lp:150,taca:80,sel:60,lm:50,super:20};
+const goatNomes={bdo:'Bola de Ouro',bdo2:'Bola de Ouro, 2.º',bdo3:'Bola de Ouro, 3.º',bota:'Bota de Ouro',uefa:'Prémio UEFA ou Champions',pliga:'Prémio de liga',cl:'Champions ou Libertadores',mundial:'Mundial de seleções',
+  cont:'Euro, Copa América ou CAN',le:'Liga Europa e equivalentes',lf:'Campeonato forte',tt:'Taça das Taças',lp:'Outro campeonato principal',taca:'Taça nacional',sel:'Outro título de seleção',lm:'Campeonato menor',super:'Supertaça e mundial de clubes'};
+const goatPorGolo={GR:0,Defesas:10,'Médios':6,'Avançados':4};
+const selecoes=[['mundial','Mundial'],['cont','Euro, Copa América ou CAN'],['sel','Outro de seleção']];
+const pts=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' pts';
+// a que grupo pertence um troféu do clube, pelo nome
+function goatTitulo(nome){
+  const n=simples(nome);
+  if(/supertaca|supercopa|supercup|community shield|mundial de clubes|intercontinental/.test(n))return'super';
+  if(/campeoes|champions|libertadores/.test(n))return'cl';
+  if(/liga europa|liga conferencia|taca uefa|sudamericana/.test(n))return'le';
+  if(/tacas das tacas|taca das tacas/.test(n))return'tt';
+  if(/taca|cup|copa|coppa|coupe|pokal/.test(n))return'taca';
+  if(/^(premier league|la liga|serie a|bundesliga|ligue 1)\b/.test(n))return'lf';
+  if(/^(primeira liga|liga portugal|eredivisie|brasileirao|campeonato brasileiro)/.test(n))return'lp';
+  return'lm';
+}
+// um prémio individual do save: [ano, nome, lugar]
+function goatPremio([,nome,lugar]){
+  if(nome==='Bola de Ouro')return lugar===1?'bdo':lugar===2?'bdo2':'bdo3';
+  if(lugar!==1||/Jovem|FIFA|Kopa|Yashin/.test(nome))return'';
+  if(/^Bota de Ouro/.test(nome))return'bota';
+  return/UEFA|Campeões/.test(nome)?'uefa':/Liga|Premier|Série|Serie|Bundesliga/.test(nome)?'pliga':'';
+}
+function goatDe(j){
+  const q=conquistas(j),n={},mais=k=>k&&(n[k]=(n[k]||0)+1);
+  const premios=premiosDe(j);premios.forEach(x=>mais(goatPremio(x)));
+  // as Bolas de Ouro registadas à mão, sem repetir as que vieram do save
+  const doSave=bolasDoSave(j);q.bolas.filter(a=>!doSave.includes(a)).forEach(()=>mais('bdo'));
+  // troféus do clube nas épocas em que jogou; o campeonato ganho vem como troféu e como 1.º lugar e conta uma vez
+  const epocas=new Set(q.casa.filter(x=>x.jogos>0&&anoDe(x.ano)).map(x=>epocaDoAno(anoDe(x.ano)))),vistos=new Set();
+  for(const x of historia){
+    if(!(x.tipo==='trofeu'||x.tipo==='epoca'&&x.lugar===1)||!epocas.has(x.epoca))continue;
+    const k=x.epoca+'|'+simples(x.nome);if(!vistos.has(k)){vistos.add(k);mais(goatTitulo(x.nome))}
+  }
+  (notas.get(j.id)?.selecao||[]).forEach(x=>mais(x.t));
+  const soma=k=>q.linhas.reduce((a,x)=>a+(x[k]||0),0);
+  const jogos=Math.max(soma('jogos'),...printsTodos.filter(p=>p.id===j.id).map(p=>p.carreiraTotal?.jogos||0),sairam.get(j.id)?.carreiraTotal?.jogos||0),golos=Math.max(soma('golos'),q.total||0);
+  const area=areaDe(j),porJogo=area==='GR'?4:2,porGolo=goatPorGolo[area]??4;
+  const linhas=[...Object.entries(n).map(([k,c])=>[`${c}× ${goatNomes[k]}`,c*goatValor[k]]).sort((a,b)=>b[1]-a[1]),
+    ...jogos?[[`${jogos} ${jogos===1?'jogo':'jogos'}`,jogos*porJogo]]:[],...golos&&porGolo?[[`${golos} ${golos===1?'golo':'golos'}`,golos*porGolo]]:[]];
+  return{pontos:linhas.reduce((a,x)=>a+x[1],0),linhas};
+}
+// Os reais e os da carreira juntos, por pontos. Em caso de empate, o real fica à frente
+function goatLista(){
+  const meus=deSempre().map(j=>({j,...goatDe(j)})).filter(x=>x.pontos>0);
+  const todos=[...goatReais.map(r=>({real:r,pontos:r[1]})),...meus].sort((a,b)=>b.pontos-a.pontos||!!b.real-!!a.real||goatNome(a).localeCompare(goatNome(b),'pt'));
+  todos.forEach((x,i)=>x.lugar=i+1);
+  return todos;
+}
+const goatNome=x=>x.real?x.real[0]:curtoNome(x.j);
+const goatRetrato=x=>x.real?el('span',{className:'retrato',textContent:x.real[0].split(' ').slice(0,2).map(p=>p[0]).join('')}):retrato({...x.j,id:''},fotos.get(x.j.id));
+const lugarMundial=l=>l<=100?`#${l} no mundo`:'fora do top 100';
+function abrirGoat(x){
+  const d=el('dialog',{className:'pergunta mostra goat-ficha',ariaLabel:'Pontos GOAT de '+goatNome(x)});
+  const fechar=el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()});
+  const linhas=l=>el('ul',{className:'mov'},...l.map(([t,v])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:t})),v!=null&&el('b',{textContent:pts(v)}))));
+  const pintar=erro=>{
+    const j=x.real?null:pessoa(x.j.id),lista=goatLista(),eu=x.real?lista.find(y=>y.real===x.real):lista.find(y=>y.j?.id===j.id),agora=x.real?eu:{j,...goatDe(j),lugar:eu?.lugar};
+    const topo=[el('h2',{textContent:`${agora.lugar&&agora.lugar<=100?'#'+agora.lugar+' · ':''}${goatNome(agora)}`}),el('b',{className:'goat-total',textContent:pts(agora.pontos)})];
+    if(x.real){
+      const[,,jogos,golos,c]=x.real;
+      return d.replaceChildren(...topo,el('h3',{textContent:'Conquistas'}),linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[`${jogos} jogos e ${golos} golos de campeonato`]]),
+        el('div',{className:'accoes'},fechar));
+    }
+    const minhas=notas.get(j.id)?.selecao||[];
+    const guardar=async l=>{try{await gravar([],[],[{...notas.get(j.id),id:j.id,texto:notas.get(j.id)?.texto||'',selecao:l,quando:Date.now()}]);await mostrar();pintar()}catch{pintar('Não consegui guardar.')}};
+    const tipo=el('select',{ariaLabel:'Título de seleção'},...selecoes.map(([v,t])=>new Option(t,v))),ano=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano do título'});
+    const juntar=el('form',{className:'goat-selecao'},tipo,ano,el('button',{className:'sec',textContent:'Juntar'}));
+    juntar.onsubmit=e=>{e.preventDefault();const t=tipo.value,a=ano.value.trim();
+      if(!/^\d{4}$/.test(a)||a<'1950'||a>ultimaData.slice(0,4))return pintar(`Escreve um ano com quatro algarismos, até ${ultimaData.slice(0,4)}.`);
+      if(minhas.some(y=>y.t===t&&y.a===a))return pintar('Esse título já está registado.');
+      guardar([...minhas,{t,a}])};
+    const tirar=y=>{const nome=selecoes.find(s=>s[0]===y.t)[1],b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${nome} ${y.a}`},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar ${nome} ${y.a}?`,'Apagar'))guardar(minhas.filter(z=>z!==y))};return el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${nome} ${y.a}`})),b)};
+    const aberto=!!d.querySelector('details')?.open||!!erro;
+    d.replaceChildren(...[...topo,el('small',{textContent:agora.lugar?lugarMundial(agora.lugar):'Ainda sem pontos'}),
+      agora.linhas.length?linhas(agora.linhas):vazio('Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.'),
+      vazio('Só soma o que a app sabe: títulos ganhos no teu clube, prémios lidos do save e o que registares.'),
+      el('details',{open:aberto},el('summary',{textContent:'Registar título de seleção'}),minhas.length>0&&el('ul',{className:'mov'},...minhas.map(tirar)),juntar,erro&&el('small',{className:'mau',role:'alert',textContent:erro})),
+      el('div',{className:'accoes'},fechar,!j.antigo&&document.body.dataset.vista!=='perfil'&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(j.id)}}))].filter(Boolean));
+  };
+  d.onclose=()=>{d.remove();if(document.body.dataset.vista==='goat')mostrar();else if(!x.real)document.querySelector('.atalho-goat')?.replaceWith(atalhoGoat(pessoa(x.j.id)))};
+  d.onclick=e=>{if(e.target===d)d.close()};
+  pintar();document.body.append(d);d.showModal();d.scrollTop=0;
+}
+// No perfil, por baixo da carta
+function atalhoGoat(j){
+  const eu=goatLista().find(x=>x.j?.id===j.id),b=el('button',{type:'button',className:'resumo-indice atalho-goat'},el('span',{className:'goat-selo',textContent:'GOAT',ariaHidden:'true'}),
+    el('span',{},el('strong',{textContent:pts(eu?.pontos||0)}),el('small',{textContent:eu?lugarMundial(eu.lugar):'Ainda sem pontos'})),el('i',{textContent:'›',ariaHidden:'true'}));
+  b.onclick=()=>abrirGoat(eu||{j,pontos:0,linhas:[]});return b;
+}
+let goatSoClube=false,goatTudo=false;
+function paginaGoat(){
+  const s=el('section',{className:'goat'});
+  const pintar=()=>{
+    const todos=goatLista(),top=todos.slice(0,100),meus=todos.filter(x=>x.j);
+    const degrau=(x,n)=>el('button',{type:'button',className:'goat-col p'+n+(x.j?' meu':''),onclick:()=>abrirGoat(x)},n===1&&el('em',{textContent:'G.O.A.T'}),goatRetrato(x),el('strong',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}),el('small',{textContent:pts(x.pontos)}),el('b',{textContent:n}));
+    const linha=x=>el('li',{className:x.j?'meu':''},el('button',{type:'button',onclick:()=>abrirGoat(x)},el('b',{textContent:x.lugar<=100?'#'+x.lugar:'—'}),goatRetrato(x),el('span',{textContent:goatNome(x)}),el('small',{textContent:pts(x.pontos)})));
+    const l=goatSoClube?meus:top.slice(3),ver=goatTudo?l:l.slice(0,goatSoClube?20:12);
+    s.replaceChildren(...[el('div',{className:'goat-podio'},degrau(top[1],2),degrau(top[0],1),degrau(top[2],3)),
+      botoes([[false,'Todos'],[true,'Só o meu clube']],goatSoClube,v=>{goatSoClube=v;goatTudo=false;pintar()},'Que jogadores mostrar'),
+      l.length?el('ul',{className:'goat-lista'},...ver.map(linha)):vazio('Os teus jogadores ainda não têm pontos. Somam com jogos, golos, prémios e títulos.'),
+      ver.length<l.length&&el('button',{type:'button',className:'sec',textContent:goatSoClube?`Ver os ${l.length}`:'Ver os 100',onclick:()=>{goatTudo=true;pintar()}}),
+      goatSoClube&&l.length>0&&vazio('O número é o lugar no mundo, no meio dos jogadores reais.'),
+      el('small',{className:'nota',textContent:'Jogadores reais: ordem cruzada de várias listas de melhores de sempre; conquistas da Wikipédia (dezembro de 2026). Os pontos deles seguem a posição.'})].filter(Boolean));
+  };
+  pintar();return s;
+}

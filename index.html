@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ux7reltJkpubzQJRXRSXF64i88WQDGCUZ+0UAdBxA0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9SM15++veLoGOT1k+6rjZDV1qoiePUmMYXyuwkyXagE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -747,6 +747,25 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .pl-folha>.botao{text-align:center}
 .pl-folha li.coluna{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .pl-folha li.coluna small{display:block;text-align:left}
+/* ---------- Lista GOAT ---------- */
+.goat .goat-podio{display:flex;align-items:flex-end;gap:8px;padding:14px 8px 0;margin-bottom:12px;border:1px solid var(--ouro);border-radius:var(--r-painel);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--ouro) 24%,transparent),transparent 70%),var(--painel)}
+.goat-podio .goat-col{flex:1;width:auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;background:none;color:var(--texto);--c:var(--ouro)}
+.goat-col.p2{--c:var(--prata)}.goat-col.p3{--c:var(--bronze)}
+.goat-podio .goat-col .retrato{width:60px;height:60px;margin:0;border:3px solid var(--c)!important;font-size:18px}.goat-col.p1 .retrato{width:76px;height:76px;font-size:22px;box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.goat-col strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.goat-col small{font-size:12px}
+.goat-col em{font-style:normal;font-weight:900;font-size:20px;letter-spacing:2px;color:var(--ouro)}
+.goat-col b{width:100%;display:grid;place-items:center;height:50px;border-radius:8px 8px 0 0;font-size:28px;color:#111722;background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 45%,var(--painel)))}
+.goat-col.p1 b{height:76px;font-size:34px}.goat-col.p3 b{height:36px;font-size:22px}
+.goat-col.meu strong{color:var(--teal)}
+.goat-lista{list-style:none;margin:0;padding:0}.goat-lista li{border-bottom:1px solid var(--linha)}
+.goat-lista button{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 8px;background:none;color:var(--texto);text-align:left;font-weight:400}
+.goat-lista button b{width:36px;flex:none;font-size:13.5px}.goat-lista .retrato{width:36px;height:36px;margin:0;font-size:12px;flex:none}
+.goat-lista button span:not(.retrato){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.goat-lista button small{white-space:nowrap}
+.goat-lista li.meu{background:var(--activa);border-radius:10px}
+.goat>.nota{display:block;margin-top:10px}.goat>.sec{margin-top:8px}
+.goat-total{display:block;font-size:28px;color:var(--ouro);margin:2px 0}.goat-ficha h3{font-size:14px;margin:14px 0 4px;color:var(--suave)}
+.goat-selo{flex:none;font-weight:900;font-size:12px;letter-spacing:1px;color:var(--ouro);border:1.5px solid var(--ouro);border-radius:8px;padding:6px 7px}
+.goat-selecao{display:grid;grid-template-columns:1fr 90px auto;gap:6px;margin-top:8px}.goat-selecao>*{margin:0}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1102,7 +1121,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.207</small>
+<small class="versao">FM HUB, versão 0.208</small>
 </div>
 
 <script>
@@ -2057,7 +2076,7 @@ function perfil(j){
   // os atributos de agora e a mudança entre datas são duas vistas do mesmo separador
   const agora=el('div',{},atributos),noTempo=el('div',{},...[evo,mapa].filter(Boolean)),modoAtr=el('div'),verAtr=()=>{agora.hidden=atributosNoTempo;noTempo.hidden=!atributosNoTempo;modoAtr.replaceChildren(botoes([[false,'Agora'],[true,'No tempo']],atributosNoTempo,x=>{atributosNoTempo=x;verAtr();const c=noTempo.querySelector('.calor');if(x&&c)c.scrollLeft=c.scrollWidth},'Que atributos mostrar'))};verAtr();
   const seps=separadores(id,[
-    ['Geral',...[atalhoCartao(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),planeamento(j),resumoPessoal(j,pr),
+    ['Geral',...[atalhoCartao(j),atalhoGoat(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),planeamento(j),resumoPessoal(j,pr),
       el('section',{},el('h2',{},el('label',{htmlFor:'nota',textContent:'Notas'})),nota,estadoNota)].filter(Boolean)],
     ['Atributos',modoAtr,agora,noTempo],
     ['Desempenho',...(l=>l.length?l:[semNada('Desempenho','Sem estatísticas nesta época. Vêm na exportação do FM com as colunas de jogos e minutos, ou num print do perfil.')])([estatisticasPerfil(j),estatisticas(pr),seccaoIndice(j)].filter(Boolean))],
@@ -3784,7 +3803,7 @@ function legado(vista){
   const aviso=avisoPalmares(),lidoSemFalhas=leituraPalmares?.lido&&!aviso;
   const registos=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Classificações e troféus'}),el('div',{className:'accoes-registos'},blocos.length>0&&el('button',{type:'button',className:'sec',textContent:aArrumar?'Concluir':'Editar',ariaPressed:String(aArrumar),ariaLabel:aArrumar?'Concluir a edição':'Editar ou apagar registos',onclick:()=>{aArrumar=!aArrumar;legado('epocas')}})||'',registar('Registar','epoca'))),blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
-  const vistas={epocas:()=>[cab,registos,arquivoEpocas()],lendas:()=>{const cartas=el('div',{id:'colecao'});coleccao(cartas);return[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos(),cartas]},museu:()=>[...museu(),el('section',{},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
+  const vistas={goat:()=>[paginaGoat()],epocas:()=>[cab,registos,arquivoEpocas()],lendas:()=>{const cartas=el('div',{id:'colecao'});coleccao(cartas);return[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos(),cartas]},museu:()=>[...museu(),el('section',{},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
   $('vLegado').replaceChildren(...vistas[vista]().filter(Boolean));
 }
 // Quem entrou, saiu ou voltou em cada importação
@@ -3851,6 +3870,222 @@ $('formHistoria').onsubmit=async ev=>{
   finally{botao.disabled=false}
 };
 
+/* ---------- Lista GOAT: os 100 jogadores reais ----------
+   [nome, pontos, jogos de liga, golos de liga, conquistas]. A ordem é o consenso de várias listas publicadas de melhores de sempre (dezembro de 2026);
+   as conquistas vêm da Wikipédia em inglês. Os pontos são os da posição na lista e não a soma das conquistas. Não editar à mão sem rever a ordem. */
+const goatReais=[
+  ["Messi",48840,694,583,{"bdo":8,"bdo2":5,"bdo3":1,"uefa":9,"bota":6,"pliga":14,"lf":12,"taca":11,"super":14,"cl":4,"mundial":1,"cont":2,"sel":1}],
+  ["Cristiano Ronaldo",40890,775,613,{"bdo":5,"bdo2":6,"bdo3":1,"uefa":11,"bota":4,"pliga":10,"super":13,"lf":7,"taca":7,"cl":5,"lm":1,"cont":1,"sel":2}],
+  ["Pelé",22980,647,606,{"bdo":7,"pliga":3,"lp":7,"cl":2,"super":3,"lm":11,"mundial":3}],
+  ["Maradona",15590,491,259,{"bdo":2,"pliga":2,"lp":1,"taca":3,"lf":2,"super":1,"le":1,"mundial":1,"sel":1}],
+  ["Cruyff",15360,518,294,{"bdo":3,"bdo3":1,"pliga":2,"lp":9,"taca":7,"cl":3,"super":2,"lf":1}],
+  ["Beckenbauer",15050,560,79,{"bdo":2,"bdo2":2,"bdo3":1,"lf":5,"taca":4,"cl":3,"tt":1,"super":1,"lm":3,"mundial":1,"cont":1}],
+  ["Ronaldo Nazário",15000,384,280,{"bdo":2,"bdo2":1,"bdo3":1,"pliga":8,"bota":1,"uefa":2,"lm":2,"taca":3,"super":3,"tt":1,"le":1,"lf":2,"mundial":2,"cont":2,"sel":1}],
+  ["Zidane",14860,506,95,{"bdo":1,"bdo2":1,"bdo3":1,"pliga":3,"uefa":3,"taca":2,"lf":3,"super":7,"cl":1,"mundial":1,"cont":1}],
+  ["Di Stéfano",14690,521,376,{"bdo":2,"bdo2":1,"pliga":5,"lp":2,"taca":5,"lm":3,"super":3,"lf":8,"cl":5,"cont":1}],
+  ["Garrincha",13260,266,90,{"bdo":1,"lm":6,"taca":1,"mundial":2}],
+  ["Platini",13000,432,224,{"bdo":3,"bdo3":2,"pliga":3,"taca":2,"lm":1,"lf":3,"cl":1,"tt":1,"super":2,"cont":1,"sel":1}],
+  ["Puskás",12650,659,670,{"bdo2":1,"pliga":4,"lm":5,"lf":5,"taca":1,"cl":3,"super":1,"sel":1}],
+  ["Gerd Müller",12130,555,487,{"bdo":1,"bdo2":1,"bdo3":2,"pliga":7,"bota":2,"lf":4,"taca":4,"cl":3,"tt":1,"super":1,"mundial":1,"cont":1}],
+  ["Maldini",12120,647,29,{"bdo3":2,"uefa":1,"lf":7,"taca":1,"super":13,"cl":5}],
+  ["Eusébio",12070,436,424,{"bdo":1,"bdo2":2,"bota":2,"lm":1,"lp":11,"taca":5,"cl":1}],
+  ["Van Basten",12010,280,218,{"bdo":3,"uefa":3,"pliga":6,"bota":1,"lp":3,"taca":3,"tt":1,"lf":4,"super":6,"cl":2,"cont":1}],
+  ["George Best",11990,581,205,{"bdo":1,"bdo3":1,"lf":2,"super":2,"cl":1,"taca":1}],
+  ["Zico",11500,635,431,{"pliga":5,"lm":10,"lp":3,"taca":1,"cl":1,"super":1}],
+  ["Bobby Charlton",11270,652,211,{"bdo":1,"bdo2":2,"lf":3,"taca":1,"super":2,"cl":1,"mundial":1}],
+  ["Ronaldinho",11100,512,205,{"bdo":1,"bdo3":1,"uefa":3,"pliga":1,"taca":2,"lm":3,"lf":3,"super":3,"cl":2,"mundial":1,"cont":1,"sel":1}],
+  ["Iniesta",10660,625,66,{"bdo2":1,"bdo3":1,"pliga":5,"uefa":1,"lf":9,"taca":7,"super":12,"cl":4,"lm":1,"mundial":1,"cont":2}],
+  ["Matthäus",10660,596,161,{"bdo":1,"bdo2":1,"pliga":1,"lf":7,"taca":2,"lm":4,"super":2,"le":2,"mundial":1,"cont":1}],
+  ["Xavi",10590,642,81,{"bdo3":3,"uefa":2,"pliga":2,"lf":8,"taca":6,"super":10,"cl":4,"lm":1,"mundial":1,"cont":2}],
+  ["Roberto Baggio",10540,488,218,{"bdo":1,"bdo2":1,"lf":2,"taca":1,"le":1}],
+  ["Franco Baresi",10480,532,16,{"bdo2":1,"lf":6,"super":8,"cl":3,"taca":1,"mundial":1}],
+  ["Gullit",10380,470,174,{"bdo":1,"bdo2":1,"lp":3,"taca":3,"lf":3,"super":6,"cl":2,"cont":1}],
+  ["Yashin",10180,326,0,{"bdo":1,"lm":5,"taca":3,"sel":1,"cont":1}],
+  ["Henry",9820,600,290,{"bdo2":1,"bdo3":1,"bota":2,"pliga":6,"lf":5,"taca":4,"super":5,"cl":1,"mundial":1,"cont":1,"sel":1}],
+  ["Romário",9630,698,524,{"bdo":1,"pliga":8,"uefa":2,"lp":4,"lm":4,"le":2,"taca":3,"super":2,"lf":1,"mundial":1,"cont":2,"sel":1}],
+  ["Bobby Moore",9590,716,26,{"bdo2":1,"taca":2,"super":1,"tt":1,"mundial":1}],
+  ["Modrić",9590,707,83,{"bdo":1,"uefa":3,"pliga":3,"lm":3,"taca":4,"super":17,"lf":4,"cl":6}],
+  ["Neymar",9480,465,278,{"bdo3":2,"pliga":5,"uefa":6,"taca":9,"cl":2,"super":6,"lm":4,"lf":7,"sel":1}],
+  ["Weah",9410,444,245,{"bdo":1,"uefa":1,"lm":2,"taca":6,"lf":3}],
+  ["Kaká",9120,461,149,{"bdo":1,"uefa":3,"pliga":6,"lf":2,"super":3,"cl":1,"taca":1,"mundial":1,"sel":2}],
+  ["Buffon",9010,754,0,{"bdo2":1,"uefa":4,"pliga":1,"taca":6,"super":8,"le":1,"lf":11,"mundial":1}],
+  ["Sócrates",8990,465,223,{"lm":4,"taca":1}],
+  ["Lewandowski",8860,688,486,{"bdo2":1,"bota":2,"uefa":5,"pliga":3,"lm":1,"taca":6,"super":12,"lf":13,"cl":1}],
+  ["Matthews",8810,717,71,{"bdo":1,"taca":4}],
+  ["Kopa",8710,541,123,{"bdo":1,"bdo2":1,"bdo3":2,"lf":6,"taca":3,"lm":1,"cl":3}],
+  ["Jairzinho",8650,540,259,{"lp":2,"lm":7,"cl":1,"taca":1,"mundial":1}],
+  ["Rivera",8640,527,128,{"bdo":1,"bdo2":1,"lf":3,"taca":4,"cl":2,"tt":2,"super":1,"cont":1}],
+  ["Cafu",8630,557,44,{"lp":1,"lm":3,"cl":3,"super":9,"tt":1,"lf":2,"mundial":2,"cont":2,"sel":1}],
+  ["Dalglish",8460,559,229,{"bdo2":1,"pliga":1,"lm":4,"taca":11,"lf":6,"super":7,"cl":3}],
+  ["Rooney",8390,569,237,{"pliga":4,"uefa":1,"lf":5,"taca":4,"super":5,"cl":1,"le":1}],
+  ["Mbappé",8250,341,268,{"bdo2":1,"bdo3":1,"bota":1,"uefa":2,"pliga":8,"lf":7,"taca":6,"super":5,"mundial":1,"sel":1}],
+  ["John Charles",8220,715,363,{"bdo3":1,"pliga":1,"lf":3,"taca":4}],
+  ["Keegan",8020,592,204,{"bdo":2,"bdo2":1,"pliga":1,"lf":4,"taca":1,"super":2,"cl":1,"le":2}],
+  ["Neuer",7890,576,0,{"bdo3":1,"uefa":1,"taca":7,"lm":1,"lf":13,"super":12,"cl":2,"mundial":1}],
+  ["Meazza",7880,463,270,{"lf":3,"taca":1,"mundial":2}],
+  ["Rivaldo",7760,710,318,{"bdo":1,"uefa":1,"lm":9,"lp":1,"lf":2,"taca":6,"super":2,"cl":1,"mundial":1,"cont":1,"sel":1}],
+  ["Rummenigge",7750,424,220,{"bdo":2,"bdo2":1,"lf":2,"taca":2,"cl":2,"super":1,"cont":1}],
+  ["Stoichkov",7750,470,223,{"bdo":1,"bdo2":1,"bota":1,"uefa":2,"lm":5,"taca":12,"super":7,"lf":5,"cl":1,"tt":2}],
+  ["Bergkamp",7730,552,201,{"bdo2":1,"bdo3":1,"pliga":4,"lp":1,"taca":6,"tt":1,"le":2,"lf":3,"super":3}],
+  ["Luis Suárez",7730,678,428,{"bota":2,"pliga":5,"lm":3,"lp":1,"taca":9,"lf":5,"super":5,"cl":1,"cont":1}],
+  ["Luis Suárez Miramontes",7600,479,122,{"bdo":1,"bdo2":2,"bdo3":1,"lf":5,"taca":2,"le":2,"cl":2,"super":2}],
+  ["Sindelar",7550,335,244,{"lm":1,"taca":7,"mundial":1}],
+  ["Denis Law",7450,485,227,{"bdo":1,"lf":2,"taca":1,"super":2,"cl":1}],
+  ["Casillas",7440,657,0,{"pliga":4,"lf":5,"taca":2,"super":9,"cl":3,"lp":1,"mundial":1,"cont":2}],
+  ["Nordahl",7400,525,453,{"pliga":5,"lm":4,"lf":2,"taca":2,"sel":1}],
+  ["Ibrahimović",7310,637,405,{"uefa":1,"pliga":17,"lp":2,"taca":7,"super":12,"lf":10,"le":1}],
+  ["Hugo Sánchez",7040,679,396,{"pliga":5,"bota":1,"lm":5,"taca":5,"super":5,"lf":5,"le":1,"sel":1}],
+  ["Drogba",7020,500,212,{"pliga":1,"lf":4,"taca":8,"super":3,"cl":1,"lm":1}],
+  ["Eto'o",7010,587,293,{"pliga":1,"uefa":2,"cl":4,"taca":4,"lf":4,"super":4,"cont":2}],
+  ["Didi",6990,385,133,{"lm":4,"taca":2,"cl":1,"mundial":2}],
+  ["Beckham",6930,523,97,{"bdo2":1,"uefa":2,"lf":8,"taca":6,"super":4,"cl":1}],
+  ["Gerrard",6910,538,125,{"bdo3":1,"uefa":1,"pliga":3,"taca":5,"super":2,"cl":1,"le":1}],
+  ["Lampard",6790,647,193,{"bdo2":1,"pliga":2,"taca":7,"lf":3,"super":2,"cl":1,"le":1}],
+  ["Carlos Alberto",6700,762,64,{"lm":12,"taca":1,"super":1,"lp":1,"mundial":1}],
+  ["Schiaffino",6610,415,138,{"lm":3,"lf":3,"taca":1,"le":1,"mundial":1}],
+  ["Fritz Walter",6450,452,391,{"lp":2,"mundial":1}],
+  ["Roy Keane",6350,473,57,{"pliga":1,"taca":6,"lf":7,"super":5,"cl":1,"lm":1}],
+  ["Kocsis",6230,335,293,{"lm":4,"lf":2,"taca":2,"le":1,"sel":1}],
+  ["Roberto Carlos",6210,608,71,{"bdo2":1,"uefa":2,"lp":2,"lm":2,"lf":4,"super":7,"cl":3,"mundial":1,"cont":2,"sel":1}],
+  ["Sergio Ramos",6160,634,89,{"pliga":6,"uefa":2,"lf":7,"taca":2,"super":12,"cl":4,"mundial":1,"cont":2}],
+  ["Neeskens",6050,481,93,{"pliga":1,"lp":2,"taca":3,"cl":3,"super":3,"tt":1,"lm":2}],
+  ["Moreno",6040,489,224,{"lp":5,"taca":8,"lm":3,"cont":2}],
+  ["Gento",5960,437,129,{"lf":12,"taca":4,"cl":6,"super":2}],
+  ["Andrade",5930,124,9,{"lp":3,"taca":1,"sel":2,"mundial":1,"cont":3}],
+  ["Pirlo",5810,570,61,{"pliga":3,"lf":6,"taca":2,"cl":2,"super":5,"sel":1,"mundial":1}],
+  ["Valentino Mazzola",5750,289,163,{"lf":5,"taca":2}],
+  ["Michael Laudrup",5720,479,121,{"pliga":1,"lf":6,"super":4,"taca":2,"cl":1,"lp":1,"sel":1}],
+  ["Ronald Koeman",5630,535,192,{"uefa":1,"lp":4,"taca":4,"cl":2,"lf":4,"super":4,"cont":1}],
+  ["Benzema",5600,647,344,{"bdo":1,"uefa":4,"pliga":8,"lf":8,"taca":6,"super":15,"cl":5,"lm":1,"sel":1}],
+  ["Netzer",5600,408,120,{"bdo3":1,"lf":4,"taca":3,"cont":1,"mundial":1}],
+  ["Salah",5590,512,259,{"pliga":9,"lm":2,"lf":2,"taca":3,"super":3,"cl":1}],
+  ["De Bruyne",5590,501,120,{"bdo3":1,"pliga":7,"uefa":1,"lm":1,"taca":9,"super":8,"lf":6,"cl":1}],
+  ["Haaland",5580,309,241,{"bdo2":1,"bota":1,"uefa":4,"pliga":4,"lm":2,"taca":5,"lf":2,"super":2,"cl":1}],
+  ["Scirea",5540,435,25,{"lf":7,"taca":2,"cl":1,"tt":1,"le":1,"super":2,"mundial":1}],
+  ["Raúl",5530,693,291,{"bdo2":1,"pliga":2,"uefa":6,"taca":5,"lf":6,"super":8,"cl":3,"lm":2}],
+  ["Zoff",5520,642,0,{"bdo2":1,"lf":6,"taca":2,"le":1,"mundial":1,"cont":1}],
+  ["Figo",5500,570,93,{"bdo":1,"pliga":3,"uefa":2,"taca":4,"lf":8,"super":8,"tt":1,"cl":1}],
+  ["Passarella",5460,479,141,{"lp":7,"mundial":2}],
+  ["Scholes",5450,501,107,{"lf":11,"taca":5,"super":7,"cl":2}],
+  ["Giggs",5440,672,114,{"pliga":1,"uefa":1,"lf":13,"taca":8,"super":13,"cl":2}],
+  ["Greaves",5410,602,395,{"bdo3":1,"lf":1,"taca":2,"super":2,"tt":1,"mundial":1}],
+  ["Vieira",5300,456,45,{"pliga":1,"lf":9,"taca":6,"super":4,"cl":1,"mundial":1,"cont":1,"sel":1}],
+  ["Seedorf",5180,640,100,{"lp":2,"taca":3,"cl":4,"lf":3,"super":6,"lm":1}],
+  ["Dani Alves",5170,617,40,{"taca":9,"super":13,"le":2,"lf":9,"cl":3,"lm":1,"sel":3,"cont":2}],
+  ["Lahm",5170,448,17,{"lf":8,"taca":6,"lm":1,"super":5,"cl":1,"mundial":1}],
+  ["Puyol",5170,482,18,{"pliga":1,"lf":6,"taca":2,"super":7,"cl":3,"mundial":1,"cont":1}]
+];
+/* ---------- Lista GOAT: os jogadores da carreira no meio dos reais ----------
+   Cada prémio, título, jogo e golo vale pontos. O lugar é o que se tem na lista junta, com os reais. O que os dados não dizem não soma */
+const goatValor={bdo:2000,bdo2:1000,bdo3:500,bota:1000,uefa:700,pliga:300,cl:600,mundial:500,cont:300,le:200,lf:200,tt:150,lp:150,taca:80,sel:60,lm:50,super:20};
+const goatNomes={bdo:'Bola de Ouro',bdo2:'Bola de Ouro, 2.º',bdo3:'Bola de Ouro, 3.º',bota:'Bota de Ouro',uefa:'Prémio UEFA ou Champions',pliga:'Prémio de liga',cl:'Champions ou Libertadores',mundial:'Mundial de seleções',
+  cont:'Euro, Copa América ou CAN',le:'Liga Europa e equivalentes',lf:'Campeonato forte',tt:'Taça das Taças',lp:'Outro campeonato principal',taca:'Taça nacional',sel:'Outro título de seleção',lm:'Campeonato menor',super:'Supertaça e mundial de clubes'};
+const goatPorGolo={GR:0,Defesas:10,'Médios':6,'Avançados':4};
+const selecoes=[['mundial','Mundial'],['cont','Euro, Copa América ou CAN'],['sel','Outro de seleção']];
+const pts=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' pts';
+// a que grupo pertence um troféu do clube, pelo nome
+function goatTitulo(nome){
+  const n=simples(nome);
+  if(/supertaca|supercopa|supercup|community shield|mundial de clubes|intercontinental/.test(n))return'super';
+  if(/campeoes|champions|libertadores/.test(n))return'cl';
+  if(/liga europa|liga conferencia|taca uefa|sudamericana/.test(n))return'le';
+  if(/tacas das tacas|taca das tacas/.test(n))return'tt';
+  if(/taca|cup|copa|coppa|coupe|pokal/.test(n))return'taca';
+  if(/^(premier league|la liga|serie a|bundesliga|ligue 1)\b/.test(n))return'lf';
+  if(/^(primeira liga|liga portugal|eredivisie|brasileirao|campeonato brasileiro)/.test(n))return'lp';
+  return'lm';
+}
+// um prémio individual do save: [ano, nome, lugar]
+function goatPremio([,nome,lugar]){
+  if(nome==='Bola de Ouro')return lugar===1?'bdo':lugar===2?'bdo2':'bdo3';
+  if(lugar!==1||/Jovem|FIFA|Kopa|Yashin/.test(nome))return'';
+  if(/^Bota de Ouro/.test(nome))return'bota';
+  return/UEFA|Campeões/.test(nome)?'uefa':/Liga|Premier|Série|Serie|Bundesliga/.test(nome)?'pliga':'';
+}
+function goatDe(j){
+  const q=conquistas(j),n={},mais=k=>k&&(n[k]=(n[k]||0)+1);
+  const premios=premiosDe(j);premios.forEach(x=>mais(goatPremio(x)));
+  // as Bolas de Ouro registadas à mão, sem repetir as que vieram do save
+  const doSave=bolasDoSave(j);q.bolas.filter(a=>!doSave.includes(a)).forEach(()=>mais('bdo'));
+  // troféus do clube nas épocas em que jogou; o campeonato ganho vem como troféu e como 1.º lugar e conta uma vez
+  const epocas=new Set(q.casa.filter(x=>x.jogos>0&&anoDe(x.ano)).map(x=>epocaDoAno(anoDe(x.ano)))),vistos=new Set();
+  for(const x of historia){
+    if(!(x.tipo==='trofeu'||x.tipo==='epoca'&&x.lugar===1)||!epocas.has(x.epoca))continue;
+    const k=x.epoca+'|'+simples(x.nome);if(!vistos.has(k)){vistos.add(k);mais(goatTitulo(x.nome))}
+  }
+  (notas.get(j.id)?.selecao||[]).forEach(x=>mais(x.t));
+  const soma=k=>q.linhas.reduce((a,x)=>a+(x[k]||0),0);
+  const jogos=Math.max(soma('jogos'),...printsTodos.filter(p=>p.id===j.id).map(p=>p.carreiraTotal?.jogos||0),sairam.get(j.id)?.carreiraTotal?.jogos||0),golos=Math.max(soma('golos'),q.total||0);
+  const area=areaDe(j),porJogo=area==='GR'?4:2,porGolo=goatPorGolo[area]??4;
+  const linhas=[...Object.entries(n).map(([k,c])=>[`${c}× ${goatNomes[k]}`,c*goatValor[k]]).sort((a,b)=>b[1]-a[1]),
+    ...jogos?[[`${jogos} ${jogos===1?'jogo':'jogos'}`,jogos*porJogo]]:[],...golos&&porGolo?[[`${golos} ${golos===1?'golo':'golos'}`,golos*porGolo]]:[]];
+  return{pontos:linhas.reduce((a,x)=>a+x[1],0),linhas};
+}
+// Os reais e os da carreira juntos, por pontos. Em caso de empate, o real fica à frente
+function goatLista(){
+  const meus=deSempre().map(j=>({j,...goatDe(j)})).filter(x=>x.pontos>0);
+  const todos=[...goatReais.map(r=>({real:r,pontos:r[1]})),...meus].sort((a,b)=>b.pontos-a.pontos||!!b.real-!!a.real||goatNome(a).localeCompare(goatNome(b),'pt'));
+  todos.forEach((x,i)=>x.lugar=i+1);
+  return todos;
+}
+const goatNome=x=>x.real?x.real[0]:curtoNome(x.j);
+const goatRetrato=x=>x.real?el('span',{className:'retrato',textContent:x.real[0].split(' ').slice(0,2).map(p=>p[0]).join('')}):retrato({...x.j,id:''},fotos.get(x.j.id));
+const lugarMundial=l=>l<=100?`#${l} no mundo`:'fora do top 100';
+function abrirGoat(x){
+  const d=el('dialog',{className:'pergunta mostra goat-ficha',ariaLabel:'Pontos GOAT de '+goatNome(x)});
+  const fechar=el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()});
+  const linhas=l=>el('ul',{className:'mov'},...l.map(([t,v])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:t})),v!=null&&el('b',{textContent:pts(v)}))));
+  const pintar=erro=>{
+    const j=x.real?null:pessoa(x.j.id),lista=goatLista(),eu=x.real?lista.find(y=>y.real===x.real):lista.find(y=>y.j?.id===j.id),agora=x.real?eu:{j,...goatDe(j),lugar:eu?.lugar};
+    const topo=[el('h2',{textContent:`${agora.lugar&&agora.lugar<=100?'#'+agora.lugar+' · ':''}${goatNome(agora)}`}),el('b',{className:'goat-total',textContent:pts(agora.pontos)})];
+    if(x.real){
+      const[,,jogos,golos,c]=x.real;
+      return d.replaceChildren(...topo,el('h3',{textContent:'Conquistas'}),linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[`${jogos} jogos e ${golos} golos de campeonato`]]),
+        el('div',{className:'accoes'},fechar));
+    }
+    const minhas=notas.get(j.id)?.selecao||[];
+    const guardar=async l=>{try{await gravar([],[],[{...notas.get(j.id),id:j.id,texto:notas.get(j.id)?.texto||'',selecao:l,quando:Date.now()}]);await mostrar();pintar()}catch{pintar('Não consegui guardar.')}};
+    const tipo=el('select',{ariaLabel:'Título de seleção'},...selecoes.map(([v,t])=>new Option(t,v))),ano=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano do título'});
+    const juntar=el('form',{className:'goat-selecao'},tipo,ano,el('button',{className:'sec',textContent:'Juntar'}));
+    juntar.onsubmit=e=>{e.preventDefault();const t=tipo.value,a=ano.value.trim();
+      if(!/^\d{4}$/.test(a)||a<'1950'||a>ultimaData.slice(0,4))return pintar(`Escreve um ano com quatro algarismos, até ${ultimaData.slice(0,4)}.`);
+      if(minhas.some(y=>y.t===t&&y.a===a))return pintar('Esse título já está registado.');
+      guardar([...minhas,{t,a}])};
+    const tirar=y=>{const nome=selecoes.find(s=>s[0]===y.t)[1],b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${nome} ${y.a}`},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar ${nome} ${y.a}?`,'Apagar'))guardar(minhas.filter(z=>z!==y))};return el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${nome} ${y.a}`})),b)};
+    const aberto=!!d.querySelector('details')?.open||!!erro;
+    d.replaceChildren(...[...topo,el('small',{textContent:agora.lugar?lugarMundial(agora.lugar):'Ainda sem pontos'}),
+      agora.linhas.length?linhas(agora.linhas):vazio('Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.'),
+      vazio('Só soma o que a app sabe: títulos ganhos no teu clube, prémios lidos do save e o que registares.'),
+      el('details',{open:aberto},el('summary',{textContent:'Registar título de seleção'}),minhas.length>0&&el('ul',{className:'mov'},...minhas.map(tirar)),juntar,erro&&el('small',{className:'mau',role:'alert',textContent:erro})),
+      el('div',{className:'accoes'},fechar,!j.antigo&&document.body.dataset.vista!=='perfil'&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(j.id)}}))].filter(Boolean));
+  };
+  d.onclose=()=>{d.remove();if(document.body.dataset.vista==='goat')mostrar();else if(!x.real)document.querySelector('.atalho-goat')?.replaceWith(atalhoGoat(pessoa(x.j.id)))};
+  d.onclick=e=>{if(e.target===d)d.close()};
+  pintar();document.body.append(d);d.showModal();d.scrollTop=0;
+}
+// No perfil, por baixo da carta
+function atalhoGoat(j){
+  const eu=goatLista().find(x=>x.j?.id===j.id),b=el('button',{type:'button',className:'resumo-indice atalho-goat'},el('span',{className:'goat-selo',textContent:'GOAT',ariaHidden:'true'}),
+    el('span',{},el('strong',{textContent:pts(eu?.pontos||0)}),el('small',{textContent:eu?lugarMundial(eu.lugar):'Ainda sem pontos'})),el('i',{textContent:'›',ariaHidden:'true'}));
+  b.onclick=()=>abrirGoat(eu||{j,pontos:0,linhas:[]});return b;
+}
+let goatSoClube=false,goatTudo=false;
+function paginaGoat(){
+  const s=el('section',{className:'goat'});
+  const pintar=()=>{
+    const todos=goatLista(),top=todos.slice(0,100),meus=todos.filter(x=>x.j);
+    const degrau=(x,n)=>el('button',{type:'button',className:'goat-col p'+n+(x.j?' meu':''),onclick:()=>abrirGoat(x)},n===1&&el('em',{textContent:'G.O.A.T'}),goatRetrato(x),el('strong',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}),el('small',{textContent:pts(x.pontos)}),el('b',{textContent:n}));
+    const linha=x=>el('li',{className:x.j?'meu':''},el('button',{type:'button',onclick:()=>abrirGoat(x)},el('b',{textContent:x.lugar<=100?'#'+x.lugar:'—'}),goatRetrato(x),el('span',{textContent:goatNome(x)}),el('small',{textContent:pts(x.pontos)})));
+    const l=goatSoClube?meus:top.slice(3),ver=goatTudo?l:l.slice(0,goatSoClube?20:12);
+    s.replaceChildren(...[el('div',{className:'goat-podio'},degrau(top[1],2),degrau(top[0],1),degrau(top[2],3)),
+      botoes([[false,'Todos'],[true,'Só o meu clube']],goatSoClube,v=>{goatSoClube=v;goatTudo=false;pintar()},'Que jogadores mostrar'),
+      l.length?el('ul',{className:'goat-lista'},...ver.map(linha)):vazio('Os teus jogadores ainda não têm pontos. Somam com jogos, golos, prémios e títulos.'),
+      ver.length<l.length&&el('button',{type:'button',className:'sec',textContent:goatSoClube?`Ver os ${l.length}`:'Ver os 100',onclick:()=>{goatTudo=true;pintar()}}),
+      goatSoClube&&l.length>0&&vazio('O número é o lugar no mundo, no meio dos jogadores reais.'),
+      el('small',{className:'nota',textContent:'Jogadores reais: ordem cruzada de várias listas de melhores de sempre; conquistas da Wikipédia (dezembro de 2026). Os pontos deles seguem a posição.'})].filter(Boolean));
+  };
+  pintar();return s;
+}
 /* ---------- Comparar ---------- */
 // Por posição: [nome, chave, desejáveis]. MD vem do destaque do FM num print; as outras são listas nossas.
 const laterais=['Des|Mar|Pos|Acl|Tr Eq','Cruz|Ant|Cnc|Res|Vel'];
@@ -5466,7 +5701,7 @@ const menus=[
   ['plantel','Plantel',[['plantel','Jogadores'],['planeamento','Planeamento'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
   ['observacao','Observação',[['reforcos','Reforços'],['alvos','Alvos'],['simulador','Simulador']]],
   ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['contratos','Contratos'],['transferencias','Transferências'],['evolucao','Evolução']]],
-  ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['museu','Museu'],['recordes','Recordes']]],
+  ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]
 ];
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
@@ -5477,7 +5712,7 @@ const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>v!=='contratos'&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
 const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
-  financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
+  financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
 const deLado=matchMedia('(min-width:1000px)');
@@ -5775,7 +6010,7 @@ const deDinheiro=(k,v)=>/sal[áa]rio|valor|expira|contrat|cl[áa]usula|pre[çc]o
 function parteDe({registos,fotos,notas,historia,prints},com){
   const sem=(o,fora)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!fora(k,v))),campo=(k,v)=>!com.dinheiro&&deDinheiro(k,v)||!com.atributos&&colunasAtributo.has(k);
   return{registos:registos.map(x=>({...x,campos:sem(x.campos,campo)})),fotos:com.fotos?fotos:[],
-    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas'].includes(k)),quando:0}),
+    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao'].includes(k)),quando:0}),
     historia:historia.filter(x=>Object.hasOwn(tiposPartilha,x.tipo)&&(!tiposPartilha[x.tipo]||com[tiposPartilha[x.tipo]])&&(com.dinheiro||x.tipo!=='cenario')).map(x=>{
       if(['epoca','trofeu'].includes(x.tipo)&&!com.pessoal)return{...x,notas:'',quando:0};
       return!com.dinheiro&&['alvo','observado'].includes(x.tipo)?{...sem(x,k=>['valor','salario','expira'].includes(k)),quando:0}:x}).map(x=>!com.atributos&&x.atributos?{...sem(x,k=>k==='atributos'),quando:0}:x),
@@ -5839,7 +6074,8 @@ function lerCopia(texto,escolhas={}){
     &&(n.estadias==null||Array.isArray(n.estadias)&&n.estadias.every(x=>objeto(x)&&/^\d{4}-\d\d-\d\d$/.test(x.de)&&typeof x.ate==='string'&&/^(\d{4}-\d\d-\d\d)?$/.test(x.ate)))
     &&(n.favorito==null||typeof n.favorito==='boolean')
     &&(n.plano==null||objeto(n.plano)&&[n.plano.estado,n.plano.sucessor].every(v=>v==null||typeof v==='string'))
-    &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'));
+    &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'))
+    &&(n.selecao==null||Array.isArray(n.selecao)&&n.selecao.every(x=>objeto(x)&&['mundial','cont','sel'].includes(x.t)&&typeof x.a==='string'&&/^\d{4}$/.test(x.a)));
   const dia=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),texto_=v=>typeof v==='string';
   const premiosOk=l=>l==null||Array.isArray(l)&&l.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&texto_(x[1])&&[1,2,3].includes(x[2]));
   const historiaOk=x=>objeto(x)&&texto_(x.id)&&x.id&&(

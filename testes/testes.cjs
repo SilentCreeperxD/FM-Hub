@@ -1647,7 +1647,7 @@ teste('alvos: atributos de fora só depois de dizer que o jogo os mostra; ordena
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,23);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,24);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
@@ -1806,6 +1806,30 @@ teste('tema personalizado: nunca principal e secundária iguais, mantém o claro
   await p.evaluate(()=>{location.hash='#definicoes'});
   await p.getByRole('button',{name:'Cores da app'}).click();
   await p.waitForFunction(()=>!document.documentElement.dataset.clube&&!document.documentElement.hasAttribute('data-pessoal'));
+});
+
+teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mundo, e o título de seleção soma e vai na cópia',async(p,novo)=>{
+  await gravar(p,[est('1',{Jogador:'Um-1','Posição':'PL (C)'}),est('2',{Jogador:'Dois-2','Posição':'GR'}),est('3',{Jogador:'Tres-3'})]);
+  const c=(ano,equipa,jogos,golos)=>({ano,equipa,jogos,golos});
+  await comPrints(p,[print('1',{carreira:[c('34/35','Meu',100,50)],carreiraTotal:{jogos:100,golos:50},premios:[[2034,'Bola de Ouro',1],[2033,'Bola de Ouro',3],[2035,'Jogador do Ano da UEFA',1]]})]);
+  assert.ok(await p.evaluate(()=>goatReais.length===100&&goatReais.every((r,i)=>!i||r[1]<=goatReais[i-1][1])));
+  assert.equal(await p.evaluate(()=>goatDe(jogadores.get('1')).pontos),2000+500+700+100*2+50*4);
+  assert.deepEqual(await p.evaluate(()=>['Liga dos Campeões','Taça da Liga','Supertaça Europeia','Liga Europa','Premier League','Primeira Liga Portuguesa','League Two'].map(goatTitulo)),['cl','taca','super','le','lf','lp','lm']);
+  await p.evaluate(()=>{location.hash='#goat'});await p.waitForSelector('#vLegado .goat-podio');const v=p.locator('#vLegado');
+  assert.deepEqual(await v.locator('.goat-col strong').allInnerTexts(),['C. Ronaldo','Messi','Pelé']);
+  assert.match(await v.locator('.goat-col.p1 em').innerText(),/G\.O\.A\.T/);assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+M\s+Maradona/);
+  await v.getByRole('button',{name:'Ver os 100'}).click();assert.equal(await v.locator('.goat-lista li').count(),97);
+  await v.getByRole('button',{name:'Só o meu clube'}).click();
+  const lugar=await p.evaluate(()=>goatLista().find(x=>x.j?.id==='1').lugar);assert.match(await v.locator('.goat-lista li').first().innerText(),new RegExp(lugar>100?'—':'#'+lugar));
+  await v.locator('.goat-lista button').first().click();const d=p.locator('.goat-ficha');assert.match(await d.innerText(),/1× Bola de Ouro[^]*2 000 pts/);
+  await d.locator('summary').click();await d.getByLabel('Título de seleção').selectOption('mundial');await d.getByLabel('Ano do título').fill('2030');await d.getByRole('button',{name:'Juntar'}).click();
+  await p.waitForFunction(()=>goatDe(jogadores.get('1')).pontos===4100);assert.match(await d.innerText(),/Mundial de seleções[^]*500 pts/);
+  await d.getByRole('button',{name:'Fechar'}).click();
+  await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .atalho-goat');assert.match(await p.locator('.atalho-goat').innerText(),/4 100 pts/);
+  assert.equal(await p.evaluate(()=>document.querySelector('.atalho-cartao').nextElementSibling.classList.contains('atalho-goat')),true);
+  await p.locator('.atalho-goat').click();await p.locator('.goat-ficha').getByRole('button',{name:'Fechar'}).click();
+  const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
+  assert.equal(await q.evaluate(()=>goatDe(jogadores.get('1')).pontos),4100);
 });
 
 (async()=>{
