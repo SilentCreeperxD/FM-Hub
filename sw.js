@@ -4,7 +4,7 @@ const VERSAO='0.212',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.212',obrigatoria:true,
   adicionado:['O modo personalizado liga-se e desliga-se no menu lateral, debaixo do dinâmico.'],
-  alterado:[],
+  alterado:['Ligar o modo personalizado desliga o dinâmico, e ao contrário.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
