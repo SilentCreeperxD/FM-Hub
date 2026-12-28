@@ -558,7 +558,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .figura{position:absolute;inset:0 0 auto;height:var(--fim);display:grid;place-items:center}.figura.solta{inset:8cqi 8cqi auto;height:calc(var(--fim) - 5.5cqi)}.figura.solta img{object-fit:contain;object-position:50% 100%}
 .veu{position:absolute;inset:0;background:linear-gradient(transparent calc(var(--fim) - 9cqi),var(--base) var(--fim))}
 /* --fim: onde acaba o retrato e começa o texto. Só a orla de baixo se desvanece, para o queixo ficar à vista */
-.dentro{--fim:78cqi}
+.dentro{--fim:85cqi}
 .figura img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}.iniciais{font-size:40cqi;line-height:1;font-weight:800;letter-spacing:-.05em;color:color-mix(in srgb,var(--m) 40%,#fff)}
 .quem-c{position:relative;margin-top:auto}.quem-c strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:max(14px,10.4cqi);line-height:1.08;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}.quem-c small{display:block;font-size:max(11px,4.8cqi);line-height:1.35;margin-top:1.2cqi;color:var(--a-d0d9e4,#d0d9e4)}.quem-c .bandeira{width:1.5em;height:1.1em;vertical-align:-.15em;margin-right:.45em}
 .selos-c{position:relative;display:flex;flex-wrap:wrap;gap:1.6cqi;margin-top:2cqi}.selos-c span{padding:.7cqi 3cqi;border-radius:2.4cqi;font-size:max(10.5px,4.6cqi);line-height:1.35;font-weight:650;color:color-mix(in srgb,var(--m) 45%,#fff);background:color-mix(in srgb,var(--m) 18%,transparent);border:1px solid color-mix(in srgb,var(--m) 55%,transparent)}.selos-c i{font-style:normal}@container(max-width:240px){.selos-c{flex-wrap:nowrap}.selos-c span{white-space:nowrap;padding:1px 5px}.selos-c i{display:none}}@container(max-width:150px){.selos-c{gap:2px}.selos-c span{padding:1px 3px;font-size:10px;letter-spacing:-.02em}}.selos-c .de-bola{color:#ffe08a;background:#ffc93c26;border-color:#ffc93c8c}
@@ -942,7 +942,10 @@ dialog.folha-stamp{text-align:center}
 .album-pasta.aberta .folha-a:first-child{padding:8px 14px 8px 8px}.album-pasta.aberta .folha-a+.folha-a{padding-left:14px}
 .album-pasta .virar{color:#fff}
 /* Carta: nome com posição e número, selos em fila (sem selos, os marcos em texto) e a barra da moldura no rodapé */
-.quem-c{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:2cqi}.quem-c strong{font-size:max(14px,9cqi);line-height:1.12}.quem-c strong{max-width:calc(100% - 11cqi)}.quem-c>.bandeira{flex:none;align-self:center;font-size:max(11px,5.6cqi);margin:0}.quem-c small{flex-basis:100%;font-size:max(11px,5.6cqi);font-weight:700;margin:.6cqi 0 0}
+.quem-c{display:flex;align-items:center;justify-content:space-between;column-gap:2cqi}.quem-c strong{min-width:0;font-size:max(14px,9cqi);line-height:1.12}
+.quem-c>.bandeira{flex:none;margin:0 0 0 auto;font-size:max(12px,6.4cqi)}.quem-c small{position:absolute;right:0;top:100%;margin:1.6cqi 0 0;font-size:max(11px,5.6cqi);font-weight:700;white-space:nowrap}.fila-c .selos-c{padding-right:24cqi}
+/* o desenho acaba num traço da cor da moldura */
+.dentro .veu{background:linear-gradient(transparent calc(var(--fim) - .7cqi),var(--m) calc(var(--fim) - .7cqi),var(--m) var(--fim),var(--base) var(--fim))}
 .fila-c{position:relative;display:flex;align-items:center;min-height:14.6cqi;margin-top:2.4cqi}.fila-c .selos-c{margin:0}.fila-c:has(.stamps-c) .selos-c{display:none}body.sem-selos .fila-c .selos-c{display:flex}
 .dentro .dados-c{margin-top:2.4cqi}.dentro .meta-c{position:absolute;left:5.4cqi;right:5.4cqi;bottom:1.6cqi;margin:0;gap:0;font-size:0}.dentro .meta-c>i{height:max(2px,1cqi)}
 /* Temas sazonais */
@@ -952,8 +955,9 @@ body:not(.sem-temas) .colecao.tema-natal{--base:#4d0d15}body:not(.sem-temas) .co
 body:not(.sem-temas) .colecao.tema :is(.nivel,.losangos){background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start}body:not(.sem-temas) .colecao.tema .losangos{justify-self:end;color:color-mix(in srgb,var(--m) 80%,#fff)}
 .sem-temas :is(.tema-fundo,.tema-frente){display:none}.ver-temas{margin-top:0}
 /* na carta pequena as letras têm um tamanho mínimo: o desenho acaba mais acima */
-@container(max-width:240px){.dentro{--fim:70cqi}}
+@container(max-width:240px){.dentro{--fim:81cqi}}
 body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
+@container(max-width:240px){.fila-c .stamps-c{gap:1.6cqi}.fila-c .stamps-c img{width:12.4cqi;height:13cqi}.quem-c small{font-size:max(10px,5cqi)}}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
