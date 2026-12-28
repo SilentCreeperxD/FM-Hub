@@ -299,6 +299,14 @@ fn palmares(e: &Extraccao) -> Vec<Value> {
     lugares.chain(trofeus).chain(perdidas).chain([leitura]).collect()
 }
 
+/// Quem jogou cada final ganha e quem era o capitão. É um tipo que as apps mais antigas deixam de fora.
+fn finais(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
+    e.finais.iter().map(|f| {
+        json!({"id": format!("final|{}|{}", f.ano, f.prova), "tipo": "final", "epoca": format!("{}/{:02}", f.ano, (f.ano + 1) % 100), "nome": f.prova, "data": f.data,
+            "jogaram": f.jogaram, "capitao": f.capitao, "quando": e.origem.gravado_em})
+    })
+}
+
 /// As tácticas, com a hora do save: vale a mais recente. A app só mostra as que não estiverem lá com o mesmo nome, feitas à mão.
 fn tacticas(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
     e.tacticas.iter().enumerate().map(|(i, t)| {
@@ -392,6 +400,9 @@ fn print(j: &Jogador, data: &str, euros: bool, lesoes: bool) -> Option<Value> {
     if let Some(n) = j.camisola {
         r["camisola"] = json!(n);
     }
+    if let Some(c) = j.capitao {
+        r["capitao"] = json!(c);
+    }
     if !j.premios.is_empty() {
         r["premios"] = premios(&j.premios);
     }
@@ -455,6 +466,7 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     historia.extend(antigos(e));
     historia.extend(observados(e, salario));
     historia.extend(palmares(e));
+    historia.extend(finais(e));
     historia.extend(tacticas(e));
     let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario, e.lesoes_lidas)).collect();
     // é por "carreira" que a app sabe onde guardar o ficheiro, sem misturar saves

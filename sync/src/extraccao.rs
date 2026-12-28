@@ -16,6 +16,7 @@ use crate::palmares::{self, Palmares};
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
 use crate::premios::{self, Premio};
+use crate::jogos;
 use crate::tacticas::{self, Tactica};
 use crate::transferencias::{self, Tipo};
 use crate::{erro, Erro, Resultado};
@@ -108,9 +109,22 @@ pub struct Provisorio {
     pub pes: Option<[u8; 2]>,
 }
 
+/// Uma final ganha e quem a jogou.
+#[derive(Debug, Serialize)]
+pub struct Final {
+    pub prova: &'static str,
+    /// Ano em que a época começa.
+    pub ano: u16,
+    pub data: String,
+    pub jogaram: Vec<String>,
+    pub capitao: Option<String>,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Jogador {
     pub idu: String,
+    /// 1 se for o capitão do plantel, 2 se for o subcapitão.
+    pub capitao: Option<u8>,
     /// O nome verdadeiro.
     pub nome: Option<String>,
     /// O que o treinador lhe deu no jogo, e que o jogo mostra em vez do verdadeiro.
@@ -332,6 +346,8 @@ pub struct Extraccao {
     pub palmares: Option<Palmares>,
     /// As da equipa principal.
     pub tacticas: Vec<Tactica>,
+    /// As finais da Liga dos Campeões ganhas de que ainda se sabe quem jogou.
+    pub finais: Vec<Final>,
     /// Consegui ler a lista de lesionados: quem não tem lesão está bom.
     pub lesoes_lidas: bool,
     pub transferencias: Vec<Transferencia>,
@@ -677,6 +693,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
     };
     let caracteristicas = (x.nomes)(p.db_offset, fim).and_then(|n| pessoa::caracteristicas(x.db, n));
     Jogador {
+        capitao: None,
         idu: idu.to_string(),
         nome: p.name.clone(),
         alcunha: x.treinador.and_then(|t| pessoa::alcunha(&x.db[p.db_offset..fim], t.numero)),
@@ -863,6 +880,15 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         j.estrelas = forca.zip(idade).and_then(|(f, i)| estrelas::estimar(p.current_ability, p.potential_ability, p.reputation.world, i, f));
     }
     jogadores.sort_by_key(|j| j.idu.parse::<u32>().unwrap_or(0));
+    let equipa = clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)?.teams.first().copied());
+    let tactics_man = s.interno("tactics_man.dat").ok();
+    let quem: HashMap<u32, u32> = escolhidos.iter().filter_map(|(p, u)| Some((numero(&db, p)?, *u))).collect();
+    let capitaes: Vec<Option<String>> = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::capitaes(b, e)).unwrap_or_default().iter().map(|p| quem.get(p).map(u32::to_string)).collect();
+    for (lugar, idu) in capitaes.iter().enumerate() {
+        if let Some(j) = jogadores.iter_mut().find(|j| Some(&j.idu) == idu.as_ref()) {
+            j.capitao = Some(lugar as u8 + 1);
+        }
+    }
     let mut antigos: Vec<Antigo> = sairam.iter().filter_map(|(p, u)| antigo(p, *u, &contexto)).collect();
     let jogos = |a: &Antigo| a.oficiais.iter().map(|e| e.numeros.jogos).sum::<u32>();
     antigos.sort_by(|a, b| jogos(b).cmp(&jogos(a)).then_with(|| a.idu.cmp(&b.idu)));
@@ -878,11 +904,16 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .and_then(|c| financas::ler(&db, c))
         .zip(contexto.euros_por_libra)
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
-    let equipa = clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)?.teams.first().copied());
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
     let palmares = equipa.filter(|_| contexto.primeiro_ano > 0).and_then(|e| palmares::ler(s, e, &clube_de, contexto.primeiro_ano));
-    let mut tacticas = equipa.zip(s.interno("tactics_man.dat").ok()).map(|(e, b)| tacticas::ler(&b, e)).unwrap_or_default();
-    let quem: HashMap<u32, u32> = escolhidos.iter().filter_map(|(p, u)| Some((numero(&db, p)?, *u))).collect();
+    let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e)).unwrap_or_default();
+    let registos: Vec<(usize, Option<u32>)> = todos.iter().zip(&ids).map(|(p, i)| (p.db_offset, i.ok())).collect();
+    let finais = equipa.zip(palmares.as_ref()).map(|(e, p)| {
+        p.trofeus.iter().filter(|t| t.prova == "Liga dos Campeões").filter_map(|t| {
+            let f = jogos::final_de(&db, e, t.adversario?, t.ano + 1, &registos)?;
+            Some(Final { prova: t.prova, ano: t.ano, data: f.data, jogaram: f.quem.iter().map(u32::to_string).collect(), capitao: capitaes.first().cloned().flatten() })
+        }).collect()
+    }).unwrap_or_default();
     for l in tacticas.iter_mut().flat_map(|t| &mut t.onze) {
         l.titular = l.pessoa.and_then(|p| quem.get(&p)).map(u32::to_string);
     }
@@ -912,6 +943,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         observados,
         palmares,
         tacticas,
+        finais,
         lesoes_lidas,
         transferencias,
         financas,

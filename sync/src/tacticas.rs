@@ -19,6 +19,8 @@ const LUGAR: &[u8] = &[0x3a, 0, 2];
 const BLOCO: &[u8] = &[9, 3];
 const LUGARES: usize = 11;
 const NINGUEM: u32 = u32::MAX;
+/// Quantos lugares tem a lista dos escolhidos, e o máximo que se aceita na dos capitães.
+const NO_BLOCO: usize = 26;
 
 /// Pelo bit da posição: como a app lhe chama. O segundo não existe no jogo actual.
 const POSICOES: [Option<&str>; 15] = [
@@ -128,15 +130,33 @@ fn tactica(b: &[u8], escolhidos: &[u32]) -> Option<Tactica> {
     Some(Tactica { nome, mentalidade, onze })
 }
 
-/// As tácticas guardadas para esta equipa, pela ordem do jogo. Vazio se o ficheiro não for o que conheço.
-pub fn ler(b: &[u8], equipa: u32) -> Vec<Tactica> {
-    if b.get(2..6) != Some(b"tad.".as_slice()) {
+/// O número de pessoa do capitão e do subcapitão desta equipa, por esta ordem. A seguir aos escolhidos vem a lista:
+/// `3a 00 · u32 n · n × (02 · u32 pessoa)`.
+pub fn capitaes(b: &[u8], equipa: u32) -> Vec<u32> {
+    let Some(bloco) = bloco(b, equipa) else { return vec![] };
+    let Some(o) = u32_at(bloco, 2).map(|t| 6 + t as usize + 4 * NO_BLOCO) else { return vec![] };
+    if bloco.get(o..o + 2) != Some(&[0x3a, 0]) {
         return vec![];
+    }
+    let n = u32_at(bloco, o + 2).filter(|n| *n <= NO_BLOCO as u32).unwrap_or(0) as usize;
+    let l: Option<Vec<u32>> = (0..n).map(|i| (*bloco.get(o + 6 + 5 * i)? == 2).then(|| u32_at(bloco, o + 7 + 5 * i))?).collect();
+    l.unwrap_or_default().into_iter().take(2).collect()
+}
+
+/// O bloco de uma equipa, do `09 03` até ao seguinte.
+fn bloco(b: &[u8], equipa: u32) -> Option<&[u8]> {
+    if b.get(2..6) != Some(b"tad.".as_slice()) {
+        return None;
     }
     // a seguir à marca de um bloco vem o tamanho do texto
     let blocos: Vec<usize> = memchr::memmem::find_iter(b, BLOCO).filter(|o| *o >= 23 && u32_at(b, o + 2).is_some_and(|n| n <= 40)).collect();
-    let Some(i) = blocos.iter().position(|o| u32_at(b, o - 4) == Some(equipa)) else { return vec![] };
-    let bloco = &b[blocos[i]..blocos.get(i + 1).copied().unwrap_or(b.len())];
+    let i = blocos.iter().position(|o| u32_at(b, o - 4) == Some(equipa))?;
+    Some(&b[blocos[i]..blocos.get(i + 1).copied().unwrap_or(b.len())])
+}
+
+/// As tácticas guardadas para esta equipa, pela ordem do jogo. Vazio se o ficheiro não for o que conheço.
+pub fn ler(b: &[u8], equipa: u32) -> Vec<Tactica> {
+    let Some(bloco) = bloco(b, equipa) else { return vec![] };
     let texto = u32_at(bloco, 2).unwrap_or(0) as usize;
     let Some(escolhidos) = (0..LUGARES).map(|k| u32_at(bloco, 6 + texto + 4 * k)).collect::<Option<Vec<_>>>() else { return vec![] };
     let onde: Vec<usize> = memchr::memmem::find_iter(bloco, TACTICA).collect();
@@ -176,6 +196,19 @@ mod testes {
         assert_eq!(l[..5], [("GR-C", "GRL", "De", 101), ("D-E", "DL", "At", 105), ("D-C", "DC", "De", 104), ("D-C", "DBI", "De", 103), ("D-D", "DL", "Ap", 102)]);
         assert_eq!(l[5..8], [("MD-C", "Tri", "De", 107), ("M-C", "MC", "Au", 108), ("M-C", "?", "Ap", 106)]);
         assert_eq!((t.onze[5].lado, t.onze[2].lado), (Some(Lado::Esquerda), None), "o lado só interessa a quem está sozinho");
+    }
+
+    #[test]
+    fn o_capitao_e_o_sub_sao_os_dois_primeiros_da_lista() {
+        let mut b = [&[3, 1][..], b"tad.", &[26, 0, 2, 0, 12], &[0; 8]].concat();
+        b.extend([&55u32.to_le_bytes()[..], BLOCO, &0u32.to_le_bytes()].concat());
+        b.extend((101u32..127).flat_map(u32::to_le_bytes));
+        b.extend([0x3a, 0, 3, 0, 0, 0]);
+        b.extend([205u32, 209, 201].iter().flat_map(|n| [&[2][..], &n.to_le_bytes()].concat()));
+        assert_eq!(capitaes(&b, 55), [205, 209]);
+        assert!(capitaes(&b, 56).is_empty());
+        b.truncate(b.len() - 3);
+        assert!(capitaes(&b, 55).is_empty());
     }
 
     #[test]
