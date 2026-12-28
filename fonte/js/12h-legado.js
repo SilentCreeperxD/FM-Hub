@@ -13,38 +13,33 @@ const ligaDaEpoca=a=>{const l=registosDe(a).filter(x=>x.tipo==='epoca'&&x.lugar&
 // o que essa época bateu face às anteriores; sem nada antes, não há recorde a bater
 function recordesBatidos(a){
   const epocas=epocasDoClube(),l=epocas.find(x=>x[0]===a)?.[1]||[],antes=epocas.filter(x=>x[0]<a).flatMap(x=>x[1]),r=[];
-  for(const[k,titulo,ver]of[['golos','Golos'],['assist','Assistências'],['jogos','Jogos'],['nota','Nota média',dec]]){
+  for(const[k,titulo,ver]of[['golos','golos'],['assist','ast'],['jogos','jogos'],['nota','nota',dec]]){
     const serve=y=>k!=='nota'||y.x.jogos>=minimoNota,m=melhorDa(l.filter(serve),k),p=melhorDa(antes.filter(serve),k);
     if(m&&p&&m.v>p.v)r.push({titulo,valor:ver?ver(m.v):m.v,quem:curtoNome(m.j)});
   }
   const x=ligaDaEpoca(a);
   if(x?.tabela){
     const ant=historia.filter(y=>y.tipo==='epoca'&&y.tabela&&anoDe(y.epoca)<a&&simples(y.nome)===simples(x.nome));
-    for(const[k,titulo]of[['pontos','Pontos'],['v','Vitórias'],['gm','Golos marcados']])
+    for(const[k,titulo]of[['pontos','pontos'],['v','vitórias'],['gm','golos']])
       if(ant.length&&x.tabela[k]>Math.max(...ant.map(y=>y.tabela[k])))r.push({titulo,valor:x.tabela[k],quem:x.nome});
   }
   return r;
-}
-function abrirNumeros(a){
-  const l=epocasDoClube().find(x=>x[0]===a)?.[1]||[],d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:'Números da época '+epocaDoAno(a)});
-  const lider=(m,um,varios,v)=>m&&el('div',{},el('b',{textContent:v??m.v}),el('small',{textContent:m.v===1?um:varios}),ligacao(m.j),m.iguais>0&&el('small',{textContent:`e mais ${m.iguais}`}));
-  const nota=melhorDa(l.filter(y=>y.x.jogos>=minimoNota),'nota');
-  d.append(el('h2',{textContent:'Época '+epocaDoAno(a)}),
-    el('div',{className:'lideres-a numeros-a'},...[lider(melhorDa(l,'golos'),'golo','golos'),lider(melhorDa(l,'assist'),'assistência','assistências'),lider(melhorDa(l,'jogos'),'jogo','jogos'),lider(nota,'de média','de média',nota&&dec(nota.v))].filter(Boolean)),
-    vazio(sairam.size?'Conta com quem já saiu. O jogo não guarda todos os que se retiraram, por isso nas épocas mais antigas pode faltar alguém.':'Só entre os jogadores que estão nos teus dados: quem saiu antes não entra.'),
-    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),el('button',{type:'button',textContent:'Ver a época',onclick:()=>{d.close();abrirFecho(a)}})));
-  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
 }
 function quadrosDaEpoca(a){
   const quadro=(classe,titulo,...c)=>el('div',{className:'quadro-e '+classe},el('h3',{textContent:titulo}),...c);
   const x=ligaDaEpoca(a),tacas=registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
   const l=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
-  const destaque=(k,um,varios)=>{const m=melhorDa(l,k);return m&&el('p',{},el('b',{textContent:m.v}),el('small',{textContent:m.v===1?um:varios}),el('strong',{textContent:curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'')}))};
+  // uma linha por número: valor, o quê e quem
+  const marca=(valor,que,quem)=>el('li',{},el('b',{textContent:valor}),el('small',{textContent:que}),el('strong',{textContent:quem}));
+  const destaques=[['golos','golo','golos'],['assist','ast','ast'],['jogos','jogo','jogos']].map(([k,um,varios])=>{const m=melhorDa(l,k);return m&&marca(m.v,m.v===1?um:varios,curtoNome(m.j))}).filter(Boolean);
+  const dest=quadro('q-destaques','Destaques',destaques.length?el('ul',{},...destaques):vazio('Sem dados dos jogadores.'));
+  // tocar nos destaques abre a época completa
+  if(l.length){Object.assign(dest,{tabIndex:0,role:'button',ariaLabel:'Ver a época '+epocaDoAno(a),onclick:()=>abrirFecho(a)});dest.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirFecho(a)}}}
   return[
-    quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:x.nome}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`})].filter(Boolean):[vazio('Sem classificação registada.')]),
+    quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:liga(x.nome)}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`})].filter(Boolean):[vazio('Sem classificação registada.')]),
     quadro('q-trofeus','Troféus',tacas.length?el('div',{className:'mini-tacas'},...tacas.map(t=>el('button',{type:'button',ariaLabel:`${t.nome}: ver no museu`,title:t.nome,onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome,false,true)))):vazio('Sem troféus nesta época.')),
-    quadro('q-destaques','Destaques',...l.length?[destaque('golos','golo','golos'),destaque('assist','assistência','assistências')].filter(Boolean):[vazio('Sem dados dos jogadores.')]),
-    quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>el('li',{},el('b',{textContent:r.valor}),el('small',{textContent:r.titulo}),el('strong',{textContent:r.quem})))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}),l.length>0&&el('button',{type:'button',className:'mais-e',textContent:'+',ariaLabel:'Ver os números de '+epocaDoAno(a),onclick:()=>abrirNumeros(a)}))];
+    dest,
+    quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>marca(r.valor,r.titulo,r.quem))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}))];
 }
 function linhaDoTempo(){
   const l=epocasConhecidas();if(!l.length)return null;
@@ -66,7 +61,7 @@ function linhaDoTempo(){
   const inicio=l.findIndex(x=>x[0]===epocaEscolhida);escolher(inicio);
   // só há altura depois de o ecrã aparecer
   const visto=new ResizeObserver(()=>{if(passo()){centrar(actual);visto.disconnect()}});visto.observe(roda);
-  return el('section',{className:'linha-epocas'},roda,quadros);
+  return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros));
 }
 
 /* ---------- Museu: os troféus em almofadas, por âmbito; os por ganhar ficam a tracejado ---------- */

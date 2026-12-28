@@ -224,4 +224,4 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-pessoal][data-tema=claro] #lateral{background:var(--pri);color:#fff;border-left-color:var(--detalhe)}
 :root[data-pessoal][data-tema=claro] #lateral :is(a,.lateral-linha,#fecharMenu){color:#fff}
 :root[data-pessoal][data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:#ffffff2b;color:#fff}
-@media(min-width:1000px){#vLegado .quadros-e{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(200px,auto);align-content:center}#vLegado .linha-epocas{grid-template-columns:90px minmax(0,1fr)}}
+@media(min-width:1000px){#vLegado .quadros-e{grid-template-columns:repeat(4,minmax(0,1fr))}#vLegado .linha-epocas{--alto:calc((100cqw - 94px)/4)}#vLegado .linha-epocas>.linha-g{grid-template-columns:70px minmax(0,1fr)}#vLegado .quadro-e li strong{grid-column:1/-1;text-align:left;font-size:14px}#vLegado .quadro-e li b{font-size:22px}#vLegado .quadro-e li small{font-size:13px}#vLegado .quadro-e li{margin-bottom:8px}#vLegado .quadro-e h3{font-size:11px}#vLegado .mini-tacas button{width:52px;height:60px}}

@@ -1226,11 +1226,12 @@ teste('clube: Hall of Fame por jogos e melhores de cada época, com empates à v
   await p.evaluate(()=>{location.hash='#plantel';location.hash='#lendas'});await p.waitForSelector('.fama');
   assert.deepEqual(await p.locator('.fama .quem-c strong').allTextContents(),['J2','J1']);
   await sub(p,'Épocas');assert.deepEqual(await p.locator('.roda-e button').allTextContents(),['34/35','33/34']);
-  const numeros=async nome=>{await p.getByRole('button',{name:'Ver os números de '+nome}).click();const r=await p.locator('.numeros-a>div').allTextContents();await p.getByRole('button',{name:'Fechar'}).click();return r};
-  assert.deepEqual(await numeros('2034/35'),['10golosJ1','60jogosJ1e mais 1','7,00de médiaJ1e mais 1']);
-  await p.getByRole('option',{name:'Época 2033/34'}).click();assert.deepEqual(await numeros('2033/34'),['3golosJ1e mais 1','9assistênciasJ2','190jogosJ2','7,00de médiaJ1e mais 1']);
+  const numeros=()=>p.locator('.q-destaques li').allTextContents();
+  assert.deepEqual(await numeros(),['10golosJ1','60jogosJ1']);
+  await p.getByRole('option',{name:'Época 2033/34'}).click();assert.deepEqual(await numeros(),['3golosJ1','9astJ2','190jogosJ2']);
   assert.match(await p.locator('.q-recordes').innerText(),/Nenhum nesta época/);
-  await p.getByRole('option',{name:'Época 2034/35'}).click();assert.match(await p.locator('.q-recordes').innerText(),/10\s*Golos\s*J1/);
+  await p.getByRole('option',{name:'Época 2034/35'}).click();assert.match(await p.locator('.q-recordes').innerText(),/10\s*golos\s*J1/);
+  await p.getByRole('button',{name:'Ver a época 2034/35'}).click();assert.match(await p.locator('dialog').innerText(),/Época 2034\/35/);await p.getByRole('button',{name:'Fechar'}).click();
   await sub(p,'Lendas');await p.locator('.fama button').first().click();await p.waitForSelector('.mostra[open]');await p.getByRole('button',{name:'Fechar'}).click();
   await p.getByRole('button',{name:'Todas as cartas'}).click();await p.waitForSelector('.album .colecao');
 });

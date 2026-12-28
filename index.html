@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2e7XLoIxWqFQJCGkRiuFK6I9F9t8Gfk2W/NLQzpABgQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CdAnO4V6cW369EKty18GehpYMyiKcqYxDJ2Ofgun2HE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -509,20 +509,23 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .peca-m.por-ganhar strong{color:var(--suave)}.peca-m.destaque{outline:2px solid var(--teal);outline-offset:-2px}
 .escudo-n{position:absolute;top:2px;right:6px;min-width:26px;padding:3px 4px 8px;font-size:13px;font-weight:800;line-height:1.1;color:#2b1d02;background:linear-gradient(#ffe89a,#d99f2b);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}.fogo{position:absolute;top:4px;left:4px;font-size:12px;font-weight:800;line-height:1.4}
 .taca-m .copa{stroke:#00000040;stroke-width:.6}.taca-m .asa{fill:none;stroke:#b67d1d;stroke-width:4;stroke-linecap:round}.taca-m .gravacao{fill:none;stroke:#8a5a12;stroke-width:1.4;stroke-linecap:round;opacity:.7}.taca-m .almofada{fill:#9d1b30;stroke:#5e0c1b;stroke-width:1}.taca-m .debrum{fill:none;stroke:#e0b453;stroke-width:1.2}
-.taca-m.perdida .copa{fill:#ffffff0a;stroke:var(--a-7f90a6,#7f90a6);stroke-width:1.4;stroke-dasharray:3 2.5}.taca-m.perdida .asa{stroke:var(--a-7f90a6,#7f90a6);stroke-width:1.4;stroke-dasharray:3 2.5}.taca-m.perdida .gravacao{display:none}.taca-m.perdida .almofada{fill:#9d1b3022;stroke:#9d1b30;stroke-dasharray:3 2.5}.taca-m.perdida .debrum{display:none}
+.taca-m.perdida .copa{fill:#ffffff0a;stroke:var(--a-7f90a6,#7f90a6);stroke-width:1.4;stroke-dasharray:3 2.5}.taca-m.perdida .asa{stroke:var(--a-7f90a6,#7f90a6);stroke-width:1.4;stroke-dasharray:3 2.5}.taca-m.perdida .gravacao{display:none}
 .anos-t{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.anos-t button{margin:0;width:auto;min-height:44px}
 /* Épocas: a roda à esquerda e os quatro quadros da época escolhida */
-.linha-epocas{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:stretch}
-.roda-e{--passo:40px;height:360px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:160px 0;box-sizing:border-box;background:linear-gradient(var(--linha),var(--linha)) calc(100% - 10px) 0/2px 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}.roda-e::-webkit-scrollbar{display:none}
+.linha-epocas{container-type:inline-size}.linha-epocas>.linha-g{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px;align-items:stretch}
+.linha-epocas{--passo:40px;--alto:calc(100cqw - 66px)}
+.roda-e{height:var(--alto);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:calc((var(--alto) - var(--passo))/2) 0;box-sizing:border-box;background:linear-gradient(var(--linha),var(--linha)) calc(100% - 10px) 0/2px 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}.roda-e::-webkit-scrollbar{display:none}
 .roda-e button{display:flex;align-items:center;justify-content:flex-end;gap:7px;width:100%;height:var(--passo);min-height:0;margin:0;padding:0 6px 0 0;background:none;border:0;white-space:nowrap;color:var(--suave);font-size:13px;font-weight:600;scroll-snap-align:center}.roda-e button::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--suave);flex:none;box-sizing:border-box}
-.roda-e button[aria-selected=true]{color:var(--texto);font-size:16px;font-weight:800}.roda-e button[aria-selected=true]::after{width:14px;height:14px;margin-right:-2px;background:var(--teal);box-shadow:0 0 0 3px var(--painel),0 0 0 5px var(--teal)}.roda-e button[aria-selected=false]::after{margin-right:0}
-.quadros-e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(175px,auto);gap:10px}
-.quadro-e{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px;border-radius:14px;background:var(--claro);border:1px solid var(--linha);overflow-wrap:anywhere}.quadro-e h3{margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave)}.quadro-e small{display:block;text-align:left;font-size:12px}
-.lugar-e{font-size:40px!important;font-weight:800;line-height:1.1;text-align:left}
-.mini-tacas{display:flex;flex-wrap:wrap;gap:2px}.mini-tacas button{width:44px;height:52px;margin:0;padding:2px;background:none;border:0}.mini-tacas .taca-m{width:100%;height:100%}
-.quadro-e p{margin:0 0 6px}.quadro-e p b,.quadro-e li b{font-size:18px;font-weight:800;margin-right:4px}.quadro-e p small,.quadro-e li small{display:inline}.quadro-e p strong,.quadro-e li strong{display:block;font-size:12.5px;font-weight:600}.quadro-e ul{list-style:none;margin:0;padding:0 0 40px;display:grid;gap:6px}.quadro-e li{display:block;padding:0;border:0;min-height:0;text-align:left}
-.mais-e{position:absolute;right:4px;bottom:4px;width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:22px;line-height:1}
-.numeros-a{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.roda-e button[aria-selected=true]{gap:5px;color:var(--texto);font-size:14px;font-weight:800}.roda-e button[aria-selected=true]::after{width:12px;height:12px;margin-right:-1px;background:var(--teal);box-shadow:0 0 0 3px var(--painel),0 0 0 5px var(--teal)}.roda-e button[aria-selected=false]::after{margin-right:0}
+.quadros-e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quadro-e{aspect-ratio:1;overflow:hidden;display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px;border-radius:14px;background:var(--claro);border:1px solid var(--linha);overflow-wrap:anywhere}.quadro-e h3{margin:0 0 4px;font-size:10px;line-height:1.2;text-transform:uppercase;letter-spacing:.05em;color:var(--suave)}.quadro-e small{display:block;text-align:left;font-size:12px;line-height:1.3}
+.q-destaques[role=button]{cursor:pointer}
+/* com um ou dois recordes há espaço para o nome ter linha própria */
+.q-recordes ul:not(:has(li:nth-child(3))) strong{grid-column:1/-1;text-align:left}
+@media(max-width:379px){.quadro-e li b{font-size:13.5px}.quadro-e li small{font-size:10px}.quadro-e li strong{font-size:10.5px}.quadro-e h3{font-size:9px}}
+.lugar-e{font-size:36px!important;font-weight:800;line-height:1.05;text-align:left}
+.mini-tacas{display:flex;flex-wrap:wrap;gap:2px}.mini-tacas button{width:34px;height:40px;min-height:0;margin:0;padding:1px;background:none;border:0}.mini-tacas .taca-m{width:100%;height:100%}
+.quadro-e ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.quadro-e li{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:3px;align-items:baseline;padding:0;border:0;min-height:0;text-align:left}.quadro-e li b{font-size:15px;font-weight:800;line-height:1.15}.quadro-e li small{font-size:11px}.quadro-e li strong{text-align:right;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* registar e editar: em baixo de tudo, sem se impor */
 #vLegado>.registos-h{background:none;border:0;box-shadow:none;padding-top:0;padding-bottom:0}.registos-h>.entre{align-items:flex-start}.registos-epocas{flex:1;min-width:0}.registos-epocas>summary{font-size:12.5px;color:var(--suave)}.registos-h .sec{background:none;border:0;color:var(--suave);text-decoration:underline;font-size:12.5px;width:auto}
 .nicho{text-align:center;padding:14px 0 6px;background:radial-gradient(ellipse 50% 55% at 50% 38%,#ffffff14,transparent)}.nicho .taca-m{display:block;margin:0 auto;width:128px;height:138px}.nicho h2{margin:8px 0 2px;justify-content:center}.nicho small{display:block;text-align:center}.conquista .centro{text-align:center;margin:8px 0}.conquista .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:14px 0}.conquista .lideres-a>div{min-width:0}.conquista .lideres-a b{display:block;font-size:22px;text-align:center}.conquista .lideres-a small{display:block;text-align:center}.conquista .lideres-a strong{display:block;font-size:13px;overflow-wrap:anywhere}
@@ -1224,7 +1227,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-pessoal][data-tema=claro] #lateral{background:var(--pri);color:#fff;border-left-color:var(--detalhe)}
 :root[data-pessoal][data-tema=claro] #lateral :is(a,.lateral-linha,#fecharMenu){color:#fff}
 :root[data-pessoal][data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:#ffffff2b;color:#fff}
-@media(min-width:1000px){#vLegado .quadros-e{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(200px,auto);align-content:center}#vLegado .linha-epocas{grid-template-columns:90px minmax(0,1fr)}}
+@media(min-width:1000px){#vLegado .quadros-e{grid-template-columns:repeat(4,minmax(0,1fr))}#vLegado .linha-epocas{--alto:calc((100cqw - 94px)/4)}#vLegado .linha-epocas>.linha-g{grid-template-columns:70px minmax(0,1fr)}#vLegado .quadro-e li strong{grid-column:1/-1;text-align:left;font-size:14px}#vLegado .quadro-e li b{font-size:22px}#vLegado .quadro-e li small{font-size:13px}#vLegado .quadro-e li{margin-bottom:8px}#vLegado .quadro-e h3{font-size:11px}#vLegado .mini-tacas button{width:52px;height:60px}}
 </style>
 </head>
 <body>
@@ -4916,38 +4919,33 @@ const ligaDaEpoca=a=>{const l=registosDe(a).filter(x=>x.tipo==='epoca'&&x.lugar&
 // o que essa época bateu face às anteriores; sem nada antes, não há recorde a bater
 function recordesBatidos(a){
   const epocas=epocasDoClube(),l=epocas.find(x=>x[0]===a)?.[1]||[],antes=epocas.filter(x=>x[0]<a).flatMap(x=>x[1]),r=[];
-  for(const[k,titulo,ver]of[['golos','Golos'],['assist','Assistências'],['jogos','Jogos'],['nota','Nota média',dec]]){
+  for(const[k,titulo,ver]of[['golos','golos'],['assist','ast'],['jogos','jogos'],['nota','nota',dec]]){
     const serve=y=>k!=='nota'||y.x.jogos>=minimoNota,m=melhorDa(l.filter(serve),k),p=melhorDa(antes.filter(serve),k);
     if(m&&p&&m.v>p.v)r.push({titulo,valor:ver?ver(m.v):m.v,quem:curtoNome(m.j)});
   }
   const x=ligaDaEpoca(a);
   if(x?.tabela){
     const ant=historia.filter(y=>y.tipo==='epoca'&&y.tabela&&anoDe(y.epoca)<a&&simples(y.nome)===simples(x.nome));
-    for(const[k,titulo]of[['pontos','Pontos'],['v','Vitórias'],['gm','Golos marcados']])
+    for(const[k,titulo]of[['pontos','pontos'],['v','vitórias'],['gm','golos']])
       if(ant.length&&x.tabela[k]>Math.max(...ant.map(y=>y.tabela[k])))r.push({titulo,valor:x.tabela[k],quem:x.nome});
   }
   return r;
-}
-function abrirNumeros(a){
-  const l=epocasDoClube().find(x=>x[0]===a)?.[1]||[],d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:'Números da época '+epocaDoAno(a)});
-  const lider=(m,um,varios,v)=>m&&el('div',{},el('b',{textContent:v??m.v}),el('small',{textContent:m.v===1?um:varios}),ligacao(m.j),m.iguais>0&&el('small',{textContent:`e mais ${m.iguais}`}));
-  const nota=melhorDa(l.filter(y=>y.x.jogos>=minimoNota),'nota');
-  d.append(el('h2',{textContent:'Época '+epocaDoAno(a)}),
-    el('div',{className:'lideres-a numeros-a'},...[lider(melhorDa(l,'golos'),'golo','golos'),lider(melhorDa(l,'assist'),'assistência','assistências'),lider(melhorDa(l,'jogos'),'jogo','jogos'),lider(nota,'de média','de média',nota&&dec(nota.v))].filter(Boolean)),
-    vazio(sairam.size?'Conta com quem já saiu. O jogo não guarda todos os que se retiraram, por isso nas épocas mais antigas pode faltar alguém.':'Só entre os jogadores que estão nos teus dados: quem saiu antes não entra.'),
-    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),el('button',{type:'button',textContent:'Ver a época',onclick:()=>{d.close();abrirFecho(a)}})));
-  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
 }
 function quadrosDaEpoca(a){
   const quadro=(classe,titulo,...c)=>el('div',{className:'quadro-e '+classe},el('h3',{textContent:titulo}),...c);
   const x=ligaDaEpoca(a),tacas=registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
   const l=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
-  const destaque=(k,um,varios)=>{const m=melhorDa(l,k);return m&&el('p',{},el('b',{textContent:m.v}),el('small',{textContent:m.v===1?um:varios}),el('strong',{textContent:curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'')}))};
+  // uma linha por número: valor, o quê e quem
+  const marca=(valor,que,quem)=>el('li',{},el('b',{textContent:valor}),el('small',{textContent:que}),el('strong',{textContent:quem}));
+  const destaques=[['golos','golo','golos'],['assist','ast','ast'],['jogos','jogo','jogos']].map(([k,um,varios])=>{const m=melhorDa(l,k);return m&&marca(m.v,m.v===1?um:varios,curtoNome(m.j))}).filter(Boolean);
+  const dest=quadro('q-destaques','Destaques',destaques.length?el('ul',{},...destaques):vazio('Sem dados dos jogadores.'));
+  // tocar nos destaques abre a época completa
+  if(l.length){Object.assign(dest,{tabIndex:0,role:'button',ariaLabel:'Ver a época '+epocaDoAno(a),onclick:()=>abrirFecho(a)});dest.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirFecho(a)}}}
   return[
-    quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:x.nome}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`})].filter(Boolean):[vazio('Sem classificação registada.')]),
+    quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:liga(x.nome)}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`})].filter(Boolean):[vazio('Sem classificação registada.')]),
     quadro('q-trofeus','Troféus',tacas.length?el('div',{className:'mini-tacas'},...tacas.map(t=>el('button',{type:'button',ariaLabel:`${t.nome}: ver no museu`,title:t.nome,onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome,false,true)))):vazio('Sem troféus nesta época.')),
-    quadro('q-destaques','Destaques',...l.length?[destaque('golos','golo','golos'),destaque('assist','assistência','assistências')].filter(Boolean):[vazio('Sem dados dos jogadores.')]),
-    quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>el('li',{},el('b',{textContent:r.valor}),el('small',{textContent:r.titulo}),el('strong',{textContent:r.quem})))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}),l.length>0&&el('button',{type:'button',className:'mais-e',textContent:'+',ariaLabel:'Ver os números de '+epocaDoAno(a),onclick:()=>abrirNumeros(a)}))];
+    dest,
+    quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>marca(r.valor,r.titulo,r.quem))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}))];
 }
 function linhaDoTempo(){
   const l=epocasConhecidas();if(!l.length)return null;
@@ -4969,7 +4967,7 @@ function linhaDoTempo(){
   const inicio=l.findIndex(x=>x[0]===epocaEscolhida);escolher(inicio);
   // só há altura depois de o ecrã aparecer
   const visto=new ResizeObserver(()=>{if(passo()){centrar(actual);visto.disconnect()}});visto.observe(roda);
-  return el('section',{className:'linha-epocas'},roda,quadros);
+  return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros));
 }
 
 /* ---------- Museu: os troféus em almofadas, por âmbito; os por ganhar ficam a tracejado ---------- */
