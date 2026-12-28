@@ -522,7 +522,7 @@ teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor c
   const por=async(tipo,ep,nome,lug)=>{await p.selectOption('#hTipo',tipo);await p.fill('#hEpoca',ep);await p.fill('#hNome',nome);if(lug)await p.fill('#hLugar',lug);await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(n=>document.getElementById('msgHistoria').textContent.includes(n)&&!document.querySelector('#formHistoria button').disabled,nome+(lug?`: ${lug}`:'')+(lug?'.º lugar':'')+` (${ep})`)};
   await sub(p,'Museu');await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
   await por('trofeu','2032/33','Taça');await por('trofeu','2033/34','taça');await por('epoca','2032/33','Liga',"5");await por('epoca','2033/34','Liga',"2");
-  await p.click('#hCancelar');await sub(p,'Épocas');assert.match(await p.locator('.cronologia').innerText(),/2033\/34[^]*2\.º[^]*Melhor registo[^]*2032\/33[^]*5\.º/);
+  await p.click('#hCancelar');await sub(p,'Épocas');await p.locator('.registos-epocas>summary').click();assert.match(await p.locator('.cronologia').innerText(),/2033\/34[^]*2\.º[^]*Melhor registo[^]*2032\/33[^]*5\.º/);
   assert.equal(await p.getByRole('button',{name:'Editar Liga, 2032/33'}).count(),0);await p.getByRole('button',{name:'Editar ou apagar registos'}).click();
   await p.getByRole('button',{name:'Editar Liga, 2032/33'}).click();assert.equal(await p.inputValue('#hLugar'),'5');
   await p.click('#hCancelar');assert.ok(await p.isVisible('.cronologia'));
@@ -1220,12 +1220,17 @@ teste('hoje: destaques da época, quem está perto da moldura seguinte e o que e
 /* ---------- 0.138: Hall of Fame e época a época ---------- */
 teste('clube: Hall of Fame por jogos e melhores de cada época, com empates à vista; sem dados não aparecem',async p=>{
   await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu'})));await p.evaluate(()=>{location.hash='#lendas'});await p.waitForSelector('#vLegado:not([hidden]) section');
-  assert.equal(await p.locator('.fama,.arquivo').count(),0);
+  assert.equal(await p.locator('.fama,.roda-e').count(),0);
   const e=(ano,jogos,golos,assist,equipa='Meu')=>({ano,equipa,jogos,golos,assist,nota:7});
   await comPrints(p,[print('1',{carreira:[e('34/35',60,10,0),e('33/34',50,3,1)]}),print('2',{carreira:[e('34/35',60,2,0),e('33/34',190,3,9)]}),print('3',{carreira:[e('34/35',9,99,0,'Outro'),e('34/35',5,1,0),e('33/34',4,0,0)]}),print('4',{carreira:[e('32/33',99,50,50)]})]);
   await p.evaluate(()=>{location.hash='#plantel';location.hash='#lendas'});await p.waitForSelector('.fama');
   assert.deepEqual(await p.locator('.fama .quem-c strong').allTextContents(),['J2','J1']);
-  await sub(p,'Épocas');assert.deepEqual(await p.locator('.arquivo li').evaluateAll(l=>l.map(x=>[x.querySelector('h3').textContent,...[...x.querySelectorAll('.lideres-a>div')].map(d=>d.textContent)])),[['2034/35','10golosJ1','60jogosJ1e mais 1'],['2033/34','3golosJ1e mais 1','9assistênciasJ2','190jogosJ2']]);
+  await sub(p,'Épocas');assert.deepEqual(await p.locator('.roda-e button').allTextContents(),['34/35','33/34']);
+  const numeros=async nome=>{await p.getByRole('button',{name:'Ver os números de '+nome}).click();const r=await p.locator('.numeros-a>div').allTextContents();await p.getByRole('button',{name:'Fechar'}).click();return r};
+  assert.deepEqual(await numeros('2034/35'),['10golosJ1','60jogosJ1e mais 1','7,00de médiaJ1e mais 1']);
+  await p.getByRole('option',{name:'Época 2033/34'}).click();assert.deepEqual(await numeros('2033/34'),['3golosJ1e mais 1','9assistênciasJ2','190jogosJ2','7,00de médiaJ1e mais 1']);
+  assert.match(await p.locator('.q-recordes').innerText(),/Nenhum nesta época/);
+  await p.getByRole('option',{name:'Época 2034/35'}).click();assert.match(await p.locator('.q-recordes').innerText(),/10\s*Golos\s*J1/);
   await sub(p,'Lendas');await p.locator('.fama button').first().click();await p.waitForSelector('.mostra[open]');await p.getByRole('button',{name:'Fechar'}).click();
   await p.getByRole('button',{name:'Todas as cartas'}).click();await p.waitForSelector('.album .colecao');
 });
@@ -1267,7 +1272,7 @@ teste('antigos jogadores: contam no Clube sem entrar no plantel, abrem o cartão
   assert.deepEqual(await p.evaluate(()=>[jogadores.size,antigos.size,plantelAtual().length,donoDe(mercado[0]).id]),[4,2,4,'90']);
   const s=p.locator('section',{has:p.getByRole('heading',{name:'Antigos jogadores'})}).last(),t=await s.innerText();
   assert.match(t,/2 jogadores[\s\S]*Velho Goleador\s*2029\/30 a 2030\/31 · Longe\s*110[\s\S]*Velho Suplente\s*2030\/31 · Longe\s*3/);assert.doesNotMatch(t,/J1/);
-  assert.equal(await p.locator('.fama button').count(),2);await sub(p,'Épocas');assert.match(await p.locator('.arquivo').innerText(),/2030\/31\s*Ver a época\s*40\s*golos\s*Velho Goleador/);await sub(p,'Lendas');
+  assert.equal(await p.locator('.fama button').count(),2);await sub(p,'Épocas');await p.getByRole('option',{name:'Época 2030/31'}).click();assert.match(await p.locator('.q-destaques').innerText(),/40\s*golos\s*Velho Goleador/);await sub(p,'Lendas');
   await s.getByRole('link',{name:'Velho Goleador'}).click();assert.match(await p.innerText('dialog'),/110[\s\S]*jogos/i);assert.equal(await p.locator('dialog').getByText(/Registar|Ver perfil/).count(),0);
 });
 
@@ -1282,7 +1287,7 @@ teste('troféus e classificações do save: aparecem no Clube, o que se registou
   await importar();
   assert.deepEqual(await p.evaluate(()=>historia.filter(x=>x.tipo==='trofeu').map(x=>x.id).sort()),['amao','p|2032|Taça','p|2033|Liga']);
   assert.match(await p.locator('.cabeca').innerText(),/3[\s\S]*Troféus|Troféus[\s\S]*3/i);
-  assert.match(await p.locator('section',{has:p.getByRole('heading',{name:'Classificações e troféus'})}).last().innerText(),/2033\/34[^]*Liga\s*Campeão · 1\.º lugar\s*88 pontos · 29V 1E 4D · 84-17/);
+  await p.locator('.registos-epocas>summary').click();assert.match(await p.locator('.registos-epocas').innerText(),/2033\/34[^]*Liga\s*Campeão · 1\.º lugar\s*88 pontos · 29V 1E 4D · 84-17/);
   const mudar=(id,campo,v)=>p.evaluate(async([id,campo,v])=>{editarHistoria(historia.find(x=>x.id===id));document.getElementById(campo).value=v;document.getElementById('formHistoria').requestSubmit();await new Promise(r=>setTimeout(r,300));return historia.find(x=>x.id===id)},[id,campo,v]);
   let x=await mudar('e|2033|Liga','hNotas','Festa');assert.equal(x.notas,'Festa');assert.equal(x.tabela.pontos,88);
   x=await mudar('e|2032|Liga','hLugar','5');assert.equal(x.lugar,5);assert.equal(x.tabela,undefined);
@@ -1400,14 +1405,22 @@ teste('museu: um troféu por época em cada sala, finais perdidas à parte e a e
     reg('d','epoca','2033/34','Liga Nacional',{lugar:1,tabela:tab}),reg('e','epoca','2032/33','Liga Nacional',{lugar:2}),reg('f','epoca','2031/32','Taça do País',{lugar:2,notas:'Final perdida'})],
     ['1','2','3'].map(i=>printVazio(i,{carreira:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i}],oficiais:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i,assist:0}]}))]);
   await sub(p,'Museu');const m=p.locator('#vLegado');
-  assert.deepEqual(await m.locator('.sala h2').allInnerTexts(),['Liga Nacional ×2','Outras conquistas','Finais perdidas']);
-  // um 2.º lugar no campeonato não é uma final
-  assert.deepEqual(await m.locator('.peca-m').evaluateAll(l=>l.map(x=>x.ariaLabel)),['Liga Nacional, 2033/34','Liga Nacional, 2032/33','Taça do País, 2033/34','Taça do País, 2031/32']);
-  assert.equal(await m.locator('.taca-m.perdida').count(),1);
+  assert.deepEqual(await m.locator('.sala h2').allTextContents(),['Competições nacionais','Finais perdidas']);
+  // um 2.º lugar no campeonato não é uma final; sem saber o país e a divisão, nada fica a tracejado
+  assert.deepEqual(await m.locator('button.peca-m').evaluateAll(l=>l.map(x=>x.ariaLabel)),['Liga Nacional, ganho 2 vezes, 2 seguidas','Taça do País, ganho 1 vez','Taça do País, 2031/32']);
+  assert.equal(await m.locator('.por-ganhar').count(),0);
   assert.match(await m.innerText(),/A melhor época\s*2033\/34\s*Liga Nacional, Taça do País\s*2 troféus/);assert.match(await m.innerText(),/J1\s*1 época com troféus\s*2 troféus/);
-  await m.locator('.peca-m').first().click();const t=await p.innerText('dialog');
+  await m.locator('button.peca-m').first().click();assert.deepEqual(await p.locator('.anos-t button').allTextContents(),['2033/34','2032/33']);
+  await p.locator('.anos-t button').first().click();const t=await p.locator('dialog').last().innerText();
   assert.match(t,/Conquistada em 2033\/34\s*88 pontos · 29V 1E 4D · 84-17\s*Na mesma época: Taça do País\s*3\s*golos\s*J3/);assert.match(t,/J3\s*30 jogos[\s\S]*J2\s*20 jogos[\s\S]*J1\s*10 jogos/);
-  await p.getByRole('button',{name:'Fechar'}).click();await sub(p,'Lendas');assert.ok(await p.locator('#vLegado').evaluate(x=>x.childElementCount>0));
+  await p.locator('dialog').last().getByRole('button',{name:'Fechar'}).click();await p.locator('dialog').getByRole('button',{name:'Fechar'}).click();await p.waitForFunction(()=>!document.querySelector('dialog'));
+  // o troféu na linha do tempo leva ao museu; com a divisão conhecida, aparece o que falta ganhar nela
+  await sub(p,'Épocas');await p.getByRole('button',{name:'Taça do País: ver no museu'}).click();await p.waitForSelector('.peca-m.destaque[aria-label^="Taça do País"]');
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'g',tipo:'epoca',epoca:'2034/35',nome:'Liga 3',lugar:4,notas:'',quando:1}]);await mostrar()});
+  assert.deepEqual(await m.locator('.por-ganhar strong').allTextContents(),['Liga 3','Taça de Portugal']);
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'h',tipo:'epoca',epoca:'2035/36',nome:'Primeira Liga Portuguesa',lugar:4,notas:'',quando:1}]);await mostrar()});
+  assert.deepEqual(await m.locator('.por-ganhar strong').allTextContents(),['Primeira Liga Portuguesa','Taça de Portugal','Taça da Liga','Supertaça','Liga dos Campeões','Liga Europa','Liga Conferência','Supertaça Europeia']);
+  await sub(p,'Lendas');assert.ok(await p.locator('#vLegado').evaluate(x=>x.childElementCount>0));
 });
 
 /* ---------- 0.148: simulador de transferências ---------- */

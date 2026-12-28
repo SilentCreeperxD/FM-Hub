@@ -35,15 +35,6 @@ function avisoFecho(){
   if(!['05','06'].includes(ultimaData.slice(5,7)))return null;
   return el('section',{className:'fecho-h'},el('h2',{textContent:'A época está a acabar'}),el('p',{textContent:'Depois do último jogo, grava no FM e importa outra vez antes de a época nova começar: as estatísticas da época recomeçam do zero.'}),el('button',{type:'button',className:'sec',textContent:'Ver o fecho da época',onclick:()=>abrirFecho(anoEpoca())}));
 }
-function arquivoEpocas(){
-  const l=epocasDoClube();if(!l.length)return null;
-  const lider=(l,k,um,varios)=>{const m=melhorDa(l,k);if(!m)return null;
-    const n=m.iguais;return el('div',{},el('b',{textContent:m.x[k]}),el('small',{textContent:m.x[k]===1?um:varios}),ligacao(m.j),n>0&&el('small',{textContent:`e mais ${n}`}))};
-  const li=([a,l])=>el('li',{},el('div',{className:'epoca-a'},el('h3',{textContent:epocaDoAno(a)}),el('button',{type:'button',className:'sec',textContent:'Ver a época',ariaLabel:'Ver a época '+epocaDoAno(a),onclick:()=>abrirFecho(a)}),el('button',{type:'button',className:'icone',title:'Resumo da época',ariaLabel:'Resumo da época '+epocaDoAno(a),onclick:()=>abrirResumo(a)},icone('partilhar'))),el('div',{className:'lideres-a'},...[lider(l,'golos','golo','golos'),lider(l,'assist','assistência','assistências'),lider(l,'jogos','jogo','jogos')].filter(Boolean)));
-  return el('section',{},el('h2',{textContent:'Época a época'}),el('ul',{className:'mov arquivo'},...l.slice(0,3).map(li)),
-    l.length>3&&el('details',{className:'mais-h'},el('summary',{textContent:l.length===4?'Mais 1 época':`Mais ${l.length-3} épocas`}),el('ul',{className:'mov arquivo'},...l.slice(3).map(li))),
-    vazio(sairam.size?'Conta com quem já saiu. O jogo não guarda todos os que se retiraram, por isso nas épocas mais antigas pode faltar alguém.':'Só entre os jogadores que estão nos teus dados: quem saiu antes não aparece, por isso podem não ser os melhores dessas épocas.'));
-}
 // Quem já saiu, com o que fez no clube. O perfil fica para quem ainda está nos dados
 const ordemAntigos={k:'jogos'};
 function arquivoAntigos(){
@@ -60,21 +51,7 @@ function arquivoAntigos(){
   s.append(...[el('div',{className:'entre'},el('h2',{textContent:'Antigos jogadores'}),el('small',{textContent:l.length===1?'1 jogador':l.length+' jogadores'})),l.length>8&&procura,lista,vazio('Jogos oficiais pelo clube, lidos do save. Faltam os que se retiraram e o jogo já não guarda.')].filter(Boolean));
   return s;
 }
-/* ---------- Museu: uma vitrina por competição, com um troféu por época ---------- */
-// Desenhos nossos, só para distinguir o tipo de prova; não copiam os troféus verdadeiros
-const formasTaca={
-  liga:['M20 12h40v10c0 17-8 26-20 28-12-2-20-11-20-28z','M20 17H9c0 14 6 21 15 23M60 17h11c0 14-6 21-15 23','M36 50h8v14h-8z','M26 64h28v7H26zM21 71h38v11H21z'],
-  taca:['M24 10h32c0 9 3 13 3 22 0 13-8 20-19 20s-19-7-19-20c0-9 3-13 3-22z','M23 15C8 13 7 33 22 39M57 15c15-2 16 18 1 24','M37 52h6l3 13H34z','M28 65h24v6H28zM24 71h32v11H24z'],
-  tacaliga:['M27 8h26l-4 30c-1 7-4 10-9 10s-8-3-9-10z','','M38 48h4l2 18h-8z','M29 66h22v5H29zM25 71h30v11H25z'],
-  super:['M40 9c10 5 19 6 26 6 0 22-8 37-26 45C22 52 14 37 14 15c7 0 16-1 26-6z','','M36 58h8v8h-8z','M28 66h24v5H28zM23 71h34v11H23z'],
-  europa:['M27 8h26v8c0 6 5 9 5 19 0 12-8 19-18 19s-18-7-18-19c0-10 5-13 5-19z','M27 11C6 8 5 40 23 43M53 11c21-3 22 29 4 32','M36 54h8v10h-8z','M30 64h20v7H30zM26 71h28v11H26z'],
-  divisao:['M26 20h28v8c0 13-6 20-14 21-8-1-14-8-14-21z','M26 24h-7c0 9 4 14 10 16M54 24h7c0 9-4 14-10 16','M37 49h6v16h-6z','M29 65h22v6H29zM25 71h30v11H25z']};
-const formaTaca=nome=>{const n=simples(nome);return/supertaca/.test(n)?'super':/campeoes|europa|conferencia|mundial|libertadores/.test(n)?'europa':/taca da liga/.test(n)?'tacaliga':/taca/.test(n)?'taca':/segunda|terceira|liga [23]|divis/.test(n)?'divisao':'liga'};
-function desenhoTaca(nome,perdida){
-  const[copa,asas,pe,base]=formasTaca[formaTaca(nome)];
-  if(!$('douro'))document.body.append(svg('svg',{width:0,height:0,style:'position:absolute','aria-hidden':'true'},svg('linearGradient',{id:'douro'},...[['0','#ffdf83'],['.45','#f0b93a'],['1','#a86c15']].map(([o,c])=>svg('stop',{offset:o,'stop-color':c})))));
-  return svg('svg',{viewBox:'0 0 80 86',class:'taca-m'+(perdida?' perdida':''),'aria-hidden':'true'},...[asas&&svg('path',{class:'asa',d:asas}),svg('path',{class:'copa',d:copa}),svg('path',{class:'pe',d:pe}),svg('path',{class:'base',d:base}),!perdida&&svg('path',{class:'brilho',d:{divisao:'M31 24c0 7 1 11 4 15',super:'M22 20c0 12 3 20 9 27',europa:'M28 27c-3 7-1 14 4 19',tacaliga:'M32 13l3 24',taca:'M29 17c-3 10-2 19 4 26'}[formaTaca(nome)]||'M27 17c0 12 3 20 8 25'})].filter(Boolean));
-}
+/* ---------- Museu (a sala está em 12h-legado.js) ---------- */
 const finalPerdida=x=>x.tipo==='epoca'&&x.lugar===2&&!x.tabela&&['super','europa','tacaliga','taca'].includes(formaTaca(x.nome));
 function abrirConquista(x){
   const perdida=x.tipo==='epoca',a=anoDe(x.epoca),l=(epocasDoClube().find(e=>e[0]===a)?.[1]||[]),d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:`${x.nome}, ${x.epoca}`});
@@ -91,25 +68,6 @@ function abrirConquista(x){
     l.length?vazio('Jogos e números da época inteira, em todas as provas, de quem ainda está nos dados.'):vazio('Sem jogadores dessa época nos dados.'),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}))].filter(Boolean));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
-}
-function museu(){
-  const tr=historia.filter(x=>x.tipo==='trofeu'),perdidas=historia.filter(finalPerdida),porNome=new Map(),porEpoca=new Map();
-  for(const x of tr){const k=simples(x.nome);(porNome.get(k)||porNome.set(k,[]).get(k)).push(x);(porEpoca.get(x.epoca)||porEpoca.set(x.epoca,[]).get(x.epoca)).push(x)}
-  if(!tr.length&&!perdidas.length)return[el('section',{},el('h2',{textContent:'Museu'}),vazio('Ainda está vazio. Os troféus vêm do ficheiro do FM HUB Sync ou registam-se à mão.'))];
-  const peca=(x,rotulo)=>el('button',{type:'button',className:'peca-m',ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)},desenhoTaca(x.nome,x.tipo==='epoca'),rotulo&&el('strong',{textContent:rotulo}),el('small',{textContent:x.epoca}));
-  const recente=(a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'),ordemForma=['europa','liga','taca','tacaliga','super','divisao'];
-  const salas=[...porNome.values()].sort((a,b)=>ordemForma.indexOf(formaTaca(a[0].nome))-ordemForma.indexOf(formaTaca(b[0].nome))||b.length-a.length);
-  const maior=Math.max(0,...[...porEpoca.values()].map(l=>l.length)),douradas=maior>1?[...porEpoca].filter(([,l])=>l.length===maior).sort((a,b)=>b[0].localeCompare(a[0])):[];
-  // quem jogou pelo clube nas épocas com mais troféus
-  const pessoas=new Map();for(const[a,l]of epocasDoClube()){const n=(porEpoca.get(epocaDoAno(a))||[]).length;if(n)for(const{j}of l){const p=pessoas.get(j.id)||pessoas.set(j.id,{j,n:0,epocas:0}).get(j.id);p.n+=n;p.epocas++}}
-  const top=[...pessoas.values()].sort((a,b)=>b.n-a.n||a.epocas-b.epocas||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')).slice(0,8);
-  const unicos=salas.filter(l=>l.length===1).map(l=>l[0]),varios=salas.filter(l=>l.length>1);
-  return[...varios.map(l=>el('section',{className:'sala'},el('h2',{textContent:`${l[0].nome} ×${l.length}`}),el('div',{className:'prateleira'},...l.sort(recente).map(x=>peca(x))))),
-    unicos.length>0&&el('section',{className:'sala'},el('h2',{textContent:varios.length?'Outras conquistas':'Conquistas'}),el('div',{className:'prateleira nomes'},...unicos.sort(recente).map(x=>peca(x,x.nome)))),
-    douradas.length>0&&el('section',{},el('h2',{textContent:douradas.length>1?'As melhores épocas':'A melhor época'}),el('ul',{className:'mov'},...douradas.map(([ep,l])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:ep}),el('small',{textContent:l.map(x=>x.nome).sort((a,b)=>a.localeCompare(b,'pt')).join(', ')})),el('b',{textContent:l.length+' troféus'}))))),
-    top.length>0&&el('section',{},el('h2',{textContent:'Quem viveu mais conquistas'}),el('ul',{className:'mov'},...top.map(p=>el('li',{},retrato(p.j,fotos.get(p.j.id)),el('span',{className:'quem'},ligacao(p.j),el('small',{textContent:p.epocas===1?'1 época com troféus':p.epocas+' épocas com troféus'})),el('b',{textContent:p.n===1?'1 troféu':p.n+' troféus'})))),
-      vazio('Troféus do clube nas épocas em que cada um jogou por ele, mesmo que não tenha entrado nessa prova.')),
-    perdidas.length>0&&el('section',{className:'sala'},el('h2',{textContent:'Finais perdidas'}),el('div',{className:'prateleira nomes'},...perdidas.sort(recente).map(x=>peca(x,x.nome))))].filter(Boolean);
 }
 // O que o Sync conseguiu ler do palmarés: não ter lido não é o mesmo que não ter ganho
 function avisoPalmares(){
@@ -149,9 +107,13 @@ function legado(vista){
       el('ul',{className:'mov'},...linhasDe(itens).sort((a,b)=>b.tipo.localeCompare(a.tipo)||a.nome.localeCompare(b.nome,'pt')).map(x=>itemDe(x,itens))))}))
     .sort((a,b)=>b.quando.localeCompare(a.quando));
   const aviso=avisoPalmares(),lidoSemFalhas=leituraPalmares?.lido&&!aviso;
-  const registos=el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Classificações e troféus'}),el('div',{className:'accoes-registos'},blocos.length>0&&el('button',{type:'button',className:'sec',textContent:aArrumar?'Concluir':'Editar',ariaPressed:String(aArrumar),ariaLabel:aArrumar?'Concluir a edição':'Editar ou apagar registos',onclick:()=>{aArrumar=!aArrumar;legado('epocas')}})||'',registar('Registar','epoca'))),blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
+  const registos=el('details',{className:'mais-h registos-epocas',open:aArrumar||registosAbertos,ontoggle:e=>registosAbertos=e.target.open},el('summary',{textContent:'Classificações e troféus: ver, editar e apagar'}),
+    blocos.length>0&&el('div',{className:'accoes-registos'},el('button',{type:'button',className:'sec',textContent:aArrumar?'Concluir':'Editar',ariaPressed:String(aArrumar),ariaLabel:aArrumar?'Concluir a edição':'Editar ou apagar registos',onclick:()=>{aArrumar=!aArrumar;legado('epocas')}})),
+    blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'));
+  const arquivo=el('section',{className:'registos-h'},el('div',{className:'entre'},registos,registar('Registar','epoca')),
+    !blocos.length&&vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
-  const vistas={goat:()=>[paginaGoat()],epocas:()=>[cab,registos,arquivoEpocas()],lendas:()=>{const l=[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos()].filter(Boolean);return l.length?l:[el('section',{},el('h2',{textContent:'Lendas'}),vazio('Aos 100 jogos pelo clube um jogador entra no Hall of Fame. As cartas de todos estão na Coleção.'))]},museu:()=>[...museu(),el('section',{},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
+  const vistas={goat:()=>[paginaGoat()],epocas:()=>[cab,linhaDoTempo(),arquivo],lendas:()=>{const l=[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos()].filter(Boolean);return l.length?l:[el('section',{},el('h2',{textContent:'Lendas'}),vazio('Aos 100 jogos pelo clube um jogador entra no Hall of Fame. As cartas de todos estão na Coleção.'))]},museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
   $('vLegado').replaceChildren(...vistas[vista]().filter(Boolean));
 }
 // Quem entrou, saiu ou voltou em cada importação

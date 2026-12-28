@@ -1,0 +1,163 @@
+/* ---------- Épocas: a linha do tempo, com quatro quadros da época escolhida ---------- */
+let epocaEscolhida=0,registosAbertos=false;
+// todas as épocas de que se sabe alguma coisa: registos e carreiras dos jogadores
+function epocasConhecidas(){
+  const l=new Map();for(const x of historia)if((x.tipo==='epoca'||x.tipo==='trofeu')&&anoDe(x.epoca))l.set(anoDe(x.epoca),x.epoca);
+  for(const[a]of epocasDoClube())if(!l.has(a))l.set(a,epocaDoAno(a));
+  return[...l].sort((a,b)=>b[0]-a[0]);
+}
+const registosDe=a=>historia.filter(x=>anoDe(x.epoca)===a);
+// a classificação que conta é a da liga (as finais perdidas também vêm como 2.º lugar)
+const ligaDaEpoca=a=>{const l=registosDe(a).filter(x=>x.tipo==='epoca'&&x.lugar&&(x.tabela||['liga','divisao'].includes(formaTaca(x.nome))));
+  return l.find(x=>x.tabela)||l[0]};
+// o que essa época bateu face às anteriores; sem nada antes, não há recorde a bater
+function recordesBatidos(a){
+  const epocas=epocasDoClube(),l=epocas.find(x=>x[0]===a)?.[1]||[],antes=epocas.filter(x=>x[0]<a).flatMap(x=>x[1]),r=[];
+  for(const[k,titulo,ver]of[['golos','Golos'],['assist','Assistências'],['jogos','Jogos'],['nota','Nota média',dec]]){
+    const serve=y=>k!=='nota'||y.x.jogos>=minimoNota,m=melhorDa(l.filter(serve),k),p=melhorDa(antes.filter(serve),k);
+    if(m&&p&&m.v>p.v)r.push({titulo,valor:ver?ver(m.v):m.v,quem:curtoNome(m.j)});
+  }
+  const x=ligaDaEpoca(a);
+  if(x?.tabela){
+    const ant=historia.filter(y=>y.tipo==='epoca'&&y.tabela&&anoDe(y.epoca)<a&&simples(y.nome)===simples(x.nome));
+    for(const[k,titulo]of[['pontos','Pontos'],['v','Vitórias'],['gm','Golos marcados']])
+      if(ant.length&&x.tabela[k]>Math.max(...ant.map(y=>y.tabela[k])))r.push({titulo,valor:x.tabela[k],quem:x.nome});
+  }
+  return r;
+}
+function abrirNumeros(a){
+  const l=epocasDoClube().find(x=>x[0]===a)?.[1]||[],d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:'Números da época '+epocaDoAno(a)});
+  const lider=(m,um,varios,v)=>m&&el('div',{},el('b',{textContent:v??m.v}),el('small',{textContent:m.v===1?um:varios}),ligacao(m.j),m.iguais>0&&el('small',{textContent:`e mais ${m.iguais}`}));
+  const nota=melhorDa(l.filter(y=>y.x.jogos>=minimoNota),'nota');
+  d.append(el('h2',{textContent:'Época '+epocaDoAno(a)}),
+    el('div',{className:'lideres-a numeros-a'},...[lider(melhorDa(l,'golos'),'golo','golos'),lider(melhorDa(l,'assist'),'assistência','assistências'),lider(melhorDa(l,'jogos'),'jogo','jogos'),lider(nota,'de média','de média',nota&&dec(nota.v))].filter(Boolean)),
+    vazio(sairam.size?'Conta com quem já saiu. O jogo não guarda todos os que se retiraram, por isso nas épocas mais antigas pode faltar alguém.':'Só entre os jogadores que estão nos teus dados: quem saiu antes não entra.'),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),el('button',{type:'button',textContent:'Ver a época',onclick:()=>{d.close();abrirFecho(a)}})));
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
+}
+function quadrosDaEpoca(a){
+  const quadro=(classe,titulo,...c)=>el('div',{className:'quadro-e '+classe},el('h3',{textContent:titulo}),...c);
+  const x=ligaDaEpoca(a),tacas=registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
+  const l=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
+  const destaque=(k,um,varios)=>{const m=melhorDa(l,k);return m&&el('p',{},el('b',{textContent:m.v}),el('small',{textContent:m.v===1?um:varios}),el('strong',{textContent:curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'')}))};
+  return[
+    quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:x.nome}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`})].filter(Boolean):[vazio('Sem classificação registada.')]),
+    quadro('q-trofeus','Troféus',tacas.length?el('div',{className:'mini-tacas'},...tacas.map(t=>el('button',{type:'button',ariaLabel:`${t.nome}: ver no museu`,title:t.nome,onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome,false,true)))):vazio('Sem troféus nesta época.')),
+    quadro('q-destaques','Destaques',...l.length?[destaque('golos','golo','golos'),destaque('assist','assistência','assistências')].filter(Boolean):[vazio('Sem dados dos jogadores.')]),
+    quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>el('li',{},el('b',{textContent:r.valor}),el('small',{textContent:r.titulo}),el('strong',{textContent:r.quem})))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}),l.length>0&&el('button',{type:'button',className:'mais-e',textContent:'+',ariaLabel:'Ver os números de '+epocaDoAno(a),onclick:()=>abrirNumeros(a)}))];
+}
+function linhaDoTempo(){
+  const l=epocasConhecidas();if(!l.length)return null;
+  if(!l.some(x=>x[0]===epocaEscolhida))epocaEscolhida=l[0][0];
+  const quadros=el('div',{className:'quadros-e'}),roda=el('div',{className:'roda-e',role:'listbox',ariaLabel:'Épocas'});
+  const anos=l.map(([a,nome],i)=>el('button',{type:'button',role:'option',textContent:nome.slice(2),ariaLabel:'Época '+nome,onclick:()=>{escolher(i);centrar(i,'smooth')}}));
+  let actual=-1,destino=-1;
+  const escolher=i=>{
+    if(i===actual||!l[i])return;actual=i;epocaEscolhida=l[i][0];
+    anos.forEach((b,n)=>{b.ariaSelected=String(n===i);b.tabIndex=n===i?0:-1});
+    quadros.replaceChildren(...quadrosDaEpoca(epocaEscolhida));
+  };
+  const passo=()=>anos[0].offsetHeight,centrar=(i,behavior)=>{destino=behavior?i:-1;roda.scrollTo({top:i*passo(),behavior:behavior||'instant'})};
+  roda.append(...anos);
+  roda.onscroll=()=>{const p=passo();if(!p)return;const i=Math.max(0,Math.min(l.length-1,Math.round(roda.scrollTop/p)));
+    if(destino>=0){if(i===destino)destino=-1;return}escolher(i)};
+  roda.onwheel=roda.ontouchstart=()=>destino=-1;
+  roda.onkeydown=e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const i=Math.max(0,Math.min(l.length-1,actual+d));escolher(i);centrar(i,'smooth');anos[i].focus({preventScroll:true})};
+  const inicio=l.findIndex(x=>x[0]===epocaEscolhida);escolher(inicio);
+  // só há altura depois de o ecrã aparecer
+  const visto=new ResizeObserver(()=>{if(passo()){centrar(actual);visto.disconnect()}});visto.observe(roda);
+  return el('section',{className:'linha-epocas'},roda,quadros);
+}
+
+/* ---------- Museu: os troféus em almofadas, por âmbito; os por ganhar ficam a tracejado ---------- */
+// Formas nossas, que só lembram a de cada prova e não copiam o troféu verdadeiro; todas no mesmo tom. viewBox 80x86: c corpo, a asas, l gravação
+const silhuetas={
+  champions:{a:'M25 19C9 17 9 40 27 46M55 19c16-2 16 21-2 27',c:'M24 10h32c0 24-5 38-12 46v10h-8V56c-7-8-12-22-12-46z M29 66h22v7H29z M25 73h30v11H25z',l:'M27 20h26'},
+  europa:{c:'M24 10h32l-9 52v4h-14v-4z M28 66h24v7H28z M24 73h32v11H24z',l:'M32 18l5 38M48 18l-5 38'},
+  conferencia:{c:'M20 14c10 6 30 6 40 0-2 24-8 36-16 42v10h-8V56c-8-6-14-18-16-42z M29 66h22v7H29z M25 73h30v11H25z',l:'M30 22c2 14 5 22 8 28M50 22c-2 14-5 22-8 28'},
+  supereuropa:{a:'M28 28c-12-2-11 13 1 16M52 28c12-2 11 13-1 16',c:'M29 14h22c8 14 9 28 1 38l-8 6v8h-8v-8l-8-6c-8-10-7-24 1-38z M30 66h20v7H30z M25 73h30v11H25z',l:'M27 30h26'},
+  premier:{a:'M24 28C10 26 11 48 28 53M56 28c14-2 13 20-4 25',c:'M32 8h16v8H32z M23 18h34c0 24-5 36-13 40v8h-8v-8c-8-4-13-16-13-40z M30 66h20v7H30z M22 73h36v11H22z',l:'M25 27h30'},
+  ligapt:{c:'M40 6a7 7 0 1 1 0 14 7 7 0 0 1 0-14z M27 23h26c-1 17-5 26-9 30v13h-8V53c-4-4-8-13-9-30z M31 66h18v7H31z M24 73h32v11H24z',l:'M30 33c7 4 13 4 20 0'},
+  taca:{a:'M24 24C9 18 8 42 27 47M56 24c15-6 16 18-3 23',c:'M40 6l4 7h-8z M27 17c2-4 8-5 13-5s11 1 13 5z M22 19h36v4H22z M24 23h32c0 17-5 27-12 31v12h-8V54c-7-4-12-14-12-31z M28 66h24v7H28z M23 73h34v11H23z',l:'M26 31h28'},
+  tacaliga:{c:'M18 14h44c-1 22-10 33-18 36v16h-8V50c-8-3-17-14-18-36z M29 66h22v7H29z M24 73h32v11H24z',l:'M23 20c8 14 26 14 34 0'},
+  super:{a:'M28 22c-12-2-12 14 2 17M52 22c12-2 12 14-2 17',c:'M28 13h24l3 7H25z M27 20h26c0 14-4 22-10 26v20h-6V46c-6-4-10-12-10-26z M31 66h18v7H31z M24 73h32v11H24z',l:'M30 28h20'},
+  facup:{a:'M25 30C11 24 9 46 29 49M55 30c14-6 16 16-4 19',c:'M33 11h14l5 11H28z M26 22h28v5H26z M27 27h26c0 16-4 25-10 28v11h-6V55c-6-3-10-12-10-28z M29 66h22v7H29z M25 73h30v11H25z',l:'M31 37h18'},
+  leaguecup:{a:'M27 12C10 12 12 44 32 54M53 12c17 0 15 32-5 42',c:'M27 8h26c0 24-3 39-9 46v12h-8V54c-6-7-9-22-9-46z M30 66h20v7H30z M25 73h30v11H25z',l:'M28 16h24'},
+  escudo:{c:'M40 6c10 6 20 7 28 7 0 30-10 49-28 58C22 62 12 43 12 13c8 0 18-1 28-7z M24 73h32v11H24z',l:'M40 16c6 4 12 5 19 5 0 22-7 36-19 44-12-8-19-22-19-44 7 0 13-1 19-5z'},
+  geral:{a:'M23 17H10c0 14 6 20 15 22M57 17h13c0 14-6 20-15 22',c:'M21 11h38v13c0 16-7 25-15 28v14h-8V52c-8-3-15-12-15-28z M28 66h24v7H28z M24 73h32v11H24z',l:'M26 19h28'}};
+const nomesSilhueta=[[/supertaca (europeia|uefa)/,'supereuropa'],[/conferencia/,'conferencia'],[/liga europa/,'europa'],[/campeoes/,'champions'],[/premier league/,'premier'],[/fa cup/,'facup'],[/league cup/,'leaguecup'],[/community shield/,'escudo'],[/taca da liga/,'tacaliga'],[/supertaca/,'super'],[/taca de portugal/,'taca'],[/primeira liga|liga portugal/,'ligapt']];
+const silhuetaDe=nome=>{const n=simples(nome);return nomesSilhueta.find(x=>x[0].test(n))?.[1]||'geral'};
+// sem: sem almofada, para os quadros da linha do tempo
+function desenhoTaca(nome,perdida,sem){
+  const f=silhuetas[silhuetaDe(nome)];
+  if(!$('met-prata'))document.body.append(svg('svg',{width:0,height:0,style:'position:absolute','aria-hidden':'true'},svg('linearGradient',{id:'met-prata',x1:'0',y1:'0',x2:'1',y2:'.25'},...[['0','#6f7e8e'],['.3','#ffffff'],['.55','#c3ced9'],['1','#6f7e8e']].map(([o,c])=>svg('stop',{offset:o,'stop-color':c})))));
+  return svg('svg',{viewBox:sem?'0 0 80 86':'0 0 80 100',class:'taca-m'+(perdida?' perdida':''),'aria-hidden':'true'},...[
+    // a almofada de veludo vermelho, por baixo do troféu
+    !sem&&svg('path',{class:'almofada',d:'M9 84c10-5 52-5 62 0 6 3 6 11 1 14-12 3-52 3-64 0-5-3-5-11 1-14z'}),!sem&&svg('path',{class:'debrum',d:'M7 91c14 4 52 4 66 0'}),
+    f.a&&svg('path',{class:'asa',d:f.a}),svg('path',{class:'copa',d:f.c,fill:'url(#met-prata)'}),f.l&&svg('path',{class:'gravacao',d:f.l})].filter(Boolean));
+}
+// a forma geral, que também diz por onde ordenar e que final conta como perdida
+const formaTaca=nome=>{const n=simples(nome);return/supertaca|community/.test(n)?'super':/campeoes|europa|conferencia|mundial|libertadores/.test(n)?'europa':/taca da liga|league cup/.test(n)?'tacaliga':/taca|cup|trophy/.test(n)?'taca':/segunda|liga 3|championship|league one|league two|national/.test(n)?'divisao':'liga'};
+const internacional=nome=>/campeoes|europa|europeia|conferencia|mundial|libertadores/.test(simples(nome));
+const ordemTaca=nome=>{const i=['champions','europa','conferencia','supereuropa','ligapt','premier','taca','facup','tacaliga','leaguecup','super','escudo','geral'].indexOf(silhuetaDe(nome));return i<0?99:i};
+// Só o que se disputa no país e na divisão do clube; se os dados não a disserem, não se adivinha.
+// [como a divisão aparece, provas dessa divisão, joga também na Europa]
+const tacasPt=['Taça de Portugal','Taça da Liga'],tacasEn=['FA Cup','League Cup'];
+const divisoes=[
+  [/segunda liga|liga portugal 2|liga 2\b/,['Segunda Liga Portuguesa',...tacasPt]],
+  [/liga 3/,['Liga 3','Taça de Portugal']],
+  [/primeira liga|liga portugal/,['Primeira Liga Portuguesa',...tacasPt,'Supertaça'],true],
+  [/national league north/,['National League North','FA Cup','FA Trophy']],
+  [/national league south/,['National League South','FA Cup','FA Trophy']],
+  [/national league/,['National League','FA Cup','FA Trophy']],
+  [/championship/,['Championship',...tacasEn]],
+  [/league one/,['League One',...tacasEn,'EFL Trophy']],
+  [/league two/,['League Two',...tacasEn,'EFL Trophy']],
+  [/^(english )?premier league$/,['Premier League',...tacasEn,'Community Shield'],true]];
+const provasInt=['Liga dos Campeões','Liga Europa','Liga Conferência','Supertaça Europeia'];
+// vale a divisão do plantel atual; sem ela, a da última classificação na liga
+function divisaoClube(){
+  const ultima=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!internacional(x.nome)&&['liga','divisao'].includes(formaTaca(x.nome))).sort((a,b)=>b.epoca.localeCompare(a.epoca))[0];
+  for(const n of[divisaoActual(),ultima?.nome]){const d=n&&divisoes.find(x=>x[0].test(simples(n)));if(d)return d}
+}
+// épocas seguidas a ganhar, a contar da última vitória; deixa de contar se a época passada já se perdeu
+function sequencia(l){
+  const anos=[...new Set(l.map(x=>anoDe(x.epoca)))].sort((a,b)=>b-a);
+  if(!anos.length||anos[0]<anoEpoca()-1)return 0;
+  let n=1;while(anos[n]===anos[0]-n)n++;return n;
+}
+function abrirTrofeu(l){
+  const nome=l[0].nome,d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:nome});
+  d.append(el('div',{className:'nicho'},desenhoTaca(nome),el('h2',{textContent:nome}),el('small',{textContent:l.length===1?'Ganho 1 vez':`Ganho ${l.length} vezes`})),
+    el('div',{className:'anos-t'},...[...l].sort((a,b)=>b.epoca.localeCompare(a.epoca)).map(x=>el('button',{type:'button',className:'sec',textContent:x.epoca,ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)}))),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
+}
+let destacarTaca='',limparDestaque=0;
+function irAoMuseu(nome){destacarTaca=simples(nome);location.hash='#museu'}
+function museu(){
+  const tr=historia.filter(x=>x.tipo==='trofeu'),perdidas=historia.filter(finalPerdida),porNome=new Map(),porEpoca=new Map();
+  for(const x of tr){const k=simples(x.nome);(porNome.get(k)||porNome.set(k,[]).get(k)).push(x);(porEpoca.get(x.epoca)||porEpoca.set(x.epoca,[]).get(x.epoca)).push(x)}
+  const peca=l=>{const n=l.length,s=sequencia(l);
+    return el('button',{type:'button',className:'peca-m'+(destacarTaca===simples(l[0].nome)?' destaque':''),ariaLabel:`${l[0].nome}, ${n===1?'ganho 1 vez':`ganho ${n} vezes`}${s>1?`, ${s} seguidas`:''}`,onclick:()=>abrirTrofeu(l)},
+      el('span',{className:'escudo-n',textContent:n}),s>1&&el('span',{className:'fogo',textContent:'🔥'+s}),desenhoTaca(l[0].nome),el('strong',{textContent:l[0].nome}))};
+  const porGanhar=nome=>el('div',{className:'peca-m por-ganhar',ariaLabel:nome+', por ganhar',role:'img'},desenhoTaca(nome,true),el('strong',{textContent:nome}));
+  const sala=(titulo,dentro,catalogo)=>{
+    const ganhas=[...porNome.values()].filter(l=>internacional(l[0].nome)===dentro).sort((a,b)=>ordemTaca(a[0].nome)-ordemTaca(b[0].nome)||b.length-a.length);
+    const falta=catalogo.filter(n=>!porNome.has(simples(n)));
+    return(ganhas.length||falta.length)>0&&el('section',{className:'sala'},el('h2',{textContent:titulo}),el('div',{className:'prateleira'},...ganhas.map(peca),...falta.map(porGanhar)));
+  };
+  const recente=(a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt');
+  const maior=Math.max(0,...[...porEpoca.values()].map(l=>l.length)),douradas=maior>1?[...porEpoca].filter(([,l])=>l.length===maior).sort((a,b)=>b[0].localeCompare(a[0])):[];
+  // quem jogou pelo clube nas épocas com mais troféus
+  const pessoas=new Map();for(const[a,l]of epocasDoClube()){const n=(porEpoca.get(epocaDoAno(a))||[]).length;if(n)for(const{j}of l){const p=pessoas.get(j.id)||pessoas.set(j.id,{j,n:0,epocas:0}).get(j.id);p.n+=n;p.epocas++}}
+  const top=[...pessoas.values()].sort((a,b)=>b.n-a.n||a.epocas-b.epocas||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')).slice(0,8);
+  // vindo da linha do tempo: a peça fica marcada (também se o ecrã se repintar logo a seguir) e vai à vista
+  if(destacarTaca){clearTimeout(limparDestaque);setTimeout(()=>$('vLegado').querySelector('.peca-m.destaque')?.scrollIntoView({block:'center',inline:'center'}),80);limparDestaque=setTimeout(()=>destacarTaca='',1500)}
+  return[!tr.length&&el('section',{},el('h2',{textContent:'Museu'}),vazio('Ainda está vazio. Os troféus vêm do ficheiro do FM HUB Sync ou registam-se à mão.')),
+    sala('Competições nacionais',false,divisaoClube()?.[1]||[]),sala('Competições internacionais',true,divisaoClube()?.[2]?provasInt:[]),
+    douradas.length>0&&el('section',{},el('h2',{textContent:douradas.length>1?'As melhores épocas':'A melhor época'}),el('ul',{className:'mov'},...douradas.map(([ep,l])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:ep}),el('small',{textContent:l.map(x=>x.nome).sort((a,b)=>a.localeCompare(b,'pt')).join(', ')})),el('b',{textContent:l.length+' troféus'}))))),
+    top.length>0&&el('section',{},el('h2',{textContent:'Quem viveu mais conquistas'}),el('ul',{className:'mov'},...top.map(p=>el('li',{},retrato(p.j,fotos.get(p.j.id)),el('span',{className:'quem'},ligacao(p.j),el('small',{textContent:p.epocas===1?'1 época com troféus':p.epocas+' épocas com troféus'})),el('b',{textContent:p.n===1?'1 troféu':p.n+' troféus'})))),
+      vazio('Troféus do clube nas épocas em que cada um jogou por ele, mesmo que não tenha entrado nessa prova.')),
+    perdidas.length>0&&el('section',{className:'sala'},el('h2',{textContent:'Finais perdidas'}),el('div',{className:'prateleira'},...perdidas.sort(recente).map(x=>el('button',{type:'button',className:'peca-m',ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)},desenhoTaca(x.nome,true),el('strong',{textContent:x.nome}),el('small',{textContent:x.epoca})))))].filter(Boolean);
+}
