@@ -11,7 +11,11 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};
 
 /// Uma cara maior do que isto não é um retrato.
-const MAIOR: u64 = 150_000;
+const MAIOR: u64 = 1_500_000;
+/// Acima disto a cara é reduzida antes de ir: os facepacks trazem imagens grandes e o telemóvel recebe tudo de uma vez.
+const LEVE: usize = 14_000;
+/// Lado da cara reduzida, em píxeis. Chega para o perfil num telemóvel.
+const LADO: u32 = 160;
 /// O que as caras podem somar. O telemóvel recebe tudo num endereço, que o navegador limita a 2 MB.
 const TOTAL: usize = 1_300_000;
 const FUNDO: usize = 8;
@@ -21,8 +25,9 @@ const FUNDO: usize = 8;
 pub fn fontes() -> Vec<PathBuf> {
     let casa = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from);
     let mut l: Vec<PathBuf> = std::env::var_os("FMHUB_CARAS").map(PathBuf::from).into_iter().collect();
+    // ao lado da pasta dos saves, esteja ela nos Documentos ou no OneDrive
+    l.extend(crate::leitura::pastas_de_saves().iter().filter_map(|p| p.parent()).filter(|p| p.ends_with("Football Manager 2024")).map(|p| p.join("graphics")));
     if let Some(c) = casa {
-        l.push(c.join("Documents").join("Sports Interactive").join("Football Manager 2024").join("graphics"));
         l.push(c.join("Cfm_caras"));
     }
     l.extend(bibliotecas_steam().iter().map(|b| b.join("steamapps").join("common").join("Football Manager 2024").join("data").join("game").join("graphics.fmf")));
@@ -68,6 +73,34 @@ impl Fonte {
     }
 }
 
+/// Uma imagem grande passa a JPEG pequeno. Se tiver fundo transparente, a transparência vai à parte, como nas do jogo.
+/// `None` se não se conseguir abrir.
+fn reduzir(b: &[u8]) -> Option<(Vec<u8>, Option<Vec<u8>>)> {
+    use image::{codecs::jpeg::JpegEncoder, imageops::FilterType, GrayImage, ImageFormat};
+    let mut leitor = image::ImageReader::new(std::io::Cursor::new(b)).with_guessed_format().ok()?;
+    let mut limites = image::Limits::default();
+    (limites.max_image_width, limites.max_image_height) = (Some(4000), Some(4000));
+    leitor.limits(limites);
+    let i = leitor.decode().ok()?;
+    let i = if i.width() > LADO || i.height() > LADO { i.resize(LADO, LADO, FilterType::Triangle) } else { i };
+    let com_fundo = i.color().has_alpha();
+    let mut cara = vec![];
+    JpegEncoder::new_with_quality(&mut cara, 75).encode_image(&i.to_rgb8()).ok()?;
+    let mascara = com_fundo.then(|| {
+        let rgba = i.to_rgba8();
+        GrayImage::from_fn(rgba.width(), rgba.height(), |x, y| image::Luma([rgba.get_pixel(x, y)[3]]))
+    });
+    let mascara = match mascara {
+        Some(m) => {
+            let mut png = std::io::Cursor::new(vec![]);
+            m.write_to(&mut png, ImageFormat::Png).ok()?;
+            Some(png.into_inner())
+        }
+        None => None,
+    };
+    Some((cara, mascara))
+}
+
 /// Onde está a cara de cada jogador: a fonte, a pasta e o nome do ficheiro.
 type Achadas = HashMap<String, (usize, PathBuf, String)>;
 
@@ -99,8 +132,22 @@ pub fn juntar(app: &mut Value, caminhos: &[PathBuf]) -> usize {
                 Fonte::Arquivo(..) => fontes[*fonte].ler(Path::new(&format!("{}/{f}", pasta.to_str()?))),
             };
             let (tipo, cara) = ["png", "jpg", "jpeg"].iter().find_map(|x| Some((if *x == "png" { "png" } else { "jpeg" }, ler(format!("{nome}.{x}"))?)))?;
+            let mascara = ler(format!("{nome}_[mask].png"));
+            // só se mexe no que pesa: as caras do próprio jogo já são leves
+            let grande = cara.len() + mascara.as_ref().map_or(0, Vec::len) > LEVE;
+            let (tipo, cara, mascara) = match grande.then(|| reduzir(&cara)).flatten() {
+                Some((menor, propria)) => {
+                    // a máscara à parte, se houver, vale mais do que a transparência da imagem
+                    let mascara = mascara.and_then(|m| image::load_from_memory(&m).ok()).map(|m| {
+                        let mut png = std::io::Cursor::new(vec![]);
+                        m.thumbnail(LADO, LADO).write_to(&mut png, image::ImageFormat::Png).ok().map(|()| png.into_inner())
+                    });
+                    ("jpeg", menor, mascara.unwrap_or(propria))
+                }
+                None => (tipo, cara, mascara),
+            };
             let dados = format!("data:image/{tipo};base64,{}", base64(&cara));
-            let mascara = ler(format!("{nome}_[mask].png")).map(|m| format!("data:image/png;base64,{}", base64(&m)));
+            let mascara = mascara.map(|m| format!("data:image/png;base64,{}", base64(&m)));
             let tamanho = dados.len() + mascara.as_ref().map_or(0, String::len);
             if total + tamanho > TOTAL {
                 return None;
@@ -193,6 +240,27 @@ mod testes {
         let mut app = json!({"registos": [{"id": "1"}, {"id": "2"}, {"id": "3"}], "fotos": []});
         assert_eq!(juntar(&mut app, &[raiz.clone()]), 1);
         assert_eq!(app["fotos"], json!([{"id": "1", "dados": "data:image/jpeg;base64,YWJjZA==", "mascara": "data:image/png;base64,YWI=", "quando": 1}]));
+        std::fs::remove_dir_all(&raiz).unwrap();
+    }
+
+    #[test]
+    fn um_facepack_de_imagens_grandes_cabe_o_plantel_inteiro() {
+        let raiz = std::env::temp_dir().join(format!("fmhub-pack-{}", std::process::id()));
+        std::fs::create_dir_all(&raiz).unwrap();
+        // ruído, que quase não comprime, com metade do fundo transparente
+        let mut n = 1u32;
+        let grande = image::RgbaImage::from_fn(250, 250, |x, _| {
+            n = n.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            let [a, b, c, _] = n.to_le_bytes();
+            image::Rgba([a, b, c, if x < 125 { 255 } else { 0 }])
+        });
+        grande.save(raiz.join("cara.png")).unwrap();
+        assert!(raiz.join("cara.png").metadata().unwrap().len() > 100_000);
+        let xml: String = (1..=40).map(|i| format!("<record from=\"cara\" to=\"graphics/pictures/person/{i}/portrait\"/>")).collect();
+        std::fs::write(raiz.join("config.xml"), xml).unwrap();
+        let mut app = json!({"registos": (1..=40).map(|i| json!({"id": i.to_string()})).collect::<Vec<_>>()});
+        assert_eq!(juntar(&mut app, std::slice::from_ref(&raiz)), 40);
+        assert!(app["fotos"][0]["dados"].as_str().unwrap().starts_with("data:image/jpeg;") && app["fotos"][0]["mascara"].is_string());
         std::fs::remove_dir_all(&raiz).unwrap();
     }
 

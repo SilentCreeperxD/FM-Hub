@@ -29,7 +29,7 @@ const LICENCAS: &str = concat!(
     include_str!("../vendor/fm_save_parser/LICENSE"),
     "\nA estrutura das estatísticas e do historial vem do projecto fmsave (https://github.com/rhiever/fmsave):\n\n",
     include_str!("../LICENCA-fmsave.txt"),
-    "\nUsa também zstd (BSD-3-Clause, Meta Platforms) e as bibliotecas Rust zstd, memmap2, serde, serde_json,\n",
+    "\nUsa também zstd (BSD-3-Clause, Meta Platforms) e as bibliotecas Rust image, zstd, memmap2, serde, serde_json,\n",
     "thiserror, sha2 e miniz_oxide (MIT ou Apache-2.0) e qrcodegen (MIT, Project Nayuki).\n\nProjecto independente, sem ligação à Sports Interactive nem à SEGA.\n"
 );
 
