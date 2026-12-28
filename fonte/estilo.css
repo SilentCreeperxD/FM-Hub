@@ -1002,15 +1002,16 @@ body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
 .quadrado.cor-m{margin:auto;width:24px;height:30px;border:3px solid var(--m);border-radius:5px;background:color-mix(in srgb,var(--m) 25%,transparent)}
 .m-bronze{--m:#d08a5a}.m-prata{--m:#c6ced9}.m-ouro{--m:#d9b362}.m-lenda{--m:var(--lenda)}
 .folha-album .filtros button.chip-q[aria-pressed=true]{background:color-mix(in srgb,var(--botao) 55%,transparent);border:2px solid var(--teal)}
-/* o álbum tem o papel amarelado de um livro antigo */
-:root{--papel-antigo:#ebdcb4}
-.folha-a{background:radial-gradient(circle at 70% 20%,#f1e5c2,var(--papel-antigo) 60%,#dfcb99)}
-.bolsa{border-color:#bfa975;background:#dcc891;color:#857144}
+/* as folhas do álbum e do livro são de pergaminho */
+:root{--papel-antigo:#dfc993;--pergaminho:linear-gradient(90deg,#0000001f,transparent 9%),radial-gradient(circle at 70% 20%,#e6d2a1,#d8bf85 60%,#c9ac6f)}
+.folha-a,.folhas>.folha{background:var(--pergaminho)}
+.bolsa{border-color:#8a7040;background:#c9ac6f;color:#5e4b25}
+.folhas .casas small,.folhas .conta-s,.folhas .numero-s{color:#4a4030}.folhas .conta-s{border-color:#a89060}.folhas .casa-s{border-color:#8a7040;color:#6e5830}.folhas .casas button.ganho .casa-s{border-color:transparent}
 /* o menu de um selo: moldura da cor do selo, papel do álbum */
 dialog.folha-stamp.selo-um{--cor-s:#5f6f82;border:5px solid var(--cor-s);background:var(--papel-antigo);color:#2b2a26}
 .selo-um.b-rara{--cor-s:#4b9a5e}.selo-um.b-epica{--cor-s:#3f74b8}.selo-um.b-lendaria{--cor-s:#7a55b0}
 dialog.folha-stamp.selo-um.b-mitica{border-color:transparent;background:linear-gradient(var(--papel-antigo),var(--papel-antigo)) padding-box,var(--arco) border-box}
-.selo-um :is(h2,p,.fechar-s){color:#2b2a26}.selo-um .casa-s{color:#857144;border-color:#857144}
+.selo-um :is(h2,p,.fechar-s){color:#2b2a26}.selo-um .casa-s{color:#6e5830;border-color:#6e5830}
 dialog.selo-um.selo-um h2{color:var(--cor-s)}
 .nome-s{display:inline;width:auto;min-height:0;margin:0;padding:6px 1px;background:none;border:0;color:#1d4f86;font:inherit;font-weight:700;text-decoration:underline}
 /* Ultimate em arco-íris, como o selo */
@@ -1018,7 +1019,7 @@ dialog.selo-um.selo-um h2{color:var(--cor-s)}
 .folha h2.n-mitica,dialog.selo-um.selo-um h2.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco) text;-webkit-background-clip:text;background-clip:text;color:transparent}
 .casas button.ganho .casa-s{border-color:transparent}
 /* Livros de luxo: filete duplo e cantos dourados (azuis no das molduras) */
-.capa-c.livro-t{background:#7a1f2b;border-left:12px solid #53131d}.capa-c.livro-m{background:#b07a1e;border-left:12px solid #7f560f}
+.capa-c.livro-t{background:#7a1f2b;border-left:12px solid #53131d}.capa-c.livro-m{background:#8c2a55;border-left:12px solid #5f1a39}
 div.na-estante{cursor:default}
 #vEstante .estante{margin-top:12px}
 .fancy{--filete:#d9b362}
@@ -1026,7 +1027,6 @@ div.na-estante{cursor:default}
   background:linear-gradient(135deg,var(--filete,#d9b362) 12px,transparent 13px),linear-gradient(225deg,var(--filete,#d9b362) 12px,transparent 13px),linear-gradient(45deg,var(--filete,#d9b362) 12px,transparent 13px),linear-gradient(315deg,var(--filete,#d9b362) 12px,transparent 13px)}
 .capa-album.fancy strong{color:#ecd08c}
 .livro>.capa,.album-pasta{box-shadow:inset 0 0 0 2px #d9b362,0 12px 30px #0006}
-.capa-c.livro-m::after{filter:drop-shadow(0 0 1px #4a3208)}
 .contra-capa{position:absolute;inset:0;z-index:4;display:grid;place-items:center;border-radius:8px 16px 16px 8px;background:linear-gradient(225deg,#155e55,#0c3a36);transform-origin:left center;cursor:pointer}
 .contra-capa.de-album{background:linear-gradient(225deg,#2a4270,#1a2946)}
 .contra-capa .abrir-capa{position:absolute;right:30px;bottom:30px;margin:0;z-index:1}
