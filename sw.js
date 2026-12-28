@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.212',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.213',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.212',obrigatoria:true,
-  adicionado:['O modo personalizado liga-se e desliga-se no menu lateral, debaixo do dinâmico.'],
-  alterado:['Ligar o modo personalizado desliga o dinâmico, e ao contrário.'],
+const NOVIDADES={versao:'0.213',obrigatoria:true,
+  adicionado:['A carta de Lenda do Clube passa a ter uma estrela no canto.'],
+  alterado:['Nas cartas, os jogos mudam a moldura e as linhas por trás; o fundo é igual em todas.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
