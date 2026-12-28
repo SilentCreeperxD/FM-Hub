@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.209',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.210',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.209',obrigatoria:true,
-  adicionado:['Road to Glory em Legado → Glória: segue os miúdos da formação até serem lendas do clube.','Estatuto de cada jogador (Novato, Regular, Veterano, Símbolo e Lenda do Clube), com louros e molduras que crescem.'],
-  alterado:['Nos números do jogador, as assistências aparecem como Ast.'],
+const NOVIDADES={versao:'0.210',obrigatoria:true,
+  adicionado:['Na lista GOAT, o filtro do clube mostra o plantel do momento.'],
+  alterado:['Quem já saiu deixa de aparecer em «Só o meu clube».'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

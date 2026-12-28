@@ -1828,6 +1828,8 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .atalho-goat');assert.match(await p.locator('.atalho-goat').innerText(),/4 100 pts/);
   assert.equal(await p.evaluate(()=>document.querySelector('.atalho-cartao').nextElementSibling.classList.contains('atalho-goat')),true);
   await p.locator('.atalho-goat').click();await p.locator('.goat-ficha').getByRole('button',{name:'Fechar'}).click();
+  // quem já não está no plantel sai do filtro do clube
+  assert.deepEqual(await p.evaluate(()=>{const j=jogadores.get('1'),u=j.ultima,ha=()=>[...paginaGoat().querySelectorAll('.goat-lista li span:not(.retrato)')].some(e=>e.textContent===curtoNome(j));goatSoClube=true;const antes=ha();j.ultima='2000-01-01';const depois=ha();j.ultima=u;goatSoClube=false;return[antes,depois]}),[true,false]);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
   assert.equal(await q.evaluate(()=>goatDe(jogadores.get('1')).pontos),4100);
 });
