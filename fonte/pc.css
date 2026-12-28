@@ -242,3 +242,5 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 #vStamps .folhas>.folha{height:580px;min-height:0}
 .livro>.capa{max-width:none;padding:10px}
 }
+/* perfil em carrossel: no computador, por agora, a mesma coluna do telemóvel ao centro */
+@media(min-width:900px){#vPerfil:not([hidden]){display:block}}

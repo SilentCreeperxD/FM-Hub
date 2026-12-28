@@ -71,7 +71,7 @@ function navegar(){
     const de=history.state?.de||(!navegou||atual==='inicio'?{vista:'plantel',passos:0}:atual==='perfil'?{vista:dePerfil.vista,passos:dePerfil.passos&&dePerfil.passos+1}:{vista:atual,passos:1});
     if(!history.state?.de)history.replaceState({...history.state,de},'');
     dePerfil=de;
-    const aba=m[2]&&['Geral','Atributos','Desempenho','Carreira','Ficha'].find(n=>simples(n)===m[2]);if(aba)Object.assign(abaPerfil,{id:j.id,nome:aba});
+    const aba=m[2]&&['Geral','Posições','Atributos','Desempenho','Carreira','Ficha'].find(n=>simples(n)===m[2]);if(aba)Object.assign(abaPerfil,{id:j.id,nome:aba});
   }
   if(atual==='hoje'&&vista!=='hoje')chegada=false;
   if(vista!==atual&&['dados','copias','definicoes'].includes(vista)&&$('msgCopia').classList.contains('ok'))$('msgCopia').textContent='';

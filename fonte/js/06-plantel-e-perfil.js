@@ -218,23 +218,31 @@ function cabecalho(j,pr,foto,eq,msg){
   const sel=selecao(c['Internacionalizações'],c.Golos)||d['Selecção']||'',salario=c['Salário']||d['Salário']||'',fim=expiraDe(j);
   const estrela=(t,k)=>pr?.[k]!=null&&el('div',{},el('small',{textContent:aprox(pr,k)+t}),estrelas(pr[k],estimada(pr,k),ate(pr,k)));
   const pe=c['Pé Preferido']||d['Pé preferido']||(n=>n&&(n[0]===n[1]?'Dois pés':n[0]>n[1]?'Pé esquerdo':'Pé direito'))(niveisPes(j));
+  // só as naturais, na cor da área do campo (a mesma dos filtros de posição); sem perfil com níveis, as da exportação
+  const comNivel=Object.keys(lugares).filter(k=>niveis[pr?.posicoes?.[k]]?.[2]==='natural'),naturais=(comNivel.length?comNivel:[...posicoesDe(c['Posição'])].filter(k=>chaves[k])).map(k=>[chaves[k][0],areas.indexOf(setores[k.split('-')[0]])]);
   const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
   const q=conquistas(j),comBola=q.bolas.length>0;
   return el('section',{className:'cabeca'+(q.nivel[2]||comBola?' moldura-cartao '+q.nivel[0]:'')+(comBola?' com-bola':'')},
     el('div',{className:'identidade'+(foto?' com-busto':'')},foto?figuraDe(j):retrato(j,foto,'grande'),el('div',{},
-      el('small',{className:'origem'},bandeira(cod)||'',[pais,c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
+      el('small',{className:'origem'},bandeira(cod)||'',[pais,c.Idade&&c.Idade+' anos',pr?.camisola&&'N.º '+pr.camisola].filter(Boolean).join(' · ')),
       el('h2',{textContent:curtoNome(j),title:nomeFM(j)}),
+      naturais.length>0&&el('div',{className:'posicoes-c'},...naturais.map(([t,a])=>el('b',{textContent:t,style:`--area:var(--area${a})`}))),
       (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
       el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
     [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade','capAtual'),estrela('Potencial','capPotencial'),estrela('Reputação','reputacao')),
     el('div',{className:'kpis'},...[
       kpi('Valor estimado',valorCurto(c['Valor Estimado']),c['Valor Estimado']),
       kpi(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',salarioCurto(salario),salario),
-      kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
-      nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
+      ].filter(Boolean)),
     textoLesao(j)&&el('p',{className:'fisico mau',textContent:'✚ '+textoLesao(j)}),
-    el('p',{className:'fisico',textContent:[pr?.camisola&&'N.º '+pr.camisola,c.Altura||d.Altura,c.Peso||d.Peso,pe].filter(Boolean).join(' · ')}),
-    linhaDatas(j),msg);
+    // em baixo, quatro retângulos pequenos: altura e peso, pés; contrato e nota
+    el('div',{className:'kpis pequenos'},
+      el('div',{className:'kpi medidas'},...[['altura',c.Altura||d.Altura,'Altura'],['peso',c.Peso||d.Peso,'Peso']].map(([ic,v,n])=>el('span',{title:n},icone(ic),el('b',{textContent:v||'–',ariaLabel:n+' '+(v||'por saber')})))),
+      el('div',{className:'kpi pes-c'},el('small',{textContent:'Pés'}),pes(j)||el('b',{textContent:pe||'–'})),
+      ...[kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
+        nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
+    // a data só aparece quando há dados de outra altura ou estrelas estimadas
+    (j.ultima!==ultimaData||/ de \d| a \d/.test(linhaDatas(j).textContent.split(' · ').slice(1).join()))&&linhaDatas(j),msg);
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
 function barraPerfil(j,foto,escolher,remover,comparar){
@@ -410,17 +418,96 @@ function perfil(j){
   const semNada=(titulo,texto)=>el('section',{className:'sem-dados'},el('h2',{textContent:titulo}),vazio(texto));
   // os atributos de agora e a mudança entre datas são duas vistas do mesmo separador
   const agora=el('div',{},atributos),noTempo=el('div',{},...[evo,mapa].filter(Boolean)),modoAtr=el('div'),verAtr=()=>{agora.hidden=atributosNoTempo;noTempo.hidden=!atributosNoTempo;modoAtr.replaceChildren(botoes([[false,'Agora'],[true,'No tempo']],atributosNoTempo,x=>{atributosNoTempo=x;verAtr();const c=noTempo.querySelector('.calor');if(x&&c)c.scrollLeft=c.scrollWidth},'Que atributos mostrar'))};verAtr();
-  const seps=separadores(id,[
-    ['Geral',...[atalhoCartao(j),atalhoGoat(j),el('button',{type:'button',className:'sec partilhar partilhar-ficha',onclick:()=>abrirFicha(id)},icone('partilhar'),el('span',{textContent:'Partilhar ficha'})),temAtributos&&graficos(c,gr),campo(j,pr),funcoesPrint(pr),caracteristicas(pr),planeamento(j),resumoPessoal(j,pr),
-      el('section',{},el('h2',{},el('label',{htmlFor:'nota',textContent:'Notas'})),nota,estadoNota)].filter(Boolean)],
-    ['Atributos',modoAtr,agora,noTempo],
-    ['Desempenho',...(l=>l.length?l:[semNada('Desempenho','Sem estatísticas nesta época. Vêm na exportação do FM com as colunas de jogos e minutos, ou num print do perfil.')])([estatisticasPerfil(j),estatisticas(pr),seccaoIndice(j)].filter(Boolean))],
-    ['Carreira',...[passaporte(j),premios(j),carreira(j,pr)].filter(Boolean)],
-    ['Ficha',...fichaJogador(j,pr,eq,escolhaEq)]
-  ]);
+  // Perfil em carrossel: o cartão com moldura é o 1.º ecrã e dá o tamanho a todos
   const barra=barraPerfil(j,foto,escolher,remover,comparar),cabeca=cabecalho(j,pr,foto,eq,msg);
-  $('vPerfil').replaceChildren(barra,cabeca,el('div',{className:'conteudo'},seps.barra,seps.corpo));
-  // o nome passa para a barra quando sai do ecrã
+  const ecra=(titulo,extra,...l)=>el('section',{className:'ecra'},titulo&&el('div',{className:'ecra-topo'},el('h2',{textContent:titulo}),extra||''),...l.filter(Boolean));
+
+  const sc=campo(j,pr),sg=temAtributos&&graficos(c,gr),sk=caracteristicas(pr);
+  const posicoes=(sc||sg)&&ecra('Posições',null,
+    el('div',{className:'pos-par'},sc&&sc.querySelector('svg.campo'),sg&&sg.querySelector('svg.hexa')));
+
+  let atrEcra=null;
+  if(temAtributos){
+    const lst=el('div',{className:'atr-col'});
+    const pintar=()=>{
+      const[,ch='',de='']=listaDe(posA);
+      const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]));return el('div',{},
+        el('h3',{},titulo,m!==null&&el('small',{textContent:virgula(m)})),
+        ...l.map(([abr,nome])=>{const v=c[abr],neutro=comportamentos.has(abr);return el('p',{className:lista(ch).includes(abr)?'chave':lista(de).includes(abr)?'desejavel':''},
+          el('span',{textContent:nome,title:nome}),el('b',{textContent:v||'–',className:v&&!neutro?cor(Number(v)):''}))}))});
+      // o guarda-redes tem quatro grupos: os técnicos, que são poucos, vão por baixo dos físicos
+      lst.replaceChildren(...blocos.length>3?[blocos[0],blocos[2],el('div',{},blocos[3],blocos[1])]:blocos);
+    };
+    let funcao=null;
+    if(minhas.length){funcao=el('select',{ariaLabel:'Destacar para'},...minhas.map(k=>new Option(listaDe(k)[0],k,k===posA,k===posA)));funcao.onchange=()=>{posA=funcao.value;pintar()}}
+    pintar();
+    atrEcra=ecra('Atributos',funcao,lst);
+  }
+
+  const st=estatisticasPerfil(j),comp=estatisticas(pr),ind=seccaoIndice(j);
+  let selo_=null;
+  if(ind){
+    const x=indice(j,indice(j)?.pos||posicoesJoga(j)[0]);
+    if(x){selo_=el('button',{type:'button',className:'ind-botao',ariaLabel:'Índice'},el('small',{textContent:'Índice'}),seloIndice(x));
+      selo_.onclick=()=>folha(ind)}
+  }
+  const querem=['Minutos','G+A por 90','Homem do jogo','% Remates','% Passe','Fintas por 90','Desarmes ganhos','Amarelos'];
+  const tiles=st?[...st.querySelectorAll('.blocos>div')].filter(d=>querem.includes(d.querySelector('small').textContent)):[];
+  if(!comp)tiles.push(...st?[...st.querySelectorAll('.blocos>div')].filter(d=>['Jogos','Golos','Assistências','Nota média'].includes(d.querySelector('small').textContent)):[]);
+  const epocaE=(st||comp||selo_)&&ecra(st?st.querySelector('h2').textContent.replace('Estatísticas','Época'):'Época',selo_,
+    tiles.length>0&&el('div',{className:'blocos'},...tiles),
+    comp&&comp.querySelector('.rolar'));
+
+  const passa=passaporte(j);if(passa)passa.classList.add('ecra');
+
+  const fichas=fichaJogador(j,pr,eq,escolhaEq),val={};
+  for(const s of fichas)for(const li of s.querySelectorAll('ul.ficha li'))val[li.firstChild.textContent]??=li.lastChild.textContent;
+  const grelha=ks=>el('ul',{className:'ficha-g'},...ks.map(([k,r])=>val[k]&&el('li',{},el('small',{textContent:r||k}),el('b',{textContent:val[k]}))).filter(Boolean));
+  const extras=[...(pr?.contrato?.premios||[]),...(pr?.contrato?.clausulas||[])];
+  const fichaE=ecra('Pessoal e contrato',null,
+    grelha([['Nacionalidade'],['Nascimento'],['Pé esquerdo'],['Pé direito'],['Personalidade'],['Seleção A'],['Seleção jovem'],['Clube atual'],['Início do contrato','Contrato desde'],['Salário por ano'],['Tempo de jogo acordado','Tempo de jogo']]),
+    extras.length>0&&el('div',{className:'sub',textContent:'Prémios e cláusulas'}),
+    extras.length>0&&el('ul',{className:'clausulas'},...extras.map(x=>linha(...x))));
+
+  // menu +
+  function folha(conteudo){
+    const d=el('dialog',{className:'pl-folha folha-perfil'},conteudo,el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}));
+    d.onclose=()=>d.remove();$('vPerfil').append(d);d.showModal();
+  }
+  const menu=barra.querySelector('.menu'),mais=barra.querySelector('[aria-label="Mais opções"]');
+  mais.replaceChildren(el('b',{className:'mais-sinal',textContent:'+'}));
+  const item=(t,ic,f)=>{const b=el('button',{type:'button'},icone(ic),t);b.onclick=()=>{menu.hidden=true;f()};return b};
+  const prem=premios(j),cartao=atalhoCartao(j),goat=atalhoGoat(j);
+  const primeiros=[
+    item('Notas','epoca',()=>folha(el('section',{},el('h2',{textContent:'Notas'}),nota,estadoNota))),
+    prem&&item('Prémios individuais','taca',()=>folha(prem)),
+    plantelAtual().includes(j)&&item('Planeamento','transf',()=>folha(planeamento(j))),
+    sk&&item('Características','ajuda',()=>folha(sk)),
+    cartao&&item('Carta','camisola',()=>cartao.click()),
+    goat&&item('GOAT','estrela',()=>goat.click()),
+    pr?.funcoes?.length&&item('Funções','afinar',()=>folha(funcoesPrint(pr))),
+    // o que saiu dos ecrãs continua aqui, completo
+    item('Atributos em detalhe','comparar',()=>folha(el('div',{},modoAtr,agora,noTempo))),
+    item('Percurso completo','epoca',()=>folha(el('div',{},...[passaporte(j),carreira(j,pr)].filter(Boolean)))),
+    item('Ficha completa','ajuda',()=>folha(el('div',{},...fichas)))
+  ].filter(Boolean);
+  menu.prepend(...primeiros);
+
+  const nomeados=[['Geral',cabeca],['Posições',posicoes],['Atributos',atrEcra],['Desempenho',epocaE],['Carreira',passa],['Ficha',fichaE]].filter(x=>x[1]),ecras=nomeados.map(x=>x[1]);
+  if(abaPerfil.id!==id)Object.assign(abaPerfil,{id,nome:'Geral'});
+  const aberto=Math.max(0,nomeados.findIndex(x=>x[0]===abaPerfil.nome));
+  const pista=el('div',{className:'carrossel'},...ecras);
+  const pontos=el('div',{className:'pontos-c',role:'tablist',ariaLabel:'Ecrãs do perfil'},...ecras.map((_,i)=>el('button',{type:'button',role:'tab',ariaLabel:nomeados[i][0],onclick:()=>pista.scrollTo({left:i*(cabeca.offsetWidth+12),behavior:'smooth'})})));
+  const marcar=()=>{const i=Math.round(pista.scrollLeft/(ecras[0].offsetWidth+12||1));if(ecras[0].offsetWidth&&nomeados[i]&&nomeados[i][0]!==abaPerfil.nome&&pista.classList.contains('pronto')){abaPerfil.nome=nomeados[i][0];history.replaceState(history.state,'','#j/'+encodeURIComponent(id)+(i?'/'+simples(abaPerfil.nome):''))}[...pontos.children].forEach((p,k)=>{p.classList.toggle('on',k===i);p.ariaSelected=String(k===i)})};
+  pista.onscroll=marcar;
+  // Por baixo do carrossel, igual em todos os ecrãs: a carta e a vitrine
+  $('vPerfil').replaceChildren(barra,pista,pontos,blocoFixo(j));
+  requestAnimationFrame(()=>{
+    pista.style.setProperty('--alto',cabeca.offsetHeight+'px');pista.scrollLeft=aberto*(cabeca.offsetWidth+12);pista.classList.add('pronto');marcar();
+    // a carta e a vitrine ocupam o que sobra do ecrã, sem o fazer deslizar
+    const f=$('vPerfil').querySelector('.fixo-p'),nav=document.querySelector('nav'),baixo=nav&&nav.getBoundingClientRect().top>innerHeight/2?innerHeight-nav.getBoundingClientRect().top:0;
+    if(f){const h=Math.max(230,Math.min(308,innerHeight-f.getBoundingClientRect().top-scrollY-baixo-8));f.style.setProperty('--alto-f',h+'px');f.style.setProperty('--zoom-f',(h/410).toFixed(3))}
+  });
   vigiaNome?.disconnect();vigiaNome=new IntersectionObserver(([x])=>barra.classList.toggle('descida',!x.isIntersecting),{rootMargin:'-60px 0px 0px'});
   vigiaNome.observe(cabeca.querySelector('h2'));
 }
@@ -455,3 +542,11 @@ function mapaCalor(h,ordem){
     el('small',{textContent:'Verde subiu, vermelho desceu (cor mais forte: 2 ou mais pontos).'}),caixa,todosBtn);
 }
 
+
+function blocoFixo(j){
+  const q=conquistas(j),carta=el('button',{type:'button',className:'mini-carta',ariaLabel:'Abrir a carta',onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q),cartaPorVer(j.id)?el('b',{className:'ponto-novo'}):'');if(cartaPorVer(j.id))carta.ariaLabel='Abrir a carta, por ver';
+  const peca=(ic,n,t)=>el('li',{},icone(ic),el('b',{textContent:n}),el('small',{textContent:t}));
+  const l=[...juntarPremios(premiosDe(j).filter(x=>x[2]===1)).map(([n,v])=>peca('taca','×'+v.length,n)),
+    q.jogos>0&&peca('camisola',milhar(q.jogos),'jogos pelo clube'),q.semSofrer>0&&areaDe(j)==='GR'&&peca('visto',milhar(q.semSofrer),'jogos sem sofrer'),q.golosClube>0&&peca('bola',q.golosClube,'golos pelo clube'),q.assistClube>0&&peca('chuteira',q.assistClube,'assistências')].filter(Boolean);
+  return el('div',{className:'fixo-p'},carta,el('section',{},el('h2',{textContent:'Vitrine'}),l.length?el('ul',{className:'vitrine-v'},...l):vazio('Ainda está por encher.')));
+}

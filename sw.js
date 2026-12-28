@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.223',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.224',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.223',obrigatoria:true,
-  adicionado:['Anular última importação, em Dados: os dados voltam a estar como antes dela.'],
-  alterado:['Hoje e Por tratar chamam os alertas pelos mesmos nomes.','No telemóvel, há setas quando há mais separadores ou colunas para o lado.','Textos maiores no Hoje, no Onze e nas cartas.','No computador, a GOAT e os Alvos usam a largura toda.'],
+const NOVIDADES={versao:'0.224',obrigatoria:true,
+  adicionado:['Perfil do jogador em ecrãs que passam para o lado, com a carta e uma vitrine por baixo.','Menu + no perfil, com notas, prémios, planeamento, características e tudo o que é mais detalhado.'],
+  alterado:['No perfil, as posições mostram só as naturais, na cor da área do campo.','As estrelas estimadas pelo Sync aparecem de início, com ≈. Podem esconder-se em Definições.','O laranja dos guarda-redes ficou mais vivo.'],
   removido:[],
-  corrigido:['Nas Definições, dois avisos deixaram de aparecer colados.','O Onze e o Comparar dizem que faltam as estrelas, em vez de falta de perfil.']};
+  corrigido:['Nas meias estrelas, a metade vazia tem contorno.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

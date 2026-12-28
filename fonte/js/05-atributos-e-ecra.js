@@ -68,7 +68,7 @@ async function mostrar(){
   for(const x of pr.sort((a,b)=>a.data.localeCompare(b.data)))prints.set(x.id,juntarPrint(prints.get(x.id)||{},x));
   // antes de tudo o resto: as estrelas estimadas só entram se o utilizador as quiser
   defs=ht.find(x=>x.tipo==='definicoes')||{};
-  if(defs.estrelasEstimadas)for(const[id,p]of prints)prints.set(id,comEstimativa(p));
+  if(defs.estrelasEstimadas!==false)for(const[id,p]of prints)prints.set(id,comEstimativa(p));
   // o que se registou à mão vale mais do que o mesmo lido do save
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
