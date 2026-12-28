@@ -74,17 +74,21 @@ function virarAlbum(s){
 }
 duasFolhas.addEventListener('change',()=>repintarAlbum());
 /* ---- comum ao álbum e ao livro ---- */
-// Ao entrar aparece a capa, que abre sobre a primeira página. Um toque salta a espera
+// Ao entrar aparece a capa fechada; abre ao tocar, sobre a primeira página
 let capaViva=null;
 const capaDe=onde=>capaViva?.dataset.de===onde?[capaViva]:[];
 function abrirCapa(onde,titulo,repintar){
   capaViva?.remove();capaViva=null;
   const alvo=document.querySelector(onde);if(!alvo||semMovimento.matches||!alvo.animate)return repintar();
-  const capa=capaViva=el('div',{className:'capa-album',ariaHidden:'true'},argolas(),el('span',{className:'capa-meio'},...[fotos.has(idEmblema)&&emblema()].filter(Boolean),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''})));
+  const capa=capaViva=el('div',{className:'capa-album'},argolas(),el('span',{className:'capa-meio'},...[fotos.has(idEmblema)&&emblema()].filter(Boolean),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''}),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'})));
   capa.dataset.de=onde;
   const tirar=()=>{capa.remove();if(capaViva===capa)capaViva=null};
-  capa.onclick=tirar;repintar();
-  capa.animate([{transform:'perspective(1600px) rotateY(0deg)',filter:'brightness(1)'},{transform:'perspective(1600px) rotateY(-92deg)',filter:'brightness(.6)'}],{delay:700,duration:750,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).onfinish=tirar;
+  let aAbrir=false;
+  capa.onclick=()=>{
+    if(aAbrir)return;aAbrir=true;
+    capa.animate([{transform:'perspective(1600px) rotateY(0deg)',filter:'brightness(1)'},{transform:'perspective(1600px) rotateY(-92deg)',filter:'brightness(.6)'}],{duration:750,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).onfinish=tirar;
+  };
+  repintar();
 }
 function janelaDeEscolha(titulo,pintarCorpo){
   const d=janela(titulo,'folha-album'),corpo=el('div');

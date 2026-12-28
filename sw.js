@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.216',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.217',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.216',obrigatoria:true,
-  adicionado:['Álbum de cartas e Desbloqueáveis: menus de Filtros e de Ordenar.','Os dois abrem pela capa, as páginas viram e têm o canto dobrado.'],
-  alterado:['Os selos aparecem sempre nas cartas.','Os temas sazonais ligam-se e desligam-se no menu lateral.'],
+const NOVIDADES={versao:'0.217',obrigatoria:true,
+  adicionado:['Botão Abrir na capa do álbum e dos Desbloqueáveis.'],
+  alterado:['A capa fica fechada até lhe tocares.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

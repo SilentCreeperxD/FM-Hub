@@ -1882,7 +1882,7 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
 teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu lateral',async p=>{
   await gravar(p,Array.from({length:12},(_,i)=>[String(i+1),'2035-02-12',{Clube:'Meu',Jogador:'J'+String(i+1).padStart(2,'0'),'Posição':i<2?'GR':'PL (C)'}]));
   await p.emulateMedia({reducedMotion:'no-preference'});await p.evaluate(()=>{location.hash='#cartas'});
-  await p.waitForSelector('.capa-album');await p.waitForSelector('.capa-album',{state:'detached'});
+  await p.getByRole('button',{name:'Abrir'}).click();await p.waitForSelector('.capa-album',{state:'detached'});
   const nomes=()=>p.locator('#colecao .album:not(.virando) .quem-c strong').allTextContents();
   const canto=p.getByRole('button',{name:'Virar a página'});await canto.click();await p.waitForSelector('.virando',{state:'detached'});
   assert.equal((await nomes()).length,3);assert.equal(await canto.count(),0,'a última página não tem canto');
@@ -1892,10 +1892,10 @@ teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu late
   await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 12 cartas'}).click();
   await p.getByRole('button',{name:'Moldura'}).click();await p.getByRole('button',{name:'Nome'}).click();assert.equal((await nomes())[0],'J01');
   await p.getByRole('button',{name:'Nome'}).click();await p.locator('.ordens').getByRole('button',{name:'Nome'}).click();await p.getByRole('button',{name:'Fechar'}).click();assert.equal((await nomes())[0],'J12');
-  // voltar a entrar mostra a capa outra vez e um toque salta-a
-  await p.evaluate(()=>{location.hash='#estante'});await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.locator('.capa-album').click({position:{x:60,y:60}});assert.equal(await p.locator('.capa-album').count(),0);
+  // voltar a entrar mostra a capa outra vez, e um toque em qualquer sítio abre-a
+  await p.evaluate(()=>{location.hash='#estante'});await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.locator('.capa-album').click({position:{x:60,y:60}});await p.waitForSelector('.capa-album',{state:'detached'});
   // o livro dos selos: capa, canto, filtros e ordem
-  await p.evaluate(()=>{location.hash='#stamps'});await p.waitForSelector('.livro .capa-album');await p.waitForSelector('.capa-album',{state:'detached'});
+  await p.evaluate(()=>{location.hash='#stamps'});await p.locator('.livro .capa-album').getByRole('button',{name:'Abrir'}).click();await p.waitForSelector('.capa-album',{state:'detached'});
   const titulo=()=>p.locator('#vStamps .folhas:not(.virando) h2').first().innerText();assert.equal(await titulo(),'Comum');
   await canto.click();await p.waitForSelector('.virando',{state:'detached'});assert.equal(await titulo(),'Incomum');
   await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:/^Ultimate \d/}).click();await p.getByRole('button',{name:/^Ver \d+ selos$/}).click();assert.equal(await titulo(),'Ultimate');assert.equal(await canto.count(),0);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OzWV5MK1n8iWczhcX+J+aZPjOxq1l/sl8zHmKXNmVN4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XYGB8oNtZK18/hXoAKf0eEsuibQEulA4g3FwaX49W/M='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -980,6 +980,7 @@ body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
 .livro .capa-album{background:linear-gradient(135deg,#155e55,#0c3a36)}.livro .capa-album .argolas{display:none}
 .folha>h2:not([class^=n-]){color:#2b2a26}
 .album-pasta.aberta .folha-a,.album-pasta.aberta .folha-a:first-child{padding-bottom:30px}
+.capa-album{cursor:pointer}.abrir-capa{position:relative;z-index:1;width:auto;min-width:120px;min-height:44px;margin:18px 0 0;padding:8px 28px;background:#f4efe0;color:#1a2946;border:0;border-radius:8px;font:700 16px Georgia,serif;box-shadow:0 4px 12px #0006}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1339,7 +1340,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.216</small>
+<small class="versao">FM HUB, versão 0.217</small>
 </div>
 
 <script>
@@ -4835,17 +4836,21 @@ function virarAlbum(s){
 }
 duasFolhas.addEventListener('change',()=>repintarAlbum());
 /* ---- comum ao álbum e ao livro ---- */
-// Ao entrar aparece a capa, que abre sobre a primeira página. Um toque salta a espera
+// Ao entrar aparece a capa fechada; abre ao tocar, sobre a primeira página
 let capaViva=null;
 const capaDe=onde=>capaViva?.dataset.de===onde?[capaViva]:[];
 function abrirCapa(onde,titulo,repintar){
   capaViva?.remove();capaViva=null;
   const alvo=document.querySelector(onde);if(!alvo||semMovimento.matches||!alvo.animate)return repintar();
-  const capa=capaViva=el('div',{className:'capa-album',ariaHidden:'true'},argolas(),el('span',{className:'capa-meio'},...[fotos.has(idEmblema)&&emblema()].filter(Boolean),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''})));
+  const capa=capaViva=el('div',{className:'capa-album'},argolas(),el('span',{className:'capa-meio'},...[fotos.has(idEmblema)&&emblema()].filter(Boolean),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''}),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'})));
   capa.dataset.de=onde;
   const tirar=()=>{capa.remove();if(capaViva===capa)capaViva=null};
-  capa.onclick=tirar;repintar();
-  capa.animate([{transform:'perspective(1600px) rotateY(0deg)',filter:'brightness(1)'},{transform:'perspective(1600px) rotateY(-92deg)',filter:'brightness(.6)'}],{delay:700,duration:750,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).onfinish=tirar;
+  let aAbrir=false;
+  capa.onclick=()=>{
+    if(aAbrir)return;aAbrir=true;
+    capa.animate([{transform:'perspective(1600px) rotateY(0deg)',filter:'brightness(1)'},{transform:'perspective(1600px) rotateY(-92deg)',filter:'brightness(.6)'}],{duration:750,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).onfinish=tirar;
+  };
+  repintar();
 }
 function janelaDeEscolha(titulo,pintarCorpo){
   const d=janela(titulo,'folha-album'),corpo=el('div');

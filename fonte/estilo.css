@@ -966,3 +966,4 @@ body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
 .livro .capa-album{background:linear-gradient(135deg,#155e55,#0c3a36)}.livro .capa-album .argolas{display:none}
 .folha>h2:not([class^=n-]){color:#2b2a26}
 .album-pasta.aberta .folha-a,.album-pasta.aberta .folha-a:first-child{padding-bottom:30px}
+.capa-album{cursor:pointer}.abrir-capa{position:relative;z-index:1;width:auto;min-width:120px;min-height:44px;margin:18px 0 0;padding:8px 28px;background:#f4efe0;color:#1a2946;border:0;border-radius:8px;font:700 16px Georgia,serif;box-shadow:0 4px 12px #0006}
