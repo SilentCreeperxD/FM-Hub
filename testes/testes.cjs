@@ -1647,7 +1647,7 @@ teste('alvos: atributos de fora só depois de dizer que o jogo os mostra; ordena
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,24);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,25);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
@@ -1830,6 +1830,23 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   await p.locator('.atalho-goat').click();await p.locator('.goat-ficha').getByRole('button',{name:'Fechar'}).click();
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
   assert.equal(await q.evaluate(()=>goatDe(jogadores.get('1')).pontos),4100);
+});
+
+teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a cópia guarda a escolha',async(p,novo)=>{
+  await p.evaluate(async()=>{
+    const linha=(ano,equipa,jogos)=>({ano,equipa,jogos,golos:2,assist:1,nota:7});
+    await gravar([['1',{Idade:'20',Clube:'Meu'}],['2',{Idade:'18',Clube:'Meu'}],['3',{Idade:'29',Clube:'Meu'}],['4',{Idade:'19',Clube:'Meu'}]].map(([id,c])=>({id,data:'2035-02-12',campos:{IDU:id,Jogador:'Teste '+id,'Posição':'M (C)',...c}})),[],[],[],
+      [['1',[linha('34/35','Meu',60),linha('33/34','Meu',60)]],['2',[linha('34/35','Meu',3)]],['3',[linha('34/35','Meu',300)]],['4',[linha('34/35','Meu',9),linha('33/34','Outro',9)]]].map(([id,carreira])=>({id,data:'2035-02-12',quando:1,carreira,posicoes:{},dados:{},funcoes:[],stats:[]})));
+    await mostrar();location.hash='#gloria';
+  });
+  const v=p.locator('#vLegado');await v.getByRole('button',{name:'Seguir'}).first().waitFor();
+  assert.equal(await v.getByRole('button',{name:'Seguir'}).count(),2,'só os jovens cujo primeiro clube é o nosso');
+  await v.getByRole('button',{name:'Seguir'}).first().click();await v.locator('.meta.m-bronze').waitFor();
+  await v.getByRole('button',{name:'Agora não'}).click();await v.getByText('Deixados de fora (1)').waitFor();
+  await v.locator('a.jogador-g').click();await v.getByRole('heading',{name:'Regular'}).waitFor();
+  assert.equal(await v.locator('.caminho-g li.ok.m-bronze').count(),1,'os 100 jogos a bronze, a estreia na cor do tema');
+  const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
+  assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','nao']]);
 });
 
 (async()=>{

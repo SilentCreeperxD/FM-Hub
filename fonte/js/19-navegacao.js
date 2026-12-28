@@ -5,7 +5,7 @@ const menus=[
   ['plantel','Plantel',[['plantel','Jogadores'],['planeamento','Planeamento'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
   ['observacao','Observação',[['reforcos','Reforços'],['alvos','Alvos'],['simulador','Simulador']]],
   ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['contratos','Contratos'],['transferencias','Transferências'],['evolucao','Evolução']]],
-  ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
+  ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['gloria','Glória'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]
 ];
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
@@ -16,7 +16,7 @@ const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>v!=='contratos'&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
 const pintores={hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
-  financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
+  financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
 const deLado=matchMedia('(min-width:1000px)');
@@ -61,7 +61,7 @@ function pintarMenus(vista){
 }
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
-  const m=location.hash.match(/^#j\/([^/]+)(?:\/(.+))?$/),j=m&&jogadores.get(decodeURIComponent(m[1])),pedido=location.hash.slice(1),h=antigosEnderecos[pedido]||pedido;
+  const m=location.hash.match(/^#j\/([^/]+)(?:\/(.+))?$/),j=m&&jogadores.get(decodeURIComponent(m[1])),pedido=location.hash.slice(1).replace(/^gloria\/.*/,'gloria'),h=antigosEnderecos[pedido]||pedido;
   const vista=noInicio()?'inicio':j?'perfil':Object.hasOwn(pintores,h)?h:'plantel';
   if(atual==='plantel'&&vista!=='plantel')rolagem=scrollY;
   if(vista==='perfil'){

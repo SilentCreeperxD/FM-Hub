@@ -752,3 +752,108 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .goat-total{display:block;font-size:28px;color:var(--ouro);margin:2px 0}.goat-ficha h3{font-size:14px;margin:14px 0 4px;color:var(--suave)}
 .goat-selo{flex:none;font-weight:900;font-size:12px;letter-spacing:1px;color:var(--ouro);border:1.5px solid var(--ouro);border-radius:8px;padding:6px 7px}
 .goat-selecao{display:grid;grid-template-columns:1fr 90px auto;gap:6px;margin-top:8px}.goat-selecao>*{margin:0}
+/* Road to Glory */
+.lista-g{list-style:none;margin:0;padding:0}.lista-g li{display:block;padding:12px 0;border-top:1px solid var(--linha)}.lista-g li:first-child{border-top:0;padding-top:2px}
+.jogador-g{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}.jogador-g .quem{flex:1;min-width:0}.jogador-g strong,.jogador-g small{display:block}
+.barrinha{height:7px;border-radius:4px;background:var(--linha);margin:9px 0 5px;overflow:hidden}.barrinha i{display:block;height:100%;border-radius:4px;background:var(--metal,var(--teal))}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px}.meta b{color:var(--mt,var(--teal))}
+.m-bronze{--metal:var(--liga-bronze);--mt:var(--bronze)}.m-prata{--metal:var(--liga-prata);--mt:var(--prata)}.m-ouro{--metal:var(--liga-ouro);--mt:var(--rg-ouro)}:root{--rg-ouro:#d2aa5c}.m-lenda{--metal:var(--liga-lenda);--mt:var(--lenda)}
+.caminho-g{list-style:none;margin:0;padding:0}.caminho-g li{display:grid;grid-template-columns:56px 1fr;gap:10px;position:relative;padding-bottom:14px;min-height:64px}.caminho-g li>div{padding-top:8px}.caminho-g li:last-child{padding-bottom:2px}
+.caminho-g li:not(:last-child)::before{content:'';position:absolute;left:26px;top:40px;bottom:-16px;width:4px;background:var(--linha)}
+.caminho-g li.ok:not(:last-child)::before{background:linear-gradient(var(--mt,var(--teal)) 45%,var(--prox,var(--linha)))}
+.marca-g{position:relative;width:56px;height:56px;display:grid;place-items:center;z-index:1}
+.marca-g>i{width:28px;height:28px;border-radius:50%;border:2px solid var(--linha);background:var(--painel);display:grid;place-items:center;font-style:normal;font-weight:800;position:relative}
+.caminho-g li.ok .marca-g>i{border:0;background:var(--metal,var(--botao));color:#fff;text-shadow:0 1px 2px #0009}.caminho-g li.ag .marca-g>i{border-color:var(--mt,var(--teal))}
+.enfeite{position:absolute;inset:0;width:56px;height:56px;overflow:visible}.enfeite .aro-g,.enfeite .ramo{fill:none;stroke:var(--mt);stroke-width:1.6;stroke-linecap:round}
+.enfeite .folha{fill:var(--mt)}.enfeite .folha:nth-of-type(odd){fill:color-mix(in srgb,var(--mt) 62%,#fff)}
+.caminho-g li.m-lenda .enfeite,.e-lenda .avatar-g .enfeite{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--mt) 70%,transparent))}
+.caminho-g strong,.caminho-g small{display:block}.caminho-g li.pf{opacity:.6}
+.caminho-g li[class*=m-] strong{background:linear-gradient(100deg,var(--mt),color-mix(in srgb,var(--mt) 45%,#fff),var(--mt));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+:root[data-tema=claro] .caminho-g li[class*=m-] strong{background:none;color:var(--mt)}
+.lista-g .accoes button{white-space:nowrap}
+.caminho-g small,.jogador-g small,.lista-g li>small{text-align:left}
+#vLegado>.voltar-g,#vLegado>section.topo-g{grid-column:1/-1}
+:root[data-tema=claro] .m-prata{--mt:#77869a}:root[data-tema=claro] .m-bronze{--mt:#965630}:root[data-tema=claro]{--rg-ouro:#98742a}
+.voltar-g{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--teal);text-decoration:none;font-weight:650}
+.deixar-g{width:100%;margin-top:12px}
+:is(.caminho-g li.ok:not([class*=m-])) strong{color:var(--teal)}
+.caminho-g li.ok,.caminho-g li.ag,.caminho-g li.pf{border:0;padding-top:0}.caminho-g li{align-items:start}
+/* Estatuto no clube: a moldura, o círculo e a etiqueta ganham pormenores a cada patamar */
+.caminho-g li:not([class*=m-]){--metal:initial;--mt:initial}
+.cartao-g{--cor:var(--mt,var(--teal));position:relative;border:1px solid color-mix(in srgb,var(--cor) 45%,transparent)}
+.cartao-g.e-bronze{border:2px solid color-mix(in srgb,var(--cor) 70%,transparent)}
+.cartao-g:is(.e-prata,.e-ouro,.e-lenda){border:2px solid color-mix(in srgb,var(--cor) 55%,transparent)}
+.cartao-g:is(.e-ouro,.e-lenda){outline:1px solid color-mix(in srgb,var(--cor) 45%,transparent);outline-offset:-7px}
+.cartao-g.e-lenda{box-shadow:0 0 14px color-mix(in srgb,var(--cor) 45%,transparent),inset 0 0 26px color-mix(in srgb,var(--cor) 14%,transparent)}
+.cantos-g{display:none}.cartao-g:is(.e-prata,.e-ouro,.e-lenda)>.cantos-g{display:block;position:absolute;inset:-2px;pointer-events:none}
+.cantos-g i{position:absolute;width:24px;height:24px;border:0 solid var(--cor)}
+.cantos-g i:nth-child(1){left:0;top:0;border-width:3px 0 0 3px;border-top-left-radius:var(--r-painel)}
+.cantos-g i:nth-child(4){right:0;bottom:0;border-width:0 3px 3px 0;border-bottom-right-radius:var(--r-painel)}
+.cantos-g i:nth-child(2){right:0;top:0;border-width:3px 3px 0 0;border-top-right-radius:var(--r-painel)}
+.cantos-g i:nth-child(3){left:0;bottom:0;border-width:0 0 3px 3px;border-bottom-left-radius:var(--r-painel)}
+.e-prata .cantos-g i:is(:nth-child(2),:nth-child(3)){display:none}
+.e-lenda .cantos-g i{width:36px;height:36px}
+.e-lenda .cantos-g i::after{content:'\2726';position:absolute;color:var(--cor);font-style:normal;font-size:13px;line-height:1}
+.e-lenda .cantos-g i:nth-child(1)::after{left:7px;top:7px}.e-lenda .cantos-g i:nth-child(2)::after{right:7px;top:7px}.e-lenda .cantos-g i:nth-child(3)::after{left:7px;bottom:7px}.e-lenda .cantos-g i:nth-child(4)::after{right:7px;bottom:7px}
+.topo-g .jogador-g{gap:22px;padding:14px 8px 14px 12px}
+.avatar-g{position:relative;flex:none;width:72px;height:72px;display:grid;place-items:center}
+.avatar-g .retrato{width:72px;height:72px;border:2px solid var(--cor)}
+.avatar-g .enfeite{inset:-20px;width:112px;height:112px;pointer-events:none}
+.topo-g .numeros-p>div:first-child b{color:var(--cor)}
+/* a etiqueta: simples, cheia, fita, fita debruada e fita com brilho */
+.selo-g,.titulo-g>span{display:inline-block;font-weight:800;letter-spacing:.04em;line-height:1.3;border-radius:999px;padding:3px 12px;border:1px solid var(--cor);color:var(--cor)}
+.selo-g{margin-top:7px;font-size:12px}.titulo-g>span{font-size:15px;padding:5px 16px}
+.cartao-g:not(.e-novato) :is(.selo-g,.titulo-g>span){border:0;background:var(--metal);color:#fff;text-shadow:0 1px 2px #000b}
+.cartao-g:is(.e-prata,.e-ouro,.e-lenda) :is(.selo-g,.titulo-g>span){border-radius:0;padding-left:20px;padding-right:20px;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%)}
+.cartao-g:is(.e-ouro,.e-lenda) :is(.selo-g,.titulo-g>span){background:linear-gradient(#0000 2px,#fff9 2px 3px,#0000 3px calc(100% - 3px),#fff9 calc(100% - 3px) calc(100% - 2px),#0000 calc(100% - 2px)),var(--metal)}
+.cartao-g.e-ouro :is(.selo-g,.titulo-g>span)::before,.cartao-g.e-ouro :is(.selo-g,.titulo-g>span)::after{content:'\25C6';font-size:.65em;margin:0 6px;vertical-align:1px}
+.cartao-g.e-lenda :is(.selo-g,.titulo-g>span)::before,.cartao-g.e-lenda :is(.selo-g,.titulo-g>span)::after{content:'\2605';margin:0 6px}
+.numeros-p{grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.caminho-g li.ag .marca-g>i{border-color:var(--seg,var(--teal))}
+.enfeite .aro-g,.enfeite .ramo{stroke:var(--enche,var(--mt))}.enfeite .folha,.enfeite .folha:nth-of-type(odd){fill:var(--enche,var(--mt))}
+.m-lenda .enfeite .folha:nth-of-type(odd){fill:color-mix(in srgb,var(--mt) 62%,#fff)}
+.cartao-g:is(.e-bronze,.e-prata,.e-ouro) .avatar-g .retrato{border:3px solid transparent;background:linear-gradient(var(--a-35455f,#35455f),var(--a-35455f,#35455f)) padding-box,var(--metal) border-box}
+:root[data-tema=claro] .cartao-g:is(.e-bronze,.e-prata,.e-ouro) .avatar-g .retrato{background:linear-gradient(var(--a-dde5ee,#dde5ee),var(--a-dde5ee,#dde5ee)) padding-box,var(--metal) border-box}
+.topo-g .jogador-g{gap:18px;padding:14px 0 8px 12px}
+/* o estatuto ao meio: a cada patamar as linhas chegam mais perto da margem e ganham pormenor. O roxo é o mais completo */
+.faixa-g,.cartao-g>.titulo-g{display:flex;align-items:center;justify-content:center;gap:10px}
+.faixa-g{margin:2px 0 10px;--margem:58px;padding:0 var(--margem)}
+.cartao-g>.titulo-g{--margem:58px;padding:0 var(--margem)}
+.cartao-g.e-bronze :is(.faixa-g,.titulo-g){--margem:40px}.cartao-g.e-prata :is(.faixa-g,.titulo-g){--margem:22px}.cartao-g.e-ouro :is(.faixa-g,.titulo-g){--margem:6px}
+.faixa-g>.selo-g{margin:0;flex:none}.cartao-g>.titulo-g>span{flex:none}
+.cartao-g :is(.faixa-g,.titulo-g)::before,.cartao-g :is(.faixa-g,.titulo-g)::after{content:'';flex:1;min-width:0;height:1px;background:linear-gradient(90deg,transparent,var(--cor))}
+.cartao-g :is(.faixa-g,.titulo-g)::after{transform:scaleX(-1)}
+.cartao-g.e-bronze :is(.faixa-g,.titulo-g)::before,.cartao-g.e-bronze :is(.faixa-g,.titulo-g)::after{height:8px;background:radial-gradient(circle 3.500px at 4px 50%,var(--cor) 90%,transparent) ,linear-gradient(var(--cor),var(--cor)) center/100% 2px no-repeat}
+.cartao-g.e-prata :is(.faixa-g,.titulo-g)::before,.cartao-g.e-prata :is(.faixa-g,.titulo-g)::after{height:9px;background:radial-gradient(circle 3.500px at 4px 50%,var(--cor) 90%,transparent),linear-gradient(90deg,transparent,var(--cor)) 0 1px/100% 1.500px no-repeat,linear-gradient(90deg,transparent,var(--cor)) 0 7px/100% 1.500px no-repeat,linear-gradient(var(--cor),var(--cor)) 0 4px/40% 1.500px no-repeat}
+.cartao-g.e-ouro :is(.faixa-g,.titulo-g)::before,.cartao-g.e-ouro :is(.faixa-g,.titulo-g)::after{height:13px;background:radial-gradient(circle 4px at 5px 50%,var(--cor) 90%,transparent),radial-gradient(circle 2.500px at 15px 50%,var(--cor) 90%,transparent),radial-gradient(circle 1.500px at 22px 50%,var(--cor) 90%,transparent),linear-gradient(90deg,transparent 26px,var(--cor)) 0 1px/100% 1px no-repeat,linear-gradient(90deg,transparent 26px,var(--cor)) center/100% 3px no-repeat,linear-gradient(90deg,transparent 26px,var(--cor)) 0 11px/100% 1px no-repeat}
+.cartao-g.e-lenda :is(.faixa-g,.titulo-g){--margem:10px}
+.cartao-g.e-lenda>.titulo-g{filter:none}.cartao-g.e-lenda :is(.titulo-g){filter:none}
+.cartao-g.e-lenda :is(.faixa-g,.titulo-g)::before,.cartao-g.e-lenda :is(.faixa-g,.titulo-g)::after{height:15px;background:radial-gradient(circle 4px at 5px 50%,var(--cor) 90%,transparent),radial-gradient(circle 3px at 16px 50%,var(--cor) 90%,transparent),radial-gradient(circle 2px at 24px 50%,var(--cor) 90%,transparent),radial-gradient(circle 1.200px at 30px 50%,var(--cor) 90%,transparent),linear-gradient(90deg,transparent 34px,var(--cor)) 0 0/100% 1px no-repeat,linear-gradient(90deg,transparent 34px,var(--cor)) 0 4px/100% 1.500px no-repeat,linear-gradient(90deg,transparent 34px,var(--cor)) 0 9px/100% 1.500px no-repeat,linear-gradient(90deg,transparent 34px,var(--cor)) 0 14px/100% 1px no-repeat}
+.topo-g:is(.e-ouro,.e-lenda) .jogador-g{gap:28px}.topo-g:is(.e-ouro,.e-lenda) .quem strong{line-height:1.25}
+.numeros-p b,.numeros-p small{text-align:center}
+.faixa-g,.selo-g{margin-top:7px}.estatuto-g>.titulo-g{margin-bottom:16px}.caminho-g li>div{padding-right:12px}
+.selo-g,.titulo-g>span{white-space:nowrap}.cartao-g.e-lenda .selo-g{padding:3px 12px;letter-spacing:0}.cartao-g.e-lenda .selo-g::before,.cartao-g.e-lenda .selo-g::after{margin:0 2px}
+.cartao-g.e-lenda>.titulo-g{gap:6px;--margem:8px}.cartao-g.e-lenda>.titulo-g>span{font-size:14px;letter-spacing:0;padding:5px 13px}.cartao-g.e-lenda>.titulo-g>span::before,.cartao-g.e-lenda>.titulo-g>span::after{margin:0 3px}
+.topo-g:is(.e-ouro,.e-lenda) .jogador-g{padding-bottom:18px}
+/* etiquetas: bronze sólido e escuro, prata sólida com um brilho leve, ouro metálico mais calmo; o roxo fica como era */
+.cartao-g.e-bronze :is(.selo-g,.titulo-g>span){background:#8a4d25}
+.cartao-g.e-prata :is(.selo-g,.titulo-g>span){background:linear-gradient(105deg,#0000 30%,#fff9 48%,#0000 66%),#c3ccd8;color:#141d2b;text-shadow:none}
+.cartao-g.e-ouro :is(.selo-g,.titulo-g>span){background:linear-gradient(#0000 2px,#fff6 2px 3px,#0000 3px calc(100% - 3px),#fff6 calc(100% - 3px) calc(100% - 2px),#0000 calc(100% - 2px)),linear-gradient(135deg,#94702f,#c49c4c 18%,#d9bb76 30%,#b68f43 46%,#8e6a2b 62%,#c19a4b 78%,#d5b66f 88%,#9a7532)}
+.mais-g{position:absolute;top:14px;right:14px;width:34px;height:34px;min-height:0;padding:0 0 3px;border-radius:50%;border:1.5px solid var(--teal);background:none;color:var(--teal);font-size:23px;font-weight:500;line-height:1;display:grid;place-items:center;z-index:2}
+.topo-g .quem>strong,.topo-g .quem>small{padding-right:34px}
+.janela-g{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid var(--linha);border-radius:14px;background:var(--claro);color:var(--texto);box-shadow:0 10px 28px #0007;min-width:190px}
+.janela-g:popover-open{display:flex;flex-direction:column}
+.janela-g button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--texto);text-align:left;padding:10px 12px;font-weight:600}
+.janela-g svg{width:21px;height:21px;fill:none;stroke:var(--teal);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* o "+" enche quase todo o círculo; a zona de toque continua grande */
+.mais-g{width:22px;height:22px;padding:0;font-size:0}.mais-g::before,.mais-g::after{content:'';position:absolute;left:50%;top:50%;width:15px;height:2px;border-radius:1px;background:var(--teal);transform:translate(-50%,-50%)}
+.mais-g::after{transform:translate(-50%,-50%) rotate(90deg)}.mais-g{box-shadow:none;overflow:visible}
+.topo-g .mais-g{position:absolute}
+.topo-g .mais-g{width:38px;height:38px;border:0;top:8px;right:8px;background:radial-gradient(circle,#0000 9.5px,var(--teal) 10px 11px,#0000 11.5px)}
+.topo-g.e-lenda .mais-g{right:18px;top:11px}
+/* na diagonal do canto: a mesma distância de cima e da direita, em todos os estatutos */
+.topo-g .mais-g,.topo-g.e-lenda .mais-g{top:8px;right:8px;background:radial-gradient(circle,#0000 8px,var(--teal) 8.5px 9.5px,#0000 10px)}
+.mais-g::before,.mais-g::after{width:12px;height:1.8px}
+/* na cor sólida da moldura do cartão */
+.topo-g .mais-g,.topo-g.e-lenda .mais-g{background:radial-gradient(circle,#0000 8px,var(--cor) 8.5px 9.5px,#0000 10px)}
+.mais-g::before,.mais-g::after{background:var(--cor)}

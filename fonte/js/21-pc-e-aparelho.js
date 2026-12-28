@@ -68,7 +68,7 @@ function pintarPainel(s,b,fechado){
 // Os ecrãs refazem-se muitas vezes: a seta junta-se a cada painel novo, antes de se ver.
 // Ficam de fora o cabeçalho, os filtros, os avisos e os formulários, que têm de estar sempre à vista.
 function porSetas(){
-  for(const s of document.querySelectorAll('section:not(.cabeca,.chegada,.filtros-est,.sem-dados,#registo)')){
+  for(const s of document.querySelectorAll('section:not(.cabeca,.chegada,.filtros-est,.sem-dados,.estatuto-g,#registo)')){
     if(s.querySelector(':scope>.seta-painel'))continue;
     const h=tituloPainel(s);
     if(!h||s.children.length<2||s.querySelector(':scope>form')){s.classList.remove('recolhe','recolhido');continue}

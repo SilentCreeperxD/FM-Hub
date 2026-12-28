@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.208',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.209',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.208',obrigatoria:true,
-  adicionado:['Lista GOAT em Legado: pódio e os 100 melhores, com os teus jogadores no meio dos reais.','Pontos GOAT no perfil de cada jogador, por baixo da carta.','Registo à mão de títulos de seleção, na ficha dos pontos.'],
-  alterado:['O submenu de Legado passou a ter a página GOAT.'],
+const NOVIDADES={versao:'0.209',obrigatoria:true,
+  adicionado:['Road to Glory em Legado → Glória: segue os miúdos da formação até serem lendas do clube.','Estatuto de cada jogador (Novato, Regular, Veterano, Símbolo e Lenda do Clube), com louros e molduras que crescem.'],
+  alterado:['Nos números do jogador, as assistências aparecem como Ast.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

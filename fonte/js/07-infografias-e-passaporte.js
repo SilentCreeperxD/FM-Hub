@@ -138,7 +138,7 @@ function passaporte(j){
   // a época em que chegou a cada patamar só se diz quando nenhum jogo falta
   const patamares=patamaresDe(q).map(({ano,n,classe})=>({data:ano+1+'-06-30',t:`${n} jogos pelo clube`,de:'Na época '+epocaDoAno(ano),ic:'camisola',classe}));
   const marcos=[...patamares,...[...epocas.values()].flatMap(e=>e.marcos).filter(x=>!/vez nos dados/.test(x.t)).map(x=>({...x,ic:/^Bola/.test(x.t)?'taca':/golos/.test(x.t)?'bola':/^Contrato/.test(x.t)?'epoca':'transf'}))].sort((x,y)=>y.data.localeCompare(x.data));
-  const numeros=[[q.jogos,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Assistências'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
+  const numeros=[[q.jogos,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Ast.'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
   return el('section',{className:'passaporte'},el('h2',{textContent:'Passaporte'}),
     el('p',{className:'resumo-p',textContent:[q.estadias.length?(x=>x.ate?`Saiu do clube em ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`)(q.estadias.at(-1)):'',tempoCartao(q)].filter(Boolean).join(' · ')}),
     q.jogos>0&&el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t})))),
