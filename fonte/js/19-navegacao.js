@@ -128,7 +128,7 @@ function deslizar(passo){
 {
   let de=null;
   // o que já anda para o lado, ou se arrasta, fica com o gesto; as margens são do "voltar" do telemóvel
-  const ocupado=e=>{for(;e&&e!==document.body;e=e.parentElement){if(e.matches('input,select,textarea,dialog,.menu'))return true;if(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true}return false};
+  const ocupado=e=>{for(;e&&e!==document.body;e=e.parentElement){if(e.matches('input,select,textarea,dialog,.menu,.capa-album'))return true;if(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true}return false};
   addEventListener('touchstart',e=>{const t=e.touches[0];de=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24&&!ocupado(e.target)?{x:t.clientX,y:t.clientY,h:e.timeStamp}:null},{passive:true});
   addEventListener('touchcancel',()=>{de=null});
   addEventListener('touchend',e=>{

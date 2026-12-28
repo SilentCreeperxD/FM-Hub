@@ -1043,3 +1043,19 @@ dialog.folha-stamp.selo-um h2{font-size:26px;line-height:1.2;margin:6px 0}
 .folha-album .filtros:not(.fila) button[data-area]{width:44px;padding:0;font-size:12.5px}
 .folha-album .filtros.duas>button:first-child{grid-column:1/-1;justify-self:start}
 @media(max-width:379px){.folha-album .filtros{column-gap:4px}.folha-album .filtros.duas:not(.fila)>button:not(:first-child){font-size:11px;white-space:nowrap;padding:0}.folha-album .filtros:not(.fila)>button:first-child{width:56px}.folha-album .filtros:not(.fila) button.chip-q,.folha-album .filtros:not(.fila) button[data-area]{width:40px}}
+/* Capas: desenho, título e clube ao meio do filete; o botão no canto, como na contracapa */
+.capa-album,.contra-capa{touch-action:none}
+.capa-meio{position:static;gap:16px;padding:0 32px}
+.capa-meio strong{font-size:24px}.capa-meio small:empty{display:none}
+.capa-album .abrir-capa{position:absolute;right:30px;bottom:30px;margin:0}
+.capa-album.de-album{padding-left:30px}.capa-album.fancy.de-album::after{left:40px}
+.capa-album.de-album .abrir-capa{right:30px}
+/* na estante, o texto fica sempre dentro do filete e tudo ao meio dele */
+.capa-c{box-sizing:border-box;padding:22px;text-align:center}
+.capa-c strong{padding:0;font-size:16px;max-width:100%}
+.capa-c.pasta{padding-left:36px}.capa-c.pasta.fancy::after{left:24px}
+.leque,.monte{margin-left:0;width:64%}
+.capa-c .argolas{left:-10px}
+/* a capa fica por baixo da barra da app e o livro cabe em ecrãs baixos */
+.album-pasta,.livro{isolation:isolate}
+.folha{min-height:min(520px,calc(100dvh - 310px))}

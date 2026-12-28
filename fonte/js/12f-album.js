@@ -79,7 +79,8 @@ const desenhosLivro={
 };
 const desenhoLivro=tipo=>el('img',{className:'desenho-livro',alt:'',draggable:false,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#d9b362" stroke-width="2.500" stroke-linejoin="round">${desenhosLivro[tipo]}</svg>`)});
 // Fecha-se sobre a última folha, como um livro a sério; tocar nela volta a abri-lo
-const contracapa=(tipo,voltar)=>el('div',{className:'contra-capa fancy de-'+tipo,onclick:voltar},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('button',{type:'button',className:'abrir-capa',textContent:'Voltar a abrir'}));
+const contracapa=(tipo,voltar)=>{const c=el('div',{className:'contra-capa fancy de-'+tipo,onclick:voltar},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('button',{type:'button',className:'abrir-capa',textContent:'Voltar a abrir'}));
+  c.addEventListener('wheel',x=>{x.preventDefault();if(x.deltaY<0||x.deltaX<0)voltar()},{passive:false});return c};
 const giroCapa=[{transform:'perspective(1600px) rotateY(-92deg)',filter:'brightness(.6)'},{transform:'perspective(1600px) rotateY(0deg)',filter:'brightness(1)'}];
 // Vira para a folha seguinte ou anterior; a posição "total", depois da última, é a contracapa
 function virarFolha({s,pagina,total,passo,folhas,onde,mudar}){
@@ -100,20 +101,32 @@ const medirBolsas=new ResizeObserver(l=>{for(const{target:t}of l){const b=t.quer
 const virarAlbum=s=>virarFolha({s,pagina:paginaDoAlbum,total:paginasDoAlbum,passo:duasFolhas.matches?2:1,folhas:'#colecao .album',onde:'#colecao',mudar:p=>{paginaDoAlbum=p;repintarAlbum()}});
 duasFolhas.addEventListener('change',()=>repintarAlbum());
 /* ---- comum ao álbum e ao livro ---- */
+// A capa abre-se também a rolar: roda do rato ou dedo para a esquerda ou para cima (sentido -1, ao contrário)
+function aoRolar(e,sentido,fazer){
+  e.addEventListener('wheel',x=>{x.preventDefault();if((Math.abs(x.deltaX)>Math.abs(x.deltaY)?x.deltaX:x.deltaY)*sentido>0)fazer()},{passive:false});
+  let de=null;
+  e.addEventListener('touchstart',x=>{de=x.touches.length===1?x.touches[0]:null},{passive:true});
+  e.addEventListener('touchend',x=>{
+    if(!de)return;const t=x.changedTouches[0],dx=t.clientX-de.clientX,dy=t.clientY-de.clientY;de=null;
+    if((Math.abs(dx)>Math.abs(dy)?dx:dy)*sentido<-40)fazer();
+  },{passive:true});
+}
 // Ao entrar aparece a capa fechada; abre ao tocar, sobre a primeira página
 let capaViva=null;
 const capaDe=onde=>capaViva?.dataset.de===onde?[capaViva]:[];
 function abrirCapa(onde,titulo,repintar){
   capaViva?.remove();capaViva=null;
   const alvo=document.querySelector(onde);if(!alvo||semMovimento.matches||!alvo.animate)return repintar();
-  const capa=capaViva=el('div',{className:'capa-album fancy'},argolas(),el('span',{className:'capa-meio'},...[fotos.has(idEmblema)&&emblema()].filter(Boolean),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''}),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'})));
+  const tipo=onde.includes('album')?'album':'selos';
+  const capa=capaViva=el('div',{className:'capa-album fancy de-'+tipo},argolas(),el('span',{className:'capa-meio'},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''})),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'}));
   capa.dataset.de=onde;
   const tirar=()=>{capa.remove();if(capaViva===capa)capaViva=null};
   let aAbrir=false;
-  capa.onclick=()=>{
+  const abrir=capa.onclick=()=>{
     if(aAbrir)return;aAbrir=true;
     capa.animate([{transform:'perspective(1600px) rotateY(0deg)',filter:'brightness(1)'},{transform:'perspective(1600px) rotateY(-92deg)',filter:'brightness(.6)'}],{duration:750,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).onfinish=tirar;
   };
+  aoRolar(capa,1,abrir);
   repintar();
 }
 const umaLinha=corpo=>{for(const f of corpo.querySelectorAll('fieldset>.filtros')){f.classList.remove('duas');if(f.lastElementChild?.offsetTop>f.firstElementChild?.offsetTop)f.classList.add('duas')}};
