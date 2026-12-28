@@ -1846,6 +1846,10 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.equal(await q.evaluate(()=>goatDe(jogadores.get('1')).pontos),4100);
 });
 
+teste('temas sazonais: aparecem na época certa e a Páscoa acompanha o calendário',async p=>{
+  const t=await p.evaluate(()=>['2028-11-30','2028-12-01','2029-01-06','2029-01-07','2028-10-31','2028-04-02','2028-04-23','2028-04-24','2027-03-28','2028-07-15','2028-09-01'].map(d=>temaDoDia(new Date(d+'T12:00:00'))));
+  assert.deepEqual(t,['','natal','natal','','halloween','pascoa','pascoa','','pascoa','verao','']);
+});
 teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a cópia guarda a escolha',async(p,novo)=>{
   await p.evaluate(async()=>{
     const linha=(ano,equipa,jogos)=>({ano,equipa,jogos,golos:2,assist:1,nota:7});

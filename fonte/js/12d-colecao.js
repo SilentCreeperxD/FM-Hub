@@ -164,11 +164,22 @@ function verSelos(){
   const b=el('button',{type:'button',role:'switch',className:'ver-selos',textContent:'Mostrar selos',ariaChecked:String(!escondidos.has('selos'))});
   b.onclick=()=>{
     const esconder=!escondidos.has('selos');escondidos[esconder?'add':'delete']('selos');try{localStorage.setItem('fmhub.selos',esconder?'0':'1')}catch{}
-    document.body.classList.toggle('sem-selos',esconder);for(const x of document.querySelectorAll('.ver-selos'))x.ariaChecked=String(!esconder);
+    document.body.classList.toggle('sem-selos',esconder);for(const x of document.querySelectorAll('.ver-selos:not(.ver-temas)'))x.ariaChecked=String(!esconder);
+  };
+  return b;
+}
+// Só aparece quando é época de algum tema
+function verTemas(){
+  if(!temaDoDia())return false;
+  const b=el('button',{type:'button',role:'switch',className:'ver-selos ver-temas',textContent:'Temas sazonais',ariaChecked:String(!escondidos.has('temas'))});
+  b.onclick=()=>{
+    const esconder=!escondidos.has('temas');escondidos[esconder?'add':'delete']('temas');try{localStorage.setItem('fmhub.temas',esconder?'0':'1')}catch{}
+    document.body.classList.toggle('sem-temas',esconder);b.ariaChecked=String(!esconder);
   };
   return b;
 }
 // escondidos continuam escondidos logo ao abrir a app
+document.body.classList.toggle('sem-temas',escondidos.has('temas'));
 document.body.classList.toggle('sem-selos',escondidos.has('selos'));
 const voltarColecao=titulo=>el('div',{className:'volta-c'},el('button',{type:'button',textContent:'‹',ariaLabel:'Voltar à Coleção',onclick:()=>{location.hash='#estante'}}),el('h2',{textContent:titulo}));
 // A entrada da Coleção: o álbum das cartas e o livro dos desbloqueáveis, fechados

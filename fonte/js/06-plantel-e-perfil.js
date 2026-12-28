@@ -32,7 +32,7 @@ const setaAtributo=(x,neutro)=>{
 };
 
 // O que se mostra ao lado dos atributos. Preferência deste aparelho: fora da base de dados e da cópia
-const escondidos=new Set();try{for(const k of['setas','lugares','selos'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
+const escondidos=new Set();try{for(const k of['setas','lugares','selos','temas'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
 const interruptor=(k,texto,caixa)=>{
   const aplicar=()=>{const on=!escondidos.has(k);caixa.classList.toggle('sem-'+k,!on);b.ariaChecked=String(on)};
   const b=el('button',{type:'button',role:'switch',textContent:texto,onclick:()=>{escondidos[escondidos.has(k)?'delete':'add'](k);try{localStorage.setItem('fmhub.'+k,escondidos.has(k)?'0':'1')}catch{}aplicar()}});

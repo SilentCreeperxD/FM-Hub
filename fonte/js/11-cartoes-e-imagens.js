@@ -93,11 +93,13 @@ function cartaoColecao(j,q=conquistas(j)){
   const figura=figuraDe(j);
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
-  return el('span',{className:'colecao '+classe+(q.bolas.length?' bola':'')},el('span',{className:'dentro'},
-    figura,el('i',{className:'veu'}),stampsDaCarta(j.id),
+  const tema=q.bolas.length?'':temaDoDia(),pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
+  const posNumero=[pos&&(pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-','')),numero&&'#'+numero].filter(Boolean).join(' ');
+  return el('span',{className:'colecao '+classe+(q.bolas.length?' bola':'')+(tema?' tema tema-'+tema:'')},el('span',{className:'dentro'},
+    tema&&imagemTema(tema,0),figura,el('i',{className:'veu'}),tema&&desenhosTema[tema][1]&&imagemTema(tema,1),
     el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:classe==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
-    el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),el('small',{},bandeira(codigoPais(j))||'',j.campos['Posição']||'')),
-    (q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'})),
+    el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),el('small',{},bandeira(codigoPais(j))||'',posNumero)),
+    el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
     el('span',{className:'dados-c'},Object.assign(dado(num(q.jogos),q.jogos===1&&!q.falta?'Jogo':'Jogos'),{className:'anos-c'}),gr?dado(num(q.semSofrer),'Sem sofrer'):dado(num(q.participa),'G+A'),dado(q.nota?dec(q.nota):'—','Cl. média')),meta));
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
@@ -355,7 +357,7 @@ function coleccao(painel){
     }));
     const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoAlbum===0:paginaDoAlbum+passo>=paginasDoAlbum,onclick:()=>virarAlbum(s)});
     const album=el('div',{className:'album'},folha(paginaDoAlbum),...duas?[folha(paginaDoAlbum+1)]:[]);
-    painel.replaceChildren(...l.length?[voltarColecao('Álbum de cartas'),...filtros.length>1?[Object.assign(botoes(filtros.map(x=>[x[0],`${x[1]} (${x[3]})`]),f[0],v=>{filtroCartoes=v;paginaDoAlbum=0;pintar()},'Que cartas mostrar'),{className:'filtros fila'})]:[],verSelos(),
+    painel.replaceChildren(...l.length?[voltarColecao('Álbum de cartas'),...filtros.length>1?[Object.assign(botoes(filtros.map(x=>[x[0],`${x[1]} (${x[3]})`]),f[0],v=>{filtroCartoes=v;paginaDoAlbum=0;pintar()},'Que cartas mostrar'),{className:'filtros fila'})]:[],verSelos(),verTemas(),
       el('div',{className:'album-pasta'+(duas?' aberta':'')},argolas(),album,
         el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:duas&&paginaDoAlbum+1<paginasDoAlbum?`${paginaDoAlbum+1}–${paginaDoAlbum+2} de ${paginasDoAlbum}`:`${paginaDoAlbum+1} de ${paginasDoAlbum}`}),seta(1,'›','Página seguinte'))),
       vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Lenda do Clube. Contam a liga, as taças e as provas continentais. ${com} de ${l.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)]
