@@ -1,9 +1,9 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.214',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.215',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.214',obrigatoria:true,
-  adicionado:['Menu Coleção, com o álbum de cartas e o livro dos desbloqueáveis.','Selos: os jogadores ganham-nos e aparecem nas cartas.','Temas sazonais nas cartas (Natal, Halloween, Páscoa e Verão), que podes desligar no álbum.'],
+const NOVIDADES={versao:'0.215',obrigatoria:true,
+  adicionado:['Menu Coleção, com o álbum de cartas e o livro dos desbloqueáveis.','Selos: os jogadores ganham-nos e aparecem nas cartas.','Temas sazonais nas cartas (Natal, Halloween, Páscoa e Verão), que podes desligar no álbum.','Sync 0.18.0: lê o capitão e quem jogou a final da Liga dos Campeões (sincroniza poucas semanas depois da final).'],
   alterado:['Cartas com nova disposição: nome, bandeira, posição e número, selos e números.','Reforços e Alvos passaram para o Planeamento e o Simulador para as Finanças.','O menu Observação deu lugar à Coleção.'],
   removido:[],
   corrigido:[]};
