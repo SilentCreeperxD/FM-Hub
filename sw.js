@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.248',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.249',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.248',obrigatoria:true,
-  adicionado:['Três temas sazonais: Passagem de Ano (30/12 a 2/1, com o ano que aí vem), Carnaval (do sábado gordo à terça) e Santos Populares (1 a 29 de junho, em Portugal). Cada um com cenário, menu inicial, carta e detalhe no ícone do Plantel.'],
-  alterado:[],
+const NOVIDADES={versao:'0.249',obrigatoria:true,
+  adicionado:[],
+  alterado:['No menu lateral, os modos de cor estão agora dentro de Temas, com interruptores novos: roda de cores no Dinâmico, balde de tinta no Personalizado (com as cores ali mesmo) e um desenho para cada época no Sazonal. O Sazonal e o Dinâmico ou Personalizado já não ficam ligados ao mesmo tempo.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['Na época de um tema sazonal, o interruptor do modo claro já não desaparece.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
