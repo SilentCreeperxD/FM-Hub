@@ -105,7 +105,7 @@ function vestirEspecial(carta,j,q,k){
 }
 /* ---- escolher, na carta grande: moldura e tema ---- */
 const guardarNaCarta=async(id,x,depois)=>{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',quando:Date.now(),...x}]);await mostrar();depois?.()};
-const nomesTema={nenhum:'Sem sazonal',natal:'Natal',halloween:'Halloween',pascoa:'Páscoa',verao:'Verão'};
+const nomesTema={nenhum:'Sem sazonal',natal:'Natal',anonovo:'Passagem de Ano',carnaval:'Carnaval',halloween:'Halloween',pascoa:'Páscoa',santos:'Santos Populares',verao:'Verão'};
 function amostraEspecial(j,k){
   if(k==='internacional'){const p=codigoPais(j);return quadrado('amostra',bandeirasCarta[p]?el('img',{src:'bandeiras/'+p+'.webp',alt:''}):'★')}
   if(k==='goat')return quadrado('amostra goat-amostra','G');
@@ -133,7 +133,7 @@ function escolhasNoCartao(id,depois){
     quadradoEscolha('Bola de Ouro',quadrado('amostra de-ouro','★'),bola,hoje||!temBola,()=>guardarNaCarta(id,{carta:''},depois))].filter(Boolean);
   // uma edição tem desenho próprio: não leva sazonal
   const epoca=temaDoDia(),tema=edicao?'':temaDaCarta(j)||'nenhum';
-  const sazonais=Object.entries(nomesTema).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
+  const sazonais=Object.entries(nomesTema).filter(([k])=>k!=='santos'||emPortugal()).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
     ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:escondidos.has('temas')?k:''},depois)));
   return[grupo('Moldura',...metais),grupo('Edição',...fila),grupo('Sazonal',...sazonais)];
 }
