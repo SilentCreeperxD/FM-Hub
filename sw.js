@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.257',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.258',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.257',obrigatoria:true,
-  adicionado:['Finanças: os jogadores aparecem em cartas, com salário, fim do contrato e peso nos salários.'],
-  alterado:['Finanças passa a ter três separadores: Resumo, Plantel e contratos, e Mercado. A evolução vê-se no Resumo, tocando num valor.','Valores mais curtos e menos texto. Os gráficos secundários ficam fechados até os abrires.'],
-  removido:['A tabela de salários e os anéis das transferências.'],
-  corrigido:[]};
+const NOVIDADES={versao:'0.258',obrigatoria:true,
+  adicionado:[],
+  alterado:['Clube no computador: a faixa de notícias passa para debaixo da pesquisa e os alertas ficam ao lado dos lesionados.','Clube no telemóvel: a barra dos números do plantel passa para debaixo dos destaques.'],
+  removido:['O quadro dos números do plantel no Clube, no computador.'],
+  corrigido:['O total de troféus já não sai do cartão no telemóvel.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
