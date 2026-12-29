@@ -937,8 +937,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let financas = clubes
         .as_ref()
         .and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube))
-        .and_then(|c| financas::ler(&db, c))
-        .filter(|_| !fm27 || std::env::var_os("F").is_some())
+        .and_then(|c| financas::ler(&db, c, fm27))
         .zip(contexto.euros_por_libra)
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);

@@ -11,6 +11,8 @@
 //! ```
 //!
 //! Cada bloco: `01 · u32 · 02 · 10 despesas · 02 · 47 valores · 2 listas (u8 n, n × (valor, competição))`.
+//! No FM27 há 4 bytes a menos antes do orçamento de salários: está em f+63 e os blocos começam em f+67.
+//!
 //! Mais à frente vem o histórico, `u32 n` e n meses de 49 bytes, e depois o saldo.
 
 use fm_save_parser::bytes::{i32_at, u32_at};
@@ -142,18 +144,20 @@ fn mes_fechado(d: &[u8], fim: usize) -> Option<(i64, i64)> {
     (d[o] == 1 && receita - despesa == lucro && (saldo, receita, despesa) != (0, 0, 0)).then_some((saldo, lucro))
 }
 
+/// No FM27 há uma data vazia a mais antes do valor.
+///
 /// O saldo só sai se for igual ao do último mês mais o que entrou e saiu desde então.
-fn saldo(d: &[u8], de: usize, mes: i64) -> Option<i64> {
+fn saldo(d: &[u8], de: usize, mes: i64, fm27: bool) -> Option<i64> {
     const DEPOIS: [u8; 16] = [0, 0, 0, 0, 1, 0, 0x6c, 7, 1, 0, 0x6c, 7, 1, 0, 0x6c, 7];
     let zona = d.get(de..(de + ATE_AO_SALDO).min(d.len()))?;
-    let o = de + memchr::memmem::find_iter(zona, &DEPOIS).find(|&o| o >= 6 && zona[o - 6..o - 4] == [255, 0])? - 4;
+    let o = de + memchr::memmem::find_iter(zona, &DEPOIS).find(|&o| o >= 6 && o >= 11 && if fm27 { zona[o - 11..o - 4] == [255, 0, 0, 1, 0, 0x6c, 7] } else { zona[o - 6..o - 4] == [255, 0] })? - 4;
     let valor = i32_at(d, o)? as i64;
     // no primeiro mês da carreira, o saldo guardado ainda não tem o lucro desse mês
     let bate = |(antes, lucro): (i64, i64)| [antes + mes, antes + lucro + mes].iter().any(|x| (x - valor).abs() <= 2);
     (de + MES..o).rev().take(1000).filter_map(|fim| mes_fechado(d, fim)).any(bate).then_some(valor)
 }
 
-pub fn ler(d: &[u8], clube: &Club) -> Option<Financas> {
+pub fn ler(d: &[u8], clube: &Club, fm27: bool) -> Option<Financas> {
     let mut marca = vec![];
     for t in [clube.name.as_ref()?, clube.short_name.as_ref()?] {
         marca.extend((t.len() as u32).to_le_bytes());
@@ -165,15 +169,16 @@ pub fn ler(d: &[u8], clube: &Club) -> Option<Financas> {
     if *d.get(f)? != 1 {
         return None;
     }
-    let mut b = f + 71;
+    let menos = if fm27 { 4 } else { 0 };
+    let mut b = f + 71 - menos;
     let [mes, _, passada, epoca] = [Bloco::ler(d, &mut b)?, Bloco::ler(d, &mut b)?, Bloco::ler(d, &mut b)?, Bloco::ler(d, &mut b)?];
     let v = |o: usize| u32_at(d, o).map(|v| v as i32 as i64);
-    let saldo = mes.totais().and_then(|t| saldo(d, b, t.lucro()));
+    let saldo = mes.totais().and_then(|t| saldo(d, b, t.lucro(), fm27));
     Some(Financas {
         saldo,
         meses: saldo.zip(mes.totais()).map(|(s, t)| meses(d, b, s, t.lucro())).unwrap_or_default(),
         orcamento_transferencias: v(f + 5)?,
-        orcamento_salarios: v(f + 67)?,
+        orcamento_salarios: v(f + 67 - menos)?,
         salarios: v(f + 22)?,
         mes: mes.totais(),
         epoca: epoca.totais(),
