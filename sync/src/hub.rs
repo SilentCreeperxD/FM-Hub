@@ -302,13 +302,32 @@ fn palmares(e: &Extraccao) -> Vec<Value> {
 /// As provas cujo número na base do FM já vi confirmado num save. Das outras a app diz o nome que já souber.
 const NOMES_DE_LIGAS: [(u32, &str); 6] = [(60, "Primeira Liga Portuguesa"), (11, "Premier League"), (12, "Championship"), (13, "League One"), (14, "League Two"), (109201, "National League")];
 
+/// O nome de uma liga cujo número já vi confirmado.
+pub(crate) fn nome_de_liga(prova: u32) -> Option<&'static str> {
+    NOMES_DE_LIGAS.iter().find(|x| x.0 == prova).map(|x| x.1)
+}
+
+fn epoca_atual(l: &crate::extraccao::Liga) -> String {
+    if l.cruzado { format!("{}/{:02}", l.ano, (l.ano + 1) % 100) } else { l.ano.to_string() }
+}
+
+/// Os jogos da época. É um tipo que as apps mais antigas deixam de fora.
+fn calendario(e: &Extraccao) -> Option<Value> {
+    let l = e.liga.as_ref().filter(|_| !e.calendario.is_empty())?;
+    Some(json!({"id": "calendario", "tipo": "calendario", "epoca": epoca_atual(l), "data": e.origem.data_jogo, "quando": e.origem.gravado_em, "jogos": e.calendario}))
+}
+
 /// A classificação de hoje. É um tipo que as apps mais antigas deixam de fora.
 fn liga(e: &Extraccao) -> Option<Value> {
     let l = e.liga.as_ref()?;
     let t = &l.tabela;
-    let epoca = if l.cruzado { format!("{}/{:02}", l.ano, (l.ano + 1) % 100) } else { l.ano.to_string() };
-    let nome = NOMES_DE_LIGAS.iter().find(|x| x.0 == t.prova).map_or("", |x| x.1);
-    Some(json!({"id": "liga", "tipo": "liga", "epoca": epoca, "nome": nome, "lugar": t.lugar, "data": e.origem.data_jogo, "quando": e.origem.gravado_em,
+    let epoca = epoca_atual(l);
+    let nome = nome_de_liga(t.prova).unwrap_or("");
+    let classificacao: Vec<Value> = e.classificacao.iter().map(|c| {
+        let x = &c.linha;
+        json!({"nome": c.nome, "nossa": c.nossa, "jogos": x.jogos, "v": x.vitorias, "e": x.empates, "d": x.derrotas, "gm": x.marcados, "gs": x.sofridos, "pontos": x.pontos})
+    }).collect();
+    Some(json!({"id": "liga", "tipo": "liga", "epoca": epoca, "nome": nome, "lugar": t.lugar, "data": e.origem.data_jogo, "quando": e.origem.gravado_em, "classificacao": classificacao,
         "tabela": {"equipas": t.equipas, "jogos": t.jogos, "v": t.vitorias, "e": t.empates, "d": t.derrotas, "gm": t.marcados, "gs": t.sofridos, "pontos": t.pontos}}))
 }
 
@@ -483,6 +502,7 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     historia.extend(observados(e, salario));
     historia.extend(palmares(e));
     historia.extend(liga(e));
+    historia.extend(calendario(e));
     historia.extend(finais(e));
     historia.extend(tacticas(e));
     let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario, e.lesoes_lidas)).collect();

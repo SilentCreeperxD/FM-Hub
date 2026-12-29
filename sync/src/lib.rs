@@ -10,6 +10,7 @@
 
 pub mod actualizar;
 pub mod anteriores;
+pub mod calendario;
 pub mod caras;
 pub mod carreira;
 pub mod clinica;

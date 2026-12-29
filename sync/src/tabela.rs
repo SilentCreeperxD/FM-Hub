@@ -34,6 +34,30 @@ pub struct Atual {
     pub marcados: u32,
     pub sofridos: u32,
     pub pontos: u32,
+    /// A tabela toda, pela ordem.
+    pub linhas: Vec<Linha>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Linha {
+    pub equipa: u32,
+    pub jogos: u32,
+    pub vitorias: u32,
+    pub empates: u32,
+    pub derrotas: u32,
+    pub marcados: u32,
+    pub sofridos: u32,
+    pub pontos: u32,
+}
+
+fn escrita(equipa: u32, s: Soma, pontos: u32) -> Linha {
+    Linha { equipa, jogos: s.j, vitorias: s.v, empates: s.j - s.v - s.d, derrotas: s.d, marcados: s.gm, sofridos: s.gs, pontos }
+}
+
+/// Por pontos, diferença de golos e golos marcados.
+fn por_ordem(mut l: Vec<Linha>) -> Vec<Linha> {
+    l.sort_by_key(|x| (std::cmp::Reverse((x.pontos, i64::from(x.marcados) - i64::from(x.sofridos), x.marcados)), x.equipa));
+    l
 }
 
 #[derive(Debug, Default, Clone, Copy)]
@@ -99,6 +123,7 @@ fn lugar(prova: u32, t: &BTreeMap<u32, Soma>, equipa: u32) -> Option<Atual> {
         marcados: s.gm,
         sofridos: s.gs,
         pontos: s.pontos(),
+        linhas: por_ordem(t.iter().map(|(e, x)| escrita(*e, *x, x.pontos())).collect()),
     })
 }
 
@@ -158,6 +183,7 @@ fn tabela_fm27(prova: u32, d: &[u8], equipa: u32) -> Option<Atual> {
         marcados: s.gm,
         sofridos: s.gs,
         pontos,
+        linhas: por_ordem(t.iter().map(|(e, x)| escrita(*e, x.0, x.1)).collect()),
     })
 }
 
