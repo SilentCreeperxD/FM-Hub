@@ -129,15 +129,36 @@ function divisaoClube(){
   const ultima=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!internacional(x.nome)&&['liga','divisao'].includes(formaTaca(x.nome))).sort((a,b)=>b.epoca.localeCompare(a.epoca))[0];
   for(const n of[divisaoActual(),ultima?.nome]){const d=n&&divisoes.find(x=>x[0].test(simples(n)));if(d)return d}
 }
-// épocas seguidas a ganhar, a contar da última vitória; deixa de contar se a época passada já se perdeu
+// Os anos da sequência que ainda está viva, do mais recente para o mais antigo. Só é sequência se nada a tiver já partido:
+// uma época inteira sem ganhar, uma final perdida depois da última vitória, ou a liga desta época fechada noutro lugar.
 function sequencia(l){
-  const anos=[...new Set(l.map(x=>anoDe(x.epoca)))].sort((a,b)=>b-a);
-  if(!anos.length||anos[0]<anoEpoca()-1)return 0;
-  let n=1;while(anos[n]===anos[0]-n)n++;return n;
+  const anos=[...new Set(l.map(x=>anoDe(x.epoca)))].sort((a,b)=>b-a),agora=anoEpoca();
+  if(!anos.length||anos[0]<agora-1)return[];
+  const nome=simples(l[0].nome),depois=historia.filter(x=>x.tipo==='epoca'&&anoDe(x.epoca)>anos[0]&&simples(x.nome)===nome);
+  // a meio da época o lugar na liga ainda pode mudar: só conta a partir de junho
+  if(depois.some(x=>finalPerdida(x)||x.lugar>1&&['liga','divisao'].includes(formaTaca(x.nome))&&(anoDe(x.epoca)<agora||ultimaData>=fimEpoca(x.epoca).slice(0,8)+'01')))return[];
+  let n=1;while(anos[n]===anos[0]-n)n++;
+  return n>1?anos.slice(0,n):[];
+}
+// o foguinho: nasce às 2 épocas seguidas e cresce por patamares [a partir de, classe]
+const patamaresFogo=[[7,'f4'],[5,'f3'],[3,'f2'],[2,'f1']];
+function foguinho(n,abrir){
+  const p=patamaresFogo.find(x=>n>=x[0]);if(!p)return null;
+  const chama=(classe,d)=>svg('path',{class:classe,d});
+  return el('button',{type:'button',className:'fogo '+p[1],ariaLabel:`Sequência atual: ${n}`,onclick:abrir},svg('svg',{viewBox:'0 0 24 30'},
+    chama('fora','M13 1c1 6 9 9 9 18a10 10 0 0 1-20 0c0-4 2-7 4-9 0 3 1 4 3 5-1-6 1-11 4-14z'),
+    chama('dentro','M12 13c1 4 6 6 6 10.5a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-.5-3 0-5.500 1-7.500z')),el('b',{textContent:n}));
+}
+function abrirSequencia(l){
+  const anos=sequencia(l),nome=l[0].nome,d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:`Sequência atual: ${anos.length}`});
+  d.append(el('div',{className:'nicho'},foguinho(anos.length),el('h2',{textContent:`Sequência atual: ${anos.length}`}),el('small',{textContent:nome})),
+    el('div',{className:'anos-t'},...anos.map(a=>{const x=l.find(y=>anoDe(y.epoca)===a);return el('button',{type:'button',className:'sec',textContent:x.epoca,ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)})})),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
 }
 function abrirTrofeu(l){
   const nome=l[0].nome,d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:nome});
-  d.append(el('div',{className:'nicho'},desenhoTaca(nome),el('h2',{textContent:nome}),el('small',{textContent:l.length===1?'Ganho 1 vez':`Ganho ${l.length} vezes`})),
+  d.append(el('div',{className:'nicho'},desenhoTaca(nome),el('h2',{textContent:nome}),el('small',{textContent:l.length===1?'Ganho 1 vez':`Ganho ${l.length} vezes`}),...sequencia(l).length?[foguinho(sequencia(l).length,()=>abrirSequencia(l))]:[]),
     el('div',{className:'anos-t'},...[...l].sort((a,b)=>b.epoca.localeCompare(a.epoca)).map(x=>el('button',{type:'button',className:'sec',textContent:x.epoca,ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)}))),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
@@ -147,9 +168,11 @@ function irAoMuseu(nome){destacarTaca=simples(nome);location.hash='#museu'}
 function museu(){
   const tr=historia.filter(x=>x.tipo==='trofeu'),perdidas=historia.filter(finalPerdida),porNome=new Map(),porEpoca=new Map();
   for(const x of tr){const k=simples(x.nome);(porNome.get(k)||porNome.set(k,[]).get(k)).push(x);(porEpoca.get(x.epoca)||porEpoca.set(x.epoca,[]).get(x.epoca)).push(x)}
-  const peca=l=>{const n=l.length,s=sequencia(l);
-    return el('button',{type:'button',className:'peca-m'+(destacarTaca===simples(l[0].nome)?' destaque':''),ariaLabel:`${l[0].nome}, ${n===1?'ganho 1 vez':`ganho ${n} vezes`}${s>1?`, ${s} seguidas`:''}`,onclick:()=>abrirTrofeu(l)},
-      el('span',{className:'escudo-n',textContent:n}),s>1&&el('span',{className:'fogo',textContent:'🔥'+s}),desenhoTaca(l[0].nome),el('strong',{textContent:l[0].nome}))};
+  const peca=l=>{const n=l.length,s=sequencia(l).length;
+    const p=el('button',{type:'button',className:'peca-m'+(destacarTaca===simples(l[0].nome)?' destaque':''),ariaLabel:`${l[0].nome}, ${n===1?'ganho 1 vez':`ganho ${n} vezes`}${s?`, ${s} seguidas`:''}`,onclick:()=>abrirTrofeu(l)},
+      el('span',{className:'escudo-n',textContent:n}),desenhoTaca(l[0].nome),el('strong',{textContent:l[0].nome}));
+    // a chama é um botão ao lado da peça (um botão não pode ter outro dentro)
+    return s?el('div',{className:'peca-f'},p,foguinho(s,()=>abrirSequencia(l))):p};
   const porGanhar=nome=>el('div',{className:'peca-m por-ganhar',ariaLabel:nome+', por ganhar',role:'img'},desenhoTaca(nome,true),el('strong',{textContent:nome}));
   const sala=(titulo,dentro,catalogo)=>{
     const ganhas=[...porNome.values()].filter(l=>internacional(l[0].nome)===dentro).sort((a,b)=>ordemTaca(a[0].nome)-ordemTaca(b[0].nome)||b.length-a.length);

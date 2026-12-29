@@ -1445,6 +1445,12 @@ teste('museu: um troféu por época em cada sala, finais perdidas à parte e a e
   assert.deepEqual(await m.locator('button.peca-m').evaluateAll(l=>l.map(x=>x.ariaLabel)),['Liga Nacional, ganho 2 vezes, 2 seguidas','Taça do País, ganho 1 vez','Taça do País, 2031/32']);
   assert.equal(await m.locator('.por-ganhar').count(),0);
   assert.match(await m.innerText(),/A melhor época\s*2033\/34\s*Liga Nacional, Taça do País\s*2 troféus/);assert.match(await m.innerText(),/J1\s*1 época com troféus\s*2 troféus/);
+  await m.getByRole('button',{name:'Sequência atual: 2'}).click();assert.equal(await p.locator('dialog h2').last().innerText(),'Sequência atual: 2');
+  assert.deepEqual(await p.locator('.anos-t button').allTextContents(),['2033/34','2032/33']);await p.locator('dialog').last().getByRole('button',{name:'Fechar'}).click();
+  // a chama apaga-se quando a sequência já se partiu
+  assert.deepEqual(await p.evaluate(()=>{const g=[{tipo:'trofeu',epoca:'2032/33',nome:'Taça X'},{tipo:'trofeu',epoca:'2033/34',nome:'Taça X'}],antes=historia,data=ultimaData,
+    ver=(d,extra=[])=>{ultimaData=d;historia=[...g,...extra];return sequencia(g).length},final={tipo:'epoca',epoca:'2034/35',nome:'Taça X',lugar:2};
+    const r=[ver('2035-03-01'),ver('2035-03-01',[final]),ver('2035-09-01')];historia=antes;ultimaData=data;return r}),[2,0,0]);
   await m.locator('button.peca-m').first().click();assert.deepEqual(await p.locator('.anos-t button').allTextContents(),['2033/34','2032/33']);
   await p.locator('.anos-t button').first().click();const t=await p.locator('dialog').last().innerText();
   assert.match(t,/Conquistada em 2033\/34\s*88 pontos · 29V 1E 4D · 84-17\s*Na mesma época: Taça do País\s*3\s*golos\s*J3/);assert.match(t,/J3\s*30 jogos[\s\S]*J2\s*20 jogos[\s\S]*J1\s*10 jogos/);

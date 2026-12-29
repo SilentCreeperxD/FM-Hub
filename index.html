@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C5vqs3lBbhSeioQTS/7dLY+n9+gyB+ZypuO9hS0+iLY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mo9MFI52VlQDqNs3fCS5ZY/j7++18Lhsk03F01kNlcY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -506,10 +506,16 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 /* Hall of Fame e arquivo por época */
 .fama{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:12px -14px 0;padding:0 14px 6px}.fama::-webkit-scrollbar{display:none}.fama button{flex:none;width:168px;padding:0;margin:0;background:none;border-radius:14px;scroll-snap-align:start;scroll-margin:14px}
 .arquivo{margin:4px 0 0}.arquivo li{display:block;padding:12px 0}.arquivo h3{margin:0 0 8px;font-size:15px}.arquivo .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lideres-a>div{min-width:0}.lideres-a b{display:block;max-width:none;text-align:left;font-size:20px!important;font-weight:800;line-height:1.15;letter-spacing:-.03em}.lideres-a small{display:block;text-align:left;font-size:12px}.lideres-a a{display:block;font-size:13.5px;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sala{overflow:hidden}.prateleira{display:flex;gap:10px;overflow-x:auto;margin:10px -14px 0;padding:8px 14px 10px;scroll-snap-type:x proximity;scrollbar-width:none}.prateleira::-webkit-scrollbar{display:none}
+.sala{overflow:hidden}.prateleira>*+*::before{content:'';position:absolute;left:-6px;top:22px;bottom:22px;width:1px;background:linear-gradient(#0000,#d9b362 30%,#d9b362 70%,#0000);pointer-events:none}.prateleira>*+*::after{content:'';position:absolute;left:-8.5px;top:calc(50% - 3px);width:6px;height:6px;background:#d9b362;transform:rotate(45deg);pointer-events:none}.prateleira{display:flex;gap:11px;overflow-x:auto;margin:10px -14px 0;padding:8px 14px 10px;scroll-snap-type:x proximity;scrollbar-width:none}.prateleira::-webkit-scrollbar{display:none}
 .peca-m{position:relative;flex:none;width:112px;margin:0;padding:10px 4px 8px;border-radius:12px;background:radial-gradient(ellipse 46px 56px at 50% 58px,#ffffff1c,transparent);color:var(--texto);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-weight:400;scroll-snap-align:start;scroll-margin:14px}.peca-m .taca-m{width:96px;height:120px;flex:none}.peca-m small{font-size:12px}.peca-m strong{margin-top:8px;font-size:12px;line-height:1.2;font-weight:600;text-align:center}
 .peca-m.por-ganhar strong{color:var(--suave)}.peca-m.destaque{outline:2px solid var(--teal);outline-offset:-2px}
-.escudo-n{position:absolute;top:2px;right:6px;min-width:26px;padding:3px 4px 8px;font-size:13px;font-weight:800;line-height:1.1;color:#2b1d02;background:linear-gradient(#ffe89a,#d99f2b);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}.fogo{position:absolute;top:4px;left:4px;font-size:12px;font-weight:800;line-height:1.4}
+.escudo-n{position:absolute;top:2px;right:6px;min-width:26px;padding:3px 4px 8px;font-size:13px;font-weight:800;line-height:1.1;color:#2b1d02;background:linear-gradient(#ffe89a,#d99f2b);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
+.peca-f{position:relative;flex:none;display:flex;scroll-snap-align:start;scroll-margin:14px}button.fogo{position:absolute;left:2px;top:0;width:var(--f);min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer}button.fogo::after{content:'';position:absolute;inset:-8px}.fogo{--f:18px;--fora:#ff9a2e;--dentro:#ffe27a}.fogo svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%}.fogo .fora{fill:var(--fora)}.fogo .dentro{fill:var(--dentro)}
+.fogo b{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:calc(var(--f)*.46);font-weight:900;line-height:1;color:#3a1200}
+.fogo.f2{--f:24px;--fora:#ff6a1f;--dentro:#ffd24a}.fogo.f3{--f:30px;--fora:#e8261c;--dentro:#ffa62b}.fogo.f4{--f:36px;--fora:#2f7dff;--dentro:#bfefff}
+.fogo.f2 svg,.fogo.f3 svg,.fogo.f4 svg{animation:labareda 1.4s ease-in-out infinite alternate}.fogo.f3 svg{filter:drop-shadow(0 0 4px #ff5a1f)}.fogo.f4 svg{filter:drop-shadow(0 0 6px #4aa8ff)}
+@keyframes labareda{to{transform:scale(1.05,1.1) skewX(-2deg)}}@media(prefers-reduced-motion:reduce){.fogo svg{animation:none!important}}
+.nicho button.fogo{position:relative;display:block;left:auto;margin:8px auto 2px}
 .taca-m .copa{stroke:#00000040;stroke-width:.6}.taca-m .asa{fill:none;stroke:#b67d1d;stroke-width:4;stroke-linecap:round}.taca-m .gravacao{fill:none;stroke:#8a5a12;stroke-width:1.4;stroke-linecap:round;opacity:.7}.taca-m .almofada{fill:#9d1b30;stroke:#5e0c1b;stroke-width:1}.taca-m .debrum{fill:none;stroke:#e0b453;stroke-width:1.2}
 .taca-m.perdida .copa{fill:#ffffff0a;stroke:var(--a-7f90a6,#7f90a6);stroke-width:1.4;stroke-dasharray:3 2.5}.taca-m.perdida .asa{stroke:var(--a-7f90a6,#7f90a6);stroke-width:1.4;stroke-dasharray:3 2.5}.taca-m.perdida .gravacao{display:none}
 .anos-t{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.anos-t button{margin:0;width:auto;min-height:44px}
@@ -1745,7 +1751,7 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.237</small>
+<small class="versao">FM HUB, versão 0.238</small>
 </div>
 
 <script>
@@ -5754,15 +5760,36 @@ function divisaoClube(){
   const ultima=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!internacional(x.nome)&&['liga','divisao'].includes(formaTaca(x.nome))).sort((a,b)=>b.epoca.localeCompare(a.epoca))[0];
   for(const n of[divisaoActual(),ultima?.nome]){const d=n&&divisoes.find(x=>x[0].test(simples(n)));if(d)return d}
 }
-// épocas seguidas a ganhar, a contar da última vitória; deixa de contar se a época passada já se perdeu
+// Os anos da sequência que ainda está viva, do mais recente para o mais antigo. Só é sequência se nada a tiver já partido:
+// uma época inteira sem ganhar, uma final perdida depois da última vitória, ou a liga desta época fechada noutro lugar.
 function sequencia(l){
-  const anos=[...new Set(l.map(x=>anoDe(x.epoca)))].sort((a,b)=>b-a);
-  if(!anos.length||anos[0]<anoEpoca()-1)return 0;
-  let n=1;while(anos[n]===anos[0]-n)n++;return n;
+  const anos=[...new Set(l.map(x=>anoDe(x.epoca)))].sort((a,b)=>b-a),agora=anoEpoca();
+  if(!anos.length||anos[0]<agora-1)return[];
+  const nome=simples(l[0].nome),depois=historia.filter(x=>x.tipo==='epoca'&&anoDe(x.epoca)>anos[0]&&simples(x.nome)===nome);
+  // a meio da época o lugar na liga ainda pode mudar: só conta a partir de junho
+  if(depois.some(x=>finalPerdida(x)||x.lugar>1&&['liga','divisao'].includes(formaTaca(x.nome))&&(anoDe(x.epoca)<agora||ultimaData>=fimEpoca(x.epoca).slice(0,8)+'01')))return[];
+  let n=1;while(anos[n]===anos[0]-n)n++;
+  return n>1?anos.slice(0,n):[];
+}
+// o foguinho: nasce às 2 épocas seguidas e cresce por patamares [a partir de, classe]
+const patamaresFogo=[[7,'f4'],[5,'f3'],[3,'f2'],[2,'f1']];
+function foguinho(n,abrir){
+  const p=patamaresFogo.find(x=>n>=x[0]);if(!p)return null;
+  const chama=(classe,d)=>svg('path',{class:classe,d});
+  return el('button',{type:'button',className:'fogo '+p[1],ariaLabel:`Sequência atual: ${n}`,onclick:abrir},svg('svg',{viewBox:'0 0 24 30'},
+    chama('fora','M13 1c1 6 9 9 9 18a10 10 0 0 1-20 0c0-4 2-7 4-9 0 3 1 4 3 5-1-6 1-11 4-14z'),
+    chama('dentro','M12 13c1 4 6 6 6 10.5a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-.5-3 0-5.500 1-7.500z')),el('b',{textContent:n}));
+}
+function abrirSequencia(l){
+  const anos=sequencia(l),nome=l[0].nome,d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:`Sequência atual: ${anos.length}`});
+  d.append(el('div',{className:'nicho'},foguinho(anos.length),el('h2',{textContent:`Sequência atual: ${anos.length}`}),el('small',{textContent:nome})),
+    el('div',{className:'anos-t'},...anos.map(a=>{const x=l.find(y=>anoDe(y.epoca)===a);return el('button',{type:'button',className:'sec',textContent:x.epoca,ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)})})),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
 }
 function abrirTrofeu(l){
   const nome=l[0].nome,d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:nome});
-  d.append(el('div',{className:'nicho'},desenhoTaca(nome),el('h2',{textContent:nome}),el('small',{textContent:l.length===1?'Ganho 1 vez':`Ganho ${l.length} vezes`})),
+  d.append(el('div',{className:'nicho'},desenhoTaca(nome),el('h2',{textContent:nome}),el('small',{textContent:l.length===1?'Ganho 1 vez':`Ganho ${l.length} vezes`}),...sequencia(l).length?[foguinho(sequencia(l).length,()=>abrirSequencia(l))]:[]),
     el('div',{className:'anos-t'},...[...l].sort((a,b)=>b.epoca.localeCompare(a.epoca)).map(x=>el('button',{type:'button',className:'sec',textContent:x.epoca,ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)}))),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
@@ -5772,9 +5799,11 @@ function irAoMuseu(nome){destacarTaca=simples(nome);location.hash='#museu'}
 function museu(){
   const tr=historia.filter(x=>x.tipo==='trofeu'),perdidas=historia.filter(finalPerdida),porNome=new Map(),porEpoca=new Map();
   for(const x of tr){const k=simples(x.nome);(porNome.get(k)||porNome.set(k,[]).get(k)).push(x);(porEpoca.get(x.epoca)||porEpoca.set(x.epoca,[]).get(x.epoca)).push(x)}
-  const peca=l=>{const n=l.length,s=sequencia(l);
-    return el('button',{type:'button',className:'peca-m'+(destacarTaca===simples(l[0].nome)?' destaque':''),ariaLabel:`${l[0].nome}, ${n===1?'ganho 1 vez':`ganho ${n} vezes`}${s>1?`, ${s} seguidas`:''}`,onclick:()=>abrirTrofeu(l)},
-      el('span',{className:'escudo-n',textContent:n}),s>1&&el('span',{className:'fogo',textContent:'🔥'+s}),desenhoTaca(l[0].nome),el('strong',{textContent:l[0].nome}))};
+  const peca=l=>{const n=l.length,s=sequencia(l).length;
+    const p=el('button',{type:'button',className:'peca-m'+(destacarTaca===simples(l[0].nome)?' destaque':''),ariaLabel:`${l[0].nome}, ${n===1?'ganho 1 vez':`ganho ${n} vezes`}${s?`, ${s} seguidas`:''}`,onclick:()=>abrirTrofeu(l)},
+      el('span',{className:'escudo-n',textContent:n}),desenhoTaca(l[0].nome),el('strong',{textContent:l[0].nome}));
+    // a chama é um botão ao lado da peça (um botão não pode ter outro dentro)
+    return s?el('div',{className:'peca-f'},p,foguinho(s,()=>abrirSequencia(l))):p};
   const porGanhar=nome=>el('div',{className:'peca-m por-ganhar',ariaLabel:nome+', por ganhar',role:'img'},desenhoTaca(nome,true),el('strong',{textContent:nome}));
   const sala=(titulo,dentro,catalogo)=>{
     const ganhas=[...porNome.values()].filter(l=>internacional(l[0].nome)===dentro).sort((a,b)=>ordemTaca(a[0].nome)-ordemTaca(b[0].nome)||b.length-a.length);

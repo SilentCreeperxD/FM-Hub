@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.237',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.238',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.237',obrigatoria:true,
-  adicionado:['Conquistas: 32 feitos por carreira e a platina, em lista e em árvore, no menu lateral. O que o save já prova conta logo.','Perfil do treinador, com o teu nível somado em todas as carreiras: no ecrã inicial e no fundo do menu lateral.'],
-  alterado:['No menu lateral, "Perfil e carreiras" passa a chamar-se "Início e carreiras".'],
+const NOVIDADES={versao:'0.238',obrigatoria:true,
+  adicionado:['Museu: o foguinho das épocas seguidas cresce aos 2, 3, 5 e 7 anos. Toca nele para veres a sequência atual.','Uma linha dourada separa os troféus.'],
+  alterado:['A chama apaga-se quando a sequência já se partiu (final perdida ou liga ganha por outro).'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
