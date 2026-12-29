@@ -347,9 +347,9 @@ async function coresDaPasta(url){
   if(!coresDeEmblema.has(url))coresDeEmblema.set(url,pixeisDe(url).then(p=>{
     const cores=coresDosPixeis(p,96),viva=cores.filter(x=>x.c>=.05),um=viva[0]||cores[0];
     if(!um)return null;
-    const dois=viva[1]||cores.find(x=>x!==um)||um;
-    // o fundo fica sempre escuro o bastante para o texto branco
-    return[corDe(entre(um.l,.28,.42),um.c<.05?0:Math.min(um.c,.13),um.h),corDe(entre(dois.l,.66,.9),dois.c<.05?0:Math.min(dois.c,.17),dois.h)];
+    // a moldura e a data: a cor do emblema bem viva, e o texto que se lê em cima dela
+    const viver=x=>corDe(entre(x.l,.6,.78),x.c<.05?0:entre(x.c*1.25,.12,.2),x.h),cor=um.c<.05?'#e9edf2':viver(um),outra=viva[1]?viver(viva[1]):cor;
+    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff'];
   }).catch(()=>null));
   return coresDeEmblema.get(url);
 }
@@ -359,11 +359,11 @@ function pastaDoJogo(j,prova){
   const logo=el('span',{className:'logo-j'},url?el('img',{src:url,alt:''}):el('b',{textContent:j.adversario[0],ariaHidden:'true'}));
   const forma=!j.golos&&j.forma&&el('span',{className:'forma-j',role:'img',ariaLabel:'Últimos jogos: '+[...j.forma].map(x=>nomesForma[x]).join(', ')},...[...j.forma].map(x=>el('i',{className:x,title:nomesForma[x]})));
   const li=el('li',{className:j.casa?'casa':'fora'},el('span',{className:'data-j',textContent:diaCurto(j.data)}),
-    el('div',{className:'corpo-j'},el('div',{className:'lado-j'},logo,forma||''),
-      el('div',{className:'texto-j'},el('strong',{textContent:j.adversario}),el('small',{textContent:prova}),j.lugar&&el('small',{textContent:j.lugar+'.º na liga'}),
+    el('div',{className:'corpo-j'},url&&el('img',{className:'marca-j',src:url,alt:''}),el('div',{className:'lado-j'},logo,forma||''),
+      el('div',{className:'texto-j'},el('strong',{textContent:j.adversario}),el('small',{textContent:prova}),j.lugar&&el('small',{className:'lugar-j'},el('b',{textContent:j.lugar+'.º'}),' na liga'),
         el('span',{className:'onde-j',textContent:j.casa?'Casa':'Fora'}),
         j.golos&&el('b',{className:'golos-j '+resultado,textContent:j.golos.join('-'),title:nomesForma[resultado]}))));
-  if(url)coresDaPasta(url).then(c=>{if(c){li.style.setProperty('--pasta',c[0]);li.style.setProperty('--fio',c[1])}});
+  if(url)coresDaPasta(url).then(c=>{if(c)['--cor','--cor-b','--sobre-cor'].forEach((k,i)=>li.style.setProperty(k,c[i]))});
   return li;
 }
 // uma só caixa: fechada diz para escolher, ou a competição escolhida

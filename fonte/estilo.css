@@ -142,24 +142,26 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 /* Calendário: uma pasta por jogo, ligadas por uma linha */
 #vCalendario{max-width:640px;margin-inline:auto}
 .pastas-j{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
-.pastas-j li{--pasta:var(--claro);--fio:var(--linha);position:relative;width:78%;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:0;padding:0;border:0;background:none}
+.pastas-j li{--cor:var(--teal);--cor-b:var(--teal);--sobre-cor:#14161c;position:relative;width:84%;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:0;padding:0;border:0;background:none}
 .pastas-j li.fora{align-self:flex-end;align-items:flex-start}
-.pastas-j li+li{padding-top:12px}
-.pastas-j li+li::before{content:"";position:absolute;top:0;height:36px;border-left:2px dashed var(--suave);opacity:.65}
-.pastas-j li.casa::before{left:64%}.pastas-j li.fora::before{left:36%}
-.data-j{position:relative;z-index:1;margin:0 14px -1px;padding:3px 12px 2px;border-radius:9px 9px 0 0;background:var(--pasta);border:1.5px solid var(--fio);border-bottom:0;color:#fff;font-size:11.5px;font-weight:700}
-.corpo-j{align-self:stretch;display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;border:1.5px solid var(--fio);background:linear-gradient(150deg,color-mix(in srgb,#fff 9%,var(--pasta)),var(--pasta) 60%);color:#fff}
+.pastas-j li+li{padding-top:16px}
+.pastas-j li+li::before{content:"";position:absolute;top:-2px;height:44px;width:3px;margin-left:-1.5px;border-radius:2px;background:linear-gradient(var(--cor),var(--cor-b))}
+.pastas-j li.casa::before{left:59.5%}.pastas-j li.fora::before{left:40.5%}
+.data-j{position:relative;z-index:1;margin:0 16px -2px;padding:5px 16px 4px;border-radius:12px 12px 0 0;background:var(--cor);color:var(--sobre-cor);font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.corpo-j{position:relative;overflow:hidden;align-self:stretch;display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;border:3px solid transparent;background:linear-gradient(var(--painel),var(--painel)) padding-box,linear-gradient(135deg,var(--cor),var(--cor-b) 55%,var(--cor)) border-box;box-shadow:0 0 18px color-mix(in srgb,var(--cor) 45%,transparent),0 6px 14px #0006}
 .fora .corpo-j{flex-direction:row-reverse;text-align:right}
-.lado-j{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:76px}
-.logo-j{display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:14px;background:#ffffff1f;border:1px solid #ffffff30}
-.logo-j img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}.logo-j b{font-size:24px}
-.texto-j{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35;text-align:left}.fora .texto-j{text-align:right}
-.texto-j strong{font-size:15px;overflow-wrap:anywhere}.texto-j small{color:#ffffffc4;font-size:11.5px;text-align:inherit}
-.onde-j{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin-top:2px;align-self:flex-end}.fora .onde-j{align-self:flex-start}
-.golos-j{align-self:flex-start;margin-top:4px;padding:1px 10px;border-radius:8px;background:#000a;font-size:16px;font-variant-numeric:tabular-nums}.fora .golos-j{align-self:flex-end}
+.marca-j{position:absolute;right:-22px;top:50%;width:130px;height:130px;object-fit:contain;transform:translateY(-50%) rotate(-12deg);opacity:.13;pointer-events:none}.fora .marca-j{right:auto;left:-22px;transform:translateY(-50%) rotate(12deg)}
+.lado-j{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;flex:none;width:84px}
+.logo-j{display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cor) 38%,transparent),transparent 72%)}
+.logo-j img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 6px #000a)}.logo-j b{font-size:30px}
+.texto-j{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.3;text-align:left}.fora .texto-j{text-align:right}
+.texto-j strong{font-size:19px;font-weight:800;overflow-wrap:anywhere;line-height:1.15}.texto-j small{color:var(--suave);font-size:12px;text-align:inherit}
+.texto-j .lugar-j b{font-size:16px;color:var(--texto)}
+.onde-j{align-self:flex-start;margin-top:5px;padding:3px 11px;border-radius:999px;border:1.5px solid var(--cor);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.fora .onde-j{align-self:flex-end}
+.golos-j{align-self:flex-start;margin-top:5px;padding:2px 14px;border-radius:10px;background:#000b;font-size:22px;font-variant-numeric:tabular-nums}.fora .golos-j{align-self:flex-end}
 .golos-j.v{color:#5fe08f}.golos-j.d{color:#ff8a80}.golos-j.e{color:#ffb454}
-.forma-j{display:flex;gap:3px;padding:3px 5px;border-radius:999px;background:#000a;border:1px solid #ffffff30}
-.forma-j i{width:9px;height:9px;border-radius:50%;box-sizing:border-box}
+.forma-j{display:flex;gap:4px;padding:4px 6px;border-radius:999px;background:#000a;border:1px solid #ffffff30}
+.forma-j i{width:10px;height:10px;border-radius:50%;box-sizing:border-box}
 .forma-j i.v{background:#3ddc77}.forma-j i.d{border:2px solid #ff6b60}.forma-j i.e{border:1.5px solid #ffa42e;background:linear-gradient(90deg,#ffa42e 50%,transparent 50%)}
 .grande-tab .pos{color:var(--suave);min-width:30px}.grande-tab td{padding:7px}
 .grande-tab th[colspan] span{position:sticky;left:3px;display:inline-block}
