@@ -18,15 +18,6 @@ function planeamento(j){
   return el('section',{className:'planeamento'},el('h2',{textContent:'Planeamento'}),el('div',{className:'campos-plano'},el('label',{},'Sucessor',campoSucessor(j,{pos:k}))),
     de.length>0&&el('p',{className:'pe-grupo'},'Escolhido para suceder a ',...de.flatMap((x,i)=>[i?', ':'',ligacao(x)]).filter(Boolean),'.'),el('a',{className:'botao sec',href:'#planeamento',textContent:'Ver no Planeamento'}));
 }
-// Tudo o que é contrato: quem está a acabar e quando acaba cada um
-let prazoContratos=1;
-function paginaContratos(){
-  const v=$('vContratos'),l=plantelAtual();if(!l.length)return v.replaceChildren(el('section',{},vazio('Traz primeiro o plantel, em Dados.')));
-  const ep=a=>epocaDoAno(anoEpoca()+a),p=prazoContratos,limiteC=p<0?Infinity:(anoEpoca()+1+p)*1e4+701,ate=p<0?'em qualquer data':'até ao fim de '+ep(p);
-  const acabam=l.filter(j=>{const f=valorOrd(expiraDe(j));return f&&f<limiteC&&equipaDe(j).g!=='VIZ (B)'}).sort((a,b)=>valorOrd(expiraDe(a))-valorOrd(expiraDe(b))||(valorNum(b.campos['Valor Estimado'])||0)-(valorNum(a.campos['Valor Estimado'])||0));
-  const contratos=el('section',{},el('h2',{textContent:`Contratos a acabar (${acabam.length})`}),Object.assign(botoes([[0,'Esta época'],[1,'Até à próxima'],[-1,'Todos']],p,x=>{prazoContratos=x;paginaContratos()},'Prazo'),{className:'filtros fila'}),acabam.length?el('ul',{className:'mov'},...acabam.map(j=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[`até ${dataCurta(expiraDe(j))}`,j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · ')})),j.campos['Valor Estimado']&&el('b',{textContent:valorCurto(j.campos['Valor Estimado'])})))):vazio('Ninguém acaba contrato '+ate+'.'));
-  v.replaceChildren(contratos,...planoContratos());
-}
 /* ---------- Formação: onde estão os jovens, quem joga pouco e quem foi lançado ---------- */
 const formacao={idade:21,todos:false,poucos:false},poucoTempo=450,epocaAndada=900; // minutos: cinco jogos inteiros; e quando a época já vai a meio
 // Quem fez o primeiro jogo oficial pelo clube ainda novo. A primeira época guardada fica de fora: não se sabe quem já lá estava.

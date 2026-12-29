@@ -14,6 +14,8 @@ const ficheiro=(name,buffer,mimeType='text/html')=>({name,mimeType,buffer});
 const testes=[];const teste=(n,f)=>testes.push([n,f]);
 
 const gravar=(p,l)=>p.evaluate(async l=>{await gravar(l.map(([id,data,campos])=>({id,data,campos:{IDU:id,Jogador:'Teste '+id,...campos}})));await mostrar()},l);
+// nas Finanças, o que só se vê quando se pede
+const gavetas=p=>p.locator('#vFinancas .gaveta-fin').evaluateAll(l=>l.forEach(d=>d.open=true));
 const aba=(p,nome)=>p.getByRole('tab',{name:nome}).click();
 const sub=async(p,nome)=>{const b=p.locator('#submenu').getByRole('button',{name:nome,exact:true});await b.click();await p.locator('#submenu [aria-pressed=true]').filter({hasText:nome}).waitFor()};
 // O que não cabe nos ecrãs do perfil abre-se pelo menu +
@@ -49,8 +51,8 @@ teste('computador: a seta deixa um menu aberto ao mudar de menu; no telemóvel n
   const seta=p.locator('.seta-menu[data-menu=financas]'),outro=p.locator('.sub-aberto');
   await p.setViewportSize({width:1280,height:800});await p.evaluate(()=>{location.hash='#plantel'});
   await seta.click();assert.equal(await seta.getAttribute('aria-expanded'),'true');assert.equal(await outro.count(),1);
-  await outro.getByRole('button',{name:'Salários'}).click();await p.waitForFunction(()=>location.hash==='#salarios');
-  await p.evaluate(()=>{location.hash='#hoje'});await outro.getByRole('button',{name:'Salários'}).waitFor();
+  await outro.getByRole('button',{name:'Plantel e contratos'}).click();await p.waitForFunction(()=>location.hash==='#salarios');
+  await p.evaluate(()=>{location.hash='#hoje'});await outro.getByRole('button',{name:'Plantel e contratos'}).waitFor();
   await p.setViewportSize({width:390,height:844});await p.waitForFunction(()=>!document.querySelector('.sub-aberto'));
   assert.equal(await seta.isVisible(),false);
   // na capa do clube não há submenu no telemóvel; nos outros ecrãs há
@@ -377,7 +379,7 @@ teste('alertas: limites mudam a lista, o que se marca como lido não volta até 
 });
 teste('finanças: contratos por ano e gráfico que diz quem é ao tocar',async p=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#contratos'});
-  assert.match(await p.textContent('#vContratos'),/2035: 2 jogadores/);await p.evaluate(()=>{location.hash='#salarios'});
+  assert.match(await p.textContent('#vFinancas'),/2035: 2 jogadores/);await p.evaluate(()=>{location.hash='#salarios'});await gavetas(p);
   // o balão fecha ao rolar: chega-se ao gráfico antes de tocar
   await p.locator('.disp .alvo[aria-label*="mais"]').last().evaluate(async e=>{e.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200))});
   await p.locator('.disp .alvo[aria-label*="mais"]').last().click();const t=await p.textContent('#balao');assert.match(t,/por semana, nota .*minutos, MED.*\n.*minutos/);assert.match(t,/e mais \d/);assert.ok(await p.isVisible('#balao'));
@@ -388,13 +390,13 @@ teste('finanças: rótulos escritos, orçamento sem percentagem falsa, linha só
   await gravar(p,[['1','2035-02-12',{'Salário':'10.000 € p/s'}]]);
   await conta([c('f1','2035-02-07',{saldo:-186790000,lucroMes:-3370000,orcSalarial:0,gastoSalarial:5000})]);
   assert.match(await v(),/Saldo global\s*−186,79 M€/);assert.match(await v(),/Resultado do mês\s*−3,37 M€/);assert.doesNotMatch(await v(),/Resultado da época|Este mês|%|NaN|Infinity/);
-  await p.click('.saldo');assert.equal(await p.textContent('#balao'),'Saldo global: −186\u00a0790\u00a0000 €');
-  await sub(p,'Evolução');assert.equal(await p.locator('.tempo').count(),0);assert.match(await v(),/Só há uma data/);await sub(p,'Salários');assert.match(await v(),/2034\/35\s*10\s000 €/);await sub(p,'Evolução');
+  await p.click('#vFinancas [data-k=saldo]');assert.equal(await p.textContent('#balao'),'Saldo global: −186\u00a0790\u00a0000 €');
+  await sub(p,'Resumo');assert.equal(await p.locator('.tempo').count(),0);assert.match(await v(),/Só há uma data/);await sub(p,'Plantel e contratos');await gavetas(p);assert.match(await v(),/2034\/35\s*10\s000 €/);await sub(p,'Resumo');
   await conta([c('f2','2035-03-07',{saldo:-180000000,orcSalarial:100,gastoSalarial:110,aviso:'Risco',receitaMes:200,receitas:[['Prémios',50]],despesaMes:100})]);
-  await sub(p,'Evolução');assert.equal(await p.locator('.tempo .no').count(),2);await sub(p,'Resumo');assert.match(await v(),/110,0%[^]*Acima do orçamento em 10 €/);
-  await sub(p,'Resumo');assert.match(await v(),/Mais 6,79 M€ do que em 7 fev/);await p.getByText('Ver por tipo').click();assert.match(await v(),/Prémios\s*50 €\s*25,0% do total/);
+  await sub(p,'Resumo');assert.equal(await p.locator('.tempo .no').count(),2);await sub(p,'Resumo');assert.match(await v(),/110,0%[^]*Acima do orçamento em 10 €/);
+  await sub(p,'Resumo');assert.match(await v(),/Mais 6,79 M€ do que em 7 fev/);await p.locator('#vFinancas').getByRole('button',{name:/Receita do mês/}).click();await p.getByText('Ver por tipo').click();assert.match(await v(),/Prémios\s*50 €\s*25,0% do total/);
   await conta([{id:'m1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'A',clube:'X',valor:'8.5M €',quando:1},{id:'m2',tipo:'transferencia',data:'2034-08-02',sentido:'saida',nome:'B',clube:'Y',valor:'2M €',quando:1}]);
-  await sub(p,'Transferências');assert.match(await v(),/Gasto em entradas\s*8,5 M€\s*Recebido em saídas\s*2 M€\s*Diferença\s*−6,5 M€/);
+  await sub(p,'Mercado');assert.match(await v(),/Entradas\s*8,5 M€\s*Saídas\s*2 M€\s*Diferença\s*−6,5 M€/);
 });
 teste('sem estatísticas não há alertas de minutos nem de salário',async p=>{
   await gravar(p,['1','2','3'].map(i=>[i,'2035-02-12',{Jogador:'B-'+i,'Salário':'10.000 € p/s',Pas:'10'}]));assert.deepEqual(await dosTipos(p),{});
@@ -436,7 +438,7 @@ teste('várias equipas ao mesmo tempo em Plantel, Estatísticas, Procurar e grá
   await p.locator('#quem').getByRole('button',{name:/^U-23/}).click();assert.equal(await p.locator('.cartao').count(),4);
   await p.locator('#quem').getByRole('button',{name:/^Todas/}).click();assert.equal(await p.locator('.cartao').count(),5);
   for(const[h,sel,q]of [['#estatisticas','#vEstatisticas','tbody th[scope=row]'],['#financas','#vFinancas','.disp .alvo']]){
-    await p.evaluate(h=>{location.hash=h},h);if(h==='#financas')await sub(p,'Salários');assert.equal(await p.locator(`${sel} ${q}`).count()>=3,true);
+    await p.evaluate(h=>{location.hash=h},h);if(h==='#financas'){await sub(p,'Plantel e contratos');await gavetas(p)}assert.equal(await p.locator(`${sel} ${q}`).count()>=3,true);
     const antes=await p.locator(`${sel} ${q}`).count();await p.locator(sel).getByRole('button',{name:/^U-19/}).click();assert.equal(await p.locator(`${sel} ${q}`).count(),antes+1);
   }
   await p.evaluate(()=>{location.hash='#criterios';proc={pos:'',equipas:['U-23','U-19'],criterios:[]};paginaCriterios()});assert.equal(await p.locator('#vCriterios .cand').count(),2);
@@ -833,12 +835,12 @@ teste('comparar três: a divisão vai para a nota por baixo, sem partir palavras
 /* ---------- 0.116: painéis que se recolhem ---------- */
 const painel=(p,nome)=>p.locator('section.recolhe',{has:p.getByRole('heading',{name:nome})});
 teste('painéis: abertos de início; a seta ou o título recolhem, e fica lembrado sem ir na cópia',async p=>{
-  await gravar(p,gente);await p.evaluate(()=>{location.hash='#salarios'});const s=painel(p,'Ficha salarial'),seta=s.locator('.seta-painel');
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#salarios'});await gavetas(p);const s=painel(p,'Ficha salarial'),seta=s.locator('.seta-painel');
   assert.equal(await p.locator('.recolhido').count(),0);assert.equal(await seta.getAttribute('aria-expanded'),'true');
   const alto=(await s.boundingBox()).height;await seta.click();assert.equal(await seta.getAttribute('aria-expanded'),'false');assert.ok((await s.boundingBox()).height<60&&alto>120);assert.ok(await s.getByRole('heading').isVisible());
   await p.evaluate(()=>mostrar());assert.ok(await s.evaluate(e=>e.classList.contains('recolhido')));
-  await p.reload();await sub(p,'Salários');assert.ok(await s.evaluate(e=>e.classList.contains('recolhido')));assert.doesNotMatch(String(await copia(p)),/paineis|Ficha salarial/);await p.click('.pergunta .sec');
-  await p.evaluate(()=>{location.hash='#salarios'});await s.getByRole('heading').click();assert.equal((await s.boundingBox()).height,alto);
+  await p.reload();await sub(p,'Plantel e contratos');await gavetas(p);assert.ok(await s.evaluate(e=>e.classList.contains('recolhido')));assert.doesNotMatch(String(await copia(p)),/paineis|Ficha salarial/);await p.click('.pergunta .sec');
+  await p.evaluate(()=>{location.hash='#salarios'});await gavetas(p);await s.getByRole('heading').click();assert.equal((await s.boundingBox()).height,alto);
 });
 teste('painéis: o perfil não tem painéis recolhidos, e o título noutro ecrã não conta',async p=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');assert.equal(await p.locator('#vPerfil .seta-painel').count(),0);
@@ -1358,13 +1360,12 @@ teste('finanças: resultado por época com o valor do jogo, cerca nas antigas, b
   l.push(f('2035-02-07',{lucroEpoca:9e6}),f('2035-02-12',{lucroMes:2.5e6,lucroEpoca:4.2e6,lucroUltima:-6.4e6}));
   await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#evolucao'},l);
   assert.deepEqual(await p.evaluate(()=>resultadoPorEpoca().map(x=>[x.ep,x.lucro,!!x.cerca])),[['2034/35',4.2e6,false],['2033/34',-6.4e6,false],['2032/33',8e6,true]]); // a de 2031/32 não tem os meses todos
-  const s=p.locator('#vFinancas');assert.match(await s.innerText(),/2034\/35\s*até 12 fev\. 2035\s*4,2 M€\s*2033\/34\s*−6,4 M€\s*2032\/33\s*≈ 8 M€/);
-  assert.equal(await s.getByRole('button',{name:'Resultado da época'}).count(),0);
-  await s.getByRole('button',{name:'Resultado do mês'}).click();const g=s.locator('svg.tempo').first();
+  const s=p.locator('#vFinancas');await s.getByRole('button',{name:/Resultado da época/}).click();assert.match(await s.innerText(),/2034\/35\s*até 12 fev\. 2035\s*4,2 M€\s*2033\/34\s*−6,4 M€\s*2032\/33\s*≈ 8 M€/);
+  await s.getByRole('button',{name:/Resultado do mês/}).click();const g=s.locator('svg.tempo').first();
   assert.deepEqual([await g.locator('rect.no').count(),await g.locator('rect.no.mau').count()],[36,3]); // dois registos em Fevereiro contam uma vez
   assert.equal(await g.locator('.alvo').last().getAttribute('aria-label'),'12 fev. 2035: 2\u00a0500\u00a0000 €');
   assert.deepEqual((await g.locator('text').allTextContents()).filter(x=>x.includes('/')),['34/35','33/34','32/33']);
-  await sub(p,'Salários');const sal=s.locator('section',{has:p.getByRole('heading',{name:'Salários no tempo'})});assert.match(await sal.innerText(),/Gasto 1,34 M€\s*Orçamento 2 M€/);
+  await sub(p,'Plantel e contratos');await gavetas(p);const sal=s.locator('section',{has:p.getByRole('heading',{name:'Salários no tempo'})});assert.match(await sal.innerText(),/Gasto 1,34 M€\s*Orçamento 2 M€/);
   await sal.locator('.alvo').last().click();assert.equal(await p.textContent('#balao'),'31 jan. 2035: Gasto 1\u00a0340\u00a0000 €\nOrçamento 2\u00a0000\u00a0000 €');
 });
 
@@ -1517,8 +1518,8 @@ teste('planeamento: campo por época, sucessor do perfil, contratos nas Finança
   const d=p.locator('dialog.pl-folha');await d.getByRole('button',{name:'Subir J3'}).click();await p.waitForFunction(()=>defs.planeamento);
   assert.equal((await nomes(0))[0],'3');await d.getByRole('button',{name:'Voltar à sugestão'}).click();await p.waitForFunction(()=>!defs.planeamento['10|PL-C']);assert.equal((await nomes(0))[0],'1');
   assert.equal(await d.getByLabel('O que fazer com J1').count(),0);await d.getByRole('button',{name:'Fechar'}).click();
-  await p.evaluate(()=>{location.hash='#contratos'});const k=p.locator('#vContratos');await k.locator('section').first().waitFor();
-  assert.match(await k.innerText(),/Contratos a acabar \(2\)[^]*J1/);assert.equal(await k.locator('select').count(),0);assert.equal(await p.locator('#vFinancas').isVisible(),false);
+  await p.evaluate(()=>{location.hash='#contratos'});const k=p.locator('#vFinancas');await k.locator('section').first().waitFor();
+  assert.match(await k.innerText(),/Contratos a acabar[^]*A acabar\s*2[^]*J1/);assert.equal(await k.locator('select').count(),0);
   await p.evaluate(()=>{location.hash='#j/3'});await noMenu(p,'Planeamento');assert.match(await p.locator('.planeamento').innerText(),/Ver no Planeamento/);
   assert.deepEqual(await p.evaluate(()=>[{estado:1},{estado:'sair'}].map(plano=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[{id:'1',texto:'',plano}]}));return'passou'}catch{return'recusada'}})),['recusada','passou']);
   assert.deepEqual(await p.evaluate(()=>[{a:'x'},{a:['1']}].map(planeamento=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{id:'definicoes',tipo:'definicoes',planeamento,quando:1}]}));return'passou'}catch{return'recusada'}})),['recusada','passou']);
@@ -1527,7 +1528,7 @@ teste('planeamento: a barra e o ecrã cabem num telemóvel estreito',async p=>{
   await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)',Idade:'22'}]]);
   for(const w of [360,390]){
     await p.setViewportSize({width:w,height:800});
-    for(const h of ['plantel','planeamento','alvos','contratos','financas','hoje']){await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForFunction(h=>document.body.dataset.vista===h,h);
+    for(const h of ['plantel','planeamento','alvos','salarios','transferencias','financas','hoje']){await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForFunction(h=>document.body.dataset.vista===h,h);
       assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0,h+' a '+w);}
   }
 });
@@ -1793,7 +1794,7 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,24);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,21);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
@@ -1810,9 +1811,9 @@ teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; o
   for(const v of['comparar','criterios']){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Jogadores')}
 });
 teste('menus: cada um reabre onde ficou, tocar outra vez volta ao primeiro, e recarregar o perfil mantém o separador',async p=>{
-  await gravar(p,gente);await p.evaluate(()=>{location.hash='#contratos'});await p.waitForSelector('#vContratos:not([hidden])');
-  await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden])');await p.click('#navFinancas');await p.waitForSelector('#vContratos:not([hidden])');
-  await p.click('#navFinancas');await p.waitForSelector('#vFinancas:not([hidden])');
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#salarios'});await p.waitForSelector('#vFinancas:not([hidden])');
+  await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden])');await p.click('#navFinancas');await p.waitForFunction(()=>document.body.dataset.vista==='salarios');
+  await p.click('#navFinancas');await p.waitForFunction(()=>document.body.dataset.vista==='financas');
   await p.evaluate(()=>{location.hash='#formacao'});await p.waitForSelector('#vFormacao:not([hidden])');await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');
   await aba(p,'Carreira');await p.waitForFunction(()=>location.hash==='#j/1/carreira');await p.reload();await p.waitForSelector('#vPerfil .cabeca');
   await p.waitForFunction(()=>document.querySelector('#vPerfil [role=tab][aria-selected=true]')?.ariaLabel==='Carreira');
