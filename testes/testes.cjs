@@ -1703,10 +1703,28 @@ teste('capa do clube: um nome que não cabe passa a inicial, e volta inteiro qua
 });
 
 /* ---------- 0.182: menus novos ---------- */
+teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o perfil soma',async p=>{
+  await p.evaluate(async()=>{
+    const linha=(ano,jogos)=>({ano,equipa:'Meu',jogos,golos:0,assist:0,nota:7});
+    await gravar([['1','Ana Sousa'],['2','Rui Sousa']].map(([id,n])=>({id,data:'2035-02-12',campos:{IDU:id,Jogador:n,Idade:'24',Clube:'Meu','Posição':'M (C)'}})),[],[],
+      [{id:'e|2030|Primeira Liga Portuguesa',tipo:'epoca',epoca:'2030/31',nome:'Primeira Liga Portuguesa',lugar:1,quando:1},{id:'p|2030|Primeira Liga Portuguesa',tipo:'trofeu',epoca:'2030/31',nome:'Primeira Liga Portuguesa',quando:1},{id:'p|2030|Taça de Portugal',tipo:'trofeu',epoca:'2030/31',nome:'Taça de Portugal',quando:1}],
+      // o 1 já vinha com 100 jogos de antes da carreira; o 2 chega lá já nela
+      [['1',[linha('28/29',120),linha('30/31',10)]],['2',[linha('28/29',60),linha('31/32',60)]]].map(([id,carreira])=>({id,data:'2035-02-12',quando:1,carreira,posicoes:{},dados:{}})));
+    await mostrar();location.hash='#conquistas';
+  });
+  const v=p.locator('#vConquistas'),feita=id=>v.locator(`#q-${id} .quando-q`);
+  await v.locator('.linha-q').first().waitFor();
+  for(const id of['trofeu','campeao','dobradinha','degrau','familia'])assert.equal(await feita(id).count(),1,id);
+  assert.match(await feita('cem').textContent(),/2031\/32/);assert.equal(await feita('j250').count(),0);assert.equal(await feita('champions').count(),0);
+  assert.match(await p.textContent('#avisoConq'),/conquistas desbloqueadas/);
+  assert.ok(await p.evaluate(async()=>(await guardados('historia')).some(x=>x.id==='conquistas'&&x.ganhas.trofeu===2030)));
+  await v.getByRole('button',{name:'Árvore'}).click();assert.ok(await v.locator('.no-q.on').count()>0);
+  await v.getByRole('button',{name:'Perfil'}).click();assert.match(await v.textContent(),/nível/);assert.match(await v.textContent(),/conquistas/);
+});
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,26);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,27);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
