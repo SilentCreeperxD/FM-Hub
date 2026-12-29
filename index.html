@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kEAlGHM+aCH7rJ6YJVdVyTnMDgfaKZLoonHaEscgG24='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7bDhU/uIhdkFSkmjqpysLZ09lMmdgZtJD43icUdVHCY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1356,6 +1356,40 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 .carta-grande:focus{outline:none}
 /* as três filas numa linha cada, com quadrados ao alto, para caber tudo sem rolar */
 .carta-grande .colecao{display:block;width:100%;max-width:270px;margin-inline:auto}
+/* o verso e o brilho: a carta inclina-se para onde está o dedo */
+.carta-grande .carta-3d .colecao{margin:0}
+.carta-3d{width:100%;max-width:270px;margin:0 auto 10px;perspective:1100px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;--px:50%;--py:30%}
+.carta-3d .inclina{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s ease}
+.carta-3d.a-seguir .inclina{transition:transform .08s linear}
+.carta-3d .gira{display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}.carta-3d .gira.virada{transform:rotateY(180deg)}
+.carta-3d .face{grid-area:1/1;position:relative;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.carta-3d .costas{transform:rotateY(180deg)}
+.brilho-c{position:absolute;inset:0;border-radius:7%/5%;pointer-events:none;mix-blend-mode:overlay;opacity:.3;transition:opacity .4s;
+  background:radial-gradient(circle at var(--px) var(--py),#fffd,#fff3 25%,transparent 55%),linear-gradient(115deg,transparent 30%,#ff5fc4aa 41%,#5fd8ffbb 50%,#ffe45faa 59%,transparent 70%);background-size:100% 100%,260% 260%;background-position:0 0,var(--px) var(--py)}
+.a-seguir .brilho-c{opacity:1}
+.verso-carta{position:absolute;inset:0;box-sizing:border-box;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:10px;text-align:center;color:#eef2f7;border:3px solid transparent;border-radius:7%/5%;scrollbar-width:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--base) 80%,var(--m)),var(--base) 45%) padding-box,var(--liga) border-box}
+.verso-carta>strong{font-size:19px}.verso-carta .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.v-dado,.v-medalha{position:relative}
+.v-explica{cursor:help}.v-dica{position:absolute;z-index:3;width:max-content;max-width:min(190px,calc(100% - 8px));box-sizing:border-box;padding:6px 9px;border-radius:9px;background:#f4f7fa;color:#141d2b;font-size:12px;font-weight:600;line-height:1.3;text-align:center;box-shadow:0 4px 14px #0008;pointer-events:none}
+.v-medalhas{display:flex;justify-content:center;align-items:flex-start;gap:22px}
+.v-medalha{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.v-selo,.v-moldura{display:grid;place-items:center;width:62px;height:62px}
+.v-selo>img{width:62px;height:62px;object-fit:contain}.v-selo>.bandeira{width:60px;height:auto;border-radius:6px}
+.v-selo>b{font-size:30px;font-weight:900;color:color-mix(in srgb,var(--m) 65%,#fff)}
+.v-selo .v-ic{width:50px;height:50px;color:color-mix(in srgb,var(--m) 65%,#fff)}
+.v-moldura{box-sizing:border-box;width:46px;border:4px solid var(--m);border-radius:10px;background:#0006;font-size:17px;font-weight:800;box-shadow:0 0 14px color-mix(in srgb,var(--m) 55%,transparent)}
+.v-moldura.sem{opacity:.5}
+.v-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:150px}
+.v-chip{padding:2px 8px;border-radius:999px;background:#0006;font-size:11px;font-weight:700}
+.v-meta{display:flex;align-items:center;gap:8px;align-self:stretch;font-size:12px}
+.v-meta>i{flex:1;height:6px;border-radius:9px;background:#0007;overflow:hidden}.v-meta>i>i{display:block;height:100%;background:color-mix(in srgb,var(--m) 70%,#fff)}
+.v-dados,.v-titulos{display:flex;flex-wrap:wrap;justify-content:center;align-self:stretch;row-gap:8px;padding:8px 4px;border-radius:12px;background:#0005}
+.v-dado{display:flex;flex-direction:column;align-items:center;gap:3px;width:33.3%}.v-dado>b{font-size:16px}
+.v-titulos{padding:7px 4px}.v-titulos>.v-dado{flex-direction:row;justify-content:center;gap:6px}
+.v-ic{display:block;width:22px;height:22px}.v-ic>svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.accoes-carta .virar-carta{flex:none;width:52px;padding:0}
+@media (prefers-reduced-motion:reduce){.carta-3d .inclina{transform:none}.carta-3d .gira{transition:none}}
 .escolha-carta>div{flex-wrap:nowrap;gap:3px}
 .escolha-carta button.chip-q{flex:1 1 0;min-width:0;max-width:34px;width:auto}
 .escolha-carta .quadrado.cor-m,.escolha-carta .quadrado.sem-tema{width:20px;height:28px}
@@ -2002,7 +2036,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.249</small>
+<small class="versao">FM HUB, versão 0.250</small>
 </div>
 
 <script>
@@ -4437,6 +4471,12 @@ function figuraDe(j){
 function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)?k:''}
 // O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
 function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDoDia();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
+// A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
+function statsFrente(x,gr,mais=''){
+  const num=v=>v==null?'—':milhar(v)+mais;
+  return[[num(gr?x.semSofrer:x.golos),gr?'Sem sofrer':'Golos'],[num(x.assist),'Ast'],[x.nota?dec(x.nota):'—','Class. Ger.']]
+    .map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r})));
+}
 function cartaoColecao(j,q=conquistas(j)){
   const gr=areaDe(j)==='GR',escolhida=molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const dado=(v,rot)=>el('span',{},el('b',{textContent:v}),el('small',{textContent:rot}));
@@ -4450,7 +4490,7 @@ function cartaoColecao(j,q=conquistas(j)){
     el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:q.nivel[0]==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
-    el('span',{className:'dados-c'},Object.assign(dado(num(q.jogos),q.jogos===1&&!q.falta?'Jogo':'Jogos'),{className:'anos-c'}),gr?dado(num(q.semSofrer),'Sem sofrer'):dado(num(q.participa),'G+A'),dado(q.nota?dec(q.nota):'—','Cl. média')),meta));
+    el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:q.nota},gr,q.falta?'+':'')),meta));
   return especial?vestirEspecial(carta,j,q,especial):carta;
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
@@ -4640,7 +4680,10 @@ function abrirCartao(id,comPerfil){
   const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
   const pintar=()=>{
     const partilha=botaoPartilhar(id),[b,msg]=partilha.children,y=d.scrollTop;
-    d.replaceChildren(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),el('div',{className:'partilha'},el('div',{className:'accoes-carta'},b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
+    const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
+    const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
+    bv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
+    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},bv,b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
         ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));
@@ -6181,7 +6224,7 @@ threepeat:comumUltimate+"<circle cx='13' cy='66' r='10' fill='#1d1b26' stroke='#
 capitao:comumUltimate+"<circle cx='13' cy='64' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><path d='M17 60A5.6 5.6 0 1 0 17 68' fill='none' stroke='#f6efdf' stroke-width='2.8'/><circle cx='87' cy='64' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(87 63) scale(0.65)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g><path transform='translate(87 20) scale(1.4)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/><path transform='translate(13 22) scale(1.4)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/>",
 lenda:comumUltimate+"<path d='M3 40L6 27L10 34L13 25L16 34L20 27L23 40Z' fill='#f6efdf' opacity='1'/><rect x='3' y='41' width='20' height='2.4' fill='#f6efdf' opacity='1'/><ellipse cx='6' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-60 6 51)'/><ellipse cx='94' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(60 94 51)'/><ellipse cx='6.55' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-51 6.55 56.6)'/><ellipse cx='93.45' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(51 93.45 56.6)'/><ellipse cx='8.2' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-42 8.2 62.2)'/><ellipse cx='91.8' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(42 91.8 62.2)'/><ellipse cx='10.95' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-33 10.95 67.8)'/><ellipse cx='89.05' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(33 89.05 67.8)'/><ellipse cx='14.8' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-24 14.8 73.4)'/><ellipse cx='85.2' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(24 85.2 73.4)'/><ellipse cx='19.75' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-15 19.75 79)'/><ellipse cx='80.25' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(15 80.25 79)'/><circle cx='87' cy='20' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><text x='87' y='23' font-family='Arial,sans-serif' font-weight='bold' font-size='8' fill='#f6efdf' text-anchor='middle'>700</text>",
 };
-const bandeirasCarta={"POR":["#961111","#174c17"],"ITA":["#236e47","#d6d6d6","#842f35"],"ESP":["#691b1f","#b99f3b"],"MEX":["#7d1b26","#194f3e","#d6d6d6"],"BRA":["#397a4b","#c6bd49","#2d3d6c"],"ARG":["#708da8","#d6d6d6"],"GER":["#000000","#820f0f","#c5ab40"],"BEL":["#000000","#c7b349","#95232f"],"URU":["#d6d6d6","#102e68"],"TUR":["#88171e"],"ENG":["#d6d6d6","#7d1b25"],"SRB":["#d6d6d6","#82373a","#18334f"],"CIV":["#b3732f","#d6d6d6","#247448"],"POL":["#d6d6d6","#871f34"],"NOR":["#711629","#091a39","#d6d6d6"],"NED":["#6e2128","#d6d6d6","#26395e"],"AUT":["#7a1a2a","#d6d6d6"],"FRA":["#d6d6d6","#7d1b26","#0a1e36"],"COL":["#c4aa3f","#0e2654","#7a1a2a"],"CRO":["#961111","#151558","#d6d6d6"],"DEN":["#7a1a2a","#d6d6d6"],"SWE":["#154062","#c3a93f"],"SUI":["#961111","#d6d6d6"],"SCO":["#1b4f7d","#d6d6d6"],"WAL":["#d6d6d6","#288145","#801b2e"],"NIR":["#d6d6d6","#780e0e"],"IRL":["#327859","#d6d6d6","#b67852"],"CZE":["#d6d6d6","#831e21","#1c3755"],"SVK":["#93252a","#d6d6d6","#1b3e6a"],"SVN":["#040468","#7d0e0e","#d6d6d6"],"HUN":["#832e36","#d6d6d6","#445a49"],"ROU":["#0c234e","#c4ad4c","#7d1b26"],"BUL":["#d6d6d6","#24735e","#872b20"],"GRE":["#204b75","#d6d6d6"],"UKR":["#184578","#c7b242"],"RUS":["#d6d6d6","#102e67","#882f28"],"FIN":["#d6d6d6","#0d2545"],"ISL":["#0f2d5e","#882d2d","#d6d6d6"],"BIH":["#030353","#c4aa3f"],"MNE":["#730f12","#a59256"],"MKD":["#7b0e0e","#cabd45"],"ALB":["#961111","#010000"],"KOS":["#2a3d6d","#a28c5f"],"GEO":["#d6d6d6","#961111"],"ARM":["#800f18","#0f2a62","#b48d36"],"ISR":["#d6d6d6","#102e70"],"LUX":["#962f38","#d6d6d6","#2a7d9d"],"CHI":["#882f28","#d6d6d6","#102e67"],"PAR":["#882f28","#102e68","#d6d6d6"],"PER":["#831b25","#d6d6d6"],"ECU":["#cbbf46","#800f17","#071251"],"VEN":["#c4aa3f","#7f1e2a","#0a1e4c"],"BOL":["#882f28","#1c5b38","#c9b844"],"USA":["#d6d6d6","#7e3c3f","#1b263e"],"CAN":["#882f28","#d6d6d6"],"CRC":["#07124e","#d6d6d6","#8a2e27"],"PAN":["#d6d6d6","#841c20","#0e1c37"],"HON":["#183061","#d6d6d6"],"JAM":["#c09b4a","#000000","#1c5a43"],"JPN":["#d6d6d6","#6f0d24"],"KOR":["#d6d6d6","#010101","#143967"],"AUS":["#0a1a40","#d6d6d6","#871026"],"CHN":["#93252a"],"IRN":["#d6d6d6","#800f0f","#397a49"],"KSA":["#234831","#d5d6d5"],"MAR":["#7b2b2e"],"ALG":["#d6d6d6","#174a32"],"TUN":["#880f1a","#d6d6d6"],"EGY":["#7d1b26","#000000","#d6d6d6"],"SEN":["#1f6440","#8c2428","#ccc56b"],"NGA":["#20674b","#d6d6d6"],"GHA":["#7d1b26","#1a513a","#c4ad4c"],"CMR":["#c4ad4c","#1e5d4e","#7d1b26"],"MLI":["#368a49","#c4ad4c","#7d1b26"],"GUI":["#7d1b26","#c4ad4c","#247155"],"GNB":["#c4ad4c","#25784b","#7d1b26"],"CPV":["#0c1544","#d6d6d6","#903a32"],"ANG":["#7b1529","#000000"],"MOZ":["#c7b944","#1c5752","#801b2e"],"STP":["#33833f","#c5ab40","#801b2e"],"COD":["#2264a8","#7d1a23","#c2b14e"],"CGO":["#247241","#8a2a28","#c6ad40"],"GAB":["#267858","#c4ad4c","#415f88"],"BFA":["#25784b","#973132"],"TOG":["#1a5142","#c5ab40","#801b2e"],"BEN":["#20674a","#c4ad4c","#8d1d2c"],"GAM":["#7d1b26","#3e5e34","#101953"],"RSA":["#1d5b42","#923a34","#050b4e"],"ZAM":["#2e6921","#a86e2c","#000000"],"EQG":["#477727","#8d2824","#d6d6d6"],"CUW":["#0c234e","#c7bf50"],"SUR":["#3e6342","#6d1526","#d6d6d6"]};
+const bandeirasCarta={"POR":["#ff0000","#006600"],"ITA":["#009244","#ffffff","#d22935"],"ESP":["#ad131b","#f2bf00"],"MEX":["#d10f25","#006846","#ffffff"],"BRA":["#1e9f42","#f8e600","#2949a6"],"ARG":["#72abe1","#ffffff"],"GER":["#000000","#e30000","#ffcd00"],"BEL":["#000000","#ffd805","#f8162e"],"URU":["#ffffff","#0039ac"],"TUR":["#e80816"],"ENG":["#ffffff","#d10f23"],"SRB":["#ffffff","#c9353b","#0a4077"],"CIV":["#ff8200","#ffffff","#009a43"],"POL":["#ffffff","#e0123c"],"NOR":["#be0a2f","#00205e","#ffffff"],"NED":["#b31a28","#ffffff","#1f458e"],"AUT":["#cc0e2e","#ffffff"],"FRA":["#ffffff","#d10f25","#002655"],"COL":["#ffcc00","#002f8a","#cc0e2e"],"CRO":["#ff0000","#15159a","#ffffff"],"DEN":["#cc0e2e","#ffffff"],"SWE":["#005295","#fecb00"],"SUI":["#ff0000","#ffffff"],"SCO":["#0064bf","#ffffff"],"WAL":["#ffffff","#00ac35","#d60e34"],"NIR":["#ffffff","#d10000"],"IRL":["#129c5f","#ffffff","#ff873b"],"CZE":["#ffffff","#db1218","#0f4480"],"SVK":["#f31923","#ffffff","#084da5"],"SVN":["#0000c5","#da0000","#ffffff"],"HUN":["#d12838","#ffffff","#44704e"],"ROU":["#002b80","#fdd00f","#d10f25"],"BUL":["#ffffff","#00976e","#db240e"],"GRE":["#095eb1","#ffffff"],"UKR":["#0057bc","#ffd700"],"RUS":["#ffffff","#0039aa","#da291b"],"FIN":["#ffffff","#002e6e"],"ISL":["#003899","#db2626","#ffffff"],"BIH":["#00009e","#ffcc00"],"MNE":["#c70107","#d4ae37"],"MKD":["#d70000","#ffe600"],"ALB":["#ff0000","#020000"],"KOS":["#2349a8","#d1a64c"],"GEO":["#ffffff","#ff0000"],"ARM":["#de0010","#0033a2","#f4a600"],"ISR":["#ffffff","#0038bb"],"LUX":["#f22638","#ffffff","#00a1e1"],"CHI":["#da291b","#ffffff","#0039aa"],"PAR":["#da291b","#0039ac","#ffffff"],"PER":["#dc0e22","#ffffff"],"ECU":["#ffe800","#df000e","#001491"],"VEN":["#ffcc00","#d3132a","#002480"],"BOL":["#da291b","#007934","#ffdf00"],"USA":["#ffffff","#bf3c42","#182e5d"],"CAN":["#da291b","#ffffff"],"CRC":["#00148b","#ffffff","#de281a"],"PAN":["#ffffff","#de1017","#062258"],"HON":["#0b3a9c","#ffffff"],"JAM":["#ffb716","#000000","#007749"],"JPN":["#ffffff","#c0002b"],"KOR":["#ffffff","#010101","#0047a3"],"AUS":["#001f6b","#ffffff","#ea0029"],"CHN":["#f31923"],"IRN":["#ffffff","#df0000","#1e9f3e"],"KSA":["#145d30","#fdfffd"],"MAR":["#c4252b"],"ALG":["#ffffff","#006232"],"TUN":["#ed0013","#ffffff"],"EGY":["#d10f25","#000000","#ffffff"],"SEN":["#00853d","#e71921","#fcee3c"],"NGA":["#008851","#ffffff"],"GHA":["#d10f25","#006b3d","#fdd00f"],"CMR":["#fdd00f","#007a5c","#d10f25"],"MLI":["#10b635","#fdd00f","#d10f25"],"GUI":["#d10f25","#fdd00f","#00955e"],"GNB":["#fdd00f","#009f46","#d10f25"],"CPV":["#061875","#ffffff","#e23727"],"ANG":["#d1072e","#000000"],"MOZ":["#fce100","#007268","#d60e34"],"STP":["#0fad26","#ffcd00","#d60e34"],"COD":["#007eff","#d20e20","#f7d511"],"CGO":["#009836","#e0221e","#ffd000"],"GAB":["#009f5f","#fdd00f","#3874c5"],"BFA":["#009f46","#f3292b"],"TOG":["#006b4d","#ffcd00","#d60e34"],"BEN":["#00884f","#fdd00f","#ed0f2c"],"GAM":["#d10f25","#387824","#0a1c8f"],"RSA":["#007847","#e5372b","#000a8f"],"ZAM":["#168b00","#f07d00","#000000"],"EQG":["#3b9a00","#e71f17","#ffffff"],"CUW":["#002b80","#f8e80c"],"SUR":["#357e3d","#b8092b","#ffffff"]};
 const iris8=['#e0525c','#ee8a3a','#e9c23f','#57b368','#35a9b5','#4a7fd6','#7a5fd0','#c455a8'];
 const riscas=l=>`linear-gradient(135deg,${l.map((c,i)=>`${c} ${i*100/l.length}% ${(i+1)*100/l.length}%`).join(',')})`;
 const nomesEspeciais={toty:'TOTY',aniversario:'Aniversário',triplete:'Triplete',threepeat:'Three-Peat',capitao:'Capitão Eterno',lenda:'Lenda do Clube',internacional:'Internacional',goat:'GOAT'};
@@ -6232,23 +6275,18 @@ function fundoEspecial(chave,svg){
 function vestirEspecial(carta,j,q,k){
   if(k==='goat')return vestirGoat(carta,j,lugarGoat(j));
   const dentro=carta.querySelector('.dentro'),gr=areaDe(j)==='GR',id=j.id,g=stampsDe(id);
-  const num=v=>v==null?'—':milhar(v),nota=v=>v?dec(v):'—';
-  const epoca=x=>[[num(x.jogos),'Jogos'],gr?[num(x.semSofrer),'Sem sofrer']:[x.golos!=null&&x.assist!=null?num(x.golos+x.assist):'—','G+A'],[nota(x.nota),'Cl. média']];
-  const carreira=[[num(q.jogos),'Jogos'],[num(q.epocas),'Épocas'],[nota(q.nota),'Cl. média']];
-  let dados=carreira,m,base,liga,fundo;
+  // só as edições de uma época trocam os números: os dessa época
+  let epoca,m,base,liga,fundo;
   carta.classList.add('especial','esp-'+k);
   if(k==='toty'){
-    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];dados=epoca(x);m='#e8c56a';base='#0a1238';carta.title='TOTY '+epocaDoAno(a);
+    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];epoca=x;m='#e8c56a';base='#0a1238';carta.title='TOTY '+epocaDoAno(a);
   }else if(k==='aniversario'){
-    const idade=parseInt(j.campos.Idade)||parseInt(j.campos['Data Nasc.']?.match(/\((\d+)/)?.[1]);m='#ffd34d';base='#7a1f5c';
-    dados=[[idade||'—','Anos'],[num(q.jogos),'Jogos'],gr?[num(q.semSofrer),'Sem sofrer']:[num(q.participa),'G+A']];
+    m='#ffd34d';base='#7a1f5c';
   }else if(k==='internacional'){
-    const t=torneiosDe(id).at(-1),pais=codigoPais(j),cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'];
+    const pais=codigoPais(j),cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'];
     // a cor mais viva faz o fundo; a mais clara, a moldura e os números
     const viva=cores.filter(c=>viveza(c)>40).sort((a,b)=>brilho(a)-brilho(b))[0]||cores[0];
     m=[...cores].sort((a,b)=>brilho(b)-brilho(a))[0];if(brilho(m)<120)m='#d6d6d6';base=escurecer(viva,.42);liga=riscas(cores);
-    const caps=internacionalizacoes(j),golos=parseInt(j.campos.Golos)||0;
-    dados=[[num(caps||null),'Internac.'],gr?[num(q.semSofrer),'Sem sofrer']:[num(golos),'Golos'],[t.a,t.n]];
     if(bandeirasCarta[pais]){
       const f=comEmblema[pais],w=f==null?114:142,cx=f==null?50:Math.max(29,Math.min(71,26+w*(.5-f)));
       fundo=el('img',{src:'bandeiras/'+pais+'.webp',alt:'',className:'esp-bandeira'});
@@ -6259,9 +6297,9 @@ function vestirEspecial(carta,j,q,k){
     }
   }else{
     m='#f6efdf';base='#1d1b26';liga=riscas(iris8);
-    if(k==='triplete')dados=epoca(q.casa.find(x=>anoDe(x.ano)===g.get(k)-1)||{});
+    if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1)||{};
     if(k==='threepeat'){
-      const fim=g.get(k);dados=[['3','Champions'],carreira[0],carreira[2]];
+      const fim=g.get(k);
       fundo=fundoEspecial(k+fim,()=>desenhosEspeciais[k].replace('{a}',String(fim-2).slice(2)).replace('{b}',String(fim-1).slice(2)).replace('{c}',String(fim).slice(2)));
     }
   }
@@ -6270,7 +6308,7 @@ function vestirEspecial(carta,j,q,k){
   if(fundo)dentro.prepend(fundo);
   carta.querySelector('.nivel').textContent=nomesEspeciais[k];
   carta.querySelector('.losangos').textContent='';
-  carta.querySelector('.dados-c').replaceChildren(...dados.map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r}))));
+  if(epoca)carta.querySelector('.dados-c').replaceChildren(...statsFrente(epoca,gr));
   carta.querySelector('.meta-c')?.remove();
   return carta;
 }
@@ -6888,7 +6926,7 @@ function ecrasWrapped(a){
   const carta=y=>{
     const c=cartaoColecao(y.j),x=y.x,dado=(v,r)=>el('span',{},t('b',v),t('small',r));
     c.querySelector('.meta-c')?.remove();
-    c.querySelector('.dados-c')?.replaceChildren(dado(x.jogos,x.jogos===1?'Jogo':'Jogos'),areaDe(y.j)==='GR'?dado(x.mec||0,'M. em campo'):dado((x.golos||0)+(x.assist||0),'G+A'),dado(x.nota?dec(x.nota):'—','Cl. média'));
+    c.querySelector('.dados-c')?.replaceChildren(...statsFrente(x,areaDe(y.j)==='GR'));
     return el('div',{className:'wr-carta'},c);
   };
   const melhor=(k,l2=l)=>melhorDa(l2,k),comNota=l.filter(y=>y.x.jogos>=minimoNota);
@@ -7032,6 +7070,117 @@ function avisarWrapped(){
       el('small',{textContent:`${clubeBase?clubeBase+': a':'A'} época acabou. Fica em Legado, Épocas até 1 de agosto de ${a+1}, pela data do jogo.`})),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Agora não',onclick:()=>d.close()}),el('button',{type:'button',textContent:'Ver',onclick:()=>{d.close();abrirWrapped(a)}})));
   d.onclose=()=>d.remove();document.body.append(d);d.tabIndex=-1;d.showModal();d.focus();
+}
+/* ---------- Carta grande: o verso e o brilho ----------
+   O verso diz porque é que a carta tem aquela moldura e aquela edição, só com o que os dados provam. */
+// Cada símbolo explica-se numa caixa pequena, ao tocar ou ao passar o rato
+function explicar(alvo,texto){
+  const tirar=()=>alvo.closest('.verso-carta')?.querySelector('.v-dica')?.remove();
+  const mostrar=()=>{
+    const v=alvo.closest('.verso-carta');if(!v)return;tirar();
+    const d=el('span',{className:'v-dica',role:'tooltip',textContent:texto});d.alvo=alvo;v.append(d);
+    d.style.left=Math.max(4,Math.min(v.clientWidth-d.offsetWidth-4,alvo.offsetLeft+(alvo.offsetWidth-d.offsetWidth)/2))+'px';
+    const cima=alvo.offsetTop-d.offsetHeight-4;d.style.top=(cima<4?alvo.offsetTop+alvo.offsetHeight+4:cima)+'px';
+  };
+  alvo.tabIndex=0;alvo.classList.add('v-explica');
+  alvo.onpointerenter=e=>{if(e.pointerType==='mouse')mostrar()};
+  alvo.onpointerleave=e=>{if(e.pointerType==='mouse')tirar()};
+  alvo.onfocus=()=>{if(alvo.matches(':focus-visible'))mostrar()};alvo.onblur=tirar;
+  // tocar no símbolo não vira a carta; um segundo toque fecha a caixa
+  alvo.onclick=e=>{e.stopPropagation();const d=alvo.closest('.verso-carta')?.querySelector('.v-dica');if(d?.alvo===alvo&&e.pointerType!=='mouse')tirar();else mostrar()};
+  return alvo;
+}
+const iconesVerso={
+  bandeira:'<path d="M5 21V4M5 5c4-2.5 7 2.5 14 0v9c-7 2.5-10-2.5-14 0"/>',
+  epocas:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  jogos:'<path d="M9 4 4 6.5 2.5 11l3.5 1.200V20h12v-7.800l3.500-1.200L20 6.500 15 4a3 3 0 0 1-6 0z"/>',
+  golos:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.800 2.800-1.500 4.400H9.700l-1.500-4.400zM12 8V3.200M15.800 10.800l4.700-1.500M14.300 15.200l2.900 4M9.700 15.200l-2.900 4M8.200 10.800 3.500 9.300"/>',
+  assist:'<path d="M4 19 19 5M10 5h9v9"/>',
+  semSofrer:'<path d="M12 3 4.500 6v6c0 4.500 3.200 7.500 7.500 9 4.300-1.500 7.500-4.500 7.500-9V6z"/>',
+  nota:'<path d="m12 3 2.700 5.600 6.100.8-4.500 4.200 1.100 6L12 16.700 6.600 19.600l1.100-6-4.500-4.200 6.100-.8z"/>',
+  liga:'<circle cx="12" cy="14.500" r="6"/><path d="M8.500 9.500 6 3h4l2 5 2-5h4l-2.500 6.500M12 12v5"/>',
+  taca:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4.500 3.300 4.800M17 6h3c0 3-1.500 4.500-3.300 4.800M12 14v3M8 20h8M9.500 17h5"/>',
+  cl:'<path d="M8 3h8c0 6-1 9.500-4 11-3-1.500-4-5-4-11zM8 5C3 4 3 11 9.500 12.500M16 5c5-1 5 6-1.500 7.500M12 14v4M7.500 21h9"/>',
+  aniversario:'<path d="M4 20h16M5 20v-7h14v7M5 16c2.300 2 4.700-2 7 0s4.700-2 7 0M12 13V9M12 4v2"/>'
+};
+function iconeVerso(k){
+  const s=el('span',{className:'v-ic',ariaHidden:'true'});
+  s.innerHTML=`<svg viewBox="0 0 24 24">${iconesVerso[k]}</svg>`;return s;
+}
+// Um ícone com o seu número; o nome fica para quem passa o rato ou usa leitor de ecrã
+const dadoVerso=(k,nome,v,clube=true)=>explicar(el('span',{className:'v-dado'},iconeVerso(k),el('b',{textContent:v}),el('small',{className:'so-leitor',textContent:nome})),nome+(clube?' no clube':''));
+// A moldura em vigor: os jogos que pede e a época em que lá chegou
+function medalhaMoldura(j,q){
+  const atual=molduraDaCarta(j,q)||q.nivel[0],n=molduras.find(x=>x[0]===atual)[2],quando=patamaresDe(q).find(x=>x.n===n);
+  const nome=(n?`Moldura dos ${n} jogos`:'Moldura normal')+(quando?`, ganha em ${epocaDoAno(quando.ano)}`:'');
+  return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-moldura'+(n?'':' sem'),ariaHidden:'true',textContent:n||''}),
+    quando&&el('small',{className:'v-chip',textContent:epocaDoAno(quando.ano),ariaHidden:'true'}),el('small',{className:'so-leitor',textContent:nome})),nome);
+}
+// A edição: um desenho grande e, por baixo, o que a valeu em poucas letras
+function medalhaEdicao(j,q){
+  const id=j.id,especial=especialDaCarta(j),k=especial||(q.bolas.length&&notas.get(id)?.carta!=='nenhuma'?'bola':'');
+  if(!k)return null;
+  const ano=stampsDe(id).get(k),curto=a=>'’'+String(a).slice(-2);
+  let desenho,chips=[],nome=nomesEspeciais[k]||'Bola de Ouro';
+  if(k==='internacional'){
+    const caps=internacionalizacoes(j),torneios=torneiosDe(id);
+    desenho=bandeira(codigoPais(j))||iconeVerso('nota');desenho.title='';chips=torneios.map(t=>t.n+' '+curto(t.a));
+    nome+=`: ${caps||0} internacionalizações, ${torneios.map(t=>t.n+' '+t.a).join(', ')}`;
+  }else if(k==='goat'){const x=lugarGoat(j);desenho=el('b',{textContent:'#'+x.lugar});chips=[pts(x.pontos)];nome+=`: n.º ${x.lugar} da lista, ${pts(x.pontos)}`}
+  else if(k==='bola'){desenho=iconeVerso('golos');chips=q.bolas.map(curto);nome+=' '+q.bolas.join(', ')}
+  else if(k==='aniversario'){const m=nascimentoDe(j);desenho=iconeVerso(k);chips=[m[1]+'/'+m[2]];nome+=': faz anos hoje'}
+  else if(k==='toty'){const a=Math.max(...totys().get(id).keys());desenho=iconeVerso('nota');chips=[epocaDoAno(a)];nome+=`: Equipa do Ano em ${epocaDoAno(a)}`}
+  else{desenho=imagemStamp(k,ano,'');chips=[ano?epocaDoAno(ano-1):''];nome+=`: ${stampDe(k)[3]}`}
+  return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-selo v-'+k,ariaHidden:'true'},desenho),
+    el('span',{className:'v-chips',ariaHidden:'true'},...chips.filter(Boolean).map(c=>el('small',{className:'v-chip',textContent:c}))),el('small',{className:'so-leitor',textContent:nome})),nome);
+}
+function versoDaCarta(j){
+  const q=conquistas(j),gr=areaDe(j)==='GR',num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
+  const jogou=new Set(q.casa.filter(x=>x.jogos>0).map(x=>anoDe(x.ano))),titulos=titulosDasEpocas();
+  const ganhos=[['liga','Campeonatos'],['taca','Taças'],['cl','Ligas dos Campeões']].map(([k,nome])=>[k,nome,[...jogou].filter(a=>titulos.get(a)?.has(k)).length]).filter(x=>x[2]);
+  // quanto já andou para a moldura seguinte
+  const meta=q.jogos!=null&&q.seguinte&&explicar(el('span',{className:'v-meta'},
+    el('i',{},el('i',{style:`width:${Math.floor(q.jogos/q.seguinte[2]*100)}%`})),el('b',{textContent:q.seguinte[2]})),`${q.jogos} de ${q.seguinte[2]} jogos para a moldura seguinte`);
+  return el('div',{className:'verso-carta'},
+    el('strong',{textContent:curtoNome(j)}),
+    el('span',{className:'v-medalhas'},medalhaEdicao(j,q),medalhaMoldura(j,q)),meta,
+    el('span',{className:'v-dados'},dadoVerso('epocas','Épocas',q.epocas==null?'—':String(q.epocas)),dadoVerso('jogos','Jogos',num(q.jogos)),
+      gr?dadoVerso('semSofrer','Jogos sem sofrer',num(q.semSofrer)):dadoVerso('golos','Golos',num(q.golosClube)),!gr&&dadoVerso('assist','Assistências',num(q.assistClube)),
+      dadoVerso('nota','Classificação média',q.nota?dec(q.nota):'—'),
+      internacionalizacoes(j)>0&&dadoVerso('bandeira','Internacionalizações',String(internacionalizacoes(j)),false)),
+    ganhos.length>0&&el('span',{className:'v-titulos'},...ganhos.map(([k,nome,n])=>dadoVerso(k,nome,'×'+n,false))));
+}
+// A frente e o verso, com a inclinação e o brilho que seguem o dedo ou o rato
+function virarCarta(carta,j,d){
+  const verso=versoDaCarta(j),frente=el('div',{className:'face frente'},carta),costas=el('div',{className:'face costas'},verso);
+  const brilha=carta.matches('.especial,.bola,:not(.normal)');
+  if(brilha)for(const f of[frente,costas])f.append(el('i',{className:'brilho-c',ariaHidden:'true'}));
+  const gira=el('div',{className:'gira'},frente,costas),caixa=el('div',{className:'carta-3d',title:'Tocar para virar'},el('div',{className:'inclina'},gira));
+  const virar=sim=>{
+    // o verso leva as cores que a carta tem neste momento
+    for(const v of['--m','--liga','--base'])verso.style.setProperty(v,getComputedStyle(carta).getPropertyValue(v));
+    d.dataset.virada=sim?'sim':'';verso.querySelector('.v-dica')?.remove();gira.classList.toggle('virada',sim);frente.inert=sim;costas.inert=!sim;
+  };
+  costas.inert=true;if(d.dataset.virada)requestAnimationFrame(()=>virar(true));
+  let inicio=null,arrastou=false;
+  const seguir=e=>{
+    const r=caixa.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+    if(inicio&&Math.hypot(e.clientX-inicio[0],e.clientY-inicio[1])>10)arrastou=true;
+    caixa.classList.add('a-seguir');
+    for(const[n,v]of[['--px',x*100+'%'],['--py',y*100+'%'],['--ry',(x-.5)*14+'deg'],['--rx',(.5-y)*10+'deg']])caixa.style.setProperty(n,v);
+  };
+  const largar=()=>{inicio=null;caixa.classList.remove('a-seguir');for(const n of['--rx','--ry','--px','--py'])caixa.style.removeProperty(n)};
+  caixa.onpointerdown=e=>{inicio=[e.clientX,e.clientY];arrastou=false;seguir(e)};
+  caixa.onpointermove=e=>{if(e.pointerType==='mouse'||inicio)seguir(e)};
+  caixa.onpointerup=e=>{inicio=null;if(e.pointerType!=='mouse')largar()};
+  caixa.onpointerleave=caixa.onpointercancel=largar;
+  caixa.onclick=e=>{
+    if(arrastou||e.target.closest('.stamps-c img'))return;
+    // com uma explicação aberta, o toque fora só a fecha
+    const dica=verso.querySelector('.v-dica');if(dica){dica.remove();if(e.pointerType!=='mouse')return}
+    virar(!d.dataset.virada);
+  };
+  return{caixa,virar:()=>virar(!d.dataset.virada)};
 }
 /* ---------- Comparar ---------- */
 // Por posição: [nome, chave, desejáveis]. MD vem do destaque do FM num print; as outras são listas nossas.
