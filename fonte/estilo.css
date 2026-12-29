@@ -1274,7 +1274,7 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 /* Carta grande: partilhar e selos lado a lado, depois a moldura e o tema em quadrados */
 .partilha .accoes-carta{display:flex;gap:8px;margin:0}
 .accoes-carta button{display:flex;align-items:center;justify-content:center;height:48px;margin:0}
-.accoes-carta .partilhar{width:56px;flex:none}.accoes-carta .escolher-selos{flex:1}
+.accoes-carta .partilhar,.accoes-carta .escolher-selos{flex:1 1 0;min-width:0}.carta-grande .partilha{max-width:270px}
 .accoes-carta svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .accoes-carta .escolher-selos svg{width:30px;height:30px}.accoes-carta button:disabled{opacity:.4}
 .escolha-carta{max-width:340px;margin:12px auto 0;padding:0;border:0;min-width:0}
