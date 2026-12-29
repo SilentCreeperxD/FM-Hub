@@ -1674,3 +1674,10 @@ dialog.aviso-wrapped .accoes{background:none}
 .gaveta-fin{margin-top:4px}.gaveta-fin>summary{padding:9px 0;cursor:pointer}.gaveta-fin>section{margin-inline:0}
 .mercado-fin select{width:auto;margin:0}
 .gavetas-fin{min-width:0}.gavetas-fin>.gaveta-fin{margin-top:8px;padding:0 14px;background:var(--painel);border:1px solid #ffffff0d;border-radius:var(--r-painel)}.gavetas-fin>.gaveta-fin>summary{padding:13px 0;font-weight:600}.gavetas-fin section{box-shadow:none;background:none;border:0;padding-inline:0}
+.contratos-fin .filtros{margin-top:12px}
+.grelha-fin{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0 14px}
+.grelha-fin .carta-p .dentro,.grelha-fin .carta-p .colecao.forma .dentro{aspect-ratio:4/6;--fim:88cqi}
+.grelha-fin .carta-p .colecao.forma .dentro{--fim:74cqi;padding-bottom:17cqi}
+.grelha-fin .carta-p .quem-c{min-height:0}.grelha-fin .carta-p .quem-c strong{font-size:12px;-webkit-line-clamp:1}
+.grelha-fin .um-numero b{font-size:13px;font-weight:600;line-height:1.3}.grelha-fin .um-numero small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-epoca] .gavetas-fin section::before,:root[data-epoca] .gavetas-fin section::after{display:none}

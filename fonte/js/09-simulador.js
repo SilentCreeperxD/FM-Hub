@@ -153,10 +153,10 @@ function resumoFinancas(){
       acabam>0&&atalho(acabam===1?'1 contrato a acabar':`${acabam} contratos a acabar`,'#salarios'),
       ultima&&atalho(`Última transferência: ${ultima.nome}`,'#transferencias'))];
 }
-// contratos que acabam até ao fim desta época (p=0) ou da próxima (p=1)
+// contratos que acabam no fim desta época (p=0) ou no fim da próxima (p=1)
 function aAcabar(p){
-  const limiteC=(anoEpoca()+1+p)*1e4+701;
-  return plantelAtual().filter(j=>{const f=valorOrd(expiraDe(j));return f&&f<limiteC&&equipaDe(j).g!=='VIZ (B)'}).sort((a,b)=>valorOrd(expiraDe(a))-valorOrd(expiraDe(b))||(salarioDe(b)||0)-(salarioDe(a)||0));
+  const fim=n=>(anoEpoca()+1+n)*1e4+701,de=p?fim(p-1):0;
+  return plantelAtual().filter(j=>{const f=valorOrd(expiraDe(j));return f&&f>=de&&f<fim(p)&&equipaDe(j).g!=='VIZ (B)'}).sort((a,b)=>valorOrd(expiraDe(a))-valorOrd(expiraDe(b))||(salarioDe(b)||0)-(salarioDe(a)||0));
 }
 let prazoContratos=0;
 function plantelFinancas(){
@@ -173,17 +173,31 @@ function plantelFinancas(){
     el('ul',{className:'partes'},...massa.map(x=>el('li',{},el('div',{className:'entre'},el('span',{textContent:x.ep}),el('b',{textContent:inteiro(x.v)})),
       maxMassa>0&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${x.v/maxMassa*100}%`})),el('small',{textContent:`${x.n===1?'1 jogador':x.n+' jogadores'} · exportação de ${diaCurto(x.data)}`})))),
     vazio('Só conta quem vinha no ficheiro de cada época.'));
-  const ficha=fichaSalarial(),plano=planoContratos(),rendimento=salarioRendimento();
-  return[el('section',{className:'contratos-fin'},el('div',{className:'entre'},el('h2',{textContent:'Contratos a acabar'}),el('small',{textContent:'até ao fim de '+epocaDoAno(anoEpoca()+p)})),
+  const todo=l.length&&plantelTodo(l,carta),plano=planoContratos(),rendimento=salarioRendimento();
+  return[el('section',{className:'contratos-fin'},el('div',{className:'entre'},el('h2',{textContent:'Contratos a acabar'}),el('small',{textContent:'no fim de '+epocaDoAno(anoEpoca()+p)})),
       el('div',{className:'quadros tres'},quadro('Por semana',comSalario.length?valorFin(total):'-'),quadro('Por ano',comSalario.length?valorFin(total*52):'-'),quadro('A acabar',String(acabam.length))),
-      Object.assign(botoes([[0,'Esta época'],[1,'Até à próxima']],p,x=>{prazoContratos=x;financas('salarios')},'Prazo'),{className:'filtros fila'}),
-      acabam.length?fitaCartas(acabam.map(carta),'Contratos a acabar'):vazio('Ninguém acaba contrato até ao fim de '+epocaDoAno(anoEpoca()+p)+'.')),
+      Object.assign(botoes([[0,'Esta época'],[1,'Próxima época']],p,x=>{prazoContratos=x;financas('salarios')},'Prazo'),{className:'filtros fila'}),
+      acabam.length?fitaCartas(acabam.map(carta),'Contratos a acabar'):vazio('Ninguém acaba contrato no fim de '+epocaDoAno(anoEpoca()+p)+'.')),
     el('section',{className:'caros-fin'},el('h2',{textContent:'Os mais bem pagos'}),
       caros.length?fitaCartas(caros.map(carta),'Os mais bem pagos'):vazio('Os salários vêm na exportação do FM. '+faltaFin)),
-    el('div',{className:'gavetas-fin'},ficha.length>0&&gaveta(`Ver o plantel todo (${comSalario.length})`,...ficha),
+    el('div',{className:'gavetas-fin'},todo&&gaveta(`Ver o plantel todo (${l.length})`,todo),
       (noTempo||porEpoca)&&gaveta('Salários ao longo das épocas',noTempo,porEpoca),
       plano.length>0&&gaveta('Quando acabam os contratos',...plano),
       rendimento.length>0&&gaveta('Salário e rendimento',...rendimento))];
+}
+// o plantel todo em cartas, por equipa, do mais bem pago para o menos
+let equipaFin='Equipa A';
+function plantelTodo(l,carta){
+  const caixa=el('div'),ha=equipas.filter(g=>l.some(j=>equipaDe(j).g===g));
+  const pintar=()=>{
+    if(equipaFin&&!ha.includes(equipaFin))equipaFin='';
+    const q=l.filter(j=>!equipaFin||equipaDe(j).g===equipaFin).sort((a,b)=>(salarioDe(b)??-1)-(salarioDe(a)??-1)||nomeDe(a).localeCompare(nomeDe(b),'pt'));
+    const total=l.reduce((s,j)=>s+(salarioDe(j)||0),0),deles=q.reduce((s,j)=>s+(salarioDe(j)||0),0);
+    caixa.replaceChildren(Object.assign(botoes([...ha.map(g=>[g,nomeGrupo(g)]),['','Todos']],equipaFin,g=>{equipaFin=g;pintar()},'Equipa'),{className:'filtros fila'}),
+      el('small',{className:'pe-grupo',textContent:`${q.length===1?'1 jogador':q.length+' jogadores'} · ${valorFin(deles)} por semana${equipaFin&&total?` · ${(deles/total*100).toFixed(1).replace('.',',')}% dos salários`:''}`}),
+      el('div',{className:'grelha-fin'},...q.map(carta)));
+  };
+  pintar();return caixa;
 }
 function mercadoFinancas(){
   const simular=el('section',{},el('h2',{textContent:'Simulador'}),vazio('Experimenta vendas, compras e renovações sem mexer nos dados.'),el('a',{className:'botao sec bloco-fin',href:'#simulador',textContent:'Abrir o Simulador'}));

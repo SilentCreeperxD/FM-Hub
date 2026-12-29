@@ -439,7 +439,7 @@ teste('várias equipas ao mesmo tempo em Plantel, Estatísticas, Procurar e grá
   await p.locator('#quem').getByRole('button',{name:/^Todas/}).click();assert.equal(await p.locator('.cartao').count(),5);
   for(const[h,sel,q]of [['#estatisticas','#vEstatisticas','tbody th[scope=row]'],['#financas','#vFinancas','.disp .alvo']]){
     await p.evaluate(h=>{location.hash=h},h);if(h==='#financas'){await sub(p,'Plantel e contratos');await gavetas(p)}assert.equal(await p.locator(`${sel} ${q}`).count()>=3,true);
-    const antes=await p.locator(`${sel} ${q}`).count();await p.locator(sel).getByRole('button',{name:/^U-19/}).click();assert.equal(await p.locator(`${sel} ${q}`).count(),antes+1);
+    const antes=await p.locator(`${sel} ${q}`).count();await p.locator(h==='#financas'?sel+' .gaveta-fin section':sel).getByRole('button',{name:/^U-19/}).click();assert.equal(await p.locator(`${sel} ${q}`).count(),antes+1);
   }
   await p.evaluate(()=>{location.hash='#criterios';proc={pos:'',equipas:['U-23','U-19'],criterios:[]};paginaCriterios()});assert.equal(await p.locator('#vCriterios .cand').count(),2);
   assert.deepEqual(await p.evaluate(()=>[equipasDe({equipa:'U-23'}),equipasDe({equipa:''}),equipasDe({equipas:['U-19','Loans']})]),[['U-23'],[],['U-19','Loans']]);
@@ -835,12 +835,12 @@ teste('comparar três: a divisão vai para a nota por baixo, sem partir palavras
 /* ---------- 0.116: painéis que se recolhem ---------- */
 const painel=(p,nome)=>p.locator('section.recolhe',{has:p.getByRole('heading',{name:nome})});
 teste('painéis: abertos de início; a seta ou o título recolhem, e fica lembrado sem ir na cópia',async p=>{
-  await gravar(p,gente);await p.evaluate(()=>{location.hash='#salarios'});await gavetas(p);const s=painel(p,'Ficha salarial'),seta=s.locator('.seta-painel');
+  await gravar(p,gente);await p.evaluate(()=>{location.hash='#salarios'});const s=painel(p,'Os mais bem pagos'),seta=s.locator('.seta-painel');
   assert.equal(await p.locator('.recolhido').count(),0);assert.equal(await seta.getAttribute('aria-expanded'),'true');
   const alto=(await s.boundingBox()).height;await seta.click();assert.equal(await seta.getAttribute('aria-expanded'),'false');assert.ok((await s.boundingBox()).height<60&&alto>120);assert.ok(await s.getByRole('heading').isVisible());
   await p.evaluate(()=>mostrar());assert.ok(await s.evaluate(e=>e.classList.contains('recolhido')));
-  await p.reload();await sub(p,'Plantel e contratos');await gavetas(p);assert.ok(await s.evaluate(e=>e.classList.contains('recolhido')));assert.doesNotMatch(String(await copia(p)),/paineis|Ficha salarial/);await p.click('.pergunta .sec');
-  await p.evaluate(()=>{location.hash='#salarios'});await gavetas(p);await s.getByRole('heading').click();assert.equal((await s.boundingBox()).height,alto);
+  await p.reload();await sub(p,'Plantel e contratos');assert.ok(await s.evaluate(e=>e.classList.contains('recolhido')));assert.doesNotMatch(String(await copia(p)),/paineis|Os mais bem pagos/);await p.click('.pergunta .sec');
+  await p.evaluate(()=>{location.hash='#salarios'});await s.getByRole('heading').click();assert.equal((await s.boundingBox()).height,alto);
 });
 teste('painéis: o perfil não tem painéis recolhidos, e o título noutro ecrã não conta',async p=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');assert.equal(await p.locator('#vPerfil .seta-painel').count(),0);
