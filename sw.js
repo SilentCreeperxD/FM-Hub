@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.232',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.235',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.232',obrigatoria:true,
-  adicionado:['Menu Clube, no lugar do Hoje: a capa do teu clube com as taças, as cartas em destaque e a classificação de agora.','Lesionados e alertas em blocos que se puxam para o lado.','Um nome que não cabe passa a ter a inicial, como C. Ronaldo.'],
-  alterado:['Os factos do clube passam para baixo da capa, numa só barra que anda sozinha.'],
+const NOVIDADES={versao:'0.235',obrigatoria:true,
+  adicionado:['Carta grande: moldura, edição e sazonal escolhem-se em quadrados.','Toca num selo da carta (ou passa o rato) para veres o que é.'],
+  alterado:['A TOTY é só dos 11 da equipa do ano da última época.','Partilhar e selos ficam lado a lado; os registos do jogador passam para o perfil, em + e Percurso completo.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['A janela dos selos tem a cor da raridade.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

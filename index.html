@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xHfVolpnlOJkyBN0P6z88NOl7dnAc2qvBuiRLZpfv9g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ADEgKiYEv40Y2NL+S2SPnpMf1qwpUM7+1eyISxNK0n4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1217,7 +1217,10 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .colecao.esp-lado .figura{transform:translateX(17cqi)}
 .colecao.especial .nivel{background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start;text-shadow:none}
 .colecao.especial .losangos:empty{visibility:hidden}.colecao.especial .anos-c :is(b,small){color:var(--m)}
-
+.goat-fundo,.goat-frente{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;pointer-events:none}
+.colecao.esp-goat>.dentro{border-width:max(1.5px,.9cqi)}
+.colecao.esp-goat .figura{transform:scale(.86);transform-origin:50% 100%}
+.colecao.goat-1 .figura{transform:scale(.58)}
 .pergunta.sobre[open]{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(300px,calc(100vw - 32px))}
 .sobre img{width:72px;height:72px;border-radius:18px}.sobre strong{font-size:20px;letter-spacing:.085em}.sobre small{min-height:1.4em;color:var(--suave)}
 .sobre .sobre-versao{background:none;border:0;color:var(--suave);font-weight:400;padding:8px 16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -1263,23 +1266,32 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .carta-p .quem-c{min-height:22px;display:flex;justify-content:center;align-items:center}.carta-p .quem-c strong{font-size:14.5px;line-height:1.15;text-align:center}
 .um-numero{position:relative;display:flex;flex-direction:column}.um-numero b{font-size:26px;line-height:1.15;font-weight:800}.um-numero small{font-size:12px;color:#c3cfdc}
 #vHoje>.marcos-h{padding:0 12px}.marcos-h ul{margin:0}
+.marcos-h ul.mov{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.marcos-h ul::-webkit-scrollbar{display:none}.marcos-h ul.mov>li{flex:0 0 100%;min-width:0;scroll-snap-align:start;border:0}.marcos-h ul.mov>li:not(:only-child){flex-basis:92%}
 .capa-blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .capa-bloco{--c:var(--atencao);display:flex;height:64px;box-sizing:border-box;border-radius:14px;background:var(--painel);border:1px solid var(--c);border-left-width:5px;overflow:hidden;min-width:0}.capa-bloco.b-lesao{--c:var(--negativo)}
 .bloco-fila{flex:1;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.bloco-fila::-webkit-scrollbar{display:none}
 .bloco-j{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding-left:8px;min-width:0;color:inherit;text-decoration:none}.bloco-j .retrato{width:40px;height:40px;margin:0;flex:none;font-size:14px}.bloco-j span:not(.retrato){flex:1;display:flex;flex-direction:column;min-width:0}.bloco-j strong{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bloco-j small{font-size:12px;color:var(--c);white-space:nowrap}
+button.bloco-j{width:auto;margin:0;padding-top:0;padding-bottom:0;border:0;border-radius:0;background:none;font:inherit;text-align:left;color:inherit}.bloco-j.aviso{padding-left:10px}.bloco-j.aviso small{overflow:hidden;text-overflow:ellipsis}
 .bloco-vazio{align-self:center;padding-left:10px;font-size:13px;color:var(--suave)}
 .bloco-lado{flex:none;width:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--c);text-decoration:none}.bloco-lado svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-linejoin:round}.bloco-lado .ponto{fill:none;stroke:var(--painel);stroke-width:2.6;stroke-linecap:round}.bloco-lado b{font-size:15px}
 #vHoje>.factos{margin:10px 4px 0;gap:28px}
-.mais-atencao .agora-h{margin-top:0}
 @media (max-width:999px){body:has(#vHoje:not([hidden])) #submenu{display:none}}
 #vHoje>.factos small{display:block}#vHoje>.factos small::first-letter{text-transform:uppercase}
+/* A capa cabe num ecrã: nada por baixo da barra que anda e a página não desce */
+html:has(body[data-vista=hoje]:not(.inicio)){overflow:hidden;overscroll-behavior:none}
+body[data-vista=hoje]:not(.inicio){padding-bottom:0}
+#vHoje .cartas-p{max-width:400px;margin-inline:auto}
+#vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:62cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
+body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;align-content:start;align-items:start}
+#vHoje.dupla>*{min-width:0;margin:0}#vHoje.dupla>.topo-hoje{grid-column:1;grid-row:1}#vHoje.dupla>.destaques-h{grid-column:2;grid-row:1}#vHoje.dupla>.capa-blocos{grid-column:1;grid-row:2;align-self:stretch}#vHoje.dupla>.capa-blocos>.capa-bloco{height:auto;min-height:64px}#vHoje.dupla>.marcos-h{grid-column:2;grid-row:2;align-self:stretch;align-content:center}#vHoje.dupla>.factos{grid-column:1/-1;grid-row:3;margin:0}#vHoje.dupla>.chegada{display:none}#vHoje.dupla>.topo-hoje{align-self:stretch}
+.favoritos-p h2{margin:12px 0 6px}.favoritos-p>div{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}.favoritos-p a{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;text-decoration:none;text-align:center}.favoritos-p .retrato{width:52px;height:52px;margin:0}.favoritos-p small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Carta grande: partilhar e selos lado a lado, depois a moldura e o tema em quadrados */
 .partilha .accoes-carta{display:flex;gap:8px;margin:0}
 .accoes-carta button{display:flex;align-items:center;justify-content:center;height:48px;margin:0}
 .accoes-carta .partilhar{width:56px;flex:none}.accoes-carta .escolher-selos{flex:1}
 .accoes-carta svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .accoes-carta .escolher-selos svg{width:30px;height:30px}.accoes-carta button:disabled{opacity:.4}
-.escolha-carta{max-width:300px;margin:12px auto 0;padding:0;border:0;min-width:0}
+.escolha-carta{max-width:340px;margin:12px auto 0;padding:0;border:0;min-width:0}
 .escolha-carta legend{padding:0 0 6px;font-size:13px;color:var(--suave)}
 .escolha-carta>div{display:flex;flex-wrap:wrap;gap:6px}
 .escolha-carta button.chip-q{display:flex;align-items:center;justify-content:center;width:45px;height:45px;min-height:0;margin:0;padding:3px;border-radius:10px;border:1px solid var(--linha);background:transparent;color:inherit;overflow:hidden}
@@ -1293,12 +1305,13 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .carta-grande:focus{outline:none}
 /* as três filas numa linha cada, com quadrados ao alto, para caber tudo sem rolar */
 .carta-grande .colecao{display:block;width:100%;max-width:270px;margin-inline:auto}
-.escolha-carta>div{flex-wrap:nowrap;gap:4px}
+.escolha-carta>div{flex-wrap:nowrap;gap:3px}
 .escolha-carta button.chip-q{flex:1 1 0;min-width:0;max-width:34px;width:auto}
 .escolha-carta .quadrado.cor-m,.escolha-carta .quadrado.sem-tema{width:20px;height:28px}
 /* selos na carta grande: tocar abre a descrição; o rato mostra-a ao passar */
 .carta-grande .stamps-c img{cursor:pointer}
 .dica-selo{position:fixed;width:260px;max-width:calc(100vw - 16px);box-sizing:border-box;margin:0;text-align:center;pointer-events:none;z-index:5;box-shadow:0 8px 24px #0008}
+.quadrado.goat-amostra{background:#100c07;color:#f2c14e;border:1px solid #f2c14e;box-sizing:border-box}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1369,7 +1382,8 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 :is(#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vContratos,#vAlvos,#vSimulador,#vComparar,#vCriterios,#vFinancas,#vLegado)>section:only-child{grid-column:1/-1;width:100%;max-width:760px;justify-self:start}
 
 /* Clube: uma coluna ao centro, para a capa caber no ecrã */
-#vHoje{grid-template-columns:minmax(0,760px);justify-content:center}
+#vHoje{grid-template-columns:minmax(0,760px);justify-content:center;align-content:start}
+#vHoje .cartas-p{max-width:none}
 #vHoje>*{grid-column:1;min-width:0}
 .carta-p .dentro{aspect-ratio:4/5.6}.cartas-p{grid-template-columns:repeat(3,160px);justify-content:center;gap:20px}.bloco-j{flex-basis:50%}
 
@@ -1585,6 +1599,7 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 <div class="accoes atalhos-p"><a class="botao sec" href="#criterios">Procurar por critérios</a><a class="botao sec" href="#comparar">Comparar</a></div>
 <div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
 </section>
+<div id="favoritos"></div>
 <div class="cartoes" id="cartoes"></div>
 </div>
 
@@ -1677,7 +1692,7 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.232</small>
+<small class="versao">FM HUB, versão 0.235</small>
 </div>
 
 <script>
@@ -2343,6 +2358,7 @@ function plantel(){
   $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.map(nomeGrupo).join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
   const ajuda=[lista.some(j=>equipaDe(j).g==='VIZ (B)')&&'VIZ (B): jogadores no Vizela, a equipa B do clube.',lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Ficha.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
   $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
+  $('favoritos').replaceChildren((!q&&faixaFavoritos())||'');
   $('cartoes').classList.toggle('lista',emLista);
   let antes;
   const varias=new Set(lista.map(j=>equipaDe(j).g)).size>1;
@@ -4393,6 +4409,7 @@ function abrirFecho(a){
   const m=(k,um,varios,l=f.l,ver=x=>x)=>{const x=melhorDa(l,k);return x&&li(x.j,x.iguais?`com mais ${x.iguais}`:'',b(`${ver(x.v)} ${x.v===1?um:varios}`))};
   const periodo=f.datas.length>1?`De ${diaCurto(f.datas[0])} a ${diaCurto(f.datas.at(-1))}, o que os teus dados mostram.`:'';
   d.append(...[el('h2',{textContent:'Época '+f.ep}),el('small',{textContent:f.decorre?`Provisório, com dados até ${diaCurto(ultimaData)}`:f.falta.length?'Época terminada, com dados por completar':'Época terminada'}),
+    f.decorre&&['05','06'].includes(ultimaData.slice(5,7))&&el('p',{className:'aviso-data',textContent:'A época está a acabar. Depois do último jogo, grava no FM e importa outra vez antes de a época nova começar: as estatísticas da época recomeçam do zero.'}),
     ...[bloco('Resultados',[...f.trofeus.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome})),b('Troféu','ok'))),...f.lugares.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)})),b(x.lugar+'.º')))]),
       bloco('Os melhores',[m('golos','golo','golos'),m('assist','assistência','assistências'),m('nota','de média','de média',f.l.filter(y=>y.x.jogos>=minimoNota),dec),m('jogos','jogo','jogos')].filter(Boolean)),
       bloco('Revelação',f.novos.slice(0,1).map(y=>li(y.j,`${idadeNaEpoca(y.j,a)} anos no início da época`,b(jg(y.x.jogos)))),`Até ${jovemAte} anos, com mais jogos, na primeira época a sério no clube.`),
@@ -4402,11 +4419,6 @@ function abrirFecho(a){
     f.falta.length>0&&el('p',{className:'aviso-data',textContent:`Ainda falta nos dados: ${f.falta.join('; ')}.`}),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),f.l.length>0&&el('button',{type:'button',textContent:'Imagem para partilhar',onclick:()=>{d.close();abrirResumo(a)}}))].filter(Boolean));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
-}
-// Em Maio e Junho do jogo, lembra que as estatísticas recomeçam na época nova
-function avisoFecho(){
-  if(!['05','06'].includes(ultimaData.slice(5,7)))return null;
-  return el('section',{className:'fecho-h'},el('h2',{textContent:'A época está a acabar'}),el('p',{textContent:'Depois do último jogo, grava no FM e importa outra vez antes de a época nova começar: as estatísticas da época recomeçam do zero.'}),el('button',{type:'button',className:'sec',textContent:'Ver o fecho da época',onclick:()=>abrirFecho(anoEpoca())}));
 }
 // Quem já saiu, com o que fez no clube. O perfil fica para quem ainda está nos dados
 const ordemAntigos={k:'jogos'};
@@ -5745,7 +5757,7 @@ lenda:comumUltimate+"<path d='M3 40L6 27L10 34L13 25L16 34L20 27L23 40Z' fill='#
 const bandeirasCarta={"POR":["#961111","#174c17"],"ITA":["#236e47","#d6d6d6","#842f35"],"ESP":["#691b1f","#b99f3b"],"MEX":["#7d1b26","#194f3e","#d6d6d6"],"BRA":["#397a4b","#c6bd49","#2d3d6c"],"ARG":["#708da8","#d6d6d6"],"GER":["#000000","#820f0f","#c5ab40"],"BEL":["#000000","#c7b349","#95232f"],"URU":["#d6d6d6","#102e68"],"TUR":["#88171e"],"ENG":["#d6d6d6","#7d1b25"],"SRB":["#d6d6d6","#82373a","#18334f"],"CIV":["#b3732f","#d6d6d6","#247448"],"POL":["#d6d6d6","#871f34"],"NOR":["#711629","#091a39","#d6d6d6"],"NED":["#6e2128","#d6d6d6","#26395e"],"AUT":["#7a1a2a","#d6d6d6"],"FRA":["#d6d6d6","#7d1b26","#0a1e36"],"COL":["#c4aa3f","#0e2654","#7a1a2a"],"CRO":["#961111","#151558","#d6d6d6"],"DEN":["#7a1a2a","#d6d6d6"],"SWE":["#154062","#c3a93f"],"SUI":["#961111","#d6d6d6"],"SCO":["#1b4f7d","#d6d6d6"],"WAL":["#d6d6d6","#288145","#801b2e"],"NIR":["#d6d6d6","#780e0e"],"IRL":["#327859","#d6d6d6","#b67852"],"CZE":["#d6d6d6","#831e21","#1c3755"],"SVK":["#93252a","#d6d6d6","#1b3e6a"],"SVN":["#040468","#7d0e0e","#d6d6d6"],"HUN":["#832e36","#d6d6d6","#445a49"],"ROU":["#0c234e","#c4ad4c","#7d1b26"],"BUL":["#d6d6d6","#24735e","#872b20"],"GRE":["#204b75","#d6d6d6"],"UKR":["#184578","#c7b242"],"RUS":["#d6d6d6","#102e67","#882f28"],"FIN":["#d6d6d6","#0d2545"],"ISL":["#0f2d5e","#882d2d","#d6d6d6"],"BIH":["#030353","#c4aa3f"],"MNE":["#730f12","#a59256"],"MKD":["#7b0e0e","#cabd45"],"ALB":["#961111","#010000"],"KOS":["#2a3d6d","#a28c5f"],"GEO":["#d6d6d6","#961111"],"ARM":["#800f18","#0f2a62","#b48d36"],"ISR":["#d6d6d6","#102e70"],"LUX":["#962f38","#d6d6d6","#2a7d9d"],"CHI":["#882f28","#d6d6d6","#102e67"],"PAR":["#882f28","#102e68","#d6d6d6"],"PER":["#831b25","#d6d6d6"],"ECU":["#cbbf46","#800f17","#071251"],"VEN":["#c4aa3f","#7f1e2a","#0a1e4c"],"BOL":["#882f28","#1c5b38","#c9b844"],"USA":["#d6d6d6","#7e3c3f","#1b263e"],"CAN":["#882f28","#d6d6d6"],"CRC":["#07124e","#d6d6d6","#8a2e27"],"PAN":["#d6d6d6","#841c20","#0e1c37"],"HON":["#183061","#d6d6d6"],"JAM":["#c09b4a","#000000","#1c5a43"],"JPN":["#d6d6d6","#6f0d24"],"KOR":["#d6d6d6","#010101","#143967"],"AUS":["#0a1a40","#d6d6d6","#871026"],"CHN":["#93252a"],"IRN":["#d6d6d6","#800f0f","#397a49"],"KSA":["#234831","#d5d6d5"],"MAR":["#7b2b2e"],"ALG":["#d6d6d6","#174a32"],"TUN":["#880f1a","#d6d6d6"],"EGY":["#7d1b26","#000000","#d6d6d6"],"SEN":["#1f6440","#8c2428","#ccc56b"],"NGA":["#20674b","#d6d6d6"],"GHA":["#7d1b26","#1a513a","#c4ad4c"],"CMR":["#c4ad4c","#1e5d4e","#7d1b26"],"MLI":["#368a49","#c4ad4c","#7d1b26"],"GUI":["#7d1b26","#c4ad4c","#247155"],"GNB":["#c4ad4c","#25784b","#7d1b26"],"CPV":["#0c1544","#d6d6d6","#903a32"],"ANG":["#7b1529","#000000"],"MOZ":["#c7b944","#1c5752","#801b2e"],"STP":["#33833f","#c5ab40","#801b2e"],"COD":["#2264a8","#7d1a23","#c2b14e"],"CGO":["#247241","#8a2a28","#c6ad40"],"GAB":["#267858","#c4ad4c","#415f88"],"BFA":["#25784b","#973132"],"TOG":["#1a5142","#c5ab40","#801b2e"],"BEN":["#20674a","#c4ad4c","#8d1d2c"],"GAM":["#7d1b26","#3e5e34","#101953"],"RSA":["#1d5b42","#923a34","#050b4e"],"ZAM":["#2e6921","#a86e2c","#000000"],"EQG":["#477727","#8d2824","#d6d6d6"],"CUW":["#0c234e","#c7bf50"],"SUR":["#3e6342","#6d1526","#d6d6d6"]};
 const iris8=['#e0525c','#ee8a3a','#e9c23f','#57b368','#35a9b5','#4a7fd6','#7a5fd0','#c455a8'];
 const riscas=l=>`linear-gradient(135deg,${l.map((c,i)=>`${c} ${i*100/l.length}% ${(i+1)*100/l.length}%`).join(',')})`;
-const nomesEspeciais={toty:'TOTY',aniversario:'Aniversário',triplete:'Triplete',threepeat:'Three-Peat',capitao:'Capitão Eterno',lenda:'Lenda do Clube',internacional:'Internacional'};
+const nomesEspeciais={toty:'TOTY',aniversario:'Aniversário',triplete:'Triplete',threepeat:'Three-Peat',capitao:'Capitão Eterno',lenda:'Lenda do Clube',internacional:'Internacional',goat:'GOAT'};
 const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiática','Gold Cup'];
 // Onde está o emblema na bandeira (fração da largura): o jogador encosta à direita para ele ficar à vista
 const comEmblema={POR:.4,ESP:.33,BRA:.5,MEX:.5,WAL:.5,CRO:.5,SRB:.4,SVK:.33,SVN:.3,MNE:.5,ALB:.5,JPN:.5,CAN:.5,KOR:.5,MKD:.5,BIH:.55,KOS:.5,ANG:.5,MOZ:.2,ARG:.5,ECU:.5,BOL:.5,PAR:.5};
@@ -5777,7 +5789,7 @@ const internacionalizacoes=j=>parseInt(j.campos['Internacionalizações'])||pars
 const torneiosDe=id=>[...notas.get(id)?.torneios||[],...(notas.get(id)?.selecao||[]).filter(x=>x.t!=='sel').map(x=>({n:x.t==='mundial'?'Mundial':'Continental',a:x.a}))].sort((a,b)=>a.a.localeCompare(b.a));
 function especiaisDe(j){
   const g=stampsDe(j.id);
-  return[totys().has(j.id)&&'toty',...['triplete','threepeat','capitao','lenda'].filter(k=>g.has(k)),torneiosDe(j.id).length>0&&'internacional'].filter(Boolean);
+  return[totys().has(j.id)&&'toty',...['triplete','threepeat','capitao','lenda'].filter(k=>g.has(k)),torneiosDe(j.id).length>0&&'internacional',lugarGoat(j)&&'goat'].filter(Boolean);
 }
 // A de aniversário entra sozinha no dia; as outras são as que escolheres
 function especialDaCarta(j){
@@ -5794,6 +5806,7 @@ function fundoEspecial(chave,svg){
   return el('img',{src:fundosEspeciais.get(chave),alt:'',className:'esp-fundo'});
 }
 function vestirEspecial(carta,j,q,k){
+  if(k==='goat')return vestirGoat(carta,j,lugarGoat(j));
   const dentro=carta.querySelector('.dentro'),gr=areaDe(j)==='GR',id=j.id,g=stampsDe(id);
   const num=v=>v==null?'—':milhar(v),nota=v=>v?dec(v):'—';
   const epoca=x=>[[num(x.jogos),'Jogos'],gr?[num(x.semSofrer),'Sem sofrer']:[x.golos!=null&&x.assist!=null?num(x.golos+x.assist):'—','G+A'],[nota(x.nota),'Cl. média']];
@@ -5842,12 +5855,13 @@ const guardarNaCarta=async(id,x,depois)=>{await gravar([],[],[{...notas.get(id),
 const nomesTema={nenhum:'Sem sazonal',natal:'Natal',halloween:'Halloween',pascoa:'Páscoa',verao:'Verão'};
 function amostraEspecial(j,k){
   if(k==='internacional'){const p=codigoPais(j);return quadrado('amostra',bandeirasCarta[p]?el('img',{src:'bandeiras/'+p+'.webp',alt:''}):'★')}
+  if(k==='goat')return quadrado('amostra goat-amostra','G');
   if(!desenhosEspeciais[k])return quadrado('amostra','★');
   const e=fundoEspecial(k+'-amostra',()=>desenhosEspeciais[k].replace(/\{[abc]\}/g,''));e.className='';
   return quadrado('amostra',e);
 }
 // As edições, pela ordem da fila (a de Bola de Ouro entra à parte, porque não se escolhe como as outras)
-const edicoes=['toty','triplete','threepeat','capitao','lenda','internacional'];
+const edicoes=['toty','triplete','threepeat','capitao','lenda','internacional','goat'];
 function escolhasNoCartao(id,depois){
   const j=pessoa(id),q=conquistas(j),hoje=fazAnos(j),especial=especialDaCarta(j),temBola=q.bolas.length>0,bola=temBola&&!especial&&notas.get(id)?.carta!=='nenhuma',edicao=!!especial||bola;
   const quadradoEscolha=(nome,cont,marcado,parado,escolher)=>el('button',{type:'button',className:'chip-q',title:nome,ariaLabel:nome,ariaPressed:String(!!marcado),disabled:!!parado&&!marcado,onclick:escolher},cont);
@@ -5883,6 +5897,76 @@ function torneiosNoRegisto(id,depois){
   };
   return[el('details',{className:'torneios-c'},el('summary',{textContent:'Grandes torneios pela seleção'}),vazio('O save não diz que competições jogou. Junta aqui para teres a carta Internacional.'),
     minhas.length>0&&el('ul',{className:'mov'},...minhas.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${x.n} ${x.a}`})),el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${x.n} ${x.a}`,onclick:()=>guardarNaCarta(id,{torneios:minhas.filter(y=>y!==x)},depois)},icone('lixo'))))),f,erro)];
+}
+/* ---------- Cartas GOAT ----------
+   Uma por patamar da lista: top 100, 50, 25, 10, 3.º, 2.º e 1.º. O fundo vai atrás da foto; o logótipo, o patamar,
+   o lugar e os pontos vão à frente, para nenhuma foto os tapar. O lugar lê-se sempre da lista, nada se grava. */
+const patamaresGoat=[ // [até que lugar, chave, cor dos detalhes, fundo, sombra, centro]
+  [1,'1','#f2c14e','#100c07','#1c150b','#2a1f0c'],[2,'2','#ffffff','#56647a','#465368'],[3,'3','#ffd0a6','#8a4a1f','#743c17'],
+  [10,'10','#ffd34d','#a3152a','#870f21'],[25,'25','#d9b3ff','#4f237c','#411c68'],[50,'50','#8fd3ff','#14477d','#0f3a68'],[100,'100','#7ef0b0','#0e6a48','#0a573b']];
+const goatOuro='#f2c14e',goatAmarelo='#ffd34d',goatPreto='#17120a';
+const sForma=(d,f,x='')=>`<path d='${d}' fill='${f}' ${x}/>`;
+const sTraco=(d,c,w,x='')=>`<path d='${d}' fill='none' stroke='${c}' stroke-width='${w}' stroke-linecap='round' ${x}/>`;
+const sAro=(y,r,cor,w,dentro='none')=>`<circle cx='50' cy='${y}' r='${r}' fill='${dentro}' stroke='${cor}' stroke-width='${w}'/>`;
+const sBola=(x,y,r,f,extra='')=>`<circle cx='${x}' cy='${y}' r='${r}' fill='${f}' ${extra}/>`;
+const sTexto=(x,y,s,t,f)=>`<text x='${x}' y='${y}' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='${s}' fill='${f}' text-anchor='middle'>${t}</text>`;
+const sEstrelas=(l,cor)=>l.map(([x,y,s])=>`<path transform='translate(${x} ${y}) scale(${s})' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='${cor}'/>`).join('');
+const sLosango=(x,y,cor)=>sForma(`M${x} ${y-6}L${x+4.5} ${y}L${x} ${y+6}L${x-4.5} ${y}Z`,cor);
+function sLouros(cor,q,de){
+  let s='';
+  for(const e of[1,-1])for(let i=0;i<q;i++){
+    const a=(de+i*(70-de)/(q-1))*Math.PI/180,x=(50-e*43*Math.cos(a)).toFixed(1),y=(40+43*Math.sin(a)).toFixed(1);
+    s+=`<ellipse cx='${x}' cy='${y}' rx='4.6' ry='1.9' fill='${cor}' transform='rotate(${(e*(60-i*66/(q-1))).toFixed(1)} ${x} ${y})'/>`;
+  }
+  return s;
+}
+const sRaios=cor=>[...Array(28)].map((_,i)=>{
+  const a=i*Math.PI/14,p=(t,r)=>(50+r*Math.cos(t)).toFixed(1)+' '+(48+r*Math.sin(t)).toFixed(1),b=a+Math.PI/14*.8;
+  return sForma(`M${p(a,20)}L${p(a,100)}L${p(b,100)}L${p(b,20)}Z`,cor,"opacity='.13'");
+}).join('');
+// o bode de pé, pousado no aro
+const sBode=()=>"<g transform='translate(50 38.6) scale(1.15) translate(-54 -36)'><g transform='translate(0 4)'>"
+  +sForma('M41 19C45 17 52 18 56 18L59 10C60 8 62 7 64 8L68 12C68 14 66 15 64 14.5L62 14L61 22C60 25 58 26 57 27L58 32H55.5L54 27L47 27L45 32H42.5L43.5 26C41 25 40 23 40 21L37 18L40 18Z',goatOuro)
+  +sTraco('M46 27L47.5 31.5M55 26.5L53 31.5','#a87412',1.6)+sForma('M60 9C58 3 52 1 47 4C52 4 56 6 58 11Z','#fff1c9')+sForma('M60 10L55 11L58.5 12.5Z','#a87412')
+  +sBola(63.2,10.3,.7,goatPreto)+sForma('M64.5 14.5L65 19L62 14.5Z','#fff1c9')+'</g></g>';
+function fundoGoat([,k,m,b,sombra,centro]){
+  const chao=`<rect width='100' height='142' fill='${b}'/>`+sForma('M0 86L100 34V86Z',sombra),anel=sAro(45,33,m,1.6);
+  if(k==='100')return chao+anel;
+  if(k==='50')return chao+anel+sAro(45,38,m,.9)+sLosango(13,71,m)+sLosango(87,71,m);
+  if(k==='25')return chao+sTraco('M-4 40L50 0L104 40',m,1)+sEstrelas([[14,70,.9],[86,70,.9]],m);
+  if(k==='10')return chao+sLouros(m,7,35)+sTraco('M4 70V24M96 70V24',m,1)+sEstrelas([[50,7,.9],[41,8,.6],[59,8,.6]],m);
+  if(k==='1')return chao+sAro(62,22,goatOuro,1.6,centro)+sLouros(goatOuro,7,35)+sEstrelas([[8,72,.8],[92,72,.8]],goatOuro)+sBode();
+  return chao+sRaios(m)+sAro(50,27,m,1.4,sombra)+sAro(50,30,goatOuro,.6)+sLouros(m,8,30)+sEstrelas([[10.5,75,.9],[89.5,75,.9]],m);
+}
+const sPlaca=(x,y,w,h,cor,fundo=goatPreto)=>sForma(`M${x} ${y}H${x+w}V${y+h-4}L${x+w/2} ${y+h}L${x} ${y+h-4}Z`,fundo)
+  +sForma(`M${x+1.2} ${y+1.2}H${x+w-1.2}V${y+h-4.7}L${x+w/2} ${y+h-1.3}L${x+1.2} ${y+h-4.7}Z`,'none',`stroke='${cor}' stroke-width='.7'`);
+function frenteGoat([,k,m,b],lugar,pontos){
+  // moldura preta por dentro da borda dourada; só o 1.º leva a segunda linha de ouro
+  let s="<rect x='.9' y='.9' width='98.2' height='139.7' rx='4.4' fill='none' stroke='#0d0a05' stroke-width='1.8'/>";
+  if(k==='1')s+=`<rect x='2.1' y='2.1' width='95.8' height='137.3' rx='3.4' fill='none' stroke='${goatOuro}' stroke-width='.7'/>`;
+  s+=sPlaca(4,4,27,18,goatOuro)+sTexto(17.5,13.2,6.2,'G.O.A.T',goatOuro)+sEstrelas([[17.5,17.5,.42]],goatOuro);
+  if(k==='1')s+=`<g transform='translate(84 11)'>${sForma('M-7 4L-8-5L-3.5-1L0-7L3.5-1L8-5L7 4Z',goatOuro)}<rect x='-7' y='5' width='14' height='2' fill='${goatOuro}'/></g>`;
+  else if(k==='2'||k==='3'){
+    const escuro=k==='2'?'#252e3d':'#3f1f0a';
+    s+=sForma('M76 3H82L87 15H81Z','#fff')+sForma('M94 3H88L81 15H87Z',escuro)+sBola(84,19,8.6,goatPreto)+sBola(84,19,7.6,m)+sBola(84,19,5.8,'none',`stroke='${escuro}' stroke-width='.7'`)
+      +[...Array(16)].map((_,i)=>sBola((84+6.7*Math.cos(i*Math.PI/8)).toFixed(2),(19+6.7*Math.sin(i*Math.PI/8)).toFixed(2),.45,escuro)).join('')+sTexto(84,21.9,8,k,escuro);
+  }else s+=sPlaca(69,4,27,20,goatOuro)+sTexto(82.5,10.5,4.6,'TOP','#fff')+sTexto(82.5,19.2,k==='100'?9.2:10.5,k,m);
+  const cor=k==='1'?goatOuro:goatAmarelo,fundo=k==='1'?goatPreto:b,n=milhar(Math.round(pontos)).replace(/\D/g,' ');
+  return s+sPlaca(3,34,28,23,cor,fundo)+sTexto(17,47,lugar>9?11.5:13,'#'+lugar,cor)+sTexto(17,52.5,4,'LUGAR','#fff')
+    +sPlaca(69,34,28,23,cor,fundo)+sTexto(83,45.8,n.length>5?6.9:8,n,cor)+sTexto(83,52.5,4,'PONTOS','#fff');
+}
+const svgGoat=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1415' viewBox='0 0 100 141.5'>${s}</svg>`);
+// o lugar do jogador na lista, só se estiver no top 100
+const lugarGoat=j=>{const x=goatLista().find(y=>y.j?.id===j.id);return x&&x.lugar<=100?x:null};
+function vestirGoat(carta,j,eu){
+  const p=patamaresGoat.find(x=>eu.lugar<=x[0]),[,k,m,b]=p,dentro=carta.querySelector('.dentro');
+  carta.classList.add('especial','esp-goat','goat-'+k);carta.title=`GOAT #${eu.lugar}`;
+  for(const[n,v]of[['--m',m],['--base',b],['--liga',`linear-gradient(${goatOuro},${goatOuro})`]])carta.style.setProperty(n,v);
+  dentro.prepend(el('img',{src:svgGoat(fundoGoat(p)),alt:'',className:'goat-fundo'}));
+  dentro.querySelector('.veu').after(el('img',{src:svgGoat(frenteGoat(p,eu.lugar,eu.pontos)),alt:`Lugar ${eu.lugar} da lista GOAT, ${pts(eu.pontos)}`,className:'goat-frente'}));
+  carta.querySelector('.topo-c').replaceChildren();
+  carta.querySelector('.meta-c')?.remove();
+  return carta;
 }
 /* ---------- Comparar ---------- */
 // Por posição: [nome, chave, desejáveis]. MD vem do destaque do FM num print; as outras são listas nossas.
@@ -7436,12 +7520,10 @@ function seccaoDecisoes(){
     el('button',{type:'button',className:'sec',textContent:'Nova tarefa',onclick:()=>novaDecisao()}),
     feitas.length>0&&el('details',{className:'mais-h'},el('summary',{textContent:`Feitas (${feitas.length})`}),el('ul',{className:'mov'},...feitas.map(linhaD))));
 }
-function seccaoFavoritos(gente){
+// Os favoritos estão no Plantel, numa faixa por cima da lista
+function faixaFavoritos(){
   const l=[...jogadores.values()].filter(j=>ehFavorito(j.id)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt'));
-  return el('section',{},el('h2',{textContent:'Favoritos'}),l.length?el('ul',{className:'mov'},...l.map(j=>{
-    const as=gente.find(g=>g[0].j.id===j.id),n=valorNum(j.campos['Valor Estimado']);
-    return cadaUm(j,[j.campos['Posição'],as&&(as.length===1?tiposAlerta[as[0].k][2]:as.length+' alertas'),j.ultima!==ultimaData&&'visto em '+diaCurto(j.ultima)].filter(Boolean).join(' · '),n>0&&el('b',{textContent:valorCurto(j.campos['Valor Estimado'])}));
-  })):vazio('Toca na estrela, no perfil de um jogador, para o teres sempre aqui.'));
+  return l.length>0&&el('div',{className:'favoritos-p'},el('h2',{textContent:'Favoritos'}),el('div',{},...l.map(j=>el('a',{href:'#j/'+encodeURIComponent(j.id)},retrato({...j,id:''},fotos.get(j.id)),el('small',{textContent:curtoNome(j)})))));
 }
 const classeMoldura=j=>{const n=conquistas(j).nivel[0];return n?' m-'+n:''};
 // Quem está mais perto da moldura seguinte. Com o historial incompleto, os jogos são um mínimo e o que falta é um máximo
@@ -7453,22 +7535,23 @@ function aCaminho(){
     const[classe,,meta]=q.seguinte,li=cadaUm(j,`${q.falta||q.soLiga?'No máximo, falta':'Falta'}${faltam===1?'':'m'} ${faltam===1?'1 jogo':faltam+' jogos'} para ${classe==='lenda'?'ser Lenda do Clube':'os '+meta}`,el('b',{},milhar(q.jogos),el('small',{textContent:q.jogos===1?'jogo':'jogos'})));
     li.classList.add('aro-'+classe);li.querySelector('.quem').append(el('span',{className:'barra-m'},el('i',{style:`width:${Math.floor(q.jogos/meta*100)}%`})));return li;
   });
-  return el('section',{className:'marcos-h','aria-label':'A caminho da história'},el('ul',{className:'mov'},linhas[0]),linhas.length>1&&el('details',{className:'mais-h'},el('summary',{textContent:`A caminho da história: mais ${linhas.length-1}`}),el('ul',{className:'mov'},...linhas.slice(1)),el('a',{className:'botao sec',href:'#cartas',textContent:'Ver as cartas'}))||'');
+  return el('section',{className:'marcos-h','aria-label':'A caminho da história'},el('ul',{className:'mov'},...linhas));
 }
 // Primeira vez que os dados entram: o Hoje abre a dizer que o clube chegou
 let chegada=false;
 function abrirNoHoje(){chegada=true;location.hash='#hoje'}
 const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
-  vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),el('button',{type:'button',className:'sec',textContent:'Percebido',onclick:e=>{chegada=false;e.target.closest('section').remove()}}));
-// O que pede atenção e os dois blocos não mostram, mais o que mudou desde a importação anterior
+  vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),el('button',{type:'button',className:'sec',textContent:'Percebido',onclick:e=>{chegada=false;e.target.closest('section').remove();caberCapa()}}));
+// O que pede atenção e não é de um jogador: entra no bloco dos alertas
 function agora(){
-  const a=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'),saldo=contas.at(-1)?.saldo;
+  const a=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'),saldo=contas.at(-1)?.saldo,abertas=decisoes.filter(x=>!x.feita).length;
   const acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&!planoDe(j.id).estado});
-  const nomes_=l=>l.slice(0,3).map(curtoNome).join(', ')+(l.length>3?` e mais ${l.length-3}`:'');
-  const l=[saldo<0&&['#financas','Saldo negativo: '+milhoes(saldo),`Contas de ${diaCurto(contas.at(-1).data)}`],
-    acabam.length>0&&['#contratos',acabam.length===1?'1 contrato por decidir':`${acabam.length} contratos por decidir`,`Acabam em ${limite('contrato')} meses ou menos: ${nomes_(acabam)}`],
-    ...[continuidade()].map(c=>c&&resumoContinuidade(c)&&['#mudancas','Desde a última importação',resumoContinuidade(c)])].filter(Boolean);
-  return l.length>0&&el('ul',{className:'agora-h','aria-label':'O que importa agora'},...l.map(([href,t,d])=>el('li',{},el('a',{href},el('strong',{textContent:t}),el('small',{textContent:d})))));
+  const c=continuidade(),desde=c&&resumoContinuidade(c),fecho=['05','06'].includes(ultimaData.slice(5,7));
+  return[saldo<0&&{href:'#financas',t:'Saldo negativo',d:milhoes(saldo)},
+    fecho&&{t:'Fim de época',d:'Ver o fecho',abrir:()=>abrirFecho(anoEpoca())},
+    acabam.length>0&&{href:'#contratos',t:'Contratos',d:acabam.length+' por decidir'},
+    abertas>0&&{href:'#alertas',t:'Tarefas',d:abertas+' em aberto'},
+    desde&&{href:'#mudancas',t:'Desde a importação',d:desde}].filter(Boolean);
 }
 /* ----- A capa do clube ----- */
 // O lugar de agora, lido do save; sem ele, só o que for da época em curso (nunca o da época passada)
@@ -7508,11 +7591,16 @@ function emDestaque(){
     el('div',{className:'cartas-p'},...feitas));
 }
 const desenhoBloco={lesao:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',alerta:'<path d="M12 2.5 23 21.5H1z"/><path class="ponto" d="M12 9v6M12 18.400v.200"/>'};
-// Um bloco: cada jogador é uma página que se puxa para o lado; o ícone leva à lista toda
+// Um bloco: cada jogador ou aviso é uma página que se puxa para o lado; o ícone leva à lista toda
 function bloco(tipo,href,nome,vazio_,itens){
   const i=el('a',{className:'bloco-lado',href});i.setAttribute('aria-label',`${nome}: ${itens.length}`);
   i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoBloco[tipo]}</svg>`;i.append(el('b',{textContent:String(itens.length)}));
-  return el('div',{className:'capa-bloco b-'+tipo},el('div',{className:'bloco-fila'},...itens.length?itens.map(([j,t])=>el('a',{className:'bloco-j',href:'#j/'+encodeURIComponent(j.id)},retrato({...j,id:''},fotos.get(j.id)),el('span',{},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:t})))):[el('span',{className:'bloco-vazio',textContent:vazio_})]),i);
+  const pagina=x=>{
+    if(x.j)return el('a',{className:'bloco-j',href:'#j/'+encodeURIComponent(x.j.id)},retrato({...x.j,id:''},fotos.get(x.j.id)),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:x.d})));
+    const e=el(x.abrir?'button':'a',x.abrir?{type:'button',className:'bloco-j aviso',onclick:x.abrir}:{className:'bloco-j aviso',href:x.href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));
+    return e;
+  };
+  return el('div',{className:'capa-bloco b-'+tipo},el('div',{className:'bloco-fila'},...itens.length?itens.map(pagina):[el('span',{className:'bloco-vazio',textContent:vazio_})]),i);
 }
 function quantoFalta(j){
   const v=lesaoDe(j)?.volta;if(!v)return'lesionado';
@@ -7525,21 +7613,31 @@ function blocos(gente){
   const feridos=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&lesionado(j)).sort((a,b)=>volta(b).localeCompare(volta(a)));
   const peso=g=>Math.max(...g.map(a=>a.urg));
   const ordem=[...gente].sort((a,b)=>peso(b)-peso(a)||soMinutos(a)-soMinutos(b));
-  return el('div',{className:'capa-blocos'},bloco('lesao','#onze','Lesionados','Sem lesionados',feridos.map(j=>[j,quantoFalta(j)])),
-    bloco('alerta','#alertas','Alertas','Sem alertas',ordem.map(g=>[g[0].j,motivoCurto[g[0].k]||tiposAlerta[g[0].k][2]])));
+  const de=g=>({j:g[0].j,d:motivoCurto[g[0].k]||tiposAlerta[g[0].k][2]});
+  // primeiro os urgentes, depois os avisos do clube, depois o resto
+  return el('div',{className:'capa-blocos'},bloco('lesao','#onze','Lesionados','Sem lesionados',feridos.map(j=>({j,d:quantoFalta(j)}))),
+    bloco('alerta','#alertas','Alertas','Sem alertas',[...ordem.filter(g=>peso(g)>1).map(de),...agora(),...ordem.filter(g=>peso(g)<=1).map(de)]));
 }
 function paginaHoje(){
-  const v=$('vHoje');if(!jogadores.size)return v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));
-  const gente=porJogador(alertas().filter(a=>!adiado(a))),urgentes=gente.filter(g=>g.some(a=>a.urg>1)),resto=gente.length-urgentes.length,abertas=decisoes.filter(x=>!x.feita).length;
-  const ir=(t,classe='')=>el('a',{className:classe,href:'#alertas',textContent:t}),mais=agora();
-  const pendentes=(urgentes.length>0||abertas>0)&&el('div',{className:'pendentes'},urgentes.length>0&&ir(urgentes.length===1?'1 alerta urgente':urgentes.length+' alertas urgentes','mau'),abertas>0&&ir(abertas===1?'1 tarefa':abertas+' tarefas'));
-  v.replaceChildren(...[
-    boasVindas(),capaTopo(),emDestaque(),aCaminho(),blocos(gente),resumo(),avisoFecho(),
-    (mais||pendentes)&&el('section',{className:'mais-atencao'},el('h2',{textContent:'A precisar de atenção'}),mais||'',pendentes||''),
-    urgentes.length>0&&el('section',{className:'urgentes-h al-urgente'},el('h2',{textContent:`Alertas urgentes (${urgentes.length})`}),...urgentes.slice(0,3).map(g=>cartaoAlerta(g,'')),
-      el('a',{className:'botao sec',href:'#alertas',textContent:resto||urgentes.length>3?`Ver os alertas de ${nJogadores(gente.length)}`:'Abrir os alertas'})),
-    seccaoFavoritos(gente)].filter(Boolean));
+  const v=$('vHoje');if(!jogadores.size){v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
+  const gente=porJogador(alertas().filter(a=>!adiado(a)));
+  v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),aCaminho(),blocos(gente),resumo()].filter(Boolean));
+  caberCapa();requestAnimationFrame(caberCapa);
 }
+// A capa cabe sempre num ecrã e acaba na barra que anda: aperta-se primeiro e só depois encolhe (ou cresce)
+function caberCapa(){
+  const v=$('vHoje');v.style.zoom='';v.classList.remove('justa','dupla');
+  if(v.hidden||!v.offsetParent)return;
+  const grande=matchMedia('(min-width:1000px)').matches,baixo=grande?12:document.querySelector('nav').offsetHeight+6;
+  const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo,alto=()=>v.getBoundingClientRect().height;
+  if(innerWidth>innerHeight&&innerHeight<600)v.classList.add('dupla');
+  if(alto()*.92>livre)v.classList.add('justa');
+  let de=.3,ate=grande?1.3:1.15;
+  for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
+  v.style.zoom=de;
+}
+addEventListener('resize',caberCapa);
+$('vHoje').addEventListener('load',caberCapa,true);
 function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[seccaoContinuidade(),oQueMudou(),historicoImportacoes()].filter(Boolean))}
 
 /* ---------- Navegação (o botão "voltar" do telemóvel funciona) ---------- */
