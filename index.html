@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3PltmFBQrGzIZfeaBJgvYTlzDwKAaRXMgpL+cc6C8dk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5A0Ny9oazPvSd8+Qdwe4wkZhQAg9vXJzXaJ2Mq03iR8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2318,7 +2318,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.259</small>
+<small class="versao">FM HUB, versão 0.260</small>
 </div>
 
 <script>
@@ -2851,7 +2851,7 @@ function retrato(j,foto,classe=''){
 
 // O emblema de outro clube, no canto da cara. Sem imagem dele, fica só a cara
 function comEmblemaDe(cara,clube){
-  const f=clube&&fotos.get(clube===clubeBase?idEmblema:'#c|'+clube);
+  const f=clube&&fotos.get(clube===clubeBase?idEmblema:'#e|'+clube);
   return f?el('span',{className:'com-emblema'},cara,el('img',{className:'emblema-c',src:f.dados,alt:''})):cara;
 }
 
@@ -8459,7 +8459,7 @@ function emblemaDoJogo(url,nome,alvo,vars){
   if(url)coresDaPasta(url).then(c=>{if(c)vars.forEach(([k,i])=>alvo.style.setProperty(k,c[i]))});
   return el('span',{className:'logo-j'},url?el('img',{src:url,alt:''}):el('b',{textContent:nome[0]||'?',ariaHidden:'true'}));
 }
-const emblemaAdversario=nome=>fotos.get('#c|'+nome)?.dados;
+const emblemaAdversario=nome=>fotos.get('#e|'+nome)?.dados;
 // os jogos oficiais já feitos por uma equipa, do mais recente para o mais antigo, vistos do lado dela
 const jogosDaEquipa=nome=>(calendarioAtual?.outros||[]).filter(x=>x.casa===nome||x.fora===nome).reverse()
   .map(x=>{const casa=x.casa===nome;return{data:x.data,casa,contra:casa?x.fora:x.casa,prova:x.prova,golos:casa?x.golos:[x.golos[1],x.golos[0]]}});

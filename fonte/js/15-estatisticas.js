@@ -372,7 +372,7 @@ function emblemaDoJogo(url,nome,alvo,vars){
   if(url)coresDaPasta(url).then(c=>{if(c)vars.forEach(([k,i])=>alvo.style.setProperty(k,c[i]))});
   return el('span',{className:'logo-j'},url?el('img',{src:url,alt:''}):el('b',{textContent:nome[0]||'?',ariaHidden:'true'}));
 }
-const emblemaAdversario=nome=>fotos.get('#c|'+nome)?.dados;
+const emblemaAdversario=nome=>fotos.get('#e|'+nome)?.dados;
 // os jogos oficiais já feitos por uma equipa, do mais recente para o mais antigo, vistos do lado dela
 const jogosDaEquipa=nome=>(calendarioAtual?.outros||[]).filter(x=>x.casa===nome||x.fora===nome).reverse()
   .map(x=>{const casa=x.casa===nome;return{data:x.data,casa,contra:casa?x.fora:x.casa,prova:x.prova,golos:casa?x.golos:[x.golos[1],x.golos[0]]}});
