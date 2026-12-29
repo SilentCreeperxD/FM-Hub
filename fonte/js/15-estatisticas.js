@@ -359,9 +359,12 @@ async function coresDaPasta(url){
     if(!um)return null;
     // a moldura e a data: a cor do emblema bem viva, e o texto que se lê em cima dela
     // o amarelo só é amarelo bem claro: mais escuro fica cor de azeitona
-    const viver=x=>{const amarelo=x.h>=75&&x.h<=115;return corDe(entre(x.l,amarelo?.84:.6,amarelo?.9:.78),x.c<.05?0:entre(x.c*1.25,.12,.2),x.h)},cor=um.c<.05?'#e9edf2':viver(um),outra=viva[1]?viver(viva[1]):cor;
+    const amarelo=x=>x.c>=.05&&x.h>=75&&x.h<=115,viver=x=>{return corDe(entre(x.l,amarelo(x)?.84:.6,amarelo(x)?.9:.78),x.c<.05?0:entre(x.c*1.25,.12,.2),x.h)},cor=um.c<.05?'#e9edf2':viver(um),outra=viva[1]?viver(viva[1]):cor;
+    // o fundo leva a segunda cor, para dois clubes amarelos não saírem iguais. O branco e o amarelo, escurecidos, ficam sujos
+    const dois=cores.find(x=>x!==um&&!amarelo(x)&&(x.c<.05?x.l<.35:Math.abs((x.h-um.h+540)%360-180)>40));
+    const segunda=dois?dois.c<.05?'#000000':corDe(entre(dois.l,.45,.6),entre(dois.c,.1,.19),dois.h):amarelo(um)||!viva.length?'#000000':cor;
     // um clube sem cor (preto e branco) fica com o fundo preto, e não desbotado a cinzento
-    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff',viva.length?`color-mix(in srgb,${cor} 42%,transparent)`:'#0b0b0dd9',viva.length?'transparent':'#0b0b0dd9'];
+    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff',viva.length?`color-mix(in srgb,${segunda} 46%,transparent)`:'#0b0b0dd9',viva.length?'transparent':'#0b0b0dd9',segunda];
   }).catch(()=>null));
   return coresDeEmblema.get(url);
 }
@@ -404,12 +407,12 @@ function jogoGrande(j,provaDe,nossaForma){
 function bilheteDoJogo(j,provaDe){
   const li=el('li',{className:j.casa?'casa':'fora'});
   li.append(el('details',{},el('summary',{},el('span',{className:'data-j',textContent:diaCurto(j.data)}),el('span',{className:'corpo-j'},
-    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2],['--escuro',4]]),el('strong',{textContent:j.adversario}),el('small',{className:'onde-j',textContent:j.casa?'Casa':'Fora'}))),fichaDoJogo(j,provaDe)));
+    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2],['--escuro',4],['--corpo',5]]),el('strong',{textContent:j.adversario}),el('small',{className:'onde-j',textContent:j.casa?'Casa':'Fora'}))),fichaDoJogo(j,provaDe)));
   return li;
 }
 function linhaDoResultado(j,prova){
   const r=resultadoDe(j),li=el('li',{});
-  li.append(emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--escuro',4]]),
+  li.append(emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--escuro',4],['--corpo',5]]),
     el('span',{className:'quem'},el('strong',{textContent:j.adversario}),el('small',{textContent:[diaCurto(j.data),j.casa?'Casa':'Fora',prova].join(' · ')})),
     el('b',{className:'golos-j '+r,textContent:j.golos.join('-'),title:nomesForma[r]}));
   return li;

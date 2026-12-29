@@ -146,7 +146,7 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 /* Calendário: uma pasta por jogo, ligadas por uma linha */
 #vCalendario,#vResultados{max-width:640px;margin-inline:auto}
 .seguintes-j{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
-.seguintes-j>li{--cor:var(--teal);--sobre-cor:#14161c;display:block;padding:0;border:2px solid var(--cor);border-radius:14px;overflow:hidden;background:linear-gradient(var(--escuro,transparent),var(--escuro,transparent)),color-mix(in srgb,var(--cor) 12%,var(--base-j,#15161b));box-shadow:inset 0 1px 0 #ffffff38,0 5px 0 color-mix(in srgb,var(--cor) 50%,#000),0 10px 14px #0007}
+.seguintes-j>li{--cor:var(--teal);--sobre-cor:#14161c;display:block;padding:0;border:2px solid var(--cor);border-radius:14px;overflow:hidden;background:linear-gradient(var(--escuro,transparent),var(--escuro,transparent)),color-mix(in srgb,var(--corpo,var(--cor)) 40%,var(--base-j,#15161b));box-shadow:inset 0 1px 0 #ffffff38,0 5px 0 color-mix(in srgb,var(--cor) 50%,#000),0 10px 14px #0007}
 .data-j{display:flex;align-items:center;justify-content:center;flex:none;width:74px;padding:6px 8px;text-align:center;background:linear-gradient(var(--cor),color-mix(in srgb,var(--cor) 92%,#000));color:var(--sobre-cor);border-right:2px dashed var(--painel);font-size:12px;line-height:1.3;font-weight:800;text-transform:uppercase}
 .seguintes-j summary{align-items:stretch;list-style:none}.seguintes-j summary::-webkit-details-marker{display:none}
 .ficha-j{padding:10px 12px 12px;text-align:center}.seguintes-j .ficha-j{border-top:2px dashed color-mix(in srgb,var(--cor) 60%,transparent)}
@@ -169,7 +169,7 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .lado-g strong{font-size:16px;line-height:1.15;overflow-wrap:anywhere}.lado-g small{color:var(--suave);font-size:12px}
 .meio-g{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:20px}.meio-g b{font-size:13px;white-space:nowrap}.meio-g span{font-size:28px;font-weight:900;font-style:italic}.meio-g small{color:var(--suave);font-size:11px}
 .linhas-j{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:11px}
-.linhas-j li{--cor:var(--suave);display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--cor);border-radius:14px;background:linear-gradient(var(--escuro,transparent),var(--escuro,transparent)),color-mix(in srgb,var(--cor) 12%,var(--base-j,#15161b));box-shadow:inset 0 1px 0 #ffffff38,0 4px 0 color-mix(in srgb,var(--cor) 50%,#000),0 8px 12px #0006}
+.linhas-j li{--cor:var(--suave);display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--cor);border-radius:14px;background:linear-gradient(var(--escuro,transparent),var(--escuro,transparent)),color-mix(in srgb,var(--corpo,var(--cor)) 40%,var(--base-j,#15161b));box-shadow:inset 0 1px 0 #ffffff38,0 4px 0 color-mix(in srgb,var(--cor) 50%,#000),0 8px 12px #0006}
 .linhas-j .logo-j{width:30px;height:30px}.linhas-j .quem{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}.linhas-j strong{font-size:15px}.linhas-j small{color:var(--suave);font-size:11.5px}
 .golos-j{flex:none;min-width:54px;text-align:center;padding:3px 10px;border-radius:9px;background:#000a;font-size:17px;font-variant-numeric:tabular-nums}
 .golos-j.v{color:#5fe08f}.golos-j.d{color:#ff8a80}.golos-j.e{color:#ffb14a}
