@@ -302,7 +302,7 @@ function paginaConquistas(){
 const fotoPerfil=()=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7'}));
 function paginaTreinador(){
   const{lista,pts,nivel,resto}=perfilConq(),r=curriculoTotal();
-  $('vTreinador').replaceChildren(el('h2',{textContent:'Perfil'}),
+  $('vTreinador').replaceChildren(el('a',{href:'#inicio',className:'voltar-t',textContent:'‹ Menu inicial'}),el('h2',{textContent:'Perfil'}),
     ...r.lista.length?[cartaoLicenca(r),el('small',{className:'lc-dica',textContent:'Toca no cartão para o virar.'}),el('h3',{textContent:'Passaporte'}),passaporteTreinador(r)]
       :[el('section',{},vazio('A licença e o passaporte aparecem quando abrires uma carreira com dados.'))],
     el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q m4'+(c.conquistas.platina?'':' fechada')},iconeConq(4,'platina'),el('span',{},el('b',{textContent:nomeCarreira(base)}),

@@ -1746,6 +1746,9 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   await t.getByRole('button',{name:'Abrir o passaporte'}).click();await t.locator('.pp-folha.id').waitFor();assert.match(await t.locator('.pp-folha').textContent(),/Primeiro clubeMeu/);
   await t.getByRole('button',{name:'Página seguinte'}).click();await t.locator('.pp-folha:not(.virando) header',{hasText:'Portugal'}).waitFor();assert.ok(await t.locator('.pp-folha:not(.virando) .carimbo').count()>=3);
   await p.evaluate(()=>{location.hash='#hoje'});await p.locator('#abrirMenu').click();await p.locator('#lateral .lateral-perfil a').click();await t.waitFor();
+  // o Perfil está fora do save: sem menus nem pesquisa, só a marca
+  for(const s of['body>nav','#busca','#abrirMenu'])assert.equal(await p.locator(s).isVisible(),false,s);assert.ok(await p.locator('.marca-app h1').isVisible());
+  await t.getByRole('link',{name:'‹ Menu inicial'}).click();await p.locator('#vInicio').waitFor();await p.evaluate(()=>{location.hash='#hoje'});
   await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#conquistas"]').click();await v.waitFor();
 });
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
