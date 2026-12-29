@@ -349,7 +349,8 @@ async function coresDaPasta(url){
     if(!um)return null;
     // a moldura e a data: a cor do emblema bem viva, e o texto que se lê em cima dela
     const viver=x=>corDe(entre(x.l,.6,.78),x.c<.05?0:entre(x.c*1.25,.12,.2),x.h),cor=um.c<.05?'#e9edf2':viver(um),outra=viva[1]?viver(viva[1]):cor;
-    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff'];
+    // um clube sem cor (preto e branco) fica com o fundo preto, e não desbotado a cinzento
+    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff',viva.length?`color-mix(in srgb,${cor} 30%,transparent)`:'#0b0b0dd9'];
   }).catch(()=>null));
   return coresDeEmblema.get(url);
 }
@@ -376,7 +377,7 @@ function jogoGrande(j,provaDe,nossaForma){
   const cartao=el('div',{className:'jogo-grande'});
   const lado=(nosso,i)=>{
     const nome=nosso?clubeBase||'O teu clube':j.adversario,url=nosso?fotos.get(idEmblema)?.dados:emblemaAdversario(j.adversario),lugar=nosso?ligaAtual?.lugar:j.lugar;
-    return el('div',{className:'lado-g'},emblemaDoJogo(url,nome,cartao,[[i?'--cor-b':'--cor',0]]),el('strong',{textContent:nome}),lugar&&el('small',{textContent:lugar+'.º na liga'}),bolasDaForma(nosso?nossaForma:j.forma));
+    return el('div',{className:'lado-g'},emblemaDoJogo(url,nome,cartao,[[i?'--cor-b':'--cor',0],[i?'--fundo-b':'--fundo',3]]),el('strong',{textContent:nome}),lugar&&el('small',{textContent:lugar+'.º na liga'}),bolasDaForma(nosso?nossaForma:j.forma));
   };
   cartao.append(el('small',{className:'prova-g',textContent:provaDe(j)}),el('div',{className:'frente'},lado(j.casa,0),
     el('div',{className:'meio-g'},el('b',{textContent:diaCurto(j.data)}),el('span',{textContent:'VS'}),el('small',{textContent:j.casa?'Em casa':'Fora'})),lado(!j.casa,1)),
@@ -387,12 +388,12 @@ function jogoGrande(j,provaDe,nossaForma){
 function bilheteDoJogo(j,provaDe){
   const li=el('li',{className:j.casa?'casa':'fora'});
   li.append(el('details',{},el('summary',{},el('span',{className:'data-j',textContent:diaCurto(j.data)}),el('span',{className:'corpo-j'},
-    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2]]),el('strong',{textContent:j.adversario}),el('small',{className:'onde-j',textContent:j.casa?'Casa':'Fora'}))),fichaDoJogo(j,provaDe)));
+    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2],['--fundo',3]]),el('strong',{textContent:j.adversario}),el('small',{className:'onde-j',textContent:j.casa?'Casa':'Fora'}))),fichaDoJogo(j,provaDe)));
   return li;
 }
 function linhaDoResultado(j,prova){
   const r=resultadoDe(j),li=el('li',{});
-  li.append(emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0]]),
+  li.append(emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--fundo',3]]),
     el('span',{className:'quem'},el('strong',{textContent:j.adversario}),el('small',{textContent:[diaCurto(j.data),j.casa?'Casa':'Fora',prova].join(' · ')})),
     el('b',{className:'golos-j '+r,textContent:j.golos.join('-'),title:nomesForma[r]}));
   return li;
