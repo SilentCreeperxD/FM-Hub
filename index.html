@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AcJ0+7VU3sa46tVGOKXfGlvNLPiivd6gyZqbPahTgV8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qqtrLZ3DZeR1hZXvJM8tt+Mxlw6dOHB5y0NuZFadGc4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1283,7 +1283,7 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .topo-hoje.capa-clube{background:linear-gradient(160deg,var(--a-1a8573,#1a8573),var(--a-1f5049,#1f5049) 45%,var(--painel))!important;border-color:color-mix(in srgb,var(--teal) 65%,transparent)!important;color:var(--texto)}
 .topo-hoje.capa-clube :is(.clube-h small,.capa-tacas small,.capa-feitos){color:var(--texto)}.capa-clube .clube-h strong{font-size:26px}.capa-clube .retrato{width:52px;height:52px}
 .capa-tacas{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;color:inherit;text-decoration:none}.capa-tacas>span{display:grid;justify-items:center;align-content:start;text-align:center}.capa-tacas .taca-m{width:50px;height:60px}.capa-tacas b{font-size:18px;line-height:1.2;color:var(--ouro)}.capa-tacas small{font-size:11.5px;line-height:1.2}
-.capa-feitos{display:flex;justify-content:space-between;align-items:center;margin-top:8px;border-top:1px solid #ffffff2b;font-size:14px}.capa-feitos a{display:flex;align-items:baseline;gap:4px;white-space:pre;min-height:36px;color:inherit;text-decoration:none;padding-top:6px;box-sizing:border-box}.capa-feitos b{font-size:18px}.capa-feitos a:first-child{display:block;white-space:normal;min-width:0}.capa-feitos a:last-child{flex:none}.capa-feitos small{font-size:12px;margin-left:6px;opacity:.85}
+.capa-feitos{display:flex;justify-content:space-between;align-items:center;margin-top:8px;border-top:1px solid #ffffff2b;font-size:14px}.capa-feitos a{display:flex;align-items:baseline;gap:4px;white-space:pre;min-height:36px;color:inherit;text-decoration:none;padding-top:6px;box-sizing:border-box}.capa-feitos b{font-size:18px}.capa-feitos a:first-child{display:block;white-space:normal;min-width:0}.capa-feitos a:last-child{flex:none}.capa-feitos small{white-space:nowrap;font-size:12px;margin-left:6px;opacity:.85}
 .capa-titulo{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.capa-titulo h2{margin:0}.capa-titulo small{color:var(--suave);font-size:13px}.capa-titulo button.icone{width:36px;height:30px;min-height:0;margin:0}.capa-titulo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cartas-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.carta-p{display:block;min-width:0;color:inherit;text-decoration:none}
 .carta-p .dentro{aspect-ratio:4/6.1;--fim:70cqi;padding:5cqi 5cqi 6cqi;text-align:center;border-radius:9cqi}
@@ -1929,10 +1929,9 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 /* a última linha: alertas debaixo dos troféus, lesionados ao lado, com a mesma altura */
 #vHoje>.capa-blocos{grid-column:1/-1;grid-row:3;gap:16px}#vHoje>.capa-blocos>.capa-bloco{height:auto;min-height:72px}#vHoje>.capa-blocos>.b-alerta{order:-1}
 #vHoje>.factos{display:none}
-/* a faixa fica no topo, por baixo do enfeite da época */
-body[data-vista=hoje]:not(.inicio){padding-top:42px;padding-bottom:12px}
-body[data-vista=hoje]:not(.inicio) #faixaClube:not([hidden]){display:flex;position:fixed;z-index:4;left:var(--lado);right:0;top:var(--enfeite,0px)}
-:root:is([data-epoca=natal],[data-epoca=verao]){--enfeite:26px}:root[data-epoca=anonovo]{--enfeite:30px}:root:is([data-epoca=pascoa],[data-epoca=carnaval],[data-epoca=santos]){--enfeite:34px}:root[data-epoca=halloween]{--enfeite:38px}
+/* a faixa fica debaixo da pesquisa, de um lado ao outro do espaço à direita dos menus */
+body[data-vista=hoje]:not(.inicio){padding-bottom:12px}
+body[data-vista=hoje]:not(.inicio) #faixaClube:not([hidden]){display:flex;margin:10px calc(50% - (100vw - var(--lado)) / 2) 0}
 }
 /* ----- Épocas: a linha do tempo deitada e, por baixo, a época a encher o ecrã ----- */
 @media screen and (min-width:1000px){
@@ -2130,8 +2129,8 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 
 <section id="semNada" hidden></section>
 <div id="abasPlano" role="tablist" aria-label="Secções" hidden></div>
-<div id="vHoje" hidden></div>
 <aside id="faixaClube" aria-label="Notícias do clube" hidden></aside>
+<div id="vHoje" hidden></div>
 <div id="vOnze" hidden></div>
 <div id="vAlertas" hidden></div>
 <div id="vMudancas" hidden><section id="destaques" hidden></section><div id="corpoMudancas"></div></div>
@@ -9187,7 +9186,7 @@ function blocos(gente){
 function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
-  v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),aCaminho(),blocos(gente),resumo()].filter(Boolean));
+  v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),resumo(),aCaminho(),blocos(gente)].filter(Boolean));
   faixaClube(gente);
   caberCapa();requestAnimationFrame(caberCapa);
 }
@@ -9207,7 +9206,7 @@ function faixaClube(gente){
   f.replaceChildren(el('a',{href:'#alertas',textContent:`Por tratar (${gente.length})`}),pista,el('a',{href:'#mudancas',textContent:'O que mudou ›'}));
   f.hidden=false;
 }
-// A capa cabe sempre num ecrã e acaba na barra de baixo (no computador, a margem): aperta-se primeiro e só depois encolhe (ou cresce)
+// A capa cabe sempre num ecrã e acaba nos blocos (no computador, na margem): aperta-se primeiro e só depois encolhe (ou cresce)
 function caberCapa(){
   const v=$('vHoje');v.style.zoom='';v.style.height='';v.classList.remove('justa','dupla');
   if(v.hidden||!v.offsetParent)return;

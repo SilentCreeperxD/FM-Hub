@@ -257,10 +257,9 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 /* a última linha: alertas debaixo dos troféus, lesionados ao lado, com a mesma altura */
 #vHoje>.capa-blocos{grid-column:1/-1;grid-row:3;gap:16px}#vHoje>.capa-blocos>.capa-bloco{height:auto;min-height:72px}#vHoje>.capa-blocos>.b-alerta{order:-1}
 #vHoje>.factos{display:none}
-/* a faixa fica no topo, por baixo do enfeite da época */
-body[data-vista=hoje]:not(.inicio){padding-top:42px;padding-bottom:12px}
-body[data-vista=hoje]:not(.inicio) #faixaClube:not([hidden]){display:flex;position:fixed;z-index:4;left:var(--lado);right:0;top:var(--enfeite,0px)}
-:root:is([data-epoca=natal],[data-epoca=verao]){--enfeite:26px}:root[data-epoca=anonovo]{--enfeite:30px}:root:is([data-epoca=pascoa],[data-epoca=carnaval],[data-epoca=santos]){--enfeite:34px}:root[data-epoca=halloween]{--enfeite:38px}
+/* a faixa fica debaixo da pesquisa, de um lado ao outro do espaço à direita dos menus */
+body[data-vista=hoje]:not(.inicio){padding-bottom:12px}
+body[data-vista=hoje]:not(.inicio) #faixaClube:not([hidden]){display:flex;margin:10px calc(50% - (100vw - var(--lado)) / 2) 0}
 }
 /* ----- Épocas: a linha do tempo deitada e, por baixo, a época a encher o ecrã ----- */
 @media screen and (min-width:1000px){
