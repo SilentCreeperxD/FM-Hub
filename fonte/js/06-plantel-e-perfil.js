@@ -117,6 +117,7 @@ function plantel(){
   $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.map(nomeGrupo).join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
   const ajuda=[lista.some(j=>equipaDe(j).g==='VIZ (B)')&&'VIZ (B): jogadores no Vizela, a equipa B do clube.',lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Ficha.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
   $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
+  $('favoritos').replaceChildren((!q&&faixaFavoritos())||'');
   $('cartoes').classList.toggle('lista',emLista);
   let antes;
   const varias=new Set(lista.map(j=>equipaDe(j).g)).size>1;

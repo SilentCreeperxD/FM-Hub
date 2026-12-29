@@ -68,7 +68,8 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 :is(#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vContratos,#vAlvos,#vSimulador,#vComparar,#vCriterios,#vFinancas,#vLegado)>section:only-child{grid-column:1/-1;width:100%;max-width:760px;justify-self:start}
 
 /* Clube: uma coluna ao centro, para a capa caber no ecrã */
-#vHoje{grid-template-columns:minmax(0,760px);justify-content:center}
+#vHoje{grid-template-columns:minmax(0,760px);justify-content:center;align-content:start}
+#vHoje .cartas-p{max-width:none}
 #vHoje>*{grid-column:1;min-width:0}
 .carta-p .dentro{aspect-ratio:4/5.6}.cartas-p{grid-template-columns:repeat(3,160px);justify-content:center;gap:20px}.bloco-j{flex-basis:50%}
 

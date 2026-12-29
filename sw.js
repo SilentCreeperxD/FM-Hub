@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.233',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.234',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.233',obrigatoria:true,
-  adicionado:['Cartas GOAT: quem chega ao top 100 da lista ganha uma carta para o patamar em que está (100, 50, 25, 10, 3.º, 2.º e 1.º), com o lugar e os pontos. Escolhe-se na carta, em "GOAT".'],
-  alterado:['Em "Desenho da carta", quem está no top 100 passa a ter a opção GOAT.'],
+const NOVIDADES={versao:'0.234',obrigatoria:true,
+  adicionado:['Os favoritos aparecem numa faixa no topo do Plantel.'],
+  alterado:['O menu Clube cabe num só ecrã e acaba na barra que anda sozinha.','O que pede atenção (saldo, contratos, tarefas, fim de época) passa para o bloco de Alertas.','"A caminho da história" puxa-se para o lado.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
