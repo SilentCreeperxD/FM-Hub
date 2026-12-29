@@ -1519,6 +1519,24 @@ dialog.wrapped button.wr-seta{display:none}
   .wr-seta.antes{left:calc(50% - 300px)}.wr-seta.depois{right:calc(50% - 300px)}dialog.wrapped[data-ecra=capa] .wr-seta.antes,dialog.wrapped[data-ecra=resumo] .wr-seta.depois{visibility:hidden}}
 .botao-wrapped{width:100%;margin:10px 0 0}
 dialog.aviso-wrapped{text-align:center}dialog.aviso-wrapped:focus{outline:none}dialog.aviso-wrapped section{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0}dialog.aviso-wrapped .wr-emblema .retrato{width:88px;height:88px;font-size:30px}dialog.aviso-wrapped small{color:var(--suave)}
+/* ---------- Pop-ups com relevo: luz em cima, espessura em baixo, sombra funda e botões que se carregam ---------- */
+.pergunta,.pl-folha,#avisoConq{--face:var(--painel);--lado:color-mix(in srgb,var(--teal) 48%,#000);
+  background-image:linear-gradient(180deg,color-mix(in srgb,#fff 16%,transparent),transparent 30%,transparent 62%,#00000038);
+  box-shadow:inset 0 1px 0 #ffffff40,inset 0 -3px 6px #00000033,0 9px 0 var(--lado),0 11px 2px #0008,0 30px 48px #000c}
+.pergunta{border-color:color-mix(in srgb,var(--linha),#fff 16%);margin-block:auto}
+.pergunta::backdrop{background:radial-gradient(circle at 50% 45%,rgba(5,9,18,.6),rgba(5,9,18,.84))}
+:root[data-tema=claro] :is(.pergunta,.pl-folha,#avisoConq){--lado:color-mix(in srgb,var(--painel),var(--botao) 34%);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 6px #172b3014,0 7px 0 var(--lado),0 8px 1px #172b3033,0 26px 44px #172b3052}
+dialog.pergunta[open]{animation:pop-3d .32s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes pop-3d{from{opacity:0;transform:perspective(800px) translateY(26px) rotateX(18deg) scale(.92)}}
+/* as folhas que sobem do fundo têm a espessura em cima */
+dialog.pl-folha{box-shadow:inset 0 1px 0 #ffffff40,0 -6px 0 var(--lado),0 -7px 1px #0007,0 -22px 44px #000a}
+dialog.pergunta.pl-folha[open]{animation:pl-sobe .22s ease-out}
+@media (min-width:1000px){dialog.pl-folha{box-shadow:inset 0 1px 0 #ffffff40,0 7px 0 var(--lado),0 26px 44px #000b}}
+:is(.pergunta,.pl-folha) .accoes>button{box-shadow:inset 0 1px 0 #ffffff4d,0 4px 0 color-mix(in srgb,var(--botao),#000 45%),0 7px 10px #0005;margin-bottom:6px;transition:transform .08s,box-shadow .08s}
+:is(.pergunta,.pl-folha) .accoes>button.sec{background:color-mix(in srgb,var(--painel),#fff 7%);box-shadow:inset 0 1px 0 #ffffff26,0 4px 0 var(--lado,#0008),0 7px 10px #0004}
+:is(.pergunta,.pl-folha) .accoes>button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff26,0 1px 0 #0006}
+@media (prefers-reduced-motion:reduce){dialog.pergunta[open],dialog.pergunta.pl-folha[open]{animation:none}:is(.pergunta,.pl-folha) .accoes>button{transition:none}}
+dialog.aviso-wrapped .accoes{background:none}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
