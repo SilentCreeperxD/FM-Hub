@@ -1582,3 +1582,16 @@ dialog.pergunta.pl-folha[open]{animation:pl-sobe .22s ease-out}
 @media (prefers-reduced-motion:reduce){dialog.pergunta[open],dialog.pergunta.pl-folha[open]{animation:none}:is(.pergunta,.pl-folha) .accoes>button{transition:none}}
 dialog.aviso-wrapped .accoes{background:none}
 .linha-sons{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
+/* formas das cartas: o recorte vem do 12o-formas.js; os números sobem para não caírem na ponta */
+.colecao.forma .dentro{border-width:0;padding-bottom:16cqi;--fim:74cqi}
+.colecao.forma .dados-c{padding-inline:2.5cqi}
+.colecao.forma .dentro::after{display:none}
+.colecao.forma .aro{position:absolute;inset:0;z-index:3;background:var(--liga);pointer-events:none}
+.colecao.forma-coroa .dentro,.colecao.forma-brasao .dentro{padding-top:10cqi}
+.colecao.forma-brasao .dentro{padding-bottom:18cqi;--fim:72cqi}
+.colecao.forma-brasao .dados-c{padding-inline:6cqi}
+.colecao.forma-coroa .goat-frente{transform:translateY(5cqi)}
+.carta-p .colecao.forma .dentro{padding-bottom:18cqi;--fim:62cqi}
+.costas.forma .verso-carta{border-width:0;border-radius:0;padding:16px 13px 16%}
+.costas.forma-brasao .verso-carta{padding:28px 18px 19%}.costas.forma-coroa .verso-carta{padding-top:30px}
+.aro-verso{position:absolute;inset:0;z-index:2;background:var(--liga);pointer-events:none}

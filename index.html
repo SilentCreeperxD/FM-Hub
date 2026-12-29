@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7bDhU/uIhdkFSkmjqpysLZ09lMmdgZtJD43icUdVHCY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BvrzfWj/4Wx8QW+tPQUS1odLlMk7kHMpIUvPnEafNrU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1596,6 +1596,19 @@ dialog.pergunta.pl-folha[open]{animation:pl-sobe .22s ease-out}
 @media (prefers-reduced-motion:reduce){dialog.pergunta[open],dialog.pergunta.pl-folha[open]{animation:none}:is(.pergunta,.pl-folha) .accoes>button{transition:none}}
 dialog.aviso-wrapped .accoes{background:none}
 .linha-sons{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
+/* formas das cartas: o recorte vem do 12o-formas.js; os números sobem para não caírem na ponta */
+.colecao.forma .dentro{border-width:0;padding-bottom:16cqi;--fim:74cqi}
+.colecao.forma .dados-c{padding-inline:2.5cqi}
+.colecao.forma .dentro::after{display:none}
+.colecao.forma .aro{position:absolute;inset:0;z-index:3;background:var(--liga);pointer-events:none}
+.colecao.forma-coroa .dentro,.colecao.forma-brasao .dentro{padding-top:10cqi}
+.colecao.forma-brasao .dentro{padding-bottom:18cqi;--fim:72cqi}
+.colecao.forma-brasao .dados-c{padding-inline:6cqi}
+.colecao.forma-coroa .goat-frente{transform:translateY(5cqi)}
+.carta-p .colecao.forma .dentro{padding-bottom:18cqi;--fim:62cqi}
+.costas.forma .verso-carta{border-width:0;border-radius:0;padding:16px 13px 16%}
+.costas.forma-brasao .verso-carta{padding:28px 18px 19%}.costas.forma-coroa .verso-carta{padding-top:30px}
+.aro-verso{position:absolute;inset:0;z-index:2;background:var(--liga);pointer-events:none}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2036,7 +2049,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.250</small>
+<small class="versao">FM HUB, versão 0.251</small>
 </div>
 
 <script>
@@ -4491,7 +4504,7 @@ function cartaoColecao(j,q=conquistas(j)){
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
     el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:q.nota},gr,q.falta?'+':'')),meta));
-  return especial?vestirEspecial(carta,j,q,especial):carta;
+  return darForma(especial?vestirEspecial(carta,j,q,especial):carta,especial);
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
 const minimo=q=>q.falta&&!q.estadias.length;
@@ -4562,12 +4575,15 @@ function pintarTexto(c,no,s,e,limite){
 }
 async function pintarElemento(c,o,e,limite=1e6){
   const s=getComputedStyle(o),q=o.getBoundingClientRect();if(s.display==='none'||!q.width)return;
+  const recorte=/^polygon\((?:evenodd,\s*)?(.*)\)$/.exec(s.clipPath);
+  if(recorte){c.save();c.beginPath();for(const p of recorte[1].split(',')){const[x,y]=p.trim().split(' ').map(px);c.lineTo(q.left+q.width*x/100,q.top+q.height*y/100)}c.clip(s.clipPath.includes('evenodd')?'evenodd':'nonzero')}
   const forma=await pintarCaixa(c,s,q.left,q.top,q.width,q.height,e),b=px(s.borderTopWidth);
   c.save();if(s.overflow==='hidden'){if(px(s.borderTopLeftRadius)){forma(b);c.clip()}limite=Math.min(limite,q.bottom)}
   for(const n of['::before','::after']){const z=getComputedStyle(o,n);if(z.content!=='none'&&z.position==='absolute')await pintarCaixa(c,z,q.left+b+px(z.left),q.top+b+px(z.top),o.clientWidth-px(z.left)-px(z.right),o.clientHeight-px(z.top)-px(z.bottom),e)}
   if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition)}}
   else for(const f of o.childNodes)if(f.nodeType===3)pintarTexto(c,f,s,e,limite);else await pintarElemento(c,f,e,limite);
   c.restore();
+  if(recorte)c.restore();
 }
 async function imagemCartao(j){
   if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
@@ -7155,10 +7171,17 @@ function virarCarta(carta,j,d){
   const verso=versoDaCarta(j),frente=el('div',{className:'face frente'},carta),costas=el('div',{className:'face costas'},verso);
   const brilha=carta.matches('.especial,.bola,:not(.normal)');
   if(brilha)for(const f of[frente,costas])f.append(el('i',{className:'brilho-c',ariaHidden:'true'}));
+  // o verso e o brilho têm a forma da frente
+  const forma=Object.keys(formasCarta).find(k=>carta.classList.contains('forma-'+k));
+  if(forma){
+    for(const x of[verso,...[frente,costas].map(f=>f.querySelector(':scope>.brilho-c')).filter(Boolean)])x.style.clipPath=recorteForma(formasCarta[forma]);
+    const aro=el('i',{className:'aro-verso',ariaHidden:'true'});aro.style.clipPath=recorteForma(formasCarta[forma],2);
+    costas.classList.add('forma','forma-'+forma);costas.append(aro);
+  }
   const gira=el('div',{className:'gira'},frente,costas),caixa=el('div',{className:'carta-3d',title:'Tocar para virar'},el('div',{className:'inclina'},gira));
   const virar=sim=>{
     // o verso leva as cores que a carta tem neste momento
-    for(const v of['--m','--liga','--base'])verso.style.setProperty(v,getComputedStyle(carta).getPropertyValue(v));
+    for(const v of['--m','--liga','--base'])costas.style.setProperty(v,getComputedStyle(carta).getPropertyValue(v));
     d.dataset.virada=sim?'sim':'';verso.querySelector('.v-dica')?.remove();gira.classList.toggle('virada',sim);frente.inert=sim;costas.inert=!sim;
   };
   costas.inert=true;if(d.dataset.virada)requestAnimationFrame(()=>virar(true));
@@ -7181,6 +7204,30 @@ function virarCarta(carta,j,d){
     virar(!d.dataset.virada);
   };
   return{caixa,virar:()=>virar(!d.dataset.virada)};
+}
+/* ---------- A forma da carta diz o nível ----------
+   Retângulo (base), escudo (Lenda do Clube e edições de clube), brasão (Internacional) e coroa (GOAT).
+   Os pontos estão numa caixa de 100×140; o aro é um anel recortado com as cores da moldura. */
+const curva=(a,c,b,n=8)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[0,1].map(k=>u*u*a[k]+2*u*t*c[k]+t*t*b[k])});
+const formasCarta={
+  escudo:[[11,0],[89,0],[100,11],[100,126],[50,140],[0,126],[0,11]],
+  brasao:[...curva([0,6],[25,14],[50,0]),...curva([50,0],[75,14],[100,6]),...curva([100,114],[100,134],[50,140]),...curva([50,140],[0,134],[0,114])],
+  coroa:[[0,10],[14,5],[30,8],[50,0],[70,8],[86,5],[100,10],[100,126],[50,140],[0,126]]
+};
+function recorteForma(pontos,aro){
+  const pc=([x,y])=>`${+x.toFixed(2)}% ${+(y/1.4).toFixed(2)}%`,fora=[...pontos,pontos[0]];
+  if(!aro)return`polygon(${fora.map(pc).join(',')})`;
+  return`polygon(evenodd,${[...fora,...fora.map(([x,y])=>[50+(x-50)*(1-aro/50),70+(y-70)*(1-aro/70)])].map(pc).join(',')})`;
+}
+function darForma(carta,k){
+  const forma=k==='goat'?'coroa':k==='internacional'?'brasao':k&&k!=='aniversario'||carta.classList.contains('lenda')?'escudo':'';
+  if(!forma)return carta;
+  const dentro=carta.querySelector('.dentro'),aro=el('i',{className:'aro'});
+  carta.classList.add('forma','forma-'+forma);
+  dentro.style.clipPath=recorteForma(formasCarta[forma]);
+  aro.style.clipPath=recorteForma(formasCarta[forma],2);
+  dentro.append(aro);
+  return carta;
 }
 /* ---------- Comparar ---------- */
 // Por posição: [nome, chave, desejáveis]. MD vem do destaque do FM num print; as outras são listas nossas.
