@@ -1742,6 +1742,8 @@ teste('Época: tabela completa e calendário lidos do save',async p=>{
   // fora de casa, o adversário fica à esquerda; a nossa forma vem dos resultados
   const lado=p.locator('#vCalendario .lado-g');assert.match(await lado.first().textContent(),/Quarto/);assert.equal(await lado.first().locator('.forma-j i').count(),5);assert.equal(await lado.first().locator('.forma-j i.d').count(),1);assert.equal(await lado.last().locator('.forma-j i').count(),2);
   assert.equal(await p.locator('#vCalendario .seguintes-j li.casa').count(),1);
+  // o bilhete abre com a ficha do jogo
+  const bilhete=p.locator('#vCalendario .seguintes-j li').first();assert.equal(await bilhete.locator('.ficha-j').isVisible(),false);await bilhete.locator('summary').click();assert.match(await bilhete.locator('.ficha-j').textContent(),/Taça Inventada · Em casa.*Esta época contra eles.*Ainda não jogaram/);
   await p.locator('#vCalendario select').selectOption('Taça Inventada');x=await p.locator('#vCalendario').textContent();assert.doesNotMatch(x,/Rival|Quarto/);assert.match(x,/Próximo jogoTaça Inventada.*Quinto/);
 });
 
