@@ -156,12 +156,17 @@ function calcularConquistas(){
 const estadoConq=()=>conqCalculadas||=jogadores.size?calcularConquistas():new Map();
 const ganhasConq=()=>[...listaConq,platinaConq].filter(c=>estadoConq().get(c[0])?.ano!=null);
 const pontosConq=l=>l.reduce((s,c)=>s+metaisConq[c[4]][1],0);
+// o nível soma todas as carreiras já abertas
+function perfilConq(){
+  const lista=Object.entries(carreiras.lista).filter(([,c])=>c.conquistas),pts=lista.reduce((s,[,c])=>s+c.conquistas.pts,0);
+  return{lista,pts,nivel:1+Math.floor(pts/200),resto:pts%200};
+}
 
 /* ---- o aviso ---- */
 let esperaConq;
 function avisoConq(rotulo,nome,metal){
   let t=$('avisoConq');
-  if(!t){t=el('button',{type:'button',id:'avisoConq',role:'status',onclick:()=>{t.classList.remove('ver');location.hash='#conquistas'}});document.body.append(t)}
+  if(!t){t=el('button',{type:'button',id:'avisoConq',role:'status',onclick:()=>{t.classList.remove('ver');abaConq='lista';location.hash='#conquistas'}});document.body.append(t)}
   t.className='m'+metal;t.replaceChildren(iconeConq(metal),el('span',{},el('small',{textContent:rotulo}),el('b',{textContent:nome})));
   requestAnimationFrame(()=>t.classList.add('ver'));
   clearTimeout(esperaConq);esperaConq=setTimeout(()=>t.classList.remove('ver'),4500);
@@ -202,21 +207,23 @@ function resumoConq(){
 }
 const vistasConq={
   lista:()=>[resumoConq(),el('h3',{textContent:'A platina'}),linhaConq(platinaConq),...ramosConq.flatMap(([k,n])=>[el('h3',{textContent:n}),...listaConq.filter(c=>c[1]===k).map(linhaConq)]),
-    el('h3',{textContent:'Extras, fora da platina'}),vazio('Desafios à parte, muito difíceis ou que dependem de sorte. Não contam para a platina.'),...listaConq.filter(c=>c[1]==='extras').map(linhaConq)],
+    el('h3',{textContent:'Extras, fora da platina'}),vazio('Desafios à parte, muito difíceis ou que dependem de sorte. Não contam para a platina.'),...listaConq.filter(c=>c[1]==='extras').map(linhaConq),
+    el('h3',{textContent:'Regras'}),el('ul',{className:'regras-q'},...['Só contam feitos das épocas desta carreira, com a época em que aconteceram.','Na formação contam os jogadores cujo primeiro clube é o teu e os que segues no Road to Glory.','Uma comum vale 15 pontos, uma rara 30, uma épica 90 e a platina 300.'].map(t=>el('li',{textContent:t})))],
   arvore:()=>[vazio('Cada ramo sobe das fáceis para as grandes. A cor mostra onde já chegaste.'),...ramosConq.slice(0,5).flatMap(([k,n])=>[el('h3',{textContent:n}),el('div',{},...listaConq.filter(c=>c[1]===k).map(c=>
-    el('div',{className:'no-q'+(estadoConq().get(c[0])?.ano!=null?' on':'')},linhaConq(c))))]),el('h3',{textContent:'Todos os ramos acabam aqui'}),linhaConq(platinaConq)],
-  perfil:()=>{
-    const lista=Object.entries(carreiras.lista).filter(([,c])=>c.conquistas),pts=lista.reduce((s,[,c])=>s+c.conquistas.pts,0),nivel=1+Math.floor(pts/200),resto=pts%200;
-    return[el('section',{},el('small',{textContent:'O teu nível, somando todas as carreiras'}),el('div',{className:'nivel-q',textContent:String(nivel)}),barraConq(resto,200),
-        el('small',{textContent:`${pts} pontos · faltam ${200-resto} para o nível ${nivel+1}`})),
-      el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q'+(c.conquistas.platina?'':' fechada')},iconeConq(4),el('span',{},el('b',{textContent:nomeCarreira(base)}),
-        el('small',{textContent:`${c.conquistas.n} de ${obrigatoriasConq.length} conquistas`+(c.conquistas.platina?' · platina ganha':'')}),barraConq(c.conquistas.n,obrigatoriasConq.length)))),
-      vazio('Cada carreira entra aqui, ou atualiza-se, quando a abres.'),
-      el('h3',{textContent:'Regras'}),el('ul',{className:'regras-q'},...['Só contam feitos das épocas desta carreira, com a época em que aconteceram.','Na formação contam os jogadores cujo primeiro clube é o teu e os que segues no Road to Glory.','Uma comum vale 15 pontos, uma rara 30, uma épica 90 e a platina 300.'].map(t=>el('li',{textContent:t})))];
-  }
+    el('div',{className:'no-q'+(estadoConq().get(c[0])?.ano!=null?' on':'')},linhaConq(c))))]),el('h3',{textContent:'Todos os ramos acabam aqui'}),linhaConq(platinaConq)]
 };
 function paginaConquistas(){
   const v=$('vConquistas');
   if(!jogadores.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Conquistas'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
-  v.replaceChildren(botoes([['lista','Lista'],['arvore','Árvore'],['perfil','Perfil']],abaConq,x=>{abaConq=x;paginaConquistas()},'Vista das conquistas'),...vistasConq[abaConq]());
+  v.replaceChildren(el('h2',{textContent:'Conquistas'}),botoes([['lista','Lista'],['arvore','Árvore']],abaConq,x=>{abaConq=x;paginaConquistas()},'Vista das conquistas'),...vistasConq[abaConq]());
+}
+/* ---- o perfil do treinador: junta todas as carreiras ---- */
+function paginaTreinador(){
+  const{lista,pts,nivel,resto}=perfilConq();
+  $('vTreinador').replaceChildren(el('h2',{textContent:'Perfil'}),el('section',{},el('small',{textContent:'O teu nível, somando todas as carreiras'}),el('div',{className:'nivel-q',textContent:String(nivel)}),barraConq(resto,200),
+      el('small',{textContent:`${pts} pontos · faltam ${200-resto} para o nível ${nivel+1}`})),
+    el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q'+(c.conquistas.platina?'':' fechada')},iconeConq(4),el('span',{},el('b',{textContent:nomeCarreira(base)}),
+      el('small',{textContent:`${c.conquistas.n} de ${obrigatoriasConq.length} conquistas`+(c.conquistas.platina?' · platina ganha':'')}),barraConq(c.conquistas.n,obrigatoriasConq.length)))),
+    vazio(lista.length?'Cada carreira entra aqui, ou atualiza-se, quando a abres.':'Ainda não há carreiras com dados.'),
+    el('h3',{textContent:'Conquistas de treinador'}),vazio('Vêm a seguir: feitos que juntam todas as carreiras.'));
 }

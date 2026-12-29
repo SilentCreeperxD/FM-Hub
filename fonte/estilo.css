@@ -1264,7 +1264,11 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 @media (max-width:999px){body:has(#vHoje:not([hidden])) #submenu{display:none}}
 #vHoje>.factos small{display:block}#vHoje>.factos small::first-letter{text-transform:uppercase}
 /* conquistas do treinador */
-#vConquistas{max-width:720px;margin-inline:auto}#vConquistas h3{font-size:16px;margin:20px 0 8px}
+.lateral-perfil{margin-top:auto;border-top:1px solid var(--linha);padding-top:8px;display:flex;flex-direction:column}
+.lateral-perfil a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;color:var(--suave);text-decoration:none;font-size:14px;font-weight:600}.lateral-perfil a[aria-current]{color:var(--teal)}
+:root[data-tema=claro] .lateral-perfil a{color:#a9cfc8}
+#perfilInicio[hidden]{display:none}
+#vConquistas,#vTreinador{max-width:720px;margin-inline:auto}:is(#vConquistas,#vTreinador) h3{font-size:16px;margin:20px 0 8px}
 .m1{--mq:var(--bronze)}.m2{--mq:var(--prata)}.m3{--mq:var(--ouro)}.m4{--mq:#8fe3ff}:root[data-tema=claro] .m4{--mq:#0b7fa8}
 .ico-q{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:2px solid var(--mq);background:color-mix(in srgb,var(--mq) 16%,var(--painel));color:var(--mq)}.ico-q svg{width:25px;height:25px;fill:currentColor}
 .linha-q{display:flex;gap:11px;align-items:center;background:var(--painel);border:1px solid var(--linha);border-radius:14px;padding:10px;margin-bottom:8px}.linha-q>span:not(.ico-q){flex:1;min-width:0}.linha-q b,.linha-q small{display:block}

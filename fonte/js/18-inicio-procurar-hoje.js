@@ -25,6 +25,8 @@ function inicio(){
   $('semNada').hidden=!vazia;$('semNada').replaceChildren(...vazia?[el('h2',{painel:'Começar',textContent:'Ainda não há dados'}),vazio('Traz o teu clube para a app. Fica tudo neste aparelho.'),comecar()]:[]);
   $('outras').replaceChildren(...outrasCarreiras().map(b=>el('button',{type:'button',className:'save',onclick:()=>mudarCarreira(b)},retrato({id:'',campos:{Jogador:nomeCarreira(b)}}),el('div',{},el('strong',{textContent:nomeCarreira(b)}),el('small',{textContent:carreiras.lista[b].data?dataPt(carreiras.lista[b].data):'Sem dados'})))));
   $('comecar').replaceChildren(...jogadores.size?[]:[comecar()]);s.hidden=!jogadores.size;
+  const pc=$('perfilInicio');pc.hidden=!jogadores.size;
+  if(jogadores.size){const p=perfilConq();pc.replaceChildren(iconeConq(4),el('div',{},el('strong',{textContent:'Perfil'}),el('small',{textContent:`Nível ${p.nivel} · ${p.pts} pontos`})))}
   if(jogadores.size)s.replaceChildren(emblema(),el('div',{},el('strong',{textContent:'Continuar'}),el('small',{textContent:[defs.carreira?.nome||clubeBase,dataPt(ultimaData)].filter(Boolean).join(' · ')})));
 }
 // Tocar no emblema escolhe a imagem

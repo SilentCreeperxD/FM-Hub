@@ -1719,12 +1719,16 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   assert.match(await p.textContent('#avisoConq'),/conquistas desbloqueadas/);
   assert.ok(await p.evaluate(async()=>(await guardados('historia')).some(x=>x.id==='conquistas'&&x.ganhas.trofeu===2030)));
   await v.getByRole('button',{name:'Árvore'}).click();assert.ok(await v.locator('.no-q.on').count()>0);
-  await v.getByRole('button',{name:'Perfil'}).click();assert.match(await v.textContent(),/nível/);assert.match(await v.textContent(),/conquistas/);
+  // o perfil abre-se do ecrã inicial e do fundo do menu lateral; as conquistas do save têm a sua entrada
+  const t=p.locator('#vTreinador');
+  await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#perfilInicio').click();await t.getByText('As tuas carreiras').waitFor();assert.match(await t.textContent(),/conquistas/);
+  await p.evaluate(()=>{location.hash='#hoje'});await p.locator('#abrirMenu').click();await p.locator('#lateral .lateral-perfil a').click();await t.waitFor();
+  await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#conquistas"]').click();await v.waitFor();
 });
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,27);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,26);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
