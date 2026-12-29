@@ -2211,6 +2211,16 @@ teste('carta grande: moldura e tema em quadrados, só as ganhas, e vão na cópi
   assert.equal(await p.evaluate(()=>notas.get('1').moldura),'');
 });
 
+teste('carta grande: vira e o verso diz porque tem a moldura e a edição',async p=>{
+  await gravar(p,[est('1',{Jogador:'J1',Nac:'POR','Internacionalizações':'12'})]);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',carta:'internacional',torneios:[{n:'Mundial',a:'2034'}],quando:1}]);await mostrar();abrirCartao('1')});
+  const d=p.locator('dialog.carta-grande'),gira=d.locator('.gira');
+  await d.locator('.carta-3d').click();await d.locator('.gira.virada').waitFor();
+  const verso=await d.locator('.verso-carta').textContent();
+  for(const x of['Internacional','12 internacionalizações','Mundial 2034','Moldura normal'])assert.ok(verso.includes(x),x);
+  await d.getByRole('button',{name:'Virar a carta'}).click();assert.equal(await gira.getAttribute('class'),'gira');
+});
+
 teste('carta grande: a quem tem Bola de Ouro a edição é dela, mas pode tirar-se',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1'})]);await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',bolas:['2034'],quando:1}]);await mostrar();abrirCartao('1')});
   const d=p.locator('dialog.mostra'),q=n=>d.getByRole('button',{name:n,exact:true});

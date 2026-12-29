@@ -1342,6 +1342,27 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 .carta-grande:focus{outline:none}
 /* as três filas numa linha cada, com quadrados ao alto, para caber tudo sem rolar */
 .carta-grande .colecao{display:block;width:100%;max-width:270px;margin-inline:auto}
+/* o verso e o brilho: a carta inclina-se para onde está o dedo */
+.carta-grande .carta-3d .colecao{margin:0}
+.carta-3d{width:100%;max-width:270px;margin:0 auto 10px;perspective:1100px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;--px:50%;--py:30%}
+.carta-3d .inclina{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s ease}
+.carta-3d.a-seguir .inclina{transition:transform .08s linear}
+.carta-3d .gira{display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}.carta-3d .gira.virada{transform:rotateY(180deg)}
+.carta-3d .face{grid-area:1/1;position:relative;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.carta-3d .costas{transform:rotateY(180deg)}
+.brilho-c{position:absolute;inset:0;border-radius:7%/5%;pointer-events:none;mix-blend-mode:overlay;opacity:.3;transition:opacity .4s;
+  background:radial-gradient(circle at var(--px) var(--py),#fffd,#fff3 25%,transparent 55%),linear-gradient(115deg,transparent 30%,#ff5fc4aa 41%,#5fd8ffbb 50%,#ffe45faa 59%,transparent 70%);background-size:100% 100%,260% 260%;background-position:0 0,var(--px) var(--py)}
+.a-seguir .brilho-c{opacity:1}
+.verso-carta{position:absolute;inset:0;box-sizing:border-box;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;text-align:left;font-size:12.5px;line-height:1.35;color:#eef2f7;border:3px solid transparent;border-radius:7%/5%;scrollbar-width:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--base) 80%,var(--m)),var(--base) 45%) padding-box,var(--liga) border-box}
+.verso-carta>strong{font-size:18px;text-align:center}
+.v-porque,.v-historia{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:#0006}
+.v-porque>b{color:color-mix(in srgb,var(--m) 65%,#fff);font-size:13px}
+.v-historia>small{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#d9e4e8bb}
+.v-historia{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.v-historia>small{grid-column:1/-1}.v-historia>em{grid-column:1/-1;font-style:normal;font-size:11px;text-align:center}
+.v-historia>span{display:flex;flex-direction:column-reverse;align-items:center;text-align:center;font-size:11px}.v-historia>span>b{font-size:15px}
+.accoes-carta .virar-carta{flex:none;width:52px;padding:0}
+@media (prefers-reduced-motion:reduce){.carta-3d .inclina{transform:none}.carta-3d .gira{transition:none}}
 .escolha-carta>div{flex-wrap:nowrap;gap:3px}
 .escolha-carta button.chip-q{flex:1 1 0;min-width:0;max-width:34px;width:auto}
 .escolha-carta .quadrado.cor-m,.escolha-carta .quadrado.sem-tema{width:20px;height:28px}
