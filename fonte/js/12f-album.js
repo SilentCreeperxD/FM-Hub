@@ -91,7 +91,7 @@ function virarFolha({s,pagina,total,passo,folhas,onde,mudar}){
   if(fim)rodar(-1,()=>mudar(ultima));
   else if(s>0&&pagina+passo>=total){mudar(total);rodar(1)}
   else folhear(folhas,s,()=>mudar(pagina+s*passo));
-  return true;
+  tocarSom('pagina');return true;
 }
 /* ---- o álbum ---- */
 let paginaDoAlbum=0,paginasDoAlbum=1,repintarAlbum=()=>{};
@@ -123,7 +123,7 @@ function abrirCapa(onde,titulo,repintar){
   const tirar=()=>{capa.remove();if(capaViva===capa)capaViva=null};
   let aAbrir=false;
   const abrir=capa.onclick=()=>{
-    if(aAbrir)return;aAbrir=true;
+    if(aAbrir)return;aAbrir=true;tocarSom('pagina');
     capa.animate([{transform:'perspective(1600px) rotateY(0deg)',filter:'brightness(1)'},{transform:'perspective(1600px) rotateY(-92deg)',filter:'brightness(.6)'}],{duration:750,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).onfinish=tirar;
   };
   aoRolar(capa,1,abrir);

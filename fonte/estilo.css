@@ -1547,3 +1547,4 @@ dialog.pergunta.pl-folha[open]{animation:pl-sobe .22s ease-out}
 :is(.pergunta,.pl-folha) .accoes>button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff26,0 1px 0 #0006}
 @media (prefers-reduced-motion:reduce){dialog.pergunta[open],dialog.pergunta.pl-folha[open]{animation:none}:is(.pergunta,.pl-folha) .accoes>button{transition:none}}
 dialog.aviso-wrapped .accoes{background:none}
+.linha-sons{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}

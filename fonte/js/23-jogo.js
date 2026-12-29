@@ -45,7 +45,7 @@ function jogoAvancado(){
 
   let audio;
   const tocar=(freq,dur,tipo='square',vol=.06,ate=freq)=>{
-    if(mudo)return;
+    if(mudo||!sons)return;
     try{audio??=new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
       o.type=tipo;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(ate,t+dur);
       g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur)}catch{}

@@ -265,6 +265,7 @@ async function importarCopia(f,aoGravar){
     await mostrar();
     if(escolhas.trazidas().length){const apagadas={...defs.apagadas};for(const d of escolhas.trazidas())delete apagadas[d];await guardarDefs({apagadas})}
     await guardarAnulavel(f.name,antesDe);
+    tocarSom('importado');
     msg.className='resultado ok';
     const semPlantel=(c.prints||[]).filter(p=>!jogadores.has(p.id)).map(p=>p.id);
     if(semPlantel.length||c.semDono.length||c.historiaFora)msg.className='resultado mau';

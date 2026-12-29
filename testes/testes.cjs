@@ -2024,6 +2024,7 @@ teste('temas sazonais: aparecem na época certa e a Páscoa acompanha o calendá
   const novos=await p.evaluate(()=>['2028-12-29','2028-12-30','2029-01-02','2029-01-03','2029-02-09','2029-02-10','2029-02-13','2029-02-14'].map(d=>temaDoDia(new Date(d+'T12:00:00'))));
   assert.deepEqual(novos,['natal','anonovo','anonovo','natal','','carnaval','carnaval','']);
   assert.deepEqual(await p.evaluate(()=>['2026-12-30','2026-12-31','2027-01-01','2027-01-02'].map(d=>temasNovos.anoQueVem(new Date(d+'T12:00:00')))),[2027,2027,2027,2027]);
+  assert.deepEqual(await p.evaluate(()=>['2027-12-31','2028-12-30','2030-01-01'].map(d=>temasNovos.anoQueVem(new Date(d+'T12:00:00')))),[2028,2029,2030]);
   // os Santos só em Portugal; fora, o fim de junho continua a ser Verão
   const santos=pt=>p.evaluate(pt=>{const antes=emPortugal;emPortugal=()=>pt;const r=['2029-05-31','2029-06-01','2029-06-25','2029-06-30'].map(d=>temaDoDia(new Date(d+'T12:00:00')));emPortugal=antes;return r},pt);
   assert.deepEqual(await santos(true),['','santos','santos','verao']);

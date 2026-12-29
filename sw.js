@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.246',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.248',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.246',obrigatoria:true,
-  adicionado:[],
-  alterado:['O Wrapped só aparece depois de a época acabar, de 1 de julho a 1 de agosto pela data do jogo: primeiro o aviso ao entrares na save, depois em Legado, Épocas.','O Wrapped acaba com a época ao lado da anterior.'],
+const NOVIDADES={versao:'0.248',obrigatoria:true,
+  adicionado:['Três temas sazonais: Passagem de Ano (30/12 a 2/1, com o ano que aí vem), Carnaval (do sábado gordo à terça) e Santos Populares (1 a 29 de junho, em Portugal). Cada um com cenário, menu inicial, carta e detalhe no ícone do Plantel.'],
+  alterado:[],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
