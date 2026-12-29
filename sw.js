@@ -2,7 +2,7 @@
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
 const VERSAO='0.245',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.245',obrigatoria:false,
+const NOVIDADES={versao:'0.245',obrigatoria:true,
   adicionado:['Wrapped: a tua época em ecrãs, com o tema que tiveres posto. Numa época nova aparece um aviso; também está em Legado, Épocas.'],
   alterado:['Os pop-ups têm mais relevo, com espessura, sombra e botões que se carregam.'],
   removido:[],
