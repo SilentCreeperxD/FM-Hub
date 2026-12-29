@@ -4,7 +4,7 @@ const VERSAO='0.246',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.246',obrigatoria:true,
   adicionado:[],
-  alterado:['O Wrapped só aparece depois de a época acabar, de 1 de julho a 1 de agosto pela data do jogo: primeiro o aviso no menu inicial, depois em Legado, Épocas.'],
+  alterado:['O Wrapped só aparece depois de a época acabar, de 1 de julho a 1 de agosto pela data do jogo: primeiro o aviso ao entrares na save, depois em Legado, Épocas.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

@@ -115,10 +115,10 @@ function wrappedDaData(){
   const a=anoEpoca()-1;
   return epocasDoClube().some(x=>x[0]===a)?a:null;
 }
-// Só depois de o aviso ter saltado no menu inicial é que aparece em Legado, Épocas
+// Só depois de o aviso ter saltado, já dentro da carreira, é que aparece em Legado, Épocas
 const wrappedAberto=a=>a===wrappedDaData()&&carreiras.lista[carreiras.aberta]?.wrapped===a;
 function avisarWrapped(){
-  if(!noInicio()||carreiras.aExperimentar)return;
+  if(!ultimaData||noInicio()||carreiras.aExperimentar)return;
   const a=wrappedDaData(),carreira=carreiras.lista[carreiras.aberta];
   if(a===null||!carreira||carreira.wrapped===a)return;
   // nunca por cima de outra janela: fica para quando ela fechar

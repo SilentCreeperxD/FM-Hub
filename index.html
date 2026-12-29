@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bMoJmyoUAG+ch6oVX2Wj+nWBFyPCWD2xS68Xybvu3cw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m/KK+b19CAldoCqDr0SaXChmU48LcNzhMNMe3koNIMU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -6855,10 +6855,10 @@ function wrappedDaData(){
   const a=anoEpoca()-1;
   return epocasDoClube().some(x=>x[0]===a)?a:null;
 }
-// Só depois de o aviso ter saltado no menu inicial é que aparece em Legado, Épocas
+// Só depois de o aviso ter saltado, já dentro da carreira, é que aparece em Legado, Épocas
 const wrappedAberto=a=>a===wrappedDaData()&&carreiras.lista[carreiras.aberta]?.wrapped===a;
 function avisarWrapped(){
-  if(!noInicio()||carreiras.aExperimentar)return;
+  if(!ultimaData||noInicio()||carreiras.aExperimentar)return;
   const a=wrappedDaData(),carreira=carreiras.lista[carreiras.aberta];
   if(a===null||!carreira||carreira.wrapped===a)return;
   // nunca por cima de outra janela: fica para quando ela fechar
