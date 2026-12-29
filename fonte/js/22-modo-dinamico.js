@@ -188,13 +188,18 @@ function ligarModo(v){
   modoDinamico();
 }
 function ligarDinamico(v){ligarModo(v?'1':'0')}
-for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click',()=>{if(pessoal)modoDinamico()});
+for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click',()=>{
+  // nada desaparece: o que não combina com o tema escolhido desliga-se
+  if(temaClaro()&&temaDoDia())porSazonal(false); // no claro não há cenários de época
+  if(dinamico)ligarModo('0');else if(pessoal)modoDinamico(); // no dinâmico é o emblema que manda no claro e no escuro
+});
 // o interruptor do menu lateral; sem emblema, leva a Definições para o escolher
 $('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!fotos.has(idEmblema)){$('lateral').hidePopover();location.hash='#definicoes'}};
 // o sazonal, ao ligar, desliga o dinâmico e o personalizado
 $('temasMenu').onclick=()=>{
   const v=escondidos.has('temas');
   if(v&&(dinamico||pessoal))ligarModo('0');
+  if(v&&temaDoDia()&&temaClaro()){try{localStorage.setItem('fmhub.tema','escuro')}catch{}pintarTema('escuro')}
   porSazonal(v);modoDinamico();
 };
 // Personalizado: ligar abre logo as cores ali mesmo; o nome volta a abri-las ou a fechá-las

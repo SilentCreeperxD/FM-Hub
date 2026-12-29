@@ -177,7 +177,6 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] body{background:var(--fundo) linear-gradient(180deg,var(--topo),var(--fundo) 260px) no-repeat}
 :root[data-clube] body::after{content:"";position:fixed;z-index:9;top:0;left:0;right:0;height:4px;background:var(--detalhe);pointer-events:none}
 :root[data-clube] body::before{display:none}
-:root[data-clube]:not([data-pessoal]):not([data-epoca]) .tema-alt{display:none}
 :root[data-clube] nav{background:var(--nav);border-color:var(--detalhe)}
 :root[data-clube] nav a,:root[data-clube] nav .seta-menu,:root[data-clube] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button{color:var(--suave)}
 :root[data-clube] nav a[aria-current],:root[data-clube] nav a[aria-current]:hover,:root[data-clube] nav a[aria-current]+.seta-menu{color:var(--teal);background:var(--activa)}
@@ -197,7 +196,6 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 .interruptor{position:relative;width:52px;height:30px;min-height:0;padding:0;border-radius:999px;background:var(--claro);border:1px solid var(--linha);flex:none}
 .interruptor::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--suave);transition:translate .2s}
 .interruptor[aria-checked=true]{background:var(--botao)}.interruptor[aria-checked=true]::after{translate:22px 0;background:var(--sobre,#fff)}
-:root[data-clube]:not([data-pessoal]):not([data-epoca]) .lateral-linha:has(.tema-alt){display:none}
 :root[data-clube] :is(.resumo-indice,.atalho,.mini,.menu button){color:var(--texto)}
 :root[data-clube] .filtros button[data-area][aria-pressed=true]{color:#fff}
 :root[data-clube] .filtros button[data-area="0"][aria-pressed=true]{color:#111722}
