@@ -405,6 +405,8 @@ fn clube_da_maioria<'a>(l: impl Iterator<Item = &'a Player>) -> Option<u32> {
 
 /// O valor em libras, depois do bloco do jogador.
 const VALOR: usize = 92;
+/// No FM27 está um byte mais à frente. O ecrã mostra um intervalo à volta dele.
+const VALOR_FM27: usize = 93;
 /// O preço pedido pelo clube, em libras, ou `0xFFFFFFFF` se não há. O ecrã mostra-o no lugar do valor.
 const PRECO_PEDIDO: usize = 149;
 
@@ -418,10 +420,9 @@ fn preco_pedido(d: &[u8], registo: usize) -> Option<u32> {
 const LIMITE_DO_VALOR: u32 = 299_000_000;
 
 fn valor_em_libras(p: &Player, x: &Contexto) -> Option<u32> {
-    if x.fm27 {
-        return None;
-    }
-    [preco_pedido(x.db, p.db_offset), u32_at(x.db, p.db_offset + VALOR)].into_iter().flatten().find(|v| (1..1_000_000_000).contains(v))
+    // no FM27 ainda não sei onde está o preço pedido
+    let (pedido, valor) = if x.fm27 { (None, VALOR_FM27) } else { (preco_pedido(x.db, p.db_offset), VALOR) };
+    [pedido, u32_at(x.db, p.db_offset + valor)].into_iter().flatten().find(|v| (1..1_000_000_000).contains(v))
 }
 
 /// Como o jogo o mostra, com o preço pedido à frente do estimado.

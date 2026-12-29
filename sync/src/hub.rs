@@ -608,7 +608,8 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     let motivos: String = faltas.iter().map(|(m, q)| format!(". {q}: {m}")).collect();
     let (salario, valor) = (com(&|j| j.salario.is_some()), com(&|j| j.valor.is_some()));
     l.push(linha("Salário e fim do contrato", faltas.keys().any(|m| !m.contains("em data de fim")), format!("Salário de {salario} em {n}{motivos}")));
-    l.push(if fm27 { nao("Valor estimado", ainda_nao) } else { linha("Valor estimado", valor < n, format!("{valor} em {n}")) });
+    let intervalo = if fm27 { ". O FM27 mostra um intervalo: aqui vem um só valor, dentro dele ou muito perto" } else { "" };
+    l.push(linha("Valor estimado", valor < n, format!("{valor} em {n}{intervalo}")));
     let sem_equipa = com(&|j| j.equipa.is_none() && j.provisorio.clube_do_emprestimo.is_none());
     l.push(linha("Equipa A e escalões", sem_equipa > 0, if sem_equipa > 0 { format!("{sem_equipa} em {n} por identificar") } else { "Todos identificados".into() }));
     let por_ler: usize = plantel.iter().map(|j| j.clausulas_por_ler).sum();
