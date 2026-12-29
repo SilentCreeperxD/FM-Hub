@@ -213,9 +213,11 @@ function escolhasCopia(c){
 }
 $('copia').onchange=()=>{const f=$('copia').files[0];if(f)return importarCopia(f)};
 // As caras do próprio jogo trazem o fundo à parte: branco é a cara, preto é o que sai
-async function recortarCaras(fotos){
+async function recortarCaras(fotos,diz){
+  let n=0;
   const imagem=async u=>createImageBitmap(new Blob([Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),x=>x.charCodeAt(0))]));
   for(const f of fotos){
+    if(++n%25===0&&fotos.length>50){diz?.(`A preparar imagens: ${n} de ${fotos.length}…`);await new Promise(r=>setTimeout(r))}
     const mascara=f.mascara;delete f.mascara;
     if(typeof mascara!=='string')continue;
     try{
@@ -254,7 +256,7 @@ async function importarCopia(f,aoGravar){
     }
     const novosIds=idsDe(c).filter(x=>!idsDaqui().includes(x));
     c.registos=escolhas.registos();
-    await recortarCaras(c.fotos);
+    await recortarCaras(c.fotos,t=>{msg.className='resultado';msg.textContent=t});
     const antesDe=await fotografar();
     await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
     aoGravar?.();

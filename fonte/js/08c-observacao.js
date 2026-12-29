@@ -51,7 +51,8 @@ function linhaObs(cara,nome,textos,fim,abrir,rotulo){
   const meio=[el('strong',{textContent:nome}),...textos.filter(Boolean).map(([t,c])=>el('small',{className:c||'',textContent:t}))];
   return el('li',{className:'obs-linha'},cara,abrir?el('button',{type:'button',className:'quem',ariaLabel:rotulo||'Ficha de '+nome,onclick:abrir},...meio):el('span',{className:'quem'},...meio),fim||'');
 }
-const caraDe=nome=>retrato({campos:{Jogador:nome}});
+// A cara e o emblema vêm do Sync, se houver imagens no PC. "x" é o observado ou o alvo
+const caraDe=(nome,x)=>comEmblemaDe(retrato({campos:{Jogador:nome}},fotos.get(x?.idJogador)),x?.clube);
 // Uma folha que sobe de baixo; uma ligação lá dentro fecha-a
 function folha(titulo,sub,...corpo){
   document.querySelector('dialog.pl-folha')?.close();
@@ -86,11 +87,11 @@ function recomendados(pos,n,titular){
 function abrirReforco(i){
   const n=reforcos.epoca,p=planoDaEpoca(n),l=p.lugares[i],v=l.v,[g,texto]=faltaNo(l,n),erro=el('p',{className:'mau',role:'status'});
   const depois=async f=>{try{await f();abrirReforco(i)}catch{erro.textContent='Não consegui guardar.'}};
-  const meu=a=>{const idade=idadeNo(a,n);if(a.alvo)return linhaObs(caraDe(a.alvo.nome),a.alvo.nome,[[[idade&&idade+' anos','no teu plano'].filter(Boolean).join(' · ')]]);
+  const meu=a=>{const idade=idadeNo(a,n);if(a.alvo)return linhaObs(caraDe(a.alvo.nome,a.alvo),a.alvo.nome,[[[idade&&idade+' anos','no teu plano'].filter(Boolean).join(' · ')]]);
     const m=marcaNo(a,n),d=linhaObs(caraNoLugar(a),curtoNome(a.j),[[[idade&&idade+' anos',expiraDe(a.j)&&'contrato até '+dataCurta(expiraDe(a.j))].filter(Boolean).join(' · ')],m&&[m[0],m[1]]],null,()=>{d.closest('dialog').close();location.hash='#j/'+encodeURIComponent(a.j.id)});return d};
   const linha=r=>{
     const b=r.x?botaoS('Simular','Simular '+r.nome,()=>{d.close();alvoNoSimulador(r.x)}):botaoS('Seguir','Seguir '+r.nome,()=>depois(()=>seguir(r.o,v.pos)));
-    return linhaObs(caraDe(r.nome),r.nome,[[r.dados],[r.porque.filter(Boolean).join(' · '),'novo'],r.cabe],b,r.x&&(()=>fichaAlvo(r.x.id)));
+    return linhaObs(caraDe(r.nome,r.x||r.o),r.nome,[[r.dados],[r.porque.filter(Boolean).join(' · '),'novo'],r.cabe],b,r.x&&(()=>fichaAlvo(r.x.id)));
   };
   const rec=recomendados(v.pos,n,l.lista[0]);
   const d=folha(`${chaves[v.pos][0]}${v.papel?' · '+nomePapel(v):''}`,`${epocaDoAno(anoEpoca()+n)} · ${texto}`,erro,
@@ -141,10 +142,10 @@ function paginaAlvos(){
   const filtro=(rotulo,itens,v,f)=>{const s=el('select',{},...itens.map(([k,t])=>new Option(t,k,k===v,k===v)));s.onchange=()=>{f(s.value);pintar()};return el('label',{},rotulo,s)};
   const lugarDe=o=>alvosPos||Object.keys(lugares).find(k=>posicoesDe(o.posicao).has(k)),nota=o=>mediaEssenciais(atributosDe(o),lugarDe(o));
   const linhaMeu=x=>{const ja=x.estado!=='contratado'&&noPlantelComo(x);
-    return linhaObs(caraDe(x.nome),x.nome,[[[chaves[x.pos][0],x.idade&&x.idade+' anos',x.clube].filter(Boolean).join(' · ')],ja&&['Já está no plantel','aviso'],x.idJogador&&observados.length>0&&!x.o&&['Já não está nas tuas listas do FM.','aviso']],
+    return linhaObs(caraDe(x.nome,x),x.nome,[[[chaves[x.pos][0],x.idade&&x.idade+' anos',x.clube].filter(Boolean).join(' · ')],ja&&['Já está no plantel','aviso'],x.idJogador&&observados.length>0&&!x.o&&['Já não está nas tuas listas do FM.','aviso']],
       el('b',{textContent:x.valor!=null?milhoes(x.valor):''}),()=>fichaAlvo(x.id))};
   const linhaLista=o=>{const ja=noPlantelComo(o),foi=!ja&&sairam.has(o.idJogador),n=separarNome(o.nome).nome,m=nota(o);
-    return linhaObs(caraDe(n),n,[[[o.posicao,idadeA(o.nascimento,o.data)+' anos',o.clube,o.nac&&(paises[o.nac]?.[0]||o.nac)].filter(Boolean).join(' · ')],[textoDoSave(o)],m!==null&&[`Essenciais em ${chaves[lugarDe(o)][0]}: ${virgula(m)}`],(ja||foi)&&[ja?'Já está no plantel':'Já jogou no clube','aviso']],
+    return linhaObs(caraDe(n,o),n,[[[o.posicao,idadeA(o.nascimento,o.data)+' anos',o.clube,o.nac&&(paises[o.nac]?.[0]||o.nac)].filter(Boolean).join(' · ')],[textoDoSave(o)],m!==null&&[`Essenciais em ${chaves[lugarDe(o)][0]}: ${virgula(m)}`],(ja||foi)&&[ja?'Já está no plantel':'Já jogou no clube','aviso']],
       !ja&&botaoS('Seguir','Acompanhar '+n,()=>seguir(o)),()=>fichaObservado(o))};
   const res=el('div'),activos=()=>[alvosNome,alvosArea,alvosPos,alvosLista,alvosIdade].filter(Boolean).length;
   const filtrar=botaoS('',null,()=>{alvosFiltrar=!alvosFiltrar;caixa.hidden=!alvosFiltrar;rotuloFiltrar()}),rotuloFiltrar=()=>{filtrar.textContent=activos()?`Filtrar (${activos()})`:'Filtrar';filtrar.ariaExpanded=String(alvosFiltrar)};
