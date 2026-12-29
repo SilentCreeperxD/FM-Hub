@@ -101,7 +101,9 @@ function plantel(){
   // a pesquisa procura em todas as equipas
   const lista=[...jogadores.values()].filter(j=>
       (q?simples(nomeDe(j)).includes(q):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
-      &&(!setor||setoresDe(j.campos['Posição']).has(setor)));
+      &&(!setor||setoresDe(j.campos['Posição']).has(setor))
+      &&(!soJovens||nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao));
+  $('verFormacao').hidden=!soJovens;
   // por área: dentro de cada uma, estrelas de capacidade se todos as tiverem, senão valor estimado
   const porArea=ordem==='area',bloco=j=>equipaDe(j).g+'|'+(porArea?areaDe(j):'');
   const grupos_=new Map();
@@ -123,14 +125,15 @@ function plantel(){
   const varias=new Set(lista.map(j=>equipaDe(j).g)).size>1;
   $('cartoes').replaceChildren(...lista.flatMap(j=>{
     const c=j.campos,a=ordem.startsWith('a:')&&ordem.slice(2),e=evolucao(j.id),eq=equipaDe(j),b=bloco(j);
-    const nova=b!==antes&&(porArea||varias);antes=b;
-    const titulo=nova&&el('h2',{className:'area'},[varias&&nomeGrupo(eq.g),porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
-      porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
+    // em cartas não se corta a fila por área: a risca de baixo já diz o setor
+    const nova=(emLista?b!==antes&&(porArea||varias):varias&&eq.g!==antes);antes=emLista?b:eq.g;
+    const titulo=nova&&el('h2',{className:'area'},[varias&&nomeGrupo(eq.g),emLista&&porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
+      emLista&&porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
-    const cartao=el('a',{className:'cartao'+classeMoldura(j),href:'#j/'+encodeURIComponent(j.id)},
+    const cartao=el('a',{className:'cartao'+classeMoldura(j)+' s-'+idx(j),href:'#j/'+encodeURIComponent(j.id)},
       retrato(j,fotos.get(j.id),'aro-'+conquistas(j).nivel[0]),
       el('div',{className:'quem-e'},el('strong',{title:nomeFM(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
-        el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
+        el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+(emLista?' anos':'')].filter(Boolean).join(' · ')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
       el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
         numero?el('b',{className:'destaque',textContent:numero}):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),

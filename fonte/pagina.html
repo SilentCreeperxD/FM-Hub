@@ -30,7 +30,7 @@
 <div id="submenu"></div>
 
 <section id="semNada" hidden></section>
-<div id="abasPlano" role="tablist" aria-label="Planeamento" hidden></div>
+<div id="abasPlano" role="tablist" aria-label="Secções" hidden></div>
 <div id="vHoje" hidden></div>
 <aside id="faixaClube" aria-label="Notícias do clube" hidden></aside>
 <div id="vOnze" hidden></div>
@@ -48,6 +48,7 @@
 <div id="vConquistas" hidden></div>
 <div id="vTreinador" hidden></div>
 <div id="vFormacao" hidden></div>
+<div id="vClassificacao" hidden></div>
 
 <div id="vPlantel">
 <section>
@@ -55,9 +56,10 @@
 <div id="maisFiltros" hidden>
 <div id="quem"></div>
 <div class="com-sentido"><label>Ordenar<select id="ordem" aria-label="Ordenar por"></select></label><button type="button" class="sec" id="sentido" aria-label="Inverter a ordem" title="Inverter a ordem">↓</button></div>
+<div class="accoes ferramentas-p"><a class="botao sec" href="#criterios">Critérios</a><a class="botao sec" href="#comparar">Comparar</a></div>
 </div>
 <div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
-<div class="accoes atalhos-p"><a class="botao sec" href="#criterios">Procurar por critérios</a><a class="botao sec" href="#comparar">Comparar</a></div>
+<div class="accoes atalhos-p"><a class="botao sec" id="verFormacao" href="#formacao" hidden>Formação: minutos e lançados</a></div>
 <div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
 </section>
 <div id="favoritos"></div>
@@ -154,7 +156,7 @@
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.252</small>
+<small class="versao">FM HUB, versão 0.253</small>
 </div>
 
 <script>
