@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ciu8dQshsWbTCFJM6PdwEw0/wm1bDk7Yi5UjWmQMP/o='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tNrDketugO8mvzJtG3LugzeE4okprJL0QcJyLBITNx8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -559,6 +559,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .numeros-p{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin:2px 0 4px}.numeros-p b{display:block;font-size:25px;font-weight:800;line-height:1.1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.numeros-p small{display:block;font-size:12px;text-align:left}
 .epocas-p{display:flex;gap:6px;height:132px;margin:14px 0 2px}.epocas-p>span{flex:1;min-width:0;max-width:52px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:12px;line-height:1.3}.epocas-p b{font-size:13px;font-weight:700}.epocas-p i{display:block;border-radius:5px;background:var(--a-5b7089,#5b7089);margin-top:2px}.epocas-p i.nosso{background:var(--teal)}.epocas-p small{display:block;font-size:11px;margin-top:5px;text-align:center;white-space:nowrap}.epocas-p b.nada{color:var(--suave)}
 .clubes-p li{align-items:center}.clubes-p i,.legenda-p i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--a-5b7089,#5b7089)}.clubes-p i.nosso{background:var(--teal)}
+:is(.epocas-p,.clubes-p) i.k2{background:var(--texto)}:is(.epocas-p,.clubes-p) i.k3{background:color-mix(in srgb,var(--a-5b7089,#5b7089) 45%,var(--texto))}:is(.epocas-p,.clubes-p) i.k4{background:color-mix(in srgb,var(--teal) 45%,var(--texto))}:is(.epocas-p,.clubes-p) i.k5{background:color-mix(in srgb,var(--a-5b7089,#5b7089) 45%,transparent)}
 .marcos-p li{gap:12px}.marcos-p .insignia{flex:none}.passaporte .sub{margin-top:18px}.passaporte details{border-top:1px solid var(--linha);margin:0;padding:0}.passaporte details:first-of-type{margin-top:14px}.passaporte summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}
 .passaporte .mov li{padding:7px 0}.resumo-p{margin:0 0 4px}.antes-depois li{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center}.antes-depois li>span+span{text-align:right}.antes-depois b,.antes-depois small{display:block}.antes-depois small{font-size:12px}.faltas ul{margin:0 0 12px;padding:0}.faltas li{color:var(--suave);font-size:14px;padding:6px 0}
 .marco h3{margin:0 0 2px;font-size:14.5px;font-weight:650}.marco summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:13.5px;font-weight:600}
@@ -1139,6 +1140,8 @@ div.na-estante{cursor:default}
 .fixo-p{display:flex;gap:8px;margin-top:4px;height:var(--alto-f,308px)}
 .fixo-p .mini-carta{flex:none;width:calc(var(--alto-f,308px)*.695);height:100%;padding:0;background:none;display:block;text-align:left;font-weight:400;border-radius:14px}.mini-carta>*{width:285px;zoom:var(--zoom-f,.75);margin:0}
 .fixo-p section{flex:1;min-width:0;margin:0;padding:8px 10px;background:var(--painel);border-radius:var(--r-cartao);display:flex;flex-direction:column}#vPerfil .fixo-p h2{font-size:15px;margin:0 0 4px}
+.vitrine-v .curto{display:none}
+@media screen and (max-width:999px){.epocas-p>span.antiga{display:none}}
 .vitrine-v{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow:hidden auto;display:flex;flex-direction:column;gap:3px}
 .vitrine-v li{display:grid;grid-template-columns:18px 1fr;column-gap:8px;align-items:center}.vitrine-v svg{grid-row:span 2;width:18px;height:18px;fill:none;stroke:var(--ouro,#ffc93c);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}.vitrine-v b{font-size:14px;line-height:1.15}.vitrine-v small{font-size:9.5px;line-height:1.15;color:var(--suave)}
 #vPerfil .vitrine-v li{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:8px;min-height:0;padding:2px 0;border:0}#vPerfil .vitrine-v li>:is(b,small){grid-column:2;text-align:left;margin:0;justify-self:start}#vPerfil .vitrine-v svg{grid-column:1;grid-row:1/span 2;align-self:center}
@@ -1259,6 +1262,26 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 :where(:root[data-epoca=verao]) section{border:1px solid #ff8a4c99;background-image:linear-gradient(90deg,#e8447a,#ff8a4c,#ffd23f,#24d0c0);background-size:100% 3px;background-repeat:no-repeat}
 :root[data-epoca=verao] section::after{content:'';position:absolute;left:-8px;top:-12px;width:40px;height:30px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2230%22%20viewBox%3D%220%200%2040%2030%22%3E%3Cg%20transform%3D%22translate(9%2011)%22%3E%3Cg%20transform%3D%22rotate(-18)%22%3E%3Cpath%20d%3D%22M0%200Q14%201%2028%208M3.4%200.1l5.2%20-3.2M3.4%200.1l3.2%205.8M6.8%200.5l4.7%20-3.0M6.8%200.5l3.0%205.3M10.2%201.1l4.3%20-2.7M10.2%201.1l2.7%204.8M13.6%201.9l3.8%20-2.4M13.6%201.9l2.4%204.3M17.0%203.0l3.4%20-2.1M17.0%203.0l2.1%203.8M20.4%204.4l3.0%20-1.8M20.4%204.4l1.8%203.3M23.8%206.0l2.5%20-1.6M23.8%206.0l1.6%202.8%22%20fill%3D%22none%22%20stroke%3D%22%2324d0c0%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(62)%22%3E%3Cpath%20d%3D%22M0%200Q14%201%2028%208M3.4%200.1l5.2%20-3.2M3.4%200.1l3.2%205.8M6.8%200.5l4.7%20-3.0M6.8%200.5l3.0%205.3M10.2%201.1l4.3%20-2.7M10.2%201.1l2.7%204.8M13.6%201.9l3.8%20-2.4M13.6%201.9l2.4%204.3M17.0%203.0l3.4%20-2.1M17.0%203.0l2.1%203.8M20.4%204.4l3.0%20-1.8M20.4%204.4l1.8%203.3M23.8%206.0l2.5%20-1.6M23.8%206.0l1.6%202.8%22%20fill%3D%22none%22%20stroke%3D%22%2314998a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(188)%22%3E%3Cpath%20d%3D%22M0%200Q14%201%2028%208M3.4%200.1l5.2%20-3.2M3.4%200.1l3.2%205.8M6.8%200.5l4.7%20-3.0M6.8%200.5l3.0%205.3M10.2%201.1l4.3%20-2.7M10.2%201.1l2.7%204.8M13.6%201.9l3.8%20-2.4M13.6%201.9l2.4%204.3M17.0%203.0l3.4%20-2.1M17.0%203.0l2.1%203.8M20.4%204.4l3.0%20-1.8M20.4%204.4l1.8%203.3M23.8%206.0l2.5%20-1.6M23.8%206.0l1.6%202.8%22%20fill%3D%22none%22%20stroke%3D%22%2314998a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3Ccircle%20r%3D%224.5%22%20fill%3D%22%23ff5d73%22%2F%3E%3Ccircle%20r%3D%221.8%22%20fill%3D%22%23ffd23f%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat;pointer-events:none;z-index:3}
 :root[data-epoca=verao] section::before{content:'';position:absolute;right:44px;top:-12px;width:44px;height:22px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2244%22%20height%3D%2222%22%20viewBox%3D%220%200%2044%2022%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%229%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M11%2011V2a9%209%200%200%201%207.8%204.5zM11%2011l7.8%204.5a9%209%200%200%201-7.8%204.5zM11%2011l-7.8%204.5a9%209%200%200%201%200-9z%22%20fill%3D%22%23ff5d73%22%2F%3E%3Cpath%20d%3D%22M11%2011l7.8-4.5a9%209%200%200%201%200%209zM11%2011L3.200%206.5A9%209%200%200%201%2011%202z%22%20fill%3D%22%2324d0c0%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%222.200%22%20fill%3D%22%23ffd23f%22%2F%3E%3Cpath%20transform%3D%22translate(33%2013)%20scale(.7)%20rotate(12)%22%20d%3D%22M0-11L3-3.5%2011-3%205%202.5%207%2010%200%206-7%2010-5%202.5-11-3-3-3.5Z%22%20fill%3D%22%23ff8a4c%22%20stroke%3D%22%23ff8a4c%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") no-repeat;pointer-events:none;z-index:3}
+/* Perfil e Épocas cabem num ecrã: a página não rola (com os registos das Épocas abertos, volta a rolar) */
+html:has(body[data-vista=perfil]:not(.inicio),body[data-vista=epocas]:not(.inicio,:has(.registos-epocas[open]))){overflow:hidden;overscroll-behavior:none}
+body:is([data-vista=perfil],[data-vista=epocas]:not(:has(.registos-epocas[open]))):not(.inicio){padding-bottom:0}
+/* setas em círculos nas pontas do que anda com a roda do rato (só no computador) */
+.seta-roda{flex:none;display:grid;place-items:center;width:40px;height:40px;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--painel);border:1.5px solid var(--teal);color:var(--teal)}
+.seta-roda svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.seta-roda:disabled{opacity:.3;cursor:default}
+/* a faixa de notícias do Clube (só no computador) */
+#faixaClube{display:none;align-items:stretch;height:42px;background:color-mix(in srgb,var(--painel) 72%,transparent);border-block:2px solid var(--teal);font-size:13.5px;white-space:nowrap}
+:root[data-clube] #faixaClube{border-color:var(--detalhe)}
+#faixaClube a{color:var(--texto);text-decoration:none;display:flex;align-items:center;gap:6px}
+#faixaClube>a{padding:0 16px;font-weight:700;color:var(--teal);flex:none}
+#faixaClube>div{flex:1;min-width:0;overflow:hidden;display:flex}
+#faixaClube ul{display:flex;flex:none;list-style:none;margin:0;padding:0;animation:faixa var(--dura,60s) linear infinite}
+#faixaClube li{display:flex;align-items:center;padding:0;border:0;min-height:0;margin:0}
+#faixaClube li a{padding:0 22px;height:100%}#faixaClube li a small{color:var(--suave);font-size:13px}
+#faixaClube>div:is(:hover,:focus-within) ul{animation-play-state:paused}
+@keyframes faixa{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#faixaClube ul{animation:none!important}#faixaClube ul+ul{display:none}}
+
 /* ----- A capa do clube ----- */
 body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 #vHoje>section{margin-top:8px;padding:10px 12px}
@@ -1668,6 +1691,8 @@ nav a:hover{background:#ffffff0d;color:var(--texto)}nav a[aria-current]:hover{ba
 .topo{justify-content:flex-start;min-height:72px;padding:12px 0 0}
 .topo>.marca-app{position:fixed;z-index:6;top:18px;left:16px}
 body>header.topo.topo>.marca-app.marca-app{visibility:visible}
+:root:is([data-epoca=natal],[data-epoca=halloween]) .topo>.marca-app{top:44px}
+:root:is([data-epoca=natal],[data-epoca=halloween]) nav{padding-top:110px}
 /* O submenu do menu escolhido abre entre ele e o seguinte */
 nav{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8886 transparent}
 nav #submenu[hidden]{display:none}
@@ -1890,6 +1915,142 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 }
 /* perfil em carrossel: no computador, por agora, a mesma coluna do telemóvel ao centro */
 @media(min-width:900px){#vPerfil:not([hidden]){display:block}}
+/* ----- Clube: um só ecrã, sem submenu, com a faixa de notícias em baixo ----- */
+@media screen and (min-width:1000px){
+nav .seta-menu[data-menu=hoje]{display:none}
+body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:12px 16px;align-items:stretch}
+#vHoje>*{margin:0!important}
+#vHoje>.chegada{grid-column:1/-1}
+#vHoje>.topo-hoje{grid-column:1;grid-row:span 2;display:flex;flex-direction:column}
+#vHoje>.topo-hoje .capa-tacas{flex:1;grid-template-columns:repeat(2,1fr);align-content:space-evenly;gap:14px}
+#vHoje>.topo-hoje .capa-tacas .taca-m{width:74px;height:90px}
+#vHoje>:is(.destaques-h,.marcos-h,.capa-blocos){grid-column:2}
+#vHoje>.marcos-h{align-content:center}
+#vHoje>.capa-blocos{align-self:stretch;grid-template-columns:minmax(0,1fr)}#vHoje>.capa-blocos>.capa-bloco{height:auto;min-height:64px}
+#vHoje>.factos{grid-column:1;align-self:stretch;align-items:center;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;padding:10px 14px;background:var(--painel);border:1px solid var(--linha);border-radius:14px;overflow:visible;animation:none}
+#vHoje>.factos>[aria-hidden]{display:none}
+body[data-vista=hoje]:not(.inicio) #faixaClube:not([hidden]){display:flex;position:fixed;z-index:4;left:var(--lado);right:0;bottom:0}
+}
+/* ----- Épocas: a linha do tempo deitada e, por baixo, a época a encher o ecrã ----- */
+@media screen and (min-width:1000px){
+body[data-vista=epocas] #vLegado:not([hidden]){display:block}
+.palco-e{display:flex;flex-direction:column;gap:12px;margin-top:10px;min-height:0}
+.faixa-e{display:flex;flex:none;align-items:center;justify-content:center;gap:10px}
+/* sete épocas à vista, a escolhida ao meio; as das pontas desvanecem-se */
+.tempo-e{--q:90px;--n:7;position:relative;display:flex;flex:none;gap:8px;width:calc(var(--n)*(var(--q) + 8px) - 8px);padding:2px calc((var(--n) - 1)/2*(var(--q) + 8px));box-sizing:border-box;overflow:hidden;scroll-behavior:smooth;-webkit-mask:linear-gradient(90deg,transparent,#000 27%,#000 73%,transparent);mask:linear-gradient(90deg,transparent,#000 27%,#000 73%,transparent)}
+.tempo-e button{flex:0 0 var(--q);display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:8px 6px;min-height:52px;border-radius:14px;background:var(--painel);border:1px solid var(--linha);color:var(--suave)}
+.tempo-e button b{font-size:16px;color:var(--texto)}.tempo-e button small{font-size:11.5px}
+.tempo-e button[aria-selected=true]{border-color:var(--teal);box-shadow:inset 0 -4px var(--teal);color:var(--teal)}
+.corpo-e{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,3fr) minmax(0,5fr);gap:14px 16px}
+.corpo-e>section{margin:0;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.corpo-e h2{margin:0 0 6px}
+.prateleira-e{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,200px);justify-content:center;gap:10px}
+.prateleira-e button{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;min-height:0;min-width:0;margin:0;padding:4px;background:none;border:0;color:inherit}
+.prateleira-e .taca-m{width:100%;height:100%;min-height:0}.prateleira-e strong{font-size:13px;line-height:1.2}
+.lugar-g{text-align:center}.lugar-g h2{text-align:left}
+.lugar-g>.lugar-e{font-size:clamp(56px,13vh,150px)!important;margin-top:auto;line-height:1}.lugar-g>strong{font-size:18px}.lugar-g>strong+small{font-size:14px}.lugar-g>:last-child{margin-bottom:auto}
+.destaques-e>.entre button{margin:0 0 0 8px;width:auto;min-height:34px;padding:0 12px;display:inline-block}
+.cartas-e{flex:1;min-height:0;display:flex;justify-content:center;gap:20px}
+.cartas-e .carta-p{height:100%;flex:1 1 0;min-width:0;max-width:clamp(96px,17vh,200px)}.cartas-e .carta-p>.colecao{display:block;height:100%}.cartas-e .carta-p .dentro{aspect-ratio:auto;height:100%}
+.recordes-e ul{flex:1;min-height:0;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-content:stretch}
+.recordes-e li{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;margin:0;padding:6px;border:1px solid var(--linha);border-radius:12px;background:var(--claro);text-align:center}
+.recordes-e li b{font-size:clamp(20px,3.4vh,36px)}.recordes-e li small{font-size:12.5px}.recordes-e li strong{font-size:13px}
+.recordes-e>p,.destaques-e>p,.vitrine-e>p{margin:auto}
+}
+/* cartas altas: a imagem cresce com a carta, e o nome e o número ficam em baixo */
+@media screen and (min-width:1000px){
+:is(#vHoje .destaques-h,.cartas-e) .carta-p>.colecao{container-type:size}
+:is(#vHoje .destaques-h,.cartas-e) .carta-p .dentro{--fim:max(50cqi,calc(100cqh - 52cqi))}
+}
+@media screen and (min-width:1000px) and (max-width:1099px){.tempo-e{--n:5}}
+/* ----- Perfil: cada quadrado usa a altura toda (--u é 1 num quadrado de 590 px) ----- */
+@media screen and (min-width:1000px){
+#vPerfil .carrossel.pronto>:is(.ecra,.cabeca){display:flex;flex-direction:column;overflow:hidden;gap:calc(10px*var(--u))}
+/* geral: a identidade em cima e os retângulos a repartir o resto */
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .identidade .retrato.grande{width:calc(120px*var(--u));height:calc(120px*var(--u));flex:none;font-size:calc(40px*var(--u))}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .identidade h2{font-size:calc(34px*var(--u))}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis{margin:0;gap:calc(10px*var(--u));grid-auto-rows:1fr;align-content:stretch}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis:not(.pequenos){flex:1 1 0}#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis.pequenos{flex:2 1 0}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis>*{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:0}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis small{font-size:calc(14px*var(--u))}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis b{font-size:calc(30px*var(--u));line-height:1.2}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis>.medidas{flex-direction:row;justify-content:space-evenly}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .medidas b{font-size:calc(24px*var(--u))}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .pes-c .pes,#vPerfil#vPerfil .carrossel.pronto>.cabeca .pes-c .pes svg{width:calc(84px*var(--u))}
+/* atributos: três colunas com as linhas espalhadas pela altura */
+#vPerfil .carrossel.pronto>.ecra>.atr-col{flex:1;min-height:0;container-type:inline-size;column-gap:6px}
+#vPerfil .carrossel.pronto .atr-col p{height:var(--la);line-height:var(--la);font-size:clamp(10.5px,2.75cqw,14px);padding-inline:2px}
+#vPerfil .carrossel.pronto .atr-col p b{font-size:clamp(11.5px,3cqw,15px);line-height:calc(var(--la) - 6px);margin:3px 0;min-width:22px}
+#vPerfil .carrossel.pronto .atr-col h3{font-size:13px}
+/* desempenho: números grandes em cima, a tabela a encher o resto */
+#vPerfil .carrossel.pronto>.ecra>.blocos{flex:1 1 0;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:calc(10px*var(--u));margin:0}
+#vPerfil .carrossel.pronto>.ecra>.blocos>div{display:flex;flex-direction:column;justify-content:center;align-items:center}
+#vPerfil .carrossel.pronto>.ecra>.blocos b{font-size:calc(36px*var(--u))}#vPerfil .carrossel.pronto>.ecra>.blocos small{font-size:calc(14px*var(--u))}
+#vPerfil .carrossel.pronto>.ecra>.rolar{flex:0 0 auto;margin:calc(16px*var(--u)) 0 0}#vPerfil .carrossel.pronto>.ecra>.rolar table{font-size:calc(15px*var(--u))}
+#vPerfil .carrossel.pronto>.ecra>.rolar :is(th,td){padding-block:calc(8px*var(--u))}
+/* carreira: o gráfico cresce e os clubes ficam em baixo */
+#vPerfil .carrossel.pronto>.passaporte .numeros-p{margin:calc(8px*var(--u)) 0}#vPerfil .carrossel.pronto>.passaporte .numeros-p b{font-size:calc(38px*var(--u))}
+#vPerfil .carrossel.pronto>.passaporte>div:has(>.epocas-p){flex:1;min-height:0;display:flex;flex-direction:column}
+#vPerfil .carrossel.pronto>.passaporte .epocas-p{flex:1;min-height:0;height:auto!important;zoom:1;margin:0;justify-content:safe center;overflow:auto hidden;padding-bottom:4px}
+/* dez épocas à vista; as mais antigas ficam atrás, com a barra por baixo das datas */
+#vPerfil .carrossel.pronto>.passaporte .epocas-p>span{flex:1 0 calc(10% - 6px)}
+#vPerfil .carrossel.pronto>.passaporte .epocas-p::-webkit-scrollbar{height:10px}
+#vPerfil .carrossel.pronto>.passaporte .epocas-p::-webkit-scrollbar-track{background:var(--claro);border-radius:6px}
+#vPerfil .carrossel.pronto>.passaporte .epocas-p::-webkit-scrollbar-thumb{background:var(--teal);border-radius:6px}
+@supports not selector(::-webkit-scrollbar){#vPerfil .carrossel.pronto>.passaporte .epocas-p{scrollbar-width:thin;scrollbar-color:var(--teal) var(--claro)}}
+#vPerfil .carrossel.pronto>.passaporte .clubes-p li{padding:calc(7px*var(--u)) 0;font-size:calc(15px*var(--u))}
+/* pessoal e contrato: os dados em retângulos, as cláusulas também */
+#vPerfil .carrossel.pronto>.ecra>.ficha-g{flex:2 1 auto;min-height:0;max-height:none;margin:0;gap:calc(8px*var(--u));grid-auto-rows:minmax(min-content,1fr);align-content:stretch}
+#vPerfil .carrossel.pronto>.ecra>.clausulas{flex:3 1 auto;min-height:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:calc(8px*var(--u))}
+#vPerfil .carrossel.pronto>.ecra>:is(.ficha-g,.clausulas)>li{display:flex;flex-direction:column;justify-content:center;min-height:0;margin:0;padding:0 10px;background:var(--claro);border:1px solid var(--linha);border-radius:12px;font-size:calc(14px*var(--u));line-height:1.15}
+#vPerfil .carrossel.pronto>.ecra>.ficha-g b{font-size:calc(18px*var(--u))}
+#vPerfil .carrossel.pronto>.ecra>.sub{margin:0}
+#vPerfil#vPerfil .carrossel.pronto>.ecra>:is(.ficha-g,.clausulas)>li{display:flex;align-items:center;text-align:center}
+#vPerfil#vPerfil .carrossel.pronto>.ecra>:is(.ficha-g,.clausulas)>li>*{text-align:center;margin:0;justify-self:center}
+#vPerfil .carrossel.pronto>.ecra>.ficha-g>li:last-child:nth-child(3n+1){grid-column:1/-1}
+/* vitrine: ícones grandes e pouco texto */
+#vPerfil>.fixo-p section{display:flex;flex-direction:column;container-type:size}
+#vPerfil#vPerfil .fixo-p .vitrine-v{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:2px 6px}
+#vPerfil#vPerfil .fixo-p .vitrine-v li{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0}
+#vPerfil#vPerfil .fixo-p .vitrine-v svg{width:clamp(22px,13cqh,44px);height:clamp(22px,13cqh,44px)}
+#vPerfil#vPerfil .fixo-p .vitrine-v b{font-size:clamp(14px,8cqh,24px);line-height:1.15;margin:0}
+#vPerfil#vPerfil .fixo-p .vitrine-v small{display:block;width:100%;margin:0;text-align:center;font-size:clamp(9.5px,4.6cqh,13px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vPerfil .vitrine-v .longo{display:none}#vPerfil .vitrine-v .curto{display:inline}
+}
+/* ----- Clube: enche a altura toda ----- */
+@media screen and (min-width:1000px){
+body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto minmax(0,1fr) auto auto}
+#vHoje:not(:has(>.chegada))>*{margin-top:0}
+#vHoje>.chegada{grid-row:1}
+#vHoje>.topo-hoje{grid-row:2/4;min-height:0}
+#vHoje>.destaques-h{grid-row:2;min-height:0;display:flex;flex-direction:column}
+#vHoje>.marcos-h{grid-row:3}
+#vHoje>.capa-blocos,#vHoje>.factos{grid-row:4}
+#vHoje>.topo-hoje .capa-tacas .taca-m{width:auto;height:clamp(60px,14vh,190px)}
+#vHoje>.topo-hoje .capa-tacas b{font-size:clamp(18px,3vh,32px)}#vHoje>.topo-hoje .capa-tacas small{font-size:clamp(12px,1.7vh,17px)}
+#vHoje .destaques-h .cartas-p{flex:1;min-height:0;display:flex;justify-content:center;max-width:none;width:100%;margin:0}
+#vHoje .destaques-h .carta-p{height:100%;flex:1 1 0;min-width:0;max-width:clamp(120px,27vh,250px)}#vHoje .destaques-h .carta-p>.colecao{display:block;height:100%}#vHoje .destaques-h .carta-p .dentro{aspect-ratio:auto;height:100%}
+#vHoje>.marcos-h{padding-block:clamp(8px,1.6vh,20px)}
+#vHoje>.capa-blocos>.capa-bloco{min-height:clamp(62px,8vh,100px)}
+#vHoje>.factos{align-content:space-evenly;font-size:clamp(14px,1.8vh,19px)}
+}
+/* ----- Perfil: aberto como um livro, dois quadrados de cada vez, com a carta e a vitrine ao lado ----- */
+@media screen and (min-width:1000px){
+#vPerfil:not([hidden]){display:grid;grid-template-columns:240px minmax(0,1fr) 0;grid-template-rows:auto auto auto;column-gap:48px;padding-right:0;max-width:1260px;margin-inline:auto;width:100%}
+#vPerfil>.barra-perfil{grid-column:1/-1;margin-bottom:var(--folga,0px)}
+#vPerfil>.carrossel{grid-column:2;grid-row:2;width:auto;margin:0;padding:0;scroll-padding:0}
+#vPerfil>.carrossel>*{flex:0 0 calc(50% - 6px)}
+#vPerfil>.carrossel>:nth-child(even){scroll-snap-align:none}
+#vPerfil>.carrossel.impar::after{content:"";flex:0 0 calc(50% - 6px)}
+#vPerfil>.pontos-c{grid-column:2;grid-row:3;width:auto}
+#vPerfil>.seta-roda{grid-column:2;grid-row:2;align-self:center;z-index:3;box-shadow:0 3px 10px #0008}
+#vPerfil>.seta-roda.antes{justify-self:start;translate:-44px 0}#vPerfil>.seta-roda.depois{grid-column:3;justify-self:start;translate:-44px 0}
+#vPerfil>.pontos-c button:nth-child(even){display:none}
+#vPerfil>.fixo-p{grid-column:1;grid-row:2;width:auto;height:var(--alto);flex-direction:column;align-items:center;margin:0;overflow:hidden}
+#vPerfil>.fixo-p .mini-carta{height:var(--alto-f);flex:none}
+#vPerfil>.fixo-p section{width:100%;flex:1;min-height:0;overflow:hidden}
+#vPerfil>.carrossel.pronto .pos-par svg.campo{flex:none;width:100%;height:calc(var(--alto)*.4);max-height:none}#vPerfil>.carrossel.pronto .pos-par svg.hexa{flex:none;width:100%;height:calc(var(--alto)*.43);max-height:none}
+}
 /* Perfil: licença e carreiras à esquerda, passaporte à direita */
 @media screen and (min-width:1000px){
 body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!important}
@@ -1967,6 +2128,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="semNada" hidden></section>
 <div id="abasPlano" role="tablist" aria-label="Secções" hidden></div>
 <div id="vHoje" hidden></div>
+<aside id="faixaClube" aria-label="Notícias do clube" hidden></aside>
 <div id="vOnze" hidden></div>
 <div id="vAlertas" hidden></div>
 <div id="vMudancas" hidden><section id="destaques" hidden></section><div id="corpoMudancas"></div></div>
@@ -2090,7 +2252,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.253</small>
+<small class="versao">FM HUB, versão 0.254</small>
 </div>
 
 <script>
@@ -3166,8 +3328,13 @@ function perfil(j){
       selo_.onclick=()=>folha(ind)}
   }
   const querem=['Minutos','G+A por 90','Homem do jogo','% Remates','% Passe','Fintas por 90','Desarmes ganhos','Amarelos'];
-  const tiles=st?[...st.querySelectorAll('.blocos>div')].filter(d=>querem.includes(d.querySelector('small').textContent)):[];
-  if(!comp)tiles.push(...st?[...st.querySelectorAll('.blocos>div')].filter(d=>['Jogos','Golos','Assistências','Nota média'].includes(d.querySelector('small').textContent)):[]);
+  const nomeBloco=d=>d.querySelector('small').textContent,todos=st?[...st.querySelectorAll('.blocos>div')]:[];
+  let tiles=todos.filter(d=>querem.includes(nomeBloco(d)));
+  if(!comp)tiles.push(...todos.filter(d=>['Jogos','Golos','Assistências','Nota média'].includes(nomeBloco(d))));
+  // no computador são nove, em três por três; os que faltarem (guarda-redes) saem da lista de reserva
+  const casa=conquistas(j);
+  if(st&&casa.epocas!=null)todos.push(el('div',{},el('b',{textContent:casa.epocas+(minimo(casa)?'+':'')}),el('small',{textContent:'Anos no clube'})));
+  if(matchMedia('screen and (min-width:1000px)').matches)tiles=['Nota média','Minutos','Homem do jogo','G+A por 90','Fintas por 90','Desarmes ganhos','% Remates','% Passe','Anos no clube','Amarelos','Golos','Assistências','Jogos','Golos + assist.'].map(n=>todos.find(d=>nomeBloco(d)===n)).filter(Boolean).slice(0,9);
   const epocaE=(st||comp||selo_)&&ecra(st?st.querySelector('h2').textContent.replace('Estatísticas','Época'):'Época',selo_,
     tiles.length>0&&el('div',{className:'blocos'},...tiles),
     comp&&comp.querySelector('.rolar'));
@@ -3250,6 +3417,19 @@ function ajustarPerfil(){
   if(fixo.parentNode===pista){v.append(fixo);fixo.classList.remove('ecra');pontos.children[1].remove();ecras.splice(1,1);ajuste.nomeados.splice(1,1)}
   for(const e of[...ecras,fixo])for(const x of e.querySelectorAll('*'))if(x.style.zoom&&!x.closest('.mini-carta'))x.style.zoom='';
   for(const g of pista.querySelectorAll('.epocas-p')){g.style.removeProperty('height');for(const x of g.querySelectorAll('i[data-alt]'))x.style.height=x.dataset.alt+'px'}
+  // no computador abre-se como um livro: dois quadrados de cada vez, com a carta e a vitrine ao lado
+  if(matchMedia('screen and (min-width:1000px)').matches){
+    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-pontos.offsetHeight-28),alto=Math.min(livre,590);
+    v.style.setProperty('--folga',Math.floor((livre-alto)/2)+'px');
+    const altoF=Math.max(200,Math.min(330,alto*.52));
+    fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
+    v.style.setProperty('--alto',alto+'px');
+    pista.classList.toggle('impar',ecras.length%2===1);
+    if(!v.querySelector(':scope>.seta-roda'))v.append(setaRoda(-1,'Quadrados anteriores',passarPar),setaRoda(1,'Quadrados seguintes',passarPar));
+    encher(alto);return;
+  }
+  for(const x of v.querySelectorAll(':scope>.seta-roda'))x.remove();
+  v.style.removeProperty('--alto');pista.classList.remove('impar');
   const nav=document.querySelector('nav').getBoundingClientRect(),baixo=nav.top>innerHeight/2?innerHeight-nav.top:0;
   const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-baixo-pontos.offsetHeight-pontos.offsetTop+pista.offsetTop+pista.offsetHeight-6-8);
   const natural=()=>cabeca.offsetHeight;
@@ -3266,12 +3446,21 @@ function ajustarPerfil(){
     altoF=limitar(alto-200,160,308);
   }
   fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
+  encher(alto);
+}
+// Com a altura decidida, cada quadrado ajusta-se ao que tem
+function encher(alto){
+  const{pista,cabeca,fixo,ecras}=ajuste,limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const grande=matchMedia('screen and (min-width:1000px)').matches;
+  pista.classList.add('pronto');
   pista.style.setProperty('--alto',alto+'px');
+  // --u: 1 num quadrado de 590 px; as letras e a foto crescem com ele
+  pista.style.setProperty('--u',(alto/590).toFixed(3));
   // atributos: a altura das linhas sai do número de linhas da coluna mais comprida
   const col=pista.querySelector('.atr-col');
   if(col){
     const linhas=Math.max(...[...col.children].map(d=>d.querySelectorAll('p').length+(d.querySelectorAll('h3').length-1)*1.6));
-    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-52)/linhas,13,29);
+    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-(grande?60:52))/linhas,13,grande?40:29);
     col.style.setProperty('--la',l.toFixed(2)+'px');
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber
@@ -3292,12 +3481,48 @@ function ajustarPerfil(){
       if(mede()>altura-3)por(Math.max(1,g-.1));
     }
   };
+  // no computador os quadrados enchem-se pelo desenho (pc.css); só se encolhe o que mesmo assim não couber
+  if(grande){
+    for(const e of ecras){
+      if(e===fixo||e.querySelector('.pos-par,.atr-col'))continue;
+      let k=1;while(e.scrollHeight>e.clientHeight+1&&k>.65){k-=.025;for(const x of e.children)x.style.zoom=k.toFixed(3)}
+    }
+    // as barras das épocas sobem até onde o quadrado deixar
+    for(const g of pista.querySelectorAll('.epocas-p')){
+      const barras=[...g.querySelectorAll('i')];for(const x of barras)x.dataset.alt??=parseFloat(x.style.height);
+      const maior=Math.max(...barras.map(x=>Number(x.dataset.alt)),1),espaco=Math.max(40,g.clientHeight-62);
+      for(const x of barras)x.style.height=Math.round(x.dataset.alt/maior*espaco)+'px';
+      // abre nas épocas mais recentes
+      g.scrollLeft=g.scrollWidth;
+    }
+  }else{
   caber(cabeca,[...cabeca.children],1,alto);
   for(const e of ecras)if(e!==cabeca&&e!==fixo&&!e.querySelector('.pos-par,.atr-col'))caber(e,[...e.children],1.35,alto);
+  }
   const vit=fixo.querySelector('.vitrine-v');
   if(vit){let k=1;while(vit.scrollHeight>vit.clientHeight+1&&k>.6){k-=.05;vit.style.zoom=k.toFixed(2)}}
-  pista.scrollLeft=ajuste.aberto()*(cabeca.offsetWidth+12);pista.classList.add('pronto');
+  const livro=matchMedia('screen and (min-width:1000px)').matches,a=ajuste.aberto();
+  pista.scrollLeft=(livro?a-a%2:a)*(cabeca.offsetWidth+12);
 }
+// No livro, a roda do rato e as setas passam ao par de quadrados seguinte
+let passouEm=0;
+function passarPar(sentido){
+  if(Date.now()-passouEm<450)return;passouEm=Date.now();
+  const{pista,cabeca}=ajuste;pista.scrollBy({left:sentido*2*(cabeca.offsetWidth+12),behavior:'smooth'});
+}
+const noLivro=()=>ajuste?.pista.isConnected&&document.body.dataset.vista==='perfil'&&matchMedia('screen and (min-width:1000px)').matches&&!document.querySelector('dialog[open]');
+addEventListener('wheel',e=>{
+  if(!noLivro()||!e.target.closest?.('#vPerfil')||e.ctrlKey)return;
+  e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+  // por cima do gráfico das épocas, a roda percorre primeiro as épocas
+  const g=e.target.closest('.epocas-p');
+  if(g&&(d<0?g.scrollLeft>0:g.scrollLeft<g.scrollWidth-g.clientWidth-1)){g.scrollLeft+=d;return}
+  if(Math.abs(d)>3)passarPar(Math.sign(d));
+},{passive:false});
+addEventListener('keydown',e=>{
+  const s={ArrowRight:1,ArrowLeft:-1,PageDown:1,PageUp:-1}[e.key];
+  if(s&&noLivro()&&!e.target.closest('input,select,textarea')){e.preventDefault();passarPar(s)}
+});
 
 // Mapa de calor: atributos por data; a cor mostra a mudança face à data anterior.
 function mapaCalor(h,ordem){
@@ -3332,9 +3557,11 @@ function mapaCalor(h,ordem){
 
 function blocoFixo(j){
   const q=conquistas(j),carta=el('button',{type:'button',className:'mini-carta',ariaLabel:'Abrir a carta',onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q),cartaPorVer(j.id)?el('b',{className:'ponto-novo'}):'');if(cartaPorVer(j.id))carta.ariaLabel='Abrir a carta, por ver';
-  const peca=(ic,n,t)=>el('li',{title:t},icone(ic),el('b',{textContent:n}),el('small',{textContent:t}));
-  const l=[...juntarPremios(premiosDe(j).filter(x=>x[2]===1)).map(([n,v])=>peca('taca','×'+v.length,n)),
-    q.jogos>0&&peca('camisola',milhar(q.jogos),'jogos pelo clube'),q.semSofrer>0&&areaDe(j)==='GR'&&peca('visto',milhar(q.semSofrer),'jogos sem sofrer'),q.golosClube>0&&peca('bola',q.golosClube,'golos pelo clube'),q.assistClube>0&&peca('chuteira',q.assistClube,'assistências')].filter(Boolean);
+  // no computador a vitrine é de ícones grandes, por isso o nome vai na forma curta
+  const peca=(ic,n,t,curto)=>el('li',{title:t},icone(ic),el('b',{textContent:n}),el('small',{},el('span',{className:'longo',textContent:t}),el('span',{className:'curto',textContent:curto})));
+  const curto=n=>n.replace(/ d[ao] (?:\d\.ª |Primeira |Segunda |Terceira )?(?:Liga|Divisão|League|Premier|Serie)\b.*$/i,'').replace(/^Mais (.)/,(_,c)=>c.toUpperCase());
+  const l=[...juntarPremios(premiosDe(j).filter(x=>x[2]===1)).map(([n,v])=>peca('taca','×'+v.length,n,curto(n))),
+    q.jogos>0&&peca('camisola',milhar(q.jogos),'jogos pelo clube','jogos'),q.semSofrer>0&&areaDe(j)==='GR'&&peca('visto',milhar(q.semSofrer),'jogos sem sofrer','sem sofrer'),q.golosClube>0&&peca('bola',q.golosClube,'golos pelo clube','golos'),q.assistClube>0&&peca('chuteira',q.assistClube,'assistências','assistências')].filter(Boolean);
   return el('div',{className:'fixo-p'},carta,el('section',{},el('h2',{textContent:'Vitrine'}),l.length?el('ul',{className:'vitrine-v'+(l.length>4?' duas':'')},...l):vazio('Ainda está por encher.')));
 }
 /* ---------- Infografias (fórmulas nossas, não do FM) ---------- */
@@ -3468,9 +3695,12 @@ function passaporte(j){
   // jogos por época: no nosso clube, os oficiais; nos outros, o que o historial do jogo traz (só liga)
   const nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase),deCasa=new Set(q.casa.map(x=>anoDe(x.ano))),jogadas=[...q.casa,...q.linhas.filter(x=>!(nosso(x)&&deCasa.has(anoDe(x.ano))))].filter(x=>anoDe(x.ano)&&x.jogos>0);
   const primeiro=Math.min(...jogadas.map(x=>anoDe(x.ano))),ultimo=Math.max(...jogadas.map(x=>anoDe(x.ano))),barras=[],maior=Math.max(1,...jogadas.map(x=>jogadas.filter(y=>anoDe(y.ano)===anoDe(x.ano)).reduce((t,y)=>t+y.jogos,0)));
-  for(let a=Math.max(primeiro,ultimo-9);jogadas.length&&a<=ultimo;a++){
+  // cada clube fica com a sua cor: o nosso na do tema, os outros em tons dele
+  const cores=new Map();for(const x of [...jogadas].sort((x,y)=>anoDe(y.ano)-anoDe(x.ano)))if(!nosso(x)&&!cores.has(simples(x.equipa)))cores.set(simples(x.equipa),'k'+(cores.size%5+1));
+  const cor=x=>nosso(x)?'nosso':cores.get(simples(x.equipa));
+  for(let a=primeiro;jogadas.length&&a<=ultimo;a++){
     const l=jogadas.filter(x=>anoDe(x.ano)===a),n=l.reduce((t,x)=>t+x.jogos,0),alt=x=>`height:${Math.max(3,Math.round(x.jogos/maior*82))}px`;
-    barras.push(el('span',{title:l.map(x=>`${x.equipa}: ${plural(x.jogos,'jogo','jogos')}`).join(', ')||'Sem jogos nos dados'},el('b',{className:l.length?'':'nada',textContent:l.length?n:'–'}),...l.sort((x,y)=>nosso(y)-nosso(x)).map(x=>el('i',{className:nosso(x)?'nosso':'',style:alt(x)})),el('small',{textContent:epocaDoAno(a).slice(2)})));
+    barras.push(el('span',{className:a<ultimo-9?'antiga':'',title:l.map(x=>`${x.equipa}: ${plural(x.jogos,'jogo','jogos')}`).join(', ')||'Sem jogos nos dados'},el('b',{className:l.length?'':'nada',textContent:l.length?n:'–'}),...l.sort((x,y)=>nosso(y)-nosso(x)).map(x=>el('i',{className:cor(x),style:alt(x)})),el('small',{textContent:epocaDoAno(a).slice(2)})));
   }
   const clubes=new Map();for(const x of [...jogadas].sort((x,y)=>anoDe(y.ano)-anoDe(x.ano))){const k=simples(x.equipa),c=clubes.get(k)||clubes.set(k,{nome:x.equipa,nosso:nosso(x),anos:[],jogos:0,golos:0,semGolos:false}).get(k);c.anos.push(anoDe(x.ano));c.jogos+=x.jogos;if(x.golos==null)c.semGolos=true;else c.golos+=x.golos}
   const temFora=[...clubes.values()].some(c=>!c.nosso);
@@ -3482,7 +3712,7 @@ function passaporte(j){
     el('p',{className:'resumo-p',textContent:[q.estadias.length?(x=>x.ate?`Saiu do clube em ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`)(q.estadias.at(-1)):'',tempoCartao(q)].filter(Boolean).join(' · ')}),
     q.jogos>0&&el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t})))),
     barras.length>0&&el('div',{},el('div',{className:'sub',textContent:'Jogos por época'}),el('div',{className:'epocas-p'},...barras),
-      el('ul',{className:'mov clubes-p'},...[...clubes.values()].map(c=>{const de=Math.min(...c.anos),ate=Math.max(...c.anos);return el('li',{},el('i',{className:c.nosso?'nosso':''}),el('span',{className:'quem'},el('strong',{textContent:c.nome}),el('small',{textContent:de===ate?epocaDoAno(de):`${epocaDoAno(de)} a ${epocaDoAno(ate)}`})),el('b',{textContent:[plural(c.jogos,'jogo','jogos'),!gr&&!c.semGolos&&plural(c.golos,'golo','golos')].filter(Boolean).join(' · ')}))})),
+      el('ul',{className:'mov clubes-p'},...[...clubes.values()].map(c=>{const de=Math.min(...c.anos),ate=Math.max(...c.anos);return el('li',{},el('i',{className:c.nosso?'nosso':cores.get(simples(c.nome))}),el('span',{className:'quem'},el('strong',{textContent:c.nome}),el('small',{textContent:de===ate?epocaDoAno(de):`${epocaDoAno(de)} a ${epocaDoAno(ate)}`})),el('b',{textContent:[plural(c.jogos,'jogo','jogos'),!gr&&!c.semGolos&&plural(c.golos,'golo','golos')].filter(Boolean).join(' · ')}))})),
       (temFora||q.soLiga)&&el('small',{textContent:q.soLiga?'Há épocas em que só contam os jogos de liga.':'Nos outros clubes contam só os jogos de liga.'})),
     marcos.length>0&&el('div',{},el('div',{className:'sub',textContent:'Marcos'}),el('ul',{className:'mov marcos-p'},...marcos.map(x=>el('li',{className:x.classe?'aro-'+x.classe:''},el('span',{className:'insignia',style:x.classe?'color:var(--m)':''},icone(x.ic)),el('span',{className:'quem'},el('strong',{textContent:x.t}),el('small',{textContent:x.de})))))),
     el('details',{},el('summary',{textContent:'Época a época'}),el('ol',{className:'cronologia'},...blocos),el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm do historial de carreira. As da exportação podem contar outras provas, por isso não se somam.'})),
@@ -4996,7 +5226,7 @@ function legado(vista){
   const arquivo=el('section',{className:'registos-h'},el('div',{className:'entre'},registos,registar('Registar','epoca')),
     !blocos.length&&vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
-  const vistas={goat:()=>[paginaGoat()],epocas:()=>[cab,linhaDoTempo(),arquivo],lendas:()=>{const l=[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos()].filter(Boolean);return l.length?l:[el('section',{},el('h2',{textContent:'Lendas'}),vazio('Aos 100 jogos pelo clube um jogador entra no Hall of Fame. As cartas de todos estão na Coleção.'))]},museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
+  const vistas={goat:()=>[paginaGoat()],epocas:()=>epocasLargas.matches?[palcoEpocas(),arquivo]:[cab,linhaDoTempo(),arquivo],lendas:()=>{const l=[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos()].filter(Boolean);return l.length?l:[el('section',{},el('h2',{textContent:'Lendas'}),vazio('Aos 100 jogos pelo clube um jogador entra no Hall of Fame. As cartas de todos estão na Coleção.'))]},museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
   $('vLegado').replaceChildren(...vistas[vista]().filter(Boolean));
 }
 // Quem entrou, saiu ou voltou em cada importação
@@ -6131,6 +6361,75 @@ function quadrosDaEpoca(a){
     dest,
     quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>marca(r.valor,r.titulo,r.quem))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}))];
 }
+// As Épocas cabem num ecrã: no computador o palco enche a altura; no telemóvel encolhe quando ela não chega
+const epocasLargas=matchMedia('screen and (min-width:1000px)');
+function caberEpocas(){
+  const v=$('vLegado'),palco=v.querySelector('.palco-e');v.style.zoom='';
+  // com os registos abertos a página volta a rolar
+  if(document.body.dataset.vista!=='epocas'||!v.offsetParent||v.querySelector('.registos-epocas[open]'))return;
+  const alto=()=>v.getBoundingClientRect().height;
+  if(palco){
+    const depois=v.getBoundingClientRect().bottom-palco.getBoundingClientRect().bottom;
+    palco.style.height=Math.max(440,innerHeight-(palco.getBoundingClientRect().top+scrollY)-depois-12)+'px';
+  }
+  const baixo=epocasLargas.matches?12:document.querySelector('nav').offsetHeight+6;
+  const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo;
+  if(alto()<=livre)return;
+  let de=.3,ate=1;
+  for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
+  v.style.zoom=de;
+}
+addEventListener('resize',caberEpocas);addEventListener('hashchange',()=>requestAnimationFrame(caberEpocas));
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('registos-epocas'))caberEpocas()},true);
+epocasLargas.addEventListener('change',()=>{if(document.body.dataset.vista==='epocas')legado('epocas')});
+// seta num círculo, nas pontas do que anda: vê-se que há mais para os lados
+function setaRoda(sentido,rotulo,andar){
+  return el('button',{type:'button',className:'seta-roda '+(sentido<0?'antes':'depois'),ariaLabel:rotulo,onclick:()=>andar(sentido)},
+    svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:sentido<0?'M14.5 5.5 8 12l6.5 6.5':'M9.5 5.5 16 12l-6.5 6.5'})));
+}
+/* ---- no computador: a linha do tempo deitada, a vitrine, o lugar na liga e os destaques em cartas ---- */
+let mudarEpoca=null,rodouEm=0;
+function palcoEpocas(){
+  const l=epocasConhecidas();if(!l.length)return null;
+  if(!l.some(x=>x[0]===epocaEscolhida))epocaEscolhida=l[0][0];
+  const tacasDe=a=>registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
+  const corpo=el('div',{className:'corpo-e'}),linha=el('div',{className:'tempo-e',role:'listbox',ariaLabel:'Épocas'});
+  // da mais antiga para a mais recente, como se lê
+  const ordem=[...l].reverse(),anos=ordem.map(([a,nome])=>{const n=tacasDe(a).length;return el('button',{type:'button',role:'option',ariaLabel:'Época '+nome,onclick:()=>escolher(a)},
+    el('small',{textContent:n?(n===1?'1 troféu':n+' troféus'):'–'}),el('b',{textContent:nome.slice(2)}))});
+  linha.append(...anos);
+  const anterior=setaRoda(-1,'Época anterior',d=>mudarEpoca(d)),seguinte=setaRoda(1,'Época seguinte',d=>mudarEpoca(d));
+  const escolher=a=>{
+    epocaEscolhida=a;
+    anos.forEach((b,i)=>{const aqui=ordem[i][0]===a;b.ariaSelected=String(aqui);b.tabIndex=aqui?0:-1;if(aqui&&linha.offsetParent)linha.scrollLeft=b.offsetLeft-(linha.clientWidth-b.offsetWidth)/2});
+    anterior.disabled=a===ordem[0][0];seguinte.disabled=a===ordem.at(-1)[0];
+    const x=ligaDaEpoca(a),tacas=tacasDe(a),gente=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
+    const vitrine=el('section',{className:'vitrine-e'},el('h2',{textContent:'Troféus de '+epocaDoAno(a)}),
+      tacas.length?el('div',{className:'prateleira-e'},...tacas.map(t=>el('button',{type:'button',ariaLabel:t.nome+': ver no museu',onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome),el('strong',{textContent:t.nome})))):vazio('Sem troféus nesta época.'));
+    const lugar=el('section',{className:'lugar-g'},el('h2',{textContent:'Na liga'}),...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('strong',{textContent:liga(x.nome)}),
+      x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos · ${x.tabela.v}V ${x.tabela.e}E ${x.tabela.d}D · ${x.tabela.gm}-${x.tabela.gs}`})].filter(Boolean):[vazio('Sem classificação registada.')]);
+    const cartas=[['golos',['golo','golos']],['assist',['assistência','assistências']],['jogos',['jogo','jogos']]].map(([k,[um,varios]])=>{const m=melhorDa(gente,k);if(!m)return null;
+      const c=cartaPequena(m.j,String(m.v),m.v===1?um:varios);if(!jogadores.has(m.j.id))c.removeAttribute('href');return c}).filter(Boolean);
+    const ver=gente.length>0&&el('button',{type:'button',className:'sec',textContent:'Ver a época',onclick:()=>abrirFecho(a)}),
+      wr=wrappedAberto(a)&&el('button',{type:'button',className:'botao-wrapped',textContent:'Ver o Wrapped de '+epocaDoAno(a),onclick:()=>abrirWrapped(a)});
+    const destaques=el('section',{className:'destaques-e'},el('div',{className:'entre'},el('h2',{textContent:'Destaques'}),el('span',{},wr||'',ver||'')),
+      cartas.length?el('div',{className:'cartas-e'},...cartas):vazio('Sem dados dos jogadores.'));
+    const recordes=el('section',{className:'recordes-e'},el('h2',{textContent:'Recordes batidos'}),re.length?el('ul',{},...re.slice(0,4).map(r=>el('li',{},el('b',{textContent:r.valor}),el('small',{textContent:r.titulo}),el('strong',{textContent:r.quem})))):vazio('Nenhum nesta época.'));
+    corpo.replaceChildren(vitrine,lugar,destaques,recordes);
+  };
+  mudarEpoca=d=>{const i=ordem.findIndex(x=>x[0]===epocaEscolhida),n=ordem[i+d];if(n)escolher(n[0])};
+  escolher(epocaEscolhida);
+  requestAnimationFrame(()=>{caberEpocas();escolher(epocaEscolhida)});
+  return el('div',{className:'palco-e'},el('div',{className:'faixa-e'},anterior,linha,seguinte),corpo);
+}
+// no computador a roda do rato e as setas mudam de época em qualquer ponto do ecrã
+const noPalco=()=>epocasLargas.matches&&document.body.dataset.vista==='epocas'&&$('vLegado').querySelector('.palco-e')&&!document.querySelector('dialog[open],.registos-epocas[open]');
+addEventListener('wheel',e=>{
+  if(!noPalco()||e.ctrlKey||!e.target.closest?.('#vLegado'))return;
+  e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+  if(Math.abs(d)<4||Date.now()-rodouEm<250)return;rodouEm=Date.now();mudarEpoca(Math.sign(d));
+},{passive:false});
+addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&noPalco()&&!e.target.closest('input,select,textarea')){e.preventDefault();mudarEpoca(d)}});
 function linhaDoTempo(){
   const l=epocasConhecidas();if(!l.length)return null;
   if(!l.some(x=>x[0]===epocaEscolhida))epocaEscolhida=l[0][0];
@@ -6154,6 +6453,13 @@ function linhaDoTempo(){
   const wrapped=el('button',{type:'button',className:'botao-wrapped',onclick:()=>abrirWrapped(epocaEscolhida)});
   wrappedDaEpoca=()=>{wrapped.hidden=!wrappedAberto(epocaEscolhida);wrapped.textContent='Ver o Wrapped de '+epocaDoAno(epocaEscolhida)};
   wrappedDaEpoca();
+  // a roda do rato por cima dos quadros muda de época
+  quadros.addEventListener('wheel',e=>{
+    if(e.ctrlKey)return;e.preventDefault();
+    if(Math.abs(e.deltaY)<4||Date.now()-rodouEm<250)return;rodouEm=Date.now();
+    const i=Math.max(0,Math.min(l.length-1,actual+Math.sign(e.deltaY)));escolher(i);centrar(i,'smooth');
+  },{passive:false});
+  requestAnimationFrame(caberEpocas);
   return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros),wrapped);
 }
 
@@ -8945,20 +9251,44 @@ function blocos(gente){
     bloco('alerta','#alertas','Alertas','Sem alertas',[...ordem.filter(g=>peso(g)>1).map(de),...agora(),...ordem.filter(g=>peso(g)<=1).map(de)]));
 }
 function paginaHoje(){
-  const v=$('vHoje');if(!jogadores.size){v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
+  const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),aCaminho(),blocos(gente),resumo()].filter(Boolean));
+  faixaClube(gente);
   caberCapa();requestAnimationFrame(caberCapa);
+}
+// No computador o Clube não tem submenu: a faixa conta o que há e leva a Por tratar e a O que mudou
+function faixaClube(gente){
+  const f=$('faixaClube'),n=[],item=(href,quem,que)=>n.push([href,quem,que]),ficha=j=>'#j/'+encodeURIComponent(j.id);
+  const vistos=new Set();
+  for(const j of plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&lesionado(j)))vistos.add(j.id),item(ficha(j),curtoNome(j),'lesionado, '+quantoFalta(j));
+  for(const g of gente.filter(g=>Math.max(...g.map(a=>a.urg))>1&&!vistos.has(g[0].j.id)).slice(0,8))item('#alertas',curtoNome(g[0].j),(motivoCurto[g[0].k]||tiposAlerta[g[0].k][2]).toLowerCase());
+  for(const j of plantelAtual()){const q=conquistas(j),falta=q.seguinte?q.seguinte[2]-q.jogos:0;if(q.jogos>0&&falta>0&&falta<=10)item(ficha(j),curtoNome(j),`a ${falta===1?'1 jogo':falta+' jogos'} dos ${q.seguinte[2]}`)}
+  for(const[t,tem,compara]of tiposMudanca){const m=mudancas(tem,compara);if(m.comPar&&m.l.length)item('#mudancas',t,m.l.length===1?'1 mudança':m.l.length+' mudanças')}
+  if(!n.length)item('#mudancas','Sem novidades','aparecem com a próxima importação');
+  // duas cópias seguidas para a volta não ter emendas; poucas notícias repetem-se até encherem a faixa
+  const cheia=Array.from({length:Math.ceil(10/n.length)},()=>n).flat();
+  const fila=copia=>el('ul',{ariaHidden:copia?'true':null},...cheia.map(([href,quem,que],i)=>el('li',{},el('a',{href,tabIndex:copia||i>=n.length?-1:0},el('b',{textContent:quem}),el('small',{textContent:que})))));
+  const pista=el('div',{},fila(),fila(true));pista.style.setProperty('--dura',cheia.length*5+'s');
+  f.replaceChildren(el('a',{href:'#alertas',textContent:`Por tratar (${gente.length})`}),pista,el('a',{href:'#mudancas',textContent:'O que mudou ›'}));
+  f.hidden=false;
 }
 // A capa cabe sempre num ecrã e acaba na barra que anda: aperta-se primeiro e só depois encolhe (ou cresce)
 function caberCapa(){
-  const v=$('vHoje');v.style.zoom='';v.classList.remove('justa','dupla');
+  const v=$('vHoje');v.style.zoom='';v.style.height='';v.classList.remove('justa','dupla');
   if(v.hidden||!v.offsetParent)return;
-  const grande=matchMedia('(min-width:1000px)').matches,baixo=grande?12:document.querySelector('nav').offsetHeight+6;
+  const grande=matchMedia('(min-width:1000px)').matches,baixo=grande?54:document.querySelector('nav').offsetHeight+6;
   const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo,alto=()=>v.getBoundingClientRect().height;
+  // no computador enche a altura; só encolhe quando não cabe
+  if(grande){
+    const cabe=z=>{v.style.zoom=z;v.style.height=livre/z+'px';return v.scrollHeight<=v.clientHeight+1&&[...v.querySelectorAll(':scope>.topo-hoje,:scope>.destaques-h')].every(x=>x.scrollHeight<=x.clientHeight+1)};
+    if(cabe(1))return;
+    let de=.5,ate=1;for(let i=0;i<7;i++){const z=(de+ate)/2;if(cabe(z))de=z;else ate=z}
+    cabe(de);return;
+  }
   if(innerWidth>innerHeight&&innerHeight<600)v.classList.add('dupla');
   if(alto()*.92>livre)v.classList.add('justa');
-  let de=.3,ate=grande?1.3:1.15;
+  let de=.3,ate=1.15;
   for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
   v.style.zoom=de;
 }
@@ -9010,10 +9340,10 @@ function arrumarSubmenu(){
   for(const m of menus){
     const seta=barra.querySelector(`.seta-menu[data-menu="${m[0]}"]`);if(!seta)continue;
     const aberto=estaAberto(m[0]);seta.ariaExpanded=String(aberto);
-    if(deLado.matches&&aberto&&m[0]!==menuAtual)seta.after(el('div',{className:'sub-aberto'},Object.assign(botoes(m[2],'',x=>{location.hash='#'+x},'Submenu de '+m[1]),{className:'filtros camadas vistas-p'})));
+    if(deLado.matches&&aberto&&m[0]!==menuAtual&&m[0]!=='hoje')seta.after(el('div',{className:'sub-aberto'},Object.assign(botoes(m[2],'',x=>{location.hash='#'+x},'Submenu de '+m[1]),{className:'filtros camadas vistas-p'})));
   }
   if(deLado.matches&&a){const depois=a.nextElementSibling?.classList.contains('seta-menu')?a.nextElementSibling:a;if(s.previousElementSibling!==depois)depois.after(s)}else if(s.parentElement===barra)barra.after(s);
-  s.hidden=!menuPintado||menus.find(m=>m[0]===menuAtual)?.[2].length<2||!!(deLado.matches&&a&&!estaAberto(menuAtual));
+  s.hidden=!menuPintado||(deLado.matches&&menuAtual==='hoje')||menus.find(m=>m[0]===menuAtual)?.[2].length<2||!!(deLado.matches&&a&&!estaAberto(menuAtual));
 }
 deLado.addEventListener('change',arrumarSubmenu);
 function pintarMenus(vista){
@@ -9746,7 +10076,7 @@ function porSetas(){
   for(const s of document.querySelectorAll('section:not(.cabeca,.chegada,.filtros-est,.sem-dados,.estatuto-g,#registo)')){
     if(s.querySelector(':scope>.seta-painel'))continue;
     const h=tituloPainel(s);
-    if(!h||s.children.length<2||s.querySelector(':scope>form')||s.closest('.carrossel,.fixo-p,.folha-perfil')){s.classList.remove('recolhe','recolhido');continue}
+    if(!h||s.children.length<2||s.querySelector(':scope>form')||s.closest('.carrossel,.fixo-p,.folha-perfil,.palco-e')){s.classList.remove('recolhe','recolhido');continue}
     const c=s.firstElementChild,b=el('button',{type:'button',className:'seta-painel',ariaLabel:'Mostrar '+(h.firstElementChild||h).textContent});
     b.onclick=()=>mudarPainel(s,!s.classList.contains('recolhido'));
     c.onclick=e=>{if(e.target.closest('button,a,select,input'))return;e.preventDefault();b.click()}; // o título das Notas é uma etiqueta do campo
