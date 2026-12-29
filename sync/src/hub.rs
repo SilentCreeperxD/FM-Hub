@@ -625,7 +625,7 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     if com(&|j| j.estrelas.is_some()) > 0 {
         l.push(Linha { nome: "Estrelas", estado: "estimado", nota: "Aproximadas, menos certas no potencial. Desde a app 0.190 só aparecem se pedires, porque podem revelar o que ainda não sabes".into() });
     }
-    l.push(Linha { nome: "Equipa técnica, historial médico completo, FM26 e FM27", estado: "futuro", nota: "Não vêm nesta versão".into() });
+    l.push(Linha { nome: "Equipa técnica, historial médico completo, FM26", estado: "futuro", nota: "Não vêm nesta versão".into() });
     l
 }
 

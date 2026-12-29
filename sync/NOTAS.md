@@ -267,3 +267,13 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 - **Jogos um a um** (`src/jogos.rs`). Em `game_db.dat`, cada jogador traz os últimos 20 jogos por equipa, com data, adversário, prova e minutos. Os minutos de 3 jogadores somam os da época, ao minuto.
 - **Final da Liga dos Campeões.** O adversário vem da lista das taças; a final é o último jogo entre as duas equipas em Maio ou Junho. Só sai com pelo menos 11 em campo: a lista deixa cair os jogos antigos, e o Sync tem de correr poucas semanas depois. **Não ensaiado num save com uma final ganha.**
 - Na saída: `capitao` (1 ou 2) no print do jogador e um registo `final` em `historia`, que a app ainda não conhece.
+
+## FM27 (ramo claude/fm27, por publicar)
+
+Conferido num save de FM27 (27.2.1, primeiro dia, Sporting) contra três ecrãs: plantel com contratos, ficha e contrato do Rui Silva.
+
+- Atributos, identidade e contratos lêem-se como no FM24. A moeda chama-se «Euro», e não «European Euro».
+- Cláusulas: há um zero a mais antes da lista por competição. A lista preenchida ainda não foi vista, e não se aceita.
+- Quem está emprestado tem o contrato com o clube marcado `01 00 00 00`.
+- Estatutos vistos por inteiro: 7 «Jogador Secundário», 9 «Reserva de Emergência», 15 «Guarda-redes Titular». Faltam 10, 13 e 17.
+- De fora até serem conferidos num save com jogos: valor, estatísticas, historial, antigos, lesões, prémios, tácticas, transferências, finanças, classificação e palmarés. Caras e moeda diferente de euro também não estão tratadas.
