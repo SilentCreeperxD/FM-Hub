@@ -114,7 +114,7 @@ function abrirWrapped(a){
   const tracos=ecras.map(()=>el('i')),meio=el('div',{className:'wr-meio'}),fim=resumoWrapped(a,d);let actual=0,feito=false;
   ecras.find(x=>x.nome==='resumo').c.push(fim.no);
   const ir=i=>{
-    if(i<0||i>=ecras.length)return;actual=i;d.dataset.ecra=ecras[i].nome;d.classList.toggle('ultimo',i===ecras.length-1);
+    if(i<0||i>=ecras.length)return;actual=i;tocarSom(ecras[i].nome==='resumo'?'wrappedFim':'wrapped');d.dataset.ecra=ecras[i].nome;d.classList.toggle('ultimo',i===ecras.length-1);
     tracos.forEach((x,n)=>x.className=n<=i?'on':'');
     const dentro=el('div',{className:'wr-dentro'},...ecras[i].c);meio.replaceChildren(dentro);
     if(ecras[i].nome==='resumo'&&!feito){feito=true;fim.fazer()}
