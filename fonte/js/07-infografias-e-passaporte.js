@@ -125,7 +125,7 @@ function passaporte(j){
   });
   const comAtr=h.filter(temAtrib).length,faltas=[!q.estadias.length&&'A data em que entrou no clube',!q.linhas.length&&'O historial de carreira, com as épocas anteriores',q.falta&&'Linhas da carreira: o total do perfil tem mais jogos do que as épocas',
     buracos.length&&'Épocas '+buracos.join(', '),comAtr<2&&(comAtr?'Uma segunda importação com atributos, para ver a evolução':'Atributos')].filter(Boolean);
-  const registar=el('button',{type:'button',className:'sec',textContent:'Registar datas no clube',onclick:()=>{abrirCartao(j.id);const d=[...document.querySelectorAll('.mostra details')][0];d.open=true;d.scrollIntoView({block:'center'})}});
+  const registar=el('button',{type:'button',className:'sec',textContent:'Registar datas no clube',onclick:()=>{abrirRegistos(j.id);const d=[...document.querySelectorAll('.registos-j details')][0];d.open=true;d.scrollIntoView({block:'center'})}});
   // jogos por época: no nosso clube, os oficiais; nos outros, o que o historial do jogo traz (só liga)
   const nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase),deCasa=new Set(q.casa.map(x=>anoDe(x.ano))),jogadas=[...q.casa,...q.linhas.filter(x=>!(nosso(x)&&deCasa.has(anoDe(x.ano))))].filter(x=>anoDe(x.ano)&&x.jogos>0);
   const primeiro=Math.min(...jogadas.map(x=>anoDe(x.ano))),ultimo=Math.max(...jogadas.map(x=>anoDe(x.ano))),barras=[],maior=Math.max(1,...jogadas.map(x=>jogadas.filter(y=>anoDe(y.ano)===anoDe(x.ano)).reduce((t,y)=>t+y.jogos,0)));
@@ -148,7 +148,8 @@ function passaporte(j){
     marcos.length>0&&el('div',{},el('div',{className:'sub',textContent:'Marcos'}),el('ul',{className:'mov marcos-p'},...marcos.map(x=>el('li',{className:x.classe?'aro-'+x.classe:''},el('span',{className:'insignia',style:x.classe?'color:var(--m)':''},icone(x.ic)),el('span',{className:'quem'},el('strong',{textContent:x.t}),el('small',{textContent:x.de})))))),
     el('details',{},el('summary',{textContent:'Época a época'}),el('ol',{className:'cronologia'},...blocos),el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm do historial de carreira. As da exportação podem contar outras provas, por isso não se somam.'})),
     compara.length>0&&el('details',{},el('summary',{textContent:'Primeira e última observação'}),el('ul',{className:'antes-depois'},...compara.map(([t,[a,b]])=>el('li',{},el('span',{textContent:t}),...[a,b].map(x=>el('span',{},el('b',{textContent:x[0]}),el('small',{textContent:diaCurto(x[1])}))))))),
-    faltas.length>0&&el('details',{className:'faltas',open:!q.estadias.length&&!q.linhas.length},el('summary',{textContent:'O que falta saber'}),el('ul',{},...faltas.map(t=>el('li',{textContent:t}))),!q.estadias.length&&registar));
+    faltas.length>0&&el('details',{className:'faltas',open:!q.estadias.length&&!q.linhas.length},el('summary',{textContent:'O que falta saber'}),el('ul',{},...faltas.map(t=>el('li',{textContent:t}))),!q.estadias.length&&registar),
+    el('button',{type:'button',className:'sec registos-p',textContent:'Registos do jogador',onclick:()=>abrirRegistos(j.id)}));
 }
 function carreira(j,pr){
   const t=pr?.carreira||[],suas=mercado.filter(x=>donoDe(x)===j);

@@ -19,12 +19,12 @@ const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiátic
 const comEmblema={POR:.4,ESP:.33,BRA:.5,MEX:.5,WAL:.5,CRO:.5,SRB:.4,SVK:.33,SVN:.3,MNE:.5,ALB:.5,JPN:.5,CAN:.5,KOR:.5,MKD:.5,BIH:.55,KOS:.5,ANG:.5,MOZ:.2,ARG:.5,ECU:.5,BOL:.5,PAR:.5};
 /* ---- quem tem direito a quê ---- */
 let totyCalculado=null;
-// O melhor onze do clube em cada época acabada, pela classificação média (mínimo: um terço dos jogos de quem mais jogou)
+// O melhor onze do clube na última época acabada (a carta dura uma época), pela classificação média (mínimo: um terço dos jogos de quem mais jogou)
 function totys(){
   if(totyCalculado)return totyCalculado;
   const m=new Map(),lugares={GR:1,Defesas:4,'Médios':3,'Avançados':3};
   for(const[a,l]of epocasDoClube()){
-    if(a>=anoEpoca())continue;
+    if(a!==anoEpoca()-1)continue;
     const min=Math.max(5,Math.ceil(Math.max(...l.map(y=>y.x.jogos||0))/3)),n={};
     for(const y of l.filter(y=>y.x.jogos>=min&&y.x.nota>0).sort((p,q)=>q.x.nota-p.x.nota||q.x.jogos-p.x.jogos)){
       const s=areaDe(y.j);n[s]=(n[s]||0)+1;
@@ -106,25 +106,51 @@ function vestirEspecial(carta,j,q,k){
   carta.querySelector('.meta-c')?.remove();
   return carta;
 }
-/* ---- escolher, na carta grande ---- */
-function especiaisNoCartao(id,depois){
-  const j=pessoa(id),tem=especiaisDe(j);
-  const guardar=async x=>{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',quando:Date.now(),...x}]);await mostrar();depois()};
-  const escolhida=tem.includes(notas.get(id)?.carta)?notas.get(id).carta:'';
-  const botao=(k,t)=>el('button',{type:'button',className:'sec',ariaPressed:String(escolhida===k),textContent:t,onclick:()=>guardar({carta:k})});
-  const out=[fazAnos(j)&&vazio('Hoje faz anos: a carta de aniversário aparece sozinha.'),
-    tem.length>0&&el('div',{className:'accoes escolher-carta',role:'group',ariaLabel:'Desenho da carta'},botao('','Normal'),...tem.map(k=>botao(k,nomesEspeciais[k])))];
-  if(internacionalizacoes(j)){
-    const minhas=notas.get(id)?.torneios||[],n=el('select',{ariaLabel:'Grande torneio'},...grandesTorneios.map(t=>new Option(t,t))),a=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano do torneio'}),erro=el('small',{className:'mau',role:'alert'});
-    const f=el('form',{className:'goat-selecao'},n,a,el('button',{className:'sec',textContent:'Juntar'}));
-    f.onsubmit=e=>{
-      e.preventDefault();const ano=a.value.trim(),max=String(+ultimaData.slice(0,4)+1);
-      if(!/^\d{4}$/.test(ano)||ano<'1950'||ano>max)return void(erro.textContent=`Escreve um ano com quatro algarismos, até ${max}.`);
-      if(minhas.some(x=>x.n===n.value&&x.a===ano))return void(erro.textContent='Esse torneio já está registado.');
-      guardar({torneios:[...minhas,{n:n.value,a:ano}]});
-    };
-    out.push(el('details',{className:'torneios-c'},el('summary',{textContent:'Grandes torneios pela seleção'}),vazio('O save não diz que competições jogou. Junta aqui para teres a carta Internacional.'),
-      minhas.length>0&&el('ul',{className:'mov'},...minhas.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${x.n} ${x.a}`})),el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${x.n} ${x.a}`,onclick:()=>guardar({torneios:minhas.filter(y=>y!==x)})},icone('lixo'))))),f,erro));
-  }
-  return out.filter(Boolean);
+/* ---- escolher, na carta grande: moldura e tema ---- */
+const guardarNaCarta=async(id,x,depois)=>{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',quando:Date.now(),...x}]);await mostrar();depois?.()};
+const nomesTema={nenhum:'Sem sazonal',natal:'Natal',halloween:'Halloween',pascoa:'Páscoa',verao:'Verão'};
+function amostraEspecial(j,k){
+  if(k==='internacional'){const p=codigoPais(j);return quadrado('amostra',bandeirasCarta[p]?el('img',{src:'bandeiras/'+p+'.webp',alt:''}):'★')}
+  if(k==='goat')return quadrado('amostra goat-amostra','G');
+  if(!desenhosEspeciais[k])return quadrado('amostra','★');
+  const e=fundoEspecial(k+'-amostra',()=>desenhosEspeciais[k].replace(/\{[abc]\}/g,''));e.className='';
+  return quadrado('amostra',e);
+}
+// As edições, pela ordem da fila (a de Bola de Ouro entra à parte, porque não se escolhe como as outras)
+const edicoes=['toty','triplete','threepeat','capitao','lenda','internacional','goat'];
+function escolhasNoCartao(id,depois){
+  const j=pessoa(id),q=conquistas(j),hoje=fazAnos(j),especial=especialDaCarta(j),temBola=q.bolas.length>0,bola=temBola&&!especial&&notas.get(id)?.carta!=='nenhuma',edicao=!!especial||bola;
+  const quadradoEscolha=(nome,cont,marcado,parado,escolher)=>el('button',{type:'button',className:'chip-q',title:nome,ariaLabel:nome,ariaPressed:String(!!marcado),disabled:!!parado&&!marcado,onclick:escolher},cont);
+  const grupo=(nome,...l)=>el('fieldset',{className:'escolha-carta'},el('legend',{textContent:nome}),el('div',{},...l));
+  // a quem tem Bola de Ouro, ficar sem edição é uma escolha; aos outros é o normal
+  const semEdicao=temBola?'nenhuma':'';
+  const metais=[...molduras].reverse().map(n=>{
+    const[classe,,jogos]=n,ganha=molduras.indexOf(n)>=molduras.indexOf(q.nivel);
+    return quadradoEscolha(jogos?`Moldura dos ${jogos} jogos`:'Moldura normal',quadrado('cor-m m-'+classe),!edicao&&(molduraDaCarta(j,q)||q.nivel[0])===classe,hoje||!ganha,
+      ()=>guardarNaCarta(id,{carta:semEdicao,moldura:classe===q.nivel[0]?'':classe},depois));
+  });
+  const ganhas=especiaisDe(j);
+  const fila=[hoje&&quadradoEscolha(nomesEspeciais.aniversario,amostraEspecial(j,'aniversario'),true),
+    quadradoEscolha('Sem edição',quadrado('sem-tema'),!edicao,hoje,()=>guardarNaCarta(id,{carta:semEdicao},depois)),
+    ...edicoes.map(k=>quadradoEscolha(nomesEspeciais[k],amostraEspecial(j,k),especial===k,hoje||!ganhas.includes(k),()=>guardarNaCarta(id,{carta:k},depois))),
+    quadradoEscolha('Bola de Ouro',quadrado('amostra de-ouro','★'),bola,hoje||!temBola,()=>guardarNaCarta(id,{carta:''},depois))].filter(Boolean);
+  // uma edição tem desenho próprio: não leva sazonal
+  const epoca=temaDoDia(),tema=edicao?'':temaDaCarta(j)||'nenhum';
+  const sazonais=Object.entries(nomesTema).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
+    ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:escondidos.has('temas')?k:''},depois)));
+  return[grupo('Moldura',...metais),grupo('Edição',...fila),grupo('Sazonal',...sazonais)];
+}
+// Os torneios de seleção juntam-se nos registos do jogador
+function torneiosNoRegisto(id,depois){
+  const j=pessoa(id);if(!internacionalizacoes(j))return[];
+  const minhas=notas.get(id)?.torneios||[],n=el('select',{ariaLabel:'Grande torneio'},...grandesTorneios.map(t=>new Option(t,t))),a=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano do torneio'}),erro=el('small',{className:'mau',role:'alert'});
+  const f=el('form',{className:'goat-selecao'},n,a,el('button',{className:'sec',textContent:'Juntar'}));
+  f.onsubmit=e=>{
+    e.preventDefault();const ano=a.value.trim(),max=String(+ultimaData.slice(0,4)+1);
+    if(!/^\d{4}$/.test(ano)||ano<'1950'||ano>max)return void(erro.textContent=`Escreve um ano com quatro algarismos, até ${max}.`);
+    if(minhas.some(x=>x.n===n.value&&x.a===ano))return void(erro.textContent='Esse torneio já está registado.');
+    guardarNaCarta(id,{torneios:[...minhas,{n:n.value,a:ano}]},depois);
+  };
+  return[el('details',{className:'torneios-c'},el('summary',{textContent:'Grandes torneios pela seleção'}),vazio('O save não diz que competições jogou. Junta aqui para teres a carta Internacional.'),
+    minhas.length>0&&el('ul',{className:'mov'},...minhas.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${x.n} ${x.a}`})),el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${x.n} ${x.a}`,onclick:()=>guardarNaCarta(id,{torneios:minhas.filter(y=>y!==x)},depois)},icone('lixo'))))),f,erro)];
 }

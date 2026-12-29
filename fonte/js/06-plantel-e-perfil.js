@@ -117,6 +117,7 @@ function plantel(){
   $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.map(nomeGrupo).join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
   const ajuda=[lista.some(j=>equipaDe(j).g==='VIZ (B)')&&'VIZ (B): jogadores no Vizela, a equipa B do clube.',lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Ficha.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
   $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
+  $('favoritos').replaceChildren((!q&&faixaFavoritos())||'');
   $('cartoes').classList.toggle('lista',emLista);
   let antes;
   const varias=new Set(lista.map(j=>equipaDe(j).g)).size>1;
@@ -149,6 +150,7 @@ const icones={
   mais:'M5 12h.01M12 12h.01M19 12h.01',ajuda:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 16.700h.01',
   linhas:'M4 6h16M4 12h16M4 18h16',grelha:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   trofeu:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z',lapis:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+  selo:'M18.1 13.5Q19.82 16.53 16.65 17.97M16.65 17.97Q16.26 21.43 12.85 20.73M12.85 20.73Q10.5 23.3 8.15 20.73M8.15 20.73Q4.74 21.43 4.35 17.97M4.35 17.97Q1.18 16.53 2.9 13.5M2.9 13.5Q1.18 10.47 4.35 9.03M4.35 9.03Q4.74 5.57 8.15 6.27M8.15 6.27Q10.5 3.7 12.85 6.27M16.65 9.03Q19.82 10.47 18.1 13.5M6.5 13.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0M19 1.8v6.4M15.8 5h6.4',
   partilhar:'M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1',
   afinar:'M4 7h9M19 7h1M13 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M4 17h1M11 17h9M5 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   ordenar:'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4',

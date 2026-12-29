@@ -155,12 +155,16 @@ function escolherStamps(id,depois){
     }})));
   abrirJanela(d);
 }
-// Na carta grande: escolher os stamps e, para os da academia, dizer quem foi capitão na final
-function stampsNoCartao(id,depois){
-  const{q,g}=todosOsStamps().get(id)||{},t=titulosDasEpocas(),finais=q&&daAcademia(q)?q.casa.filter(x=>x.jogos>0&&t.get(anoDe(x.ano))?.has('cl')).map(x=>anoDe(x.ano)):[];
+// Na carta grande: o botão dos selos, ao lado do de partilhar
+function botaoSelos(id,depois){
+  const tem=todosOsStamps().get(id)?.g.size>0;
+  return el('button',{type:'button',className:'sec escolher-selos',title:'Escolher selos',ariaLabel:'Escolher selos',disabled:!tem,onclick:()=>escolherStamps(id,depois)},icone('selo'));
+}
+// Para os selos da academia, dizer quem foi capitão na final
+function finaisNoRegisto(id,depois){
+  const{q}=todosOsStamps().get(id)||{},t=titulosDasEpocas(),finais=q&&daAcademia(q)?q.casa.filter(x=>x.jogos>0&&t.get(anoDe(x.ano))?.has('cl')).map(x=>anoDe(x.ano)):[];
   const marcar=async a=>{const l=notas.get(id)?.capitao||[],s=String(a);await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',capitao:l.includes(s)?l.filter(x=>x!==s):[...l,s],quando:Date.now()}]);await mostrar();depois()};
-  return[g?.size>0&&el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Escolher selos',onclick:()=>escolherStamps(id,depois)})),
-    ...finais.map(a=>el('button',{type:'button',className:'sec final-s',ariaPressed:String(!!notas.get(id)?.capitao?.includes(String(a))),textContent:(notas.get(id)?.capitao?.includes(String(a))?'✓ ':'')+`Foi capitão e jogou a final de ${epocaDoAno(a)}`,onclick:()=>marcar(a)}))].filter(Boolean);
+  return finais.map(a=>el('button',{type:'button',className:'sec final-s',ariaPressed:String(!!notas.get(id)?.capitao?.includes(String(a))),textContent:(notas.get(id)?.capitao?.includes(String(a))?'✓ ':'')+`Foi capitão e jogou a final de ${epocaDoAno(a)}`,onclick:()=>marcar(a)}));
 }
 /* ---- o livro ---- */
 let paginaDoLivro=0;
@@ -178,7 +182,7 @@ function paginaEstante(){
   v.replaceChildren(...[el('div',{className:'estante'},
     capa('cartas','pasta fancy','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d fancy','Livro de Selos',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))),
-    porVir('livro-t fancy','temas','Temas'),porVir('livro-m fancy','molduras','Molduras'))].filter(Boolean));
+    porVir('livro-t fancy','temas','Edições'),porVir('livro-m fancy','molduras','Molduras'))].filter(Boolean));
   caberNoEcra();
   if(defs.stamps)abrirNovos(true);
 }
@@ -201,14 +205,37 @@ function paginaCartas(){
   if(defs.stamps&&!id)abrirNovos(true);
 }
 const quemTem=id=>[...todosOsStamps().values()].filter(x=>x.g.has(id));
-function abrirStamp(id){
-  const[,nivel,nome,como,pista]=stampDe(id),quem=quemTem(id),secreto=pista&&!quem.length,d=janela(secreto?'Selo secreto':nome,'folha-stamp selo-um b-'+nivel);
-  const ano=Math.max(0,...quem.map(x=>x.g.get(id)));
-  d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),
-    secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
-    el('h2',{className:'n-'+nivel,textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como}),
-    secreto?el('p',{className:'rodape-s',textContent:`«${pista}»`}):ganhoPor(quem,d));
+// O que a janela de um selo mostra: o desenho, o nome e como se ganha
+function descricaoStamp(id,ano,quem){
+  const[,nivel,nome,como,pista]=stampDe(id),secreto=pista&&!quem.length;
+  return[secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
+    el('h2',{className:'n-'+nivel,textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como})];
+}
+// Vindo do livro diz quem o ganhou; vindo de uma carta ("dono"), só o que é o selo, com o ano desse jogador
+function abrirStamp(id,dono){
+  const[,nivel,nome,,pista]=stampDe(id),quem=quemTem(id),secreto=pista&&!quem.length,d=janela(secreto?'Selo secreto':nome,'folha-stamp selo-um b-'+nivel);
+  const ano=dono?dono.ano:Math.max(0,...quem.map(x=>x.g.get(id)));
+  d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),...descricaoStamp(id,ano,quem),
+    ...dono?[]:[secreto?el('p',{className:'rodape-s',textContent:`«${pista}»`}):ganhoPor(quem,d)]);
   abrirJanela(d);
+}
+// Na carta grande os selos tocam-se; com o rato basta passar por cima
+function selosTocaveis(carta,j,d){
+  const g=stampsDe(j.id),l=postosDe(j.id);
+  carta.querySelectorAll('.stamps-c img').forEach((img,i)=>{
+    const id=l[i];let dica;
+    const tirar=()=>{dica?.remove();dica=null};
+    Object.assign(img,{tabIndex:0,role:'button',onclick:()=>{tirar();abrirStamp(id,{ano:g.get(id)})},onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.onclick()}}});
+    img.onpointerenter=e=>{
+      if(e.pointerType!=='mouse')return;tirar();
+      dica=el('div',{className:'pergunta folha-stamp selo-um dica-selo b-'+stampDe(id)[1],role:'tooltip'},...descricaoStamp(id,g.get(id),[j]));d.append(dica);
+      const r=img.getBoundingClientRect(),w=dica.offsetWidth,h=dica.offsetHeight;
+      dica.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+      dica.style.top=(r.top-h-8>=8?r.top-h-8:r.bottom+8)+'px';
+    };
+    img.onpointerleave=tirar;
+  });
+  return carta;
 }
 // À vista só até 3 do plantel atual; o "(…)" traz os restantes. Cada nome leva à carta no álbum
 function ganhoPor(quem,d){

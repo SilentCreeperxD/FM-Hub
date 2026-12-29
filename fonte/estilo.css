@@ -950,13 +950,13 @@ dialog.folha-stamp{text-align:center}
 .dentro .dados-c{margin-top:2.4cqi}.dentro .meta-c{position:absolute;left:5.4cqi;right:5.4cqi;bottom:1.6cqi;margin:0;gap:0;font-size:0}.dentro .meta-c>i{height:max(2px,1cqi)}
 /* Temas sazonais */
 .tema-fundo,.tema-frente{position:absolute;left:0;top:0;width:100%;pointer-events:none}.tema-fundo{height:100%;object-fit:cover}.tema-frente{height:var(--fim);object-fit:cover;object-position:50% 100%}
-body:not(.sem-temas) .colecao.tema>.dentro::before{display:none}body:not(.sem-temas) .colecao.tema .dentro{--fundo-c:linear-gradient(var(--base),var(--base))}
-body:not(.sem-temas) .colecao.tema-natal{--base:#4d0d15}body:not(.sem-temas) .colecao.tema-halloween{--base:#140b24}body:not(.sem-temas) .colecao.tema-pascoa{--base:#2c5f66}body:not(.sem-temas) .colecao.tema-verao{--base:#5a1f4e}
-body:not(.sem-temas) .colecao.tema :is(.nivel,.losangos){background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start}body:not(.sem-temas) .colecao.tema .losangos{justify-self:end;color:color-mix(in srgb,var(--m) 80%,#fff)}
-.sem-temas :is(.tema-fundo,.tema-frente){display:none}
+.colecao.tema:not(.sem-temas .auto)>.dentro::before{display:none}.colecao.tema:not(.sem-temas .auto) .dentro{--fundo-c:linear-gradient(var(--base),var(--base))}
+.colecao.tema:not(.sem-temas .auto)-natal{--base:#4d0d15}.colecao.tema:not(.sem-temas .auto)-halloween{--base:#140b24}.colecao.tema:not(.sem-temas .auto)-pascoa{--base:#2c5f66}.colecao.tema:not(.sem-temas .auto)-verao{--base:#5a1f4e}
+.colecao.tema:not(.sem-temas .auto) :is(.nivel,.losangos){background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start}.colecao.tema:not(.sem-temas .auto) .losangos{justify-self:end;color:color-mix(in srgb,var(--m) 80%,#fff)}
+.sem-temas .auto :is(.tema-fundo,.tema-frente){display:none}
 /* na carta pequena as letras têm um tamanho mínimo: o desenho acaba mais acima */
 @container(max-width:240px){.dentro{--fim:81cqi}}
-body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
+.colecao.tema:not(.sem-temas .auto) .losangos:empty{visibility:hidden}
 @container(max-width:240px){.fila-c .stamps-c{gap:1.6cqi}.fila-c .stamps-c img{width:12.4cqi;height:13cqi}.quem-c small{font-size:max(11px,5cqi)}}
 /* a mesma distância entre o traço, o nome, os selos, os números e a barra */
 .colecao .dentro{padding-bottom:4.95cqi;--fim:85.3cqi}.colecao .fila-c{margin-top:1.43cqi}.colecao .dentro .dados-c{margin-top:1.38cqi}
@@ -1010,15 +1010,15 @@ body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
 .bolsa{border-color:#8a7040;background:#c9ac6f;color:#5e4b25}
 .folhas .casas small,.folhas .conta-s,.folhas .numero-s{color:#4a4030}.folhas .conta-s{border-color:#a89060}.folhas .casa-s{border-color:#8a7040;color:#6e5830}.folhas .casas button.ganho .casa-s{border-color:transparent}
 /* o menu de um selo: moldura da cor do selo, papel do álbum */
-dialog.folha-stamp.selo-um{--cor-s:#5f6f82;border:5px solid var(--cor-s);background:var(--papel-antigo);color:#2b2a26}
-.selo-um.b-rara{--cor-s:#4b9a5e}.selo-um.b-epica{--cor-s:#3f74b8}.selo-um.b-lendaria{--cor-s:#7a55b0}
-dialog.folha-stamp.selo-um.b-mitica{border-color:transparent;background:linear-gradient(var(--papel-antigo),var(--papel-antigo)) padding-box,var(--arco) border-box}
+:is(dialog,div).folha-stamp.selo-um{--cor-s:#5f6f82;border:5px solid var(--cor-s);background:var(--papel-antigo);color:#2b2a26}
+.selo-um.selo-um.b-rara{--cor-s:#4b9a5e}.selo-um.selo-um.b-epica{--cor-s:#3f74b8}.selo-um.selo-um.b-lendaria{--cor-s:#7a55b0}
+:is(dialog,div).folha-stamp.selo-um.b-mitica{border-color:transparent;background:linear-gradient(var(--papel-antigo),var(--papel-antigo)) padding-box,var(--arco) border-box}
 .selo-um :is(h2,p,.fechar-s){color:#2b2a26}.selo-um .casa-s{color:#6e5830;border-color:#6e5830}
-dialog.selo-um.selo-um h2{color:var(--cor-s)}
+:is(dialog,div).selo-um.selo-um h2{color:var(--cor-s)}
 .nome-s{display:inline;width:auto;min-height:0;margin:0;padding:6px 1px;background:none;border:0;color:#1d4f86;font:inherit;font-weight:700;text-decoration:underline}
 /* Ultimate em arco-íris, como o selo */
 :root{--arco:linear-gradient(90deg,#e0525c,#ee8a3a,#e9c23f,#57b368,#35a9b5,#4a7fd6,#7a5fd0,#c455a8)}
-.folha h2.n-mitica,dialog.selo-um.selo-um h2.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco) text;-webkit-background-clip:text;background-clip:text;color:transparent}
+.folha h2.n-mitica,:is(dialog,div).selo-um.selo-um h2.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco) text;-webkit-background-clip:text;background-clip:text;color:transparent}
 .casas button.ganho .casa-s{border-color:transparent}
 /* Livros de luxo: filete duplo e cantos dourados (azuis no das molduras) */
 .capa-c.livro-t{background:#7a1f2b;border-left:12px solid #53131d}.capa-c.livro-m{background:#8c2a55;border-left:12px solid #5f1a39}
@@ -1037,7 +1037,7 @@ div.na-estante{cursor:default}
 .capa-c .selo-fecho{width:78px;height:78px}.capa-c .desenho-livro{width:56px;height:56px}
 .enfeite-cab{display:block;width:100%;max-width:240px;height:auto;margin:4px auto 12px}
 /* o menu do selo: título grande e nomes juntos */
-dialog.folha-stamp.selo-um h2{font-size:26px;line-height:1.2;margin:6px 0}
+:is(dialog,div).folha-stamp.selo-um h2{font-size:26px;line-height:1.2;margin:6px 0}
 .selo-um p{margin:6px 0;line-height:1.45}.selo-um .nome-s{padding:0 1px;line-height:1.45}
 /* filtros em colunas certas: o primeiro com a mesma largura em todos e os quadrados uns por baixo dos outros */
 .folha-album .filtros:not(.fila) button{display:flex;align-items:center;justify-content:center;height:44px}
@@ -1207,7 +1207,6 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .colecao.esp-goat>.dentro{border-width:max(1.5px,.9cqi)}
 .colecao.esp-goat .figura{transform:scale(.86);transform-origin:50% 100%}
 .colecao.goat-1 .figura{transform:scale(.58)}
-.escolher-carta{flex-wrap:wrap}.escolher-carta [aria-pressed=true]{background:var(--d-35c2a8,#35c2a8);color:#0c1620}
 .pergunta.sobre[open]{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(300px,calc(100vw - 32px))}
 .sobre img{width:72px;height:72px;border-radius:18px}.sobre strong{font-size:20px;letter-spacing:.085em}.sobre small{min-height:1.4em;color:var(--suave)}
 .sobre .sobre-versao{background:none;border:0;color:var(--suave);font-weight:400;padding:8px 16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -1253,14 +1252,15 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .carta-p .quem-c{min-height:22px;display:flex;justify-content:center;align-items:center}.carta-p .quem-c strong{font-size:14.5px;line-height:1.15;text-align:center}
 .um-numero{position:relative;display:flex;flex-direction:column}.um-numero b{font-size:26px;line-height:1.15;font-weight:800}.um-numero small{font-size:12px;color:#c3cfdc}
 #vHoje>.marcos-h{padding:0 12px}.marcos-h ul{margin:0}
+.marcos-h ul.mov{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.marcos-h ul::-webkit-scrollbar{display:none}.marcos-h ul.mov>li{flex:0 0 100%;min-width:0;scroll-snap-align:start;border:0}.marcos-h ul.mov>li:not(:only-child){flex-basis:92%}
 .capa-blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .capa-bloco{--c:var(--atencao);display:flex;height:64px;box-sizing:border-box;border-radius:14px;background:var(--painel);border:1px solid var(--c);border-left-width:5px;overflow:hidden;min-width:0}.capa-bloco.b-lesao{--c:var(--negativo)}
 .bloco-fila{flex:1;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.bloco-fila::-webkit-scrollbar{display:none}
 .bloco-j{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding-left:8px;min-width:0;color:inherit;text-decoration:none}.bloco-j .retrato{width:40px;height:40px;margin:0;flex:none;font-size:14px}.bloco-j span:not(.retrato){flex:1;display:flex;flex-direction:column;min-width:0}.bloco-j strong{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bloco-j small{font-size:12px;color:var(--c);white-space:nowrap}
+button.bloco-j{width:auto;margin:0;padding-top:0;padding-bottom:0;border:0;border-radius:0;background:none;font:inherit;text-align:left;color:inherit}.bloco-j.aviso{padding-left:10px}.bloco-j.aviso small{overflow:hidden;text-overflow:ellipsis}
 .bloco-vazio{align-self:center;padding-left:10px;font-size:13px;color:var(--suave)}
 .bloco-lado{flex:none;width:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--c);text-decoration:none}.bloco-lado svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-linejoin:round}.bloco-lado .ponto{fill:none;stroke:var(--painel);stroke-width:2.6;stroke-linecap:round}.bloco-lado b{font-size:15px}
 #vHoje>.factos{margin:10px 4px 0;gap:28px}
-.mais-atencao .agora-h{margin-top:0}
 @media (max-width:999px){body:has(#vHoje:not([hidden])) #submenu{display:none}}
 #vHoje>.factos small{display:block}#vHoje>.factos small::first-letter{text-transform:uppercase}
 /* conquistas do treinador */
@@ -1281,3 +1281,71 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .nivel-q{font-size:40px;font-weight:800;color:var(--teal);line-height:1.1}.regras-q{padding-left:18px}
 #avisoConq{position:fixed;z-index:60;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 24px));display:flex;gap:11px;align-items:center;text-align:left;margin:0;padding:11px;background:var(--painel);color:var(--texto);border:1px solid var(--mq);border-radius:14px;box-shadow:0 10px 30px #0008;transform:translate(-50%,200%);visibility:hidden;transition:transform .35s,visibility .35s}
 #avisoConq.ver{transform:translate(-50%,0);visibility:visible}#avisoConq small,#avisoConq b{display:block}
+/* A capa cabe num ecrã: nada por baixo da barra que anda e a página não desce */
+html:has(body[data-vista=hoje]:not(.inicio)){overflow:hidden;overscroll-behavior:none}
+body[data-vista=hoje]:not(.inicio){padding-bottom:0}
+#vHoje .cartas-p{max-width:400px;margin-inline:auto}
+#vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:62cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
+body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;align-content:start;align-items:start}
+#vHoje.dupla>*{min-width:0;margin:0}#vHoje.dupla>.topo-hoje{grid-column:1;grid-row:1}#vHoje.dupla>.destaques-h{grid-column:2;grid-row:1}#vHoje.dupla>.capa-blocos{grid-column:1;grid-row:2;align-self:stretch}#vHoje.dupla>.capa-blocos>.capa-bloco{height:auto;min-height:64px}#vHoje.dupla>.marcos-h{grid-column:2;grid-row:2;align-self:stretch;align-content:center}#vHoje.dupla>.factos{grid-column:1/-1;grid-row:3;margin:0}#vHoje.dupla>.chegada{display:none}#vHoje.dupla>.topo-hoje{align-self:stretch}
+.favoritos-p h2{margin:12px 0 6px}.favoritos-p>div{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}.favoritos-p a{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;text-decoration:none;text-align:center}.favoritos-p .retrato{width:52px;height:52px;margin:0}.favoritos-p small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Carta grande: partilhar e selos lado a lado, depois a moldura e o tema em quadrados */
+.partilha .accoes-carta{display:flex;gap:8px;margin:0}
+.accoes-carta button{display:flex;align-items:center;justify-content:center;height:48px;margin:0}
+.accoes-carta .partilhar{width:56px;flex:none}.accoes-carta .escolher-selos{flex:1}
+.accoes-carta svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.accoes-carta .escolher-selos svg{width:30px;height:30px}.accoes-carta button:disabled{opacity:.4}
+.escolha-carta{max-width:340px;margin:12px auto 0;padding:0;border:0;min-width:0}
+.escolha-carta legend{padding:0 0 6px;font-size:13px;color:var(--suave)}
+.escolha-carta>div{display:flex;flex-wrap:wrap;gap:6px}
+.escolha-carta button.chip-q{display:flex;align-items:center;justify-content:center;width:45px;height:45px;min-height:0;margin:0;padding:3px;border-radius:10px;border:1px solid var(--linha);background:transparent;color:inherit;overflow:hidden}
+.escolha-carta button.chip-q[aria-pressed=true]{background:color-mix(in srgb,var(--botao) 55%,transparent);border:2px solid var(--teal);padding:2px}
+.escolha-carta button.chip-q:disabled{opacity:.3}
+.quadrado.m-normal{--m:#7b8798}
+.quadrado.amostra{overflow:hidden;border-radius:7px}.quadrado.amostra img{width:100%;height:100%;object-fit:cover}
+.quadrado.de-ouro{background:radial-gradient(circle at 60% 35%,#ffdf8a,#94600f 55%,#0c0b0c);color:#fff3cc}
+.quadrado.sem-tema{margin:auto;width:24px;height:30px;border:2px solid var(--linha);border-radius:5px;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--suave) 50%,transparent calc(50% + 1px))}
+.registos-j h2{margin-top:0}.registos-p{display:block;width:100%;margin-top:10px}
+.carta-grande:focus{outline:none}
+/* as três filas numa linha cada, com quadrados ao alto, para caber tudo sem rolar */
+.carta-grande .colecao{display:block;width:100%;max-width:270px;margin-inline:auto}
+.escolha-carta>div{flex-wrap:nowrap;gap:3px}
+.escolha-carta button.chip-q{flex:1 1 0;min-width:0;max-width:34px;width:auto}
+.escolha-carta .quadrado.cor-m,.escolha-carta .quadrado.sem-tema{width:20px;height:28px}
+/* selos na carta grande: tocar abre a descrição; o rato mostra-a ao passar */
+.carta-grande .stamps-c img{cursor:pointer}
+.dica-selo{position:fixed;width:260px;max-width:calc(100vw - 16px);box-sizing:border-box;margin:0;text-align:center;pointer-events:none;z-index:5;box-shadow:0 8px 24px #0008}
+.quadrado.goat-amostra{background:#100c07;color:#f2c14e;border:1px solid #f2c14e;box-sizing:border-box}
+/* temas sazonais: o que se mexe */
+#cenarioEpoca{overflow:hidden}
+.an{position:absolute;background-repeat:no-repeat;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+:root[data-parado] .an{animation-play-state:paused}
+.an-neve{background-repeat:repeat;animation-name:an-desce;animation-timing-function:steps(240)}
+.an-treno{animation-name:an-treno;animation-duration:30s;animation-delay:-7s;animation-timing-function:linear}
+.an-vai{animation-name:an-vai;animation-direction:alternate}
+.an-asa{animation-name:an-asa;animation-duration:.5s;animation-direction:alternate}
+.an-balanco{animation-name:an-balanco;animation-duration:3.2s;animation-direction:alternate;transform-origin:50% 90%}
+.an-desliza{animation-name:an-vai;animation-timing-function:linear;--dy:0px}
+.an-mare{animation-name:an-mare;animation-duration:5s}
+.an-vela{background:#130a1e;border-radius:3px;opacity:0;animation-name:an-vela;animation-timing-function:linear}
+.an-luz{opacity:0;animation-name:an-luz;animation-timing-function:linear}
+.an-pisca{animation-name:an-pisca;animation-duration:2.4s}
+.an-petala{opacity:0;animation-name:an-petala;animation-timing-function:linear}
+.an-coelha{animation-name:an-salto;animation-duration:13s}
+.an-cabeca{animation-name:an-cheira;animation-duration:13s}
+.an-orelha{animation-name:an-orelha;animation-duration:7s}
+.an-olho{opacity:0;animation-name:an-olho;animation-duration:5.5s;animation-timing-function:linear}
+@keyframes an-desce{to{transform:translateY(var(--t))}}
+@keyframes an-treno{75%,100%{transform:translate(var(--dx),var(--dy))}}
+@keyframes an-vai{to{transform:translate(var(--dx),var(--dy))}}
+@keyframes an-asa{to{transform:scaleY(.45)}}
+@keyframes an-balanco{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes an-mare{50%{transform:translateY(9px);opacity:.45}}
+@keyframes an-vela{0%,40%,46%,70%,100%{opacity:0}42%{opacity:.7}44%{opacity:.15}72%{opacity:.5}}
+@keyframes an-luz{0%{opacity:0}3%{opacity:1}6%{opacity:.7}9%,18%{opacity:1}24%,100%{opacity:0}}
+@keyframes an-pisca{0%,100%{opacity:.1}50%{opacity:1}}
+@keyframes an-petala{8%{opacity:.95}85%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+@keyframes an-orelha{0%,78%,92%,100%{transform:rotate(0)}81%{transform:rotate(-16deg)}84%{transform:rotate(0)}87%{transform:rotate(-12deg)}}
+@keyframes an-salto{0%,40%,93%,100%{transform:translate(0,0)}43%{transform:translate(-3px,-6px)}46%{transform:translate(-6px,0)}49%{transform:translate(-9px,-6px)}52%,81%{transform:translate(-12px,0)}84%{transform:translate(-9px,-6px)}87%{transform:translate(-6px,0)}90%{transform:translate(-3px,-6px)}}
+@keyframes an-cheira{0%,52%,80%,100%{transform:rotate(0)}57%,61%,65%,69%,73%{transform:rotate(-50deg)}59%,63%,67%,71%,75%{transform:rotate(-44deg)}}
+@keyframes an-olho{0%,93%,98%,100%{opacity:0}94%,97%{opacity:1}}

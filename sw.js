@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.233',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.237',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.233',obrigatoria:true,
-  adicionado:['Cartas GOAT: quem chega ao top 100 da lista ganha uma carta para o patamar em que está (100, 50, 25, 10, 3.º, 2.º e 1.º), com o lugar e os pontos. Escolhe-se na carta, em "GOAT".'],
-  alterado:['Em "Desenho da carta", quem está no top 100 passa a ter a opção GOAT.'],
+const NOVIDADES={versao:'0.237',obrigatoria:true,
+  adicionado:['Conquistas: 32 feitos por carreira e a platina, em lista e em árvore, no menu lateral. O que o save já prova conta logo.','Perfil do treinador, com o teu nível somado em todas as carreiras: no ecrã inicial e no fundo do menu lateral.'],
+  alterado:['No menu lateral, "Perfil e carreiras" passa a chamar-se "Início e carreiras".'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

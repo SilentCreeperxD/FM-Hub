@@ -87,17 +87,21 @@ function figuraDe(j){
   }
   return figura;
 }
+// A moldura escolhida só vale enquanto for uma das já ganhas; sem escolha, manda o número de jogos
+function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)?k:''}
+// O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
+function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDoDia();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
 function cartaoColecao(j,q=conquistas(j)){
-  const gr=areaDe(j)==='GR',[classe]=q.nivel,num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
+  const gr=areaDe(j)==='GR',escolhida=molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const dado=(v,rot)=>el('span',{},el('b',{textContent:v}),el('small',{textContent:rot}));
   const figura=figuraDe(j);
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
-  const especial=especialDaCarta(j),tema=q.bolas.length||especial?'':temaDoDia(),pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
+  const especial=especialDaCarta(j),bola=q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma',tema=bola||especial?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
   const posNumero=[pos&&(pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-','')),numero&&'#'+numero].filter(Boolean).join(' ');
-  const carta=el('span',{className:'colecao '+classe+(q.bolas.length&&!especial?' bola':'')+(tema?' tema tema-'+tema:'')},el('span',{className:'dentro'},
+  const carta=el('span',{className:'colecao '+classe+(bola?' bola':'')+(tema?' tema tema-'+tema+(meu?'':' auto'):'')},el('span',{className:'dentro'},
     tema&&imagemTema(tema,0),figura,el('i',{className:'veu'}),tema&&desenhosTema[tema][1]&&imagemTema(tema,1),
-    el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:classe==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
+    el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:q.nivel[0]==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
     el('span',{className:'dados-c'},Object.assign(dado(num(q.jogos),q.jogos===1&&!q.falta?'Jogo':'Jogos'),{className:'anos-c'}),gr?dado(num(q.semSofrer),'Sem sofrer'):dado(num(q.participa),'G+A'),dado(q.nota?dec(q.nota):'—','Cl. média')),meta));
@@ -276,21 +280,36 @@ function abrirFicha(id){
   document.body.append(d);d.showModal();return pintar();
 }
 function botaoPartilhar(id){
-  const texto=el('span',{textContent:'Partilhar imagem'}),b=el('button',{type:'button',className:'sec partilhar'},icone('partilhar'),texto),msg=el('small',{role:'status'});
+  const b=el('button',{type:'button',className:'sec partilhar',title:'Partilhar imagem',ariaLabel:'Partilhar imagem'},icone('partilhar')),msg=el('small',{role:'status'});
   b.onclick=async()=>{
-    const j=jogadores.get(id);b.disabled=true;texto.textContent='A criar a imagem…';msg.className=msg.textContent='';
+    const j=jogadores.get(id);b.disabled=true;msg.className='';msg.textContent='A criar a imagem…';
     try{msg.textContent=await entregarImagem(await imagemCartao(j),`fmhub-cartao-${simples(curtoNome(j)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'jogador'}.png`)}
     catch{msg.className='mau';msg.textContent='Não consegui criar a imagem.'}
-    b.disabled=false;texto.textContent='Partilhar imagem';
+    b.disabled=false;
   };
   return el('div',{className:'partilha'},b,msg);
 }
-// Cartão grande, com a origem de cada marco
+// Cartão grande: partilhar, selos, moldura e tema
 function abrirCartao(id,comPerfil){
-  const d=el('dialog',{className:'pergunta mostra',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
+  const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
+  const pintar=()=>{
+    const partilha=botaoPartilhar(id),[b,msg]=partilha.children,y=d.scrollTop;
+    d.replaceChildren(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),el('div',{className:'partilha'},el('div',{className:'accoes-carta'},b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
+      // quem saiu não tem perfil: os registos abrem-se daqui
+      el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
+        ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));
+    d.scrollTop=y;
+  };
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
+  d.tabIndex=-1;pintar();document.body.append(d);d.showModal();d.focus();d.scrollTop=0;
+  verCarta(id);
+}
+// Registos do jogador: a origem de cada marco e o que se junta à mão
+function abrirRegistos(id,depois){
+  const d=el('dialog',{className:'pergunta mostra registos-j',ariaLabel:'Registos de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
   const pintar=erro=>{
     const j=pessoa(id),q=conquistas(j),marco=(t,de,...x)=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:t}),el('small',{textContent:de})),...x);
-    const guardarBolas=async l=>{try{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',bolas:l,quando:Date.now()}]);await mostrar();pintar()}catch{pintar('Não consegui guardar.')}};
+    const guardarBolas=async l=>{try{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',bolas:l,quando:Date.now()}]);await mostrar();depois?.();pintar()}catch{pintar('Não consegui guardar.')}};
     const ano=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano da Bola de Ouro'});
     const juntar=el('form',{className:'nova-bola'},ano,el('button',{className:'sec',textContent:'Juntar'}));
     juntar.onsubmit=e=>{e.preventDefault();const a=ano.value.trim();
@@ -300,7 +319,7 @@ function abrirCartao(id,comPerfil){
     const tirar=a=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar Bola de Ouro '+a},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a Bola de Ouro de ${a}?`,'Apagar'))guardarBolas((notas.get(id)?.bolas||[]).filter(x=>x!==a))};return b};
     const abertos=[...d.querySelectorAll('details')].map(x=>x.open),falha=erro?.datas?{datas:erro.datas}:{bola:erro};
     // datas no clube
-    const guardarEstadias=async l=>{try{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',estadias:l,quando:Date.now()}]);await mostrar();pintar()}catch{pintar({datas:'Não consegui guardar.'})}};
+    const guardarEstadias=async l=>{try{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',estadias:l,quando:Date.now()}]);await mostrar();depois?.();pintar()}catch{pintar({datas:'Não consegui guardar.'})}};
     const minhas=notas.get(id)?.estadias||[],de=el('input',{type:'date'}),ate=el('input',{type:'date'});
     const juntarDatas=el('form',{className:'novas-datas'},el('label',{},'Entrou',de),el('label',{},'Saiu (se saiu)',ate),el('button',{className:'sec',textContent:'Juntar'}));
     juntarDatas.onsubmit=e=>{e.preventDefault();const x={de:de.value,ate:ate.value},nasceu=(j.campos['Data Nasc.']||'').match(/\d{4}/)?.[0]||'1950';
@@ -310,7 +329,7 @@ function abrirCartao(id,comPerfil){
       guardarEstadias([...minhas,x].sort((a,b)=>a.de.localeCompare(b.de)))};
     const tirarDatas=x=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar a estadia desde '+diaCurto(x.de)},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a estadia desde ${diaCurto(x.de)}?`,'Apagar'))guardarEstadias(minhas.filter(y=>y.de!==x.de))};return b};
     const quais=q.anos.length>0&&(q.anos.length>1?`De ${epocaDoAno(q.anos[0])} a ${epocaDoAno(q.anos.at(-1))}`:epocaDoAno(q.anos[0]));
-    d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),...especiaisNoCartao(id,()=>pintar()),...stampsNoCartao(id,()=>pintar()),
+    d.replaceChildren(...[el('h2',{textContent:'Registos de '+curtoNome(j)}),
       el('ul',{className:'mov marcos'},
         q.jogos!=null?marco(jogosCartao(q),[nomeNivel(q),q.soLiga?'Há épocas em que só contam os jogos de liga. O ficheiro do FM HUB Sync traz os outros':'Liga, taças e provas continentais',q.seguinte&&(q.seguinte[0]==='lenda'?'Lenda do Clube':'Próxima moldura')+` aos ${q.seguinte[2]} jogos`].filter(Boolean).join('. ')+'.')
           :marco('Jogos no clube por saber','Importa o ficheiro do FM HUB Sync.'),
@@ -322,11 +341,11 @@ function abrirCartao(id,comPerfil){
       !saiu&&el('details',{open:abertos[0]||!!falha.datas},el('summary',{textContent:'Registar datas no clube'}),vazio('Conta para as épocas no clube, não para a moldura. Um empréstimo não interrompe; uma venda sim. Se voltou, junta outra estadia.'+(q.estadias.some(x=>!x.minha)?' O que registares aqui substitui as datas das transferências.':'')),juntarDatas,falha.datas&&el('small',{className:'mau',role:'alert',textContent:falha.datas})),
       q.falta&&vazio('Faltam linhas da carreira no historial: os números da carta são mínimos.'),
       !saiu&&el('details',{open:abertos[1]||!!falha.bola},el('summary',{textContent:'Registar Bola de Ouro'}),vazio('A exportação do FM não a traz; o ficheiro do FM HUB Sync sim. Regista só prémios confirmados.'),juntar,falha.bola&&el('small',{className:'mau',role:'alert',textContent:falha.bola})),
-      el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),comPerfil&&!saiu&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}}))].filter(Boolean));
+      ...torneiosNoRegisto(id,()=>pintar()),...finaisNoRegisto(id,()=>pintar()),
+      el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}))].filter(Boolean));
   };
-  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
+  d.onclose=()=>{d.remove();depois?.()};d.onclick=e=>{if(e.target===d)d.close()};
   pintar();document.body.append(d);d.showModal();d.scrollTop=0;
-  verCarta(id);
 }
 function atalhoCartao(j){
   const q=conquistas(j),b=el('button',{type:'button',className:'resumo-indice atalho-cartao '+q.nivel[0]},el('span',{className:'icone-carta',ariaHidden:'true'},el('span',{className:'mini-moldura'}),cartaPorVer(j.id)?el('b',{className:'ponto-novo'}):''),
