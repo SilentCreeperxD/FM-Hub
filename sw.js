@@ -1,11 +1,11 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.256',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.257',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.256',obrigatoria:true,
-  adicionado:[],
-  alterado:['Contratos: fica só a lista de quem está a acabar. O número vermelho das Finanças conta esses contratos.'],
-  removido:['As marcações "O que fazer" (renovar, deixar sair, emprestar, promover, intransferível) e o botão "Decidir" dos alertas.'],
+const NOVIDADES={versao:'0.257',obrigatoria:true,
+  adicionado:['Finanças: os jogadores aparecem em cartas, com salário, fim do contrato e peso nos salários.'],
+  alterado:['Finanças passa a ter três separadores: Resumo, Plantel e contratos, e Mercado. A evolução vê-se no Resumo, tocando num valor.','Valores mais curtos e menos texto. Os gráficos secundários ficam fechados até os abrires.'],
+  removido:['A tabela de salários e os anéis das transferências.'],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app

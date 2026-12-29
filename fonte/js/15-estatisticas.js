@@ -317,30 +317,10 @@ function acertarLinhas(caixa){
   return caixa;
 }
 
-/* ---------- Ficha salarial ---------- */
+/* ---------- Plantel de agora, salários e contratos ---------- */
 const plantelAtual=()=>[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31);
 const salarioDe=j=>valorNum(j.campos['Salário']);
 const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
-function fichaSalarial(){
-  const l=plantelAtual().filter(j=>salarioDe(j)!==null);
-  if(!l.length)return[];
-  const total=l.reduce((a,j)=>a+salarioDe(j),0);
-  const porEquipa=equipas.map(g=>[g,l.filter(j=>equipaDe(j).g===g).reduce((a,j)=>a+salarioDe(j),0),l.filter(j=>equipaDe(j).g===g).length]).filter(x=>x[2]);
-  const limite=ultimaData?(+ultimaData.slice(0,4)+1)*1e4+ +ultimaData.slice(5).replace('-',''):Infinity;
-  const pct=v=>(v/total*100).toFixed(1).replace('.',',')+'%';
-  const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Jogador','Equipa','Por semana','%','Expira','Valor'].map(x=>el('th',{textContent:x}))),
-    [...l.map(j=>{const s=salarioDe(j),e=expiraDe(j),n=el('th',{scope:'row'},ligacao(j));n.dataset.v=nomeDe(j);
-      return el('tr',{},n,cel(nomeGrupo(equipaDe(j).g),ordemEquipa(j)),cel(euros(s),s),cel(pct(s),s),cel(e||'-',undefined,valorOrd(e)<=limite?'mau':''),
-        (()=>{const c=el('td',{},etiqueta(valorCurto(j.campos['Valor Estimado']))||'-');c.dataset.v=valorNum(j.campos['Valor Estimado'])??'';return c})())}),
-     fixa(el('tr',{},el('th',{scope:'row',textContent:'Total'}),cel(l.length),cel(euros(total)),cel('100%'),cel(''),cel('')),'fim')]),{ini:[2,true]});
-  return[el('section',{},el('h2',{textContent:'Ficha salarial'}),
-    el('div',{className:'kpis'},kpi('Por semana',milhoes(total),inteiro(total),notaCobertura(coberturaDados(plantelAtual(),'salario'),'com salário')||nJogadores(l.length)),kpi('Por ano',milhoes(total*52),inteiro(total*52),'52 semanas')),
-    l.length<plantelAtual().length&&vazio('Sem salário conhecido, fora das somas: '+coberturaDados(plantelAtual(),'salario').faltam.map(curtoNome).join(', ')+'.'),
-    el('div',{style:'margin:14px 0'},...porEquipa.map(([g,v,n])=>el('div',{},el('div',{className:'entre'},el('span',{textContent:`${nomeGrupo(g)} (${n})`}),el('small',{textContent:`${euros(v)} · ${pct(v)}`})),
-      el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${v/total*100}%`}))))),
-    acertarLinhas(el('div',{className:'rolar alto'},t)),
-    vazio(`Exportação de ${dataPt(ultimaData)}. É o salário de contrato: o que os clubes dos emprestados pagam não vem no ficheiro. O gasto em Orçamentos é o número do próprio jogo e pode não ser igual a esta soma. A vermelho, contratos a acabar em 12 meses.`))];
-}
 
 
 /* ---------- Classificação: a liga de agora e onde o clube acabou antes ---------- */
