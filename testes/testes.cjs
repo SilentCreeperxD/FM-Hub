@@ -249,7 +249,7 @@ teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
   await gravar(p,[['1','2035-02-12',atributos('10')]]);
   await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>navigator.serviceWorker.controller);
   await ctx.setOffline(true);await p.reload();await p.waitForSelector('.cartao');await ctx.setOffline(false);
-  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace(/versao:'[\d.]+'/,"versao:'99.0'"),
+  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace(/adicionado:\[[^\]]*\]/,"adicionado:['a']").replace(/alterado:\[[^\]]*\]/,"alterado:['b']").replace(/removido:\[[^\]]*\]/,"removido:[]").replace('obrigatoria:false','obrigatoria:true').replace(/versao:'[\d.]+'/,"versao:'99.0'"),
     'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
   await p.reload();await p.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});
   // a janela aparece sozinha, com a versão e o que muda, e não se consegue fechar sem atualizar
@@ -264,7 +264,7 @@ teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
 teste('menu lateral: procurar atualização diz que está em dia, e com versão nova abre a janela',async(p,_,ctx,trocar)=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller);
   await p.click('#abrirMenu');await p.click('#procurarVersao');await p.waitForFunction(()=>/mais recente/.test(document.getElementById('msgVersao').textContent));
-  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace(/versao:'[\d.]+'/,"versao:'99.0'")});
+  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace('obrigatoria:false','obrigatoria:true').replace(/versao:'[\d.]+'/,"versao:'99.0'")});
   await p.click('#procurarVersao');await p.waitForSelector('dialog.pergunta');assert.match(await p.textContent('dialog.pergunta'),/versão 99\.0/);
 });
 teste('versão opcional: não abre a janela sozinha e pode cancelar-se',async(p,_,ctx,trocar)=>{
@@ -276,7 +276,7 @@ teste('versão opcional: não abre a janela sozinha e pode cancelar-se',async(p,
 });
 teste('duas janelas abertas: o botão Actualizar funciona nas duas',async(p,_,ctx,trocar)=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller);const q=await ctx.newPage();await q.goto(p.url());await q.waitForFunction(()=>navigator.serviceWorker.controller);
-  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'"),'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
+  trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace('obrigatoria:false','obrigatoria:true'),'index.html':fs.readFileSync(path.join(raiz,'index.html'),'utf8').replace(/versão [\d.]+</,'versão 99.0<')});
   await p.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.update()));
   for(const x of [p,q]){await x.bringToFront();await x.waitForSelector('#versaoNova:not([hidden])',{state:'attached'});await x.waitForSelector('dialog.pergunta');await Promise.all([x.waitForEvent('load'),x.getByRole('button',{name:'Atualizar agora'}).click()]);await x.evaluate(()=>{location.hash='#dados'});assert.match(await x.textContent('#vDados'),/versão 99.0/);assert.ok(await x.isHidden('#versaoNova'))}
 });
