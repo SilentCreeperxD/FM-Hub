@@ -46,7 +46,7 @@ const coresAno=['#ffd97a','#f4f7fb','#8fd4ff','#ff9ec4'],coresCar=['#ffcf2e','#2
 const carta=c=>`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1400' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'>${c}</svg>`;
 s=5;
 const cartas={
-anonovo:[carta(`<path d="M0 0h100v140H0z" fill="#0e1738"/><path d="M50 0h50v62z" fill="#16235a"/><path d="M0 44L62 140H0z" fill="#111c48"/>${fogo(17,24,15,'#ffd97a')}${fogo(83,34,13,'#f4f7fb',.9)}${fogo(76,11,8,'#ff9ec4',.9)}${fogo(12,58,8,'#8fd4ff',.85)}${fogo(91,66,7,'#ffd97a',.8)}${chuva(100,88,4,60,coresAno,.8)}${g(10,75,.42,taca,-14)}${g(90,77,.42,taca,14)}`)],
+anonovo:[carta(`<path d="M0 0h100v140H0z" fill="#04060f"/><path d="M50 0h50v62z" fill="#0a0f28"/><path d="M0 44L62 140H0z" fill="#070b1d"/>${fogo(17,24,15,'#ffd97a')}${fogo(83,34,13,'#f4f7fb',.9)}${fogo(76,11,8,'#ff9ec4',.9)}${fogo(12,58,8,'#8fd4ff',.85)}${fogo(91,66,7,'#ffd97a',.8)}${chuva(100,88,4,60,coresAno,.8)}${g(10,75,.42,taca,-14)}${g(90,77,.42,taca,14)}`)],
 carnaval:[carta(`<path d="M0 0h100v140H0z" fill="#4b1f78"/><path d="M50 40L0 0h34z M50 40L66 0h34z M50 40L100 50v34z M50 40L0 84V50z" fill="#5f2b96"/>${serpentina(8,-4,72,'#ffcf2e',2)}${serpentina(20,-4,30,'#2fbf71',1.6)}${serpentina(92,-4,66,'#35c2e8',2)}${serpentina(80,-4,28,'#ff7ac8',1.6)}${chuva(100,88,2,80,coresCar)}${g(16,22,.5,mascara('#ffcf2e','#2fbf71'),-18)}${g(85,30,.42,mascara('#35c2e8','#ff7ac8'),16)}`)],
 santos:[carta(`<path d="M0 0h100v140H0z" fill="#123a6e"/><path d="M0 34h100v106H0z" fill="#1a4f8c"/><path d="M0 60h100v80H0z" fill="#2a66a3"/>${grinalda(100,5,6,2,(x,y,i)=>`<path d="M${R(x-3)} ${R(y)}h6v6l-3-2.200-3 2.200z" fill="${de(coresSan,i)}"/>`)}${grinalda(100,17,8,1,(x,y,i)=>`<path d="M${R(x-3)} ${R(y)}h6v6l-3-2.200-3 2.200z" fill="${de(coresSan,i+2)}"/>`)}${g(12,42,.55,lanterna('#e8463c','#ffd23f'))}${g(89,48,.55,lanterna('#ffd23f','#e8463c'))}${g(13,74,.42,manjerico)}${g(87,70,.45,sardinha,-12)}`)]};
 
@@ -54,14 +54,14 @@ santos:[carta(`<path d="M0 0h100v140H0z" fill="#123a6e"/><path d="M0 34h100v106H
 const h_=H=>H*.583;
 const fogosDe=(W,h)=>[[.18,.34,54,'#ffd97a'],[.78,.5,46,'#8fd4ff'],[.52,.24,34,'#ff9ec4'],[.88,.22,26,'#f4f7fb'],[.36,.62,30,'#f4f7fb']].map(([x,y,r,c])=>[W*x,h*y,r,c]);
 const fundo={
-anonovo(W,H,v){s=17;const h=h_(H);let o=faixas(W,h,[[0,'#070b22'],[.3,'#0d1440'],[.55,'#17205a'],[.78,'#2a2c6e']]);
+anonovo(W,H,v){s=17;const h=h_(H);let o=faixas(W,h,[[0,'#02030a'],[.3,'#050819'],[.55,'#090e28'],[.78,'#121538']]);
   for(let i=0;i<90;i++)o+=`<circle cx="${R(rnd()*W)}" cy="${R(rnd()*h*.85)}" r="${R(.4+rnd())}" fill="#fff" opacity="${R(.25+rnd()*.5)}"/>`;
   if(!v)for(const[x,y,r,c]of fogosDe(W,h))o+=fogo(x,y,r,c);
   o+=ano(W/2,h*.75,Math.min(64,W*.16));
   // a cidade ao longe, com o rio à frente
-  o+=`<rect y="${R(h)}" width="${W}" height="${R(H-h)}" fill="#0c1234"/>`;
-  for(let x=0;x<W;){const w=18+rnd()*30,a=26+rnd()*74;o+=`<rect x="${R(x)}" y="${R(h+30-a)}" width="${R(w)}" height="${R(a)}" fill="#090d26"/>`;for(let ly=h+38-a;ly<h+22;ly+=11)for(let lx=x+4;lx<x+w-4;lx+=8)if(rnd()<.3)o+=`<rect x="${R(lx)}" y="${R(ly)}" width="3" height="5" fill="#ffd97a" opacity=".8"/>`;x+=w+1}
-  o+=`<rect y="${R(h+30)}" width="${W}" height="${R(H-h)}" fill="#111a48"/>`;
+  o+=`<rect y="${R(h)}" width="${W}" height="${R(H-h)}" fill="#04060f"/>`;
+  for(let x=0;x<W;){const w=18+rnd()*30,a=26+rnd()*74;o+=`<rect x="${R(x)}" y="${R(h+30-a)}" width="${R(w)}" height="${R(a)}" fill="#020309"/>`;for(let ly=h+38-a;ly<h+22;ly+=11)for(let lx=x+4;lx<x+w-4;lx+=8)if(rnd()<.3)o+=`<rect x="${R(lx)}" y="${R(ly)}" width="3" height="5" fill="#ffd97a" opacity=".8"/>`;x+=w+1}
+  o+=`<rect y="${R(h+30)}" width="${W}" height="${R(H-h)}" fill="#070a1b"/>`;
   for(let i=0;i<150;i++){const y=h+38+rnd()*(H-h-40),l=8+rnd()*26;o+=`<rect x="${R(rnd()*W)}" y="${R(y)}" width="${R(l)}" height="2" rx="1" fill="${de(['#ffd97a','#8fd4ff','#ff9ec4'],i)}" opacity="${R(.12+rnd()*.3)}"/>`}
   return svg(W,H,o)},
 carnaval(W,H,v){s=23;const h=h_(H),cx=W*.5;let o=faixas(W,H,[[0,'#2a0f4e'],[.2,'#3d1668'],[.4,'#56207f'],[.58,'#7a2a86'],[.72,'#4a1a68'],[.88,'#2c0f48']]);
@@ -105,7 +105,7 @@ const marcas={
 anonovo:fogo(12,12,11,'#ffd97a')+fogo(21,5,5,'#f4f7fb'),
 carnaval:g(13,14,.5,mascara('#ffcf2e','#2fbf71')),
 santos:g(10,16,.4,manjerico)};
-const cores={anonovo:['#1b2a5e','#e8c15a','#f4f7fb'],carnaval:['#56207f','#ffcf2e','#2fbf71'],santos:['#1c5590','#ffd23f','#f4f7fb']};
+const cores={anonovo:['#0b1230','#e8c15a','#f4f7fb'],carnaval:['#56207f','#ffcf2e','#2fbf71'],santos:['#1c5590','#ffd23f','#f4f7fb']};
 
 /* ---- menu inicial: topo (190 de alto), chão (130), chapéu no logótipo (64×52) e o que se mexe ---- */
 const inicio={
@@ -113,7 +113,7 @@ anonovo:{
   topo(W){s=53;let o=grinalda(W,3,12,Math.max(2,Math.round(W/170)),(x,y,i)=>`<circle cx="${R(x)}" cy="${R(y+3)}" r="${i%2?2.800:4}" fill="${i%2?'#f4f7fb':'#e8c15a'}"/>`,'#e8c15a');
     for(const[x,y,r,c]of[[.1,76,30,'#ffd97a'],[.24,128,18,'#ff9ec4'],[.88,70,28,'#8fd4ff'],[.76,132,20,'#ffd97a'],[.93,150,13,'#f4f7fb']])o+=fogo(W*x,y,r,c);
     return svg(W,190,o+chuva(W,185,30,40,coresAno,.7)+ano(W/2,32,30))},
-  chao(W){s=59;let o=chao(W,130,110,4,'#111a48')+chao(W,130,120,3,'#0b1030')+chuva(W,128,108,90,coresAno,.8);
+  chao(W){s=59;let o=chao(W,130,110,4,'#070a1b')+chao(W,130,120,3,'#03050e')+chuva(W,128,108,90,coresAno,.8);
     o+=g(30,116,1.1,garrafa,-8)+g(62,108,1,taca,8)+g(W-64,108,1,taca,-10)+g(W-34,104,1,taca,10)+g(W-112,104,1,relogio);
     if(W>700)o+=g(W*.22,116,1.2,garrafa,6)+g(W*.78,104,1.2,relogio);
     return svg(W,130,o)},
