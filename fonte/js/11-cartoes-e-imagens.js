@@ -294,7 +294,7 @@ function abrirCartao(id,comPerfil){
   const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
   const pintar=()=>{
     const partilha=botaoPartilhar(id),[b,msg]=partilha.children,y=d.scrollTop;
-    d.replaceChildren(cartaoColecao(pessoa(id)),el('div',{className:'partilha'},el('div',{className:'accoes-carta'},b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
+    d.replaceChildren(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),el('div',{className:'partilha'},el('div',{className:'accoes-carta'},b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
         ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));

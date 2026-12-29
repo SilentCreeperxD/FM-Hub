@@ -2060,7 +2060,7 @@ teste('cartas especiais: só com o feito, escolhidas na carta, aniversário pela
   const classe=id=>p.evaluate(id=>cartaoColecao(pessoa(id)).className,id);
   assert.ok(!(await classe('1')).includes('especial'));assert.ok((await classe('4')).includes('esp-aniversario'));
   await p.evaluate(()=>abrirCartao('1'));const d=p.locator('dialog.mostra');
-  await d.getByRole('button',{name:'Triplete'}).click();await d.locator('.colecao.esp-triplete').waitFor();
+  await d.locator('.escolha-carta').getByRole('button',{name:'Triplete'}).click();await d.locator('.colecao.esp-triplete').waitFor();
   assert.equal(await d.locator('.colecao .nivel').textContent(),'Triplete');
   await p.evaluate(()=>abrirRegistos('1'));const r=p.locator('dialog.registos-j');await r.locator('.torneios-c summary').click();await r.getByLabel('Ano do torneio').fill('2034');await r.locator('.torneios-c').getByRole('button',{name:'Juntar'}).click();await p.waitForFunction(()=>torneiosDe('1').length===1);await r.getByRole('button',{name:'Fechar',exact:true}).click();await d.getByRole('button',{name:'Fechar',exact:true}).click();await p.evaluate(()=>abrirCartao('1'));
   await d.getByRole('button',{name:'Internacional',exact:true}).click();await d.locator('.colecao.esp-internacional .esp-bandeira').waitFor();
@@ -2094,6 +2094,15 @@ teste('carta grande: a quem tem Bola de Ouro a edição é dela, mas pode tirar-
   const d=p.locator('dialog.mostra'),q=n=>d.getByRole('button',{name:n,exact:true});
   await d.locator('.colecao.bola').waitFor();await q('Sem edição').click();await d.locator('.colecao:not(.bola)').waitFor();
   await q('Bola de Ouro').click();await d.locator('.colecao.bola').waitFor();await q('Moldura normal').click();await d.locator('.colecao:not(.bola)').waitFor();
+});
+
+teste('selos na carta grande: tocar ou passar o rato mostra a descrição, sem dizer quem mais o tem',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um-1'})]);await comPrints(p,[print('1',{carreira:[{ano:'34/35',equipa:'Meu',jogos:120}]})]);
+  await p.evaluate(()=>abrirCartao('1'));await p.evaluate(()=>document.querySelectorAll('dialog.folha-stamp').forEach(x=>x.remove()));
+  const selo=p.locator('dialog.carta-grande .stamps-c img').first();
+  await selo.hover();assert.match(await p.locator('.dica-selo').innerText(),/\S/);await p.mouse.move(2,2);await p.locator('.dica-selo').waitFor({state:'detached'});
+  await selo.click();const j=p.locator('dialog.selo-um');await j.waitFor();assert.doesNotMatch(await j.innerText(),/Ganho por|ninguém/);
+  await j.getByRole('button',{name:'Fechar'}).click();assert.ok(await p.locator('dialog.carta-grande').isVisible());
 });
 
 (async()=>{

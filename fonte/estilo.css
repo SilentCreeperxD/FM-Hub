@@ -1010,15 +1010,15 @@ dialog.folha-stamp{text-align:center}
 .bolsa{border-color:#8a7040;background:#c9ac6f;color:#5e4b25}
 .folhas .casas small,.folhas .conta-s,.folhas .numero-s{color:#4a4030}.folhas .conta-s{border-color:#a89060}.folhas .casa-s{border-color:#8a7040;color:#6e5830}.folhas .casas button.ganho .casa-s{border-color:transparent}
 /* o menu de um selo: moldura da cor do selo, papel do álbum */
-dialog.folha-stamp.selo-um{--cor-s:#5f6f82;border:5px solid var(--cor-s);background:var(--papel-antigo);color:#2b2a26}
-.selo-um.b-rara{--cor-s:#4b9a5e}.selo-um.b-epica{--cor-s:#3f74b8}.selo-um.b-lendaria{--cor-s:#7a55b0}
-dialog.folha-stamp.selo-um.b-mitica{border-color:transparent;background:linear-gradient(var(--papel-antigo),var(--papel-antigo)) padding-box,var(--arco) border-box}
+:is(dialog,div).folha-stamp.selo-um{--cor-s:#5f6f82;border:5px solid var(--cor-s);background:var(--papel-antigo);color:#2b2a26}
+.selo-um.selo-um.b-rara{--cor-s:#4b9a5e}.selo-um.selo-um.b-epica{--cor-s:#3f74b8}.selo-um.selo-um.b-lendaria{--cor-s:#7a55b0}
+:is(dialog,div).folha-stamp.selo-um.b-mitica{border-color:transparent;background:linear-gradient(var(--papel-antigo),var(--papel-antigo)) padding-box,var(--arco) border-box}
 .selo-um :is(h2,p,.fechar-s){color:#2b2a26}.selo-um .casa-s{color:#6e5830;border-color:#6e5830}
-dialog.selo-um.selo-um h2{color:var(--cor-s)}
+:is(dialog,div).selo-um.selo-um h2{color:var(--cor-s)}
 .nome-s{display:inline;width:auto;min-height:0;margin:0;padding:6px 1px;background:none;border:0;color:#1d4f86;font:inherit;font-weight:700;text-decoration:underline}
 /* Ultimate em arco-íris, como o selo */
 :root{--arco:linear-gradient(90deg,#e0525c,#ee8a3a,#e9c23f,#57b368,#35a9b5,#4a7fd6,#7a5fd0,#c455a8)}
-.folha h2.n-mitica,dialog.selo-um.selo-um h2.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco) text;-webkit-background-clip:text;background-clip:text;color:transparent}
+.folha h2.n-mitica,:is(dialog,div).selo-um.selo-um h2.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco) text;-webkit-background-clip:text;background-clip:text;color:transparent}
 .casas button.ganho .casa-s{border-color:transparent}
 /* Livros de luxo: filete duplo e cantos dourados (azuis no das molduras) */
 .capa-c.livro-t{background:#7a1f2b;border-left:12px solid #53131d}.capa-c.livro-m{background:#8c2a55;border-left:12px solid #5f1a39}
@@ -1037,7 +1037,7 @@ div.na-estante{cursor:default}
 .capa-c .selo-fecho{width:78px;height:78px}.capa-c .desenho-livro{width:56px;height:56px}
 .enfeite-cab{display:block;width:100%;max-width:240px;height:auto;margin:4px auto 12px}
 /* o menu do selo: título grande e nomes juntos */
-dialog.folha-stamp.selo-um h2{font-size:26px;line-height:1.2;margin:6px 0}
+:is(dialog,div).folha-stamp.selo-um h2{font-size:26px;line-height:1.2;margin:6px 0}
 .selo-um p{margin:6px 0;line-height:1.45}.selo-um .nome-s{padding:0 1px;line-height:1.45}
 /* filtros em colunas certas: o primeiro com a mesma largura em todos e os quadrados uns por baixo dos outros */
 .folha-album .filtros:not(.fila) button{display:flex;align-items:center;justify-content:center;height:44px}
@@ -1282,3 +1282,6 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .escolha-carta>div{flex-wrap:nowrap;gap:4px}
 .escolha-carta button.chip-q{flex:1 1 0;min-width:0;max-width:34px;width:auto}
 .escolha-carta .quadrado.cor-m,.escolha-carta .quadrado.sem-tema{width:20px;height:28px}
+/* selos na carta grande: tocar abre a descrição; o rato mostra-a ao passar */
+.carta-grande .stamps-c img{cursor:pointer}
+.dica-selo{position:fixed;width:260px;max-width:calc(100vw - 16px);box-sizing:border-box;margin:0;text-align:center;pointer-events:none;z-index:5;box-shadow:0 8px 24px #0008}

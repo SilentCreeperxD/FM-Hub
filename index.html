@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fooUIvTMcVGgrLCk43xMvLs6yGw8zYrzGS8I13z/rVI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xHfVolpnlOJkyBN0P6z88NOl7dnAc2qvBuiRLZpfv9g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1024,15 +1024,15 @@ dialog.folha-stamp{text-align:center}
 .bolsa{border-color:#8a7040;background:#c9ac6f;color:#5e4b25}
 .folhas .casas small,.folhas .conta-s,.folhas .numero-s{color:#4a4030}.folhas .conta-s{border-color:#a89060}.folhas .casa-s{border-color:#8a7040;color:#6e5830}.folhas .casas button.ganho .casa-s{border-color:transparent}
 /* o menu de um selo: moldura da cor do selo, papel do álbum */
-dialog.folha-stamp.selo-um{--cor-s:#5f6f82;border:5px solid var(--cor-s);background:var(--papel-antigo);color:#2b2a26}
-.selo-um.b-rara{--cor-s:#4b9a5e}.selo-um.b-epica{--cor-s:#3f74b8}.selo-um.b-lendaria{--cor-s:#7a55b0}
-dialog.folha-stamp.selo-um.b-mitica{border-color:transparent;background:linear-gradient(var(--papel-antigo),var(--papel-antigo)) padding-box,var(--arco) border-box}
+:is(dialog,div).folha-stamp.selo-um{--cor-s:#5f6f82;border:5px solid var(--cor-s);background:var(--papel-antigo);color:#2b2a26}
+.selo-um.selo-um.b-rara{--cor-s:#4b9a5e}.selo-um.selo-um.b-epica{--cor-s:#3f74b8}.selo-um.selo-um.b-lendaria{--cor-s:#7a55b0}
+:is(dialog,div).folha-stamp.selo-um.b-mitica{border-color:transparent;background:linear-gradient(var(--papel-antigo),var(--papel-antigo)) padding-box,var(--arco) border-box}
 .selo-um :is(h2,p,.fechar-s){color:#2b2a26}.selo-um .casa-s{color:#6e5830;border-color:#6e5830}
-dialog.selo-um.selo-um h2{color:var(--cor-s)}
+:is(dialog,div).selo-um.selo-um h2{color:var(--cor-s)}
 .nome-s{display:inline;width:auto;min-height:0;margin:0;padding:6px 1px;background:none;border:0;color:#1d4f86;font:inherit;font-weight:700;text-decoration:underline}
 /* Ultimate em arco-íris, como o selo */
 :root{--arco:linear-gradient(90deg,#e0525c,#ee8a3a,#e9c23f,#57b368,#35a9b5,#4a7fd6,#7a5fd0,#c455a8)}
-.folha h2.n-mitica,dialog.selo-um.selo-um h2.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco) text;-webkit-background-clip:text;background-clip:text;color:transparent}
+.folha h2.n-mitica,:is(dialog,div).selo-um.selo-um h2.n-mitica{width:fit-content;margin-inline:auto;background:var(--arco) text;-webkit-background-clip:text;background-clip:text;color:transparent}
 .casas button.ganho .casa-s{border-color:transparent}
 /* Livros de luxo: filete duplo e cantos dourados (azuis no das molduras) */
 .capa-c.livro-t{background:#7a1f2b;border-left:12px solid #53131d}.capa-c.livro-m{background:#8c2a55;border-left:12px solid #5f1a39}
@@ -1051,7 +1051,7 @@ div.na-estante{cursor:default}
 .capa-c .selo-fecho{width:78px;height:78px}.capa-c .desenho-livro{width:56px;height:56px}
 .enfeite-cab{display:block;width:100%;max-width:240px;height:auto;margin:4px auto 12px}
 /* o menu do selo: título grande e nomes juntos */
-dialog.folha-stamp.selo-um h2{font-size:26px;line-height:1.2;margin:6px 0}
+:is(dialog,div).folha-stamp.selo-um h2{font-size:26px;line-height:1.2;margin:6px 0}
 .selo-um p{margin:6px 0;line-height:1.45}.selo-um .nome-s{padding:0 1px;line-height:1.45}
 /* filtros em colunas certas: o primeiro com a mesma largura em todos e os quadrados uns por baixo dos outros */
 .folha-album .filtros:not(.fila) button{display:flex;align-items:center;justify-content:center;height:44px}
@@ -1296,6 +1296,9 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .escolha-carta>div{flex-wrap:nowrap;gap:4px}
 .escolha-carta button.chip-q{flex:1 1 0;min-width:0;max-width:34px;width:auto}
 .escolha-carta .quadrado.cor-m,.escolha-carta .quadrado.sem-tema{width:20px;height:28px}
+/* selos na carta grande: tocar abre a descrição; o rato mostra-a ao passar */
+.carta-grande .stamps-c img{cursor:pointer}
+.dica-selo{position:fixed;width:260px;max-width:calc(100vw - 16px);box-sizing:border-box;margin:0;text-align:center;pointer-events:none;z-index:5;box-shadow:0 8px 24px #0008}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -4226,7 +4229,7 @@ function abrirCartao(id,comPerfil){
   const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
   const pintar=()=>{
     const partilha=botaoPartilhar(id),[b,msg]=partilha.children,y=d.scrollTop;
-    d.replaceChildren(cartaoColecao(pessoa(id)),el('div',{className:'partilha'},el('div',{className:'accoes-carta'},b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
+    d.replaceChildren(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),el('div',{className:'partilha'},el('div',{className:'accoes-carta'},b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
         ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));
@@ -5156,14 +5159,37 @@ function paginaCartas(){
   if(defs.stamps&&!id)abrirNovos(true);
 }
 const quemTem=id=>[...todosOsStamps().values()].filter(x=>x.g.has(id));
-function abrirStamp(id){
-  const[,nivel,nome,como,pista]=stampDe(id),quem=quemTem(id),secreto=pista&&!quem.length,d=janela(secreto?'Selo secreto':nome,'folha-stamp selo-um b-'+nivel);
-  const ano=Math.max(0,...quem.map(x=>x.g.get(id)));
-  d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),
-    secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
-    el('h2',{className:'n-'+nivel,textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como}),
-    secreto?el('p',{className:'rodape-s',textContent:`«${pista}»`}):ganhoPor(quem,d));
+// O que a janela de um selo mostra: o desenho, o nome e como se ganha
+function descricaoStamp(id,ano,quem){
+  const[,nivel,nome,como,pista]=stampDe(id),secreto=pista&&!quem.length;
+  return[secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
+    el('h2',{className:'n-'+nivel,textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como})];
+}
+// Vindo do livro diz quem o ganhou; vindo de uma carta ("dono"), só o que é o selo, com o ano desse jogador
+function abrirStamp(id,dono){
+  const[,nivel,nome,,pista]=stampDe(id),quem=quemTem(id),secreto=pista&&!quem.length,d=janela(secreto?'Selo secreto':nome,'folha-stamp selo-um b-'+nivel);
+  const ano=dono?dono.ano:Math.max(0,...quem.map(x=>x.g.get(id)));
+  d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),...descricaoStamp(id,ano,quem),
+    ...dono?[]:[secreto?el('p',{className:'rodape-s',textContent:`«${pista}»`}):ganhoPor(quem,d)]);
   abrirJanela(d);
+}
+// Na carta grande os selos tocam-se; com o rato basta passar por cima
+function selosTocaveis(carta,j,d){
+  const g=stampsDe(j.id),l=postosDe(j.id);
+  carta.querySelectorAll('.stamps-c img').forEach((img,i)=>{
+    const id=l[i];let dica;
+    const tirar=()=>{dica?.remove();dica=null};
+    Object.assign(img,{tabIndex:0,role:'button',onclick:()=>{tirar();abrirStamp(id,{ano:g.get(id)})},onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.onclick()}}});
+    img.onpointerenter=e=>{
+      if(e.pointerType!=='mouse')return;tirar();
+      dica=el('div',{className:'pergunta folha-stamp selo-um dica-selo b-'+stampDe(id)[1],role:'tooltip'},...descricaoStamp(id,g.get(id),[j]));d.append(dica);
+      const r=img.getBoundingClientRect(),w=dica.offsetWidth,h=dica.offsetHeight;
+      dica.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+      dica.style.top=(r.top-h-8>=8?r.top-h-8:r.bottom+8)+'px';
+    };
+    img.onpointerleave=tirar;
+  });
+  return carta;
 }
 // À vista só até 3 do plantel atual; o "(…)" traz os restantes. Cada nome leva à carta no álbum
 function ganhoPor(quem,d){

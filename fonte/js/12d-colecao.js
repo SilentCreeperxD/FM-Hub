@@ -205,14 +205,37 @@ function paginaCartas(){
   if(defs.stamps&&!id)abrirNovos(true);
 }
 const quemTem=id=>[...todosOsStamps().values()].filter(x=>x.g.has(id));
-function abrirStamp(id){
-  const[,nivel,nome,como,pista]=stampDe(id),quem=quemTem(id),secreto=pista&&!quem.length,d=janela(secreto?'Selo secreto':nome,'folha-stamp selo-um b-'+nivel);
-  const ano=Math.max(0,...quem.map(x=>x.g.get(id)));
-  d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),
-    secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
-    el('h2',{className:'n-'+nivel,textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como}),
-    secreto?el('p',{className:'rodape-s',textContent:`«${pista}»`}):ganhoPor(quem,d));
+// O que a janela de um selo mostra: o desenho, o nome e como se ganha
+function descricaoStamp(id,ano,quem){
+  const[,nivel,nome,como,pista]=stampDe(id),secreto=pista&&!quem.length;
+  return[secreto?el('span',{className:'casa-s grande',textContent:'?'}):Object.assign(imagemStamp(id,ano),{className:'stamp grande'+(quem.length?'':' por-ganhar')}),
+    el('h2',{className:'n-'+nivel,textContent:secreto?'? ? ?':nome}),el('p',{textContent:secreto?'Ainda está por desbloquear.':como})];
+}
+// Vindo do livro diz quem o ganhou; vindo de uma carta ("dono"), só o que é o selo, com o ano desse jogador
+function abrirStamp(id,dono){
+  const[,nivel,nome,,pista]=stampDe(id),quem=quemTem(id),secreto=pista&&!quem.length,d=janela(secreto?'Selo secreto':nome,'folha-stamp selo-um b-'+nivel);
+  const ano=dono?dono.ano:Math.max(0,...quem.map(x=>x.g.get(id)));
+  d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),...descricaoStamp(id,ano,quem),
+    ...dono?[]:[secreto?el('p',{className:'rodape-s',textContent:`«${pista}»`}):ganhoPor(quem,d)]);
   abrirJanela(d);
+}
+// Na carta grande os selos tocam-se; com o rato basta passar por cima
+function selosTocaveis(carta,j,d){
+  const g=stampsDe(j.id),l=postosDe(j.id);
+  carta.querySelectorAll('.stamps-c img').forEach((img,i)=>{
+    const id=l[i];let dica;
+    const tirar=()=>{dica?.remove();dica=null};
+    Object.assign(img,{tabIndex:0,role:'button',onclick:()=>{tirar();abrirStamp(id,{ano:g.get(id)})},onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.onclick()}}});
+    img.onpointerenter=e=>{
+      if(e.pointerType!=='mouse')return;tirar();
+      dica=el('div',{className:'pergunta folha-stamp selo-um dica-selo b-'+stampDe(id)[1],role:'tooltip'},...descricaoStamp(id,g.get(id),[j]));d.append(dica);
+      const r=img.getBoundingClientRect(),w=dica.offsetWidth,h=dica.offsetHeight;
+      dica.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+      dica.style.top=(r.top-h-8>=8?r.top-h-8:r.bottom+8)+'px';
+    };
+    img.onpointerleave=tirar;
+  });
+  return carta;
 }
 // À vista só até 3 do plantel atual; o "(…)" traz os restantes. Cada nome leva à carta no álbum
 function ganhoPor(quem,d){
