@@ -1469,3 +1469,38 @@ body.inicio #vInicio{position:relative;isolation:isolate}
 .folha-barras>button{display:grid;grid-template-columns:1fr auto;gap:4px 8px;width:100%;min-height:44px;margin-top:8px;padding:9px 12px;text-align:left;background:var(--painel);color:inherit;border:1px solid var(--linha);border-radius:12px}.folha-barras>button.sec{display:block;text-align:center}
 .folha-barras .trilho{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:var(--linha);overflow:hidden}.folha-barras .trilho i{display:block;height:100%;background:var(--teal)}
 .folha-lojas ul{list-style:none;margin:10px 0;padding:0}.folha-lojas li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--linha)}.folha-lojas li>div{flex:1}.folha-lojas li small{display:block;text-align:left;color:var(--suave)}.folha-lojas li b{white-space:nowrap}.folha-lojas>button{width:100%}
+/* ---------- Wrapped (12m-wrapped.js): a época em ecrãs ---------- */
+dialog.wrapped{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:0;box-sizing:border-box;overflow:hidden;color:var(--texto);text-align:center;touch-action:pan-y;user-select:none;
+  background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--botao) 45%,transparent),transparent 70%),linear-gradient(200deg,var(--painel),var(--fundo) 65%)}
+dialog.wrapped[open]{display:flex;flex-direction:column}
+.wr-cena{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 26px,color-mix(in srgb,var(--teal) 9%,transparent) 26px 28px)}
+.wr-cena>.retrato{position:absolute;right:-70px;bottom:-50px;width:300px;height:300px;margin:0;opacity:.09;border:0;background:none}
+.wr-fundo,.wr-enfeite{position:absolute;left:0;top:0;width:100%;background-repeat:no-repeat}.wr-fundo{height:100%}
+/* fora da capa há texto solto por cima do cenário: leva um véu, como nos outros ecrãs da app */
+:root[data-epoca] dialog.wrapped:not([data-ecra=capa]) .wr-fundo::after{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--fundo) 42%,transparent)}
+:root[data-epoca] dialog.wrapped{background:var(--fundo)}
+.wr-prog,.wr-cab,.wr-meio{position:relative;width:100%;max-width:440px;margin-inline:auto}
+.wr-prog{display:flex;gap:4px;flex:none}.wr-prog i{flex:1;height:3px;border-radius:2px;background:var(--linha)}.wr-prog i.on{background:var(--teal)}
+.wr-cab{display:flex;justify-content:space-between;align-items:center;flex:none;font-size:13px;color:var(--suave)}
+:root[data-epoca] .wr-cab{margin-top:22px;color:var(--texto)}
+dialog.wrapped button.wr-fechar{width:40px;min-height:40px;margin:0;padding:0;background:none;border:0;color:inherit;font-size:18px}
+.wr-meio{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.wr-dentro{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;animation:wr-entra .35s ease-out}
+@keyframes wr-entra{from{opacity:0;transform:translateY(14px)}}@media (prefers-reduced-motion:reduce){.wr-dentro{animation:none}}
+.wr-dentro h2{margin:0;font-size:22px}.wr-dentro p{margin:0;font-size:15px;color:var(--suave)}
+.wr-dentro section.wr-caixa{width:100%;margin:6px 0 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px}
+.wr-titulo{font-size:22px}dialog.wrapped:focus{outline:none}
+.wr-num{font-size:clamp(46px,15vw,64px);font-weight:800;line-height:1.05}.wr-num.mau{color:var(--negativo)}
+.wr-lugar{font-size:108px;font-weight:800;line-height:1;color:var(--ouro)}
+.wr-emblema .retrato{width:132px;height:132px;margin:0;font-size:44px}
+.wr-dentro section.wr-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.wr-tres b{display:block;font-size:28px}.wr-tres small{color:var(--suave)}
+.wr-barra{display:flex;width:100%;height:12px;border-radius:6px;overflow:hidden}.wr-barra .v{background:var(--ouro)}.wr-barra .e{background:var(--suave)}.wr-barra .d{background:var(--negativo)}
+.wr-dentro section.wr-tacas{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start}.wr-tacas>div{width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px}.wr-tacas .taca-m{width:88px;height:110px}.wr-tacas small{color:var(--suave)}
+.wr-carta{width:220px}.wr-carta>*{width:100%}
+.wr-lista ul{list-style:none;margin:0;padding:0;width:100%;text-align:left}.wr-lista li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--linha)}.wr-lista li:first-child{border:0}
+.wr-lista .retrato{width:44px;height:44px;margin:0;flex:none}.wr-lista .quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}.wr-lista .quem small{color:var(--suave)}.wr-lista li>b{font-size:21px;white-space:nowrap}
+.wr-fim{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.wr-imagem{display:block;height:min(62vh,500px);max-width:100%;aspect-ratio:4/5;object-fit:contain;border-radius:14px}.wr-fim .accoes{width:100%;justify-content:center}
+dialog.wrapped button.wr-seta{display:none}
+@media (min-width:1000px){dialog.wrapped button.wr-seta{display:block;position:absolute;top:50%;width:48px;height:48px;margin:0;padding:0;border-radius:50%;background:var(--painel);border:1px solid var(--linha);color:var(--texto);font-size:26px}
+  .wr-seta.antes{left:calc(50% - 300px)}.wr-seta.depois{right:calc(50% - 300px)}dialog.wrapped[data-ecra=capa] .wr-seta.antes,dialog.wrapped[data-ecra=resumo] .wr-seta.depois{visibility:hidden}}
+.botao-wrapped{width:100%;margin:10px 0 0}

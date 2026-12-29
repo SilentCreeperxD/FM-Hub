@@ -1581,6 +1581,13 @@ teste('fecho da época: junta o que há, diz o que falta e avisa em Maio',async 
   assert.match(t,/Quem mais evoluiu\s*J\s*J1\s*▲6/);assert.match(t,/5 M€ → 9 M€\s*\+4 M€/);assert.match(t,/J4\s*Y · 3 M€\s*12 jogos/);assert.match(t,/Ainda falta nos dados: a classificação; as contas\./);assert.doesNotMatch(t,/undefined|null|NaN|false/);
   await d.getByRole('button',{name:'Fechar'}).click();await gravar(p,[r('1','2035-08-20',{})]);await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});assert.equal(await p.getByRole('button',{name:/Fim de época/}).count(),0);
   assert.equal(await p.evaluate(()=>dadosFecho(2034).decorre),false);
+  // o Wrapped abre em Épocas, passa com as setas até à imagem e volta atrás
+  await p.evaluate(()=>{location.hash='#epocas'});await p.getByRole('button',{name:'Ver o Wrapped de 2034/35'}).click();
+  const w=p.locator('dialog.wrapped');assert.match(await w.innerText(),/A tua época[^]*2034\/35/);
+  const nomes=await p.evaluate(()=>ecrasWrapped(2034).map(e=>e.nome));assert.equal(nomes[0],'capa');assert.equal(nomes.at(-1),'resumo');assert.ok(nomes.includes('figura')&&nomes.includes('trofeus'),nomes.join());
+  for(const n of nomes.slice(1)){await p.keyboard.press('ArrowRight');assert.equal(await w.getAttribute('data-ecra'),n)}
+  await w.locator('.wr-imagem[src^="blob:"]').waitFor();await p.keyboard.press('ArrowLeft');assert.equal(await w.getAttribute('data-ecra'),nomes.at(-2));
+  await w.getByRole('button',{name:'Fechar'}).click();await w.waitFor({state:'detached'});
 });
 
 teste('valor estimado: um número dentro do intervalo da exportação não é uma mudança',async p=>{

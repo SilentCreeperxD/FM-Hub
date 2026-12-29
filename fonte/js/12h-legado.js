@@ -1,5 +1,5 @@
 /* ---------- Épocas: a linha do tempo, com quatro quadros da época escolhida ---------- */
-let epocaEscolhida=0,registosAbertos=false;
+let epocaEscolhida=0,registosAbertos=false,wrappedDaEpoca=null;
 // todas as épocas de que se sabe alguma coisa: registos e carreiras dos jogadores
 function epocasConhecidas(){
   const l=new Map();for(const x of historia)if((x.tipo==='epoca'||x.tipo==='trofeu')&&anoDe(x.epoca))l.set(anoDe(x.epoca),x.epoca);
@@ -64,7 +64,7 @@ function linhaDoTempo(){
   const escolher=i=>{
     if(i===actual||!l[i])return;actual=i;epocaEscolhida=l[i][0];
     anos.forEach((b,n)=>{b.ariaSelected=String(n===i);b.tabIndex=n===i?0:-1});
-    quadros.replaceChildren(...quadrosDaEpoca(epocaEscolhida));
+    quadros.replaceChildren(...quadrosDaEpoca(epocaEscolhida));wrappedDaEpoca?.();
   };
   const passo=()=>anos[0].offsetHeight,centrar=(i,behavior)=>{destino=behavior?i:-1;roda.scrollTo({top:i*passo(),behavior:behavior||'instant'})};
   roda.append(...anos);
@@ -75,7 +75,10 @@ function linhaDoTempo(){
   const inicio=l.findIndex(x=>x[0]===epocaEscolhida);escolher(inicio);
   // só há altura depois de o ecrã aparecer
   const visto=new ResizeObserver(()=>{if(passo()){centrar(actual);visto.disconnect()}});visto.observe(roda);
-  return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros));
+  const wrapped=el('button',{type:'button',className:'botao-wrapped',onclick:()=>abrirWrapped(epocaEscolhida)});
+  wrappedDaEpoca=()=>{wrapped.hidden=!epocasDoClube().some(x=>x[0]===epocaEscolhida);wrapped.textContent='Ver o Wrapped de '+epocaDoAno(epocaEscolhida)};
+  wrappedDaEpoca();
+  return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros),wrapped);
 }
 
 /* ---------- Museu: os troféus em almofadas, por âmbito; os por ganhar ficam a tracejado ---------- */
