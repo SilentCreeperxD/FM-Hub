@@ -1663,6 +1663,15 @@ teste('sem troféus: distingue o que o Sync leu do que não conseguiu ler',async
   await repor(p,c({quando:2,semNome:['2033/34']}));let t=await ver();assert.match(t,/ainda não reconhece a liga de 2033\/34/);assert.match(t,/Ainda não há épocas nem troféus registados/);
   await repor(p,c({quando:3,lido:false}));t=await ver();assert.match(t,/não conseguiu confirmar/);assert.doesNotMatch(t,/Sem troféus nem/);
 });
+teste('Hoje: mostra a classificação da época em curso lida do save, até a época fechar',async p=>{
+  const t={equipas:24,jogos:10,v:8,e:2,d:0,gm:22,gs:9,pontos:26},epoca={id:'e|2025|National League South',tipo:'epoca',epoca:'2025/26',nome:'National League South',lugar:4,notas:'',quando:1};
+  const agora=x=>({id:'liga',tipo:'liga',epoca:'2026/27',nome:'National League',lugar:1,data:'2026-09-26',quando:5,tabela:t,...x});
+  const c=h=>Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2026-09-26',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:h}));
+  const ver=async()=>{await p.evaluate(async()=>{location.hash='#hoje';await mostrar()});return p.evaluate(()=>document.getElementById('vHoje').textContent)};
+  await repor(p,c([epoca,agora()]));let x=await ver();assert.match(x,/National League 2026\/271\.º lugar26 pts em 10 jogos/);assert.equal(await p.evaluate(()=>historia.length),1);
+  await repor(p,c([agora({quando:6,tabela:{...t,jogos:0,pontos:0}})]));x=await ver();assert.match(x,/National League South 2025\/264\.º lugar/);assert.doesNotMatch(x,/pts em/);
+  await repor(p,c([agora({quando:7,epoca:'2025/26'})]));x=await ver();assert.doesNotMatch(x,/pts em/);
+});
 teste('alvos: atributos de fora só depois de dizer que o jogo os mostra; ordenar pelos essenciais e comparar',async p=>{
   const at=n=>Object.fromEntries(['Aer','Cmd','Jg Mãos','Ref','1x1','Pos','Cnc','Cab','Des','Mar','For','Imp#2','Ant','Fnl','Vis'].map(k=>[k,n]));
   await gravar(p,[est('1',{Jogador:'Meu Central','Posição':'D (C)',...Object.fromEntries(Object.entries(at(12)).map(([k,v])=>[k,String(v)]))})]);

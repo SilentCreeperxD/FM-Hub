@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.227',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.228',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.227',obrigatoria:true,
-  adicionado:['Cartas especiais: TOTY, Triplete, Three-Peat, Capitão Eterno, Lenda do Clube e Internacional. Quem tiver direito a uma, escolhe-a ao abrir a carta.','No dia de anos de um jogador, a carta dele muda sozinha para a de aniversário.'],
-  alterado:['A carta grande deixa juntar os grandes torneios que um internacional jogou pela seleção.'],
+const NOVIDADES={versao:'0.228',obrigatoria:true,
+  adicionado:['O Hoje mostra a classificação da liga na época em curso, lida do save. Atualiza o FM Sync no PC e deixa-o ler o save outra vez.'],
+  alterado:['Enquanto a época não acaba, o lugar no Hoje é o de hoje, com os pontos e os jogos, em vez do da época passada.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

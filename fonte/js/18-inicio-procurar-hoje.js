@@ -42,6 +42,8 @@ function resumo(){
   const l=plantelAtual(),a=l.filter(j=>equipaDe(j).g==='Equipa A'),valor=j=>valorNum(j.campos['Valor Estimado'])||0;
   const contar=x=>{const m={};for(const k of x)if(k)m[k]=(m[k]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])};
   const divisao=divisaoActual(),pos=ultimaClassificacao(divisao);
+  // a tabela de hoje, lida do save, vale enquanto a época dela não estiver fechada
+  const agora=ligaAtual?.tabela.jogos>0&&(!pos||ligaAtual.epoca>pos.epoca)?ligaAtual:null;
   const ep=epocasComDados()[0],le=ep?linhasEpoca(ep).filter(x=>equipaDe(x).g==='Equipa A'):[];
   const topo=k=>le.filter(x=>valorRank(metrica[k],x.campos)>0).sort((x,y)=>valorRank(metrica[k],y.campos)-valorRank(metrica[k],x.campos))[0];
   const facto=(t,v,href,nota)=>el(href?'a':'div',href?{href}:{},el('small',{textContent:t}),el('b',{},v),nota&&el('small',{textContent:nota}));
@@ -49,6 +51,7 @@ function resumo(){
   const g=topo('golos'),as=topo('assist'),n=topo('nota'),caro=[...l].sort((x,y)=>valor(y)-valor(x))[0],pais=contar(l.map(codigoPais)),mag=a.filter(lesionado).length,trofeus=historia.filter(x=>x.tipo==='trofeu').length;
   const salarios=l.reduce((x,j)=>x+(salarioDe(j)||0),0),acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')}).length,fora=l.filter(j=>equipaDe(j).g==='Loans').length;
   const todos_=[
+      agora?facto(`${liga(agora.nome||divisao||'Liga')} ${agora.epoca}`,agora.lugar+'.º lugar','#epocas',`${agora.tabela.pontos} pts em ${agora.tabela.jogos} ${agora.tabela.jogos===1?'jogo':'jogos'}`):
       pos?facto(`${liga(pos.nome)} ${pos.epoca}`,pos.lugar+'.º lugar','#epocas'):facto('Classificação','Registar','#epocas'),
       de('Melhor marcador',g,g&&mostrarMetrica(metrica.golos,g.campos)),de('Mais assistências',as,as&&mostrarMetrica(metrica.assist,as.campos)),de('Melhor nota',n,n&&mostrarMetrica(metrica.nota,n.campos)),
       caro&&valor(caro)>0&&de('Mais valioso',caro,curto(valor(caro))),      pais.length&&facto('Nacionalidades',el('span',{},bandeira(pais[0][0])||'',`${pais.length}`)),mag>0&&facto('Lesionados (A)',String(mag)),trofeus>0&&facto('Troféus',el('span',{className:'m1 com-icone'},icone('trofeu'),String(trofeus)),'#museu'),

@@ -13,6 +13,7 @@ use crate::identidade::{self, Identidade, Motivo};
 use crate::leitura::Save;
 use crate::observacao;
 use crate::palmares::{self, Palmares};
+use crate::tabela;
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
 use crate::premios::{self, Premio};
@@ -324,6 +325,15 @@ pub struct Ocorrencia {
     pub bytes: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct Liga {
+    /// O ano em que a época começa.
+    pub ano: u16,
+    /// Se a época vai de um ano ao outro.
+    pub cruzado: bool,
+    pub tabela: tabela::Atual,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Extraccao {
     pub esquema: &'static str,
@@ -344,6 +354,8 @@ pub struct Extraccao {
     pub observados: Option<Vec<Observado>>,
     /// Classificações e troféus do clube. `None` se não os consegui provar.
     pub palmares: Option<Palmares>,
+    /// A liga da época em curso, tal como está no dia do save.
+    pub liga: Option<Liga>,
     /// As da equipa principal.
     pub tacticas: Vec<Tactica>,
     /// As finais da Liga dos Campeões ganhas de que ainda se sabe quem jogou.
@@ -906,6 +918,12 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
     let palmares = equipa.filter(|_| contexto.primeiro_ano > 0).and_then(|e| palmares::ler(s, e, &clube_de, contexto.primeiro_ano));
+    let liga = equipa.and_then(|e| {
+        let (ano, mes) = (contexto.hoje.get(..4)?.parse::<u16>().ok()?, contexto.hoje.get(5..7)?.parse::<u8>().ok()?);
+        let cruzado = contexto.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro);
+        let ano = if cruzado && mes < 7 { ano - 1 } else { ano };
+        Some(Liga { ano, cruzado, tabela: tabela::ler(s, e)? })
+    });
     let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e)).unwrap_or_default();
     let registos: Vec<(usize, Option<u32>)> = todos.iter().zip(&ids).map(|(p, i)| (p.db_offset, i.ok())).collect();
     let finais = equipa.zip(palmares.as_ref()).map(|(e, p)| {
@@ -942,6 +960,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         antigos,
         observados,
         palmares,
+        liga,
         tacticas,
         finais,
         lesoes_lidas,

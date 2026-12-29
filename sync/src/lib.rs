@@ -30,6 +30,7 @@ pub mod percurso;
 pub mod pessoa;
 pub mod premios;
 pub mod rede;
+pub mod tabela;
 pub mod tacticas;
 pub mod transferencias;
 pub mod vigia;
