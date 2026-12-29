@@ -1,7 +1,7 @@
 /* ---------- Navegação (o botão "voltar" do telemóvel funciona) ---------- */
 // O esqueleto da app: [menu, nome, [[endereço, nome], ...]]. Um ecrã novo entra aqui, e a barra, o submenu e o "voltar" seguem-no
 const menus=[
-  ['hoje','Hoje',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
+  ['hoje','Clube',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
   ['plantel','Plantel',[['plantel','Jogadores'],['planeamento','Planeamento'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
   ['colecao','Coleção',[['estante','Álbuns'],['cartas','Cartas'],['stamps','Livro de Selos']]],
   ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['contratos','Contratos'],['transferencias','Transferências'],['evolucao','Evolução'],['simulador','Simulador']]],

@@ -72,7 +72,7 @@ const linhaMinutos=(as,botao)=>el('div',{className:'alerta curta'},el('div',{},l
 function contarAlertas(){
   const a=$('navHoje'),n=jogadores.size?porJogador(alertas().filter(x=>x.urg>0&&!adiado(x))).length:0,b=a.lastChild;
   b.hidden=!n;b.textContent=n>99?'99+':n;contarContratos();
-  a.title=n?`Hoje: ${n} ${n===1?'jogador pede':'jogadores pedem'} atenção`:'Hoje';a.setAttribute('aria-label',a.title);
+  a.title=n?`Clube: ${n} ${n===1?'jogador pede':'jogadores pedem'} atenção`:'Clube';a.setAttribute('aria-label',a.title);
 }
 // contratos a acabar e ainda por decidir: o aviso das Finanças
 const aExpirar=()=>plantelAtual().filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&!planoDe(j.id).estado&&equipaDe(j).g!=='VIZ (B)'}).length;

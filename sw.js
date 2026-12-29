@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.231',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.232',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.231',obrigatoria:true,
-  adicionado:['A moldura roxa de Lenda do Clube chega agora mais cedo: aos 600 jogos.'],
-  alterado:['Os patamares das cartas passam a ser 100, 250, 400 e 600 jogos pelo clube (a Lenda do Clube pedia 700). Vale nas cartas, na Glória e no selo.'],
+const NOVIDADES={versao:'0.232',obrigatoria:true,
+  adicionado:['Menu Clube, no lugar do Hoje: a capa do teu clube com as taças, as cartas em destaque e a classificação de agora.','Lesionados e alertas em blocos que se puxam para o lado.','Um nome que não cabe passa a ter a inicial, como C. Ronaldo.'],
+  alterado:['Os factos do clube passam para baixo da capa, numa só barra que anda sozinha.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

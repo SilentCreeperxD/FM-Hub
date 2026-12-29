@@ -67,14 +67,10 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 /* um painel sozinho (ecrã vazio, sem plantel) não se estica */
 :is(#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vContratos,#vAlvos,#vSimulador,#vComparar,#vCriterios,#vFinancas,#vLegado)>section:only-child{grid-column:1/-1;width:100%;max-width:760px;justify-self:start}
 
-/* Hoje: o clube em cima; o resto aos pares, da mesma altura */
-#vHoje{align-items:stretch}
-#vHoje>:is(.topo-hoje,.fecho-h){grid-column:1/-1}
-#vHoje>section:nth-child(even):last-child{grid-column:1/-1}
-.topo-hoje .numeros-h{gap:10px 48px}
-/* os quatro destaques à vista, sem cortar nenhum: lado a lado, ou dois a dois numa coluna estreita */
-.destaques-h{container-type:inline-size}.destaques-h .feitos{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center}.feitos .feito{width:auto;height:216px}
-@container (min-width:500px){.destaques-h .feitos{grid-template-columns:repeat(4,minmax(0,220px))}}
+/* Clube: uma coluna ao centro, para a capa caber no ecrã */
+#vHoje{grid-template-columns:minmax(0,760px);justify-content:center}
+#vHoje>*{grid-column:1;min-width:0}
+.carta-p .dentro{aspect-ratio:4/5.6}.cartas-p{grid-template-columns:repeat(3,160px);justify-content:center;gap:20px}.bloco-j{flex-basis:50%}
 
 /* Por tratar: os alertas à esquerda e as tarefas ao lado */
 #vAlertas{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(7,auto) 1fr}
