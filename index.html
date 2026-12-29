@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ChQweAD5NAw7vWRaD6chPmNaBvgJY0SiyudjFZiWN3s='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uEgT7kVSXuEg/i3JCIboHjsyMRUcQ14fe4OWcq950yo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1407,6 +1407,52 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 #vPerfil .carrossel .passaporte>h2{min-height:36px}
 #vPerfil .carrossel.pronto>.ecra>.ficha-g{flex:0 0 auto;align-content:start;row-gap:10px;margin-bottom:6px}
 #vPerfil .ecra .blocos>div{padding-top:10px}#vPerfil .ecra .blocos .selo{top:0;right:4px;font-size:9px}
+/* ---- currículo de treinador: licença e passaporte ---- */
+.licenca{display:block;width:min(100%,380px);margin:0 auto;padding:0;background:none;border:0;min-height:0;perspective:1400px;text-align:left;font:inherit;color:#eef2f7;box-shadow:none}
+.licenca .dois{display:grid;aspect-ratio:1.586;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}.licenca[aria-pressed=true] .dois{transform:rotateY(180deg)}
+.licenca .face{grid-area:1/1;display:flex;flex-direction:column;min-width:0;min-height:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:16px;overflow:hidden;position:relative;border:1px solid #ffffff30;box-shadow:0 16px 34px #0007;
+  background:repeating-radial-gradient(circle at 92% 8%,transparent 0 9px,#ffffff0d 9px 10px),repeating-radial-gradient(circle at 8% 110%,transparent 0 11px,#ffffff0a 11px 12px),linear-gradient(130deg,var(--c1),var(--c2) 75%)}
+.licenca .face small{color:#d9e4e8cc;font-size:11px;display:block}.licenca .verso{transform:rotateY(180deg);gap:3px;justify-content:flex-start}
+.licenca .frente::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ff9ad522 42%,#8fe3ff30 50%,#ffe98f22 58%,transparent 70%);transform:translateX(-100%);animation:holo-l 6s ease-in-out infinite}
+@keyframes holo-l{35%,100%{transform:translateX(100%)}}
+.lc-topo{display:flex;justify-content:space-between}.licenca .lc-topo small{letter-spacing:.14em;text-transform:uppercase;font-weight:800;font-size:10px}
+.lc-meio{flex:1;display:flex;gap:14px;align-items:center}.lc-foto{width:22%;aspect-ratio:4/5;border-radius:8px;background:#0006;border:1px solid #ffffff2a;display:grid;place-items:center;color:#bfe9df;flex:none}
+.lc-foto svg,.pp-foto svg{width:62%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.lc-grau{display:block;font-size:clamp(24px,9vw,34px);font-weight:900;line-height:1.1;background:linear-gradient(180deg,#fff3c4,#ffc93c 55%,#c8901c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lc-fundo{display:flex;justify-content:space-between;align-items:flex-end}.lc-estrelas{color:#ffc93c;letter-spacing:4px;font-size:13px}.lc-chip{width:38px;height:28px;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 12px,#8a641c55 12px 13px),repeating-linear-gradient(0deg,transparent 0 8px,#8a641c55 8px 9px),linear-gradient(135deg,#f7df8c,#b58a2a)}
+.lc-banda{display:block;height:22px;background:#05070a;margin:-6px -16px 4px;flex:none}.licenca .lc-titulo{font-weight:800;color:#fff;font-size:12px}
+.lc-req{display:flex;gap:7px;align-items:center;font-size:11.5px;line-height:1.2}.lc-req>i{width:14px;height:14px;border-radius:50%;border:1.5px solid #ffffff66;display:grid;place-items:center;font-style:normal;font-size:9px;flex:none}.lc-req.ok>i{background:#35c2a8;border-color:#35c2a8;color:#08211c}.lc-req>span{flex:1}.licenca .lc-req small{font-size:10px}
+.lc-escada{display:flex;gap:3px;margin-top:auto}.lc-escada span{flex:1;text-align:center;font-size:8px;padding-top:4px;border-top:4px solid #ffffff26;border-radius:2px;color:#ffffff88}.lc-escada span.on{border-color:#ffc93c;color:#fff}
+.lc-dica{display:block;text-align:center;margin-top:8px}
+.passaporte{width:min(100%,340px);margin:0 auto}
+.pp-capa{display:flex;width:100%;aspect-ratio:5/7;margin:0;padding:14px;border:0;border-radius:10px 22px 22px 10px;transform-origin:left center;font:inherit;color:#e9c56c;min-height:0;
+  background:radial-gradient(#ffffff0c 1px,transparent 1.5px) 0 0/5px 5px,linear-gradient(90deg,#2c070f 0 4%,#8a2a3c 5%,#6b1a2b 9%,#4e101e);box-shadow:0 18px 36px #0009,inset -4px 0 0 #ffffff14}
+.pp-ouro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1.5px solid #e9c56c66;border-radius:6px 14px 14px 6px;margin-left:8px}
+.pp-ouro svg{width:46%;fill:none;stroke:currentColor;stroke-width:1.6}.pp-ouro strong{font:700 27px Georgia,serif;letter-spacing:.16em;text-transform:uppercase;margin-top:16px;text-shadow:0 1px 0 #2c070f}.pp-ouro small{letter-spacing:.34em;text-transform:uppercase;color:inherit;font-size:12px}.pp-ouro em{margin-top:34px;font-style:normal;font-size:11px;opacity:.75}
+.pp-livro{display:grid;position:relative;padding:8px;border-radius:16px;background:linear-gradient(90deg,#3c0b16,#6b1a2b);box-shadow:0 18px 36px #0009;touch-action:pan-y}
+.pp-folha{grid-area:1/1;position:relative;display:flex;flex-direction:column;min-width:0;aspect-ratio:5/7.2;border-radius:6px 10px 10px 6px;padding:14px 14px 12px;color:#3b3326;overflow:hidden;transform-origin:left center;
+  background:linear-gradient(90deg,#0000002e,transparent 7%),repeating-radial-gradient(circle at 50% 56%,transparent 0 13px,#8a6b2c14 13px 14px),repeating-linear-gradient(57deg,transparent 0 9px,#1f4e860b 9px 10px),radial-gradient(circle at 50% 45%,#f8f1df,#e7dab8)}
+.pp-folha.virando{z-index:2}
+.pp-folha header{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;border-bottom:1.5px solid #3b332650;padding-bottom:8px}.pp-folha header img{width:24px;height:16px;object-fit:cover;border-radius:2px;margin-right:7px;vertical-align:-3px}
+.pp-folha>small{margin-top:auto;text-align:center;color:#8a7c60}
+.pp-carimbos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;justify-items:center;align-content:start;margin-top:8px}
+.carimbo{width:min(100%,124px);aspect-ratio:1;mix-blend-mode:multiply;transform:translateY(var(--y,0)) rotate(var(--r,0));font-weight:800;letter-spacing:.04em;fill:currentColor;opacity:.92;
+  -webkit-mask:radial-gradient(circle at 30% 40%,#000 0 35%,#000b 60%,#000e);mask:radial-gradient(circle at 30% 40%,#000 0 35%,#000b 60%,#000e)}
+.carimbo .linhas{fill:none;stroke:currentColor;stroke-width:2.2}.carimbo .linhas>:last-child{stroke-width:1}.carimbo .ic{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.carimbo.falta{opacity:.55}.carimbo.falta .linhas{stroke-dasharray:5 5}
+.pp-id{display:flex;gap:12px;margin-top:14px}.pp-foto{width:36%;aspect-ratio:4/5;background:#d9cca9;border:1px solid #3b332650;display:grid;place-items:center;color:#7a6d52;flex:none}
+.pp-id dl{margin:0;min-width:0}.pp-id dt{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#8a7c60}.pp-id dd{margin:0 0 8px;font-weight:800;font-size:15px}
+.pp-somas{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11px;margin-top:22px}.pp-somas b{display:block;font:700 28px Georgia,serif;color:#6b1a2b}
+.pp-mrz{margin-top:auto;font:12px/1.6 ui-monospace,monospace;color:#3b3326a0;white-space:nowrap;overflow:hidden}.pp-mrz span{display:block}
+.pp-nav{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:10px}.pp-nav button{width:48px;margin:0;font-size:22px}.pp-conta{min-width:64px;text-align:center;font-size:12px;color:var(--suave)}
+.nivel-linha{margin:14px 0 6px}
+@media (prefers-reduced-motion:reduce){.licenca .dois{transition:none}.licenca .frente::after{animation:none}}
+/* o Perfil fica fora do save: só o logótipo e o nome em cima e sem menus; as cores e o tema ficam os da app */
+body[data-vista=treinador]{max-width:720px!important;margin:0 auto!important;padding:0 14px calc(28px + env(safe-area-inset-bottom))!important;min-height:100dvh}
+body[data-vista=treinador]>:is(nav,#submenu,#lembrete,#estado),body[data-vista=treinador] :is(.busca,.atalhos,#dataJogo){display:none!important}
+body[data-vista=treinador] .topo{justify-content:center;padding:28px 0 4px;min-height:0}
+body[data-vista=treinador] .topo>.marca-app{position:static!important}
+.voltar-t{display:inline-block;width:max-content;margin:6px 0 2px;padding:8px 0;color:var(--suave);text-decoration:none;font-size:14px}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1650,6 +1696,17 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 }
 /* perfil em carrossel: no computador, por agora, a mesma coluna do telemóvel ao centro */
 @media(min-width:900px){#vPerfil:not([hidden]){display:block}}
+/* Perfil: licença e carreiras à esquerda, passaporte à direita */
+@media screen and (min-width:1000px){
+body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!important}
+#vTreinador{max-width:none}
+.perfil-t{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"lic pass" "carr pass";grid-template-rows:auto 1fr;gap:0 48px;align-items:start}
+.pt-lic{grid-area:lic}.pt-carr{grid-area:carr}.pt-pass{grid-area:pass}
+/* os dois títulos à mesma altura, e o passaporte começa onde começa o cartão */
+:is(.pt-lic>h2,#vTreinador .pt-pass>h3){margin:0 0 10px;font-size:18px;line-height:24px}
+.pt-lic .licenca{width:100%;max-width:440px;margin:0}.pt-lic .lc-dica{max-width:440px}.pt-pass .passaporte{width:100%;max-width:400px}
+.pt-pass .carimbo{width:min(100%,140px)}
+}
 </style>
 </head>
 <body>
@@ -1789,7 +1846,7 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.240</small>
+<small class="versao">FM HUB, versão 0.242</small>
 </div>
 
 <script>
@@ -6306,7 +6363,7 @@ async function contarConquistas(guardadas){
   conqGuardadas=guardadas?.ganhas||{};conqCalculadas=null;
   if(carreiras.aExperimentar||!jogadores.size)return;
   const ganhas=ganhasConq(),obr=ganhas.filter(c=>c[1]!=='extras'&&c[0]!=='platina').length;
-  Object.assign(carreiras.lista[carreiras.aberta]||{},{conquistas:{n:obr,pts:pontosConq(ganhas),platina:ganhas.includes(platinaConq)}});escreverCarreiras();
+  Object.assign(carreiras.lista[carreiras.aberta]||{},{curriculo:resumoCurriculo(),conquistas:{n:obr,pts:pontosConq(ganhas),platina:ganhas.includes(platinaConq)}});escreverCarreiras();
   const novas=ganhas.filter(c=>conqGuardadas[c[0]]==null);
   if(!novas.length)return;
   conqGuardadas={...conqGuardadas,...Object.fromEntries(novas.map(c=>[c[0],estadoConq().get(c[0]).ano]))};
@@ -6414,13 +6471,185 @@ function paginaConquistas(){
 // ainda não há foto escolhida: um boneco no lugar dela
 const fotoPerfil=()=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7'}));
 function paginaTreinador(){
-  const{lista,pts,nivel,resto}=perfilConq();
-  $('vTreinador').replaceChildren(el('h2',{textContent:'Perfil'}),el('section',{},el('small',{textContent:'O teu nível, somando todas as carreiras'}),el('div',{className:'nivel-q',textContent:String(nivel)}),barraConq(resto,200),
-      el('small',{textContent:`${pts} pontos · faltam ${200-resto} para o nível ${nivel+1}`})),
-    el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q m4'+(c.conquistas.platina?'':' fechada')},iconeConq(4,'platina'),el('span',{},el('b',{textContent:nomeCarreira(base)}),
-      el('small',{textContent:`${c.conquistas.n} de ${obrigatoriasConq.length} conquistas`+(c.conquistas.platina?' · platina ganha':'')}),barraConq(c.conquistas.n,obrigatoriasConq.length)))),
-    vazio(lista.length?'Cada carreira entra aqui, ou atualiza-se, quando a abres.':'Ainda não há carreiras com dados.'),
-    el('h3',{textContent:'Conquistas de treinador'}),vazio('Vêm a seguir: feitos que juntam todas as carreiras.'));
+  const{lista,pts,nivel,resto}=perfilConq(),r=curriculoTotal();
+  const grupo=(classe,...f)=>el('div',{className:classe},...f);
+  $('vTreinador').replaceChildren(el('a',{href:'#inicio',className:'voltar-t',textContent:'‹ Menu inicial'}),grupo('perfil-t',
+    grupo('pt-lic',el('h2',{textContent:'Perfil'}),...r.lista.length?[cartaoLicenca(r),el('small',{className:'lc-dica',textContent:'Toca no cartão para o virar.'})]
+      :[el('section',{},vazio('A licença e o passaporte aparecem quando abrires uma carreira com dados.'))]),
+    r.lista.length&&grupo('pt-pass',el('h3',{textContent:'Passaporte'}),passaporteTreinador(r)),
+    grupo('pt-carr',el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q m4'+(c.conquistas.platina?'':' fechada')},iconeConq(4,'platina'),el('span',{},el('b',{textContent:nomeCarreira(base)}),
+        el('small',{textContent:`${c.conquistas.n} de ${obrigatoriasConq.length} conquistas`+(c.conquistas.platina?' · platina ganha':'')}),barraConq(c.conquistas.n,obrigatoriasConq.length)))),
+      el('div',{className:'nivel-linha'},el('b',{textContent:`Nível ${nivel}`}),barraConq(resto,200),el('small',{textContent:`${pts} pontos de conquistas · faltam ${200-resto} para o nível ${nivel+1}`})),
+      vazio(lista.length?'Cada carreira entra aqui, ou atualiza-se, quando a abres.':'Ainda não há carreiras com dados.'))));
+}
+/* ---------- Currículo de treinador: a licença e o passaporte, juntando todas as carreiras ----------
+   Cada carreira deixa um resumo em carreiras.lista[base].curriculo quando é aberta. Conta o mesmo que as conquistas: só esta carreira. */
+const paisesComp=[['POR','Portugal',/primeira liga|segunda liga|liga portugal|liga 3|taca de portugal|campeonato de portugal/],
+  ['ENG','Inglaterra',/^(english )?premier league$|championship$|league one|league two|national league|fa cup|fa trophy|efl/],
+  ['ESP','Espanha',/la ?liga|copa del rey/],['FRA','França',/ligue [12]|coupe de france/],['GER','Alemanha',/^(2\. )?bundesliga$|dfb/],
+  ['NED','Países Baixos',/eredivisie|eerste divisie/],['SCO','Escócia',/scottish/],['ITA','Itália',/coppa italia|serie a tim/]];
+const paisDaProva=nome=>{const n=simples(nome);return internacional(nome)?null:paisesComp.find(p=>p[2].test(n))?.[0]||null};
+const nomeDoPais=k=>paisesComp.find(p=>p[0]===k)?.[1]||'Outro país';
+function provaGrande(nome){
+  const n=simples(nome);
+  if(/mundial/.test(n))return'mundial';
+  if(/supertaca europeia|uefa super cup/.test(n))return'supereuropa';
+  if(/liga dos campeoes|champions league|libertadores/.test(n))return'champions';
+  if(/conferencia|conference league/.test(n))return'conferencia';
+  return/liga europa|europa league/.test(n)?'europa':null;
+}
+function resumoCurriculo(){
+  const ini=inicioCarreira(),doAno=x=>anoDe(x.epoca)>=ini;
+  const liga=x=>x.tipo==='epoca'&&x.lugar&&doAno(x)&&!internacional(x.nome)&&['liga','divisao'].includes(formaTaca(x.nome));
+  const ligas=historia.filter(liga).sort((a,b)=>a.epoca.localeCompare(b.epoca));
+  const vistos=new Set(),titulos=[];
+  for(const x of historia){
+    if(!doAno(x)||x.tipo!=='trofeu'&&!(x.tipo==='epoca'&&x.lugar===1))continue;
+    const a=anoDe(x.epoca),chave=a+'|'+simples(x.nome);if(vistos.has(chave))continue;vistos.add(chave);
+    const g=provaGrande(x.nome),f=formaTaca(x.nome);
+    titulos.push({a,nome:x.nome,t:g||(f==='super'?'super':f==='taca'||f==='tacaliga'?f:degrauDe(x.nome)===1?'liga':'divisao'),p:g?null:paisDaProva(x.nome)});
+  }
+  const paises=ligas.map(x=>paisDaProva(x.nome)).concat(titulos.map(x=>x.p)).filter(Boolean);
+  const pais=paises.at(-1)||paisDaProva(divisaoActual()||'')||null;
+  for(const t of titulos)if(!t.p&&['liga','divisao','taca','tacaliga','super'].includes(t.t))t.p=pais;
+  const subidas=[];
+  ligas.forEach((x,i)=>{const d=degrauDe(x.nome),depois=ligas[i+1],e=depois&&degrauDe(depois.nome);
+    if(e&&e<d)subidas.push({a:anoDe(x.epoca),de:d,para:e,p:paisDaProva(x.nome)||pais});
+    else if(!depois&&d>1&&x.lugar===1)subidas.push({a:anoDe(x.epoca),de:d,para:d-1,p:paisDaProva(x.nome)||pais})});
+  const invicta=ligas.filter(x=>x.tabela&&x.tabela.d===0&&x.tabela.v+x.tabela.e>=20).map(x=>({n:x.tabela.v+x.tabela.e,a:anoDe(x.epoca)})).sort((a,b)=>b.n-a.n)[0]||null;
+  const pontos=ligas.filter(x=>x.tabela).map(x=>({n:x.tabela.pts??x.tabela.v*3+x.tabela.e,a:anoDe(x.epoca)})).sort((a,b)=>b.n-a.n)[0]||null;
+  return{ini,epocas:Math.max(0,anoEpoca()-ini),pais,titulos,subidas,invicta,pontos,podio:ligas.some(x=>degrauDe(x.nome)===1&&x.lugar<=3)};
+}
+
+/* ---- juntar as carreiras ---- */
+const maiorSeguido=anos=>{const l=[...new Set(anos)].sort((a,b)=>a-b);let melhor={n:0},n=0;l.forEach((a,i)=>{n=i&&l[i-1]===a-1?n+1:1;if(n>melhor.n)melhor={n,de:a-n+1,ate:a}});return melhor};
+function curriculoTotal(){
+  const lista=Object.entries(carreiras.lista).filter(([,c])=>c.curriculo).map(([base,c])=>({...c.curriculo,clube:c.clube||nomeCarreira(base)})).sort((a,b)=>a.ini-b.ini);
+  const todos=lista.flatMap(c=>c.titulos.map(t=>({...t,clube:c.clube}))),de=t=>todos.filter(x=>x.t===t);
+  const unicos=l=>[...new Set(l.filter(Boolean))];
+  return{lista,todos,de,epocas:lista.reduce((s,c)=>s+c.epocas,0),clubes:unicos(lista.map(c=>c.clube)),
+    paises:unicos(lista.map(c=>c.pais).concat(todos.map(t=>t.p))),paisesComTitulo:unicos(todos.filter(t=>t.p).map(t=>t.p)),paisesCampeao:unicos(de('liga').map(t=>t.p)),
+    europa:todos.some(t=>['champions','europa','conferencia','supereuropa'].includes(t.t)),subiu:lista.some(c=>c.subidas.length||c.podio),
+    ini:lista[0]?.ini};
+}
+// cada grau pede o seu, e só se sobe com todos os anteriores cumpridos: [texto, quanto há, quanto é preciso]
+const grausTreinador=[
+  ['Distrital',['#8a5a34','#3a2416'],r=>[['Começar uma carreira',r.lista.length,1]]],
+  ['Nacional',['#2f6d53','#10271f'],r=>[['Uma época completa',r.epocas,1],['Um troféu',r.todos.length,1]]],
+  ['UEFA B',['#1f6557','#0d1a2c'],r=>[['5 épocas somadas',r.epocas,5],['Subir de divisão ou acabar no pódio',+r.subiu,1]]],
+  ['UEFA A',['#2a4f8f','#0d1530'],r=>[['Campeão de uma 1.ª divisão',r.de('liga').length,1],['10 épocas somadas',r.epocas,10],['Títulos em 2 países',r.paisesComTitulo.length,2],['Uma prova europeia',+r.europa,1]]],
+  ['Pro',['#3b3f4c','#0b0c10'],r=>[['Ganhar a Liga dos Campeões',r.de('champions').length,1],['Campeão em 2 países',r.paisesCampeao.length,2],['20 épocas somadas',r.epocas,20]]],
+  ['Lenda',['#8d6a14','#241a05'],r=>[['Champions com 2 clubes',new Set(r.de('champions').map(t=>t.clube)).size,2],['Campeão em 4 países',r.paisesCampeao.length,4],['30 épocas somadas',r.epocas,30]]]];
+function grauDe(r){let g=-1;while(g+1<grausTreinador.length&&grausTreinador[g+1][2](r).every(([,n,m])=>n>=m))g++;return g}
+
+/* ---- o cartão de licença, que se vira ---- */
+function cartaoLicenca(r){
+  const g=grauDe(r),[nome,[c1,c2]]=grausTreinador[Math.max(0,g)];
+  const plural=(n,um,varios)=>`${n} ${n===1?um:varios}`;
+  const frente=el('span',{className:'face frente'},el('span',{className:'lc-topo'},el('small',{textContent:'Licença de treinador'}),el('small',{textContent:'FM HUB'})),
+    el('span',{className:'lc-meio'},el('span',{className:'lc-foto'},fotoPerfil()),el('span',{},el('b',{className:'lc-grau',textContent:g<0?'Sem grau':nome}),
+      el('small',{textContent:`${plural(r.lista.length,'carreira','carreiras')} · ${plural(r.epocas,'época','épocas')} · ${plural(r.todos.length,'troféu','troféus')}`}),
+      r.ini&&el('small',{textContent:'A treinar desde '+epocaDoAno(r.ini)}))),
+    el('span',{className:'lc-fundo'},el('span',{className:'lc-estrelas',textContent:'★'.repeat(g+1)+'☆'.repeat(5-g)}),el('i',{className:'lc-chip'})));
+  const prox=grausTreinador[g+1];
+  const verso=el('span',{className:'face verso'},el('i',{className:'lc-banda'}),el('small',{className:'lc-titulo',textContent:prox?'Para chegar a '+prox[0]:'Chegaste ao topo'}),
+    ...(prox?prox[2](r):[]).map(([t,n,m])=>el('span',{className:'lc-req'+(n>=m?' ok':'')},el('i',{textContent:n>=m?'✓':''}),el('span',{textContent:t}),el('small',{textContent:m>1?`${Math.min(n,m)}/${m}`:''}))),
+    el('span',{className:'lc-escada'},...grausTreinador.map(([n],i)=>el('span',{className:i<=g?'on':'',textContent:n}))));
+  const b=el('button',{type:'button',className:'licenca',ariaLabel:'Licença de treinador. Tocar para virar',ariaPressed:'false',style:`--c1:${c1};--c2:${c2}`},el('span',{className:'dois'},frente,verso));
+  b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+  return b;
+}
+
+/* ---- os carimbos: desenhados em SVG, com a tinta um pouco falhada ---- */
+const tintas={azul:'#1f4e86',verde:'#1c6b4a',vermelho:'#9b2c31',ouro:'#8c6210',roxo:'#5d3a86',preto:'#2e2a26'};
+const iconesCarimbo={liga:'campeao',divisao:'degrau',taca:'trofeu',tacaliga:'trofeu',super:'dinastia',champions:'champions',europa:'europa',conferencia:'europa',supereuropa:'dinastia',mundial:'babel',pais:'epocas5',recorde:'golos100'};
+let serieCarimbo=0;
+// forma: 0 redondo, 1 retângulo, 2 oval, 3 hexágono
+function carimbo({topo,meio,fundo,icone,tinta='preto',forma=0,falta}){
+  const id='cb'+(serieCarimbo++),s=(tag,a,...f)=>svg(tag,a,...f),cor=falta?'#8b7d5e':tintas[tinta];
+  const contornos=[[s('circle',{cx:60,cy:60,r:56}),s('circle',{cx:60,cy:60,r:50})],
+    [s('rect',{x:5,y:16,width:110,height:88,rx:12}),s('rect',{x:11,y:22,width:98,height:76,rx:7})],
+    [s('ellipse',{cx:60,cy:60,rx:57,ry:47}),s('ellipse',{cx:60,cy:60,rx:51,ry:41})],
+    [s('path',{d:'M60 3L110 31V89L60 117 10 89V31z'}),s('path',{d:'M60 11L103 35V85L60 109 17 85V35z'})]][forma];
+  const texto=(t,y,tam)=>{const e=s('text',{x:60,y,'text-anchor':'middle','font-size':tam});e.textContent=t;if(t.length*tam*.68>90){e.setAttribute('textLength',90);e.setAttribute('lengthAdjust','spacingAndGlyphs')}return e};
+  const curvo=(t,qual,d)=>{const tp=s('textPath',{href:'#'+id+qual,startOffset:'50%','text-anchor':'middle'});tp.textContent=t;return[s('path',{id:id+qual,d,fill:'none',stroke:'none'}),s('text',{'font-size':t.length>16?8:10},tp)]};
+  const redondo=forma===0;
+  return s('svg',{viewBox:'0 0 120 120',class:'carimbo'+(falta?' falta':''),role:'img','aria-label':[topo,meio,fundo].filter(Boolean).join(', '),style:`color:${cor}`},
+    s('g',{class:'linhas'},...contornos),
+    ...(topo?redondo?curvo(topo.toUpperCase(),'a','M18 60a42 42 0 0 1 84 0'):[texto(topo.toUpperCase(),forma===1?36:38,10)]:[]),
+    icone?s('path',{class:'ic',d:desenhosConq[icone],transform:'translate(39 40) scale(1.75)'}):texto(meio||'',70,meio?.length>6?18:27),
+    ...(fundo?redondo?curvo(fundo.toUpperCase(),'b','M14 60a46 46 0 0 0 92 0'):[texto(fundo.toUpperCase(),forma===1?93:90,9.5)]:[]));
+}
+// cada carimbo fica sempre um pouco torto, do mesmo modo de cada vez
+const torto=(c,i)=>(c.style.setProperty('--r',[-8,6,-4,9,-6,4][i%6]+'deg'),c.style.setProperty('--y',[0,10,-4,6,12,0][i%6]+'px'),c);
+const anosDe=l=>{const a=[...new Set(l.map(x=>x.a))].sort((x,y)=>x-y);const curta=x=>epocaDoAno(x).slice(2);return a.length>3?`${curta(a[0])} a ${curta(a.at(-1))}`:a.map(curta).join(' · ')};
+
+/* ---- as páginas do passaporte ---- */
+function paginasPassaporte(r){
+  const paginas=[],juntar=(titulo,bandeira,itens,rodape)=>{for(let i=0;i<Math.max(1,itens.length);i+=6)paginas.push({titulo,bandeira,itens:itens.slice(i,i+6),rodape})};
+  const g=grauDe(r);
+  paginas.push({titulo:'Identificação',id:true,corpo:[el('div',{className:'pp-id'},el('span',{className:'pp-foto'},fotoPerfil()),el('dl',{},
+      ...[['Licença',g<0?'Sem grau':grausTreinador[g][0]],['Primeiro clube',r.lista[0]?.clube||'—'],['A treinar desde',r.ini?epocaDoAno(r.ini):'—']].flatMap(([k,v])=>[el('dt',{textContent:k}),el('dd',{textContent:v})]))),
+    el('div',{className:'pp-somas'},...[[r.epocas,'épocas'],[r.paises.length,'países'],[r.clubes.length,'clubes'],[r.todos.length,'troféus']].map(([n,t])=>el('span',{},el('b',{textContent:n}),t))),
+    el('div',{className:'pp-mrz',ariaHidden:'true'},el('span',{textContent:'P<FMH<TREINADOR<<'+simples(g<0?'':grausTreinador[g][0]).toUpperCase().replace(' ','')+'<<<<<<<<<<<<<<<<'}),el('span',{textContent:`${r.epocas}EP<${r.paises.length}PAIS<${r.clubes.length}CLB<${r.todos.length}TRF<<<<<<<<<<<<<<<<`}))]});
+  const chaves=[...r.paises,...r.lista.some(c=>!c.pais)?[null]:[]];
+  for(const p of chaves){
+    const cs=r.lista.filter(c=>c.pais===p||c.titulos.some(t=>t.p===p&&p)),t=r.todos.filter(x=>x.p===p&&['liga','divisao','taca','tacaliga','super'].includes(x.t));
+    const itens=cs.map(c=>carimbo({topo:'Chegada',meio:String(c.ini),fundo:c.clube,tinta:'azul'}));
+    for(const c of cs)for(const u of c.subidas.filter(x=>x.p===p))itens.push(carimbo({topo:'Subida',meio:`${u.de}.ª → ${u.para}.ª`,fundo:epocaDoAno(u.a),tinta:'vermelho',forma:1}));
+    for(const[k,topo,tinta,forma]of[['liga','Campeão','ouro',0],['divisao','Título','roxo',3],['taca','Taça','verde',2],['tacaliga','Taça da Liga','azul',3],['super','Supertaça','vermelho',0]]){
+      const l=t.filter(x=>x.t===k);if(l.length)itens.push(carimbo({topo:l.length>1?`${topo} ×${l.length}`:topo,icone:iconesCarimbo[k],fundo:anosDe(l),tinta,forma}))}
+    for(const c of cs)if(c.epocas)itens.push(carimbo({topo:c.clube,meio:String(c.epocas),fundo:c.epocas>1?'épocas':'época',tinta:'preto',forma:1}));
+    juntar(nomeDoPais(p),p,itens);
+  }
+  juntar('Grandes noites',null,[['champions','Champions','azul',0],['europa','Liga Europa','ouro',2],['conferencia','Conferência','verde',3],['supereuropa','Supertaça Europeia','roxo',0],['mundial','Mundial de Clubes','vermelho',1]].map(([k,n,tinta,forma])=>{
+    const l=r.de(k);return carimbo({topo:l.length>1?`${n} ×${l.length}`:n,icone:iconesCarimbo[k],fundo:l.length?anosDe(l):'Por carimbar',tinta,forma,falta:!l.length})}),'Os lugares a tracejado esperam por ti.');
+  const melhor=(f)=>r.lista.map(c=>({c,v:f(c)})).filter(x=>x.v?.n>0).sort((a,b)=>b.v.n-a.v.n)[0];
+  const seguidos_=melhor(c=>maiorSeguido(c.titulos.filter(t=>t.t==='liga').map(t=>t.a)));
+  const recordes=[['Numa carreira',melhor(c=>({n:c.titulos.length})),'troféus','ouro',0],['Seguidos',seguidos_,'campeonatos','vermelho',3],['No mesmo clube',melhor(c=>({n:c.epocas})),'épocas','azul',1],
+    ['Sem perder',melhor(c=>c.invicta),'jogos de liga','roxo',2],['Numa época',melhor(c=>c.pontos),'pontos','verde',0],['Subidas',melhor(c=>({n:c.subidas.length})),'de divisão','preto',1]];
+  juntar('Recordes',null,recordes.map(([topo,x,o,tinta,forma])=>carimbo({topo,meio:x?String(x.v.n):'?',fundo:o,tinta,forma,falta:!x})),'A tua melhor marca entre todas as carreiras.');
+  return paginas;
+}
+let passAberto=false,passPagina=0;
+function passaporteTreinador(r){
+  const caixa=el('div',{className:'passaporte'});
+  const paginas=paginasPassaporte(r);passPagina=Math.min(passPagina,paginas.length-1);
+  const folha=()=>{const p=paginas[passPagina];
+    return el('div',{className:'pp-folha'+(p.id?' id':'')},el('header',{},el('span',{},p.bandeira&&el('img',{src:`bandeiras/${p.bandeira}.webp`,alt:''}),p.titulo),el('span',{textContent:passPagina+1})),
+      ...(p.corpo?p.corpo:[el('div',{className:'pp-carimbos'},...p.itens.map(torto)),p.rodape&&el('small',{textContent:p.rodape})].filter(Boolean)))};
+  const virar=s=>{
+    const nova=passPagina+s;if(nova<0){passAberto=false;return pintar()}if(nova>=paginas.length)return;
+    const livro=caixa.querySelector('.pp-livro'),velha=livro.firstChild;passPagina=nova;const f=folha(),conta=caixa.querySelector('.pp-conta');
+    conta.textContent=`${passPagina+1} de ${paginas.length}`;
+    if(semMovimento.matches||!velha.animate)return velha.replaceWith(f);
+    livro.querySelectorAll('.virando').forEach(x=>x.remove());
+    const rodar=g=>({transform:`perspective(1400px) rotateY(${g}deg)`,filter:`brightness(${1+g/300})`}),o={duration:520,easing:'cubic-bezier(.45,.05,.35,1)'};
+    if(s>0){livro.querySelector('.pp-folha').replaceWith(f);velha.classList.add('virando');livro.append(velha);velha.animate([rodar(0),rodar(-100)],o).onfinish=()=>velha.remove()}
+    else{f.classList.add('virando');livro.append(f);f.animate([rodar(-100),rodar(0)],o).onfinish=()=>{velha.remove();f.classList.remove('virando')}}
+  };
+  const pintar=()=>{
+    if(!passAberto){
+      const capa=el('button',{type:'button',className:'pp-capa',ariaLabel:'Abrir o passaporte'},el('span',{className:'pp-ouro'},
+        svg('svg',{viewBox:'0 0 100 100','aria-hidden':'true'},svg('path',{d:'M50 12a38 38 0 1 0 .1 0M12 50h76M50 12c-13 10-18 24-18 38s5 28 18 38c13-10 18-24 18-38s-5-28-18-38M18 29h64M18 71h64'})),
+        el('strong',{textContent:'Passaporte'}),el('small',{textContent:'de treinador'}),el('em',{textContent:'Toca para abrir'})));
+      capa.onclick=()=>{
+        const abrir=()=>{passAberto=true;pintar()};
+        if(semMovimento.matches||!capa.animate)return abrir();
+        capa.animate([{transform:'perspective(1400px) rotateY(0deg)'},{transform:'perspective(1400px) rotateY(-95deg)',filter:'brightness(.55)'}],{duration:600,easing:'cubic-bezier(.5,0,.4,1)',fill:'forwards'}).onfinish=abrir;
+      };
+      return caixa.replaceChildren(capa);
+    }
+    const livro=el('div',{className:'pp-livro'},folha());
+    let de=null;
+    livro.addEventListener('touchstart',e=>{de=e.touches.length===1?e.touches[0]:null},{passive:true});
+    livro.addEventListener('touchend',e=>{if(!de)return;const t=e.changedTouches[0],dx=t.clientX-de.clientX,dy=t.clientY-de.clientY;de=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))virar(dx<0?1:-1)},{passive:true});
+    // o gesto aqui é para folhear, não para mudar de ecrã
+    livro.dataset.semGesto='';
+    caixa.replaceChildren(livro,el('div',{className:'pp-nav'},el('button',{type:'button',className:'sec',textContent:'‹',ariaLabel:'Página anterior',onclick:()=>virar(-1)}),
+      el('span',{className:'pp-conta',textContent:`${passPagina+1} de ${paginas.length}`}),el('button',{type:'button',className:'sec',textContent:'›',ariaLabel:'Página seguinte',onclick:()=>virar(1)})));
+  };
+  pintar();return caixa;
 }
 /* ---------- Comparar ---------- */
 // Por posição: [nome, chave, desejáveis]. MD vem do destaque do FM num print; as outras são listas nossas.
@@ -8228,7 +8457,7 @@ function deslizar(passo){
 {
   let de=null;
   // o que já anda para o lado, ou se arrasta, fica com o gesto; as margens são do "voltar" do telemóvel
-  const ocupado=e=>{for(;e&&e!==document.body;e=e.parentElement){if(e.matches('input,select,textarea,dialog,.menu,.capa-album'))return true;if(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true}return false};
+  const ocupado=e=>{for(;e&&e!==document.body;e=e.parentElement){if(e.matches('input,select,textarea,dialog,.menu,.capa-album,.pp-livro'))return true;if(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true}return false};
   addEventListener('touchstart',e=>{const t=e.touches[0];de=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24&&!ocupado(e.target)?{x:t.clientX,y:t.clientY,h:e.timeStamp}:null},{passive:true});
   addEventListener('touchcancel',()=>{de=null});
   addEventListener('touchend',e=>{
