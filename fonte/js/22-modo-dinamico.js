@@ -99,8 +99,7 @@ let postas=[];
 function tirarTemaDoClube(){
   const r=document.documentElement;if(!r.dataset.clube)return;
   for(const k of postas)r.style.removeProperty(k);postas=[];delete r.dataset.clube;r.removeAttribute('data-pessoal');
-  let t='escuro';try{if(localStorage.getItem('fmhub.tema')==='claro')t='claro'}catch{}
-  pintarTema(t);
+  pintarTema(temaClaro()?'claro':'escuro');
 }
 async function pixeisDe(url){
   const i=await carregar(url),t=el('canvas',{width:96,height:96}),c=t.getContext('2d',{willReadFrequently:true});
@@ -113,7 +112,7 @@ async function modoDinamico(){
   if(url&&emblemaLido.url!==url)try{emblemaLido={url,cores:coresDosPixeis(await pixeisDe(url),96)}}catch{if(!pessoal)return tirarTemaDoClube()}
   if(minha!==vez)return;
   if(pessoal){
-    let claro=false;try{claro=localStorage.getItem('fmhub.tema')==='claro'}catch{}
+    const claro=temaClaro();
     pintarEscolhaDinamico(); // o emblema acabado de ler pode mudar a escolha de partida
     return aplicarTema(temaPessoal(claro),true);
   }

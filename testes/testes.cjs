@@ -1932,6 +1932,20 @@ teste('temas sazonais da interface: cenário e cores na época, e o interruptor 
   await p.click('#temasMenu');await p.waitForFunction(()=>document.documentElement.dataset.epoca==='verao');
   await p.evaluate(()=>localStorage.setItem('fmhub.tema','claro'));assert.equal((await em('2028-12-15')).epoca,'');
 });
+teste('temas animados: param sem uso, um toque só não os acorda, e a poupança de bateria tira-os',async p=>{
+  await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date('2028-12-15T12:00:00')});await p.reload();
+  await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');
+  const parado=()=>p.evaluate(()=>document.documentElement.hasAttribute('data-parado'));
+  const tocar=()=>p.evaluate(()=>dispatchEvent(new PointerEvent('pointerdown')));
+  assert.ok(await p.locator('.an').count()>0);
+  await p.clock.runFor(299000);assert.equal(await parado(),false);await p.clock.runFor(2000);assert.equal(await parado(),true);
+  await tocar();await p.clock.runFor(6000);assert.equal(await parado(),true,'um toque só');
+  await tocar();await p.clock.runFor(1000);await tocar();await p.clock.runFor(3000);assert.equal(await parado(),true,'ainda na folga');
+  await p.clock.runFor(1500);assert.equal(await parado(),false);
+  await p.evaluate(()=>document.getElementById('pausaAnim').click());await p.clock.runFor(600000);assert.equal(await parado(),false,'opção desligada');
+  await p.evaluate(()=>document.getElementById('poupanca').click());assert.equal(await p.locator('.an').count(),0);
+  assert.equal(await p.evaluate(()=>document.documentElement.dataset.epoca),'natal');
+});
 teste('temas sazonais: aparecem na época certa e a Páscoa acompanha o calendário',async p=>{
   const t=await p.evaluate(()=>['2028-11-30','2028-12-01','2029-01-06','2029-01-07','2028-10-31','2028-04-02','2028-04-23','2028-04-24','2027-03-28','2028-07-15','2028-09-01'].map(d=>temaDoDia(new Date(d+'T12:00:00'))));
   assert.deepEqual(t,['','natal','natal','','halloween','pascoa','pascoa','','pascoa','verao','']);
