@@ -292,5 +292,7 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 - Finanças: há 4 bytes a menos antes do orçamento de salários e uma data vazia a mais antes do saldo.
 - Lesões: `injury_manager.dat` versão 8, com 8 bytes de fecho; cada lesão no jogador começa por 03.
 - Classificação: um bloco por equipa nos `comp_N.dat` (formato em `src/tabela.rs`). Só as ligas.
-- De fora até serem conferidos com prints: valor, transferências, tácticas, capitães, palmarés, prémios individuais, antigos jogadores e olheiros. O `transfer_man.dat` não tem os registos na forma do FM24.
+- Valor: u32 em libras no byte 93 do registo (no FM24 é o 92). Conferido em 21 jogadores contra o ecrã, que mostra um intervalo: o valor cai dentro ou a menos de 10% da largura dele. Os limites do intervalo não estão no registo.
+- Transferências: procurado a 29/12/2026 com o ecrã (19 entradas, 26 saídas), e não encontrado. As verbas exactas aparecem nas notícias, nos recordes do clube (`tc_record_man.dat`) e em tabelas por pessoa; o `transfer_man.dat` tem, no fim, registos `para · de (índices de clube) · data · tipo · pessoa`, mas só 12 do clube.
+- De fora até serem conferidos com prints: transferências, tácticas, capitães, palmarés, prémios individuais, antigos jogadores e olheiros. O `transfer_man.dat` não tem os registos na forma do FM24.
 - Caras e moeda diferente de euro não estão tratadas.
