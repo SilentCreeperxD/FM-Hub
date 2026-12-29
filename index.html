@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aUrxKChesIcMkNaHPpRI9DPii3OdVaPPKIuhN0QLcfY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qy74OV7+kiBPx4nQoNgsM/SxdM0TFIk0l73QoHtDm6c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1452,7 +1452,7 @@ body[data-vista=treinador]{max-width:720px!important;margin:0 auto!important;pad
 body[data-vista=treinador]>:is(nav,#submenu,#lembrete,#estado),body[data-vista=treinador] :is(.busca,.atalhos,#dataJogo){display:none!important}
 body[data-vista=treinador] .topo{justify-content:center;padding:28px 0 4px;min-height:0}
 body[data-vista=treinador] .topo>.marca-app{position:static!important}
-.voltar-t{display:inline-block;margin:6px 0 2px;padding:8px 0;color:var(--suave);text-decoration:none;font-size:14px}
+.voltar-t{display:inline-block;width:max-content;margin:6px 0 2px;padding:8px 0;color:var(--suave);text-decoration:none;font-size:14px}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1696,6 +1696,15 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 }
 /* perfil em carrossel: no computador, por agora, a mesma coluna do telemóvel ao centro */
 @media(min-width:900px){#vPerfil:not([hidden]){display:block}}
+/* Perfil: licença e carreiras à esquerda, passaporte à direita */
+@media screen and (min-width:1000px){
+body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!important}
+#vTreinador{max-width:none}
+.perfil-t{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"lic pass" "carr pass";grid-template-rows:auto 1fr;gap:0 48px;align-items:start}
+.pt-lic{grid-area:lic}.pt-carr{grid-area:carr}.pt-pass{grid-area:pass}.pt-pass>h3{margin-top:0}
+.pt-lic .licenca{width:100%;max-width:440px}.pt-pass .passaporte{width:100%;max-width:400px}
+.pt-pass .carimbo{width:min(100%,140px)}
+}
 </style>
 </head>
 <body>
@@ -6459,13 +6468,15 @@ function paginaConquistas(){
 const fotoPerfil=()=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7'}));
 function paginaTreinador(){
   const{lista,pts,nivel,resto}=perfilConq(),r=curriculoTotal();
-  $('vTreinador').replaceChildren(el('a',{href:'#inicio',className:'voltar-t',textContent:'‹ Menu inicial'}),el('h2',{textContent:'Perfil'}),
-    ...r.lista.length?[cartaoLicenca(r),el('small',{className:'lc-dica',textContent:'Toca no cartão para o virar.'}),el('h3',{textContent:'Passaporte'}),passaporteTreinador(r)]
-      :[el('section',{},vazio('A licença e o passaporte aparecem quando abrires uma carreira com dados.'))],
-    el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q m4'+(c.conquistas.platina?'':' fechada')},iconeConq(4,'platina'),el('span',{},el('b',{textContent:nomeCarreira(base)}),
-      el('small',{textContent:`${c.conquistas.n} de ${obrigatoriasConq.length} conquistas`+(c.conquistas.platina?' · platina ganha':'')}),barraConq(c.conquistas.n,obrigatoriasConq.length)))),
-    el('div',{className:'nivel-linha'},el('b',{textContent:`Nível ${nivel}`}),barraConq(resto,200),el('small',{textContent:`${pts} pontos de conquistas · faltam ${200-resto} para o nível ${nivel+1}`})),
-    vazio(lista.length?'Cada carreira entra aqui, ou atualiza-se, quando a abres.':'Ainda não há carreiras com dados.'));
+  const grupo=(classe,...f)=>el('div',{className:classe},...f);
+  $('vTreinador').replaceChildren(el('a',{href:'#inicio',className:'voltar-t',textContent:'‹ Menu inicial'}),el('h2',{textContent:'Perfil'}),grupo('perfil-t',
+    grupo('pt-lic',...r.lista.length?[cartaoLicenca(r),el('small',{className:'lc-dica',textContent:'Toca no cartão para o virar.'})]
+      :[el('section',{},vazio('A licença e o passaporte aparecem quando abrires uma carreira com dados.'))]),
+    r.lista.length&&grupo('pt-pass',el('h3',{textContent:'Passaporte'}),passaporteTreinador(r)),
+    grupo('pt-carr',el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q m4'+(c.conquistas.platina?'':' fechada')},iconeConq(4,'platina'),el('span',{},el('b',{textContent:nomeCarreira(base)}),
+        el('small',{textContent:`${c.conquistas.n} de ${obrigatoriasConq.length} conquistas`+(c.conquistas.platina?' · platina ganha':'')}),barraConq(c.conquistas.n,obrigatoriasConq.length)))),
+      el('div',{className:'nivel-linha'},el('b',{textContent:`Nível ${nivel}`}),barraConq(resto,200),el('small',{textContent:`${pts} pontos de conquistas · faltam ${200-resto} para o nível ${nivel+1}`})),
+      vazio(lista.length?'Cada carreira entra aqui, ou atualiza-se, quando a abres.':'Ainda não há carreiras com dados.'))));
 }
 /* ---------- Currículo de treinador: a licença e o passaporte, juntando todas as carreiras ----------
    Cada carreira deixa um resumo em carreiras.lista[base].curriculo quando é aberta. Conta o mesmo que as conquistas: só esta carreira. */

@@ -241,3 +241,12 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 }
 /* perfil em carrossel: no computador, por agora, a mesma coluna do telemóvel ao centro */
 @media(min-width:900px){#vPerfil:not([hidden]){display:block}}
+/* Perfil: licença e carreiras à esquerda, passaporte à direita */
+@media screen and (min-width:1000px){
+body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!important}
+#vTreinador{max-width:none}
+.perfil-t{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"lic pass" "carr pass";grid-template-rows:auto 1fr;gap:0 48px;align-items:start}
+.pt-lic{grid-area:lic}.pt-carr{grid-area:carr}.pt-pass{grid-area:pass}.pt-pass>h3{margin-top:0}
+.pt-lic .licenca{width:100%;max-width:440px}.pt-pass .passaporte{width:100%;max-width:400px}
+.pt-pass .carimbo{width:min(100%,140px)}
+}

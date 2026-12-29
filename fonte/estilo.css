@@ -1438,4 +1438,4 @@ body[data-vista=treinador]{max-width:720px!important;margin:0 auto!important;pad
 body[data-vista=treinador]>:is(nav,#submenu,#lembrete,#estado),body[data-vista=treinador] :is(.busca,.atalhos,#dataJogo){display:none!important}
 body[data-vista=treinador] .topo{justify-content:center;padding:28px 0 4px;min-height:0}
 body[data-vista=treinador] .topo>.marca-app{position:static!important}
-.voltar-t{display:inline-block;margin:6px 0 2px;padding:8px 0;color:var(--suave);text-decoration:none;font-size:14px}
+.voltar-t{display:inline-block;width:max-content;margin:6px 0 2px;padding:8px 0;color:var(--suave);text-decoration:none;font-size:14px}
