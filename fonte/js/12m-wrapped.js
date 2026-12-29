@@ -140,7 +140,7 @@ function wrappedDaData(){
   const a=anoEpoca()-1;
   return epocasDoClube().some(x=>x[0]===a)?a:null;
 }
-// Só depois de o aviso ter saltado, já dentro da carreira, é que aparece em Legado, Épocas
+// Só depois de o aviso ter saltado, já dentro da carreira, é que aparece em Legado, Histórico
 const wrappedAberto=a=>a===wrappedDaData()&&carreiras.lista[carreiras.aberta]?.wrapped===a;
 function avisarWrapped(){
   if(!ultimaData||noInicio()||carreiras.aExperimentar)return;
@@ -152,7 +152,7 @@ function avisarWrapped(){
   carreira.wrapped=a;escreverCarreiras();
   const ep=epocaDoAno(a),d=el('dialog',{className:'pergunta mostra aviso-wrapped',ariaLabel:'Wrapped da época '+ep});
   d.append(el('section',{},el('div',{className:'wr-emblema'},emblema()),el('strong',{className:'wr-titulo',textContent:`O teu Wrapped de ${ep} já está disponível`}),
-      el('small',{textContent:`${clubeBase?clubeBase+': a':'A'} época acabou. Fica em Legado, Épocas até 1 de agosto de ${a+1}, pela data do jogo.`})),
+      el('small',{textContent:`${clubeBase?clubeBase+': a':'A'} época acabou. Fica em Legado, Histórico até 1 de agosto de ${a+1}, pela data do jogo.`})),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Agora não',onclick:()=>d.close()}),el('button',{type:'button',textContent:'Ver',onclick:()=>{d.close();abrirWrapped(a)}})));
   d.onclose=()=>d.remove();document.body.append(d);d.tabIndex=-1;d.showModal();d.focus();
 }

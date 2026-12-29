@@ -101,7 +101,9 @@ function plantel(){
   // a pesquisa procura em todas as equipas
   const lista=[...jogadores.values()].filter(j=>
       (q?simples(nomeDe(j)).includes(q):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
-      &&(!setor||setoresDe(j.campos['Posição']).has(setor)));
+      &&(!setor||setoresDe(j.campos['Posição']).has(setor))
+      &&(!soJovens||nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao));
+  $('verFormacao').hidden=!soJovens;
   // por área: dentro de cada uma, estrelas de capacidade se todos as tiverem, senão valor estimado
   const porArea=ordem==='area',bloco=j=>equipaDe(j).g+'|'+(porArea?areaDe(j):'');
   const grupos_=new Map();
