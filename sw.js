@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.225',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.226',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.225',obrigatoria:true,
-  adicionado:['O perfil do jogador cabe no ecrã do telemóvel sem andar para baixo.'],
-  alterado:['Campo, hexágono, atributos, gráfico e ficha usam o espaço que há.','Em ecrãs pequenos, a carta e a vitrine ficam numa faixa fina ou no 2.º ecrã.'],
+const NOVIDADES={versao:'0.226',obrigatoria:true,
+  adicionado:['Uma pequena surpresa, para quem a encontrar.'],
+  alterado:['O símbolo no canto superior esquerdo leva ao menu inicial.'],
   removido:[],
-  corrigido:['A carta e a vitrine já não ficam cortadas no fundo.']};
+  corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
