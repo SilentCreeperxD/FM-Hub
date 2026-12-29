@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.230',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.231',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.230',obrigatoria:true,
-  adicionado:['Temas sazonais na interface: Natal, Halloween, Páscoa e Verão, com cenário, enfeites e cores da época. Aparecem sozinhos pela data e desligam no botão dos temas.'],
-  alterado:['Durante a época, as cores do tema sazonal substituem as do clube. No modo claro os temas não aparecem.'],
+const NOVIDADES={versao:'0.231',obrigatoria:true,
+  adicionado:['A moldura roxa de Lenda do Clube chega agora mais cedo: aos 600 jogos.'],
+  alterado:['Os patamares das cartas passam a ser 100, 250, 400 e 600 jogos pelo clube (a Lenda do Clube pedia 700). Vale nas cartas, na Glória e no selo.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

@@ -3,7 +3,7 @@
    Nas épocas sem esse dado contam os do historial de carreira, onde o jogo só põe os de liga. Todas as passagens somam; a equipa B não conta. Sem historial não há moldura.
    As épocas no clube, dos prints e das datas de entrada (campo "estadias", junto da nota), são só informação.
    Golos: total de carreira escrito no print. Bola de Ouro: só anos confirmados à mão (campo "bolas", junto da nota). */
-const molduras=[['lenda','Lenda do Clube',700],['ouro','Ouro',400],['prata','Prata',250],['bronze','Bronze',100],['normal','Normal',0]];
+const molduras=[['lenda','Lenda do Clube',600],['ouro','Ouro',400],['prata','Prata',250],['bronze','Bronze',100],['normal','Normal',0]];
 // Só o Lenda do Clube se escreve: nos outros níveis fala o número de jogos, na cor da moldura
 const nomeNivel=q=>q.nivel[0]==='lenda'?'Lenda do Clube':'';
 // Estadias no clube. As registadas à mão mandam; senão, as entradas e saídas definitivas das transferências.

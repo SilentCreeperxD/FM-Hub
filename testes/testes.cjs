@@ -906,11 +906,11 @@ teste('épocas no clube: prints e datas juntam-se sem repetir, somam regressos e
   assert.deepEqual(await p.evaluate(()=>['1','2','3','4','5','6'].map(i=>{const q=conquistas(jogadores.get(i));return[q.epocas,q.jogos,q.nivel[1]]})),[[6,12,'Normal'],[7,null,'Normal'],[null,null,'Normal'],[6,null,'Normal'],[null,null,'Normal'],[5,100,'Bronze']]);
 });
 teste('cartões: o número mostrado e a moldura nunca se contradizem',async p=>{
-  const n=[0,1,99,100,249,250,399,400,699,700,812];await gravar(p,n.map((_,i)=>est('j'+i,{Jogador:'J'+i})));
+  const n=[0,1,99,100,249,250,399,400,599,600,812];await gravar(p,n.map((_,i)=>est('j'+i,{Jogador:'J'+i})));
   await comPrints(p,n.map((n,i)=>print('j'+i,{carreira:[{ano:'05/06',equipa:'Outro',jogos:1},{ano:'34/35',equipa:'Meu',jogos:n}]})));await p.evaluate(()=>{location.hash='#cartas'});
   // 9 bolsas por página: a segunda leva as duas que sobram e sete vazias numeradas
   const cartas=()=>p.locator('.album .colecao').evaluateAll(l=>l.map(c=>[+c.querySelector('.anos-c b').textContent,c.classList[1]]));
-  const v=await cartas();assert.equal(v.length,9);await p.getByRole('button',{name:'Página seguinte'}).click();v.push(...await cartas());assert.equal(await p.locator('.bolsa:not(:has(button))').count(),7);assert.equal(v.length,n.length);for(const[a,m]of v)assert.equal(m,a>=700?'lenda':a>=400?'ouro':a>=250?'prata':a>=100?'bronze':'normal',a+' '+m);
+  const v=await cartas();assert.equal(v.length,9);await p.getByRole('button',{name:'Página seguinte'}).click();v.push(...await cartas());assert.equal(await p.locator('.bolsa:not(:has(button))').count(),7);assert.equal(v.length,n.length);for(const[a,m]of v)assert.equal(m,a>=600?'lenda':a>=400?'ouro':a>=250?'prata':a>=100?'bronze':'normal',a+' '+m);
 });
 teste('épocas no clube: registar, recusar datas erradas, apagar; vai na cópia',async(p,novo)=>{
   await gravar(p,[est('1',{Jogador:'Um-1','Data Nasc.':'1/1/2010 (25)'})]);await comPrints(p,[print('1',{carreira:Array.from({length:6},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:20}))})]);

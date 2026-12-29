@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZT9k2OzbpgDkUpKFryzwoUwBktlir3nbhxu60iai4uo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lIdeg18oJ7EYsgKJnri0yVGT6JELWR/t5+NGnS8IaMc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1632,7 +1632,7 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.230</small>
+<small class="versao">FM HUB, versão 0.231</small>
 </div>
 
 <script>
@@ -3891,7 +3891,7 @@ function seccaoSempre(){
    Nas épocas sem esse dado contam os do historial de carreira, onde o jogo só põe os de liga. Todas as passagens somam; a equipa B não conta. Sem historial não há moldura.
    As épocas no clube, dos prints e das datas de entrada (campo "estadias", junto da nota), são só informação.
    Golos: total de carreira escrito no print. Bola de Ouro: só anos confirmados à mão (campo "bolas", junto da nota). */
-const molduras=[['lenda','Lenda do Clube',700],['ouro','Ouro',400],['prata','Prata',250],['bronze','Bronze',100],['normal','Normal',0]];
+const molduras=[['lenda','Lenda do Clube',600],['ouro','Ouro',400],['prata','Prata',250],['bronze','Bronze',100],['normal','Normal',0]];
 // Só o Lenda do Clube se escreve: nos outros níveis fala o número de jogos, na cor da moldura
 const nomeNivel=q=>q.nivel[0]==='lenda'?'Lenda do Clube':'';
 // Estadias no clube. As registadas à mão mandam; senão, as entradas e saídas definitivas das transferências.
@@ -4620,12 +4620,12 @@ const quemGloria=(j,detalhe,destino)=>el(destino?'a':'div',{className:'jogador-g
 function metaGloria(j){
   const c=caminho(j),onde=ondeEsta(j),n=c.jogos,mais=c.q.falta?'+':'';
   if(n===null)return[el('small',{textContent:'Sem jogos pelo clube nos dados.'})];
-  const meta=c.seguinte?.[2]||700,falta=meta-n;
+  const meta=c.seguinte?.[2]||molduras[0][2],falta=meta-n;
   return[barraMeta(n,meta,c.metal),el('div',{className:'meta'+(c.metal?' m-'+c.metal:'')},el('span',{textContent:c.seguinte?`${n}${mais} de ${meta} jogos`:`${n}${mais} jogos`}),el('b',{textContent:!c.seguinte?'Lenda do Clube':onde.saiu?'só se voltar':'faltam '+falta}))];
 }
 // primeiro quem está mais perto do patamar seguinte; quem saiu fica no fim
 function ordemGloria(){
-  return[...seguidos].filter(x=>x[1]==='segue').map(x=>x[0]).filter(id=>pessoa(id)).map(id=>{const j=pessoa(id),c=caminho(j);return{j,perto:ondeEsta(j).saiu?-1:(c.jogos||0)/(c.seguinte?.[2]||700)}}).sort((a,b)=>b.perto-a.perto||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
+  return[...seguidos].filter(x=>x[1]==='segue').map(x=>x[0]).filter(id=>pessoa(id)).map(id=>{const j=pessoa(id),c=caminho(j);return{j,perto:ondeEsta(j).saiu?-1:(c.jogos||0)/(c.seguinte?.[2]||molduras[0][2])}}).sort((a,b)=>b.perto-a.perto||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
 }
 function todosGloria(lista){
   return el('section',{},el('h2',{textContent:'A caminho da glória'}),lista.length?el('ul',{className:'lista-g'},...lista.map(({j})=>el('li',{},quemGloria(j,[sobre(j),ondeEsta(j).texto].join(' · '),'#gloria/'+encodeURIComponent(j.id)),...metaGloria(j)))):vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
@@ -4914,7 +4914,7 @@ const stamps=[
   ['triplete','mitica','Triplete','Campeonato, taça e Liga dos Campeões na mesma época.'],
   ['threepeat','mitica','Three-Peat','Três Ligas dos Campeões seguidas.','Uma é sorte, duas é classe, e depois?'],
   ['capitao','mitica','Capitão Eterno','Da academia, capitão na época da Liga dos Campeões e jogou a final.','Entrou pela mão dos pais, saiu de orelhuda na mão.'],
-  ['lenda','mitica','Lenda do Clube','700 jogos pelo clube.']
+  ['lenda','mitica','Lenda do Clube','600 jogos pelo clube.']
 ];
 const lugaresStamp=4,stampDe=id=>stamps.find(s=>s[0]===id),ordemStamp=id=>niveisStamp.findIndex(n=>n[0]===stampDe(id)[1]);
 const imagens=new Map();
@@ -4946,7 +4946,7 @@ function todosOsStamps(){
 function ganhosDe(j,q,c){
   const g=new Map(),dar=(id,se,ano=0)=>{if(se)g.set(id,Math.max(ano,g.get(id)||0))};
   const jogou=new Set(q.casa.filter(x=>x.jogos>0).map(x=>anoDe(x.ano))),ganhou=(a,t)=>jogou.has(a)&&c.titulos.get(a)?.has(t);
-  dar('jogos',q.jogos>=100);dar('lenda',q.jogos>=700);
+  dar('jogos',q.jogos>=100);dar('lenda',q.jogos>=molduras[0][2]);
   for(const[id,n]of[['golos',50],['golos100',100],['golos200',200],['golos300',300]])dar(id,q.golosClube>=n);
   dar('assist',q.assistClube>=25);dar('casa',q.jogos>0&&daAcademia(q));
   if(areaDe(j)==='GR'){dar('limpo25',q.semSofrer>=25);dar('limpo100',q.semSofrer>=100)}

@@ -26,7 +26,7 @@ const stamps=[
   ['triplete','mitica','Triplete','Campeonato, taça e Liga dos Campeões na mesma época.'],
   ['threepeat','mitica','Three-Peat','Três Ligas dos Campeões seguidas.','Uma é sorte, duas é classe, e depois?'],
   ['capitao','mitica','Capitão Eterno','Da academia, capitão na época da Liga dos Campeões e jogou a final.','Entrou pela mão dos pais, saiu de orelhuda na mão.'],
-  ['lenda','mitica','Lenda do Clube','700 jogos pelo clube.']
+  ['lenda','mitica','Lenda do Clube','600 jogos pelo clube.']
 ];
 const lugaresStamp=4,stampDe=id=>stamps.find(s=>s[0]===id),ordemStamp=id=>niveisStamp.findIndex(n=>n[0]===stampDe(id)[1]);
 const imagens=new Map();
@@ -58,7 +58,7 @@ function todosOsStamps(){
 function ganhosDe(j,q,c){
   const g=new Map(),dar=(id,se,ano=0)=>{if(se)g.set(id,Math.max(ano,g.get(id)||0))};
   const jogou=new Set(q.casa.filter(x=>x.jogos>0).map(x=>anoDe(x.ano))),ganhou=(a,t)=>jogou.has(a)&&c.titulos.get(a)?.has(t);
-  dar('jogos',q.jogos>=100);dar('lenda',q.jogos>=700);
+  dar('jogos',q.jogos>=100);dar('lenda',q.jogos>=molduras[0][2]);
   for(const[id,n]of[['golos',50],['golos100',100],['golos200',200],['golos300',300]])dar(id,q.golosClube>=n);
   dar('assist',q.assistClube>=25);dar('casa',q.jogos>0&&daAcademia(q));
   if(areaDe(j)==='GR'){dar('limpo25',q.semSofrer>=25);dar('limpo100',q.semSofrer>=100)}

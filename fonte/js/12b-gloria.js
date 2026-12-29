@@ -26,12 +26,12 @@ const quemGloria=(j,detalhe,destino)=>el(destino?'a':'div',{className:'jogador-g
 function metaGloria(j){
   const c=caminho(j),onde=ondeEsta(j),n=c.jogos,mais=c.q.falta?'+':'';
   if(n===null)return[el('small',{textContent:'Sem jogos pelo clube nos dados.'})];
-  const meta=c.seguinte?.[2]||700,falta=meta-n;
+  const meta=c.seguinte?.[2]||molduras[0][2],falta=meta-n;
   return[barraMeta(n,meta,c.metal),el('div',{className:'meta'+(c.metal?' m-'+c.metal:'')},el('span',{textContent:c.seguinte?`${n}${mais} de ${meta} jogos`:`${n}${mais} jogos`}),el('b',{textContent:!c.seguinte?'Lenda do Clube':onde.saiu?'só se voltar':'faltam '+falta}))];
 }
 // primeiro quem está mais perto do patamar seguinte; quem saiu fica no fim
 function ordemGloria(){
-  return[...seguidos].filter(x=>x[1]==='segue').map(x=>x[0]).filter(id=>pessoa(id)).map(id=>{const j=pessoa(id),c=caminho(j);return{j,perto:ondeEsta(j).saiu?-1:(c.jogos||0)/(c.seguinte?.[2]||700)}}).sort((a,b)=>b.perto-a.perto||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
+  return[...seguidos].filter(x=>x[1]==='segue').map(x=>x[0]).filter(id=>pessoa(id)).map(id=>{const j=pessoa(id),c=caminho(j);return{j,perto:ondeEsta(j).saiu?-1:(c.jogos||0)/(c.seguinte?.[2]||molduras[0][2])}}).sort((a,b)=>b.perto-a.perto||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
 }
 function todosGloria(lista){
   return el('section',{},el('h2',{textContent:'A caminho da glória'}),lista.length?el('ul',{className:'lista-g'},...lista.map(({j})=>el('li',{},quemGloria(j,[sobre(j),ondeEsta(j).texto].join(' · '),'#gloria/'+encodeURIComponent(j.id)),...metaGloria(j)))):vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
