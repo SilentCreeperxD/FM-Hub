@@ -1,5 +1,5 @@
 /* ---------- Caminho até às lojas ----------
-   Só aparece no menu inicial do aparelho onde se abriu o endereço com #dono (outra vez desliga). A cada avaliação
+   Saco no canto do menu inicial, só no aparelho onde se abriu o endereço com #dono (outra vez desliga). A cada avaliação
    de 10 em 10 versões mudam-se as notas e o 3.º valor de cada requisito (0, 0.5 ou 1); os pesos ficam. */
 {
   const CHAVE='fmhub.dono',notas=[9,8.5,8.5,8.5,9,8.5],avaliada='0.241';
@@ -54,7 +54,12 @@
         d.onclose=()=>d.remove();document.body.append(d);d.showModal();
       }},el('span',{textContent:b.curto}),el('b',{textContent:p+'%'}),el('span',{className:'trilho'},barra));
     });
-    $('lojas').append(el('p',{textContent:`Até às lojas: ${Math.round(total)}%`}),...barras);
+    const saco=$('lojas');
+    saco.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 10V7a3 3 0 0 1 6 0v3"/></svg>';
+    saco.onclick=()=>{
+      const d=el('dialog',{className:'pl-folha folha-barras'},el('h2',{textContent:`Até às lojas: ${Math.round(total)}%`}),...barras,el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}));
+      d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+    };
     $('lojas').hidden=false;
   }
 }
