@@ -64,10 +64,10 @@ section>button:not(.atalho,.saldo,.seta-painel,.sec,.conclusao){display:block;ma
 section>label>select{max-width:420px}
 
 /* ----- Ecrãs em colunas ----- */
-#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vContratos,#vAlvos,#vSimulador,#vComparar,#vCriterios,
+#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vAlvos,#vSimulador,#vComparar,#vCriterios,
 body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
 /* um painel sozinho (ecrã vazio, sem plantel) não se estica */
-:is(#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vContratos,#vAlvos,#vSimulador,#vComparar,#vCriterios,#vFinancas,#vLegado)>section:only-child{grid-column:1/-1;width:100%;max-width:760px;justify-self:start}
+:is(#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vAlvos,#vSimulador,#vComparar,#vCriterios,#vFinancas,#vLegado)>section:only-child{grid-column:1/-1;width:100%;max-width:760px;justify-self:start}
 
 /* Clube: uma coluna ao centro, para a capa caber no ecrã */
 #vHoje{grid-template-columns:minmax(0,760px);justify-content:center;align-content:start}
@@ -111,9 +111,6 @@ body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){displa
 body[data-vista=copias] #vDados{max-width:760px}
 
 /* Sucessão e Contratos */
-#vContratos{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(5,auto) 1fr}
-#vContratos>*{grid-column:2}#vContratos>section:first-child{grid-column:1;grid-row:1/-1}
-#vContratos>section:only-child{grid-column:1/-1}
 
 /* Alvos e Critérios: escolher à esquerda, resultados à direita */
 #vAlvos{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
@@ -135,15 +132,12 @@ body[data-vista=goat] section.goat>*{grid-column:1}body[data-vista=goat] section
 #vComparar>#tabela:only-of-type{grid-column:1/-1}
 
 /* Finanças */
-body[data-vista=financas] #vFinancas>section:nth-child(n+3){grid-column:1/-1}
-body[data-vista=financas] #vFinancas>section:nth-child(3):not(.recolhido){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start}
-body[data-vista=financas] #vFinancas>section:nth-child(3)>h2{grid-column:1/-1}
-body[data-vista=financas] .composicao+.composicao{margin-top:0;padding-top:0;border-top:0}
-body[data-vista=financas] #vFinancas>section:is(:first-child,:nth-child(2)){align-self:stretch}
-body[data-vista=salarios] #vFinancas{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:repeat(5,auto) 1fr}
-body[data-vista=salarios] #vFinancas>*{grid-column:2}body[data-vista=salarios] #vFinancas>section:first-child{grid-column:1;grid-row:1/-1}
-body[data-vista=transferencias] #vFinancas>section:first-child{grid-column:1/-1}
-body[data-vista=evolucao] #vFinancas{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+body[data-vista=financas] #vFinancas>section{align-self:stretch}
+body[data-vista=salarios] #vFinancas{grid-template-columns:minmax(0,1fr)}
+body[data-vista=transferencias] #vFinancas{grid-template-columns:minmax(0,1fr)}
+#vFinancas>.gavetas-fin{grid-column:1/-1}
+#vFinancas .lados-fin{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+#vFinancas .fita-fin>.carta-p{flex-basis:132px}
 #vFinancas svg.disp{max-width:640px;margin-inline:auto}
 
 /* Legado */

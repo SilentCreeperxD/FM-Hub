@@ -103,7 +103,7 @@ function paginaAlertas(){
     }),
     deFora.length&&el('section',{},el('details',{},el('summary',{textContent:`Lidos (${deFora.length})`}),...deFora.map(g=>cartaoAlerta(g.map(a=>lido(a)?a:{...a,texto:`${a.texto} · volta a ${dataPt(defs.adiados[a.chave])}`}),repor(g))))),
     notas_.length>0&&el('section',{},el('details',{},el('summary',{textContent:'Como ler estes alertas'}),el('ul',{},...notas_.map(([nome,,,nota])=>el('li',{className:'coluna'},el('span',{textContent:nome}),el('small',{textContent:nota})))))),
-    el('section',{},el('div',{className:'accoes'},l.some(a=>a.k==='contrato')&&el('a',{className:'botao sec',href:'#contratos',textContent:'Decidir contratos'}),el('a',{className:'botao sec',href:'#definicoes',textContent:'Limites dos alertas'})))].filter(Boolean));
+    el('section',{},el('div',{className:'accoes'},l.some(a=>a.k==='contrato')&&el('a',{className:'botao sec',href:'#salarios',textContent:'Ver contratos'}),el('a',{className:'botao sec',href:'#definicoes',textContent:'Limites dos alertas'})))].filter(Boolean));
 }
 function definirLimites(){
   const erro=el('p',{className:'mau',role:'status'});
