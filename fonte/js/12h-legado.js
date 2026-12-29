@@ -55,6 +55,75 @@ function quadrosDaEpoca(a){
     dest,
     quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>marca(r.valor,r.titulo,r.quem))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}))];
 }
+// As Épocas cabem num ecrã: no computador o palco enche a altura; no telemóvel encolhe quando ela não chega
+const epocasLargas=matchMedia('screen and (min-width:1000px)');
+function caberEpocas(){
+  const v=$('vLegado'),palco=v.querySelector('.palco-e');v.style.zoom='';
+  // com os registos abertos a página volta a rolar
+  if(document.body.dataset.vista!=='epocas'||!v.offsetParent||v.querySelector('.registos-epocas[open]'))return;
+  const alto=()=>v.getBoundingClientRect().height;
+  if(palco){
+    const depois=v.getBoundingClientRect().bottom-palco.getBoundingClientRect().bottom;
+    palco.style.height=Math.max(440,innerHeight-(palco.getBoundingClientRect().top+scrollY)-depois-12)+'px';
+  }
+  const baixo=epocasLargas.matches?12:document.querySelector('nav').offsetHeight+6;
+  const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo;
+  if(alto()<=livre)return;
+  let de=.3,ate=1;
+  for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
+  v.style.zoom=de;
+}
+addEventListener('resize',caberEpocas);addEventListener('hashchange',()=>requestAnimationFrame(caberEpocas));
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('registos-epocas'))caberEpocas()},true);
+epocasLargas.addEventListener('change',()=>{if(document.body.dataset.vista==='epocas')legado('epocas')});
+// seta num círculo, nas pontas do que anda: vê-se que há mais para os lados
+function setaRoda(sentido,rotulo,andar){
+  return el('button',{type:'button',className:'seta-roda '+(sentido<0?'antes':'depois'),ariaLabel:rotulo,onclick:()=>andar(sentido)},
+    svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:sentido<0?'M14.5 5.5 8 12l6.5 6.5':'M9.5 5.5 16 12l-6.5 6.5'})));
+}
+/* ---- no computador: a linha do tempo deitada, a vitrine, o lugar na liga e os destaques em cartas ---- */
+let mudarEpoca=null,rodouEm=0;
+function palcoEpocas(){
+  const l=epocasConhecidas();if(!l.length)return null;
+  if(!l.some(x=>x[0]===epocaEscolhida))epocaEscolhida=l[0][0];
+  const tacasDe=a=>registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
+  const corpo=el('div',{className:'corpo-e'}),linha=el('div',{className:'tempo-e',role:'listbox',ariaLabel:'Épocas'});
+  // da mais antiga para a mais recente, como se lê
+  const ordem=[...l].reverse(),anos=ordem.map(([a,nome])=>{const n=tacasDe(a).length;return el('button',{type:'button',role:'option',ariaLabel:'Época '+nome,onclick:()=>escolher(a)},
+    el('small',{textContent:n?(n===1?'1 troféu':n+' troféus'):'–'}),el('b',{textContent:nome.slice(2)}))});
+  linha.append(...anos);
+  const anterior=setaRoda(-1,'Época anterior',d=>mudarEpoca(d)),seguinte=setaRoda(1,'Época seguinte',d=>mudarEpoca(d));
+  const escolher=a=>{
+    epocaEscolhida=a;
+    anos.forEach((b,i)=>{const aqui=ordem[i][0]===a;b.ariaSelected=String(aqui);b.tabIndex=aqui?0:-1;if(aqui&&linha.offsetParent)linha.scrollLeft=b.offsetLeft-(linha.clientWidth-b.offsetWidth)/2});
+    anterior.disabled=a===ordem[0][0];seguinte.disabled=a===ordem.at(-1)[0];
+    const x=ligaDaEpoca(a),tacas=tacasDe(a),gente=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
+    const vitrine=el('section',{className:'vitrine-e'},el('h2',{textContent:'Troféus de '+epocaDoAno(a)}),
+      tacas.length?el('div',{className:'prateleira-e'},...tacas.map(t=>el('button',{type:'button',ariaLabel:t.nome+': ver no museu',onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome),el('strong',{textContent:t.nome})))):vazio('Sem troféus nesta época.'));
+    const lugar=el('section',{className:'lugar-g'},el('h2',{textContent:'Na liga'}),...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('strong',{textContent:liga(x.nome)}),
+      x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos · ${x.tabela.v}V ${x.tabela.e}E ${x.tabela.d}D · ${x.tabela.gm}-${x.tabela.gs}`})].filter(Boolean):[vazio('Sem classificação registada.')]);
+    const cartas=[['golos',['golo','golos']],['assist',['assistência','assistências']],['jogos',['jogo','jogos']]].map(([k,[um,varios]])=>{const m=melhorDa(gente,k);if(!m)return null;
+      const c=cartaPequena(m.j,String(m.v),m.v===1?um:varios);if(!jogadores.has(m.j.id))c.removeAttribute('href');return c}).filter(Boolean);
+    const ver=gente.length>0&&el('button',{type:'button',className:'sec',textContent:'Ver a época',onclick:()=>abrirFecho(a)}),
+      wr=wrappedAberto(a)&&el('button',{type:'button',className:'botao-wrapped',textContent:'Ver o Wrapped de '+epocaDoAno(a),onclick:()=>abrirWrapped(a)});
+    const destaques=el('section',{className:'destaques-e'},el('div',{className:'entre'},el('h2',{textContent:'Destaques'}),el('span',{},wr||'',ver||'')),
+      cartas.length?el('div',{className:'cartas-e'},...cartas):vazio('Sem dados dos jogadores.'));
+    const recordes=el('section',{className:'recordes-e'},el('h2',{textContent:'Recordes batidos'}),re.length?el('ul',{},...re.slice(0,4).map(r=>el('li',{},el('b',{textContent:r.valor}),el('small',{textContent:r.titulo}),el('strong',{textContent:r.quem})))):vazio('Nenhum nesta época.'));
+    corpo.replaceChildren(vitrine,lugar,destaques,recordes);
+  };
+  mudarEpoca=d=>{const i=ordem.findIndex(x=>x[0]===epocaEscolhida),n=ordem[i+d];if(n)escolher(n[0])};
+  escolher(epocaEscolhida);
+  requestAnimationFrame(()=>{caberEpocas();escolher(epocaEscolhida)});
+  return el('div',{className:'palco-e'},el('div',{className:'faixa-e'},anterior,linha,seguinte),corpo);
+}
+// no computador a roda do rato e as setas mudam de época em qualquer ponto do ecrã
+const noPalco=()=>epocasLargas.matches&&document.body.dataset.vista==='epocas'&&$('vLegado').querySelector('.palco-e')&&!document.querySelector('dialog[open],.registos-epocas[open]');
+addEventListener('wheel',e=>{
+  if(!noPalco()||e.ctrlKey||!e.target.closest?.('#vLegado'))return;
+  e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+  if(Math.abs(d)<4||Date.now()-rodouEm<250)return;rodouEm=Date.now();mudarEpoca(Math.sign(d));
+},{passive:false});
+addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d&&noPalco()&&!e.target.closest('input,select,textarea')){e.preventDefault();mudarEpoca(d)}});
 function linhaDoTempo(){
   const l=epocasConhecidas();if(!l.length)return null;
   if(!l.some(x=>x[0]===epocaEscolhida))epocaEscolhida=l[0][0];
@@ -78,6 +147,13 @@ function linhaDoTempo(){
   const wrapped=el('button',{type:'button',className:'botao-wrapped',onclick:()=>abrirWrapped(epocaEscolhida)});
   wrappedDaEpoca=()=>{wrapped.hidden=!wrappedAberto(epocaEscolhida);wrapped.textContent='Ver o Wrapped de '+epocaDoAno(epocaEscolhida)};
   wrappedDaEpoca();
+  // a roda do rato por cima dos quadros muda de época
+  quadros.addEventListener('wheel',e=>{
+    if(e.ctrlKey)return;e.preventDefault();
+    if(Math.abs(e.deltaY)<4||Date.now()-rodouEm<250)return;rodouEm=Date.now();
+    const i=Math.max(0,Math.min(l.length-1,actual+Math.sign(e.deltaY)));escolher(i);centrar(i,'smooth');
+  },{passive:false});
+  requestAnimationFrame(caberEpocas);
   return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros),wrapped);
 }
 

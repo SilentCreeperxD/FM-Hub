@@ -463,8 +463,13 @@ function perfil(j){
       selo_.onclick=()=>folha(ind)}
   }
   const querem=['Minutos','G+A por 90','Homem do jogo','% Remates','% Passe','Fintas por 90','Desarmes ganhos','Amarelos'];
-  const tiles=st?[...st.querySelectorAll('.blocos>div')].filter(d=>querem.includes(d.querySelector('small').textContent)):[];
-  if(!comp)tiles.push(...st?[...st.querySelectorAll('.blocos>div')].filter(d=>['Jogos','Golos','Assistências','Nota média'].includes(d.querySelector('small').textContent)):[]);
+  const nomeBloco=d=>d.querySelector('small').textContent,todos=st?[...st.querySelectorAll('.blocos>div')]:[];
+  let tiles=todos.filter(d=>querem.includes(nomeBloco(d)));
+  if(!comp)tiles.push(...todos.filter(d=>['Jogos','Golos','Assistências','Nota média'].includes(nomeBloco(d))));
+  // no computador são nove, em três por três; os que faltarem (guarda-redes) saem da lista de reserva
+  const casa=conquistas(j);
+  if(st&&casa.epocas!=null)todos.push(el('div',{},el('b',{textContent:casa.epocas+(minimo(casa)?'+':'')}),el('small',{textContent:'Anos no clube'})));
+  if(matchMedia('screen and (min-width:1000px)').matches)tiles=['Nota média','Minutos','Homem do jogo','G+A por 90','Fintas por 90','Desarmes ganhos','% Remates','% Passe','Anos no clube','Amarelos','Golos','Assistências','Jogos','Golos + assist.'].map(n=>todos.find(d=>nomeBloco(d)===n)).filter(Boolean).slice(0,9);
   const epocaE=(st||comp||selo_)&&ecra(st?st.querySelector('h2').textContent.replace('Estatísticas','Época'):'Época',selo_,
     tiles.length>0&&el('div',{className:'blocos'},...tiles),
     comp&&comp.querySelector('.rolar'));
@@ -547,6 +552,19 @@ function ajustarPerfil(){
   if(fixo.parentNode===pista){v.append(fixo);fixo.classList.remove('ecra');pontos.children[1].remove();ecras.splice(1,1);ajuste.nomeados.splice(1,1)}
   for(const e of[...ecras,fixo])for(const x of e.querySelectorAll('*'))if(x.style.zoom&&!x.closest('.mini-carta'))x.style.zoom='';
   for(const g of pista.querySelectorAll('.epocas-p')){g.style.removeProperty('height');for(const x of g.querySelectorAll('i[data-alt]'))x.style.height=x.dataset.alt+'px'}
+  // no computador abre-se como um livro: dois quadrados de cada vez, com a carta e a vitrine ao lado
+  if(matchMedia('screen and (min-width:1000px)').matches){
+    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-pontos.offsetHeight-28),alto=Math.min(livre,590);
+    v.style.setProperty('--folga',Math.floor((livre-alto)/2)+'px');
+    const altoF=Math.max(200,Math.min(330,alto*.52));
+    fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
+    v.style.setProperty('--alto',alto+'px');
+    pista.classList.toggle('impar',ecras.length%2===1);
+    if(!v.querySelector(':scope>.seta-roda'))v.append(setaRoda(-1,'Quadrados anteriores',passarPar),setaRoda(1,'Quadrados seguintes',passarPar));
+    encher(alto);return;
+  }
+  for(const x of v.querySelectorAll(':scope>.seta-roda'))x.remove();
+  v.style.removeProperty('--alto');pista.classList.remove('impar');
   const nav=document.querySelector('nav').getBoundingClientRect(),baixo=nav.top>innerHeight/2?innerHeight-nav.top:0;
   const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-baixo-pontos.offsetHeight-pontos.offsetTop+pista.offsetTop+pista.offsetHeight-6-8);
   const natural=()=>cabeca.offsetHeight;
@@ -563,12 +581,21 @@ function ajustarPerfil(){
     altoF=limitar(alto-200,160,308);
   }
   fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
+  encher(alto);
+}
+// Com a altura decidida, cada quadrado ajusta-se ao que tem
+function encher(alto){
+  const{pista,cabeca,fixo,ecras}=ajuste,limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const grande=matchMedia('screen and (min-width:1000px)').matches;
+  pista.classList.add('pronto');
   pista.style.setProperty('--alto',alto+'px');
+  // --u: 1 num quadrado de 590 px; as letras e a foto crescem com ele
+  pista.style.setProperty('--u',(alto/590).toFixed(3));
   // atributos: a altura das linhas sai do número de linhas da coluna mais comprida
   const col=pista.querySelector('.atr-col');
   if(col){
     const linhas=Math.max(...[...col.children].map(d=>d.querySelectorAll('p').length+(d.querySelectorAll('h3').length-1)*1.6));
-    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-52)/linhas,13,29);
+    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-(grande?60:52))/linhas,13,grande?40:29);
     col.style.setProperty('--la',l.toFixed(2)+'px');
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber
@@ -589,12 +616,48 @@ function ajustarPerfil(){
       if(mede()>altura-3)por(Math.max(1,g-.1));
     }
   };
+  // no computador os quadrados enchem-se pelo desenho (pc.css); só se encolhe o que mesmo assim não couber
+  if(grande){
+    for(const e of ecras){
+      if(e===fixo||e.querySelector('.pos-par,.atr-col'))continue;
+      let k=1;while(e.scrollHeight>e.clientHeight+1&&k>.65){k-=.025;for(const x of e.children)x.style.zoom=k.toFixed(3)}
+    }
+    // as barras das épocas sobem até onde o quadrado deixar
+    for(const g of pista.querySelectorAll('.epocas-p')){
+      const barras=[...g.querySelectorAll('i')];for(const x of barras)x.dataset.alt??=parseFloat(x.style.height);
+      const maior=Math.max(...barras.map(x=>Number(x.dataset.alt)),1),espaco=Math.max(40,g.clientHeight-62);
+      for(const x of barras)x.style.height=Math.round(x.dataset.alt/maior*espaco)+'px';
+      // abre nas épocas mais recentes
+      g.scrollLeft=g.scrollWidth;
+    }
+  }else{
   caber(cabeca,[...cabeca.children],1,alto);
   for(const e of ecras)if(e!==cabeca&&e!==fixo&&!e.querySelector('.pos-par,.atr-col'))caber(e,[...e.children],1.35,alto);
+  }
   const vit=fixo.querySelector('.vitrine-v');
   if(vit){let k=1;while(vit.scrollHeight>vit.clientHeight+1&&k>.6){k-=.05;vit.style.zoom=k.toFixed(2)}}
-  pista.scrollLeft=ajuste.aberto()*(cabeca.offsetWidth+12);pista.classList.add('pronto');
+  const livro=matchMedia('screen and (min-width:1000px)').matches,a=ajuste.aberto();
+  pista.scrollLeft=(livro?a-a%2:a)*(cabeca.offsetWidth+12);
 }
+// No livro, a roda do rato e as setas passam ao par de quadrados seguinte
+let passouEm=0;
+function passarPar(sentido){
+  if(Date.now()-passouEm<450)return;passouEm=Date.now();
+  const{pista,cabeca}=ajuste;pista.scrollBy({left:sentido*2*(cabeca.offsetWidth+12),behavior:'smooth'});
+}
+const noLivro=()=>ajuste?.pista.isConnected&&document.body.dataset.vista==='perfil'&&matchMedia('screen and (min-width:1000px)').matches&&!document.querySelector('dialog[open]');
+addEventListener('wheel',e=>{
+  if(!noLivro()||!e.target.closest?.('#vPerfil')||e.ctrlKey)return;
+  e.preventDefault();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+  // por cima do gráfico das épocas, a roda percorre primeiro as épocas
+  const g=e.target.closest('.epocas-p');
+  if(g&&(d<0?g.scrollLeft>0:g.scrollLeft<g.scrollWidth-g.clientWidth-1)){g.scrollLeft+=d;return}
+  if(Math.abs(d)>3)passarPar(Math.sign(d));
+},{passive:false});
+addEventListener('keydown',e=>{
+  const s={ArrowRight:1,ArrowLeft:-1,PageDown:1,PageUp:-1}[e.key];
+  if(s&&noLivro()&&!e.target.closest('input,select,textarea')){e.preventDefault();passarPar(s)}
+});
 
 // Mapa de calor: atributos por data; a cor mostra a mudança face à data anterior.
 function mapaCalor(h,ordem){
@@ -629,8 +692,10 @@ function mapaCalor(h,ordem){
 
 function blocoFixo(j){
   const q=conquistas(j),carta=el('button',{type:'button',className:'mini-carta',ariaLabel:'Abrir a carta',onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q),cartaPorVer(j.id)?el('b',{className:'ponto-novo'}):'');if(cartaPorVer(j.id))carta.ariaLabel='Abrir a carta, por ver';
-  const peca=(ic,n,t)=>el('li',{title:t},icone(ic),el('b',{textContent:n}),el('small',{textContent:t}));
-  const l=[...juntarPremios(premiosDe(j).filter(x=>x[2]===1)).map(([n,v])=>peca('taca','×'+v.length,n)),
-    q.jogos>0&&peca('camisola',milhar(q.jogos),'jogos pelo clube'),q.semSofrer>0&&areaDe(j)==='GR'&&peca('visto',milhar(q.semSofrer),'jogos sem sofrer'),q.golosClube>0&&peca('bola',q.golosClube,'golos pelo clube'),q.assistClube>0&&peca('chuteira',q.assistClube,'assistências')].filter(Boolean);
+  // no computador a vitrine é de ícones grandes, por isso o nome vai na forma curta
+  const peca=(ic,n,t,curto)=>el('li',{title:t},icone(ic),el('b',{textContent:n}),el('small',{},el('span',{className:'longo',textContent:t}),el('span',{className:'curto',textContent:curto})));
+  const curto=n=>n.replace(/ d[ao] (?:\d\.ª |Primeira |Segunda |Terceira )?(?:Liga|Divisão|League|Premier|Serie)\b.*$/i,'').replace(/^Mais (.)/,(_,c)=>c.toUpperCase());
+  const l=[...juntarPremios(premiosDe(j).filter(x=>x[2]===1)).map(([n,v])=>peca('taca','×'+v.length,n,curto(n))),
+    q.jogos>0&&peca('camisola',milhar(q.jogos),'jogos pelo clube','jogos'),q.semSofrer>0&&areaDe(j)==='GR'&&peca('visto',milhar(q.semSofrer),'jogos sem sofrer','sem sofrer'),q.golosClube>0&&peca('bola',q.golosClube,'golos pelo clube','golos'),q.assistClube>0&&peca('chuteira',q.assistClube,'assistências','assistências')].filter(Boolean);
   return el('div',{className:'fixo-p'},carta,el('section',{},el('h2',{textContent:'Vitrine'}),l.length?el('ul',{className:'vitrine-v'+(l.length>4?' duas':'')},...l):vazio('Ainda está por encher.')));
 }
