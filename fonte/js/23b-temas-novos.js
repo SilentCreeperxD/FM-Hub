@@ -19,7 +19,13 @@ const serpentina=(x,y,len,c,w=3)=>{let d=`M${R(x)} ${R(y)}`;for(let i=0;i<len;i+
 const fogo=(x,y,r,c,o=1)=>{let d='',p='';for(let i=0;i<16;i++){const a=i*Math.PI/8,k=i%2?.68:1;d+=`M${R(x+Math.cos(a)*r*.3*k)} ${R(y+Math.sin(a)*r*.3*k)}L${R(x+Math.cos(a)*r*.8*k)} ${R(y+Math.sin(a)*r*.8*k)}`;p+=`<circle cx="${R(x+Math.cos(a)*r*k)}" cy="${R(y+Math.sin(a)*r*k)}" r="${R(Math.max(.6,r/26))}" fill="${c}"/>`}
   return `<g opacity="${o}"><path d="${d}" stroke="${c}" stroke-width="${R(Math.max(.6,r/30))}" stroke-linecap="round"/>${p}<circle cx="${R(x)}" cy="${R(y)}" r="${R(r*.08)}" fill="#fff"/></g>`};
 const balao=(c,d)=>`<path d="M0 20q-4 8 2 16t-2 16" fill="none" stroke="#e9eef7" stroke-width=".9" opacity=".8"/><ellipse rx="14" ry="18" fill="${c}"/><path d="M-3 17h6l-3 4z" fill="${c}"/><ellipse cx="-5" cy="-7" rx="3.500" ry="6" fill="${d}" opacity=".7" transform="rotate(25 -5 -7)"/>`;
-// Passagem de Ano
+// Passagem de Ano: o ano que aí vem, pelo relógio do aparelho (em dezembro é o seguinte; em janeiro já é o atual)
+const anoQueVem=(d=new Date())=>d.getFullYear()+(d.getMonth()>5?1:0);
+// algarismos desenhados (6×10 cada), para saírem iguais em todo o lado, também na imagem partilhada
+const tracos=['M1 0H5Q6 0 6 1V9Q6 10 5 10H1Q0 10 0 9V1Q0 0 1 0Z','M1 2L3 0V10','M0 2.500Q0 0 3 0T6 2.500Q6 4 4 5.800L0 10H6','M0 0H6L2.500 4Q6 4 6 7T3 10Q1 10 0 8.500','M4.500 10V0L0 7H6','M6 0H.5L0 4.500Q1 3.800 3 3.800Q6 3.800 6 6.900T3 10Q1 10 0 8.800','M5 0Q0 2 0 6.500Q0 10 3 10T6 7Q6 4 3 4T0 6.500','M0 0H6L2 10','M3 0C-.5 0-.5 4.800 3 4.800C7 4.800 7 10 3 10C-1 10-1 4.800 3 4.800C6.500 4.800 6.500 0 3 0Z','M1 10Q6 8 6 3.500Q6 0 3 0T0 3Q0 6 3 6T6 3.500'];
+// (x,y) é o meio do topo; a é a altura
+const ano=(x,y,a)=>{const n=[...String(anoQueVem())],d=n.map((c,i)=>`<path transform="translate(${i*9} 0)" d="${tracos[c]}"/>`).join('');
+  return `<g transform="translate(${R(x-(n.length*9-3)*a/20)} ${R(y)}) scale(${R(a/10*100)/100})" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#e8c15a" stroke-width="3.400" opacity=".3">${d}</g><g stroke="#f2cf6b" stroke-width="1.900">${d}</g><g stroke="#fff6d8" stroke-width=".5">${d}</g></g>`};
 const taca=`<path d="M-7-22h14l-1.500 14q-1 5-5.500 5.500T-5.500-8z" fill="#f4f7fb" opacity=".35"/><path d="M-6.500-15h13l-1 7q-1 4-5.500 4.500T-5.500-8z" fill="#f2cf6b"/><path d="M0-3v14M-6 12h12" stroke="#f4f7fb" stroke-width="1.800" stroke-linecap="round"/><g fill="#fff"><circle cx="-2" cy="-13" r="1"/><circle cx="2" cy="-18" r="1.200"/><circle cy="-25" r="1.400"/></g>`;
 const garrafa=`<path d="M-10 10V-16q0-6 6-11v-13h8v13q6 5 6 11v26q0 4-4 4h-12q-4 0-4-4z" fill="#1f5a45"/><rect x="-4.500" y="-42" width="9" height="9" rx="1.500" fill="#e8c15a"/><rect x="-10" y="-12" width="20" height="15" fill="#f5e6b8"/><path d="M-6-7h12M-4-2h8" stroke="#a8842c" stroke-width="1.500"/>`;
 const relogio=`<circle r="22" fill="#e8c15a"/><circle r="18" fill="#fdf6e3"/><path d="M0-15v3M15 0h-3M0 15v-3M-15 0h3" stroke="#3a2c10" stroke-width="2"/><path d="M0 0V-12M0 0L-2-10" stroke="#3a2c10" stroke-width="2.400" stroke-linecap="round"/><circle r="2" fill="#3a2c10"/>`;
@@ -40,7 +46,7 @@ const coresAno=['#ffd97a','#f4f7fb','#8fd4ff','#ff9ec4'],coresCar=['#ffcf2e','#2
 const carta=c=>`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1400' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'>${c}</svg>`;
 s=5;
 const cartas={
-anonovo:[carta(`<path d="M0 0h100v140H0z" fill="#0e1738"/><path d="M50 0h50v62z" fill="#16235a"/><path d="M0 44L62 140H0z" fill="#111c48"/>${fogo(17,24,15,'#ffd97a')}${fogo(83,34,13,'#f4f7fb',.9)}${fogo(76,11,8,'#ff9ec4',.9)}${fogo(12,58,8,'#8fd4ff',.85)}${fogo(91,66,7,'#ffd97a',.8)}${chuva(100,88,4,60,coresAno,.8)}${g(10,75,.42,taca,-14)}${g(90,77,.42,taca,14)}`)],
+anonovo:[carta(`<path d="M0 0h100v140H0z" fill="#0e1738"/><path d="M50 0h50v62z" fill="#16235a"/><path d="M0 44L62 140H0z" fill="#111c48"/>${fogo(17,24,15,'#ffd97a')}${fogo(83,34,13,'#f4f7fb',.9)}${fogo(76,11,8,'#ff9ec4',.9)}${fogo(12,58,8,'#8fd4ff',.85)}${fogo(91,66,7,'#ffd97a',.8)}${chuva(100,88,4,60,coresAno,.8)}${ano(50,4.500,11)}${g(10,75,.42,taca,-14)}${g(90,77,.42,taca,14)}`)],
 carnaval:[carta(`<path d="M0 0h100v140H0z" fill="#4b1f78"/><path d="M50 40L0 0h34z M50 40L66 0h34z M50 40L100 50v34z M50 40L0 84V50z" fill="#5f2b96"/>${serpentina(8,-4,72,'#ffcf2e',2)}${serpentina(20,-4,30,'#2fbf71',1.6)}${serpentina(92,-4,66,'#35c2e8',2)}${serpentina(80,-4,28,'#ff7ac8',1.6)}${chuva(100,88,2,80,coresCar)}${g(16,22,.5,mascara('#ffcf2e','#2fbf71'),-18)}${g(85,30,.42,mascara('#35c2e8','#ff7ac8'),16)}`)],
 santos:[carta(`<path d="M0 0h100v140H0z" fill="#123a6e"/><path d="M0 34h100v106H0z" fill="#1a4f8c"/><path d="M0 60h100v80H0z" fill="#2a66a3"/>${grinalda(100,5,6,2,(x,y,i)=>`<path d="M${R(x-3)} ${R(y)}h6v6l-3-2.200-3 2.200z" fill="${de(coresSan,i)}"/>`)}${grinalda(100,17,8,1,(x,y,i)=>`<path d="M${R(x-3)} ${R(y)}h6v6l-3-2.200-3 2.200z" fill="${de(coresSan,i+2)}"/>`)}${g(12,42,.55,lanterna('#e8463c','#ffd23f'))}${g(89,48,.55,lanterna('#ffd23f','#e8463c'))}${g(13,74,.42,manjerico)}${g(87,70,.45,sardinha,-12)}`)]};
 
@@ -51,6 +57,7 @@ const fundo={
 anonovo(W,H,v){s=17;const h=h_(H);let o=faixas(W,h,[[0,'#070b22'],[.3,'#0d1440'],[.55,'#17205a'],[.78,'#2a2c6e']]);
   for(let i=0;i<90;i++)o+=`<circle cx="${R(rnd()*W)}" cy="${R(rnd()*h*.85)}" r="${R(.4+rnd())}" fill="#fff" opacity="${R(.25+rnd()*.5)}"/>`;
   if(!v)for(const[x,y,r,c]of fogosDe(W,h))o+=fogo(x,y,r,c);
+  o+=ano(W/2,h*.75,Math.min(64,W*.16));
   // a cidade ao longe, com o rio à frente
   o+=`<rect y="${R(h)}" width="${W}" height="${R(H-h)}" fill="#0c1234"/>`;
   for(let x=0;x<W;){const w=18+rnd()*30,a=26+rnd()*74;o+=`<rect x="${R(x)}" y="${R(h+30-a)}" width="${R(w)}" height="${R(a)}" fill="#090d26"/>`;for(let ly=h+38-a;ly<h+22;ly+=11)for(let lx=x+4;lx<x+w-4;lx+=8)if(rnd()<.3)o+=`<rect x="${R(lx)}" y="${R(ly)}" width="3" height="5" fill="#ffd97a" opacity=".8"/>`;x+=w+1}
@@ -106,7 +113,7 @@ const inicio={
 anonovo:{
   topo(W){s=53;let o=grinalda(W,3,12,Math.max(2,Math.round(W/170)),(x,y,i)=>`<circle cx="${R(x)}" cy="${R(y+3)}" r="${i%2?2.800:4}" fill="${i%2?'#f4f7fb':'#e8c15a'}"/>`,'#e8c15a');
     for(const[x,y,r,c]of[[.1,76,30,'#ffd97a'],[.24,128,18,'#ff9ec4'],[.88,70,28,'#8fd4ff'],[.76,132,20,'#ffd97a'],[.93,150,13,'#f4f7fb']])o+=fogo(W*x,y,r,c);
-    return svg(W,190,o+chuva(W,185,30,40,coresAno,.7))},
+    return svg(W,190,o+chuva(W,185,30,40,coresAno,.7)+ano(W/2,32,30))},
   chao(W){s=59;let o=chao(W,130,110,4,'#111a48')+chao(W,130,120,3,'#0b1030')+chuva(W,128,108,90,coresAno,.8);
     o+=g(30,116,1.1,garrafa,-8)+g(62,108,1,taca,8)+g(W-64,108,1,taca,-10)+g(W-34,104,1,taca,10)+g(W-112,104,1,relogio);
     if(W>700)o+=g(W*.22,116,1.2,garrafa,6)+g(W*.78,104,1.2,relogio);
@@ -139,6 +146,6 @@ function vivosInicio(k,W,H){
   if(k==='santos')return[[.06,.4,'#e8463c'],[.9,.3,'#ffd23f']].map(([x,y,c],i)=>({c:'an-vai',x:W*x-10,y:H*y,w:30,h:58,s:svg(30,58,g(15,19,1,balao(c,'#fff'))),st:`--dx:${i?-14:14}px;--dy:-46px;animation-duration:${11+i*3}s`}));
   return[];
 }
-return{cartas,fundo,vivos,topos,luzes,cabecas,marcas,cores,inicio,vivosInicio};
+return{anoQueVem,cartas,fundo,vivos,topos,luzes,cabecas,marcas,cores,inicio,vivosInicio};
 })();
 Object.assign(desenhosTema,temasNovos.cartas);
