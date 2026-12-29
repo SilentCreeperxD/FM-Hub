@@ -2217,7 +2217,7 @@ teste('carta grande: vira e o verso diz porque tem a moldura e a edição',async
   const d=p.locator('dialog.carta-grande'),gira=d.locator('.gira');
   await d.locator('.carta-3d').click();await d.locator('.gira.virada').waitFor();
   const verso=await d.locator('.verso-carta').textContent();
-  for(const x of['Internacional','12 internacionalizações','Mundial 2034','Moldura normal'])assert.ok(verso.includes(x),x);
+  for(const x of['Internacional','12 internacionalizações','Mundial 2034','Mundial ’34','×12','Moldura normal'])assert.ok(verso.includes(x),x);
   await d.getByRole('button',{name:'Virar a carta'}).click();assert.equal(await gira.getAttribute('class'),'gira');
 });
 

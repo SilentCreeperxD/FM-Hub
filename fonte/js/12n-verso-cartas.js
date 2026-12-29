@@ -1,41 +1,62 @@
 /* ---------- Carta grande: o verso e o brilho ----------
    O verso diz porque é que a carta tem aquela moldura e aquela edição, só com o que os dados provam. */
-function porqueDaMoldura(j,q){
-  const atual=molduraDaCarta(j,q)||q.nivel[0],m=molduras.find(x=>x[0]===atual),n=m[2],nome=n?`Moldura dos ${n} jogos`:'Moldura normal';
-  if(q.jogos==null)return[nome,'Ainda não se sabem os jogos pelo clube.'];
-  const jogos=(q.falta?'pelo menos ':'')+(q.jogos===1?'1 jogo':milhar(q.jogos)+' jogos'),quando=patamaresDe(q).find(x=>x.n===n);
-  if(!n){const s=molduras.at(-2)[2];return[nome,q.seguinte?.[2]===s?`Leva ${jogos} pelo clube. A primeira moldura chega aos ${s}.`:`Escolheste a normal. Já leva ${jogos} pelo clube.`]}
-  return[nome,[quando?`Chegou aos ${n} jogos em ${epocaDoAno(quando.ano)}.`:`Passou os ${n} jogos pelo clube.`,`Leva ${jogos}.`,
-    atual!==q.nivel[0]?`Já tem a dos ${q.nivel[2]}, mas escolheste esta.`:q.seguinte?`Faltam ${milhar(q.seguinte[2]-q.jogos)} para a dos ${q.seguinte[2]}.`:''].filter(Boolean).join(' ')];
+const iconesVerso={
+  epocas:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  jogos:'<path d="M9 4 4 6.5 2.5 11l3.5 1.200V20h12v-7.800l3.500-1.200L20 6.500 15 4a3 3 0 0 1-6 0z"/>',
+  golos:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.800 2.800-1.500 4.400H9.700l-1.500-4.400zM12 8V3.200M15.800 10.800l4.700-1.500M14.300 15.200l2.900 4M9.700 15.200l-2.900 4M8.200 10.800 3.500 9.300"/>',
+  assist:'<path d="M4 19 19 5M10 5h9v9"/>',
+  semSofrer:'<path d="M12 3 4.500 6v6c0 4.500 3.200 7.500 7.500 9 4.300-1.500 7.500-4.500 7.500-9V6z"/>',
+  nota:'<path d="m12 3 2.700 5.600 6.100.8-4.500 4.200 1.100 6L12 16.700 6.600 19.600l1.100-6-4.500-4.200 6.100-.8z"/>',
+  liga:'<circle cx="12" cy="14.500" r="6"/><path d="M8.500 9.500 6 3h4l2 5 2-5h4l-2.500 6.500M12 12v5"/>',
+  taca:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4.500 3.300 4.800M17 6h3c0 3-1.500 4.500-3.300 4.800M12 14v3M8 20h8M9.500 17h5"/>',
+  cl:'<path d="M8 3h8c0 6-1 9.500-4 11-3-1.500-4-5-4-11zM8 5C3 4 3 11 9.500 12.500M16 5c5-1 5 6-1.500 7.500M12 14v4M7.500 21h9"/>',
+  aniversario:'<path d="M4 20h16M5 20v-7h14v7M5 16c2.300 2 4.700-2 7 0s4.700-2 7 0M12 13V9M12 4v2"/>'
+};
+function iconeVerso(k){
+  const s=el('span',{className:'v-ic',ariaHidden:'true'});
+  s.innerHTML=`<svg viewBox="0 0 24 24">${iconesVerso[k]}</svg>`;return s;
 }
-function porqueDaEdicao(j,q){
-  const k=especialDaCarta(j),id=j.id,ano=stampsDe(id).get(k);
-  if(!k)return q.bolas.length&&notas.get(id)?.carta!=='nenhuma'?['Bola de Ouro',`Foi o melhor do mundo em ${q.bolas.join(', ')}.`]:null;
-  const texto={
-    toty:()=>{const a=Math.max(...totys().get(id).keys()),p=premiosDe(j).find(x=>x[2]===1&&x[0]===a+1&&x[1].startsWith('Equipa do Ano'));return`Entrou na ${p?.[1]||'Equipa do Ano'} em ${epocaDoAno(a)}.`},
-    aniversario:()=>{const m=nascimentoDe(j)[0];return`Faz anos hoje: nasceu a ${m}.`},
-    triplete:()=>`Ganhou campeonato, taça e Liga dos Campeões em ${epocaDoAno(ano-1)}.`,
-    threepeat:()=>`Três Ligas dos Campeões seguidas, de ${epocaDoAno(ano-3)} a ${epocaDoAno(ano-1)}.`,
-    capitao:()=>`Saiu da academia, foi capitão na época ${epocaDoAno(ano-1)}, ganhou a Liga dos Campeões e jogou a final.`,
-    lenda:()=>`Passou os ${molduras[0][2]} jogos pelo clube.`,
-    internacional:()=>{const n=internacionalizacoes(j);return(n?`${n} internacionalizações. `:'')+`Jogou pela seleção: ${torneiosDe(id).map(t=>t.n+' '+t.a).join(', ')}.`},
-    goat:()=>{const x=lugarGoat(j);return`É o n.º ${x.lugar} da lista GOAT, com ${pts(x.pontos)}.`}
-  }[k];
-  return[nomesEspeciais[k],texto()];
+// Um ícone com o seu número; o nome fica para quem passa o rato ou usa leitor de ecrã
+const dadoVerso=(k,nome,v)=>el('span',{className:'v-dado',title:nome},iconeVerso(k),el('b',{textContent:v}),el('small',{className:'so-leitor',textContent:nome}));
+// A moldura em vigor: os jogos que pede e a época em que lá chegou
+function medalhaMoldura(j,q){
+  const atual=molduraDaCarta(j,q)||q.nivel[0],n=molduras.find(x=>x[0]===atual)[2],quando=patamaresDe(q).find(x=>x.n===n);
+  const nome=(n?`Moldura dos ${n} jogos`:'Moldura normal')+(quando?`, ganha em ${epocaDoAno(quando.ano)}`:'');
+  return el('span',{className:'v-medalha',title:nome},el('span',{className:'v-moldura'+(n?'':' sem'),ariaHidden:'true',textContent:n||''}),
+    quando&&el('small',{className:'v-chip',textContent:epocaDoAno(quando.ano),ariaHidden:'true'}),el('small',{className:'so-leitor',textContent:nome}));
+}
+// A edição: um desenho grande e, por baixo, o que a valeu em poucas letras
+function medalhaEdicao(j,q){
+  const id=j.id,especial=especialDaCarta(j),k=especial||(q.bolas.length&&notas.get(id)?.carta!=='nenhuma'?'bola':'');
+  if(!k)return null;
+  const ano=stampsDe(id).get(k),curto=a=>'’'+String(a).slice(-2);
+  let desenho,chips=[],nome=nomesEspeciais[k]||'Bola de Ouro';
+  if(k==='internacional'){
+    const caps=internacionalizacoes(j),torneios=torneiosDe(id);
+    desenho=bandeira(codigoPais(j))||iconeVerso('nota');chips=[caps&&'×'+caps,...torneios.map(t=>t.n+' '+curto(t.a))];
+    nome+=`: ${caps||0} internacionalizações, ${torneios.map(t=>t.n+' '+t.a).join(', ')}`;
+  }else if(k==='goat'){const x=lugarGoat(j);desenho=el('b',{textContent:'#'+x.lugar});chips=[pts(x.pontos)];nome+=`: n.º ${x.lugar} da lista, ${pts(x.pontos)}`}
+  else if(k==='bola'){desenho=iconeVerso('golos');chips=q.bolas.map(curto);nome+=' '+q.bolas.join(', ')}
+  else if(k==='aniversario'){const m=nascimentoDe(j);desenho=iconeVerso(k);chips=[m[1]+'/'+m[2]];nome+=': faz anos hoje'}
+  else if(k==='toty'){const a=Math.max(...totys().get(id).keys());desenho=iconeVerso('nota');chips=[epocaDoAno(a)];nome+=`: Equipa do Ano em ${epocaDoAno(a)}`}
+  else{desenho=imagemStamp(k,ano,'');chips=[ano?epocaDoAno(ano-1):''];nome+=`: ${stampDe(k)[3]}`}
+  return el('span',{className:'v-medalha',title:nome},el('span',{className:'v-selo v-'+k,ariaHidden:'true'},desenho),
+    el('span',{className:'v-chips',ariaHidden:'true'},...chips.filter(Boolean).map(c=>el('small',{className:'v-chip',textContent:c}))),el('small',{className:'so-leitor',textContent:nome}));
 }
 function versoDaCarta(j){
   const q=conquistas(j),gr=areaDe(j)==='GR',num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
-  const porque=(x)=>x&&el('span',{className:'v-porque'},el('b',{textContent:x[0]}),el('span',{textContent:x[1]}));
-  const linha=(r,v)=>el('span',{},el('span',{textContent:r}),el('b',{textContent:v}));
   const jogou=new Set(q.casa.filter(x=>x.jogos>0).map(x=>anoDe(x.ano))),titulos=titulosDasEpocas();
-  const ganhos=[['liga','Campeonato'],['taca','Taça'],['cl','Liga dos Campeões']].map(([t,nome])=>[[...jogou].filter(a=>titulos.get(a)?.has(t)).length,nome]).filter(x=>x[0]);
+  const ganhos=[['liga','Campeonatos'],['taca','Taças'],['cl','Ligas dos Campeões']].map(([k,nome])=>[k,nome,[...jogou].filter(a=>titulos.get(a)?.has(k)).length]).filter(x=>x[2]);
+  // quanto já andou para a moldura seguinte
+  const meta=q.jogos!=null&&q.seguinte&&el('span',{className:'v-meta',title:`${q.jogos} de ${q.seguinte[2]} jogos para a moldura seguinte`},
+    el('i',{},el('i',{style:`width:${Math.floor(q.jogos/q.seguinte[2]*100)}%`})),el('b',{textContent:q.seguinte[2]}));
   return el('div',{className:'verso-carta'},
-    el('strong',{textContent:curtoNome(j)}),porque(porqueDaEdicao(j,q)),porque(porqueDaMoldura(j,q)),
-    el('span',{className:'v-historia'},el('small',{textContent:'No clube'}),
-      linha('Épocas',q.epocas==null?'—':String(q.epocas)),linha('Jogos',num(q.jogos)),
-      gr?linha('Sem sofrer',num(q.semSofrer)):linha('Golos',num(q.golosClube)),!gr&&linha('Assistências',num(q.assistClube)),
-      linha('Cl. média',q.nota?dec(q.nota):'—'),
-      ganhos.length>0&&el('em',{textContent:ganhos.map(([n,nome])=>nome+' ×'+n).join(' · ')})));
+    el('strong',{textContent:curtoNome(j)}),
+    el('span',{className:'v-medalhas'},medalhaEdicao(j,q),medalhaMoldura(j,q)),meta,
+    el('span',{className:'v-dados'},dadoVerso('epocas','Épocas',q.epocas==null?'—':String(q.epocas)),dadoVerso('jogos','Jogos',num(q.jogos)),
+      gr?dadoVerso('semSofrer','Jogos sem sofrer',num(q.semSofrer)):dadoVerso('golos','Golos',num(q.golosClube)),!gr&&dadoVerso('assist','Assistências',num(q.assistClube)),
+      dadoVerso('nota','Classificação média',q.nota?dec(q.nota):'—')),
+    ganhos.length>0&&el('span',{className:'v-titulos'},...ganhos.map(([k,nome,n])=>dadoVerso(k,nome,'×'+n))));
 }
 // A frente e o verso, com a inclinação e o brilho que seguem o dedo ou o rato
 function virarCarta(carta,j,d){
