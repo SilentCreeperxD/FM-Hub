@@ -129,9 +129,12 @@ function passaporte(j){
   // jogos por época: no nosso clube, os oficiais; nos outros, o que o historial do jogo traz (só liga)
   const nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase),deCasa=new Set(q.casa.map(x=>anoDe(x.ano))),jogadas=[...q.casa,...q.linhas.filter(x=>!(nosso(x)&&deCasa.has(anoDe(x.ano))))].filter(x=>anoDe(x.ano)&&x.jogos>0);
   const primeiro=Math.min(...jogadas.map(x=>anoDe(x.ano))),ultimo=Math.max(...jogadas.map(x=>anoDe(x.ano))),barras=[],maior=Math.max(1,...jogadas.map(x=>jogadas.filter(y=>anoDe(y.ano)===anoDe(x.ano)).reduce((t,y)=>t+y.jogos,0)));
-  for(let a=Math.max(primeiro,ultimo-9);jogadas.length&&a<=ultimo;a++){
+  // cada clube fica com a sua cor: o nosso na do tema, os outros em tons dele
+  const cores=new Map();for(const x of [...jogadas].sort((x,y)=>anoDe(y.ano)-anoDe(x.ano)))if(!nosso(x)&&!cores.has(simples(x.equipa)))cores.set(simples(x.equipa),'k'+(cores.size%5+1));
+  const cor=x=>nosso(x)?'nosso':cores.get(simples(x.equipa));
+  for(let a=primeiro;jogadas.length&&a<=ultimo;a++){
     const l=jogadas.filter(x=>anoDe(x.ano)===a),n=l.reduce((t,x)=>t+x.jogos,0),alt=x=>`height:${Math.max(3,Math.round(x.jogos/maior*82))}px`;
-    barras.push(el('span',{title:l.map(x=>`${x.equipa}: ${plural(x.jogos,'jogo','jogos')}`).join(', ')||'Sem jogos nos dados'},el('b',{className:l.length?'':'nada',textContent:l.length?n:'–'}),...l.sort((x,y)=>nosso(y)-nosso(x)).map(x=>el('i',{className:nosso(x)?'nosso':'',style:alt(x)})),el('small',{textContent:epocaDoAno(a).slice(2)})));
+    barras.push(el('span',{className:a<ultimo-9?'antiga':'',title:l.map(x=>`${x.equipa}: ${plural(x.jogos,'jogo','jogos')}`).join(', ')||'Sem jogos nos dados'},el('b',{className:l.length?'':'nada',textContent:l.length?n:'–'}),...l.sort((x,y)=>nosso(y)-nosso(x)).map(x=>el('i',{className:cor(x),style:alt(x)})),el('small',{textContent:epocaDoAno(a).slice(2)})));
   }
   const clubes=new Map();for(const x of [...jogadas].sort((x,y)=>anoDe(y.ano)-anoDe(x.ano))){const k=simples(x.equipa),c=clubes.get(k)||clubes.set(k,{nome:x.equipa,nosso:nosso(x),anos:[],jogos:0,golos:0,semGolos:false}).get(k);c.anos.push(anoDe(x.ano));c.jogos+=x.jogos;if(x.golos==null)c.semGolos=true;else c.golos+=x.golos}
   const temFora=[...clubes.values()].some(c=>!c.nosso);
@@ -143,7 +146,7 @@ function passaporte(j){
     el('p',{className:'resumo-p',textContent:[q.estadias.length?(x=>x.ate?`Saiu do clube em ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`)(q.estadias.at(-1)):'',tempoCartao(q)].filter(Boolean).join(' · ')}),
     q.jogos>0&&el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t})))),
     barras.length>0&&el('div',{},el('div',{className:'sub',textContent:'Jogos por época'}),el('div',{className:'epocas-p'},...barras),
-      el('ul',{className:'mov clubes-p'},...[...clubes.values()].map(c=>{const de=Math.min(...c.anos),ate=Math.max(...c.anos);return el('li',{},el('i',{className:c.nosso?'nosso':''}),el('span',{className:'quem'},el('strong',{textContent:c.nome}),el('small',{textContent:de===ate?epocaDoAno(de):`${epocaDoAno(de)} a ${epocaDoAno(ate)}`})),el('b',{textContent:[plural(c.jogos,'jogo','jogos'),!gr&&!c.semGolos&&plural(c.golos,'golo','golos')].filter(Boolean).join(' · ')}))})),
+      el('ul',{className:'mov clubes-p'},...[...clubes.values()].map(c=>{const de=Math.min(...c.anos),ate=Math.max(...c.anos);return el('li',{},el('i',{className:c.nosso?'nosso':cores.get(simples(c.nome))}),el('span',{className:'quem'},el('strong',{textContent:c.nome}),el('small',{textContent:de===ate?epocaDoAno(de):`${epocaDoAno(de)} a ${epocaDoAno(ate)}`})),el('b',{textContent:[plural(c.jogos,'jogo','jogos'),!gr&&!c.semGolos&&plural(c.golos,'golo','golos')].filter(Boolean).join(' · ')}))})),
       (temFora||q.soLiga)&&el('small',{textContent:q.soLiga?'Há épocas em que só contam os jogos de liga.':'Nos outros clubes contam só os jogos de liga.'})),
     marcos.length>0&&el('div',{},el('div',{className:'sub',textContent:'Marcos'}),el('ul',{className:'mov marcos-p'},...marcos.map(x=>el('li',{className:x.classe?'aro-'+x.classe:''},el('span',{className:'insignia',style:x.classe?'color:var(--m)':''},icone(x.ic)),el('span',{className:'quem'},el('strong',{textContent:x.t}),el('small',{textContent:x.de})))))),
     el('details',{},el('summary',{textContent:'Época a época'}),el('ol',{className:'cronologia'},...blocos),el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm do historial de carreira. As da exportação podem contar outras provas, por isso não se somam.'})),

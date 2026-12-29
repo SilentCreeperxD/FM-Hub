@@ -40,10 +40,10 @@ function arrumarSubmenu(){
   for(const m of menus){
     const seta=barra.querySelector(`.seta-menu[data-menu="${m[0]}"]`);if(!seta)continue;
     const aberto=estaAberto(m[0]);seta.ariaExpanded=String(aberto);
-    if(deLado.matches&&aberto&&m[0]!==menuAtual)seta.after(el('div',{className:'sub-aberto'},Object.assign(botoes(m[2],'',x=>{location.hash='#'+x},'Submenu de '+m[1]),{className:'filtros camadas vistas-p'})));
+    if(deLado.matches&&aberto&&m[0]!==menuAtual&&m[0]!=='hoje')seta.after(el('div',{className:'sub-aberto'},Object.assign(botoes(m[2],'',x=>{location.hash='#'+x},'Submenu de '+m[1]),{className:'filtros camadas vistas-p'})));
   }
   if(deLado.matches&&a){const depois=a.nextElementSibling?.classList.contains('seta-menu')?a.nextElementSibling:a;if(s.previousElementSibling!==depois)depois.after(s)}else if(s.parentElement===barra)barra.after(s);
-  s.hidden=!menuPintado||menus.find(m=>m[0]===menuAtual)?.[2].length<2||!!(deLado.matches&&a&&!estaAberto(menuAtual));
+  s.hidden=!menuPintado||(deLado.matches&&menuAtual==='hoje')||menus.find(m=>m[0]===menuAtual)?.[2].length<2||!!(deLado.matches&&a&&!estaAberto(menuAtual));
 }
 deLado.addEventListener('change',arrumarSubmenu);
 function pintarMenus(vista){
