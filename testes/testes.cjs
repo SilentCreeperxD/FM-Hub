@@ -17,7 +17,7 @@ const gravar=(p,l)=>p.evaluate(async l=>{await gravar(l.map(([id,data,campos])=>
 const aba=(p,nome)=>p.getByRole('tab',{name:nome}).click();
 const sub=async(p,nome)=>{const b=p.locator('#submenu').getByRole('button',{name:nome,exact:true});await b.click();await p.locator('#submenu [aria-pressed=true]').filter({hasText:nome}).waitFor()};
 // O que não cabe nos ecrãs do perfil abre-se pelo menu +
-const noMenu=async(p,nome)=>{if(await p.locator('dialog.folha-perfil').count())await p.locator('dialog.folha-perfil>.sec').click();await p.click('#vPerfil [aria-label="Mais opções"]');await p.locator('#vPerfil .menu').getByRole('button',{name:nome,exact:true}).click()};
+const noMenu=async(p,nome)=>{if(await p.locator('dialog.folha-perfil').count())await p.locator('dialog.folha-perfil>.sec').click();if(['Atributos em detalhe','Percurso completo','Mais dados','Características','Funções'].includes(nome)&&await p.locator(`#vPerfil button.abre[title="${nome}"]`).count())return p.locator(`#vPerfil button.abre[title="${nome}"]`).evaluate(b=>b.click());await p.click('#vPerfil [aria-label="Mais opções"]');await p.locator('#vPerfil .menu').getByRole('button',{name:nome,exact:true}).click()};
 const noTempo=async p=>{await noMenu(p,'Atributos em detalhe');await p.getByRole('button',{name:'No tempo'}).click()};
 // o número vermelho só conta quem pede ação
 const abrirDados=async p=>{await p.click('#abrirMenu');await p.click('#navDados')};
@@ -189,7 +189,7 @@ teste('ficheiro só com estatísticas não esconde a evolução',async p=>{
 });
 teste('promoção não muda a equipa das épocas passadas; correcção na mesma data substitui',async p=>{
   await gravar(p,[['1','2035-02-12',{Jogos:'5',Mins:'300',Idade:'18'}]]);
-  const escolher=async g=>{await p.evaluate(()=>{location.hash='#j/1'});await noMenu(p,'Ficha completa');if(!await p.locator('.origem-dados[open]').count())await p.getByText('Dados e origem').click();const s=p.locator('#vPerfil select').filter({hasText:'Automático'});
+  const escolher=async g=>{await p.evaluate(()=>{location.hash='#j/1'});await noMenu(p,'Mais dados');if(!await p.locator('.origem-dados[open]').count())await p.getByText('Dados e origem').click();const s=p.locator('#vPerfil select').filter({hasText:'Automático'});
     await s.selectOption(g);await p.waitForFunction(g=>notas.get('1')?.grupo===g,g)};
   await escolher('U-23');await escolher('U-19');
   await gravar(p,[['1','2035-08-12',{Jogos:'1',Mins:'90',Idade:'19'}]]);await escolher('Equipa A');
@@ -201,7 +201,7 @@ teste('equipa lida do save: vale mais do que o nome e a idade, e menos do que a 
   await gravar(p,[x('1','Equipa A',{Jogador:'Um 23',Idade:'17'}),x('2','U-23',{Idade:'30'}),x('3','U-19'),x('4','U-23'),x('5','U-23',{Clube:'Outro'}),x('6','',{Idade:'18'}),x('7','Reservas',{Idade:'18'}),x('8','Equipa A')]);
   await p.evaluate(async()=>{await gravar([],[],[{id:'4',texto:'',grupo:'U-19',quando:1}]);await mostrar()});
   assert.deepEqual(await p.evaluate(()=>[...'1234567'].map(i=>{const e=equipaDe(jogadores.get(i));return e.g+(e.duvida?'?':'')})),['Equipa A','U-23','U-19','U-19','Loans','U-19?','U-19?']);
-  await p.evaluate(()=>{location.hash='#j/2'});await noMenu(p,'Ficha completa');await p.getByText('Dados e origem').click();
+  await p.evaluate(()=>{location.hash='#j/2'});await noMenu(p,'Mais dados');await p.getByText('Dados e origem').click();
   assert.match(await p.textContent('#vPerfil .origem-dados'),/U-23, lida do save/);
   const s=p.locator('#vPerfil select').filter({hasText:'Automático'});assert.match(await s.textContent(),/Automático \(U-23\)/);
   await s.selectOption('Equipa A');await p.waitForFunction(()=>notas.get('2')?.grupo==='Equipa A');
@@ -445,7 +445,7 @@ teste('várias equipas ao mesmo tempo em Plantel, Estatísticas, Procurar e grá
 teste('atributos: campo sem os de baliza, guarda-redes sem os de campo',async p=>{
   const a={Pas:'10','Téc':'10',Des:'10',Fnl:'9',Ref:'12',Aer:'12',Vel:'10',Cnc:'11'};
   await gravar(p,[['1','2035-02-12',{...a,'Posição':'M (C)'}],['2','2035-02-12',{...a,'Posição':'GR'}],['1','2035-03-12',{...a,Ref:'15',Pas:'11'}],['2','2035-03-12',{...a,Ref:'15',Des:'12'}]]);
-  const nomes=id=>p.evaluate(async id=>{location.hash='#j/'+id;await new Promise(r=>setTimeout(r,120));[...document.querySelectorAll('#vPerfil .menu button')].find(b=>b.textContent==='Atributos em detalhe').click();return[...document.querySelectorAll('.atributos li>span:first-child')].map(x=>x.textContent)},id);
+  const nomes=id=>p.evaluate(async id=>{location.hash='#j/'+id;await new Promise(r=>setTimeout(r,120));document.querySelector('#vPerfil button.abre[title="Atributos em detalhe"]').click();return[...document.querySelectorAll('.atributos li>span:first-child')].map(x=>x.textContent)},id);
   const m=await nomes('1'),g=await nomes('2');
   assert.ok(m.includes('Desarme')&&!m.includes('Reflexos'));assert.ok(g.includes('Reflexos')&&g.includes('Passe')&&!g.includes('Desarme')&&!g.includes('Finalização'));
   assert.deepEqual(await p.evaluate(()=>['1','2'].map(i=>evolucao(i).sobe)),[1,3]);
@@ -720,7 +720,7 @@ teste('datas à vista: atributos e estrelas dizem de quando são, no perfil e em
   await gravar(p,[['1','2035-02-01',{...atributos('10'),'Valor Estimado':'1M €'}],['1','2035-02-12',{Jogos:'10',Mins:'900'}],['2','2035-02-12',atributos('9')]]);
   await p.evaluate(async()=>{await gravar([],[],[],[],[{id:'1',data:'2035-02-02',quando:1,capAtual:3,posicoes:{},dados:{},funcoes:[],stats:[]},{id:'1',data:'2035-02-07',quando:2,posicoes:{},dados:{},funcoes:[],stats:[]}]);await mostrar();location.hash='#j/1'});
   await p.waitForSelector('.datas');assert.equal(await p.textContent('.datas'),'Dados de 12 fev. 2035 · atributos de 1 fev. 2035 · estrelas de 2 fev. 2035');
-  await noMenu(p,'Ficha completa');const t=await p.textContent('.origem-dados');assert.match(t,/Atributos01\/02\/2035/);assert.match(t,/Estatísticas12\/02\/2035/);assert.match(t,/Valor estimado01\/02\/2035/);assert.match(t,/\(perfil\)02\/02\/2035/);
+  await noMenu(p,'Mais dados');const t=await p.textContent('.origem-dados');assert.match(t,/Atributos01\/02\/2035/);assert.match(t,/Estatísticas12\/02\/2035/);assert.match(t,/Valor estimado01\/02\/2035/);assert.match(t,/\(perfil\)02\/02\/2035/);
   await p.evaluate(()=>{location.hash='#j/2'});await p.waitForFunction(()=>idPerfil==='2'&&document.querySelector('#vPerfil .cabeca')&&!document.querySelector('.datas')); // tudo da mesma altura: sem data no cartão
   await p.evaluate(()=>{location.hash='#dados'});const d=await p.textContent('#estadoDados');assert.match(d,/Atributos12 fev. 2035 · 1 jogador/);assert.match(d,/Estatísticas12 fev. 2035 · 1 jogador/);assert.match(d,/Perfis7 fev. 2035/);assert.doesNotMatch(d,/undefined|null|false|NaN/);
 });
@@ -945,7 +945,7 @@ teste('passaporte: épocas, acontecimentos e anos sem dados, cada fonte na sua l
   await noMenu(p,'Percurso completo');assert.match(await p.locator('dialog.folha-perfil .marcos-p').innerText(),/^\s*250 jogos pelo clube\s*Na época 2034\/35\s*100 jogos pelo clube\s*Na época 2033\/34\s*$/);
 });
 teste('passaporte: com quase nada diz o que falta; quem saiu mantém-no; o botão abre o registo de datas',async p=>{
-  await gravar(p,[['1','2034-02-12',{Clube:'Meu'}],['2','2035-02-12',{Clube:'Meu'}]]);await p.evaluate(()=>{location.hash='#j/1'});await noMenu(p,'Percurso completo');const s=p.locator('dialog.folha-perfil .passaporte');assert.ok(await s.locator('.faltas').isVisible());await s.locator('details:not(.faltas) summary').click();const t=await s.innerText();
+  await gravar(p,[['1','2034-02-12',{Clube:'Meu'}],['2','2035-02-12',{Clube:'Meu'}]]);await p.evaluate(()=>{location.hash='#j/1'});await noMenu(p,'Percurso completo');const s=p.locator('dialog.folha-perfil .passaporte');assert.ok(await s.locator('.faltas').isVisible());const t=await s.innerText();
   assert.match(t,/Sem historial de carreira nem data de entrada/);assert.match(t,/Última vez nos dados/);assert.match(t,/A data em que entrou no clube\s*O historial de carreira, com as épocas anteriores\s*Atributos/);assert.doesNotMatch(t,/Primeira e última|undefined|null|NaN|false/);
   await s.getByRole('button',{name:'Registar datas no clube'}).click();assert.ok(await p.getByLabel('Entrou').isVisible());
 });
@@ -1106,7 +1106,8 @@ teste('contrato: prémios e cláusulas no perfil, vão na cópia e um print post
   const pr=(data,x={})=>({id:'1',data,quando:1,posicoes:{},funcoes:[],dados:{},stats:[],...x}),contrato={data:'2035-02-12',inicio:'2032-09-01',premios:[['Bónus por presença','47.500 €']],clausulas:[['Aumento <b>anual','10%']]};
   await gravar(p,[['1','2035-02-12',{Clube:'Meu','Posição':'M (C)',Idade:'25',Expira:'30/6/2037'}]]);
   await p.evaluate(async l=>{await gravar([],[],[],[],l);await mostrar();location.hash='#j/1'},[pr('2035-02-12',{contrato}),pr('2035-03-12',{dados:{Personalidade:'Decidido'}})]);
-  await noMenu(p,'Ficha completa');assert.match(await p.locator('dialog.folha-perfil').evaluate(e=>e.textContent),/Início do contrato01\/09\/2032[^]*Prémios do contratoBónus por presença47\.500 €[^]*Cláusulas do contratoAumento <b>anual10%[^]*Prémios e cláusulas12\/02\/2035/);
+  await noMenu(p,'Mais dados');assert.match(await p.locator('dialog.folha-perfil').evaluate(e=>e.textContent),/Prémios e cláusulas12\/02\/2035/);
+  assert.match(await p.locator('#vPerfil .ecra').filter({hasText:'Pessoal e contrato'}).evaluate(e=>e.textContent),/Contrato desde01\/09\/2032[^]*Bónus por presença47\.500 €[^]*Aumento <b>anual10%/);
   const b=await copia(p);await p.locator('.pergunta .sec').click();const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>prints.get('1').contrato),contrato);
   const mau=JSON.parse(b);mau.prints[0].contrato.premios=[['só um']];await p.setInputFiles('#copia',ficheiro('m.json',Buffer.from(JSON.stringify(mau)),'application/json'));await p.waitForFunction(()=>/não é uma cópia válida/.test(document.getElementById('msgCopia').textContent));
 });
@@ -1381,7 +1382,7 @@ teste('dados novos do save: lesão com datas, camisola, características e prém
   const cab=await p.locator('#vPerfil .cabeca').innerText();
   assert.match(cab,/Entorse do tornozelo · volta aos treinos a 20 fev\. 2035 · recuperado a 5 mar\. 2035/);assert.match(cab,/N\.º 9/);
   await noMenu(p,'Características');assert.match(await p.locator('dialog.folha-perfil .caracteristicas').innerText(),/Remata de Longe\s*E mais 1 que a app ainda não sabe nomear/);
-  await noMenu(p,'Prémios individuais');const pr=await p.locator('.premios').innerText();
+  await p.locator('dialog.folha-perfil>.sec').click();await p.getByRole('button',{name:'Prémios individuais'}).evaluate(b=>b.click());const pr=await p.locator('.premios').innerText();
   assert.match(pr,/Bola de Ouro\s*2034[\s\S]*Jogador do Ano da Primeira Liga\s*2032\/33, 2033\/34\s*×2/);
   await noMenu(p,'Percurso completo');assert.match(await p.locator('dialog.folha-perfil .passaporte').innerText(),/Bola de Ouro 2034\s*Lida do save/);
   assert.deepEqual(await p.evaluate(()=>conquistas(jogadores.get('1')).bolas),['2034']);
@@ -1675,7 +1676,7 @@ teste('sub-18 e sub-21 lidas do save; quem não vem identificado estima-se pelos
   assert.deepEqual(await ver(),['Equipa A','U-18','U-21','U-18?','U-21?','Equipa A?']);
   await p.evaluate(()=>{location.hash='#plantel'});await p.getByRole('button',{name:'Equipas e ordem'}).click();
   await p.locator('#quem').getByRole('button',{name:/^U-18/}).click();assert.equal(await p.locator('.cartao').count(),4); // junta-se à equipa A
-  await p.goto(p.url().split('#')[0]+'#j/4');await noMenu(p,'Ficha completa');await p.locator('#vPerfil select').filter({hasText:'Automático'}).selectOption('U-21');
+  await p.goto(p.url().split('#')[0]+'#j/4');await noMenu(p,'Mais dados');await p.locator('#vPerfil select').filter({hasText:'Automático'}).selectOption('U-21');
   await p.waitForFunction(()=>equipaDe(jogadores.get('4')).manual);assert.equal((await ver())[3],'U-21');
 });
 teste('sem troféus: distingue o que o Sync leu do que não conseguiu ler',async p=>{
