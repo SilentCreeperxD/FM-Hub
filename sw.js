@@ -1,8 +1,8 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.256',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.255',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.256',obrigatoria:true,
+const NOVIDADES={versao:'0.255',obrigatoria:true,
   adicionado:['Caras dos alvos, observados e antigos jogadores, e emblemas dos clubes, tirados das imagens do teu FM. Precisa do FM HUB Sync 0.21.','O emblema do teu clube entra sozinho. Se escolheres outro, fica o teu.'],
   alterado:['"Ir buscar ao PC" já não sai da app no Chrome, Edge e Samsung Internet. O navegador pede-te autorização na primeira vez.','As imagens chegam com mais qualidade, e só se descarregam as que mudaram.'],
   removido:[],

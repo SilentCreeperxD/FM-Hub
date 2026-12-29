@@ -163,7 +163,7 @@ function porSetas(){
   for(const s of document.querySelectorAll('section:not(.cabeca,.chegada,.filtros-est,.sem-dados,.estatuto-g,#registo)')){
     if(s.querySelector(':scope>.seta-painel'))continue;
     const h=tituloPainel(s);
-    if(!h||s.children.length<2||s.querySelector(':scope>form')||s.closest('.carrossel,.fixo-p,.folha-perfil')){s.classList.remove('recolhe','recolhido');continue}
+    if(!h||s.children.length<2||s.querySelector(':scope>form')||s.closest('.carrossel,.fixo-p,.folha-perfil,.palco-e')){s.classList.remove('recolhe','recolhido');continue}
     const c=s.firstElementChild,b=el('button',{type:'button',className:'seta-painel',ariaLabel:'Mostrar '+(h.firstElementChild||h).textContent});
     b.onclick=()=>mudarPainel(s,!s.classList.contains('recolhido'));
     c.onclick=e=>{if(e.target.closest('button,a,select,input'))return;e.preventDefault();b.click()}; // o título das Notas é uma etiqueta do campo
