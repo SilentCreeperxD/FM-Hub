@@ -1501,8 +1501,10 @@ dialog.wrapped button.wr-fechar{width:40px;min-height:40px;margin:0;padding:0;ba
 .wr-lista .retrato{width:44px;height:44px;margin:0;flex:none}.wr-lista .quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}.wr-lista .quem small{color:var(--suave)}.wr-lista li>b{font-size:21px;white-space:nowrap}
 .wr-fim{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.wr-imagem{display:block;height:min(62vh,500px);max-width:100%;aspect-ratio:4/5;object-fit:contain;border-radius:14px}.wr-fim .accoes{width:100%;justify-content:center}
 dialog.wrapped button.wr-seta{display:none}
+.wr-compara table{width:100%;border-collapse:collapse;font-size:14px}.wr-compara th,.wr-compara td{padding:7px 2px;border-top:1px solid var(--linha);text-align:right;white-space:nowrap}.wr-compara thead th,.wr-compara thead td{border:0;color:var(--suave);font-size:12px}
+.wr-compara th[scope=row]{text-align:left;font-weight:500;white-space:normal}.wr-compara b{font-size:16px}.wr-compara i{display:inline-block;width:1.4em;font-style:normal;font-size:11px}.wr-compara .ok{color:var(--positivo)}.wr-compara .mau{color:var(--negativo)}
 @media (min-width:1000px){dialog.wrapped button.wr-seta{display:block;position:absolute;top:50%;width:48px;height:48px;margin:0;padding:0;border-radius:50%;background:var(--painel);border:1px solid var(--linha);color:var(--texto);font-size:26px}
-  .wr-seta.antes{left:calc(50% - 300px)}.wr-seta.depois{right:calc(50% - 300px)}dialog.wrapped[data-ecra=capa] .wr-seta.antes,dialog.wrapped[data-ecra=resumo] .wr-seta.depois{visibility:hidden}}
+  .wr-seta.antes{left:calc(50% - 300px)}.wr-seta.depois{right:calc(50% - 300px)}dialog.wrapped[data-ecra=capa] .wr-seta.antes,dialog.wrapped.ultimo .wr-seta.depois{visibility:hidden}}
 .botao-wrapped{width:100%;margin:10px 0 0}
 dialog.aviso-wrapped{text-align:center}dialog.aviso-wrapped:focus{outline:none}dialog.aviso-wrapped section{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0}dialog.aviso-wrapped .wr-emblema .retrato{width:88px;height:88px;font-size:30px}dialog.aviso-wrapped small{color:var(--suave)}
 /* ---------- Pop-ups com relevo: luz em cima, espessura em baixo, sombra funda e botões que se carregam ---------- */

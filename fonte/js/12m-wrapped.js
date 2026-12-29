@@ -55,10 +55,35 @@ function ecrasWrapped(a){
     din&&caixa('wr-frase',t('p',din.lucro<0?'Prejuízo da época':'Lucro da época'),t('div',(din.cerca?'≈ ':'')+(din.lucro>0?'+':'')+milhoes(din.lucro),'wr-num'+(din.lucro<0?' mau':''))),
     ent.length>0&&t('p','Quem chegou'),ent.length>0&&lista(...ent.map(e=>linha(e.y,curtoNome(e.y.j),[e.clube,comUnidade(e.valor)].filter(Boolean).join(' · '),nJogos(e.y.x.jogos))))]});
   ecras.push({nome:'resumo',c:[t('h2','Para partilhar')]});
+  const comparado=comparacaoWrapped(a);
+  if(comparado)ecras.push({nome:'comparacao',c:comparado});
   for(const e of ecras)e.c=e.c.filter(Boolean);
   return ecras;
 }
-// O último ecrã é a imagem de resumo, feita só quando lá se chega
+// A época ao lado da anterior: só as linhas que os dados têm nas duas; verde é melhor, vermelho é pior
+function comparacaoWrapped(a){
+  const f=dadosFecho(a),g=dadosFecho(a-1);if(!g.l.length&&!g.lugares.length&&!g.trofeus.length)return null;
+  const de=ligaDaEpoca(a-1),agora=ligaDaEpoca(a),mesma=de&&agora&&simples(de.nome)===simples(agora.nome),tb=x=>mesma?x?.tabela:null;
+  const top=(x,k)=>melhorDa(x.l,k)?.x[k],mil=v=>milhar(v),linhas=[];
+  // menor=true quando descer é melhor (o lugar na liga e os golos sofridos)
+  const linha=(nome,antes,depois,ver=mil,menor)=>{
+    if(antes==null||depois==null)return;
+    const dif=depois-antes,cor=!dif?'':(dif<0)===!!menor?'ok':'mau';
+    linhas.push(el('tr',{},el('th',{scope:'row',textContent:nome}),el('td',{textContent:ver(antes)}),el('td',{},el('b',{className:cor,textContent:ver(depois)}),el('i',{className:cor,textContent:!dif?'=':dif>0?'▲':'▼',ariaHidden:'true'}))));
+  };
+  if(mesma)linha('Lugar na liga',de.lugar,agora.lugar,v=>v+'.º',true);
+  linha('Pontos',tb(de)?.pontos,tb(agora)?.pontos);linha('Vitórias',tb(de)?.v,tb(agora)?.v);
+  linha('Golos marcados',tb(de)?.gm,tb(agora)?.gm);linha('Golos sofridos',tb(de)?.gs,tb(agora)?.gs,mil,true);
+  if(f.trofeus.length||g.trofeus.length)linha('Troféus',g.trofeus.length,f.trofeus.length);
+  linha('Melhor marcador',top(g,'golos'),top(f,'golos'));linha('Mais assistências',top(g,'assist'),top(f,'assist'));
+  linha('Contas',g.contasEp?.lucro,f.contasEp?.lucro,milhoes);
+  if(!linhas.length)return null;
+  const ganhos=linhas.filter(x=>x.querySelector('b.ok')).length,perdas=linhas.filter(x=>x.querySelector('b.mau')).length;
+  return[el('h2',{textContent:ganhos>perdas?'Melhor do que no ano anterior':perdas>ganhos?'Abaixo do ano anterior':'Ao nível do ano anterior'}),
+    el('section',{className:'wr-caixa wr-compara'},el('table',{},el('thead',{},el('tr',{},el('td'),el('th',{scope:'col',textContent:epocaDoAno(a-1)}),el('th',{scope:'col',textContent:epocaDoAno(a)}))),el('tbody',{},...linhas))),
+    de&&agora&&!mesma&&el('p',{textContent:`A liga mudou: antes, ${de.lugar}.º na ${liga(de.nome)}.`})].filter(Boolean);
+}
+// A imagem de resumo é feita só quando lá se chega
 function resumoWrapped(a,fim){
   const ep=epocaDoAno(a),l=epocasDoClube().find(x=>x[0]===a)[1],ver=el('img',{className:'wr-imagem',alt:'Resumo da época '+ep}),msg=el('small',{role:'status'});let ficheiro,endereco='';
   const botao=(textContent,className,onclick)=>el('button',{type:'button',className,textContent,onclick,disabled:true});
@@ -87,9 +112,9 @@ function abrirWrapped(a){
   const ecras=ecrasWrapped(a);if(!ecras.length)return;
   const ep=epocaDoAno(a),d=el('dialog',{className:'wrapped',ariaLabel:'Wrapped da época '+ep}),{cena,pintar}=cenaWrapped();
   const tracos=ecras.map(()=>el('i')),meio=el('div',{className:'wr-meio'}),fim=resumoWrapped(a,d);let actual=0,feito=false;
-  ecras.at(-1).c.push(fim.no);
+  ecras.find(x=>x.nome==='resumo').c.push(fim.no);
   const ir=i=>{
-    if(i<0||i>=ecras.length)return;actual=i;d.dataset.ecra=ecras[i].nome;
+    if(i<0||i>=ecras.length)return;actual=i;d.dataset.ecra=ecras[i].nome;d.classList.toggle('ultimo',i===ecras.length-1);
     tracos.forEach((x,n)=>x.className=n<=i?'on':'');
     const dentro=el('div',{className:'wr-dentro'},...ecras[i].c);meio.replaceChildren(dentro);
     if(ecras[i].nome==='resumo'&&!feito){feito=true;fim.fazer()}

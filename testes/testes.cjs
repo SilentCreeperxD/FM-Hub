@@ -1584,6 +1584,16 @@ teste('fecho da época: junta o que há, diz o que falta e avisa em Maio',async 
   // a meio da época não há Wrapped em Épocas
   await p.evaluate(()=>{location.hash='#epocas'});await p.locator('#vLegado .linha-epocas').waitFor();assert.ok(await p.locator('.botao-wrapped').isHidden());
 });
+teste('Wrapped: o último ecrã compara com a época anterior',async p=>{
+  const linha=(ano,golos)=>({ano,equipa:'Meu',jogos:20,golos,assist:1,nota:7}),tab=(v,gs)=>({equipas:18,jogos:34,v,e:4,d:30-v,gm:60,gs,pontos:v*3+4});
+  await p.evaluate(async([l,h])=>{await gravar(['1','2','3'].map(id=>({id,data:'2035-07-01',campos:{IDU:id,Jogador:'J'+id,Idade:'24',Clube:'Meu',Equipa:'A','Posição':'M (C)'}})),[],[],h,l);await mostrar()},
+    [['1','2','3'].map(id=>({id,data:'2035-07-01',quando:1,carreira:[linha('33/34',9),linha('34/35',5)],posicoes:{},dados:{}})),
+     [['2033/34',2,20,30],['2034/35',1,25,35]].map(([epoca,lugar,v,gs])=>({id:'e|'+epoca,tipo:'epoca',epoca,nome:'Primeira Liga',lugar,quando:1,tabela:tab(v,gs)}))]);
+  const t=await p.evaluate(()=>{abrirWrapped(2034);const n=ecrasWrapped(2034).map(e=>e.nome);for(let i=1;i<n.length;i++)document.querySelector('dialog.wrapped').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
+    const d=document.querySelector('dialog.wrapped');return{n:n.at(-1),ecra:d.dataset.ecra,texto:d.querySelector('.wr-meio').innerText,ok:[...d.querySelectorAll('b.ok')].map(x=>x.textContent),mau:[...d.querySelectorAll('b.mau')].map(x=>x.textContent)}});
+  assert.equal(t.n,'comparacao');assert.equal(t.ecra,'comparacao');assert.match(t.texto,/2033\/34\s+2034\/35[^]*Lugar na liga\s+2\.º\s+1\.º/);
+  assert.deepEqual(t.ok,['1.º','79','25']);assert.deepEqual(t.mau,['35','5']);
+});
 teste('Wrapped: só depois de a época acabar, primeiro o aviso ao entrar na save e depois em Épocas',async p=>{
   const at={Idade:'24',Clube:'Meu',Equipa:'A','Posição':'M (C)'},linha=ano=>({ano,equipa:'Meu',jogos:20,golos:3,assist:1,nota:7});
   await p.evaluate(()=>localStorage.setItem('teste.wrapped','1'));
@@ -1597,7 +1607,7 @@ teste('Wrapped: só depois de a época acabar, primeiro o aviso ao entrar na sav
   await ir('#hoje');await a.waitFor();assert.match(await a.innerText(),/Wrapped de 2034\/35[^]*1 de agosto de 2035/);
   await a.getByRole('button',{name:'Agora não'}).click();await ir('#epocas');
   await p.getByRole('button',{name:'Ver o Wrapped de 2034/35'}).click();assert.match(await w.innerText(),/A tua época[^]*2034\/35/);
-  const nomes=await p.evaluate(()=>ecrasWrapped(2034).map(e=>e.nome));assert.equal(nomes.at(-1),'resumo');assert.ok(nomes.includes('figura'),nomes.join());
+  const nomes=await p.evaluate(()=>ecrasWrapped(2034).map(e=>e.nome));assert.equal(nomes.at(-1),'resumo');assert.ok(nomes.includes('figura'),nomes.join()); // sem época anterior não há comparação
   for(const n of nomes.slice(1)){await p.keyboard.press('ArrowRight');assert.equal(await w.getAttribute('data-ecra'),n)}
   await w.locator('.wr-imagem[src^="blob:"]').waitFor();await p.keyboard.press('ArrowLeft');assert.equal(await w.getAttribute('data-ecra'),nomes.at(-2));
   await w.getByRole('button',{name:'Fechar'}).click();await w.waitFor({state:'detached'});

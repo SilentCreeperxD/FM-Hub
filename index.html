@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m/KK+b19CAldoCqDr0SaXChmU48LcNzhMNMe3koNIMU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1RCl23uU5t3/0wBb8PNlFl+ivGBTeBnaEGQ+NnKnAyA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1515,8 +1515,10 @@ dialog.wrapped button.wr-fechar{width:40px;min-height:40px;margin:0;padding:0;ba
 .wr-lista .retrato{width:44px;height:44px;margin:0;flex:none}.wr-lista .quem{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}.wr-lista .quem small{color:var(--suave)}.wr-lista li>b{font-size:21px;white-space:nowrap}
 .wr-fim{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.wr-imagem{display:block;height:min(62vh,500px);max-width:100%;aspect-ratio:4/5;object-fit:contain;border-radius:14px}.wr-fim .accoes{width:100%;justify-content:center}
 dialog.wrapped button.wr-seta{display:none}
+.wr-compara table{width:100%;border-collapse:collapse;font-size:14px}.wr-compara th,.wr-compara td{padding:7px 2px;border-top:1px solid var(--linha);text-align:right;white-space:nowrap}.wr-compara thead th,.wr-compara thead td{border:0;color:var(--suave);font-size:12px}
+.wr-compara th[scope=row]{text-align:left;font-weight:500;white-space:normal}.wr-compara b{font-size:16px}.wr-compara i{display:inline-block;width:1.4em;font-style:normal;font-size:11px}.wr-compara .ok{color:var(--positivo)}.wr-compara .mau{color:var(--negativo)}
 @media (min-width:1000px){dialog.wrapped button.wr-seta{display:block;position:absolute;top:50%;width:48px;height:48px;margin:0;padding:0;border-radius:50%;background:var(--painel);border:1px solid var(--linha);color:var(--texto);font-size:26px}
-  .wr-seta.antes{left:calc(50% - 300px)}.wr-seta.depois{right:calc(50% - 300px)}dialog.wrapped[data-ecra=capa] .wr-seta.antes,dialog.wrapped[data-ecra=resumo] .wr-seta.depois{visibility:hidden}}
+  .wr-seta.antes{left:calc(50% - 300px)}.wr-seta.depois{right:calc(50% - 300px)}dialog.wrapped[data-ecra=capa] .wr-seta.antes,dialog.wrapped.ultimo .wr-seta.depois{visibility:hidden}}
 .botao-wrapped{width:100%;margin:10px 0 0}
 dialog.aviso-wrapped{text-align:center}dialog.aviso-wrapped:focus{outline:none}dialog.aviso-wrapped section{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0}dialog.aviso-wrapped .wr-emblema .retrato{width:88px;height:88px;font-size:30px}dialog.aviso-wrapped small{color:var(--suave)}
 /* ---------- Pop-ups com relevo: luz em cima, espessura em baixo, sombra funda e botões que se carregam ---------- */
@@ -6795,10 +6797,35 @@ function ecrasWrapped(a){
     din&&caixa('wr-frase',t('p',din.lucro<0?'Prejuízo da época':'Lucro da época'),t('div',(din.cerca?'≈ ':'')+(din.lucro>0?'+':'')+milhoes(din.lucro),'wr-num'+(din.lucro<0?' mau':''))),
     ent.length>0&&t('p','Quem chegou'),ent.length>0&&lista(...ent.map(e=>linha(e.y,curtoNome(e.y.j),[e.clube,comUnidade(e.valor)].filter(Boolean).join(' · '),nJogos(e.y.x.jogos))))]});
   ecras.push({nome:'resumo',c:[t('h2','Para partilhar')]});
+  const comparado=comparacaoWrapped(a);
+  if(comparado)ecras.push({nome:'comparacao',c:comparado});
   for(const e of ecras)e.c=e.c.filter(Boolean);
   return ecras;
 }
-// O último ecrã é a imagem de resumo, feita só quando lá se chega
+// A época ao lado da anterior: só as linhas que os dados têm nas duas; verde é melhor, vermelho é pior
+function comparacaoWrapped(a){
+  const f=dadosFecho(a),g=dadosFecho(a-1);if(!g.l.length&&!g.lugares.length&&!g.trofeus.length)return null;
+  const de=ligaDaEpoca(a-1),agora=ligaDaEpoca(a),mesma=de&&agora&&simples(de.nome)===simples(agora.nome),tb=x=>mesma?x?.tabela:null;
+  const top=(x,k)=>melhorDa(x.l,k)?.x[k],mil=v=>milhar(v),linhas=[];
+  // menor=true quando descer é melhor (o lugar na liga e os golos sofridos)
+  const linha=(nome,antes,depois,ver=mil,menor)=>{
+    if(antes==null||depois==null)return;
+    const dif=depois-antes,cor=!dif?'':(dif<0)===!!menor?'ok':'mau';
+    linhas.push(el('tr',{},el('th',{scope:'row',textContent:nome}),el('td',{textContent:ver(antes)}),el('td',{},el('b',{className:cor,textContent:ver(depois)}),el('i',{className:cor,textContent:!dif?'=':dif>0?'▲':'▼',ariaHidden:'true'}))));
+  };
+  if(mesma)linha('Lugar na liga',de.lugar,agora.lugar,v=>v+'.º',true);
+  linha('Pontos',tb(de)?.pontos,tb(agora)?.pontos);linha('Vitórias',tb(de)?.v,tb(agora)?.v);
+  linha('Golos marcados',tb(de)?.gm,tb(agora)?.gm);linha('Golos sofridos',tb(de)?.gs,tb(agora)?.gs,mil,true);
+  if(f.trofeus.length||g.trofeus.length)linha('Troféus',g.trofeus.length,f.trofeus.length);
+  linha('Melhor marcador',top(g,'golos'),top(f,'golos'));linha('Mais assistências',top(g,'assist'),top(f,'assist'));
+  linha('Contas',g.contasEp?.lucro,f.contasEp?.lucro,milhoes);
+  if(!linhas.length)return null;
+  const ganhos=linhas.filter(x=>x.querySelector('b.ok')).length,perdas=linhas.filter(x=>x.querySelector('b.mau')).length;
+  return[el('h2',{textContent:ganhos>perdas?'Melhor do que no ano anterior':perdas>ganhos?'Abaixo do ano anterior':'Ao nível do ano anterior'}),
+    el('section',{className:'wr-caixa wr-compara'},el('table',{},el('thead',{},el('tr',{},el('td'),el('th',{scope:'col',textContent:epocaDoAno(a-1)}),el('th',{scope:'col',textContent:epocaDoAno(a)}))),el('tbody',{},...linhas))),
+    de&&agora&&!mesma&&el('p',{textContent:`A liga mudou: antes, ${de.lugar}.º na ${liga(de.nome)}.`})].filter(Boolean);
+}
+// A imagem de resumo é feita só quando lá se chega
 function resumoWrapped(a,fim){
   const ep=epocaDoAno(a),l=epocasDoClube().find(x=>x[0]===a)[1],ver=el('img',{className:'wr-imagem',alt:'Resumo da época '+ep}),msg=el('small',{role:'status'});let ficheiro,endereco='';
   const botao=(textContent,className,onclick)=>el('button',{type:'button',className,textContent,onclick,disabled:true});
@@ -6827,9 +6854,9 @@ function abrirWrapped(a){
   const ecras=ecrasWrapped(a);if(!ecras.length)return;
   const ep=epocaDoAno(a),d=el('dialog',{className:'wrapped',ariaLabel:'Wrapped da época '+ep}),{cena,pintar}=cenaWrapped();
   const tracos=ecras.map(()=>el('i')),meio=el('div',{className:'wr-meio'}),fim=resumoWrapped(a,d);let actual=0,feito=false;
-  ecras.at(-1).c.push(fim.no);
+  ecras.find(x=>x.nome==='resumo').c.push(fim.no);
   const ir=i=>{
-    if(i<0||i>=ecras.length)return;actual=i;d.dataset.ecra=ecras[i].nome;
+    if(i<0||i>=ecras.length)return;actual=i;d.dataset.ecra=ecras[i].nome;d.classList.toggle('ultimo',i===ecras.length-1);
     tracos.forEach((x,n)=>x.className=n<=i?'on':'');
     const dentro=el('div',{className:'wr-dentro'},...ecras[i].c);meio.replaceChildren(dentro);
     if(ecras[i].nome==='resumo'&&!feito){feito=true;fim.fazer()}
