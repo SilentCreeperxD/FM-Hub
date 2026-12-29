@@ -947,7 +947,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         let (ano, mes) = (contexto.hoje.get(..4)?.parse::<u16>().ok()?, contexto.hoje.get(5..7)?.parse::<u8>().ok()?);
         let cruzado = contexto.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro);
         let ano = if cruzado && mes < 7 { ano - 1 } else { ano };
-        Some(Liga { ano, cruzado, tabela: tabela::ler(s, e).filter(|_| !fm27 || std::env::var_os("F").is_some())? })
+        Some(Liga { ano, cruzado, tabela: tabela::ler(s, e, fm27)? })
     });
     let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e)).unwrap_or_default();
     let finais = equipa.zip(palmares.as_ref()).map(|(e, p)| {
