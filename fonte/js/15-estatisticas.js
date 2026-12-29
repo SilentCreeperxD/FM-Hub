@@ -344,12 +344,37 @@ function fichaSalarial(){
 
 
 /* ---------- Classificação: a liga de agora e onde o clube acabou antes ---------- */
+// a tabela toda, com o clube assinalado. Só vem em importações do FM HUB Sync 0.22 ou mais recente
+const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga-tab',
+  el('tr',{},...[['','Lugar'],['Equipa'],['J','Jogos'],['V','Vitórias'],['E','Empates'],['D','Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
+  l.map((x,i)=>el('tr',{className:x.nossa?'nossa':''},el('td',{className:'pos',textContent:i+1}),el('th',{scope:'row',textContent:x.nome}),...[x.jogos,x.v,x.e,x.d,x.gm+'-'+x.gs,x.pontos].map(v=>el('td',{textContent:v}))))));
 function paginaClassificacao(){
-  const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela;
+  const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela,toda=l?.classificacao;
   const antes=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!x.apagado).sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'));
   const agora=el('section',{},el('h2',{textContent:'Liga atual'}),t?el('div',{},
     el('small',{textContent:[l.nome,l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
-    el('div',{className:'blocos'},...[['Lugar',`${l.lugar}.º de ${t.equipas}`],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))))
+    el('div',{className:'blocos'},...[['Lugar',`${l.lugar}.º de ${t.equipas}`],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))),
+    toda?.length?tabelaDaLiga(toda):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'))
     :vazio('Vem do FM HUB Sync, em Dados.'));
   v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
+}
+
+/* ---------- Calendário: os jogos da época, lidos do save ---------- */
+let provaDoCalendario='';
+function paginaCalendario(){
+  const v=$('vCalendario'),c=calendarioAtual,jogos=c?.jogos||[];
+  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Calendário'}),vazio('Vem do FM HUB Sync, em Dados.')));
+  const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
+  const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
+  const l=jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario);
+  // um jogo sem resultado e já para trás é um que não se conseguiu ler: não passa por «próximo»
+  const feitos=l.filter(j=>j.golos).reverse(),proximos=l.filter(j=>!j.golos&&j.data>=c.data),semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
+  const linha=j=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:j.adversario}),el('small',{textContent:[diaCurto(j.data),j.casa?'Casa':'Fora',provaDe(j)].join(' · ')})),
+    j.golos?el('b',{className:'resultado-j '+(j.golos[0]>j.golos[1]?'vitoria':j.golos[0]<j.golos[1]?'derrota':'empate'),textContent:j.golos.join('-'),title:j.golos[0]>j.golos[1]?'Vitória':j.golos[0]<j.golos[1]?'Derrota':'Empate'}):el('b',{}));
+  const bloco=(titulo,lista,nada)=>el('section',{},el('h2',{textContent:titulo}),...lista.length?ateN(lista.map(linha),8):[vazio(nada)]);
+  v.replaceChildren(el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),
+      provas.length>1&&Object.assign(botoes([['','Todas'],...provas.map(p=>[p,p])],provaDoCalendario,x=>{provaDoCalendario=x;paginaCalendario()},'Competição'),{className:'filtros camadas'})),
+    bloco('Próximos jogos',proximos,'Não há jogos marcados.'),
+    bloco('Resultados',feitos,'Ainda não há resultados.'),
+    ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);
 }

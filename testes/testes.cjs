@@ -1728,6 +1728,19 @@ teste('sem troféus: distingue o que o Sync leu do que não conseguiu ler',async
   await repor(p,c({quando:2,semNome:['2033/34']}));let t=await ver();assert.match(t,/ainda não reconhece a liga de 2033\/34/);assert.match(t,/Ainda não há épocas nem troféus registados/);
   await repor(p,c({quando:3,lido:false}));t=await ver();assert.match(t,/não conseguiu confirmar/);assert.doesNotMatch(t,/Sem troféus nem/);
 });
+teste('Época: tabela completa e calendário lidos do save',async p=>{
+  const eq=(nome,nossa,v,e,d,gm,gs)=>({nome,nossa,jogos:v+e+d,v,e,d,gm,gs,pontos:3*v+e});
+  const liga={id:'liga',tipo:'liga',epoca:'2026/27',nome:'Liga Inventada',lugar:2,data:'2026-09-26',quando:5,tabela:{equipas:4,jogos:3,v:2,e:0,d:1,gm:5,gs:3,pontos:6},
+    classificacao:[eq('Rival',false,3,0,0,7,1),eq('Nosso',true,2,0,1,5,3),eq('Outro',false,1,0,2,2,4),eq('Quarto',false,0,0,3,0,6)]};
+  const j=(data,adversario,prova,golos,ligaJ)=>({data,casa:true,adversario,prova,liga:!!ligaJ,golos});
+  const cal={id:'calendario',tipo:'calendario',epoca:'2026/27',data:'2026-09-26',quando:5,jogos:[j('2026-09-01','Rival','',[0,2],1),j('2026-09-08','Outro','Taça Inventada',[3,1]),j('2026-10-03','Quarto','',null,1)]};
+  await repor(p,Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2026-09-26',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:[liga,cal]})));
+  const ver=async id=>{await p.evaluate(async h=>{location.hash=h;await mostrar()},'#'+id.slice(1).toLowerCase());return p.evaluate(i=>document.getElementById(i).textContent,id)};
+  await ver('vClassificacao');assert.equal(await p.locator('#vClassificacao .liga-tab tbody tr').count(),4);assert.match(await p.locator('#vClassificacao tr.nossa').textContent(),/2Nosso32015-36/);
+  let x=await ver('vCalendario');assert.match(x,/Próximos jogos.*Quarto.*Resultados.*Outro.*3-1.*Rival.*0-2/);assert.match(x,/Liga Inventada/);
+  await p.locator('#vCalendario button',{hasText:'Taça Inventada'}).click();x=await p.locator('#vCalendario').textContent();assert.doesNotMatch(x,/Rival|Quarto/);assert.match(x,/Não há jogos marcados/);
+});
+
 teste('Hoje: mostra a classificação da época em curso lida do save, até a época fechar',async p=>{
   const t={equipas:24,jogos:10,v:8,e:2,d:0,gm:22,gs:9,pontos:26},epoca={id:'e|2025|National League South',tipo:'epoca',epoca:'2025/26',nome:'National League South',lugar:4,notas:'',quando:1};
   const agora=x=>({id:'liga',tipo:'liga',epoca:'2026/27',nome:'National League',lugar:1,data:'2026-09-26',quando:5,tabela:t,...x});

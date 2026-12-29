@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yyVaCyNybNs8wjO+C4Vp6L6okOQSpGFXwGGmAB+0jfI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wXd0LA8RFoTTVjO/zus1FF4lbxKGyN/9h3/Q2OG8c6A='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -151,6 +151,8 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .grande-tab tbody tr:last-child>*{border-bottom:0}
 .grande-tab th[scope=row]{min-width:118px;max-width:150px;text-align:left;padding-right:8px}
 .grande-tab th[scope=row] a{color:inherit;text-decoration:none;font-weight:600}.grande-tab th small{display:block;font-weight:400;font-size:11.5px}
+.liga-tab th[scope=row]{min-width:104px;font-weight:500}.liga-tab tr.nossa>*{background:color-mix(in srgb,var(--teal) 22%,transparent);font-weight:700}
+.mov b.resultado-j{font-size:15px;font-variant-numeric:tabular-nums}.resultado-j.vitoria{color:var(--positivo)}.resultado-j.derrota{color:var(--negativo,#e5636b)}.resultado-j.empate{color:var(--suave)}
 .grande-tab .pos{color:var(--suave);min-width:30px}.grande-tab td{padding:7px}
 .grande-tab th[colspan] span{position:sticky;left:3px;display:inline-block}
 .grande-tab thead th:first-child .ord,.grande-tab thead th:nth-child(2) .ord{text-align:left}
@@ -2146,6 +2148,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <div id="vTreinador" hidden></div>
 <div id="vFormacao" hidden></div>
 <div id="vClassificacao" hidden></div>
+<div id="vCalendario" hidden></div>
 
 <div id="vPlantel">
 <section>
@@ -2253,7 +2256,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.255</small>
+<small class="versao">FM HUB, versão 0.256</small>
 </div>
 
 <script>
@@ -2795,7 +2798,7 @@ let seguidos=new Map(),jogadores=new Map(),historias=new Map(),fotos=new Map(),n
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();
 // Classificações e troféus que o Sync leu do save
-const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,ligaAtual=null;
+const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,ligaAtual=null,calendarioAtual=null;
 const pessoa=id=>jogadores.get(id)||antigos.get(id),deSempre=()=>[...jogadores.values(),...antigos.values()];
 async function mostrar(){
   const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(guardados));
@@ -2809,6 +2812,7 @@ async function mostrar(){
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
   leituraPalmares=ht.find(x=>x.tipo==='palmares'&&!x.apagado)||null;
   ligaAtual=ht.find(x=>x.tipo==='liga'&&!x.apagado)||null;
+  calendarioAtual=ht.find(x=>x.tipo==='calendario'&&!x.apagado)||null;
   finais=ht.filter(x=>x.tipo==='final'&&!x.apagado);
   mercado=ht.filter(x=>x.tipo==='transferencia').sort((a,b)=>b.data.localeCompare(a.data));
   // as tácticas do save vêm todas com a hora dele; uma feita na app com o mesmo nome vale mais
@@ -8325,14 +8329,39 @@ function fichaSalarial(){
 
 
 /* ---------- Classificação: a liga de agora e onde o clube acabou antes ---------- */
+// a tabela toda, com o clube assinalado. Só vem em importações do FM HUB Sync 0.22 ou mais recente
+const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga-tab',
+  el('tr',{},...[['','Lugar'],['Equipa'],['J','Jogos'],['V','Vitórias'],['E','Empates'],['D','Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
+  l.map((x,i)=>el('tr',{className:x.nossa?'nossa':''},el('td',{className:'pos',textContent:i+1}),el('th',{scope:'row',textContent:x.nome}),...[x.jogos,x.v,x.e,x.d,x.gm+'-'+x.gs,x.pontos].map(v=>el('td',{textContent:v}))))));
 function paginaClassificacao(){
-  const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela;
+  const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela,toda=l?.classificacao;
   const antes=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!x.apagado).sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'));
   const agora=el('section',{},el('h2',{textContent:'Liga atual'}),t?el('div',{},
     el('small',{textContent:[l.nome,l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
-    el('div',{className:'blocos'},...[['Lugar',`${l.lugar}.º de ${t.equipas}`],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))))
+    el('div',{className:'blocos'},...[['Lugar',`${l.lugar}.º de ${t.equipas}`],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))),
+    toda?.length?tabelaDaLiga(toda):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'))
     :vazio('Vem do FM HUB Sync, em Dados.'));
   v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
+}
+
+/* ---------- Calendário: os jogos da época, lidos do save ---------- */
+let provaDoCalendario='';
+function paginaCalendario(){
+  const v=$('vCalendario'),c=calendarioAtual,jogos=c?.jogos||[];
+  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Calendário'}),vazio('Vem do FM HUB Sync, em Dados.')));
+  const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
+  const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
+  const l=jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario);
+  // um jogo sem resultado e já para trás é um que não se conseguiu ler: não passa por «próximo»
+  const feitos=l.filter(j=>j.golos).reverse(),proximos=l.filter(j=>!j.golos&&j.data>=c.data),semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
+  const linha=j=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:j.adversario}),el('small',{textContent:[diaCurto(j.data),j.casa?'Casa':'Fora',provaDe(j)].join(' · ')})),
+    j.golos?el('b',{className:'resultado-j '+(j.golos[0]>j.golos[1]?'vitoria':j.golos[0]<j.golos[1]?'derrota':'empate'),textContent:j.golos.join('-'),title:j.golos[0]>j.golos[1]?'Vitória':j.golos[0]<j.golos[1]?'Derrota':'Empate'}):el('b',{}));
+  const bloco=(titulo,lista,nada)=>el('section',{},el('h2',{textContent:titulo}),...lista.length?ateN(lista.map(linha),8):[vazio(nada)]);
+  v.replaceChildren(el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),
+      provas.length>1&&Object.assign(botoes([['','Todas'],...provas.map(p=>[p,p])],provaDoCalendario,x=>{provaDoCalendario=x;paginaCalendario()},'Competição'),{className:'filtros camadas'})),
+    bloco('Próximos jogos',proximos,'Não há jogos marcados.'),
+    bloco('Resultados',feitos,'Ainda não há resultados.'),
+    ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);
 }
 /* ---------- Onze e profundidade ---------- */
 const idadeJovem=21,oz={tactica:'',camada:'titular'};
@@ -9316,15 +9345,15 @@ const menus=[
 ];
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
-const abas=[[['onze','Onze'],['planeamento','Plano'],['reforcos','Reforços'],['alvos','Alvos']],[['estatisticas','Estatísticas'],['classificacao','Classificação']]];
+const abas=[[['onze','Onze'],['planeamento','Plano'],['reforcos','Reforços'],['alvos','Alvos']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['calendario','Calendário']]];
 const abasDe=v=>abas.find(g=>g.some(a=>a[0]===v));
-const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],alvos:['onze','Alvos'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação']},antigosEnderecos={clube:'epocas',procurar:'alvos',plano:'planeamento'};
+const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],alvos:['onze','Alvos'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],calendario:['estatisticas','Calendário']},antigosEnderecos={clube:'epocas',procurar:'alvos',plano:'planeamento'};
 const maiusculaId=t=>'v'+t[0].toUpperCase()+t.slice(1);
 const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
 const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>!['contratos','simulador'].includes(v)&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
-const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
+const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,calendario:paginaCalendario,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
@@ -9709,7 +9738,7 @@ async function escolherNomes(nomes_,gente){
   return Object.fromEntries(listas.filter(x=>x[1].value).map(([n,s])=>[n,s.value]));
 }
 // Os tipos que o historiaOk sabe conferir. Um tipo novo tem de entrar nos dois.
-const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','liga','gloria','final']);
+const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','liga','calendario','gloria','final']);
 const avisoFora=n=>`Dados que esta versão da app não conhece, ficam de fora: ${n}. Atualiza a app e volta a importar.`;
 function lerCopia(texto,escolhas={}){
   const c=JSON.parse(texto),objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -9748,7 +9777,8 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='decisao'?texto_(x.texto)&&dia(x.criada)&&[x.prazo,x.feita].every(d=>d==null||d===''||dia(d))&&(x.jogador==null||texto_(x.jogador))&&(x.estado==null||texto_(x.estado))&&(x.alerta==null||texto_(x.alerta)&&x.alerta.includes(':')&&(x.acao==null||texto_(x.acao))&&objeto(x.base)&&dia(x.base.data)&&Number.isFinite(x.base.urg)&&texto_(x.base.texto)):
     x.tipo==='final'?texto_(x.epoca)&&texto_(x.nome)&&Array.isArray(x.jogaram)&&x.jogaram.every(texto_)&&(x.capitao==null||texto_(x.capitao)):
     x.tipo==='gloria'?texto_(x.idJogador)&&['segue','nao'].includes(x.estado):
-    x.tipo==='liga'?texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&typeof x.nome==='string'&&Number.isFinite(x.lugar)&&objeto(x.tabela)&&['jogos','pontos'].every(k=>Number.isFinite(x.tabela[k])):
+    x.tipo==='liga'?texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&typeof x.nome==='string'&&Number.isFinite(x.lugar)&&objeto(x.tabela)&&['jogos','pontos'].every(k=>Number.isFinite(x.tabela[k]))&&(x.classificacao==null||Array.isArray(x.classificacao)&&x.classificacao.every(y=>objeto(y)&&texto_(y.nome)&&['jogos','v','e','d','gm','gs','pontos'].every(k=>Number.isFinite(y[k])))):
+    x.tipo==='calendario'?texto_(x.epoca)&&dia(x.data)&&Array.isArray(x.jogos)&&x.jogos.every(y=>objeto(y)&&dia(y.data)&&texto_(y.adversario)&&typeof y.prova==='string'&&(y.golos==null||Array.isArray(y.golos)&&y.golos.length===2&&y.golos.every(Number.isFinite))):
     x.tipo==='palmares'?typeof x.lido==='boolean'&&[x.semNome,x.tacasPorLer].every(l=>Array.isArray(l)&&l.every(texto_)):
     ['epoca','trofeu'].includes(x.tipo)&&texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&texto_(x.nome)&&(x.tabela==null||objeto(x.tabela)&&['pontos','v','e','d','gm','gs'].every(k=>Number.isFinite(x.tabela[k]))));
   const num=v=>v==null||Number.isFinite(v),estrela=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=5&&v*2%1===0);

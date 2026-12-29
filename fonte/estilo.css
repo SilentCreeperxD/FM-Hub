@@ -137,6 +137,8 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .grande-tab tbody tr:last-child>*{border-bottom:0}
 .grande-tab th[scope=row]{min-width:118px;max-width:150px;text-align:left;padding-right:8px}
 .grande-tab th[scope=row] a{color:inherit;text-decoration:none;font-weight:600}.grande-tab th small{display:block;font-weight:400;font-size:11.5px}
+.liga-tab th[scope=row]{min-width:104px;font-weight:500}.liga-tab tr.nossa>*{background:color-mix(in srgb,var(--teal) 22%,transparent);font-weight:700}
+.mov b.resultado-j{font-size:15px;font-variant-numeric:tabular-nums}.resultado-j.vitoria{color:var(--positivo)}.resultado-j.derrota{color:var(--negativo,#e5636b)}.resultado-j.empate{color:var(--suave)}
 .grande-tab .pos{color:var(--suave);min-width:30px}.grande-tab td{padding:7px}
 .grande-tab th[colspan] span{position:sticky;left:3px;display:inline-block}
 .grande-tab thead th:first-child .ord,.grande-tab thead th:nth-child(2) .ord{text-align:left}

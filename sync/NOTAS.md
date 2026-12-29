@@ -294,3 +294,10 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 - Classificação: um bloco por equipa nos `comp_N.dat` (formato em `src/tabela.rs`). Só as ligas.
 - De fora até serem conferidos com prints: valor, transferências, tácticas, capitães, palmarés, prémios individuais, antigos jogadores e olheiros. O `transfer_man.dat` não tem os registos na forma do FM24.
 - Caras e moeda diferente de euro não estão tratadas.
+
+## Calendário e tabela completa (0.22.0)
+
+- **Calendário:** `rgman/fix_man.dat`; formato em `src/calendario.rs`. Traz os jogos já marcados e, antes de cada jogo jogado, o resultado. Conferido em dois saves do FM24: os jogos da liga dão a tabela certa (J, V, E, D e golos).
+- **Prova de cada jogo:** fase → prova na tabela de fases do `game_db.dat`. O nome vem dos pódios (`palmares::nomes`); os particulares ficam sem nome.
+- **Tabela completa:** sai se se souber o nome de todas as equipas.
+- **Por confirmar:** prolongamentos, penáltis e FM27 (no FM27 o calendário não se lê).
