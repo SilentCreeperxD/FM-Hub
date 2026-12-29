@@ -46,7 +46,7 @@ const coresAno=['#ffd97a','#f4f7fb','#8fd4ff','#ff9ec4'],coresCar=['#ffcf2e','#2
 const carta=c=>`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1400' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'>${c}</svg>`;
 s=5;
 const cartas={
-anonovo:[carta(`<path d="M0 0h100v140H0z" fill="#0e1738"/><path d="M50 0h50v62z" fill="#16235a"/><path d="M0 44L62 140H0z" fill="#111c48"/>${fogo(17,24,15,'#ffd97a')}${fogo(83,34,13,'#f4f7fb',.9)}${fogo(76,11,8,'#ff9ec4',.9)}${fogo(12,58,8,'#8fd4ff',.85)}${fogo(91,66,7,'#ffd97a',.8)}${chuva(100,88,4,60,coresAno,.8)}${ano(50,4.500,11)}${g(10,75,.42,taca,-14)}${g(90,77,.42,taca,14)}`)],
+anonovo:[carta(`<path d="M0 0h100v140H0z" fill="#0e1738"/><path d="M50 0h50v62z" fill="#16235a"/><path d="M0 44L62 140H0z" fill="#111c48"/>${fogo(17,24,15,'#ffd97a')}${fogo(83,34,13,'#f4f7fb',.9)}${fogo(76,11,8,'#ff9ec4',.9)}${fogo(12,58,8,'#8fd4ff',.85)}${fogo(91,66,7,'#ffd97a',.8)}${chuva(100,88,4,60,coresAno,.8)}${g(10,75,.42,taca,-14)}${g(90,77,.42,taca,14)}`)],
 carnaval:[carta(`<path d="M0 0h100v140H0z" fill="#4b1f78"/><path d="M50 40L0 0h34z M50 40L66 0h34z M50 40L100 50v34z M50 40L0 84V50z" fill="#5f2b96"/>${serpentina(8,-4,72,'#ffcf2e',2)}${serpentina(20,-4,30,'#2fbf71',1.6)}${serpentina(92,-4,66,'#35c2e8',2)}${serpentina(80,-4,28,'#ff7ac8',1.6)}${chuva(100,88,2,80,coresCar)}${g(16,22,.5,mascara('#ffcf2e','#2fbf71'),-18)}${g(85,30,.42,mascara('#35c2e8','#ff7ac8'),16)}`)],
 santos:[carta(`<path d="M0 0h100v140H0z" fill="#123a6e"/><path d="M0 34h100v106H0z" fill="#1a4f8c"/><path d="M0 60h100v80H0z" fill="#2a66a3"/>${grinalda(100,5,6,2,(x,y,i)=>`<path d="M${R(x-3)} ${R(y)}h6v6l-3-2.200-3 2.200z" fill="${de(coresSan,i)}"/>`)}${grinalda(100,17,8,1,(x,y,i)=>`<path d="M${R(x-3)} ${R(y)}h6v6l-3-2.200-3 2.200z" fill="${de(coresSan,i+2)}"/>`)}${g(12,42,.55,lanterna('#e8463c','#ffd23f'))}${g(89,48,.55,lanterna('#ffd23f','#e8463c'))}${g(13,74,.42,manjerico)}${g(87,70,.45,sardinha,-12)}`)]};
 
@@ -66,8 +66,7 @@ anonovo(W,H,v){s=17;const h=h_(H);let o=faixas(W,h,[[0,'#070b22'],[.3,'#0d1440']
   return svg(W,H,o)},
 carnaval(W,H,v){s=23;const h=h_(H),cx=W*.5;let o=faixas(W,H,[[0,'#2a0f4e'],[.2,'#3d1668'],[.4,'#56207f'],[.58,'#7a2a86'],[.72,'#4a1a68'],[.88,'#2c0f48']]);
   for(let i=0;i<9;i++){const a=(i-4)*.34;o+=`<path d="M${R(cx)} ${R(h+60)}L${R(cx+Math.sin(a-.07)*H)} ${R(h+60-Math.cos(a-.07)*H)}L${R(cx+Math.sin(a+.07)*H)} ${R(h+60-Math.cos(a+.07)*H)}z" fill="#fff" opacity=".045"/>`}
-  o+=serpentina(W*.07,-6,h*.8,'#ffcf2e',5)+serpentina(W*.17,-6,h*.4,'#2fbf71',4)+serpentina(W*.84,-6,h*.55,'#35c2e8',5)+serpentina(W*.94,-6,h*.85,'#ff7ac8',4);
-  o+=g(W*.24,h*.5,1.4,mascara('#ffcf2e','#2fbf71'),-14)+g(W*.76,h*.66,1.15,mascara('#35c2e8','#ff7ac8'),12);
+  o+=g(W*.24,h+40,1.4,mascara('#ffcf2e','#2fbf71'),-14)+g(W*.76,h+92,1.15,mascara('#35c2e8','#ff7ac8'),12);
   if(!v)o+=chuva(W,H,0,170,coresCar,.85);
   o+=chao(W,H,R(h+150),10,'#230b3a')+chuva(W,H,h+170,220,coresCar,.55);
   return svg(W,H,o)},
@@ -93,14 +92,14 @@ santos(W,H){const h=h_(H),o=[];
   return o}};
 const topos={
 anonovo:W=>{s=43;let o=grinalda(W,2,11,Math.max(2,Math.round(W/170)),(x,y,i)=>`<circle cx="${R(x)}" cy="${R(y+3)}" r="${i%2?2.600:3.600}" fill="${i%2?'#f4f7fb':'#e8c15a'}"/>`,'#e8c15a');for(const[x,l,c]of[[.04,24,'#e8c15a'],[.33,14,'#f4f7fb'],[.66,16,'#e8c15a'],[.96,26,'#f4f7fb']])o+=serpentina(W*x,0,l,c,1.6);return svg(W,36,o)},
-carnaval:W=>{s=47;let o=grinalda(W,2,12,Math.max(2,Math.round(W/190)),(x,y,i)=>`<path d="M${R(x-7)} ${R(y-.5)}h14l-7 13z" fill="${de(coresCar,i)}"/>`);o+=serpentina(W*.02,0,48,'#ffcf2e',2)+serpentina(W*.98,0,48,'#2fbf71',2)+chuva(W,40,0,26,coresCar);return svg(W,40,o)},
+carnaval:W=>{s=47;let o=grinalda(W,2,12,Math.max(2,Math.round(W/190)),(x,y,i)=>`<path d="M${R(x-7)} ${R(y-.5)}h14l-7 13z" fill="${de(coresCar,i)}"/>`);o+=chuva(W,40,0,26,coresCar);return svg(W,40,o)},
 santos:W=>{let o=grinalda(W,2,11,Math.max(2,Math.round(W/180)),bandeirinha(coresSan));return svg(W,40,o)}};
 const luzes={anonovo(W){const n=Math.max(2,Math.round(W/170)),p=W/n,o=[];for(let i=0;i<n;i++)o.push({c:'an-pisca',x:i*p+p/2-11,y:16,w:22,h:22,s:svg(22,22,fogo(11,11,10,'#ffd97a')),st:`animation-delay:-${R(i*.6)}s`});return o}};
 
 /* ---- o ícone do Plantel (na grelha de 24) e o logótipo (26×24) ---- */
 const cabecas={
 anonovo:'<g stroke="none"><path d="M5.200 4.600L10.400-3.400l3.800 8z" fill="#e8c15a"/><path d="M7.200 1.500l5.500.6-.8-1.900-3.400-.4zM9-1.300l1.900.2-.5-1.400z" fill="#1b2a5e"/><circle cx="10.400" cy="-3.600" r="1.500" fill="#f4f7fb"/><circle cx="3.200" cy="0" r=".7" fill="#ff9ec4"/><circle cx="16.400" cy="-.8" r=".7" fill="#8fd4ff"/><circle cx="15.200" cy="2.600" r=".6" fill="#ffd97a"/></g>',
-carnaval:'<g stroke="none"><path d="M4.200 4.800C1.600 3.400 1.600.6 2.800-.6c1 1.800 3 1.600 4 2.800C6.600-.8 7.800-2.800 9.200-3.400c1.400.6 2.600 2.600 2.200 5.600 1-1.200 3-1 4-2.800 1.200 1.200 1.200 4-1.200 5.400z" fill="#8a3fd1"/><path d="M6.800 2.200c-.2-3 1-5 2.400-5.600 1.400.6 2.600 2.600 2.200 5.600z" fill="#2fbf71"/><rect x="4" y="3.900" width="10.400" height="2.100" rx="1" fill="#ffcf2e"/><g fill="#ffcf2e"><circle cx="2.600" cy="-.9" r="1.200"/><circle cx="9.200" cy="-3.800" r="1.200"/><circle cx="15.600" cy="-.9" r="1.200"/></g></g>',
+carnaval:'<g stroke="none"><path d="M3.400 5.400Q6 3.600 9 5.400Q12 3.600 14.600 5.400Q14.800 8.800 11.800 9.400Q9.800 9.400 9 7.800Q8.200 9.400 6.200 9.400Q3.200 8.800 3.400 5.400Z" fill="#8a3fd1" stroke="#ffcf2e" stroke-width=".6"/><ellipse cx="6.500" cy="7" rx="1.300" ry=".8" fill="#1c0f2a"/><ellipse cx="11.500" cy="7" rx="1.300" ry=".8" fill="#1c0f2a"/><path d="M3.600 5.400Q1.800 2.800 2.600.8Q4.200 2.400 5.400 4.500zM14.400 5.400Q16.200 2.800 15.400.8Q13.800 2.400 12.600 4.500z" fill="#2fbf71"/></g>',
 santos:'<g stroke="none"><ellipse cx="9" cy="4.200" rx="8.200" ry="2" fill="#d9a945"/><path d="M5 4.200C5 .4 6.800-1 9-1s4 1.400 4 5.200z" fill="#f0c964"/><path d="M5.100 2.200h7.800l.1 1.800H5z" fill="#e8463c"/><circle cx="12.800" cy="2.400" r="1.500" fill="#e8463c"/><circle cx="12.800" cy="2.400" r=".6" fill="#ffd23f"/></g>'};
 const marcas={
 anonovo:fogo(12,12,11,'#ffd97a')+fogo(21,5,5,'#f4f7fb'),
@@ -121,7 +120,6 @@ anonovo:{
   chapeu:svg(64,52,`<path d="M12 46L36 6l18 40z" fill="#e8c15a"/><path d="M18 36l32 4-3-7-23-3zM27 21l15 2-3-7-7-1z" fill="#1b2a5e"/><rect x="9" y="42" width="48" height="8" rx="4" fill="#f4f7fb"/><circle cx="36" cy="6" r="6" fill="#f4f7fb"/>`)},
 carnaval:{
   topo(W){s=61;let o=grinalda(W,3,13,Math.max(2,Math.round(W/190)),(x,y,i)=>`<path d="M${R(x-8)} ${R(y-1)}h16l-8 16z" fill="${de(coresCar,i)}"/>`);
-    o+=serpentina(W*.06,0,96,'#ffcf2e',3)+serpentina(W*.17,0,48,'#2fbf71',3)+serpentina(W*.83,0,72,'#35c2e8',3)+serpentina(W*.94,0,120,'#ff7ac8',3);
     o+=fio(W*.26,82)+g(W*.26,96,.8,mascara('#35c2e8','#ff7ac8'),-10)+fio(W*.74,102)+g(W*.74,116,.8,mascara('#ffcf2e','#2fbf71'),10);
     return svg(W,190,o+chuva(W,180,30,50,coresCar))},
   chao(W){s=67;let o=chao(W,130,110,4,'#3d1668')+chao(W,130,121,3,'#2a0f4e')+chuva(W,128,104,150,coresCar);

@@ -1464,6 +1464,8 @@ body.inicio #vInicio{position:relative;isolation:isolate}
 /* temas novos (23b-temas-novos.js) */
 :root[data-epoca=anonovo] .topo{padding-top:30px}:root[data-epoca=carnaval] .topo,:root[data-epoca=santos] .topo{padding-top:34px}
 .colecao.tema:not(.sem-temas .auto)-anonovo{--base:#0a102c}.colecao.tema:not(.sem-temas .auto)-carnaval{--base:#2c0f48}.colecao.tema:not(.sem-temas .auto)-santos{--base:#0c2a52}
+:root:is([data-epoca=anonovo],[data-epoca=carnaval],[data-epoca=santos]) :is(.factos,#vInicio .caminho.sec,#vInicio .passos){background:color-mix(in srgb,var(--painel) 93%,transparent);border-radius:var(--r-cartao)}
+:root:is([data-epoca=anonovo],[data-epoca=carnaval],[data-epoca=santos]) .factos{padding:8px 12px}:root:is([data-epoca=anonovo],[data-epoca=carnaval],[data-epoca=santos]) #vInicio .passos{padding:10px 12px 4px}
 .an-fogo{animation-name:an-fogo;animation-timing-function:ease-out}
 @keyframes an-fogo{0%{opacity:0;transform:scale(.15)}25%{opacity:1;transform:scale(.8)}60%{opacity:.9;transform:scale(1)}85%,100%{opacity:0;transform:scale(1.08)}}
 :where(:root[data-epoca=anonovo]) section{border:1px solid #e8c15a80}
