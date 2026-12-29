@@ -1719,7 +1719,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 :root[data-clube] body{background:var(--fundo) linear-gradient(180deg,var(--topo),var(--fundo) 260px) no-repeat}
 :root[data-clube] body::after{content:"";position:fixed;z-index:9;top:0;left:0;right:0;height:4px;background:var(--detalhe);pointer-events:none}
 :root[data-clube] body::before{display:none}
-:root[data-clube]:not([data-pessoal]) .tema-alt{display:none}
+:root[data-clube]:not([data-pessoal]):not([data-epoca]) .tema-alt{display:none}
 :root[data-clube] nav{background:var(--nav);border-color:var(--detalhe)}
 :root[data-clube] nav a,:root[data-clube] nav .seta-menu,:root[data-clube] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button{color:var(--suave)}
 :root[data-clube] nav a[aria-current],:root[data-clube] nav a[aria-current]:hover,:root[data-clube] nav a[aria-current]+.seta-menu{color:var(--teal);background:var(--activa)}
