@@ -267,3 +267,9 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 - **Jogos um a um** (`src/jogos.rs`). Em `game_db.dat`, cada jogador traz os últimos 20 jogos por equipa, com data, adversário, prova e minutos. Os minutos de 3 jogadores somam os da época, ao minuto.
 - **Final da Liga dos Campeões.** O adversário vem da lista das taças; a final é o último jogo entre as duas equipas em Maio ou Junho. Só sai com pelo menos 11 em campo: a lista deixa cair os jogos antigos, e o Sync tem de correr poucas semanas depois. **Não ensaiado num save com uma final ganha.**
 - Na saída: `capitao` (1 ou 2) no print do jogador e um registo `final` em `historia`, que a app ainda não conhece.
+
+### Torneios de selecções (Sync 0.19.3)
+
+- Os últimos 20 jogos de cada jogador por equipa (`src/jogos.rs`) incluem os da selecção, com o número da prova. Fases finais reconhecidas: 633 Mundial, 635 Europeu, 636 Copa América, 637 CAN, 116 Taça Asiática, 316 Gold Cup (conferido pelos vencedores em `comp_history_dt`).
+- Sai no print de quem é do plantel: `torneios: [{ano, nome, jogos}]`; `jogos` 0 é convocado que não entrou. Só há os últimos anos: a app tem de juntar aos que já tinha.
+- Num save de FM24 de 2035: 19 de 71 jogadores com torneios (Mundial 2034, Gold Cup 2033 e outros). Num save de 2026, mais pequeno, não havia nenhuma lista de selecção.

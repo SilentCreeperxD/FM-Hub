@@ -173,6 +173,8 @@ pub struct Jogador {
     pub estrelas: Option<Estrelas>,
     pub lesao: Option<Lesao>,
     pub premios: Vec<Premio>,
+    /// As fases finais de selecções dos últimos jogos. Só quem é do plantel.
+    pub torneios: Vec<jogos::Torneio>,
     pub atributos: BTreeMap<&'static str, u8>,
     /// Da época actual.
     pub estatisticas: Option<Estatisticas>,
@@ -734,6 +736,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         estrelas: None,
         lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes))),
         premios: premios_de(p, x),
+        torneios: vec![],
         camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
         atributos: atributos(p),
         estatisticas: epoca.map(percurso::estatisticas),
@@ -904,6 +907,12 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let mut antigos: Vec<Antigo> = sairam.iter().filter_map(|(p, u)| antigo(p, *u, &contexto)).collect();
     let jogos = |a: &Antigo| a.oficiais.iter().map(|e| e.numeros.jogos).sum::<u32>();
     antigos.sort_by(|a, b| jogos(b).cmp(&jogos(a)).then_with(|| a.idu.cmp(&b.idu)));
+    let registos: Vec<(usize, Option<u32>)> = todos.iter().zip(&ids).map(|(p, i)| (p.db_offset, i.ok())).collect();
+    let plantel: std::collections::HashSet<u32> = jogadores.iter().filter(|j| j.do_plantel).filter_map(|j| j.idu.parse().ok()).collect();
+    let mut torneios = jogos::torneios(&db, &plantel, &registos);
+    for j in &mut jogadores {
+        j.torneios = j.idu.parse().ok().and_then(|i| torneios.remove(&i)).unwrap_or_default();
+    }
     let ha: BTreeSet<&str> = jogadores.iter().map(|j| j.idu.as_str()).collect();
     let observados = treinador.zip(s.interno("scout_man.dat").ok()).map(|(t, d)| {
         let quem = todos.iter().zip(&ids).filter_map(|(p, i)| Some((numero(&db, p)?, (p, i.ok()?)))).collect();
@@ -925,7 +934,6 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         Some(Liga { ano, cruzado, tabela: tabela::ler(s, e)? })
     });
     let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e)).unwrap_or_default();
-    let registos: Vec<(usize, Option<u32>)> = todos.iter().zip(&ids).map(|(p, i)| (p.db_offset, i.ok())).collect();
     let finais = equipa.zip(palmares.as_ref()).map(|(e, p)| {
         p.trofeus.iter().filter(|t| t.prova == "Liga dos Campeões").filter_map(|t| {
             let f = jogos::final_de(&db, e, t.adversario?, t.ano + 1, &registos)?;

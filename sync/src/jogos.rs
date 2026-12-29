@@ -10,7 +10,8 @@
 //! Conferido num save de FM24: os minutos de três jogadores somam os da época que o jogo mostra.
 
 use fm_save_parser::bytes::{u16_at, u32_at, FmDate};
-use std::collections::BTreeMap;
+use serde::Serialize;
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 const MARCAS: [[u8; 2]; 2] = [[0x14, 1], [0x3c, 1]];
 const CABECA: usize = 15;
@@ -31,8 +32,46 @@ pub struct Jogaram {
     pub quem: Vec<u32>,
 }
 
+/// As fases finais de selecções que se reconhecem, pelo número da prova, igual nos dois saves onde se conferiu.
+/// A qualificação é outra prova.
+const TORNEIOS: [(u32, &str); 6] =
+    [(633, "Mundial"), (635, "Europeu"), (636, "Copa América"), (637, "CAN"), (116, "Taça Asiática"), (316, "Gold Cup")];
+
+/// Uma fase final em que o jogador esteve.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct Torneio {
+    pub ano: u16,
+    pub nome: &'static str,
+    /// Em quantos jogos esteve em campo. Pode ser 0: foi convocado e não entrou.
+    pub jogos: u8,
+}
+
+/// Os torneios de cada IDU de `quem`. A lista só guarda os últimos 20 jogos por equipa, por isso os torneios
+/// de há mais de uns dois anos já lá não estão: quem os recebe tem de os juntar aos que já tinha.
+pub fn torneios(d: &[u8], quem: &HashSet<u32>, jogadores: &[(usize, Option<u32>)]) -> HashMap<u32, Vec<Torneio>> {
+    // o mesmo jogo não conta duas vezes
+    let mut jogos: BTreeMap<(u32, u16, &str), BTreeMap<String, bool>> = BTreeMap::new();
+    for marca in MARCAS {
+        for o in memchr::memmem::find_iter(d, &marca) {
+            let i = jogadores.partition_point(|j| j.0 <= o + RECUO);
+            let Some(idu) = i.checked_sub(1).and_then(|i| jogadores[i].1).filter(|i| quem.contains(i)) else { continue };
+            let Some(l) = lista(d, o) else { continue };
+            for (data, prova, minutos) in l.into_iter().map(|j| (j.0, j.3, j.2)) {
+                let (Some(t), Some(iso)) = (TORNEIOS.iter().find(|t| t.0 == prova), data.iso()) else { continue };
+                *jogos.entry((idu, data.year, t.1)).or_default().entry(iso).or_default() |= minutos > 0;
+            }
+        }
+    }
+    let mut m: HashMap<u32, Vec<Torneio>> = HashMap::new();
+    for ((idu, ano, nome), datas) in jogos {
+        let jogos = datas.values().filter(|j| **j).count() as u8;
+        m.entry(idu).or_default().push(Torneio { ano, nome, jogos });
+    }
+    m
+}
+
 /// Os jogos de uma lista, ou nada se ela não se ler até ao fim.
-fn lista(d: &[u8], o: usize) -> Option<Vec<(FmDate, u32, u8)>> {
+fn lista(d: &[u8], o: usize) -> Option<Vec<(FmDate, u32, u8, u32)>> {
     let quantos = u32_at(d, o + 6).filter(|n| (1..=MAIS_JOGOS).contains(n))?;
     let mut x = o + 10;
     (0..quantos)
@@ -43,7 +82,7 @@ fn lista(d: &[u8], o: usize) -> Option<Vec<(FmDate, u32, u8)>> {
             }
             let data = FmDate::read(d, x + 1).filter(|a| (2000..2200).contains(&a.year))?;
             let minutos = if corpo == 1 { *d.get(x + MINUTOS)? } else { 0 };
-            let r = (data, u32_at(d, x + 5)?, minutos);
+            let r = (data, u32_at(d, x + 5)?, minutos, u32_at(d, x + 9)?);
             x += if corpo == 1 { REGISTO } else { CABECA };
             Some(r)
         })
@@ -61,7 +100,7 @@ pub fn final_de(d: &[u8], equipa: u32, adversario: u32, ano: u16, jogadores: &[(
             let Some(l) = lista(d, o) else { continue };
             let i = jogadores.partition_point(|j| j.0 <= o + RECUO);
             let Some(idu) = i.checked_sub(1).and_then(|i| jogadores[i].1) else { continue };
-            for (data, contra, minutos) in l {
+            for (data, contra, minutos, _) in l {
                 let Some(iso) = data.iso() else { continue };
                 let no_fim = data.year == ano && matches!(u16_at(iso.get(5..7).map(str::as_bytes).unwrap_or_default(), 0).map(u16::to_le_bytes), Some([b'0', b'5' | b'6']));
                 if contra == adversario && minutos > 0 && no_fim {
@@ -106,6 +145,24 @@ mod testes {
             d.extend(registo(153, 2031, 77, None));
         }
         (d, j)
+    }
+
+    #[test]
+    fn os_torneios_de_quem_interessa() {
+        // prova 633, o Mundial: dois jogos, um sem entrar; a qualificação (351) não conta
+        let com = |dia, prova: u32, minutos| {
+            let mut r = registo(dia, 2034, 9, minutos);
+            r[9..13].copy_from_slice(&prova.to_le_bytes());
+            r
+        };
+        let mut d = vec![0; 40];
+        d.extend([&MARCAS[0][..], &593u32.to_le_bytes(), &3u32.to_le_bytes()].concat());
+        d.extend(com(170, 633, Some(90)));
+        d.extend(com(174, 633, None));
+        d.extend(com(90, 351, Some(90)));
+        let j = [(RECUO, Some(7))];
+        assert_eq!(torneios(&d, &HashSet::from([7]), &j)[&7], [Torneio { ano: 2034, nome: "Mundial", jogos: 1 }]);
+        assert!(torneios(&d, &HashSet::from([8]), &j).is_empty());
     }
 
     #[test]

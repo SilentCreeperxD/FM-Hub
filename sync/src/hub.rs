@@ -419,6 +419,9 @@ fn print(j: &Jogador, data: &str, euros: bool, lesoes: bool) -> Option<Value> {
     if !j.premios.is_empty() {
         r["premios"] = premios(&j.premios);
     }
+    if !j.torneios.is_empty() {
+        r["torneios"] = json!(j.torneios);
+    }
     // sem lesão vai `null`, que é diferente de não saber
     if lesoes {
         r["lesao"] = json!(j.lesao);
