@@ -413,7 +413,7 @@ fn preco_pedido(d: &[u8], registo: usize) -> Option<u32> {
 const LIMITE_DO_VALOR: u32 = 299_000_000;
 
 fn valor_em_libras(p: &Player, x: &Contexto) -> Option<u32> {
-    if x.fm27 && std::env::var_os("F").is_none() {
+    if x.fm27 {
         return None;
     }
     [preco_pedido(x.db, p.db_offset), u32_at(x.db, p.db_offset + VALOR)].into_iter().flatten().find(|v| (1..1_000_000_000).contains(v))
@@ -750,7 +750,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27))),
         premios: premios_de(p, x),
         torneios: vec![],
-        camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
+        camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa, x.fm27)),
         atributos: atributos(p),
         estatisticas: epoca.map(percurso::estatisticas),
         historico: passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)).map(|h| com_anteriores(h, idu, x)),
@@ -869,11 +869,11 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         epocas: None,
         historial: None,
         primeiro_ano: 0,
-        anteriores: anteriores::ler(s, &db).filter(|_| !fm27 || std::env::var_os("F").is_some()).unwrap_or_default(),
+        anteriores: anteriores::ler(s, &db).filter(|_| !fm27).unwrap_or_default(),
         clubes_por_id: clubes.as_ref().map(clubes_por_id).unwrap_or_default(),
         lesionados: s.interno("injury_manager.dat").ok().and_then(|b| clinica::lesionados(&b)),
         lesoes: nomes_das_lesoes(s),
-        premios: premios::ler(s).filter(|_| !fm27 || std::env::var_os("F").is_some()).unwrap_or_default(),
+        premios: premios::ler(s).filter(|_| !fm27).unwrap_or_default(),
     };
 
     let mut dg = Diagnostico { jogadores_no_save: todos.len(), ..Default::default() };
@@ -901,7 +901,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let no_clube: BTreeSet<u32> = escolhidos.iter().filter(|(p, u)| clube_uid(p) == clube || tem_contrato_com(p, *u, &contexto)).map(|x| x.1).collect();
     let sairam: Vec<(&Player, u32)> = todos.iter().zip(&ids).filter_map(|(p, i)| Some((p, i.ok()?))).filter(|(p, u)| !no_clube.contains(u) && jogou_no_clube(p, *u, &contexto)).collect();
     contexto.epocas = estatisticas::epoca(s, &escolhidos.iter().chain(&sairam).filter_map(|x| numero(&db, x.0)).collect(), fm27);
-    contexto.primeiro_ano = contexto.historial.as_ref().and_then(Historial::primeiro_ano).unwrap_or(0);
+    // no FM27 o save não traz as épocas de antes da carreira: sem elas não há totais da carreira toda
+    contexto.primeiro_ano = if fm27 { u16::MAX } else { contexto.historial.as_ref().and_then(Historial::primeiro_ano).unwrap_or(0) };
     let mut jogadores: Vec<Jogador> = escolhidos.iter().map(|(p, u)| converter(p, *u, pedido.investigar, &contexto)).collect();
     // comparam-se com o plantel, por isso só depois de se saber quem lá está
     let forca = estrelas::forca(escolhidos.iter().zip(&jogadores).filter(|x| x.1.do_plantel).map(|x| x.0 .0.current_ability));
@@ -911,7 +912,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     }
     jogadores.sort_by_key(|j| j.idu.parse::<u32>().unwrap_or(0));
     let equipa = clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)?.teams.first().copied());
-    let tactics_man = s.interno("tactics_man.dat").ok().filter(|_| !fm27 || std::env::var_os("F").is_some());
+    let tactics_man = s.interno("tactics_man.dat").ok().filter(|_| !fm27);
     let quem: HashMap<u32, u32> = escolhidos.iter().filter_map(|(p, u)| Some((numero(&db, p)?, *u))).collect();
     let capitaes: Vec<Option<String>> = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::capitaes(b, e)).unwrap_or_default().iter().map(|p| quem.get(p).map(u32::to_string)).collect();
     for (lugar, idu) in capitaes.iter().enumerate() {
@@ -933,7 +934,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         let quem = todos.iter().zip(&ids).filter_map(|(p, i)| Some((numero(&db, p)?, (p, i.ok()?)))).collect();
         observados(&d, t.numero, &quem, &contexto, &mut dg)
     });
-    let transferencias = if fm27 && std::env::var_os("F").is_none() { vec![] } else { transferencias(s, &todos, &ids, &contexto, &mut dg) };
+    let transferencias = if fm27 { vec![] } else { transferencias(s, &todos, &ids, &contexto, &mut dg) };
     let financas = clubes
         .as_ref()
         .and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube))
@@ -941,7 +942,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .zip(contexto.euros_por_libra)
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
-    let palmares = equipa.filter(|_| contexto.primeiro_ano > 0 && (!fm27 || std::env::var_os("F").is_some())).and_then(|e| palmares::ler(s, e, &clube_de, contexto.primeiro_ano));
+    let palmares = equipa.filter(|_| contexto.primeiro_ano > 0 && !fm27).and_then(|e| palmares::ler(s, e, &clube_de, contexto.primeiro_ano));
     let liga = equipa.and_then(|e| {
         let (ano, mes) = (contexto.hoje.get(..4)?.parse::<u16>().ok()?, contexto.hoje.get(5..7)?.parse::<u8>().ok()?);
         let cruzado = contexto.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro);
