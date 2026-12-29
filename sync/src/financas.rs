@@ -242,7 +242,7 @@ mod testes {
     #[test]
     fn totais_e_saldo_que_batem_certo() {
         let (d, c) = save(5060, 0);
-        let f = ler(&d, &c).unwrap();
+        let f = ler(&d, &c, false).unwrap();
         assert_eq!((f.orcamento_transferencias, f.salarios, f.orcamento_salarios), (800, 60, 70));
         assert_eq!(f.mes, Some(Totais { receita: 130, despesa: 70 }));
         assert_eq!((f.epoca.map(|t| t.lucro()), f.epoca_passada.map(|t| t.lucro())), (Some(70), Some(-6001)));
@@ -253,11 +253,11 @@ mod testes {
     #[test]
     fn na_duvida_fica_vazio() {
         let (d, c) = save(4000, 0);
-        assert_eq!(ler(&d, &c).unwrap().saldo, None);
+        assert_eq!(ler(&d, &c, false).unwrap().saldo, None);
         let (d, c) = save(5060, 1);
-        let f = ler(&d, &c).unwrap();
+        let f = ler(&d, &c, false).unwrap();
         assert_eq!((f.mes, f.saldo), (None, None));
         assert!(f.epoca.is_some());
-        assert_eq!(ler(&d[..300], &c), None);
+        assert_eq!(ler(&d[..300], &c, false), None);
     }
 }

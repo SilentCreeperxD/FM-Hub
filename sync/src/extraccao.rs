@@ -747,7 +747,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
         estrelas: None,
-        lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes))),
+        lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27))),
         premios: premios_de(p, x),
         torneios: vec![],
         camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa)),
@@ -871,7 +871,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         primeiro_ano: 0,
         anteriores: anteriores::ler(s, &db).filter(|_| !fm27 || std::env::var_os("F").is_some()).unwrap_or_default(),
         clubes_por_id: clubes.as_ref().map(clubes_por_id).unwrap_or_default(),
-        lesionados: s.interno("injury_manager.dat").ok().filter(|_| !fm27 || std::env::var_os("F").is_some()).and_then(|b| clinica::lesionados(&b)),
+        lesionados: s.interno("injury_manager.dat").ok().and_then(|b| clinica::lesionados(&b)),
         lesoes: nomes_das_lesoes(s),
         premios: premios::ler(s).filter(|_| !fm27 || std::env::var_os("F").is_some()).unwrap_or_default(),
     };
