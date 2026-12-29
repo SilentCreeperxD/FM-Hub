@@ -1736,7 +1736,8 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   assert.match(await feita('cem').textContent(),/2031\/32/);assert.equal(await feita('j250').count(),0);assert.equal(await feita('champions').count(),0);
   assert.match(await p.textContent('#avisoConq'),/conquistas desbloqueadas/);
   assert.ok(await p.evaluate(async()=>(await guardados('historia')).some(x=>x.id==='conquistas'&&x.ganhas.trofeu===2030)));
-  await v.getByRole('button',{name:'Árvore'}).click();assert.ok(await v.locator('.no-q.on').count()>0);
+  await v.getByRole('button',{name:'Árvore'}).click();assert.ok(await v.locator('.no-q.on').count()>0);await v.locator('#n-trofeu').click();assert.match(await v.locator('.ficha-q').textContent(),/Desbloqueada em/);
+  assert.ok(await v.locator('.ico-q path').count()>30);await v.getByRole('button',{name:'Lista'}).click();assert.match(await v.locator('#q-cem').textContent(),/2031/);assert.match(await v.locator('#q-mao').textContent(),/1 jogador já tinha 100 jogos antes desta carreira/);assert.match(await v.locator('#q-j250').textContent(),/0?\d+ de 250/);
   // o perfil abre-se do ecrã inicial e do fundo do menu lateral; as conquistas do save têm a sua entrada
   const t=p.locator('#vTreinador');
   await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#perfilInicio').click();await t.getByText('As tuas carreiras').waitFor();
