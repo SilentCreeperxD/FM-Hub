@@ -1995,12 +1995,12 @@ teste('temas sazonais da interface: cenário e cores na época, e o interruptor 
   const estado=()=>p.evaluate(()=>({epoca:document.documentElement.dataset.epoca||'',cenario:!!document.getElementById('cenarioEpoca'),pecas:document.querySelectorAll('.epoca-peca').length,botao:getComputedStyle(document.documentElement).getPropertyValue('--botao').trim()}));
   const em=async d=>{await p.clock.setFixedTime(new Date(d+'T12:00:00'));await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return estado()};
   const fora=await em('2028-09-15');assert.deepEqual([fora.epoca,fora.pecas],['',0]);
-  for(const[d,k]of[['2028-12-15','natal'],['2028-10-28','halloween'],['2028-04-10','pascoa'],['2028-07-15','verao']]){
+  for(const[d,k]of[['2028-12-15','natal'],['2028-10-28','halloween'],['2028-04-10','pascoa'],['2028-07-15','verao'],['2028-12-31','anonovo'],['2029-02-13','carnaval']]){
     const e=await em(d);assert.equal(e.epoca,k);assert.ok(e.cenario);assert.notEqual(e.botao,fora.botao,k);
   }
   await p.click('#abrirMenu');await p.click('#temasMenu');
   await p.waitForFunction(()=>!document.documentElement.dataset.epoca);assert.deepEqual(await estado(),fora);
-  await p.click('#temasMenu');await p.waitForFunction(()=>document.documentElement.dataset.epoca==='verao');
+  await p.click('#temasMenu');await p.waitForFunction(()=>document.documentElement.dataset.epoca==='carnaval');
   await p.evaluate(()=>localStorage.setItem('fmhub.tema','claro'));assert.equal((await em('2028-12-15')).epoca,'');
 });
 teste('temas animados: param sem uso, um toque só não os acorda, e a poupança de bateria tira-os',async p=>{
@@ -2020,6 +2020,13 @@ teste('temas animados: param sem uso, um toque só não os acorda, e a poupança
 teste('temas sazonais: aparecem na época certa e a Páscoa acompanha o calendário',async p=>{
   const t=await p.evaluate(()=>['2028-11-30','2028-12-01','2029-01-06','2029-01-07','2028-10-31','2028-04-02','2028-04-23','2028-04-24','2027-03-28','2028-07-15','2028-09-01'].map(d=>temaDoDia(new Date(d+'T12:00:00'))));
   assert.deepEqual(t,['','natal','natal','','halloween','pascoa','pascoa','','pascoa','verao','']);
+  // Passagem de Ano passa à frente do Natal; o Carnaval vai do sábado gordo à terça (em 2029 é a 13 de fevereiro)
+  const novos=await p.evaluate(()=>['2028-12-29','2028-12-30','2029-01-02','2029-01-03','2029-02-09','2029-02-10','2029-02-13','2029-02-14'].map(d=>temaDoDia(new Date(d+'T12:00:00'))));
+  assert.deepEqual(novos,['natal','anonovo','anonovo','natal','','carnaval','carnaval','']);
+  // os Santos só em Portugal; fora, o fim de junho continua a ser Verão
+  const santos=pt=>p.evaluate(pt=>{const antes=emPortugal;emPortugal=()=>pt;const r=['2029-05-31','2029-06-01','2029-06-25','2029-06-30'].map(d=>temaDoDia(new Date(d+'T12:00:00')));emPortugal=antes;return r},pt);
+  assert.deepEqual(await santos(true),['','santos','santos','verao']);
+  assert.deepEqual(await santos(false),['','','verao','verao']);
 });
 teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a cópia guarda a escolha',async(p,novo)=>{
   await p.evaluate(async()=>{

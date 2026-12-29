@@ -96,7 +96,8 @@ function vivos(k,W,H){
   if(k==='pascoa')for(let i=0;i<14;i++){const r=R(3+rnd()*2),x=i%2?W-rnd()*90:rnd()*90;
     o.push({c:'an-petala',x,y:20+rnd()*60,w:r*2,h:r*2,s:svg(r*2,r*2,`<ellipse cx="${r}" cy="${r}" rx="${r}" ry="${R(r*.6)}" fill="${['#f3b6cb','#f7cbd9','#e99ab8'][i%3]}"/>`),st:`--dx:${R((i%2?-1:1)*(20+rnd()*60))}px;--dy:${R(200+rnd()*H*.6)}px;--r:${R(200+rnd()*500)}deg;animation-duration:${R(9+rnd()*8)}s;animation-delay:-${R(rnd()*16)}s`})}
   return o}
-return{topo:(k,W)=>temas[k].topo(W),chao:(k,W)=>temas[k].chao(W),chapeu:k=>temas[k].chapeu,vivos};
+Object.assign(temas,temasNovos.inicio);
+return{topo:(k,W)=>temas[k].topo(W),chao:(k,W)=>temas[k].chao(W),chapeu:k=>temas[k].chapeu,vivos:(k,W,H)=>temas[k]===temasNovos.inicio[k]?temasNovos.vivosInicio(k,W,H):vivos(k,W,H)};
 })();
 var medidaInicio;
 function enfeitarInicio(k,vivo){

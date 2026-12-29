@@ -12,10 +12,12 @@ function domingoDePascoa(a){
   const n=a%19,b=Math.floor(a/100),c=a%100,h=(19*n+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((n+11*h+22*l)/451),t=h+l-7*m+114;
   return new Date(a,Math.floor(t/31)-1,t%31+1);
 }
-// Natal de 1/12 a 6/1, Halloween de 20/10 a 2/11, Páscoa nas duas semanas antes e na semana depois, Verão de 21/6 a 31/8
+// Passagem de Ano de 30/12 a 2/1 (passa à frente do Natal, de 1/12 a 6/1), Halloween de 20/10 a 2/11, Carnaval do sábado gordo à terça,
+// Páscoa nas duas semanas antes e na semana depois, Santos Populares de 1/6 a 29/6 (só em Portugal), Verão de 21/6 a 31/8
 function temaDoDia(d=new Date()){
   const md=(d.getMonth()+1)*100+d.getDate(),dias=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-domingoDePascoa(d.getFullYear()))/864e5);
-  return md>=1201||md<=106?'natal':md>=1020&&md<=1102?'halloween':dias>=-14&&dias<=7?'pascoa':md>=621&&md<=831?'verao':'';
+  return md>=1230||md<=102?'anonovo':md>=1201||md<=106?'natal':md>=1020&&md<=1102?'halloween':dias>=-50&&dias<=-47?'carnaval':dias>=-14&&dias<=7?'pascoa':
+    md>=601&&md<=629&&emPortugal()?'santos':md>=621&&md<=831?'verao':'';
 }
 const enderecos=new Map();
 function imagemTema(t,i){

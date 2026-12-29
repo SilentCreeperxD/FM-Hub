@@ -217,14 +217,16 @@ const luzes={natal(W){const n=Math.round(W/130),p=W/n,o=[];for(let i=0;i<n;i++)f
 const barrete='<g stroke="none"><path d="M4.6 4.6C4.8 .6 8 -2.6 11.6 -1.8C14.2 -1.2 15.6 .8 16 3.6L13.4 2.2L13.6 4.6Z" fill="#d5404c"/><rect x="3.8" y="3.7" width="10.6" height="2.5" rx="1.25" fill="#f4f7fb"/><circle cx="16.1" cy="4" r="1.7" fill="#f4f7fb"/></g>';
 const cabecaAbobora='<g stroke="none"><path d="M8.3 2.2q-.1-2.3 2-3.1l.9 1.3q-1.500.6-1.300 2.1z" fill="#5f9433"/><ellipse cx="6.4" cy="6.8" rx="3.3" ry="4.9" fill="#d96a14"/><ellipse cx="11.6" cy="6.8" rx="3.3" ry="4.9" fill="#d96a14"/><ellipse cx="9" cy="6.8" rx="3.8" ry="5.2" fill="#f68a28"/><path d="M5.6 6l1.500-1.9 1.400 1.9zM9.500 6l1.400-1.9 1.500 1.9zM5.4 8.2l1.400.7.9-.7 1.300.9 1.300-.9.9.7 1.400-.7q-1 2.500-3.600 2.500t-3.600-2.500z" fill="#2a1206"/></g>';
 const orelhas='<g stroke="none"><ellipse cx="6.800" cy="-.2" rx="1.700" ry="4" fill="#f4f7fb" transform="rotate(-14 6.800 -.2)"/><ellipse cx="11.200" cy="-.2" rx="1.700" ry="4" fill="#f4f7fb" transform="rotate(16 11.200 -.2)"/><ellipse cx="6.800" cy="0" rx=".7" ry="2.700" fill="#f2a0c0" transform="rotate(-14 6.800 0)"/><ellipse cx="11.200" cy="0" rx=".7" ry="2.700" fill="#f2a0c0" transform="rotate(16 11.200 0)"/></g>';
-return {
+const antigos={
  coelha,fundo:{...fundos,verao:pds.porDoSol},topos:pds.topos,vivos,luzes,
  cabecas:{natal:barrete,halloween:cabecaAbobora,pascoa:orelhas,
   verao:'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8.600 9.9C6.500 11.6 2.700 11.300 2.700 8V0" stroke="#ff8a4c" stroke-width="1.800"/><path d="M2.700 .2V-1.600" stroke="#ff5d73" stroke-width="2.600"/><path d="M7.600 9.600l1.900.5" stroke="#f4f7fb" stroke-width="1.500"/><path d="M3 6.100h1.500M13.500 6.100h1" stroke="#1c1030" stroke-width="1.200"/><path d="M5.900 3.900h6.200q1.600 0 1.600 1.600v1.100q0 2-2 2h-.8q-.9 0-1.300-.8q-.6-.8-1.200 0q-.4.8-1.300.8h-.8q-2 0-2-2V5.500q0-1.600 1.600-1.600z" fill="#7fe3f0" stroke="#ffd23f" stroke-width="1"/><path d="M6 5.400l1.400-.5M10.400 5.400l.9-.4" stroke="#fff" stroke-width=".8"/></g>'},
  marcas:{natal:'<path d="M2 17C2 8 9 2 17 4c4 1 6 4 6 9-2-3-4-4-6-3l1 8z" fill="#d5404c"/><rect x="1" y="16" width="19" height="5" rx="2.5" fill="#f4f7fb"/><circle cx="23" cy="14" r="3.2" fill="#f4f7fb"/>',halloween:'<path d="M12 1L19 15H6z" fill="#4a2d7a"/><path d="M8 11h9l1 3H7z" fill="#ff8a2a"/><ellipse cx="12.5" cy="17" rx="12" ry="3.5" fill="#4a2d7a"/>',pascoa:'<ellipse cx="8" cy="9" rx="3.2" ry="9" fill="#f4f7fb" transform="rotate(-12 8 9)"/><ellipse cx="17" cy="9" rx="3.2" ry="9" fill="#f4f7fb" transform="rotate(14 17 9)"/><ellipse cx="8" cy="10" rx="1.3" ry="6" fill="#f6a9c4" transform="rotate(-12 8 10)"/><ellipse cx="17" cy="10" rx="1.3" ry="6" fill="#f6a9c4" transform="rotate(14 17 10)"/>',verao:'<path d="M2 12a11 11 0 0 1 21 0z" fill="#ffd23f"/><path d="M9 12a3.500 11 0 0 1 7 0z" fill="#ff8a5c"/><path d="M12.500 12v9q0 2 3 1" fill="none" stroke="#f4f7fb" stroke-width="1.600"/>'},
 };
+for(const x of['fundo','vivos','topos','luzes','cabecas','marcas'])Object.assign(antigos[x],temasNovos[x]);
+return antigos;
 })();
-const coresDaEpoca={natal:['#8a1f38','#e8b84a','#f4f7fb'],halloween:['#4b2a85','#f47f1f','#f5e6b8'],pascoa:['#6d4a8c','#f2a0c0','#f6d877'],verao:['#0f7c72','#ffd23f','#ff8a4c']};
+const coresDaEpoca={natal:['#8a1f38','#e8b84a','#f4f7fb'],halloween:['#4b2a85','#f47f1f','#f5e6b8'],pascoa:['#6d4a8c','#f2a0c0','#f6d877'],verao:['#0f7c72','#ffd23f','#ff8a4c'],...temasNovos.cores};
 function epocaUI(){
   let claro=temaClaro();
   return claro||escondidos.has('temas')?'':temaDoDia();
