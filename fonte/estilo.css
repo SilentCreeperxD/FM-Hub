@@ -755,11 +755,6 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 :root[data-tema=claro] .filtros button[data-area="2"][aria-pressed=true]{background:color-mix(in srgb,var(--area2) 68%,#000)}
 :root[data-tema=claro] .filtros button[data-area="3"][aria-pressed=true]{background:color-mix(in srgb,var(--area3) 76%,#000)}
 .motivo>span{flex:1;min-width:0}
-.alerta button.decidir{display:block;width:auto;min-height:36px;margin:6px 0 0;text-align:left;white-space:normal}
-.alerta.curta button.decidir{margin:0;flex:none;max-width:46%}
-.alerta button.decidir.ok{color:var(--positivo)}.alerta button.decidir.mau{color:var(--negativo)}
-.seguimento li button{width:auto;flex:none;min-height:40px;margin:0;padding:4px 12px;font-size:13px}
-.escolhas-d{display:flex;flex-direction:column;gap:8px;margin:8px 0}.escolhas-d button{margin:0}
 .pl-folha>.botao{text-align:center}
 .pl-folha li.coluna{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .pl-folha li.coluna small{display:block;text-align:left}

@@ -1341,7 +1341,7 @@ teste('primeira entrada: diz onde arranjar o Sync, abre o Hoje uma vez com o que
   const cab=['IDU','Jogador','Clube','Posição','Idade','Expira','Inf'],linha=(i,idade,expira,inf='-')=>[i,'J'+i,'Meu','PL (C)',idade,expira,inf];
   await importar(p,ficheiro('a.html',html(cab,linha('1','30','30/6/2035','Les'),linha('2','20','30/6/2039'),linha('3','19','30/6/2039'))),['2035-02-12']);
   await p.waitForSelector('#vHoje .chegada');
-  const agora=await p.locator('.b-alerta .bloco-fila').textContent();assert.match(agora,/Contratos1 por decidir/);assert.equal(await p.locator('.b-lesao .bloco-lado').getAttribute('aria-label'),'Lesionados: 1');assert.match(await p.locator('.b-lesao .bloco-j').innerText(),/J1\s*lesionado/);
+  const agora=await p.locator('.b-alerta .bloco-fila').textContent();assert.match(agora,/Contratos1 a acabar/);assert.equal(await p.locator('.b-lesao .bloco-lado').getAttribute('aria-label'),'Lesionados: 1');assert.match(await p.locator('.b-lesao .bloco-j').innerText(),/J1\s*lesionado/);
   await p.click('#navPlantel');await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden]) .topo-hoje');assert.equal(await p.locator('.chegada').count(),0);
   // segunda importação: fica em Dados
   await importar(p,ficheiro('b.html',html(cab,linha('1','30','30/6/2035'))),['2035-03-12']);assert.equal(await p.evaluate(()=>location.hash),'#dados');
@@ -1516,11 +1516,9 @@ teste('planeamento: campo por época, sucessor do perfil, contratos nas Finança
   await v.getByRole('button',{name:'2034/35'}).click();await v.locator('.relvado .peca').nth(10).click();
   const d=p.locator('dialog.pl-folha');await d.getByRole('button',{name:'Subir J3'}).click();await p.waitForFunction(()=>defs.planeamento);
   assert.equal((await nomes(0))[0],'3');await d.getByRole('button',{name:'Voltar à sugestão'}).click();await p.waitForFunction(()=>!defs.planeamento['10|PL-C']);assert.equal((await nomes(0))[0],'1');
-  await d.getByLabel('O que fazer com J1').selectOption('sair');await p.waitForFunction(()=>notas.get('1')?.plano?.estado==='sair'&&notas.get('1')?.plano?.sucessor==='3');
-  assert.equal(await p.evaluate(()=>notas.get('1').texto),'nota');await d.getByRole('button',{name:'Fechar'}).click();
+  assert.equal(await d.getByLabel('O que fazer com J1').count(),0);await d.getByRole('button',{name:'Fechar'}).click();
   await p.evaluate(()=>{location.hash='#contratos'});const k=p.locator('#vContratos');await k.locator('section').first().waitFor();
-  assert.match(await k.innerText(),/Contratos por decidir \(1\)[^]*Podem sair \(1\)\s*J\s*J1/);assert.equal(await p.locator('#vFinancas').isVisible(),false);
-  await k.getByRole('button',{name:'Experimentar no Simulador'}).click();await p.waitForSelector('#vSimulador:not([hidden]) [data-campo="saidas0valor"]');assert.deepEqual(await p.evaluate(()=>cenarios[0].saidas),[{id:'1',valor:1e7,poupa:100}]);
+  assert.match(await k.innerText(),/Contratos a acabar \(2\)[^]*J1/);assert.equal(await k.locator('select').count(),0);assert.equal(await p.locator('#vFinancas').isVisible(),false);
   await p.evaluate(()=>{location.hash='#j/3'});await noMenu(p,'Planeamento');assert.match(await p.locator('.planeamento').innerText(),/Ver no Planeamento/);
   assert.deepEqual(await p.evaluate(()=>[{estado:1},{estado:'sair'}].map(plano=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[{id:'1',texto:'',plano}]}));return'passou'}catch{return'recusada'}})),['recusada','passou']);
   assert.deepEqual(await p.evaluate(()=>[{a:'x'},{a:['1']}].map(planeamento=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{id:'definicoes',tipo:'definicoes',planeamento,quando:1}]}));return'passou'}catch{return'recusada'}})),['recusada','passou']);
@@ -1671,9 +1669,8 @@ teste('Formação: grupos, quem joga pouco, decisão guardada e jovens lançados
   const x=(id,nome,idade,min,c)=>est(id,{Jogador:nome,Idade:String(idade),Mins:min,'Data Nasc.':`1/1/${2035-idade} (${idade} anos)`,...c}),of=(id,...anos)=>print(id,{oficiais:anos.map(([ano,jogos])=>({ano,equipa:'Meu',jogos,golos:0,assist:0}))});
   await p.evaluate(async([l,pr])=>{await gravar(l.map(([id,data,campos])=>({id,data,campos:{IDU:id,...campos}})),[],[],[],pr);await mostrar()},[[x('1','Velho',30,'2.500'),x('2','Novo Um',19,'100'),x('3','Novo Dois',20,'1.800',{Clube:'Outro'}),x('4','Novo Tres',18,'-'),x('5','Resto',28,'2.000')],[of('1',['2030/31',30]),of('2',['2034/35',3],['2033/34',4]),of('4',['2030/31',2])]]);
   await p.evaluate(()=>{location.hash='#formacao'});const v=p.locator('#vFormacao');await v.locator('section').first().waitFor();
-  let t=await v.innerText();assert.match(t,/Jovens \(3\)/);assert.match(t,/estão por decidir \(2\)/);assert.match(t,/Emprestados \(1\)/);assert.match(t,/Lançados por ti \(1\)/);assert.match(t,/17 anos no início de 2033\/34/);assert.match(t,/7 jogos/);assert.doesNotMatch(t,/Velho|Resto/);
-  await v.getByLabel('O que fazer com Novo Um').selectOption('emprestar');await p.waitForFunction(()=>/estão por decidir \(1\)/.test(document.getElementById('vFormacao').innerText));
-  assert.equal(await p.evaluate(()=>notas.get('2').plano.estado),'emprestar');
+  let t=await v.innerText();assert.match(t,/Jovens \(3\)/);assert.match(t,/Jogam pouco \(2\)/);assert.match(t,/Emprestados \(1\)/);assert.match(t,/Lançados por ti \(1\)/);assert.match(t,/17 anos no início de 2033\/34/);assert.match(t,/7 jogos/);assert.doesNotMatch(t,/Velho|Resto/);
+  assert.equal(await v.locator('select').count(),0);
   await v.getByRole('button',{name:'Até 18'}).click();assert.match(await v.innerText(),/Jovens \(1\)/);
 });
 teste('alvos: comparar com os meus da mesma posição e com os outros alvos do lugar',async p=>{
@@ -1917,33 +1914,8 @@ teste('modo dinâmico: usa as cores do emblema, fica guardado e desliga sem deix
   assert.deepEqual(await vars(),antes);
 });
 
-// ---- Decisões a partir dos alertas
+// ---- O que mudou desde a importação anterior
 const emData=(data,l)=>l.map(([id,,c])=>[id,data,c]);
-teste('decisões: decidir num alerta, esperar pela importação e confirmar pelos dados',async(p,novo)=>{
-  await gravar(p,gente);await p.evaluate(()=>{location.hash='#alertas'});
-  for(const[nome,acao]of[['Fim Perto','Renovar'],['Fim Médio','Deixar sair']]){
-    await p.locator('#vAlertas .alerta',{hasText:nome}).getByRole('button',{name:/^Decidir/}).click();
-    await p.locator('.pl-folha').getByRole('button',{name:acao,exact:true}).click();await p.waitForFunction(n=>decisoes.some(x=>x.texto.includes(n)),nome);
-  }
-  assert.equal(await p.evaluate(()=>planoDe('8').estado),'renovar');
-  const estados=()=>p.evaluate(()=>Object.fromEntries(decisoes.map(x=>[x.jogador,seguimento(x,alertas())[0]])));
-  assert.deepEqual(await estados(),{8:'espera',9:'espera'});
-  await gravar(p,emData('2035-03-12',gente.map(x=>x[0]==='8'?['8','',{...x[2],Expira:'30/6/2040'}]:x)));
-  assert.deepEqual(await estados(),{8:'resolvido',9:'aberto'});
-  const c=await p.evaluate(()=>{const c=continuidade();return{resolvidos:c.resolvidos.map(a=>a.chave),novos:c.novos.map(a=>a.chave),resumo:resumoContinuidade(c)}});
-  assert.ok(c.resolvidos.includes('contrato:8'),c.resumo);assert.match(c.resumo,/1 decisão por cumprir · 1 decisão cumprida/);
-  await p.evaluate(()=>{location.hash='#mudancas'});assert.match(await p.textContent('#corpoMudancas'),/Desde a última importação.*Deixou de ser problema.*As tuas decisões \(2\)/);
-  const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
-  assert.equal(await q.evaluate(()=>seguimento(decisoes.find(x=>x.jogador==='8'),alertas())[0]),'resolvido');
-  await p.evaluate(()=>{location.hash='#alertas'});await p.waitForSelector('#vAlertas .seguimento');await p.getByRole('button',{name:'Fechar: Renovar: Fim Perto'}).click();await p.waitForFunction(()=>decisoes.find(x=>x.jogador==='8').feita);
-});
-teste('decisões: sem estatísticas nos dados novos não se dá um alerta de minutos como resolvido',async p=>{
-  await gravar(p,gente);
-  await p.evaluate(async()=>{const a=alertas().find(a=>a.chave==='minutos:7');await decidir(a,acoesDe.minutos[0])});
-  await gravar(p,emData('2035-03-12',gente.map(([id,,{Jogos,Mins,...c}])=>[id,'',c])));
-  assert.equal(await p.evaluate(()=>seguimento(decisoes[0],alertas())[0]),'semdados');
-  assert.ok(!await p.evaluate(()=>continuidade().resolvidos.some(a=>a.k==='minutos')));
-});
 teste('índice incompleto conta menos na ordem do que um completo',async p=>{
   await gravar(p,gente);
   assert.ok(await p.evaluate(()=>{const i=indice(jogadores.get('1'),'M-C');return i.parcial&&i.ordem<i.v&&i.sabe<100}));
