@@ -278,11 +278,11 @@ const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel
 // O que pede atenção e não é de um jogador: entra no bloco dos alertas
 function agora(){
   const a=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'),saldo=contas.at(-1)?.saldo,abertas=decisoes.filter(x=>!x.feita).length;
-  const acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&!planoDe(j.id).estado});
+  const acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')});
   const c=continuidade(),desde=c&&resumoContinuidade(c),fecho=['05','06'].includes(ultimaData.slice(5,7));
   return[saldo<0&&{href:'#financas',t:'Saldo negativo',d:milhoes(saldo)},
     fecho&&{t:'Fim de época',d:'Ver o fecho',abrir:()=>abrirFecho(anoEpoca())},
-    acabam.length>0&&{href:'#contratos',t:'Contratos',d:acabam.length+' por decidir'},
+    acabam.length>0&&{href:'#contratos',t:'Contratos',d:acabam.length+' a acabar'},
     abertas>0&&{href:'#alertas',t:'Tarefas',d:abertas+' em aberto'},
     desde&&{href:'#mudancas',t:'Desde a importação',d:desde}].filter(Boolean);
 }

@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.253',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.254',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.253',obrigatoria:true,
-  adicionado:['No menu lateral, botão Guardar nas cores do Personalizado.'],
-  alterado:['Nenhum interruptor dos Temas desaparece: ligar um desliga o que não combina com ele. As cores do Personalizado são uma pré-visualização até carregares em Guardar.'],
-  removido:[],
-  corrigido:['Escolher uma cor já não fecha o menu lateral.']};
+const NOVIDADES={versao:'0.254',obrigatoria:true,
+  adicionado:[],
+  alterado:['Contratos: fica só a lista de quem está a acabar. O número vermelho das Finanças conta esses contratos.'],
+  removido:['As marcações "O que fazer" (renovar, deixar sair, emprestar, promover, intransferível) e o botão "Decidir" dos alertas.'],
+  corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
