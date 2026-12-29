@@ -1433,11 +1433,9 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 .pp-nav{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:10px}.pp-nav button{width:48px;margin:0;font-size:22px}.pp-conta{min-width:64px;text-align:center;font-size:12px;color:var(--suave)}
 .nivel-linha{margin:14px 0 6px}
 @media (prefers-reduced-motion:reduce){.licenca .dois{transition:none}.licenca .frente::after{animation:none}}
-/* o Perfil fica fora do save: só o logótipo e o nome em cima, sem menus, sem as cores do clube nem os temas de época, num fundo próprio */
-body[data-vista=treinador]{--fundo:#0c111b;--painel:#171f2e;--claro:#222d40;--activa:#1f5049;--linha:#2b3850;--texto:#eef2f7;--suave:#9dabc0;--teal:#35c2a8;--botao:#1a8573;
-  color-scheme:dark;color:var(--texto);max-width:720px!important;margin:0 auto!important;padding:0 14px calc(28px + env(safe-area-inset-bottom))!important;min-height:100dvh;background:radial-gradient(90% 45% at 50% 0,#22486699,transparent),radial-gradient(75% 45% at 100% 100%,#4a192a99,transparent),repeating-radial-gradient(circle at 50% -20%,transparent 0 34px,#ffffff08 34px 35px),#0c111b!important}
-body[data-vista=treinador]>:is(nav,#submenu,#lembrete,#estado),body[data-vista=treinador] :is(.busca,.atalhos,#dataJogo,.epoca-peca),body[data-vista=treinador]>.epoca-peca{display:none!important}
-body[data-vista=treinador] .topo{background:none!important;border:0!important;justify-content:center;padding:16px 0 4px;min-height:0}
+/* o Perfil fica fora do save: só o logótipo e o nome em cima e sem menus; as cores e o tema ficam os da app */
+body[data-vista=treinador]{max-width:720px!important;margin:0 auto!important;padding:0 14px calc(28px + env(safe-area-inset-bottom))!important;min-height:100dvh}
+body[data-vista=treinador]>:is(nav,#submenu,#lembrete,#estado),body[data-vista=treinador] :is(.busca,.atalhos,#dataJogo){display:none!important}
+body[data-vista=treinador] .topo{justify-content:center;padding:28px 0 4px;min-height:0}
 body[data-vista=treinador] .topo>.marca-app{position:static!important}
-body[data-vista=treinador] h1 a{color:var(--texto)}
 .voltar-t{display:inline-block;margin:6px 0 2px;padding:8px 0;color:var(--suave);text-decoration:none;font-size:14px}
