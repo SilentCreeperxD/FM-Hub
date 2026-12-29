@@ -16,7 +16,7 @@ const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
 const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>!['contratos','simulador'].includes(v)&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
-const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
+const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido

@@ -94,6 +94,11 @@ function juntarPrint(a,b){
   const r={...a,id:b.id,data:b.data,quando:b.quando};
   for(const k of ['capAtual','capPotencial','reputacao','destaque','atributosChave','contrato','oficiais','camisola','premios'])if(b[k]!=null)r[k]=b[k];
   if(b.estimativa)r.estimativa=b.estimativa;
+  // o save só guarda os torneios dos últimos anos: juntam-se aos das importações anteriores
+  if(a.torneios||b.torneios){
+    const m=new Map();for(const t of[...a.torneios||[],...b.torneios||[]]){const k=t.ano+' '+t.nome;m.set(k,{...t,jogos:Math.max(t.jogos,m.get(k)?.jogos||0)})}
+    r.torneios=[...m.values()];
+  }
   // `null` quer dizer que não está lesionado; sem o campo, não se sabe
   if('lesao' in b){r.lesao=b.lesao;r.dataLesao=b.dataLesao||b.data}
   r.posicoes=Object.keys(b.posicoes||{}).length?b.posicoes:a.posicoes||{};

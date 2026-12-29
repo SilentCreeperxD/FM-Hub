@@ -7,7 +7,7 @@ const nomeCarreira=base=>{const c=carreiras.lista[base];return c?.nome||c?.clube
 const descreverCarreira=base=>[nomeCarreira(base),carreiras.lista[base]?.data&&dataPt(carreiras.lista[base].data)].filter(Boolean).join(', ');
 const outrasCarreiras=()=>Object.keys(carreiras.lista).filter(b=>b!==carreiras.aberta).sort((a,b)=>nomeCarreira(a).localeCompare(nomeCarreira(b),'pt'));
 function anotarCarreira(){
-  carreiras.lista[carreiras.aberta]={nome:defs.carreira?.nome||'',clube:clubeBase,data:ultimaData||'',ids:idsDaqui()};
+  carreiras.lista[carreiras.aberta]={...carreiras.lista[carreiras.aberta],nome:defs.carreira?.nome||'',clube:clubeBase,data:ultimaData||'',ids:idsDaqui()};
   // enquanto se escolhe onde fica um ficheiro, a carreira aberta ao arrancar continua a ser a de antes
   if(!carreiras.aExperimentar)escreverCarreiras();
 }

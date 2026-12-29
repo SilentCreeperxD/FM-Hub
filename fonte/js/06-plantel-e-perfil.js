@@ -425,7 +425,13 @@ function perfil(j){
   const ecra=(titulo,extra,...l)=>el('section',{className:'ecra'},titulo&&el('div',{className:'ecra-topo'},el('h2',{textContent:titulo}),extra||''),...l.filter(Boolean));
 
   const sc=campo(j,pr),sg=temAtributos&&graficos(c,gr),sk=caracteristicas(pr);
-  const posicoes=(sc||sg)&&ecra('Posições',null,
+  // o que não cabe num ecrã abre-se por um botão no topo desse ecrã
+  const abre=(texto,nome,f)=>el('button',{type:'button',className:'sec abre',textContent:texto,'onclick':f,title:nome,ariaLabel:nome});
+  const deFolha=[
+    sk&&['Características','Características',()=>folha(sk)],
+    pr?.funcoes?.length&&['Funções','Funções',()=>folha(funcoesPrint(pr))]].filter(Boolean);
+  const botoesDe=l=>l.length>0&&el('div',{className:'abres'},...l.map(x=>abre(...x)));
+  const posicoes=(sc||sg)&&ecra('Posições',botoesDe(deFolha),
     el('div',{className:'pos-par'},sc&&sc.querySelector('svg.campo'),sg&&sg.querySelector('svg.hexa')));
 
   let atrEcra=null;
@@ -443,7 +449,7 @@ function perfil(j){
     let funcao=null;
     if(minhas.length){funcao=el('select',{ariaLabel:'Destacar para'},...minhas.map(k=>new Option(listaDe(k)[0],k,k===posA,k===posA)));funcao.onchange=()=>{posA=funcao.value;pintar()}}
     pintar();
-    atrEcra=ecra('Atributos',funcao,lst);
+    atrEcra=ecra('Atributos',el('div',{className:'abres'},funcao||'',abre('Detalhe','Atributos em detalhe',()=>folha(el('div',{},modoAtr,agora,noTempo)))),lst);
   }
 
   const st=estatisticasPerfil(j),comp=estatisticas(pr),ind=seccaoIndice(j);
@@ -460,14 +466,28 @@ function perfil(j){
     tiles.length>0&&el('div',{className:'blocos'},...tiles),
     comp&&comp.querySelector('.rolar'));
 
-  const passa=passaporte(j);if(passa)passa.classList.add('ecra');
+  const passa=passaporte(j);
+  if(passa){passa.classList.add('ecra');passa.prepend(abre('Época a época','Percurso completo',()=>{
+    const s=passaporte(j);s.querySelector('details').open=true;folha(el('div',{className:'folha-epocas'},s,carreira(j,pr)||''))}))}
 
   const fichas=fichaJogador(j,pr,eq,escolhaEq),val={};
   for(const s of fichas)for(const li of s.querySelectorAll('ul.ficha li'))val[li.firstChild.textContent]??=li.lastChild.textContent;
   const grelha=ks=>el('ul',{className:'ficha-g'},...ks.map(([k,r])=>val[k]&&el('li',{},el('small',{textContent:r||k}),el('b',{textContent:val[k]}))).filter(Boolean));
   const extras=[...(pr?.contrato?.premios||[]),...(pr?.contrato?.clausulas||[])];
-  const fichaE=ecra('Pessoal e contrato',null,
-    grelha([['Nacionalidade'],['Nascimento'],['Pé esquerdo'],['Pé direito'],['Personalidade'],['Seleção A'],['Seleção jovem'],['Clube atual'],['Início do contrato','Contrato desde'],['Salário por ano'],['Tempo de jogo acordado','Tempo de jogo']]),
+  const fora=c.Clube&&c.Clube!==clubeBase;
+  // em «Mais dados» só fica o que o primeiro cartão e este ecrã ainda não mostram
+  const vistos=['Nacionalidade','Nascimento','Altura','Peso','Pé preferido','Pé esquerdo','Pé direito','Personalidade','Seleção A','Seleção jovem','Início do contrato','Fim do contrato','Falta para acabar','Valor estimado','Salário','Tempo de jogo acordado','Características',...fora?['Clube atual']:[]];
+  const maisDados=()=>{
+    const l=fichaJogador(j,pr,eq,escolhaEq);
+    for(const s of l){
+      if(s.querySelector('details'))continue;
+      if(/^(Prémios|Cláusulas) do contrato$/.test(s.querySelector('h2').textContent)){s.replaceChildren();continue}
+      for(const li of s.querySelectorAll('ul.ficha li'))if(vistos.includes(li.firstChild.textContent))li.remove();
+    }
+    folha(el('div',{},...l.filter(s=>s.querySelector('li'))));
+  };
+  const fichaE=ecra('Pessoal e contrato',el('div',{className:'abres'},abre('Mais dados','Mais dados',maisDados)),
+    grelha([['Nascimento'],['Personalidade'],['Seleção A'],['Seleção jovem'],...fora?[['Clube atual']]:[],['Início do contrato','Contrato desde'],['Tempo de jogo acordado','Tempo de jogo']]),
     extras.length>0&&el('div',{className:'sub',textContent:'Prémios e cláusulas'}),
     extras.length>0&&el('ul',{className:'clausulas'},...extras.map(x=>linha(...x))));
 
@@ -479,19 +499,14 @@ function perfil(j){
   const menu=barra.querySelector('.menu'),mais=barra.querySelector('[aria-label="Mais opções"]');
   mais.replaceChildren(el('b',{className:'mais-sinal',textContent:'+'}));
   const item=(t,ic,f)=>{const b=el('button',{type:'button'},icone(ic),t);b.onclick=()=>{menu.hidden=true;f()};return b};
-  const prem=premios(j),cartao=atalhoCartao(j),goat=atalhoGoat(j);
+  const prem=premios(j),goat=atalhoGoat(j);
   const primeiros=[
     item('Notas','epoca',()=>folha(el('section',{},el('h2',{textContent:'Notas'}),nota,estadoNota))),
-    prem&&item('Prémios individuais','taca',()=>folha(prem)),
     plantelAtual().includes(j)&&item('Planeamento','transf',()=>folha(planeamento(j))),
-    sk&&item('Características','ajuda',()=>folha(sk)),
-    cartao&&item('Carta','camisola',()=>cartao.click()),
     goat&&item('GOAT','estrela',()=>goat.click()),
-    pr?.funcoes?.length&&item('Funções','afinar',()=>folha(funcoesPrint(pr))),
-    // o que saiu dos ecrãs continua aqui, completo
-    item('Atributos em detalhe','comparar',()=>folha(el('div',{},modoAtr,agora,noTempo))),
-    item('Percurso completo','epoca',()=>folha(el('div',{},...[passaporte(j),carreira(j,pr)].filter(Boolean)))),
-    item('Ficha completa','ajuda',()=>folha(el('div',{},...fichas)))
+    // sem o ecrã onde estaria o botão, continua aqui
+    ...posicoes?[]:deFolha.map(x=>item(x[1],'ajuda',x[2])),
+    ...atrEcra?[]:[item('Atributos em detalhe','comparar',()=>folha(el('div',{},modoAtr,agora,noTempo)))]
   ].filter(Boolean);
   menu.prepend(...primeiros);
 
@@ -505,6 +520,12 @@ function perfil(j){
   // Por baixo do carrossel, igual em todos os ecrãs: a carta e a vitrine
   $('vPerfil').replaceChildren(barra,pista,pontos,blocoFixo(j));
   const fixo=$('vPerfil').querySelector('.fixo-p');
+  // a vitrine abre os prémios, com os nomes inteiros e as épocas
+  if(prem){
+    const v=fixo.querySelector('section'),h=v.querySelector('h2');
+    h.replaceChildren(el('button',{type:'button',className:'abre-vitrine',textContent:'Vitrine ›',ariaLabel:'Prémios individuais'}));
+    v.classList.add('abre');v.onclick=()=>folha(prem);
+  }
   ajuste={pista,pontos,cabeca,fixo,marcar,aberto:()=>Math.max(0,nomeados.findIndex(x=>x[0]===abaPerfil.nome)),ecras,nomeados};
   requestAnimationFrame(()=>{ajustarPerfil();pista.classList.add('pronto');marcar()});
   vigiaNome?.disconnect();vigiaNome=new IntersectionObserver(([x])=>barra.classList.toggle('descida',!x.isIntersecting),{rootMargin:'-60px 0px 0px'});

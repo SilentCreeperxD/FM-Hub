@@ -37,8 +37,9 @@ function fazAnos(j,d=new Date()){
   return d.getDate()===dia&&d.getMonth()+1===mes;
 }
 const internacionalizacoes=j=>parseInt(j.campos['Internacionalizações'])||parseInt(prints.get(j.id)?.dados?.['Selecção'])||0;
-// Os juntos na carta e os títulos de seleção já registados na ficha GOAT
-const torneiosDe=id=>[...notas.get(id)?.torneios||[],...(notas.get(id)?.selecao||[]).filter(x=>x.t!=='sel').map(x=>({n:x.t==='mundial'?'Mundial':'Continental',a:x.a}))].sort((a,b)=>a.a.localeCompare(b.a));
+// Os lidos do save (só os que jogou), os juntos à mão e os títulos de seleção já registados na ficha GOAT, sem repetir
+const torneiosDe=id=>[...new Map([...(prints.get(id)?.torneios||[]).filter(t=>t.jogos>0).map(t=>({n:t.nome,a:String(t.ano)})),...notas.get(id)?.torneios||[],
+  ...(notas.get(id)?.selecao||[]).filter(x=>x.t!=='sel').map(x=>({n:x.t==='mundial'?'Mundial':'Continental',a:x.a}))].map(t=>[t.n+t.a,t])).values()].sort((a,b)=>a.a.localeCompare(b.a));
 function especiaisDe(j){
   const g=stampsDe(j.id);
   return[totys().has(j.id)&&'toty',...['triplete','threepeat','capitao','lenda'].filter(k=>g.has(k)),torneiosDe(j.id).length>0&&'internacional',lugarGoat(j)&&'goat'].filter(Boolean);
@@ -147,6 +148,6 @@ function torneiosNoRegisto(id,depois){
     if(minhas.some(x=>x.n===n.value&&x.a===ano))return void(erro.textContent='Esse torneio já está registado.');
     guardarNaCarta(id,{torneios:[...minhas,{n:n.value,a:ano}]},depois);
   };
-  return[el('details',{className:'torneios-c'},el('summary',{textContent:'Grandes torneios pela seleção'}),vazio('O save não diz que competições jogou. Junta aqui para teres a carta Internacional.'),
+  return[el('details',{className:'torneios-c'},el('summary',{textContent:'Grandes torneios pela seleção'}),vazio('O FM HUB Sync lê os torneios recentes do save. Junta aqui os mais antigos.'),
     minhas.length>0&&el('ul',{className:'mov'},...minhas.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${x.n} ${x.a}`})),el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${x.n} ${x.a}`,onclick:()=>guardarNaCarta(id,{torneios:minhas.filter(y=>y!==x)},depois)},icone('lixo'))))),f,erro)];
 }
