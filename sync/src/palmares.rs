@@ -147,6 +147,12 @@ fn reconhecer(podios: &Podios, clube: &dyn Fn(u32) -> Option<u32>) -> BTreeMap<u
         .collect()
 }
 
+/// O nome das provas que se reconhecem, pelo número delas.
+pub fn nomes(s: &Save, clube: &dyn Fn(u32) -> Option<u32>) -> BTreeMap<u32, &'static str> {
+    let podios = s.interno("comp_history_dt.cmt").ok().and_then(|b| podios(&b)).unwrap_or_default();
+    reconhecer(&podios, clube).into_iter().map(|(id, p)| (id, p.nome)).collect()
+}
+
 /// Uma linha da lista das taças.
 struct Jogo {
     fase: u32,

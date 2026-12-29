@@ -66,7 +66,7 @@ let seguidos=new Map(),jogadores=new Map(),historias=new Map(),fotos=new Map(),n
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();
 // Classificações e troféus que o Sync leu do save
-const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,ligaAtual=null;
+const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,ligaAtual=null,calendarioAtual=null;
 const pessoa=id=>jogadores.get(id)||antigos.get(id),deSempre=()=>[...jogadores.values(),...antigos.values()];
 async function mostrar(){
   const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(guardados));
@@ -80,6 +80,7 @@ async function mostrar(){
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
   leituraPalmares=ht.find(x=>x.tipo==='palmares'&&!x.apagado)||null;
   ligaAtual=ht.find(x=>x.tipo==='liga'&&!x.apagado)||null;
+  calendarioAtual=ht.find(x=>x.tipo==='calendario'&&!x.apagado)||null;
   finais=ht.filter(x=>x.tipo==='final'&&!x.apagado);
   mercado=ht.filter(x=>x.tipo==='transferencia').sort((a,b)=>b.data.localeCompare(a.data));
   // as tácticas do save vêm todas com a hora dele; uma feita na app com o mesmo nome vale mais

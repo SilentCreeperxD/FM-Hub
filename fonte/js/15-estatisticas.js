@@ -324,12 +324,125 @@ const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
 
 
 /* ---------- Classificação: a liga de agora e onde o clube acabou antes ---------- */
+// a tabela toda, com o clube assinalado. Só vem em importações do FM HUB Sync 0.22 ou mais recente
+const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga-tab',
+  el('tr',{},...[['','Lugar'],['Equipa'],['J','Jogos'],['V','Vitórias'],['E','Empates'],['D','Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
+  l.map((x,i)=>{
+    const tr=el('tr',{className:x.nossa?'nossa':''}),jogos=jogosDaEquipa(x.nome);
+    // tocar numa equipa abre os jogos dela por baixo; fechar tira a linha
+    const nome=jogos.length?el('button',{type:'button',className:'ver-equipa',textContent:x.nome,ariaExpanded:'false',onclick:()=>{
+      const aberta=tr.nextElementSibling;
+      if(aberta?.className==='jogos-equipa'){aberta.remove();nome.ariaExpanded='false';return}
+      tr.after(el('tr',{className:'jogos-equipa'},el('td',{colSpan:8},...comMais(jogos,6,listaDosJogos))));nome.ariaExpanded='true';
+    }}):x.nome;
+    tr.append(el('td',{className:'pos',textContent:i+1}),el('th',{scope:'row'},nome),...[x.jogos,x.v,x.e,x.d,x.gm+'-'+x.gs,x.pontos].map(v=>el('td',{textContent:v})));
+    return tr;
+  })));
 function paginaClassificacao(){
-  const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela;
+  const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela,toda=l?.classificacao;
   const antes=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!x.apagado).sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'));
   const agora=el('section',{},el('h2',{textContent:'Liga atual'}),t?el('div',{},
     el('small',{textContent:[l.nome,l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
-    el('div',{className:'blocos'},...[['Lugar',`${l.lugar}.º de ${t.equipas}`],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))))
+    el('div',{className:'blocos'},...[['Lugar',l.lugar+'.º'],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))),
+    toda?.length?el('div',{},calendarioAtual?.outros?.length&&el('small',{textContent:'Toca numa equipa para veres os jogos dela.'}),tabelaDaLiga(toda)):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'))
     :vazio('Vem do FM HUB Sync, em Dados.'));
   v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
+}
+
+/* ---------- Calendário: os jogos da época, lidos do save ---------- */
+let provaDoCalendario='';
+// A pasta de um jogo: em casa à esquerda, fora à direita, com as cores do emblema do adversário
+const nomesForma={v:'vitória',e:'empate',d:'derrota'},coresDeEmblema=new Map();
+async function coresDaPasta(url){
+  if(!coresDeEmblema.has(url))coresDeEmblema.set(url,pixeisDe(url).then(p=>{
+    const cores=coresDosPixeis(p,96),viva=cores.filter(x=>x.c>=.05),um=viva[0]||cores[0];
+    if(!um)return null;
+    // a moldura e a data: a cor do emblema bem viva, e o texto que se lê em cima dela
+    const viver=x=>corDe(entre(x.l,.6,.78),x.c<.05?0:entre(x.c*1.25,.12,.2),x.h),cor=um.c<.05?'#e9edf2':viver(um),outra=viva[1]?viver(viva[1]):cor;
+    // um clube sem cor (preto e branco) fica com o fundo preto, e não desbotado a cinzento
+    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff',viva.length?`color-mix(in srgb,${cor} 30%,transparent)`:'#0b0b0dd9',viva.length?'transparent':'#0b0b0dd9'];
+  }).catch(()=>null));
+  return coresDeEmblema.get(url);
+}
+const nomesDaForma=f=>'Últimos jogos: '+[...f].map(x=>nomesForma[x]).join(', ');
+const bolasDaForma=f=>f&&el('span',{className:'forma-j',role:'img',ariaLabel:nomesDaForma(f)},...[...f].map(x=>el('i',{className:x,title:nomesForma[x]})));
+const resultadoDe=j=>j.golos[0]>j.golos[1]?'v':j.golos[0]<j.golos[1]?'d':'e';
+// o emblema, ou a inicial do clube quando não há imagem; as cores dele vão para onde se pedir
+function emblemaDoJogo(url,nome,alvo,vars){
+  if(url)coresDaPasta(url).then(c=>{if(c)vars.forEach(([k,i])=>alvo.style.setProperty(k,c[i]))});
+  return el('span',{className:'logo-j'},url?el('img',{src:url,alt:''}):el('b',{textContent:nome[0]||'?',ariaHidden:'true'}));
+}
+const emblemaAdversario=nome=>fotos.get('#c|'+nome)?.dados;
+// os jogos oficiais já feitos por uma equipa, do mais recente para o mais antigo, vistos do lado dela
+const jogosDaEquipa=nome=>(calendarioAtual?.outros||[]).filter(x=>x.casa===nome||x.fora===nome).reverse()
+  .map(x=>{const casa=x.casa===nome;return{data:x.data,casa,contra:casa?x.fora:x.casa,prova:x.prova,golos:casa?x.golos:[x.golos[1],x.golos[0]]}});
+const listaDosJogos=lista=>el('ul',{className:'jogos-de'},...lista.map(x=>el('li',{},el('span',{},el('strong',{textContent:x.contra}),el('small',{textContent:[diaCurto(x.data),x.casa?'Casa':'Fora',x.prova].filter(Boolean).join(' · ')})),el('b',{className:'golos-j '+resultadoDe(x),textContent:x.golos.join('-'),title:nomesForma[resultadoDe(x)]}))));
+// o que o bilhete mostra ao abrir: a prova, o adversário na liga, a forma e os jogos já feitos contra ele
+function fichaDoJogo(j,provaDe){
+  const t=ligaAtual?.classificacao?.find(x=>x.nome===j.adversario),antes=(calendarioAtual?.jogos||[]).filter(x=>x.golos&&x.adversario===j.adversario).reverse();
+  return el('div',{className:'ficha-j'},el('p',{textContent:`${provaDe(j)} · ${j.casa?'Em casa':'Fora'}`}),
+    t&&el('div',{className:'blocos'},...[['Lugar',j.lugar?j.lugar+'.º':'—'],['Pontos',t.pontos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))),
+    // com os jogos dele vão os marcadores; uma importação antiga só traz a forma
+    ...jogosDaEquipa(j.adversario).length?[el('h3',{textContent:'Últimos jogos deles'}),listaDosJogos(jogosDaEquipa(j.adversario).slice(0,5))]:[j.forma&&el('div',{className:'ultimos-j'},el('small',{textContent:'Forma'}),bolasDaForma(j.forma))],
+    el('h3',{textContent:'Esta época contra eles'}),
+    antes.length?el('ul',{},...antes.map(x=>el('li',{},el('span',{textContent:[diaCurto(x.data),x.casa?'Casa':'Fora',provaDe(x)].join(' · ')}),el('b',{className:'golos-j '+resultadoDe(x),textContent:x.golos.join('-'),title:nomesForma[resultadoDe(x)]})))):el('small',{textContent:'Ainda não jogaram.'}));
+}
+// o próximo jogo em grande: os dois emblemas frente a frente, a casa à esquerda
+function jogoGrande(j,provaDe,nossaForma){
+  const cartao=el('div',{className:'jogo-grande'});
+  const lado=(nosso,i)=>{
+    const nome=nosso?clubeBase||'O teu clube':j.adversario,url=nosso?fotos.get(idEmblema)?.dados:emblemaAdversario(j.adversario),lugar=nosso?ligaAtual?.lugar:j.lugar;
+    return el('div',{className:'lado-g'},emblemaDoJogo(url,nome,cartao,[[i?'--cor-b':'--cor',0],[i?'--fundo-b':'--fundo',3]]),el('strong',{textContent:nome}),lugar&&el('small',{textContent:lugar+'.º na liga'}),bolasDaForma(nosso?nossaForma:j.forma));
+  };
+  cartao.append(el('small',{className:'prova-g',textContent:provaDe(j)}),el('div',{className:'frente'},lado(j.casa,0),
+    el('div',{className:'meio-g'},el('b',{textContent:diaCurto(j.data)}),el('span',{textContent:'VS'}),el('small',{textContent:j.casa?'Em casa':'Fora'})),lado(!j.casa,1)),
+    el('details',{className:'abre-g'},el('summary',{textContent:'Sobre o jogo'}),fichaDoJogo(j,provaDe)));
+  return cartao;
+}
+// os seguintes: um bilhete por jogo
+function bilheteDoJogo(j,provaDe){
+  const li=el('li',{className:j.casa?'casa':'fora'});
+  li.append(el('details',{},el('summary',{},el('span',{className:'data-j',textContent:diaCurto(j.data)}),el('span',{className:'corpo-j'},
+    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2],['--escuro',4]]),el('strong',{textContent:j.adversario}),el('small',{className:'onde-j',textContent:j.casa?'Casa':'Fora'}))),fichaDoJogo(j,provaDe)));
+  return li;
+}
+function linhaDoResultado(j,prova){
+  const r=resultadoDe(j),li=el('li',{});
+  li.append(emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--escuro',4]]),
+    el('span',{className:'quem'},el('strong',{textContent:j.adversario}),el('small',{textContent:[diaCurto(j.data),j.casa?'Casa':'Fora',prova].join(' · ')})),
+    el('b',{className:'golos-j '+r,textContent:j.golos.join('-'),title:nomesForma[r]}));
+  return li;
+}
+// uma só caixa: fechada diz para escolher, ou a competição escolhida
+function escolhaDaProva(provas,pintar){
+  const s=el('select',{ariaLabel:'Competição',className:'escolha-prova'},new Option(provaDoCalendario?'Todas as competições':'Escolher competição',''),...provas.map(p=>new Option(p,p,p===provaDoCalendario,p===provaDoCalendario)));
+  s.onchange=()=>{provaDoCalendario=s.value;pintar()};
+  return s;
+}
+// o Calendário e os Resultados são dois separadores sobre os mesmos jogos e a mesma caixa de competições
+function jogosDaEpoca(v,titulo,pintar){
+  const c=calendarioAtual,jogos=c?.jogos||[];
+  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados.')));
+  const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
+  const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
+  // sem painel à volta: uma linha com a época e a caixa, para os jogos começarem mais acima
+  const cima=el('div',{className:'cima-j'},el('small',{textContent:`Época ${c.epoca}`,title:'No dia '+dataPt(c.data)}),provas.length>1&&escolhaDaProva(provas,pintar));
+  return{c,jogos,provaDe,cima,l:jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario)};
+}
+const comMais=(lista,n,desenha)=>lista.length>n?[desenha(lista.slice(0,n)),el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),desenha(lista.slice(n)))]:[desenha(lista)];
+function paginaCalendario(){
+  const v=$('vCalendario'),d=jogosDaEpoca(v,'Calendário',paginaCalendario);if(!d)return;
+  const{c,jogos,provaDe,cima,l}=d,[primeiro,...seguintes]=l.filter(j=>!j.golos&&j.data>=c.data);
+  // a nossa forma conta todas as provas, como a do adversário
+  const nossaForma=jogos.filter(j=>j.golos).slice(-5).map(resultadoDe).join('');
+  v.replaceChildren(cima,el('section',{},el('h2',{textContent:'Próximo jogo'}),primeiro?jogoGrande(primeiro,provaDe,nossaForma):vazio('Não há jogos marcados.')),
+    ...seguintes.length?[el('section',{},el('h2',{textContent:'A seguir'}),...comMais(seguintes,5,x=>el('ol',{className:'seguintes-j'},...x.map(j=>bilheteDoJogo(j,provaDe)))))]:[]);
+}
+function paginaResultados(){
+  const v=$('vResultados'),d=jogosDaEpoca(v,'Resultados',paginaResultados);if(!d)return;
+  const{c,provaDe,cima,l}=d,feitos=l.filter(j=>j.golos).reverse();
+  // um jogo sem resultado e já para trás é um que não se conseguiu ler
+  const semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
+  v.replaceChildren(cima,el('section',{},el('h2',{textContent:'Resultados'}),...feitos.length?comMais(feitos,8,x=>el('ul',{className:'linhas-j'},...x.map(j=>linhaDoResultado(j,provaDe(j))))):[vazio('Ainda não há resultados.')]),
+    ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);
 }

@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.258',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.259',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.258',obrigatoria:true,
-  adicionado:[],
-  alterado:['Clube no computador: a faixa de notícias passa para debaixo da pesquisa e os alertas ficam ao lado dos lesionados.','Clube no telemóvel: a barra dos números do plantel passa para debaixo dos destaques.'],
-  removido:['O quadro dos números do plantel no Clube, no computador.'],
-  corrigido:['O total de troféus já não sai do cartão no telemóvel.']};
+const NOVIDADES={versao:'0.259',obrigatoria:false,
+  adicionado:['Plantel › Época › Calendário: o próximo jogo em grande, com o lugar e a forma dos dois clubes, e os seguintes com as cores de cada adversário. Os resultados têm separador próprio. Cada jogo abre com os últimos resultados do adversário, e na Classificação podes tocar numa equipa para veres os jogos dela.','A classificação da liga com todas as equipas. Precisa do FM HUB Sync 0.22.'],
+  alterado:[],
+  removido:[],
+  corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

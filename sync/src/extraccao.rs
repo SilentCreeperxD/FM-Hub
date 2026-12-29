@@ -1,12 +1,14 @@
 //! Do save para uma extracção neutra, sem nada que o jogo esconda.
 
 use crate::anteriores::{self, Anterior};
+use crate::calendario;
 use crate::carreira::{self, Treinador};
 use crate::clinica::{self, Lesao};
 use crate::contratos;
 use crate::equipas;
 use crate::estatisticas::{self, Epoca, Historial, Passada};
 use crate::estrelas::{self, Estrelas};
+use crate::hub;
 use crate::contratos::{Contrato, Linha};
 use crate::financas::{self, Financas, Totais};
 use crate::identidade::{self, Identidade, Motivo};
@@ -336,6 +338,46 @@ pub struct Liga {
     pub tabela: tabela::Atual,
 }
 
+/// Uma equipa da tabela da liga.
+#[derive(Debug, Clone, Serialize)]
+pub struct Classificada {
+    pub nome: String,
+    pub nossa: bool,
+    #[serde(flatten)]
+    pub linha: tabela::Linha,
+}
+
+/// Um jogo da equipa principal na época em curso.
+#[derive(Debug, Clone, Serialize)]
+pub struct Marcado {
+    pub data: String,
+    pub casa: bool,
+    pub adversario: String,
+    /// Vazio se não reconheço a prova.
+    pub prova: &'static str,
+    /// Se é um jogo da liga da tabela.
+    pub liga: bool,
+    /// Os nossos golos e os deles.
+    pub golos: Option<(u8, u8)>,
+    /// O lugar do adversário na liga dele.
+    pub lugar: Option<u32>,
+    /// Os últimos jogos oficiais do adversário até à data do save, do mais antigo para o mais recente:
+    /// `v`, `e` ou `d`. Vazio se não se conseguirem ler todos.
+    pub forma: String,
+}
+
+/// Um jogo oficial já jogado, na época em curso, por uma equipa da liga ou por um adversário nosso.
+#[derive(Debug, Clone, Serialize)]
+pub struct Alheio {
+    pub data: String,
+    pub casa: String,
+    pub fora: String,
+    /// Os golos da casa e de fora.
+    pub golos: (u8, u8),
+    /// Vazio se não reconheço a prova.
+    pub prova: &'static str,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Extraccao {
     pub esquema: &'static str,
@@ -363,6 +405,11 @@ pub struct Extraccao {
     pub palmares: Option<Palmares>,
     /// A liga da época em curso, tal como está no dia do save.
     pub liga: Option<Liga>,
+    /// A tabela toda dessa liga. Vazia se não se souber o nome de alguma equipa.
+    pub classificacao: Vec<Classificada>,
+    /// Os jogos da época, pela data.
+    pub calendario: Vec<Marcado>,
+    pub outros: Vec<Alheio>,
     /// As da equipa principal.
     pub tacticas: Vec<Tactica>,
     /// As finais da Liga dos Campeões ganhas de que ainda se sabe quem jogou.
@@ -813,6 +860,58 @@ fn investigar(s: &Save, d: &[u8], todos: &[Player], ids: &[Identidade], pedidos:
     Investigacao { ficheiros, registos, em_falta: achados }
 }
 
+/// O calendário da época em curso. Uma época vai de Julho a Junho ou de Janeiro a Dezembro, conforme o país.
+fn marcados(s: &Save, db: &[u8], equipa: u32, hoje: &str, liga: Option<&Liga>, nome: &dyn Fn(u32) -> Option<String>, clube: &dyn Fn(u32) -> Option<u32>) -> (Vec<Marcado>, Vec<Alheio>) {
+    let Some(l) = liga else { return (vec![], vec![]) };
+    let dia = if l.cruzado { "07-01" } else { "01-01" };
+    let inicio = format!("{}-{dia}", l.ano);
+    let jogos = calendario::ler(s, &BTreeSet::from([equipa]), &inicio, &format!("{}-{dia}", l.ano + 1), hoje);
+    let adversarios: BTreeSet<u32> = jogos.iter().map(|j| if j.casa == equipa { j.fora } else { j.casa }).collect();
+    let lugares = tabela::lugares(s, &adversarios);
+    // os adversários e as outras equipas da liga
+    let seguidas: BTreeSet<u32> = adversarios.iter().copied().chain(l.tabela.linhas.iter().map(|x| x.equipa)).collect();
+    let deles = calendario::ler(s, &seguidas, &format!("{}-01-01", l.ano), "9999", hoje);
+    let provas = calendario::provas(db, jogos.iter().chain(&deles).map(|j| j.fase).collect::<BTreeSet<_>>());
+    let nomes = palmares::nomes(s, clube);
+    // os particulares não têm prova e não contam para a forma
+    let forma = |quem: u32| {
+        let ultimos: Vec<Option<char>> = deles
+            .iter()
+            .rev()
+            .filter(|j| (j.casa == quem || j.fora == quem) && j.data.as_str() < hoje && provas.contains_key(&j.fase))
+            .take(5)
+            .map(|j| j.golos.map(|(a, b)| if a == b { 'e' } else if (a > b) == (j.casa == quem) { 'v' } else { 'd' }))
+            .collect();
+        ultimos.into_iter().rev().collect::<Option<String>>().unwrap_or_default()
+    };
+    let nome_da_prova = |fase: u32| provas.get(&fase).and_then(|p| nomes.get(&p.entidade).copied().or_else(|| hub::nome_de_liga(p.numero?))).unwrap_or("");
+    // sem resultado lido ou sem prova (um particular) fica de fora
+    let outros: Vec<Alheio> = deles
+        .iter()
+        .filter(|j| j.data >= inicio && j.data.as_str() <= hoje && provas.contains_key(&j.fase))
+        .filter_map(|j| Some(Alheio { casa: nome(j.casa)?, fora: nome(j.fora)?, golos: j.golos?, prova: nome_da_prova(j.fase), data: j.data.clone() }))
+        .collect();
+    let marcados = jogos
+        .into_iter()
+        .filter_map(|j| {
+            let casa = j.casa == equipa;
+            let adversario = if casa { j.fora } else { j.casa };
+            let prova = provas.get(&j.fase);
+            Some(Marcado {
+                adversario: nome(adversario)?,
+                lugar: lugares.get(&adversario).copied(),
+                forma: forma(adversario),
+                prova: nome_da_prova(j.fase),
+                liga: prova.is_some_and(|p| p.numero == Some(l.tabela.prova)),
+                golos: j.golos.map(|(a, b)| if casa { (a, b) } else { (b, a) }),
+                data: j.data,
+                casa,
+            })
+        })
+        .collect();
+    (marcados, outros)
+}
+
 pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let v = versao(s)?;
     if !VERSOES.contains(&v.layout_major()) && !pedido.investigar {
@@ -955,6 +1054,21 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         let ano = if cruzado && mes < 7 { ano - 1 } else { ano };
         Some(Liga { ano, cruzado, tabela: tabela::ler(s, e, fm27)? })
     });
+    // o nome de uma equipa é o do clube; as que não são a principal levam o que as distingue
+    let nome_da_equipa = |e: u32| {
+        let (c, lugar) = clubes.as_ref()?.team(e)?;
+        let nome = c.short_name.clone().or_else(|| c.name.clone()).filter(|n| !n.is_empty())?;
+        if lugar == 0 {
+            return Some(nome);
+        }
+        let qual = equipas::do_clube(&db, c).remove(&e)?;
+        Some(format!("{nome} ({qual})"))
+    };
+    let classificacao: Vec<Classificada> = liga
+        .as_ref()
+        .and_then(|l| l.tabela.linhas.iter().map(|x| Some(Classificada { nome: nome_da_equipa(x.equipa)?, nossa: Some(x.equipa) == equipa, linha: x.clone() })).collect())
+        .unwrap_or_default();
+    let (calendario, outros) = equipa.filter(|_| !fm27).map(|e| marcados(s, &db, e, contexto.hoje, liga.as_ref(), &nome_da_equipa, &clube_de)).unwrap_or_default();
     let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e)).unwrap_or_default();
     let finais = equipa.zip(palmares.as_ref()).map(|(e, p)| {
         p.trofeus.iter().filter(|t| t.prova == "Liga dos Campeões").filter_map(|t| {
@@ -999,6 +1113,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         observados,
         palmares,
         liga,
+        classificacao,
+        calendario,
+        outros,
         tacticas,
         finais,
         lesoes_lidas,
