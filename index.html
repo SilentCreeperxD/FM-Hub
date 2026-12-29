@@ -1596,7 +1596,7 @@ dialog.pergunta.pl-folha[open]{animation:pl-sobe .22s ease-out}
 @media (prefers-reduced-motion:reduce){dialog.pergunta[open],dialog.pergunta.pl-folha[open]{animation:none}:is(.pergunta,.pl-folha) .accoes>button{transition:none}}
 dialog.aviso-wrapped .accoes{background:none}
 .linha-sons{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
-#vPlantel #filtros{flex-wrap:nowrap;gap:6px}#vPlantel #filtros button{flex:1 1 auto;min-width:0;padding-left:6px;padding-right:6px}
+@media(max-width:999px){#vPlantel #filtros{flex-wrap:nowrap;gap:6px}#vPlantel #filtros button{flex:1 1 auto;min-width:0;padding-left:6px;padding-right:6px}}
 /* Mini-carta: a mesma no campo e na lista de Jogadores. A moldura é a de quem a tem; a risca de baixo, o setor */
 .cartao.s-0{--setor:var(--area0)}.cartao.s-1{--setor:var(--area1)}.cartao.s-2{--setor:var(--area2)}.cartao.s-3{--setor:var(--area3)}
 #cartoes:not(.lista){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(min-width:700px){#cartoes#cartoes:not(.lista){grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
