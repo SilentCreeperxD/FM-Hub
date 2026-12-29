@@ -2,21 +2,23 @@
 // O esqueleto da app: [menu, nome, [[endereço, nome], ...]]. Um ecrã novo entra aqui, e a barra, o submenu e o "voltar" seguem-no
 const menus=[
   ['hoje','Clube',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
-  ['plantel','Plantel',[['plantel','Jogadores'],['planeamento','Planeamento'],['onze','Onze'],['estatisticas','Estatísticas'],['formacao','Formação']]],
+  ['plantel','Plantel',[['plantel','Jogadores'],['onze','Campo'],['estatisticas','Época']]],
   ['colecao','Coleção',[['estante','Álbuns'],['cartas','Cartas'],['stamps','Livro de Selos']]],
   ['financas','Finanças',[['financas','Resumo'],['salarios','Salários'],['contratos','Contratos'],['transferencias','Transferências'],['evolucao','Evolução'],['simulador','Simulador']]],
-  ['legado','Legado',[['epocas','Épocas'],['lendas','Lendas'],['gloria','Glória'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
+  ['legado','Legado',[['epocas','Histórico'],['lendas','Lendas'],['gloria','Glória'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]
 ];
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
-const abasPlano=[['planeamento','Plano'],['reforcos','Reforços'],['alvos','Alvos']];
-const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],reforcos:['planeamento','Reforços'],alvos:['planeamento','Alvos']},antigosEnderecos={clube:'epocas',procurar:'alvos',plano:'planeamento'};
+// Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
+const abas=[[['onze','Onze'],['planeamento','Plano'],['reforcos','Reforços'],['alvos','Alvos']],[['estatisticas','Estatísticas'],['classificacao','Classificação']]];
+const abasDe=v=>abas.find(g=>g.some(a=>a[0]===v));
+const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],alvos:['onze','Alvos'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação']},antigosEnderecos={clube:'epocas',procurar:'alvos',plano:'planeamento'};
 const maiusculaId=t=>'v'+t[0].toUpperCase()+t.slice(1);
 const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
 const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>!['contratos','simulador'].includes(v)&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
-const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
+const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,planeamento:paginaPlaneamento,contratos:paginaContratos,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,evolucao:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
@@ -76,8 +78,8 @@ function navegar(){
   if(atual==='hoje'&&vista!=='hoje')chegada=false;
   if(vista!==atual&&['dados','copias','definicoes'].includes(vista)&&$('msgCopia').classList.contains('ok'))$('msgCopia').textContent='';
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
-  const emPlano=abasPlano.some(a=>a[0]===vista);$('abasPlano').hidden=!emPlano;$('abasPlano').className=emPlano?'separadores':'';
-  if(emPlano)$('abasPlano').replaceChildren(...abasPlano.map(([v,nome])=>el('button',{type:'button',role:'tab',textContent:nome,ariaSelected:String(v===vista),onclick:()=>{location.hash='#'+v}})));
+  const fila=abasDe(vista);$('abasPlano').hidden=!fila;$('abasPlano').className=fila?'separadores':'';
+  if(fila)$('abasPlano').replaceChildren(...fila.map(([v,nome])=>el('button',{type:'button',role:'tab',textContent:nome,ariaSelected:String(v===vista),onclick:()=>{location.hash='#'+v}})));
   $('vPerfil').hidden=vista!=='perfil';
   const caixa=vista in pintores&&caixaDe(vista);
   for(const v of Object.keys(pintores))$(caixaDe(v)).hidden=caixaDe(v)!==caixa;
@@ -119,8 +121,8 @@ function comSetas(fila){
 }
 new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSetas(f)}).observe(document.body,{childList:true,subtree:true});
 function deslizar(passo){
-  // as abas do Planeamento contam como ecrãs seguidos
-  const subs=menuDe(atual)?.[2].flatMap(s=>s[0]==='planeamento'?abasPlano.map(a=>a[0]):s[0])||[],i=subs.indexOf(atual);
+  // as abas de um submenu contam como ecrãs seguidos
+  const subs=menuDe(atual)?.[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])||[],i=subs.indexOf(atual);
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);
   // na Glória o dedo percorre primeiro os jogadores que segues; no fim deles passa ao separador
   if(atual==='gloria'&&trocarGloria(passo))return;
@@ -177,16 +179,18 @@ $('poupanca').setAttribute('aria-checked',String(poupanca));
 $('poupanca').onclick=()=>{porPoupanca(!poupanca);pintarTema(temaClaro()?'claro':'escuro');modoDinamico()};
 pintarTema(temaClaro()?'claro':'escuro');
 for(const b of document.querySelectorAll('.tema-alt'))b.onclick=()=>{const t=b.getAttribute('aria-checked')==='true'?'escuro':'claro';if(poupanca)porPoupanca(false);pintarTema(t);try{localStorage.setItem('fmhub.tema',t)}catch{}};
+const chipJovens=el('button',{type:'button',textContent:'Jovens',ariaPressed:'false'});
+chipJovens.onclick=()=>{soJovens=!soJovens;chipJovens.ariaPressed=String(soJovens);plantel()};
 $('filtros').append(...['','GR','Defesas','Médios','Avançados'].map(s=>{
   const b=el('button',{type:'button',textContent:siglas[s]||'Todas',ariaPressed:String(s===setor)});
   if(s)b.dataset.area=areas.indexOf(s);
   b.onclick=()=>{
     setor=s;
-    for(const x of $('filtros').children)x.ariaPressed=String(x===b);
+    for(const x of $('filtros').children)if(x!==chipJovens)x.ariaPressed=String(x===b);
     plantel();
   };
   return b;
-}));
+}),chipJovens);
 $('ordem').append(
   new Option('Área do campo','area'),new Option('Nome','nome'),new Option('Idade','idade'),new Option('Valor estimado','valor'),new Option('Capacidade (perfis)','cap'),new Option('Evolução','evo'),new Option('Salário','salario'),new Option('Fim de contrato','expira'),
   el('optgroup',{label:'Estatísticas'},...metricas.map(m=>new Option(m.n,'s:'+m.k))),

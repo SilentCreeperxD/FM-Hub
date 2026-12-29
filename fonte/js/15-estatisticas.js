@@ -342,3 +342,14 @@ function fichaSalarial(){
     vazio(`Exportação de ${dataPt(ultimaData)}. É o salário de contrato: o que os clubes dos emprestados pagam não vem no ficheiro. O gasto em Orçamentos é o número do próprio jogo e pode não ser igual a esta soma. A vermelho, contratos a acabar em 12 meses.`))];
 }
 
+
+/* ---------- Classificação: a liga de agora e onde o clube acabou antes ---------- */
+function paginaClassificacao(){
+  const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela;
+  const antes=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!x.apagado).sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'));
+  const agora=el('section',{},el('h2',{textContent:'Liga atual'}),t?el('div',{},
+    el('small',{textContent:[l.nome,l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
+    el('div',{className:'blocos'},...[['Lugar',`${l.lugar}.º de ${t.equipas}`],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))))
+    :vazio('Vem do FM HUB Sync, em Dados.'));
+  v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
+}

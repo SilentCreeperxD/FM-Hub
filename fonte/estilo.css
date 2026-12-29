@@ -633,7 +633,7 @@ body:not(.inicio,[data-menu=dados])>#versaoNova,body:not([data-menu=dados])>#lem
 /* ---------- Submenus, iguais em todos os menus ---------- */
 #submenu{margin-top:12px}#submenu[hidden],#abasPlano[hidden],#vDados>.fora,#foraUltima.vazio{display:none}
 nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;padding:1px 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;line-height:15px;text-align:center}nav b[hidden]{display:none}
-.botao.sec{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none}.atalhos-p{margin:10px 0}
+.botao.sec{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none}.atalhos-p{margin:10px 0}.atalhos-p [hidden]{display:none}
 .pendentes a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--texto);background:#ffffff14;text-decoration:none}.pendentes a.mau{color:var(--negativo);background:color-mix(in srgb,var(--negativo) 15%,transparent)}
 .topo-hoje .factos{margin-top:14px}.topo-hoje .clube-h label{cursor:pointer;flex:none}
 .tipo-est{margin-top:12px}.tipo-est .filtros{margin:0}
@@ -1582,6 +1582,31 @@ dialog.pergunta.pl-folha[open]{animation:pl-sobe .22s ease-out}
 @media (prefers-reduced-motion:reduce){dialog.pergunta[open],dialog.pergunta.pl-folha[open]{animation:none}:is(.pergunta,.pl-folha) .accoes>button{transition:none}}
 dialog.aviso-wrapped .accoes{background:none}
 .linha-sons{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
+@media(max-width:999px){#vPlantel #filtros{flex-wrap:nowrap;gap:6px}#vPlantel #filtros button{flex:1 1 auto;min-width:0;padding-left:6px;padding-right:6px}}
+/* Mini-carta: a mesma no campo e na lista de Jogadores. A moldura é a de quem a tem; a risca de baixo, o setor */
+.cartao.s-0{--setor:var(--area0)}.cartao.s-1{--setor:var(--area1)}.cartao.s-2{--setor:var(--area2)}.cartao.s-3{--setor:var(--area3)}
+#cartoes:not(.lista){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(min-width:700px){#cartoes#cartoes:not(.lista){grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
+#cartoes:not(.lista) .cartao{gap:3px;padding:10px 5px 10px;border-radius:10px 10px 18px 18px;box-shadow:inset 0 -3px 0 var(--setor),0 2px 6px #0003}
+#cartoes:not(.lista) .retrato{width:58px;height:58px;font-size:18px}
+#cartoes:not(.lista) strong{font-size:13px;line-height:1.2;margin:0}
+#cartoes:not(.lista) .quem-e small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cartoes:not(.lista) .quem-e small+small,#cartoes:not(.lista) .quem-e .bandeira{display:none}
+#cartoes:not(.lista) .quanto b{font-size:13.5px;line-height:1.3}#cartoes:not(.lista) .quanto .estrelas{font-size:11px;letter-spacing:0}
+#cartoes:not(.lista) .sinais{gap:0 5px;font-size:10.5px}#cartoes:not(.lista) .sinais small{font-size:10.5px}
+#cartoes:not(.lista) .cartao.m-lenda::after{letter-spacing:8px;top:4px;font-size:11px}
+/* no campo, a carta do jogador em pequeno: mesma forma, moldura e edição */
+:is(#vOnze,#vPlaneamento,#vReforcos) .relvado{height:700px}#vReforcos .relvado.obs-campo{height:720px}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca.mc{width:74px;height:100px;justify-content:flex-end;padding:0 0 11px}
+.peca.mc>.colecao{position:absolute;inset:0;pointer-events:none}
+.peca.mc>.colecao>.dentro{width:100%;height:100%;aspect-ratio:auto;padding:0!important;--fim:100%!important;border-width:2px;border-radius:9px}
+.peca.mc>.colecao>.dentro::after{display:none}.peca.mc>.colecao.forma>.dentro{border-width:0;border-radius:0}
+.peca.mc .figura,.peca.mc .figura.solta{inset:5px 4px auto;height:62px}.peca.mc .figura .iniciais{width:44px;height:44px;font-size:14px}
+.peca.mc>.vazia{position:absolute;inset:0;border:1.5px dashed #ffffff59;border-radius:9px;background:#0003;display:grid;place-items:center;font-size:22px;font-style:normal}
+.peca.mc>.vazia .retrato{margin:0 0 22px}
+.peca.mc :is(b,small){position:relative;z-index:1;max-width:100%;width:100%;box-sizing:border-box;background:#000b;color:#fff;padding:0 2px;border-radius:0;line-height:1.2;text-align:center}
+.peca.mc b{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.peca.mc small{font-size:9.5px}.peca.mc small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--n);margin-right:3px;vertical-align:1px}
+.peca.mc.desconhecido small::before{background:none;border:1px solid var(--n)}
+.peca.mc>.falta{position:absolute;left:0;right:0;top:-7px;z-index:4;max-width:none;margin:0 auto;width:max-content;font-size:9.5px}
 /* formas das cartas: o recorte vem do 12o-formas.js; os números sobem para não caírem na ponta */
 .colecao.forma .dentro{border-width:0;padding-bottom:16cqi;--fim:74cqi}
 .colecao.forma .dados-c{padding-inline:2.5cqi}
@@ -1592,6 +1617,21 @@ dialog.aviso-wrapped .accoes{background:none}
 .colecao.forma-brasao .dados-c{padding-inline:6cqi}
 .colecao.forma-coroa .goat-frente{transform:translateY(5cqi)}
 .carta-p .colecao.forma .dentro{padding-bottom:18cqi;--fim:62cqi}
+/* mini-carta: faixa fina, sem bola quando o nível não se sabe, e a edição num selo ao canto */
+.peca.mc{padding-bottom:12px}
+.peca.mc b{font-size:10px;line-height:1.15;padding-top:1px}
+.peca.mc small{font-size:8.5px;line-height:1.1;padding-bottom:1px;background:#000b}
+.peca.mc.desconhecido small::before{display:none}
+.peca.mc .figura,.peca.mc .figura.solta{inset:10px 4px auto;height:64px}
+.peca.mc>.colecao:is(.esp-toty,.esp-triplete,.esp-threepeat,.esp-capitao,.esp-lenda)::after{position:absolute;left:-4px;top:-4px;z-index:5;display:grid;place-items:center;min-width:20px;height:20px;box-sizing:border-box;padding:0 3px;border-radius:999px;border:1.5px solid #f6efdf;background:#15131d;color:#f6efdf;font-size:10px;font-weight:900;line-height:1;box-shadow:0 1px 4px #000a}
+.peca.mc>.colecao.esp-toty::after{content:"★";color:#e8c56a;border-color:#e8c56a;font-size:12px}
+.peca.mc>.colecao.esp-triplete::after{content:"TRI";font-size:8.5px}
+.peca.mc>.colecao.esp-threepeat::after{content:"3×"}
+.peca.mc>.colecao.esp-capitao::after{content:"C";font-size:12px}
+.peca.mc>.colecao.esp-lenda::after{content:"♛";font-size:13px}
+/* a posição sai da faixa e assenta no bordo de baixo, para o nome ficar numa linha só */
+.peca.mc b{padding-block:2px}
+.peca.mc small{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:max-content;padding:1px 6px;border-radius:999px;background:#0b0f18;border:1px solid #ffffff40}
 .costas.forma .verso-carta{border-width:0;border-radius:0;padding:16px 13px 16%}
 .costas.forma-brasao .verso-carta{padding:28px 18px 19%}.costas.forma-coroa .verso-carta{padding-top:30px}
 .aro-verso{position:absolute;inset:0;z-index:2;background:var(--liga);pointer-events:none}
