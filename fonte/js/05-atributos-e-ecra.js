@@ -57,7 +57,7 @@ function retrato(j,foto,classe=''){
 
 // O emblema de outro clube, no canto da cara. Sem imagem dele, fica só a cara
 function comEmblemaDe(cara,clube){
-  const f=clube&&fotos.get(clube===clubeBase?idEmblema:'#c|'+clube);
+  const f=clube&&fotos.get(clube===clubeBase?idEmblema:'#e|'+clube);
   return f?el('span',{className:'com-emblema'},cara,el('img',{className:'emblema-c',src:f.dados,alt:''})):cara;
 }
 

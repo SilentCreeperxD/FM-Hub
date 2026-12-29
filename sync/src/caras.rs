@@ -154,7 +154,8 @@ pub struct Contas {
 /// Emblema do clube do treinador. É o mesmo ID que a app usa quando se escolhe à mão.
 const NOSSO: &str = "#clube";
 /// Antes do nome do clube, nos emblemas dos outros.
-const OUTRO: &str = "#c|";
+// "#c|" era o de antes da 0.22.1, que trazia o emblema do clube errado: a app já não o lê
+const OUTRO: &str = "#e|";
 
 /// O que se procura, por ordem de importância: (ID na app, chave da imagem).
 fn procurados(app: &Value, clubes: &Clubes) -> Vec<(String, String)> {
@@ -414,7 +415,7 @@ mod testes {
         assert!(mesmo_fm(&meu, Some("27.2.1")) && !mesmo_fm(&outro, Some("27.2.1")) && mesmo_fm(&outro, Some("24.4.2")) && !mesmo_fm(&meu, None));
         let origens = [&meu, &outro].map(|p| Origem { caminho: p.clone(), de_outro_fm: !mesmo_fm(p, Some("27.2.1")) });
         assert_eq!(juntar(&mut app, &clubes, &origens), Contas { plantel: 0, outros: 1, emblemas: 2 });
-        assert_eq!(app["fotos"].as_array().unwrap().iter().map(|f| f["id"].as_str().unwrap()).collect::<Vec<_>>(), ["#clube", "7", "#c|Outro"]);
+        assert_eq!(app["fotos"].as_array().unwrap().iter().map(|f| f["id"].as_str().unwrap()).collect::<Vec<_>>(), ["#clube", "7", "#e|Outro"]);
         assert_eq!(de_base64(&base64(b"abcde")).unwrap(), b"abcde");
         std::fs::remove_dir_all(&raiz).unwrap();
     }

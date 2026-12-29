@@ -297,6 +297,10 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 - De fora até serem conferidos com prints: transferências, tácticas, capitães, palmarés, prémios individuais, antigos jogadores e olheiros. O `transfer_man.dat` não tem os registos na forma do FM24.
 - Caras e moeda diferente de euro não estão tratadas.
 
+## Emblemas trocados (0.22.1)
+
+O mapa de nome para ID dos clubes usava o `uid` do leitor de origem, que é o do clube anterior. Cada clube levava o emblema de outro, o nosso incluído. Agora usa o da entrada seguinte, e os emblemas dos outros passaram de `#c|nome` para `#e|nome`, para a app largar os errados que já estavam guardados.
+
 ## Calendário e tabela completa (0.22.0)
 
 - **Calendário:** `rgman/fix_man.dat`; formato em `src/calendario.rs`. Traz os jogos já marcados e, antes de cada jogo jogado, o resultado. Conferido em dois saves do FM24: os jogos da liga dão a tabela certa (J, V, E, D e golos).

@@ -621,6 +621,35 @@ fn clubes_por_id(t: &clubs::ClubTable) -> HashMap<u32, &clubs::Club> {
     t.clubs.windows(2).filter(|w| w[1].index == w[0].index + 1).map(|w| (w[1].uid, &w[0])).collect()
 }
 
+/// O ID que o jogo mostra, por nome: é por ele que se apanham os emblemas. Como em [`clubes_por_id`], é o da entrada
+/// seguinte. Um nome que dois clubes tenham é o do que for do nosso país, se só um for; senão fica sem ID.
+fn ids_por_nome(l: &[clubs::Club], pais: Option<u32>) -> HashMap<String, Option<u32>> {
+    let mut m: HashMap<&str, Vec<usize>> = HashMap::new();
+    for (i, c) in l.iter().enumerate() {
+        for n in [&c.short_name, &c.name].into_iter().flatten() {
+            let v = m.entry(n).or_default();
+            if v.last() != Some(&i) {
+                v.push(i);
+            }
+        }
+    }
+    m.into_iter()
+        .map(|(n, v)| {
+            let daqui: Vec<usize> = v.iter().copied().filter(|&i| pais.is_some() && l[i].nation_index == pais).collect();
+            let um = match (v.len(), daqui.len()) {
+                (1, _) => Some(v[0]),
+                (_, 1) => Some(daqui[0]),
+                _ => None,
+            };
+            (n.to_string(), um.and_then(|i| id_do_jogo(l, i)))
+        })
+        .collect()
+}
+
+fn id_do_jogo(l: &[clubs::Club], i: usize) -> Option<u32> {
+    l.get(i + 1).filter(|s| s.index == l[i].index + 1).map(|s| s.uid)
+}
+
 /// Junta no fim as épocas de antes da carreira. O total fica como estava: dessas não se sabem todas as colunas.
 fn com_anteriores(mut h: Historico, idu: u32, x: &Contexto) -> Historico {
     let clube = |id: u32| {
@@ -1083,12 +1112,10 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let em_falta: Vec<String> = pedido.ids.iter().filter(|i| !ha.contains(i.as_str())).cloned().collect();
     let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));
     let nome_clube = todos.iter().filter_map(|p| p.club.as_ref()).find(|c| Some(c.uid) == clube).and_then(|c| c.short_name.clone().or_else(|| c.name.clone()));
-    let mut por_nome: HashMap<String, Option<u32>> = HashMap::new();
-    for c in clubes.iter().flat_map(|t| &t.clubs) {
-        for n in [&c.short_name, &c.name].into_iter().flatten() {
-            por_nome.entry(n.clone()).and_modify(|u| *u = u.filter(|u| *u == c.uid)).or_insert(Some(c.uid));
-        }
-    }
+    let lista = clubes.as_ref().map(|t| t.clubs.as_slice()).unwrap_or_default();
+    let nosso = lista.iter().position(|c| Some(c.uid) == clube);
+    let nosso_id = nosso.and_then(|i| id_do_jogo(lista, i));
+    let pais = nosso.and_then(|i| lista[i].nation_index);
     Ok(Extraccao {
         esquema: ESQUEMA,
         programa: concat!("fmhub-sync ", env!("CARGO_PKG_VERSION")),
@@ -1104,8 +1131,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         carreira: treinador.zip(s.interno("game_info.dat").ok().and_then(|i| carreira::criacao(&i))).map(|(t, c)| format!("{}-{c:08x}", t.idu)),
         treinador,
         clube: nome_clube,
-        clube_uid: clube,
-        clubes: por_nome,
+        clube_uid: nosso_id,
+        clubes: ids_por_nome(lista, pais),
         diagnostico: dg,
         em_falta,
         jogadores,
@@ -1150,5 +1177,21 @@ mod testes {
         assert_eq!(preco_pedido(&registo(5_000_000, [7, 6]), 10), Some(5_000_000));
         assert_eq!(preco_pedido(&registo(5_000_000, [6, 7]), 10), None);
         assert_eq!(preco_pedido(&[0; 40], 10), None);
+    }
+}
+
+#[cfg(test)]
+mod testes_dos_emblemas {
+    use super::{clubs, ids_por_nome};
+
+    // o leitor de origem dá a cada clube o ID do anterior: o emblema tem de se procurar pelo da entrada seguinte
+    #[test]
+    fn o_id_de_um_nome_e_o_da_entrada_seguinte() {
+        let c = |index, uid, nome: &str| clubs::Club { index, uid, name: Some(nome.into()), short_name: Some(nome.into()), nation_index: Some(uid % 3), teams: vec![], resolution: clubs::Resolution::Structural, offset: 0 };
+        let l = [c(0, 10, "Um"), c(1, 20, "Dois"), c(2, 30, "Três"), c(5, 41, "Um"), c(6, 50, "Quatro")];
+        let m = ids_por_nome(&l, None);
+        assert_eq!((m["Dois"], m["Três"], m["Quatro"]), (Some(30), None, None));
+        assert_eq!(m["Um"], None); // dois clubes com o mesmo nome
+        assert_eq!(ids_por_nome(&l, Some(1))["Um"], Some(20)); // o que é do nosso país
     }
 }

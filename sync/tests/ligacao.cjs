@@ -58,12 +58,12 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
 
     // a ligação direta: com autorização, a app não sai do ecrã e só traz as imagens que não tem
     fs.mkdirSync(caras,{recursive:true});fs.writeFileSync(path.join(caras,'um.jpg'),Buffer.from(imagens[0].split(',')[1],'base64'));
-    fs.writeFileSync(path.join(caras,'config.xml'),`<record><list id="maps"><record from="um" to="graphics/pictures/person/${id}/portrait"/><record from="um" to="graphics/pictures/club/61/logo"/><record from="um" to="graphics/pictures/club/64/logo"/></list></record>`);
+    fs.writeFileSync(path.join(caras,'config.xml'),`<record><list id="maps"><record from="um" to="graphics/pictures/person/${id}/portrait"/><record from="um" to="graphics/pictures/club/64/logo"/><record from="um" to="graphics/pictures/club/66/logo"/></list></record>`);
     await desligarPC();await ligarPC('192.168.1.9');await ate(()=>/Pronto\./.test(pc.janela),'ler com emblemas');assert.match(pc.janela,/Fotografias encontradas: 1\. Emblemas: 2\./);
     await c.grantPermissions(['local-network-access'],{origin:new URL(APP).origin});await abrirApp();assert.equal(await p.evaluate(()=>autorizacaoPC()),'granted');
     const pedidos=[],paginas=[],ver=q=>pedidos.push(new URL(q.url()).pathname.split('/')[2]),andou=f=>f===p.mainFrame()&&paginas.push(f.url());p.on('request',q=>q.url().startsWith('http://192')&&ver(q));p.on('framenavigated',andou);
     await botao().click();await confirmar();assert.deepEqual(pedidos,['dados','imagens']);assert.ok(paginas.every(u=>u.startsWith(APP)),'saiu da app');
-    assert.deepEqual(await p.evaluate(()=>[...fotos.keys()].sort()),['#c|Outro Clube','#clube',id].sort());
+    assert.deepEqual(await p.evaluate(()=>[...fotos.keys()].sort()),['#e|Outro Clube','#clube',id].sort());
     await p.evaluate(async png=>{await gravar([],[{id:idEmblema,dados:png,quando:Date.now()}]);await mostrar()},png);pedidos.length=0;
     await botao().click();await confirmar();assert.deepEqual(pedidos,['dados'],'nada mudou: não se pedem imagens');assert.equal(await p.evaluate(()=>fotos.get(idEmblema).dados),png,'o emblema posto à mão fica');
     await desligarPC();await botao().click();await p.waitForSelector('#msgCopia button',{timeout:15000});assert.match(await p.innerText('#msgCopia'),/Não consegui falar com o PC/);assert.ok(p.url().startsWith(APP));
