@@ -163,6 +163,9 @@ fn procurados(app: &Value, clubes: &Clubes) -> Vec<(String, String)> {
     let pessoas = lista("registos").filter_map(|r| r["id"].as_str()).chain(lista("historia").filter_map(|h| h["idJogador"].as_str()));
     l.extend(pessoas.map(|i| (i.to_string(), format!("p|{i}"))));
     let nomes = lista("historia").filter_map(|h| h["clube"].as_str()).chain(lista("registos").filter_map(|r| r["campos"]["Clube"].as_str()));
+    // os adversários do calendário e as equipas da tabela
+    let de = |lista_: &'static str, campo: &'static str| lista("historia").flat_map(move |h| h[lista_].as_array().into_iter().flatten().filter_map(move |x| x[campo].as_str()));
+    let nomes = nomes.chain(de("jogos", "adversario")).chain(de("classificacao", "nome"));
     l.extend(nomes.filter_map(|n| clubes.outros.get(n).filter(|u| Some(**u) != clubes.nosso).map(|u| (format!("{OUTRO}{n}"), format!("c|{u}")))));
     let mut vistos = HashSet::new();
     l.retain(|x| vistos.insert(x.0.clone()));

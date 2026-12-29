@@ -14,7 +14,7 @@
 use crate::leitura::Save;
 use fm_save_parser::bytes::u32_at;
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const LINHA: usize = 36;
 const CABECA: usize = 9;
@@ -185,6 +185,35 @@ fn tabela_fm27(prova: u32, d: &[u8], equipa: u32) -> Option<Atual> {
         pontos,
         linhas: por_ordem(t.iter().map(|(e, x)| escrita(*e, x.0, x.1)).collect()),
     })
+}
+
+/// O lugar na liga de cada uma das equipas. Quem estiver em duas tabelas, ou em nenhuma, fica de fora. Só no FM24.
+pub fn lugares(s: &Save, equipas: &BTreeSet<u32>) -> BTreeMap<u32, u32> {
+    let mut achados: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
+    for e in &s.conteudo.entries {
+        let ficheiro = e.file_name();
+        if !ficheiro.strip_prefix("comp_").and_then(|x| x.strip_suffix(".dat")).is_some_and(|x| x.parse::<u32>().is_ok()) {
+            continue;
+        }
+        let Ok(d) = s.conteudo.read_entry(e) else { continue };
+        if memchr::memmem::find(&d, LIGAS).is_none() {
+            continue;
+        }
+        let mut vistas: Vec<BTreeMap<u32, Soma>> = vec![];
+        for equipa in equipas {
+            if !vistas.iter().any(|t| t.contains_key(equipa)) {
+                vistas.extend(tabelas(&d, *equipa));
+            }
+        }
+        for t in &vistas {
+            for equipa in equipas {
+                if let Some(a) = lugar(0, t, *equipa) {
+                    achados.entry(*equipa).or_default().push(a.lugar);
+                }
+            }
+        }
+    }
+    achados.into_iter().filter(|x| x.1.len() == 1).map(|(e, l)| (e, l[0])).collect()
 }
 
 /// A tabela de liga em que a equipa está. `None` se não houver nenhuma, ou houver mais do que uma e não se souber qual vale.

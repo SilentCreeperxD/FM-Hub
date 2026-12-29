@@ -17,7 +17,7 @@
 
 use crate::leitura::Save;
 use fm_save_parser::bytes::{u32_at, FmDate};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const MARCA: u8 = 0x18;
 /// Bytes do registo que se exigem a seguir à equipa da casa.
@@ -53,18 +53,18 @@ fn registo(d: &[u8], r: usize) -> Option<Jogo> {
 fn resultado(d: &[u8], desde: usize, r: usize) -> Option<(u8, u8)> {
     let nucleo = r.checked_sub(12)?;
     let de = desde.max(r.saturating_sub(RECUO));
-    (de..nucleo.saturating_sub(29)).rev().find_map(|o| {
+    (de..=nucleo.checked_sub(29)?).rev().find_map(|o| {
         if d[o] != MARCA || d[o + 6..o + 9] != [255; 3] || d[o + 10..o + 13] != [255; 3] {
             return None;
         }
-        // a lista de golos acaba onde começa o registo
         let fim = o + 29 + 8 * u32_at(d, o + 25).filter(|n| *n <= 100)? as usize;
+        // a lista de golos acaba onde começa o registo
         (fim == nucleo && d[o + 5] <= 40 && d[o + 9] <= 40).then_some((d[o + 5], d[o + 9]))
     })
 }
 
-/// Os jogos da maior lista de registos, só os da equipa, de `de` (incluído) a `ate` (excluído). `hoje` é a data do save.
-fn jogos(d: &[u8], equipa: u32, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
+/// Os jogos da maior lista de registos em que entra uma das equipas, de `de` (incluído) a `ate` (excluído). `hoje` é a data do save.
+fn jogos(d: &[u8], equipas: &BTreeSet<u32>, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
     let todos: Vec<(usize, Jogo)> = memchr::memchr_iter(MARCA, d).filter_map(|m| Some((m + 12, registo(d, m + 12)?))).collect();
     let mut maior = 0..0;
     let mut inicio = 0;
@@ -79,7 +79,7 @@ fn jogos(d: &[u8], equipa: u32, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
     let mut saida: BTreeMap<(String, u32, u32), Jogo> = BTreeMap::new();
     for i in maior.clone() {
         let (r, j) = &todos[i];
-        if (j.casa != equipa && j.fora != equipa) || j.data.as_str() < de || j.data.as_str() >= ate {
+        if (!equipas.contains(&j.casa) && !equipas.contains(&j.fora)) || j.data.as_str() < de || j.data.as_str() >= ate {
             continue;
         }
         let desde = if i > maior.start { todos[i - 1].0 + REGISTO } else { 0 };
@@ -90,8 +90,8 @@ fn jogos(d: &[u8], equipa: u32, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
     saida.into_values().collect()
 }
 
-pub fn ler(s: &Save, equipa: u32, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
-    s.interno("fix_man.dat").map(|d| jogos(&d, equipa, de, ate, hoje)).unwrap_or_default()
+pub fn ler(s: &Save, equipas: &BTreeSet<u32>, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
+    s.interno("fix_man.dat").map(|d| jogos(&d, equipas, de, ate, hoje)).unwrap_or_default()
 }
 
 /// A prova de uma fase.
@@ -162,9 +162,19 @@ mod testes {
     #[test]
     fn so_os_jogos_da_equipa_com_o_resultado_dos_jogados() {
         let d = [jogo(7, 10, 11, 32, Some((3, 1))), jogo(7, 12, 13, 33, Some((9, 9))), jogo(8, 14, 10, 40, None), jogo(7, 10, 15, 90, None)].concat();
-        let l = jogos(&d, 10, "2034-07-01", "2035-07-01", "2035-03-01");
+        let l = jogos(&d, &BTreeSet::from([10]), "2034-07-01", "2035-07-01", "2035-03-01");
         assert_eq!(l.iter().map(|j| (j.data.as_str(), j.fase, j.casa, j.fora, j.golos)).collect::<Vec<_>>(),
             [("2035-02-01", 7, 10, 11, Some((3, 1))), ("2035-02-09", 8, 14, 10, None), ("2035-03-31", 7, 10, 15, None)]);
+    }
+
+    #[test]
+    fn um_zero_a_zero_nao_tem_lista() {
+        let mut d = jogo(7, 10, 11, 32, Some((0, 0)));
+        // sem golos, o registo vem logo a seguir
+        let fim = d.len() - (12 + REGISTO);
+        d.drain(fim - 8..fim);
+        d[8 + 1 + 25] = 0;
+        assert_eq!(jogos(&d, &BTreeSet::from([10]), "2034-07-01", "2035-07-01", "2035-03-01")[0].golos, Some((0, 0)));
     }
 
     #[test]

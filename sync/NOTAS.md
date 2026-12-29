@@ -301,5 +301,6 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 
 - **Calendário:** `rgman/fix_man.dat`; formato em `src/calendario.rs`. Traz os jogos já marcados e, antes de cada jogo jogado, o resultado. Conferido em dois saves do FM24: os jogos da liga dão a tabela certa (J, V, E, D e golos).
 - **Prova de cada jogo:** fase → prova na tabela de fases do `game_db.dat`. O nome vem dos pódios (`palmares::nomes`); os particulares ficam sem nome.
+- **Adversários:** lugar na liga (`tabela::lugares`) e forma (últimos 5 oficiais, do mesmo `fix_man.dat`). Um 0-0 não tem lista de golos. Com os jogos de liga de cada equipa refaz-se a tabela certa (18 em 18, em dois saves).
 - **Tabela completa:** sai se se souber o nome de todas as equipas.
 - **Por confirmar:** prolongamentos, penáltis e FM27 (no FM27 o calendário não se lê).

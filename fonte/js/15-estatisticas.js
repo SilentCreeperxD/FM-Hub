@@ -361,6 +361,31 @@ function paginaClassificacao(){
 
 /* ---------- Calendário: os jogos da época, lidos do save ---------- */
 let provaDoCalendario='';
+// A pasta de um jogo: em casa à esquerda, fora à direita, com as cores do emblema do adversário
+const nomesForma={v:'vitória',e:'empate',d:'derrota'},coresDeEmblema=new Map();
+async function coresDaPasta(url){
+  if(!coresDeEmblema.has(url))coresDeEmblema.set(url,pixeisDe(url).then(p=>{
+    const cores=coresDosPixeis(p,96),viva=cores.filter(x=>x.c>=.05),um=viva[0]||cores[0];
+    if(!um)return null;
+    const dois=viva[1]||cores.find(x=>x!==um)||um;
+    // o fundo fica sempre escuro o bastante para o texto branco
+    return[corDe(entre(um.l,.28,.42),um.c<.05?0:Math.min(um.c,.13),um.h),corDe(entre(dois.l,.66,.9),dois.c<.05?0:Math.min(dois.c,.17),dois.h)];
+  }).catch(()=>null));
+  return coresDeEmblema.get(url);
+}
+function pastaDoJogo(j,prova){
+  const url=fotos.get('#c|'+j.adversario)?.dados,resultado=j.golos&&(j.golos[0]>j.golos[1]?'v':j.golos[0]<j.golos[1]?'d':'e');
+  // sem imagem fica a inicial do clube
+  const logo=el('span',{className:'logo-j'},url?el('img',{src:url,alt:''}):el('b',{textContent:j.adversario[0],ariaHidden:'true'}));
+  const forma=!j.golos&&j.forma&&el('span',{className:'forma-j',role:'img',ariaLabel:'Últimos jogos: '+[...j.forma].map(x=>nomesForma[x]).join(', ')},...[...j.forma].map(x=>el('i',{className:x,title:nomesForma[x]})));
+  const li=el('li',{className:j.casa?'casa':'fora'},el('span',{className:'data-j',textContent:diaCurto(j.data)}),
+    el('div',{className:'corpo-j'},el('div',{className:'lado-j'},logo,forma||''),
+      el('div',{className:'texto-j'},el('strong',{textContent:j.adversario}),el('small',{textContent:prova}),j.lugar&&el('small',{textContent:j.lugar+'.º na liga'}),
+        el('span',{className:'onde-j',textContent:j.casa?'Casa':'Fora'}),
+        j.golos&&el('b',{className:'golos-j '+resultado,textContent:j.golos.join('-'),title:nomesForma[resultado]}))));
+  if(url)coresDaPasta(url).then(c=>{if(c){li.style.setProperty('--pasta',c[0]);li.style.setProperty('--fio',c[1])}});
+  return li;
+}
 // uma só caixa: fechada diz para escolher, ou a competição escolhida
 function escolhaDaProva(provas){
   const s=el('select',{ariaLabel:'Competição',className:'escolha-prova'},new Option(provaDoCalendario?'Todas as competições':'Escolher competição',''),...provas.map(p=>new Option(p,p,p===provaDoCalendario,p===provaDoCalendario)));
@@ -375,12 +400,11 @@ function paginaCalendario(){
   const l=jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario);
   // um jogo sem resultado e já para trás é um que não se conseguiu ler: não passa por «próximo»
   const feitos=l.filter(j=>j.golos).reverse(),proximos=l.filter(j=>!j.golos&&j.data>=c.data),semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
-  const linha=j=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:j.adversario}),el('small',{textContent:[diaCurto(j.data),j.casa?'Casa':'Fora',provaDe(j)].join(' · ')})),
-    j.golos?el('b',{className:'resultado-j '+(j.golos[0]>j.golos[1]?'vitoria':j.golos[0]<j.golos[1]?'derrota':'empate'),textContent:j.golos.join('-'),title:j.golos[0]>j.golos[1]?'Vitória':j.golos[0]<j.golos[1]?'Derrota':'Empate'}):el('b',{}));
-  const bloco=(titulo,lista,nada)=>el('section',{},el('h2',{textContent:titulo}),...lista.length?ateN(lista.map(linha),8):[vazio(nada)]);
+  const pastas=lista=>el('ol',{className:'pastas-j'},...lista.map(j=>pastaDoJogo(j,provaDe(j))));
+  const bloco=(titulo,lista,n,nada)=>el('section',{},el('h2',{textContent:titulo}),...lista.length?[pastas(lista.slice(0,n)),lista.length>n&&el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),pastas(lista.slice(n)))].filter(Boolean):[vazio(nada)]);
   v.replaceChildren(el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),
       provas.length>1&&escolhaDaProva(provas)),
-    bloco('Próximos jogos',proximos,'Não há jogos marcados.'),
-    bloco('Resultados',feitos,'Ainda não há resultados.'),
+    bloco('Próximos jogos',proximos,6,'Não há jogos marcados.'),
+    bloco('Resultados',feitos,6,'Ainda não há resultados.'),
     ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);
 }

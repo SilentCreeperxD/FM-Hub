@@ -359,6 +359,11 @@ pub struct Marcado {
     pub liga: bool,
     /// Os nossos golos e os deles.
     pub golos: Option<(u8, u8)>,
+    /// O lugar do adversário na liga dele.
+    pub lugar: Option<u32>,
+    /// Os últimos jogos oficiais do adversário até à data do save, do mais antigo para o mais recente:
+    /// `v`, `e` ou `d`. Vazio se não se conseguirem ler todos.
+    pub forma: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -846,16 +851,33 @@ fn investigar(s: &Save, d: &[u8], todos: &[Player], ids: &[Identidade], pedidos:
 fn marcados(s: &Save, db: &[u8], equipa: u32, hoje: &str, liga: Option<&Liga>, nome: &dyn Fn(u32) -> Option<String>, clube: &dyn Fn(u32) -> Option<u32>) -> Vec<Marcado> {
     let Some(l) = liga else { return vec![] };
     let dia = if l.cruzado { "07-01" } else { "01-01" };
-    let jogos = calendario::ler(s, equipa, &format!("{}-{dia}", l.ano), &format!("{}-{dia}", l.ano + 1), hoje);
-    let provas = calendario::provas(db, jogos.iter().map(|j| j.fase).collect::<BTreeSet<_>>());
+    let jogos = calendario::ler(s, &BTreeSet::from([equipa]), &format!("{}-{dia}", l.ano), &format!("{}-{dia}", l.ano + 1), hoje);
+    let adversarios: BTreeSet<u32> = jogos.iter().map(|j| if j.casa == equipa { j.fora } else { j.casa }).collect();
+    let lugares = tabela::lugares(s, &adversarios);
+    let deles = calendario::ler(s, &adversarios, &format!("{}-01-01", l.ano), "9999", hoje);
+    let provas = calendario::provas(db, jogos.iter().chain(&deles).map(|j| j.fase).collect::<BTreeSet<_>>());
     let nomes = palmares::nomes(s, clube);
+    // os particulares não têm prova e não contam para a forma
+    let forma = |quem: u32| {
+        let ultimos: Vec<Option<char>> = deles
+            .iter()
+            .rev()
+            .filter(|j| (j.casa == quem || j.fora == quem) && j.data.as_str() < hoje && provas.contains_key(&j.fase))
+            .take(5)
+            .map(|j| j.golos.map(|(a, b)| if a == b { 'e' } else if (a > b) == (j.casa == quem) { 'v' } else { 'd' }))
+            .collect();
+        ultimos.into_iter().rev().collect::<Option<String>>().unwrap_or_default()
+    };
     jogos
         .into_iter()
         .filter_map(|j| {
             let casa = j.casa == equipa;
+            let adversario = if casa { j.fora } else { j.casa };
             let prova = provas.get(&j.fase);
             Some(Marcado {
-                adversario: nome(if casa { j.fora } else { j.casa })?,
+                adversario: nome(adversario)?,
+                lugar: lugares.get(&adversario).copied(),
+                forma: forma(adversario),
                 prova: prova.and_then(|p| nomes.get(&p.entidade).copied().or_else(|| hub::nome_de_liga(p.numero?))).unwrap_or(""),
                 liga: prova.is_some_and(|p| p.numero == Some(l.tabela.prova)),
                 golos: j.golos.map(|(a, b)| if casa { (a, b) } else { (b, a) }),
