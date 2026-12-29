@@ -1589,6 +1589,17 @@ teste('fecho da época: junta o que há, diz o que falta e avisa em Maio',async 
   await w.locator('.wr-imagem[src^="blob:"]').waitFor();await p.keyboard.press('ArrowLeft');assert.equal(await w.getAttribute('data-ecra'),nomes.at(-2));
   await w.getByRole('button',{name:'Fechar'}).click();await w.waitFor({state:'detached'});
 });
+teste('Wrapped: numa época nova o aviso salta uma vez e abre a época anterior',async p=>{
+  const linha=ano=>({ano,equipa:'Meu',jogos:20,golos:3,assist:1,nota:7});
+  await p.evaluate(()=>localStorage.setItem('teste.wrapped','1'));
+  await p.evaluate(async l=>{await gravar(['1','2','3'].map(id=>({id,data:'2035-08-20',campos:{IDU:id,Jogador:'J'+id,Idade:'24',Clube:'Meu',Equipa:'A','Posição':'M (C)'}})),[],[],[],l);await mostrar()},
+    ['1','2','3'].map(id=>({id,data:'2035-08-20',quando:1,carreira:[linha('34/35')],posicoes:{},dados:{}})));
+  const a=p.locator('dialog.aviso-wrapped');await a.waitFor();assert.match(await a.innerText(),/Wrapped de 2034\/35/);
+  await a.getByRole('button',{name:'Ver'}).click();const w=p.locator('dialog.wrapped');assert.match(await w.innerText(),/2034\/35/);
+  await w.getByRole('button',{name:'Fechar'}).click();
+  await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');await p.evaluate(()=>{location.hash='#hoje'});await p.waitForTimeout(400);
+  assert.equal(await a.count(),0);
+});
 
 teste('valor estimado: um número dentro do intervalo da exportação não é uma mudança',async p=>{
   assert.deepEqual(await p.evaluate(()=>[['41M\u00a0€ - 49M\u00a0€','47M €'],['41M € - 49M €','60M €'],['41M € - 49M €','44M € - 54M €'],['31M €','30,5M €'],['120M €','94M €'],['47M €','41M € - 49M €'],['300m € - 475m €','1M €']].map(([a,b])=>valorMudou(a,b))),[false,true,true,false,true,false,true]);
@@ -2207,6 +2218,8 @@ teste('carta Internacional: os torneios jogados vêm do Sync, juntam-se aos ante
   const correr=async([n,f],i)=>{
     const abertos=[],erros=[],trocar=x=>{trocas['t'+i]=x};
     const novo=async()=>{const c=await b.newContext({viewport:{width:390,height:840},acceptDownloads:true,reducedMotion:'reduce'}),p=await c.newPage();abertos.push(c);
+      // o aviso do Wrapped salta por cima de qualquer ecrã: fora do teste dele, fecha-se sozinho
+      await c.addInitScript(()=>new MutationObserver(()=>{let quer;try{quer=localStorage.getItem('teste.wrapped')}catch{}if(!quer)for(const d of document.querySelectorAll('dialog.aviso-wrapped')){d.close();d.remove()}}).observe(document,{childList:true,subtree:true}));
       p.setDefaultTimeout(8000);p.on('pageerror',e=>erros.push(e.message));await p.goto(`${base}t${i}/#plantel`);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return p};
     try{const p=await novo();await f(p,novo,p.context(),trocar);assert.deepEqual(erros.filter(e=>!/could not be cloned|valid key/.test(e)),[]);console.log('ok   ',n)}
     catch(e){maus++;console.log('FALHA',n,'\n     ',e.message)}

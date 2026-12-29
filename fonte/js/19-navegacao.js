@@ -89,6 +89,7 @@ function navegar(){
   $('lateral').togglePopover(false);
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
   atual=vista;idPerfil=j?.id;
+  setTimeout(avisarWrapped);
 }
 addEventListener('hashchange',navegar);
 /* ---------- Menu lateral: perfil, dados, definições e modo claro ---------- */

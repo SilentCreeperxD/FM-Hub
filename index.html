@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZZCnKaIB035Zc61+zQg8ZLen6+HvwqIPbJxWAuX1Ztg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vdUd8odgztiyanIr3YHuUZQs5AaJUvPorSg8Ye2vNuA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1518,6 +1518,7 @@ dialog.wrapped button.wr-seta{display:none}
 @media (min-width:1000px){dialog.wrapped button.wr-seta{display:block;position:absolute;top:50%;width:48px;height:48px;margin:0;padding:0;border-radius:50%;background:var(--painel);border:1px solid var(--linha);color:var(--texto);font-size:26px}
   .wr-seta.antes{left:calc(50% - 300px)}.wr-seta.depois{right:calc(50% - 300px)}dialog.wrapped[data-ecra=capa] .wr-seta.antes,dialog.wrapped[data-ecra=resumo] .wr-seta.depois{visibility:hidden}}
 .botao-wrapped{width:100%;margin:10px 0 0}
+dialog.aviso-wrapped{text-align:center}dialog.aviso-wrapped:focus{outline:none}dialog.aviso-wrapped section{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0}dialog.aviso-wrapped .wr-emblema .retrato{width:88px;height:88px;font-size:30px}dialog.aviso-wrapped small{color:var(--suave)}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -6829,6 +6830,21 @@ function abrirWrapped(a){
   d.onkeydown=e=>{const p={ArrowRight:1,ArrowLeft:-1}[e.key];if(p){e.preventDefault();ir(actual+p)}};
   d.addEventListener('close',()=>d.remove());document.body.append(d);d.tabIndex=-1;d.showModal();d.focus();pintar();ir(0);
 }
+// Ao abrir a carreira já numa época nova, avisa uma vez que o Wrapped da anterior está pronto
+function avisarWrapped(){
+  if(!ultimaData||noInicio()||carreiras.aExperimentar)return;
+  const a=anoEpoca()-1,carreira=carreiras.lista[carreiras.aberta];
+  if(!carreira||carreira.wrapped>=a||!epocasDoClube().some(x=>x[0]===a))return;
+  // nunca por cima de outra janela: fica para quando ela fechar
+  const outra=document.querySelector('dialog[open]');
+  if(outra){if(!outra.esperaWrapped){outra.esperaWrapped=true;outra.addEventListener('close',()=>setTimeout(avisarWrapped),{once:true})}return}
+  carreira.wrapped=a;escreverCarreiras();
+  const ep=epocaDoAno(a),d=el('dialog',{className:'pergunta mostra aviso-wrapped',ariaLabel:'Wrapped da época '+ep});
+  d.append(el('section',{},el('div',{className:'wr-emblema'},emblema()),el('strong',{className:'wr-titulo',textContent:`O teu Wrapped de ${ep} já está disponível`}),
+      el('small',{textContent:'Época nova: vê como correu a anterior. Fica sempre em Legado, Épocas.'})),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Agora não',onclick:()=>d.close()}),el('button',{type:'button',textContent:'Ver',onclick:()=>{d.close();abrirWrapped(a)}})));
+  d.onclose=()=>d.remove();document.body.append(d);d.tabIndex=-1;d.showModal();d.focus();
+}
 /* ---------- Comparar ---------- */
 // Por posição: [nome, chave, desejáveis]. MD vem do destaque do FM num print; as outras são listas nossas.
 const laterais=['Des|Mar|Pos|Acl|Tr Eq','Cruz|Ant|Cnc|Res|Vel'];
@@ -8412,7 +8428,6 @@ function agora(){
   const c=continuidade(),desde=c&&resumoContinuidade(c),fecho=['05','06'].includes(ultimaData.slice(5,7));
   return[saldo<0&&{href:'#financas',t:'Saldo negativo',d:milhoes(saldo)},
     fecho&&{t:'Fim de época',d:'Ver o fecho',abrir:()=>abrirFecho(anoEpoca())},
-    fecho&&epocasDoClube().some(x=>x[0]===anoEpoca())&&{t:'Wrapped',d:'A tua época em ecrãs',abrir:()=>abrirWrapped(anoEpoca())},
     acabam.length>0&&{href:'#contratos',t:'Contratos',d:acabam.length+' por decidir'},
     abertas>0&&{href:'#alertas',t:'Tarefas',d:abertas+' em aberto'},
     desde&&{href:'#mudancas',t:'Desde a importação',d:desde}].filter(Boolean);
@@ -8595,6 +8610,7 @@ function navegar(){
   $('lateral').togglePopover(false);
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
   atual=vista;idPerfil=j?.id;
+  setTimeout(avisarWrapped);
 }
 addEventListener('hashchange',navegar);
 /* ---------- Menu lateral: perfil, dados, definições e modo claro ---------- */
