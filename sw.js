@@ -1,9 +1,9 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.247',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.248',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.247',obrigatoria:true,
-  adicionado:['Sons: ao aceitar ou avançar e ao fechar uma janela, nas conquistas, ao virar páginas no álbum e na caderneta, no Wrapped e no fim de uma importação.','Em Definições, um interruptor para desligar os sons.'],
+const NOVIDADES={versao:'0.248',obrigatoria:true,
+  adicionado:['Três temas sazonais: Passagem de Ano (30/12 a 2/1, com o ano que aí vem), Carnaval (do sábado gordo à terça) e Santos Populares (1 a 29 de junho, em Portugal). Cada um com cenário, menu inicial, carta e detalhe no ícone do Plantel.'],
   alterado:[],
   removido:[],
   corrigido:[]};
