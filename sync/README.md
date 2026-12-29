@@ -1,6 +1,6 @@
 # FM HUB Sync (experimental)
 
-Lê um save do Football Manager 2024 no computador e prepara os dados para o FM HUB. O save só é lido, nada sai do computador e a extracção não usa inteligência artificial.
+Lê um save do Football Manager 2024 ou 27 (o 27 ainda com menos dados) no computador e prepara os dados para o FM HUB. O save só é lido, nada sai do computador e a extracção não usa inteligência artificial.
 
 É um programa à parte: não altera a app. O estado, as decisões e o plano estão em [NOTAS.md](NOTAS.md).
 

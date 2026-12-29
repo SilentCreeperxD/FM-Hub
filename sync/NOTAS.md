@@ -273,3 +273,13 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 - Os últimos 20 jogos de cada jogador por equipa (`src/jogos.rs`) incluem os da selecção, com o número da prova. Fases finais reconhecidas: 633 Mundial, 635 Europeu, 636 Copa América, 637 CAN, 116 Taça Asiática, 316 Gold Cup (conferido pelos vencedores em `comp_history_dt`).
 - Sai no print de quem é do plantel: `torneios: [{ano, nome, jogos}]`; `jogos` 0 é convocado que não entrou. Só há os últimos anos: a app tem de juntar aos que já tinha.
 - Num save de FM24 de 2035: 19 de 71 jogadores com torneios (Mundial 2034, Gold Cup 2033 e outros). Num save de 2026, mais pequeno, não havia nenhuma lista de selecção.
+
+## FM27 (ramo claude/fm27, por publicar)
+
+Conferido num save de FM27 (27.2.1, primeiro dia, Sporting) contra três ecrãs: plantel com contratos, ficha e contrato do Rui Silva.
+
+- Atributos, identidade e contratos lêem-se como no FM24. A moeda chama-se «Euro», e não «European Euro».
+- Cláusulas: há um zero a mais antes da lista por competição. A lista preenchida ainda não foi vista, e não se aceita.
+- Quem está emprestado tem o contrato com o clube marcado `01 00 00 00`.
+- Estatutos vistos por inteiro: 7 «Jogador Secundário», 9 «Reserva de Emergência», 15 «Guarda-redes Titular». Faltam 10, 13 e 17.
+- De fora até serem conferidos num save com jogos: valor, estatísticas, historial, antigos, lesões, prémios, tácticas, transferências, finanças, classificação e palmarés. Caras e moeda diferente de euro também não estão tratadas.
