@@ -164,7 +164,6 @@ function plantelFinancas(){
   const comSalario=l.filter(j=>salarioDe(j)!==null),total=comSalario.reduce((a,j)=>a+salarioDe(j),0),p=prazoContratos,acabam=aAcabar(p);
   const pct=j=>total&&salarioDe(j)!==null?(salarioDe(j)/total*100).toFixed(1).replace('.',',')+'%':'';
   const carta=j=>cartaFin(j,salarioDe(j)===null?'-':valorFin(salarioDe(j))+' /s',[mesAno(valorOrd(expiraDe(j))),pct(j)].filter(Boolean).join(' · '));
-  const caros=[...comSalario].sort((a,b)=>salarioDe(b)-salarioDe(a)).slice(0,10);
   const salarios=contas.filter(x=>x.gastoSalarial!=null&&x.orcSalarial>0).map(x=>({d:x.data,v:x.gastoSalarial,w:x.orcSalarial})),us=salarios.at(-1);
   const massa=massaSalarial(),maxMassa=Math.max(...massa.map(x=>x.v));
   const noTempo=salarios.length>1&&el('section',{},el('h2',{textContent:'Salários no tempo'}),
@@ -173,20 +172,19 @@ function plantelFinancas(){
     el('ul',{className:'partes'},...massa.map(x=>el('li',{},el('div',{className:'entre'},el('span',{textContent:x.ep}),el('b',{textContent:inteiro(x.v)})),
       maxMassa>0&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${x.v/maxMassa*100}%`})),el('small',{textContent:`${x.n===1?'1 jogador':x.n+' jogadores'} · exportação de ${diaCurto(x.data)}`})))),
     vazio('Só conta quem vinha no ficheiro de cada época.'));
-  const todo=l.length&&plantelTodo(l,carta),plano=planoContratos(),rendimento=salarioRendimento();
+  const plano=planoContratos(),rendimento=salarioRendimento();
   return[el('section',{className:'contratos-fin'},el('div',{className:'entre'},el('h2',{textContent:'Contratos a acabar'}),el('small',{textContent:'no fim de '+epocaDoAno(anoEpoca()+p)})),
       el('div',{className:'quadros tres'},quadro('Por semana',comSalario.length?valorFin(total):'-'),quadro('Por ano',comSalario.length?valorFin(total*52):'-'),quadro('A acabar',String(acabam.length))),
       Object.assign(botoes([[0,'Esta época'],[1,'Próxima época']],p,x=>{prazoContratos=x;financas('salarios')},'Prazo'),{className:'filtros fila'}),
       acabam.length?fitaCartas(acabam.map(carta),'Contratos a acabar'):vazio('Ninguém acaba contrato no fim de '+epocaDoAno(anoEpoca()+p)+'.')),
-    el('section',{className:'caros-fin'},el('h2',{textContent:'Os mais bem pagos'}),
-      caros.length?fitaCartas(caros.map(carta),'Os mais bem pagos'):vazio('Os salários vêm na exportação do FM. '+faltaFin)),
-    el('div',{className:'gavetas-fin'},todo&&gaveta(`Ver o plantel todo (${l.length})`,todo),
+    el('section',{className:'plantel-fin'},el('h2',{textContent:'Plantel'}),plantelTodo(l,carta)),
+    el('div',{className:'gavetas-fin'},
       (noTempo||porEpoca)&&gaveta('Salários ao longo das épocas',noTempo,porEpoca),
       plano.length>0&&gaveta('Quando acabam os contratos',...plano),
       rendimento.length>0&&gaveta('Salário e rendimento',...rendimento))];
 }
-// o plantel todo em cartas, por equipa, do mais bem pago para o menos
-let equipaFin='Equipa A';
+// o plantel em cartas, por equipa, do mais bem pago para o menos: em fila, ou todo à vista
+let equipaFin='Equipa A',emGrelha=false;
 function plantelTodo(l,carta){
   const caixa=el('div'),ha=equipas.filter(g=>l.some(j=>equipaDe(j).g===g));
   const pintar=()=>{
@@ -195,7 +193,8 @@ function plantelTodo(l,carta){
     const total=l.reduce((s,j)=>s+(salarioDe(j)||0),0),deles=q.reduce((s,j)=>s+(salarioDe(j)||0),0);
     caixa.replaceChildren(Object.assign(botoes([...ha.map(g=>[g,nomeGrupo(g)]),['','Todos']],equipaFin,g=>{equipaFin=g;pintar()},'Equipa'),{className:'filtros fila'}),
       el('small',{className:'pe-grupo',textContent:`${q.length===1?'1 jogador':q.length+' jogadores'} · ${valorFin(deles)} por semana${equipaFin&&total?` · ${(deles/total*100).toFixed(1).replace('.',',')}% dos salários`:''}`}),
-      el('div',{className:'grelha-fin'},...q.map(carta)));
+      emGrelha?el('div',{className:'grelha-fin'},...q.map(carta)):fitaCartas(q.map(carta),'Plantel'),
+      q.length>3?el('button',{type:'button',className:'sec',textContent:emGrelha?'Ver em fila':`Ver todos (${q.length})`,onclick:()=>{emGrelha=!emGrelha;pintar()}}):'');
   };
   pintar();return caixa;
 }
