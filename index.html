@@ -1631,6 +1631,21 @@ dialog.aviso-wrapped .accoes{background:none}
 .colecao.forma-brasao .dados-c{padding-inline:6cqi}
 .colecao.forma-coroa .goat-frente{transform:translateY(5cqi)}
 .carta-p .colecao.forma .dentro{padding-bottom:18cqi;--fim:62cqi}
+/* mini-carta: faixa fina, sem bola quando o nível não se sabe, e a edição num selo ao canto */
+.peca.mc{padding-bottom:12px}
+.peca.mc b{font-size:10px;line-height:1.15;padding-top:1px}
+.peca.mc small{font-size:8.5px;line-height:1.1;padding-bottom:1px;background:#000b}
+.peca.mc.desconhecido small::before{display:none}
+.peca.mc .figura,.peca.mc .figura.solta{inset:10px 4px auto;height:64px}
+.peca.mc>.colecao:is(.esp-toty,.esp-triplete,.esp-threepeat,.esp-capitao,.esp-lenda)::after{position:absolute;left:-4px;top:-4px;z-index:5;display:grid;place-items:center;min-width:20px;height:20px;box-sizing:border-box;padding:0 3px;border-radius:999px;border:1.5px solid #f6efdf;background:#15131d;color:#f6efdf;font-size:10px;font-weight:900;line-height:1;box-shadow:0 1px 4px #000a}
+.peca.mc>.colecao.esp-toty::after{content:"★";color:#e8c56a;border-color:#e8c56a;font-size:12px}
+.peca.mc>.colecao.esp-triplete::after{content:"TRI";font-size:8.5px}
+.peca.mc>.colecao.esp-threepeat::after{content:"3×"}
+.peca.mc>.colecao.esp-capitao::after{content:"C";font-size:12px}
+.peca.mc>.colecao.esp-lenda::after{content:"♛";font-size:13px}
+/* a posição sai da faixa e assenta no bordo de baixo, para o nome ficar numa linha só */
+.peca.mc b{padding-block:2px}
+.peca.mc small{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:max-content;padding:1px 6px;border-radius:999px;background:#0b0f18;border:1px solid #ffffff40}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
