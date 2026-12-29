@@ -2076,11 +2076,12 @@ teste('cartas especiais: só com o feito, escolhidas na carta, aniversário pela
   const t=(id,epoca,nome)=>({id,tipo:'trofeu',epoca,nome,lugar:null,notas:'',quando:1});
   await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},[t('a','2032/33','Liga dos Campeões'),t('b','2033/34','Liga dos Campeões'),t('c','2033/34','Liga Nacional'),t('d','2033/34','Taça do País')]);
   const de=id=>p.evaluate(id=>especiaisDe(pessoa(id)),id);
-  assert.deepEqual(await de('1'),['toty','triplete']);
-  // poucos jogos não chegam para o onze do ano, por melhor que seja a nota
-  assert.ok(!(await de('3')).includes('toty'));
-  // a TOTY é só do onze da última época acabada
-  await comPrints(p,[print('2',{data:'2035-02-12',carreira:[e('32/33',30,7.9)]})]);assert.ok(!(await de('2')).includes('toty'));
+  // a TOTY não sai dos números: só quem marcares na equipa do ano da liga, e dura uma época
+  assert.deepEqual(await de('1'),['triplete']);
+  await p.evaluate(()=>abrirRegistos('1'));const marca=p.locator('dialog.registos-j').getByRole('button',{name:/equipa do ano da liga de 2033\/34/});
+  await marca.click();await p.waitForFunction(()=>especiaisDe(pessoa('1')).includes('toty'));
+  assert.deepEqual(await de('1'),['toty','triplete']);assert.ok(!(await de('2')).includes('toty'));
+  await p.evaluate(async()=>{document.querySelectorAll('dialog').forEach(x=>x.remove());await gravar([],[],[{id:'2',texto:'',toty:['2032'],quando:1}]);await mostrar()});assert.ok(!(await de('2')).includes('toty'));
   const classe=id=>p.evaluate(id=>cartaoColecao(pessoa(id)).className,id);
   assert.ok(!(await classe('1')).includes('especial'));assert.ok((await classe('4')).includes('esp-aniversario'));
   await p.evaluate(()=>abrirCartao('1'));const d=p.locator('dialog.mostra');

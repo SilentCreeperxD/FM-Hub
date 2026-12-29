@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T3VercAvL63gKZI9sxCA8pOhwdoMn2ho5L9VTTC0ndg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6/icNI4tu1A8zYkt8Iz0j5Dgr6yhsJmaTC+FYN8aBj0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1301,7 +1301,7 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 .quadrado.amostra{overflow:hidden;border-radius:7px}.quadrado.amostra img{width:100%;height:100%;object-fit:cover}
 .quadrado.de-ouro{background:radial-gradient(circle at 60% 35%,#ffdf8a,#94600f 55%,#0c0b0c);color:#fff3cc}
 .quadrado.sem-tema{margin:auto;width:24px;height:30px;border:2px solid var(--linha);border-radius:5px;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--suave) 50%,transparent calc(50% + 1px))}
-.registos-j h2{margin-top:0}.registos-p{display:block;width:100%;margin-top:10px}
+.registos-j h2{margin-top:0}.toty-r{display:block;width:100%;margin:10px 0}.toty-r[aria-pressed=true]{border-color:var(--teal)}.registos-p{display:block;width:100%;margin-top:10px}
 .carta-grande:focus{outline:none}
 /* as três filas numa linha cada, com quadrados ao alto, para caber tudo sem rolar */
 .carta-grande .colecao{display:block;width:100%;max-width:270px;margin-inline:auto}
@@ -4325,7 +4325,7 @@ function abrirRegistos(id,depois){
       !saiu&&el('details',{open:abertos[0]||!!falha.datas},el('summary',{textContent:'Registar datas no clube'}),vazio('Conta para as épocas no clube, não para a moldura. Um empréstimo não interrompe; uma venda sim. Se voltou, junta outra estadia.'+(q.estadias.some(x=>!x.minha)?' O que registares aqui substitui as datas das transferências.':'')),juntarDatas,falha.datas&&el('small',{className:'mau',role:'alert',textContent:falha.datas})),
       q.falta&&vazio('Faltam linhas da carreira no historial: os números da carta são mínimos.'),
       !saiu&&el('details',{open:abertos[1]||!!falha.bola},el('summary',{textContent:'Registar Bola de Ouro'}),vazio('A exportação do FM não a traz; o ficheiro do FM HUB Sync sim. Regista só prémios confirmados.'),juntar,falha.bola&&el('small',{className:'mau',role:'alert',textContent:falha.bola})),
-      ...torneiosNoRegisto(id,()=>pintar()),...finaisNoRegisto(id,()=>pintar()),
+      ...totyNoRegisto(id,()=>pintar()),...torneiosNoRegisto(id,()=>pintar()),...finaisNoRegisto(id,()=>pintar()),
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}))].filter(Boolean));
   };
   d.onclose=()=>{d.remove();depois?.()};d.onclick=e=>{if(e.target===d)d.close()};
@@ -5796,19 +5796,20 @@ const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiátic
 const comEmblema={POR:.4,ESP:.33,BRA:.5,MEX:.5,WAL:.5,CRO:.5,SRB:.4,SVK:.33,SVN:.3,MNE:.5,ALB:.5,JPN:.5,CAN:.5,KOR:.5,MKD:.5,BIH:.55,KOS:.5,ANG:.5,MOZ:.2,ARG:.5,ECU:.5,BOL:.5,PAR:.5};
 /* ---- quem tem direito a quê ---- */
 let totyCalculado=null;
-// O melhor onze do clube na última época acabada (a carta dura uma época), pela classificação média (mínimo: um terço dos jogos de quem mais jogou)
+// A TOTY é da equipa do ano da liga. O Sync ainda não a lê: marca-se nos registos do jogador e dura uma época
+const epocaDaToty=()=>['05','06'].includes(ultimaData.slice(5,7))?anoEpoca():anoEpoca()-1;
 function totys(){
   if(totyCalculado)return totyCalculado;
-  const m=new Map(),lugares={GR:1,Defesas:4,'Médios':3,'Avançados':3};
-  for(const[a,l]of epocasDoClube()){
-    if(a!==anoEpoca()-1)continue;
-    const min=Math.max(5,Math.ceil(Math.max(...l.map(y=>y.x.jogos||0))/3)),n={};
-    for(const y of l.filter(y=>y.x.jogos>=min&&y.x.nota>0).sort((p,q)=>q.x.nota-p.x.nota||q.x.jogos-p.x.jogos)){
-      const s=areaDe(y.j);n[s]=(n[s]||0)+1;
-      if(n[s]<=lugares[s])(m.get(y.j.id)||m.set(y.j.id,new Map()).get(y.j.id)).set(a,y.x);
-    }
+  const m=new Map();
+  for(const[id,n]of notas)for(const a of(n.toty||[]).map(Number).filter(a=>a>=anoEpoca()-1)){
+    const x=conquistas(pessoa(id)||{id,campos:{}}).casa.find(x=>anoDe(x.ano)===a)||{};
+    (m.get(id)||m.set(id,new Map()).get(id)).set(a,x);
   }
   return totyCalculado=m;
+}
+function totyNoRegisto(id,depois){
+  const a=epocaDaToty(),l=notas.get(id)?.toty||[],s=String(a),marcada=l.includes(s);
+  return[el('button',{type:'button',className:'sec toty-r',ariaPressed:String(marcada),textContent:(marcada?'✓ ':'')+`Entrou na equipa do ano da liga de ${epocaDoAno(a)}`,onclick:()=>guardarNaCarta(id,{toty:marcada?l.filter(x=>x!==s):[...l,s]},depois)})];
 }
 const nascimentoDe=j=>(j.campos['Data Nasc.']||prints.get(j.id)?.dados?.Nascimento||'').match(/(\d{1,2})\/(\d{1,2})\/\d{4}/);
 // Pelo relógio do aparelho; quem nasceu a 29/2 festeja a 28 nos outros anos
@@ -8015,7 +8016,7 @@ const deDinheiro=(k,v)=>/sal[áa]rio|valor|expira|contrat|cl[áa]usula|pre[çc]o
 function parteDe({registos,fotos,notas,historia,prints},com){
   const sem=(o,fora)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!fora(k,v))),campo=(k,v)=>!com.dinheiro&&deDinheiro(k,v)||!com.atributos&&colunasAtributo.has(k);
   return{registos:registos.map(x=>({...x,campos:sem(x.campos,campo)})),fotos:com.fotos?fotos:[],
-    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao','stamps','capitao','carta','moldura','tema','torneios'].includes(k)),quando:0}),
+    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao','stamps','capitao','carta','moldura','tema','torneios','toty'].includes(k)),quando:0}),
     historia:historia.filter(x=>Object.hasOwn(tiposPartilha,x.tipo)&&(!tiposPartilha[x.tipo]||com[tiposPartilha[x.tipo]])&&(com.dinheiro||x.tipo!=='cenario')).map(x=>{
       if(['epoca','trofeu'].includes(x.tipo)&&!com.pessoal)return{...x,notas:'',quando:0};
       return!com.dinheiro&&['alvo','observado'].includes(x.tipo)?{...sem(x,k=>['valor','salario','expira'].includes(k)),quando:0}:x}).map(x=>!com.atributos&&x.atributos?{...sem(x,k=>k==='atributos'),quando:0}:x),
@@ -8082,7 +8083,7 @@ function lerCopia(texto,escolhas={}){
     &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'))
     &&(n.stamps==null||Array.isArray(n.stamps)&&n.stamps.every(x=>typeof x==='string'))
     &&(n.capitao==null||Array.isArray(n.capitao)&&n.capitao.every(a=>typeof a==='string'&&/^\d{4}$/.test(a)))
-    &&(n.carta==null||typeof n.carta==='string')&&(n.moldura==null||typeof n.moldura==='string')&&(n.tema==null||typeof n.tema==='string')
+    &&(n.carta==null||typeof n.carta==='string')&&(n.moldura==null||typeof n.moldura==='string')&&(n.tema==null||typeof n.tema==='string')&&(n.toty==null||Array.isArray(n.toty)&&n.toty.every(a=>typeof a==='string'&&/^\d{4}$/.test(a)))
     &&(n.torneios==null||Array.isArray(n.torneios)&&n.torneios.every(x=>objeto(x)&&typeof x.n==='string'&&typeof x.a==='string'&&/^\d{4}$/.test(x.a)))
     &&(n.selecao==null||Array.isArray(n.selecao)&&n.selecao.every(x=>objeto(x)&&['mundial','cont','sel'].includes(x.t)&&typeof x.a==='string'&&/^\d{4}$/.test(x.a)));
   const dia=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),texto_=v=>typeof v==='string';
