@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qy74OV7+kiBPx4nQoNgsM/SxdM0TFIk0l73QoHtDm6c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gl9PjX34lqObvNYFY1Q5GtEv+Zp8H6LqdSN1HDtvVlE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1701,8 +1701,10 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!important}
 #vTreinador{max-width:none}
 .perfil-t{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"lic pass" "carr pass";grid-template-rows:auto 1fr;gap:0 48px;align-items:start}
-.pt-lic{grid-area:lic}.pt-carr{grid-area:carr}.pt-pass{grid-area:pass}.pt-pass>h3{margin-top:0}
-.pt-lic .licenca{width:100%;max-width:440px}.pt-pass .passaporte{width:100%;max-width:400px}
+.pt-lic{grid-area:lic}.pt-carr{grid-area:carr}.pt-pass{grid-area:pass}
+/* os dois títulos à mesma altura, e o passaporte começa onde começa o cartão */
+:is(.pt-lic>h2,#vTreinador .pt-pass>h3){margin:0 0 10px;font-size:18px;line-height:24px}
+.pt-lic .licenca{width:100%;max-width:440px;margin:0}.pt-lic .lc-dica{max-width:440px}.pt-pass .passaporte{width:100%;max-width:400px}
 .pt-pass .carimbo{width:min(100%,140px)}
 }
 </style>
@@ -6469,8 +6471,8 @@ const fotoPerfil=()=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('p
 function paginaTreinador(){
   const{lista,pts,nivel,resto}=perfilConq(),r=curriculoTotal();
   const grupo=(classe,...f)=>el('div',{className:classe},...f);
-  $('vTreinador').replaceChildren(el('a',{href:'#inicio',className:'voltar-t',textContent:'‹ Menu inicial'}),el('h2',{textContent:'Perfil'}),grupo('perfil-t',
-    grupo('pt-lic',...r.lista.length?[cartaoLicenca(r),el('small',{className:'lc-dica',textContent:'Toca no cartão para o virar.'})]
+  $('vTreinador').replaceChildren(el('a',{href:'#inicio',className:'voltar-t',textContent:'‹ Menu inicial'}),grupo('perfil-t',
+    grupo('pt-lic',el('h2',{textContent:'Perfil'}),...r.lista.length?[cartaoLicenca(r),el('small',{className:'lc-dica',textContent:'Toca no cartão para o virar.'})]
       :[el('section',{},vazio('A licença e o passaporte aparecem quando abrires uma carreira com dados.'))]),
     r.lista.length&&grupo('pt-pass',el('h3',{textContent:'Passaporte'}),passaporteTreinador(r)),
     grupo('pt-carr',el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q m4'+(c.conquistas.platina?'':' fechada')},iconeConq(4,'platina'),el('span',{},el('b',{textContent:nomeCarreira(base)}),
