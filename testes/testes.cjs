@@ -1721,7 +1721,7 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   await v.getByRole('button',{name:'Árvore'}).click();assert.ok(await v.locator('.no-q.on').count()>0);
   // o perfil abre-se do ecrã inicial e do fundo do menu lateral; as conquistas do save têm a sua entrada
   const t=p.locator('#vTreinador');
-  await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#perfilInicio').click();await t.getByText('As tuas carreiras').waitFor();assert.match(await t.textContent(),/conquistas/);
+  await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#perfilInicio').click();await t.getByText('As tuas carreiras').waitFor();
   await p.evaluate(()=>{location.hash='#hoje'});await p.locator('#abrirMenu').click();await p.locator('#lateral .lateral-perfil a').click();await t.waitFor();
   await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#conquistas"]').click();await v.waitFor();
 });

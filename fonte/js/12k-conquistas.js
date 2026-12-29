@@ -218,6 +218,8 @@ function paginaConquistas(){
   v.replaceChildren(el('h2',{textContent:'Conquistas'}),botoes([['lista','Lista'],['arvore','Árvore']],abaConq,x=>{abaConq=x;paginaConquistas()},'Vista das conquistas'),...vistasConq[abaConq]());
 }
 /* ---- o perfil do treinador: junta todas as carreiras ---- */
+// ainda não há foto escolhida: um boneco no lugar dela
+const fotoPerfil=()=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7'}));
 function paginaTreinador(){
   const{lista,pts,nivel,resto}=perfilConq();
   $('vTreinador').replaceChildren(el('h2',{textContent:'Perfil'}),el('section',{},el('small',{textContent:'O teu nível, somando todas as carreiras'}),el('div',{className:'nivel-q',textContent:String(nivel)}),barraConq(resto,200),

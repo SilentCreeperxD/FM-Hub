@@ -1267,7 +1267,8 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .lateral-perfil{margin-top:auto;border-top:1px solid var(--linha);padding-top:8px;display:flex;flex-direction:column}
 .lateral-perfil a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;color:var(--suave);text-decoration:none;font-size:14px;font-weight:600}.lateral-perfil a[aria-current]{color:var(--teal)}
 :root[data-tema=claro] .lateral-perfil a{color:#a9cfc8}
-#perfilInicio[hidden]{display:none}
+#perfilInicio{flex:none;align-self:flex-end;margin-top:8px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--painel);border:2px solid var(--teal);color:var(--teal)}#perfilInicio[hidden]{display:none}
+#perfilInicio svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #vConquistas,#vTreinador{max-width:720px;margin-inline:auto}:is(#vConquistas,#vTreinador) h3{font-size:16px;margin:20px 0 8px}
 .m1{--mq:var(--bronze)}.m2{--mq:var(--prata)}.m3{--mq:var(--ouro)}.m4{--mq:#8fe3ff}:root[data-tema=claro] .m4{--mq:#0b7fa8}
 .ico-q{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:2px solid var(--mq);background:color-mix(in srgb,var(--mq) 16%,var(--painel));color:var(--mq)}.ico-q svg{width:25px;height:25px;fill:currentColor}
