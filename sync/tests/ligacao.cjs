@@ -21,7 +21,7 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     // só há resposta no endereço que o PC tem agora
     await c.route(/^http:\/\/192\.168\./,r=>{const u=new URL(r.request().url());if(u.hostname!==pc.ip)return r.abort('addressunreachable');
       const q=r.request(),b=q.postData(),o=q.headers().origin;
-      const h=http.request({host:'127.0.0.1',port:PORTA,path:u.pathname,method:q.method(),headers:{...o&&{origin:o.replace(pc.ip,'127.0.0.1')},...b!=null&&{'content-length':Buffer.byteLength(b)}}},x=>{let t='';x.setEncoding('utf8').on('data',d=>t+=d).on('end',()=>r.fulfill({status:x.statusCode,contentType:'text/html; charset=utf-8',body:t.replace('#receber=127.0.0.1:','#receber='+pc.ip+':')}))}).on('error',()=>r.abort('connectionrefused'));h.end(b??undefined)});
+      const h=http.request({host:'127.0.0.1',port:PORTA,path:u.pathname,method:q.method(),headers:{...o&&{origin:o.replace(pc.ip,'127.0.0.1')},...b!=null&&{'content-length':Buffer.byteLength(b)}}},x=>{let t='';x.setEncoding('utf8').on('data',d=>t+=d).on('end',()=>r.fulfill({status:x.statusCode,headers:{'content-type':x.headers['content-type'],...x.headers['access-control-allow-origin']&&{'access-control-allow-origin':x.headers['access-control-allow-origin']}},body:t.replace('#receber=127.0.0.1:','#receber='+pc.ip+':')}))}).on('error',()=>r.abort('connectionrefused'));h.end(b??undefined)});
   };
   const desligarTelemovel=()=>c.close(),abrirApp=async()=>{await p.goto('about:blank');await p.goto(APP+'#dados');await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
   const confirmar=async()=>{await p.waitForSelector('.pergunta');
@@ -55,6 +55,22 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     etapa('a cara da pasta do jogo chega ao perfil, sem o fundo');
     await p.evaluate(async()=>{const t=db.transaction('fotos','readwrite');t.objectStore('fotos').clear();await feito(t)});fs.rmSync(path.join(casa,'Cfm_caras'),{recursive:true});
     await desligarPC();await ligarPC('192.168.1.9');await ate(()=>/Pronto\./.test(pc.janela),'ler sem as caras');
+
+    // a ligação direta: com autorização, a app não sai do ecrã e só traz as imagens que não tem
+    fs.mkdirSync(caras,{recursive:true});fs.writeFileSync(path.join(caras,'um.jpg'),Buffer.from(imagens[0].split(',')[1],'base64'));
+    fs.writeFileSync(path.join(caras,'config.xml'),`<record><list id="maps"><record from="um" to="graphics/pictures/person/${id}/portrait"/><record from="um" to="graphics/pictures/club/61/logo"/><record from="um" to="graphics/pictures/club/64/logo"/></list></record>`);
+    await desligarPC();await ligarPC('192.168.1.9');await ate(()=>/Pronto\./.test(pc.janela),'ler com emblemas');assert.match(pc.janela,/Fotografias encontradas: 1\. Emblemas: 2\./);
+    await c.grantPermissions(['local-network-access'],{origin:new URL(APP).origin});await abrirApp();assert.equal(await p.evaluate(()=>autorizacaoPC()),'granted');
+    const pedidos=[],paginas=[],ver=q=>pedidos.push(new URL(q.url()).pathname.split('/')[2]),andou=f=>f===p.mainFrame()&&paginas.push(f.url());p.on('request',q=>q.url().startsWith('http://192')&&ver(q));p.on('framenavigated',andou);
+    await botao().click();await confirmar();assert.deepEqual(pedidos,['dados','imagens']);assert.ok(paginas.every(u=>u.startsWith(APP)),'saiu da app');
+    assert.deepEqual(await p.evaluate(()=>[...fotos.keys()].sort()),['#c|Outro Clube','#clube',id].sort());
+    await p.evaluate(async png=>{await gravar([],[{id:idEmblema,dados:png,quando:Date.now()}]);await mostrar()},png);pedidos.length=0;
+    await botao().click();await confirmar();assert.deepEqual(pedidos,['dados'],'nada mudou: não se pedem imagens');assert.equal(await p.evaluate(()=>fotos.get(idEmblema).dados),png,'o emblema posto à mão fica');
+    await desligarPC();await botao().click();await p.waitForSelector('#msgCopia button',{timeout:15000});assert.match(await p.innerText('#msgCopia'),/Não consegui falar com o PC/);assert.ok(p.url().startsWith(APP));
+    p.off('framenavigated',andou);await c.clearPermissions();
+    await p.evaluate(async()=>{const t=db.transaction('fotos','readwrite');t.objectStore('fotos').clear();await feito(t)});fs.rmSync(path.join(casa,'Cfm_caras'),{recursive:true});
+    await ligarPC('192.168.1.9');await ate(()=>/Pronto\./.test(pc.janela),'ler outra vez sem as caras');await abrirApp();
+    etapa('ligação direta: a app não sai do ecrã, traz caras e emblemas uma só vez e respeita os teus');
 
     // o caminho ao contrário: o que se fez no telemóvel chega ao PC. A fotografia grande e ao acaso obriga a ir em partes
     await p.evaluate(async()=>{const id=[...jogadores.keys()][0];

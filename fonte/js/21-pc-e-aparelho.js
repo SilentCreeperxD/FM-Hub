@@ -1,7 +1,9 @@
 /* ---------- Receber do PC ----------
-   O FM HUB Sync responde na rede de casa em http://<PC>:47124/<chave>. Esta página não lhe pode pedir dados (é https e a política
-   de segurança não deixa), mas pode ir até lá: a resposta volta para aqui com os dados comprimidos a seguir ao #, que o navegador
-   nunca envia ao site. Passam pelas mesmas verificações e pelo mesmo resumo de uma cópia. O endereço só se guarda depois de confirmar. */
+   O FM HUB Sync responde na rede de casa em http://<PC>:47124/<chave>. Há dois caminhos:
+   - Direto: onde o navegador o permite (Chrome, Edge, Samsung Internet) e a pessoa autoriza, a app pede os dados sem sair do ecrã,
+     e depois só as imagens que não tem. A política de segurança só deixa falar com a porta do Sync.
+   - Pelo endereço, para os outros e na primeira vez: a app vai até lá e a resposta volta com os dados comprimidos a seguir ao #,
+     que o navegador nunca envia ao site. Há um limite de 2 MB, por isso as imagens vão pequenas e só as que couberem. Passam pelas mesmas verificações e pelo mesmo resumo de uma cópia. O endereço só se guarda depois de confirmar. */
 const enderecoPC=t=>/^(10\.\d+|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}:\d{2,5}\/[a-z0-9]{16}$/.test(t||'')?t:null;
 const lerPC=()=>{try{return enderecoPC(localStorage.getItem('fmhub.pc'))}catch{return null}};
 const guardarPC=v=>{try{v?localStorage.setItem('fmhub.pc',v):localStorage.removeItem('fmhub.pc')}catch{}mostrarPC()};
@@ -13,8 +15,8 @@ function mostrarPC(){
   const pc=lerPC();
   $('paraPC').hidden=!pc;
   $('doPC').replaceChildren(...pc?[
-    el('button',{type:'button',textContent:'Ir buscar ao PC',onclick:()=>{location.href='http://'+pc}}),
-    el('div',{},vazio('O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se a página não abrir, volta atrás e lê outra vez o código do PC: o endereço pode ter mudado.')),
+    el('button',{type:'button',textContent:'Ir buscar ao PC',id:'buscarPC',onclick:()=>buscarAoPC(pc)}),
+    el('div',{},vazio('O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código do PC: o endereço pode ter mudado.')),
     el('button',{type:'button',className:'sec',textContent:'Esquecer este PC',onclick:()=>guardarPC(null)})
   ]:[Object.assign(vazio('Abre o FM HUB Sync no PC e aponta a câmara do telemóvel ao código que ele mostra. Depois da primeira vez, basta um botão aqui.'),{className:'so-toque'}),
     Object.assign(vazio('Estás no computador: abre o FM HUB Sync e carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'),{className:'so-rato'}),passosSync()]);
@@ -25,11 +27,55 @@ async function descomprimir(t){
   for(;;){const{done,value}=await l.read();if(done)return new File(partes,'Dados do PC',{type:'application/json'});
     n+=value.length;if(n>limites_.copia*1048576){l.cancel();throw Error('grande')}partes.push(value)}
 }
+// A autorização do navegador para a rede de casa: 'granted', 'prompt', 'denied', ou null onde este caminho não existe
+async function autorizacaoPC(){
+  for(const name of['local-network','local-network-access'])try{return(await navigator.permissions.query({name})).state}catch{}
+  return null;
+}
+async function pedirAoPC(pc,que,corpo){
+  // enquanto a pessoa não responder ao pedido do navegador, não há pressa
+  const espera=(await autorizacaoPC())==='granted'?10000:90000;
+  const r=await fetch(`http://${pc}/${que}`,{targetAddressSpace:'local',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',...corpo&&{method:'POST',body:corpo},signal:AbortSignal.timeout(espera)});
+  if(r.status===503)throw claro(await r.text()==='falhou'?'O PC não conseguiu ler o save. Vê o motivo na página do FM HUB Sync.':'O PC ainda está a ler o save. Tenta outra vez daqui a pouco.');
+  if(!r.ok)throw Error('resposta '+r.status);
+  return r.text();
+}
+// As imagens do PC que não estão cá, ou que mudaram. As que puseste à mão não se tocam
+const faltamImagens=l=>(Array.isArray(l)?l:[]).filter(([id,v])=>{const f=fotos.get(id);return!f||(f.quando||0)<=1&&f.v!==v}).map(x=>x[0]);
+async function buscarAoPC(pc){
+  const msg=$('msgCopia'),b=$('buscarPC'),peloEndereco=()=>{location.href='http://'+pc},estado=await autorizacaoPC();
+  if(!estado||estado==='denied')return peloEndereco();
+  const diz=(t,c='')=>{msg.className='resultado'+c;msg.textContent=t};
+  b.disabled=true;diz('A falar com o PC…');msg.scrollIntoView({block:'nearest'});
+  let f;
+  try{
+    const c=JSON.parse(await(await descomprimir(await pedirAoPC(pc,'dados'))).text()),ids=faltamImagens(c.imagens),lote=40;
+    c.fotos=[];delete c.imagens;
+    for(let i=0;i<ids.length;i+=lote){
+      diz(`A trazer imagens: ${i} de ${ids.length}…`);
+      c.fotos.push(...JSON.parse(await pedirAoPC(pc,'imagens',JSON.stringify(ids.slice(i,i+lote)))));
+    }
+    f=new File([JSON.stringify(c)],'Dados do PC',{type:'application/json'});
+  }catch(e){
+    b.disabled=false;
+    if(e?.claro)return diz(e.message,' mau');
+    // sem autorização, ou com um Sync antigo, resta o outro caminho. Com ela, o mais certo é o PC não estar lá
+    if(await autorizacaoPC()!=='granted')return peloEndereco();
+    diz('Não consegui falar com o PC. Vê se o FM HUB Sync está aberto e no mesmo Wi-Fi. Se o endereço do PC mudou, lê outra vez o código. ',' mau');
+    return msg.append(el('button',{type:'button',className:'sec',textContent:'Abrir a página do PC',onclick:peloEndereco}));
+  }
+  b.disabled=false;
+  await importarCopia(f,()=>guardarPC(pc));
+}
 async function receber(){
   const k=chegou.lastIndexOf('.'),pc=enderecoPC(chegou.slice(0,k)),msg=$('msgCopia');let f;
   try{if(!pc)throw Error('endereço');f=await descomprimir(chegou.slice(k+1))}
   catch{msg.className='resultado mau';msg.textContent='Os dados do PC não chegaram inteiros. Nada foi alterado. Tenta outra vez.';return msg.scrollIntoView({block:'nearest'})}
   await importarCopia(f,()=>guardarPC(pc));
+  // pelo endereço só vieram as imagens que couberam
+  if(!lerPC()||!await autorizacaoPC())return;
+  let faltam=0;try{faltam=JSON.parse(await f.text()).imagens.filter(([id])=>!fotos.has(id)).length}catch{}
+  if(faltam)msg.append(` ${faltam===1?'Falta 1 imagem':`Faltam ${faltam} imagens`}. `,el('button',{type:'button',className:'sec',textContent:'Trazer as imagens que faltam',onclick:()=>buscarAoPC(pc)}));
 }
 /* ---------- Enviar para o PC ----------
    O caminho ao contrário: o telemóvel vai à página do FM HUB Sync com a cópia a seguir ao #, e essa página entrega-a ao programa.

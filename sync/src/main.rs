@@ -208,9 +208,9 @@ impl Ligacao {
     }
 
     fn actualizar(&mut self, pasta: &Path) {
-        let novo = std::fs::read(pasta.join(FICHEIRO)).ok().map(|b| rede::empacotar(&b));
+        let novo = std::fs::read(pasta.join(FICHEIRO)).ok().and_then(|b| rede::Pacote::de(&b));
         if let (Some(novo), Ok(mut d)) = (novo, self.dados.lock()) {
-            *d = rede::Estado::Pronto(novo);
+            *d = rede::Estado::Pronto(novo.into());
         }
     }
 
@@ -313,21 +313,22 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
     if let Some(p) = &o.saida {
         escrever(p, &json!({"extraccao": e, "comparacao": c}))?;
     }
-    let mut fotografias = None;
+    let mut imagens = None;
     if let Some(p) = &o.app {
         let mut dados = hub::para_a_app(&e, c.as_ref().zip(copia.as_ref()))?;
-        let fontes = caras::fontes();
+        let fontes = caras::fontes(e.origem.versao_gravacao.as_deref());
         if !fontes.is_empty() {
-            let n = caras::juntar(&mut dados, &fontes);
-            println!("Fotografias encontradas: {n}.");
-            fotografias = Some((n, dados["registos"].as_array().map_or(0, Vec::len)));
+            let clubes = caras::Clubes { nosso: e.clube_uid, outros: e.clubes.iter().filter_map(|(n, u)| Some((n.as_str(), (*u)?))).collect() };
+            let n = caras::juntar(&mut dados, &clubes, &fontes);
+            println!("Fotografias encontradas: {}. Emblemas: {}.", n.plantel + n.outros, n.emblemas);
+            imagens = Some(n);
         }
         escrever(p, &dados)?;
     }
     if let Some(p) = painel {
         p.pronto(save, painel::Leitura { clube: e.clube.clone(), data_jogo: e.origem.data_jogo.clone(), versao_jogo: e.origem.versao_gravacao.clone(), cobertura: {
             let mut l = hub::cobertura(&e);
-            l.extend(fotografias.map(|(n, de)| hub::linha_das_caras(n, de)));
+            l.push(hub::linha_das_imagens(imagens, e.jogadores.iter().filter(|j| j.do_plantel).count()));
             l
         } });
     }

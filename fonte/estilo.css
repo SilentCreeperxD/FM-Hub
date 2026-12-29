@@ -1658,3 +1658,4 @@ dialog.aviso-wrapped .accoes{background:none}
 .costas.forma .verso-carta{border-width:0;border-radius:0;padding:16px 13px 16%}
 .costas.forma-brasao .verso-carta{padding:28px 18px 19%}.costas.forma-coroa .verso-carta{padding-top:30px}
 .aro-verso{position:absolute;inset:0;z-index:2;background:var(--liga);pointer-events:none}
+.com-emblema{position:relative;flex:none;display:block}.emblema-c{position:absolute;right:-4px;bottom:-3px;width:18px;height:18px;object-fit:contain;filter:drop-shadow(0 1px 1px #000a)}

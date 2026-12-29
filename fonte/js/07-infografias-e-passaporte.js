@@ -207,7 +207,7 @@ function movimentosDe(sentido,titulo,cor,itens){
     comValor>1&&rosca(l,cor,total),
     ...comBarra(el('ul',{className:'mov'},...l.map(x=>{
       const j=donoDe(x);
-      return comChaves(el('li',{},retrato(j||{campos:{Jogador:x.nome},id:x.nome},j&&fotos.get(j.id)),
+      return comChaves(el('li',{},comEmblemaDe(retrato(j||{campos:{Jogador:x.nome},id:x.nome},fotos.get(j?j.id:x.idJogador)),x.clube),
         el('span',{className:'quem'},j?ligacao(j):el('span',{textContent:defs.nomesFM?x.nome:separarNome(x.nome).nome}),
           el('small',{textContent:`${sentido==='entrada'?'De':'Para'} ${x.clube} · ${dataCurta(dataPt(x.data))}`})),
         el('b',{},etiqueta(comUnidade(x.valor)))),simples(x.nome),x.data,pago(x));

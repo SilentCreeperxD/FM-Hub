@@ -4,11 +4,16 @@
 //! O telemóvel abre `http://<PC>:47124/<chave>`; a resposta é uma página que volta logo para a app com os dados a
 //! seguir ao `#`. O que vem depois do `#` fica no telemóvel: o navegador nunca o envia ao site.
 //!
+//! Os navegadores que o permitem (Chrome, Edge e Samsung Internet) fazem melhor: com autorização da pessoa, a app pede
+//! `/<chave>/dados` sem sair do ecrã, e `/<chave>/imagens` só com as imagens que lhe faltam. Não há limite de tamanho.
+//!
 //! O endereço só responde a quem está numa rede privada e sabe a chave, que vai no código QR.
 
 use crate::painel::Painel;
-use crate::{actualizar, Erro, Resultado};
+use crate::{actualizar, caras, Erro, Resultado};
 use qrcodegen::{QrCode, QrCodeEcc};
+use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::hash::{BuildHasher, Hasher};
 use std::io::{Read, Write};
 use std::net::{IpAddr, Ipv4Addr, TcpListener, TcpStream, UdpSocket};
@@ -23,17 +28,46 @@ const LETRAS: &[u8; 32] = b"abcdefghijkmnpqrstuvwxyz23456789";
 const TAMANHO_DA_CHAVE: usize = 16;
 /// Uma parte do envio do telemóvel cabe num endereço do navegador.
 const MAIOR_PARTE: usize = 2_000_000;
+/// Uma lista de IDs de imagens.
+const MAIOR_LISTA: usize = 200_000;
 const PACIENCIA: Duration = Duration::from_secs(5);
 /// O navegador abre ligações a mais, por precaução. Acima disto não é um telemóvel.
 const LIGACOES: usize = 16;
+
+/// A última leitura, pronta a seguir pelos dois caminhos.
+#[derive(Default)]
+pub struct Pacote {
+    /// Para ir num endereço: tudo, com as imagens que couberem, mais pequenas.
+    leve: String,
+    /// Para a ligação direta: os dados, e de cada imagem só o ID e a versão.
+    dados: String,
+    imagens: HashMap<String, String>,
+}
+
+impl Pacote {
+    /// Do ficheiro que se importa na app.
+    pub fn de(json: &[u8]) -> Option<Pacote> {
+        let mut v: Value = serde_json::from_slice(json).ok()?;
+        let fotos = v["fotos"].as_array_mut().map(std::mem::take).unwrap_or_default();
+        v["imagens"] = fotos.iter().map(|f| json!([f["id"], f["v"]])).collect();
+        let dados = empacotar(v.to_string().as_bytes());
+        v["fotos"] = caras::leves(&fotos).into();
+        let leve = empacotar(v.to_string().as_bytes());
+        Some(Pacote { leve, dados, imagens: fotos.iter().filter_map(|f| Some((f["id"].as_str()?.to_string(), f.to_string()))).collect() })
+    }
+
+    /// As pedidas, numa lista JSON. O que não houver fica de fora.
+    fn escolher(&self, ids: &[String]) -> String {
+        format!("[{}]", ids.iter().filter_map(|i| self.imagens.get(i)).map(String::as_str).collect::<Vec<_>>().join(","))
+    }
+}
 
 /// O que há para o telemóvel.
 #[derive(Default, Clone)]
 pub enum Estado {
     #[default]
     ALer,
-    /// O JSON da última leitura, já pronto a enviar.
-    Pronto(String),
+    Pronto(Arc<Pacote>),
     /// Ainda não houve nenhuma leitura com sucesso. O motivo só aparece na janela, no PC.
     Falhou,
 }
@@ -169,6 +203,24 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
         let estado = if chegou.is_some() { "200 OK" } else { "409 Conflict" };
         return enviar(&mut l, estado, "text/plain; charset=utf-8", "");
     }
+    if let Some((metodo, que)) = pedido_direto(&pedido, chave) {
+        // só a app pode ler a resposta, e só ela a recebe
+        if cabecalho(&pedido, "origin") != Some(origem_da_app()) {
+            return enviar(&mut l, "403 Forbidden", "text/plain; charset=utf-8", "");
+        }
+        let d = dados.lock().map(|d| d.clone()).unwrap_or_default();
+        let (estado, texto) = match (d, metodo.as_str(), que) {
+            (Estado::ALer, ..) => ("503 Service Unavailable", "a ler".into()),
+            (Estado::Falhou, ..) => ("503 Service Unavailable", "falhou".into()),
+            (Estado::Pronto(p), "GET", "dados") => ("200 OK", p.dados.clone()),
+            (Estado::Pronto(p), "POST", "imagens") => match corpo(&mut l, &pedido, MAIOR_LISTA).and_then(|b| serde_json::from_slice::<Vec<String>>(&b).ok()) {
+                Some(ids) => ("200 OK", p.escolher(&ids)),
+                None => ("400 Bad Request", String::new()),
+            },
+            _ => ("404 Not Found", String::new()),
+        };
+        return enviar_com(&mut l, estado, "text/plain; charset=utf-8", &texto, &format!("Access-Control-Allow-Origin: {}\r\nVary: Origin\r\n", origem_da_app()));
+    }
     let certo = pedido.starts_with(format!("GET /{chave} HTTP/1.").as_bytes());
     let (estado, pagina) = if !certo {
         ("404 Not Found", pagina("Nada aqui", "Lê outra vez o código que está na janela do FM HUB Sync.", ""))
@@ -176,12 +228,26 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
         // não se prende o cadeado enquanto se envia
         let d = dados.lock().map(|d| d.clone()).unwrap_or_default();
         ("200 OK", match d {
-            Estado::Pronto(d) => volta(&format!("{APP}#receber={aqui}/{chave}.{d}")),
+            Estado::Pronto(d) => volta(&format!("{APP}#receber={aqui}/{chave}.{}", d.leve)),
             Estado::Falhou => pagina("O save não foi lido", &format!("Vê o motivo na janela do FM HUB Sync, no PC. Esta página tenta outra vez sozinha. Os dados que já tens não mudaram.</p><p><a href=\"{APP}#dados\">Voltar ao FM HUB</a>"), "<meta http-equiv=\"refresh\" content=\"10\">"),
             Estado::ALer => pagina("A ler o save", "Os dados ainda não estão prontos. Esta página tenta outra vez sozinha.", "<meta http-equiv=\"refresh\" content=\"3\">"),
         })
     };
     enviar(&mut l, estado, "text/html; charset=utf-8", &pagina)
+}
+
+/// A origem da app, como o navegador a escreve no cabeçalho `Origin`.
+fn origem_da_app() -> &'static str {
+    APP.trim_end_matches("/FM-Hub/")
+}
+
+/// Um pedido que a app faz sem sair do ecrã.
+fn pedido_direto(pedido: &[u8], chave: &str) -> Option<(String, &'static str)> {
+    let linha = std::str::from_utf8(pedido.split(|b| *b == b'\r').next()?).ok()?;
+    let mut p = linha.split(' ');
+    let (metodo, caminho) = (p.next()?, p.next()?);
+    let resto = caminho.strip_prefix('/')?.strip_prefix(chave)?;
+    Some((metodo.into(), match resto { "/dados" => "dados", "/imagens" => "imagens", _ => return None }))
 }
 
 /// O método e o que vem depois de `/<chave>/receber`.
@@ -230,8 +296,12 @@ fn pedido_do_pc(pedido: &[u8], chave: &str) -> Option<(String, String)> {
 }
 
 fn enviar(l: &mut TcpStream, estado: &str, tipo: &str, corpo: &str) -> std::io::Result<()> {
+    enviar_com(l, estado, tipo, corpo, "")
+}
+
+fn enviar_com(l: &mut TcpStream, estado: &str, tipo: &str, corpo: &str, mais: &str) -> std::io::Result<()> {
     let cabecalho = format!(
-        "HTTP/1.1 {estado}\r\nContent-Type: {tipo}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://silentcreeperxd.github.io\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 {estado}\r\nContent-Type: {tipo}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://silentcreeperxd.github.io\r\n{mais}Connection: close\r\n\r\n",
         corpo.len()
     );
     l.write_all(cabecalho.as_bytes())?;
@@ -298,7 +368,7 @@ mod testes {
         *dados.lock().unwrap() = Estado::Falhou;
         let r = pedir(n, &format!("/{k}"));
         assert!(r.contains("não foi lido") && r.contains(&format!("{APP}#dados")) && !r.contains("#receber"));
-        *dados.lock().unwrap() = Estado::Pronto("SEGREDO".into());
+        *dados.lock().unwrap() = Estado::Pronto(Arc::new(Pacote { leve: "SEGREDO".into(), dados: "DIRETO".into(), imagens: HashMap::from([("7".into(), "{\"id\":\"7\"}".into())]) }));
         for mau in ["/", "/favicon.ico", "/abcdefghijkmnpqs", "/abcdefghijkmnpqrs", "/abcdefghijkmnpqr?x"] {
             let r = pedir(n, mau);
             assert!(r.starts_with("HTTP/1.1 404") && !r.contains("SEGREDO") && !r.contains(k), "{mau}");
@@ -317,6 +387,21 @@ mod testes {
                 assert!(t.starts_with("HTTP/1.1 403"), "{que} {origem}");
             }
         }
+        // a ligação direta só responde à app, com a chave certa
+        let direto = |linha: &str, origem: &str, corpo: &str| {
+            let mut l = TcpStream::connect(("127.0.0.1", n)).unwrap();
+            write!(l, "{linha} HTTP/1.1\r\nHost: x\r\nOrigin: {origem}\r\nContent-Length: {}\r\n\r\n{corpo}", corpo.len()).unwrap();
+            let mut t = String::new();
+            l.read_to_string(&mut t).unwrap();
+            t
+        };
+        let app = "https://silentcreeperxd.github.io";
+        let r2 = direto(&format!("GET /{k}/dados"), app, "");
+        assert!(r2.ends_with("\r\n\r\nDIRETO") && r2.contains(&format!("Access-Control-Allow-Origin: {app}\r\n")));
+        assert!(direto(&format!("POST /{k}/imagens"), app, "[\"7\",\"8\"]").ends_with("\r\n\r\n[{\"id\":\"7\"}]"));
+        assert!(direto(&format!("POST /{k}/imagens"), app, "x").starts_with("HTTP/1.1 400"));
+        assert!(direto(&format!("GET /{k}/dados"), "https://mau.example", "").starts_with("HTTP/1.1 403"));
+        assert!(direto("GET /abcdefghijkmnpqs/dados", app, "").starts_with("HTTP/1.1 404"));
         assert!(crate::painel::ja_aberto(k, n) && !crate::painel::ja_aberto("abcdefghijkmnpqs", n));
         assert!(r.contains(&format!("{APP}#receber=127.0.0.1:{n}/{k}.SEGREDO")) && r.contains("no-store"));
     }
