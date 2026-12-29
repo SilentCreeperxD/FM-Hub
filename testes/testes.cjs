@@ -2069,6 +2069,24 @@ teste('cartas especiais: só com o feito, escolhidas na carta, aniversário pela
   assert.deepEqual(await q.evaluate(()=>[cartaoColecao(pessoa('1')).className.includes('esp-internacional'),torneiosDe('1').map(x=>x.n+x.a)]),[true,['Mundial2034']]);
 });
 
+teste('cartas GOAT: só no top 100, escolhidas na carta, com o patamar, o lugar e os pontos, também na imagem',async p=>{
+  await gravar(p,['1','2'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu','Posição':'PL (C)',Nac:'POR'})));
+  const de=()=>p.evaluate(()=>especiaisDe(pessoa('1')));
+  assert.ok(!(await de()).includes('goat'));
+  const dar=n=>p.evaluate(async n=>{await gravar([],[],[{id:'1',texto:'',carta:'goat',selecao:Array.from({length:n},(_,i)=>({t:'bdo',a:String(1960+i)})),quando:Date.now()}]);await mostrar()},n);
+  await dar(40);
+  assert.ok((await de()).includes('goat'));
+  await p.evaluate(()=>abrirCartao('1'));const c=p.locator('dialog.mostra .colecao');
+  await p.locator('dialog.mostra .colecao.esp-goat.goat-1 .goat-frente').waitFor();
+  assert.match(await c.locator('.goat-frente').getAttribute('alt'),/^Lugar 1 da lista GOAT/);
+  await p.waitForFunction(()=>[...document.querySelectorAll('dialog .goat-fundo,dialog .goat-frente')].every(i=>i.naturalWidth>0));
+  assert.ok(await p.evaluate(async()=>(await imagemCartao(pessoa('1'))).size>1000));
+  // fora do top 100 a carta escolhida volta à normal
+  await dar(1);
+  assert.ok(!(await p.evaluate(()=>cartaoColecao(pessoa('1')).className)).includes('esp-goat'));
+  assert.deepEqual(await p.evaluate(()=>[1,2,3,10,11,25,26,50,51,100].map(l=>patamaresGoat.find(x=>l<=x[0])[1])),['1','2','3','10','25','25','50','50','100','100']);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

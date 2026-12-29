@@ -1203,6 +1203,10 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .colecao.esp-lado .figura{transform:translateX(17cqi)}
 .colecao.especial .nivel{background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start;text-shadow:none}
 .colecao.especial .losangos:empty{visibility:hidden}.colecao.especial .anos-c :is(b,small){color:var(--m)}
+.goat-fundo,.goat-frente{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;pointer-events:none}
+.colecao.esp-goat>.dentro{border-width:max(1.5px,.9cqi)}
+.colecao.esp-goat .figura{transform:scale(.86);transform-origin:50% 100%}
+.colecao.goat-1 .figura{transform:scale(.58)}
 .escolher-carta{flex-wrap:wrap}.escolher-carta [aria-pressed=true]{background:var(--d-35c2a8,#35c2a8);color:#0c1620}
 .pergunta.sobre[open]{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(300px,calc(100vw - 32px))}
 .sobre img{width:72px;height:72px;border-radius:18px}.sobre strong{font-size:20px;letter-spacing:.085em}.sobre small{min-height:1.4em;color:var(--suave)}

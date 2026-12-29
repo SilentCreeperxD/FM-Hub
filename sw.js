@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.232',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.233',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.232',obrigatoria:true,
-  adicionado:['Menu Clube, no lugar do Hoje: a capa do teu clube com as taças, as cartas em destaque e a classificação de agora.','Lesionados e alertas em blocos que se puxam para o lado.','Um nome que não cabe passa a ter a inicial, como C. Ronaldo.'],
-  alterado:['Os factos do clube passam para baixo da capa, numa só barra que anda sozinha.'],
+const NOVIDADES={versao:'0.233',obrigatoria:true,
+  adicionado:['Cartas GOAT: quem chega ao top 100 da lista ganha uma carta para o patamar em que está (100, 50, 25, 10, 3.º, 2.º e 1.º), com o lugar e os pontos. Escolhe-se na carta, em "GOAT".'],
+  alterado:['Em "Desenho da carta", quem está no top 100 passa a ter a opção GOAT.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
