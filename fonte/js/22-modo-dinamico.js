@@ -139,7 +139,10 @@ const distancia=(a,b)=>Math.hypot(...a.lab.map((v,i)=>v-b.lab[i]));
 const parecidas=(a,b)=>a.id==='branco'||a.id==='cinza'?b.id==='branco':distancia(a,b)<.2;
 const maisProxima=(lista,k)=>{const lab=[k.l,k.c*Math.cos(k.h*Math.PI/180),k.c*Math.sin(k.h*Math.PI/180)];return lista.reduce((m,x)=>distancia(x,{lab})<distancia(m,{lab})?x:m)};
 // As cores são de cada carreira (vão nas definições, e por isso na cópia). Sem escolha feita, partem do emblema.
+// no menu lateral as cores ficam em pré-visualização até "Guardar"
+let rascunho=null;
 function coresDaqui(){
+  if(rascunho)return rascunho;
   if(defs.cores)return defs.cores;
   if(!emblemaLido.cores||!fotos.has(idEmblema))return{p:'marinho',s:'turquesa',t:'dourado'};
   const{um,dois,tres}=papeisDe(emblemaLido.cores),p=maisProxima(principais,um),s=maisProxima(vivas,dois);
@@ -162,20 +165,21 @@ function temaPessoal(claro){
   }
   return tema;
 }
-function escolherCor(papel,id){
+function escolherCor(papel,id,previa){
   const cores={...coresDaqui(),[papel]:id};
   // a principal mudou para perto da secundária: a secundária salta para a primeira livre
   const p=escolhida(principais,cores.p);
   if(parecidas(p,escolhida(vivas,cores.s)))cores.s=vivas.find(x=>!parecidas(p,x)).id;
+  if(previa){rascunho=cores;return modoDinamico()}
   // fica já em memória, para dois toques seguidos não se atropelarem
   defs={...defs,cores};
   return guardarDefs({cores});
 }
-function linhaDeCores(titulo,papel,lista){
+function linhaDeCores(titulo,papel,lista,previa){
   const cores=coresDaqui(),p=escolhida(principais,cores.p);
   return el('div',{className:'cores-linha'},el('span',{textContent:titulo+': '+escolhida(lista,cores[papel]).nome}),
     el('div',{className:'cores-bolas',role:'group',ariaLabel:titulo},...lista.map(x=>{
-      const b=el('button',{type:'button',title:x.nome,ariaLabel:x.nome,ariaPressed:String(cores[papel]===x.id),disabled:papel==='s'&&parecidas(p,x),onclick:()=>escolherCor(papel,x.id)});
+      const b=el('button',{type:'button',title:x.nome,ariaLabel:x.nome,ariaPressed:String(cores[papel]===x.id),disabled:papel==='s'&&parecidas(p,x),onclick:()=>escolherCor(papel,x.id,previa)});
       b.style.setProperty('--bola',x.hex);return b;
     })));
 }
@@ -184,6 +188,7 @@ function ligarModo(v){
   // o sazonal tapa as cores dos outros modos: só um fica ligado
   if(v!=='0')porSazonal(false);
   if(v!=='p')coresAbertas=false;
+  rascunho=null;
   dinamico=v==='1';pessoal=v==='p';try{localStorage.setItem(chaveDinamico,v)}catch{}
   modoDinamico();
 }
@@ -207,13 +212,25 @@ let coresAbertas=false;
 $('pessoalMenu').onclick=()=>{coresAbertas=!pessoal;ligarModo(pessoal?'0':'p')};
 $('pessoalNome').onclick=()=>{
   if(!pessoal){coresAbertas=true;return ligarModo('p')}
-  coresAbertas=!coresAbertas;pintarEscolhaDinamico();
+  if(coresAbertas)return largarCores();
+  coresAbertas=true;pintarEscolhaDinamico();
 };
+// fechar as cores ou o menu sem guardar volta às cores que estavam
+function largarCores(){
+  if(!coresAbertas&&!rascunho)return;
+  coresAbertas=false;rascunho=null;modoDinamico();
+}
+$('lateral').addEventListener('toggle',e=>{if(e.newState==='closed')largarCores()});
+async function guardarCores(){
+  const cores=coresDaqui();defs={...defs,cores};rascunho=null;coresAbertas=false;
+  $('lateral').hidePopover();modoDinamico();await guardarDefs({cores});
+}
 function pintarEscolhaDinamico(){
   $('pessoalMenu').setAttribute('aria-checked',String(pessoal));
   $('dinamicoMenu').setAttribute('aria-checked',String(dinamico));
   const caixa=$('pessoalCores');caixa.hidden=!(pessoal&&coresAbertas);$('pessoalNome').setAttribute('aria-expanded',String(!caixa.hidden));
-  caixa.replaceChildren(...caixa.hidden?[]:[linhaDeCores('Principal','p',principais),linhaDeCores('Secundária','s',vivas),linhaDeCores('Detalhes','t',vivas)]);
+  caixa.replaceChildren(...caixa.hidden?[]:[linhaDeCores('Principal','p',principais,true),linhaDeCores('Secundária','s',vivas,true),linhaDeCores('Detalhes','t',vivas,true),
+    el('button',{type:'button',id:'guardarCores',textContent:'Guardar',onclick:guardarCores})]);
   const actual=pessoal?'p':dinamico?'1':'0';
   const opcao=(t,v)=>el('button',{type:'button',textContent:t,ariaPressed:String(actual===v),onclick:()=>ligarModo(v)});
   const tem=fotos.has(idEmblema);

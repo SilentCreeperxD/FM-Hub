@@ -296,3 +296,4 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 #temasCaixa .interruptor::after{top:2px;left:2px;width:26px;height:26px;box-sizing:border-box}
 #temasCaixa .interruptor[aria-checked=true]::after{translate:28px 0}
 #temasCaixa :is(.i-sazonal,.i-pessoal)[aria-checked=true]::after{top:1px;left:1px}
+#guardarCores{display:block;width:auto;min-height:36px;margin:10px 0 4px auto;padding:0 18px;font-size:13px}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ngM0X3g/QWm0EsIUgmoDb5gR6k8j3hee9AnB3AJmAdQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q9cLJ23BsKOcY/5CG4fQVqjGpL9vWzLbO8r+gQB2voA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1907,6 +1907,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 #temasCaixa .interruptor::after{top:2px;left:2px;width:26px;height:26px;box-sizing:border-box}
 #temasCaixa .interruptor[aria-checked=true]::after{translate:28px 0}
 #temasCaixa :is(.i-sazonal,.i-pessoal)[aria-checked=true]::after{top:1px;left:1px}
+#guardarCores{display:block;width:auto;min-height:36px;margin:10px 0 4px auto;padding:0 18px;font-size:13px}
 </style>
 </head>
 <body>
@@ -8989,7 +8990,7 @@ function navegar(){
   if(j)perfil(j);else $('vPerfil').replaceChildren();
   pintores[vista]?.(vista);
   esconderBalao();
-  $('lateral').togglePopover(false);
+  if(vista!==atual||j&&j.id!==idPerfil)$('lateral').togglePopover(false); // voltar a pintar o mesmo ecrã não fecha o menu
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
   atual=vista;idPerfil=j?.id;
   setTimeout(avisarWrapped);
@@ -9890,7 +9891,10 @@ const distancia=(a,b)=>Math.hypot(...a.lab.map((v,i)=>v-b.lab[i]));
 const parecidas=(a,b)=>a.id==='branco'||a.id==='cinza'?b.id==='branco':distancia(a,b)<.2;
 const maisProxima=(lista,k)=>{const lab=[k.l,k.c*Math.cos(k.h*Math.PI/180),k.c*Math.sin(k.h*Math.PI/180)];return lista.reduce((m,x)=>distancia(x,{lab})<distancia(m,{lab})?x:m)};
 // As cores são de cada carreira (vão nas definições, e por isso na cópia). Sem escolha feita, partem do emblema.
+// no menu lateral as cores ficam em pré-visualização até "Guardar"
+let rascunho=null;
 function coresDaqui(){
+  if(rascunho)return rascunho;
   if(defs.cores)return defs.cores;
   if(!emblemaLido.cores||!fotos.has(idEmblema))return{p:'marinho',s:'turquesa',t:'dourado'};
   const{um,dois,tres}=papeisDe(emblemaLido.cores),p=maisProxima(principais,um),s=maisProxima(vivas,dois);
@@ -9913,20 +9917,21 @@ function temaPessoal(claro){
   }
   return tema;
 }
-function escolherCor(papel,id){
+function escolherCor(papel,id,previa){
   const cores={...coresDaqui(),[papel]:id};
   // a principal mudou para perto da secundária: a secundária salta para a primeira livre
   const p=escolhida(principais,cores.p);
   if(parecidas(p,escolhida(vivas,cores.s)))cores.s=vivas.find(x=>!parecidas(p,x)).id;
+  if(previa){rascunho=cores;return modoDinamico()}
   // fica já em memória, para dois toques seguidos não se atropelarem
   defs={...defs,cores};
   return guardarDefs({cores});
 }
-function linhaDeCores(titulo,papel,lista){
+function linhaDeCores(titulo,papel,lista,previa){
   const cores=coresDaqui(),p=escolhida(principais,cores.p);
   return el('div',{className:'cores-linha'},el('span',{textContent:titulo+': '+escolhida(lista,cores[papel]).nome}),
     el('div',{className:'cores-bolas',role:'group',ariaLabel:titulo},...lista.map(x=>{
-      const b=el('button',{type:'button',title:x.nome,ariaLabel:x.nome,ariaPressed:String(cores[papel]===x.id),disabled:papel==='s'&&parecidas(p,x),onclick:()=>escolherCor(papel,x.id)});
+      const b=el('button',{type:'button',title:x.nome,ariaLabel:x.nome,ariaPressed:String(cores[papel]===x.id),disabled:papel==='s'&&parecidas(p,x),onclick:()=>escolherCor(papel,x.id,previa)});
       b.style.setProperty('--bola',x.hex);return b;
     })));
 }
@@ -9935,6 +9940,7 @@ function ligarModo(v){
   // o sazonal tapa as cores dos outros modos: só um fica ligado
   if(v!=='0')porSazonal(false);
   if(v!=='p')coresAbertas=false;
+  rascunho=null;
   dinamico=v==='1';pessoal=v==='p';try{localStorage.setItem(chaveDinamico,v)}catch{}
   modoDinamico();
 }
@@ -9958,13 +9964,25 @@ let coresAbertas=false;
 $('pessoalMenu').onclick=()=>{coresAbertas=!pessoal;ligarModo(pessoal?'0':'p')};
 $('pessoalNome').onclick=()=>{
   if(!pessoal){coresAbertas=true;return ligarModo('p')}
-  coresAbertas=!coresAbertas;pintarEscolhaDinamico();
+  if(coresAbertas)return largarCores();
+  coresAbertas=true;pintarEscolhaDinamico();
 };
+// fechar as cores ou o menu sem guardar volta às cores que estavam
+function largarCores(){
+  if(!coresAbertas&&!rascunho)return;
+  coresAbertas=false;rascunho=null;modoDinamico();
+}
+$('lateral').addEventListener('toggle',e=>{if(e.newState==='closed')largarCores()});
+async function guardarCores(){
+  const cores=coresDaqui();defs={...defs,cores};rascunho=null;coresAbertas=false;
+  $('lateral').hidePopover();modoDinamico();await guardarDefs({cores});
+}
 function pintarEscolhaDinamico(){
   $('pessoalMenu').setAttribute('aria-checked',String(pessoal));
   $('dinamicoMenu').setAttribute('aria-checked',String(dinamico));
   const caixa=$('pessoalCores');caixa.hidden=!(pessoal&&coresAbertas);$('pessoalNome').setAttribute('aria-expanded',String(!caixa.hidden));
-  caixa.replaceChildren(...caixa.hidden?[]:[linhaDeCores('Principal','p',principais),linhaDeCores('Secundária','s',vivas),linhaDeCores('Detalhes','t',vivas)]);
+  caixa.replaceChildren(...caixa.hidden?[]:[linhaDeCores('Principal','p',principais,true),linhaDeCores('Secundária','s',vivas,true),linhaDeCores('Detalhes','t',vivas,true),
+    el('button',{type:'button',id:'guardarCores',textContent:'Guardar',onclick:guardarCores})]);
   const actual=pessoal?'p':dinamico?'1':'0';
   const opcao=(t,v)=>el('button',{type:'button',textContent:t,ariaPressed:String(actual===v),onclick:()=>ligarModo(v)});
   const tem=fotos.has(idEmblema);
