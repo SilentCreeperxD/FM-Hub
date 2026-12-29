@@ -950,13 +950,13 @@ dialog.folha-stamp{text-align:center}
 .dentro .dados-c{margin-top:2.4cqi}.dentro .meta-c{position:absolute;left:5.4cqi;right:5.4cqi;bottom:1.6cqi;margin:0;gap:0;font-size:0}.dentro .meta-c>i{height:max(2px,1cqi)}
 /* Temas sazonais */
 .tema-fundo,.tema-frente{position:absolute;left:0;top:0;width:100%;pointer-events:none}.tema-fundo{height:100%;object-fit:cover}.tema-frente{height:var(--fim);object-fit:cover;object-position:50% 100%}
-body:not(.sem-temas) .colecao.tema>.dentro::before{display:none}body:not(.sem-temas) .colecao.tema .dentro{--fundo-c:linear-gradient(var(--base),var(--base))}
-body:not(.sem-temas) .colecao.tema-natal{--base:#4d0d15}body:not(.sem-temas) .colecao.tema-halloween{--base:#140b24}body:not(.sem-temas) .colecao.tema-pascoa{--base:#2c5f66}body:not(.sem-temas) .colecao.tema-verao{--base:#5a1f4e}
-body:not(.sem-temas) .colecao.tema :is(.nivel,.losangos){background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start}body:not(.sem-temas) .colecao.tema .losangos{justify-self:end;color:color-mix(in srgb,var(--m) 80%,#fff)}
-.sem-temas :is(.tema-fundo,.tema-frente){display:none}
+.colecao.tema:not(.sem-temas .auto)>.dentro::before{display:none}.colecao.tema:not(.sem-temas .auto) .dentro{--fundo-c:linear-gradient(var(--base),var(--base))}
+.colecao.tema:not(.sem-temas .auto)-natal{--base:#4d0d15}.colecao.tema:not(.sem-temas .auto)-halloween{--base:#140b24}.colecao.tema:not(.sem-temas .auto)-pascoa{--base:#2c5f66}.colecao.tema:not(.sem-temas .auto)-verao{--base:#5a1f4e}
+.colecao.tema:not(.sem-temas .auto) :is(.nivel,.losangos){background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start}.colecao.tema:not(.sem-temas .auto) .losangos{justify-self:end;color:color-mix(in srgb,var(--m) 80%,#fff)}
+.sem-temas .auto :is(.tema-fundo,.tema-frente){display:none}
 /* na carta pequena as letras têm um tamanho mínimo: o desenho acaba mais acima */
 @container(max-width:240px){.dentro{--fim:81cqi}}
-body:not(.sem-temas) .colecao.tema .losangos:empty{visibility:hidden}
+.colecao.tema:not(.sem-temas .auto) .losangos:empty{visibility:hidden}
 @container(max-width:240px){.fila-c .stamps-c{gap:1.6cqi}.fila-c .stamps-c img{width:12.4cqi;height:13cqi}.quem-c small{font-size:max(11px,5cqi)}}
 /* a mesma distância entre o traço, o nome, os selos, os números e a barra */
 .colecao .dentro{padding-bottom:4.95cqi;--fim:85.3cqi}.colecao .fila-c{margin-top:1.43cqi}.colecao .dentro .dados-c{margin-top:1.38cqi}
@@ -1203,7 +1203,7 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .colecao.esp-lado .figura{transform:translateX(17cqi)}
 .colecao.especial .nivel{background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start;text-shadow:none}
 .colecao.especial .losangos:empty{visibility:hidden}.colecao.especial .anos-c :is(b,small){color:var(--m)}
-.escolher-carta{flex-wrap:wrap}.escolher-carta [aria-pressed=true]{background:var(--d-35c2a8,#35c2a8);color:#0c1620}
+
 .pergunta.sobre[open]{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(300px,calc(100vw - 32px))}
 .sobre img{width:72px;height:72px;border-radius:18px}.sobre strong{font-size:20px;letter-spacing:.085em}.sobre small{min-height:1.4em;color:var(--suave)}
 .sobre .sobre-versao{background:none;border:0;color:var(--suave);font-weight:400;padding:8px 16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -1259,3 +1259,26 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .mais-atencao .agora-h{margin-top:0}
 @media (max-width:999px){body:has(#vHoje:not([hidden])) #submenu{display:none}}
 #vHoje>.factos small{display:block}#vHoje>.factos small::first-letter{text-transform:uppercase}
+/* Carta grande: partilhar e selos lado a lado, depois a moldura e o tema em quadrados */
+.partilha .accoes-carta{display:flex;gap:8px;margin:0}
+.accoes-carta button{display:flex;align-items:center;justify-content:center;height:48px;margin:0}
+.accoes-carta .partilhar{width:56px;flex:none}.accoes-carta .escolher-selos{flex:1}
+.accoes-carta svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.accoes-carta .escolher-selos svg{width:30px;height:30px}.accoes-carta button:disabled{opacity:.4}
+.escolha-carta{max-width:300px;margin:12px auto 0;padding:0;border:0;min-width:0}
+.escolha-carta legend{padding:0 0 6px;font-size:13px;color:var(--suave)}
+.escolha-carta>div{display:flex;flex-wrap:wrap;gap:6px}
+.escolha-carta button.chip-q{display:flex;align-items:center;justify-content:center;width:45px;height:45px;min-height:0;margin:0;padding:3px;border-radius:10px;border:1px solid var(--linha);background:transparent;color:inherit;overflow:hidden}
+.escolha-carta button.chip-q[aria-pressed=true]{background:color-mix(in srgb,var(--botao) 55%,transparent);border:2px solid var(--teal);padding:2px}
+.escolha-carta button.chip-q:disabled{opacity:.3}
+.quadrado.m-normal{--m:#7b8798}
+.quadrado.amostra{overflow:hidden;border-radius:7px}.quadrado.amostra img{width:100%;height:100%;object-fit:cover}
+.quadrado.de-ouro{background:radial-gradient(circle at 60% 35%,#ffdf8a,#94600f 55%,#0c0b0c);color:#fff3cc}
+.quadrado.sem-tema{margin:auto;width:24px;height:30px;border:2px solid var(--linha);border-radius:5px;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--suave) 50%,transparent calc(50% + 1px))}
+.registos-j h2{margin-top:0}.registos-p{display:block;width:100%;margin-top:10px}
+.carta-grande:focus{outline:none}
+/* as três filas numa linha cada, com quadrados ao alto, para caber tudo sem rolar */
+.carta-grande .colecao{display:block;width:100%;max-width:270px;margin-inline:auto}
+.escolha-carta>div{flex-wrap:nowrap;gap:4px}
+.escolha-carta button.chip-q{flex:1 1 0;min-width:0;max-width:34px;width:auto}
+.escolha-carta .quadrado.cor-m,.escolha-carta .quadrado.sem-tema{width:20px;height:28px}

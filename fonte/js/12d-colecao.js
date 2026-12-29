@@ -155,12 +155,16 @@ function escolherStamps(id,depois){
     }})));
   abrirJanela(d);
 }
-// Na carta grande: escolher os stamps e, para os da academia, dizer quem foi capitão na final
-function stampsNoCartao(id,depois){
-  const{q,g}=todosOsStamps().get(id)||{},t=titulosDasEpocas(),finais=q&&daAcademia(q)?q.casa.filter(x=>x.jogos>0&&t.get(anoDe(x.ano))?.has('cl')).map(x=>anoDe(x.ano)):[];
+// Na carta grande: o botão dos selos, ao lado do de partilhar
+function botaoSelos(id,depois){
+  const tem=todosOsStamps().get(id)?.g.size>0;
+  return el('button',{type:'button',className:'sec escolher-selos',title:'Escolher selos',ariaLabel:'Escolher selos',disabled:!tem,onclick:()=>escolherStamps(id,depois)},icone('selo'));
+}
+// Para os selos da academia, dizer quem foi capitão na final
+function finaisNoRegisto(id,depois){
+  const{q}=todosOsStamps().get(id)||{},t=titulosDasEpocas(),finais=q&&daAcademia(q)?q.casa.filter(x=>x.jogos>0&&t.get(anoDe(x.ano))?.has('cl')).map(x=>anoDe(x.ano)):[];
   const marcar=async a=>{const l=notas.get(id)?.capitao||[],s=String(a);await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',capitao:l.includes(s)?l.filter(x=>x!==s):[...l,s],quando:Date.now()}]);await mostrar();depois()};
-  return[g?.size>0&&el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Escolher selos',onclick:()=>escolherStamps(id,depois)})),
-    ...finais.map(a=>el('button',{type:'button',className:'sec final-s',ariaPressed:String(!!notas.get(id)?.capitao?.includes(String(a))),textContent:(notas.get(id)?.capitao?.includes(String(a))?'✓ ':'')+`Foi capitão e jogou a final de ${epocaDoAno(a)}`,onclick:()=>marcar(a)}))].filter(Boolean);
+  return finais.map(a=>el('button',{type:'button',className:'sec final-s',ariaPressed:String(!!notas.get(id)?.capitao?.includes(String(a))),textContent:(notas.get(id)?.capitao?.includes(String(a))?'✓ ':'')+`Foi capitão e jogou a final de ${epocaDoAno(a)}`,onclick:()=>marcar(a)}));
 }
 /* ---- o livro ---- */
 let paginaDoLivro=0;
@@ -178,7 +182,7 @@ function paginaEstante(){
   v.replaceChildren(...[el('div',{className:'estante'},
     capa('cartas','pasta fancy','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d fancy','Livro de Selos',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))),
-    porVir('livro-t fancy','temas','Temas'),porVir('livro-m fancy','molduras','Molduras'))].filter(Boolean));
+    porVir('livro-t fancy','temas','Edições'),porVir('livro-m fancy','molduras','Molduras'))].filter(Boolean));
   caberNoEcra();
   if(defs.stamps)abrirNovos(true);
 }

@@ -597,18 +597,19 @@ teste('cartões: os jogos de todos os prints juntam-se, o número do cartão dec
   assert.deepEqual(q,[['Normal',40,false,''],['Bronze',100,false,''],['Prata',250,false,''],['Ouro',400,false,''],['Lenda do Clube',700,false,''],['Bronze',120,true,'200 2034-02-12,300 2034-02-12'],['Normal',null,false,'']]);
   await p.evaluate(()=>{location.hash='#cartas'});assert.equal(await p.locator('.album .colecao').count(),7);assert.match(await p.textContent('.album button'),/Lenda do Clube/);
   await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Com conquistas'}).click();await p.getByRole('button',{name:'Ver 5 cartas'}).click();assert.equal(await p.locator('.album .colecao').count(),5);
-  await p.locator('#colecao').getByRole('button',{name:/^Carta de J6\b/}).click();const t=await p.innerText('.mostra');assert.match(t,/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média[^]*Pelo menos 120 jogos no clube\s*Há épocas em que só contam os jogos de liga\. O ficheiro do FM HUB Sync traz os outros\. Próxima moldura aos 250 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
-  await p.getByRole('button',{name:'Ver perfil'}).click();await p.waitForSelector('.mini-carta .colecao.bronze');assert.equal(await p.locator('dialog').count(),0);
+  await p.locator('#colecao').getByRole('button',{name:/^Carta de J6\b/}).click();assert.match(await p.innerText('.mostra'),/120\+\s*Jogos\s*36\+\s*G\+A\s*7,00\s*Cl\. média/);assert.doesNotMatch(await p.innerText('.mostra'),/no clube|Registar/);
+  await p.evaluate(()=>abrirRegistos('6'));const t=await p.innerText('.registos-j');assert.match(t,/Pelo menos 120 jogos no clube\s*Há épocas em que só contam os jogos de liga\. O ficheiro do FM HUB Sync traz os outros\. Próxima moldura aos 250 jogos/);assert.match(t,/300 golos na carreira/);assert.doesNotMatch(t,/false|undefined|null|NaN/);
+  await p.locator('.registos-j').getByRole('button',{name:'Fechar'}).click();await p.getByRole('button',{name:'Ver perfil'}).click();await p.waitForSelector('.mini-carta .colecao.bronze');assert.equal(await p.locator('dialog').count(),0);
 });
 teste('cartões: Bola de Ouro só com ano registado, guarda a nota e vai na cópia',async(p,novo)=>{
   await gravar(p,[est('1',{Jogador:'Um-1'})]);await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'olá',grupos:[{de:'',em:'',g:'Equipa A'}],quando:1}]);await mostrar();location.hash='#j/1'});
-  await p.click('.mini-carta');assert.equal(await p.locator('.mostra .bola').count(),0);await p.getByText('Registar Bola de Ouro').click();
+  await p.evaluate(()=>abrirRegistos('1'));await p.getByText('Registar Bola de Ouro').click();
   const por=async a=>{await p.fill('.nova-bola input',a);await p.click('.nova-bola button')};
-  await por('2099');assert.match(await p.textContent('.mostra [role=alert]'),/até 2035/);await por('2034');await p.waitForSelector('.mostra .bola');await por('2034');assert.match(await p.textContent('.mostra [role=alert]'),/já está/);
+  await por('2099');assert.match(await p.textContent('.mostra [role=alert]'),/até 2035/);await por('2034');await p.waitForFunction(()=>cartaoColecao(pessoa('1')).className.includes('bola'));await por('2034');assert.match(await p.textContent('.mostra [role=alert]'),/já está/);
   await p.getByRole('button',{name:'Fechar'}).click();await noMenu(p,'Notas');await p.fill('#nota','olá 2');await p.locator('#nota').blur();await p.waitForFunction(()=>notas.get('1').texto==='olá 2');
   assert.deepEqual(await p.evaluate(()=>[notas.get('1').bolas,notas.get('1').grupos.length]),[['2034'],1]);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>notas.get('1').bolas),['2034']);
-  await p.evaluate(()=>{location.hash='#j/1'});await p.click('.mini-carta');await p.getByRole('button',{name:'Apagar Bola de Ouro 2034'}).click();await p.click('.pergunta:not(.mostra) button:not(.sec)');await p.waitForFunction(()=>!notas.get('1').bolas.length&&!document.querySelector('.mostra .bola'));
+  await p.evaluate(()=>{location.hash='#j/1'});await p.evaluate(()=>abrirRegistos('1'));await p.getByRole('button',{name:'Apagar Bola de Ouro 2034'}).click();await p.click('.pergunta:not(.mostra) button:not(.sec)');await p.waitForFunction(()=>!notas.get('1').bolas.length&&!cartaoColecao(pessoa('1')).className.includes('bola'));
 });
 teste('perfil: o cabeçalho leva a moldura do cartão, e a bola só com Bola de Ouro registada',async p=>{
   await gravar(p,[est('1',{}),est('2',{})]);const cls=()=>p.evaluate(()=>document.querySelector('#vPerfil .cabeca').className);
@@ -917,13 +918,13 @@ teste('cartões: o número mostrado e a moldura nunca se contradizem',async p=>{
 teste('épocas no clube: registar, recusar datas erradas, apagar; vai na cópia',async(p,novo)=>{
   await gravar(p,[est('1',{Jogador:'Um-1','Data Nasc.':'1/1/2010 (25)'})]);await comPrints(p,[print('1',{carreira:Array.from({length:6},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:20}))})]);
   await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('.mini-carta .colecao.bronze');assert.match(await p.textContent('.mini-carta'),/120Jogos/);
-  await p.click('.mini-carta');assert.match(await p.innerText('.mostra'),/120 jogos no clube[^]*Próxima moldura aos 250 jogos[^]*6 épocas no clube\s*De 2029\/30 a 2034\/35/);await p.locator('.mostra').getByText('Registar datas no clube').click();
+  await p.evaluate(()=>abrirRegistos('1'));assert.match(await p.innerText('.mostra'),/120 jogos no clube[^]*Próxima moldura aos 250 jogos[^]*6 épocas no clube\s*De 2029\/30 a 2034\/35/);await p.locator('.mostra').getByText('Registar datas no clube').click();
   const por=async(a,b='')=>{await p.getByLabel('Entrou').fill(a);await p.getByLabel('Saiu (se saiu)').fill(b);await p.locator('.novas-datas button').click()},erro=async r=>assert.match(await p.textContent('.mostra [role=alert]'),r);
   await por('');await erro(/Escolhe a data/);await por('2009-01-01');await erro(/nascimento/);await por('2030-01-01','2029-01-01');await erro(/depois da entrada/);assert.equal(await p.getByLabel('Entrou').inputValue(),'2030-01-01');await por('2036-01-01');await erro(/até 12\/02\/2035/);
-  await por('2027-02-12');await p.locator('.mostra').getByText('9 épocas no clube').waitFor();assert.ok(await p.isVisible('.mostra .colecao.bronze'));await por('2028-01-01');await erro(/cruzam-se/);
+  await por('2027-02-12');await p.locator('.mostra').getByText('9 épocas no clube').waitFor();await por('2028-01-01');await erro(/cruzam-se/);
   await p.getByRole('button',{name:'Fechar'}).click();assert.ok(await p.isVisible('.mini-carta .colecao.bronze'));
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>notas.get('1').estadias),[{de:'2027-02-12',ate:''}]);
-  await p.evaluate(()=>{location.hash='#j/1'});await p.click('.mini-carta');await p.getByRole('button',{name:/^Apagar a estadia/}).click();await p.click('.pergunta:not(.mostra) button:not(.sec)');await p.locator('.mostra').getByText('6 épocas no clube').waitFor();
+  await p.evaluate(()=>{location.hash='#j/1'});await p.evaluate(()=>abrirRegistos('1'));await p.getByRole('button',{name:/^Apagar a estadia/}).click();await p.click('.pergunta:not(.mostra) button:not(.sec)');await p.locator('.mostra').getByText('6 épocas no clube').waitFor();
 });
 
 /* ---------- 0.120: passaporte ---------- */
@@ -1137,7 +1138,7 @@ teste('cartões: contam todos os oficiais; as épocas sem esse dado ficam com os
   await p.evaluate(async l=>{await gravar([],[],[],[],l.map(x=>juntarPrint(prints.get('1'),x)));await mostrar()},[print('1',{carreira:liga,oficiais:of})]);
   assert.deepEqual(await ver(),[84,20,'7.50','Normal',false]);
   await p.evaluate(()=>{location.hash='#recordes'});assert.match(await p.locator('#vLegado section',{has:p.getByRole('heading',{name:'Melhores de sempre'})}).innerText(),/2 épocas\s*84/);
-  await p.evaluate(()=>{location.hash='#j/1'});await p.click('.mini-carta');assert.match(await p.innerText('.mostra'),/84 jogos no clube\s*Liga, taças e provas continentais\. Próxima moldura aos 100 jogos/);await p.getByRole('button',{name:'Fechar'}).click();
+  await p.evaluate(()=>{location.hash='#j/1'});await p.evaluate(()=>abrirRegistos('1'));assert.match(await p.innerText('.mostra'),/84 jogos no clube\s*Liga, taças e provas continentais\. Próxima moldura aos 100 jogos/);await p.getByRole('button',{name:'Fechar'}).click();
   const b=await copia(p);await p.locator('.pergunta .sec').click();const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>prints.get('1').oficiais),of);
   const mau=JSON.parse(b);mau.prints[0].oficiais=[{jogos:1}];await p.evaluate(()=>{location.hash='#dados'});await p.setInputFiles('#copia',ficheiro('m.json',Buffer.from(JSON.stringify(mau)),'application/json'));await p.waitForFunction(()=>/não é uma cópia válida/.test(document.getElementById('msgCopia').textContent));
   await comPrints(p,[print('1',{data:'2034-02-12',carreira:[velha]})]);assert.deepEqual((await ver()).slice(0,1).concat((await ver())[4]),[94,true]);
@@ -2019,10 +2020,10 @@ teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha at
   // o capitão na final marca-se à mão na carta
   await p.locator('#vStamps').getByRole('button',{name:'Voltar à Coleção'}).click();await p.getByRole('button',{name:/^Álbum de cartas/}).click();await p.locator('.album').getByRole('button',{name:/^Carta de J1\b/}).click();
   const grande=p.locator('dialog.mostra');
-  await p.getByRole('button',{name:'Foi capitão e jogou a final de 2033/34'}).click();await p.getByRole('button',{name:'✓ Foi capitão e jogou a final de 2033/34'}).waitFor();assert.ok((await ganhos('1')).includes('capitao'));
+  await p.evaluate(()=>abrirRegistos('1'));await p.getByRole('button',{name:'Foi capitão e jogou a final de 2033/34'}).click();await p.getByRole('button',{name:'✓ Foi capitão e jogou a final de 2033/34'}).waitFor();assert.ok((await ganhos('1')).includes('capitao'));
   // um novo com a carta cheia pergunta se troca; a escolha nunca passa de 4
   const jan=p.getByRole('dialog',{name:'Selos desbloqueados'});assert.match(await jan.innerText(),/Capitão Eterno[\s\S]*carta cheia/);
-  assert.equal(await p.evaluate(()=>postosDe('1').includes('capitao')),false);await jan.getByRole('button',{name:'Mais tarde'}).click();
+  assert.equal(await p.evaluate(()=>postosDe('1').includes('capitao')),false);await jan.getByRole('button',{name:'Mais tarde'}).click();await p.locator('.registos-j').getByRole('button',{name:'Fechar'}).click();
   await p.getByRole('button',{name:'Escolher selos'}).click();const c=p.locator('.escolher-s');
   assert.equal(await c.locator('[aria-pressed=true]').count(),4);await c.locator('[aria-pressed=false]').first().click();assert.equal(await c.locator('[aria-pressed=true]').count(),4);
   await c.locator('[aria-pressed=true]').first().click();await c.getByRole('button',{name:'Capitão Eterno'}).click();await p.getByRole('button',{name:'Guardar',exact:true}).click();
@@ -2054,12 +2055,14 @@ teste('cartas especiais: só com o feito, escolhidas na carta, aniversário pela
   assert.deepEqual(await de('1'),['toty','triplete']);
   // poucos jogos não chegam para o onze do ano, por melhor que seja a nota
   assert.ok(!(await de('3')).includes('toty'));
+  // a TOTY é só do onze da última época acabada
+  await comPrints(p,[print('2',{data:'2035-02-12',carreira:[e('32/33',30,7.9)]})]);assert.ok(!(await de('2')).includes('toty'));
   const classe=id=>p.evaluate(id=>cartaoColecao(pessoa(id)).className,id);
   assert.ok(!(await classe('1')).includes('especial'));assert.ok((await classe('4')).includes('esp-aniversario'));
   await p.evaluate(()=>abrirCartao('1'));const d=p.locator('dialog.mostra');
   await d.getByRole('button',{name:'Triplete'}).click();await d.locator('.colecao.esp-triplete').waitFor();
   assert.equal(await d.locator('.colecao .nivel').textContent(),'Triplete');
-  await d.locator('.torneios-c summary').click();await d.getByLabel('Ano do torneio').fill('2034');await d.locator('.torneios-c').getByRole('button',{name:'Juntar'}).click();
+  await p.evaluate(()=>abrirRegistos('1'));const r=p.locator('dialog.registos-j');await r.locator('.torneios-c summary').click();await r.getByLabel('Ano do torneio').fill('2034');await r.locator('.torneios-c').getByRole('button',{name:'Juntar'}).click();await p.waitForFunction(()=>torneiosDe('1').length===1);await r.getByRole('button',{name:'Fechar',exact:true}).click();await d.getByRole('button',{name:'Fechar',exact:true}).click();await p.evaluate(()=>abrirCartao('1'));
   await d.getByRole('button',{name:'Internacional',exact:true}).click();await d.locator('.colecao.esp-internacional .esp-bandeira').waitFor();
   await p.waitForFunction(()=>document.querySelector('dialog .esp-bandeira')?.naturalWidth>0);
   assert.equal((await d.locator('.colecao .dados-c').textContent()).includes('Mundial'),true);
@@ -2067,6 +2070,30 @@ teste('cartas especiais: só com o feito, escolhidas na carta, aniversário pela
   assert.ok(await p.evaluate(async()=>(await imagemCartao(pessoa('1'))).size>1000));
   const b=await copia(p),q=await novo();await repor(q,b);
   assert.deepEqual(await q.evaluate(()=>[cartaoColecao(pessoa('1')).className.includes('esp-internacional'),torneiosDe('1').map(x=>x.n+x.a)]),[true,['Mundial2034']]);
+});
+
+teste('carta grande: moldura e tema em quadrados, só as ganhas, e vão na cópia',async(p,novo)=>{
+  await gravar(p,[est('1',{Jogador:'Um-1'})]);await comPrints(p,[print('1',{carreira:[{ano:'34/35',equipa:'Meu',jogos:260}]})]);
+  await p.evaluate(()=>abrirCartao('1'));const d=p.locator('dialog.mostra'),carta=d.locator('.colecao'),q=n=>d.getByRole('button',{name:n,exact:true});
+  assert.match(await carta.getAttribute('class'),/prata/);assert.ok(await q('Moldura dos 400 jogos').isDisabled());assert.ok(await q('Partilhar imagem').isVisible());assert.ok(await q('Escolher selos').isVisible());
+  await q('Moldura dos 100 jogos').click();await d.locator('.colecao.bronze').waitFor();assert.equal(await q('Moldura dos 100 jogos').getAttribute('aria-pressed'),'true');
+  // o sazonal só se escolhe na sua época (o relógio do teste fica no Halloween); edições por ganhar ficam apagadas
+  await p.evaluate(()=>{temaDoDia=()=>'halloween';document.querySelector('dialog.mostra').remove();abrirCartao('1')});await d.locator('.colecao.tema-halloween').waitFor();
+  assert.ok(await q('Natal').isDisabled());assert.ok(await q('TOTY').isDisabled());assert.ok(await q('Bola de Ouro').isDisabled());
+  // escolhido com os temas da época desligados, aparece na mesma
+  await p.evaluate(()=>{escondidos.add('temas');document.body.classList.add('sem-temas')});await q('Halloween').click();await p.waitForFunction(()=>notas.get('1').tema==='halloween');
+  await d.locator('.colecao.tema-halloween').waitFor();assert.notEqual(await d.locator('.tema-fundo').evaluate(x=>getComputedStyle(x).display),'none');
+  assert.ok(await p.evaluate(async()=>(await imagemCartao(pessoa('1'))).size>1000));
+  const b=await copia(p),r=await novo();await repor(r,b);assert.deepEqual(await r.evaluate(()=>[notas.get('1').moldura,notas.get('1').tema]),['bronze','halloween']);
+  await p.evaluate(()=>{document.querySelectorAll('dialog').forEach(x=>x.remove());abrirCartao('1')});await q('Moldura dos 250 jogos').click();await d.locator('.colecao.prata').waitFor();await q('Sem sazonal').click();await d.locator('.colecao:not(.tema)').waitFor();
+  assert.equal(await p.evaluate(()=>notas.get('1').moldura),'');
+});
+
+teste('carta grande: a quem tem Bola de Ouro a edição é dela, mas pode tirar-se',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um-1'})]);await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',bolas:['2034'],quando:1}]);await mostrar();abrirCartao('1')});
+  const d=p.locator('dialog.mostra'),q=n=>d.getByRole('button',{name:n,exact:true});
+  await d.locator('.colecao.bola').waitFor();await q('Sem edição').click();await d.locator('.colecao:not(.bola)').waitFor();
+  await q('Bola de Ouro').click();await d.locator('.colecao.bola').waitFor();await q('Moldura normal').click();await d.locator('.colecao:not(.bola)').waitFor();
 });
 
 (async()=>{
