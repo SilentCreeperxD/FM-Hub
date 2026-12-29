@@ -19,17 +19,13 @@ const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiátic
 const comEmblema={POR:.4,ESP:.33,BRA:.5,MEX:.5,WAL:.5,CRO:.5,SRB:.4,SVK:.33,SVN:.3,MNE:.5,ALB:.5,JPN:.5,CAN:.5,KOR:.5,MKD:.5,BIH:.55,KOS:.5,ANG:.5,MOZ:.2,ARG:.5,ECU:.5,BOL:.5,PAR:.5};
 /* ---- quem tem direito a quê ---- */
 let totyCalculado=null;
-// O melhor onze do clube na última época acabada (a carta dura uma época), pela classificação média (mínimo: um terço dos jogos de quem mais jogou)
+// A TOTY é da equipa do ano da liga, lida do save (um prémio "Equipa do Ano…", com o ano em que a época acaba). Dura uma época
 function totys(){
   if(totyCalculado)return totyCalculado;
-  const m=new Map(),lugares={GR:1,Defesas:4,'Médios':3,'Avançados':3};
-  for(const[a,l]of epocasDoClube()){
-    if(a!==anoEpoca()-1)continue;
-    const min=Math.max(5,Math.ceil(Math.max(...l.map(y=>y.x.jogos||0))/3)),n={};
-    for(const y of l.filter(y=>y.x.jogos>=min&&y.x.nota>0).sort((p,q)=>q.x.nota-p.x.nota||q.x.jogos-p.x.jogos)){
-      const s=areaDe(y.j);n[s]=(n[s]||0)+1;
-      if(n[s]<=lugares[s])(m.get(y.j.id)||m.set(y.j.id,new Map()).get(y.j.id)).set(a,y.x);
-    }
+  const m=new Map();
+  for(const j of deSempre())for(const[ano,nome,lugar]of premiosDe(j)){
+    const a=ano-1;if(lugar!==1||!nome.startsWith('Equipa do Ano')||a<anoEpoca()-1)continue;
+    (m.get(j.id)||m.set(j.id,new Map()).get(j.id)).set(a,conquistas(j).casa.find(x=>anoDe(x.ano)===a)||{});
   }
   return totyCalculado=m;
 }

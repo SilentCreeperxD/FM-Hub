@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.241',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.242',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.241',obrigatoria:true,
-  adicionado:['Perfil: a tua licença de treinador, num cartão que se vira, com o que falta para o grau seguinte.','Perfil: o passaporte, que se abre e folheia, com carimbos por país, grandes noites e recordes de todas as carreiras.'],
-  alterado:['O Perfil passa a estar fora do save, sem os menus. No computador, a licença e o passaporte ficam lado a lado.'],
+const NOVIDADES={versao:'0.242',obrigatoria:true,
+  adicionado:['A carta TOTY passa a ser só para quem entrar na equipa do ano da liga.'],
+  alterado:['Para já, a TOTY fica fechada para todos os jogadores.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
