@@ -273,3 +273,21 @@ O OCR, a importação HTML e a introdução manual mantêm-se.
 - Os últimos 20 jogos de cada jogador por equipa (`src/jogos.rs`) incluem os da selecção, com o número da prova. Fases finais reconhecidas: 633 Mundial, 635 Europeu, 636 Copa América, 637 CAN, 116 Taça Asiática, 316 Gold Cup (conferido pelos vencedores em `comp_history_dt`).
 - Sai no print de quem é do plantel: `torneios: [{ano, nome, jogos}]`; `jogos` 0 é convocado que não entrou. Só há os últimos anos: a app tem de juntar aos que já tinha.
 - Num save de FM24 de 2035: 19 de 71 jogadores com torneios (Mundial 2034, Gold Cup 2033 e outros). Num save de 2026, mais pequeno, não havia nenhuma lista de selecção.
+
+## FM27 (Sync 0.20.0)
+
+Primeiro dia: conferido num save 27.2.1 contra três ecrãs (plantel com contratos, ficha e contrato de um jogador).
+
+A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, classificação e lesões conferidas contra o fmsave 0.26.1 (as estatísticas, 246 linhas iguais em 246) e não contra o jogo.
+
+- Atributos, identidade e contratos lêem-se como no FM24. A moeda chama-se «Euro», e não «European Euro».
+- Cláusulas: há um zero a mais antes da lista por competição. A lista preenchida ainda não foi vista, e não se aceita.
+- Quem está emprestado tem o contrato com o clube marcado `01 00 00 00`.
+- Estatutos vistos por inteiro: 7 «Jogador Secundário», 9 «Reserva de Emergência», 15 «Guarda-redes Titular». Faltam 10, 13 e 17.
+- Camisola: a data que no FM24 é 1/1/1900 pode ser outra.
+- Época: linha de 155 bytes. Historial: linha de 168 bytes, versão 7. O save não traz as épocas de antes da carreira, por isso não há total da carreira.
+- Finanças: há 4 bytes a menos antes do orçamento de salários e uma data vazia a mais antes do saldo.
+- Lesões: `injury_manager.dat` versão 8, com 8 bytes de fecho; cada lesão no jogador começa por 03.
+- Classificação: um bloco por equipa nos `comp_N.dat` (formato em `src/tabela.rs`). Só as ligas.
+- De fora até serem conferidos com prints: valor, transferências, tácticas, capitães, palmarés, prémios individuais, antigos jogadores e olheiros. O `transfer_man.dat` não tem os registos na forma do FM24.
+- Caras e moeda diferente de euro não estão tratadas.

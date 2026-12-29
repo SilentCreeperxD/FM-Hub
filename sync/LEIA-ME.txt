@@ -1,6 +1,6 @@
 ﻿FM HUB SYNC (experimental)
 
-O que faz: lê o save mais recente do Football Manager 2024 e cria um ficheiro
+O que faz: lê o save mais recente do Football Manager 2024 ou 27 e cria um ficheiro
 com o plantel inteiro do teu clube, as estatísticas da época, o historial de cada
 jogador, os prémios e cláusulas dos contratos, as transferências das duas
 últimas épocas, os últimos 60 meses das finanças, as classificações, os
@@ -25,6 +25,10 @@ aparecem se as pedires, em Dados, Definições.
 O save só é lido, nunca é alterado, e os teus dados não saem de casa. À internet
 vai só a página do programa, para ver se há uma versão nova e a descarregar
 quando carregas em "Atualizar".
+
+NO FM27 ainda não vêm o valor estimado, as transferências, as táticas, os
+troféus, os prémios individuais, os antigos jogadores nem os olheiros. O
+historial só tem as épocas desta carreira.
 
 COMO SE USA
 1. Extrai este .zip para uma pasta (botão direito, "Extrair tudo").
