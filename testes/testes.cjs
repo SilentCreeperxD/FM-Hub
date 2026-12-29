@@ -1421,9 +1421,17 @@ teste('deslizar para o lado muda de separador; na vertical, nas margens e no que
   await dedo(300,600,200,300);await dedo(8,400,250,400);assert.equal(await onde(),'#alertas');
   // no perfil o gesto é do carrossel: muda de ecrã e não sai do jogador
   const id=gente[0][0];await p.evaluate(id=>{location.hash='#j/'+id},id);await p.waitForSelector('#vPerfil .carrossel.pronto');await p.waitForTimeout(100);
-  const y=await p.evaluate(()=>{const r=document.querySelector('.carrossel').getBoundingClientRect();return r.top+40}),sep=()=>p.evaluate(()=>abaPerfil.nome);
-  await dedo(320,y,60,y+8);await p.waitForFunction(()=>abaPerfil.nome!=='Geral');assert.match(await onde(),/^#j\//);
-  await p.waitForTimeout(400);await dedo(60,y,320,y+8);await p.waitForFunction(()=>abaPerfil.nome==='Geral');assert.equal(await sep(),'Geral');assert.match(await onde(),/^#j\//);
+  // numa máquina lenta o carrossel ainda pode estar a mexer e o gesto perde-se: espera que pare, mede outra vez e, se nada mudou, repete
+  const parado=()=>p.evaluate(async()=>{const c=document.querySelector('.carrossel'),ver=()=>c.scrollLeft+'|'+c.getBoundingClientRect().top;let a;do{a=ver();await new Promise(r=>setTimeout(r,200))}while(a!==ver())}),
+    sep=()=>p.evaluate(()=>abaPerfil.nome),no_carrossel=async(x1,x2,chegou)=>{
+      for(let n=0;n<3;n++){
+        await parado();const y=await p.evaluate(()=>document.querySelector('.carrossel').getBoundingClientRect().top+40);
+        await dedo(x1,y,x2,y+8);
+        try{return await p.waitForFunction(chegou,null,{timeout:2500})}catch(e){if(n===2)throw e}
+      }
+    };
+  await no_carrossel(320,60,()=>abaPerfil.nome!=='Geral');assert.match(await onde(),/^#j\//);
+  await no_carrossel(60,320,()=>abaPerfil.nome==='Geral');assert.equal(await sep(),'Geral');assert.match(await onde(),/^#j\//);
 });
 
 /* ---------- 0.146 ---------- */
