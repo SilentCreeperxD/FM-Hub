@@ -314,7 +314,7 @@ fn epoca_atual(l: &crate::extraccao::Liga) -> String {
 /// Os jogos da época. É um tipo que as apps mais antigas deixam de fora.
 fn calendario(e: &Extraccao) -> Option<Value> {
     let l = e.liga.as_ref().filter(|_| !e.calendario.is_empty())?;
-    Some(json!({"id": "calendario", "tipo": "calendario", "epoca": epoca_atual(l), "data": e.origem.data_jogo, "quando": e.origem.gravado_em, "jogos": e.calendario}))
+    Some(json!({"id": "calendario", "tipo": "calendario", "epoca": epoca_atual(l), "data": e.origem.data_jogo, "quando": e.origem.gravado_em, "jogos": e.calendario, "outros": e.outros}))
 }
 
 /// A classificação de hoje. É um tipo que as apps mais antigas deixam de fora.

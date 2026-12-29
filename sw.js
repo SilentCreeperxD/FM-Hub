@@ -3,7 +3,7 @@
 const VERSAO='0.259',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.259',obrigatoria:false,
-  adicionado:['Plantel › Época › Calendário: o próximo jogo em grande, com o lugar e a forma dos dois clubes, e os seguintes com as cores de cada adversário. Os resultados têm separador próprio.','A classificação da liga com todas as equipas. Precisa do FM HUB Sync 0.22.'],
+  adicionado:['Plantel › Época › Calendário: o próximo jogo em grande, com o lugar e a forma dos dois clubes, e os seguintes com as cores de cada adversário. Os resultados têm separador próprio. Cada jogo abre com os últimos resultados do adversário, e na Classificação podes tocar numa equipa para veres os jogos dela.','A classificação da liga com todas as equipas. Precisa do FM HUB Sync 0.22.'],
   alterado:[],
   removido:[],
   corrigido:[]};

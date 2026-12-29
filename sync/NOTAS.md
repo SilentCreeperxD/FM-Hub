@@ -304,3 +304,5 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 - **Adversários:** lugar na liga (`tabela::lugares`) e forma (últimos 5 oficiais, do mesmo `fix_man.dat`). Um 0-0 não tem lista de golos. Com os jogos de liga de cada equipa refaz-se a tabela certa (18 em 18, em dois saves).
 - **Tabela completa:** sai se se souber o nome de todas as equipas.
 - **Por confirmar:** prolongamentos, penáltis e FM27 (no FM27 o calendário não se lê).
+
+`outros`, no registo do calendário, são os jogos oficiais já jogados esta época pelas equipas da liga e pelos nossos adversários (casa, fora, golos, prova). Conferido num save FM24: as tabelas das 18 equipas, refeitas a partir deles, batem certo com a classificação.

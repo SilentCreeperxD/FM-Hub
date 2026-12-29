@@ -1734,11 +1734,16 @@ teste('Época: tabela completa e calendário lidos do save',async p=>{
   const liga={id:'liga',tipo:'liga',epoca:'2026/27',nome:'Liga Inventada',lugar:2,data:'2026-09-26',quando:5,tabela:{equipas:4,jogos:3,v:2,e:0,d:1,gm:5,gs:3,pontos:6},
     classificacao:[eq('Rival',false,3,0,0,7,1),eq('Nosso',true,2,0,1,5,3),eq('Outro',false,1,0,2,2,4),eq('Quarto',false,0,0,3,0,6)]};
   const j=(data,adversario,prova,golos,ligaJ,casa=true)=>({data,casa,adversario,prova,liga:!!ligaJ,golos,lugar:ligaJ?3:null,forma:'vedvv'});
-  const cal={id:'calendario',tipo:'calendario',epoca:'2026/27',data:'2026-09-26',quando:5,jogos:[j('2026-09-01','Rival','',[0,2],1),j('2026-09-08','Outro','Taça Inventada',[3,1]),j('2026-10-03','Quarto','',null,1,false),j('2026-10-10','Quinto','Taça Inventada',null)]};
+  const cal={id:'calendario',tipo:'calendario',epoca:'2026/27',data:'2026-09-26',quando:5,jogos:[j('2026-09-01','Rival','',[0,2],1),j('2026-09-08','Outro','Taça Inventada',[3,1]),j('2026-10-03','Quarto','',null,1,false),j('2026-10-10','Quinto','Taça Inventada',null)],
+    outros:[{data:'2026-09-02',casa:'Quarto',fora:'Outro',golos:[0,2],prova:'Liga Inventada'},{data:'2026-09-09',casa:'Rival',fora:'Quarto',golos:[1,3],prova:''}]};
   await repor(p,Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2026-09-26',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:[liga,cal]})));
   const ver=async id=>{await p.evaluate(async h=>{location.hash=h;await mostrar()},'#'+id.slice(1).toLowerCase());return p.evaluate(i=>document.getElementById(i).textContent,id)};
   await ver('vClassificacao');assert.equal(await p.locator('#vClassificacao .liga-tab tbody tr').count(),4);assert.match(await p.locator('#vClassificacao tr.nossa').textContent(),/2Nosso32015-36/);
-  let x=await ver('vCalendario');assert.match(x,/Próximo jogo.*Quarto/);assert.doesNotMatch(x,/3-1/);assert.match(await ver('vResultados'),/Outro.*3-1.*Rival.*0-2/);x=await ver('vCalendario');assert.match(x,/A seguir.*Quinto/);assert.match(x,/Quarto3\.º na liga/);
+  // tocar numa equipa abre os jogos dela, do lado dela e do mais recente para o mais antigo
+  const quarto=p.locator('#vClassificacao .ver-equipa',{hasText:'Quarto'});await quarto.click();
+  assert.match(await p.locator('#vClassificacao .jogos-equipa').textContent(),/Rival9 set\. 2026 · Fora3-1Outro2 set\. 2026 · Casa · Liga Inventada0-2/);
+  await quarto.click();assert.equal(await p.locator('#vClassificacao .jogos-equipa').count(),0);
+  let x=await ver('vCalendario');assert.match(x,/Próximo jogo.*Quarto/);assert.equal(await p.locator('#vCalendario .linhas-j').count(),0);assert.match(x,/Últimos jogos delesRival9 set\. 2026 · Fora3-1/);assert.match(await ver('vResultados'),/Outro.*3-1.*Rival.*0-2/);x=await ver('vCalendario');assert.match(x,/A seguir.*Quinto/);assert.match(x,/Quarto3\.º na liga/);
   // fora de casa, o adversário fica à esquerda; a nossa forma vem dos resultados
   const lado=p.locator('#vCalendario .lado-g');assert.match(await lado.first().textContent(),/Quarto/);assert.equal(await lado.first().locator('.forma-j i').count(),5);assert.equal(await lado.first().locator('.forma-j i.d').count(),1);assert.equal(await lado.last().locator('.forma-j i').count(),2);
   assert.equal(await p.locator('#vCalendario .seguintes-j li.casa').count(),1);
