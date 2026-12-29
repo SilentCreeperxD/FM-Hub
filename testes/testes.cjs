@@ -74,10 +74,12 @@ teste('o círculo com a foto abre a ficha do jogador; no modo dinâmico as moldu
   assert.deepEqual(await cores(),antes);
 });
 
-teste('segredo: o símbolo leva à versão, sete toques abrem o jogo e sair limpa tudo',async p=>{
-  await p.click('.simbolo');await p.waitForSelector('#vInicio');
-  for(let i=0;i<6;i++)await p.click('#versaoInicio');assert.equal(await p.locator('dialog.jogo').count(),0);
-  await p.click('#versaoInicio');await p.waitForSelector('dialog.jogo[open] canvas');
+teste('segredo: o símbolo abre a janela da versão, sete toques abrem o jogo e sair limpa tudo',async p=>{
+  await p.click('.simbolo');await p.waitForSelector('dialog.sobre[open]');
+  assert.match(await p.textContent('.sobre-versao'),/^Versão [\d.]+$/);
+  for(let i=0;i<6;i++)await p.click('.sobre-versao');assert.equal(await p.locator('dialog.jogo').count(),0);
+  assert.match(await p.textContent('.sobre small'),/Falta 1 toque/);
+  await p.click('.sobre-versao');await p.waitForSelector('dialog.jogo[open] canvas');await p.waitForSelector('dialog.sobre',{state:'detached'});
   await p.click('[aria-label="Sair do jogo"]');await p.waitForSelector('dialog.jogo',{state:'detached'});
 });
 

@@ -1,16 +1,28 @@
 /* ---------- Segredo ---------- */
-// Como no Android: o símbolo do topo leva ao menu inicial e sete toques seguidos na versão abrem o jogo do avançado.
+// Como no Android: o símbolo abre a janela da versão e sete toques seguidos na versão abrem o jogo do avançado.
 {
-  const simbolo=document.querySelector('.simbolo');
-  simbolo.style.cursor='pointer';
-  simbolo.addEventListener('click',()=>{location.hash='#inicio'});
-  let toques=0,ultimo=0;
+  const seteToques=(alvo,dizer)=>{
+    let toques=0,ultimo=0;
+    alvo.addEventListener('click',e=>{
+      const agora=Date.now();toques=agora-ultimo<900?toques+1:1;ultimo=agora;
+      if(toques>=7){toques=0;dizer('');esconderBalao();document.querySelector('dialog.sobre')?.close();jogoAvancado();return}
+      const f=7-toques;
+      if(toques>=4){e.stopPropagation();dizer(f>1?`Faltam ${f} toques…`:'Falta 1 toque…')}else dizer('');
+    });
+  };
+  const sobre=()=>{
+    const versao=el('button',{type:'button',className:'sobre-versao',textContent:$('versaoInicio').textContent}),conta=el('small',{role:'status'});
+    const d=el('dialog',{className:'pergunta sobre',ariaLabel:'Sobre a app'},el('img',{src:'icone-192.png',alt:''}),el('strong',{textContent:'FM HUB'}),versao,conta,
+      el('button',{type:'button',className:'sec',textContent:'Fechar',autofocus:true,onclick:()=>d.close()}));
+    seteToques(versao,t=>{conta.textContent=t});
+    const sair=()=>d.close();
+    d.onclick=e=>{if(e.target===d)d.close()};
+    d.onclose=()=>{removeEventListener('hashchange',sair);d.remove()};
+    addEventListener('hashchange',sair);document.body.append(d);d.showModal();
+  };
+  for(const x of document.querySelectorAll('.simbolo,#vInicio .logo')){x.style.cursor='pointer';x.addEventListener('click',sobre)}
   const versao=$('versaoInicio');
-  versao.addEventListener('click',e=>{
-    const agora=Date.now();toques=agora-ultimo<900?toques+1:1;ultimo=agora;
-    if(toques>=7){toques=0;esconderBalao();jogoAvancado();return}
-    if(toques>=4){e.stopPropagation();const f=7-toques;versao.dataset.dica=f>1?`Faltam ${f} toques…`:'Falta 1 toque…';mostrarBalao(versao);delete versao.dataset.dica}
-  });
+  seteToques(versao,t=>{if(!t)return;versao.dataset.dica=t;mostrarBalao(versao);delete versao.dataset.dica});
 }
 
 function jogoAvancado(){

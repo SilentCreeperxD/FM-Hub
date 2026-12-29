@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8RzUxkv8TKZwyVAGZ0vz0Rp/H7qyJv3X8xrkbFDcI+o='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OahMxDYaUZmiDInewEahRdqj3EKe+Xlj2izQYDfUaco='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1218,6 +1218,9 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .colecao.especial .nivel{background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start;text-shadow:none}
 .colecao.especial .losangos:empty{visibility:hidden}.colecao.especial .anos-c :is(b,small){color:var(--m)}
 .escolher-carta{flex-wrap:wrap}.escolher-carta [aria-pressed=true]{background:var(--d-35c2a8,#35c2a8);color:#0c1620}
+.pergunta.sobre[open]{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(300px,calc(100vw - 32px))}
+.sobre img{width:72px;height:72px;border-radius:18px}.sobre strong{font-size:20px;letter-spacing:.085em}.sobre small{min-height:1.4em;color:var(--suave)}
+.sobre .sobre-versao{background:none;border:0;color:var(--suave);font-weight:400;padding:8px 16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1600,7 +1603,7 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.228</small>
+<small class="versao">FM HUB, versão 0.229</small>
 </div>
 
 <script>
@@ -8357,18 +8360,30 @@ function pintarEscolhaDinamico(){
     ...dinamico?[el('div',{className:'emblema-dinamico'},...trocaEmblema())]:[]);
 }
 /* ---------- Segredo ---------- */
-// Como no Android: o símbolo do topo leva ao menu inicial e sete toques seguidos na versão abrem o jogo do avançado.
+// Como no Android: o símbolo abre a janela da versão e sete toques seguidos na versão abrem o jogo do avançado.
 {
-  const simbolo=document.querySelector('.simbolo');
-  simbolo.style.cursor='pointer';
-  simbolo.addEventListener('click',()=>{location.hash='#inicio'});
-  let toques=0,ultimo=0;
+  const seteToques=(alvo,dizer)=>{
+    let toques=0,ultimo=0;
+    alvo.addEventListener('click',e=>{
+      const agora=Date.now();toques=agora-ultimo<900?toques+1:1;ultimo=agora;
+      if(toques>=7){toques=0;dizer('');esconderBalao();document.querySelector('dialog.sobre')?.close();jogoAvancado();return}
+      const f=7-toques;
+      if(toques>=4){e.stopPropagation();dizer(f>1?`Faltam ${f} toques…`:'Falta 1 toque…')}else dizer('');
+    });
+  };
+  const sobre=()=>{
+    const versao=el('button',{type:'button',className:'sobre-versao',textContent:$('versaoInicio').textContent}),conta=el('small',{role:'status'});
+    const d=el('dialog',{className:'pergunta sobre',ariaLabel:'Sobre a app'},el('img',{src:'icone-192.png',alt:''}),el('strong',{textContent:'FM HUB'}),versao,conta,
+      el('button',{type:'button',className:'sec',textContent:'Fechar',autofocus:true,onclick:()=>d.close()}));
+    seteToques(versao,t=>{conta.textContent=t});
+    const sair=()=>d.close();
+    d.onclick=e=>{if(e.target===d)d.close()};
+    d.onclose=()=>{removeEventListener('hashchange',sair);d.remove()};
+    addEventListener('hashchange',sair);document.body.append(d);d.showModal();
+  };
+  for(const x of document.querySelectorAll('.simbolo,#vInicio .logo')){x.style.cursor='pointer';x.addEventListener('click',sobre)}
   const versao=$('versaoInicio');
-  versao.addEventListener('click',e=>{
-    const agora=Date.now();toques=agora-ultimo<900?toques+1:1;ultimo=agora;
-    if(toques>=7){toques=0;esconderBalao();jogoAvancado();return}
-    if(toques>=4){e.stopPropagation();const f=7-toques;versao.dataset.dica=f>1?`Faltam ${f} toques…`:'Falta 1 toque…';mostrarBalao(versao);delete versao.dataset.dica}
-  });
+  seteToques(versao,t=>{if(!t)return;versao.dataset.dica=t;mostrarBalao(versao);delete versao.dataset.dica});
 }
 
 function jogoAvancado(){
