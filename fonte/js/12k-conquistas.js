@@ -193,7 +193,7 @@ async function contarConquistas(guardadas){
   conqGuardadas=guardadas?.ganhas||{};conqCalculadas=null;
   if(carreiras.aExperimentar||!jogadores.size)return;
   const ganhas=ganhasConq(),obr=ganhas.filter(c=>c[1]!=='extras'&&c[0]!=='platina').length;
-  Object.assign(carreiras.lista[carreiras.aberta]||{},{conquistas:{n:obr,pts:pontosConq(ganhas),platina:ganhas.includes(platinaConq)}});escreverCarreiras();
+  Object.assign(carreiras.lista[carreiras.aberta]||{},{curriculo:resumoCurriculo(),conquistas:{n:obr,pts:pontosConq(ganhas),platina:ganhas.includes(platinaConq)}});escreverCarreiras();
   const novas=ganhas.filter(c=>conqGuardadas[c[0]]==null);
   if(!novas.length)return;
   conqGuardadas={...conqGuardadas,...Object.fromEntries(novas.map(c=>[c[0],estadoConq().get(c[0]).ano]))};
@@ -301,11 +301,12 @@ function paginaConquistas(){
 // ainda não há foto escolhida: um boneco no lugar dela
 const fotoPerfil=()=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7'}));
 function paginaTreinador(){
-  const{lista,pts,nivel,resto}=perfilConq();
-  $('vTreinador').replaceChildren(el('h2',{textContent:'Perfil'}),el('section',{},el('small',{textContent:'O teu nível, somando todas as carreiras'}),el('div',{className:'nivel-q',textContent:String(nivel)}),barraConq(resto,200),
-      el('small',{textContent:`${pts} pontos · faltam ${200-resto} para o nível ${nivel+1}`})),
+  const{lista,pts,nivel,resto}=perfilConq(),r=curriculoTotal();
+  $('vTreinador').replaceChildren(el('h2',{textContent:'Perfil'}),
+    ...r.lista.length?[cartaoLicenca(r),el('small',{className:'lc-dica',textContent:'Toca no cartão para o virar.'}),el('h3',{textContent:'Passaporte'}),passaporteTreinador(r)]
+      :[el('section',{},vazio('A licença e o passaporte aparecem quando abrires uma carreira com dados.'))],
     el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q m4'+(c.conquistas.platina?'':' fechada')},iconeConq(4,'platina'),el('span',{},el('b',{textContent:nomeCarreira(base)}),
       el('small',{textContent:`${c.conquistas.n} de ${obrigatoriasConq.length} conquistas`+(c.conquistas.platina?' · platina ganha':'')}),barraConq(c.conquistas.n,obrigatoriasConq.length)))),
-    vazio(lista.length?'Cada carreira entra aqui, ou atualiza-se, quando a abres.':'Ainda não há carreiras com dados.'),
-    el('h3',{textContent:'Conquistas de treinador'}),vazio('Vêm a seguir: feitos que juntam todas as carreiras.'));
+    el('div',{className:'nivel-linha'},el('b',{textContent:`Nível ${nivel}`}),barraConq(resto,200),el('small',{textContent:`${pts} pontos de conquistas · faltam ${200-resto} para o nível ${nivel+1}`})),
+    vazio(lista.length?'Cada carreira entra aqui, ou atualiza-se, quando a abres.':'Ainda não há carreiras com dados.'));
 }

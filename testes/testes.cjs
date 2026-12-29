@@ -1741,6 +1741,10 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   // o perfil abre-se do ecrã inicial e do fundo do menu lateral; as conquistas do save têm a sua entrada
   const t=p.locator('#vTreinador');
   await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#perfilInicio').click();await t.getByText('As tuas carreiras').waitFor();
+  // o currículo junta as carreiras: a licença vira-se e o passaporte abre e folheia-se
+  const lic=t.locator('.licenca');assert.match(await lic.textContent(),/Nacional/);await lic.click();assert.equal(await lic.getAttribute('aria-pressed'),'true');assert.match(await lic.textContent(),/Para chegar a UEFA B/);
+  await t.getByRole('button',{name:'Abrir o passaporte'}).click();await t.locator('.pp-folha.id').waitFor();assert.match(await t.locator('.pp-folha').textContent(),/Primeiro clubeMeu/);
+  await t.getByRole('button',{name:'Página seguinte'}).click();await t.locator('.pp-folha:not(.virando) header',{hasText:'Portugal'}).waitFor();assert.ok(await t.locator('.pp-folha:not(.virando) .carimbo').count()>=3);
   await p.evaluate(()=>{location.hash='#hoje'});await p.locator('#abrirMenu').click();await p.locator('#lateral .lateral-perfil a').click();await t.waitFor();
   await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#conquistas"]').click();await v.waitFor();
 });
