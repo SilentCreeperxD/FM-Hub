@@ -361,6 +361,12 @@ function paginaClassificacao(){
 
 /* ---------- Calendário: os jogos da época, lidos do save ---------- */
 let provaDoCalendario='';
+// uma só caixa: fechada diz para escolher, ou a competição escolhida
+function escolhaDaProva(provas){
+  const s=el('select',{ariaLabel:'Competição',className:'escolha-prova'},new Option(provaDoCalendario?'Todas as competições':'Escolher competição',''),...provas.map(p=>new Option(p,p,p===provaDoCalendario,p===provaDoCalendario)));
+  s.onchange=()=>{provaDoCalendario=s.value;paginaCalendario()};
+  return s;
+}
 function paginaCalendario(){
   const v=$('vCalendario'),c=calendarioAtual,jogos=c?.jogos||[];
   if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Calendário'}),vazio('Vem do FM HUB Sync, em Dados.')));
@@ -373,7 +379,7 @@ function paginaCalendario(){
     j.golos?el('b',{className:'resultado-j '+(j.golos[0]>j.golos[1]?'vitoria':j.golos[0]<j.golos[1]?'derrota':'empate'),textContent:j.golos.join('-'),title:j.golos[0]>j.golos[1]?'Vitória':j.golos[0]<j.golos[1]?'Derrota':'Empate'}):el('b',{}));
   const bloco=(titulo,lista,nada)=>el('section',{},el('h2',{textContent:titulo}),...lista.length?ateN(lista.map(linha),8):[vazio(nada)]);
   v.replaceChildren(el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),
-      provas.length>1&&Object.assign(botoes([['','Todas'],...provas.map(p=>[p,p])],provaDoCalendario,x=>{provaDoCalendario=x;paginaCalendario()},'Competição'),{className:'filtros camadas'})),
+      provas.length>1&&escolhaDaProva(provas)),
     bloco('Próximos jogos',proximos,'Não há jogos marcados.'),
     bloco('Resultados',feitos,'Ainda não há resultados.'),
     ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);

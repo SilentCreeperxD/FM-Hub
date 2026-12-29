@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oc4UZg3kF8Un8PmsmBSQzkMctUvdRGKSNWu7hkv/2/4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qfbwl4AfSUFBHtxOqN305kzbIQaesmmxyxm2fv4SASg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -152,6 +152,7 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .grande-tab th[scope=row]{min-width:118px;max-width:150px;text-align:left;padding-right:8px}
 .grande-tab th[scope=row] a{color:inherit;text-decoration:none;font-weight:600}.grande-tab th small{display:block;font-weight:400;font-size:11.5px}
 .liga-tab th[scope=row]{min-width:104px;font-weight:500}.liga-tab tr.nossa>*{background:color-mix(in srgb,var(--teal) 22%,transparent);font-weight:700}
+.escolha-prova{width:100%;margin-top:10px}
 .mov b.resultado-j{font-size:15px;font-variant-numeric:tabular-nums}.resultado-j.vitoria{color:var(--positivo)}.resultado-j.derrota{color:var(--negativo,#e5636b)}.resultado-j.empate{color:var(--suave)}
 .grande-tab .pos{color:var(--suave);min-width:30px}.grande-tab td{padding:7px}
 .grande-tab th[colspan] span{position:sticky;left:3px;display:inline-block}
@@ -8327,6 +8328,12 @@ function paginaClassificacao(){
 
 /* ---------- Calendário: os jogos da época, lidos do save ---------- */
 let provaDoCalendario='';
+// uma só caixa: fechada diz para escolher, ou a competição escolhida
+function escolhaDaProva(provas){
+  const s=el('select',{ariaLabel:'Competição',className:'escolha-prova'},new Option(provaDoCalendario?'Todas as competições':'Escolher competição',''),...provas.map(p=>new Option(p,p,p===provaDoCalendario,p===provaDoCalendario)));
+  s.onchange=()=>{provaDoCalendario=s.value;paginaCalendario()};
+  return s;
+}
 function paginaCalendario(){
   const v=$('vCalendario'),c=calendarioAtual,jogos=c?.jogos||[];
   if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Calendário'}),vazio('Vem do FM HUB Sync, em Dados.')));
@@ -8339,7 +8346,7 @@ function paginaCalendario(){
     j.golos?el('b',{className:'resultado-j '+(j.golos[0]>j.golos[1]?'vitoria':j.golos[0]<j.golos[1]?'derrota':'empate'),textContent:j.golos.join('-'),title:j.golos[0]>j.golos[1]?'Vitória':j.golos[0]<j.golos[1]?'Derrota':'Empate'}):el('b',{}));
   const bloco=(titulo,lista,nada)=>el('section',{},el('h2',{textContent:titulo}),...lista.length?ateN(lista.map(linha),8):[vazio(nada)]);
   v.replaceChildren(el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),
-      provas.length>1&&Object.assign(botoes([['','Todas'],...provas.map(p=>[p,p])],provaDoCalendario,x=>{provaDoCalendario=x;paginaCalendario()},'Competição'),{className:'filtros camadas'})),
+      provas.length>1&&escolhaDaProva(provas)),
     bloco('Próximos jogos',proximos,'Não há jogos marcados.'),
     bloco('Resultados',feitos,'Ainda não há resultados.'),
     ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);

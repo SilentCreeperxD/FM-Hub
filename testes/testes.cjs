@@ -1735,7 +1735,7 @@ teste('Época: tabela completa e calendário lidos do save',async p=>{
   const ver=async id=>{await p.evaluate(async h=>{location.hash=h;await mostrar()},'#'+id.slice(1).toLowerCase());return p.evaluate(i=>document.getElementById(i).textContent,id)};
   await ver('vClassificacao');assert.equal(await p.locator('#vClassificacao .liga-tab tbody tr').count(),4);assert.match(await p.locator('#vClassificacao tr.nossa').textContent(),/2Nosso32015-36/);
   let x=await ver('vCalendario');assert.match(x,/Próximos jogos.*Quarto.*Resultados.*Outro.*3-1.*Rival.*0-2/);assert.match(x,/Liga Inventada/);
-  await p.locator('#vCalendario button',{hasText:'Taça Inventada'}).click();x=await p.locator('#vCalendario').textContent();assert.doesNotMatch(x,/Rival|Quarto/);assert.match(x,/Não há jogos marcados/);
+  await p.locator('#vCalendario select').selectOption('Taça Inventada');x=await p.locator('#vCalendario').textContent();assert.doesNotMatch(x,/Rival|Quarto/);assert.match(x,/Não há jogos marcados/);
 });
 
 teste('Hoje: mostra a classificação da época em curso lida do save, até a época fechar',async p=>{
