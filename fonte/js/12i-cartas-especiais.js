@@ -61,23 +61,18 @@ function fundoEspecial(chave,svg){
 function vestirEspecial(carta,j,q,k){
   if(k==='goat')return vestirGoat(carta,j,lugarGoat(j));
   const dentro=carta.querySelector('.dentro'),gr=areaDe(j)==='GR',id=j.id,g=stampsDe(id);
-  const num=v=>v==null?'—':milhar(v),nota=v=>v?dec(v):'—';
-  const epoca=x=>[[num(x.jogos),'Jogos'],gr?[num(x.semSofrer),'Sem sofrer']:[x.golos!=null&&x.assist!=null?num(x.golos+x.assist):'—','G+A'],[nota(x.nota),'Cl. média']];
-  const carreira=[[num(q.jogos),'Jogos'],[num(q.epocas),'Épocas'],[nota(q.nota),'Cl. média']];
-  let dados=carreira,m,base,liga,fundo;
+  // só as edições de uma época trocam os números: os dessa época
+  let epoca,m,base,liga,fundo;
   carta.classList.add('especial','esp-'+k);
   if(k==='toty'){
-    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];dados=epoca(x);m='#e8c56a';base='#0a1238';carta.title='TOTY '+epocaDoAno(a);
+    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];epoca=x;m='#e8c56a';base='#0a1238';carta.title='TOTY '+epocaDoAno(a);
   }else if(k==='aniversario'){
-    const idade=parseInt(j.campos.Idade)||parseInt(j.campos['Data Nasc.']?.match(/\((\d+)/)?.[1]);m='#ffd34d';base='#7a1f5c';
-    dados=[[idade||'—','Anos'],[num(q.jogos),'Jogos'],gr?[num(q.semSofrer),'Sem sofrer']:[num(q.participa),'G+A']];
+    m='#ffd34d';base='#7a1f5c';
   }else if(k==='internacional'){
-    const t=torneiosDe(id).at(-1),pais=codigoPais(j),cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'];
+    const pais=codigoPais(j),cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'];
     // a cor mais viva faz o fundo; a mais clara, a moldura e os números
     const viva=cores.filter(c=>viveza(c)>40).sort((a,b)=>brilho(a)-brilho(b))[0]||cores[0];
     m=[...cores].sort((a,b)=>brilho(b)-brilho(a))[0];if(brilho(m)<120)m='#d6d6d6';base=escurecer(viva,.42);liga=riscas(cores);
-    const caps=internacionalizacoes(j),golos=parseInt(j.campos.Golos)||0;
-    dados=[[num(caps||null),'Internac.'],gr?[num(q.semSofrer),'Sem sofrer']:[num(golos),'Golos'],[t.a,t.n]];
     if(bandeirasCarta[pais]){
       const f=comEmblema[pais],w=f==null?114:142,cx=f==null?50:Math.max(29,Math.min(71,26+w*(.5-f)));
       fundo=el('img',{src:'bandeiras/'+pais+'.webp',alt:'',className:'esp-bandeira'});
@@ -88,9 +83,9 @@ function vestirEspecial(carta,j,q,k){
     }
   }else{
     m='#f6efdf';base='#1d1b26';liga=riscas(iris8);
-    if(k==='triplete')dados=epoca(q.casa.find(x=>anoDe(x.ano)===g.get(k)-1)||{});
+    if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1)||{};
     if(k==='threepeat'){
-      const fim=g.get(k);dados=[['3','Champions'],carreira[0],carreira[2]];
+      const fim=g.get(k);
       fundo=fundoEspecial(k+fim,()=>desenhosEspeciais[k].replace('{a}',String(fim-2).slice(2)).replace('{b}',String(fim-1).slice(2)).replace('{c}',String(fim).slice(2)));
     }
   }
@@ -99,7 +94,7 @@ function vestirEspecial(carta,j,q,k){
   if(fundo)dentro.prepend(fundo);
   carta.querySelector('.nivel').textContent=nomesEspeciais[k];
   carta.querySelector('.losangos').textContent='';
-  carta.querySelector('.dados-c').replaceChildren(...dados.map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r}))));
+  if(epoca)carta.querySelector('.dados-c').replaceChildren(...statsFrente(epoca,gr));
   carta.querySelector('.meta-c')?.remove();
   return carta;
 }

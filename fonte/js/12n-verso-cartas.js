@@ -1,6 +1,7 @@
 /* ---------- Carta grande: o verso e o brilho ----------
    O verso diz porque é que a carta tem aquela moldura e aquela edição, só com o que os dados provam. */
 const iconesVerso={
+  bandeira:'<path d="M5 21V4M5 5c4-2.5 7 2.5 14 0v9c-7 2.5-10-2.5-14 0"/>',
   epocas:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   jogos:'<path d="M9 4 4 6.5 2.5 11l3.5 1.200V20h12v-7.800l3.500-1.200L20 6.500 15 4a3 3 0 0 1-6 0z"/>',
   golos:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.800 2.800-1.500 4.400H9.700l-1.500-4.400zM12 8V3.200M15.800 10.800l4.700-1.500M14.300 15.200l2.900 4M9.700 15.200l-2.900 4M8.200 10.800 3.500 9.300"/>',
@@ -33,7 +34,7 @@ function medalhaEdicao(j,q){
   let desenho,chips=[],nome=nomesEspeciais[k]||'Bola de Ouro';
   if(k==='internacional'){
     const caps=internacionalizacoes(j),torneios=torneiosDe(id);
-    desenho=bandeira(codigoPais(j))||iconeVerso('nota');chips=[caps&&'×'+caps,...torneios.map(t=>t.n+' '+curto(t.a))];
+    desenho=bandeira(codigoPais(j))||iconeVerso('nota');chips=torneios.map(t=>t.n+' '+curto(t.a));
     nome+=`: ${caps||0} internacionalizações, ${torneios.map(t=>t.n+' '+t.a).join(', ')}`;
   }else if(k==='goat'){const x=lugarGoat(j);desenho=el('b',{textContent:'#'+x.lugar});chips=[pts(x.pontos)];nome+=`: n.º ${x.lugar} da lista, ${pts(x.pontos)}`}
   else if(k==='bola'){desenho=iconeVerso('golos');chips=q.bolas.map(curto);nome+=' '+q.bolas.join(', ')}
@@ -55,7 +56,8 @@ function versoDaCarta(j){
     el('span',{className:'v-medalhas'},medalhaEdicao(j,q),medalhaMoldura(j,q)),meta,
     el('span',{className:'v-dados'},dadoVerso('epocas','Épocas',q.epocas==null?'—':String(q.epocas)),dadoVerso('jogos','Jogos',num(q.jogos)),
       gr?dadoVerso('semSofrer','Jogos sem sofrer',num(q.semSofrer)):dadoVerso('golos','Golos',num(q.golosClube)),!gr&&dadoVerso('assist','Assistências',num(q.assistClube)),
-      dadoVerso('nota','Classificação média',q.nota?dec(q.nota):'—')),
+      dadoVerso('nota','Classificação média',q.nota?dec(q.nota):'—'),
+      internacionalizacoes(j)>0&&dadoVerso('bandeira','Internacionalizações',String(internacionalizacoes(j)))),
     ganhos.length>0&&el('span',{className:'v-titulos'},...ganhos.map(([k,nome,n])=>dadoVerso(k,nome,'×'+n))));
 }
 // A frente e o verso, com a inclinação e o brilho que seguem o dedo ou o rato

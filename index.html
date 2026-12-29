@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QwwN3x2fQWcsZdrVd7XXcq4Uoa4SGAwiiG0nmI2u8bw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+IJIC6POsjGTf6s4p10iNAm4ZJhueL2XuErfSZRgbb4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -4470,6 +4470,12 @@ function figuraDe(j){
 function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)?k:''}
 // O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
 function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDoDia();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
+// A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
+function statsFrente(x,gr,mais=''){
+  const num=v=>v==null?'—':milhar(v)+mais;
+  return[[num(gr?x.semSofrer:x.golos),gr?'Sem sofrer':'Golos'],[num(x.assist),'Ast'],[x.nota?dec(x.nota):'—','Class. Ger.']]
+    .map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r})));
+}
 function cartaoColecao(j,q=conquistas(j)){
   const gr=areaDe(j)==='GR',escolhida=molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const dado=(v,rot)=>el('span',{},el('b',{textContent:v}),el('small',{textContent:rot}));
@@ -4483,7 +4489,7 @@ function cartaoColecao(j,q=conquistas(j)){
     el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:q.nivel[0]==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
-    el('span',{className:'dados-c'},Object.assign(dado(num(q.jogos),q.jogos===1&&!q.falta?'Jogo':'Jogos'),{className:'anos-c'}),gr?dado(num(q.semSofrer),'Sem sofrer'):dado(num(q.participa),'G+A'),dado(q.nota?dec(q.nota):'—','Cl. média')),meta));
+    el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:q.nota},gr,q.falta?'+':'')),meta));
   return especial?vestirEspecial(carta,j,q,especial):carta;
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
@@ -6268,23 +6274,18 @@ function fundoEspecial(chave,svg){
 function vestirEspecial(carta,j,q,k){
   if(k==='goat')return vestirGoat(carta,j,lugarGoat(j));
   const dentro=carta.querySelector('.dentro'),gr=areaDe(j)==='GR',id=j.id,g=stampsDe(id);
-  const num=v=>v==null?'—':milhar(v),nota=v=>v?dec(v):'—';
-  const epoca=x=>[[num(x.jogos),'Jogos'],gr?[num(x.semSofrer),'Sem sofrer']:[x.golos!=null&&x.assist!=null?num(x.golos+x.assist):'—','G+A'],[nota(x.nota),'Cl. média']];
-  const carreira=[[num(q.jogos),'Jogos'],[num(q.epocas),'Épocas'],[nota(q.nota),'Cl. média']];
-  let dados=carreira,m,base,liga,fundo;
+  // só as edições de uma época trocam os números: os dessa época
+  let epoca,m,base,liga,fundo;
   carta.classList.add('especial','esp-'+k);
   if(k==='toty'){
-    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];dados=epoca(x);m='#e8c56a';base='#0a1238';carta.title='TOTY '+epocaDoAno(a);
+    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];epoca=x;m='#e8c56a';base='#0a1238';carta.title='TOTY '+epocaDoAno(a);
   }else if(k==='aniversario'){
-    const idade=parseInt(j.campos.Idade)||parseInt(j.campos['Data Nasc.']?.match(/\((\d+)/)?.[1]);m='#ffd34d';base='#7a1f5c';
-    dados=[[idade||'—','Anos'],[num(q.jogos),'Jogos'],gr?[num(q.semSofrer),'Sem sofrer']:[num(q.participa),'G+A']];
+    m='#ffd34d';base='#7a1f5c';
   }else if(k==='internacional'){
-    const t=torneiosDe(id).at(-1),pais=codigoPais(j),cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'];
+    const pais=codigoPais(j),cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'];
     // a cor mais viva faz o fundo; a mais clara, a moldura e os números
     const viva=cores.filter(c=>viveza(c)>40).sort((a,b)=>brilho(a)-brilho(b))[0]||cores[0];
     m=[...cores].sort((a,b)=>brilho(b)-brilho(a))[0];if(brilho(m)<120)m='#d6d6d6';base=escurecer(viva,.42);liga=riscas(cores);
-    const caps=internacionalizacoes(j),golos=parseInt(j.campos.Golos)||0;
-    dados=[[num(caps||null),'Internac.'],gr?[num(q.semSofrer),'Sem sofrer']:[num(golos),'Golos'],[t.a,t.n]];
     if(bandeirasCarta[pais]){
       const f=comEmblema[pais],w=f==null?114:142,cx=f==null?50:Math.max(29,Math.min(71,26+w*(.5-f)));
       fundo=el('img',{src:'bandeiras/'+pais+'.webp',alt:'',className:'esp-bandeira'});
@@ -6295,9 +6296,9 @@ function vestirEspecial(carta,j,q,k){
     }
   }else{
     m='#f6efdf';base='#1d1b26';liga=riscas(iris8);
-    if(k==='triplete')dados=epoca(q.casa.find(x=>anoDe(x.ano)===g.get(k)-1)||{});
+    if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1)||{};
     if(k==='threepeat'){
-      const fim=g.get(k);dados=[['3','Champions'],carreira[0],carreira[2]];
+      const fim=g.get(k);
       fundo=fundoEspecial(k+fim,()=>desenhosEspeciais[k].replace('{a}',String(fim-2).slice(2)).replace('{b}',String(fim-1).slice(2)).replace('{c}',String(fim).slice(2)));
     }
   }
@@ -6306,7 +6307,7 @@ function vestirEspecial(carta,j,q,k){
   if(fundo)dentro.prepend(fundo);
   carta.querySelector('.nivel').textContent=nomesEspeciais[k];
   carta.querySelector('.losangos').textContent='';
-  carta.querySelector('.dados-c').replaceChildren(...dados.map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r}))));
+  if(epoca)carta.querySelector('.dados-c').replaceChildren(...statsFrente(epoca,gr));
   carta.querySelector('.meta-c')?.remove();
   return carta;
 }
@@ -6924,7 +6925,7 @@ function ecrasWrapped(a){
   const carta=y=>{
     const c=cartaoColecao(y.j),x=y.x,dado=(v,r)=>el('span',{},t('b',v),t('small',r));
     c.querySelector('.meta-c')?.remove();
-    c.querySelector('.dados-c')?.replaceChildren(dado(x.jogos,x.jogos===1?'Jogo':'Jogos'),areaDe(y.j)==='GR'?dado(x.mec||0,'M. em campo'):dado((x.golos||0)+(x.assist||0),'G+A'),dado(x.nota?dec(x.nota):'—','Cl. média'));
+    c.querySelector('.dados-c')?.replaceChildren(...statsFrente(x,areaDe(y.j)==='GR'));
     return el('div',{className:'wr-carta'},c);
   };
   const melhor=(k,l2=l)=>melhorDa(l2,k),comNota=l.filter(y=>y.x.jogos>=minimoNota);
@@ -7072,6 +7073,7 @@ function avisarWrapped(){
 /* ---------- Carta grande: o verso e o brilho ----------
    O verso diz porque é que a carta tem aquela moldura e aquela edição, só com o que os dados provam. */
 const iconesVerso={
+  bandeira:'<path d="M5 21V4M5 5c4-2.5 7 2.5 14 0v9c-7 2.5-10-2.5-14 0"/>',
   epocas:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   jogos:'<path d="M9 4 4 6.5 2.5 11l3.5 1.200V20h12v-7.800l3.500-1.200L20 6.500 15 4a3 3 0 0 1-6 0z"/>',
   golos:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.800 2.800-1.500 4.400H9.700l-1.500-4.400zM12 8V3.200M15.800 10.800l4.700-1.500M14.300 15.200l2.900 4M9.700 15.200l-2.900 4M8.200 10.800 3.500 9.300"/>',
@@ -7104,7 +7106,7 @@ function medalhaEdicao(j,q){
   let desenho,chips=[],nome=nomesEspeciais[k]||'Bola de Ouro';
   if(k==='internacional'){
     const caps=internacionalizacoes(j),torneios=torneiosDe(id);
-    desenho=bandeira(codigoPais(j))||iconeVerso('nota');chips=[caps&&'×'+caps,...torneios.map(t=>t.n+' '+curto(t.a))];
+    desenho=bandeira(codigoPais(j))||iconeVerso('nota');chips=torneios.map(t=>t.n+' '+curto(t.a));
     nome+=`: ${caps||0} internacionalizações, ${torneios.map(t=>t.n+' '+t.a).join(', ')}`;
   }else if(k==='goat'){const x=lugarGoat(j);desenho=el('b',{textContent:'#'+x.lugar});chips=[pts(x.pontos)];nome+=`: n.º ${x.lugar} da lista, ${pts(x.pontos)}`}
   else if(k==='bola'){desenho=iconeVerso('golos');chips=q.bolas.map(curto);nome+=' '+q.bolas.join(', ')}
@@ -7126,7 +7128,8 @@ function versoDaCarta(j){
     el('span',{className:'v-medalhas'},medalhaEdicao(j,q),medalhaMoldura(j,q)),meta,
     el('span',{className:'v-dados'},dadoVerso('epocas','Épocas',q.epocas==null?'—':String(q.epocas)),dadoVerso('jogos','Jogos',num(q.jogos)),
       gr?dadoVerso('semSofrer','Jogos sem sofrer',num(q.semSofrer)):dadoVerso('golos','Golos',num(q.golosClube)),!gr&&dadoVerso('assist','Assistências',num(q.assistClube)),
-      dadoVerso('nota','Classificação média',q.nota?dec(q.nota):'—')),
+      dadoVerso('nota','Classificação média',q.nota?dec(q.nota):'—'),
+      internacionalizacoes(j)>0&&dadoVerso('bandeira','Internacionalizações',String(internacionalizacoes(j)))),
     ganhos.length>0&&el('span',{className:'v-titulos'},...ganhos.map(([k,nome,n])=>dadoVerso(k,nome,'×'+n))));
 }
 // A frente e o verso, com a inclinação e o brilho que seguem o dedo ou o rato
