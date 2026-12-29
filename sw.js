@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.252',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.253',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.252',obrigatoria:true,
-  adicionado:['No campo, cada jogador aparece como a sua carta em pequeno, com a forma, a moldura e a edição.','Plantel, Época: a classificação da liga e das épocas anteriores.','Filtro "Jovens" nos Jogadores.'],
-  alterado:['Plantel passa a ter três separadores: Jogadores, Campo e Época.','Jogadores em cartas pequenas, três por linha.','A edição TOTY passa a chamar-se Equipa do Ano.','Legado: "Épocas" passa a "Histórico".'],
+const NOVIDADES={versao:'0.253',obrigatoria:true,
+  adicionado:['No menu lateral, botão Guardar nas cores do Personalizado.'],
+  alterado:['Nenhum interruptor dos Temas desaparece: ligar um desliga o que não combina com ele. As cores do Personalizado são uma pré-visualização até carregares em Guardar.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['Escolher uma cor já não fecha o menu lateral.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
