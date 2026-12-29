@@ -1734,13 +1734,15 @@ teste('Época: tabela completa e calendário lidos do save',async p=>{
   const liga={id:'liga',tipo:'liga',epoca:'2026/27',nome:'Liga Inventada',lugar:2,data:'2026-09-26',quando:5,tabela:{equipas:4,jogos:3,v:2,e:0,d:1,gm:5,gs:3,pontos:6},
     classificacao:[eq('Rival',false,3,0,0,7,1),eq('Nosso',true,2,0,1,5,3),eq('Outro',false,1,0,2,2,4),eq('Quarto',false,0,0,3,0,6)]};
   const j=(data,adversario,prova,golos,ligaJ,casa=true)=>({data,casa,adversario,prova,liga:!!ligaJ,golos,lugar:ligaJ?3:null,forma:'vedvv'});
-  const cal={id:'calendario',tipo:'calendario',epoca:'2026/27',data:'2026-09-26',quando:5,jogos:[j('2026-09-01','Rival','',[0,2],1),j('2026-09-08','Outro','Taça Inventada',[3,1]),j('2026-10-03','Quarto','',null,1,false)]};
+  const cal={id:'calendario',tipo:'calendario',epoca:'2026/27',data:'2026-09-26',quando:5,jogos:[j('2026-09-01','Rival','',[0,2],1),j('2026-09-08','Outro','Taça Inventada',[3,1]),j('2026-10-03','Quarto','',null,1,false),j('2026-10-10','Quinto','Taça Inventada',null)]};
   await repor(p,Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2026-09-26',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:[liga,cal]})));
   const ver=async id=>{await p.evaluate(async h=>{location.hash=h;await mostrar()},'#'+id.slice(1).toLowerCase());return p.evaluate(i=>document.getElementById(i).textContent,id)};
   await ver('vClassificacao');assert.equal(await p.locator('#vClassificacao .liga-tab tbody tr').count(),4);assert.match(await p.locator('#vClassificacao tr.nossa').textContent(),/2Nosso32015-36/);
-  let x=await ver('vCalendario');assert.match(x,/Próximos jogos.*Quarto.*Resultados.*Outro.*3-1.*Rival.*0-2/);assert.match(x,/Liga Inventada3\.º na ligaFora/);
-  assert.equal(await p.locator('#vCalendario li.fora .forma-j i').count(),5);assert.equal(await p.locator('#vCalendario li.fora .forma-j i.d').count(),1);
-  await p.locator('#vCalendario select').selectOption('Taça Inventada');x=await p.locator('#vCalendario').textContent();assert.doesNotMatch(x,/Rival|Quarto/);assert.match(x,/Não há jogos marcados/);
+  let x=await ver('vCalendario');assert.match(x,/Próximo jogo.*Quarto.*Resultados.*Outro.*3-1.*Rival.*0-2/);assert.match(x,/A seguir.*Quinto/);assert.match(x,/Quarto3\.º na liga/);
+  // fora de casa, o adversário fica à esquerda; a nossa forma vem dos resultados
+  const lado=p.locator('#vCalendario .lado-g');assert.match(await lado.first().textContent(),/Quarto/);assert.equal(await lado.first().locator('.forma-j i').count(),5);assert.equal(await lado.first().locator('.forma-j i.d').count(),1);assert.equal(await lado.last().locator('.forma-j i').count(),2);
+  assert.equal(await p.locator('#vCalendario .pastas-j li.casa').count(),1);
+  await p.locator('#vCalendario select').selectOption('Taça Inventada');x=await p.locator('#vCalendario').textContent();assert.doesNotMatch(x,/Rival|Quarto/);assert.match(x,/Próximo jogoTaça Inventada.*Quinto/);
 });
 
 teste('Hoje: mostra a classificação da época em curso lida do save, até a época fechar',async p=>{

@@ -353,17 +353,38 @@ async function coresDaPasta(url){
   }).catch(()=>null));
   return coresDeEmblema.get(url);
 }
-function pastaDoJogo(j,prova){
-  const url=fotos.get('#c|'+j.adversario)?.dados,resultado=j.golos&&(j.golos[0]>j.golos[1]?'v':j.golos[0]<j.golos[1]?'d':'e');
-  // sem imagem fica a inicial do clube
-  const logo=el('span',{className:'logo-j'},url?el('img',{src:url,alt:''}):el('b',{textContent:j.adversario[0],ariaHidden:'true'}));
-  const forma=!j.golos&&j.forma&&el('span',{className:'forma-j',role:'img',ariaLabel:'Últimos jogos: '+[...j.forma].map(x=>nomesForma[x]).join(', ')},...[...j.forma].map(x=>el('i',{className:x,title:nomesForma[x]})));
-  const li=el('li',{className:j.casa?'casa':'fora'},el('span',{className:'data-j',textContent:diaCurto(j.data)}),
-    el('div',{className:'corpo-j'},url&&el('img',{className:'marca-j',src:url,alt:''}),el('div',{className:'lado-j'},logo,forma||''),
-      el('div',{className:'texto-j'},el('strong',{textContent:j.adversario}),el('small',{textContent:prova}),j.lugar&&el('small',{className:'lugar-j'},el('b',{textContent:j.lugar+'.º'}),' na liga'),
-        el('span',{className:'onde-j',textContent:j.casa?'Casa':'Fora'}),
-        j.golos&&el('b',{className:'golos-j '+resultado,textContent:j.golos.join('-'),title:nomesForma[resultado]}))));
-  if(url)coresDaPasta(url).then(c=>{if(c)['--cor','--cor-b','--sobre-cor'].forEach((k,i)=>li.style.setProperty(k,c[i]))});
+const nomesDaForma=f=>'Últimos jogos: '+[...f].map(x=>nomesForma[x]).join(', ');
+const bolasDaForma=f=>f&&el('span',{className:'forma-j',role:'img',ariaLabel:nomesDaForma(f)},...[...f].map(x=>el('i',{className:x,title:nomesForma[x]})));
+const resultadoDe=j=>j.golos[0]>j.golos[1]?'v':j.golos[0]<j.golos[1]?'d':'e';
+// o emblema, ou a inicial do clube quando não há imagem; as cores dele vão para onde se pedir
+function emblemaDoJogo(url,nome,alvo,vars){
+  if(url)coresDaPasta(url).then(c=>{if(c)vars.forEach(([k,i])=>alvo.style.setProperty(k,c[i]))});
+  return el('span',{className:'logo-j'},url?el('img',{src:url,alt:''}):el('b',{textContent:nome[0]||'?',ariaHidden:'true'}));
+}
+const emblemaAdversario=nome=>fotos.get('#c|'+nome)?.dados;
+// o próximo jogo em grande: os dois emblemas frente a frente, a casa à esquerda
+function jogoGrande(j,prova,nossaForma){
+  const cartao=el('div',{className:'jogo-grande'});
+  const lado=(nosso,i)=>{
+    const nome=nosso?clubeBase||'O teu clube':j.adversario,url=nosso?fotos.get(idEmblema)?.dados:emblemaAdversario(j.adversario),lugar=nosso?ligaAtual?.lugar:j.lugar;
+    return el('div',{className:'lado-g'},emblemaDoJogo(url,nome,cartao,[[i?'--cor-b':'--cor',0]]),el('strong',{textContent:nome}),lugar&&el('small',{textContent:lugar+'.º na liga'}),bolasDaForma(nosso?nossaForma:j.forma));
+  };
+  cartao.append(el('small',{className:'prova-g',textContent:prova}),el('div',{className:'frente'},lado(j.casa,0),
+    el('div',{className:'meio-g'},el('b',{textContent:diaCurto(j.data)}),el('span',{textContent:'VS'}),el('small',{textContent:j.casa?'Em casa':'Fora'})),lado(!j.casa,1)));
+  return cartao;
+}
+// os seguintes: pastas pequenas em ziguezague
+function pastaDoJogo(j){
+  const li=el('li',{className:j.casa?'casa':'fora',title:j.casa?'Em casa':'Fora'});
+  li.append(el('span',{className:'data-j',textContent:diaCurto(j.data)}),el('div',{className:'corpo-j'},
+    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2]]),el('strong',{textContent:j.adversario})));
+  return li;
+}
+function linhaDoResultado(j,prova){
+  const r=resultadoDe(j),li=el('li',{});
+  li.append(emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0]]),
+    el('span',{className:'quem'},el('strong',{textContent:j.adversario}),el('small',{textContent:[diaCurto(j.data),j.casa?'Casa':'Fora',prova].join(' · ')})),
+    el('b',{className:'golos-j '+r,textContent:j.golos.join('-'),title:nomesForma[r]}));
   return li;
 }
 // uma só caixa: fechada diz para escolher, ou a competição escolhida
@@ -380,11 +401,15 @@ function paginaCalendario(){
   const l=jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario);
   // um jogo sem resultado e já para trás é um que não se conseguiu ler: não passa por «próximo»
   const feitos=l.filter(j=>j.golos).reverse(),proximos=l.filter(j=>!j.golos&&j.data>=c.data),semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
-  const pastas=lista=>el('ol',{className:'pastas-j'},...lista.map(j=>pastaDoJogo(j,provaDe(j))));
-  const bloco=(titulo,lista,n,nada)=>el('section',{},el('h2',{textContent:titulo}),...lista.length?[pastas(lista.slice(0,n)),lista.length>n&&el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),pastas(lista.slice(n)))].filter(Boolean):[vazio(nada)]);
+  const mais=(lista,n,desenha)=>lista.length>n?[desenha(lista.slice(0,n)),el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),desenha(lista.slice(n)))]:[desenha(lista)];
+  const pastas=lista=>el('ol',{className:'pastas-j'},...lista.map(pastaDoJogo));
+  const linhas=lista=>el('ul',{className:'linhas-j'},...lista.map(j=>linhaDoResultado(j,provaDe(j))));
+  // a nossa forma conta todas as provas, como a do adversário
+  const nossaForma=jogos.filter(j=>j.golos).slice(-5).map(resultadoDe).join(''),[primeiro,...seguintes]=proximos;
   v.replaceChildren(el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),
       provas.length>1&&escolhaDaProva(provas)),
-    bloco('Próximos jogos',proximos,6,'Não há jogos marcados.'),
-    bloco('Resultados',feitos,6,'Ainda não há resultados.'),
+    el('section',{},el('h2',{textContent:'Próximo jogo'}),primeiro?jogoGrande(primeiro,provaDe(primeiro),nossaForma):vazio('Não há jogos marcados.')),
+    ...seguintes.length?[el('section',{},el('h2',{textContent:'A seguir'}),...mais(seguintes,5,pastas))]:[],
+    el('section',{},el('h2',{textContent:'Resultados'}),...feitos.length?mais(feitos,8,linhas):[vazio('Ainda não há resultados.')]),
     ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);
 }
