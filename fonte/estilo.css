@@ -1142,3 +1142,50 @@ dialog.folha-stamp.selo-um h2{font-size:26px;line-height:1.2;margin:6px 0}
 /* o laranja do GR vai um pouco mais cheio, para não se confundir com o bronze da moldura */
 #vPerfil .posicoes-c b[style*=area0]{background:color-mix(in srgb,#ff8c00 45%,transparent);border-color:#ff8c00;color:color-mix(in srgb,#ff8c00 30%,var(--texto))}
 #vPerfil .atr-col h3{background:none;border-radius:0;padding:0 2px 3px;border-bottom:3px solid var(--teal);text-transform:uppercase;letter-spacing:.4px}
+
+/* Perfil sem scroll vertical: a altura reparte-se em ajustarPerfil() */
+@media(max-width:699px){
+body[data-vista=perfil]{padding-bottom:0}
+#vPerfil .carrossel.pronto>.ecra:not(.fixo-p){display:flex;flex-direction:column;overflow:hidden}
+#vPerfil .carrossel.pronto>.cabeca{display:flex;flex-direction:column;justify-content:space-between}
+#vPerfil .cabeca.justo{padding:10px 12px 8px}
+#vPerfil .cabeca.justo .identidade :is(.retrato.grande){width:62px;height:62px}
+#vPerfil .cabeca.justo .identidade .figura:not(.solta) img{inset:9px;width:90px;height:90px}
+#vPerfil .cabeca.justo h2{font-size:20px;margin:0 0 2px}
+#vPerfil .cabeca.justo .descricao{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+#vPerfil .cabeca.justo :is(.avaliacao,.fisico){margin:4px 0 0;font-size:12px}
+#vPerfil .cabeca.justo .kpis{margin-top:5px;gap:5px}
+#vPerfil .cabeca.justo .kpis>*{min-height:0;padding:4px 9px}
+#vPerfil .cabeca.justo .kpis b{font-size:15px}#vPerfil .cabeca.justo .kpis small{font-size:10px;line-height:1.3}
+#vPerfil .cabeca.justo .medidas svg{width:14px;height:14px}#vPerfil .cabeca.justo .pes-c .pes,#vPerfil .cabeca.justo .pes-c .pes svg{width:38px}
+/* posições: o campo e o hexágono enchem o ecrã */
+#vPerfil .carrossel.pronto .pos-par{flex:1;min-height:0;gap:10px;justify-content:center}
+#vPerfil .carrossel.pronto .pos-par svg.campo{flex:5 1 0;min-height:0;width:100%;height:auto;max-height:240px}
+#vPerfil .carrossel.pronto .pos-par svg.hexa{flex:6 1 0;min-height:0;width:100%;height:auto;max-height:300px}
+/* atributos */
+#vPerfil .carrossel.pronto .atr-col p{height:var(--la,19px);line-height:var(--la,19px);font-size:min(11px,calc(var(--la,19px)*.58))}
+#vPerfil .carrossel.pronto .atr-col p b{font-size:min(12.5px,calc(var(--la,19px)*.62));line-height:calc(var(--la,19px) - 3px);margin:1.5px 0}
+/* vitrine */
+#vPerfil .vitrine-v.duas{display:grid;grid-template-columns:1fr 1fr;align-content:start;column-gap:6px;row-gap:2px}
+#vPerfil .vitrine-v.duas small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#vPerfil .fixo-p{margin-bottom:0}
+#vPerfil .fixo-p.tira .mini-carta{border-radius:6px;overflow:hidden}
+#vPerfil .fixo-p.tira h2{display:none}
+#vPerfil .fixo-p.tira section{justify-content:center}
+#vPerfil .fixo-p.tira .vitrine-v{flex:0 1 auto;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:1px 8px}
+#vPerfil .fixo-p.tira .vitrine-v li{display:flex;align-items:center;gap:4px;padding:0;min-width:0}
+#vPerfil .fixo-p.tira .vitrine-v svg{flex:none;width:13px;height:13px}
+#vPerfil .fixo-p.tira .vitrine-v b{flex:none;font-size:12px}
+#vPerfil .fixo-p.tira .vitrine-v small{display:block;flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* tabela da época e ficha: as linhas espalham-se pela altura que sobra */
+#vPerfil .carrossel.pronto>.ecra>.rolar{flex:1 0 auto;max-height:340px}#vPerfil .carrossel.pronto>.ecra>.rolar table{height:100%}
+#vPerfil .carrossel.pronto>.ecra>.ficha-g{flex:1 0 auto;max-height:380px;align-content:space-evenly}
+@media(max-width:340px){#vPerfil .ecra .rolar :is(table,th button){font-size:10px}#vPerfil .ecra .rolar :is(td,th){padding:3px 1px}}
+#vPerfil .carrossel.pronto>.fixo-p{height:var(--alto);flex-direction:column;align-items:center;overflow:hidden;margin:0;padding:0}
+#vPerfil .carrossel>.fixo-p .mini-carta{height:var(--alto-f)}
+#vPerfil .carrossel>.fixo-p section{width:100%;min-height:0}
+}
+@media(max-width:699px){
+#vPerfil .carrossel.pronto>.fixo-p .mini-carta{flex:none}#vPerfil .carrossel.pronto>.fixo-p section{flex:1;overflow:hidden}
+@media(max-width:380px){#vPerfil .atr-col h3{font-size:10px;letter-spacing:0}#vPerfil .atr-col h3 small{font-size:9.5px}}
+}

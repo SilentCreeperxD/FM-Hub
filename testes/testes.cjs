@@ -551,6 +551,18 @@ teste('clube: melhores de sempre só com o que está nos prints, clube e carreir
   await s.getByRole('button',{name:'Carreira toda'}).click();l=await s.locator('li').allInnerTexts();assert.match(l[0],/Dois[^]*60/);assert.match(l[1],/Um[^]*45/);
   assert.match(await s.innerText(),/2 de 3 jogadores/);
 });
+teste('perfil: cabe no telemóvel sem scroll vertical, em vários tamanhos',async p=>{
+  await gravar(p,[est('1',atributos('12'))]);
+  for(const[w,h]of[[320,568],[360,640],[360,740],[393,818],[430,932]]){
+    await p.setViewportSize({width:w,height:h});await p.evaluate(()=>{location.hash='#plantel'});
+    await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .carrossel.pronto');await p.waitForTimeout(100);
+    const m=await p.evaluate(()=>({sobra:document.documentElement.scrollHeight-innerHeight,cortados:[...document.querySelector('.carrossel').children].filter(e=>e.scrollHeight>e.clientHeight+3).length}));
+    assert.ok(m.sobra<=0,w+'x'+h+': sobram '+m.sobra);assert.equal(m.cortados,0,w+'x'+h);
+    // voltar a ajustar (rodar o telemóvel, barra do navegador) não muda o resultado, e a vitrine nunca é o último ecrã
+    const d=await p.evaluate(()=>{const v=()=>[...document.querySelector('.carrossel').children].map(e=>e.scrollHeight+':'+e.clientHeight).join();ajustarPerfil();const a=v();ajustarPerfil();return[a,v(),[...document.querySelectorAll('.pontos-c button')].map(b=>b.ariaLabel).indexOf('Vitrine')]});
+    assert.equal(d[0],d[1],w+'x'+h);assert.ok(d[2]===-1||d[2]===1,w+'x'+h);
+  }
+});
 teste('perfil: ao voltar, o carrossel fica no ecrã em que estava',async p=>{
   await gravar(p,[est('1',{})]);await p.setViewportSize({width:320,height:700});await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('.carrossel.pronto');
   await p.locator('.pontos-c [role=tab]').last().click();await p.waitForFunction(()=>abaPerfil.nome==='Ficha');await p.evaluate(()=>{location.hash='#clube'});await p.waitForTimeout(100);await p.evaluate(()=>{location.hash='#j/1'});

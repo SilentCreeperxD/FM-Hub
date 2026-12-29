@@ -497,19 +497,77 @@ function perfil(j){
   if(abaPerfil.id!==id)Object.assign(abaPerfil,{id,nome:'Geral'});
   const aberto=Math.max(0,nomeados.findIndex(x=>x[0]===abaPerfil.nome));
   const pista=el('div',{className:'carrossel'},...ecras);
-  const pontos=el('div',{className:'pontos-c',role:'tablist',ariaLabel:'Ecrãs do perfil'},...ecras.map((_,i)=>el('button',{type:'button',role:'tab',ariaLabel:nomeados[i][0],onclick:()=>pista.scrollTo({left:i*(cabeca.offsetWidth+12),behavior:'smooth'})})));
+  const pontos=el('div',{className:'pontos-c',role:'tablist',ariaLabel:'Ecrãs do perfil'},...ecras.map((_,i)=>el('button',{type:'button',role:'tab',ariaLabel:nomeados[i][0],onclick:e=>pista.scrollTo({left:[...pontos.children].indexOf(e.currentTarget)*(cabeca.offsetWidth+12),behavior:'smooth'})})));
   const marcar=()=>{const i=Math.round(pista.scrollLeft/(ecras[0].offsetWidth+12||1));if(ecras[0].offsetWidth&&nomeados[i]&&nomeados[i][0]!==abaPerfil.nome&&pista.classList.contains('pronto')){abaPerfil.nome=nomeados[i][0];history.replaceState(history.state,'','#j/'+encodeURIComponent(id)+(i?'/'+simples(abaPerfil.nome):''))}[...pontos.children].forEach((p,k)=>{p.classList.toggle('on',k===i);p.ariaSelected=String(k===i)})};
   pista.onscroll=marcar;
   // Por baixo do carrossel, igual em todos os ecrãs: a carta e a vitrine
   $('vPerfil').replaceChildren(barra,pista,pontos,blocoFixo(j));
-  requestAnimationFrame(()=>{
-    pista.style.setProperty('--alto',cabeca.offsetHeight+'px');pista.scrollLeft=aberto*(cabeca.offsetWidth+12);pista.classList.add('pronto');marcar();
-    // a carta e a vitrine ocupam o que sobra do ecrã, sem o fazer deslizar
-    const f=$('vPerfil').querySelector('.fixo-p'),nav=document.querySelector('nav'),baixo=nav&&nav.getBoundingClientRect().top>innerHeight/2?innerHeight-nav.getBoundingClientRect().top:0;
-    if(f){const h=Math.max(230,Math.min(308,innerHeight-f.getBoundingClientRect().top-scrollY-baixo-8));f.style.setProperty('--alto-f',h+'px');f.style.setProperty('--zoom-f',(h/410).toFixed(3))}
-  });
+  const fixo=$('vPerfil').querySelector('.fixo-p');
+  ajuste={pista,pontos,cabeca,fixo,marcar,aberto:()=>Math.max(0,nomeados.findIndex(x=>x[0]===abaPerfil.nome)),ecras,nomeados};
+  requestAnimationFrame(()=>{ajustarPerfil();pista.classList.add('pronto');marcar()});
   vigiaNome?.disconnect();vigiaNome=new IntersectionObserver(([x])=>barra.classList.toggle('descida',!x.isIntersecting),{rootMargin:'-60px 0px 0px'});
   vigiaNome.observe(cabeca.querySelector('h2'));
+}
+
+// O perfil cabe inteiro no ecrã do telemóvel: o carrossel e, por baixo, a carta com a vitrine
+// repartem a altura que há, e cada ecrã cresce ou encolhe até a encher.
+let ajuste=null;
+addEventListener('resize',()=>{if(ajuste?.pista.isConnected&&document.body.dataset.vista==='perfil'&&!document.querySelector('dialog[open]'))requestAnimationFrame(()=>{ajustarPerfil();ajuste.marcar()})});
+function ajustarPerfil(){
+  const{pista,pontos,cabeca,fixo,ecras}=ajuste,v=$('vPerfil');
+  const limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
+  // repor o que um ajuste anterior mudou
+  pista.classList.remove('pronto');fixo.classList.remove('tira');cabeca.classList.remove('justo');
+  if(fixo.parentNode===pista){v.append(fixo);fixo.classList.remove('ecra');pontos.children[1].remove();ecras.splice(1,1);ajuste.nomeados.splice(1,1)}
+  for(const e of[...ecras,fixo])for(const x of e.querySelectorAll('*'))if(x.style.zoom&&!x.closest('.mini-carta'))x.style.zoom='';
+  for(const g of pista.querySelectorAll('.epocas-p')){g.style.removeProperty('height');for(const x of g.querySelectorAll('i[data-alt]'))x.style.height=x.dataset.alt+'px'}
+  const nav=document.querySelector('nav').getBoundingClientRect(),baixo=nav.top>innerHeight/2?innerHeight-nav.top:0;
+  const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-baixo-pontos.offsetHeight-pontos.offsetTop+pista.offsetTop+pista.offsetHeight-6-8);
+  const natural=()=>cabeca.offsetHeight;
+  let h=natural(),modo='inteiro';
+  if(livre-h<190){cabeca.classList.add('justo');h=natural();if(livre-h<170)modo=livre-h>=80?'tira':'ecra'}
+  let alto,altoF=0;
+  if(modo==='inteiro'){altoF=limitar(livre-h,170,Math.min(308,(v.clientWidth-8)*.55/.695));alto=livre-altoF}
+  else if(modo==='tira'){fixo.classList.add('tira');altoF=limitar(livre-h,80,110);alto=livre-altoF}
+  else{
+    alto=livre+4;
+    // ecrã pequeno: a carta e a vitrine passam a ser o 2.º ecrã do carrossel, logo a seguir ao cartão
+    fixo.classList.add('ecra');cabeca.after(fixo);ecras.splice(1,0,fixo);ajuste.nomeados.splice(1,0,['Vitrine',fixo]);
+    const b=el('button',{type:'button',role:'tab',ariaLabel:'Vitrine',onclick:()=>pista.scrollTo({left:cabeca.offsetWidth+12,behavior:'smooth'})});pontos.children[0].after(b);
+    altoF=limitar(alto-200,160,308);
+  }
+  fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
+  pista.style.setProperty('--alto',alto+'px');
+  // atributos: a altura das linhas sai do número de linhas da coluna mais comprida
+  const col=pista.querySelector('.atr-col');
+  if(col){
+    const linhas=Math.max(...[...col.children].map(d=>d.querySelectorAll('p').length+(d.querySelectorAll('h3').length-1)*1.6));
+    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-52)/linhas,13,29);
+    col.style.setProperty('--la',l.toFixed(2)+'px');
+  }
+  // os outros ecrãs ampliam-se ou reduzem-se até caber
+  const caber=(caixa,partes,max,altura)=>{
+    const mede=()=>{const a=caixa.style.height;caixa.style.height='auto';const r=caixa.offsetHeight;caixa.style.height=a;return r};
+    let k=Math.min(max,altura/mede());
+    // ao ampliar, os nomes dos clubes no passaporte também não podem ficar cortados
+    const cortado=()=>k>1&&[...caixa.querySelectorAll('.quem')].some(x=>x.scrollWidth>x.clientWidth+1);
+    for(let i=0;i<30;i++){for(const x of partes)x.style.zoom=k.toFixed(3);if(mede()<=altura-3&&!cortado()||k<=.55)break;k-=.025}
+    // o que sobrar no passaporte vai para as barras das épocas (as alturas, não as letras)
+    const grafico=caixa.querySelector('.epocas-p');
+    if(grafico){
+      const barras=[...grafico.querySelectorAll('i')];for(const x of barras)x.dataset.alt??=parseFloat(x.style.height);
+      const base=grafico.offsetHeight/(Number(grafico.style.zoom)||1); // a altura natural, sem forçar nada
+      const por=g=>{for(const x of barras)x.style.height=Math.round(x.dataset.alt*g)+'px';
+        if(g>1.001)grafico.style.setProperty('height',Math.round(base+82*(g-1))+'px','important');else grafico.style.removeProperty('height')};
+      let g=1;por(g);while(g<2.6&&mede()<=altura-3){g+=.1;por(g)}
+      if(mede()>altura-3)por(Math.max(1,g-.1));
+    }
+  };
+  caber(cabeca,[...cabeca.children],1,alto);
+  for(const e of ecras)if(e!==cabeca&&e!==fixo&&!e.querySelector('.pos-par,.atr-col'))caber(e,[...e.children],1.35,alto);
+  const vit=fixo.querySelector('.vitrine-v');
+  if(vit){let k=1;while(vit.scrollHeight>vit.clientHeight+1&&k>.6){k-=.05;vit.style.zoom=k.toFixed(2)}}
+  pista.scrollLeft=ajuste.aberto()*(cabeca.offsetWidth+12);pista.classList.add('pronto');
 }
 
 // Mapa de calor: atributos por data; a cor mostra a mudança face à data anterior.
@@ -545,8 +603,8 @@ function mapaCalor(h,ordem){
 
 function blocoFixo(j){
   const q=conquistas(j),carta=el('button',{type:'button',className:'mini-carta',ariaLabel:'Abrir a carta',onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q),cartaPorVer(j.id)?el('b',{className:'ponto-novo'}):'');if(cartaPorVer(j.id))carta.ariaLabel='Abrir a carta, por ver';
-  const peca=(ic,n,t)=>el('li',{},icone(ic),el('b',{textContent:n}),el('small',{textContent:t}));
+  const peca=(ic,n,t)=>el('li',{title:t},icone(ic),el('b',{textContent:n}),el('small',{textContent:t}));
   const l=[...juntarPremios(premiosDe(j).filter(x=>x[2]===1)).map(([n,v])=>peca('taca','×'+v.length,n)),
     q.jogos>0&&peca('camisola',milhar(q.jogos),'jogos pelo clube'),q.semSofrer>0&&areaDe(j)==='GR'&&peca('visto',milhar(q.semSofrer),'jogos sem sofrer'),q.golosClube>0&&peca('bola',q.golosClube,'golos pelo clube'),q.assistClube>0&&peca('chuteira',q.assistClube,'assistências')].filter(Boolean);
-  return el('div',{className:'fixo-p'},carta,el('section',{},el('h2',{textContent:'Vitrine'}),l.length?el('ul',{className:'vitrine-v'},...l):vazio('Ainda está por encher.')));
+  return el('div',{className:'fixo-p'},carta,el('section',{},el('h2',{textContent:'Vitrine'}),l.length?el('ul',{className:'vitrine-v'+(l.length>4?' duas':'')},...l):vazio('Ainda está por encher.')));
 }
