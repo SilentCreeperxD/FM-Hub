@@ -1,5 +1,22 @@
 /* ---------- Carta grande: o verso e o brilho ----------
    O verso diz porque é que a carta tem aquela moldura e aquela edição, só com o que os dados provam. */
+// Cada símbolo explica-se numa caixa pequena, ao tocar ou ao passar o rato
+function explicar(alvo,texto){
+  const tirar=()=>alvo.closest('.verso-carta')?.querySelector('.v-dica')?.remove();
+  const mostrar=()=>{
+    const v=alvo.closest('.verso-carta');if(!v)return;tirar();
+    const d=el('span',{className:'v-dica',role:'tooltip',textContent:texto});d.alvo=alvo;v.append(d);
+    d.style.left=Math.max(4,Math.min(v.clientWidth-d.offsetWidth-4,alvo.offsetLeft+(alvo.offsetWidth-d.offsetWidth)/2))+'px';
+    const cima=alvo.offsetTop-d.offsetHeight-4;d.style.top=(cima<4?alvo.offsetTop+alvo.offsetHeight+4:cima)+'px';
+  };
+  alvo.tabIndex=0;alvo.classList.add('v-explica');
+  alvo.onpointerenter=e=>{if(e.pointerType==='mouse')mostrar()};
+  alvo.onpointerleave=e=>{if(e.pointerType==='mouse')tirar()};
+  alvo.onfocus=()=>{if(alvo.matches(':focus-visible'))mostrar()};alvo.onblur=tirar;
+  // tocar no símbolo não vira a carta; um segundo toque fecha a caixa
+  alvo.onclick=e=>{e.stopPropagation();const d=alvo.closest('.verso-carta')?.querySelector('.v-dica');if(d?.alvo===alvo&&e.pointerType!=='mouse')tirar();else mostrar()};
+  return alvo;
+}
 const iconesVerso={
   bandeira:'<path d="M5 21V4M5 5c4-2.5 7 2.5 14 0v9c-7 2.5-10-2.5-14 0"/>',
   epocas:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
@@ -18,13 +35,13 @@ function iconeVerso(k){
   s.innerHTML=`<svg viewBox="0 0 24 24">${iconesVerso[k]}</svg>`;return s;
 }
 // Um ícone com o seu número; o nome fica para quem passa o rato ou usa leitor de ecrã
-const dadoVerso=(k,nome,v)=>el('span',{className:'v-dado',title:nome},iconeVerso(k),el('b',{textContent:v}),el('small',{className:'so-leitor',textContent:nome}));
+const dadoVerso=(k,nome,v,clube=true)=>explicar(el('span',{className:'v-dado'},iconeVerso(k),el('b',{textContent:v}),el('small',{className:'so-leitor',textContent:nome})),nome+(clube?' no clube':''));
 // A moldura em vigor: os jogos que pede e a época em que lá chegou
 function medalhaMoldura(j,q){
   const atual=molduraDaCarta(j,q)||q.nivel[0],n=molduras.find(x=>x[0]===atual)[2],quando=patamaresDe(q).find(x=>x.n===n);
   const nome=(n?`Moldura dos ${n} jogos`:'Moldura normal')+(quando?`, ganha em ${epocaDoAno(quando.ano)}`:'');
-  return el('span',{className:'v-medalha',title:nome},el('span',{className:'v-moldura'+(n?'':' sem'),ariaHidden:'true',textContent:n||''}),
-    quando&&el('small',{className:'v-chip',textContent:epocaDoAno(quando.ano),ariaHidden:'true'}),el('small',{className:'so-leitor',textContent:nome}));
+  return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-moldura'+(n?'':' sem'),ariaHidden:'true',textContent:n||''}),
+    quando&&el('small',{className:'v-chip',textContent:epocaDoAno(quando.ano),ariaHidden:'true'}),el('small',{className:'so-leitor',textContent:nome})),nome);
 }
 // A edição: um desenho grande e, por baixo, o que a valeu em poucas letras
 function medalhaEdicao(j,q){
@@ -34,31 +51,31 @@ function medalhaEdicao(j,q){
   let desenho,chips=[],nome=nomesEspeciais[k]||'Bola de Ouro';
   if(k==='internacional'){
     const caps=internacionalizacoes(j),torneios=torneiosDe(id);
-    desenho=bandeira(codigoPais(j))||iconeVerso('nota');chips=torneios.map(t=>t.n+' '+curto(t.a));
+    desenho=bandeira(codigoPais(j))||iconeVerso('nota');desenho.title='';chips=torneios.map(t=>t.n+' '+curto(t.a));
     nome+=`: ${caps||0} internacionalizações, ${torneios.map(t=>t.n+' '+t.a).join(', ')}`;
   }else if(k==='goat'){const x=lugarGoat(j);desenho=el('b',{textContent:'#'+x.lugar});chips=[pts(x.pontos)];nome+=`: n.º ${x.lugar} da lista, ${pts(x.pontos)}`}
   else if(k==='bola'){desenho=iconeVerso('golos');chips=q.bolas.map(curto);nome+=' '+q.bolas.join(', ')}
   else if(k==='aniversario'){const m=nascimentoDe(j);desenho=iconeVerso(k);chips=[m[1]+'/'+m[2]];nome+=': faz anos hoje'}
   else if(k==='toty'){const a=Math.max(...totys().get(id).keys());desenho=iconeVerso('nota');chips=[epocaDoAno(a)];nome+=`: Equipa do Ano em ${epocaDoAno(a)}`}
   else{desenho=imagemStamp(k,ano,'');chips=[ano?epocaDoAno(ano-1):''];nome+=`: ${stampDe(k)[3]}`}
-  return el('span',{className:'v-medalha',title:nome},el('span',{className:'v-selo v-'+k,ariaHidden:'true'},desenho),
-    el('span',{className:'v-chips',ariaHidden:'true'},...chips.filter(Boolean).map(c=>el('small',{className:'v-chip',textContent:c}))),el('small',{className:'so-leitor',textContent:nome}));
+  return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-selo v-'+k,ariaHidden:'true'},desenho),
+    el('span',{className:'v-chips',ariaHidden:'true'},...chips.filter(Boolean).map(c=>el('small',{className:'v-chip',textContent:c}))),el('small',{className:'so-leitor',textContent:nome})),nome);
 }
 function versoDaCarta(j){
   const q=conquistas(j),gr=areaDe(j)==='GR',num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const jogou=new Set(q.casa.filter(x=>x.jogos>0).map(x=>anoDe(x.ano))),titulos=titulosDasEpocas();
   const ganhos=[['liga','Campeonatos'],['taca','Taças'],['cl','Ligas dos Campeões']].map(([k,nome])=>[k,nome,[...jogou].filter(a=>titulos.get(a)?.has(k)).length]).filter(x=>x[2]);
   // quanto já andou para a moldura seguinte
-  const meta=q.jogos!=null&&q.seguinte&&el('span',{className:'v-meta',title:`${q.jogos} de ${q.seguinte[2]} jogos para a moldura seguinte`},
-    el('i',{},el('i',{style:`width:${Math.floor(q.jogos/q.seguinte[2]*100)}%`})),el('b',{textContent:q.seguinte[2]}));
+  const meta=q.jogos!=null&&q.seguinte&&explicar(el('span',{className:'v-meta'},
+    el('i',{},el('i',{style:`width:${Math.floor(q.jogos/q.seguinte[2]*100)}%`})),el('b',{textContent:q.seguinte[2]})),`${q.jogos} de ${q.seguinte[2]} jogos para a moldura seguinte`);
   return el('div',{className:'verso-carta'},
     el('strong',{textContent:curtoNome(j)}),
     el('span',{className:'v-medalhas'},medalhaEdicao(j,q),medalhaMoldura(j,q)),meta,
     el('span',{className:'v-dados'},dadoVerso('epocas','Épocas',q.epocas==null?'—':String(q.epocas)),dadoVerso('jogos','Jogos',num(q.jogos)),
       gr?dadoVerso('semSofrer','Jogos sem sofrer',num(q.semSofrer)):dadoVerso('golos','Golos',num(q.golosClube)),!gr&&dadoVerso('assist','Assistências',num(q.assistClube)),
       dadoVerso('nota','Classificação média',q.nota?dec(q.nota):'—'),
-      internacionalizacoes(j)>0&&dadoVerso('bandeira','Internacionalizações',String(internacionalizacoes(j)))),
-    ganhos.length>0&&el('span',{className:'v-titulos'},...ganhos.map(([k,nome,n])=>dadoVerso(k,nome,'×'+n))));
+      internacionalizacoes(j)>0&&dadoVerso('bandeira','Internacionalizações',String(internacionalizacoes(j)),false)),
+    ganhos.length>0&&el('span',{className:'v-titulos'},...ganhos.map(([k,nome,n])=>dadoVerso(k,nome,'×'+n,false))));
 }
 // A frente e o verso, com a inclinação e o brilho que seguem o dedo ou o rato
 function virarCarta(carta,j,d){
@@ -69,7 +86,7 @@ function virarCarta(carta,j,d){
   const virar=sim=>{
     // o verso leva as cores que a carta tem neste momento
     for(const v of['--m','--liga','--base'])verso.style.setProperty(v,getComputedStyle(carta).getPropertyValue(v));
-    d.dataset.virada=sim?'sim':'';gira.classList.toggle('virada',sim);frente.inert=sim;costas.inert=!sim;
+    d.dataset.virada=sim?'sim':'';verso.querySelector('.v-dica')?.remove();gira.classList.toggle('virada',sim);frente.inert=sim;costas.inert=!sim;
   };
   costas.inert=true;if(d.dataset.virada)requestAnimationFrame(()=>virar(true));
   let inicio=null,arrastou=false;
@@ -84,6 +101,11 @@ function virarCarta(carta,j,d){
   caixa.onpointermove=e=>{if(e.pointerType==='mouse'||inicio)seguir(e)};
   caixa.onpointerup=e=>{inicio=null;if(e.pointerType!=='mouse')largar()};
   caixa.onpointerleave=caixa.onpointercancel=largar;
-  caixa.onclick=e=>{if(!arrastou&&!e.target.closest('.stamps-c img'))virar(!d.dataset.virada)};
+  caixa.onclick=e=>{
+    if(arrastou||e.target.closest('.stamps-c img'))return;
+    // com uma explicação aberta, o toque fora só a fecha
+    const dica=verso.querySelector('.v-dica');if(dica){dica.remove();if(e.pointerType!=='mouse')return}
+    virar(!d.dataset.virada);
+  };
   return{caixa,virar:()=>virar(!d.dataset.virada)};
 }

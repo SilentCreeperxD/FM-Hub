@@ -2218,6 +2218,8 @@ teste('carta grande: vira e o verso diz porque tem a moldura e a edição',async
   await d.locator('.carta-3d').click();await d.locator('.gira.virada').waitFor();
   const verso=await d.locator('.verso-carta').textContent();
   for(const x of['Internacional','12 internacionalizações','Mundial 2034','Mundial ’34','Internacionalizações','Moldura normal'])assert.ok(verso.includes(x),x);
+  // cada símbolo explica-se sem virar a carta; o toque fora só fecha a caixa
+  await d.locator('.v-dado').nth(1).click();assert.equal(await d.locator('.v-dica').textContent(),'Jogos no clube');assert.match(await gira.getAttribute('class'),/virada/);
   await d.getByRole('button',{name:'Virar a carta'}).click();assert.equal(await gira.getAttribute('class'),'gira');
 });
 
