@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.239',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.240',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.239',obrigatoria:true,
-  adicionado:['Na ficha do jogador, cada página tem em cima o botão para o resto: Características, Detalhe, Época a época e Mais dados. Os prémios abrem ao tocar na Vitrine.'],
-  alterado:['O menu + da ficha ficou curto, e o que se repetia saiu.','Na página Ficha só ficam os dados que o primeiro cartão ainda não mostra.'],
+const NOVIDADES={versao:'0.240',obrigatoria:true,
+  adicionado:['Cada conquista tem o seu desenho.','A árvore das conquistas sobe até à platina: toca num símbolo para ver os detalhes.'],
+  alterado:['As conquistas épicas e a platina têm cartões com mais destaque.'],
   removido:[],
-  corrigido:['Os blocos de números voltam a aparecer em grelha, em vez de retângulos empilhados.']};
+  corrigido:['Quando algo já vinha de antes da carreira, a conquista explica porque não conta.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
