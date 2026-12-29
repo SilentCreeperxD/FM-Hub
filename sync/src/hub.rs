@@ -569,9 +569,17 @@ pub fn resumo(e: &Extraccao, c: Option<&Comparacao>) -> String {
     l.join("\n")
 }
 
-/// As fotografias só aparecem na cobertura quando há no PC uma pasta de imagens do jogo.
-pub fn linha_das_caras(n: usize, de: usize) -> Linha {
-    Linha { nome: "Fotografias", estado: if n > 0 { "lido" } else { "nao" }, nota: format!("{n} de {de} jogadores têm cara nas imagens do jogo") }
+/// As imagens que foram. `None` se não houver no PC nenhuma pasta de imagens.
+pub fn linha_das_imagens(c: Option<crate::caras::Contas>, plantel: usize) -> Linha {
+    let como = "Põe um pacote de caras e emblemas na pasta graphics do teu FM e grava o jogo";
+    let (estado, nota) = match c {
+        None => ("nao", format!("Não encontrei imagens do FM neste PC. {como}")),
+        Some(c) => {
+            let nota = format!("Caras de {} em {plantel} do plantel e de {} fora dele, e {} emblemas", c.plantel, c.outros, c.emblemas);
+            (if c.plantel + c.outros + c.emblemas == 0 { "nao" } else if c.plantel < plantel { "falhas" } else { "lido" }, nota)
+        }
+    };
+    Linha { nome: "Caras e emblemas", estado, nota }
 }
 
 /// Uma linha da cobertura, para a página do PC. As notas vão no relatório de problemas: nunca levam nomes.

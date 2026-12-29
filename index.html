@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vq96TVQOlxkOsOEmqkorbqbRziSAJaTZGBQItDmOXM4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rDRAfB5b6QgnMZHQW3fjuu3aRtkrj2n4OUmKIacMSKg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1649,6 +1649,7 @@ dialog.aviso-wrapped .accoes{background:none}
 .costas.forma .verso-carta{border-width:0;border-radius:0;padding:16px 13px 16%}
 .costas.forma-brasao .verso-carta{padding:28px 18px 19%}.costas.forma-coroa .verso-carta{padding-top:30px}
 .aro-verso{position:absolute;inset:0;z-index:2;background:var(--liga);pointer-events:none}
+.com-emblema{position:relative;flex:none;display:block}.emblema-c{position:absolute;right:-4px;bottom:-3px;width:18px;height:18px;object-fit:contain;filter:drop-shadow(0 1px 1px #000a)}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2091,7 +2092,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.252</small>
+<small class="versao">FM HUB, versão 0.253</small>
 </div>
 
 <script>
@@ -2622,6 +2623,12 @@ function retrato(j,foto,classe=''){
   return abre(el('span',{className:'retrato '+classe+(j.id?' sem-foto':''),textContent:iniciais||'?',ariaHidden:'true'}));
 }
 
+// O emblema de outro clube, no canto da cara. Sem imagem dele, fica só a cara
+function comEmblemaDe(cara,clube){
+  const f=clube&&fotos.get(clube===clubeBase?idEmblema:'#c|'+clube);
+  return f?el('span',{className:'com-emblema'},cara,el('img',{className:'emblema-c',src:f.dados,alt:''})):cara;
+}
+
 let seguidos=new Map(),jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],alvos=[],observados=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',soJovens=false,escolhidos=[];
 
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
@@ -2679,7 +2686,7 @@ async function mostrar(){
   mostrarLembrete(registos.length+ht.length+pr.length);
   const caixa=(t,v)=>el('div',{className:'kpi'},el('small',{textContent:t}),el('b',{textContent:v}));
   $('estadoDados').replaceChildren(el('h2',{textContent:'Guardado neste aparelho'}),datas.length||prints.size||ht.length?el('div',{className:'kpis'},
-    caixa('Jogadores',milhar(jogadores.size)),caixa('Última importação',datas.length?diaCurto(datas[0]):'—'),caixa('Fotografias',milhar([...fotos.keys()].filter(k=>k!==idEmblema).length)),caixa('Com dados do perfil',milhar(prints.size)))
+    caixa('Jogadores',milhar(jogadores.size)),caixa('Última importação',datas.length?diaCurto(datas[0]):'—'),caixa('Fotografias',milhar([...fotos.keys()].filter(k=>k[0]!=='#').length)),caixa('Com dados do perfil',milhar(prints.size)))
     :vazio('Ainda não há dados. Recebe-os do PC, importa uma exportação do FM ou repõe uma cópia de segurança.'));
   // de quando é cada tipo de dados, em todo o plantel
   const ultimaCom=t=>{const d=registos.filter(t).map(r=>r.data).sort().at(-1);return d&&[diaCurto(d),registos.filter(r=>r.data===d&&t(r)).length]};
@@ -3544,7 +3551,7 @@ function movimentosDe(sentido,titulo,cor,itens){
     comValor>1&&rosca(l,cor,total),
     ...comBarra(el('ul',{className:'mov'},...l.map(x=>{
       const j=donoDe(x);
-      return comChaves(el('li',{},retrato(j||{campos:{Jogador:x.nome},id:x.nome},j&&fotos.get(j.id)),
+      return comChaves(el('li',{},comEmblemaDe(retrato(j||{campos:{Jogador:x.nome},id:x.nome},fotos.get(j?j.id:x.idJogador)),x.clube),
         el('span',{className:'quem'},j?ligacao(j):el('span',{textContent:defs.nomesFM?x.nome:separarNome(x.nome).nome}),
           el('small',{textContent:`${sentido==='entrada'?'De':'Para'} ${x.clube} · ${dataCurta(dataPt(x.data))}`})),
         el('b',{},etiqueta(comUnidade(x.valor)))),simples(x.nome),x.data,pago(x));
@@ -4004,7 +4011,8 @@ function linhaObs(cara,nome,textos,fim,abrir,rotulo){
   const meio=[el('strong',{textContent:nome}),...textos.filter(Boolean).map(([t,c])=>el('small',{className:c||'',textContent:t}))];
   return el('li',{className:'obs-linha'},cara,abrir?el('button',{type:'button',className:'quem',ariaLabel:rotulo||'Ficha de '+nome,onclick:abrir},...meio):el('span',{className:'quem'},...meio),fim||'');
 }
-const caraDe=nome=>retrato({campos:{Jogador:nome}});
+// A cara e o emblema vêm do Sync, se houver imagens no PC. "x" é o observado ou o alvo
+const caraDe=(nome,x)=>comEmblemaDe(retrato({campos:{Jogador:nome}},fotos.get(x?.idJogador)),x?.clube);
 // Uma folha que sobe de baixo; uma ligação lá dentro fecha-a
 function folha(titulo,sub,...corpo){
   document.querySelector('dialog.pl-folha')?.close();
@@ -4039,11 +4047,11 @@ function recomendados(pos,n,titular){
 function abrirReforco(i){
   const n=reforcos.epoca,p=planoDaEpoca(n),l=p.lugares[i],v=l.v,[g,texto]=faltaNo(l,n),erro=el('p',{className:'mau',role:'status'});
   const depois=async f=>{try{await f();abrirReforco(i)}catch{erro.textContent='Não consegui guardar.'}};
-  const meu=a=>{const idade=idadeNo(a,n);if(a.alvo)return linhaObs(caraDe(a.alvo.nome),a.alvo.nome,[[[idade&&idade+' anos','no teu plano'].filter(Boolean).join(' · ')]]);
+  const meu=a=>{const idade=idadeNo(a,n);if(a.alvo)return linhaObs(caraDe(a.alvo.nome,a.alvo),a.alvo.nome,[[[idade&&idade+' anos','no teu plano'].filter(Boolean).join(' · ')]]);
     const m=marcaNo(a,n),d=linhaObs(caraNoLugar(a),curtoNome(a.j),[[[idade&&idade+' anos',expiraDe(a.j)&&'contrato até '+dataCurta(expiraDe(a.j))].filter(Boolean).join(' · ')],m&&[m[0],m[1]]],null,()=>{d.closest('dialog').close();location.hash='#j/'+encodeURIComponent(a.j.id)});return d};
   const linha=r=>{
     const b=r.x?botaoS('Simular','Simular '+r.nome,()=>{d.close();alvoNoSimulador(r.x)}):botaoS('Seguir','Seguir '+r.nome,()=>depois(()=>seguir(r.o,v.pos)));
-    return linhaObs(caraDe(r.nome),r.nome,[[r.dados],[r.porque.filter(Boolean).join(' · '),'novo'],r.cabe],b,r.x&&(()=>fichaAlvo(r.x.id)));
+    return linhaObs(caraDe(r.nome,r.x||r.o),r.nome,[[r.dados],[r.porque.filter(Boolean).join(' · '),'novo'],r.cabe],b,r.x&&(()=>fichaAlvo(r.x.id)));
   };
   const rec=recomendados(v.pos,n,l.lista[0]);
   const d=folha(`${chaves[v.pos][0]}${v.papel?' · '+nomePapel(v):''}`,`${epocaDoAno(anoEpoca()+n)} · ${texto}`,erro,
@@ -4094,10 +4102,10 @@ function paginaAlvos(){
   const filtro=(rotulo,itens,v,f)=>{const s=el('select',{},...itens.map(([k,t])=>new Option(t,k,k===v,k===v)));s.onchange=()=>{f(s.value);pintar()};return el('label',{},rotulo,s)};
   const lugarDe=o=>alvosPos||Object.keys(lugares).find(k=>posicoesDe(o.posicao).has(k)),nota=o=>mediaEssenciais(atributosDe(o),lugarDe(o));
   const linhaMeu=x=>{const ja=x.estado!=='contratado'&&noPlantelComo(x);
-    return linhaObs(caraDe(x.nome),x.nome,[[[chaves[x.pos][0],x.idade&&x.idade+' anos',x.clube].filter(Boolean).join(' · ')],ja&&['Já está no plantel','aviso'],x.idJogador&&observados.length>0&&!x.o&&['Já não está nas tuas listas do FM.','aviso']],
+    return linhaObs(caraDe(x.nome,x),x.nome,[[[chaves[x.pos][0],x.idade&&x.idade+' anos',x.clube].filter(Boolean).join(' · ')],ja&&['Já está no plantel','aviso'],x.idJogador&&observados.length>0&&!x.o&&['Já não está nas tuas listas do FM.','aviso']],
       el('b',{textContent:x.valor!=null?milhoes(x.valor):''}),()=>fichaAlvo(x.id))};
   const linhaLista=o=>{const ja=noPlantelComo(o),foi=!ja&&sairam.has(o.idJogador),n=separarNome(o.nome).nome,m=nota(o);
-    return linhaObs(caraDe(n),n,[[[o.posicao,idadeA(o.nascimento,o.data)+' anos',o.clube,o.nac&&(paises[o.nac]?.[0]||o.nac)].filter(Boolean).join(' · ')],[textoDoSave(o)],m!==null&&[`Essenciais em ${chaves[lugarDe(o)][0]}: ${virgula(m)}`],(ja||foi)&&[ja?'Já está no plantel':'Já jogou no clube','aviso']],
+    return linhaObs(caraDe(n,o),n,[[[o.posicao,idadeA(o.nascimento,o.data)+' anos',o.clube,o.nac&&(paises[o.nac]?.[0]||o.nac)].filter(Boolean).join(' · ')],[textoDoSave(o)],m!==null&&[`Essenciais em ${chaves[lugarDe(o)][0]}: ${virgula(m)}`],(ja||foi)&&[ja?'Já está no plantel':'Já jogou no clube','aviso']],
       !ja&&botaoS('Seguir','Acompanhar '+n,()=>seguir(o)),()=>fichaObservado(o))};
   const res=el('div'),activos=()=>[alvosNome,alvosArea,alvosPos,alvosLista,alvosIdade].filter(Boolean).length;
   const filtrar=botaoS('',null,()=>{alvosFiltrar=!alvosFiltrar;caixa.hidden=!alvosFiltrar;rotuloFiltrar()}),rotuloFiltrar=()=>{filtrar.textContent=activos()?`Filtrar (${activos()})`:'Filtrar';filtrar.ariaExpanded=String(alvosFiltrar)};
@@ -9470,9 +9478,11 @@ function escolhasCopia(c){
 }
 $('copia').onchange=()=>{const f=$('copia').files[0];if(f)return importarCopia(f)};
 // As caras do próprio jogo trazem o fundo à parte: branco é a cara, preto é o que sai
-async function recortarCaras(fotos){
+async function recortarCaras(fotos,diz){
+  let n=0;
   const imagem=async u=>createImageBitmap(new Blob([Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),x=>x.charCodeAt(0))]));
   for(const f of fotos){
+    if(++n%25===0&&fotos.length>50){diz?.(`A preparar imagens: ${n} de ${fotos.length}…`);await new Promise(r=>setTimeout(r))}
     const mascara=f.mascara;delete f.mascara;
     if(typeof mascara!=='string')continue;
     try{
@@ -9511,7 +9521,7 @@ async function importarCopia(f,aoGravar){
     }
     const novosIds=idsDe(c).filter(x=>!idsDaqui().includes(x));
     c.registos=escolhas.registos();
-    await recortarCaras(c.fotos);
+    await recortarCaras(c.fotos,t=>{msg.className='resultado';msg.textContent=t});
     const antesDe=await fotografar();
     await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
     aoGravar?.();
@@ -9629,9 +9639,11 @@ const verNomes=()=>{if(!nomesPorVer)nomesPorVer=requestAnimationFrame(()=>{nomes
 const olhoNomes=new MutationObserver(verNomes),vigiarNomes=()=>olhoNomes.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open']});
 vigiarNomes();addEventListener('resize',verNomes);
 /* ---------- Receber do PC ----------
-   O FM HUB Sync responde na rede de casa em http://<PC>:47124/<chave>. Esta página não lhe pode pedir dados (é https e a política
-   de segurança não deixa), mas pode ir até lá: a resposta volta para aqui com os dados comprimidos a seguir ao #, que o navegador
-   nunca envia ao site. Passam pelas mesmas verificações e pelo mesmo resumo de uma cópia. O endereço só se guarda depois de confirmar. */
+   O FM HUB Sync responde na rede de casa em http://<PC>:47124/<chave>. Há dois caminhos:
+   - Direto: onde o navegador o permite (Chrome, Edge, Samsung Internet) e a pessoa autoriza, a app pede os dados sem sair do ecrã,
+     e depois só as imagens que não tem. A política de segurança só deixa falar com a porta do Sync.
+   - Pelo endereço, para os outros e na primeira vez: a app vai até lá e a resposta volta com os dados comprimidos a seguir ao #,
+     que o navegador nunca envia ao site. Há um limite de 2 MB, por isso as imagens vão pequenas e só as que couberem. Passam pelas mesmas verificações e pelo mesmo resumo de uma cópia. O endereço só se guarda depois de confirmar. */
 const enderecoPC=t=>/^(10\.\d+|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}:\d{2,5}\/[a-z0-9]{16}$/.test(t||'')?t:null;
 const lerPC=()=>{try{return enderecoPC(localStorage.getItem('fmhub.pc'))}catch{return null}};
 const guardarPC=v=>{try{v?localStorage.setItem('fmhub.pc',v):localStorage.removeItem('fmhub.pc')}catch{}mostrarPC()};
@@ -9643,8 +9655,8 @@ function mostrarPC(){
   const pc=lerPC();
   $('paraPC').hidden=!pc;
   $('doPC').replaceChildren(...pc?[
-    el('button',{type:'button',textContent:'Ir buscar ao PC',onclick:()=>{location.href='http://'+pc}}),
-    el('div',{},vazio('O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se a página não abrir, volta atrás e lê outra vez o código do PC: o endereço pode ter mudado.')),
+    el('button',{type:'button',textContent:'Ir buscar ao PC',id:'buscarPC',onclick:()=>buscarAoPC(pc)}),
+    el('div',{},vazio('O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código do PC: o endereço pode ter mudado.')),
     el('button',{type:'button',className:'sec',textContent:'Esquecer este PC',onclick:()=>guardarPC(null)})
   ]:[Object.assign(vazio('Abre o FM HUB Sync no PC e aponta a câmara do telemóvel ao código que ele mostra. Depois da primeira vez, basta um botão aqui.'),{className:'so-toque'}),
     Object.assign(vazio('Estás no computador: abre o FM HUB Sync e carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'),{className:'so-rato'}),passosSync()]);
@@ -9655,11 +9667,55 @@ async function descomprimir(t){
   for(;;){const{done,value}=await l.read();if(done)return new File(partes,'Dados do PC',{type:'application/json'});
     n+=value.length;if(n>limites_.copia*1048576){l.cancel();throw Error('grande')}partes.push(value)}
 }
+// A autorização do navegador para a rede de casa: 'granted', 'prompt', 'denied', ou null onde este caminho não existe
+async function autorizacaoPC(){
+  for(const name of['local-network','local-network-access'])try{return(await navigator.permissions.query({name})).state}catch{}
+  return null;
+}
+async function pedirAoPC(pc,que,corpo){
+  // enquanto a pessoa não responder ao pedido do navegador, não há pressa
+  const espera=(await autorizacaoPC())==='granted'?10000:90000;
+  const r=await fetch(`http://${pc}/${que}`,{targetAddressSpace:'local',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',...corpo&&{method:'POST',body:corpo},signal:AbortSignal.timeout(espera)});
+  if(r.status===503)throw claro(await r.text()==='falhou'?'O PC não conseguiu ler o save. Vê o motivo na página do FM HUB Sync.':'O PC ainda está a ler o save. Tenta outra vez daqui a pouco.');
+  if(!r.ok)throw Error('resposta '+r.status);
+  return r.text();
+}
+// As imagens do PC que não estão cá, ou que mudaram. As que puseste à mão não se tocam
+const faltamImagens=l=>(Array.isArray(l)?l:[]).filter(([id,v])=>{const f=fotos.get(id);return!f||(f.quando||0)<=1&&f.v!==v}).map(x=>x[0]);
+async function buscarAoPC(pc){
+  const msg=$('msgCopia'),b=$('buscarPC'),peloEndereco=()=>{location.href='http://'+pc},estado=await autorizacaoPC();
+  if(!estado||estado==='denied')return peloEndereco();
+  const diz=(t,c='')=>{msg.className='resultado'+c;msg.textContent=t};
+  b.disabled=true;diz('A falar com o PC…');msg.scrollIntoView({block:'nearest'});
+  let f;
+  try{
+    const c=JSON.parse(await(await descomprimir(await pedirAoPC(pc,'dados'))).text()),ids=faltamImagens(c.imagens),lote=40;
+    c.fotos=[];delete c.imagens;
+    for(let i=0;i<ids.length;i+=lote){
+      diz(`A trazer imagens: ${i} de ${ids.length}…`);
+      c.fotos.push(...JSON.parse(await pedirAoPC(pc,'imagens',JSON.stringify(ids.slice(i,i+lote)))));
+    }
+    f=new File([JSON.stringify(c)],'Dados do PC',{type:'application/json'});
+  }catch(e){
+    b.disabled=false;
+    if(e?.claro)return diz(e.message,' mau');
+    // sem autorização, ou com um Sync antigo, resta o outro caminho. Com ela, o mais certo é o PC não estar lá
+    if(await autorizacaoPC()!=='granted')return peloEndereco();
+    diz('Não consegui falar com o PC. Vê se o FM HUB Sync está aberto e no mesmo Wi-Fi. Se o endereço do PC mudou, lê outra vez o código. ',' mau');
+    return msg.append(el('button',{type:'button',className:'sec',textContent:'Abrir a página do PC',onclick:peloEndereco}));
+  }
+  b.disabled=false;
+  await importarCopia(f,()=>guardarPC(pc));
+}
 async function receber(){
   const k=chegou.lastIndexOf('.'),pc=enderecoPC(chegou.slice(0,k)),msg=$('msgCopia');let f;
   try{if(!pc)throw Error('endereço');f=await descomprimir(chegou.slice(k+1))}
   catch{msg.className='resultado mau';msg.textContent='Os dados do PC não chegaram inteiros. Nada foi alterado. Tenta outra vez.';return msg.scrollIntoView({block:'nearest'})}
   await importarCopia(f,()=>guardarPC(pc));
+  // pelo endereço só vieram as imagens que couberam
+  if(!lerPC()||!await autorizacaoPC())return;
+  let faltam=0;try{faltam=JSON.parse(await f.text()).imagens.filter(([id])=>!fotos.has(id)).length}catch{}
+  if(faltam)msg.append(` ${faltam===1?'Falta 1 imagem':`Faltam ${faltam} imagens`}. `,el('button',{type:'button',className:'sec',textContent:'Trazer as imagens que faltam',onclick:()=>buscarAoPC(pc)}));
 }
 /* ---------- Enviar para o PC ----------
    O caminho ao contrário: o telemóvel vai à página do FM HUB Sync com a cópia a seguir ao #, e essa página entrega-a ao programa.

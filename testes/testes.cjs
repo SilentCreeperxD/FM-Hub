@@ -1218,7 +1218,7 @@ teste('receber do PC: vai lá, volta com os dados e só grava depois de confirma
   // o botão vai ao PC, que responde com a volta; recarregar não repete
   await p.reload();await p.waitForFunction(()=>jogadores.size===1);assert.equal(await p.locator('.pergunta').count(),0);
   dados.registos[0].campos.Jogador='Ana Nova';let pedidos=0;
-  await p.route('http://192.168.1.9:47124/**',r=>{pedidos++;r.fulfill({contentType:'text/html',body:`<a href="${base}#receber=${pc}.${z({...dados,registos:[{...dados.registos[0],quando:2}]})}">x</a><script>location.replace(document.querySelector('a').href)</script>`})});
+  await p.route('http://192.168.1.9:47124/**',r=>{if(r.request().isNavigationRequest())pedidos++;r.fulfill({contentType:'text/html',body:`<a href="${base}#receber=${pc}.${z({...dados,registos:[{...dados.registos[0],quando:2}]})}">x</a><script>location.replace(document.querySelector('a').href)</script>`})});
   await p.getByRole('button',{name:'Ir buscar ao PC'}).click();await p.waitForSelector('.pergunta');await p.click('.pergunta .accoes button:not(.sec)');await p.waitForFunction(()=>jogadores.get('1').campos.Jogador==='Ana Nova');assert.equal(pedidos,1);
   await p.getByRole('button',{name:'Esquecer este PC'}).click();assert.equal((await estado(p))[1],null);
 });

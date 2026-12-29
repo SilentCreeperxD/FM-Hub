@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.252',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.253',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.252',obrigatoria:true,
-  adicionado:['No campo, cada jogador aparece como a sua carta em pequeno, com a forma, a moldura e a edição.','Plantel, Época: a classificação da liga e das épocas anteriores.','Filtro "Jovens" nos Jogadores.'],
-  alterado:['Plantel passa a ter três separadores: Jogadores, Campo e Época.','Jogadores em cartas pequenas, três por linha.','A edição TOTY passa a chamar-se Equipa do Ano.','Legado: "Épocas" passa a "Histórico".'],
+const NOVIDADES={versao:'0.253',obrigatoria:true,
+  adicionado:['Caras dos alvos, observados e antigos jogadores, e emblemas dos clubes, tirados das imagens do teu FM. Precisa do FM HUB Sync 0.21.','O emblema do teu clube entra sozinho. Se escolheres outro, fica o teu.'],
+  alterado:['"Ir buscar ao PC" já não sai da app no Chrome, Edge e Samsung Internet. O navegador pede-te autorização na primeira vez.','As imagens chegam com mais qualidade, e só se descarregam as que mudaram.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

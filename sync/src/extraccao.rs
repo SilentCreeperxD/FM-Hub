@@ -346,6 +346,11 @@ pub struct Extraccao {
     /// Igual em todos os saves da mesma carreira.
     pub carreira: Option<String>,
     pub clube: Option<String>,
+    /// O ID dele na base do FM, e o de cada clube pelo nome. Um nome que dois clubes tenham fica com `None`.
+    #[serde(skip)]
+    pub clube_uid: Option<u32>,
+    #[serde(skip)]
+    pub clubes: HashMap<String, Option<u32>>,
     pub diagnostico: Diagnostico,
     /// IDs pedidos que não foram encontrados com identidade provada.
     pub em_falta: Vec<String>,
@@ -963,6 +968,12 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let em_falta: Vec<String> = pedido.ids.iter().filter(|i| !ha.contains(i.as_str())).cloned().collect();
     let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));
     let nome_clube = todos.iter().filter_map(|p| p.club.as_ref()).find(|c| Some(c.uid) == clube).and_then(|c| c.short_name.clone().or_else(|| c.name.clone()));
+    let mut por_nome: HashMap<String, Option<u32>> = HashMap::new();
+    for c in clubes.iter().flat_map(|t| &t.clubs) {
+        for n in [&c.short_name, &c.name].into_iter().flatten() {
+            por_nome.entry(n.clone()).and_modify(|u| *u = u.filter(|u| *u == c.uid)).or_insert(Some(c.uid));
+        }
+    }
     Ok(Extraccao {
         esquema: ESQUEMA,
         programa: concat!("fmhub-sync ", env!("CARGO_PKG_VERSION")),
@@ -978,6 +989,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         carreira: treinador.zip(s.interno("game_info.dat").ok().and_then(|i| carreira::criacao(&i))).map(|(t, c)| format!("{}-{c:08x}", t.idu)),
         treinador,
         clube: nome_clube,
+        clube_uid: clube,
+        clubes: por_nome,
         diagnostico: dg,
         em_falta,
         jogadores,

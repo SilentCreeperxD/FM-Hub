@@ -26,6 +26,12 @@ O save só é lido, nunca é alterado, e os teus dados não saem de casa. À int
 vai só a página do programa, para ver se há uma versão nova e a descarregar
 quando carregas em "Atualizar".
 
+CARAS E EMBLEMAS
+Vêm das imagens que tens no PC: os pacotes que puseste na pasta graphics do teu
+FM (24, 26 ou 27) e, no FM24 do Steam, as que o próprio jogo traz. Vão as do
+plantel, dos observados, dos antigos jogadores e de quem foi transferido, e os
+emblemas dos clubes deles (precisa da app 0.253). O programa não traz imagens.
+
 NO FM27 ainda não vêm o valor estimado, as transferências, as táticas, os
 troféus, os prémios individuais, os antigos jogadores nem os olheiros. O
 historial só tem as épocas desta carreira.
@@ -58,6 +64,11 @@ SE O TELEMÓVEL NÃO CONSEGUIR IR BUSCAR
   com a câmara e o botão volta a funcionar. Se mudar muitas vezes, reserva no
   router um endereço fixo para o PC.
 Nada disto apaga dados: a app abre sempre com o que recebeu da última vez.
+
+No Chrome, no Edge e no Samsung Internet, a app pede os dados sem sair do ecrã. Na
+primeira vez o navegador pergunta se pode falar com aparelhos da tua rede: é o
+teu PC. Nos outros navegadores vai até à página do PC e volta, e só leva as
+imagens que couberem.
 
 SEM WI-FI
 O programa cria também o ficheiro importar-no-FM-HUB.json. Passa-o para o
