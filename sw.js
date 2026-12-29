@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.242',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.243',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.242',obrigatoria:true,
-  adicionado:['Com o FM HUB Sync novo, a carta Internacional passa a abrir-se com os torneios lidos do save.'],
-  alterado:['A TOTY é só para quem entrar na equipa do ano da liga: para já está fechada para todos.','Os botões de partilhar e dos selos têm a mesma largura e alinham com a carta.'],
+const NOVIDADES={versao:'0.243',obrigatoria:true,
+  adicionado:['O menu inicial também veste o tema da época, com enfeites no topo, no logótipo, nos cartões e no chão.'],
+  alterado:['No Verão, o boneco do Plantel troca os óculos de sol por óculos de mergulho e snorkel.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
