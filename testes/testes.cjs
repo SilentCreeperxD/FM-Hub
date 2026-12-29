@@ -1998,7 +1998,7 @@ teste('temas sazonais da interface: cenário e cores na época, e o interruptor 
   for(const[d,k]of[['2028-12-15','natal'],['2028-10-28','halloween'],['2028-04-10','pascoa'],['2028-07-15','verao']]){
     const e=await em(d);assert.equal(e.epoca,k);assert.ok(e.cenario);assert.notEqual(e.botao,fora.botao,k);
   }
-  await p.click('#abrirMenu');await p.click('#temasMenu');
+  await p.click('#abrirMenu');await p.click('#temasAbrir');await p.click('#temasMenu');
   await p.waitForFunction(()=>!document.documentElement.dataset.epoca);assert.deepEqual(await estado(),fora);
   await p.click('#temasMenu');await p.waitForFunction(()=>document.documentElement.dataset.epoca==='verao');
   await p.evaluate(()=>localStorage.setItem('fmhub.tema','claro'));assert.equal((await em('2028-12-15')).epoca,'');
@@ -2077,7 +2077,7 @@ teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu late
   await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 23 selos'}).click();
   await p.locator('.menus-album').getByRole('button',{name:'Raridade'}).click();await p.locator('.ordens').getByRole('button',{name:'Nome'}).click();assert.equal(await titulo(),'Nome');
   assert.equal(await p.locator('#vStamps .casas button').count(),9);assert.doesNotMatch(await p.innerText('#vStamps'),/Three-Peat|Capitão Eterno/);
-  await p.click('#abrirMenu');const t=p.getByRole('switch',{name:'Temas sazonais'});assert.equal(await t.getAttribute('aria-checked'),'true');await t.click();
+  await p.click('#abrirMenu');await p.click('#temasAbrir');const t=p.getByRole('switch',{name:'Temas sazonais'});assert.equal(await t.getAttribute('aria-checked'),'true');await t.click();
   assert.ok(await p.evaluate(()=>document.body.classList.contains('sem-temas')));await p.reload();await p.waitForFunction(()=>document.body.classList.contains('sem-temas'));
 });
 
