@@ -358,9 +358,10 @@ async function coresDaPasta(url){
     const cores=coresDosPixeis(p,96),viva=cores.filter(x=>x.c>=.05),um=viva[0]||cores[0];
     if(!um)return null;
     // a moldura e a data: a cor do emblema bem viva, e o texto que se lê em cima dela
-    const viver=x=>corDe(entre(x.l,.6,.78),x.c<.05?0:entre(x.c*1.25,.12,.2),x.h),cor=um.c<.05?'#e9edf2':viver(um),outra=viva[1]?viver(viva[1]):cor;
+    // o amarelo só é amarelo bem claro: mais escuro fica cor de azeitona
+    const viver=x=>{const amarelo=x.h>=75&&x.h<=115;return corDe(entre(x.l,amarelo?.84:.6,amarelo?.9:.78),x.c<.05?0:entre(x.c*1.25,.12,.2),x.h)},cor=um.c<.05?'#e9edf2':viver(um),outra=viva[1]?viver(viva[1]):cor;
     // um clube sem cor (preto e branco) fica com o fundo preto, e não desbotado a cinzento
-    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff',viva.length?`color-mix(in srgb,${cor} 30%,transparent)`:'#0b0b0dd9',viva.length?'transparent':'#0b0b0dd9'];
+    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff',viva.length?`color-mix(in srgb,${cor} 42%,transparent)`:'#0b0b0dd9',viva.length?'transparent':'#0b0b0dd9'];
   }).catch(()=>null));
   return coresDeEmblema.get(url);
 }

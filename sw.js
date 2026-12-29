@@ -6,7 +6,7 @@ const NOVIDADES={versao:'0.260',obrigatoria:false,
   adicionado:[],
   alterado:[],
   removido:[],
-  corrigido:['Os emblemas dos outros clubes vinham trocados, e com eles as cores do calendário. Descarrega o FM HUB Sync 0.22.1 e importa o save outra vez.']};
+  corrigido:['No calendário, o amarelo deixou de parecer castanho e o azul de parecer roxo.','Os emblemas dos outros clubes vinham trocados, e com eles as cores do calendário. Descarrega o FM HUB Sync 0.22.1 e importa o save outra vez.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
