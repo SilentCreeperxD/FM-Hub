@@ -1298,3 +1298,36 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 .carta-grande .stamps-c img{cursor:pointer}
 .dica-selo{position:fixed;width:260px;max-width:calc(100vw - 16px);box-sizing:border-box;margin:0;text-align:center;pointer-events:none;z-index:5;box-shadow:0 8px 24px #0008}
 .quadrado.goat-amostra{background:#100c07;color:#f2c14e;border:1px solid #f2c14e;box-sizing:border-box}
+/* temas sazonais: o que se mexe */
+#cenarioEpoca{overflow:hidden}
+.an{position:absolute;background-repeat:no-repeat;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+:root[data-parado] .an{animation-play-state:paused}
+.an-neve{background-repeat:repeat;animation-name:an-desce;animation-timing-function:steps(240)}
+.an-treno{animation-name:an-treno;animation-duration:30s;animation-delay:-7s;animation-timing-function:linear}
+.an-vai{animation-name:an-vai;animation-direction:alternate}
+.an-asa{animation-name:an-asa;animation-duration:.5s;animation-direction:alternate}
+.an-balanco{animation-name:an-balanco;animation-duration:3.2s;animation-direction:alternate;transform-origin:50% 90%}
+.an-desliza{animation-name:an-vai;animation-timing-function:linear;--dy:0px}
+.an-mare{animation-name:an-mare;animation-duration:5s}
+.an-vela{background:#130a1e;border-radius:3px;opacity:0;animation-name:an-vela;animation-timing-function:linear}
+.an-luz{opacity:0;animation-name:an-luz;animation-timing-function:linear}
+.an-pisca{animation-name:an-pisca;animation-duration:2.4s}
+.an-petala{opacity:0;animation-name:an-petala;animation-timing-function:linear}
+.an-coelha{animation-name:an-salto;animation-duration:13s}
+.an-cabeca{animation-name:an-cheira;animation-duration:13s}
+.an-orelha{animation-name:an-orelha;animation-duration:7s}
+.an-olho{opacity:0;animation-name:an-olho;animation-duration:5.5s;animation-timing-function:linear}
+@keyframes an-desce{to{transform:translateY(var(--t))}}
+@keyframes an-treno{75%,100%{transform:translate(var(--dx),var(--dy))}}
+@keyframes an-vai{to{transform:translate(var(--dx),var(--dy))}}
+@keyframes an-asa{to{transform:scaleY(.45)}}
+@keyframes an-balanco{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes an-mare{50%{transform:translateY(9px);opacity:.45}}
+@keyframes an-vela{0%,40%,46%,70%,100%{opacity:0}42%{opacity:.7}44%{opacity:.15}72%{opacity:.5}}
+@keyframes an-luz{0%{opacity:0}3%{opacity:1}6%{opacity:.7}9%,18%{opacity:1}24%,100%{opacity:0}}
+@keyframes an-pisca{0%,100%{opacity:.1}50%{opacity:1}}
+@keyframes an-petala{8%{opacity:.95}85%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+@keyframes an-orelha{0%,78%,92%,100%{transform:rotate(0)}81%{transform:rotate(-16deg)}84%{transform:rotate(0)}87%{transform:rotate(-12deg)}}
+@keyframes an-salto{0%,40%,93%,100%{transform:translate(0,0)}43%{transform:translate(-3px,-6px)}46%{transform:translate(-6px,0)}49%{transform:translate(-9px,-6px)}52%,81%{transform:translate(-12px,0)}84%{transform:translate(-9px,-6px)}87%{transform:translate(-6px,0)}90%{transform:translate(-3px,-6px)}}
+@keyframes an-cheira{0%,52%,80%,100%{transform:rotate(0)}57%,61%,65%,69%,73%{transform:rotate(-50deg)}59%,63%,67%,71%,75%{transform:rotate(-44deg)}}
+@keyframes an-olho{0%,93%,98%,100%{opacity:0}94%,97%{opacity:1}}

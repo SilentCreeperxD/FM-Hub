@@ -163,9 +163,17 @@ function pintarTema(t){
   for(const b of document.querySelectorAll('.tema-alt'))b.setAttribute('aria-checked',String(t==='claro'));
   for(const c of document.querySelectorAll('.fila-caixa'))corDoEsbatido(c,c.firstElementChild);
 }
-let tema='escuro';try{if(localStorage.getItem('fmhub.tema')==='claro')tema='claro'}catch{}
-pintarTema(tema);
-for(const b of document.querySelectorAll('.tema-alt'))b.onclick=()=>{const t=b.getAttribute('aria-checked')==='true'?'escuro':'claro';pintarTema(t);try{localStorage.setItem('fmhub.tema',t)}catch{}};
+// Poupança de bateria: fica no modo escuro (sem esquecer o claro escolhido) e os temas sazonais param
+let poupanca=false;try{poupanca=localStorage.getItem('fmhub.poupanca')==='1'}catch{}
+function temaClaro(){try{return !poupanca&&localStorage.getItem('fmhub.tema')==='claro'}catch{return false}}
+function porPoupanca(v){
+  poupanca=v;try{localStorage.setItem('fmhub.poupanca',v?'1':'0')}catch{}
+  $('poupanca').setAttribute('aria-checked',String(v));
+}
+$('poupanca').setAttribute('aria-checked',String(poupanca));
+$('poupanca').onclick=()=>{porPoupanca(!poupanca);pintarTema(temaClaro()?'claro':'escuro');modoDinamico()};
+pintarTema(temaClaro()?'claro':'escuro');
+for(const b of document.querySelectorAll('.tema-alt'))b.onclick=()=>{const t=b.getAttribute('aria-checked')==='true'?'escuro':'claro';if(poupanca)porPoupanca(false);pintarTema(t);try{localStorage.setItem('fmhub.tema',t)}catch{}};
 $('filtros').append(...['','GR','Defesas','Médios','Avançados'].map(s=>{
   const b=el('button',{type:'button',textContent:siglas[s]||'Todas',ariaPressed:String(s===setor)});
   if(s)b.dataset.area=areas.indexOf(s);
