@@ -88,7 +88,7 @@ function navegar(){
   if(j)perfil(j);else $('vPerfil').replaceChildren();
   pintores[vista]?.(vista);
   esconderBalao();
-  $('lateral').togglePopover(false);
+  if(vista!==atual||j&&j.id!==idPerfil)$('lateral').togglePopover(false); // voltar a pintar o mesmo ecrã não fecha o menu
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
   atual=vista;idPerfil=j?.id;
   setTimeout(avisarWrapped);
