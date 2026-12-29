@@ -55,7 +55,7 @@ function retrato(j,foto,classe=''){
   return abre(el('span',{className:'retrato '+classe+(j.id?' sem-foto':''),textContent:iniciais||'?',ariaHidden:'true'}));
 }
 
-let seguidos=new Map(),jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],alvos=[],observados=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',escolhidos=[];
+let seguidos=new Map(),jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],alvos=[],observados=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',soJovens=false,escolhidos=[];
 
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();

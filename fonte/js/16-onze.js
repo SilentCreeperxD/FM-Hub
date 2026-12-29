@@ -109,9 +109,9 @@ function paginaOnze(){
   oz.tactica=t.id;
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
-    const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
+    const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
       ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
-      a?retrato(a.j,fotos.get(a.j.id)):el('span',{className:'retrato',textContent:'?'}),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
+      miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
     b.onclick=()=>escolherLugar(t,i,o);return b;
   }));
