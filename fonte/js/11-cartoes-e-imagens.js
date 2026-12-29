@@ -111,7 +111,7 @@ function cartaoColecao(j,q=conquistas(j)){
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
     el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:q.nota},gr,q.falta?'+':'')),meta));
-  return especial?vestirEspecial(carta,j,q,especial):carta;
+  return darForma(especial?vestirEspecial(carta,j,q,especial):carta,especial);
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
 const minimo=q=>q.falta&&!q.estadias.length;
@@ -182,12 +182,15 @@ function pintarTexto(c,no,s,e,limite){
 }
 async function pintarElemento(c,o,e,limite=1e6){
   const s=getComputedStyle(o),q=o.getBoundingClientRect();if(s.display==='none'||!q.width)return;
+  const recorte=/^polygon\((?:evenodd,\s*)?(.*)\)$/.exec(s.clipPath);
+  if(recorte){c.save();c.beginPath();for(const p of recorte[1].split(',')){const[x,y]=p.trim().split(' ').map(px);c.lineTo(q.left+q.width*x/100,q.top+q.height*y/100)}c.clip(s.clipPath.includes('evenodd')?'evenodd':'nonzero')}
   const forma=await pintarCaixa(c,s,q.left,q.top,q.width,q.height,e),b=px(s.borderTopWidth);
   c.save();if(s.overflow==='hidden'){if(px(s.borderTopLeftRadius)){forma(b);c.clip()}limite=Math.min(limite,q.bottom)}
   for(const n of['::before','::after']){const z=getComputedStyle(o,n);if(z.content!=='none'&&z.position==='absolute')await pintarCaixa(c,z,q.left+b+px(z.left),q.top+b+px(z.top),o.clientWidth-px(z.left)-px(z.right),o.clientHeight-px(z.top)-px(z.bottom),e)}
   if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition)}}
   else for(const f of o.childNodes)if(f.nodeType===3)pintarTexto(c,f,s,e,limite);else await pintarElemento(c,f,e,limite);
   c.restore();
+  if(recorte)c.restore();
 }
 async function imagemCartao(j){
   if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
