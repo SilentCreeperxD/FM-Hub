@@ -282,7 +282,7 @@ function agora(){
   const c=continuidade(),desde=c&&resumoContinuidade(c),fecho=['05','06'].includes(ultimaData.slice(5,7));
   return[saldo<0&&{href:'#financas',t:'Saldo negativo',d:milhoes(saldo)},
     fecho&&{t:'Fim de época',d:'Ver o fecho',abrir:()=>abrirFecho(anoEpoca())},
-    acabam.length>0&&{href:'#contratos',t:'Contratos',d:acabam.length+' a acabar'},
+    acabam.length>0&&{href:'#salarios',t:'Contratos',d:acabam.length+' a acabar'},
     abertas>0&&{href:'#alertas',t:'Tarefas',d:abertas+' em aberto'},
     desde&&{href:'#mudancas',t:'Desde a importação',d:desde}].filter(Boolean);
 }
@@ -354,7 +354,7 @@ function blocos(gente){
 function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
-  v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),aCaminho(),blocos(gente),resumo()].filter(Boolean));
+  v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),resumo(),aCaminho(),blocos(gente)].filter(Boolean));
   faixaClube(gente);
   caberCapa();requestAnimationFrame(caberCapa);
 }
@@ -374,11 +374,11 @@ function faixaClube(gente){
   f.replaceChildren(el('a',{href:'#alertas',textContent:`Por tratar (${gente.length})`}),pista,el('a',{href:'#mudancas',textContent:'O que mudou ›'}));
   f.hidden=false;
 }
-// A capa cabe sempre num ecrã e acaba na barra que anda: aperta-se primeiro e só depois encolhe (ou cresce)
+// A capa cabe sempre num ecrã e acaba nos blocos (no computador, na margem): aperta-se primeiro e só depois encolhe (ou cresce)
 function caberCapa(){
   const v=$('vHoje');v.style.zoom='';v.style.height='';v.classList.remove('justa','dupla');
   if(v.hidden||!v.offsetParent)return;
-  const grande=matchMedia('(min-width:1000px)').matches,baixo=grande?54:document.querySelector('nav').offsetHeight+6;
+  const grande=matchMedia('(min-width:1000px)').matches,baixo=grande?14:document.querySelector('nav').offsetHeight+6;
   const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo,alto=()=>v.getBoundingClientRect().height;
   // no computador enche a altura; só encolhe quando não cabe
   if(grande){
