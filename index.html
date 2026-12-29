@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dAa6Mnzh2i5TWZRhtvLPCcxh5yffJxTPQBAnsfF9DNw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8/+oT5v4lP861dsGeBzGoEgB011kDrWncVDn514M48o='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1563,6 +1563,23 @@ dialog.pergunta.pl-folha[open]{animation:pl-sobe .22s ease-out}
 dialog.aviso-wrapped .accoes{background:none}
 .linha-sons{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
 #vPlantel #filtros{flex-wrap:nowrap;gap:6px}#vPlantel #filtros button{flex:1 1 auto;min-width:0;padding-left:6px;padding-right:6px}
+/* Mini-carta: a mesma no campo e na lista de Jogadores. A moldura é a de quem a tem; a risca de baixo, o setor */
+.cartao.s-0{--setor:var(--area0)}.cartao.s-1{--setor:var(--area1)}.cartao.s-2{--setor:var(--area2)}.cartao.s-3{--setor:var(--area3)}
+#cartoes:not(.lista){grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+#cartoes:not(.lista) .cartao{gap:2px;padding:7px 3px 8px;border-radius:9px 9px 16px 16px;box-shadow:inset 0 -3px 0 var(--setor),0 2px 6px #0003}
+#cartoes:not(.lista) .retrato{width:46px;height:46px;font-size:15px}
+#cartoes:not(.lista) strong{font-size:11.5px;line-height:1.2;margin:0;min-height:2.4em}
+#cartoes:not(.lista) .quem-e small{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cartoes:not(.lista) .quem-e small+small,#cartoes:not(.lista) .quem-e .bandeira{display:none}
+#cartoes:not(.lista) .quanto b{font-size:12px;line-height:1.3}#cartoes:not(.lista) .quanto .estrelas{font-size:9px;letter-spacing:0}
+#cartoes:not(.lista) .sinais{gap:0 4px;font-size:9.5px}#cartoes:not(.lista) .sinais small{font-size:9.5px}
+#cartoes:not(.lista) .cartao.m-lenda::after{letter-spacing:6px;top:3px;font-size:9px}
+:is(#vOnze,#vPlaneamento,#vReforcos) .relvado{height:680px}:is(#vPlaneamento) .relvado{height:680px}#vReforcos .relvado.obs-campo{height:720px}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca{width:76px;padding:4px 2px 3px;border-radius:9px 9px 16px 16px;border:1.5px solid #ffffff38;background:linear-gradient(180deg,var(--claro),var(--painel));box-shadow:0 3px 8px #0006}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){border:2px solid transparent;background:linear-gradient(180deg,var(--claro),var(--painel)) padding-box,repeating-linear-gradient(135deg,var(--mc) 0,color-mix(in srgb,var(--mc),#fff var(--luz,45%)) 16px,var(--mc) 32px) border-box}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca .retrato{width:38px;height:38px;font-size:13px;border-width:2.5px}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca :is(b,small){max-width:72px;background:none;padding:0 1px;font-size:10.5px;line-height:1.15;border-radius:0}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#vReforcos .peca .falta{max-width:72px;font-size:9.5px;white-space:nowrap}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1859,9 +1876,10 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <div id="maisFiltros" hidden>
 <div id="quem"></div>
 <div class="com-sentido"><label>Ordenar<select id="ordem" aria-label="Ordenar por"></select></label><button type="button" class="sec" id="sentido" aria-label="Inverter a ordem" title="Inverter a ordem">↓</button></div>
+<div class="accoes ferramentas-p"><a class="botao sec" href="#criterios">Critérios</a><a class="botao sec" href="#comparar">Comparar</a></div>
 </div>
 <div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
-<div class="accoes atalhos-p"><a class="botao sec" href="#criterios">Critérios</a><a class="botao sec" href="#comparar">Comparar</a><a class="botao sec" id="verFormacao" href="#formacao" hidden>Formação</a></div>
+<div class="accoes atalhos-p"><a class="botao sec" id="verFormacao" href="#formacao" hidden>Formação: minutos e lançados</a></div>
 <div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
 </section>
 <div id="favoritos"></div>
@@ -2696,14 +2714,15 @@ function plantel(){
   const varias=new Set(lista.map(j=>equipaDe(j).g)).size>1;
   $('cartoes').replaceChildren(...lista.flatMap(j=>{
     const c=j.campos,a=ordem.startsWith('a:')&&ordem.slice(2),e=evolucao(j.id),eq=equipaDe(j),b=bloco(j);
-    const nova=b!==antes&&(porArea||varias);antes=b;
-    const titulo=nova&&el('h2',{className:'area'},[varias&&nomeGrupo(eq.g),porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
-      porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
+    // em cartas não se corta a fila por área: a risca de baixo já diz o setor
+    const nova=(emLista?b!==antes&&(porArea||varias):varias&&eq.g!==antes);antes=emLista?b:eq.g;
+    const titulo=nova&&el('h2',{className:'area'},[varias&&nomeGrupo(eq.g),emLista&&porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
+      emLista&&porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
-    const cartao=el('a',{className:'cartao'+classeMoldura(j),href:'#j/'+encodeURIComponent(j.id)},
+    const cartao=el('a',{className:'cartao'+classeMoldura(j)+' s-'+idx(j),href:'#j/'+encodeURIComponent(j.id)},
       retrato(j,fotos.get(j.id),'aro-'+conquistas(j).nivel[0]),
       el('div',{className:'quem-e'},el('strong',{title:nomeFM(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
-        el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),
+        el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+(emLista?' anos':'')].filter(Boolean).join(' · ')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
       el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
         numero?el('b',{className:'destaque',textContent:numero}):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
@@ -3716,7 +3735,7 @@ function marcaNo(a,n){
 // a mesma peça do campo do Onze: círculo, nome, posição e estrelas
 function pecaDoPlano(p,l){
   const{t,n}=p,[x,y]=sitio(t,l.i),a=plano_.modo==='jovem'?p.jovens[l.i]:l.lista[plano_.modo==='suplente'?1:0],nome=a?nomeNo(a):'ninguém';
-  const b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
+  const b=el('button',{type:'button',className:'peca'+(a?.j?classeMoldura(a.j):'')+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
     a?fotoNo(a):el('span',{className:'retrato',textContent:'?'}),el('b',{},!n&&a?.j&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),nome),
     el('small',{textContent:(l.v.sigla||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
   b.onclick=()=>abrirLugar(l.i);return b;
@@ -3854,7 +3873,7 @@ function paginaReforcos(){
   const p=planoDaEpoca(reforcos.epoca),{t,n}=p,faltas=p.lugares.map(l=>faltaNo(l,n));
   const relvado=el('div',{className:'relvado obs-campo'},...p.lugares.map((l,i)=>{
     const a=l.lista[0],[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):'ninguém',sigla=l.v.sigla||chaves[l.v.pos][0];
-    return el('button',{type:'button',className:'peca',ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`left:${x}%;top:${y}%;--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
+    return el('button',{type:'button',className:'peca'+(a?.j?classeMoldura(a.j):''),ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`left:${x}%;top:${y}%;--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
       a?fotoNo(a):el('span',{className:'retrato',textContent:'?'}),el('b',{textContent:nome}),el('small',{textContent:sigla}),el('span',{className:'falta g'+g,textContent:texto}));
   }));
   const conta=g=>faltas.filter(f=>f[0]===g).length,urgentes=conta(2),vigiar=conta(1);
@@ -7837,7 +7856,7 @@ function paginaOnze(){
   oz.tactica=t.id;
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
-    const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
+    const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca'+(a?classeMoldura(a.j):'')+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
       ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
       a?retrato(a.j,fotos.get(a.j.id)):el('span',{className:'retrato',textContent:'?'}),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));

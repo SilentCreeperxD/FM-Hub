@@ -1549,3 +1549,20 @@ dialog.pergunta.pl-folha[open]{animation:pl-sobe .22s ease-out}
 dialog.aviso-wrapped .accoes{background:none}
 .linha-sons{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
 #vPlantel #filtros{flex-wrap:nowrap;gap:6px}#vPlantel #filtros button{flex:1 1 auto;min-width:0;padding-left:6px;padding-right:6px}
+/* Mini-carta: a mesma no campo e na lista de Jogadores. A moldura é a de quem a tem; a risca de baixo, o setor */
+.cartao.s-0{--setor:var(--area0)}.cartao.s-1{--setor:var(--area1)}.cartao.s-2{--setor:var(--area2)}.cartao.s-3{--setor:var(--area3)}
+#cartoes:not(.lista){grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+#cartoes:not(.lista) .cartao{gap:2px;padding:7px 3px 8px;border-radius:9px 9px 16px 16px;box-shadow:inset 0 -3px 0 var(--setor),0 2px 6px #0003}
+#cartoes:not(.lista) .retrato{width:46px;height:46px;font-size:15px}
+#cartoes:not(.lista) strong{font-size:11.5px;line-height:1.2;margin:0;min-height:2.4em}
+#cartoes:not(.lista) .quem-e small{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cartoes:not(.lista) .quem-e small+small,#cartoes:not(.lista) .quem-e .bandeira{display:none}
+#cartoes:not(.lista) .quanto b{font-size:12px;line-height:1.3}#cartoes:not(.lista) .quanto .estrelas{font-size:9px;letter-spacing:0}
+#cartoes:not(.lista) .sinais{gap:0 4px;font-size:9.5px}#cartoes:not(.lista) .sinais small{font-size:9.5px}
+#cartoes:not(.lista) .cartao.m-lenda::after{letter-spacing:6px;top:3px;font-size:9px}
+:is(#vOnze,#vPlaneamento,#vReforcos) .relvado{height:680px}:is(#vPlaneamento) .relvado{height:680px}#vReforcos .relvado.obs-campo{height:720px}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca{width:76px;padding:4px 2px 3px;border-radius:9px 9px 16px 16px;border:1.5px solid #ffffff38;background:linear-gradient(180deg,var(--claro),var(--painel));box-shadow:0 3px 8px #0006}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca:is(.m-lenda,.m-ouro,.m-prata,.m-bronze){border:2px solid transparent;background:linear-gradient(180deg,var(--claro),var(--painel)) padding-box,repeating-linear-gradient(135deg,var(--mc) 0,color-mix(in srgb,var(--mc),#fff var(--luz,45%)) 16px,var(--mc) 32px) border-box}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca .retrato{width:38px;height:38px;font-size:13px;border-width:2.5px}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca :is(b,small){max-width:72px;background:none;padding:0 1px;font-size:10.5px;line-height:1.15;border-radius:0}
+:is(#vOnze,#vPlaneamento,#vReforcos) .peca b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#vReforcos .peca .falta{max-width:72px;font-size:9.5px;white-space:nowrap}

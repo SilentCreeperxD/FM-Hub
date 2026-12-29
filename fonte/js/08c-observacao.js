@@ -35,7 +35,7 @@ function paginaReforcos(){
   const p=planoDaEpoca(reforcos.epoca),{t,n}=p,faltas=p.lugares.map(l=>faltaNo(l,n));
   const relvado=el('div',{className:'relvado obs-campo'},...p.lugares.map((l,i)=>{
     const a=l.lista[0],[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):'ninguém',sigla=l.v.sigla||chaves[l.v.pos][0];
-    return el('button',{type:'button',className:'peca',ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`left:${x}%;top:${y}%;--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
+    return el('button',{type:'button',className:'peca'+(a?.j?classeMoldura(a.j):''),ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`left:${x}%;top:${y}%;--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
       a?fotoNo(a):el('span',{className:'retrato',textContent:'?'}),el('b',{textContent:nome}),el('small',{textContent:sigla}),el('span',{className:'falta g'+g,textContent:texto}));
   }));
   const conta=g=>faltas.filter(f=>f[0]===g).length,urgentes=conta(2),vigiar=conta(1);
