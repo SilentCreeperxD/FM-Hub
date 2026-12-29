@@ -93,14 +93,15 @@ function cartaoColecao(j,q=conquistas(j)){
   const figura=figuraDe(j);
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
-  const tema=q.bolas.length?'':temaDoDia(),pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
+  const especial=especialDaCarta(j),tema=q.bolas.length||especial?'':temaDoDia(),pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
   const posNumero=[pos&&(pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-','')),numero&&'#'+numero].filter(Boolean).join(' ');
-  return el('span',{className:'colecao '+classe+(q.bolas.length?' bola':'')+(tema?' tema tema-'+tema:'')},el('span',{className:'dentro'},
+  const carta=el('span',{className:'colecao '+classe+(q.bolas.length&&!especial?' bola':'')+(tema?' tema tema-'+tema:'')},el('span',{className:'dentro'},
     tema&&imagemTema(tema,0),figura,el('i',{className:'veu'}),tema&&desenhosTema[tema][1]&&imagemTema(tema,1),
     el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:classe==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
     el('span',{className:'dados-c'},Object.assign(dado(num(q.jogos),q.jogos===1&&!q.falta?'Jogo':'Jogos'),{className:'anos-c'}),gr?dado(num(q.semSofrer),'Sem sofrer'):dado(num(q.participa),'G+A'),dado(q.nota?dec(q.nota):'—','Cl. média')),meta));
+  return especial?vestirEspecial(carta,j,q,especial):carta;
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
 const minimo=q=>q.falta&&!q.estadias.length;
@@ -309,7 +310,7 @@ function abrirCartao(id,comPerfil){
       guardarEstadias([...minhas,x].sort((a,b)=>a.de.localeCompare(b.de)))};
     const tirarDatas=x=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar a estadia desde '+diaCurto(x.de)},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a estadia desde ${diaCurto(x.de)}?`,'Apagar'))guardarEstadias(minhas.filter(y=>y.de!==x.de))};return b};
     const quais=q.anos.length>0&&(q.anos.length>1?`De ${epocaDoAno(q.anos[0])} a ${epocaDoAno(q.anos.at(-1))}`:epocaDoAno(q.anos[0]));
-    d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),...stampsNoCartao(id,()=>pintar()),
+    d.replaceChildren(...[cartaoColecao(j,q),botaoPartilhar(id),...especiaisNoCartao(id,()=>pintar()),...stampsNoCartao(id,()=>pintar()),
       el('ul',{className:'mov marcos'},
         q.jogos!=null?marco(jogosCartao(q),[nomeNivel(q),q.soLiga?'Há épocas em que só contam os jogos de liga. O ficheiro do FM HUB Sync traz os outros':'Liga, taças e provas continentais',q.seguinte&&(q.seguinte[0]==='lenda'?'Lenda do Clube':'Próxima moldura')+` aos ${q.seguinte[2]} jogos`].filter(Boolean).join('. ')+'.')
           :marco('Jogos no clube por saber','Importa o ficheiro do FM HUB Sync.'),

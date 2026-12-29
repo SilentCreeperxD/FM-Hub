@@ -1196,3 +1196,11 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .jogo .jogo-botao{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,calc(50% - min(50vw,28.125vh) + 8px));width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:#ffffff22;color:#fff;font-size:14px}
 .jogo .jogo-som{left:auto;right:max(8px,calc(50% - min(50vw,28.125vh) + 8px))}
 #versaoInicio{cursor:default;user-select:none;-webkit-user-select:none;padding:6px 12px;touch-action:manipulation}
+/* cartas especiais */
+.colecao.especial>.dentro::before,.colecao.especial>.dentro::after{display:none}
+.colecao.especial>.dentro{--fundo-c:linear-gradient(var(--base),var(--base));border-width:max(2.5px,1.8cqi)}
+.esp-fundo,.esp-bandeira{position:absolute;pointer-events:none}.esp-fundo{left:0;top:0;width:100cqi;height:140cqi}.esp-bandeira{max-width:none}
+.colecao.esp-lado .figura{transform:translateX(17cqi)}
+.colecao.especial .nivel{background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start;text-shadow:none}
+.colecao.especial .losangos:empty{visibility:hidden}.colecao.especial .anos-c :is(b,small){color:var(--m)}
+.escolher-carta{flex-wrap:wrap}.escolher-carta [aria-pressed=true]{background:var(--d-35c2a8,#35c2a8);color:#0c1620}

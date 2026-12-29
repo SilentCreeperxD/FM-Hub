@@ -53,6 +53,8 @@ jobs:
           sync=$(grep -m1 -oP '^version = "\K[^"]+' sync/Cargo.toml)
           mkdir _site
           cp index.html sw.js manifest.webmanifest icone-*.png _site/
+          # uma versão reposta pode ser anterior às bandeiras
+          [ ! -d bandeiras ] || cp -r bandeiras _site/
           printf '{"commit":"%s","app":"%s","sync":"%s"}\n' "$commit" "$app" "$sync" > _site/versao.json
           cat _site/versao.json >> "$GITHUB_STEP_SUMMARY"
           echo "etiqueta=publicada/app-$app-sync-$sync-${commit:0:7}" >> "$GITHUB_OUTPUT"

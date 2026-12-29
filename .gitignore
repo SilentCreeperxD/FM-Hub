@@ -15,6 +15,9 @@
 !icone-192.png
 !icone-512.png
 !icone-mascara.png
+!bandeiras/
+!bandeiras/*.webp
+!bandeiras/LICENCA.txt
 !testes/
 !testes/testes.cjs
 !testes/assinar.cjs

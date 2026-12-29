@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.226',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.227',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.226',obrigatoria:true,
-  adicionado:['Uma pequena surpresa, para quem a encontrar.'],
-  alterado:['O símbolo no canto superior esquerdo leva ao menu inicial.'],
+const NOVIDADES={versao:'0.227',obrigatoria:true,
+  adicionado:['Cartas especiais: TOTY, Triplete, Three-Peat, Capitão Eterno, Lenda do Clube e Internacional. Quem tiver direito a uma, escolhe-a ao abrir a carta.','No dia de anos de um jogador, a carta dele muda sozinha para a de aniversário.'],
+  alterado:['A carta grande deixa juntar os grandes torneios que um internacional jogou pela seleção.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
@@ -19,5 +19,9 @@ self.addEventListener('message',e=>{
 });
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin||e.request.url.endsWith('.zip'))return;
-  e.respondWith(caches.open(CACHE).then(c=>c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)));
+  e.respondWith(caches.open(CACHE).then(c=>c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(f=>{
+    // as bandeiras das cartas guardam-se à medida que aparecem, para funcionarem sem rede
+    if(f.ok&&e.request.url.includes('/bandeiras/'))e.waitUntil(c.put(e.request,f.clone()));
+    return f;
+  }))));
 });

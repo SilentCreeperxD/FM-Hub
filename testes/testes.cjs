@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert');
 const raiz=path.join(__dirname,'..'),antigo=process.argv[2];
 const trocas={}; // por teste: ficheiros servidos em vez dos verdadeiros
-const tipos={html:'text/html',js:'text/javascript',webmanifest:'application/manifest+json',png:'image/png'};
+const tipos={webp:'image/webp',html:'text/html',js:'text/javascript',webmanifest:'application/manifest+json',png:'image/png'};
 const servidor=http.createServer((q,r)=>{
   const[,t,...resto]=q.url.split('?')[0].split('/'),n=resto.join('/')||'index.html';
   try{const b=trocas[t]?.[n]??fs.readFileSync(path.join(raiz,n));r.setHeader('content-type',tipos[n.split('.').pop()]);r.end(b)}
@@ -1999,6 +1999,32 @@ teste('anular a última importação repõe o que havia e não mexe no que se mu
   assert.deepEqual(await ver(),['2035-02-01 1 20']);
   assert.equal(await p.evaluate(async()=>(await todos('notas'))[0].texto),'nota minha');
   assert.equal(await p.isVisible('#anular'),false);
+});
+
+teste('cartas especiais: só com o feito, escolhidas na carta, aniversário pela data real, torneio à mão e cópia',async(p,novo)=>{
+  const hoje=await p.evaluate(()=>{const d=new Date();return d.getDate()+'/'+(d.getMonth()+1)}),outroDia=hoje==='3/1'?'4/1':'3/1';
+  await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu','Posição':'PL (C)',Nac:'POR','Data Nasc.':(i==='4'?hoje:outroDia)+'/2008 (27 anos)','Internacionalizações':i==='1'?'30':'0',Golos:'9'})));
+  const e=(ano,jogos,nota)=>({ano,equipa:'Meu',jogos,golos:10,assist:5,nota});
+  await comPrints(p,[print('1',{carreira:[e('32/33',30,7.8),e('33/34',30,7.8),e('34/35',30,7.8)]}),print('2',{carreira:[e('33/34',30,7)]}),print('3',{carreira:[e('33/34',2,9)]}),print('4',{carreira:[e('33/34',20,6)]})]);
+  const t=(id,epoca,nome)=>({id,tipo:'trofeu',epoca,nome,lugar:null,notas:'',quando:1});
+  await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},[t('a','2032/33','Liga dos Campeões'),t('b','2033/34','Liga dos Campeões'),t('c','2033/34','Liga Nacional'),t('d','2033/34','Taça do País')]);
+  const de=id=>p.evaluate(id=>especiaisDe(pessoa(id)),id);
+  assert.deepEqual(await de('1'),['toty','triplete']);
+  // poucos jogos não chegam para o onze do ano, por melhor que seja a nota
+  assert.ok(!(await de('3')).includes('toty'));
+  const classe=id=>p.evaluate(id=>cartaoColecao(pessoa(id)).className,id);
+  assert.ok(!(await classe('1')).includes('especial'));assert.ok((await classe('4')).includes('esp-aniversario'));
+  await p.evaluate(()=>abrirCartao('1'));const d=p.locator('dialog.mostra');
+  await d.getByRole('button',{name:'Triplete'}).click();await d.locator('.colecao.esp-triplete').waitFor();
+  assert.equal(await d.locator('.colecao .nivel').textContent(),'Triplete');
+  await d.locator('.torneios-c summary').click();await d.getByLabel('Ano do torneio').fill('2034');await d.locator('.torneios-c').getByRole('button',{name:'Juntar'}).click();
+  await d.getByRole('button',{name:'Internacional',exact:true}).click();await d.locator('.colecao.esp-internacional .esp-bandeira').waitFor();
+  await p.waitForFunction(()=>document.querySelector('dialog .esp-bandeira')?.naturalWidth>0);
+  assert.equal((await d.locator('.colecao .dados-c').textContent()).includes('Mundial'),true);
+  // a imagem para partilhar também se faz com a bandeira
+  assert.ok(await p.evaluate(async()=>(await imagemCartao(pessoa('1'))).size>1000));
+  const b=await copia(p),q=await novo();await repor(q,b);
+  assert.deepEqual(await q.evaluate(()=>[cartaoColecao(pessoa('1')).className.includes('esp-internacional'),torneiosDe('1').map(x=>x.n+x.a)]),[true,['Mundial2034']]);
 });
 
 (async()=>{
