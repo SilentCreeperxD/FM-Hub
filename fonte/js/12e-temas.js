@@ -24,9 +24,13 @@ function imagemTema(t,i){
   const k=t+i;if(!enderecos.has(k))enderecos.set(k,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(desenhosTema[t][i]));
   return el('img',{src:enderecos.get(k),alt:'',className:i?'tema-frente':'tema-fundo'});
 }
-// O interruptor do menu lateral; a escolha fica neste aparelho
-{
-  const b=$('temasMenu'),pintar=()=>{b.ariaChecked=String(!escondidos.has('temas'));document.body.classList.toggle('sem-temas',escondidos.has('temas'))};
-  b.onclick=()=>{escondidos[escondidos.has('temas')?'delete':'add']('temas');try{localStorage.setItem('fmhub.temas',escondidos.has('temas')?'0':'1')}catch{}pintar();modoDinamico()};
-  pintar();
+// O interruptor do menu lateral; a escolha fica neste aparelho. A bola veste o tema da altura
+function porSazonal(v){
+  escondidos[v?'delete':'add']('temas');try{localStorage.setItem('fmhub.temas',v?'1':'0')}catch{}
+  pintarSazonal();
 }
+function pintarSazonal(){
+  const b=$('temasMenu'),ligado=!escondidos.has('temas');
+  b.ariaChecked=String(ligado);b.dataset.t=temaDoDia();document.body.classList.toggle('sem-temas',!ligado);
+}
+pintarSazonal();

@@ -1342,6 +1342,40 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 .carta-grande:focus{outline:none}
 /* as três filas numa linha cada, com quadrados ao alto, para caber tudo sem rolar */
 .carta-grande .colecao{display:block;width:100%;max-width:270px;margin-inline:auto}
+/* o verso e o brilho: a carta inclina-se para onde está o dedo */
+.carta-grande .carta-3d .colecao{margin:0}
+.carta-3d{width:100%;max-width:270px;margin:0 auto 10px;perspective:1100px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;--px:50%;--py:30%}
+.carta-3d .inclina{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s ease}
+.carta-3d.a-seguir .inclina{transition:transform .08s linear}
+.carta-3d .gira{display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}.carta-3d .gira.virada{transform:rotateY(180deg)}
+.carta-3d .face{grid-area:1/1;position:relative;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.carta-3d .costas{transform:rotateY(180deg)}
+.brilho-c{position:absolute;inset:0;border-radius:7%/5%;pointer-events:none;mix-blend-mode:overlay;opacity:.3;transition:opacity .4s;
+  background:radial-gradient(circle at var(--px) var(--py),#fffd,#fff3 25%,transparent 55%),linear-gradient(115deg,transparent 30%,#ff5fc4aa 41%,#5fd8ffbb 50%,#ffe45faa 59%,transparent 70%);background-size:100% 100%,260% 260%;background-position:0 0,var(--px) var(--py)}
+.a-seguir .brilho-c{opacity:1}
+.verso-carta{position:absolute;inset:0;box-sizing:border-box;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:10px;text-align:center;color:#eef2f7;border:3px solid transparent;border-radius:7%/5%;scrollbar-width:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--base) 80%,var(--m)),var(--base) 45%) padding-box,var(--liga) border-box}
+.verso-carta>strong{font-size:19px}.verso-carta .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.v-dado,.v-medalha{position:relative}
+.v-explica{cursor:help}.v-dica{position:absolute;z-index:3;width:max-content;max-width:min(190px,calc(100% - 8px));box-sizing:border-box;padding:6px 9px;border-radius:9px;background:#f4f7fa;color:#141d2b;font-size:12px;font-weight:600;line-height:1.3;text-align:center;box-shadow:0 4px 14px #0008;pointer-events:none}
+.v-medalhas{display:flex;justify-content:center;align-items:flex-start;gap:22px}
+.v-medalha{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.v-selo,.v-moldura{display:grid;place-items:center;width:62px;height:62px}
+.v-selo>img{width:62px;height:62px;object-fit:contain}.v-selo>.bandeira{width:60px;height:auto;border-radius:6px}
+.v-selo>b{font-size:30px;font-weight:900;color:color-mix(in srgb,var(--m) 65%,#fff)}
+.v-selo .v-ic{width:50px;height:50px;color:color-mix(in srgb,var(--m) 65%,#fff)}
+.v-moldura{box-sizing:border-box;width:46px;border:4px solid var(--m);border-radius:10px;background:#0006;font-size:17px;font-weight:800;box-shadow:0 0 14px color-mix(in srgb,var(--m) 55%,transparent)}
+.v-moldura.sem{opacity:.5}
+.v-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:150px}
+.v-chip{padding:2px 8px;border-radius:999px;background:#0006;font-size:11px;font-weight:700}
+.v-meta{display:flex;align-items:center;gap:8px;align-self:stretch;font-size:12px}
+.v-meta>i{flex:1;height:6px;border-radius:9px;background:#0007;overflow:hidden}.v-meta>i>i{display:block;height:100%;background:color-mix(in srgb,var(--m) 70%,#fff)}
+.v-dados,.v-titulos{display:flex;flex-wrap:wrap;justify-content:center;align-self:stretch;row-gap:8px;padding:8px 4px;border-radius:12px;background:#0005}
+.v-dado{display:flex;flex-direction:column;align-items:center;gap:3px;width:33.3%}.v-dado>b{font-size:16px}
+.v-titulos{padding:7px 4px}.v-titulos>.v-dado{flex-direction:row;justify-content:center;gap:6px}
+.v-ic{display:block;width:22px;height:22px}.v-ic>svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.accoes-carta .virar-carta{flex:none;width:52px;padding:0}
+@media (prefers-reduced-motion:reduce){.carta-3d .inclina{transform:none}.carta-3d .gira{transition:none}}
 .escolha-carta>div{flex-wrap:nowrap;gap:3px}
 .escolha-carta button.chip-q{flex:1 1 0;min-width:0;max-width:34px;width:auto}
 .escolha-carta .quadrado.cor-m,.escolha-carta .quadrado.sem-tema{width:20px;height:28px}

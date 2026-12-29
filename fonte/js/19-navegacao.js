@@ -99,6 +99,7 @@ const lateral=$('lateral');
 $('abrirMenu').addEventListener('click',()=>{for(const a of lateral.querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')===location.hash)});
 // abre e fecha sozinho (toque fora e Esc); fecha também no botão e ao escolher um destino
 lateral.addEventListener('click',e=>{if(e.target.closest('#fecharMenu,a'))lateral.togglePopover(false)});
+$('temasAbrir').onclick=()=>{const c=$('temasCaixa');c.hidden=!c.hidden;$('temasAbrir').setAttribute('aria-expanded',String(!c.hidden))};
 
 /* ---------- Deslizar para o lado: o separador seguinte ou o anterior ---------- */
 const entrar=(e,passo)=>{e.classList.remove('entra-d','entra-e');void e.offsetWidth;e.classList.add(passo>0?'entra-d':'entra-e')};
@@ -164,6 +165,7 @@ for(const e of['click','change'])addEventListener(e,guardarEscolhas);
 function pintarTema(t){
   document.documentElement.dataset.tema=t;document.querySelector('meta[name=theme-color]').content=t==='claro'?'#c5e9e3':'#22324a';
   for(const b of document.querySelectorAll('.tema-alt'))b.setAttribute('aria-checked',String(t==='claro'));
+  $('rotuloTema').textContent=t==='claro'?'Tema escuro':'Tema claro'; // diz o tema que não está posto
   for(const c of document.querySelectorAll('.fila-caixa'))corDoEsbatido(c,c.firstElementChild);
 }
 // Poupança de bateria: fica no modo escuro (sem esquecer o claro escolhido) e os temas sazonais param

@@ -181,6 +181,9 @@ function linhaDeCores(titulo,papel,lista){
 }
 // Definições → Aspeto
 function ligarModo(v){
+  // o sazonal tapa as cores dos outros modos: só um fica ligado
+  if(v!=='0')porSazonal(false);
+  if(v!=='p')coresAbertas=false;
   dinamico=v==='1';pessoal=v==='p';try{localStorage.setItem(chaveDinamico,v)}catch{}
   modoDinamico();
 }
@@ -188,11 +191,24 @@ function ligarDinamico(v){ligarModo(v?'1':'0')}
 for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click',()=>{if(pessoal)modoDinamico()});
 // o interruptor do menu lateral; sem emblema, leva a Definições para o escolher
 $('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!fotos.has(idEmblema)){$('lateral').hidePopover();location.hash='#definicoes'}};
-// o mesmo para o personalizado: sem cores escolhidas, leva a Definições para as escolher
-$('pessoalMenu').onclick=()=>{ligarModo(pessoal?'0':'p');if(pessoal&&!defs.cores){$('lateral').hidePopover();location.hash='#definicoes'}};
+// o sazonal, ao ligar, desliga o dinâmico e o personalizado
+$('temasMenu').onclick=()=>{
+  const v=escondidos.has('temas');
+  if(v&&(dinamico||pessoal))ligarModo('0');
+  porSazonal(v);modoDinamico();
+};
+// Personalizado: ligar abre logo as cores ali mesmo; o nome volta a abri-las ou a fechá-las
+let coresAbertas=false;
+$('pessoalMenu').onclick=()=>{coresAbertas=!pessoal;ligarModo(pessoal?'0':'p')};
+$('pessoalNome').onclick=()=>{
+  if(!pessoal){coresAbertas=true;return ligarModo('p')}
+  coresAbertas=!coresAbertas;pintarEscolhaDinamico();
+};
 function pintarEscolhaDinamico(){
   $('pessoalMenu').setAttribute('aria-checked',String(pessoal));
   $('dinamicoMenu').setAttribute('aria-checked',String(dinamico));
+  const caixa=$('pessoalCores');caixa.hidden=!(pessoal&&coresAbertas);$('pessoalNome').setAttribute('aria-expanded',String(!caixa.hidden));
+  caixa.replaceChildren(...caixa.hidden?[]:[linhaDeCores('Principal','p',principais),linhaDeCores('Secundária','s',vivas),linhaDeCores('Detalhes','t',vivas)]);
   const actual=pessoal?'p':dinamico?'1':'0';
   const opcao=(t,v)=>el('button',{type:'button',textContent:t,ariaPressed:String(actual===v),onclick:()=>ligarModo(v)});
   const tem=fotos.has(idEmblema);

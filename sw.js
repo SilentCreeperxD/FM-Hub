@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.248',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.250',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.248',obrigatoria:true,
-  adicionado:['Três temas sazonais: Passagem de Ano (30/12 a 2/1, com o ano que aí vem), Carnaval (do sábado gordo à terça) e Santos Populares (1 a 29 de junho, em Portugal). Cada um com cenário, menu inicial, carta e detalhe no ícone do Plantel.'],
-  alterado:[],
+const NOVIDADES={versao:'0.250',obrigatoria:true,
+  adicionado:['A carta grande vira: no verso, com ícones, está porque mereceu a edição e a moldura. Toca num ícone para ver o que é.','As cartas com moldura ou edição inclinam-se e brilham com o dedo ou o rato.'],
+  alterado:['A frente das cartas mostra sempre golos, assistências e classificação geral.','A carta Internacional voltou às cores vivas das bandeiras.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

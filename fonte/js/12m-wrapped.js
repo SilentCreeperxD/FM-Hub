@@ -11,7 +11,7 @@ function ecrasWrapped(a){
   const carta=y=>{
     const c=cartaoColecao(y.j),x=y.x,dado=(v,r)=>el('span',{},t('b',v),t('small',r));
     c.querySelector('.meta-c')?.remove();
-    c.querySelector('.dados-c')?.replaceChildren(dado(x.jogos,x.jogos===1?'Jogo':'Jogos'),areaDe(y.j)==='GR'?dado(x.mec||0,'M. em campo'):dado((x.golos||0)+(x.assist||0),'G+A'),dado(x.nota?dec(x.nota):'—','Cl. média'));
+    c.querySelector('.dados-c')?.replaceChildren(...statsFrente(x,areaDe(y.j)==='GR'));
     return el('div',{className:'wr-carta'},c);
   };
   const melhor=(k,l2=l)=>melhorDa(l2,k),comNota=l.filter(y=>y.x.jogos>=minimoNota);
