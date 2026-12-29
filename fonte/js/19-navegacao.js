@@ -257,6 +257,7 @@ $('importar').onclick=async()=>{
     await gravar(registos);
     await mostrar();
     await guardarAnulavel(lidos.map(l=>l.nome).join(', '),antesDe);
+    tocarSom('importado');
     // exportação incompleta: quem estava na data anterior e falta nesta
     const d=datasNovas.at(-1),tudo=await todos('registos'),antes=tudo.map(r=>r.data).filter(x=>x<d).sort().at(-1);
     const nesta=new Set(tudo.filter(r=>r.data===d).map(r=>r.id));
@@ -273,3 +274,9 @@ $('importar').onclick=async()=>{
   finally{botao.disabled=false}
 };
 
+/* ---- o interruptor dos sons, nas Definições ---- */
+$('sons').setAttribute('aria-checked',String(sons));
+$('sons').onclick=()=>{
+  sons=!sons;try{localStorage.setItem('fmhub.sons',sons?'1':'0')}catch{}
+  $('sons').setAttribute('aria-checked',String(sons));tocarSom('aceitar');
+};

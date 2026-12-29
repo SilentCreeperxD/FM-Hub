@@ -184,7 +184,7 @@ let esperaConq;
 function avisoConq(rotulo,nome,metal,id){
   let t=$('avisoConq');
   if(!t){t=el('button',{type:'button',id:'avisoConq',role:'status',onclick:()=>{t.classList.remove('ver');abaConq='lista';location.hash='#conquistas'}});document.body.append(t)}
-  t.className='m'+metal;t.replaceChildren(iconeConq(metal,id),el('span',{},el('small',{textContent:rotulo}),el('b',{textContent:nome})));
+  t.className='m'+metal;tocarSom('conquista',metal);t.replaceChildren(iconeConq(metal,id),el('span',{},el('small',{textContent:rotulo}),el('b',{textContent:nome})));
   requestAnimationFrame(()=>t.classList.add('ver'));
   clearTimeout(esperaConq);esperaConq=setTimeout(()=>t.classList.remove('ver'),4500);
 }
