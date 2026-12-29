@@ -1738,10 +1738,10 @@ teste('Época: tabela completa e calendário lidos do save',async p=>{
   await repor(p,Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2026-09-26',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:[liga,cal]})));
   const ver=async id=>{await p.evaluate(async h=>{location.hash=h;await mostrar()},'#'+id.slice(1).toLowerCase());return p.evaluate(i=>document.getElementById(i).textContent,id)};
   await ver('vClassificacao');assert.equal(await p.locator('#vClassificacao .liga-tab tbody tr').count(),4);assert.match(await p.locator('#vClassificacao tr.nossa').textContent(),/2Nosso32015-36/);
-  let x=await ver('vCalendario');assert.match(x,/Próximo jogo.*Quarto.*Resultados.*Outro.*3-1.*Rival.*0-2/);assert.match(x,/A seguir.*Quinto/);assert.match(x,/Quarto3\.º na liga/);
+  let x=await ver('vCalendario');assert.match(x,/Próximo jogo.*Quarto/);assert.doesNotMatch(x,/3-1/);assert.match(await ver('vResultados'),/Outro.*3-1.*Rival.*0-2/);x=await ver('vCalendario');assert.match(x,/A seguir.*Quinto/);assert.match(x,/Quarto3\.º na liga/);
   // fora de casa, o adversário fica à esquerda; a nossa forma vem dos resultados
   const lado=p.locator('#vCalendario .lado-g');assert.match(await lado.first().textContent(),/Quarto/);assert.equal(await lado.first().locator('.forma-j i').count(),5);assert.equal(await lado.first().locator('.forma-j i.d').count(),1);assert.equal(await lado.last().locator('.forma-j i').count(),2);
-  assert.equal(await p.locator('#vCalendario .pastas-j li.casa').count(),1);
+  assert.equal(await p.locator('#vCalendario .seguintes-j li.casa').count(),1);
   await p.locator('#vCalendario select').selectOption('Taça Inventada');x=await p.locator('#vCalendario').textContent();assert.doesNotMatch(x,/Rival|Quarto/);assert.match(x,/Próximo jogoTaça Inventada.*Quinto/);
 });
 

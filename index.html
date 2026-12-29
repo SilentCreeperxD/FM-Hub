@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B4BJ0g/wvtPPqmHLcp9VQjHskjSygYQTgb5Q1gYYF6M='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RykfuWBlBoVRB/S9dmGhCd6GRLvwEx2EAZsL/xrkF8A='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -154,26 +154,25 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .liga-tab th[scope=row]{min-width:104px;font-weight:500}.liga-tab tr.nossa>*{background:color-mix(in srgb,var(--teal) 22%,transparent);font-weight:700}
 .escolha-prova{width:100%;margin-top:10px}
 /* Calendário: uma pasta por jogo, ligadas por uma linha */
-#vCalendario{max-width:640px;margin-inline:auto}
-.pastas-j{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
-.pastas-j li{--cor:var(--teal);--sobre-cor:#14161c;position:relative;width:72%;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:0;padding:0;border:0;background:none}
-.pastas-j li.fora{align-self:flex-end;align-items:flex-start}
-.pastas-j li+li{padding-top:8px}
-.data-j{margin:0 14px -1px;padding:2px 10px;border-radius:9px 9px 0 0;background:var(--cor);color:var(--sobre-cor);font-size:11px;font-weight:800;text-transform:uppercase}
-.corpo-j{align-self:stretch;display:flex;gap:10px;align-items:center;padding:6px 12px;border-radius:14px;border:2px solid var(--cor);background:var(--painel)}
-.fora .corpo-j{flex-direction:row-reverse;text-align:right}
-.corpo-j strong{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}
+#vCalendario,#vResultados{max-width:640px;margin-inline:auto}
+.seguintes-j{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.seguintes-j li{--cor:var(--teal);--sobre-cor:#14161c;display:flex;align-items:stretch;gap:0;padding:0;border:2px solid var(--cor);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--cor) 22%,var(--painel));box-shadow:inset 0 1px 0 #ffffff38,0 5px 0 color-mix(in srgb,var(--cor) 50%,#000),0 10px 14px #0007}
+.data-j{display:flex;align-items:center;justify-content:center;flex:none;width:74px;padding:6px 8px;text-align:center;background:linear-gradient(var(--cor),color-mix(in srgb,var(--cor) 78%,#000));color:var(--sobre-cor);border-right:2px dashed var(--painel);font-size:12px;line-height:1.3;font-weight:800;text-transform:uppercase}
+.corpo-j{flex:1;min-width:0;display:flex;gap:12px;align-items:center;padding:10px 12px}
+.corpo-j .logo-j{width:44px;height:44px}
+.corpo-j strong{flex:1;min-width:0;font-size:17px;text-align:left;overflow-wrap:anywhere}
+.onde-j{flex:none;padding:2px 9px;border-radius:999px;background:#0006;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .logo-j{display:flex;flex:none;align-items:center;justify-content:center;width:38px;height:38px}
 .logo-j img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}.logo-j b{font-size:22px}
-.jogo-grande{--cor:var(--teal);--cor-b:var(--suave);margin-top:8px;padding:14px 10px 16px;border-radius:20px;text-align:center;border:2px solid transparent;background:linear-gradient(115deg,color-mix(in srgb,var(--cor) 26%,transparent) 0 49.6%,color-mix(in srgb,var(--cor-b) 26%,transparent) 50.4%),linear-gradient(var(--painel),var(--painel)) padding-box,linear-gradient(90deg,var(--cor) 50%,var(--cor-b) 50%) border-box}
+.jogo-grande{--cor:var(--teal);--cor-b:var(--suave);margin:8px 0 8px;padding:14px 10px 16px;border-radius:20px;text-align:center;border:2px solid transparent;background:linear-gradient(115deg,color-mix(in srgb,var(--cor) 30%,transparent) 0 49.6%,color-mix(in srgb,var(--cor-b) 30%,transparent) 50.4%),linear-gradient(var(--painel),var(--painel)) padding-box,linear-gradient(90deg,var(--cor) 50%,var(--cor-b) 50%) border-box;box-shadow:inset 0 1px 0 #ffffff40,0 6px 0 #0008,0 14px 20px #0008}
 .prova-g{display:block;color:var(--suave);text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:800;margin-bottom:10px}
 .frente{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:start}
 .lado-g{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .lado-g .logo-j{width:88px;height:88px}.lado-g .logo-j b{font-size:46px}
 .lado-g strong{font-size:16px;line-height:1.15;overflow-wrap:anywhere}.lado-g small{color:var(--suave);font-size:12px}
 .meio-g{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:20px}.meio-g b{font-size:13px;white-space:nowrap}.meio-g span{font-size:28px;font-weight:900;font-style:italic}.meio-g small{color:var(--suave);font-size:11px}
-.linhas-j{list-style:none;margin:8px 0 0;padding:0}
-.linhas-j li{--cor:var(--suave);display:flex;align-items:center;gap:10px;padding:8px 0 8px 10px;border-left:3px solid var(--cor);border-bottom:1px solid #ffffff14}
+.linhas-j{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:11px}
+.linhas-j li{--cor:var(--suave);display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--cor);border-radius:14px;background:color-mix(in srgb,var(--cor) 22%,var(--painel));box-shadow:inset 0 1px 0 #ffffff38,0 4px 0 color-mix(in srgb,var(--cor) 50%,#000),0 8px 12px #0006}
 .linhas-j .logo-j{width:30px;height:30px}.linhas-j .quem{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}.linhas-j strong{font-size:15px}.linhas-j small{color:var(--suave);font-size:11.5px}
 .golos-j{flex:none;min-width:54px;text-align:center;padding:3px 10px;border-radius:9px;background:#000a;font-size:17px;font-variant-numeric:tabular-nums}
 .golos-j.v{color:#5fe08f}.golos-j.d{color:#ff8a80}.golos-j.e{color:#ffb14a}
@@ -675,6 +674,9 @@ body:not(.inicio,[data-menu=dados])>#versaoNova,body:not([data-menu=dados])>#lem
 #pontoDados:not(:empty){left:calc(50% + 2px);top:5px;width:16px;height:16px;color:var(--fundo);font-size:12px;font-weight:800;line-height:16px;text-align:center}
 .novidades{margin:-4px 0 14px}.novidades h3{margin:10px 0 2px;font-size:14px;font-weight:700;color:var(--teal)}.novidades ul{padding-left:18px}.novidades li{display:list-item;list-style:disc;padding:2px 0;border:0;font-size:14px;line-height:1.45}
 /* ---------- Submenus, iguais em todos os menus ---------- */
+/* quatro separadores (Época) têm de caber num telemóvel sem scroll */
+@media(max-width:420px){#abasPlano:has(>:nth-child(4)){gap:0;justify-content:space-between}#abasPlano:has(>:nth-child(4))>button{flex:none;padding-inline:4px;font-size:13.5px}}
+.linhas-j small{text-align:left}
 #submenu{margin-top:12px}#submenu[hidden],#abasPlano[hidden],#vDados>.fora,#foraUltima.vazio{display:none}
 nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;padding:1px 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;line-height:15px;text-align:center}nav b[hidden]{display:none}
 .botao.sec{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none}.atalhos-p{margin:10px 0}.atalhos-p [hidden]{display:none}
@@ -2197,6 +2199,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <div id="vFormacao" hidden></div>
 <div id="vClassificacao" hidden></div>
 <div id="vCalendario" hidden></div>
+<div id="vResultados" hidden></div>
 
 <div id="vPlantel">
 <section>
@@ -8446,11 +8449,11 @@ function jogoGrande(j,prova,nossaForma){
     el('div',{className:'meio-g'},el('b',{textContent:diaCurto(j.data)}),el('span',{textContent:'VS'}),el('small',{textContent:j.casa?'Em casa':'Fora'})),lado(!j.casa,1)));
   return cartao;
 }
-// os seguintes: pastas pequenas em ziguezague
-function pastaDoJogo(j){
-  const li=el('li',{className:j.casa?'casa':'fora',title:j.casa?'Em casa':'Fora'});
+// os seguintes: um bilhete por jogo
+function bilheteDoJogo(j){
+  const li=el('li',{className:j.casa?'casa':'fora'});
   li.append(el('span',{className:'data-j',textContent:diaCurto(j.data)}),el('div',{className:'corpo-j'},
-    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2]]),el('strong',{textContent:j.adversario})));
+    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2]]),el('strong',{textContent:j.adversario}),el('small',{className:'onde-j',textContent:j.casa?'Casa':'Fora'})));
   return li;
 }
 function linhaDoResultado(j,prova){
@@ -8461,29 +8464,35 @@ function linhaDoResultado(j,prova){
   return li;
 }
 // uma só caixa: fechada diz para escolher, ou a competição escolhida
-function escolhaDaProva(provas){
+function escolhaDaProva(provas,pintar){
   const s=el('select',{ariaLabel:'Competição',className:'escolha-prova'},new Option(provaDoCalendario?'Todas as competições':'Escolher competição',''),...provas.map(p=>new Option(p,p,p===provaDoCalendario,p===provaDoCalendario)));
-  s.onchange=()=>{provaDoCalendario=s.value;paginaCalendario()};
+  s.onchange=()=>{provaDoCalendario=s.value;pintar()};
   return s;
 }
-function paginaCalendario(){
-  const v=$('vCalendario'),c=calendarioAtual,jogos=c?.jogos||[];
-  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Calendário'}),vazio('Vem do FM HUB Sync, em Dados.')));
+// o Calendário e os Resultados são dois separadores sobre os mesmos jogos e a mesma caixa de competições
+function jogosDaEpoca(v,titulo,pintar){
+  const c=calendarioAtual,jogos=c?.jogos||[];
+  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados.')));
   const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
   const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
-  const l=jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario);
-  // um jogo sem resultado e já para trás é um que não se conseguiu ler: não passa por «próximo»
-  const feitos=l.filter(j=>j.golos).reverse(),proximos=l.filter(j=>!j.golos&&j.data>=c.data),semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
-  const mais=(lista,n,desenha)=>lista.length>n?[desenha(lista.slice(0,n)),el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),desenha(lista.slice(n)))]:[desenha(lista)];
-  const pastas=lista=>el('ol',{className:'pastas-j'},...lista.map(pastaDoJogo));
-  const linhas=lista=>el('ul',{className:'linhas-j'},...lista.map(j=>linhaDoResultado(j,provaDe(j))));
+  const cima=el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),provas.length>1&&escolhaDaProva(provas,pintar));
+  return{c,jogos,provaDe,cima,l:jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario)};
+}
+const comMais=(lista,n,desenha)=>lista.length>n?[desenha(lista.slice(0,n)),el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),desenha(lista.slice(n)))]:[desenha(lista)];
+function paginaCalendario(){
+  const v=$('vCalendario'),d=jogosDaEpoca(v,'Calendário',paginaCalendario);if(!d)return;
+  const{c,jogos,provaDe,cima,l}=d,[primeiro,...seguintes]=l.filter(j=>!j.golos&&j.data>=c.data);
   // a nossa forma conta todas as provas, como a do adversário
-  const nossaForma=jogos.filter(j=>j.golos).slice(-5).map(resultadoDe).join(''),[primeiro,...seguintes]=proximos;
-  v.replaceChildren(el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),
-      provas.length>1&&escolhaDaProva(provas)),
-    el('section',{},el('h2',{textContent:'Próximo jogo'}),primeiro?jogoGrande(primeiro,provaDe(primeiro),nossaForma):vazio('Não há jogos marcados.')),
-    ...seguintes.length?[el('section',{},el('h2',{textContent:'A seguir'}),...mais(seguintes,5,pastas))]:[],
-    el('section',{},el('h2',{textContent:'Resultados'}),...feitos.length?mais(feitos,8,linhas):[vazio('Ainda não há resultados.')]),
+  const nossaForma=jogos.filter(j=>j.golos).slice(-5).map(resultadoDe).join('');
+  v.replaceChildren(cima,el('section',{},el('h2',{textContent:'Próximo jogo'}),primeiro?jogoGrande(primeiro,provaDe(primeiro),nossaForma):vazio('Não há jogos marcados.')),
+    ...seguintes.length?[el('section',{},el('h2',{textContent:'A seguir'}),...comMais(seguintes,5,x=>el('ol',{className:'seguintes-j'},...x.map(bilheteDoJogo))))]:[]);
+}
+function paginaResultados(){
+  const v=$('vResultados'),d=jogosDaEpoca(v,'Resultados',paginaResultados);if(!d)return;
+  const{c,provaDe,cima,l}=d,feitos=l.filter(j=>j.golos).reverse();
+  // um jogo sem resultado e já para trás é um que não se conseguiu ler
+  const semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
+  v.replaceChildren(cima,el('section',{},el('h2',{textContent:'Resultados'}),...feitos.length?comMais(feitos,8,x=>el('ul',{className:'linhas-j'},...x.map(j=>linhaDoResultado(j,provaDe(j))))):[vazio('Ainda não há resultados.')]),
     ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);
 }
 /* ---------- Onze e profundidade ---------- */
@@ -9406,15 +9415,15 @@ const menus=[
 ];
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
-const abas=[[['onze','Onze'],['planeamento','Plano'],['reforcos','Reforços'],['alvos','Alvos']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['calendario','Calendário']]];
+const abas=[[['onze','Onze'],['planeamento','Plano'],['reforcos','Reforços'],['alvos','Alvos']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['calendario','Calendário'],['resultados','Resultados']]];
 const abasDe=v=>abas.find(g=>g.some(a=>a[0]===v));
-const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],alvos:['onze','Alvos'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],calendario:['estatisticas','Calendário'],simulador:['transferencias','Simulador']},antigosEnderecos={clube:'epocas',contratos:'salarios',evolucao:'financas',procurar:'alvos',plano:'planeamento'};
+const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],alvos:['onze','Alvos'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],calendario:['estatisticas','Calendário'],resultados:['estatisticas','Resultados'],simulador:['transferencias','Simulador']},antigosEnderecos={clube:'epocas',contratos:'salarios',evolucao:'financas',procurar:'alvos',plano:'planeamento'};
 const maiusculaId=t=>'v'+t[0].toUpperCase()+t.slice(1);
 const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
 const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>v!=='simulador'&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
-const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,calendario:paginaCalendario,planeamento:paginaPlaneamento,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
+const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,calendario:paginaCalendario,resultados:paginaResultados,planeamento:paginaPlaneamento,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido

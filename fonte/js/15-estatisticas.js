@@ -373,11 +373,11 @@ function jogoGrande(j,prova,nossaForma){
     el('div',{className:'meio-g'},el('b',{textContent:diaCurto(j.data)}),el('span',{textContent:'VS'}),el('small',{textContent:j.casa?'Em casa':'Fora'})),lado(!j.casa,1)));
   return cartao;
 }
-// os seguintes: pastas pequenas em ziguezague
-function pastaDoJogo(j){
-  const li=el('li',{className:j.casa?'casa':'fora',title:j.casa?'Em casa':'Fora'});
+// os seguintes: um bilhete por jogo
+function bilheteDoJogo(j){
+  const li=el('li',{className:j.casa?'casa':'fora'});
   li.append(el('span',{className:'data-j',textContent:diaCurto(j.data)}),el('div',{className:'corpo-j'},
-    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2]]),el('strong',{textContent:j.adversario})));
+    emblemaDoJogo(emblemaAdversario(j.adversario),j.adversario,li,[['--cor',0],['--sobre-cor',2]]),el('strong',{textContent:j.adversario}),el('small',{className:'onde-j',textContent:j.casa?'Casa':'Fora'})));
   return li;
 }
 function linhaDoResultado(j,prova){
@@ -388,28 +388,34 @@ function linhaDoResultado(j,prova){
   return li;
 }
 // uma só caixa: fechada diz para escolher, ou a competição escolhida
-function escolhaDaProva(provas){
+function escolhaDaProva(provas,pintar){
   const s=el('select',{ariaLabel:'Competição',className:'escolha-prova'},new Option(provaDoCalendario?'Todas as competições':'Escolher competição',''),...provas.map(p=>new Option(p,p,p===provaDoCalendario,p===provaDoCalendario)));
-  s.onchange=()=>{provaDoCalendario=s.value;paginaCalendario()};
+  s.onchange=()=>{provaDoCalendario=s.value;pintar()};
   return s;
 }
-function paginaCalendario(){
-  const v=$('vCalendario'),c=calendarioAtual,jogos=c?.jogos||[];
-  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Calendário'}),vazio('Vem do FM HUB Sync, em Dados.')));
+// o Calendário e os Resultados são dois separadores sobre os mesmos jogos e a mesma caixa de competições
+function jogosDaEpoca(v,titulo,pintar){
+  const c=calendarioAtual,jogos=c?.jogos||[];
+  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados.')));
   const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
   const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
-  const l=jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario);
-  // um jogo sem resultado e já para trás é um que não se conseguiu ler: não passa por «próximo»
-  const feitos=l.filter(j=>j.golos).reverse(),proximos=l.filter(j=>!j.golos&&j.data>=c.data),semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
-  const mais=(lista,n,desenha)=>lista.length>n?[desenha(lista.slice(0,n)),el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),desenha(lista.slice(n)))]:[desenha(lista)];
-  const pastas=lista=>el('ol',{className:'pastas-j'},...lista.map(pastaDoJogo));
-  const linhas=lista=>el('ul',{className:'linhas-j'},...lista.map(j=>linhaDoResultado(j,provaDe(j))));
+  const cima=el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),provas.length>1&&escolhaDaProva(provas,pintar));
+  return{c,jogos,provaDe,cima,l:jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario)};
+}
+const comMais=(lista,n,desenha)=>lista.length>n?[desenha(lista.slice(0,n)),el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),desenha(lista.slice(n)))]:[desenha(lista)];
+function paginaCalendario(){
+  const v=$('vCalendario'),d=jogosDaEpoca(v,'Calendário',paginaCalendario);if(!d)return;
+  const{c,jogos,provaDe,cima,l}=d,[primeiro,...seguintes]=l.filter(j=>!j.golos&&j.data>=c.data);
   // a nossa forma conta todas as provas, como a do adversário
-  const nossaForma=jogos.filter(j=>j.golos).slice(-5).map(resultadoDe).join(''),[primeiro,...seguintes]=proximos;
-  v.replaceChildren(el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),
-      provas.length>1&&escolhaDaProva(provas)),
-    el('section',{},el('h2',{textContent:'Próximo jogo'}),primeiro?jogoGrande(primeiro,provaDe(primeiro),nossaForma):vazio('Não há jogos marcados.')),
-    ...seguintes.length?[el('section',{},el('h2',{textContent:'A seguir'}),...mais(seguintes,5,pastas))]:[],
-    el('section',{},el('h2',{textContent:'Resultados'}),...feitos.length?mais(feitos,8,linhas):[vazio('Ainda não há resultados.')]),
+  const nossaForma=jogos.filter(j=>j.golos).slice(-5).map(resultadoDe).join('');
+  v.replaceChildren(cima,el('section',{},el('h2',{textContent:'Próximo jogo'}),primeiro?jogoGrande(primeiro,provaDe(primeiro),nossaForma):vazio('Não há jogos marcados.')),
+    ...seguintes.length?[el('section',{},el('h2',{textContent:'A seguir'}),...comMais(seguintes,5,x=>el('ol',{className:'seguintes-j'},...x.map(bilheteDoJogo))))]:[]);
+}
+function paginaResultados(){
+  const v=$('vResultados'),d=jogosDaEpoca(v,'Resultados',paginaResultados);if(!d)return;
+  const{c,provaDe,cima,l}=d,feitos=l.filter(j=>j.golos).reverse();
+  // um jogo sem resultado e já para trás é um que não se conseguiu ler
+  const semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
+  v.replaceChildren(cima,el('section',{},el('h2',{textContent:'Resultados'}),...feitos.length?comMais(feitos,8,x=>el('ul',{className:'linhas-j'},...x.map(j=>linhaDoResultado(j,provaDe(j))))):[vazio('Ainda não há resultados.')]),
     ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);
 }
