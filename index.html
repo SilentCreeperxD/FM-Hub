@@ -686,7 +686,9 @@ body:not(.inicio,[data-menu=dados])>#versaoNova,body:not([data-menu=dados])>#lem
 .novidades{margin:-4px 0 14px}.novidades h3{margin:10px 0 2px;font-size:14px;font-weight:700;color:var(--teal)}.novidades ul{padding-left:18px}.novidades li{display:list-item;list-style:disc;padding:2px 0;border:0;font-size:14px;line-height:1.45}
 /* ---------- Submenus, iguais em todos os menus ---------- */
 /* quatro separadores (Época) têm de caber num telemóvel sem scroll */
-@media(max-width:420px){#abasPlano:has(>:nth-child(4)){gap:0;justify-content:space-between}#abasPlano:has(>:nth-child(4))>button{flex:none;padding-inline:4px;font-size:13.5px}}
+@media(max-width:420px){#abasPlano:has(>:nth-child(4)){gap:0;justify-content:space-between}#abasPlano:has(>:nth-child(4))>button{flex:none;padding-inline:4px;font-size:13.5px}
+/* as abas do submenu sobem com a página: só as do perfil, Finanças e Legado ficam presas */
+#abasPlano.separadores{position:static}}
 .linhas-j small{text-align:left}
 #submenu{margin-top:12px}#submenu[hidden],#abasPlano[hidden],#vDados>.fora,#foraUltima.vazio{display:none}
 nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{position:absolute;top:3px;left:calc(50% + 6px);min-width:17px;padding:1px 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;line-height:15px;text-align:center}nav b[hidden]{display:none}
@@ -2318,7 +2320,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.260</small>
+<small class="versao">FM HUB, versão 0.261</small>
 </div>
 
 <script>
