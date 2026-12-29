@@ -409,7 +409,8 @@ function jogosDaEpoca(v,titulo,pintar){
   if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados.')));
   const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
   const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
-  const cima=el('section',{},el('small',{textContent:`Época ${c.epoca} · no dia ${dataPt(c.data)}`}),provas.length>1&&escolhaDaProva(provas,pintar));
+  // sem painel à volta: uma linha com a época e a caixa, para os jogos começarem mais acima
+  const cima=el('div',{className:'cima-j'},el('small',{textContent:`Época ${c.epoca}`,title:'No dia '+dataPt(c.data)}),provas.length>1&&escolhaDaProva(provas,pintar));
   return{c,jogos,provaDe,cima,l:jogos.filter(j=>!provaDoCalendario||provaDe(j)===provaDoCalendario)};
 }
 const comMais=(lista,n,desenha)=>lista.length>n?[desenha(lista.slice(0,n)),el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),desenha(lista.slice(n)))]:[desenha(lista)];
