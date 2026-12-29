@@ -1581,24 +1581,31 @@ teste('fecho da época: junta o que há, diz o que falta e avisa em Maio',async 
   assert.match(t,/Quem mais evoluiu\s*J\s*J1\s*▲6/);assert.match(t,/5 M€ → 9 M€\s*\+4 M€/);assert.match(t,/J4\s*Y · 3 M€\s*12 jogos/);assert.match(t,/Ainda falta nos dados: a classificação; as contas\./);assert.doesNotMatch(t,/undefined|null|NaN|false/);
   await d.getByRole('button',{name:'Fechar'}).click();await gravar(p,[r('1','2035-08-20',{})]);await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});assert.equal(await p.getByRole('button',{name:/Fim de época/}).count(),0);
   assert.equal(await p.evaluate(()=>dadosFecho(2034).decorre),false);
-  // o Wrapped abre em Épocas, passa com as setas até à imagem e volta atrás
-  await p.evaluate(()=>{location.hash='#epocas'});await p.getByRole('button',{name:'Ver o Wrapped de 2034/35'}).click();
-  const w=p.locator('dialog.wrapped');assert.match(await w.innerText(),/A tua época[^]*2034\/35/);
-  const nomes=await p.evaluate(()=>ecrasWrapped(2034).map(e=>e.nome));assert.equal(nomes[0],'capa');assert.equal(nomes.at(-1),'resumo');assert.ok(nomes.includes('figura')&&nomes.includes('trofeus'),nomes.join());
+  // a meio da época não há Wrapped em Épocas
+  await p.evaluate(()=>{location.hash='#epocas'});await p.locator('#vLegado .linha-epocas').waitFor();assert.ok(await p.locator('.botao-wrapped').isHidden());
+});
+teste('Wrapped: só depois de a época acabar, primeiro o aviso no menu inicial e depois em Épocas',async p=>{
+  const at={Idade:'24',Clube:'Meu',Equipa:'A','Posição':'M (C)'},linha=ano=>({ano,equipa:'Meu',jogos:20,golos:3,assist:1,nota:7});
+  await p.evaluate(()=>localStorage.setItem('teste.wrapped','1'));
+  const chega=data=>p.evaluate(async([data,at,l])=>{await gravar(['1','2','3'].map(id=>({id,data,campos:{IDU:id,Jogador:'J'+id,...at}})),[],[],[],l.map(x=>({...x,data})));await mostrar()},
+    [data,at,['1','2','3'].map(id=>({id,quando:Date.now(),carreira:[linha('34/35')],posicoes:{},dados:{}}))]);
+  const ir=h=>p.evaluate(h=>{location.hash=h},h),a=p.locator('dialog.aviso-wrapped'),botao=p.locator('.botao-wrapped'),w=p.locator('dialog.wrapped');
+  const nada=async()=>{await ir('#inicio');await p.waitForTimeout(200);assert.equal(await a.count(),0);await ir('#epocas');await p.locator('#vLegado .linha-epocas').waitFor();assert.ok(await botao.isHidden())};
+  await chega('2035-06-30');await nada();
+  await chega('2035-07-01');
+  // ainda sem passar pelo menu inicial, não há aviso nem botão
+  await ir('#plantel');await ir('#epocas');await botao.waitFor({state:'attached'});assert.ok(await botao.isHidden());assert.equal(await a.count(),0);
+  await ir('#inicio');await a.waitFor();assert.match(await a.innerText(),/Wrapped de 2034\/35[^]*1 de agosto de 2035/);
+  await a.getByRole('button',{name:'Agora não'}).click();await ir('#plantel');await ir('#epocas');
+  await p.getByRole('button',{name:'Ver o Wrapped de 2034/35'}).click();assert.match(await w.innerText(),/A tua época[^]*2034\/35/);
+  const nomes=await p.evaluate(()=>ecrasWrapped(2034).map(e=>e.nome));assert.equal(nomes.at(-1),'resumo');assert.ok(nomes.includes('figura'),nomes.join());
   for(const n of nomes.slice(1)){await p.keyboard.press('ArrowRight');assert.equal(await w.getAttribute('data-ecra'),n)}
   await w.locator('.wr-imagem[src^="blob:"]').waitFor();await p.keyboard.press('ArrowLeft');assert.equal(await w.getAttribute('data-ecra'),nomes.at(-2));
   await w.getByRole('button',{name:'Fechar'}).click();await w.waitFor({state:'detached'});
-});
-teste('Wrapped: numa época nova o aviso salta uma vez e abre a época anterior',async p=>{
-  const linha=ano=>({ano,equipa:'Meu',jogos:20,golos:3,assist:1,nota:7});
-  await p.evaluate(()=>localStorage.setItem('teste.wrapped','1'));
-  await p.evaluate(async l=>{await gravar(['1','2','3'].map(id=>({id,data:'2035-08-20',campos:{IDU:id,Jogador:'J'+id,Idade:'24',Clube:'Meu',Equipa:'A','Posição':'M (C)'}})),[],[],[],l);await mostrar()},
-    ['1','2','3'].map(id=>({id,data:'2035-08-20',quando:1,carreira:[linha('34/35')],posicoes:{},dados:{}})));
-  const a=p.locator('dialog.aviso-wrapped');await a.waitFor();assert.match(await a.innerText(),/Wrapped de 2034\/35/);
-  await a.getByRole('button',{name:'Ver'}).click();const w=p.locator('dialog.wrapped');assert.match(await w.innerText(),/2034\/35/);
-  await w.getByRole('button',{name:'Fechar'}).click();
-  await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');await p.evaluate(()=>{location.hash='#hoje'});await p.waitForTimeout(400);
-  assert.equal(await a.count(),0);
+  await ir('#inicio');await p.waitForTimeout(200);assert.equal(await a.count(),0);
+  // a 1 de agosto ainda está; no dia seguinte já não
+  await chega('2035-08-01');await ir('#epocas');await botao.waitFor();
+  await chega('2035-08-02');await nada();
 });
 
 teste('valor estimado: um número dentro do intervalo da exportação não é uma mudança',async p=>{

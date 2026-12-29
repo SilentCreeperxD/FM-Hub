@@ -108,18 +108,26 @@ function abrirWrapped(a){
   d.onkeydown=e=>{const p={ArrowRight:1,ArrowLeft:-1}[e.key];if(p){e.preventDefault();ir(actual+p)}};
   d.addEventListener('close',()=>d.remove());document.body.append(d);d.tabIndex=-1;d.showModal();d.focus();pintar();ir(0);
 }
-// Ao abrir a carreira já numa época nova, avisa uma vez que o Wrapped da anterior está pronto
+// Sem calendário, guiam as datas do jogo: o Wrapped de uma época que acabou fica de 1 de julho a 1 de agosto
+function wrappedDaData(){
+  const md=ultimaData?.slice(5);
+  if(!md||md<'07-01'||md>'08-01')return null;
+  const a=anoEpoca()-1;
+  return epocasDoClube().some(x=>x[0]===a)?a:null;
+}
+// Só depois de o aviso ter saltado no menu inicial é que aparece em Legado, Épocas
+const wrappedAberto=a=>a===wrappedDaData()&&carreiras.lista[carreiras.aberta]?.wrapped===a;
 function avisarWrapped(){
-  if(!ultimaData||noInicio()||carreiras.aExperimentar)return;
-  const a=anoEpoca()-1,carreira=carreiras.lista[carreiras.aberta];
-  if(!carreira||carreira.wrapped>=a||!epocasDoClube().some(x=>x[0]===a))return;
+  if(!noInicio()||carreiras.aExperimentar)return;
+  const a=wrappedDaData(),carreira=carreiras.lista[carreiras.aberta];
+  if(a===null||!carreira||carreira.wrapped===a)return;
   // nunca por cima de outra janela: fica para quando ela fechar
   const outra=document.querySelector('dialog[open]');
   if(outra){if(!outra.esperaWrapped){outra.esperaWrapped=true;outra.addEventListener('close',()=>setTimeout(avisarWrapped),{once:true})}return}
   carreira.wrapped=a;escreverCarreiras();
   const ep=epocaDoAno(a),d=el('dialog',{className:'pergunta mostra aviso-wrapped',ariaLabel:'Wrapped da época '+ep});
   d.append(el('section',{},el('div',{className:'wr-emblema'},emblema()),el('strong',{className:'wr-titulo',textContent:`O teu Wrapped de ${ep} já está disponível`}),
-      el('small',{textContent:'Época nova: vê como correu a anterior. Fica sempre em Legado, Épocas.'})),
+      el('small',{textContent:`${clubeBase?clubeBase+': a':'A'} época acabou. Fica em Legado, Épocas até 1 de agosto de ${a+1}, pela data do jogo.`})),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Agora não',onclick:()=>d.close()}),el('button',{type:'button',textContent:'Ver',onclick:()=>{d.close();abrirWrapped(a)}})));
   d.onclose=()=>d.remove();document.body.append(d);d.tabIndex=-1;d.showModal();d.focus();
 }

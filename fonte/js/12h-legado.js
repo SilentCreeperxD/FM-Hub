@@ -76,7 +76,7 @@ function linhaDoTempo(){
   // só há altura depois de o ecrã aparecer
   const visto=new ResizeObserver(()=>{if(passo()){centrar(actual);visto.disconnect()}});visto.observe(roda);
   const wrapped=el('button',{type:'button',className:'botao-wrapped',onclick:()=>abrirWrapped(epocaEscolhida)});
-  wrappedDaEpoca=()=>{wrapped.hidden=!epocasDoClube().some(x=>x[0]===epocaEscolhida);wrapped.textContent='Ver o Wrapped de '+epocaDoAno(epocaEscolhida)};
+  wrappedDaEpoca=()=>{wrapped.hidden=!wrappedAberto(epocaEscolhida);wrapped.textContent='Ver o Wrapped de '+epocaDoAno(epocaEscolhida)};
   wrappedDaEpoca();
   return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros),wrapped);
 }
