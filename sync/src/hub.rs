@@ -590,6 +590,8 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     // "lido" se nada faltar; senão "falhas", com a explicação
     let linha = |nome, falhas: bool, nota: String| Linha { nome, estado: if falhas { "falhas" } else { "lido" }, nota };
     let nao = |nome, nota: &str| Linha { nome, estado: "nao", nota: nota.into() };
+    let fm27 = e.origem.versao_gravacao.as_deref().is_some_and(|v| v.starts_with("27."));
+    let ainda_nao = "Ainda não sei ler isto no FM27";
     let mut l = vec![linha("Plantel e atributos", n == 0, format!("{n} jogadores"))];
     let mut faltas: BTreeMap<&str, usize> = BTreeMap::new();
     for m in plantel.iter().filter_map(|j| j.falta_no_contrato) {
@@ -598,17 +600,24 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     let motivos: String = faltas.iter().map(|(m, q)| format!(". {q}: {m}")).collect();
     let (salario, valor) = (com(&|j| j.salario.is_some()), com(&|j| j.valor.is_some()));
     l.push(linha("Salário e fim do contrato", faltas.keys().any(|m| !m.contains("em data de fim")), format!("Salário de {salario} em {n}{motivos}")));
-    l.push(linha("Valor estimado", valor < n, format!("{valor} em {n}")));
+    l.push(if fm27 { nao("Valor estimado", ainda_nao) } else { linha("Valor estimado", valor < n, format!("{valor} em {n}")) });
     let sem_equipa = com(&|j| j.equipa.is_none() && j.provisorio.clube_do_emprestimo.is_none());
     l.push(linha("Equipa A e escalões", sem_equipa > 0, if sem_equipa > 0 { format!("{sem_equipa} em {n} por identificar") } else { "Todos identificados".into() }));
     let por_ler: usize = plantel.iter().map(|j| j.clausulas_por_ler).sum();
     l.push(linha("Prémios e cláusulas", por_ler > 0, format!("{} jogadores{}", com(&|j| !j.condicoes.is_empty()), if por_ler > 0 { format!(". De fora, por ainda não as saber ler: {por_ler} cláusulas") } else { String::new() })));
     l.push(linha("Estatísticas da época", false, format!("{} em {n} jogadores", com(&|j| j.estatisticas.is_some()))));
-    l.push(linha("Historial", false, format!("{} em {n} jogadores, {} com a carreira toda", com(&|j| j.historico.is_some()), com(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some())))));
+    let com_historial = com(&|j| j.historico.is_some());
+    let inteiro = com(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some()));
+    l.push(linha("Historial", false, if fm27 {
+        format!("{com_historial} em {n} jogadores. No FM27 só as épocas desta carreira")
+    } else {
+        format!("{com_historial} em {n} jogadores, {inteiro} com a carreira toda")
+    }));
     let fora = e.diagnostico.transferencias_incompletas;
-    l.push(linha("Transferências", fora > 0, format!("{} lidas{}", e.transferencias.len(), if fora > 0 { format!(". De fora: {fora}, por não saber o nome ou o outro clube") } else { String::new() })));
+    l.push(if fm27 { nao("Transferências", ainda_nao) } else { linha("Transferências", fora > 0, format!("{} lidas{}", e.transferencias.len(), if fora > 0 { format!(". De fora: {fora}, por não saber o nome ou o outro clube") } else { String::new() })) });
     l.push(match &e.palmares {
         Some(p) => linha("Classificações e troféus", !p.sem_nome.is_empty(), format!("{} classificações e {} troféus{}", p.classificacoes.len(), p.trofeus.len(), if p.sem_nome.is_empty() { String::new() } else { format!(". {} épocas numa liga que ainda não reconheço", p.sem_nome.len()) })),
+        None if fm27 && e.liga.is_some() => linha("Classificações e troféus", true, "A classificação atual da liga vem. Os troféus ainda não os sei ler no FM27".into()),
         None => nao("Classificações e troféus", "Não os consegui confirmar, por isso ficam de fora"),
     });
     l.push(match &e.financas {
@@ -619,16 +628,17 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
         true => linha("Lesões atuais", false, format!("{} lesionados", com(&|j| j.lesao.is_some()))),
         false => nao("Lesões atuais", "Não as consegui ler"),
     });
-    l.push(linha("Táticas", false, format!("{} lidas", e.tacticas.len())));
+    l.push(if fm27 { nao("Táticas", ainda_nao) } else { linha("Táticas", false, format!("{} lidas", e.tacticas.len())) });
     let por_identificar = e.diagnostico.observados_por_identificar;
     l.push(match &e.observados {
+        Some(o) if fm27 && o.is_empty() => nao("Listas preferenciais e olheiros", ainda_nao),
         Some(o) => linha("Listas preferenciais e olheiros", por_identificar > 0, format!("{} jogadores{}", o.len(), if por_identificar > 0 { format!(". {por_identificar} por identificar") } else { String::new() })),
         None => nao("Listas preferenciais e olheiros", "Não as consegui ler"),
     });
     if com(&|j| j.estrelas.is_some()) > 0 {
         l.push(Linha { nome: "Estrelas", estado: "estimado", nota: "Aproximadas, menos certas no potencial. Desde a app 0.190 só aparecem se pedires, porque podem revelar o que ainda não sabes".into() });
     }
-    l.push(Linha { nome: "Equipa técnica, historial médico completo, FM26 e FM27", estado: "futuro", nota: "Não vêm nesta versão".into() });
+    l.push(Linha { nome: "Equipa técnica, historial médico completo, FM26", estado: "futuro", nota: "Não vêm nesta versão".into() });
     l
 }
 

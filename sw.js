@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.250',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.252',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.250',obrigatoria:true,
-  adicionado:['A carta grande vira: no verso, com ícones, está porque mereceu a edição e a moldura. Toca num ícone para ver o que é.','As cartas com moldura ou edição inclinam-se e brilham com o dedo ou o rato.'],
-  alterado:['A frente das cartas mostra sempre golos, assistências e classificação geral.','A carta Internacional voltou às cores vivas das bandeiras.'],
+const NOVIDADES={versao:'0.252',obrigatoria:true,
+  adicionado:['No campo, cada jogador aparece como a sua carta em pequeno, com a forma, a moldura e a edição.','Plantel, Época: a classificação da liga e das épocas anteriores.','Filtro "Jovens" nos Jogadores.'],
+  alterado:['Plantel passa a ter três separadores: Jogadores, Campo e Época.','Jogadores em cartas pequenas, três por linha.','A edição TOTY passa a chamar-se Equipa do Ano.','Legado: "Épocas" passa a "Histórico".'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

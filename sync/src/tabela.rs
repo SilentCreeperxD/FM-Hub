@@ -102,14 +102,75 @@ fn lugar(prova: u32, t: &BTreeMap<u32, Soma>, equipa: u32) -> Option<Atual> {
     })
 }
 
+/// No FM27 cada equipa tem o seu bloco: cinco resumos seguidos (o primeiro é o total), com a equipa 23 bytes
+/// antes e, depois deles, as jornadas em casa. A estrutura vem do fmsave (MIT, ver `LICENCA-fmsave.txt`).
+///
+/// ```text
+/// h-23  u32 equipa
+/// h     5 × 17 bytes: u32 -1 · u8 J · u8 J · u8 V · u8 E · u8 D · u8 0 · u16 GM · u16 GS · i16 pontos · u8
+/// h+84  u8 1 se vierem os jogos · u16 jornadas em casa
+/// ```
+const RESUMO: usize = 17;
+const ANTES: usize = 23;
+const BLOCO: usize = 5 * RESUMO + 2;
+
+fn bloco_fm27(d: &[u8], h: usize) -> Option<(u32, Soma, u32, u32)> {
+    let b = d.get(h.checked_sub(ANTES)?..h + BLOCO)?;
+    let (antes, r) = b.split_at(ANTES);
+    let certo = |x: &[u8]| x[..4] == [255; 4] && x[4] == x[5] && u32::from(x[4]) == u32::from(x[6]) + u32::from(x[7]) + u32::from(x[8]) && x[9] == 0;
+    if !r.chunks_exact(RESUMO).take(5).all(certo) || r[4] == 0 || r[84] != 1 || r[4] != r[RESUMO + 4].wrapping_add(r[2 * RESUMO + 4]) {
+        return None;
+    }
+    let equipa = u32_at(antes, 0).filter(|e| *e > 0 && *e < 100_000_000)?;
+    let n = |o: usize| u32::from(u16::from_le_bytes([r[o], r[o + 1]]));
+    let pontos = u32::try_from(i16::from_le_bytes([r[14], r[15]])).ok()?;
+    let soma = Soma { j: r[4].into(), v: r[6].into(), d: r[8].into(), gm: n(10), gs: n(12) };
+    Some((equipa, soma, pontos, n(85)))
+}
+
+/// A tabela de um `comp_N.dat` do FM27 onde entra a equipa. Só contam as ligas, em que cada equipa joga em casa pelo
+/// menos uma vez com cada uma das outras: assim ficam de fora as fases de liga das provas europeias. O FM27 guarda os
+/// pontos, por isso aqui já contam os castigos.
+fn tabela_fm27(prova: u32, d: &[u8], equipa: u32) -> Option<Atual> {
+    let mut t: BTreeMap<u32, (Soma, u32)> = BTreeMap::new();
+    let mut jornadas = 0;
+    for h in memchr::memmem::find_iter(d, &[255; 4]) {
+        if let Some((e, s, pontos, r)) = bloco_fm27(d, h) {
+            t.insert(e, (s, pontos));
+            if e == equipa {
+                jornadas = r;
+            }
+        }
+    }
+    let (s, pontos) = *t.get(&equipa)?;
+    if t.len() < 4 || jornadas as usize + 1 < t.len() {
+        return None;
+    }
+    let chave = |x: &(Soma, u32)| (x.1, i64::from(x.0.gm) - i64::from(x.0.gs), x.0.gm);
+    Some(Atual {
+        prova,
+        lugar: 1 + t.values().filter(|x| chave(x) > chave(&(s, pontos))).count() as u32,
+        equipas: t.len() as u32,
+        jogos: s.j,
+        vitorias: s.v,
+        empates: s.j - s.v - s.d,
+        derrotas: s.d,
+        marcados: s.gm,
+        sofridos: s.gs,
+        pontos,
+    })
+}
+
 /// A tabela de liga em que a equipa está. `None` se não houver nenhuma, ou houver mais do que uma e não se souber qual vale.
-pub fn ler(s: &Save, equipa: u32) -> Option<Atual> {
+pub fn ler(s: &Save, equipa: u32, fm27: bool) -> Option<Atual> {
     let mut achadas = vec![];
     for e in &s.conteudo.entries {
         let ficheiro = e.file_name();
         let Some(prova) = ficheiro.strip_prefix("comp_").and_then(|x| x.strip_suffix(".dat")).and_then(|x| x.parse().ok()) else { continue };
         let Ok(d) = s.conteudo.read_entry(e) else { continue };
-        if memchr::memmem::find(&d, LIGAS).is_some() {
+        if fm27 {
+            achadas.extend(tabela_fm27(prova, &d, equipa));
+        } else if memchr::memmem::find(&d, LIGAS).is_some() {
             achadas.extend(tabelas(&d, equipa).iter().filter_map(|t| lugar(prova, t, equipa)));
         }
     }

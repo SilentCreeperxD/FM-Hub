@@ -2203,7 +2203,7 @@ teste('carta grande: moldura e tema em quadrados, só as ganhas, e vão na cópi
   await q('Moldura dos 100 jogos').click();await d.locator('.colecao.bronze').waitFor();assert.equal(await q('Moldura dos 100 jogos').getAttribute('aria-pressed'),'true');
   // o sazonal só se escolhe na sua época (o relógio do teste fica no Halloween); edições por ganhar ficam apagadas
   await p.evaluate(()=>{temaDoDia=()=>'halloween';document.querySelector('dialog.mostra').remove();abrirCartao('1')});await d.locator('.colecao.tema-halloween').waitFor();
-  assert.ok(await q('Natal').isDisabled());assert.ok(await q('TOTY').isDisabled());assert.ok(await q('Bola de Ouro').isDisabled());
+  assert.ok(await q('Natal').isDisabled());assert.ok(await q('Equipa do Ano').isDisabled());assert.ok(await q('Bola de Ouro').isDisabled());
   // escolhido com os temas da época desligados, aparece na mesma
   await p.evaluate(()=>{escondidos.add('temas');document.body.classList.add('sem-temas')});await q('Halloween').click();await p.waitForFunction(()=>notas.get('1').tema==='halloween');
   await d.locator('.colecao.tema-halloween').waitFor();assert.notEqual(await d.locator('.tema-fundo').evaluate(x=>getComputedStyle(x).display),'none');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-liO8t/dUv3WSw+geOWD8m2bq8pfN8XZC5n4ya6LMevI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vq96TVQOlxkOsOEmqkorbqbRziSAJaTZGBQItDmOXM4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1646,6 +1646,9 @@ dialog.aviso-wrapped .accoes{background:none}
 /* a posição sai da faixa e assenta no bordo de baixo, para o nome ficar numa linha só */
 .peca.mc b{padding-block:2px}
 .peca.mc small{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:max-content;padding:1px 6px;border-radius:999px;background:#0b0f18;border:1px solid #ffffff40}
+.costas.forma .verso-carta{border-width:0;border-radius:0;padding:16px 13px 16%}
+.costas.forma-brasao .verso-carta{padding:28px 18px 19%}.costas.forma-coroa .verso-carta{padding-top:30px}
+.aro-verso{position:absolute;inset:0;z-index:2;background:var(--liga);pointer-events:none}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2088,7 +2091,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.250</small>
+<small class="versao">FM HUB, versão 0.252</small>
 </div>
 
 <script>
@@ -6285,7 +6288,7 @@ lenda:comumUltimate+"<path d='M3 40L6 27L10 34L13 25L16 34L20 27L23 40Z' fill='#
 const bandeirasCarta={"POR":["#ff0000","#006600"],"ITA":["#009244","#ffffff","#d22935"],"ESP":["#ad131b","#f2bf00"],"MEX":["#d10f25","#006846","#ffffff"],"BRA":["#1e9f42","#f8e600","#2949a6"],"ARG":["#72abe1","#ffffff"],"GER":["#000000","#e30000","#ffcd00"],"BEL":["#000000","#ffd805","#f8162e"],"URU":["#ffffff","#0039ac"],"TUR":["#e80816"],"ENG":["#ffffff","#d10f23"],"SRB":["#ffffff","#c9353b","#0a4077"],"CIV":["#ff8200","#ffffff","#009a43"],"POL":["#ffffff","#e0123c"],"NOR":["#be0a2f","#00205e","#ffffff"],"NED":["#b31a28","#ffffff","#1f458e"],"AUT":["#cc0e2e","#ffffff"],"FRA":["#ffffff","#d10f25","#002655"],"COL":["#ffcc00","#002f8a","#cc0e2e"],"CRO":["#ff0000","#15159a","#ffffff"],"DEN":["#cc0e2e","#ffffff"],"SWE":["#005295","#fecb00"],"SUI":["#ff0000","#ffffff"],"SCO":["#0064bf","#ffffff"],"WAL":["#ffffff","#00ac35","#d60e34"],"NIR":["#ffffff","#d10000"],"IRL":["#129c5f","#ffffff","#ff873b"],"CZE":["#ffffff","#db1218","#0f4480"],"SVK":["#f31923","#ffffff","#084da5"],"SVN":["#0000c5","#da0000","#ffffff"],"HUN":["#d12838","#ffffff","#44704e"],"ROU":["#002b80","#fdd00f","#d10f25"],"BUL":["#ffffff","#00976e","#db240e"],"GRE":["#095eb1","#ffffff"],"UKR":["#0057bc","#ffd700"],"RUS":["#ffffff","#0039aa","#da291b"],"FIN":["#ffffff","#002e6e"],"ISL":["#003899","#db2626","#ffffff"],"BIH":["#00009e","#ffcc00"],"MNE":["#c70107","#d4ae37"],"MKD":["#d70000","#ffe600"],"ALB":["#ff0000","#020000"],"KOS":["#2349a8","#d1a64c"],"GEO":["#ffffff","#ff0000"],"ARM":["#de0010","#0033a2","#f4a600"],"ISR":["#ffffff","#0038bb"],"LUX":["#f22638","#ffffff","#00a1e1"],"CHI":["#da291b","#ffffff","#0039aa"],"PAR":["#da291b","#0039ac","#ffffff"],"PER":["#dc0e22","#ffffff"],"ECU":["#ffe800","#df000e","#001491"],"VEN":["#ffcc00","#d3132a","#002480"],"BOL":["#da291b","#007934","#ffdf00"],"USA":["#ffffff","#bf3c42","#182e5d"],"CAN":["#da291b","#ffffff"],"CRC":["#00148b","#ffffff","#de281a"],"PAN":["#ffffff","#de1017","#062258"],"HON":["#0b3a9c","#ffffff"],"JAM":["#ffb716","#000000","#007749"],"JPN":["#ffffff","#c0002b"],"KOR":["#ffffff","#010101","#0047a3"],"AUS":["#001f6b","#ffffff","#ea0029"],"CHN":["#f31923"],"IRN":["#ffffff","#df0000","#1e9f3e"],"KSA":["#145d30","#fdfffd"],"MAR":["#c4252b"],"ALG":["#ffffff","#006232"],"TUN":["#ed0013","#ffffff"],"EGY":["#d10f25","#000000","#ffffff"],"SEN":["#00853d","#e71921","#fcee3c"],"NGA":["#008851","#ffffff"],"GHA":["#d10f25","#006b3d","#fdd00f"],"CMR":["#fdd00f","#007a5c","#d10f25"],"MLI":["#10b635","#fdd00f","#d10f25"],"GUI":["#d10f25","#fdd00f","#00955e"],"GNB":["#fdd00f","#009f46","#d10f25"],"CPV":["#061875","#ffffff","#e23727"],"ANG":["#d1072e","#000000"],"MOZ":["#fce100","#007268","#d60e34"],"STP":["#0fad26","#ffcd00","#d60e34"],"COD":["#007eff","#d20e20","#f7d511"],"CGO":["#009836","#e0221e","#ffd000"],"GAB":["#009f5f","#fdd00f","#3874c5"],"BFA":["#009f46","#f3292b"],"TOG":["#006b4d","#ffcd00","#d60e34"],"BEN":["#00884f","#fdd00f","#ed0f2c"],"GAM":["#d10f25","#387824","#0a1c8f"],"RSA":["#007847","#e5372b","#000a8f"],"ZAM":["#168b00","#f07d00","#000000"],"EQG":["#3b9a00","#e71f17","#ffffff"],"CUW":["#002b80","#f8e80c"],"SUR":["#357e3d","#b8092b","#ffffff"]};
 const iris8=['#e0525c','#ee8a3a','#e9c23f','#57b368','#35a9b5','#4a7fd6','#7a5fd0','#c455a8'];
 const riscas=l=>`linear-gradient(135deg,${l.map((c,i)=>`${c} ${i*100/l.length}% ${(i+1)*100/l.length}%`).join(',')})`;
-const nomesEspeciais={toty:'TOTY',aniversario:'Aniversário',triplete:'Triplete',threepeat:'Three-Peat',capitao:'Capitão Eterno',lenda:'Lenda do Clube',internacional:'Internacional',goat:'GOAT'};
+const nomesEspeciais={toty:'Equipa do Ano',aniversario:'Aniversário',triplete:'Triplete',threepeat:'Three-Peat',capitao:'Capitão Eterno',lenda:'Lenda do Clube',internacional:'Internacional',goat:'GOAT'};
 const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiática','Gold Cup'];
 // Onde está o emblema na bandeira (fração da largura): o jogador encosta à direita para ele ficar à vista
 const comEmblema={POR:.4,ESP:.33,BRA:.5,MEX:.5,WAL:.5,CRO:.5,SRB:.4,SVK:.33,SVN:.3,MNE:.5,ALB:.5,JPN:.5,CAN:.5,KOR:.5,MKD:.5,BIH:.55,KOS:.5,ANG:.5,MOZ:.2,ARG:.5,ECU:.5,BOL:.5,PAR:.5};
@@ -6337,7 +6340,7 @@ function vestirEspecial(carta,j,q,k){
   let epoca,m,base,liga,fundo;
   carta.classList.add('especial','esp-'+k);
   if(k==='toty'){
-    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];epoca=x;m='#e8c56a';base='#0a1238';carta.title='TOTY '+epocaDoAno(a);
+    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];epoca=x;m='#e8c56a';base='#0a1238';carta.title='Equipa do Ano '+epocaDoAno(a);
   }else if(k==='aniversario'){
     m='#ffd34d';base='#7a1f5c';
   }else if(k==='internacional'){
@@ -7213,10 +7216,17 @@ function virarCarta(carta,j,d){
   const verso=versoDaCarta(j),frente=el('div',{className:'face frente'},carta),costas=el('div',{className:'face costas'},verso);
   const brilha=carta.matches('.especial,.bola,:not(.normal)');
   if(brilha)for(const f of[frente,costas])f.append(el('i',{className:'brilho-c',ariaHidden:'true'}));
+  // o verso e o brilho têm a forma da frente
+  const forma=Object.keys(formasCarta).find(k=>carta.classList.contains('forma-'+k));
+  if(forma){
+    for(const x of[verso,...[frente,costas].map(f=>f.querySelector(':scope>.brilho-c')).filter(Boolean)])x.style.clipPath=recorteForma(formasCarta[forma]);
+    const aro=el('i',{className:'aro-verso',ariaHidden:'true'});aro.style.clipPath=recorteForma(formasCarta[forma],2);
+    costas.classList.add('forma','forma-'+forma);costas.append(aro);
+  }
   const gira=el('div',{className:'gira'},frente,costas),caixa=el('div',{className:'carta-3d',title:'Tocar para virar'},el('div',{className:'inclina'},gira));
   const virar=sim=>{
     // o verso leva as cores que a carta tem neste momento
-    for(const v of['--m','--liga','--base'])verso.style.setProperty(v,getComputedStyle(carta).getPropertyValue(v));
+    for(const v of['--m','--liga','--base'])costas.style.setProperty(v,getComputedStyle(carta).getPropertyValue(v));
     d.dataset.virada=sim?'sim':'';verso.querySelector('.v-dica')?.remove();gira.classList.toggle('virada',sim);frente.inert=sim;costas.inert=!sim;
   };
   costas.inert=true;if(d.dataset.virada)requestAnimationFrame(()=>virar(true));

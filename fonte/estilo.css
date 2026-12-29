@@ -1632,3 +1632,6 @@ dialog.aviso-wrapped .accoes{background:none}
 /* a posição sai da faixa e assenta no bordo de baixo, para o nome ficar numa linha só */
 .peca.mc b{padding-block:2px}
 .peca.mc small{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:max-content;padding:1px 6px;border-radius:999px;background:#0b0f18;border:1px solid #ffffff40}
+.costas.forma .verso-carta{border-width:0;border-radius:0;padding:16px 13px 16%}
+.costas.forma-brasao .verso-carta{padding:28px 18px 19%}.costas.forma-coroa .verso-carta{padding-top:30px}
+.aro-verso{position:absolute;inset:0;z-index:2;background:var(--liga);pointer-events:none}

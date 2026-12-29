@@ -43,6 +43,8 @@ pub struct Contrato {
     pub situacao: Situacao,
     /// Tempo de jogo acordado, em código: ver `estatuto`.
     pub estatuto: u8,
+    /// No FM27, o contrato de quem o clube emprestou vem marcado assim: ver `recuperar_emprestados`.
+    cedido: bool,
     /// Posição da data do fim, de onde se lêem as condições.
     onde: usize,
 }
@@ -94,7 +96,7 @@ fn contrato_em(d: &[u8], k: usize, sem_fim: bool) -> Option<Contrato> {
         return None;
     }
     let renovado = data(d, depois + 1).unwrap_or_else(|| inicio.clone());
-    Some(Contrato { equipa: u32_em(d, w + 9)?, inicio, renovado, fim, libras_por_semana: u32_em(d, w + 17)?, situacao: situacao(&r[24..]), estatuto: d[k + 8], onde: k })
+    Some(Contrato { equipa: u32_em(d, w + 9)?, inicio, renovado, fim, libras_por_semana: u32_em(d, w + 17)?, situacao: situacao(&r[24..]), estatuto: d[k + 8], cedido: r[24..] == [1, 0, 0, 0], onde: k })
 }
 
 /// Todos os contratos entre `de` e `ate`, também os que já acabaram e os que ainda não começaram.
@@ -115,6 +117,11 @@ pub fn sem_termo(d: &[u8], de: usize, ate: usize, hoje: &str, clube: u32, clubes
 /// Os que já começaram e ainda não acabaram.
 pub fn em_vigor(d: &[u8], de: usize, ate: usize, hoje: &str) -> Vec<Contrato> {
     todos(d, de, ate).into_iter().filter(|c| c.vigora(hoje)).collect()
+}
+
+/// FM27: o contrato com o clube de um jogador emprestado a outro conta como do clube.
+pub fn recuperar_emprestados(l: &mut [Contrato]) {
+    l.iter_mut().filter(|c| c.cedido && c.situacao == Situacao::Outra).for_each(|c| c.situacao = Situacao::DoClube);
 }
 
 /// O contrato com o clube a que o jogador pertence. Se houver mais do que um, não se adivinha.
@@ -174,15 +181,15 @@ fn unico<'a>(mut l: impl Iterator<Item = &'a Contrato>) -> Option<&'a Contrato> 
 /// Número da camisola no clube a que pertence, com ou sem empréstimo. Está na ligação do jogador à equipa:
 ///
 /// ```text
-/// p-24     data · 3 bytes · i8 camisola · 11 bytes · data 1/1/1900 · 1 byte
+/// p-24     data · 3 bytes · i8 camisola · 11 bytes · data 1/1/1900 (no FM27 pode ser outra) · 1 byte
 /// p        u32 número da pessoa · u32 equipa
 /// ```
 ///
 /// -1 é sem número. Abaixo disso o número vem escrito como -2 menos ele; o jogo mostra-o da mesma maneira.
-pub fn camisola(registo: &[u8], pessoa: u32, equipa: u32) -> Option<u8> {
+pub fn camisola(registo: &[u8], pessoa: u32, equipa: u32, fm27: bool) -> Option<u8> {
     const SEM_DATA: [u8; 4] = [1, 0, 0x6c, 7];
     let par = [pessoa.to_le_bytes(), equipa.to_le_bytes()].concat();
-    let mut l = memchr::memmem::find_iter(registo, &par).filter(|&p| p >= 24 && registo[p - 5..p - 1] == SEM_DATA && data(registo, p - 24).is_some());
+    let mut l = memchr::memmem::find_iter(registo, &par).filter(|&p| p >= 24 && if fm27 { FmDate::read(registo, p - 5).is_some() } else { registo[p - 5..p - 1] == SEM_DATA } && data(registo, p - 24).is_some());
     let p = l.next()?;
     if l.next().is_some() {
         return None;
@@ -219,7 +226,7 @@ pub struct Clausula {
 ///
 /// A estrutura vem do fmsave (FM26); no FM24 o fecho tem menos um byte. Se houver mais do que uma leitura
 /// possível, ou uma lista que nunca vi preenchida, não sai nada.
-pub fn condicoes(d: &[u8], c: &Contrato) -> Option<Condicoes> {
+pub fn condicoes(d: &[u8], c: &Contrato, fm27: bool) -> Option<Condicoes> {
     const POR_COMPETICAO: usize = 31;
     const PREFIXO: [u8; 6] = [1, 0, 1, 0, 0x6c, 7];
     const MAIS_LISTAS: usize = 32;
@@ -227,21 +234,25 @@ pub fn condicoes(d: &[u8], c: &Contrato) -> Option<Condicoes> {
     if d.get(fim..fim + 2)? != [0, 0] || d[fim + 3..fim + 8] != MARCA || d[fim.checked_sub(2)?..fim] != [0, 0] {
         return None;
     }
+    // o FM27 tem mais um zero entre as cláusulas e a lista por competição
+    let folga = if fm27 { 1 } else { 0 };
     let mut achadas = vec![];
     for m in 0..=MAIS_LISTAS {
         let Some(lista) = (fim - 2).checked_sub(m * POR_COMPETICAO + 1) else { break };
         let itens = || d[lista + 1..fim - 2].chunks_exact(POR_COMPETICAO);
-        if d[lista] as usize != m || itens().any(|i| i[..6] != PREFIXO) {
+        // no FM27 ainda não vi a lista por competição preenchida: só se aceita vazia
+        if d[lista] as usize != m || itens().any(|i| i[..6] != PREFIXO) || fm27 && m != 0 {
             continue;
         }
         for n in 0..=MAIS_LISTAS {
-            let Some(b) = lista.checked_sub(8 * n).filter(|b| *b >= 31) else { break };
+            let Some(acaba) = lista.checked_sub(folga).filter(|a| d[*a..lista].iter().all(|z| *z == 0)) else { break };
+            let Some(b) = acaba.checked_sub(8 * n).filter(|b| *b >= 31) else { break };
             let (marca, zeros) = (&d[b - 12..b - 4], &d[b - 4..b - 1]);
             let equipa = marca[4..] == [0; 4] && marca[..4] != [0; 4] && marca[..4] != [255; 4];
             if d[b - 1] as usize != n || zeros != [0; 3] || !(marca == [255; 8] || equipa) || d[b - 31..b - 29] != [5, 0] {
                 continue;
             }
-            let clausulas = d[b..lista].chunks_exact(8).map(|x| Clausula {
+            let clausulas = d[b..acaba].chunks_exact(8).map(|x| Clausula {
                 libras: u32_em(x, 0).filter(|v| *v != u32::MAX),
                 numero: Some(u16::from_le_bytes([x[4], x[5]])).filter(|v| *v != u16::MAX),
                 tipo: u16::from_le_bytes([x[6], x[7]]),
@@ -253,7 +264,16 @@ pub fn condicoes(d: &[u8], c: &Contrato) -> Option<Condicoes> {
 }
 
 /// Tempo de jogo acordado, com as palavras do jogo. Os dos mais novos (10, 11 e 13) ainda não vi escritos.
-pub fn estatuto(codigo: u8) -> Option<&'static str> {
+pub fn estatuto(codigo: u8, fm27: bool) -> Option<&'static str> {
+    // o FM27 mudou um nome e trouxe os dos guarda-redes; só entram os que vi escritos por inteiro no ecrã
+    if fm27 {
+        match codigo {
+            7 => return Some("Jogador Secundário"),
+            9 => return Some("Reserva de Emergência"),
+            15 => return Some("Guarda-redes Titular"),
+            _ => {}
+        }
+    }
     Some(match codigo {
         1 => "Estrela",
         2 => "Jogador Importante",
@@ -306,6 +326,7 @@ pub fn escrever(c: &Condicoes, semanas: u32, taxa: f32) -> (Vec<Linha>, usize) {
             (10, Some(n), Some(v)) => clausula("Bónus de época por golos", format!("{n} ({})", euros(v))),
             (13, Some(n), Some(v)) => clausula("Salário após jogos", format!("{} p/s depois de {n} jogos", euros(v))),
             (19, Some(n), Some(v)) => clausula("Salário após jogos pela selecção", format!("{} p/s depois de {n} jogos", euros(v))),
+            (15, Some(n), None) => clausula("Redução salarial por descida", format!("{n}%")),
             (22, Some(n), _) => clausula("Opção de prolongar pelo clube", format!("{n} {}", if n == 1 { "ano" } else { "anos" })),
             (40, Some(n), Some(v)) => clausula("Bónus de época por assistências", format!("{n} ({})", euros(v))),
             (41, Some(n), Some(v)) => clausula("Bónus de época por golos e assistências", format!("{n} ({})", euros(v))),
@@ -320,10 +341,11 @@ pub fn escrever(c: &Condicoes, semanas: u32, taxa: f32) -> (Vec<Linha>, usize) {
 
 /// Euros por libra neste save, tal como está na tabela de moedas do jogo.
 pub fn euros_por_libra(d: &[u8]) -> Option<f32> {
-    const MOEDA: &[u8] = b"\x0d\0\0\0European Euro\x04\0\0\0Euro";
+    // o nome comprido muda («European Euro» no FM24, «Euro» no FM27): vale o nome curto
+    const MOEDA: &[u8] = b"\x04\0\0\0Euro\0\0\0\0";
     const SIMBOLO: &[u8] = b"\x03\0\0\0\xe2\x82\xac";
     let mut l = memchr::memmem::find_iter(d, MOEDA);
-    let o = l.next()? + MOEDA.len() + 4;
+    let o = l.next()? + MOEDA.len();
     if l.next().is_some() || d.get(o..o + SIMBOLO.len())? != SIMBOLO {
         return None;
     }
@@ -477,15 +499,26 @@ mod testes {
         v.extend([0, 0, 0, 3, 4, 0, 0, 0]);
         v.resize(onde + 20, 0);
         v[onde - 12..onde - 8].copy_from_slice(&40_000u32.to_le_bytes());
-        let c = Contrato { equipa: 1, inicio: String::new(), renovado: String::new(), fim: String::new(), libras_por_semana: 1, situacao: Situacao::DoClube, estatuto: 1, onde };
+        let c = Contrato { equipa: 1, inicio: String::new(), renovado: String::new(), fim: String::new(), libras_por_semana: 1, situacao: Situacao::DoClube, estatuto: 1, cedido: false, onde };
         (v, c)
+    }
+
+    #[test]
+    fn no_fm27_ha_um_zero_a_mais_antes_da_lista_por_competicao() {
+        let (mut d, mut c) = bloco(0);
+        // o zero vai entre a última cláusula e a contagem da lista, que são os três bytes antes do fecho
+        d.insert(c.onde - 28 - 3, 0);
+        c.onde += 1;
+        assert_eq!(condicoes(&d, &c, true).unwrap().clausulas.len(), 3);
+        assert_eq!(condicoes(&d, &c, false), None);
+        assert_eq!((estatuto(7, false), estatuto(7, true), estatuto(15, false)), (Some("Jogador de Grupo"), Some("Jogador Secundário"), None));
     }
 
     #[test]
     fn premios_e_clausulas_do_contrato() {
         for m in [0, 2] {
             let (d, c) = bloco(m);
-            let x = condicoes(&d, &c).unwrap();
+            let x = condicoes(&d, &c, false).unwrap();
             assert_eq!((x.lealdade_por_semana, x.clausulas.len(), x.por_competicao.len()), (40_000, 3, m as usize));
             let (l, por_ler) = escrever(&x, 100, 1.0);
             let t: Vec<_> = l.iter().map(|x| (x.premio, x.nome, x.valor.as_str())).collect();
@@ -496,11 +529,11 @@ mod testes {
         // uma lista que nunca vi preenchida, ou um fecho diferente: não sai nada
         let (mut d, c) = bloco(0);
         d[c.onde - 30] = 1;
-        assert_eq!(condicoes(&d, &c), None);
+        assert_eq!(condicoes(&d, &c, false), None);
     }
 
     fn um(equipa: u32, fim: &str, libras_por_semana: u32, situacao: Situacao) -> Contrato {
-        Contrato { equipa, inicio: "2030-01-01".into(), renovado: "2030-01-01".into(), fim: fim.into(), libras_por_semana, situacao, estatuto: 1, onde: 0 }
+        Contrato { equipa, inicio: "2030-01-01".into(), renovado: "2030-01-01".into(), fim: fim.into(), libras_por_semana, situacao, estatuto: 1, cedido: false, onde: 0 }
     }
 
     #[test]

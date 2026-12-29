@@ -82,10 +82,17 @@ function virarCarta(carta,j,d){
   const verso=versoDaCarta(j),frente=el('div',{className:'face frente'},carta),costas=el('div',{className:'face costas'},verso);
   const brilha=carta.matches('.especial,.bola,:not(.normal)');
   if(brilha)for(const f of[frente,costas])f.append(el('i',{className:'brilho-c',ariaHidden:'true'}));
+  // o verso e o brilho têm a forma da frente
+  const forma=Object.keys(formasCarta).find(k=>carta.classList.contains('forma-'+k));
+  if(forma){
+    for(const x of[verso,...[frente,costas].map(f=>f.querySelector(':scope>.brilho-c')).filter(Boolean)])x.style.clipPath=recorteForma(formasCarta[forma]);
+    const aro=el('i',{className:'aro-verso',ariaHidden:'true'});aro.style.clipPath=recorteForma(formasCarta[forma],2);
+    costas.classList.add('forma','forma-'+forma);costas.append(aro);
+  }
   const gira=el('div',{className:'gira'},frente,costas),caixa=el('div',{className:'carta-3d',title:'Tocar para virar'},el('div',{className:'inclina'},gira));
   const virar=sim=>{
     // o verso leva as cores que a carta tem neste momento
-    for(const v of['--m','--liga','--base'])verso.style.setProperty(v,getComputedStyle(carta).getPropertyValue(v));
+    for(const v of['--m','--liga','--base'])costas.style.setProperty(v,getComputedStyle(carta).getPropertyValue(v));
     d.dataset.virada=sim?'sim':'';verso.querySelector('.v-dica')?.remove();gira.classList.toggle('virada',sim);frente.inert=sim;costas.inert=!sim;
   };
   costas.inert=true;if(d.dataset.virada)requestAnimationFrame(()=>virar(true));
