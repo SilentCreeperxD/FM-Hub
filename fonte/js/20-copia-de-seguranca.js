@@ -66,7 +66,7 @@ const deDinheiro=(k,v)=>/sal[áa]rio|valor|expira|contrat|cl[áa]usula|pre[çc]o
 function parteDe({registos,fotos,notas,historia,prints},com){
   const sem=(o,fora)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!fora(k,v))),campo=(k,v)=>!com.dinheiro&&deDinheiro(k,v)||!com.atributos&&colunasAtributo.has(k);
   return{registos:registos.map(x=>({...x,campos:sem(x.campos,campo)})),fotos:com.fotos?fotos:[],
-    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao','stamps','capitao','carta','moldura','tema','torneios','toty'].includes(k)),quando:0}),
+    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao','stamps','capitao','carta','moldura','tema','torneios'].includes(k)),quando:0}),
     historia:historia.filter(x=>Object.hasOwn(tiposPartilha,x.tipo)&&(!tiposPartilha[x.tipo]||com[tiposPartilha[x.tipo]])&&(com.dinheiro||x.tipo!=='cenario')).map(x=>{
       if(['epoca','trofeu'].includes(x.tipo)&&!com.pessoal)return{...x,notas:'',quando:0};
       return!com.dinheiro&&['alvo','observado'].includes(x.tipo)?{...sem(x,k=>['valor','salario','expira'].includes(k)),quando:0}:x}).map(x=>!com.atributos&&x.atributos?{...sem(x,k=>k==='atributos'),quando:0}:x),
@@ -133,7 +133,7 @@ function lerCopia(texto,escolhas={}){
     &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'))
     &&(n.stamps==null||Array.isArray(n.stamps)&&n.stamps.every(x=>typeof x==='string'))
     &&(n.capitao==null||Array.isArray(n.capitao)&&n.capitao.every(a=>typeof a==='string'&&/^\d{4}$/.test(a)))
-    &&(n.carta==null||typeof n.carta==='string')&&(n.moldura==null||typeof n.moldura==='string')&&(n.tema==null||typeof n.tema==='string')&&(n.toty==null||Array.isArray(n.toty)&&n.toty.every(a=>typeof a==='string'&&/^\d{4}$/.test(a)))
+    &&(n.carta==null||typeof n.carta==='string')&&(n.moldura==null||typeof n.moldura==='string')&&(n.tema==null||typeof n.tema==='string')
     &&(n.torneios==null||Array.isArray(n.torneios)&&n.torneios.every(x=>objeto(x)&&typeof x.n==='string'&&typeof x.a==='string'&&/^\d{4}$/.test(x.a)))
     &&(n.selecao==null||Array.isArray(n.selecao)&&n.selecao.every(x=>objeto(x)&&['mundial','cont','sel'].includes(x.t)&&typeof x.a==='string'&&/^\d{4}$/.test(x.a)));
   const dia=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),texto_=v=>typeof v==='string';

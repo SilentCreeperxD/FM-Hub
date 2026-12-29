@@ -19,20 +19,15 @@ const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiátic
 const comEmblema={POR:.4,ESP:.33,BRA:.5,MEX:.5,WAL:.5,CRO:.5,SRB:.4,SVK:.33,SVN:.3,MNE:.5,ALB:.5,JPN:.5,CAN:.5,KOR:.5,MKD:.5,BIH:.55,KOS:.5,ANG:.5,MOZ:.2,ARG:.5,ECU:.5,BOL:.5,PAR:.5};
 /* ---- quem tem direito a quê ---- */
 let totyCalculado=null;
-// A TOTY é da equipa do ano da liga. O Sync ainda não a lê: marca-se nos registos do jogador e dura uma época
-const epocaDaToty=()=>['05','06'].includes(ultimaData.slice(5,7))?anoEpoca():anoEpoca()-1;
+// A TOTY é da equipa do ano da liga, lida do save (um prémio "Equipa do Ano…", com o ano em que a época acaba). Dura uma época
 function totys(){
   if(totyCalculado)return totyCalculado;
   const m=new Map();
-  for(const[id,n]of notas)for(const a of(n.toty||[]).map(Number).filter(a=>a>=anoEpoca()-1)){
-    const x=conquistas(pessoa(id)||{id,campos:{}}).casa.find(x=>anoDe(x.ano)===a)||{};
-    (m.get(id)||m.set(id,new Map()).get(id)).set(a,x);
+  for(const j of deSempre())for(const[ano,nome,lugar]of premiosDe(j)){
+    const a=ano-1;if(lugar!==1||!nome.startsWith('Equipa do Ano')||a<anoEpoca()-1)continue;
+    (m.get(j.id)||m.set(j.id,new Map()).get(j.id)).set(a,conquistas(j).casa.find(x=>anoDe(x.ano)===a)||{});
   }
   return totyCalculado=m;
-}
-function totyNoRegisto(id,depois){
-  const a=epocaDaToty(),l=notas.get(id)?.toty||[],s=String(a),marcada=l.includes(s);
-  return[el('button',{type:'button',className:'sec toty-r',ariaPressed:String(marcada),textContent:(marcada?'✓ ':'')+`Entrou na equipa do ano da liga de ${epocaDoAno(a)}`,onclick:()=>guardarNaCarta(id,{toty:marcada?l.filter(x=>x!==s):[...l,s]},depois)})];
 }
 const nascimentoDe=j=>(j.campos['Data Nasc.']||prints.get(j.id)?.dados?.Nascimento||'').match(/(\d{1,2})\/(\d{1,2})\/\d{4}/);
 // Pelo relógio do aparelho; quem nasceu a 29/2 festeja a 28 nos outros anos
