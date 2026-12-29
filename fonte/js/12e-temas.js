@@ -25,6 +25,6 @@ function imagemTema(t,i){
 // O interruptor do menu lateral; a escolha fica neste aparelho
 {
   const b=$('temasMenu'),pintar=()=>{b.ariaChecked=String(!escondidos.has('temas'));document.body.classList.toggle('sem-temas',escondidos.has('temas'))};
-  b.onclick=()=>{escondidos[escondidos.has('temas')?'delete':'add']('temas');try{localStorage.setItem('fmhub.temas',escondidos.has('temas')?'0':'1')}catch{}pintar()};
+  b.onclick=()=>{escondidos[escondidos.has('temas')?'delete':'add']('temas');try{localStorage.setItem('fmhub.temas',escondidos.has('temas')?'0':'1')}catch{}pintar();modoDinamico()};
   pintar();
 }

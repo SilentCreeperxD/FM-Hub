@@ -109,6 +109,7 @@ async function pixeisDe(url){
 let emblemaLido={},vez=0;
 async function modoDinamico(){
   const url=(dinamico||pessoal&&!defs.cores)&&fotos.get(idEmblema)?.dados,minha=++vez;pintarEscolhaDinamico();
+  if(vestirEpoca())return; // na época, as cores são as do tema sazonal
   if(url&&emblemaLido.url!==url)try{emblemaLido={url,cores:coresDosPixeis(await pixeisDe(url),96)}}catch{if(!pessoal)return tirarTemaDoClube()}
   if(minha!==vez)return;
   if(pessoal){

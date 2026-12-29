@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.229',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.230',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.229',obrigatoria:true,
-  adicionado:['Tocar no ícone no canto superior esquerdo abre uma janela com a versão da app.'],
-  alterado:['A versão passa a ver-se sem sair do ecrã onde estás.'],
+const NOVIDADES={versao:'0.230',obrigatoria:true,
+  adicionado:['Temas sazonais na interface: Natal, Halloween, Páscoa e Verão, com cenário, enfeites e cores da época. Aparecem sozinhos pela data e desligam no botão dos temas.'],
+  alterado:['Durante a época, as cores do tema sazonal substituem as do clube. No modo claro os temas não aparecem.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

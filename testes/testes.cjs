@@ -1722,7 +1722,10 @@ teste('primeiro acesso: receber do computador vem primeiro; registar abre por ci
   await p.locator('#vLegado').getByRole('button',{name:'Registar',exact:true}).first().click();assert.equal(await p.inputValue('#hNome'),'');await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('dialog'));
   assert.equal(await p.evaluate(()=>historia.length),0);
 });
+// as cores da app, do clube e à mão veem-se fora da época: aqui desliga-se o tema sazonal, para o dia em que correm não contar
+const semEpoca=async p=>{await p.evaluate(()=>localStorage.setItem('fmhub.temas','0'));await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
 teste('correções visíveis: sem "null épocas", empate no homem do jogo igual, Dados com 44 px e iniciais legíveis em modo claro',async p=>{
+  await semEpoca(p);
   const pos=['GR-C','D-E','D-C','D-C','D-D','MD-C','MD-C','MO-E','MO-C','MO-D','PL-C'];
   // o primeiro a entrar não é o primeiro pelo nome: o empate resolve-se pelo nome em todo o lado
   await gravar(p,pos.map((x,i)=>est(String(i+1),{Jogador:i?i===1?'Abel':'Meio '+i:'Zeca',HdJ:i<2?'7':'1'})));
@@ -1784,6 +1787,7 @@ teste('modo dinâmico: qualquer combinação de cores de emblema dá um tema leg
 });
 
 teste('modo dinâmico: usa as cores do emblema, fica guardado e desliga sem deixar nada',async p=>{
+  await semEpoca(p);
   await gravar(p,[['1','2035-03-12',{}]]);
   const vars=()=>p.evaluate(()=>[document.documentElement.dataset.clube||'',document.documentElement.dataset.tema,document.documentElement.getAttribute('style')||'',getComputedStyle(document.body).getPropertyValue('--teal').trim()]);
   const antes=await vars();
@@ -1840,6 +1844,7 @@ teste('índice incompleto conta menos na ordem do que um completo',async p=>{
 });
 
 teste('tema personalizado: nunca principal e secundária iguais, mantém o claro/escuro e guarda-se por carreira',async p=>{
+  await semEpoca(p);
   await gravar(p,[['1','2035-03-12',{}]]);
   await p.evaluate(()=>{location.hash='#definicoes'});
   await p.getByRole('button',{name:'Personalizado'}).click();
@@ -1890,6 +1895,18 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.equal(await q.evaluate(()=>goatDe(jogadores.get('1')).pontos),4100);
 });
 
+teste('temas sazonais da interface: cenário e cores na época, e o interruptor e o modo claro tiram-nos',async p=>{
+  const estado=()=>p.evaluate(()=>({epoca:document.documentElement.dataset.epoca||'',cenario:!!document.getElementById('cenarioEpoca'),pecas:document.querySelectorAll('.epoca-peca').length,botao:getComputedStyle(document.documentElement).getPropertyValue('--botao').trim()}));
+  const em=async d=>{await p.clock.setFixedTime(new Date(d+'T12:00:00'));await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return estado()};
+  const fora=await em('2028-09-15');assert.deepEqual([fora.epoca,fora.pecas],['',0]);
+  for(const[d,k]of[['2028-12-15','natal'],['2028-10-28','halloween'],['2028-04-10','pascoa'],['2028-07-15','verao']]){
+    const e=await em(d);assert.equal(e.epoca,k);assert.ok(e.cenario);assert.notEqual(e.botao,fora.botao,k);
+  }
+  await p.click('#abrirMenu');await p.click('#temasMenu');
+  await p.waitForFunction(()=>!document.documentElement.dataset.epoca);assert.deepEqual(await estado(),fora);
+  await p.click('#temasMenu');await p.waitForFunction(()=>document.documentElement.dataset.epoca==='verao');
+  await p.evaluate(()=>localStorage.setItem('fmhub.tema','claro'));assert.equal((await em('2028-12-15')).epoca,'');
+});
 teste('temas sazonais: aparecem na época certa e a Páscoa acompanha o calendário',async p=>{
   const t=await p.evaluate(()=>['2028-11-30','2028-12-01','2029-01-06','2029-01-07','2028-10-31','2028-04-02','2028-04-23','2028-04-24','2027-03-28','2028-07-15','2028-09-01'].map(d=>temaDoDia(new Date(d+'T12:00:00'))));
   assert.deepEqual(t,['','natal','natal','','halloween','pascoa','pascoa','','pascoa','verao','']);

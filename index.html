@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OahMxDYaUZmiDInewEahRdqj3EKe+Xlj2izQYDfUaco='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZT9k2OzbpgDkUpKFryzwoUwBktlir3nbhxu60iai4uo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1221,6 +1221,35 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .pergunta.sobre[open]{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(300px,calc(100vw - 32px))}
 .sobre img{width:72px;height:72px;border-radius:18px}.sobre strong{font-size:20px;letter-spacing:.085em}.sobre small{min-height:1.4em;color:var(--suave)}
 .sobre .sobre-versao{background:none;border:0;color:var(--suave);font-weight:400;padding:8px 16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+
+
+/* ---------- Temas sazonais da interface (24-temas-ui.js) ---------- */
+.epoca-peca{pointer-events:none}
+#cenarioEpoca{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;background-repeat:no-repeat}
+#enfeiteEpoca{position:absolute;left:0;top:0;width:100%;z-index:6;background-repeat:no-repeat}
+.marca-app h1{position:relative}
+.epoca-marca{position:absolute;width:19px;height:18px;right:-17px;top:-9px;transform:rotate(14deg)}
+#navPlantel svg{overflow:visible}
+:root[data-epoca=natal] .topo{padding-top:26px}:root[data-epoca=halloween] .topo{padding-top:38px}
+:root[data-epoca=pascoa] .topo{padding-top:34px}:root[data-epoca=verao] .topo{padding-top:26px}
+:root[data-epoca] body{background:var(--fundo)}
+/* só o Hoje mostra o cenário todo; nos outros ecrãs há texto solto por cima, por isso leva um véu */
+:root[data-epoca] body:not([data-vista=hoje]) #cenarioEpoca::after{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--fundo) 62%,transparent)}
+:where(:root[data-epoca]) section,:root[data-epoca] .topo-hoje{background:color-mix(in srgb,var(--painel) 93%,transparent)}
+:root[data-epoca] #q{background:var(--painel)}
+:where(:root[data-epoca]) section{position:relative}
+:where(:root[data-epoca=natal]) section{border:1px solid #d9ad5c66}
+:root[data-epoca=natal] section::before{content:'';position:absolute;left:10px;right:10px;top:-6px;height:12px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22300%22%20height%3D%2212%22%20viewBox%3D%220%200%20300%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%207Q4%200%2022%203T70%203T125%204T180%202T240%204T290%203Q300%204%20300%207Q292%2011%20282%207Q276%2012%20266%207H190Q182%2012%20172%207H96Q88%2011%2078%207H28Q20%2012%2010%207Q4%209%200%207z%22%20fill%3D%22%23eef2fa%22%2F%3E%3C%2Fsvg%3E") 0 0/100% 100% no-repeat;pointer-events:none;z-index:2}
+:root[data-epoca=natal] section::after{content:'';position:absolute;right:-1px;top:-11px;width:30px;height:24px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2230%22%20height%3D%2224%22%20viewBox%3D%220%200%2030%2024%22%20%3E%3Cpath%20d%3D%22M13%2012Q4%2014%201%207Q6%209%207%205Q10%208%2013%206Q14%2010%2013%2012M15%2012Q24%2017%2029%209Q24%2011%2023%206Q20%209%2016%207Q14%2010%2015%2012%22%20fill%3D%22%232c7a4e%22%2F%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%223.200%22%20fill%3D%22%23d5404c%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2215%22%20r%3D%223.200%22%20fill%3D%22%23b92d3a%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2218%22%20r%3D%223%22%20fill%3D%22%23d5404c%22%2F%3E%3C%2Fsvg%3E") no-repeat;pointer-events:none;z-index:3}
+:where(:root[data-epoca=halloween]) section{border:1px solid #f08a2e73;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2234%22%20height%3D%2234%22%20viewBox%3D%220%200%2034%2034%22%20%3E%3Cpath%20d%3D%22M0%200H32M0%200L28%2014M0%200L14%2028M0%200V32M22%200Q18%207%2019%2010Q12%2010%2010%2019Q7%2018%200%2022M12%200Q11%204%2010%205Q6%206%205%2010Q3%2010%200%2012%22%20fill%3D%22none%22%20stroke%3D%22%23e3d6f6%22%20stroke-width%3D%22.7%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:0 0}
+:root[data-epoca=halloween] section::before{content:'';position:absolute;right:46px;top:-13px;width:26px;height:22px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2222%22%20viewBox%3D%220%200%2026%2022%22%20%3E%3Cg%20transform%3D%22translate(13%2013)%20scale(1)%22%3E%3Cpath%20d%3D%22M-1-8q0-4%203.500-5l1.500%202q-2.500%201-2%203z%22%20fill%3D%22%234f7a2a%22%2F%3E%3Cellipse%20cx%3D%22-5%22%20rx%3D%226%22%20ry%3D%228.500%22%20fill%3D%22%23c95f12%22%2F%3E%3Cellipse%20cx%3D%225%22%20rx%3D%226%22%20ry%3D%228.500%22%20fill%3D%22%23c95f12%22%2F%3E%3Cellipse%20rx%3D%226.500%22%20ry%3D%229%22%20fill%3D%22%23ee7d1e%22%2F%3E%3Cpath%20d%3D%22M-6-2l2.500-3%202%203zM6-2l-2.500-3-2%203zM-7%202.500l3%201.500%201.500-1.500%202.500%202%202.500-2%201.500%201.500%203-1.500q-2%205-7%205t-7-5z%22%20fill%3D%22%23ffd36a%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat;pointer-events:none;z-index:3}
+:root[data-epoca=halloween] section::after{content:'';position:absolute;left:58%;top:0;width:14px;height:15px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%2215%22%20viewBox%3D%220%200%2014%2015%22%20%3E%3Cpath%20d%3D%22M7%200V7%22%20stroke%3D%22%23cbb8ee%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%229.500%22%20r%3D%223%22%20fill%3D%22%230f0818%22%2F%3E%3Cpath%20d%3D%22M5%208.500L1%206.500M5%2010L1%2010.500M5.500%2011.500L2%2014M9%208.500L13%206.500M9%2010L13%2010.500M8.500%2011.500L12%2014%22%20stroke%3D%22%23cbb8ee%22%20stroke-width%3D%22.8%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") no-repeat;pointer-events:none;z-index:2}
+:where(:root[data-epoca=pascoa]) section{border:1px solid #f2a9c473}
+:root[data-epoca=pascoa] section::after{content:'';position:absolute;left:-7px;top:-10px;width:34px;height:24px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2234%22%20height%3D%2224%22%20viewBox%3D%220%200%2034%2024%22%20%3E%3Cellipse%20cx%3D%2222%22%20cy%3D%2210%22%20rx%3D%227%22%20ry%3D%223%22%20fill%3D%22%236fae68%22%20transform%3D%22rotate(14%2022%2010)%22%2F%3E%3Cellipse%20cx%3D%229%22%20cy%3D%2219%22%20rx%3D%226%22%20ry%3D%222.800%22%20fill%3D%22%236fae68%22%20transform%3D%22rotate(70%209%2019)%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%225.8%22%20r%3D%223.6%22%20fill%3D%22%23f3b6cb%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%228.7%22%20r%3D%223.6%22%20fill%3D%22%23f3b6cb%22%2F%3E%3Ccircle%20cx%3D%2212.5%22%20cy%3D%2213.4%22%20r%3D%223.6%22%20fill%3D%22%23f3b6cb%22%2F%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%2213.4%22%20r%3D%223.6%22%20fill%3D%22%23f3b6cb%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%228.7%22%20r%3D%223.6%22%20fill%3D%22%23f3b6cb%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222.7%22%20fill%3D%22%23f6d877%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%224.4%22%20r%3D%222.2%22%20fill%3D%22%23f7cbd9%22%2F%3E%3Ccircle%20cx%3D%2229.5%22%20cy%3D%226.2%22%20r%3D%222.2%22%20fill%3D%22%23f7cbd9%22%2F%3E%3Ccircle%20cx%3D%2228.5%22%20cy%3D%229.1%22%20r%3D%222.2%22%20fill%3D%22%23f7cbd9%22%2F%3E%3Ccircle%20cx%3D%2225.5%22%20cy%3D%229.1%22%20r%3D%222.2%22%20fill%3D%22%23f7cbd9%22%2F%3E%3Ccircle%20cx%3D%2224.5%22%20cy%3D%226.2%22%20r%3D%222.2%22%20fill%3D%22%23f7cbd9%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%227%22%20r%3D%221.7%22%20fill%3D%22%23f6d877%22%2F%3E%3C%2Fsvg%3E") no-repeat;pointer-events:none;z-index:3}
+:root[data-epoca=pascoa] section::before{content:'';position:absolute;right:44px;top:-12px;width:36px;height:19px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2219%22%20viewBox%3D%220%200%2036%2019%22%20%3E%3Cg%20transform%3D%22translate(11%209)%20rotate(-12)%20scale(0.75)%22%3E%3Cpath%20d%3D%22M0-10C5-10%208-2%208%203C8%208.500%204.500%2011%200%2011C-4.500%2011-8%208.500-8%203C-8-2-5-10%200-10Z%22%20fill%3D%22%23eecb78%22%2F%3E%3Cpath%20d%3D%22M-7.500%200L-4.500-2.500-1.500%200%201.500-2.500%204.500%200%207.500-2%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.400%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(25%2011)%20rotate(16)%20scale(0.6)%22%3E%3Cpath%20d%3D%22M0-10C5-10%208-2%208%203C8%208.500%204.500%2011%200%2011C-4.500%2011-8%208.500-8%203C-8-2-5-10%200-10Z%22%20fill%3D%22%23a795dc%22%2F%3E%3Cpath%20d%3D%22M-7.300-1Q0%202%207.300-1M-8%204Q0%207%208%204%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.400%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat;pointer-events:none;z-index:3}
+:where(:root[data-epoca=verao]) section{border:1px solid #ff8a4c99;background-image:linear-gradient(90deg,#e8447a,#ff8a4c,#ffd23f,#24d0c0);background-size:100% 3px;background-repeat:no-repeat}
+:root[data-epoca=verao] section::after{content:'';position:absolute;left:-8px;top:-12px;width:40px;height:30px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2230%22%20viewBox%3D%220%200%2040%2030%22%3E%3Cg%20transform%3D%22translate(9%2011)%22%3E%3Cg%20transform%3D%22rotate(-18)%22%3E%3Cpath%20d%3D%22M0%200Q14%201%2028%208M3.4%200.1l5.2%20-3.2M3.4%200.1l3.2%205.8M6.8%200.5l4.7%20-3.0M6.8%200.5l3.0%205.3M10.2%201.1l4.3%20-2.7M10.2%201.1l2.7%204.8M13.6%201.9l3.8%20-2.4M13.6%201.9l2.4%204.3M17.0%203.0l3.4%20-2.1M17.0%203.0l2.1%203.8M20.4%204.4l3.0%20-1.8M20.4%204.4l1.8%203.3M23.8%206.0l2.5%20-1.6M23.8%206.0l1.6%202.8%22%20fill%3D%22none%22%20stroke%3D%22%2324d0c0%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(62)%22%3E%3Cpath%20d%3D%22M0%200Q14%201%2028%208M3.4%200.1l5.2%20-3.2M3.4%200.1l3.2%205.8M6.8%200.5l4.7%20-3.0M6.8%200.5l3.0%205.3M10.2%201.1l4.3%20-2.7M10.2%201.1l2.7%204.8M13.6%201.9l3.8%20-2.4M13.6%201.9l2.4%204.3M17.0%203.0l3.4%20-2.1M17.0%203.0l2.1%203.8M20.4%204.4l3.0%20-1.8M20.4%204.4l1.8%203.3M23.8%206.0l2.5%20-1.6M23.8%206.0l1.6%202.8%22%20fill%3D%22none%22%20stroke%3D%22%2314998a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate(188)%22%3E%3Cpath%20d%3D%22M0%200Q14%201%2028%208M3.4%200.1l5.2%20-3.2M3.4%200.1l3.2%205.8M6.8%200.5l4.7%20-3.0M6.8%200.5l3.0%205.3M10.2%201.1l4.3%20-2.7M10.2%201.1l2.7%204.8M13.6%201.9l3.8%20-2.4M13.6%201.9l2.4%204.3M17.0%203.0l3.4%20-2.1M17.0%203.0l2.1%203.8M20.4%204.4l3.0%20-1.8M20.4%204.4l1.8%203.3M23.8%206.0l2.5%20-1.6M23.8%206.0l1.6%202.8%22%20fill%3D%22none%22%20stroke%3D%22%2314998a%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3Ccircle%20r%3D%224.5%22%20fill%3D%22%23ff5d73%22%2F%3E%3Ccircle%20r%3D%221.8%22%20fill%3D%22%23ffd23f%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat;pointer-events:none;z-index:3}
+:root[data-epoca=verao] section::before{content:'';position:absolute;right:44px;top:-12px;width:44px;height:22px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2244%22%20height%3D%2222%22%20viewBox%3D%220%200%2044%2022%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%229%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M11%2011V2a9%209%200%200%201%207.8%204.5zM11%2011l7.8%204.5a9%209%200%200%201-7.8%204.5zM11%2011l-7.8%204.5a9%209%200%200%201%200-9z%22%20fill%3D%22%23ff5d73%22%2F%3E%3Cpath%20d%3D%22M11%2011l7.8-4.5a9%209%200%200%201%200%209zM11%2011L3.200%206.5A9%209%200%200%201%2011%202z%22%20fill%3D%22%2324d0c0%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%222.200%22%20fill%3D%22%23ffd23f%22%2F%3E%3Cpath%20transform%3D%22translate(33%2013)%20scale(.7)%20rotate(12)%22%20d%3D%22M0-11L3-3.5%2011-3%205%202.5%207%2010%200%206-7%2010-5%202.5-11-3-3-3.5Z%22%20fill%3D%22%23ff8a4c%22%20stroke%3D%22%23ff8a4c%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") no-repeat;pointer-events:none;z-index:3}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1603,7 +1632,7 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.229</small>
+<small class="versao">FM HUB, versão 0.230</small>
 </div>
 
 <script>
@@ -5193,7 +5222,7 @@ function imagemTema(t,i){
 // O interruptor do menu lateral; a escolha fica neste aparelho
 {
   const b=$('temasMenu'),pintar=()=>{b.ariaChecked=String(!escondidos.has('temas'));document.body.classList.toggle('sem-temas',escondidos.has('temas'))};
-  b.onclick=()=>{escondidos[escondidos.has('temas')?'delete':'add']('temas');try{localStorage.setItem('fmhub.temas',escondidos.has('temas')?'0':'1')}catch{}pintar()};
+  b.onclick=()=>{escondidos[escondidos.has('temas')?'delete':'add']('temas');try{localStorage.setItem('fmhub.temas',escondidos.has('temas')?'0':'1')}catch{}pintar();modoDinamico()};
   pintar();
 }
 /* ---------- Álbum de cartas e livro dos selos: filtros, ordem, capa e folhear ---------- */
@@ -8265,6 +8294,7 @@ async function pixeisDe(url){
 let emblemaLido={},vez=0;
 async function modoDinamico(){
   const url=(dinamico||pessoal&&!defs.cores)&&fotos.get(idEmblema)?.dados,minha=++vez;pintarEscolhaDinamico();
+  if(vestirEpoca())return; // na época, as cores são as do tema sazonal
   if(url&&emblemaLido.url!==url)try{emblemaLido={url,cores:coresDosPixeis(await pixeisDe(url),96)}}catch{if(!pessoal)return tirarTemaDoClube()}
   if(minha!==vez)return;
   if(pessoal){
@@ -8625,6 +8655,226 @@ function jogoAvancado(){
   sair.onclick=fechar;addEventListener('resize',escala);addEventListener('hashchange',fechar);
   document.body.append(d);d.showModal();escala();comecar();quadro=requestAnimationFrame(passo);
 }
+/* ---------- Temas sazonais da interface ----------
+   Na época (a mesma das cartas, em 12e-temas.js) a app veste cores, um cenário atrás de tudo, enfeites no topo, nas caixas
+   e no ícone do Plantel. Desligam-se no mesmo interruptor do menu lateral. No modo claro não aparecem. */
+const desenhosUI=(()=>{
+const branco='#f6f3ef',sombra='#e3ddd6',castanho='#6f5a48',escuro='#4a3a30',cinza=castanho;
+const coelha=(x,y,e)=>`<g transform="translate(${x} ${y}) scale(${e})"><g transform="translate(-95 -176)">
+<ellipse cx="104" cy="176" rx="84" ry="6" fill="#000" opacity=".2"/>
+<defs><clipPath id="corpo"><path d="M52 84C62 70 94 66 122 72C160 78 186 108 186 138C186 162 168 174 140 174L70 174C50 174 36 158 33 134C30 112 38 96 52 84Z"/></clipPath></defs>
+<path d="M183 146q12 2 11 12q-6 8-16 4z" fill="${cinza}"/>
+<path d="M52 84C62 70 94 66 122 72C160 78 186 108 186 138C186 162 168 174 140 174L70 174C50 174 36 158 33 134C30 112 38 96 52 84Z" fill="${branco}"/>
+<g clip-path="url(#corpo)">
+ <path d="M112 64C140 68 160 84 165 101C158 112 148 118 145 132C142 148 134 160 122 168C108 172 98 168 96 160C106 148 116 136 117 120C118 104 108 92 108 80Z" fill="${cinza}"/>
+ <path d="M178 104C192 118 194 148 180 164C166 176 146 178 132 176C140 166 154 160 160 148C166 134 166 114 178 104Z" fill="${cinza}"/>
+ <path d="M118 76q18 6 30 18l-8 4q-10-12-24-16z" fill="${castanho}"/>
+</g>
+<path d="M97 110q8 4 4 14q-3 8-8 10q-1-10 4-24z" fill="${cinza}"/>
+<path d="M112 172q-4-22 18-30" fill="none" stroke="${sombra}" stroke-width="2.500" stroke-linecap="round"/>
+<path d="M92 176q-4-9 8-10l34 1q8 4 2 9z" fill="${branco}" stroke="${sombra}" stroke-width="1.500"/>
+<path d="M56 134q2 20-4 34q-12 2-10 8h20q8-2 8-10l6-30z" fill="${branco}" stroke="${sombra}" stroke-width="1.500"/>
+<!-- orelha de trás -->
+<path d="M62 46C56 28 56 10 66 6C76 6 78 26 76 46Z" fill="${branco}" stroke="${sombra}" stroke-width="1.500"/>
+<!-- cabeça -->
+<path d="M14 82C14 60 30 40 56 38C82 38 96 56 94 78C92 98 76 112 54 112C32 112 14 102 14 82Z" fill="${branco}"/>
+<!-- juba -->
+<path d="M72 98l-4 14l9-5l0 14l9-10l5 9l3-15l8 1l-6-12z" fill="${branco}"/>
+<!-- mancha da cabeça -->
+<path d="M32 62C40 50 56 44 70 38C86 40 92 54 90 68C86 82 68 84 58 92C52 98 48 104 40 104C38 92 44 86 36 82C28 78 26 70 32 62Z" fill="${castanho}"/>
+<!-- orelha da frente -->
+<path d="M68 48C70 24 84 2 100 2C110 8 106 34 88 52Z" fill="${branco}" stroke="${sombra}" stroke-width="1.500"/>
+<path d="M78 42C82 24 90 10 99 9C102 18 98 32 86 44Z" fill="#f0c0bc"/>
+<path d="M66 40C74 32 78 34 82 27C86 34 94 34 97 30C96 40 90 48 84 56L68 52Z" fill="${escuro}"/>
+<!-- olho, nariz, bigodes -->
+<ellipse cx="42" cy="68" rx="9" ry="8.500" fill="#2f4256"/><ellipse cx="42" cy="68" rx="7.500" ry="7" fill="#6e93bd"/><circle cx="42" cy="68" r="3.600" fill="#141c2a"/><circle cx="39" cy="65" r="2.200" fill="#fff"/>
+<path d="M32 66q10-10 20 0" fill="none" stroke="${escuro}" stroke-width="1.500"/>
+<path d="M14 80q5-1 6 3l-4 4q-3-3-2-7z" fill="#e7a9a6"/>
+<path d="M17 87q1 6 8 7M20 88L0 86M20 91L2 97M22 93L8 105" fill="none" stroke="#b8aea5" stroke-width="1" stroke-linecap="round"/>
+</g></g>`;
+
+const R=n=>Math.round(n*10)/10;let s=5;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const svg=(w,h,c,extra='')=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${extra}>${c}</svg>`;
+const grad=(id,y0,y1,st)=>`<linearGradient id="${id}" x1="0" y1="${y0}" x2="0" y2="${y1}" gradientUnits="userSpaceOnUse">${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const halo=(id,x,y,r,c,o=.45)=>`<radialGradient id="${id}" cx="${x}" cy="${y}" r="${r}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+const monte=(W,H,y,a,c,f=0)=>{let d=`M0 ${H}V${R(y+Math.sin(f)*a)}`;for(let x=0;x<=W+20;x+=10)d+=`L${x} ${R(y+Math.sin(x/W*5+f)*a)}`;return `<path d="${d}V${H}z" fill="${c}"/>`};
+const noMonte=(W,y,a,f,x)=>y+Math.sin(x/W*5+f)*a;
+const pinheiro=(x,y,h,c,neve)=>{let o=`<rect x="${R(x-h*.04)}" y="${R(y-h*.1)}" width="${R(h*.08)}" height="${R(h*.14)}" fill="#1c1418"/>`;for(let i=0;i<3;i++){const t=y-h+i*h*.24,b=t+h*.42,w=h*(.17+i*.08);o+=`<path d="M${x} ${R(t)}L${R(x+w)} ${R(b)}H${R(x-w)}z" fill="${c}"/>`;if(neve)o+=`<path d="M${x} ${R(t)}L${R(x+w*.42)} ${R(t+h*.17)}q${R(-w*.2)} 4 ${R(-w*.42)} 0q${R(-w*.2)} 4 ${R(-w*.42)} 0z" fill="#dfe6f2"/>`}return o};
+const casa=(x,y,w,c,teto)=>`<rect x="${x}" y="${y-w*.7}" width="${w}" height="${w*.7}" fill="${c}"/><path d="M${x-4} ${y-w*.7}L${x+w/2} ${y-w*1.2}L${x+w+4} ${y-w*.7}z" fill="${teto}"/><rect x="${x+w*.18}" y="${y-w*.48}" width="${w*.22}" height="${w*.22}" fill="#f3c869"/><rect x="${x+w*.6}" y="${y-w*.48}" width="${w*.22}" height="${w*.22}" fill="#f3c869"/>`;
+const morcego=(x,y,e,c)=>`<g transform="translate(${R(x)} ${R(y)}) scale(${e})"><path d="M0 0L1-2 1.6-.6 2.6-2 3 0C5-3 8-3 11-1C9-1 8.600 1 8.600 2C7 .6 6 1.200 5.600 2.800C4.500 1.500 3 2 1.800 4C.8 2-.8 2-1.800 4C-3 2-4.500 1.500-5.600 2.800C-6 1.200-7 .6-8.600 2C-8.600 1-9-1-11-1C-8-3-5-3-3 0L-2.600-2-1.600-.6-1-2Z" fill="${c}"/></g>`;
+const abobora=(x,y,e)=>`<g transform="translate(${R(x)} ${R(y)}) scale(${e})"><path d="M-1-8q0-4 3.500-5l1.500 2q-2.500 1-2 3z" fill="#4f7a2a"/><ellipse cx="-5" rx="6" ry="8.500" fill="#c95f12"/><ellipse cx="5" rx="6" ry="8.500" fill="#c95f12"/><ellipse rx="6.500" ry="9" fill="#ee7d1e"/><path d="M-6-2l2.500-3 2 3zM6-2l-2.500-3-2 3zM-7 2.500l3 1.500 1.500-1.500 2.500 2 2.500-2 1.500 1.500 3-1.500q-2 5-7 5t-7-5z" fill="#ffd36a"/></g>`;
+const flor=(x,y,r,c)=>{let o='';for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2;o+=`<circle cx="${R(x+Math.cos(a)*r)}" cy="${R(y+Math.sin(a)*r)}" r="${R(r*.85)}" fill="${c}"/>`}return o+`<circle cx="${R(x)}" cy="${R(y)}" r="${R(r*.65)}" fill="#f6d877"/>`};
+const ovo=(x,y,e,rot,c,k)=>`<g transform="translate(${R(x)} ${R(y)}) rotate(${rot}) scale(${e})"><path d="M0-10C5-10 8-2 8 3C8 8.500 4.500 11 0 11C-4.500 11-8 8.500-8 3C-8-2-5-10 0-10Z" fill="${c}"/>${k?'<path d="M-7.500 0L-4.500-2.500-1.500 0 1.500-2.500 4.500 0 7.500-2" fill="none" stroke="#fff" stroke-width="1.400"/>':'<path d="M-7.300-1Q0 2 7.300-1M-8 4Q0 7 8 4" fill="none" stroke="#fff" stroke-width="1.400"/>'}</g>`;
+
+const fundos={
+natal(W,H){s=5;const h=H*.583;let o='<defs>'+grad('c',0,h,[[0,'#160c1c'],[.45,'#33162b'],[.75,'#55213a'],[1,'#8a4a58']])+halo('l',W*.72,h*.55,170,'#f6e8c4',.35)+`</defs><rect width="${W}" height="${H}" fill="url(#c)"/><rect width="${W}" height="${h+60}" fill="url(#l)"/>`;
+ o+=`<circle cx="${W*.72}" cy="${h*.55}" r="34" fill="#f6ecd0"/><circle cx="${W*.72-10}" cy="${h*.55-8}" r="6" fill="#e6d8b4"/><circle cx="${W*.72+11}" cy="${h*.55+10}" r="4" fill="#e6d8b4"/>`;
+ // trenó e renas a passar junto à lua
+ const tx=W*.3,ty=h*.42;o+=`<g transform="translate(${tx} ${ty})" fill="#0f0912"><path d="M0 2h20q4 0 3-6h4q2 12-8 12H4q-6 0-4-6z"/><path d="M-2 10h26q5 0 6-4" fill="none" stroke="#0f0912" stroke-width="1.500"/><circle cx="12" cy="-4" r="4"/><path d="M8 -6l6-6 3 5z"/>${[38,62].map(x=>`<g transform="translate(${x} ${-x*.1})"><ellipse cx="0" cy="2" rx="8" ry="3.500"/><path d="M6 1l5-7 4 2-3 3zM11-6l-1-6m1 3l4-3M-6 4l-5 7M-2 5l-2 7M3 5l4 6M7 4l6 5" fill="none" stroke="#0f0912" stroke-width="1.600"/></g>`).join('')}<path d="M24 2L70 -6" stroke="#0f0912" stroke-width=".8"/></g>`;
+ for(let i=0;i<90;i++){const y=rnd()*h*.8;o+=`<circle cx="${R(rnd()*W)}" cy="${R(y+20)}" r="${R(.5+rnd()*.9)}" fill="#fff" opacity="${R(.3+rnd()*.5)}"/>`}
+ o+=monte(W,H,h-18,14,'#5d566f',1)+monte(W,H,h+22,12,'#9a9fba',3.4);
+ for(const [x,a] of [[.04,54],[.12,38],[.86,46],[.95,66],[.3,28],[.62,32]])o+=pinheiro(W*x,noMonte(W,h+22,12,3.4,W*x)+6,a,'#1f4536',true);
+ o+=casa(W*.4,noMonte(W,h+22,12,3.4,W*.42)+14,26,'#4a2630','#e9eef7')+casa(W*.5,noMonte(W,h+22,12,3.4,W*.52)+10,19,'#38202c','#e9eef7');
+ o+=monte(W,H,h+84,16,'#c7cfe2',5)+monte(W,H,h+170,18,'#8f98b6',2)+monte(W,H,h+250,14,'#4f5272',4);
+ for(const [x,y,a] of [[.08,h+150,70],[.9,h+138,84],[.8,h+232,60]])o+=pinheiro(W*x,y,a,'#163528',true);
+ for(let i=0;i<70;i++)o+=`<circle cx="${R(rnd()*W)}" cy="${R(rnd()*H)}" r="${R(1+rnd()*1.5)}" fill="#fff" opacity=".55"/>`;
+ return svg(W,H,o)},
+halloween(W,H){s=9;const h=H*.583;let o='<defs>'+grad('c',0,h+80,[[0,'#120a24'],[.45,'#2c1750'],[.75,'#532460'],[1,'#a14a3c']])+halo('l',W*.62,h-50,190,'#ffb04a',.4)+`</defs><rect width="${W}" height="${H}" fill="url(#c)"/><rect width="${W}" height="${h+90}" fill="url(#l)"/><circle cx="${W*.62}" cy="${h-50}" r="58" fill="#f6b155"/><circle cx="${W*.62-18}" cy="${h-66}" r="11" fill="#e79a43"/><circle cx="${W*.62+20}" cy="${h-32}" r="7" fill="#e79a43"/>`;
+ for(const [x,y,e] of [[.3,.55,1.5],[.45,.47,.9],[.82,.62,1.2],[.2,.68,.7],[.72,.42,.6]])o+=morcego(W*x,h*y,e,'#140b22');
+ o+=monte(W,H,h+12,16,'#2a1638',2.2);
+ // casa assombrada no cimo
+ const cx=W*.66,cy=noMonte(W,h+12,16,2.2,W*.66)+4;o+=`<g fill="#130a1e"><path d="M${cx-34} ${cy}v-46l-6 2 14-20 14 18v-8h10v-26l-5 2 14-24 14 24-5-1v34h14v-14l-4 1 11-18 11 19-5-1v62z"/></g>`;
+ for(const [dx,dy] of [[-22,-30],[4,-54],[4,-28],[30,-28],[18,-12]])o+=`<rect x="${cx+dx}" y="${cy+dy}" width="6" height="9" rx="3" fill="#ffc45c"/>`;
+ // árvore seca
+ o+=`<g fill="none" stroke="#130a1e" stroke-linecap="round"><path d="M${W*.1} ${h+40}Q${W*.13} ${h-10} ${W*.09} ${h-52}" stroke-width="9"/><path d="M${W*.11} ${h-10}q22-10 30-34M${W*.1} ${h-30}q-24-6-28-30M${W*.095} ${h-50}q8-18 4-34M${W*.19} ${h-34}q12 0 18-8M${W*.04} ${h-52}q-10 0-14 8" stroke-width="3.500"/></g>`;
+ o+=monte(W,H,h+80,14,'#1c0f2a',4.4);
+ for(const [x,k] of [[.16,1],[.3,0],[.47,1],[.82,0],[.93,1]]){const gx=W*x,gy=noMonte(W,h+80,14,4.4,gx)+16;o+=k?`<path d="M${gx-10} ${gy}v-20q0-10 10-10t10 10v20z" fill="#5a4a72"/><path d="M${gx-4} ${gy-18}h8M${gx} ${gy-22}v10" stroke="#2a1b3e" stroke-width="2"/>`:`<path d="M${gx-2.500} ${gy}v-30h5v30zM${gx-10} ${gy-24}h20v5h-20z" fill="#4c3e63"/>`}
+ o+=monte(W,H,h+190,14,'#140b20',1.4);
+ for(const [x,y,e] of [[.12,h+180,1.5],[.2,h+192,.9],[.7,h+215,1.2],[.9,h+195,1.7],[.45,h+250,1]])o+=abobora(W*x,y,e);
+ o+=`<path d="M0 ${h+120}q${W*.25}-14 ${W*.5} 0t${W*.5} 0v16q-${W*.25} 12-${W*.5} 0t-${W*.5} 0z" fill="#b9a6dd" opacity=".1"/>`;
+ return svg(W,H,o)},
+pascoa(W,H){s=13;const h=H*.583;let o='<defs>'+grad('c',0,h,[[0,'#27274a'],[.4,'#4b4472'],[.7,'#8b6590'],[.88,'#c98a98'],[1,'#e8bb9c']])+halo('l',W*.3,h-20,180,'#ffe2a8',.5)+`</defs><rect width="${W}" height="${H}" fill="url(#c)"/><rect width="${W}" height="${h+60}" fill="url(#l)"/><circle cx="${W*.3}" cy="${h-20}" r="40" fill="#f8e2a8"/>`;
+ for(const [x,y,e] of [[.75,.45,1],[.2,.62,.8],[.6,.72,.65]])o+=`<g transform="translate(${W*x} ${h*y}) scale(${e})" fill="#f6dbe4" opacity=".35"><circle cx="-18" cy="2" r="11"/><circle cx="0" cy="-5" r="17"/><circle cx="20" cy="1" r="13"/><rect x="-29" y="2" width="62" height="11" rx="5"/></g>`;
+ // relva, flores e arbustos: quanto mais longe, mais pequenos e apagados
+ const tufo=(x,y,e,c)=>`<path d="M${R(x)} ${R(y)}l${R(-3*e)} ${R(-7*e)}M${R(x)} ${R(y)}v${R(-9*e)}M${R(x)} ${R(y)}l${R(3*e)} ${R(-7*e)}" stroke="${c}" stroke-width="${R(1.3*e)}" fill="none" stroke-linecap="round"/>`;
+ const planicie=(base,amp,f,prof,n,e,cor,flores)=>{let r='';const pts=[];for(let i=0;i<n;i++){const x=rnd()*W,d=Math.pow(rnd(),.9);pts.push([x,noMonte(W,base,amp,f,x)+4+d*prof,e*(1+d*.35)])}
+  pts.sort((a,b)=>a[1]-b[1]).forEach(([x,y,k],i)=>{r+=i%4===3&&flores?flor(x,y-3*k,1.9*k,['#f3b6cb','#f4f1f8','#eecb78'][i%3]):tufo(x,y,k,cor)});return r};
+ const arbusto=(x,y,e,c)=>`<g fill="${c}"><circle cx="${R(x-6*e)}" cy="${R(y-3*e)}" r="${R(5*e)}"/><circle cx="${R(x)}" cy="${R(y-7*e)}" r="${R(6.500*e)}"/><circle cx="${R(x+7*e)}" cy="${R(y-3*e)}" r="${R(5*e)}"/><rect x="${R(x-11*e)}" y="${R(y-3*e)}" width="${R(23*e)}" height="${R(4*e)}" rx="${R(2*e)}"/></g>`;
+ o+=monte(W,H,h+4,16,'#6f8578',1.2);
+ for(const [x,e] of [[.06,.7],[.11,.5],[.44,.45],[.5,.6],[.55,.4],[.74,.5],[.97,.65]])o+=arbusto(W*x,noMonte(W,h+4,16,1.2,W*x)+5,e,'#587065');
+ o+=planicie(h+4,16,1.2,34,70,.34,'#8aa294',true);
+ o+=monte(W,H,h+52,18,'#57775c',3.8);
+ for(const [x,e] of [[.08,1],[.17,.7],[.36,.6]])o+=arbusto(W*x,noMonte(W,h+52,18,3.8,W*x)+14,e,'#446149');
+ o+=planicie(h+52,18,3.8,70,80,.55,'#78a277',true);
+ // a coelha, com uma maçã pequenina à frente
+ const bx=W*.6,by=noMonte(W,h+52,18,3.8,bx)+8;o+=coelha(bx,by,.3);
+ const mx=bx-38,my=by-5;o+=`<ellipse cx="${mx}" cy="${my+5}" rx="6" ry="1.400" fill="#000" opacity=".22"/><path d="M${mx} ${my-3}c3-3 7-1 6 3c0 3-3 6-6 5c-3 1-6-2-6-5c-1-4 3-6 6-3z" fill="#d8434a"/><path d="M${mx} ${my-3}q0-3 2-4" stroke="#5a3b25" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M${mx+1} ${my-5}q3-3 5-1q-2 3-5 1z" fill="#7fbf6a"/><circle cx="${mx-3}" cy="${my-.5}" r="1.100" fill="#fff" opacity=".7"/>`;
+ o+=monte(W,H,h+128,16,'#416650',.6)+planicie(h+128,16,.6,90,75,.85,'#6fae68',true);
+ o+=monte(W,H,h+232,14,'#2a493f',2.6)+planicie(h+232,14,2.6,H-h-250,55,1.2,'#5f9a5f',true);
+ // cerejeira em flor
+ o+=`<g fill="none" stroke="#4a3440" stroke-linecap="round"><path d="M${W*.9} ${h+80}Q${(W*.9-16)} ${h+20} ${W*.9} ${h-34}" stroke-width="10"/><path d="M${(W*.9-8)} ${h+6}q-26-12-34-36M${(W*.9-4)} ${h-20}q22-8 28-30" stroke-width="4"/></g>`;
+ // tronco mais largo no pé, com um S pequeno arranhado a cor-de-rosa
+ const sx=(W*.9-3.5),sy=h+64;o+=`<path d="M${sx-10} ${h+85}Q${sx-5} ${h+70} ${sx-6} ${h+52}L${sx+5} ${h+52}Q${sx+6} ${h+70} ${sx+12} ${h+86}Q${sx+2} ${h+82} ${sx-10} ${h+85}Z" fill="#4a3440"/><g transform="translate(${R(sx)} ${R(sy+3)}) scale(.6)" fill="none" stroke-linecap="butt" stroke-linejoin="bevel"><path d="M3.700-3.900L1.600-4.300 .9-5.300-.6-4.400-2.400-3.900-2.500-2.500-3.200-1.700-1.400-.8 .1-.3 .9.600 2.900 1.100 2.500 2.500 3.100 3.400 1.300 4.100 .2 5.300-1.200 4.400-3.400 4.500" stroke="#ff9ec4" stroke-width=".75"/><path d="M4.300-4.900L1.800-5.100-.9-5.200M-1.300-3.400L-2.900-2.100M-2.700-2.900L-2-1.100 .6.200 2 .5M1.700 1.800L3.600 2.200M2.900 2.300L2.200 4.200-.4 4.900M.9 4.600L-2.300 5.300-4.100 4.800" stroke="#ffc4dc" stroke-width=".4"/><path d="M4.200-3l1.300-.8M-3.900-.2l-1.100.5M3.800 4.700l1 .7M-1.700 1.900l1.100.6" stroke="#8a6478" stroke-width=".5"/></g>`;
+ for(let i=0;i<85;i++){const a=rnd()*6.28,d=Math.sqrt(rnd());o+=flor((W*.9-16)+Math.cos(a)*d*58,h-52+Math.sin(a)*d*40,2.6+rnd()*1.6,['#f3b6cb','#f7cbd9','#e99ab8'][i%3])}
+ const cs=['#e79ab6','#eecb78','#a795dc','#8ecbb3'];
+ [[.1,h+150,1.3,-12],[.2,h+162,.9,14],[.66,h+200,1.1,10],[.82,h+158,1,-8],[.33,h+262,1.4,8],[.72,h+266,1.2,-14]].forEach(([x,y,e,r],i)=>o+=ovo(W*x,y,e,r,cs[i%4],i%2));
+ return svg(W,H,o)},
+};
+
+const pds=(()=>{
+const R=(n)=>Math.round(n*10)/10;
+let s=1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const svg=(w,h,c)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${c}</svg>`;
+const agulhas=(x,y,ang,len)=>{let o='';const cs=['#1f6b43','#2c8555','#15503a'];for(let i=0;i<len;i+=4){o+=`<path d="M${i} 0l7 -6M${i} 0l7 6" stroke="${cs[(i/4)%3]}" stroke-width="1.6" stroke-linecap="round"/>`}return `<g transform="translate(${R(x)} ${R(y)}) rotate(${ang})">${o}</g>`};
+const bola=(x,y,r,c)=>`<path d="M${x} ${y-r-7}v7" stroke="#e8b84a" stroke-width="1"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.22}" fill="#fff"/>`;
+const floco=(x,y,r,o=.5)=>{let d='';for(let a=0;a<3;a++){const t=a*Math.PI/3,dx=R(Math.cos(t)*r),dy=R(Math.sin(t)*r);d+=`M${x-dx} ${y-dy}L${x+dx} ${y+dy}`}return `<path d="${d}" stroke="#fff" stroke-width="${R(r/5)}" stroke-linecap="round" opacity="${o}"/>`};
+const morcego=(x,y,e,c='#9a7fd6')=>`<g transform="translate(${x} ${y}) scale(${e})"><path d="M0 0L1-2 1.6-.6 2.6-2 3 0C5-3 8-3 11-1C9-1 8.6 1 8.6 2C7 .6 6 1.2 5.6 2.8C4.5 1.5 3 2 1.8 4C.8 2-.8 2-1.8 4C-3 2-4.5 1.5-5.6 2.8C-6 1.2-7 .6-8.6 2C-8.6 1-9-1-11-1C-8-3-5-3-3 0L-2.6-2-1.6-.6-1-2Z" fill="${c}"/></g>`;
+const abobora=(x,y,e,cara)=>`<g transform="translate(${x} ${y}) scale(${e})"><path d="M-1-8q0-4 3.5-5l1.5 2q-2.5 1-2 3z" fill="#4f7a2a"/><ellipse cx="-6" rx="5.5" ry="9" fill="#c95f12"/><ellipse cx="6" rx="5.5" ry="9" fill="#c95f12"/><ellipse cx="-3" rx="6" ry="9" fill="#e8761a"/><ellipse cx="3" rx="6" ry="9" fill="#e8761a"/><ellipse rx="5" ry="9" fill="#f68a28"/>${cara?'<path d="M-6-2.5l2.5-3 2 3.5zM6-2.5l-2.5-3-2 3.5zM-7 2.5l3 1.5 1.5-1.5 2.5 2 2.5-2 1.5 1.5 3-1.5q-2 5.5-7 5.5t-7-5.5z" fill="#2a1206"/>':''}</g>`;
+const ovo=(x,y,e,rot,c,k)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${e})"><path d="M0-10C5-10 8-2 8 3C8 8.5 4.5 11 0 11C-4.5 11-8 8.5-8 3C-8-2-5-10 0-10Z" fill="${c}"/>${k?'<path d="M-7.5 0L-4.5-2.5-1.5 0 1.5-2.5 4.5 0 7.5-2" fill="none" stroke="#fff" stroke-width="1.4"/>':'<path d="M-7.3-1Q0 2 7.3-1M-8 4Q0 7 8 4" fill="none" stroke="#fff" stroke-width="1.4"/>'}</g>`;
+const flor=(x,y,r,c='#f7a8c4')=>{let o='';for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2;o+=`<circle cx="${R(x+Math.cos(a)*r)}" cy="${R(y+Math.sin(a)*r)}" r="${R(r*.85)}" fill="${c}"/>`}return o+`<circle cx="${x}" cy="${y}" r="${R(r*.65)}" fill="#ffe27a"/>`};
+const porDoSol=(W,H)=>{
+ s=11;const h=Math.round(H*.583),largo=W>600,cx=Math.round(W*.5),r=largo?110:78,praia=Math.round(H*.8);
+ const n=v=>Math.round(v*10)/10;
+ let o=`<defs><clipPath id="sol"><rect width="${W}" height="${h}"/></clipPath></defs>`;
+ // céu em faixas lisas, como nas cartas de verão
+ for(const[y,c]of[[0,'#8e2a6b'],[.2,'#b8336f'],[.4,'#e8447a'],[.62,'#ff5d73'],[.8,'#ff8a4c'],[.93,'#ffab4a']])o+=`<rect y="${n(h*y)}" width="${W}" height="${n(h-h*y)}" fill="${c}"/>`;
+ // sol às riscas, a pôr-se no mar
+ let riscas='';for(let i=0;i<5;i++)riscas+=`<rect x="${cx-r}" y="${n(h-r*.62+i*r*.13)}" width="${r*2}" height="${n(2+i*1.6)}" fill="${i<2?'#ff8a4c':'#ffab4a'}"/>`;
+ o+=`<g clip-path="url(#sol)"><circle cx="${cx}" cy="${n(h-r*.3)}" r="${r}" fill="#ffd23f"/>${riscas}</g>`;
+ // gaivotas
+ for(const[x,y,e]of[[.2,.3,1],[.28,.25,.7],[.74,.46,.85],[.82,.43,.6]])o+=`<path transform="translate(${n(W*x)} ${n(h*y)}) scale(${e})" d="M-11 0Q-5.5-7 0 0Q5.500-7 11 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+ // mar turquesa, com o reflexo e a espuma
+ o+=`<rect y="${h}" width="${W}" height="${H-h}" fill="#24d0c0"/><rect y="${h+22}" width="${W}" height="${H-h}" fill="#14998a"/><rect y="${h+70}" width="${W}" height="${H-h}" fill="#0f7c72"/>`;
+ for(let i=0,y=h+5;i<16&&y<praia-8;i++,y+=5+i*.8){const l=r*1.7*(1-i/22);for(let k=0;k<2;k++){const w=n(l*(.2+rnd()*.3));o+=`<rect x="${n(cx-l/2+k*l/2+(rnd()-.5)*14)}" y="${n(y)}" width="${w}" height="3" rx="1.500" fill="${i<8?'#ffd23f':'#ff8a4c'}" opacity="${n(Math.max(.3,1-i*.05))}"/>`}}
+ for(let i=0;i<40;i++)o+=`<path d="M${n(rnd()*W)} ${n(h+10+rnd()*(praia-h-20))}q5-4 10 0t10 0" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round" opacity="${n(.25+rnd()*.35)}"/>`;
+ // barco à vela ao longe
+ o+=`<g transform="translate(${n(W*.2)} ${h+10})"><path d="M-14 0h30l-6 7h-18z" fill="#8e2a6b"/><path d="M1-2v-30l15 28z" fill="#fff"/><path d="M-1-2v-24l-12 24z" fill="#ffd23f"/></g>`;
+ // areia e rebentação
+ const onda=(y,c)=>{let d=`M0 ${H}V${y}`;for(let x=0;x<W+40;x+=56)d+=`q14-9 28 0t28 0`;return `<path d="${d}V${H}z" fill="${c}"/>`};
+ o+=onda(praia-7,'#fff')+onda(praia,'#ffd98a')+onda(praia+74,'#ffcb6b');
+ for(let i=0;i<110;i++)o+=`<circle cx="${n(rnd()*W)}" cy="${n(praia+12+rnd()*(H-praia-12))}" r="${n(.7+rnd()*1.2)}" fill="#e8a24a" opacity=".7"/>`;
+ // palmeiras a emoldurar
+ const folha=(a,l,c)=>{let d='';for(let t=.12;t<1;t+=.075){const x=l*t,y=l*.34*t*t-l*.1*t,c2=16*(1-t)+6;d+=`M${n(x)} ${n(y)}l${n(c2*.9)} ${n(-c2*.45)}M${n(x)} ${n(y)}l${n(c2*.7)} ${n(c2*.95)}`}return `<g transform="rotate(${a})${Math.abs(a)>90?' scale(1 -1)':''}"><path d="M0 0Q${n(l*.5)} ${n(-l*.12)} ${l} ${n(l*.24)}" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="3.200" stroke-linecap="round"/></g>`};
+ const palmeira=(bx,tx,ty,e)=>{const by=praia+40;let t=`<path d="M${bx} ${by}Q${n(bx+(tx-bx)*.1)} ${n((by+ty)/2)} ${tx} ${ty}" fill="none" stroke="#6b2d4f" stroke-width="${n(13*e)}" stroke-linecap="round"/>`;
+  t+=`<g transform="translate(${tx} ${ty}) scale(${e})">${[[-160,72,'#0b5f63'],[-25,74,'#0b5f63'],[-118,62,'#0f7c72'],[-62,64,'#14998a'],[172,78,'#14998a'],[14,80,'#0f7c72']].map(x=>folha(...x)).join('')}<circle cx="-6" cy="6" r="7" fill="#8a4b2a"/><circle cx="7" cy="8" r="7" fill="#a65c30"/></g>`;return t};
+ o+=palmeira(n(W*.04),n(W*.12),h-165,1)+palmeira(n(W*1.01),n(W*.9),h-112,.85);
+ // guarda-sol e toalha
+ const gx=n(W*.73),gy=praia+62;
+ o+=`<path d="M${gx-44} ${gy+30}l58-6 20 20-58 8z" fill="#e8447a"/><path d="M${gx-30} ${gy+29}l20 20M${gx-10} ${gy+27}l20 20" stroke="#fff" stroke-width="4"/><path d="M${gx} ${gy-48}L${gx+8} ${gy+30}" stroke="#8a4b2a" stroke-width="4" stroke-linecap="round"/><g transform="translate(${gx} ${gy-44}) rotate(-6)"><path d="M-46 8Q-40-30 0-32Q40-30 46 8Q35 0 23 8Q12 0 0 8Q-12 0-23 8Q-35 0-46 8Z" fill="#ff5d73"/><path d="M-23 8Q-20-24 0-32Q20-24 23 8Q12 0 0 8Q-12 0-23 8Z" fill="#fff"/><path d="M0 8Q-6-18 0-32Q6-18 0 8Z" fill="#ffd23f"/><circle cy="-33" r="3" fill="#ffd23f"/></g>`;
+ // prancha, bola de praia, estrela e balde
+ o+=`<g transform="translate(${n(W*.13)} ${praia+74}) rotate(-12)"><path d="M0-66C16-44 16 8 6 26H-6C-16 8-16-44 0-66Z" fill="#24d0c0"/><path d="M0-62V24" stroke="#fff" stroke-width="3"/><path d="M-11-18L11-30M-11-6L11-18" stroke="#ff5d73" stroke-width="5"/><ellipse cy="27" rx="17" ry="4" fill="#ffcb6b"/></g>`;
+ o+=`<g transform="translate(${n(W*.4)} ${praia+56})"><ellipse cy="17" rx="18" ry="4" fill="#d98f3c" opacity=".5"/><circle r="17" fill="#fff"/><path d="M0 0L0-17A17 17 0 0 1 14.700-8.500ZM0 0L14.700 8.500A17 17 0 0 1 0 17ZM0 0L-14.700 8.500A17 17 0 0 1-14.700-8.500Z" fill="#ff5d73"/><path d="M0 0L14.700-8.500A17 17 0 0 1 14.700 8.500ZM0 0L-14.700-8.500A17 17 0 0 1 0-17Z" fill="#14998a"/><circle r="4" fill="#ffd23f"/></g>`;
+ const estrela=(x,y,e,c)=>`<path transform="translate(${x} ${y}) scale(${e}) rotate(12)" d="M0-11L3-3.500 11-3 5 2.500 7 10 0 6-7 10-5 2.500-11-3-3-3.500Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
+ o+=estrela(n(W*.56),praia+110,1,'#ff5d73')+estrela(n(W*.28),praia+128,.65,'#ff8a4c')+estrela(n(W*.9),praia+136,.8,'#e8447a');
+ return svg(W,H,o)};
+const topos={
+ natal:W=>{let o='';const n=Math.round(W/130),p=W/n;for(let i=0;i<n;i++){const x=i*p;for(let k=0;k<=10;k++){const t=k/10,px=x+t*p,py=2+Math.sin(t*Math.PI)*11;o+=agulhas(px-6,py,R(Math.cos(t*Math.PI)*22),14)}o+=bola(R(x+p/2),24,4.5,i%2?'#e8b84a':'#d5404c');o+=bola(R(x),13,3.5,i%2?'#d5404c':'#e8b84a')}return svg(W,32,o)},
+ halloween:W=>{const teia=`<path d="M0 0L48 0M0 0L42 20M0 0L24 38M0 0L0 46M32 0Q26 7 27 14Q19 14 14 25Q7 25 0 31M17 0Q15 5 13 8Q9 9 7 13Q3 14 0 17" fill="none" stroke="#cbb8ee" stroke-width=".8" opacity=".75"/>`;let o=teia+`<g transform="translate(${W} 0) scale(-1 1)">${teia}</g>`;o+=morcego(R(W*.2),9,.9)+morcego(R(W*.36),18,.6)+morcego(R(W*.7),12,1.1)+morcego(R(W*.83),22,.6);if(W>600)o+=morcego(R(W*.5),10,.8);o+=`<path d="M${R(W*.56)} 1a8 8 0 1 0 7 11a6.5 6.5 0 0 1-7-11z" fill="#f5e6b8"/>`;return svg(W,44,o)},
+ pascoa:W=>{const ramo=`<path d="M-4 3Q30 12 70 4M16 7Q22 20 14 30M40 8Q46 14 52 20" fill="none" stroke="#8a6446" stroke-width="2" stroke-linecap="round"/>`+flor(18,9,4.5)+flor(38,9,3.6)+flor(56,5,3)+flor(16,28,3.2)+flor(52,20,3.4,'#ffd1e0')+flor(70,4,2.6)+`<ellipse cx="29" cy="14" rx="5" ry="2.4" fill="#78b866" transform="rotate(30 29 14)"/><ellipse cx="11" cy="19" rx="5" ry="2.4" fill="#78b866" transform="rotate(-35 11 19)"/>`;let o=ramo+`<g transform="translate(${W} 0) scale(-1 1)">${ramo}</g>`;if(W>600)o+=flor(W*.35,8,3)+flor(W*.65,11,3.4);return svg(W,40,o)},
+ verao:W=>{const cs=['#ffd23f','#24d0c0','#f4f7fb','#ff8a5c'];let o='';const n=Math.round(W/195),p=W/n;let c=0;for(let j=0;j<n;j++){o+=`<path d="M${j*p} 2Q${j*p+p/2} 24 ${(j+1)*p} 2" fill="none" stroke="#f4f7fb" stroke-width="1"/>`;for(let k=1;k<8;k++){const t=k/8,x=j*p+t*p,y=2+44*t*(1-t);o+=`<path d="M${R(x-7)} ${R(y-.5)}h14l-7 13z" fill="${cs[c++%4]}"/>`}}return svg(W,32,o)}};
+return {porDoSol,topos};
+})();
+const barrete='<g stroke="none"><path d="M4.6 4.6C4.8 .6 8 -2.6 11.6 -1.8C14.2 -1.2 15.6 .8 16 3.6L13.4 2.2L13.6 4.6Z" fill="#d5404c"/><rect x="3.8" y="3.7" width="10.6" height="2.5" rx="1.25" fill="#f4f7fb"/><circle cx="16.1" cy="4" r="1.7" fill="#f4f7fb"/></g>';
+const cabecaAbobora='<g stroke="none"><path d="M8.3 2.2q-.1-2.3 2-3.1l.9 1.3q-1.500.6-1.300 2.1z" fill="#5f9433"/><ellipse cx="6.4" cy="6.8" rx="3.3" ry="4.9" fill="#d96a14"/><ellipse cx="11.6" cy="6.8" rx="3.3" ry="4.9" fill="#d96a14"/><ellipse cx="9" cy="6.8" rx="3.8" ry="5.2" fill="#f68a28"/><path d="M5.6 6l1.500-1.9 1.400 1.9zM9.500 6l1.400-1.9 1.500 1.9zM5.4 8.2l1.400.7.9-.7 1.300.9 1.300-.9.9.7 1.400-.7q-1 2.500-3.600 2.500t-3.600-2.500z" fill="#2a1206"/></g>';
+const orelhas='<g stroke="none"><ellipse cx="6.800" cy="-.2" rx="1.700" ry="4" fill="#f4f7fb" transform="rotate(-14 6.800 -.2)"/><ellipse cx="11.200" cy="-.2" rx="1.700" ry="4" fill="#f4f7fb" transform="rotate(16 11.200 -.2)"/><ellipse cx="6.800" cy="0" rx=".7" ry="2.700" fill="#f2a0c0" transform="rotate(-14 6.800 0)"/><ellipse cx="11.200" cy="0" rx=".7" ry="2.700" fill="#f2a0c0" transform="rotate(16 11.200 0)"/></g>';
+return {
+ fundo:{...fundos,verao:pds.porDoSol},topos:pds.topos,
+ cabecas:{natal:barrete,halloween:cabecaAbobora,pascoa:orelhas,
+  verao:'<g stroke="none"><path d="M3.600 5.400h10.800" stroke="#ffd23f" stroke-width="1"/><path d="M4.200 5h4.300v1.800a2.150 2.150 0 0 1-4.300 0zM9.500 5h4.300v1.800a2.150 2.150 0 0 1-4.300 0z" fill="#1c1030" stroke="#ffd23f" stroke-width=".8"/></g>'},
+ marcas:{natal:'<path d="M2 17C2 8 9 2 17 4c4 1 6 4 6 9-2-3-4-4-6-3l1 8z" fill="#d5404c"/><rect x="1" y="16" width="19" height="5" rx="2.5" fill="#f4f7fb"/><circle cx="23" cy="14" r="3.2" fill="#f4f7fb"/>',halloween:'<path d="M12 1L19 15H6z" fill="#4a2d7a"/><path d="M8 11h9l1 3H7z" fill="#ff8a2a"/><ellipse cx="12.5" cy="17" rx="12" ry="3.5" fill="#4a2d7a"/>',pascoa:'<ellipse cx="8" cy="9" rx="3.2" ry="9" fill="#f4f7fb" transform="rotate(-12 8 9)"/><ellipse cx="17" cy="9" rx="3.2" ry="9" fill="#f4f7fb" transform="rotate(14 17 9)"/><ellipse cx="8" cy="10" rx="1.3" ry="6" fill="#f6a9c4" transform="rotate(-12 8 10)"/><ellipse cx="17" cy="10" rx="1.3" ry="6" fill="#f6a9c4" transform="rotate(14 17 10)"/>',verao:'<path d="M2 12a11 11 0 0 1 21 0z" fill="#ffd23f"/><path d="M9 12a3.500 11 0 0 1 7 0z" fill="#ff8a5c"/><path d="M12.500 12v9q0 2 3 1" fill="none" stroke="#f4f7fb" stroke-width="1.600"/>'},
+};
+})();
+const coresDaEpoca={natal:['#8a1f38','#e8b84a','#f4f7fb'],halloween:['#4b2a85','#f47f1f','#f5e6b8'],pascoa:['#6d4a8c','#f2a0c0','#f6d877'],verao:['#0f7c72','#ffd23f','#ff8a4c']};
+function epocaUI(){
+  let claro=false;try{claro=localStorage.getItem('fmhub.tema')==='claro'}catch{}
+  return claro||escondidos.has('temas')?'':temaDoDia();
+}
+let epocaPosta='',medidaPosta='';
+const comoImagem=s=>'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'")';
+function enfeitarEpoca(k){
+  const r=document.documentElement;
+  if(!k){
+    delete r.dataset.epoca;epocaPosta=medidaPosta='';
+    for(const e of document.querySelectorAll('.epoca-peca'))e.remove();
+    return;
+  }
+  r.dataset.epoca=k;
+  let fundo=$('cenarioEpoca'),topo=$('enfeiteEpoca');
+  if(!fundo){
+    fundo=el('div',{id:'cenarioEpoca',className:'epoca-peca',ariaHidden:'true'});topo=el('div',{id:'enfeiteEpoca',className:'epoca-peca',ariaHidden:'true'});
+    document.body.append(fundo,topo);
+  }
+  const W=document.documentElement.clientWidth,H=fundo.offsetHeight||innerHeight,medida=k+W+'x'+H;
+  if(medida!==medidaPosta){
+    medidaPosta=medida;
+    fundo.style.backgroundImage=comoImagem(desenhosUI.fundo[k](W,H));
+    const faixa=desenhosUI.topos[k](W);
+    topo.style.height=faixa.match(/height="(\d+)"/)[1]+'px';topo.style.backgroundImage=comoImagem(faixa);
+  }
+  if(k===epocaPosta)return;
+  epocaPosta=k;
+  for(const e of document.querySelectorAll('.epoca-marca,.epoca-cabeca'))e.remove();
+  const ns='http://www.w3.org/2000/svg',marca=document.createElementNS(ns,'svg');
+  marca.setAttribute('viewBox','0 0 26 24');marca.setAttribute('class','epoca-peca epoca-marca');marca.setAttribute('aria-hidden','true');marca.innerHTML=desenhosUI.marcas[k];
+  document.querySelector('.marca-app h1').append(marca);
+  if(desenhosUI.cabecas[k]){
+    const g=document.createElementNS(ns,'g');g.setAttribute('class','epoca-peca epoca-cabeca');g.innerHTML=desenhosUI.cabecas[k];
+    document.querySelector('#navPlantel svg').append(g);
+  }
+}
+// Devolve true quando as cores são as da época (e não as da app, do clube ou as escolhidas à mão)
+function vestirEpoca(){
+  const antes=epocaPosta,k=epocaUI();enfeitarEpoca(k);
+  const cores=coresDaEpoca[k];
+  if(!cores){if(antes&&antes!==k)tirarTemaDoClube();return false}
+  const[um,dois,tres]=cores.map(x=>corPessoal('','',x));
+  aplicarTema(temaDe({um,dois,tres,claro:false}),false);
+  return true;
+}
+for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click',()=>modoDinamico());
+addEventListener('resize',()=>{if(epocaPosta)enfeitarEpoca(epocaPosta)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&epocaUI()!==epocaPosta)modoDinamico()});
+modoDinamico();
 </script>
 </body>
 </html>
