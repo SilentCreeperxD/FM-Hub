@@ -1,12 +1,11 @@
 /* ---------- Plano do plantel: o que fazer com cada um e quem se segue ---------- */
-const estadosPlano=[['intransferivel','Intransferível','Intransferíveis'],['renovar','Renovar','Para renovar'],['promover','Promover','Para promover'],['emprestar','Emprestar','Para emprestar'],['sair','Pode sair','Podem sair']];
 const planoDe=id=>notas.get(id)?.plano||{},guardarPlano=async(id,m)=>{await gravar([],[],[{texto:'',...notas.get(id),id,plano:{...planoDe(id),...m},quando:Date.now()}]);await mostrar()};
 const anoEpoca=()=>+epocaDe(ultimaData).slice(0,4),idadeEm=(j,n)=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)+n;
 // com contrato no princípio da época daqui a n; sem data de contrato não se sabe
 const ligadoEm=(j,n)=>{const f=valorOrd(expiraDe(j));return!n||(f?f>(anoEpoca()+n)*1e4+701:null)};
 // quem faz bem a posição e é mais novo, do melhor para o pior
 function sucessoresDe(j,pos,fora=new Set()){
-  return plantelAtual().filter(x=>x!==j&&!fora.has(x.id)&&planoDe(x.id).estado!=='sair'&&nEst(x.campos.Idade)<nEst(j.campos.Idade)).map(x=>avaliar(x,pos)).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b,true)-pesoDe(a,true));
+  return plantelAtual().filter(x=>x!==j&&!fora.has(x.id)&&nEst(x.campos.Idade)<nEst(j.campos.Idade)).map(x=>avaliar(x,pos)).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b,true)-pesoDe(a,true));
 }
 function campoSucessor(j,pos){
   const p=planoDe(j.id),l=sucessoresDe(j,pos).slice(0,12),nomeS=x=>`${curtoNome(x)}${x.campos.Idade?`, ${x.campos.Idade} anos`:''} · ${nomeGrupo(equipaDe(x).g)}`,actual=jogadores.get(p.sucessor),resto=plantelAtual().filter(x=>x!==j&&avaliar(x,pos)&&!l.some(a=>a.j===x)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt'));
@@ -15,26 +14,18 @@ function campoSucessor(j,pos){
 }
 function planeamento(j){
   if(!plantelAtual().includes(j))return null;
-  const p=planoDe(j.id),k=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],e=el('select',{ariaLabel:'O que fazer'},new Option('Por decidir',''),...estadosPlano.map(([v,t])=>new Option(t,v,v===p.estado,v===p.estado))),de=plantelAtual().filter(x=>planoDe(x.id).sucessor===j.id);
-  e.onchange=()=>guardarPlano(j.id,{estado:e.value});
-  return el('section',{className:'planeamento'},el('h2',{textContent:'Planeamento'}),el('div',{className:'campos-plano'},el('label',{},'O que fazer',e),el('label',{},'Sucessor',campoSucessor(j,{pos:k}))),
+  const p=planoDe(j.id),k=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],de=plantelAtual().filter(x=>planoDe(x.id).sucessor===j.id);
+  return el('section',{className:'planeamento'},el('h2',{textContent:'Planeamento'}),el('div',{className:'campos-plano'},el('label',{},'Sucessor',campoSucessor(j,{pos:k}))),
     de.length>0&&el('p',{className:'pe-grupo'},'Escolhido para suceder a ',...de.flatMap((x,i)=>[i?', ':'',ligacao(x)]).filter(Boolean),'.'),el('a',{className:'botao sec',href:'#planeamento',textContent:'Ver no Planeamento'}));
 }
-// Tudo o que é contrato: quem falta decidir, o que já se decidiu e quando acaba cada um
+// Tudo o que é contrato: quem está a acabar e quando acaba cada um
 let prazoContratos=1;
 function paginaContratos(){
   const v=$('vContratos'),l=plantelAtual();if(!l.length)return v.replaceChildren(el('section',{},vazio('Traz primeiro o plantel, em Dados.')));
   const ep=a=>epocaDoAno(anoEpoca()+a),p=prazoContratos,limiteC=p<0?Infinity:(anoEpoca()+1+p)*1e4+701,ate=p<0?'em qualquer data':'até ao fim de '+ep(p);
-  const acabam=l.filter(j=>{const f=valorOrd(expiraDe(j));return f&&f<limiteC&&equipaDe(j).g!=='VIZ (B)'&&!planoDe(j.id).estado}).sort((a,b)=>valorOrd(expiraDe(a))-valorOrd(expiraDe(b))||(valorNum(b.campos['Valor Estimado'])||0)-(valorNum(a.campos['Valor Estimado'])||0));
-  const decidir=j=>{const e=el('select',{ariaLabel:'O que fazer com '+curtoNome(j)},new Option('Por decidir',''),...estadosPlano.map(([v,t])=>new Option(t,v)));e.onchange=()=>guardarPlano(j.id,{estado:e.value});return e};
-  const contratos=el('section',{},el('h2',{textContent:`Contratos por decidir (${acabam.length})`}),Object.assign(botoes([[0,'Esta época'],[1,'Até à próxima'],[-1,'Todos']],p,x=>{prazoContratos=x;paginaContratos()},'Prazo'),{className:'filtros fila'}),acabam.length?el('ul',{className:'lista-plano'},...acabam.map(j=>el('li',{className:'item-plano'},el('div',{className:'entre'},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[`até ${dataCurta(expiraDe(j))}`,j.campos.Idade&&j.campos.Idade+' anos',valorCurto(j.campos['Valor Estimado'])].filter(Boolean).join(' · ')})),decidir(j))))):vazio(`Todos os contratos que acabam ${ate} já têm decisão.`),vazio(`Acabam ${ate}. Escolhe o que fazer e saem desta lista.`));
-  // listas
-  const levar=(estado,l)=>el('button',{type:'button',className:'sec',textContent:'Experimentar no Simulador',onclick:async()=>{
-    let k=1;while(cenarios.some(x=>simples(x.nome)===`plano ${k}`))k++;const c={id:'cenario-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'cenario',nome:'Plano '+k,volta:100,entradas:[],saidas:estado==='sair'?l.map(j=>({id:j.id,valor:valorNum(j.campos['Valor Estimado']),poupa:equipaDe(j).g==='Loans'?null:100})):[],renovacoes:estado==='renovar'?l.map(j=>({id:j.id,salario:null})):[],quando:Date.now()};
-    await gravar([],[],[],[c]);planoAberto=c.id;location.hash='#simulador';await mostrar()}});
-  const listas=estadosPlano.map(([k,,t])=>{const g=l.filter(j=>planoDe(j.id).estado===k).sort((a,b)=>(valorNum(b.campos['Valor Estimado'])||0)-(valorNum(a.campos['Valor Estimado'])||0));
-    return g.length>0&&el('section',{},el('h2',{textContent:`${t} (${g.length})`}),el('ul',{className:'mov'},...g.map(j=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos['Posição'],j.campos.Idade&&j.campos.Idade+' anos',expiraDe(j)&&'até '+dataCurta(expiraDe(j))].filter(Boolean).join(' · ')})),j.campos['Valor Estimado']&&el('b',{textContent:valorCurto(j.campos['Valor Estimado'])})))),['sair','renovar'].includes(k)&&levar(k,g))}).filter(Boolean);
-  v.replaceChildren(contratos,...listas,...listas.length?[]:[el('section',{},el('h2',{textContent:'As tuas decisões'}),vazio('Marca aqui, ou no perfil de cada jogador, quem é intransferível, quem renova, quem sobe, quem é emprestado e quem pode sair.'))],...planoContratos());
+  const acabam=l.filter(j=>{const f=valorOrd(expiraDe(j));return f&&f<limiteC&&equipaDe(j).g!=='VIZ (B)'}).sort((a,b)=>valorOrd(expiraDe(a))-valorOrd(expiraDe(b))||(valorNum(b.campos['Valor Estimado'])||0)-(valorNum(a.campos['Valor Estimado'])||0));
+  const contratos=el('section',{},el('h2',{textContent:`Contratos a acabar (${acabam.length})`}),Object.assign(botoes([[0,'Esta época'],[1,'Até à próxima'],[-1,'Todos']],p,x=>{prazoContratos=x;paginaContratos()},'Prazo'),{className:'filtros fila'}),acabam.length?el('ul',{className:'mov'},...acabam.map(j=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[`até ${dataCurta(expiraDe(j))}`,j.campos.Idade&&j.campos.Idade+' anos'].filter(Boolean).join(' · ')})),j.campos['Valor Estimado']&&el('b',{textContent:valorCurto(j.campos['Valor Estimado'])})))):vazio('Ninguém acaba contrato '+ate+'.'));
+  v.replaceChildren(contratos,...planoContratos());
 }
 /* ---------- Formação: onde estão os jovens, quem joga pouco e quem foi lançado ---------- */
 const formacao={idade:21,todos:false,poucos:false},poucoTempo=450,epocaAndada=900; // minutos: cinco jogos inteiros; e quando a época já vai a meio
@@ -46,18 +37,17 @@ function lancados(ate){
 function paginaFormacao(){
   const v=$('vFormacao'),l=plantelAtual();if(!l.length)return v.replaceChildren(el('section',{},vazio('Traz primeiro o plantel, em Dados.')));
   const jovens=l.filter(j=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=formacao.idade),epoca=epocaDe(ultimaData),daEpoca=new Map(linhasEpoca(epoca).map(x=>[x.id,x.campos])),min=j=>daEpoca.has(j.id)?nEst(daEpoca.get(j.id).Mins)||0:null;
-  const andada=Math.max(0,...[...daEpoca.values()].map(c=>nEst(c.Mins)||0))>=epocaAndada,valor=j=>valorNum(j.campos['Valor Estimado'])||0,tempo=j=>min(j)===null?'minutos por saber':min(j)?milhar(min(j))+' min':'sem minutos',decisao=j=>estadosPlano.find(e=>e[0]===planoDe(j.id).estado)?.[1];
+  const andada=Math.max(0,...[...daEpoca.values()].map(c=>nEst(c.Mins)||0))>=epocaAndada,valor=j=>valorNum(j.campos['Valor Estimado'])||0,tempo=j=>min(j)===null?'minutos por saber':min(j)?milhar(min(j))+' min':'sem minutos';
   const linha=(j,fim,...mais)=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos.Idade+' anos',j.campos['Posição'],...mais].filter(Boolean).join(' · ')})),fim);
   const topo=el('section',{},el('h2',{textContent:`Jovens (${jovens.length})`}),Object.assign(botoes([18,19,21,23].map(a=>[a,`Até ${a}`]),formacao.idade,a=>{Object.assign(formacao,{idade:a,todos:false,poucos:false});paginaFormacao()},'Idade'),{className:'filtros fila'}),
     !jovens.length?vazio('Ninguém com esta idade no plantel.'):el('div',{className:'blocos'},...[['Na Equipa A',jovens.filter(j=>equipaDe(j).g==='Equipa A').length],['Emprestados',jovens.filter(j=>equipaDe(j).g==='Loans').length],...andada?[['Com pouco tempo',jovens.filter(j=>min(j)!==null&&min(j)<poucoTempo).length]]:[]].map(([t,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:t})))));
-  const poucos=andada?jovens.filter(j=>min(j)!==null&&min(j)<poucoTempo&&!planoDe(j.id).estado).sort((a,b)=>valor(b)-valor(a)):[];
-  const rever=poucos.length>0&&el('section',{},el('h2',{textContent:`Jogam pouco e estão por decidir (${poucos.length})`}),el('ul',{className:'lista-plano'},...(formacao.poucos?poucos:poucos.slice(0,5)).map(j=>{
-    const e=el('select',{ariaLabel:'O que fazer com '+curtoNome(j)},new Option('Por decidir',''),...estadosPlano.map(([v,t])=>new Option(t,v)));e.onchange=()=>guardarPlano(j.id,{estado:e.value});
-    return el('li',{className:'item-plano'},el('div',{className:'entre'},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos.Idade+' anos',j.campos['Posição'],equipaDe(j).g==='Loans'?'emprestado'+(j.campos.Clube?': '+j.campos.Clube:''):nomeGrupo(equipaDe(j).g),tempo(j),valorCurto(j.campos['Valor Estimado'])].filter(Boolean).join(' · ')})),e))})),
+  const poucos=andada?jovens.filter(j=>min(j)!==null&&min(j)<poucoTempo).sort((a,b)=>valor(b)-valor(a)):[];
+  const rever=poucos.length>0&&el('section',{},el('h2',{textContent:`Jogam pouco (${poucos.length})`}),el('ul',{className:'lista-plano'},...(formacao.poucos?poucos:poucos.slice(0,5)).map(j=>{
+    return el('li',{className:'item-plano'},el('div',{className:'entre'},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos.Idade+' anos',j.campos['Posição'],equipaDe(j).g==='Loans'?'emprestado'+(j.campos.Clube?': '+j.campos.Clube:''):nomeGrupo(equipaDe(j).g),tempo(j),valorCurto(j.campos['Valor Estimado'])].filter(Boolean).join(' · ')}))))})),
     !formacao.poucos&&poucos.length>5&&el('button',{type:'button',className:'sec',textContent:`Ver os ${poucos.length}`,onclick:()=>{formacao.poucos=true;paginaFormacao()}}),
     vazio(`Menos de ${poucoTempo} minutos em ${epoca}, o mesmo que cinco jogos inteiros, em qualquer equipa. Conta o que vem na exportação: jogos de sub-19 e sub-23 podem não entrar.`));
   const grupos=equipas.map(g=>{const m=jovens.filter(j=>equipaDe(j).g===g).sort((a,b)=>(min(b)??-1)-(min(a)??-1)||valor(b)-valor(a));
-    return m.length>0&&el('section',{},el('h2',{textContent:`${g==='Loans'?'Emprestados':g} (${m.length})`}),...ateN(m.map(j=>linha(j,el('b',{textContent:tempo(j)}),g==='Loans'&&j.campos.Clube,valorCurto(j.campos['Valor Estimado']),decisao(j))),5))}).filter(Boolean);
+    return m.length>0&&el('section',{},el('h2',{textContent:`${g==='Loans'?'Emprestados':g} (${m.length})`}),...ateN(m.map(j=>linha(j,el('b',{textContent:tempo(j)}),g==='Loans'&&j.campos.Clube,valorCurto(j.campos['Valor Estimado']))),5))}).filter(Boolean);
   const la=lancados(formacao.idade),ver=formacao.todos?la:la.slice(0,5);
   const historico=el('section',{},el('h2',{textContent:`Lançados por ti (${la.length})`}),la.length?el('ul',{className:'mov'},...ver.map(x=>el('li',{},retrato(x.j,fotos.get(x.j.id)),el('span',{className:'quem'},ligacao(x.j),el('small',{textContent:`${x.idade} anos no início de ${epocaDoAno(x.ano)}${x.j.antigo?' · já saiu':''}`})),el('b',{textContent:x.jogos===1?'1 jogo':milhar(x.jogos)+' jogos'})))):vazio('Ainda ninguém. Precisa do historial de carreira, que vem do FM HUB Sync, em Dados.'),
     la.length>ver.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${la.length}`,onclick:()=>{formacao.todos=true;paginaFormacao()}}),
@@ -110,7 +100,7 @@ function compararAlvo(x,outros){
   const meus=plantelAtual().map(j=>avaliar(j,{pos:x.pos})).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a)).slice(0,5).map(a=>a.j);
   const data=d=>[d?dataCurta(d):'-',d?valorOrd(d):null],num=(v,t)=>[v==null?'-':t(v),v],nota=j=>valorRank(metrica.nota,j.campos);
   const doAlvo=y=>({nome:y===x?el('strong',{textContent:y.nome}):y.nome,ordem:y.nome,sub:y===x?'Este alvo':'Outro alvo',cels:[num(y.idade||null,String),y.valor==null&&y.o?.valor?['base '+valorCurto(y.o.valor),valorNum(y.o.valor)]:num(y.valor,milhoes),num(y.salario,euros),data(y.o?.expira&&dataPt(y.o.expira)),['-',null]]});
-  const linhas=[doAlvo(x),...meus.map(j=>({nome:ligacao(j),ordem:nomeDe(j),sub:[equipaDe(j).g==='Loans'?'Emprestado':nomeGrupo(equipaDe(j).g),estadosPlano.find(e=>e[0]===planoDe(j.id).estado)?.[1]].filter(Boolean).join(' · '),cels:[num(nEst(j.campos.Idade)||null,String),num(valorNum(j.campos['Valor Estimado']),milhoes),num(salarioDe(j),euros),data(expiraDe(j)),num(nota(j),dec)]})),
+  const linhas=[doAlvo(x),...meus.map(j=>({nome:ligacao(j),ordem:nomeDe(j),sub:[equipaDe(j).g==='Loans'?'Emprestado':nomeGrupo(equipaDe(j).g)].filter(Boolean).join(' · '),cels:[num(nEst(j.campos.Idade)||null,String),num(valorNum(j.campos['Valor Estimado']),milhoes),num(salarioDe(j),euros),data(expiraDe(j)),num(nota(j),dec)]})),
     ...outros.filter(y=>y.id!==x.id&&y.pos===x.pos&&!['desisti','contratado'].includes(y.estado)).map(doAlvo)];
   const t=ordenavel(tabela('stats grande-tab',el('tr',{},...['Jogador','Idade','Valor','Por semana','Contrato','Nota'].map(c=>el('th',{textContent:c}))),linhas.map(l=>{
     const n=el('th',{scope:'row'},l.nome,el('small',{textContent:l.sub}));n.dataset.v=l.ordem;return el('tr',{},n,...l.cels.map(([a,b])=>cel(a,b)))})));

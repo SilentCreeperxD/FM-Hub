@@ -8,7 +8,6 @@ const emprestimoDe=j=>{const c=j.campos,fim=valorOrd(c['Fim do empréstimo']||''
 function foraEm(j,n){
   const e=emprestimoDe(j),fora=equipaDe(j).g==='Loans'&&!e.paraNos;
   if(!n)return fora?'emprestado':'';
-  if(planoDe(j.id).estado==='sair')return'marcado para sair';
   if(e.paraNos&&e.fim&&e.fim<=inicioDaEpoca(n))return'acaba o empréstimo';
   if(!e.paraNos&&ligadoEm(j,n)===false)return'fim de contrato';
   if(fora&&e.fim>inicioDaEpoca(n))return'ainda emprestado';
@@ -58,7 +57,6 @@ function marcaNo(a,n){
   const j=a.j,e=emprestimoDe(j),f=valorOrd(expiraDe(j));
   if(regressaEm(j,n))return[e.fim?'Regressa':'Regressa?','novo'];
   if(lesionado(j)&&!n)return['Lesionado','mau'];
-  if(planoDe(j.id).estado==='sair')return['Pode sair','aviso'];
   if(e.paraNos)return['Emprestado a nós','aviso'];
   if(f&&f<inicioDaEpoca(n+1))return['Último ano','aviso'];
   return null;
@@ -81,11 +79,11 @@ function mudancasDoPlano(p){
   const saem=n?todos_.map(j=>[j,foraEm(j,n)]).filter(x=>x[1]&&!foraEm(x[0],0)):[],entram=n?[...todos_.filter(j=>regressaEm(j,n)&&!foraEm(j,n)).map(j=>[j,emprestimoDe(j).fim?'regressa de empréstimo':'emprestado; regresso por confirmar']),
     ...planeados().map(x=>[{campos:{Jogador:x.nome}},x.estado==='contratado'?'contratado':'no plano'])]:[];
   if(!n){const acaba=todos_.filter(j=>{const f=valorOrd(expiraDe(j));return f&&f<inicioDaEpoca(1)&&!emprestimoDe(j).paraNos});
-    return el('section',{},el('h2',{textContent:`Acabam contrato esta época (${acaba.length})`}),acaba.length?el('ul',{className:'mov'},...ateN(acaba.map(j=>linha(j,[expiraDe(j)&&'até '+dataCurta(expiraDe(j)),estadosPlano.find(e=>e[0]===planoDe(j.id).estado)?.[1]||'por decidir'].join(' · '),'aviso')),5)):vazio('Ninguém, com as datas que se conhecem.'),el('a',{className:'botao sec',href:'#contratos',textContent:'Decidir nas Finanças'}))}
+    return el('section',{},el('h2',{textContent:`Acabam contrato esta época (${acaba.length})`}),acaba.length?el('ul',{className:'mov'},...ateN(acaba.map(j=>linha(j,[expiraDe(j)&&'até '+dataCurta(expiraDe(j))||'por decidir'].join(' · '),'aviso')),5)):vazio('Ninguém, com as datas que se conhecem.'),el('a',{className:'botao sec',href:'#contratos',textContent:'Decidir nas Finanças'}))}
   return el('section',{},el('h2',{textContent:`O que muda em ${epocaDoAno(anoEpoca()+n)}`}),
     el('h3',{textContent:`Entram (${entram.length})`}),entram.length?el('ul',{className:'mov'},...ateN(entram.map(([j,t])=>linha(j,t,'novo')),5)):vazio('Ninguém por agora.'),
     el('h3',{textContent:`Saem (${saem.length})`}),saem.length?el('ul',{className:'mov'},...ateN(saem.map(([j,t])=>linha(j,t,'mau')),5)):vazio('Ninguém, com o que se sabe.'),
-    vazio('Sai quem fica sem contrato ou marcaste como "Pode sair". Os jogadores de fora entram quando os juntas ao plano.'));
+    vazio('Sai quem fica sem contrato. Os jogadores de fora entram quando os juntas ao plano.'));
 }
 function experienciaDoPlano(p){
   const{n}=p,titulares=new Set(p.lugares.map(l=>l.lista[0]?.j?.id).filter(Boolean)),todos_=[...p.gente.map(j=>({j})),...n?planeados().map(alvo=>({alvo})):[]];
@@ -138,12 +136,10 @@ function abrirLugar(i){
   };
   const opcao=(a,k)=>{
     const marca=marcaNo(a,n),j=a.j;
-    const decidir=j&&el('select',{ariaLabel:'O que fazer com '+curtoNome(j)},new Option('Por decidir',''),...estadosPlano.map(([e,t])=>new Option(t,e,e===planoDe(j.id).estado,e===planoDe(j.id).estado)));
-    if(decidir)decidir.onchange=()=>depois(()=>guardarPlano(j.id,{estado:decidir.value}));
     return el('li',{className:'pl-opcao'+(k?'':' titular')},el('span',{className:'pl-ordem',textContent:k+1}),caraNoLugar(a),
       el('div',{className:'pl-quem'},j?ligacao(j):el('strong',{textContent:a.alvo.nome}),
         el('small',{textContent:[idadeNo(a,n)&&idadeNo(a,n)+' anos',j&&nomeGrupo(equipaDe(j).g),j&&expiraDe(j)&&'contrato até '+dataCurta(expiraDe(j)),a.alvo?.clube].filter(Boolean).join(' · ')}),
-        el('span',{className:'pl-marcas'},estrelasNo(a),marca&&el('span',{className:'pl-marca '+marca[1],textContent:marca[0]}),a.grau===0&&el('span',{className:'pl-marca aviso',textContent:'adaptado'})),decidir,...!k&&j&&!n?sucessao(j):[]),
+        el('span',{className:'pl-marcas'},estrelasNo(a),marca&&el('span',{className:'pl-marca '+marca[1],textContent:marca[0]}),a.grau===0&&el('span',{className:'pl-marca aviso',textContent:'adaptado'})),...!k&&j&&!n?sucessao(j):[]),
       j&&k>0&&k<meus.length&&el('button',{type:'button',className:'sec pl-subir',textContent:'↑',ariaLabel:'Subir '+curtoNome(j),onclick:()=>subir(k)}));
   };
   const naLista=new Set(meus.map(a=>a.j.id)),outros=p.gente.filter(j=>!naLista.has(j.id)).map(j=>avaliar(j,v)).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a));
