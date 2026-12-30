@@ -69,7 +69,7 @@ function seccaoRecordes(){
   pintar();return s;
 }
 
-/* Hall of Fame: a camisola sobe quando quem a fez por merecer se retira */
+/* Hall of Fame: quem o fez por merecer entra quando se retira */
 const jogosOuro=()=>molduras.find(x=>x[0]==='ouro')[2];
 const jogosComTitulos=200,titulosNoHof=15;
 // A marca à mão manda; sem ela, o que o Sync vier a ler. Quem está no plantel não está retirado
@@ -145,9 +145,9 @@ function hallOfFame(){
     el('small',{className:'placa-c',textContent:anosNoClube(q)}),retirouSeTalvez(j)&&el('em',{textContent:'?',title:'Retirou-se?'}));
   const s=el('section',{className:'hof'},el('div',{className:'entre'},el('h2',{textContent:'Hall of Fame'}),el('button',{type:'button',className:'sec',textContent:'Todas as cartas',onclick:()=>{location.hash='#cartas'}})),
     // a parede de honra está sempre acesa: sem ninguém, há um lugar à espera
-    el('div',{className:'parede'},el('span',{className:'foco-p',ariaHidden:'true'}),el('p',{className:'titulo-p',textContent:'★ Camisolas retiradas ★'}),
+    el('div',{className:'parede'},el('span',{className:'foco-p',ariaHidden:'true'}),
       el('div',{className:'balneario'},...dentro.length?dentro.map(peca):[el('div',{className:'cabide vaga-h'},el('span',{className:'camisola-r',ariaHidden:'true',textContent:'?'}),el('small',{className:'placa-c',textContent:'À espera'}))]),
-      !dentro.length&&el('small',{className:'legenda-p',textContent:'Ainda ninguém pendurou a camisola. Sobe quando um candidato se retira.'})),
+      !dentro.length&&el('small',{className:'legenda-p',textContent:'Ainda ninguém entrou. Um candidato entra quando se retirar.'})),
     fora.length>0&&el('h3',{textContent:'Candidatos'}),fora.length>0&&el('div',{className:'balneario candidatos'},...fora.map(peca)),
     vazio(`Entram os que se retiram com ${jogosOuro()} jogos pelo clube, ${jogosComTitulos} jogos e ${titulosNoHof} títulos ou uma Bola de Ouro.`),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'+ Candidato',onclick:()=>escolherCandidato(new Set(todos.map(x=>x.j.id)))})));

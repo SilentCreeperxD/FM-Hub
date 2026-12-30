@@ -2810,7 +2810,7 @@ const INGLES={
 "+ Candidato":"+ Candidate",
 "Escolher candidato":"Choose a candidate",
 "Não há mais ninguém para escolher.":"There is nobody else to choose.",
-"Ainda ninguém pendurou a camisola. Sobe quando um candidato se retira.":"No shirt has been hung up yet. One goes up when a candidate retires.",
+"Ainda ninguém entrou. Um candidato entra quando se retirar.":"Nobody is in yet. A candidate gets in when they retire.",
 "Entram os que se retiram com {} jogos pelo clube, {} jogos e {} títulos ou uma Bola de Ouro.":"Players enter when they retire with {} appearances for the club, {} appearances and {} titles, or a Ballon d'Or.",
 "{} jogos e {} títulos":"{} appearances and {} titles",
 "Camisola de {}":"{}'s shirt",
@@ -2824,6 +2824,5 @@ const INGLES={
 "Tirar dos candidatos":"Remove from candidates",
 "Ver carta":"See card",
 "Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection.",
-"★ Camisolas retiradas ★":"★ Retired shirts ★",
 "À espera":"Waiting"
 };
