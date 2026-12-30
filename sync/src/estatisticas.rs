@@ -22,6 +22,8 @@ use std::ops::Range;
 
 const EPOCA: &[u8] = b"\x03\x01tad.\x0f\x00";
 const INDICE: &[u8] = b"\x03\x01tad.\x04\x00";
+/// O FM20 tem um byte a mais no cabeçalho dos índices e das linhas.
+const INDICE_FM20: &[u8] = b"\x02\x01tad.\x03\x00\x00";
 
 /// O que muda de uma versão do jogo para outra: o FM27 acrescentou 16 bytes ao fim de cada linha.
 struct Formato {
@@ -260,7 +262,7 @@ pub(crate) struct Listas {
 }
 
 pub(crate) fn listas(b: &[u8], unidade: usize, versao: u16) -> Option<Listas> {
-    let mut o = b.strip_prefix(INDICE).map(|_| INDICE.len())?;
+    let mut o = [INDICE, INDICE_FM20].iter().find(|c| b.starts_with(c))?.len();
     let soltas = valores(b, &mut o)?;
     let quantas = u32_at(b, o)?;
     o += 4;
@@ -270,18 +272,20 @@ pub(crate) fn listas(b: &[u8], unidade: usize, versao: u16) -> Option<Listas> {
     (u32_at(b, o)? as usize == unidade && u16_at(b, o + 4)? == versao).then_some(Listas { listas: v, livres, referidas })
 }
 
-/// Em que byte começa a linha de cada valor de uma lista: cada valor guarda-se menos o anterior.
+/// Em que byte começa a linha de cada valor de uma lista: cada valor guarda-se menos o anterior. No FM20 guarda-se o
+/// próprio byte.
 pub(crate) fn posicoes<'a>(indice: &'a [u8], lista: &Range<usize>) -> impl Iterator<Item = usize> + 'a {
-    let mut anterior = 0u32;
+    let (mut anterior, soma) = (0u32, !indice.starts_with(INDICE_FM20));
     indice[lista.clone()].chunks_exact(4).map(move |c| {
         let v = u32::from_le_bytes(c.try_into().unwrap());
-        v.wrapping_add(std::mem::replace(&mut anterior, v)) as usize
+        let antes = std::mem::replace(&mut anterior, v);
+        v.wrapping_add(if soma { antes } else { 0 }) as usize
     })
 }
 
 /// As linhas de cada lista, noutro par de ficheiros da mesma família. `None` se não baterem certo um com o outro.
 pub fn apontadas<'a>(indice: &[u8], linhas: &'a [u8], unidade: usize) -> Option<Vec<Vec<&'a [u8]>>> {
-    let corpo = linhas.strip_prefix(b"\x03\x01tmc.\x01\x00")?;
+    let corpo = linhas.strip_prefix(b"\x03\x01tmc.\x01\x00").or_else(|| linhas.strip_prefix(b"\x02\x01tmc.\x01\x00\x00"))?;
     let Listas { listas, referidas, .. } = listas(indice, unidade, 1)?;
     if corpo.len() != referidas * unidade {
         return None;

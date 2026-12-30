@@ -1119,7 +1119,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .zip(contexto.euros_por_libra)
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
-    let palmares = equipa.filter(|_| contexto.primeiro_ano > 0 && !fm27).and_then(|e| palmares::ler(s, e, &clube_de, contexto.primeiro_ano));
+    // no FM20 não se lê o historial: o primeiro ano vem dos pódios
+    let desde = if contexto.fm20 { 1 } else { contexto.primeiro_ano };
+    let palmares = equipa.filter(|_| desde > 0 && !fm27).and_then(|e| palmares::ler(s, e, &clube_de, desde));
     let liga = equipa.and_then(|e| {
         let (ano, mes) = (contexto.hoje.get(..4)?.parse::<u16>().ok()?, contexto.hoje.get(5..7)?.parse::<u8>().ok()?);
         let cruzado = contexto.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro);
