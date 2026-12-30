@@ -2113,9 +2113,10 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   });
   const v=p.locator('#vLegado');await v.getByRole('button',{name:'Seguir'}).first().waitFor();
   assert.equal(await v.getByRole('button',{name:'Seguir'}).count(),2,'só os jovens cujo primeiro clube é o nosso');
-  await v.getByRole('button',{name:'Seguir'}).first().click();await v.locator('.estrada-c .pino-c').waitFor();
+  await v.getByRole('button',{name:'Seguir'}).first().click();await v.locator('.estrada-c .bola-c').waitFor();
+  await v.locator('.bola-c').click();await p.locator('dialog.ficha-c .topo-g').waitFor();await p.locator('dialog.ficha-c').getByRole('button',{name:'Fechar'}).click();
   await v.getByRole('button',{name:'Agora não'}).click();await v.getByText('Deixados de fora (1)').waitFor();
-  await v.getByRole('combobox',{name:'Juntar outro jovem'}).selectOption('4');await v.locator('.estrada-c .pino-c').nth(1).waitFor();
+  await v.getByRole('combobox',{name:'Juntar outro jovem'}).selectOption('4');await v.locator('.estrada-c .bola-c').nth(1).waitFor();
   await v.getByRole('button',{name:'Pistas'}).click();assert.equal(await v.locator('.pistas-c li').count(),2);await v.locator('.pistas-c a.m-bronze').waitFor();
   assert.match(await v.locator('.ultimo').innerText(),/chegou aos 100 jogos/);
   // tocar num jogador abre o mapa dele, com o momento dos 100 jogos

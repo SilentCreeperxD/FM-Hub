@@ -869,13 +869,13 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
 .estrada-c{position:relative;margin:8px auto;max-width:520px}.estrada-c>svg{position:absolute;inset:0;width:100%;height:100%}
 .estrada-c path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.estrada-c .piso{stroke:var(--linha);stroke-width:18}.estrada-c .tracos{stroke:var(--fundo);stroke-width:2;stroke-dasharray:6 10}
-/* os marcos são placas retas e cheias; os jogadores são caras redondas */
-.marco-c{position:absolute;transform:translate(-50%,-50%);display:flex;gap:6px;align-items:baseline;white-space:nowrap;padding:5px 12px;border-radius:5px;background:var(--metal,var(--teal));color:#fff;text-shadow:0 1px 2px #000b;font-size:12px;box-shadow:0 3px 8px #0006;z-index:1}.marco-c b{font-size:17px}.marco-c span{font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-.pino-c{position:absolute;display:flex;gap:8px;align-items:center;transform:translate(-22px,-50%);color:inherit;text-decoration:none;z-index:2}.pino-c.esq{flex-direction:row-reverse;transform:translate(calc(-100% + 22px),-50%)}
-.pino-c .retrato{width:44px;height:44px;flex:none;border:3px solid var(--mt,var(--teal));box-shadow:0 0 0 3px var(--fundo)}
-.pino-c>span:last-child{max-width:110px;text-align:left;line-height:1.2}.pino-c.esq>span:last-child{text-align:right}.pino-c strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:inherit}.pino-c small{display:block;font-size:11px;text-align:inherit}.pino-c.fora{opacity:.6}
-.espera-c{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.espera-c h3{width:100%;text-align:center;margin:0}
-.espera-c a{display:flex;flex-direction:column;align-items:center;gap:3px;width:76px;font-size:11px;color:inherit;text-decoration:none;text-align:center}.espera-c .retrato{width:40px;height:40px}
+/* os marcos são placas escuras com o metal no contorno e no número; os jogadores são bolinhas */
+.marco-c{position:absolute;transform:translate(-50%,-50%);display:flex;gap:7px;align-items:baseline;white-space:nowrap;padding:5px 12px;border-radius:6px;background:var(--fundo);border:2px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;z-index:1}.marco-c b{font-size:18px;color:var(--mt,var(--teal))}.marco-c span{font-weight:700}
+.bola-c{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--claro);border:3px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;flex:none}
+.bola-c::after{content:'';position:absolute;inset:-7px;border-radius:50%}
+.estrada-c .bola-c{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--fundo);z-index:2}.bola-c.fora{opacity:.6}
+.espera-c{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px}.espera-c h3{width:100%;text-align:center;margin:0}.espera-c .bola-c{position:relative}
+.ficha-c .topo-g{margin:0 0 12px;text-align:left}
 .pistas-c{list-style:none;margin:10px 0 0;padding:0}.pistas-c li{display:block;margin-bottom:8px;padding:0;border:0}.pistas-c a{width:100%;box-sizing:border-box}.pistas-c a{display:block;padding:10px 12px 14px;border:1px solid var(--linha);border-radius:14px;color:inherit;text-decoration:none}
 .pistas-c .linha{display:flex;gap:10px;align-items:center}.pistas-c .retrato{width:40px;height:40px;flex:none;border:2px solid var(--mt,var(--teal))}.pistas-c .quem{flex:1;min-width:0;text-align:left}.pistas-c .quem strong,.pistas-c .quem small{display:block;text-align:left}.pistas-c .linha>b{font-size:22px;color:var(--mt,var(--teal))}
 .barra-c{display:block;position:relative;height:8px;border-radius:4px;background:var(--linha);margin:12px 4px 0}.barra-c>i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--metal,var(--teal))}
@@ -885,7 +885,7 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .mapa-c>li:not(:last-child)::before{content:'';position:absolute;left:14px;top:30px;bottom:0;width:4px;border-radius:2px;background:var(--teal)}
 .mapa-c>li>i{width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:3px solid var(--mt,var(--teal));display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px}
 .mapa-c h3{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:15px;text-align:left}.mapa-c h3 small{font-weight:500}.mapa-c p{margin:2px 0 0;font-size:13px;text-align:left}
-.momento-c{display:flex;flex-direction:column;align-items:center;padding:14px;border-radius:14px;background:var(--metal);color:#fff;text-shadow:0 1px 2px #000b;text-align:center}.momento-c>small{color:#fff;opacity:1}.momento-c>b{font-size:46px;line-height:1.05}.momento-c button{margin-top:10px;width:100%}
+.momento-c{display:flex;flex-direction:column;align-items:center;padding:14px;border-radius:14px;border:2px solid var(--mt);background:var(--fundo);color:var(--texto);text-align:center}.momento-c>b{font-size:46px;line-height:1.05;color:var(--mt)}.momento-c>strong{color:var(--mt)}.momento-c button{margin-top:10px;width:100%}
 .fim-c>div{display:flex;flex-direction:column;align-items:center;gap:6px}
 .lista-g{list-style:none;margin:0;padding:0}.lista-g li{display:block;padding:12px 0;border-top:1px solid var(--linha)}.lista-g li:first-child{border-top:0;padding-top:2px}
 .jogador-g{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}.jogador-g .quem{flex:1;min-width:0}.jogador-g strong,.jogador-g small{display:block}

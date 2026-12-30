@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v9h8c/MWcC0s9SaiFZCyliGBwQiiYtQtoS+TF1h4h0g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-06i1WtmGb7OdFyhqhIIdfYlQuhpgcjk+rz8IHSHcIeo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -883,13 +883,13 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
 .estrada-c{position:relative;margin:8px auto;max-width:520px}.estrada-c>svg{position:absolute;inset:0;width:100%;height:100%}
 .estrada-c path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.estrada-c .piso{stroke:var(--linha);stroke-width:18}.estrada-c .tracos{stroke:var(--fundo);stroke-width:2;stroke-dasharray:6 10}
-/* os marcos são placas retas e cheias; os jogadores são caras redondas */
-.marco-c{position:absolute;transform:translate(-50%,-50%);display:flex;gap:6px;align-items:baseline;white-space:nowrap;padding:5px 12px;border-radius:5px;background:var(--metal,var(--teal));color:#fff;text-shadow:0 1px 2px #000b;font-size:12px;box-shadow:0 3px 8px #0006;z-index:1}.marco-c b{font-size:17px}.marco-c span{font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-.pino-c{position:absolute;display:flex;gap:8px;align-items:center;transform:translate(-22px,-50%);color:inherit;text-decoration:none;z-index:2}.pino-c.esq{flex-direction:row-reverse;transform:translate(calc(-100% + 22px),-50%)}
-.pino-c .retrato{width:44px;height:44px;flex:none;border:3px solid var(--mt,var(--teal));box-shadow:0 0 0 3px var(--fundo)}
-.pino-c>span:last-child{max-width:110px;text-align:left;line-height:1.2}.pino-c.esq>span:last-child{text-align:right}.pino-c strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:inherit}.pino-c small{display:block;font-size:11px;text-align:inherit}.pino-c.fora{opacity:.6}
-.espera-c{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.espera-c h3{width:100%;text-align:center;margin:0}
-.espera-c a{display:flex;flex-direction:column;align-items:center;gap:3px;width:76px;font-size:11px;color:inherit;text-decoration:none;text-align:center}.espera-c .retrato{width:40px;height:40px}
+/* os marcos são placas escuras com o metal no contorno e no número; os jogadores são bolinhas */
+.marco-c{position:absolute;transform:translate(-50%,-50%);display:flex;gap:7px;align-items:baseline;white-space:nowrap;padding:5px 12px;border-radius:6px;background:var(--fundo);border:2px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;z-index:1}.marco-c b{font-size:18px;color:var(--mt,var(--teal))}.marco-c span{font-weight:700}
+.bola-c{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--claro);border:3px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;flex:none}
+.bola-c::after{content:'';position:absolute;inset:-7px;border-radius:50%}
+.estrada-c .bola-c{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--fundo);z-index:2}.bola-c.fora{opacity:.6}
+.espera-c{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px}.espera-c h3{width:100%;text-align:center;margin:0}.espera-c .bola-c{position:relative}
+.ficha-c .topo-g{margin:0 0 12px;text-align:left}
 .pistas-c{list-style:none;margin:10px 0 0;padding:0}.pistas-c li{display:block;margin-bottom:8px;padding:0;border:0}.pistas-c a{width:100%;box-sizing:border-box}.pistas-c a{display:block;padding:10px 12px 14px;border:1px solid var(--linha);border-radius:14px;color:inherit;text-decoration:none}
 .pistas-c .linha{display:flex;gap:10px;align-items:center}.pistas-c .retrato{width:40px;height:40px;flex:none;border:2px solid var(--mt,var(--teal))}.pistas-c .quem{flex:1;min-width:0;text-align:left}.pistas-c .quem strong,.pistas-c .quem small{display:block;text-align:left}.pistas-c .linha>b{font-size:22px;color:var(--mt,var(--teal))}
 .barra-c{display:block;position:relative;height:8px;border-radius:4px;background:var(--linha);margin:12px 4px 0}.barra-c>i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--metal,var(--teal))}
@@ -899,7 +899,7 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .mapa-c>li:not(:last-child)::before{content:'';position:absolute;left:14px;top:30px;bottom:0;width:4px;border-radius:2px;background:var(--teal)}
 .mapa-c>li>i{width:32px;height:32px;box-sizing:border-box;border-radius:50%;border:3px solid var(--mt,var(--teal));display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px}
 .mapa-c h3{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:15px;text-align:left}.mapa-c h3 small{font-weight:500}.mapa-c p{margin:2px 0 0;font-size:13px;text-align:left}
-.momento-c{display:flex;flex-direction:column;align-items:center;padding:14px;border-radius:14px;background:var(--metal);color:#fff;text-shadow:0 1px 2px #000b;text-align:center}.momento-c>small{color:#fff;opacity:1}.momento-c>b{font-size:46px;line-height:1.05}.momento-c button{margin-top:10px;width:100%}
+.momento-c{display:flex;flex-direction:column;align-items:center;padding:14px;border-radius:14px;border:2px solid var(--mt);background:var(--fundo);color:var(--texto);text-align:center}.momento-c>b{font-size:46px;line-height:1.05;color:var(--mt)}.momento-c>strong{color:var(--mt)}.momento-c button{margin-top:10px;width:100%}
 .fim-c>div{display:flex;flex-direction:column;align-items:center;gap:6px}
 .lista-g{list-style:none;margin:0;padding:0}.lista-g li{display:block;padding:12px 0;border-top:1px solid var(--linha)}.lista-g li:first-child{border-top:0;padding-top:2px}
 .jogador-g{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}.jogador-g .quem{flex:1;min-width:0}.jogador-g strong,.jogador-g small{display:block}
@@ -2502,6 +2502,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 /* ---------- Dicionário português -> inglês britânico ---------- */
 // {} marca um valor variável; {1}, {2}... trocam-lhe a ordem
 const INGLES={
+"Ver a caminhada":"See the journey",
 "Último momento":"Latest moment",
 "Momento":"Moment",
 "Estrada":"Road",
@@ -8792,7 +8793,7 @@ function proximoPasso(lista){
 /* A estrada: cada troço vai de um marco ao seguinte; os jogadores ficam no troço dos jogos que têm */
 function estradaC(lista){
   const com=lista.map(({j})=>({j,n:caminho(j).jogos,metal:caminho(j).metal})),andam=com.filter(x=>x.n>0).sort((a,b)=>a.n-b.n),espera=com.filter(x=>!(x.n>0));
-  const margem=52,passoJ=58,xs=[50,76,24,76,50];
+  const margem=48,passoJ=46,xs=[50,76,24,76,50];
   const troços=marcosEstrada.map(([de],i)=>{const ate=marcosEstrada[i+1]?.[0]??Infinity;return andam.filter(x=>x.n>=de&&x.n<ate)});
   const altos=troços.slice(0,4).map(l=>Math.max(128,margem*2+(l.length-1)*passoJ));
   const acima=troços[4].length*passoJ,H=altos.reduce((a,b)=>a+b,0)+acima+64,y=[H-32];
@@ -8814,10 +8815,24 @@ function estradaC(lista){
   const d=altos.map((h,i)=>`M${xs[i]} ${y[i]}C${xs[i]} ${y[i]-h*.45} ${xs[i+1]} ${y[i+1]+h*.45} ${xs[i+1]} ${y[i+1]}`).join('')+(acima?`M50 ${y[4]}V${y[4]-acima}`:'');
   const fundo=svg('svg',{viewBox:`0 0 100 ${H}`,preserveAspectRatio:'none','aria-hidden':'true'},svg('path',{d,class:'piso'}),svg('path',{d,class:'tracos'}));
   const marcos=marcosEstrada.map(([n,nome,classe],i)=>el('div',{className:'marco-c'+(classe?' m-'+classe:''),style:`left:${xs[i]}%;top:${y[i]}px`},n?el('b',{textContent:String(n)}):'',el('span',{textContent:nome})));
-  const gente=lugares.map(x=>{const fora=ondeEsta(x.j).saiu;const a=irAoMapa(x.j,['pino-c',x.x>50?'esq':'',fora?'fora':'',x.metal?'m-'+x.metal:''].filter(Boolean).join(' '),
-    faceG(x.j),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:jogosG(x.n)})));a.style.cssText=`left:${x.x}%;top:${x.y}px`;return a});
+  const gente=lugares.map(x=>{const b=bolaC(x.j,x.metal,ondeEsta(x.j).saiu);b.style.cssText=`left:${x.x}%;top:${x.y}px`;return b});
   return el('div',{className:'caminhada-c'},el('div',{className:'estrada-c',style:`height:${H}px`},fundo,...marcos,...gente),
-    espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>irAoMapa(x.j,'',faceG(x.j),el('span',{textContent:curtoNome(x.j)}))))||'');
+    espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'');
+}
+const iniciaisC=j=>{const p=nomeDe(j).split(/[\s.]+/).filter(Boolean);return((p[0]?.[0]||'')+(p.length>1?p.at(-1)[0]:'')).toUpperCase()};
+const bolaC=(j,metal,fora)=>el('button',{type:'button',className:['bola-c',fora?'fora':'',metal?'m-'+metal:''].filter(Boolean).join(' '),ariaLabel:nomeDe(j),title:nomeDe(j),onclick:()=>abrirBola(j.id)},el('span',{textContent:iniciaisC(j)}));
+function abrirBola(id){
+  const j=pessoa(id),d=el('dialog',{className:'pergunta mostra ficha-c',ariaLabel:nomeDe(j)});
+  d.append(cartaoC(j),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
+    el('button',{type:'button',textContent:'Ver a caminhada',onclick:()=>{d.close();abrirGloria(id)}})));
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();
+}
+// O retângulo do jogador: a moldura do estatuto, o nome e os números pelo clube
+function cartaoC(j,...extra){
+  const c=caminho(j),{q,jogos:n}=c,gr=areaDe(j)==='GR',onde=ondeEsta(j);
+  const numeros=[[n,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Ast.'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
+  return el('section',{className:'topo-g '+classeEstatuto(c.metal)},el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):''),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
+    numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),...extra,cantos());
 }
 /* As pistas: uma barra por jogador, até aos 600 */
 function pistasC(lista){
@@ -8895,7 +8910,7 @@ function mapaC(j){
   return el('section',{},el('h2',{textContent:'O caminho'}),el('ol',{className:'mapa-c'},...itens,...fim?[fim]:[]));
 }
 function percursoGloria(j){
-  const c=caminho(j),{q,jogos:n}=c,gr=areaDe(j)==='GR',onde=ondeEsta(j),campos=j.campos;
+  const{q}=caminho(j),gr=areaDe(j)==='GR',campos=j.campos;
   // o resto do save: só o que os dados dizem
   const texto=selecao(campos['Internacionalizações'],campos.Golos)||prints.get(j.id)?.dados['Selecção']||'',caps=parseInt(campos['Internacionalizações'])||parseInt(texto)||0,semCaps=!caps&&!campos['Internacionalizações'];
   const golos=q.total,bolas=q.bolas;
@@ -8904,15 +8919,13 @@ function percursoGloria(j){
     !gr&&passo(golos>=200,'200 golos de carreira',golos==null?'Sem dados de carreira':golos>=200?golos+' golos':golos+' até agora'),
     passo(bolas.length>0,'Bola de Ouro',bolas.length?bolas.join(', '):'Ainda por ganhar')].filter(Boolean);
   save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
-  const numeros=[[n,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Ast.'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
   const opcao=(ic,t,f)=>el('button',{type:'button',onclick:()=>{janela.hidePopover();f()}},icone(ic),el('span',{textContent:t}));
   janela.append(opcao('livro','A história dele',()=>j.antigo?abrirCartao(j.id):location.hash='#j/'+encodeURIComponent(j.id)+'/carreira'),opcao('carta','Carta dele',()=>abrirCartao(j.id)));
   // abre por baixo do "+", encostada à direita dele
   mais.onclick=()=>{janela.togglePopover();const r=mais.getBoundingClientRect();janela.style.top=r.bottom+6+'px';janela.style.right=document.documentElement.clientWidth-r.right+'px'};
   return[barraTroca(j),
-    el('section',{className:'topo-g '+classeEstatuto(c.metal)},el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):''),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
-      numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),mais,janela,cantos()),
+    cartaoC(j,mais,janela),
     agoraC(j),mapaC(j),
     el('section',{},el('h2',{textContent:'Lenda mundial'}),el('ol',{className:'caminho-g'},...save)),
     el('a',{className:'voltar-g',href:'#gloria',textContent:'‹ Voltar à estrada'}),

@@ -1,6 +1,7 @@
 /* ---------- Dicionário português -> inglês britânico ---------- */
 // {} marca um valor variável; {1}, {2}... trocam-lhe a ordem
 const INGLES={
+"Ver a caminhada":"See the journey",
 "Último momento":"Latest moment",
 "Momento":"Moment",
 "Estrada":"Road",
