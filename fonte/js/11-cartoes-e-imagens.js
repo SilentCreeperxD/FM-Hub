@@ -96,7 +96,7 @@ function figuraDe(j){
 // A moldura escolhida só vale enquanto for uma das já ganhas; sem escolha, manda o número de jogos
 function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)?k:''}
 // O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
-function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDoDia();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
+function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDeAgora();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
 // A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
 function statsFrente(x,gr,mais=''){
   const num=v=>v==null?'—':milhar(v)+mais;
@@ -199,17 +199,22 @@ async function pintarElemento(c,o,e,limite=1e6){
   c.restore();
   if(recorte)c.restore();
 }
+// Só a carta, como para imprimir: cortada pela moldura, que enche também os cantos, e sem nada à volta
 async function imagemCartao(j){
   if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
-  const L=1080,A=1350,larg=300,e=850/larg,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
+  const L=1500,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
   document.body.append(fora);
   try{
     await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
-    const tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d'),s=getComputedStyle(cartao),raiz=getComputedStyle(document.documentElement),q=cartao.getBoundingClientRect();
-    c.fillStyle=raiz.getPropertyValue('--fundo');c.fillRect(0,0,L,A);
-    c.globalAlpha=.3;gradiente(c,`radial-gradient(circle at 50% 42%, ${s.getPropertyValue('--m')}, transparent 72%)`,0,0,L,A);c.globalAlpha=1;
-    c.font=`650 34px ${s.fontFamily}`;c.textAlign='center';c.fillStyle=raiz.getPropertyValue('--texto');c.fillText([clubeBase,'FM HUB'].filter(Boolean).join(' · '),L/2,1312,850);
-    c.setTransform(e,0,0,e,(L-850)/2-q.left*e,52-q.top*e);
+    const q=cartao.getBoundingClientRect(),e=L/q.width,A=Math.round(q.height*e),tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d');
+    c.setTransform(e,0,0,e,-q.left*e,-q.top*e);
+    // a moldura está no interior da carta: por baixo pinta-se só ela, em esquadria, para os cantos não ficarem vazios,
+    // e tira-se o brilho de fora, que os escureceria
+    const moldura=cartao.querySelector('.dentro')??cartao,m=getComputedStyle(moldura),zonas=m.backgroundClip.split(', ');
+    const camadas=partes(m.backgroundImage).filter((f,n)=>f!=='none'&&zonas[n%zonas.length]!=='padding-box');
+    await pintarCaixa(c,{borderTopWidth:'0px',borderLeftWidth:'0px',borderTopLeftRadius:'0px',boxShadow:'none',backgroundClip:'border-box',
+      backgroundColor:camadas.length?m.backgroundColor:m.borderTopColor,backgroundImage:camadas.join(', ')||'none'},q.left,q.top,q.width,q.height,e);
+    moldura.style.boxShadow=partes(m.boxShadow).filter(s=>s.endsWith('inset')).join(',')||'none';
     await pintarElemento(c,cartao,e);
     return await new Promise((ok,mau)=>tela.toBlob(b=>b?ok(b):mau(Error('imagem')),'image/png'));
   }finally{fora.remove()}

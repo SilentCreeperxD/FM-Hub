@@ -107,7 +107,7 @@ function paginaPlaneamento(){
   const modos=plano_.aberto&&el('div',{className:'pl-modos'},Object.assign(botoes(modosDoPlano,plano_.modo,x=>{plano_.aberto=false;pintar('modo',x)},'O que mostrar'),{className:'filtros'}));
   v.replaceChildren(el('section',{},el('h2',{textContent:t.nome}),
     el('div',{className:'pl-escolha'},epocasDoOnze(n),afinar),modos||'',
-    linha('',`${modosDoPlano.find(m=>m[0]===plano_.modo)[1]} · ${resumoDoPlano(p)}`),
+    linha('',[modosDoPlano.find(m=>m[0]===plano_.modo)[1],resumoDoPlano(p)].filter(Boolean).join(' · ')),
     linha(vazios?'mau':curtos?'aviso':'',[vazios&&`${vazios} ${vazios===1?'posição sem ninguém':'posições sem ninguém'}`,curtos&&`${curtos} sem suplente`].filter(Boolean).join(' · ')||'Todas as posições com suplente.'),
     campo_,
     !exp&&el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),

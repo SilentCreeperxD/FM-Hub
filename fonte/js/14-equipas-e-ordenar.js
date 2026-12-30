@@ -91,7 +91,7 @@ function valorOrd(t){
   if(d)return d[3]*1e4+d[2]*100+ +d[1];
   if(/^\d{4}\/\d\d$/.test(t))return +t.slice(0,4);
   if(/^[\d+−-]/.test(t)){
-    if(/€/.test(t))return(/^[−-]/.test(t)?-1:1)*valorNum(t);
+    if(/[€£]/.test(t))return(/^[−-]/.test(t)?-1:1)*valorNum(t);
     const m=t.replace('−','-').match(/^[+-]?\d+(?:[.,]\d+)?/);
     if(m)return parseFloat(m[0].replace(',','.'));
   }

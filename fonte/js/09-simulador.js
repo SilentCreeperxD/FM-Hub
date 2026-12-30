@@ -1,7 +1,7 @@
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
 let planoAberto='';
 const lerDinheiro=t=>{const n=t.trim()?valorNum(t.trim().replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
-const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M€':euros(n);
+const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M'+simbolo:euros(n);
 // Efeito de um plano. O que falta preencher não entra nas contas e vai em `falta`
 function contasDoPlano(c){
   const f=contas.at(-1)||{},aqui=new Map(plantelAtual().map(j=>[j.id,j])),falta=[],r={vendas:0,compras:0,sai:0,entra:0,falta,fora:new Set()};
@@ -51,7 +51,7 @@ function simulador(){
     f&&el('div',{className:'kpis obs-orc'},...[['Para transferências',r.orc,f.orcTransf],['Folga salarial por semana',r.folga,folga0]].map(([t,v,a])=>v!=null&&el('div',{className:'kpi'},el('small',{textContent:t}),el('b',{textContent:milhoes(v),className:v<0?'mau':''}),a!=null&&v!==a&&el('small',{textContent:'antes '+milhoes(a)}))).filter(Boolean)),
     f?el('ul',{className:'antes-plano'},...[linhaR('Salários por semana',f.gastoSalarial,r.gasto,-1),linhaR('Saldo do clube',f.saldo,r.saldo)].filter(Boolean)):vazio('Faltam as contas do clube. Vêm no ficheiro do FM HUB Sync. Sem elas, vês só as somas do plano.'),
     u&&u.p!=null&&el('div',{className:'uso'},barraUso(u),el('small',{className:u.p>100?'mau':'',textContent:u.nota})),
-    el('p',{className:'sub',textContent:`Vendas ${milhoes(r.vendas)||'0 €'} · Compras ${milhoes(r.compras)||'0 €'} · Salários ${r.entra-r.sai>0?'+':''}${inteiro(r.entra-r.sai)} por semana`}),
+    el('p',{className:'sub',textContent:`Vendas ${milhoes(r.vendas)||'0 '+simbolo} · Compras ${milhoes(r.compras)||'0 '+simbolo} · Salários ${r.entra-r.sai>0?'+':''}${inteiro(r.entra-r.sai)} por semana`}),
     r.falta.length>0&&el('p',{className:'aviso-data',textContent:`Por preencher, e fora das contas: ${r.falta.join('; ')}.`}));
   const mudar=(lista,i,m)=>guardar({...c,[lista]:c[lista].map((x,k)=>k===i?{...x,...m}:x)}),tirar=(lista,i)=>guardar({...c,[lista]:c[lista].filter((_,k)=>k!==i)});
   const campoD=(rotulo,lista,i,k,ajuda)=>{const x=c[lista][i],e=el('input',{value:mostrarDinheiro(x[k]),placeholder:'Ex.: '+ajuda,autocomplete:'off'});e.dataset.campo=lista+i+k;
@@ -88,7 +88,7 @@ function simulador(){
 }
 const paginaSimulador=()=>$('vSimulador').replaceChildren(...simulador());
 // valores curtos em todo o menu: 44,7 M€, 375 mil €, 9 310 €
-const valorFin=n=>n==null?'-':Math.abs(n)>=1e6?milhoes(n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil €':euros(n).replace('-','−');
+const valorFin=n=>n==null?'-':Math.abs(n)>=1e6?milhoes(n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil '+simbolo:euros(n).replace('-','−');
 const mesAno=o=>o?`${maiuscula(meses3[Math.floor(o/100)%100-1]||'')} ${Math.floor(o/1e4)}`.trim():'';
 // uma carta por jogador, com um valor e uma linha por baixo
 function cartaFin(j,valor,nota){
@@ -108,7 +108,7 @@ function gaveta(titulo,...filhos){
 const classeSinal=n=>n<0?'mau':n>0?'ok':'';
 const faltaFin='Vem com o FM HUB Sync ou num ficheiro de perfis. Importa-o em Dados.';
 function financas(vista){
-  const semNada=(titulo,texto)=>el('section',{},el('h2',{textContent:titulo}),vazio(texto));
+  const semNada=(titulo,texto)=>el('section',{},el('h2',{textContent:titulo}),vazio(texto),irAtualizar());
   if(!contas.length&&!mercado.length&&!plantelAtual().some(j=>salarioDe(j)!==null))return $('vFinancas').replaceChildren(semNada('Finanças','Ainda não há dados. Vêm com o FM HUB Sync ou num ficheiro de perfis, em Dados.'));
   $('vFinancas').replaceChildren(...{financas:resumoFinancas,salarios:plantelFinancas,transferencias:mercadoFinancas}[vista]().filter(Boolean));
 }

@@ -110,7 +110,7 @@ function procurar(q){
 }
 function paginaCriterios(nota=''){
   const v=$('vCriterios'),res=el('section'),caixa=el('div'),erro=el('p',{className:'mau',role:'status'});
-  const opc=(pares,actual)=>pares.map(([k,t])=>new Option(t,k,k===actual,k===actual));
+  const opc=(pares,actual)=>pares.map(([k,t])=>new Option(naMoeda(t||''),k,k===actual,k===actual));
   const num=n=>dec1(Number.isInteger(n)?n:+n.toFixed(2));
   const pintar=()=>{
     const{l:todos_,semDado,ks}=procurar(proc),l=todos_.filter(j=>simples(nomeDe(j)).includes(simples(proc.texto||'')));
@@ -296,15 +296,18 @@ function lugarAgora(){
   const pos=ultimaClassificacao(divisaoActual()),viva=ligaAtual?.tabela.jogos>0&&(!pos||ligaAtual.epoca>pos.epoca)?ligaAtual:null;
   return viva||(pos&&pos.epoca===epocaDe(ultimaData)?pos:null);
 }
-function capaTopo(){
+function capaTopo(destaques){
   const[troca,erro]=trocaEmblema(),trofeus=historia.filter(x=>x.tipo==='trofeu'),por=new Map(),pos=lugarAgora();
   for(const x of trofeus)por.set(x.nome,(por.get(x.nome)||0)+1);
   const tacas=[...por].sort((a,b)=>ordemTaca(a[0])-ordemTaca(b[0])||b[1]-a[1]).slice(0,4);
+  // sem lugar, troféus nem destaques, o cartão diz o que falta em vez de ficar em branco
+  const semFeitos=!pos&&!trofeus.length&&!destaques;
   return el('section',{className:'topo-hoje capa-clube'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
     tacas.length>0&&el('a',{className:'capa-tacas',href:'#museu'},...tacas.map(([n,k])=>el('span',{},desenhoTaca(n),el('b',{textContent:'×'+k}),el('small',{textContent:n.replace(' Portuguesa','').replace(' de Portugal','')})))),
     (pos||trofeus.length>0)&&el('div',{className:'capa-feitos'},
       pos?el('a',{href:'#epocas'},el('b',{textContent:pos.lugar+'.º'}),` na ${liga(pos.nome||'Liga')}`,pos.tabela?.jogos>0&&el('small',{textContent:`${pos.tabela.pontos} pts · ${pos.tabela.jogos} jogos`})):el('span'),
-      trofeus.length>0&&el('a',{href:'#museu'},el('b',{textContent:String(trofeus.length)}),trofeus.length===1?' troféu':' troféus')));
+      trofeus.length>0&&el('a',{href:'#museu'},el('b',{textContent:String(trofeus.length)}),trofeus.length===1?' troféu':' troféus')),
+    semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
 }
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
 function cartaPequena(j,valor,rotulo){
@@ -358,7 +361,8 @@ function blocos(gente){
 function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
-  v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),resumo(),aCaminho(),blocos(gente)].filter(Boolean));
+  const destaques=emDestaque();
+  v.replaceChildren(...[boasVindas(),capaTopo(destaques),destaques,resumo(),aCaminho(),blocos(gente)].filter(Boolean));
   if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
   caberCapa();capaDepois();
 }

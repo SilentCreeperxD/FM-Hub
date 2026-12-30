@@ -260,9 +260,9 @@ function linhaConq(c){
   const alvo=alvoConq(c),n=e?.n||0,antes=!feita&&!secreta&&conqAntes.get(id);
   return el('div',{className:'linha-q m'+metal+(metal>2?' destaque-q':'')+(feita?'':' fechada'),id:'q-'+id},iconeConq(metal,secreta?'cadeado':id),el('span',{},
     metal>2&&el('small',{className:'raro-q',textContent:metaisConq[metal][0]}),
-    el('b',{textContent:secreta?'Conquista secreta':nome}),el('small',{textContent:secreta?'Pista: '+pista:texto}),
+    el('b',{textContent:secreta?'Conquista secreta':nome}),el('small',{textContent:secreta?'Pista: '+pista:naMoeda(texto)}),
     feita&&el('small',{className:'quando-q',textContent:'Desbloqueada em '+epocaDoAno(e.ano)}),
-    !feita&&!secreta&&alvo>0&&barraConq(n,alvo),!feita&&!secreta&&alvo>0&&el('small',{textContent:`${n} de ${alvo}${id==='porquinho'?' M€':''}${antes&&c[5]?' nesta carreira':''}`}),
+    !feita&&!secreta&&alvo>0&&barraConq(n,alvo),!feita&&!secreta&&alvo>0&&el('small',{textContent:`${n} de ${alvo}${id==='porquinho'?' M'+simbolo:''}${antes&&c[5]?' nesta carreira':''}`}),
     antes&&el('small',{className:'antes-q',textContent:antes})),
     el('small',{className:'pts-q',textContent:metaisConq[metal][1]+' pts'}));
 }

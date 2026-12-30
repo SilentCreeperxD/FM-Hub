@@ -20,7 +20,7 @@ const traduzir=(()=>{
   // números e dinheiro à britânica: 1,5 M € -> €1.5M
   const numeros=s=>{
     let t=s.replace(/(\d),(\d)(?!\d{2}(?!\d))/g,'$1.$2').replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g,'$1,');
-    if(t.includes('€'))t=t.replace(/(\d) (?=\d{3}(?!\d))/g,'$1,').replace(/ p\/s\b/g,' p/w').replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1,').replace(/([+\-−]?)(\d[\d.,]*) ?(mM|M|m|mil M|mil)? ?€/g,(_,s,n,u)=>s+'€'+n+({mM:'bn','mil M':'bn',M:'M',m:'k',mil:'k'}[u]||''));
+    if(/[€£]/.test(t))t=t.replace(/(\d) (?=\d{3}(?!\d))/g,'$1,').replace(/ p\/s\b/g,' p/w').replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1,').replace(/([+\-−]?)(\d[\d.,]*) ?(mM|M|m|mil M|mil)? ?([€£])/g,(_,s,n,u,c)=>s+c+n+({mM:'bn','mil M':'bn',M:'M',m:'k',mil:'k'}[u]||''));
     return t.replace(/(\d+)\.º/g,(_,n)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'));
   };
   const direto=s=>{
@@ -49,6 +49,8 @@ const traduzir=(()=>{
     if(Object.hasOwn(siglas,s))return siglas[s];
     if(posicoes.test(s)&&/[ ,\/]|^(DA|MO)$/.test(s))return posicao(s);
     let r=direto(s);if(r!==undefined)return r;
+    // as frases do dicionário estão em euros
+    if(s.includes('£')){r=direto(s.replace(/£/g,'€'));if(r!==undefined)return r.replace(/€/g,'£')}
     if(fundo>4)return numeros(s);
     // pontuação, setas e números à volta não mudam a frase
     let m=s.match(/^([^\p{L}]+?\s*)(\p{L}.*)$/u);
@@ -71,7 +73,7 @@ const traduzir=(()=>{
     }
     // "12 jogos", "Jogos 12", "Jogos (3)"
     m=s.match(/^([+\-−]?\d[\d.,]*[%★]?)\s+(\p{L}.*)$/u);
-    if(m&&!/^(?:mM|M|m|mil M|mil)? ?€/.test(m[2]))return numeros(m[1])+' '+parte(m[2],fundo+1);
+    if(m&&!/^(?:mM|M|m|mil M|mil)? ?[€£]/.test(m[2]))return numeros(m[1])+' '+parte(m[2],fundo+1);
     m=s.match(/^(.*\p{L}.*?)(\s+[+\-−]?\(?\d.*)$/u);
     if(m){const t=direto(m[1]);if(t!==undefined)return t+numeros(m[2])}
     return numeros(s);
