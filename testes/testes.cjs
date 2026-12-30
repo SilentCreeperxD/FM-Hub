@@ -368,7 +368,7 @@ teste('alertas: contratos, minutos, salário, destaque, lesão e promessa',async
 });
 teste('alertas: limites mudam a lista, o que se marca como lido não volta até mudar e tudo vai na cópia',async(p,novo)=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#definicoes'});
-  await p.getByText('Mudar os limites').click();await p.getByLabel(/avisar a/).fill('6');await p.getByRole('button',{name:'Guardar limites'}).click();
+  await p.locator('#defLimites summary').click();await p.getByLabel(/avisar a/).fill('6');await p.getByRole('button',{name:'Guardar limites'}).click();
   await p.waitForFunction(()=>defs.limites);assert.deepEqual((await dosTipos(p)).contrato,['8']);await p.evaluate(()=>{location.hash='#alertas'});
   await p.locator('.alerta',{hasText:'Fim Perto'}).getByRole('button',{name:/Marcar como lidos/}).click();await p.waitForFunction(()=>defs.lidos);
   assert.equal((await dosTipos(p)).contrato,undefined);
@@ -986,7 +986,7 @@ teste('nomes: o sufixo sai do ecrã, com opção de o manter; o nome importado, 
   assert.equal(await p.locator('.cartao strong[title="Rui Sá-7"]').count(),1);await p.getByPlaceholder('Pesquisar por nome').fill('sub-4');assert.deepEqual(await nomes(),['Igual-SUB-4']);
   await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');assert.equal(await p.textContent('#vPerfil .cabeca h2'),'Rui Sá');
   // em Definições pode-se voltar aos nomes tal como estão no FM
-  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByLabel('Tirar as alcunhas dos nomes').uncheck();await p.waitForFunction(()=>defs.nomesFM===true);
+  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByLabel('Tirar as alcunhas dos nomes',{exact:true}).uncheck();await p.waitForFunction(()=>defs.nomesFM===true);
   await p.evaluate(()=>{location.hash='#j/1'});await p.waitForFunction(()=>document.querySelector('#vPerfil .cabeca h2')?.textContent==='Rui Sá-7');
   assert.match(String(await copia(p)),/"Rui Sá-7"/);
 });
@@ -1187,10 +1187,11 @@ teste('estrelas estimadas: à vista de início, podem esconder-se, a escolha fic
   await comPrints(p,[print('1',{capAtual:4.5,estimativa:{capAtual:2,capPotencial:4,reputacao:2}}),print('2',{estimativa:{capAtual:2.5,capPotencial:4,reputacao:2}})]);
   const ver=()=>p.evaluate(()=>['1','2'].map(i=>[prints.get(i).capAtual??null,prints.get(i).capPotencial??null]));
   assert.deepEqual(await ver(),[[4.5,4],[2.5,4]]);
-  await p.evaluate(()=>{location.hash='#definicoes'});const s=p.locator('#defEstrelas');assert.match(await s.innerText(),/pode revelar[^]*aproximada/);
-  await s.getByRole('button',{name:'Esconder as estrelas estimadas'}).click();await s.getByRole('button',{name:'Mostrar as estrelas estimadas'}).waitFor();assert.deepEqual(await ver(),[[4.5,null],[null,null]]);
+  await p.evaluate(()=>{location.hash='#definicoes'});const s=p.locator('#defEstrelas'),sw=s.getByRole('switch',{name:'Estrelas estimadas'}),ajuda=s.getByRole('button',{name:'Ajuda: Estrelas estimadas'});
+  await ajuda.click();assert.match(await s.innerText(),/pode revelar[^]*aproximada/);
+  await sw.click();await p.waitForFunction(()=>prints.get('1').capPotencial==null);assert.equal(await ajuda.getAttribute('aria-expanded'),'true','a explicação fica aberta');assert.deepEqual(await ver(),[[4.5,null],[null,null]]);
   await p.reload();await p.waitForFunction(()=>prints.size===2);assert.deepEqual(await ver(),[[4.5,null],[null,null]]);
-  await p.evaluate(()=>{location.hash='#definicoes'});await s.getByRole('button',{name:'Mostrar as estrelas estimadas'}).click();await s.getByRole('button',{name:'Esconder as estrelas estimadas'}).waitFor();assert.deepEqual(await ver(),[[4.5,4],[2.5,4]]);
+  await p.evaluate(()=>{location.hash='#definicoes'});await sw.click();await p.waitForFunction(()=>prints.get('2').capAtual===2.5);assert.deepEqual(await ver(),[[4.5,4],[2.5,4]]);
 });
 
 teste('estrelas estimadas: o potencial de um jovem é um intervalo, com as certas a dourado e a outra a branco',async p=>{
@@ -1767,10 +1768,10 @@ teste('alvos: atributos de fora só depois de dizer que o jogo os mostra; ordena
   const o=(i,nome,n,valor)=>({id:'o|'+i,tipo:'observado',idJogador:i,nome,nascimento:'2015-03-01',nac:'POR',posicao:'D (C)',clube:'Rival',expira:'2037-06-30',valor,salario:'9.000 € p/s',atributos:at(n),listas:[['Jovens','2034-01-01']],data:'2035-02-12',quando:5});
   await p.evaluate(async l=>{await gravar([],[],[],l);location.hash='#alvos';await mostrar()},[o('7','Caro',10,'50M €'),o('8','Bom',15,'5M €')]);
   const v=p.locator('#vAlvos'),l=v.locator('.listas-fm li');assert.match(await l.first().innerText(),/Caro[^]*9\s000 € por semana/);assert.doesNotMatch(await v.innerText(),/Essenciais em|Ver atributos/);
-  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:'O meu jogo mostra tudo'}).click();await p.waitForFunction(()=>defs.tudoVisivel);await p.evaluate(()=>{location.hash='#alvos'});await v.getByRole('button',{name:'Filtrar'}).click();await v.getByLabel('Ordenar por').selectOption('atributos');assert.match(await l.first().innerText(),/Bom[^]*Essenciais em D \(C\): 15,0/);
+  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('switch',{name:'Atributos dos jogadores de fora'}).click();await p.waitForFunction(()=>defs.tudoVisivel);await p.evaluate(()=>{location.hash='#alvos'});await v.getByRole('button',{name:'Filtrar'}).click();await v.getByLabel('Ordenar por').selectOption('atributos');assert.match(await l.first().innerText(),/Bom[^]*Essenciais em D \(C\): 15,0/);
   const ficha=p.locator('dialog.pl-folha');await v.getByRole('button',{name:'Ficha de Bom'}).click();assert.match(await ficha.locator('table').innerText(),/Média dos essenciais\s*15,0[^]*Desarme\s*15/);await ficha.getByRole('button',{name:'Fechar'}).click();
   await v.getByRole('button',{name:'Acompanhar Bom'}).click();await p.waitForFunction(()=>alvos.length===1);await v.getByRole('button',{name:'Os meus (1)'}).click();await v.getByRole('button',{name:'Ficha de Bom'}).click();const c=p.locator('.item-plano');await c.locator('summary').click();assert.match(await c.innerText(),/base 5 M€[^]*9\s000 €[^]*Média dos essenciais\s*15,0\s*12,0/);
-  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:/^Esconder os atributos/}).click();await p.waitForFunction(()=>!defs.tudoVisivel);await p.evaluate(()=>{location.hash='#alvos'});await v.getByRole('button',{name:'Ficha de Bom'}).click();await p.locator('.item-plano').waitFor();assert.doesNotMatch(await p.locator('.item-plano').innerText(),/Média dos essenciais/);
+  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('switch',{name:'Atributos dos jogadores de fora'}).click();await p.waitForFunction(()=>!defs.tudoVisivel);await p.evaluate(()=>{location.hash='#alvos'});await v.getByRole('button',{name:'Ficha de Bom'}).click();await p.locator('.item-plano').waitFor();assert.doesNotMatch(await p.locator('.item-plano').innerText(),/Média dos essenciais/);
   assert.deepEqual(await p.evaluate(x=>[{},{atributos:{Fnl:'x'}},{atributos:{Fnl:25}}].map(y=>{try{lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],historia:[{...x,...y}]}));return'passou'}catch{return'recusada'}}),o('7','C',9,null)),['passou','recusada','recusada']);
   assert.equal(await p.evaluate(()=>parteDe({registos:[],fotos:[],notas:[],historia:observados,prints:[]},{pessoal:true}).historia.some(x=>x.atributos||x.salario||x.valor)),false);
 });

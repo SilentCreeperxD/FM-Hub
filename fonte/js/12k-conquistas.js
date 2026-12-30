@@ -275,14 +275,44 @@ function noConq(c){
   if(!feita&&!secreta&&alvo>0&&n>0)b.style.setProperty('--p',Math.min(100,n/alvo*100)+'%'),b.classList.add('a-meio');
   return b;
 }
-// os ramos sobem das fáceis (em baixo) para as grandes (em cima) e juntam-se todos na platina
+// A árvore cabe num ecrã: tronco, um ramo por tema (as fáceis junto ao tronco) e a platina no topo.
+// Posições dos nós num desenho de 362 por 480, pela ordem de ramosConq; o ramo começa na altura indicada do tronco.
+const ramosDesenho=[
+  [430,52,430,[[128,398],[82,378],[34,344],[72,322],[28,278],[70,250],[30,206]]],
+  [385,48,66,[[140,330],[112,276],[72,188],[50,138],[98,112]]],
+  [360,262,86,[[181,300],[152,238],[204,208],[158,170],[208,128],[162,98]]],
+  [385,320,96,[[228,335],[258,272],[300,192],[316,136]]],
+  [430,314,430,[[236,398],[290,378],[330,330],[288,310],[334,260]]]];
+let grupoConq=null;
+function copaConq(){
+  const tracos=[svg('path',{class:'tronco-q',d:'M160 480C172 450 172 410 168 360L181 70L194 360C190 410 190 450 204 480Z'})],nos=[],nomes=[];
+  for(const[x,y,r]of[[88,300,88],[92,150,82],[181,160,92],[272,150,82],[276,310,88]])tracos.unshift(svg('circle',{class:'folhas-q',cx:x,cy:y,r}));
+  const por=(b,x,y)=>{b.style.left=x/3.62+'%';b.style.top=y/4.8+'%';return b};
+  ramosDesenho.forEach(([base,nx,ny,pontos],i)=>{
+    const[k,nome]=ramosConq[i],l=listaConq.filter(c=>c[1]===k).sort((a,b)=>a[4]-b[4]);
+    let de=[181,base],aceso=true;
+    l.forEach((c,j)=>{
+      const[x,y]=pontos[j],meio=(de[1]+y)/2;aceso&&=ganhaConq(c[0]);
+      tracos.push(svg('path',{class:(j?'':'grosso ')+(aceso?'aceso':''),d:`M${de}C${de[0]} ${meio} ${x} ${meio} ${x} ${y}`}));
+      de=[x,y];nos.push(por(noConq(c),x,y));
+    });
+    nomes.push(por(el('span',{className:'nome-q'},(k==='tempo'?'Museu':nome)+' ',el('small',{textContent:`${l.filter(c=>ganhaConq(c[0])).length}/${l.length}`})),nx,ny));
+  });
+  nos.push(por(noConq(platinaConq),181,42));
+  return el('div',{className:'copa-q'},svg('svg',{viewBox:'0 0 362 480','aria-hidden':'true'},...tracos),...nos,...nomes);
+}
+// as secretas e os extras tomam o lugar da árvore, para nada ficar lá para baixo
 function arvoreConq(){
   const escolhida=[...listaConq,platinaConq].find(c=>c[0]===escolhidaConq);
-  const coluna=([k,n])=>{const l=listaConq.filter(c=>c[1]===k).sort((a,b)=>b[4]-a[4]),feitas=l.filter(c=>ganhaConq(c[0])).length;
-    return el('div',{className:'ramo-q'},el('div',{},...l.map(noConq)),el('b',{textContent:n==='Tempo e museu'?'Museu':n}),el('small',{textContent:`${feitas}/${l.length}`}))};
-  return[vazio('Toca num símbolo para ver o que é.'),el('div',{className:'arvore-q'},noConq(platinaConq),el('div',{className:'ramos-q'},...ramosConq.slice(0,5).map(coluna))),
-    el('h3',{textContent:'Secretas'}),el('div',{className:'soltas-q'},...listaConq.filter(c=>c[1]==='secretas').map(noConq)),
-    el('h3',{textContent:'Extras, fora da platina'}),el('div',{className:'soltas-q'},...listaConq.filter(c=>c[1]==='extras').map(noConq)),
+  const grupos=[['secretas','Secretas','Secretas'],['extras','Extras','Extras, fora da platina']].map(([k,curto,longo])=>{
+    const l=listaConq.filter(c=>c[1]===k);
+    return{k,l,longo,botao:el('button',{type:'button',ariaPressed:String(grupoConq===k),textContent:`${curto} ${l.filter(c=>ganhaConq(c[0])).length}/${l.length}`,
+      onclick:()=>{grupoConq=grupoConq===k?null:k;escolhidaConq=null;paginaConquistas()}})};
+  });
+  return[el('div',{className:'arvore-q'},
+      el('div',{hidden:!!grupoConq},copaConq()),
+      ...grupos.map(g=>el('div',{className:'soltas-q',hidden:grupoConq!==g.k},el('h3',{textContent:g.longo}),...g.l.map(noConq))),
+      el('div',{className:'grupos-q'},...grupos.map(g=>g.botao))),
     escolhida&&el('div',{className:'ficha-q',role:'status'},linhaConq(escolhida),
       el('button',{type:'button',ariaLabel:'Fechar',textContent:'×',onclick:()=>{escolhidaConq=null;paginaConquistas()}}))].filter(Boolean);
 }
