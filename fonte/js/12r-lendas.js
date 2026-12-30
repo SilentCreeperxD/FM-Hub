@@ -2,7 +2,7 @@
 const iconesRecorde={
   jogos:()=>iconesVerso.jogos,golos:()=>iconesVerso.golos,
   assist:()=>'<path d="M3 7c3 0 4 3 7 4l8 2c2 .5 3 1.5 3 3v1H3zM6 17v3M11 17v3M17 17v3M10 11l2-2M13 12l2-2"/>',
-  semSofrer:()=>'<circle cx="12" cy="12" r="10"/><path d="m12 8.4 3.4 2.5-1.3 4H9.900l-1.3-4zM12 8.400V5.500M15.400 10.900l2.700-.9M14.100 14.900l1.700 2.300M9.900 14.900l-1.7 2.300M8.600 10.900 5.900 10" stroke-width="1.3"/><path d="M4.9 4.9l14.2 14.2" stroke-width="2.8"/>',
+  semSofrer:()=>iconesVerso.golos+'<path d="M4.9 4.9l14.2 14.2" stroke-width="3"/>', // a bola dos golos, cortada
   titulos:()=>iconesVerso.taca,nota:()=>iconesVerso.nota,mec:()=>iconesVerso.liga
 };
 function iconeRecorde(k){
@@ -19,7 +19,7 @@ function titulosPorJogador(){
   return m;
 }
 const categoriasRecorde={
-  c:[['jogos','Mais jogos',x=>x.q.jogos],['golos','Mais golos',x=>x.q.golosClube],['assist','Mais assistências',x=>x.q.assistClube],['semSofrer','Mais jogos sem sofrer',x=>areaDe(x.j)==='GR'?x.q.semSofrer:0],['titulos','Mais títulos',(x,t)=>t.get(x.j.id)]],
+  c:[['jogos','Mais jogos',x=>x.q.jogos],['golos','Mais golos',x=>x.q.golosClube],['assist','Mais assistências',x=>x.q.assistClube],['semSofrer','Mais jogos sem sofrer',x=>areaDe(x.j)==='GR'?x.q.semSofrer:0],['titulos','Mais títulos',(x,t)=>t.get(x.j.id)],['mec','Mais vezes homem do jogo',x=>x.q.casa.reduce((a,c)=>a+(c.mec||0),0)]],
   e:[['jogos','Mais jogos',x=>x.c.jogos],['golos','Mais golos',x=>x.c.golos],['assist','Mais assistências',x=>x.c.assist],['semSofrer','Mais jogos sem sofrer',x=>areaDe(x.j)==='GR'?x.c.semSofrer:0],['nota','Melhor nota média',x=>x.c.contaNota||x.c.jogos>=jogosMinimos?x.c.nota:0],['mec','Mais vezes homem do jogo',x=>x.c.mec]],
   t:[['jogos','Mais jogos',x=>prints.get(x.j.id)?.carreiraTotal?.jogos],['golos','Mais golos',x=>prints.get(x.j.id)?.carreiraTotal?.golos],['assist','Mais assistências',x=>prints.get(x.j.id)?.carreiraTotal?.assist]]
 };
@@ -58,12 +58,10 @@ function seccaoRecordes(){
     const quadros=categoriasRecorde[modoRecordes].map(cat=>{
       const[k,titulo,f]=cat,l=rankingRecorde(modoRecordes,f);if(!l.length)return null;
       const a=l[0],daqui=x=>meus.has(x.j.id)&&(modoRecordes!=='e'||anoDe(x.c.ano)===agora),vivo=daqui(a);
-      // quem do plantel vem atrás; numa época, só conta a que está a decorrer
-      const c=!vivo&&l.slice(1).find(x=>daqui(x)&&x.j.id!==a.j.id),iguais=l.filter(x=>x!==a&&x.n===a.n).length;
+      const iguais=l.filter(x=>x!==a&&x.n===a.n).length;
       return el('button',{type:'button',className:'quadro-r',onclick:()=>abrirTop5(modoRecordes,cat),ariaLabel:`${titulo}: ${nomeDe(a.j)}, ${valorRecorde(k,a.n)}. Ver os 5 primeiros`,title:titulo},
         vivo&&el('em',{className:'vivo'}),modoRecordes==='e'&&el('small',{className:'ano',textContent:epocaDoAno(anoDe(a.c.ano))}),iconeRecorde(k),el('b',{textContent:valorRecorde(k,a.n)}),
-        el('span',{className:'dono'},retrato({...a.j,id:''},fotos.get(a.j.id)),el('span',{textContent:nomePeca(a.j)+(iguais?` +${iguais}`:'')})),
-        c&&el('span',{className:'caca'},retrato({...c.j,id:''},fotos.get(c.j.id)),el('span',{className:'barra'},el('span',{style:`width:${Math.round(c.n/a.n*100)}%`})),el('span',{textContent:valorRecorde(k,c.n)})));
+        el('span',{className:'dono'},retrato({...a.j,id:''},fotos.get(a.j.id)),el('span',{textContent:nomePeca(a.j)+(iguais?` +${iguais}`:'')})));
     }).filter(Boolean);
     s.replaceChildren(el('h2',{textContent:'Recordes'}),botoes([['c','No clube'],['e','Numa época'],['t','Carreira toda']],modoRecordes,v=>{modoRecordes=v;pintar()},'Que recordes ver'),
       quadros.length?el('div',{className:'quadros-r'},...quadros):vazio('Ainda não há dados.'));
@@ -88,7 +86,7 @@ function motivosHof(j,q=conquistas(j),lideres=lideresDeSempre()){
   if(notas.get(j.id)?.hof)l.push('Escolha tua');
   return l;
 }
-const lideresDeSempre=()=>categoriasRecorde.c.map(([,titulo,f])=>{const x=rankingRecorde('c',f)[0];return x&&{id:x.j.id,titulo:'Recorde: '+titulo.toLowerCase()}}).filter(Boolean);
+const lideresDeSempre=()=>categoriasRecorde.c.filter(([k])=>k!=='mec').map(([,titulo,f])=>{const x=rankingRecorde('c',f)[0];return x&&{id:x.j.id,titulo:'Recorde: '+titulo.toLowerCase()}}).filter(Boolean);
 // O número que usava: o escrito à mão, ou o da última importação que o trouxe
 function numeroDe(j){
   return notas.get(j.id)?.camisola??[...printsTodos].filter(p=>p.id===j.id&&p.camisola).sort((a,b)=>a.data.localeCompare(b.data)).at(-1)?.camisola??null;
