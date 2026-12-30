@@ -1645,7 +1645,6 @@ dialog.pergunta.pl-folha[open]{animation:pl-sobe .22s ease-out}
 :is(.pergunta,.pl-folha) .accoes>button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff26,0 1px 0 #0006}
 @media (prefers-reduced-motion:reduce){dialog.pergunta[open],dialog.pergunta.pl-folha[open]{animation:none}:is(.pergunta,.pl-folha) .accoes>button{transition:none}}
 dialog.aviso-wrapped .accoes{background:none}
-.linha-sons{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
 @media(max-width:999px){#vPlantel #filtros{flex-wrap:nowrap;gap:6px}#vPlantel #filtros button{flex:1 1 auto;min-width:0;padding-left:6px;padding-right:6px}}
 /* Mini-carta: a mesma no campo e na lista de Jogadores. A moldura é a de quem a tem; a risca de baixo, o setor */
 .cartao.s-0{--setor:var(--area0)}.cartao.s-1{--setor:var(--area1)}.cartao.s-2{--setor:var(--area2)}.cartao.s-3{--setor:var(--area3)}
@@ -1727,3 +1726,17 @@ dialog.aviso-wrapped .accoes{background:none}
 .grelha-fin .carta-p .quem-c{min-height:0}.grelha-fin .carta-p .quem-c strong{font-size:12px;-webkit-line-clamp:1}
 .grelha-fin .um-numero b{font-size:13px;font-weight:600;line-height:1.3}.grelha-fin .um-numero small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root[data-epoca] .gavetas-fin section::before,:root[data-epoca] .gavetas-fin section::after{display:none}
+/* Definições: uma opção por linha, com a explicação atrás do "?" */
+.def{display:flex;align-items:center;gap:8px;min-height:52px;font-size:14px;font-weight:600}
+.def>span{margin-right:auto}
+section>.def~.def,[id^=def]+[id^=def]{border-top:1px solid var(--linha)}
+.def .duvida{flex:none;width:30px;height:30px;min-height:0;margin:0;padding:0;border-radius:50%;background:none;border:1px solid var(--linha);color:var(--suave);box-shadow:none;font-size:14px}
+.def .duvida[aria-expanded=true]{color:inherit;border-color:currentColor}
+.def .tema-alt{flex:none;zoom:.75}
+section .nota.ajuda,[id^=def]>.nota{margin:0 0 10px;font-size:13px;color:var(--suave)}
+#dinamico{border-top:1px solid var(--linha);padding-top:12px}
+#dinamico>.filtros{display:grid;grid-template-columns:1fr 1fr}
+.def-mais>summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;list-style:none}
+.def-mais>summary::-webkit-details-marker{display:none}
+.def-mais>summary::after{content:"";width:8px;height:8px;margin-right:6px;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.def-mais[open]>summary::after{transform:rotate(45deg)}

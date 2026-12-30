@@ -100,18 +100,34 @@ function compararAlvo(x,outros){
     el('small',{textContent:`${chaves[x.pos][0]}: ${meus.length?'os teus que fazem bem a posição':'não tens ninguém que faça bem a posição'}${linhas.length>meus.length+1?' e os outros alvos para o mesmo lugar':''}. Valor do alvo: o preço que escreveste ou, sem ele, o valor de base do save, que costuma ser menos do que o clube pede. Salário e contrato vêm do save quando lá estão. A nota é a da época.`}));
   d.ontoggle=()=>comparaAbertos[d.open?'add':'delete'](x.id);return d;
 }
+// Uma opção por linha: nome, "?" com a explicação (fica aberta ao redesenhar) e interruptor
+const ajudasAbertas=new Set();
+$('vDados').addEventListener('click',e=>{
+  const b=e.target.closest('.duvida');if(!b)return;
+  const id=b.getAttribute('aria-controls'),p=$(id);p.hidden=!p.hidden;
+  ajudasAbertas[p.hidden?'delete':'add'](id);b.setAttribute('aria-expanded',String(!p.hidden));
+});
+function opcaoDef(caixa,nome,ligado,mudar,ajuda,aviso){
+  const id='aj-'+caixa,aberta=ajudasAbertas.has(id),
+    q=el('button',{type:'button',className:'duvida',textContent:'?',ariaLabel:'Ajuda: '+nome}),
+    i=el('button',{type:'button',className:'interruptor',role:'switch',ariaLabel:nome,ariaChecked:String(ligado),onclick:()=>{i.ariaChecked=String(!ligado);mudar(!ligado)}});
+  q.setAttribute('aria-controls',id);q.setAttribute('aria-expanded',String(aberta));
+  // o redesenho troca o botão: o foco do teclado volta para o novo
+  const tinha=$(caixa).contains(document.activeElement);
+  $(caixa).replaceChildren(...[el('div',{className:'def'},el('span',{textContent:nome}),q,i),aviso&&el('p',{className:'nota',textContent:aviso}),el('p',{className:'nota ajuda',id,hidden:!aberta,textContent:ajuda})].filter(Boolean));
+  if(tinha)i.focus();
+}
 // Os atributos dos jogadores de fora só aparecem a quem já os vê no jogo
 function definirAtributos(){
-  $('defAtributos').replaceChildren(el('h2',{textContent:'Atributos dos jogadores de fora'}),vazio('O save traz os atributos completos. Mostra-os só se o teu jogo já tos mostra todos, sem intervalos nem espaços em branco: senão ficas a saber mais do que o treinador sabe.'),
-    defs.tudoVisivel?el('button',{type:'button',className:'sec',textContent:'Esconder os atributos dos jogadores de fora',onclick:()=>guardarDefs({tudoVisivel:false})}):el('button',{type:'button',textContent:'O meu jogo mostra tudo',onclick:()=>guardarDefs({tudoVisivel:true})}));
+  opcaoDef('defAtributos','Atributos dos jogadores de fora',!!defs.tudoVisivel,v=>guardarDefs({tudoVisivel:v}),
+    'O save traz os atributos completos. Sem intervalos nem espaços em branco no teu jogo, ficas a saber mais do que o treinador sabe.','Liga só se o teu jogo já os mostra todos.');
+}
+function definirNomes(){
+  opcaoDef('defNomes','Tirar as alcunhas dos nomes',!defs.nomesFM,v=>guardarDefs({nomesFM:!v}),
+    'Mostra "Tom Moro" em vez de "Tom Moro-2" ou "Tom Moro-SUB-9". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.');
 }
 // As estrelas estimadas vêm de números escondidos do save: aparecem com ≈ e podem esconder-se
-function definirNomes(){
-  const marca=el('input',{type:'checkbox',checked:!defs.nomesFM});
-  marca.onchange=()=>guardarDefs({nomesFM:!marca.checked});
-  $('defNomes').replaceChildren(el('h2',{textContent:'Nomes dos jogadores'}),el('label',{className:'linha-marca'},marca,'Tirar as alcunhas dos nomes'),vazio('Mostra "Tom Moro" em vez de "Tom Moro-2" ou "Tom Moro-SUB-9". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.'));
-}
 function definirEstrelas(){
-  $('defEstrelas').replaceChildren(el('h2',{textContent:'Estrelas estimadas'}),vazio('O Sync pode estimar as estrelas de capacidade, potencial e reputação. A conta usa a capacidade e o potencial escondidos no save, por isso pode revelar o que os teus olheiros e treinadores ainda não sabem. É aproximada, sobretudo no potencial, e aparece sempre com ≈. As estrelas que puseste à mão ficam sempre à vista.'),
-    defs.estrelasEstimadas!==false?el('button',{type:'button',className:'sec',textContent:'Esconder as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:false})}):el('button',{type:'button',textContent:'Mostrar as estrelas estimadas',onclick:()=>guardarDefs({estrelasEstimadas:true})}));
+  opcaoDef('defEstrelas','Estrelas estimadas',defs.estrelasEstimadas!==false,v=>guardarDefs({estrelasEstimadas:v}),
+    'O Sync pode estimar as estrelas de capacidade, potencial e reputação. A conta usa a capacidade e o potencial escondidos no save, por isso pode revelar o que os teus olheiros e treinadores ainda não sabem. É aproximada, sobretudo no potencial, e aparece sempre com ≈. As estrelas que puseste à mão ficam sempre à vista.');
 }

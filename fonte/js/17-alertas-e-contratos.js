@@ -110,7 +110,7 @@ function definirLimites(){
   const campos=limitesDe.map(([k,nome,,uni])=>[k,el('input',{type:'number',min:0,step:'any',inputMode:'decimal',value:limite(k),required:true}),nome,uni]);
   const f=el('form',{},...campos.map(([,i,nome,uni])=>el('label',{},`${nome} (${uni||'nota'})`,i)),el('button',{textContent:'Guardar limites'}));
   f.onsubmit=e=>{e.preventDefault();guardarDefs({limites:Object.fromEntries(campos.map(([k,i])=>[k,Number(i.value)]))}).catch(()=>{erro.textContent='Não consegui guardar.'})};
-  $('defLimites').replaceChildren(el('h2',{textContent:'Limites dos alertas'}),el('details',{},el('summary',{textContent:'Mudar os limites'}),f),erro);
+  $('defLimites').replaceChildren(el('details',{className:'def-mais',open:!!$('defLimites').querySelector('details[open]')},el('summary',{textContent:'Limites dos alertas'}),f),erro);
 }
 
 /* ---------- Contratos e salários ---------- */
