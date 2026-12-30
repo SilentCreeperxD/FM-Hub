@@ -360,7 +360,7 @@ function paginaHoje(){
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),resumo(),aCaminho(),blocos(gente)].filter(Boolean));
   if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
-  caberCapa();requestAnimationFrame(caberCapa);
+  caberCapa();capaDepois();
 }
 // No computador o Clube não tem submenu: a faixa conta o que há e leva a Por tratar e a O que mudou
 function faixaClube(gente){
@@ -398,6 +398,7 @@ function caberCapa(){
   v.style.zoom=de;
 }
 addEventListener('resize',caberCapa);
-$('vHoje').addEventListener('load',caberCapa,true);
+const capaDepois=porFrame(caberCapa);
+$('vHoje').addEventListener('load',capaDepois,true);
 function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[seccaoContinuidade(),oQueMudou(),historicoImportacoes()].filter(Boolean))}
 

@@ -59,6 +59,7 @@ function quadrosDaEpoca(a){
 }
 // As Épocas cabem num ecrã: no computador o palco enche a altura; no telemóvel encolhe quando ela não chega
 const epocasLargas=matchMedia('screen and (min-width:1000px)');
+const epocasDepois=porFrame(()=>caberEpocas());
 function caberEpocas(){
   const v=$('vLegado'),palco=v.querySelector('.palco-e');v.style.zoom='';
   // com os registos abertos a página volta a rolar
@@ -75,7 +76,7 @@ function caberEpocas(){
   for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
   v.style.zoom=de;
 }
-addEventListener('resize',caberEpocas);addEventListener('hashchange',()=>requestAnimationFrame(caberEpocas));
+addEventListener('resize',caberEpocas);addEventListener('hashchange',epocasDepois);
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('registos-epocas'))caberEpocas()},true);
 epocasLargas.addEventListener('change',()=>{if(document.body.dataset.vista==='epocas')legado('epocas')});
 // seta num círculo, nas pontas do que anda: vê-se que há mais para os lados
@@ -155,7 +156,7 @@ function linhaDoTempo(){
     if(Math.abs(e.deltaY)<4||Date.now()-rodouEm<250)return;rodouEm=Date.now();
     const i=Math.max(0,Math.min(l.length-1,actual+Math.sign(e.deltaY)));escolher(i);centrar(i,'smooth');
   },{passive:false});
-  requestAnimationFrame(caberEpocas);
+  epocasDepois();
   return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros),wrapped);
 }
 

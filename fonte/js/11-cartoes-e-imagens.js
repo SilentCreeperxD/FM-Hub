@@ -23,7 +23,13 @@ function epocasDe(x){
   const ano=d=>+epocaDe(d).slice(0,4),de=ano(x.de),ate=Math.max(de,ano(x.fim)-(x.ate&&/^0[78]$/.test(x.ate.slice(5,7))?1:0));
   return Array.from({length:ate-de+1},(_,i)=>de+i);
 }
+// As contas que pesam (cartas e lista GOAT) guardam-se até os dados voltarem a ser lidos
+let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null;
+function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null}
 function conquistas(j){
+  let q=contas_j.get(j);if(!q)contas_j.set(j,q=contarConquistasDe(j));return q;
+}
+function contarConquistasDe(j){
   const meus=[...printsTodos.filter(p=>p.id===j.id&&(p.carreira?.length||p.carreiraTotal||p.oficiais?.length)),...sairam.has(j.id)?[sairam.get(j.id)]:[]].sort((a,b)=>a.data.localeCompare(b.data)),linhas=new Map(),oficiais=new Map(),nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase);
   let total=null,jogosTotal=0;const golos=[];
   for(const p of meus){
