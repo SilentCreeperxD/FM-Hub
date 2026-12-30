@@ -16,6 +16,7 @@ use crate::leitura::Save;
 use crate::observacao;
 use crate::palmares::{self, Palmares};
 use crate::tabela;
+use crate::retiradas;
 use crate::selecao::{self, Selecao};
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
@@ -204,6 +205,16 @@ pub struct Antigo {
     pub depois: Vec<EpocaNoClube>,
     pub premios: Vec<Premio>,
     pub selecao: Option<Selecao>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Retirada {
+    pub idu: String,
+    pub nome: String,
+    pub nascimento: Option<String>,
+    /// Quando foi anunciada e quando deixa de jogar.
+    pub anunciada: String,
+    pub data: String,
 }
 
 /// Quem está nas listas preferenciais do treinador ou já foi observado pelos olheiros dele. Só o que é público: nem atributos, nem salário.
@@ -405,6 +416,8 @@ pub struct Extraccao {
     pub jogadores: Vec<Jogador>,
     /// Do que tem mais jogos para o que tem menos.
     pub antigos: Vec<Antigo>,
+    /// Fins de carreira anunciados de quem é do plantel ou já cá jogou.
+    pub retiradas: Vec<Retirada>,
     /// Pela ordem das listas do save. `None` se não as consegui procurar.
     pub observados: Option<Vec<Observado>>,
     /// Classificações e troféus do clube. `None` se não os consegui provar.
@@ -1084,6 +1097,19 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     for j in &mut jogadores {
         j.torneios = j.idu.parse().ok().and_then(|i| torneios.remove(&i)).unwrap_or_default();
     }
+    let anunciadas = s.interno("retirement_manager.dat").ok().and_then(|d| retiradas::anunciadas(&d, &data_jogo)).unwrap_or_default();
+    let nossos: BTreeSet<&str> = jogadores.iter().filter(|j| j.do_plantel).map(|j| j.idu.as_str()).chain(antigos.iter().map(|a| a.idu.as_str())).collect();
+    let mut retiradas: Vec<Retirada> = escolhidos
+        .iter()
+        .chain(&sairam)
+        .filter(|(_, u)| nossos.contains(u.to_string().as_str()))
+        .filter_map(|(p, u)| {
+            let (anunciada, data) = anunciadas.get(&numero(&db, p)?)?.clone();
+            Some(Retirada { idu: u.to_string(), nome: nome_no_jogo(p, *u, &contexto)?, nascimento: p.date_of_birth.clone(), anunciada, data })
+        })
+        .collect();
+    retiradas.sort_by(|a, b| a.idu.cmp(&b.idu));
+    retiradas.dedup_by(|a, b| a.idu == b.idu);
     let ha: BTreeSet<&str> = jogadores.iter().map(|j| j.idu.as_str()).collect();
     let observados = treinador.zip(s.interno("scout_man.dat").ok()).map(|(t, d)| {
         let quem = todos.iter().zip(&ids).filter_map(|(p, i)| Some((numero(&db, p)?, (p, i.ok()?)))).collect();
@@ -1158,6 +1184,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         em_falta,
         jogadores,
         antigos,
+        retiradas,
         observados,
         palmares,
         liga,

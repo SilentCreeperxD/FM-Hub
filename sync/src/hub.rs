@@ -279,6 +279,15 @@ fn antigos(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
     })
 }
 
+/// Fins de carreira anunciados. É um tipo que as apps mais antigas deixam de fora. O ID não muda de save para
+/// save: depois de o jogador se retirar o save já não o diz, e o registo fica na app.
+fn retiradas(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
+    e.retiradas.iter().map(|r| {
+        json!({"id": format!("r|{}", r.idu), "tipo": "retirada", "idJogador": r.idu, "nome": r.nome, "nascimento": r.nascimento,
+            "anunciada": r.anunciada, "data": r.data, "quando": e.origem.gravado_em})
+    })
+}
+
 /// As listas preferenciais. Todos levam a hora do save: na app contam só os do save mais recente.
 fn observados(e: &Extraccao, euros: bool) -> impl Iterator<Item = Value> + '_ {
     e.observados.iter().flatten().map(move |o| {
@@ -506,6 +515,7 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     // os valores são em euros: numa app noutra moeda não se misturam
     let mut historia = if salario { historia(e, com_copia.map(|x| x.1)) } else { vec![] };
     historia.extend(antigos(e));
+    historia.extend(retiradas(e));
     historia.extend(observados(e, salario));
     historia.extend(palmares(e));
     historia.extend(liga(e));
