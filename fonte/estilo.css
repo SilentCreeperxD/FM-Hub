@@ -1984,7 +1984,7 @@ dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{pad
 .com-tut{position:relative}
 .tut-q{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;min-height:0;min-width:0;margin:0;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--fraco,#94a3b8);box-shadow:none;font-size:14px;font-weight:700;line-height:1;opacity:.75}
 .tut-q::after{content:'';position:absolute;inset:-8px}
-#vPlaneamento>.com-tut>.tut-q{right:52px;top:14px}
+#vPlaneamento>.com-tut>.tut-q,#vSimulador>.com-tut>.tut-q{right:52px;top:14px}
 #vLegado>.titulo-c.com-tut>.tut-q{right:0;top:4px}
 #vEstante>.tut-q{top:-40px;right:0}
 dialog.tutorial{box-sizing:border-box;width:min(420px,100%);max-width:100%;max-height:calc(100dvh - 24px);margin:auto auto 0;padding:0;overflow:auto;border:0;border-top:3px solid var(--cor);border-radius:24px 24px 0 0;background:var(--painel);color:inherit;outline:0}

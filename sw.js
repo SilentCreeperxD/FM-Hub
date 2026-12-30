@@ -3,7 +3,7 @@
 const VERSAO='0.282',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.282',obrigatoria:false,
-  adicionado:['Cartas em cromo de caderneta para os antigos jogadores.','Onze histórico com as cartinhas, escolhido pela melhor época de cada um.','Clube: A Caminhada e o G.O.A.T num toque. No Legado, o Onze e os Antigos têm separadores próprios.','Pequenos tutoriais na primeira vez na Caminhada, no G.O.A.T, na Coleção e no Planeamento. O ? repete-os.'],
+  adicionado:['Cartas em cromo de caderneta para os antigos jogadores.','Onze histórico com as cartinhas, escolhido pela melhor época de cada um.','Clube: A Caminhada e o G.O.A.T num toque. No Legado, o Onze e os Antigos têm separadores próprios.','Pequenos tutoriais na primeira vez na Caminhada, no G.O.A.T, na Coleção, no Planeamento e no Simulador. O ? repete-os.'],
   alterado:['G.O.A.T com visual novo, no estilo das cartas.','A carta de quem já saiu não se edita e mostra a melhor época.'],
   removido:[],
   corrigido:['A carta grande aparecia a metade do tamanho.']};

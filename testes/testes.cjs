@@ -52,8 +52,8 @@ teste('tutoriais: o pop-up salta uma vez em cada funcionalidade e o ? repete-o',
   await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{localStorage.setItem('teste.tutoriais','1');localStorage.removeItem('fmhub.tutoriais')});
   await gravar(p,[['1','2035-03-12',{Idade:'18',Clube:'Teste'}]]);
   const d=p.locator('dialog.tutorial');
-  for(const[h,t]of[['gloria','A Caminhada'],['goat','GOAT'],['estante','Coleção'],['planeamento','Planear as épocas']]){
-    await p.evaluate(h=>{location.hash='#'+h},h);await d.waitFor();assert.equal(await d.locator('h2').last().textContent(),t);assert.equal(await d.locator('li').count(),3);
+  for(const[h,t]of[['gloria','A Caminhada'],['goat','GOAT'],['estante','Coleção'],['planeamento','Planear as épocas'],['simulador','Simulador']]){
+    await p.evaluate(h=>{location.hash='#'+h},h);await d.waitFor();assert.equal(await d.locator('h2').last().textContent(),t);assert.equal(await d.locator('.tut-txt li').count(),3);
     await d.locator('.tut-txt>button').click();await d.waitFor({state:'detached'});
     await p.evaluate(()=>{location.hash='#plantel'});await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForTimeout(700);assert.equal(await d.count(),0);
     await p.getByRole('button',{name:'Como funciona: '+t}).click();await d.waitFor();await d.locator('.tut-txt>button').click();await d.waitFor({state:'detached'});
@@ -2436,7 +2436,7 @@ teste('Histórico em telemóvel pequeno continua legível',async p=>{
     const novo=async()=>{const c=await b.newContext({viewport:{width:390,height:840},acceptDownloads:true,reducedMotion:'reduce'}),p=await c.newPage();abertos.push(c);
       // o aviso do Wrapped salta por cima de qualquer ecrã: fora do teste dele, fecha-se sozinho
       // os tutoriais dão-se por vistos, menos no teste deles
-      await c.addInitScript(()=>{try{if(!localStorage.getItem('teste.tutoriais'))localStorage.setItem('fmhub.tutoriais','["gloria","goat","estante","planeamento"]')}catch{}});
+      await c.addInitScript(()=>{try{if(!localStorage.getItem('teste.tutoriais'))localStorage.setItem('fmhub.tutoriais','["gloria","goat","estante","planeamento","simulador"]')}catch{}});
       await c.addInitScript(()=>new MutationObserver(()=>{let quer;try{quer=localStorage.getItem('teste.wrapped')}catch{}if(!quer)for(const d of document.querySelectorAll('dialog.aviso-wrapped')){d.close();d.remove()}}).observe(document,{childList:true,subtree:true}));
       p.setDefaultTimeout(8000);p.on('pageerror',e=>erros.push(e.message));await p.goto(`${base}t${i}/#plantel`);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return p};
     try{const p=await novo();await f(p,novo,p.context(),trocar);assert.deepEqual(erros.filter(e=>!/could not be cloned|valid key/.test(e)),[]);console.log('ok   ',n)}

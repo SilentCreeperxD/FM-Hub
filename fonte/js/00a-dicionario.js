@@ -1,6 +1,14 @@
 /* ---------- Dicionário português -> inglês britânico ---------- */
 // {} marca um valor variável; {1}, {2}... trocam-lhe a ordem
 const INGLES={
+"Experimenta vendas e contratações antes de as fazeres no jogo.":"Try out sales and signings before making them in the game.",
+"Experimentar":"Try it",
+"Monta um plano":"Build a plan",
+"Junta quem sai, quem entra e quem renova.":"Add who leaves, who joins and who renews.",
+"Vê o que muda":"See what changes",
+"No orçamento, nos salários e nas posições do campo.":"In the budget, the wages and the positions on the pitch.",
+"Os teus dados não mudam":"Your data stays the same",
+"São só hipóteses. Podes ter vários planos e compará-los.":"These are only what-ifs. You can keep several plans and compare them.",
 "Os miúdos da formação, a caminho de lendas.":"The youth players, on their way to becoming legends.",
 "Começar a caminhada":"Start the journey",
 "A estrada conta os jogos":"The road counts matches",
