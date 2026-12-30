@@ -14,7 +14,7 @@ function passosSync(){
 }
 // Sem dados há três caminhos: o FM HUB Sync no PC, a exportação do FM ou uma cópia já feita
 function comecar(){
-  const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
+  const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{if(id==='ficheiro')$('exportacaoFM').open=true;const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
   const opcao=(classe,t,de,f)=>el('button',{type:'button',className:'caminho '+classe,onclick:f},el('strong',{textContent:t}),el('small',{textContent:de}));
   return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),passosSync(),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),
     el('details',{className:'ajuda-importar'},el('summary',{textContent:'Como tiro a exportação do FM?'}),el('ol',{className:'passos'},
@@ -362,7 +362,7 @@ function paginaHoje(){
 function faixaClube(gente){
   const f=$('faixaClube'),n=[],item=(href,quem,que)=>n.push([href,quem,que]),ficha=j=>'#j/'+encodeURIComponent(j.id);
   const vistos=new Set();
-  for(const j of plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&lesionado(j)))vistos.add(j.id),item(ficha(j),curtoNome(j),'lesionado, '+quantoFalta(j));
+  for(const j of plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&lesionado(j)))vistos.add(j.id),item(ficha(j),curtoNome(j),lesaoDe(j)?.volta?'lesionado, '+quantoFalta(j):'lesionado');
   for(const g of gente.filter(g=>Math.max(...g.map(a=>a.urg))>1&&!vistos.has(g[0].j.id)).slice(0,8))item('#alertas',curtoNome(g[0].j),(motivoCurto[g[0].k]||tiposAlerta[g[0].k][2]).toLowerCase());
   for(const j of plantelAtual()){const q=conquistas(j),falta=q.seguinte?q.seguinte[2]-q.jogos:0;if(q.jogos>0&&falta>0&&falta<=10)item(ficha(j),curtoNome(j),`a ${falta===1?'1 jogo':falta+' jogos'} dos ${q.seguinte[2]}`)}
   for(const[t,tem,compara]of tiposMudanca){const m=mudancas(tem,compara);if(m.comPar&&m.l.length)item('#mudancas',t,m.l.length===1?'1 mudança':m.l.length+' mudanças')}

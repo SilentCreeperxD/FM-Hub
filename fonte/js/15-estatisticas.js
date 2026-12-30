@@ -426,7 +426,7 @@ function escolhaDaProva(provas,pintar){
 // o Calendário e os Resultados são dois separadores sobre os mesmos jogos e a mesma caixa de competições
 function jogosDaEpoca(v,titulo,pintar){
   const c=calendarioAtual,jogos=c?.jogos||[];
-  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados.')));
+  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados. No FM27 o Sync ainda não lê os jogos.')));
   const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
   const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
   // sem painel à volta: uma linha com a época e a caixa, para os jogos começarem mais acima
