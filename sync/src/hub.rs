@@ -59,7 +59,7 @@ impl Copia {
                 j.nascimento = j.nascimento.take().or_else(|| data_iso(p["dados"]["Nascimento"].as_str()?));
             }
         }
-        let euros_por_semana = jogadores.values().flat_map(|j| j.datas.values()).filter_map(|c| valor(c, "Salário")).all(|v| v.ends_with("€ p/s"));
+        let euros_por_semana = jogadores.values().flat_map(|j| j.datas.values()).filter_map(|c| valor(c, "Salário")).all(|v| v.ends_with("€ p/s") || v.ends_with("£ p/s"));
         let transferencias = c["historia"].as_array().into_iter().flatten().filter(|x| x["tipo"] == "transferencia").filter_map(|x| x.as_object().cloned()).collect();
         Ok(Copia { jogadores, euros_por_semana, transferencias })
     }
@@ -507,7 +507,29 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     historia.extend(tacticas(e));
     let prints: Vec<Value> = e.jogadores.iter().filter(|j| vai(j)).filter_map(|j| print(j, &e.origem.data_jogo, salario, e.lesoes_lidas)).collect();
     // é por "carreira" que a app sabe onde guardar o ficheiro, sem misturar saves
-    Ok(json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube}, "registos": registos, "fotos": [], "notas": [], "historia": historia, "prints": prints}))
+    let moeda = json!({"simbolo": if e.moeda.libras { "£" } else { "€" }, "euros_por_libra": e.moeda.euros_por_libra});
+    let mut dados = json!({"app": "fmclubhub", "versao": 1, "carreira": {"id": e.carreira, "clube": e.clube, "moeda": moeda}, "registos": registos, "fotos": [], "notas": [], "historia": historia, "prints": prints});
+    if e.moeda.libras {
+        em_libras(&mut dados);
+    }
+    Ok(dados)
+}
+
+/// Troca o símbolo só onde vem a seguir a uma quantia ("32.500 € p/s", "13,75M €"): um nome com "€" fica como está.
+fn em_libras(v: &mut Value) {
+    match v {
+        Value::String(t) if t.contains('€') => {
+            let mut antes = ['\0', '\0'];
+            *t = t.chars().map(|c| {
+                let quantia = c == '€' && matches!(antes[1], ' ' | '\u{a0}') && matches!(antes[0], '0'..='9' | 'm' | 'M');
+                antes = [antes[1], c];
+                if quantia { '£' } else { c }
+            }).collect();
+        }
+        Value::Array(l) => l.iter_mut().for_each(em_libras),
+        Value::Object(o) => o.values_mut().for_each(em_libras),
+        _ => {}
+    }
 }
 
 /// Na mesma carreira ninguém muda de nascimento. Tolera-se um engano na app, não mais do que isso.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qx5CujqS/o/fpbPhadviY3tJLXsG18Jx8/T0l32Loy0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IfdYPk3nxvWhWBFSFTNy1wD5LwSWomex7dHi7J3bVzA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -5288,7 +5288,7 @@ const traduzir=(()=>{
   // números e dinheiro à britânica: 1,5 M € -> €1.5M
   const numeros=s=>{
     let t=s.replace(/(\d),(\d)(?!\d{2}(?!\d))/g,'$1.$2').replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g,'$1,');
-    if(t.includes('€'))t=t.replace(/(\d) (?=\d{3}(?!\d))/g,'$1,').replace(/ p\/s\b/g,' p/w').replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1,').replace(/([+\-−]?)(\d[\d.,]*) ?(mM|M|m|mil M|mil)? ?€/g,(_,s,n,u)=>s+'€'+n+({mM:'bn','mil M':'bn',M:'M',m:'k',mil:'k'}[u]||''));
+    if(/[€£]/.test(t))t=t.replace(/(\d) (?=\d{3}(?!\d))/g,'$1,').replace(/ p\/s\b/g,' p/w').replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1,').replace(/([+\-−]?)(\d[\d.,]*) ?(mM|M|m|mil M|mil)? ?([€£])/g,(_,s,n,u,c)=>s+c+n+({mM:'bn','mil M':'bn',M:'M',m:'k',mil:'k'}[u]||''));
     return t.replace(/(\d+)\.º/g,(_,n)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'));
   };
   const direto=s=>{
@@ -5317,6 +5317,8 @@ const traduzir=(()=>{
     if(Object.hasOwn(siglas,s))return siglas[s];
     if(posicoes.test(s)&&/[ ,\/]|^(DA|MO)$/.test(s))return posicao(s);
     let r=direto(s);if(r!==undefined)return r;
+    // as frases do dicionário estão em euros
+    if(s.includes('£')){r=direto(s.replace(/£/g,'€'));if(r!==undefined)return r.replace(/€/g,'£')}
     if(fundo>4)return numeros(s);
     // pontuação, setas e números à volta não mudam a frase
     let m=s.match(/^([^\p{L}]+?\s*)(\p{L}.*)$/u);
@@ -5339,7 +5341,7 @@ const traduzir=(()=>{
     }
     // "12 jogos", "Jogos 12", "Jogos (3)"
     m=s.match(/^([+\-−]?\d[\d.,]*[%★]?)\s+(\p{L}.*)$/u);
-    if(m&&!/^(?:mM|M|m|mil M|mil)? ?€/.test(m[2]))return numeros(m[1])+' '+parte(m[2],fundo+1);
+    if(m&&!/^(?:mM|M|m|mil M|mil)? ?[€£]/.test(m[2]))return numeros(m[1])+' '+parte(m[2],fundo+1);
     m=s.match(/^(.*\p{L}.*?)(\s+[+\-−]?\(?\d.*)$/u);
     if(m){const t=direto(m[1]);if(t!==undefined)return t+numeros(m[2])}
     return numeros(s);
@@ -5873,7 +5875,7 @@ function juntarPrint(a,b){
   }
   // O save só tem o preço da compra; o historial do jogo pode mostrar mais. Da mesma compra fica o valor mais alto
   if(b.carreira?.length&&a.carreira?.length){
-    const preco=t=>/^[\d.,]+\s?[mM]?\s?€$/.test(t||'')?valorNum(t):null,chave=x=>parseInt(x.ano)+'|'+simples(x.equipa),antes=new Map(a.carreira.map(x=>[chave(x),x.info]));
+    const preco=t=>/^[\d.,]+\s?[mM]?\s?[€£]$/.test(t||'')?valorNum(t):null,chave=x=>parseInt(x.ano)+'|'+simples(x.equipa),antes=new Map(a.carreira.map(x=>[chave(x),x.info]));
     r.carreira=r.carreira.map(x=>{const v=antes.get(chave(x));return preco(x.info)!==null&&preco(v)>preco(x.info)?{...x,info:v}:x});
   }
   return r;
@@ -5914,11 +5916,18 @@ const gruposFechados=new Set(); // grupos recolhidos no perfil
 const setores={GR:'GR',D:'Defesas',DA:'Defesas',MD:'Médios',M:'Médios',MO:'Médios',PL:'Avançados'};
 // "D/DA (DE), M (D)" -> Defesas e Médios
 const setoresDe=p=>new Set((p||'').replace(/\([^)]*\)/g,'').split(/[,\/]/).map(x=>setores[x.trim()]).filter(Boolean));
-// "37M € - 41M €" -> 39000000 (média; M = milhões, m = milhares). "8.5M" é 8,5 milhões; em "10.000" o ponto separa milhares
+// A moeda da carreira: "€" sem mais nada; o Sync diz "£" a quem joga em libras, e traz a taxa do save
+let simbolo='€',eurosPorLibra=null;
+function moedaDe(m){simbolo=m?.simbolo==='£'?'£':'€';eurosPorLibra=m?.euros_por_libra||null}
+// para os títulos fixos, escritos em euros
+const naMoeda=t=>t.replace(/€/g,simbolo);
+// "37M € - 41M €" -> 39000000 (média; M = milhões, m = milhares). "8.5M" é 8,5 milhões; em "10.000" o ponto separa milhares.
+// Um valor guardado na outra moeda passa para a da carreira, para as somas e comparações não misturarem as duas
 function valorNum(v){
+  const outra=eurosPorLibra&&(v||'').includes(simbolo==='£'?'€':'£'),taxa=!outra?1:simbolo==='£'?1/eurosPorLibra:eurosPorLibra;
   const n=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)]
     .map(([,x,u])=>parseFloat((u&&/^\d+\.\d{1,2}$/.test(x)?x:x.replace(/\./g,'')).replace(',','.'))*({mM:1e9,M:1e6,m:1e3}[u]||1));
-  return n.length?n.reduce((a,b)=>a+b)/n.length:null;
+  return n.length?n.reduce((a,b)=>a+b)/n.length*taxa:null;
 }
 
 /* ---------- Ecrã ---------- */
@@ -5969,6 +5978,7 @@ async function mostrar(){
   for(const x of pr.sort((a,b)=>a.data.localeCompare(b.data)))prints.set(x.id,juntarPrint(prints.get(x.id)||{},x));
   // antes de tudo o resto: as estrelas estimadas só entram se o utilizador as quiser
   defs=ht.find(x=>x.tipo==='definicoes')||{};
+  moedaDe(defs.carreira?.moeda);
   if(defs.estrelasEstimadas!==false)for(const[id,p]of prints)prints.set(id,comEstimativa(p));
   // o que se registou à mão vale mais do que o mesmo lido do save
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
@@ -6220,15 +6230,16 @@ const icone=n=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{
 const noCabecalho=['Nascimento','Altura','Peso','Salário','Contrato até','Selecção','Selecção sub-21','Nacionalidade','Pé esquerdo','Pé direito','Descrição da imprensa','Personalidade','Relação com a imprensa'];
 
 // Valores escritos como no FM ("3M €") mostram-se como os outros: "3 M€"
-const comUnidade=v=>(v||'').replace(/(\d)\s*(mM|M|m)\s*€/g,(_,n,u)=>n+' '+{mM:'mil M€',M:'M€',m:'mil €'}[u]);
+const comUnidade=v=>(v||'').replace(/(\d)\s*(mM|M|m)\s*([€£])/g,(_,n,u,s)=>n+' '+{mM:'mil M',M:'M',m:'mil '}[u]+s);
 // O save traz o salário por extenso ("82.000 € p/s"): escreve-se como no resto da app
-const salarioCurto=v=>/\d\s*€/.test(v||'')&&valorNum(v)!==null?euros(valorNum(v)):valorCurto(v);
+const salarioCurto=v=>/\d\s*[€£]/.test(v||'')&&valorNum(v)!==null?euros(valorNum(v)):valorCurto(v);
 // "37M € - 41M €" -> "37–41 M€"; "105m € p/s" -> "105 mil €". O texto do FM fica ao tocar.
 function valorCurto(v){
-  const l=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)].map(([,n,u])=>[n.replace('.',','),{mM:'mil M€',M:'M€',m:'mil €'}[u]||'€']);
-  if(!l.length||l.length>2||l.some(x=>x[1]==='€'))return v||'';
+  const s=/£/.test(v||'')?'£':'€';
+  const l=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)].map(([,n,u])=>[n.replace('.',','),{mM:'mil M'+s,M:'M'+s,m:'mil '+s}[u]||s]);
+  if(!l.length||l.length>2||l.some(x=>x[1]===s))return v||'';
   const[a,b]=l;
-  if(b&&a[1]==='mil €'&&b[1]==='M€'){a[0]=String(+(parseFloat(a[0].replace(',','.'))/1000).toFixed(2)).replace('.',',');a[1]='M€'} // 900 mil a 1,4 M€ -> 0,9–1,4 M€
+  if(b&&a[1]==='mil '+s&&b[1]==='M'+s){a[0]=String(+(parseFloat(a[0].replace(',','.'))/1000).toFixed(2)).replace('.',',');a[1]='M'+s} // 900 mil a 1,4 M€ -> 0,9–1,4 M€
   return !b?a.join(' '):a[1]===b[1]?`${a[0]}–${b[0]} ${b[1]}`:`${a.join(' ')} – ${b.join(' ')}`;
 }
 const meses3=['jan.','fev.','mar.','abr.','maio','jun.','jul.','ago.','set.','out.','nov.','dez.'];
@@ -6931,8 +6942,8 @@ function carreira(j,pr){
     t.length&&el('small',{textContent:'Dados de '+dataPt(pr.dataCarreira)+'. O valor junto à equipa é o da transferência.'}));
 }
 
-const euros=n=>n==null?'-':Math.round(n).toLocaleString('pt-PT',{useGrouping:'always'})+' €';
-const curto=n=>(n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M€':Math.round(n/1e3)+' mil €');
+const euros=n=>n==null?'-':Math.round(n).toLocaleString('pt-PT',{useGrouping:'always'})+' '+simbolo;
+const curto=n=>(n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M'+simbolo:Math.round(n/1e3)+' mil '+simbolo);
 // "19M € (34M €)" conta 19M: o que está entre parênteses são cláusulas
 const pago=x=>valorNum(x.valor.split('(')[0])||0;
 const epocaDe=d=>{const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${String(a+1).slice(2)}`};
@@ -6978,8 +6989,8 @@ function movimentosDe(sentido,titulo,cor,itens){
 }
 // Montante curto para títulos; o completo aparece ao tocar
 // Acima de mil milhões, em milhões inteiros: "2 151 M€" lê-se melhor do que "2,15 mil M€"
-const valorTotal=t=>t>=1e9?Math.round(t/1e6).toLocaleString('pt-PT',{useGrouping:'always'})+' M€':curto(t);
-const milhoes=n=>n==null?'':Math.abs(n)>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:2}).replace('-','−')+' M€':euros(n).replace('-','−');
+const valorTotal=t=>t>=1e9?Math.round(t/1e6).toLocaleString('pt-PT',{useGrouping:'always'})+' M'+simbolo:curto(t);
+const milhoes=n=>n==null?'':Math.abs(n)>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:2}).replace('-','−')+' M'+simbolo:euros(n).replace('-','−');
 const inteiro=n=>euros(n).replace('-','−');
 const kpiConta=(rotulo,n,extra)=>{const k=n!=null&&kpi(rotulo,milhoes(n),inteiro(n),extra);if(k&&n)k.querySelector('b').classList.add(n<0?'mau':'ok');return k};
 const diaCurto=d=>dataCurta(dataPt(d));
@@ -7547,7 +7558,7 @@ function paginaAlvos(){
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
 let planoAberto='';
 const lerDinheiro=t=>{const n=t.trim()?valorNum(t.trim().replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
-const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M€':euros(n);
+const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M'+simbolo:euros(n);
 // Efeito de um plano. O que falta preencher não entra nas contas e vai em `falta`
 function contasDoPlano(c){
   const f=contas.at(-1)||{},aqui=new Map(plantelAtual().map(j=>[j.id,j])),falta=[],r={vendas:0,compras:0,sai:0,entra:0,falta,fora:new Set()};
@@ -7597,7 +7608,7 @@ function simulador(){
     f&&el('div',{className:'kpis obs-orc'},...[['Para transferências',r.orc,f.orcTransf],['Folga salarial por semana',r.folga,folga0]].map(([t,v,a])=>v!=null&&el('div',{className:'kpi'},el('small',{textContent:t}),el('b',{textContent:milhoes(v),className:v<0?'mau':''}),a!=null&&v!==a&&el('small',{textContent:'antes '+milhoes(a)}))).filter(Boolean)),
     f?el('ul',{className:'antes-plano'},...[linhaR('Salários por semana',f.gastoSalarial,r.gasto,-1),linhaR('Saldo do clube',f.saldo,r.saldo)].filter(Boolean)):vazio('Faltam as contas do clube. Vêm no ficheiro do FM HUB Sync. Sem elas, vês só as somas do plano.'),
     u&&u.p!=null&&el('div',{className:'uso'},barraUso(u),el('small',{className:u.p>100?'mau':'',textContent:u.nota})),
-    el('p',{className:'sub',textContent:`Vendas ${milhoes(r.vendas)||'0 €'} · Compras ${milhoes(r.compras)||'0 €'} · Salários ${r.entra-r.sai>0?'+':''}${inteiro(r.entra-r.sai)} por semana`}),
+    el('p',{className:'sub',textContent:`Vendas ${milhoes(r.vendas)||'0 '+simbolo} · Compras ${milhoes(r.compras)||'0 '+simbolo} · Salários ${r.entra-r.sai>0?'+':''}${inteiro(r.entra-r.sai)} por semana`}),
     r.falta.length>0&&el('p',{className:'aviso-data',textContent:`Por preencher, e fora das contas: ${r.falta.join('; ')}.`}));
   const mudar=(lista,i,m)=>guardar({...c,[lista]:c[lista].map((x,k)=>k===i?{...x,...m}:x)}),tirar=(lista,i)=>guardar({...c,[lista]:c[lista].filter((_,k)=>k!==i)});
   const campoD=(rotulo,lista,i,k,ajuda)=>{const x=c[lista][i],e=el('input',{value:mostrarDinheiro(x[k]),placeholder:'Ex.: '+ajuda,autocomplete:'off'});e.dataset.campo=lista+i+k;
@@ -7634,7 +7645,7 @@ function simulador(){
 }
 const paginaSimulador=()=>$('vSimulador').replaceChildren(...simulador());
 // valores curtos em todo o menu: 44,7 M€, 375 mil €, 9 310 €
-const valorFin=n=>n==null?'-':Math.abs(n)>=1e6?milhoes(n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil €':euros(n).replace('-','−');
+const valorFin=n=>n==null?'-':Math.abs(n)>=1e6?milhoes(n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil '+simbolo:euros(n).replace('-','−');
 const mesAno=o=>o?`${maiuscula(meses3[Math.floor(o/100)%100-1]||'')} ${Math.floor(o/1e4)}`.trim():'';
 // uma carta por jogador, com um valor e uma linha por baixo
 function cartaFin(j,valor,nota){
@@ -10354,9 +10365,9 @@ function linhaConq(c){
   const alvo=alvoConq(c),n=e?.n||0,antes=!feita&&!secreta&&conqAntes.get(id);
   return el('div',{className:'linha-q m'+metal+(metal>2?' destaque-q':'')+(feita?'':' fechada'),id:'q-'+id},iconeConq(metal,secreta?'cadeado':id),el('span',{},
     metal>2&&el('small',{className:'raro-q',textContent:metaisConq[metal][0]}),
-    el('b',{textContent:secreta?'Conquista secreta':nome}),el('small',{textContent:secreta?'Pista: '+pista:texto}),
+    el('b',{textContent:secreta?'Conquista secreta':nome}),el('small',{textContent:secreta?'Pista: '+pista:naMoeda(texto)}),
     feita&&el('small',{className:'quando-q',textContent:'Desbloqueada em '+epocaDoAno(e.ano)}),
-    !feita&&!secreta&&alvo>0&&barraConq(n,alvo),!feita&&!secreta&&alvo>0&&el('small',{textContent:`${n} de ${alvo}${id==='porquinho'?' M€':''}${antes&&c[5]?' nesta carreira':''}`}),
+    !feita&&!secreta&&alvo>0&&barraConq(n,alvo),!feita&&!secreta&&alvo>0&&el('small',{textContent:`${n} de ${alvo}${id==='porquinho'?' M'+simbolo:''}${antes&&c[5]?' nesta carreira':''}`}),
     antes&&el('small',{className:'antes-q',textContent:antes})),
     el('small',{className:'pts-q',textContent:metaisConq[metal][1]+' pts'}));
 }
@@ -11332,7 +11343,7 @@ function valorOrd(t){
   if(d)return d[3]*1e4+d[2]*100+ +d[1];
   if(/^\d{4}\/\d\d$/.test(t))return +t.slice(0,4);
   if(/^[\d+−-]/.test(t)){
-    if(/€/.test(t))return(/^[−-]/.test(t)?-1:1)*valorNum(t);
+    if(/[€£]/.test(t))return(/^[−-]/.test(t)?-1:1)*valorNum(t);
     const m=t.replace('−','-').match(/^[+-]?\d+(?:[.,]\d+)?/);
     if(m)return parseFloat(m[0].replace(',','.'));
   }
@@ -12260,9 +12271,9 @@ function salarioRendimento(){
     const X=s=>e+s/maxS*(W-e-8),Y=n=>H-b-(n-n0)/(n1-n0)*(H-b-22),R=m=>4+Math.sqrt(m/maxM)*7;
     const activos=l.filter(x=>!areaDisp||x.a===areaDisp),g=[];
     for(let n=n0;n<=n1+.001;n+=.2)g.push(svg('line',{x1:e,x2:W-6,y1:Y(n),y2:Y(n)}),svg('text',{x:e-5,y:Y(n)+3,'text-anchor':'end'},dec(n)));
-    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(/ M€$/,'M').replace(/ €$/,''):'0'));
+    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(/ M[€£]$/,'M').replace(/ [€£]$/,''):'0'));
     g.push(svg('line',{class:'eixo',x1:e,x2:e,y1:17,y2:H-b}),svg('line',{class:'eixo',x1:e,x2:W-6,y1:H-b,y2:H-b}),
-      svg('text',{x:2,y:8},'Nota média'),svg('text',{x:W-6,y:H-10,'text-anchor':'end'},'Salário por semana (€)'));
+      svg('text',{x:2,y:8},'Nota média'),svg('text',{x:W-6,y:H-10,'text-anchor':'end'},naMoeda('Salário por semana (€)')));
     // nomes só nos extremos, e só onde cabem
     const quer=[...new Set([...[...activos].sort((x,y)=>y.s-x.s).slice(0,3),...[...activos].sort((x,y)=>y.n-x.n).slice(0,3),...(areaDisp?activos:[])])],caixas=l.map(x=>[X(x.s)-R(x.m),Y(x.n)-R(x.m),X(x.s)+R(x.m),Y(x.n)+R(x.m)]),nomes_=[];
     for(const x of quer){
@@ -12512,7 +12523,7 @@ function procurar(q){
 }
 function paginaCriterios(nota=''){
   const v=$('vCriterios'),res=el('section'),caixa=el('div'),erro=el('p',{className:'mau',role:'status'});
-  const opc=(pares,actual)=>pares.map(([k,t])=>new Option(t,k,k===actual,k===actual));
+  const opc=(pares,actual)=>pares.map(([k,t])=>new Option(naMoeda(t||''),k,k===actual,k===actual));
   const num=n=>dec1(Number.isInteger(n)?n:+n.toFixed(2));
   const pintar=()=>{
     const{l:todos_,semDado,ks}=procurar(proc),l=todos_.filter(j=>simples(nomeDe(j)).includes(simples(proc.texto||'')));
@@ -13372,6 +13383,9 @@ async function importarCopia(f,aoGravar){
     aoGravar?.();
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
     if(novosIds.length){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:novosIds}}])}
+    // a moeda em que se joga, que o Sync manda em cada ficheiro
+    const moeda=c.carreira?.moeda;
+    if(moeda&&['€','£'].includes(moeda.simbolo)){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:[],...d?.carreira,moeda}}])}
     // repor uma cópia numa app vazia: não há nada por guardar
     if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[],...aoGravar?{pc:true}:{reposta:true}});
     await mostrar();

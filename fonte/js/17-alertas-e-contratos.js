@@ -142,9 +142,9 @@ function salarioRendimento(){
     const X=s=>e+s/maxS*(W-e-8),Y=n=>H-b-(n-n0)/(n1-n0)*(H-b-22),R=m=>4+Math.sqrt(m/maxM)*7;
     const activos=l.filter(x=>!areaDisp||x.a===areaDisp),g=[];
     for(let n=n0;n<=n1+.001;n+=.2)g.push(svg('line',{x1:e,x2:W-6,y1:Y(n),y2:Y(n)}),svg('text',{x:e-5,y:Y(n)+3,'text-anchor':'end'},dec(n)));
-    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(/ M€$/,'M').replace(/ €$/,''):'0'));
+    for(let s=0;s<=maxS;s+=ps)g.push(svg('line',{x1:X(s),x2:X(s),y1:17,y2:H-b}),svg('text',{x:X(s),y:H-b+13,'text-anchor':'middle'},s?curto(s).replace(/ M[€£]$/,'M').replace(/ [€£]$/,''):'0'));
     g.push(svg('line',{class:'eixo',x1:e,x2:e,y1:17,y2:H-b}),svg('line',{class:'eixo',x1:e,x2:W-6,y1:H-b,y2:H-b}),
-      svg('text',{x:2,y:8},'Nota média'),svg('text',{x:W-6,y:H-10,'text-anchor':'end'},'Salário por semana (€)'));
+      svg('text',{x:2,y:8},'Nota média'),svg('text',{x:W-6,y:H-10,'text-anchor':'end'},naMoeda('Salário por semana (€)')));
     // nomes só nos extremos, e só onde cabem
     const quer=[...new Set([...[...activos].sort((x,y)=>y.s-x.s).slice(0,3),...[...activos].sort((x,y)=>y.n-x.n).slice(0,3),...(areaDisp?activos:[])])],caixas=l.map(x=>[X(x.s)-R(x.m),Y(x.n)-R(x.m),X(x.s)+R(x.m),Y(x.n)+R(x.m)]),nomes_=[];
     for(const x of quer){

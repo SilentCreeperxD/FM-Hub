@@ -110,7 +110,7 @@ function procurar(q){
 }
 function paginaCriterios(nota=''){
   const v=$('vCriterios'),res=el('section'),caixa=el('div'),erro=el('p',{className:'mau',role:'status'});
-  const opc=(pares,actual)=>pares.map(([k,t])=>new Option(t,k,k===actual,k===actual));
+  const opc=(pares,actual)=>pares.map(([k,t])=>new Option(naMoeda(t||''),k,k===actual,k===actual));
   const num=n=>dec1(Number.isInteger(n)?n:+n.toFixed(2));
   const pintar=()=>{
     const{l:todos_,semDado,ks}=procurar(proc),l=todos_.filter(j=>simples(nomeDe(j)).includes(simples(proc.texto||'')));

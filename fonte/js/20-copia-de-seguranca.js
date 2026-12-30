@@ -265,6 +265,9 @@ async function importarCopia(f,aoGravar){
     aoGravar?.();
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
     if(novosIds.length){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:novosIds}}])}
+    // a moeda em que se joga, que o Sync manda em cada ficheiro
+    const moeda=c.carreira?.moeda;
+    if(moeda&&['€','£'].includes(moeda.simbolo)){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:[],...d?.carreira,moeda}}])}
     // repor uma cópia numa app vazia: não há nada por guardar
     if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[],...aoGravar?{pc:true}:{reposta:true}});
     await mostrar();
