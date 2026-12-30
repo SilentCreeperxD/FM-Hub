@@ -36,7 +36,7 @@ struct Formato {
 }
 
 const FM24: Formato = Formato { bloco: &[9, 3], tactica: &[0x22, 0x3a, 0, 0x18, 2, 0, 0], nome: 8, mentalidade: 15, lugar: &[0x3a, 0, 2], no_bloco: 26, capitaes: ([0x3a, 0], 2, 5), papeis: &[] };
-const FM20: Formato = Formato { bloco: &[6, 2], tactica: &[0x22, 0x21, 0, 0xf8, 7, 0], nome: 6, mentalidade: 18, lugar: &[0x21, 0, 2], no_bloco: 23, capitaes: ([0x21, 0], 1, 9), papeis: &[(3, "Al", "Ala"), (20, "AC", "Avançado Completo")] };
+const FM20: Formato = Formato { bloco: &[6, 2], tactica: &[0x22, 0x21, 0, 0xf8, 7, 0], nome: 6, mentalidade: 18, lugar: &[0x21, 0, 2], no_bloco: 23, capitaes: ([0x21, 0], 1, 9), papeis: &[(20, "AC", "Avançado Completo")] };
 
 fn formato(b: &[u8]) -> &'static Formato {
     if b.starts_with(&[2, 1]) { &FM20 } else { &FM24 }
@@ -57,7 +57,7 @@ const PAPEIS: [(u8, &str, &str); 13] = [
     (0, "GR", "Guarda-Redes"),
     (1, "DC", "Defesa Central"),
     (2, "DL", "Defesa Lateral"),
-    (3, "AI", "Defesa Ala Invertido"),
+    (3, "Al", "Ala"),
     (5, "MC", "Médio Centro"),
     (7, "Ex", "Extremo"),
     (11, "PL", "Ponta de Lança"),

@@ -19,6 +19,7 @@ use crate::tabela;
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
 use crate::premios::{self, Premio};
+use crate::jogos_fm20;
 use crate::jogos;
 use crate::tacticas::{self, Tactica};
 use crate::transferencias::{self, Tipo};
@@ -683,6 +684,17 @@ fn com_anteriores(mut h: Historico, idu: u32, x: &Contexto) -> Historico {
     h
 }
 
+/// No FM20 não há ficheiro de estatísticas: somam-se os jogos que cada ficha traz, pela equipa principal.
+fn epocas_fm20(quem: &[(&Player, u32)], x: &Contexto) -> HashMap<u32, Epoca> {
+    let Some(equipa) = x.equipas.iter().find(|e| *e.1 == "Equipa A").map(|e| *e.0) else { return HashMap::new() };
+    // a época começa a 1 de julho; num campeonato de ano civil não sei, e a lista cheia protege os totais
+    let ano: u16 = x.hoje.get(..4).and_then(|a| a.parse().ok()).unwrap_or(0);
+    let inicio = format!("{}-07-01", if x.hoje.get(5..7).is_some_and(|m| m >= "07") { ano } else { ano.saturating_sub(1) });
+    let fichas: Vec<(u32, &[u8])> = quem.iter().filter_map(|(p, u)| Some((numero(x.db, p)?, &x.db[p.db_offset..fim_do_registo(x.db, p, *u)]))).collect();
+    let Some(liga) = jogos_fm20::liga(fichas.iter().map(|f| f.1), equipa, &inicio) else { return HashMap::new() };
+    fichas.iter().filter_map(|(n, f)| Some((*n, jogos_fm20::epoca(f, equipa, &inicio, liga)?))).collect()
+}
+
 /// Tem no historial guardado alguma linha pelo clube.
 fn jogou_no_clube(p: &Player, idu: u32, x: &Contexto) -> bool {
     passadas(p, fim_do_registo(x.db, p, idu), None, x).is_some_and(|l| l.iter().any(|p| p.equipa.is_some_and(|e| x.nossa(e))))
@@ -1065,6 +1077,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     contexto.epocas = estatisticas::epoca(s, &escolhidos.iter().chain(&sairam).filter_map(|x| numero(&db, x.0)).collect(), fm27);
     // no FM27 o save não traz as épocas de antes da carreira: sem elas não há totais da carreira toda
     contexto.primeiro_ano = if fm27 { u16::MAX } else { contexto.historial.as_ref().and_then(Historial::primeiro_ano).unwrap_or(0) };
+    if contexto.fm20 {
+        contexto.epocas = Some(epocas_fm20(&escolhidos, &contexto));
+    }
     let mut jogadores: Vec<Jogador> = escolhidos.iter().map(|(p, u)| converter(p, *u, pedido.investigar, &contexto)).collect();
     // comparam-se com o plantel, por isso só depois de se saber quem lá está
     let forca = estrelas::forca(escolhidos.iter().zip(&jogadores).filter(|x| x.1.do_plantel).map(|x| x.0 .0.current_ability));

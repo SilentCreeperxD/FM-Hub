@@ -147,6 +147,8 @@ pub struct Epoca {
     pub propria: PorProva,
     /// Por outras equipas na mesma época.
     pub outras: Vec<(u32, PorProva)>,
+    /// No FM20 não sei ler o homem do jogo, os vermelhos, os penáltis nem os golos sofridos.
+    pub parcial: bool,
 }
 
 impl Epoca {
@@ -216,7 +218,7 @@ fn epocas(b: &[u8], quem: &BTreeSet<u32>, f: &Formato) -> Option<HashMap<u32, Ep
         let pessoa = u32_at(b, o + 1)?;
         let ler = quem.contains(&pessoa);
         o += 21;
-        let mut e = Epoca { propria: linhas(&mut o, 8, ler)?, outras: vec![] };
+        let mut e = Epoca { propria: linhas(&mut o, 8, ler)?, outras: vec![], parcial: false };
         o += 20;
         for _ in 0..contar(&mut o, 16)? {
             let equipa = u32_at(b, o + 1)?;
