@@ -1,0 +1,22 @@
+# Faz e experimenta o pacote do Sync para a Microsoft Store. Não envia nada para a loja.
+name: Pacote da loja
+on:
+  workflow_dispatch:
+  push:
+    paths: ['lojas/msix/**', '.github/workflows/loja.yml']
+permissions:
+  contents: read
+jobs:
+  msix:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./lojas/msix/empacotar.ps1
+        shell: pwsh
+      - run: ./lojas/msix/experimentar.ps1
+        shell: powershell
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fmhub-sync-msix
+          path: fmhub-sync.msix

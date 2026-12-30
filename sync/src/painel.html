@@ -39,7 +39,7 @@ details{margin-top:12px}summary{cursor:pointer}textarea{width:100%;height:170px;
 </main><script>
 const $=i=>document.getElementById(i),base=location.pathname.replace(/\/$/,''),nomes={lido:'Lido',falhas:'Incompleto',estimado:'Estimado',nao:'Não lido',futuro:'Ainda não suportado'};
 const el=(t,p,...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e},hora=ms=>new Date(ms).toLocaleString(ingles?'en-GB':'pt-PT',{dateStyle:'short',timeStyle:'short'});
-let antes='',pedido='',versao='',nova=null,aTrocar=false;
+let antes='',pedido='',versao='',nova=null,aTrocar=false,daLoja=false;
 const site='https://silentcreeperxd.github.io/FM-Hub/',maior=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return(a[i]||0)>(b[i]||0);return false};
 // neste PC não é preciso rede de casa
 $('aqui').href=location.origin+'/'+base.split('/').pop();
@@ -47,7 +47,7 @@ function pintar(v){
   const l=v.leitura,fase=v.fase;
   // depois de atualizar, a página também é outra
   if(versao&&versao!==v.versao)return location.reload();
-  if(!versao){versao=v.versao;procurar()}
+  if(!versao){versao=v.versao;daLoja=!!v.loja;procurar()}
   $('versao').textContent='Versão '+v.versao;$('estado').dataset.fase=fase;
   $('estado').textContent=fase==='ler'?v.mensagem||'A procurar saves…':fase==='erro'?'Ainda não há dados para passar':'Pronto'+(l.clube?': '+l.clube:'');
   $('lido').textContent=l?`Data no jogo: ${l.data_jogo.split('-').reverse().join('/')}. Quando gravares o jogo, atualizo sozinho.`:'';
@@ -71,7 +71,7 @@ async function usar(id){
 $('moeda').onchange=async()=>{try{await fetch(base+'/moeda/'+$('moeda').value,{method:'POST'})}catch{}antes='';ver()};
 // Só a página vai à internet, e só ao site do FM HUB. Sem rede, não diz nada
 async function procurar(){
-  if(aTrocar)return;
+  if(aTrocar||daLoja)return;
   try{const r=await fetch(site+'versao.json',{cache:'no-store'}),n=await r.json();nova=/^[\d.]+$/.test(n.sync)&&/^[0-9a-f]{64}$/.test(n.sync_sha256)&&maior(n.sync,versao)?n:null}catch{return}
   $('novidade').hidden=!nova;if(nova)$('tituloNovo').textContent='Há uma versão nova: '+nova.sync;
 }

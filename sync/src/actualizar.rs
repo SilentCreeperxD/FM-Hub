@@ -19,6 +19,12 @@ pub const MAIOR: usize = 32 << 20;
 const EXPERIENCIA: Duration = Duration::from_secs(20);
 static OCUPADO: AtomicBool = AtomicBool::new(false);
 
+/// Instalado como pacote (Microsoft Store): o manifesto fica ao lado do programa, a pasta é só de leitura e quem
+/// atualiza é a loja.
+pub fn da_loja() -> bool {
+    std::env::current_exe().ok().and_then(|p| p.parent().map(|p| p.join("AppxManifest.xml").is_file())).unwrap_or(false)
+}
+
 fn numeros(v: &str) -> Option<Vec<u32>> {
     v.trim().split('.').map(|x| x.parse().ok()).collect()
 }
@@ -114,6 +120,9 @@ pub const DEPOIS: &str = "depois-de-actualizar";
 
 /// Troca e abre a versão nova. Quem chama fecha este programa a seguir.
 pub fn actualizar(dados: &[u8], sha256: &str) -> Resultado<()> {
+    if da_loja() {
+        return erro("Esta versão veio da Microsoft Store, que trata das atualizações.");
+    }
     if OCUPADO.swap(true, Ordering::SeqCst) {
         return erro("Já estou a atualizar.");
     }

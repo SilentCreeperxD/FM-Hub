@@ -50,6 +50,8 @@ pub struct Leitura {
 #[derive(Debug, Default, Clone, Serialize)]
 pub struct Vista {
     pub versao: &'static str,
+    /// Veio da Microsoft Store: a página não oferece atualizações.
+    pub loja: bool,
     pub fase: Fase,
     /// O que está a acontecer ou correu mal, numa frase.
     pub mensagem: String,
@@ -91,7 +93,10 @@ fn id_de(p: &Path) -> String {
 impl Painel {
     pub fn novo(versao: &'static str) -> Painel {
         let p = Painel::default();
-        p.mudar(|v| v.versao = versao);
+        p.mudar(|v| {
+            v.versao = versao;
+            v.loja = crate::actualizar::da_loja();
+        });
         p
     }
 

@@ -53,7 +53,8 @@ jobs:
           sync=$(grep -m1 -oP '^version = "\K[^"]+' sync/Cargo.toml)
           mkdir _site
           cp index.html sw.js manifest.webmanifest icone-*.png _site/
-          # uma versão reposta pode ser anterior às bandeiras
+          # uma versão reposta pode ser anterior à política de privacidade ou às bandeiras
+          [ ! -f privacidade.html ] || cp privacidade.html _site/
           [ ! -d bandeiras ] || cp -r bandeiras _site/
           printf '{"commit":"%s","app":"%s","sync":"%s"}\n' "$commit" "$app" "$sync" > _site/versao.json
           cat _site/versao.json >> "$GITHUB_STEP_SUMMARY"
