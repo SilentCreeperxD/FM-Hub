@@ -128,11 +128,15 @@ async function mostrar(){
   if(tipos.length)$('estadoDados').append(el('div',{className:'sub',textContent:'De quando são os dados'}),el('ul',{},...tipos.map(([t,[d,n]])=>linha(t,d+(n?` · ${nJogadores(n)}`:'')))));
   const plantel=plantelAtual();
   if(plantel.length)$('estadoDados').append(el('div',{className:'sub',textContent:'O que se sabe do plantel'}),el('ul',{},...[['Valor estimado','valor'],['Salário','salario'],['Fim de contrato','contrato']].map(([t,k])=>{
-    const c=coberturaDados(plantel,k),li=linha(t,c.n<c.de?notaCobertura(c):[`${c.n} de ${c.de}`,notaCobertura(c)].filter(Boolean).join(' · '));
-    if(c.faltam.length)(li.style.flexWrap='wrap',li).append(el('details',{style:'flex-basis:100%'},el('summary',{textContent:`Quem falta (${c.faltam.length})`}),el('small',{textContent:k==='valor'?c.faltam.map(curtoNome).join(', '):porMotivo(c.faltam)})));
-    return li;
+    const c=coberturaDados(plantel,k);
+    if(!c.faltam.length)return linha(t,c.n<c.de?notaCobertura(c):[`${c.n} de ${c.de}`,notaCobertura(c)].filter(Boolean).join(' · '));
+    // a linha toda abre a lista de quem falta
+    return el('li',{className:'quem-falta'},el('details',{className:'def-mais'},el('summary',{},el('span',{textContent:t}),el('small',{textContent:c.n<c.de?notaCobertura(c):[`${c.n} de ${c.de}`,notaCobertura(c)].filter(Boolean).join(' · ')})),
+      el('small',{textContent:k==='valor'?c.faltam.map(curtoNome).join(', '):porMotivo(c.faltam)})));
   })));
   mostrarAparelho();
+  // sem dados ainda, os passos do Sync ficam à vista
+  if(!registos.length&&$('ajudaSync'))$('ajudaSync').open=true;
   $('msgHistorico').textContent='';
   $('historico').replaceChildren(...datas.map(d=>{
     const b=el('button',{type:'button',className:'sec',textContent:'Corrigir',ariaLabel:'Corrigir a importação de '+diaCurto(d)}),est=estranheza(d,registos.filter(r=>r.data===d),datas.filter(x=>x!==d));

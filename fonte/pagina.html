@@ -106,14 +106,11 @@
 
 <div id="vDados" hidden>
 <p id="msgCopia" class="resultado" role="status"></p>
-<section id="estadoDados" data-sub="dados"></section>
-
-<section id="carreiras" data-sub="dados" hidden><h2>Carreiras</h2><ul id="listaCarreiras"></ul><button type="button" class="sec" id="carreiraNova">Carreira nova</button><p id="msgCarreiras" class="resultado" role="status"></p></section>
-
-<section data-sub="dados"><h2>Receber do PC</h2><div id="doPC"></div></section>
-
 <section data-sub="dados">
-<h2>Importar exportação do FM24</h2>
+<h2>Atualizar dados</h2>
+<div id="doPC"></div>
+<details id="exportacaoFM" class="def-mais">
+<summary>Importar exportação do FM24</summary>
 <ol class="passos">
 <li><label for="ficheiro">Ficheiros HTML (podes escolher vários)</label><input id="ficheiro" type="file" accept=".html,.htm,text/html" multiple></li>
 <li><label for="data">Data no jogo</label><input id="data" type="date">
@@ -126,16 +123,27 @@
 <li><span><strong>Estatísticas:</strong> Jogos, Mins, Gls, Ast e Cl Med.</span></li>
 <li><span><strong>Atributos:</strong> as colunas de todos os atributos, incluindo as dos guarda-redes.</span></li></ul>
 <small>Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava.</small></details>
+</details>
 <p id="msg" class="resultado" role="status"></p>
 </section>
+
+<section id="estadoDados" data-sub="dados"></section>
+
+<section id="carreiras" data-sub="dados" hidden><h2>Carreiras</h2><ul id="listaCarreiras"></ul><button type="button" class="sec" id="carreiraNova">Carreira nova</button><p id="msgCarreiras" class="resultado" role="status"></p></section>
 
 <section data-sub="copias">
 <h2>Cópia de segurança</h2>
 <div id="estadoCopia"></div>
-<button id="exportar">Guardar cópia (JSON)</button><small id="soDesta"></small>
-<button id="paraPC" class="sec so-toque" hidden>Enviar para o PC</button><small class="so-toque">Para passar ao PC o que fizeste no telemóvel: depois de receberes uma vez do PC, com o FM HUB Sync 0.19 ou mais recente aberto e no mesmo Wi-Fi.</small>
-<button id="partilharParte" class="sec">Partilhar só uma parte</button>
-<label for="copia" class="repor"><strong>Repor uma cópia ou importar um ficheiro de perfis</strong>Junta aos dados atuais, não apaga nada.</label>
+<div class="def"><span>Cópia em ficheiro</span><button type="button" class="duvida" aria-expanded="false" aria-controls="ajCopia" aria-label="Ajuda: Cópia em ficheiro">?</button><button type="button" id="exportar" aria-label="Guardar cópia (JSON)">Guardar</button></div>
+<p class="nota ajuda" id="ajCopia" hidden>Um ficheiro JSON com os teus dados, para os repor neste ou noutro aparelho.</p><small id="soDesta"></small>
+<div class="def so-toque"><span>Enviar para o PC</span><button type="button" class="duvida" aria-expanded="false" aria-controls="ajEnvio" aria-label="Ajuda: Enviar para o PC">?</button><button type="button" id="paraPC" class="sec" aria-label="Enviar para o PC" hidden>Enviar</button></div>
+<p class="nota ajuda so-toque" id="ajEnvio" hidden>Para passar ao PC o que fizeste no telemóvel: depois de receberes uma vez do PC, com o FM HUB Sync 0.19 ou mais recente aberto e no mesmo Wi-Fi.</p>
+<div class="def"><span>Só uma parte</span><button type="button" id="partilharParte" class="sec" aria-label="Partilhar só uma parte">Partilhar</button></div>
+</section>
+
+<section data-sub="copias">
+<h2>Repor ou importar</h2>
+<label for="copia" class="repor"><strong>Uma cópia ou um ficheiro de perfis</strong>Junta aos dados atuais, não apaga nada.</label>
 <input id="copia" type="file" accept=".json,application/json">
 </section>
 
@@ -160,10 +168,8 @@
 
 <section id="foraUltima" data-sub="dados"></section>
 
-<section id="anular" data-sub="dados" hidden></section>
-
-<section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.263</small>
+<section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
+<small class="versao">FM HUB, versão 0.264</small>
 </div>
 
 <script>
