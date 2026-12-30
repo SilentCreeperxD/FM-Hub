@@ -361,9 +361,13 @@ function mapaC(j){
 // O grande objetivo depende de onde joga: um defesa não se mede em golos
 // a carreira nunca pode ter menos do que o que já fez no clube
 const maior=(a,b)=>a==null&&b==null?null:Math.max(a||0,b||0);
-const objetivosPosicao=[[100,'jogos sem sofrer pelo clube',(q)=>q.semSofrer],[500,'jogos de carreira',(q,t)=>maior(t.jogos,q.jogos)],[100,'assistências de carreira',(q,t)=>maior(t.assist,q.assistClube)],[200,'golos de carreira',(q,t)=>maior(t.golos??q.total,q.golosClube)]];
+// médios e extremos medem-se em golos e assistências juntos
+const golosEAssist=(q,t)=>{const g=maior(t.golos??q.total,q.golosClube),a=maior(t.assist,q.assistClube);return g==null&&a==null?null:(g||0)+(a||0)};
+const objetivosPosicao=[[150,'jogos sem sofrer pelo clube',(q)=>q.semSofrer],[400,'jogos de carreira',(q,t)=>maior(t.jogos,q.jogos)],[100,'golos e assistências de carreira',golosEAssist],[200,'golos de carreira',(q,t)=>maior(t.golos??q.total,q.golosClube)]];
 function objetivoDaPosicao(j,q){
-  const[meta,nome,ler]=objetivosPosicao[Math.max(0,areas.indexOf(areaDe(j)))],n=ler(q,prints.get(j.id)?.carreiraTotal||{});
+  // um extremo que também faz de ponta de lança conta como extremo, se é atrás do avançado que joga melhor
+  const area=areaDe(j)==='Avançados'&&melhorPos(j)?.startsWith('MO')?'Médios':areaDe(j);
+  const[meta,nome,ler]=objetivosPosicao[Math.max(0,areas.indexOf(area))],n=ler(q,prints.get(j.id)?.carreiraTotal||{});
   return passo(n>=meta,`${meta} ${nome}`,n==null?'Sem dados':n>=meta?`${milhar(n)} até agora`:`faltam ${milhar(meta-n)}`);
 }
 function percursoGloria(j){
