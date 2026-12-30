@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DO1vD9sdBcFg/v38fLeRTMQjK5uYZ5R/FjC6mXoa9pQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GYoo36QjcbQHhf0bifOPGCa8fxmWp8R7StXKgRQSPAI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1755,6 +1755,16 @@ section .nota.ajuda,[id^=def]>.nota{margin:0 0 10px;font-size:13px;color:var(--s
 .def-mais>summary::-webkit-details-marker{display:none}
 .def-mais>summary::after{content:"";width:8px;height:8px;margin-right:6px;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(-45deg)}
 .def-mais[open]>summary::after{transform:rotate(45deg)}
+/* Atualizar e Cópias: as mesmas linhas, com o botão pequeno à direita */
+.def>button:not(.duvida,.interruptor,.tema-alt){flex:none;width:112px;min-height:40px;margin:0;padding:0 8px;font-size:13.5px}
+.def>span>small{display:block;font-weight:400;color:var(--suave)}
+.def:has(>button[hidden]),body.vazia .def:has(>#exportar){display:none}
+@media(pointer:fine){.def.so-toque,p.so-toque{display:none}}
+#doPC>#buscarPC{width:100%;margin-bottom:4px}
+#exportacaoFM{border-top:1px solid var(--linha);margin-top:10px}#exportacaoFM[open]>summary{margin-bottom:8px}
+#ajudaSync .passos-sync>strong{display:none}
+section>.repor{margin-top:0;padding-top:0;border-top:0}
+#estadoDados li.quem-falta{display:block;padding-top:0;padding-bottom:0}.quem-falta>.def-mais>summary{gap:12px;font-weight:400}.quem-falta summary>span{margin-right:auto}.quem-falta .def-mais>small{display:block;padding-bottom:10px}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2283,14 +2293,11 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 
 <div id="vDados" hidden>
 <p id="msgCopia" class="resultado" role="status"></p>
-<section id="estadoDados" data-sub="dados"></section>
-
-<section id="carreiras" data-sub="dados" hidden><h2>Carreiras</h2><ul id="listaCarreiras"></ul><button type="button" class="sec" id="carreiraNova">Carreira nova</button><p id="msgCarreiras" class="resultado" role="status"></p></section>
-
-<section data-sub="dados"><h2>Receber do PC</h2><div id="doPC"></div></section>
-
 <section data-sub="dados">
-<h2>Importar exportação do FM24</h2>
+<h2>Atualizar dados</h2>
+<div id="doPC"></div>
+<details id="exportacaoFM" class="def-mais">
+<summary>Importar exportação do FM24</summary>
 <ol class="passos">
 <li><label for="ficheiro">Ficheiros HTML (podes escolher vários)</label><input id="ficheiro" type="file" accept=".html,.htm,text/html" multiple></li>
 <li><label for="data">Data no jogo</label><input id="data" type="date">
@@ -2303,16 +2310,27 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <li><span><strong>Estatísticas:</strong> Jogos, Mins, Gls, Ast e Cl Med.</span></li>
 <li><span><strong>Atributos:</strong> as colunas de todos os atributos, incluindo as dos guarda-redes.</span></li></ul>
 <small>Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava.</small></details>
+</details>
 <p id="msg" class="resultado" role="status"></p>
 </section>
+
+<section id="estadoDados" data-sub="dados"></section>
+
+<section id="carreiras" data-sub="dados" hidden><h2>Carreiras</h2><ul id="listaCarreiras"></ul><button type="button" class="sec" id="carreiraNova">Carreira nova</button><p id="msgCarreiras" class="resultado" role="status"></p></section>
 
 <section data-sub="copias">
 <h2>Cópia de segurança</h2>
 <div id="estadoCopia"></div>
-<button id="exportar">Guardar cópia (JSON)</button><small id="soDesta"></small>
-<button id="paraPC" class="sec so-toque" hidden>Enviar para o PC</button><small class="so-toque">Para passar ao PC o que fizeste no telemóvel: depois de receberes uma vez do PC, com o FM HUB Sync 0.19 ou mais recente aberto e no mesmo Wi-Fi.</small>
-<button id="partilharParte" class="sec">Partilhar só uma parte</button>
-<label for="copia" class="repor"><strong>Repor uma cópia ou importar um ficheiro de perfis</strong>Junta aos dados atuais, não apaga nada.</label>
+<div class="def"><span>Cópia em ficheiro</span><button type="button" class="duvida" aria-expanded="false" aria-controls="ajCopia" aria-label="Ajuda: Cópia em ficheiro">?</button><button type="button" id="exportar" aria-label="Guardar cópia (JSON)">Guardar</button></div>
+<p class="nota ajuda" id="ajCopia" hidden>Um ficheiro JSON com os teus dados, para os repor neste ou noutro aparelho.</p><small id="soDesta"></small>
+<div class="def so-toque"><span>Enviar para o PC</span><button type="button" class="duvida" aria-expanded="false" aria-controls="ajEnvio" aria-label="Ajuda: Enviar para o PC">?</button><button type="button" id="paraPC" class="sec" aria-label="Enviar para o PC" hidden>Enviar</button></div>
+<p class="nota ajuda so-toque" id="ajEnvio" hidden>Para passar ao PC o que fizeste no telemóvel: depois de receberes uma vez do PC, com o FM HUB Sync 0.19 ou mais recente aberto e no mesmo Wi-Fi.</p>
+<div class="def"><span>Só uma parte</span><button type="button" id="partilharParte" class="sec" aria-label="Partilhar só uma parte">Partilhar</button></div>
+</section>
+
+<section data-sub="copias">
+<h2>Repor ou importar</h2>
+<label for="copia" class="repor"><strong>Uma cópia ou um ficheiro de perfis</strong>Junta aos dados atuais, não apaga nada.</label>
 <input id="copia" type="file" accept=".json,application/json">
 </section>
 
@@ -2337,10 +2355,8 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 
 <section id="foraUltima" data-sub="dados"></section>
 
-<section id="anular" data-sub="dados" hidden></section>
-
-<section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.264</small>
+<section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
+<small class="versao">FM HUB, versão 0.265</small>
 </div>
 
 <script>
@@ -2944,11 +2960,15 @@ async function mostrar(){
   if(tipos.length)$('estadoDados').append(el('div',{className:'sub',textContent:'De quando são os dados'}),el('ul',{},...tipos.map(([t,[d,n]])=>linha(t,d+(n?` · ${nJogadores(n)}`:'')))));
   const plantel=plantelAtual();
   if(plantel.length)$('estadoDados').append(el('div',{className:'sub',textContent:'O que se sabe do plantel'}),el('ul',{},...[['Valor estimado','valor'],['Salário','salario'],['Fim de contrato','contrato']].map(([t,k])=>{
-    const c=coberturaDados(plantel,k),li=linha(t,c.n<c.de?notaCobertura(c):[`${c.n} de ${c.de}`,notaCobertura(c)].filter(Boolean).join(' · '));
-    if(c.faltam.length)(li.style.flexWrap='wrap',li).append(el('details',{style:'flex-basis:100%'},el('summary',{textContent:`Quem falta (${c.faltam.length})`}),el('small',{textContent:k==='valor'?c.faltam.map(curtoNome).join(', '):porMotivo(c.faltam)})));
-    return li;
+    const c=coberturaDados(plantel,k);
+    if(!c.faltam.length)return linha(t,c.n<c.de?notaCobertura(c):[`${c.n} de ${c.de}`,notaCobertura(c)].filter(Boolean).join(' · '));
+    // a linha toda abre a lista de quem falta
+    return el('li',{className:'quem-falta'},el('details',{className:'def-mais'},el('summary',{},el('span',{textContent:t}),el('small',{textContent:c.n<c.de?notaCobertura(c):[`${c.n} de ${c.de}`,notaCobertura(c)].filter(Boolean).join(' · ')})),
+      el('small',{textContent:k==='valor'?c.faltam.map(curtoNome).join(', '):porMotivo(c.faltam)})));
   })));
   mostrarAparelho();
+  // sem dados ainda, os passos do Sync ficam à vista
+  if(!registos.length&&$('ajudaSync'))$('ajudaSync').open=true;
   $('msgHistorico').textContent='';
   $('historico').replaceChildren(...datas.map(d=>{
     const b=el('button',{type:'button',className:'sec',textContent:'Corrigir',ariaLabel:'Corrigir a importação de '+diaCurto(d)}),est=estranheza(d,registos.filter(r=>r.data===d),datas.filter(x=>x!==d));
@@ -9138,7 +9158,7 @@ function passosSync(){
 }
 // Sem dados há três caminhos: o FM HUB Sync no PC, a exportação do FM ou uma cópia já feita
 function comecar(){
-  const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
+  const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{if(id==='ficheiro')$('exportacaoFM').open=true;const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
   const opcao=(classe,t,de,f)=>el('button',{type:'button',className:'caminho '+classe,onclick:f},el('strong',{textContent:t}),el('small',{textContent:de}));
   return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),passosSync(),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),
     el('details',{className:'ajuda-importar'},el('summary',{textContent:'Como tiro a exportação do FM?'}),el('ol',{className:'passos'},
@@ -9838,7 +9858,7 @@ function pintarPonto(){
   ponto.hidden=!nova&&!copia;ponto.textContent=nova?'!':'';
   a.title=a.ariaLabel=nova?'Menu: há uma versão nova em Dados':copia?'Menu: falta guardar uma cópia':'Menu';
 }
-$('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').parentNode,false);$('exportar').click()};
+$('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').closest('section'),false);$('exportar').click()};
 
 // A cópia completa, como texto: é a que se guarda em ficheiro e a que se envia para o PC
 async function copiaTexto(){
@@ -10145,7 +10165,7 @@ async function mostrarAnular(){
   s.hidden=!u;
   if(!u)return;
   const quando=new Date(u.quando).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  const b=el('button',{type:'button',className:'sec',textContent:'Anular última importação'});
+  const b=el('button',{type:'button',className:'sec',textContent:'Anular',ariaLabel:'Anular última importação'});
   b.onclick=async()=>{
     const msg=$('msgCopia');
     if(!await perguntar(`Anular a importação de ${quando} (${u.nome})?\nOs dados voltam a estar como antes dela. O que mudaste à mão depois fica como está.`,'Anular importação'))return;
@@ -10155,7 +10175,7 @@ async function mostrarAnular(){
     }catch{msg.className='resultado mau';msg.textContent='Não consegui anular. Nada foi alterado.'}
     msg.scrollIntoView({block:'nearest'});
   };
-  s.replaceChildren(el('h2',{textContent:'Última importação'}),el('small',{style:'display:block;margin-bottom:8px',textContent:`${quando} · ${u.nome}`}),b);
+  s.replaceChildren(el('div',{className:'def'},el('span',{},'Última importação',el('small',{textContent:`${quando} · ${u.nome}`})),b));
 }
 
 /* ---------- Nomes que não cabem ----------
@@ -10207,12 +10227,14 @@ if(voltaEnvio||doTelemovel)history.replaceState(null,'','#copias');
 function mostrarPC(){
   const pc=lerPC();
   $('paraPC').hidden=!pc;
+  const duvida=(nome,id)=>{const b=el('button',{type:'button',className:'duvida',textContent:'?',ariaLabel:'Ajuda: '+nome});b.setAttribute('aria-controls',id);b.setAttribute('aria-expanded','false');return b};
   $('doPC').replaceChildren(...pc?[
     el('button',{type:'button',textContent:'Ir buscar ao PC',id:'buscarPC',onclick:()=>buscarAoPC(pc)}),
-    el('div',{},vazio('O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código do PC: o endereço pode ter mudado.')),
-    el('button',{type:'button',className:'sec',textContent:'Esquecer este PC',onclick:()=>guardarPC(null)})
+    el('div',{className:'def'},el('span',{textContent:'PC ligado'}),duvida('PC ligado','ajPC'),el('button',{type:'button',className:'sec',textContent:'Esquecer',ariaLabel:'Esquecer este PC',onclick:()=>guardarPC(null)})),
+    el('p',{className:'nota ajuda',id:'ajPC',hidden:true,textContent:'O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código do PC: o endereço pode ter mudado.'})
   ]:[Object.assign(vazio('Abre o FM HUB Sync no PC e aponta a câmara do telemóvel ao código que ele mostra. Depois da primeira vez, basta um botão aqui.'),{className:'so-toque'}),
-    Object.assign(vazio('Estás no computador: abre o FM HUB Sync e carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'),{className:'so-rato'}),passosSync()]);
+    Object.assign(vazio('Estás no computador: abre o FM HUB Sync e carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'),{className:'so-rato'}),
+    el('details',{id:'ajudaSync',className:'def-mais'},el('summary',{textContent:'Ainda não tens o FM HUB Sync?'}),passosSync())]);
 }
 async function descomprimir(t){
   const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),partes=[];let n=0;

@@ -1741,3 +1741,13 @@ section .nota.ajuda,[id^=def]>.nota{margin:0 0 10px;font-size:13px;color:var(--s
 .def-mais>summary::-webkit-details-marker{display:none}
 .def-mais>summary::after{content:"";width:8px;height:8px;margin-right:6px;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(-45deg)}
 .def-mais[open]>summary::after{transform:rotate(45deg)}
+/* Atualizar e Cópias: as mesmas linhas, com o botão pequeno à direita */
+.def>button:not(.duvida,.interruptor,.tema-alt){flex:none;width:112px;min-height:40px;margin:0;padding:0 8px;font-size:13.5px}
+.def>span>small{display:block;font-weight:400;color:var(--suave)}
+.def:has(>button[hidden]),body.vazia .def:has(>#exportar){display:none}
+@media(pointer:fine){.def.so-toque,p.so-toque{display:none}}
+#doPC>#buscarPC{width:100%;margin-bottom:4px}
+#exportacaoFM{border-top:1px solid var(--linha);margin-top:10px}#exportacaoFM[open]>summary{margin-bottom:8px}
+#ajudaSync .passos-sync>strong{display:none}
+section>.repor{margin-top:0;padding-top:0;border-top:0}
+#estadoDados li.quem-falta{display:block;padding-top:0;padding-bottom:0}.quem-falta>.def-mais>summary{gap:12px;font-weight:400}.quem-falta summary>span{margin-right:auto}.quem-falta .def-mais>small{display:block;padding-bottom:10px}

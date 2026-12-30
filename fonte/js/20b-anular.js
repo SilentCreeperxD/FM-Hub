@@ -48,7 +48,7 @@ async function mostrarAnular(){
   s.hidden=!u;
   if(!u)return;
   const quando=new Date(u.quando).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  const b=el('button',{type:'button',className:'sec',textContent:'Anular última importação'});
+  const b=el('button',{type:'button',className:'sec',textContent:'Anular',ariaLabel:'Anular última importação'});
   b.onclick=async()=>{
     const msg=$('msgCopia');
     if(!await perguntar(`Anular a importação de ${quando} (${u.nome})?\nOs dados voltam a estar como antes dela. O que mudaste à mão depois fica como está.`,'Anular importação'))return;
@@ -58,5 +58,5 @@ async function mostrarAnular(){
     }catch{msg.className='resultado mau';msg.textContent='Não consegui anular. Nada foi alterado.'}
     msg.scrollIntoView({block:'nearest'});
   };
-  s.replaceChildren(el('h2',{textContent:'Última importação'}),el('small',{style:'display:block;margin-bottom:8px',textContent:`${quando} · ${u.nome}`}),b);
+  s.replaceChildren(el('div',{className:'def'},el('span',{},'Última importação',el('small',{textContent:`${quando} · ${u.nome}`})),b));
 }
