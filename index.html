@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C3cM6MMl/YQ1TLYmq6OL0ccOaa7KQVdoFh6HeRsgzhQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r7IArw2jyO8VOk0e4btaDbI72Rc8b4LwdJIW8vjcbGQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1795,7 +1795,7 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 :is(.livro-molduras,.livro-edicoes) .virar{color:#f4efe0}
 :is(.livro-molduras,.livro-edicoes) .folhas>.folha{min-height:0;height:auto;align-items:center;text-align:center;padding:14px 12px 30px;overflow:hidden}
 :is(.f-moldura,.f-edicoes,.f-temas)>*{position:relative;z-index:1}
-:is(.f-moldura,.f-edicoes)>p{margin:2px 0 8px;font-size:13px;color:#4a4030}:is(.f-moldura,.f-edicoes)>strong{margin-top:8px;font-size:15px}:is(.f-moldura,.f-edicoes)>small{font-size:12.5px;color:#4a4030}
+.f-moldura>p{margin:2px 0 8px;font-size:13px;color:#4a4030}.f-moldura>strong{margin-top:8px;font-size:15px}.f-moldura>small{font-size:12.5px;color:#4a4030}
 .o-lenda h2{color:#5f3f8d}.o-ouro h2{color:#8a6410}.o-prata h2{color:#4d5c6e}.o-bronze h2{color:#8a4a20}
 /* a carta ocupa o que sobra da folha, sem sair dela */
 .lugar{flex:1;min-height:0;align-self:stretch;container-type:size;display:flex;align-items:center;justify-content:center}
@@ -1804,18 +1804,23 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .carta-livro>*{display:block;width:100%}
 .carta-vazia{display:grid;place-items:center;width:100%;aspect-ratio:5/7;box-sizing:border-box;border:2px dashed #8a7040;border-radius:8px;background:#c9ac6f55;font:700 36px Georgia,serif;color:#6e5830}
 .quatro{flex:1;min-height:0;align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.bolsa-ed{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+.nome-ed{display:flex;flex-direction:column;width:100%;min-height:34px;margin:2px 0 0;padding:0;background:none;border:0;color:#2b2a26;font-family:Georgia,serif;line-height:1.2}
+.nome-ed strong{font-size:13px}.nome-ed small{font-size:11px;color:#4a4030;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tema-ed{margin:0;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
 .tema-ed span{display:block;position:relative;aspect-ratio:5/7;border-radius:8px;overflow:hidden;box-shadow:0 3px 8px #0005}
 .tema-ed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tema-ed.agora span{outline:3px solid #8c2a55}
 .tema-ed b{font-size:13px;line-height:1.2;margin-top:4px}.tema-ed small{font-size:11px;line-height:1.2;color:#4a4030}
 .f-temas>.quatro{gap:10px 8px}.folhas>.f-temas.folha{padding-inline:10px}
-/* os separadores vermelhos das Edições: duas filas, presas ao cimo da folha */
-.abas-ed{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
-.abas-ed button{width:100%;min-width:0;min-height:36px;margin:0;padding:0 2px;border:0;border-radius:8px 8px 3px 3px;background:#a32f3f;color:#f4efe0;font-size:11.5px;font-weight:700;white-space:nowrap}
-.abas-ed button[aria-selected=true]{background:var(--pergaminho);color:#53131d}
-.livro-edicoes .abas-ed{margin-bottom:4px}
-.livro-edicoes .folhas>.folha{padding-bottom:14px}
+/* os separadores das Edições: orelhas de cartolina presas ao cimo da folha, dentro da capa; se não couberem, a fila anda para o lado */
+.seps-ed{display:flex;align-items:flex-end;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:46px;margin:2px 14px 0;padding:0 4px;flex:none}
+.seps-ed button{flex:1 0 auto;position:relative;width:auto;min-width:82px;height:36px;min-height:0;margin:0 0 0 -6px;padding:0 14px 4px;border:0;background:var(--sep);color:#f4efe0;font:700 13px Georgia,serif;white-space:nowrap;
+  clip-path:polygon(0 100%,9px 7px,12px 2px,17px 0,calc(100% - 17px) 0,calc(100% - 12px) 2px,calc(100% - 9px) 7px,100% 100%)}
+.seps-ed button:first-child{margin-left:0}
+.seps-ed button[aria-selected=true]{z-index:1;height:45px;font-size:14px;box-shadow:inset 0 2px 0 #ffffff55}
+/* a folha do separador aberto leva a mesma cartolina no cimo */
+.livro-edicoes .folhas>.folha{border-top:7px solid var(--sep)}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -7930,44 +7935,67 @@ function donosDasEdicoes(){
   }
   return m;
 }
-// As Edições não se folheiam: abrem-se pelos separadores vermelhos
-let abaDasEdicoes='toty';
-const abasCurtas={toty:'Equipa',capitao:'Capitão',lenda:'Lenda',internacional:'Intern.',bola:'Bola Ouro'};
-function separadoresDasEdicoes(){
-  const temas=Object.keys(nomesTema).filter(k=>k!=='nenhum'&&(k!=='santos'||emPortugal()));
-  return[...livroEdicoes.map(([k])=>[k,abasCurtas[k]||nomesEspeciais[k]]),...Array.from({length:Math.ceil(temas.length/4)},(_,i)=>['temas'+i,'Temas '+(i+1),temas.slice(i*4,i*4+4)])];
+// Como se ganha, num toque no nome, como nos selos
+function abrirEdicao(nome,como,donos){
+  const d=janela(nome,'folha-stamp');
+  d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),el('h2',{textContent:nome}),el('p',{textContent:como}),
+    el('p',{className:'rodape-s',textContent:donos.length?'Ganho por: '+donos.map(curtoNome).join(', '):'Ainda ninguém o ganhou.'}));
+  abrirJanela(d);
 }
-function folhaDaAba([k,,temas]){
-  if(temas){
-    const agora=temaDoDia();
-    return el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'quatro'},...temas.map(t=>{
-      const fundo=imagemTema(t,0),frente=desenhosTema[t][1]&&imagemTema(t,1);fundo.className='';if(frente)frente.className='';
-      return el('figure',{className:'tema-ed'+(t===agora?' agora':'')},el('div',{className:'lugar'},el('span',{},fundo,frente||'')),el('b',{textContent:nomesTema[t]}),el('small',{textContent:t===agora?'Agora':datasTema[t]}));
-    })));
+/* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página */
+const sepsEdicoes=[
+  ['equipa','Equipa','#d2646f',['toty','lenda','internacional']],
+  ['titulos','Títulos','#bb4450',['triplete','threepeat','capitao']],
+  ['individual','Individual','#a22d3b',['goat','bola']],
+  ['temas','Temas','#8f1f2e']
+];
+let separadorAberto='equipa',paginaDosTemas=0;
+const temasDaApp=()=>Object.keys(nomesTema).filter(k=>k!=='nenhum'&&(k!=='santos'||emPortugal()));
+const paginasDeTemas=()=>Math.ceil(temasDaApp().length/4);
+function bolsaDaEdicao(k,donos){
+  const l=donos.get(k),j=l[0],nome=k==='bola'?'Bola de Ouro':nomesEspeciais[k],como=livroEdicoes.find(e=>e[0]===k)[1]||stamps.find(x=>x[0]===k)[3],ver=()=>abrirEdicao(nome,como,l);
+  return el('div',{className:'bolsa-ed'},el('div',{className:'lugar'},j?botaoCarta(j,conquistas(j),k):el('button',{type:'button',className:'carta-livro',ariaLabel:nome+', por ganhar',onclick:ver},lugarVazio())),
+    el('button',{type:'button',className:'nome-ed',onclick:ver},el('strong',{textContent:nome}),el('small',{textContent:j?nomesAte(l):'Por ganhar'})));
+}
+function folhaDoSeparador([k,nome,,edicoes]){
+  if(edicoes){
+    const donos=donosDasEdicoes();
+    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
   }
-  const l=donosDasEdicoes().get(k),j=l[0],como=livroEdicoes.find(e=>e[0]===k)[1]||stamps.find(x=>x[0]===k)[3];
-  return el('div',{className:'folha f-edicoes'},el('h2',{textContent:k==='bola'?'Bola de Ouro':nomesEspeciais[k]}),el('p',{textContent:como}),
-    el('div',{className:'lugar'},j?botaoCarta(j,conquistas(j),k):lugarVazio()),
-    el('strong',{textContent:j?l.length===1?'1 jogador':l.length+' jogadores':'Por ganhar'}),el('small',{textContent:j?nomesAte(l):' '}));
+  const agora=temaDoDia();
+  return el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'quatro'},...temasDaApp().slice(paginaDosTemas*4,paginaDosTemas*4+4).map(t=>{
+    const fundo=imagemTema(t,0),frente=desenhosTema[t][1]&&imagemTema(t,1);fundo.className='';if(frente)frente.className='';
+    return el('figure',{className:'tema-ed'+(t===agora?' agora':'')},el('div',{className:'lugar'},el('span',{},fundo,frente||'')),el('b',{textContent:nomesTema[t]}),el('small',{textContent:t===agora?'Agora':datasTema[t]}));
+  })),el('span',{className:'numero-s',textContent:String(paginaDosTemas+1)}));
 }
+function virarTemas(s){
+  const p=paginaDosTemas+s;if(separadorAberto!=='temas'||p<0||p>=paginasDeTemas())return false;
+  folhear('#vEdicoes .folhas',s,()=>{paginaDosTemas=p;desenharEdicoes()});tocarSom('pagina');return true;
+}
+function abrirSeparador(k){separadorAberto=k;paginaDosTemas=0;tocarSom('pagina');desenharEdicoes()}
 function desenharEdicoes(){
-  const abas=separadoresDasEdicoes(),aberta=abas.find(a=>a[0]===abaDasEdicoes)||abas[0];
-  $('vEdicoes').replaceChildren(voltarColecao('Edições'),el('div',{className:'livro livro-edicoes'},el('div',{className:'capa'},
-    el('div',{className:'abas-ed',role:'tablist'},...abas.map(([k,nome])=>el('button',{type:'button',role:'tab',ariaSelected:String(k===aberta[0]),textContent:nome,onclick:()=>{abaDasEdicoes=k;tocarSom('pagina');desenharEdicoes()}}))),
-    el('div',{className:'paginas'},el('div',{className:'folhas'},folhaDaAba(aberta))),
+  const aberto=sepsEdicoes.find(x=>x[0]===separadorAberto),temas=separadorAberto==='temas',total=paginasDeTemas();
+  const fila=$('vEdicoes').querySelector('.seps-ed'),rolado=fila?.scrollLeft||0;
+  const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?!paginaDosTemas:paginaDosTemas>=total-1,onclick:()=>virarTemas(s)});
+  $('vEdicoes').replaceChildren(voltarColecao('Edições'),el('div',{className:'livro livro-edicoes'},el('div',{className:'capa',style:'--sep:'+aberto[2]},
+    el('div',{className:'seps-ed',role:'tablist'},...sepsEdicoes.map(([k,nome,cor])=>el('button',{type:'button',role:'tab',ariaSelected:String(k===separadorAberto),textContent:nome,style:'--sep:'+cor,onclick:()=>abrirSeparador(k)}))),
+    el('div',{className:'paginas'},el('div',{className:'folhas'},folhaDoSeparador(aberto)),temas&&paginaDosTemas<total-1?cantoDobrado(()=>virarTemas(1)):''),
+    temas?el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:`${paginaDosTemas+1} de ${total}`}),seta(1,'›','Página seguinte')):'',
     ...capaDe('#vEdicoes .livro>.capa'))));
+  $('vEdicoes').querySelector('.seps-ed').scrollLeft=rolado;
   caberNoEcra();
 }
-// o dedo para o lado passa ao separador do lado
+// o dedo para o lado vira a página dos temas; no fim dela passa ao separador do lado
 function trocarEdicao(passo){
-  const abas=separadoresDasEdicoes(),a=abas[abas.findIndex(x=>x[0]===abaDasEdicoes)+passo];
-  if(a){abaDasEdicoes=a[0];desenharEdicoes()}
+  if(virarTemas(passo))return true;
+  const a=sepsEdicoes[sepsEdicoes.findIndex(x=>x[0]===separadorAberto)+passo];
+  if(a)abrirSeparador(a[0]);
   return!!a;
 }
 function paginaEdicoes(){
   if(!jogadores.size&&!antigos.size)return semJogadores($('vEdicoes'),'Edições');
   // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
-  const entra=atual!=='edicoes'&&atual!=='perfil';if(entra)abaDasEdicoes='toty';
+  const entra=atual!=='edicoes'&&atual!=='perfil';if(entra){separadorAberto='equipa';paginaDosTemas=0}
   desenharEdicoes();
   if(entra)abrirCapa('#vEdicoes .livro>.capa','Edições',desenharEdicoes);
 }

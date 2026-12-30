@@ -2084,11 +2084,12 @@ teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Ediç
     await p.locator('#vMolduras .carta-livro').click();await p.locator('dialog[open] .colecao').first().waitFor();await p.keyboard.press('Escape');
     await p.locator('#vMolduras').getByRole('button',{name:'Página seguinte'}).click();await p.locator('#vMolduras .contra-capa').waitFor();
     await p.evaluate(()=>{location.hash='#edicoes'});await p.locator('#vEdicoes .f-edicoes').waitFor();await semRolar();
-    // abre-se pelos separadores, sem folhas para virar
-    assert.equal(await p.locator('#vEdicoes .virar').count(),0);assert.equal(await p.locator('#vEdicoes [role=tab]').count()>=10,true);
-    await p.locator('#vEdicoes').getByRole('tab',{name:'Triplete'}).click();assert.equal(await p.locator('#vEdicoes .folha h2').innerText(),'Triplete');
-    assert.equal(await p.locator('#vEdicoes .f-edicoes>strong').innerText(),'Por ganhar');
-    await p.locator('#vEdicoes').getByRole('tab',{name:'Temas 1'}).click();assert.equal(await p.locator('#vEdicoes .tema-ed').count(),4);await semRolar();
+    // um separador por categoria, todos dentro da capa; só os temas têm páginas
+    assert.equal(await p.locator('#vEdicoes [role=tab]').count(),4);assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),3);assert.equal(await p.locator('#vEdicoes .virar').count(),0);
+    assert.equal(await p.evaluate(()=>{const c=document.querySelector('#vEdicoes .capa').getBoundingClientRect(),f=document.querySelector('#vEdicoes .seps-ed').getBoundingClientRect();return f.left>=c.left&&f.right<=c.right&&f.top>=c.top}),true);
+    await p.locator('#vEdicoes').getByRole('tab',{name:'Títulos'}).click();await p.locator('#vEdicoes .nome-ed').first().click();await p.locator('dialog[open]').getByText('Ainda ninguém o ganhou.').waitFor();await p.keyboard.press('Escape');
+    await p.locator('#vEdicoes').getByRole('tab',{name:'Temas'}).click();assert.equal(await p.locator('#vEdicoes .tema-ed').count(),4);await semRolar();
+    await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).click();assert.ok(await p.locator('#vEdicoes .tema-ed').count()>=2);assert.ok(await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).isDisabled());
   }
 });
 teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu lateral',async p=>{
