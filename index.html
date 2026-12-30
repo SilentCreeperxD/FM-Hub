@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z8ZxADOg1v58VFSBTLJD7rl3RL1elxYlnUjDx8KV/vY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MtnSWvFIJqPPlgWYtQHz9c2NwkL4C28l/frCbkGrji4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -877,34 +877,51 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .pl-folha li.coluna small{display:block;text-align:left}
 /* ---------- Lista GOAT ---------- */
 .goat,.goat-ficha{--texto:#f7f1e3;--suave:#b9ad90;--painel:#17120a;--linha:#3a2f17;--activa:#2a2210;--teal:#ffd34d;--ouro:#f2c14e;color:var(--texto)}
-section.goat{background:#0d0a05;border:1.5px solid var(--ouro);border-radius:var(--r-painel);padding:10px}
+section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;border:1.5px solid var(--ouro);border-radius:var(--r-painel);padding:8px}
+.goat .filtros{margin:0 0 8px}.goat .filtros button{min-height:36px}
 .goat .filtros button[aria-pressed=true],.goat>button.sec:hover{background:var(--ouro);border-color:var(--ouro);color:#17120a}
 .goat .filtros button[aria-pressed=false],.goat>button.sec{background:#17120a;border:1px solid var(--linha);color:var(--texto)}
 .goat .nota,.goat>small{color:var(--suave)}
-.goat .goat-podio{display:flex;align-items:flex-end;gap:8px;padding:12px 8px 0;margin-bottom:12px;background:#100c07;border-bottom:2px solid var(--ouro)}
-.goat-podio .goat-col{flex:1;width:auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;background:none;color:var(--texto);--c:#ffd34d;--f:#100c07}
-.goat-col.p2{--c:#fff;--f:#56647a}.goat-col.p3{--c:#ffd0a6;--f:#8a4a1f}
-.goat-podio .goat-col .retrato{width:60px;height:60px;margin:0;border:3px solid var(--c)!important;background:var(--f);font-size:18px}.goat-col.p1 .retrato{width:76px;height:76px;font-size:22px;border-color:var(--ouro)!important}
-.goat-col strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.goat-col small{font-size:12px;color:#ffd34d}
-.goat-col em,.goat-lista button b,.goat-selo{position:relative;isolation:isolate;text-align:center;font-style:normal;font-weight:900;clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%);background:var(--ouro)}
-.goat-col em::before,.goat-lista button b::before,.goat-selo::before{content:'';position:absolute;inset:1.5px;z-index:-1;clip-path:inherit;background:var(--f,#17120a)}
-.goat-col em{font-size:19px;letter-spacing:2px;padding:7px 12px 13px;color:var(--ouro);--f:#17120a}
-.goat-bode{display:block;width:62px;margin:2px 0 -13px;position:relative;z-index:1}.goat-bode svg{display:block;width:100%}
-.goat-col b{width:100%;display:grid;place-items:center;height:50px;border:1.5px solid var(--ouro);border-bottom:0;border-radius:6px 6px 0 0;font-size:28px;color:var(--c);background:var(--f)}
-.goat-col.p1 b{height:76px;font-size:34px}.goat-col.p3 b{height:36px;font-size:22px}
-.goat-col.meu strong{color:var(--teal);text-decoration:underline}
-.goat-falta{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;width:100%;margin-bottom:12px;padding:10px 12px;text-align:left;font:inherit;color:var(--texto);background:var(--painel);border:1px solid var(--ouro);border-radius:6px}
-.goat-falta>b,.goat-falta em{color:#ffd34d}
-.goat-falta .retrato{width:44px;height:44px;font-size:18px;line-height:40px;display:grid;place-items:center;overflow:hidden}
-.goat-falta span:not(.retrato){display:flex;flex-direction:column;min-width:0}.goat-falta progress{grid-column:1/-1;width:100%;height:8px;accent-color:var(--ouro)}.goat-falta em{grid-column:1/-1;font-style:normal;font-weight:700}
-.goat-lista{list-style:none;margin:0 0 10px;padding:0}.goat-lista li{margin-bottom:6px;background:var(--painel);border:1px solid var(--linha);border-radius:6px}
-.goat-lista button{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 10px 6px 8px;background:none;color:var(--texto);text-align:left;font-weight:400}
-.goat-lista button b{width:38px;flex:none;padding:8px 0 12px;font-size:13.5px;color:var(--n)}.goat-lista .retrato{width:36px;height:36px;margin:0;font-size:12px;flex:none}
-.goat-lista button span:not(.retrato){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.goat-lista button small{white-space:nowrap;color:#ffd34d}
-.goat-lista li.meu{background:var(--activa);border-color:var(--ouro)}
+.goat-marca{display:block;height:clamp(34px,6dvh,58px);margin:0 auto 6px}
+.goat .goat-podio{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;align-items:end;width:min(100%,max(220px,calc(62dvh - 215px)));margin:0 auto 8px}
+.goat-podio .goat-col{position:relative;display:block;width:100%;min-width:0;min-height:0;padding:0;aspect-ratio:100/141.5;border:2px solid var(--ouro);border-radius:11px;overflow:hidden;background:#000;color:#fff;container-type:inline-size;grid-row:1}
+.goat-col.p2{grid-column:1}.goat-col.p1{grid-column:2}.goat-col.p3{grid-column:3}
+.goat-col>img{position:absolute;inset:0;width:100%;height:100%}
+.goat-busto{position:absolute;left:20%;right:20%;bottom:29%;height:43%;display:grid;place-items:end center}.goat-busto svg{width:100%;height:100%;display:block}
+.goat-busto .retrato{width:100%;height:auto;aspect-ratio:1;margin:0}
+.goat-nome{position:absolute;left:0;right:0;bottom:0;height:29%;border-top:2px solid var(--ouro);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqi}
+.goat-nome strong{max-width:100%;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5cqi;font-weight:900}.goat-nome small{font-size:7cqi;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#ffffffb0}
+.goat-col.meu .goat-nome strong{text-decoration:underline}
+.goat .goat-faixa{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:clamp(34px,5dvh,48px);height:clamp(34px,5dvh,48px);margin:0 0 6px;padding:0 10px;scroll-margin-top:8px;background:var(--f);border:1.5px solid var(--ouro);border-radius:6px;color:#fff;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.goat-faixa b{color:var(--m);font-size:19px;letter-spacing:1px}.goat-faixa i{position:absolute;right:12px;font-style:normal;color:var(--m);font-size:17px}
+.goat-lista,.goat-grelha{list-style:none;margin:0 0 8px;padding:0}
+.goat-lista li{position:relative;overflow:hidden;margin-bottom:5px;background:var(--f);border-radius:6px}
+.goat-lista li::after{content:'';position:absolute;inset:0;background:var(--s);clip-path:polygon(0 100%,100% 0,100% 100%);pointer-events:none}
+.goat-lista button{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:5px 10px 5px 8px;background:none;color:#fff;text-align:left}
+.goat-lista button b,.goat-selo{position:relative;isolation:isolate;text-align:center;font-style:normal;font-weight:900;clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%);background:var(--ouro)}
+.goat-lista button b::before,.goat-selo::before{content:'';position:absolute;inset:1.5px;z-index:-1;clip-path:inherit;background:#17120a}
+.goat-lista button b{width:40px;flex:none;padding:7px 0 11px;font-size:13.5px;color:#ffd34d}
+.goat-lista .retrato{width:36px;height:36px;margin:0;font-size:12px;flex:none;border:2px solid var(--m)!important}
+.goat-lista button span:not(.retrato){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.goat-lista button small{white-space:nowrap;color:#ffd34d;font-weight:700}
+.goat-grelha{display:grid;gap:5px}.goat-grelha.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.goat-grelha.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.goat-grelha li{min-width:0;background:var(--f);border-radius:6px}
+.goat-grelha button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-width:0;min-height:42px;padding:4px 7px;background:none;color:#fff;text-align:left;line-height:1.25}
+.goat-grelha b{font-size:12px;color:#ffd34d}.goat-grelha span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.goat li.meu{outline:2px solid var(--ouro);outline-offset:-2px}
+.goat .goat-meu{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:clamp(40px,6dvh,50px);margin:0 0 6px;padding:4px 12px;background:var(--painel);border:1px solid var(--ouro);border-radius:6px;color:var(--texto);text-align:left;line-height:1.2}
+.goat-meu>strong{text-transform:uppercase;letter-spacing:1px;font-size:13px}.goat-meu>span{display:flex;flex-direction:column;margin-left:auto;text-align:right;min-width:0}.goat-meu small{font-size:11.5px;color:var(--suave)}.goat-meu i{font-style:normal;color:var(--ouro);font-size:18px}
+.goat-cab{position:relative;aspect-ratio:100/58;margin-top:40px;border:2px solid var(--ouro);border-radius:16px;overflow:hidden;color:#fff;text-align:center}
+.goat-cab>img{position:absolute;inset:0;width:100%;height:100%}
+.goat-cab>div{position:absolute;left:0;right:0;top:53%;transform:translateY(-50%);text-shadow:0 2px 6px #000a}.goat-cab.p1>div{top:62%}
+.goat-ficha .goat-cab h2{margin:0;padding:0;color:#fff;font-size:25px;line-height:1.1;white-space:pre-line}
+.goat-cab small{font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#ffffffc0}
+.goat-placas{display:flex;justify-content:center;gap:14px;margin:10px 0}
+.goat-placas>span{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;min-width:118px;padding:6px 8px 14px;line-height:1.15;background:var(--ouro);clip-path:polygon(0 0,100% 0,100% 76%,50% 100%,0 76%)}
+.goat-placas>span::before{content:'';position:absolute;inset:1.5px;z-index:-1;clip-path:inherit;background:var(--f)}
+.goat-placas b{font-size:24px;color:#ffd34d}.goat-placas small{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#fff}
+.goat-conq{flex:none;max-height:min(262px,34dvh);overflow-y:auto;overscroll-behavior:contain;padding:0 12px;border:1.5px solid #f2c14e80;border-radius:12px}.goat-conq .mov{margin:0}
 .goat-ficha{background:#100c07;border:1.5px solid var(--ouro)}
-.goat-ficha>h2{color:var(--texto)}
-.goat-total{display:block;font-size:28px;color:#ffd34d;margin:2px 0}.goat-ficha h3{font-size:14px;margin:14px 0 4px;color:var(--suave)}
+.goat-ficha h3{font-size:14px;margin:14px 0 4px;color:var(--suave)}
 .goat-selo{flex:none;font-size:12px;letter-spacing:1px;color:var(--ouro);padding:7px 8px 11px;--f:#17120a}
 .goat-selecao{display:grid;grid-template-columns:1fr 90px auto;gap:6px;margin-top:8px}.goat-selecao>*{margin:0}
 /* A Caminhada */
@@ -2107,8 +2124,9 @@ body[data-vista=copias] #vDados{max-width:760px}
 #vAlvos{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 /* sozinhos no ecrã, os Alvos e a GOAT usam a largura toda */
 #vAlvos>section:only-child{max-width:none}
-body[data-vista=goat] #vLegado>section.goat:only-child{max-width:none;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-auto-rows:min-content;column-gap:20px;align-items:start}
-body[data-vista=goat] section.goat>*{grid-column:1}body[data-vista=goat] section.goat>.goat-podio{grid-column:2;grid-row:1/span 30;position:sticky;top:12px}
+body[data-vista=goat] #vLegado>section.goat:only-child{max-width:none;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:20px;align-items:start}
+body[data-vista=goat] section.goat>*{grid-column:1}body[data-vista=goat] section.goat>.goat-podio{grid-column:2;grid-row:1/span 30;position:sticky;top:12px;width:min(100%,460px)}
+body[data-vista=goat] section.goat>:is(.goat-faixa,.goat-meu,.goat-lista,.goat-grelha,.filtros){width:100%;max-width:none}
 #vCriterios{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:repeat(2,auto) 1fr}
 #vCriterios>*{grid-column:1}#vCriterios>section:last-child{grid-column:2;grid-row:1/-1}
 
@@ -4128,6 +4146,7 @@ const INGLES={
 "Campeão em 2 países":"Champion in 2 countries",
 "20 épocas somadas":"20 seasons in total",
 "Lenda":"Legend",
+"Do teu clube":"From your club",
 "Champions com 2 clubes":"Champions League with 2 clubs",
 "Campeão em 4 países":"Champion in 4 countries",
 "30 épocas somadas":"30 seasons in total",
@@ -9382,18 +9401,25 @@ function contarGoatLista(){
   return todos;
 }
 const goatNome=x=>x.real?x.real[0]:curtoNome(x.j);
+const goatNomeInteiro=goatNome;
 const goatRetrato=x=>x.real?el('span',{className:'retrato',textContent:x.real[0].split(' ').slice(0,2).map(p=>p[0]).join('')}):retrato({...x.j,id:''},fotos.get(x.j.id));
 const lugarMundial=l=>l<=100?`#${l} no mundo`:'fora do top 100';
+function cabecaGoat(x){
+  const a=molduraGoat(x.lugar||Infinity),nome=goatNomeInteiro(x),caixa=el('div',{className:'goat-cab p'+a.chave},el('img',{src:a.img,alt:''}),
+    el('div',{},el('h2',{textContent:nome.length>14?nome.replace(' ','\n'):nome}),el('small',{textContent:x.real?'Lenda':'Do teu clube'})));
+  const placa=(v,r)=>{const s=el('span',{},el('b',{textContent:v}),el('small',{textContent:r}));s.style.setProperty('--f',a.chave==='1'?'#17120a':a.cor);return s};
+  return[caixa,el('div',{className:'goat-placas'},placa(x.lugar?x.lugar<=100?'#'+x.lugar:'+100':'—','Lugar'),placa(pts(x.pontos).replace(' pts',''),'Pontos'))];
+}
 function abrirGoat(x){
   const d=el('dialog',{className:'pergunta mostra goat-ficha',ariaLabel:'Pontos GOAT de '+goatNome(x)});
   const fechar=el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()});
   const linhas=l=>el('ul',{className:'mov'},...l.map(([t,v])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:t})),v!=null&&el('b',{textContent:pts(v)}))));
   const pintar=erro=>{
     const j=x.real?null:pessoa(x.j.id),lista=goatLista(),eu=x.real?lista.find(y=>y.real===x.real):lista.find(y=>y.j?.id===j.id),agora=x.real?eu:{j,...goatDe(j),lugar:eu?.lugar};
-    const topo=[el('h2',{textContent:`${agora.lugar&&agora.lugar<=100?'#'+agora.lugar+' · ':''}${goatNome(agora)}`}),el('b',{className:'goat-total',textContent:pts(agora.pontos)})];
+    const topo=cabecaGoat(agora),conquistasG=(...c)=>[el('h3',{textContent:'Conquistas'}),el('div',{className:'goat-conq'},...c)];
     if(x.real){
       const[,,jogos,golos,c]=x.real;
-      return d.replaceChildren(...topo,el('h3',{textContent:'Conquistas'}),linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[`${jogos} jogos e ${golos} golos de campeonato`]]),
+      return d.replaceChildren(...topo,...conquistasG(linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[`${jogos} jogos e ${golos} golos de campeonato`]])),
         el('div',{className:'accoes'},fechar));
     }
     const minhas=notas.get(j.id)?.selecao||[];
@@ -9406,8 +9432,7 @@ function abrirGoat(x){
       guardar([...minhas,{t,a}])};
     const tirar=y=>{const nome=selecoes.find(s=>s[0]===y.t)[1],b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${nome} ${y.a}`},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar ${nome} ${y.a}?`,'Apagar'))guardar(minhas.filter(z=>z!==y))};return el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${nome} ${y.a}`})),b)};
     const aberto=!!d.querySelector('details')?.open||!!erro;
-    d.replaceChildren(...[...topo,el('small',{textContent:agora.lugar?lugarMundial(agora.lugar):'Ainda sem pontos'}),
-      agora.linhas.length?linhas(agora.linhas):vazio('Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.'),
+    d.replaceChildren(...[...topo,...conquistasG(agora.linhas.length?linhas(agora.linhas):vazio('Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.')),
       vazio('Só soma o que a app sabe: títulos ganhos no teu clube, prémios lidos do save e o que registares.'),
       el('details',{open:aberto},el('summary',{textContent:'Registar título de seleção'}),minhas.length>0&&el('ul',{className:'mov'},...minhas.map(tirar)),juntar,erro&&el('small',{className:'mau',role:'alert',textContent:erro})),
       el('div',{className:'accoes'},fechar,!j.antigo&&document.body.dataset.vista!=='perfil'&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(j.id)}}))].filter(Boolean));
@@ -9422,32 +9447,49 @@ function atalhoGoat(j){
     el('span',{},el('strong',{textContent:pts(eu?.pontos||0)}),el('small',{textContent:eu?lugarMundial(eu.lugar):'Ainda sem pontos'})),el('i',{textContent:'›',ariaHidden:'true'}));
   b.onclick=()=>abrirGoat(eu||{j,pontos:0,linhas:[]});return b;
 }
-let goatSoClube=false,goatTudo=false;
-// A página usa as peças das cartas GOAT: a placa em bico, o bode sobre o 1.º e a cor de cada patamar
+let goatSoClube=false,goatTudo=false,goatAberto='';
+// A página usa as peças das cartas GOAT: o pódio em cartas e os patamares nas cores de cada um, que abrem um de cada vez
+const goatFaixas=[['10',3,10],['25',10,25],['50',25,50],['100',50,100]];
 function corGoat(e,lugar){
   const p=patamaresGoat.find(x=>lugar<=x[0]);
-  e.style.setProperty('--f',p?.[3]||'#2b2619');e.style.setProperty('--n',!p?'#b9ad90':lugar===1?goatOuro:goatAmarelo);return e;
+  e.style.setProperty('--f',p?.[3]||'#2b2619');e.style.setProperty('--s',p?.[4]||'#221e13');e.style.setProperty('--m',p?.[2]||goatOuro);return e;
 }
-function bodeGoat(){
-  const s=el('span',{className:'goat-bode',ariaHidden:'true'});s.innerHTML=`<svg viewBox="28 0 44 39">${sBode()}</svg>`;return s;
+function cartaPodio(x){
+  const p=patamaresGoat.find(y=>x.lugar<=y[0]),[,k,,b]=p,nome=goatNome(x).replace(/^Cristiano /,'C. '),foto=x.j&&fotos.get(x.j.id);
+  const busto=el('span',{className:'goat-busto',ariaHidden:'true'});
+  if(foto)busto.append(retrato({...x.j,id:''},foto));
+  else{const cor=k==='1'?'#c9a24a':'#ffffffd0';busto.innerHTML=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><path d="M6 64C7 48 16 44 24 42V36H36V42C44 44 53 48 54 64Z" fill="${cor}"/><ellipse cx="30" cy="23" rx="13" ry="17" fill="${cor}"/></svg>`}
+  const faixa=el('span',{className:'goat-nome'},el('strong',{textContent:nome}),el('small',{textContent:x.real?'Lenda':'Do teu clube'}));faixa.style.background=b;
+  return el('button',{type:'button',className:'goat-col p'+k+(x.j?' meu':''),onclick:()=>abrirGoat(x)},
+    el('img',{src:svgGoat(fundoGoat(p)),alt:''}),busto,el('img',{src:svgGoat(frenteGoat(p,x.lugar,x.pontos)),alt:`Lugar ${x.lugar} da lista GOAT, ${pts(x.pontos)}`}),faixa);
 }
 function paginaGoat(){
   const s=el('section',{className:'goat'});
   const pintar=()=>{
     const todos=goatLista(),top=todos.slice(0,100),aqui=new Set(plantelAtual().map(j=>j.id)),meus=todos.filter(x=>x.j&&aqui.has(x.j.id));
-    const degrau=(x,n)=>el('button',{type:'button',className:'goat-col p'+n+(x.j?' meu':''),onclick:()=>abrirGoat(x)},n===1&&el('em',{textContent:'G.O.A.T'}),n===1&&bodeGoat(),goatRetrato(x),el('strong',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}),el('small',{textContent:pts(x.pontos)}),el('b',{textContent:n}));
-    const linha=x=>el('li',{className:x.j?'meu':''},el('button',{type:'button',onclick:()=>abrirGoat(x)},corGoat(el('b',{textContent:x.lugar<=100?'#'+x.lugar:'—'}),x.lugar),goatRetrato(x),el('span',{textContent:goatNome(x)}),el('small',{textContent:pts(x.pontos)})));
-    const l=goatSoClube?meus:top.slice(3),ver=goatTudo?l:l.slice(0,goatSoClube?20:12);
-    // enquanto ninguém do plantel está no top 100: quanto falta ao melhor (empatado fica atrás de um jogador real)
-    const melhor=meus[0]?.lugar>100&&meus[0],porta=melhor&&top[99].pontos,falta=melhor&&el('button',{type:'button',className:'goat-falta',onclick:()=>abrirGoat(melhor)},goatRetrato(melhor),
-      el('span',{},el('small',{textContent:'O teu melhor'}),el('strong',{textContent:goatNome(melhor)})),el('b',{textContent:pts(melhor.pontos)}),
-      el('progress',{max:porta+1,value:melhor.pontos,ariaHidden:'true'}),el('em',{textContent:`Faltam ${pts(porta-melhor.pontos+1)} para o top 100`}));
-    s.replaceChildren(...[el('div',{className:'goat-podio'},degrau(top[1],2),degrau(top[0],1),degrau(top[2],3)),falta,
+    const linha=x=>corGoat(el('li',{className:x.j?'meu':''},el('button',{type:'button',onclick:()=>abrirGoat(x)},el('b',{textContent:x.lugar<=100?'#'+x.lugar:'—'}),goatRetrato(x),el('span',{textContent:goatNome(x)}),el('small',{textContent:pts(x.pontos)}))),x.lugar);
+    // do 26 para baixo só o lugar e o nome, para caber em pouco espaço
+    const quadro=x=>corGoat(el('li',{className:x.j?'meu':''},el('button',{type:'button',title:pts(x.pontos),onclick:()=>abrirGoat(x)},el('b',{textContent:'#'+x.lugar}),el('span',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}))),x.lugar);
+    const faixa=([k,de,ate])=>{
+      const aberta=goatAberto===k,b=corGoat(el('button',{type:'button',className:'goat-faixa',ariaExpanded:String(aberta)},el('span',{},'Top ',el('b',{textContent:k})),el('i',{textContent:aberta?'▴':'▾',ariaHidden:'true'})),ate);
+      b.onclick=()=>{goatAberto=aberta?'':k;pintar();const n=s.querySelector(`.goat-faixa.t${k}`);n.focus({preventScroll:true});if(!aberta)n.scrollIntoView({block:'start'})};
+      b.classList.add('t'+k);
+      return[b,aberta&&el('ul',{className:ate>25?'goat-grelha c'+(ate>50?3:2):'goat-lista'},...top.slice(de,ate).map(ate>25?quadro:linha))];
+    };
+    const clube=()=>{
+      const ver=goatTudo?meus:meus.slice(0,20);
+      return[meus.length?el('ul',{className:'goat-lista'},...ver.map(linha)):vazio('Os jogadores do plantel atual ainda não têm pontos. Somam com jogos, golos, prémios e títulos.'),
+        ver.length<meus.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${meus.length}`,onclick:()=>{goatTudo=true;pintar()}}),
+        meus.length>0&&vazio('O número é o lugar no mundo, no meio dos jogadores reais.')];
+    };
+    // o melhor do plantel; fora do top 100 diz quanto falta (empatado fica atrás de um jogador real)
+    const melhor=!goatSoClube&&meus[0],meu=melhor&&el('button',{type:'button',className:'goat-meu',onclick:()=>abrirGoat(melhor)},el('strong',{textContent:'O teu melhor'}),
+      el('span',{},el('b',{textContent:goatNome(melhor)}),el('small',{textContent:melhor.lugar>100?`Faltam ${pts(top[99].pontos-melhor.pontos+1)} para o top 100`:lugarMundial(melhor.lugar)})),el('i',{textContent:'›',ariaHidden:'true'}));
+    const marca=el('img',{className:'goat-marca',alt:'G.O.A.T',src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='270' height='180' viewBox='4 4 27 18'>${sMarca()}</svg>`)});
+    s.replaceChildren(...[marca,el('div',{className:'goat-podio'},cartaPodio(top[1]),cartaPodio(top[0]),cartaPodio(top[2])),
       botoes([[false,'Todos'],[true,'Só o meu clube']],goatSoClube,v=>{goatSoClube=v;goatTudo=false;pintar()},'Que jogadores mostrar'),
-      l.length?el('ul',{className:'goat-lista'},...ver.map(linha)):vazio('Os jogadores do plantel atual ainda não têm pontos. Somam com jogos, golos, prémios e títulos.'),
-      ver.length<l.length&&el('button',{type:'button',className:'sec',textContent:goatSoClube?`Ver os ${l.length}`:'Ver os 100',onclick:()=>{goatTudo=true;pintar()}}),
-      goatSoClube&&l.length>0&&vazio('O número é o lugar no mundo, no meio dos jogadores reais.'),
-      el('small',{className:'nota',textContent:'Jogadores reais: ordem cruzada de várias listas de melhores de sempre; conquistas da Wikipédia (dezembro de 2026). Os pontos deles seguem a posição.'})].filter(Boolean));
+      ...goatSoClube?clube():goatFaixas.flatMap(faixa),meu,
+      (goatSoClube||goatAberto)&&el('small',{className:'nota',textContent:'Jogadores reais: ordem cruzada de várias listas de melhores de sempre; conquistas da Wikipédia (dezembro de 2026). Os pontos deles seguem a posição.'})].filter(Boolean));
   };
   pintar();return s;
 }
@@ -10601,17 +10643,39 @@ function fundoGoat([,k,m,b,sombra,centro]){
 }
 const sPlaca=(x,y,w,h,cor,fundo=goatPreto)=>sForma(`M${x} ${y}H${x+w}V${y+h-4}L${x+w/2} ${y+h}L${x} ${y+h-4}Z`,fundo)
   +sForma(`M${x+1.2} ${y+1.2}H${x+w-1.2}V${y+h-4.7}L${x+w/2} ${y+h-1.3}L${x+1.2} ${y+h-4.7}Z`,'none',`stroke='${cor}' stroke-width='.7'`);
+const sMarca=()=>sPlaca(4,4,27,18,goatOuro)+sTexto(17.5,13.2,6.2,'G.O.A.T',goatOuro)+sEstrelas([[17.5,17.5,.42]],goatOuro);
+// o canto direito: coroa no 1.º, medalha no 2.º e 3.º, placa do patamar nos outros
+function sDistintivo(k,m){
+  if(k==='1')return`<g transform='translate(84 11)'>${sForma('M-7 4L-8-5L-3.5-1L0-7L3.5-1L8-5L7 4Z',goatOuro)}<rect x='-7' y='5' width='14' height='2' fill='${goatOuro}'/></g>`;
+  if(k==='2'||k==='3'){
+    const escuro=k==='2'?'#252e3d':'#3f1f0a';
+    return sForma('M76 3H82L87 15H81Z','#fff')+sForma('M94 3H88L81 15H87Z',escuro)+sBola(84,19,8.6,goatPreto)+sBola(84,19,7.6,m)+sBola(84,19,5.8,'none',`stroke='${escuro}' stroke-width='.7'`)
+      +[...Array(16)].map((_,i)=>sBola((84+6.7*Math.cos(i*Math.PI/8)).toFixed(2),(19+6.7*Math.sin(i*Math.PI/8)).toFixed(2),.45,escuro)).join('')+sTexto(84,21.9,8,k,escuro);
+  }
+  return sPlaca(69,4,27,20,goatOuro)+sTexto(82.5,10.5,4.6,'TOP','#fff')+sTexto(82.5,19.2,k==='100'?9.2:10.5,k,m);
+}
+// A moldura do nome na ficha: os enfeites da carta do patamar, deitados. Fora do top 100 fica só a marca
+function molduraGoat(lugar){
+  const[,k,m,b,sombra]=patamaresGoat.find(x=>lugar<=x[0])||[0,'','#f2c14e','#2b2619','#221e13'];
+  const g=(t,c)=>`<g transform='${t}'>${c}</g>`,louros=cor=>g('translate(50 8) scale(1 .7) translate(-50 -23)',sLouros(cor,7,8)),lados=(x,cor)=>sEstrelas([[x,44,.9],[100-x,44,.9]],cor);
+  let v=`<rect width='100' height='58' fill='${b}'/>`+(sombra?sForma('M0 58L100 14V58Z',sombra):'');
+  if(k==='50')v+=sLosango(9,43,m)+sLosango(91,43,m);
+  if(k==='25')v+=sTraco('M-4 34L50 2L104 34',m,1)+lados(9,m);
+  if(k==='10')v+=louros(m)+sEstrelas([[50,7,1],[40,9,.65],[60,9,.65]],m);
+  if(k==='3')v+=g('translate(0 -19)',sRaios(m))+louros(m)+sAro(29,27,m,1.1)+sAro(29,30,goatOuro,.5)+lados(8,m);
+  if(k==='2')v+=g('translate(0 -19)',sRaios(m))+louros(m)+lados(8,m);
+  if(k==='1')v+=louros(goatOuro)+lados(8,goatOuro)+g('translate(50 18) scale(.5) translate(-50 -26)',sBode());
+  v+="<rect x='.8' y='.8' width='98.4' height='56.4' rx='5' fill='none' stroke='#0d0a05' stroke-width='1.6'/>";
+  if(k==='1')v+=`<rect x='1.9' y='1.9' width='96.2' height='54.2' rx='4' fill='none' stroke='${goatOuro}' stroke-width='.6'/>`;
+  v+=g('translate(3.5 3.5) scale(.78) translate(-4 -4)',sMarca());
+  if(k)v+=g(k.length>1?'translate(75.5 3.5) scale(.78) translate(-69 -4)':'translate(86 11) scale(.85) translate(-84 -14)',k==='1'?g('translate(0 3)',sDistintivo(k,m)):sDistintivo(k,m));
+  return{chave:k,cor:b,img:`data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='580' viewBox='0 0 100 58'>${v}</svg>`)}`};
+}
 function frenteGoat([,k,m,b],lugar,pontos){
   // moldura preta por dentro da borda dourada; só o 1.º leva a segunda linha de ouro
   let s="<rect x='.9' y='.9' width='98.2' height='139.7' rx='4.4' fill='none' stroke='#0d0a05' stroke-width='1.8'/>";
   if(k==='1')s+=`<rect x='2.1' y='2.1' width='95.8' height='137.3' rx='3.4' fill='none' stroke='${goatOuro}' stroke-width='.7'/>`;
-  s+=sPlaca(4,4,27,18,goatOuro)+sTexto(17.5,13.2,6.2,'G.O.A.T',goatOuro)+sEstrelas([[17.5,17.5,.42]],goatOuro);
-  if(k==='1')s+=`<g transform='translate(84 11)'>${sForma('M-7 4L-8-5L-3.5-1L0-7L3.5-1L8-5L7 4Z',goatOuro)}<rect x='-7' y='5' width='14' height='2' fill='${goatOuro}'/></g>`;
-  else if(k==='2'||k==='3'){
-    const escuro=k==='2'?'#252e3d':'#3f1f0a';
-    s+=sForma('M76 3H82L87 15H81Z','#fff')+sForma('M94 3H88L81 15H87Z',escuro)+sBola(84,19,8.6,goatPreto)+sBola(84,19,7.6,m)+sBola(84,19,5.8,'none',`stroke='${escuro}' stroke-width='.7'`)
-      +[...Array(16)].map((_,i)=>sBola((84+6.7*Math.cos(i*Math.PI/8)).toFixed(2),(19+6.7*Math.sin(i*Math.PI/8)).toFixed(2),.45,escuro)).join('')+sTexto(84,21.9,8,k,escuro);
-  }else s+=sPlaca(69,4,27,20,goatOuro)+sTexto(82.5,10.5,4.6,'TOP','#fff')+sTexto(82.5,19.2,k==='100'?9.2:10.5,k,m);
+  s+=sMarca()+sDistintivo(k,m);
   const cor=k==='1'?goatOuro:goatAmarelo,fundo=k==='1'?goatPreto:b,n=milhar(Math.round(pontos)).replace(/\D/g,' ');
   return s+sPlaca(3,34,28,23,cor,fundo)+sTexto(17,47,lugar>9?11.5:13,'#'+lugar,cor)+sTexto(17,52.5,4,'LUGAR','#fff')
     +sPlaca(69,34,28,23,cor,fundo)+sTexto(83,45.8,n.length>5?6.9:8,n,cor)+sTexto(83,52.5,4,'PONTOS','#fff');
