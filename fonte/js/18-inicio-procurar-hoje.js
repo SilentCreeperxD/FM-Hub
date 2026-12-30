@@ -10,7 +10,7 @@ function passosSync(){
   return el('div',{className:'passos-sync'},el('strong',{textContent:'Ainda não tens o FM HUB Sync?'}),el('ol',{className:'passos'},
     el('li',{},'No PC, ',el('a',{href:pacoteSync,download:pacoteSync,textContent:'descarrega o FM HUB Sync (Windows)'}),'.',el('small',{className:'so-telemovel',textContent:`Estás no telemóvel? Abre ${morada} no PC.`})),
     el('li',{textContent:'Extrai o .zip e abre o fmhub-sync. O programa ainda não é assinado: o Windows pode avisar que não o conhece.'}),
-    el('li',{textContent:'Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código que aparece no PC.'})));
+    el('li',{textContent:'No PC, carrega em «Abrir o FM HUB neste PC». No telemóvel, no mesmo Wi-Fi, aponta a câmara ao código que aparece no PC.'})));
 }
 // Sem dados há três caminhos: o FM HUB Sync no PC, a exportação do FM ou uma cópia já feita
 function comecar(){
@@ -272,9 +272,12 @@ function aCaminho(){
 }
 // Primeira vez que os dados entram: o Hoje abre a dizer que o clube chegou
 let chegada=false;
-function abrirNoHoje(){chegada=true;location.hash='#hoje'}
+// à chegada, primeiro só as boas-vindas: a faixa e o aviso das conquistas esperam
+function abrirNoHoje(){chegada=true;calarConquista();location.hash='#hoje'}
+function fimChegada(){if(!chegada)return false;chegada=false;soltarConquista();return true}
+const noEcraInicial=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
-  vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),el('button',{type:'button',className:'sec',textContent:'Percebido',onclick:e=>{chegada=false;e.target.closest('section').remove();caberCapa()}}));
+  vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),!noEcraInicial()&&matchMedia('(pointer: coarse)').matches&&vazio('Para a abrires como as outras apps: no menu do navegador, escolhe «Adicionar ao ecrã principal».'),el('button',{type:'button',className:'sec',textContent:'Percebido',onclick:e=>{fimChegada();e.target.closest('section').remove();faixaClube(porJogador(alertas().filter(a=>!adiado(a))));caberCapa()}}));
 // O que pede atenção e não é de um jogador: entra no bloco dos alertas
 function agora(){
   const a=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'),saldo=contas.at(-1)?.saldo,abertas=decisoes.filter(x=>!x.feita).length;
@@ -355,7 +358,7 @@ function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),resumo(),aCaminho(),blocos(gente)].filter(Boolean));
-  faixaClube(gente);
+  if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
   caberCapa();requestAnimationFrame(caberCapa);
 }
 // No computador o Clube não tem submenu: a faixa conta o que há e leva a Por tratar e a O que mudou

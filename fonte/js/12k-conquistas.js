@@ -180,13 +180,17 @@ function perfilConq(){
 }
 
 /* ---- o aviso ---- */
-let esperaConq;
+let esperaConq,avisoPorVer,avisoGuardado;
+// à chegada o aviso fica guardado e só aparece depois das boas-vindas
+function calarConquista(){const t=$('avisoConq');if(!avisoPorVer)return;clearTimeout(esperaConq);t.classList.remove('ver');avisoGuardado=avisoPorVer;avisoPorVer=null}
+function soltarConquista(){if(!avisoGuardado)return;const a=avisoGuardado;avisoGuardado=null;avisoConq(...a)}
 function avisoConq(rotulo,nome,metal,id){
+  const a=avisoPorVer=[rotulo,nome,metal,id];
   let t=$('avisoConq');
   if(!t){t=el('button',{type:'button',id:'avisoConq',role:'status',onclick:()=>{t.classList.remove('ver');abaConq='lista';location.hash='#conquistas'}});document.body.append(t)}
   t.className='m'+metal;tocarSom('conquista',metal);t.replaceChildren(iconeConq(metal,id),el('span',{},el('small',{textContent:rotulo}),el('b',{textContent:nome})));
-  requestAnimationFrame(()=>t.classList.add('ver'));
-  clearTimeout(esperaConq);esperaConq=setTimeout(()=>t.classList.remove('ver'),4500);
+  requestAnimationFrame(()=>avisoPorVer===a&&t.classList.add('ver'));
+  clearTimeout(esperaConq);esperaConq=setTimeout(()=>{t.classList.remove('ver');avisoPorVer=null},4500);
 }
 // Depois de cada leitura dos dados: resume a carreira para o perfil e avisa do que é novo
 async function contarConquistas(guardadas){

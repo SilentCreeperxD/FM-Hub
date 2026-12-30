@@ -184,11 +184,13 @@ function lerCopia(texto,escolhas={}){
 
 function resumoCopia(nome,c){
   const datas=[...new Set(c.registos.map(r=>r.data))].sort(),ids=new Set(c.registos.map(r=>r.id));
-  const novos=[...ids].filter(id=>!jogadores.has(id)).length,vivos=(c.historia||[]).filter(x=>!x.apagado),de=t=>vivos.filter(x=>x.tipo===t).length,h=vivos.filter(x=>['epoca','trofeu','transferencia','financas'].includes(x.tipo));
+  const novos=[...ids].filter(id=>!jogadores.has(id)).length,vivos=(c.historia||[]).filter(x=>!x.apagado),de=t=>vivos.filter(x=>x.tipo===t).length;
   const n=(v,um,varios)=>v&&`${v} ${v===1?um:varios}`;
-  return[nome,'',ids.size&&`${n(ids.size,'jogador','jogadores')} (${novos} ainda não estão aqui)`,
-    datas.length&&`${n(datas.length,'data','datas')}: ${dataPt(datas[0])}${datas.length>1?' a '+dataPt(datas.at(-1)):''}`,
-    n(c.fotos.length,'fotografia','fotografias'),c.fotosFora&&`Fotografias num formato que a app não aceita, ficam de fora: ${c.fotosFora}`,n((c.notas||[]).length,'nota','notas'),n(h.length,'registo do clube','registos do clube'),
+  const quantos=!novos?'todos já cá estavam':novos===ids.size?(novos===1?'novo':'todos novos'):n(novos,'novo','novos');
+  const clube=[n(de('epoca'),'época','épocas'),n(de('trofeu'),'troféu','troféus'),n(de('transferencia'),'transferência','transferências'),n(de('financas'),'mês de finanças','meses de finanças')].filter(Boolean);
+  return[nome,'',ids.size&&`${n(ids.size,'jogador','jogadores')}: ${quantos}`,
+    datas.length&&(datas.length===1?`Dados do jogo de ${dataPt(datas[0])}`:`Dados do jogo de ${datas.length} datas, de ${dataPt(datas[0])} a ${dataPt(datas.at(-1))}`),
+    n(c.fotos.length,'fotografia','fotografias'),c.fotosFora&&`Fotografias num formato que a app não aceita, ficam de fora: ${c.fotosFora}`,n((c.notas||[]).length,'nota','notas'),clube.length&&`Do clube: ${clube.join(', ')}`,
     n(de('antigo'),'antigo jogador','antigos jogadores'),n((c.prints||[]).length,'perfil de jogador','perfis de jogador'),n(de('tactica'),'tática','táticas'),n(de('pesquisa'),'pesquisa guardada','pesquisas guardadas'),n(de('alvo'),'alvo','alvos'),n(de('observado'),'jogador das listas do FM','jogadores das listas do FM'),n(de('cenario'),'plano do simulador','planos do simulador'),n(de('decisao'),'decisão','decisões'),de('definicoes')&&'Limites e alertas adiados',
     c.semDono?.length&&`Sem jogador correspondente, ficam de fora: ${c.semDono.join(', ')}`,c.historiaFora&&avisoFora(c.historiaFora),'',nadaGuardado()&&outrasCarreiras().length?'Fica numa carreira à parte. As outras não mudam.':'Junta-se ao que já tens. Nada é apagado.'].filter(x=>x!==0&&x!==false).join('\n');
 }

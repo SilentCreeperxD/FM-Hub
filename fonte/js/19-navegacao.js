@@ -75,7 +75,7 @@ function navegar(){
     dePerfil=de;
     const aba=m[2]&&['Geral','Posições','Atributos','Desempenho','Carreira','Ficha'].find(n=>simples(n)===m[2]);if(aba)Object.assign(abaPerfil,{id:j.id,nome:aba});
   }
-  if(atual==='hoje'&&vista!=='hoje')chegada=false;
+  if(atual==='hoje'&&vista!=='hoje')fimChegada();
   if(vista!==atual&&['dados','copias','definicoes'].includes(vista)&&$('msgCopia').classList.contains('ok'))$('msgCopia').textContent='';
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
   const fila=abasDe(vista);$('abasPlano').hidden=!fila;$('abasPlano').className=fila?'separadores':'';
