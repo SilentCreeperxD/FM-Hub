@@ -38,7 +38,14 @@ const valorRank=(m,c)=>m.taxa&&(nEst(c.Mins)||0)<minimoMin?null:m.f(c);
 
 // Números de cada época: a última importação com estatísticas dentro dela
 // O resto (posição, clube, idade…) é o que se sabia nessa data; se não se sabia, o primeiro registo seguinte da mesma época.
+// Guarda-se até os dados voltarem a ser lidos: os ecrãs de uma carreira longa pedem a mesma época muitas vezes
+const epocasFeitas=new WeakMap();
 function linhasEpoca(epoca){
+  const feitas=epocasFeitas.get(historias)||epocasFeitas.set(historias,new Map()).get(historias);
+  let l=feitas.get(epoca);if(!l)feitas.set(epoca,l=contarEpoca(epoca));
+  return l.slice(); // quem recebe pode ordenar a lista à vontade
+}
+function contarEpoca(epoca){
   const l=[];
   for(const[id,h]of historias){
     const r=h.filter(x=>epocaDe(x.data)===epoca&&x.campos.Jogos!==undefined).at(-1);
@@ -318,7 +325,13 @@ function acertarLinhas(caixa){
 }
 
 /* ---------- Plantel de agora, salários e contratos ---------- */
-const plantelAtual=()=>[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31);
+// a data limite calcula-se uma vez e compara-se como texto: ler duas datas por jogador, centenas de vezes por ecrã, era lento
+const plantelAtual=()=>{
+  const fim=Date.parse(ultimaData);
+  if(Number.isNaN(fim))return[];
+  const corte=new Date(fim-31*864e5).toISOString().slice(0,10);
+  return[...jogadores.values()].filter(j=>j.ultima>=corte);
+};
 const salarioDe=j=>valorNum(j.campos['Salário']);
 const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
 

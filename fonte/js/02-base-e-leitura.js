@@ -25,6 +25,8 @@ function abrir(base=carreiras.aberta){
 const aviso=t=>{$('estado').className='mau';$('estado').textContent=t};
 const todos=loja=>pedido(db.transaction(loja).objectStore(loja).getAll());
 const dataPt=d=>d.split('-').reverse().join('/');
+// um só formatador: criar um por número prendia os ecrãs com centenas de valores
+const comGrupos=new Intl.NumberFormat('pt-PT',{useGrouping:'always'});
 
 /* Ler os registos e os prints é o que mais demora a actualizar o ecrã: ficam em memória até alguém escrever
    numa dessas lojas, neste separador ou noutro. Quem os recebe não os pode alterar. */

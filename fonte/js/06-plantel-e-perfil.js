@@ -206,7 +206,7 @@ function faltaContrato(j){
 function datasDe(j){
   const h=[...historias.get(j.id)].reverse(),com=(...ks)=>h.find(r=>ks.some(k=>r.campos[k]&&r.campos[k]!=='-'))?.data;
   const at=[...new Set(gruposPara(j.campos['Posição']).flatMap(g=>g[1]).map(([k])=>h.find(r=>r.campos[k]&&r.campos[k]!=='-')?.data).filter(Boolean))].sort();
-  const estr=printsTodos.filter(p=>p.id===j.id&&(p.capAtual??p.capPotencial??p.reputacao)!=null).map(p=>p.data).sort().at(-1);
+  const estr=printsDe(j.id).filter(p=>(p.capAtual??p.capPotencial??p.reputacao)!=null).map(p=>p.data).sort().at(-1);
   return{valor:com('Valor Estimado'),salario:com('Salário'),contrato:com('Expira'),estatisticas:h.find(r=>r.campos.Jogos!==undefined)?.data,atributos:at,estrelas:estr};
 }
 // Quantos jogadores têm mesmo um dado: quem falta nunca conta como zero. `antigos` são os que vêm de uma importação anterior à última.

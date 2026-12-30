@@ -11,8 +11,8 @@ const nomeNivel=q=>q.nivel[0]==='lenda'?'Lenda do Clube':'';
 function estadiasDe(j){
   const minhas=notas.get(j.id)?.estadias;let l=[];
   if(minhas?.length)l=minhas.map(x=>({...x,minha:true}));
-  else for(const x of [...mercado].reverse()){
-    if(/empr[ée]st/i.test(x.valor)||(x.idJogador?x.idJogador!==j.id:simples(x.nome)!==simples(nomeFM(j)))||donoDe(x)?.id!==j.id)continue;
+  else for(const x of transferenciasDe(j.id)){
+    if(/empr[ée]st/i.test(x.valor))continue;
     const u=l.at(-1);
     if(x.sentido==='entrada'){if(!u||u.ate)l.push({de:x.data,ate:''})}else if(u&&!u.ate)u.ate=x.data;
   }
@@ -25,12 +25,25 @@ function epocasDe(x){
 }
 // As contas que pesam (cartas e lista GOAT) guardam-se até os dados voltarem a ser lidos
 let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null;
-function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null}
+function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null;indicePrints=indiceMercado=indiceNomes=null}
+/* Índices feitos uma vez por leitura: numa carreira longa, procurar em todos os prints e transferências
+   para cada jogador prendia o ecrã durante muitos segundos */
+let indicePrints=null,indiceMercado=null,indiceNomes=null;
+const juntarEm=(m,k,x)=>(m.get(k)||m.set(k,[]).get(k)).push(x);
+function printsDe(id){
+  if(!indicePrints){indicePrints=new Map();for(const p of printsTodos)juntarEm(indicePrints,p.id,p)}
+  return indicePrints.get(id)||[];
+}
+// as transferências de um jogador, da mais antiga para a mais recente
+function transferenciasDe(id){
+  if(!indiceMercado){indiceMercado=new Map();for(const x of [...mercado].reverse()){const d=donoDe(x);if(d)juntarEm(indiceMercado,d.id,x)}}
+  return indiceMercado.get(id)||[];
+}
 function conquistas(j){
   let q=contas_j.get(j);if(!q)contas_j.set(j,q=contarConquistasDe(j));return q;
 }
 function contarConquistasDe(j){
-  const meus=[...printsTodos.filter(p=>p.id===j.id&&(p.carreira?.length||p.carreiraTotal||p.oficiais?.length)),...sairam.has(j.id)?[sairam.get(j.id)]:[]].sort((a,b)=>a.data.localeCompare(b.data)),linhas=new Map(),oficiais=new Map(),nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase);
+  const meus=[...printsDe(j.id).filter(p=>(p.carreira?.length||p.carreiraTotal||p.oficiais?.length)),...sairam.has(j.id)?[sairam.get(j.id)]:[]].sort((a,b)=>a.data.localeCompare(b.data)),linhas=new Map(),oficiais=new Map(),nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase);
   let total=null,jogosTotal=0;const golos=[];
   for(const p of meus){
     const vezes={};

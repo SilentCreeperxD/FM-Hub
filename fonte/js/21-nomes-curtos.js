@@ -18,15 +18,19 @@ function nomesQueCabem(){
   for(const j of jogadores.values()){const n=nomeDe(j),c=abreviar(n);if(c!==n)curtos.set(n,c)}
   for(const c of curtos.values())vezes.set(c,(vezes.get(c)||0)+1);
   if(!curtos.size)return;
+  // primeiro lê-se tudo e só depois se escreve: alternar obrigava o ecrã a refazer-se a cada nome
+  const ver=[];
   for(const e of document.querySelectorAll('strong,b,a,span,small,h2,h3,td,th,div')){
     if(e.childElementCount)continue;
     // volta a tentar com o nome inteiro: a caixa pode ter alargado
     if(e.dataset.inteiro){if(e.textContent===abreviar(e.dataset.inteiro))e.textContent=e.dataset.inteiro;delete e.dataset.inteiro}
     const n=e.textContent,c=curtos.get(n);
-    if(!c||vezes.get(c)>1||!cortado(e))continue;
-    e.textContent=c;
-    if(cortado(e))e.textContent=n;else{e.dataset.inteiro=n;e.title=n}
+    if(c&&vezes.get(c)<2)ver.push([e,n,c]);
   }
+  const apertados=ver.filter(([e])=>cortado(e));
+  for(const[e,,c]of apertados)e.textContent=c;
+  const semRemedio=new Set(apertados.filter(([e])=>cortado(e)));
+  for(const x of apertados){const[e,n]=x;if(semRemedio.has(x))e.textContent=n;else{e.dataset.inteiro=n;e.title=n}}
 }
 let nomesPorVer=0;
 const verNomes=()=>{if(!nomesPorVer)nomesPorVer=requestAnimationFrame(()=>{nomesPorVer=0;olhoNomes.disconnect();nomesQueCabem();vigiarNomes()})};

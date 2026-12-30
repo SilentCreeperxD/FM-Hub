@@ -16,7 +16,7 @@ const tiposAlerta={lesao:['Titulares lesionados','cruz','Titular lesionado','Tit
   minutos:['Poucos minutos','relogio','Poucos minutos','Só Equipa A e emprestados. A percentagem é face aos minutos do mais utilizado da equipa. Quem saiu ou voltou há pouco também aparece.']};
 const temposJogo=['estrela','jogador importante','titular regular','jogador do plantel','suplente de impacto','suplente'];
 const minutosDe=j=>j.campos.Jogos===undefined?null:nEst(j.campos.Mins)||0; // "-" numa exportação com estatísticas: não jogou
-const milhar=n=>n.toLocaleString('pt-PT',{useGrouping:'always'});
+const milhar=n=>comGrupos.format(n);
 
 function alertas(){
   const l=[],gente=plantelAtual().map(j=>({j,g:equipaDe(j).g,min:minutosDe(j)}));

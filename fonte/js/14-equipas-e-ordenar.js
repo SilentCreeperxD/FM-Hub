@@ -185,7 +185,7 @@ function pes(j){
 // Numa época passada não conta um print tirado depois dela
 function printDe(j){
   if(!j.data)return prints.get(j.id);
-  return printsTodos.filter(p=>p.id===j.id&&epocaDe(p.data)<=epocaDe(j.data)).reduce((a,p)=>juntarPrint(a||{},p),undefined);
+  return printsDe(j.id).filter(p=>epocaDe(p.data)<=epocaDe(j.data)).reduce((a,p)=>juntarPrint(a||{},p),undefined);
 }
 function melhorPos(j){
   for(const k of ['Melhor Pos#2','Melhor Pos']){const s=posicoesDe(j.campos[k]);if(s.size===1)return[...s][0]}

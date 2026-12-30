@@ -132,7 +132,10 @@ function atuais(registos){
   const m=new Map();
   for(const r of [...registos].sort((a,b)=>a.data.localeCompare(b.data))){
     const j=m.get(r.id);
-    m.set(r.id,{id:r.id,ultima:r.data,campos:{...(r.campos.Jogos===undefined?j?.campos:semEstat(j?.campos)),...r.campos}});
+    // copiar e tirar só o que sobra: refazer o objeto campo a campo custava meio segundo numa carreira longa
+    const campos={...j?.campos,...r.campos};
+    if(r.campos.Jogos!==undefined)for(const k of colunasEstat)if(k in campos&&!Object.hasOwn(r.campos,k))delete campos[k];
+    m.set(r.id,{id:r.id,ultima:r.data,campos});
   }
   return m;
 }

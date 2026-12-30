@@ -89,8 +89,9 @@ const dec=n=>n==null?'-':n.toFixed(2).replace('.',',');
 // Jogador de uma transferência: pelo ID, se vier; pelo nome só quando há um único com esse nome
 function donoDe(x){
   if(x.idJogador)return pessoa(x.idJogador);
-  const l=[...jogadores.values()].filter(j=>simples(nomeFM(j))===simples(x.nome));
-  return l.length===1?l[0]:undefined;
+  // um nome repetido não diz de quem é
+  if(!indiceNomes){indiceNomes=new Map();for(const j of jogadores.values()){const n=simples(nomeFM(j));indiceNomes.set(n,indiceNomes.has(n)?null:j)}}
+  return indiceNomes.get(simples(x.nome))||undefined;
 }
 /* ---------- Passaporte: o percurso do jogador, só com o que os dados provam ---------- */
 const epocaDoAno=a=>`${a}/${String(a+1).slice(2)}`;
@@ -113,7 +114,7 @@ function passaporte(j){
   marco(h[0].data,'Primeira vez nos dados');if(j.ultima!==ultimaData)marco(j.ultima,'Última vez nos dados');
   // primeira e última observação de cada valor, com a data de cada uma
   const atr=gruposPara(j.campos['Posição']).flatMap(g=>g[1]).map(x=>x[0]),mediaAtr=c=>{const v=atr.map(k=>Number(c[k])).filter(Boolean);return v.length===atr.length?virgula(v.reduce((a,b)=>a+b)/v.length):''};
-  const meusPrints=printsTodos.filter(p=>p.id===j.id).sort((a,b)=>a.data.localeCompare(b.data)),pontas=(l,f)=>{const v=l.map(r=>[f(r),r.data]).filter(x=>x[0]&&x[0]!=='-');return v.length>1&&v[0][1]!==v.at(-1)[1]&&[v[0],v.at(-1)]};
+  const meusPrints=printsDe(j.id).slice().sort((a,b)=>a.data.localeCompare(b.data)),pontas=(l,f)=>{const v=l.map(r=>[f(r),r.data]).filter(x=>x[0]&&x[0]!=='-');return v.length>1&&v[0][1]!==v.at(-1)[1]&&[v[0],v.at(-1)]};
   const compara=[['Idade',pontas(h,r=>r.campos.Idade)],['Valor estimado',pontas(h,r=>valorCurto(r.campos['Valor Estimado']))],['Salário',pontas(h,r=>valorCurto(r.campos['Salário']))],['Média dos atributos',pontas(h,r=>mediaAtr(r.campos))],
     ['Capacidade',pontas(meusPrints,p=>p.capAtual!=null&&dec1(p.capAtual)+'★')],['Potencial',pontas(meusPrints,p=>p.capPotencial!=null&&dec1(p.capPotencial)+'★')]].filter(x=>x[1]);
   // da mais recente para a mais antiga; os anos sem nada ficam à vista
@@ -170,7 +171,7 @@ function carreira(j,pr){
     t.length&&el('small',{textContent:'Dados de '+dataPt(pr.dataCarreira)+'. O valor junto à equipa é o da transferência.'}));
 }
 
-const euros=n=>n==null?'-':Math.round(n).toLocaleString('pt-PT',{useGrouping:'always'})+' €';
+const euros=n=>n==null?'-':comGrupos.format(Math.round(n))+' €';
 const curto=n=>(n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M€':Math.round(n/1e3)+' mil €');
 // "19M € (34M €)" conta 19M: o que está entre parênteses são cláusulas
 const pago=x=>valorNum(x.valor.split('(')[0])||0;

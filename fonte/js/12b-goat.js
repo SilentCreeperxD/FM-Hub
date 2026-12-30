@@ -41,7 +41,7 @@ function contarGoat(j){
   }
   (notas.get(j.id)?.selecao||[]).forEach(x=>mais(x.t));
   const soma=k=>q.linhas.reduce((a,x)=>a+(x[k]||0),0);
-  const jogos=Math.max(soma('jogos'),...printsTodos.filter(p=>p.id===j.id).map(p=>p.carreiraTotal?.jogos||0),sairam.get(j.id)?.carreiraTotal?.jogos||0),golos=Math.max(soma('golos'),q.total||0);
+  const jogos=Math.max(soma('jogos'),...printsDe(j.id).map(p=>p.carreiraTotal?.jogos||0),sairam.get(j.id)?.carreiraTotal?.jogos||0),golos=Math.max(soma('golos'),q.total||0);
   const area=areaDe(j),porJogo=area==='GR'?4:2,porGolo=goatPorGolo[area]??4;
   const linhas=[...Object.entries(n).map(([k,c])=>[`${c}× ${goatNomes[k]}`,c*goatValor[k]]).sort((a,b)=>b[1]-a[1]),
     ...jogos?[[`${jogos} ${jogos===1?'jogo':'jogos'}`,jogos*porJogo]]:[],...golos&&porGolo?[[`${golos} ${golos===1?'golo':'golos'}`,golos*porGolo]]:[]];
