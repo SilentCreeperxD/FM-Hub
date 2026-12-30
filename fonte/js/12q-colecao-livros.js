@@ -72,12 +72,13 @@ function abrirEdicao(nome,como,donos){
     el('p',{className:'rodape-s',textContent:donos.length?'Ganho por: '+donos.map(curtoNome).join(', '):'Ainda ninguém o ganhou.'}));
   abrirJanela(d);
 }
-/* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página */
+/* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página.
+   As cores são as das abas da capa na estante, pela mesma ordem */
 const sepsEdicoes=[
-  ['equipa','Equipa','#d2646f',['toty','lenda','internacional']],
-  ['titulos','Títulos','#bb4450',['triplete','threepeat','capitao']],
-  ['individual','Individual','#a22d3b',['goat','bola']],
-  ['temas','Temas','#8f1f2e']
+  ['equipa','Equipa','#d9b362',['toty','lenda','internacional']],
+  ['titulos','Títulos','#a8323f',['triplete','threepeat','capitao']],
+  ['individual','Individual','#c98a5c',['goat','bola']],
+  ['temas','Temas','#53131d']
 ];
 let separadorAberto='equipa',paginaDosTemas=0;
 const temasDaApp=()=>Object.keys(nomesTema).filter(k=>k!=='nenhum'&&(k!=='santos'||emPortugal()));
