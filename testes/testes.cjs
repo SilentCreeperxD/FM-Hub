@@ -21,7 +21,7 @@ const aba=(p,nome)=>p.getByRole('tab',{name:nome}).click();
 const museu=async p=>{await aba(p,'Museu');await p.waitForFunction(()=>document.body.dataset.vista==='museu')};
 const sub=async(p,nome)=>{const b=p.locator('#submenu').getByRole('button',{name:nome,exact:true});await b.click();await p.locator('#submenu [aria-pressed=true]').filter({hasText:nome}).waitFor()};
 // O que não cabe nos ecrãs do perfil abre-se pelo menu +
-const noMenu=async(p,nome)=>{if(await p.locator('dialog.folha-perfil').count())await p.locator('dialog.folha-perfil>.sec').click();if(['Atributos em detalhe','Percurso completo','Mais dados','Características','Funções'].includes(nome)&&await p.locator(`#vPerfil button.abre[title="${nome}"]`).count())return p.locator(`#vPerfil button.abre[title="${nome}"]`).evaluate(b=>b.click());await p.click('#vPerfil [aria-label="Mais opções"]');await p.locator('#vPerfil .menu').getByRole('button',{name:nome,exact:true}).click()};
+const noMenu=async(p,nome)=>{if(await p.locator('dialog.folha-perfil').count())await p.locator('dialog.folha-perfil>.x-topo>button').click();if(['Atributos em detalhe','Percurso completo','Mais dados','Características','Funções'].includes(nome)&&await p.locator(`#vPerfil button.abre[title="${nome}"]`).count())return p.locator(`#vPerfil button.abre[title="${nome}"]`).evaluate(b=>b.click());await p.click('#vPerfil [aria-label="Mais opções"]');await p.locator('#vPerfil .menu').getByRole('button',{name:nome,exact:true}).click()};
 const noTempo=async p=>{await noMenu(p,'Atributos em detalhe');await p.getByRole('button',{name:'No tempo'}).click()};
 // o número vermelho só conta quem pede ação
 const abrirDados=async p=>{await p.click('#abrirMenu');await p.click('#navDados')};
@@ -496,7 +496,7 @@ teste('perfil: separadores guardam tudo, um aberto de cada vez, e a nota grava a
   await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('.cabeca');
   const t=await p.textContent('.cabeca');for(const x of ['37–41 M€','105 mil €','30 jun. 2038','Salário semanal'])assert.ok(t.includes(x),x);
   await p.click('.kpi:has-text("Valor estimado")');assert.match(await p.textContent('#balao'),/37M € - 41M €/);
-  await noMenu(p,'Notas');await p.fill('#nota','olá');await p.locator('dialog.folha-perfil>.sec').click();
+  await noMenu(p,'Notas');await p.fill('#nota','olá');await p.locator('dialog.folha-perfil>.x-topo>button').click();
   for(const n of ['Posições','Atributos','Carreira','Ficha','Geral']){await aba(p,n);await p.waitForFunction(n=>abaPerfil.nome===n&&document.querySelector('#vPerfil [role=tab][aria-selected=true]').ariaLabel===n,n)}
   await p.waitForFunction(()=>notas.get('1')?.texto==='olá');
   // redesenhar volta ao mesmo ecrã; outro jogador começa no cartão
@@ -572,12 +572,12 @@ teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor c
   const por=async(tipo,ep,nome,lug)=>{await p.selectOption('#hTipo',tipo);await p.fill('#hEpoca',ep);await p.fill('#hNome',nome);if(lug)await p.fill('#hLugar',lug);await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(n=>document.getElementById('msgHistoria').textContent.includes(n)&&!document.querySelector('#formHistoria button').disabled,nome+(lug?`: ${lug}`:'')+(lug?'.º lugar':'')+` (${ep})`)};
   await museu(p);await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
   await por('trofeu','2032/33','Taça');await por('trofeu','2033/34','taça');await por('epoca','2032/33','Liga',"5");await por('epoca','2033/34','Liga',"2");
-  await p.click('#hCancelar');await sub(p,'Histórico');await p.locator('.registos-epocas>summary').click();assert.match(await p.locator('.cronologia').innerText(),/2033\/34[^]*2\.º[^]*Melhor registo[^]*2032\/33[^]*5\.º/);
+  await p.click('dialog[open] .x-fechar');await sub(p,'Histórico');await p.locator('.registos-epocas>summary').click();assert.match(await p.locator('.cronologia').innerText(),/2033\/34[^]*2\.º[^]*Melhor registo[^]*2032\/33[^]*5\.º/);
   assert.equal(await p.getByRole('button',{name:'Editar Liga, 2032/33'}).count(),0);await p.getByRole('button',{name:'Editar ou apagar registos'}).click();
   await p.getByRole('button',{name:'Editar Liga, 2032/33'}).click();assert.equal(await p.inputValue('#hLugar'),'5');
-  await p.click('#hCancelar');assert.ok(await p.isVisible('.cronologia'));
+  await p.click('dialog[open] .x-fechar');assert.ok(await p.isVisible('.cronologia'));
   await p.getByRole('button',{name:'Editar Liga, 2032/33'}).click();await p.fill('#hLugar','4');await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(()=>historia.some(x=>x.lugar===4));assert.equal(await p.evaluate(()=>historia.length),4);
-  if(await p.isVisible('#registo'))await p.click('#hCancelar');await p.getByRole('button',{name:'Apagar taça, 2033/34'}).click();await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>historia.length===3);
+  if(await p.isVisible('#registo'))await p.click('dialog[open] .x-fechar');await p.getByRole('button',{name:'Apagar taça, 2033/34'}).click();await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>historia.length===3);
   assert.equal(await p.evaluate(async()=>(await todos('historia')).filter(x=>x.apagado).length),1);
   await sub(p,'Recordes');assert.match(await p.locator('#vLegado').innerText(),/Goleador\s+Mais golos · 2034\/35\s+9/);
 });
@@ -1424,7 +1424,7 @@ teste('dados novos do save: lesão com datas, camisola, características e prém
   const cab=await p.locator('#vPerfil .cabeca').innerText();
   assert.match(cab,/Entorse do tornozelo · volta aos treinos a 20 fev\. 2035 · recuperado a 5 mar\. 2035/);assert.match(cab,/N\.º 9/);
   await noMenu(p,'Características');assert.match(await p.locator('dialog.folha-perfil .caracteristicas').innerText(),/Remata de Longe\s*E mais 1 que a app ainda não sabe nomear/);
-  await p.locator('dialog.folha-perfil>.sec').click();await p.getByRole('button',{name:'Prémios individuais'}).evaluate(b=>b.click());const pr=await p.locator('.premios').innerText();
+  await p.locator('dialog.folha-perfil>.x-topo>button').click();await p.getByRole('button',{name:'Prémios individuais'}).evaluate(b=>b.click());const pr=await p.locator('.premios').innerText();
   assert.match(pr,/Bola de Ouro\s*2034[\s\S]*Jogador do Ano da Primeira Liga\s*2032\/33, 2033\/34\s*×2/);
   await noMenu(p,'Percurso completo');assert.match(await p.locator('dialog.folha-perfil .passaporte').innerText(),/Bola de Ouro 2034\s*Lida do save/);
   assert.deepEqual(await p.evaluate(()=>conquistas(jogadores.get('1')).bolas),['2034']);
@@ -1474,6 +1474,26 @@ teste('deslizar para o lado muda de separador; na vertical, nas margens e no que
     };
   await no_carrossel(320,60,()=>abaPerfil.nome!=='Geral');assert.match(await onde(),/^#j\//);
   await no_carrossel(60,320,()=>abaPerfil.nome==='Geral');assert.equal(await sep(),'Geral');assert.match(await onde(),/^#j\//);
+});
+
+teste('primeira utilização: ecrãs sem dados dizem o que falta e levam à atualização',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>{location.hash='#hoje'});
+  await p.locator('#vHoje .capa-vazia').getByRole('button',{name:'Atualizar dados'}).click();await p.waitForFunction(()=>location.hash==='#dados');
+  await p.evaluate(()=>{location.hash='#financas'});await p.locator('#vFinancas').getByRole('button',{name:'Atualizar dados'}).click();await p.waitForFunction(()=>location.hash==='#dados');
+});
+
+teste('janelas: fecham por um X preso ao topo, mesmo depois de rolar',async p=>{
+  await p.setViewportSize({width:390,height:500});await gravar(p,[['1','2035-03-12',{}]]);
+  await p.evaluate(()=>{const d=el('dialog',{className:'pergunta'},el('h2',{textContent:'Teste'}),el('div',{style:'height:1500px'}),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));document.body.append(d);d.showModal();d.scrollTop=9999});
+  const d=p.locator('dialog.pergunta[open]'),x=d.getByRole('button',{name:'Fechar'});
+  assert.equal(await x.count(),1);const a=await x.boundingBox(),b=await d.boundingBox();
+  assert(a.y-b.y<30&&b.x+b.width-a.x-a.width<30);
+  await p.evaluate(()=>{window.ouvidos=[];tocarSom=q=>ouvidos.push(q)});await x.click();await p.waitForFunction(()=>ouvidos.length);
+  assert.deepEqual(await p.evaluate(()=>ouvidos),['fechar']);assert.equal(await p.locator('dialog.pergunta[open]').count(),0);
+  // o "Sair" da visita também passou a X e soa a fechar
+  await p.evaluate(()=>{ouvidos.length=0;visitar()});await p.locator('dialog.visita .x-fechar').click();await p.waitForFunction(()=>ouvidos.length);
+  assert.deepEqual(await p.evaluate(()=>ouvidos),['fechar']);
 });
 
 /* ---------- 0.146 ---------- */
@@ -1893,7 +1913,7 @@ teste('menus: cada um reabre onde ficou, tocar outra vez volta ao primeiro, e re
 teste('primeiro acesso: receber do computador vem primeiro; registar abre por cima e fecha sem deixar nada',async p=>{
   await p.evaluate(()=>{location.hash='#plantel'});assert.match(await p.locator('.caminho:visible').first().innerText(),/computador|Sync|PC/i);
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#epocas'});await p.locator('#vLegado').getByRole('button',{name:'Registar',exact:true}).first().click();
-  assert.ok(await p.isVisible('dialog #formHistoria'));await p.fill('#hNome','Por guardar');await p.click('#hCancelar');assert.ok(await p.isHidden('#registo'));
+  assert.ok(await p.isVisible('dialog #formHistoria'));await p.fill('#hNome','Por guardar');await p.click('dialog[open] .x-fechar');assert.ok(await p.isHidden('#registo'));
   await p.locator('#vLegado').getByRole('button',{name:'Registar',exact:true}).first().click();assert.equal(await p.inputValue('#hNome'),'');await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.querySelector('dialog'));
   assert.equal(await p.evaluate(()=>historia.length),0);
 });

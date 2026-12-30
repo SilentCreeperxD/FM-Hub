@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.274',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.276',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.274',obrigatoria:false,
-  adicionado:['Aviso de que a app não é oficial, na primeira entrada e em Dados.'],
-  alterado:['O FM HUB Sync passa a trazer as licenças completas do código de terceiros.'],
+const NOVIDADES={versao:'0.276',obrigatoria:false,
+  adicionado:[],
+  alterado:['A imagem partilhada de um jogador é só a carta, pronta a imprimir.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
