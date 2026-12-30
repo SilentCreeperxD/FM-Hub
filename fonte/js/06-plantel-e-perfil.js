@@ -247,7 +247,7 @@ function cabecalho(j,pr,foto,eq,msg){
       ...[kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
         nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
     // a data só aparece quando há dados de outra altura ou estrelas estimadas
-    (j.ultima!==ultimaData||/ de \d| a \d/.test(linhaDatas(j).textContent.split(' · ').slice(1).join()))&&linhaDatas(j),msg);
+    (j.ultima!==ultimaData||/ de \d| a \d/.test(textoPt(linhaDatas(j)).split(' · ').slice(1).join()))&&linhaDatas(j),msg);
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
 function barraPerfil(j,foto,escolher,remover,comparar){
@@ -466,14 +466,14 @@ function perfil(j){
       selo_.onclick=()=>folha(ind)}
   }
   const querem=['Minutos','G+A por 90','Homem do jogo','% Remates','% Passe','Fintas por 90','Desarmes ganhos','Amarelos'];
-  const nomeBloco=d=>d.querySelector('small').textContent,todos=st?[...st.querySelectorAll('.blocos>div')]:[];
+  const nomeBloco=d=>textoPt(d.querySelector('small')),todos=st?[...st.querySelectorAll('.blocos>div')]:[];
   let tiles=todos.filter(d=>querem.includes(nomeBloco(d)));
   if(!comp)tiles.push(...todos.filter(d=>['Jogos','Golos','Assistências','Nota média'].includes(nomeBloco(d))));
   // no computador são nove, em três por três; os que faltarem (guarda-redes) saem da lista de reserva
   const casa=conquistas(j);
   if(st&&casa.epocas!=null)todos.push(el('div',{},el('b',{textContent:casa.epocas+(minimo(casa)?'+':'')}),el('small',{textContent:'Anos no clube'})));
   if(matchMedia('screen and (min-width:1000px)').matches)tiles=['Nota média','Minutos','Homem do jogo','G+A por 90','Fintas por 90','Desarmes ganhos','% Remates','% Passe','Anos no clube','Amarelos','Golos','Assistências','Jogos','Golos + assist.'].map(n=>todos.find(d=>nomeBloco(d)===n)).filter(Boolean).slice(0,9);
-  const epocaE=(st||comp||selo_)&&ecra(st?st.querySelector('h2').textContent.replace('Estatísticas','Época'):'Época',selo_,
+  const epocaE=(st||comp||selo_)&&ecra(st?textoPt(st.querySelector('h2')).replace('Estatísticas','Época'):'Época',selo_,
     tiles.length>0&&el('div',{className:'blocos'},...tiles),
     comp&&comp.querySelector('.rolar'));
 
@@ -482,7 +482,7 @@ function perfil(j){
     const s=passaporte(j);s.querySelector('details').open=true;folha(el('div',{className:'folha-epocas'},s,carreira(j,pr)||''))}))}
 
   const fichas=fichaJogador(j,pr,eq,escolhaEq),val={};
-  for(const s of fichas)for(const li of s.querySelectorAll('ul.ficha li'))val[li.firstChild.textContent]??=li.lastChild.textContent;
+  for(const s of fichas)for(const li of s.querySelectorAll('ul.ficha li'))val[textoPt(li.firstChild)]??=textoPt(li.lastChild);
   const grelha=ks=>el('ul',{className:'ficha-g'},...ks.map(([k,r])=>val[k]&&el('li',{},el('small',{textContent:r||k}),el('b',{textContent:val[k]}))).filter(Boolean));
   const extras=[...(pr?.contrato?.premios||[]),...(pr?.contrato?.clausulas||[])];
   const fora=c.Clube&&c.Clube!==clubeBase;
@@ -492,8 +492,8 @@ function perfil(j){
     const l=fichaJogador(j,pr,eq,escolhaEq);
     for(const s of l){
       if(s.querySelector('details'))continue;
-      if(/^(Prémios|Cláusulas) do contrato$/.test(s.querySelector('h2').textContent)){s.replaceChildren();continue}
-      for(const li of s.querySelectorAll('ul.ficha li'))if(vistos.includes(li.firstChild.textContent))li.remove();
+      if(/^(Prémios|Cláusulas) do contrato$/.test(textoPt(s.querySelector('h2')))){s.replaceChildren();continue}
+      for(const li of s.querySelectorAll('ul.ficha li'))if(vistos.includes(textoPt(li.firstChild)))li.remove();
     }
     folha(el('div',{},...l.filter(s=>s.querySelector('li'))));
   };

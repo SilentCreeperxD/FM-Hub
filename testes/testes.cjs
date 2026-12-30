@@ -46,6 +46,36 @@ async function repor(p,b,escolhas={}){
   await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));return t;
 }
 
+teste('visita à app: seis passos a partir da chegada e outra vez nas Definições',async p=>{
+  await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>abrirNoHoje());
+  const d=p.locator('dialog.visita'),seguinte=d.locator('.accoes button:not(.sec)');
+  await p.getByRole('button',{name:'Ver a app',exact:true}).click();
+  for(const[h,t]of[['hoje','Clube'],['plantel','Plantel'],['cartas','Coleção'],['financas','Finanças'],['epocas','Legado'],['dados','Atualizar']]){
+    await p.waitForFunction(h=>location.hash==='#'+h,h);assert.equal(await d.locator('h2').textContent(),t);await seguinte.click();
+  }
+  await d.waitFor({state:'detached'});await p.waitForFunction(()=>location.hash==='#hoje');assert.equal(await p.locator('.chegada').count(),0);
+  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:'Ver a visita à app'}).click();
+  await p.keyboard.press('Escape');await d.waitFor({state:'detached'});
+  // em inglês, a visita sai toda traduzida
+  await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');await p.waitForFunction(()=>document.documentElement.lang==='en-GB');
+  await p.evaluate(()=>visitar());
+  for(const t of['Club','Squad','Collection','Finances','Legacy','Update']){
+    await p.waitForFunction(t=>document.querySelector('dialog.visita h2')?.textContent===t,t);
+    assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Sair|Concluir/);await seguinte.click();
+  }
+});
+
+teste('idioma: o globo passa a app para inglês britânico sem mexer nos dados, e volta',async p=>{
+  await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)','Salário':'1 000 € p/s'}]]);
+  await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');
+  await p.waitForFunction(()=>document.documentElement.lang==='en-GB');
+  await p.waitForFunction(()=>document.querySelector('#lateral').textContent.includes('Settings'));
+  await p.evaluate(()=>{location.hash='#plantel'});await p.waitForFunction(()=>document.body.textContent.includes('Teste 1'));
+  assert.deepEqual(await p.evaluate(()=>['Plantel','1 contrato a acabar','Faltam 3 imagens','1,5 M €','12 jogos'].map(traduzir)),['Squad','1 contract ending','3 images missing','€1.5M','12 appearances']);
+  await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');
+  await p.waitForFunction(()=>document.documentElement.lang!=='en-GB'&&document.querySelector('#lateral').textContent.includes('Definições'));
+});
+
 teste('computador: a seta deixa um menu aberto ao mudar de menu; no telemóvel não há setas',async p=>{
   await gravar(p,[['1','2035-03-12',{}]]);
   const seta=p.locator('.seta-menu[data-menu=financas]'),outro=p.locator('.sub-aberto');
@@ -519,7 +549,7 @@ teste('plantel: a lista mostra os mesmos jogadores, fica lembrada e não entra n
 });
 teste('menu inicial: só nome, versão e entrada; Hoje com o número de alertas',async p=>{
   const raizP=p.url().split('#')[0];await p.goto(raizP+'#inicio');assert.ok(await p.isVisible('#vInicio'));assert.ok(await p.isHidden('nav'));assert.ok(await p.isHidden('#save'));assert.equal(await p.locator('#comecar .caminho').count(),3);
-  assert.match(await p.textContent('#versaoInicio'),/^Versão [\d.]+$/);await p.click('.idioma');assert.match(await p.textContent('#balao'),/português/);
+  assert.match(await p.textContent('#versaoInicio'),/^Versão [\d.]+$/);
   await gravar(p,gente);await p.reload();await p.waitForFunction(()=>/Continuar.*Meu/.test(document.getElementById('save').textContent));await p.click('#save');await p.waitForSelector('nav');assert.ok(await p.isHidden('#vInicio'));
   assert.equal(await p.textContent('#navHoje b'),String(await pedem(p)));await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden])');await p.click('#vHoje .b-alerta .bloco-lado');await p.waitForSelector('#vAlertas .alerta');
   await p.click('h1 a');await p.waitForSelector('#vInicio');

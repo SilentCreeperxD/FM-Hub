@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const noInicio=()=>['','#','#inicio'].includes(location.hash);
 document.body.classList.toggle('inicio',noInicio()); // antes de ler os dados, para não se ver o plantel a piscar
-$('versaoInicio').textContent='Versão '+/versão ([\d.]+)/.exec($('vDados').textContent)[1];
+$('versaoInicio').textContent='Versão '+/versão ([\d.]+)/.exec(textoPt($('vDados')))[1];
 let db;
 /* Cada carreira tem a sua base de dados: nada se mistura, e a primeira fica onde sempre esteve.
    A lista (nome, data e identificação de cada uma) vive neste aparelho e refaz-se a partir das bases, se se perder. */
