@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wuJ7pP9irhC6HhwZ9JJ+mmjTQlzd8P5FF5LsREhJE7M='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N3lEi5KZVkBciuxcMnyz00criB2xlpRKcVjAffojh+U='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1855,6 +1855,15 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{padding-right:44px}
 /* no pergaminho dos selos, o X é da tinta e do metal do selo */
 .selo-um>.x-topo>button.x-fechar{background:var(--papel-antigo);border-color:var(--cor-s);color:#6e5830}
+/* Definições → Aspeto: temas fora de época */
+.fora-epoca{margin-top:12px;border-top:1px solid var(--linha);padding-top:8px}
+.liga-fora{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.liga-fora>.nome-fora{flex:1;min-height:44px;margin:0;padding:0;background:none;border:0;color:inherit;text-align:left;font-weight:600;font-size:14px}
+.escolha-fora{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.escolha-fora>button{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:0;padding:6px 2px;background:none;border:2px solid transparent;border-radius:12px;color:inherit;font-size:12px;font-weight:600;line-height:1.2}
+.escolha-fora>button[aria-pressed=true]{border-color:var(--teal);background:var(--claro)}
+.escolha-fora i{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:8px}
+.escolha-fora i>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -3526,6 +3535,9 @@ const INGLES={
 "A caminho da glória":"Road to Glory",
 "Ainda não segues ninguém. Escolhe nas sugestões.":"You're not following anyone yet. Choose from the suggestions.",
 "Agora não":"Not now",
+"Temas fora de época":"Out-of-season themes",
+"Ligar os temas fora de época":"Turn on out-of-season themes",
+"1 a 29 dez":"1 to 29 Dec",
 "A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.":"The league position, trophies and featured players show up here once there is season data.",
 "Juntar outro jovem":"Add another youngster",
 "Falta alguém? Juntar outro jovem":"Someone missing? Add another youngster",
@@ -8034,7 +8046,7 @@ function figuraDe(j){
 // A moldura escolhida só vale enquanto for uma das já ganhas; sem escolha, manda o número de jogos
 function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)?k:''}
 // O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
-function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDoDia();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
+function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDeAgora();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
 // A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
 function statsFrente(x,gr,mais=''){
   const num=v=>v==null?'—':milhar(v)+mais;
@@ -9334,13 +9346,19 @@ function domingoDePascoa(a){
   const n=a%19,b=Math.floor(a/100),c=a%100,h=(19*n+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((n+11*h+22*l)/451),t=h+l-7*m+114;
   return new Date(a,Math.floor(t/31)-1,t%31+1);
 }
-// Passagem de Ano de 30/12 a 2/1 (passa à frente do Natal, de 1/12 a 6/1), Halloween de 20/10 a 2/11, Carnaval do sábado gordo à terça,
+// Natal de 1/12 a 29/12, Passagem de Ano de 30/12 a 2/1 (o Natal não volta depois), Halloween de 20/10 a 2/11, Carnaval do sábado gordo à terça,
 // Páscoa nas duas semanas antes e na semana depois, Santos Populares de 1/6 a 29/6 (só em Portugal), Verão de 21/6 a 31/8
+let emPortugal=()=>navigator.language==='pt-PT'||['Europe/Lisbon','Atlantic/Azores','Atlantic/Madeira'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
 function temaDoDia(d=new Date()){
   const md=(d.getMonth()+1)*100+d.getDate(),dias=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-domingoDePascoa(d.getFullYear()))/864e5);
-  return md>=1230||md<=102?'anonovo':md>=1201||md<=106?'natal':md>=1020&&md<=1102?'halloween':dias>=-50&&dias<=-47?'carnaval':dias>=-14&&dias<=7?'pascoa':
+  return md>=1230||md<=102?'anonovo':md>=1201&&md<=1229?'natal':md>=1020&&md<=1102?'halloween':dias>=-50&&dias<=-47?'carnaval':dias>=-14&&dias<=7?'pascoa':
     md>=601&&md<=629&&emPortugal()?'santos':md>=621&&md<=831?'verao':'';
 }
+// Fora de época: null segue só a data; '' está ligado mas sem tema escolhido (também segue a data)
+let temaFora=null;try{temaFora=localStorage.getItem('fmhub.temaFora')}catch{}
+function porTemaFora(v){temaFora=v;try{v===null?localStorage.removeItem('fmhub.temaFora'):localStorage.setItem('fmhub.temaFora',v)}catch{}}
+// O tema em uso: o escolhido nas Definições ou o da data. desenhosTema.anonovo e carnaval juntam-se mais à frente
+function temaDeAgora(){return temaFora&&desenhosTema[temaFora]&&(temaFora!=='santos'||emPortugal())?temaFora:temaDoDia()}
 const enderecos=new Map();
 function imagemTema(t,i){
   const k=t+i;if(!enderecos.has(k))enderecos.set(k,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(desenhosTema[t][i]));
@@ -9353,7 +9371,7 @@ function porSazonal(v){
 }
 function pintarSazonal(){
   const b=$('temasMenu'),ligado=!escondidos.has('temas');
-  b.ariaChecked=String(ligado);b.dataset.t=temaDoDia();document.body.classList.toggle('sem-temas',!ligado);
+  b.ariaChecked=String(ligado);b.dataset.t=temaDeAgora();document.body.classList.toggle('sem-temas',!ligado);
 }
 pintarSazonal();
 /* ---------- Álbum de cartas e livro dos selos: filtros, ordem, capa e folhear ---------- */
@@ -10019,7 +10037,7 @@ function escolhasNoCartao(id,depois){
     ...edicoes.map(k=>quadradoEscolha(nomesEspeciais[k],amostraEspecial(j,k),especial===k,hoje||!ganhas.includes(k),()=>guardarNaCarta(id,{carta:k},depois))),
     quadradoEscolha('Bola de Ouro',quadrado('amostra de-ouro','★'),bola,hoje||!temBola,()=>guardarNaCarta(id,{carta:''},depois))].filter(Boolean);
   // uma edição tem desenho próprio: não leva sazonal
-  const epoca=temaDoDia(),tema=edicao?'':temaDaCarta(j)||'nenhum';
+  const epoca=temaDeAgora(),tema=edicao?'':temaDaCarta(j)||'nenhum';
   const sazonais=Object.entries(nomesTema).filter(([k])=>k!=='santos'||emPortugal()).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
     ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:escondidos.has('temas')?k:''},depois)));
   return[grupo('Moldura',...metais),grupo('Edição',...fila),grupo('Sazonal',...sazonais)];
@@ -10990,7 +11008,7 @@ const livroEdicoes=[
   ['goat','Entrou na lista GOAT.'],
   ['bola','O melhor do mundo nesse ano.']
 ];
-const datasTema={natal:'1 dez a 6 jan',anonovo:'30 dez a 2 jan',carnaval:'sábado gordo a terça',pascoa:'à volta da Páscoa',santos:'1 a 29 jun',verao:'21 jun a 31 ago',halloween:'20 out a 2 nov'};
+const datasTema={natal:'1 a 29 dez',anonovo:'30 dez a 2 jan',carnaval:'sábado gordo a terça',pascoa:'à volta da Páscoa',santos:'1 a 29 jun',verao:'21 jun a 31 ago',halloween:'20 out a 2 nov'};
 // Quem tem cada edição
 function donosDasEdicoes(){
   const m=new Map(livroEdicoes.map(([k])=>[k,[]]));
@@ -11028,7 +11046,7 @@ function folhaDoSeparador([k,nome,,edicoes]){
     const donos=donosDasEdicoes();
     return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
   }
-  const agora=temaDoDia();
+  const agora=temaDeAgora();
   return el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'quatro'},...temasDaApp().slice(paginaDosTemas*4,paginaDosTemas*4+4).map(t=>{
     const fundo=imagemTema(t,0),frente=desenhosTema[t][1]&&imagemTema(t,1);fundo.className='';if(frente)frente.className='';
     return el('figure',{className:'tema-ed'+(t===agora?' agora':'')},el('div',{className:'lugar'},el('span',{},fundo,frente||'')),el('b',{textContent:nomesTema[t]}),el('small',{textContent:t===agora?'Agora':datasTema[t]}));
@@ -13945,7 +13963,7 @@ function ligarModo(v){
 function ligarDinamico(v){ligarModo(v?'1':'0')}
 for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click',()=>{
   // nada desaparece: o que não combina com o tema escolhido desliga-se
-  if(temaClaro()&&temaDoDia())porSazonal(false); // no claro não há cenários de época
+  if(temaClaro()&&temaDeAgora())porSazonal(false); // no claro não há cenários de época
   if(dinamico)ligarModo('0');else if(pessoal)modoDinamico(); // no dinâmico é o emblema que manda no claro e no escuro
 });
 // o interruptor do menu lateral; sem emblema, leva a Definições para o escolher
@@ -13953,7 +13971,7 @@ $('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!fotos.has(
 // o sazonal, ao ligar, desliga o dinâmico e o personalizado
 function ligarSazonal(v){
   if(v&&(dinamico||pessoal))ligarModo('0');
-  if(v&&temaDoDia()&&temaClaro()){try{localStorage.setItem('fmhub.tema','escuro')}catch{}pintarTema('escuro')}
+  if(v&&temaDeAgora()&&temaClaro()){try{localStorage.setItem('fmhub.tema','escuro')}catch{}pintarTema('escuro')}
   porSazonal(v);modoDinamico();
 }
 $('temasMenu').onclick=()=>ligarSazonal(escondidos.has('temas'));
@@ -13962,6 +13980,20 @@ function escolherTema(v){
   if(v==='s')return ligarSazonal(true);
   if(v==='0')porSazonal(false);
   ligarModo(v);
+}
+// Fora de época: como no Personalizado, ligar abre logo a lista e o nome volta a abri-la ou a fechá-la
+let foraAberto=false;
+function foraDeEpoca(){
+  const ligado=temaFora!==null,aberto=ligado&&foraAberto;
+  const repintar=()=>{pintarSazonal();modoDinamico()};
+  const nome=el('button',{type:'button',className:'nome-fora',textContent:'Temas fora de época',onclick:()=>{
+    if(temaFora===null){porTemaFora('');foraAberto=true}else foraAberto=!foraAberto;pintarEscolhaDinamico()}});
+  nome.setAttribute('aria-expanded',String(aberto));
+  const chave=el('button',{type:'button',className:'interruptor',role:'switch',ariaLabel:'Ligar os temas fora de época',ariaChecked:String(ligado),onclick:()=>{
+    porTemaFora(ligado?null:'');foraAberto=!ligado;repintar()}});
+  const opcao=([k,n])=>el('button',{type:'button',ariaPressed:String(temaFora===k),onclick:()=>{porTemaFora(k);ligarSazonal(true)}},el('i',{},imagemTema(k,0),desenhosTema[k][1]&&imagemTema(k,1)),n);
+  return el('div',{className:'fora-epoca'},el('div',{className:'liga-fora'},nome,chave),
+    ...aberto?[el('div',{className:'escolha-fora',role:'group',ariaLabel:'Temas fora de época'},...temasDaApp().map(k=>opcao([k,nomesTema[k]])))]:[]);
 }
 // Personalizado: ligar abre logo as cores ali mesmo; o nome volta a abri-las ou a fechá-las
 let coresAbertas=false;
@@ -13994,6 +14026,7 @@ function pintarEscolhaDinamico(){
     el('div',{className:'filtros',role:'group',ariaLabel:'Cores da app'},opcao('Cores da app','0'),opcao('Modo dinâmico','1'),opcao('Sazonal','s'),opcao('Personalizado','p')),
     el('small',{textContent:pessoal?'Escolhe as cores. O modo claro e o escuro continuam a funcionar.':actual==='s'?'Enfeita a app nas épocas festivas, como o Natal ou o Verão.':actual==='0'?'As cores de origem do FM HUB.'
       :tem?'As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.':'Falta o emblema do clube: toca no círculo para o escolher.'}),
+    foraDeEpoca(),
     ...pessoal?[linhaDeCores('Principal','p',principais),linhaDeCores('Secundária','s',vivas),linhaDeCores('Detalhes','t',vivas)]:[],
     ...dinamico?[el('div',{className:'emblema-dinamico'},...trocaEmblema())]:[]);
 }
@@ -14266,7 +14299,6 @@ function jogoAvancado(){
 /* ---------- Temas novos: Passagem de Ano, Carnaval e Santos Populares ----------
    Cada um traz a carta, o cenário da app, o que se mexe, o topo, os enfeites do ícone e do logótipo e o menu inicial.
    Juntam-se aos temas de 12e, 24 e 25; este ficheiro tem de vir antes de 24-temas-ui.js. Os Santos só aparecem a quem está em Portugal. */
-let emPortugal=()=>navigator.language==='pt-PT'||['Europe/Lisbon','Atlantic/Azores','Atlantic/Madeira'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
 const temasNovos=(()=>{
 const R=n=>Math.round(n*10)/10;
 let s=1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -14412,6 +14444,7 @@ function vivosInicio(k,W,H){
 return{anoQueVem,cartas,fundo,vivos,topos,luzes,cabecas,marcas,cores,inicio,vivosInicio};
 })();
 Object.assign(desenhosTema,temasNovos.cartas);
+pintarSazonal(); // um tema destes escolhido fora de época só agora existe
 /* ---------- Temas sazonais da interface ----------
    Na época (a mesma das cartas, em 12e-temas.js) a app veste cores, um cenário atrás de tudo, enfeites no topo, nas caixas
    e no ícone do Plantel. Desligam-se no mesmo interruptor do menu lateral. No modo claro não aparecem. */
@@ -14643,7 +14676,7 @@ return antigos;
 const coresDaEpoca={natal:['#8a1f38','#e8b84a','#f4f7fb'],halloween:['#4b2a85','#f47f1f','#f5e6b8'],pascoa:['#6d4a8c','#f2a0c0','#f6d877'],verao:['#0f7c72','#ffd23f','#ff8a4c'],...temasNovos.cores};
 function epocaUI(){
   let claro=temaClaro();
-  return claro||escondidos.has('temas')?'':temaDoDia();
+  return claro||escondidos.has('temas')?'':temaDeAgora();
 }
 let epocaPosta='',medidaPosta='';
 const temaParado=matchMedia('(prefers-reduced-motion: reduce)');

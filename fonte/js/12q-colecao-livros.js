@@ -55,7 +55,7 @@ const livroEdicoes=[
   ['goat','Entrou na lista GOAT.'],
   ['bola','O melhor do mundo nesse ano.']
 ];
-const datasTema={natal:'1 dez a 6 jan',anonovo:'30 dez a 2 jan',carnaval:'sábado gordo a terça',pascoa:'à volta da Páscoa',santos:'1 a 29 jun',verao:'21 jun a 31 ago',halloween:'20 out a 2 nov'};
+const datasTema={natal:'1 a 29 dez',anonovo:'30 dez a 2 jan',carnaval:'sábado gordo a terça',pascoa:'à volta da Páscoa',santos:'1 a 29 jun',verao:'21 jun a 31 ago',halloween:'20 out a 2 nov'};
 // Quem tem cada edição
 function donosDasEdicoes(){
   const m=new Map(livroEdicoes.map(([k])=>[k,[]]));
@@ -93,7 +93,7 @@ function folhaDoSeparador([k,nome,,edicoes]){
     const donos=donosDasEdicoes();
     return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
   }
-  const agora=temaDoDia();
+  const agora=temaDeAgora();
   return el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'quatro'},...temasDaApp().slice(paginaDosTemas*4,paginaDosTemas*4+4).map(t=>{
     const fundo=imagemTema(t,0),frente=desenhosTema[t][1]&&imagemTema(t,1);fundo.className='';if(frente)frente.className='';
     return el('figure',{className:'tema-ed'+(t===agora?' agora':'')},el('div',{className:'lugar'},el('span',{},fundo,frente||'')),el('b',{textContent:nomesTema[t]}),el('small',{textContent:t===agora?'Agora':datasTema[t]}));

@@ -1841,3 +1841,12 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{padding-right:44px}
 /* no pergaminho dos selos, o X é da tinta e do metal do selo */
 .selo-um>.x-topo>button.x-fechar{background:var(--papel-antigo);border-color:var(--cor-s);color:#6e5830}
+/* Definições → Aspeto: temas fora de época */
+.fora-epoca{margin-top:12px;border-top:1px solid var(--linha);padding-top:8px}
+.liga-fora{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.liga-fora>.nome-fora{flex:1;min-height:44px;margin:0;padding:0;background:none;border:0;color:inherit;text-align:left;font-weight:600;font-size:14px}
+.escolha-fora{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.escolha-fora>button{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:0;padding:6px 2px;background:none;border:2px solid transparent;border-radius:12px;color:inherit;font-size:12px;font-weight:600;line-height:1.2}
+.escolha-fora>button[aria-pressed=true]{border-color:var(--teal);background:var(--claro)}
+.escolha-fora i{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:8px}
+.escolha-fora i>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
