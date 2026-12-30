@@ -1735,6 +1735,7 @@ section>.def~.def,[id^=def]+[id^=def]{border-top:1px solid var(--linha)}
 .def .tema-alt{flex:none;zoom:.75}
 section .nota.ajuda,[id^=def]>.nota{margin:0 0 10px;font-size:13px;color:var(--suave)}
 #dinamico{border-top:1px solid var(--linha);padding-top:12px}
+#dinamico>.filtros{display:grid;grid-template-columns:1fr 1fr}
 .def-mais>summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;list-style:none}
 .def-mais>summary::-webkit-details-marker{display:none}
 .def-mais>summary::after{content:"";width:8px;height:8px;margin-right:6px;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(-45deg)}
