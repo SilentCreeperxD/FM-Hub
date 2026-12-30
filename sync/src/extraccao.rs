@@ -937,7 +937,7 @@ fn marcados(s: &Save, db: &[u8], formato: calendario::Formato, equipa: u32, hoje
     // os adversários e as outras equipas da liga
     let seguidas: BTreeSet<u32> = adversarios.iter().copied().chain(l.tabela.linhas.iter().map(|x| x.equipa)).collect();
     let deles = calendario::ler(s, formato, &seguidas, &format!("{}-01-01", l.ano), "9999", hoje);
-    let provas = calendario::provas(db, jogos.iter().chain(&deles).map(|j| j.fase).collect::<BTreeSet<_>>());
+    let provas = calendario::provas(db, formato, jogos.iter().chain(&deles).map(|j| j.fase).collect::<BTreeSet<_>>());
     let nomes = palmares::nomes(s, clube);
     // os particulares não têm prova e não contam para a forma
     let forma = |quem: u32| {
@@ -1142,7 +1142,11 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .as_ref()
         .and_then(|l| l.tabela.linhas.iter().map(|x| Some(Classificada { nome: nome_da_equipa(x.equipa)?, nossa: Some(x.equipa) == equipa, linha: x.clone() })).collect())
         .unwrap_or_default();
-    let (calendario, outros) = equipa.map(|e| marcados(s, &db, if fm27 { calendario::FM27 } else { calendario::FM24 }, e, contexto.hoje, liga.as_ref(), &nome_da_equipa, &clube_de)).unwrap_or_default();
+    let (calendario, outros) = equipa.map(|e| marcados(s, &db, match () {
+        _ if fm27 => calendario::FM27,
+        _ if contexto.fm20 => calendario::FM20,
+        _ => calendario::FM24,
+    }, e, contexto.hoje, liga.as_ref(), &nome_da_equipa, &clube_de)).unwrap_or_default();
     let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e)).unwrap_or_default();
     let finais = equipa.zip(palmares.as_ref()).map(|(e, p)| {
         p.trofeus.iter().filter(|t| t.prova == "Liga dos Campeões").filter_map(|t| {

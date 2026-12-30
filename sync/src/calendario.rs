@@ -15,6 +15,8 @@
 //! Conferido no FM24: os jogos da liga dão os mesmos J, V, E, D e golos que a tabela. Não sei ler prolongamentos nem
 //! desempates por penáltis.
 //!
+//! No FM20 o marcador é 0x14. Conferido contra o ecrã do jogo.
+//!
 //! No FM27 (27.2.1) o marcador é 0x1f e cada golo da lista tem 16 bytes. Conferido contra o fmsave 0.26.2, não contra o jogo.
 
 use crate::leitura::Save;
@@ -28,10 +30,13 @@ pub struct Formato {
     golo: usize,
     /// A distância do registo ao primeiro byte onde pode começar o resultado do jogo seguinte.
     corpo: usize,
+    /// Onde estão os golos de fora, a contar do marcador do resultado. Os da casa estão sempre em +5.
+    fora: usize,
 }
 
-pub const FM24: Formato = Formato { marca: 0x18, golo: 8, corpo: REGISTO };
-pub const FM27: Formato = Formato { marca: 0x1f, golo: 16, corpo: 54 };
+pub const FM20: Formato = Formato { marca: 0x14, golo: 8, corpo: 40, fora: 10 };
+pub const FM24: Formato = Formato { marca: 0x18, golo: 8, corpo: REGISTO, fora: 9 };
+pub const FM27: Formato = Formato { marca: 0x1f, golo: 16, corpo: 54, fora: 9 };
 /// Bytes do registo que se exigem a seguir à equipa da casa.
 const REGISTO: usize = 55;
 /// Dois registos mais afastados do que isto são de listas diferentes.
@@ -66,12 +71,13 @@ fn resultado(d: &[u8], desde: usize, r: usize, f: Formato) -> Option<(u8, u8)> {
     let nucleo = r.checked_sub(12)?;
     let de = desde.max(r.saturating_sub(RECUO));
     (de..=nucleo.checked_sub(29)?).rev().find_map(|o| {
-        if d[o] != f.marca || d[o + 6..o + 9] != [255; 3] || d[o + 10..o + 13] != [255; 3] {
+        // no FM20 há um byte 0xff a mais depois dos golos da casa
+        if d[o] != f.marca || d[o + 6..o + f.fora].iter().chain(&d[o + f.fora + 1..o + f.fora + 4]).any(|b| *b != 255) {
             return None;
         }
         let fim = o + 29 + f.golo * u32_at(d, o + 25).filter(|n| *n <= 100)? as usize;
         // a lista de golos acaba onde começa o registo
-        (fim == nucleo && d[o + 5] <= 40 && d[o + 9] <= 40).then_some((d[o + 5], d[o + 9]))
+        (fim == nucleo && d[o + 5] <= 40 && d[o + f.fora] <= 40).then_some((d[o + 5], d[o + f.fora]))
     })
 }
 
@@ -116,7 +122,7 @@ pub struct Prova {
 }
 
 /// A prova de cada fase. Uma fase com duas respostas fica de fora.
-pub fn provas(db: &[u8], fases: impl IntoIterator<Item = u32>) -> BTreeMap<u32, Prova> {
+pub fn provas(db: &[u8], f: Formato, fases: impl IntoIterator<Item = u32>) -> BTreeMap<u32, Prova> {
     let unico = |mut v: Vec<u32>| {
         v.sort_unstable();
         v.dedup();
@@ -133,7 +139,13 @@ pub fn provas(db: &[u8], fases: impl IntoIterator<Item = u32>) -> BTreeMap<u32, 
                 let marca = entidade.to_le_bytes();
                 let achadas = memchr::memmem::find_iter(db, &marca).filter_map(|o| {
                     let r = db.get(o..o + 61)?;
-                    (r[22..27] == [0, 0, 0, 0, 1] && [r[32], r[40], r[55], r[60]] == [2, 3, 6, 7]).then(|| u32_at(r, 8))?
+                    let forma = if f == FM20 {
+                        // o registo do FM20 é mais curto e traz o número duas vezes
+                        r[31] == 2 && r[4..8] == r[8..12]
+                    } else {
+                        [r[32], r[40], r[55], r[60]] == [2, 3, 6, 7]
+                    };
+                    (r[22..27] == [0, 0, 0, 0, 1] && forma).then(|| u32_at(r, 8))?
                 });
                 unico(achadas.collect())
             });
@@ -145,6 +157,16 @@ pub fn provas(db: &[u8], fases: impl IntoIterator<Item = u32>) -> BTreeMap<u32, 
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    #[test]
+    fn no_fm20_ha_um_byte_a_mais_entre_os_golos() {
+        let mut d = vec![0; 29 + 12];
+        (d[0], d[5], d[10], d[25]) = (FM20.marca, 3, 1, 0);
+        d[6..10].fill(255);
+        d[11..15].fill(255);
+        assert_eq!(resultado(&d, 0, 29 + 12, FM20), Some((3, 1)));
+        assert_eq!(resultado(&d, 0, 29 + 12, FM24), None);
+    }
 
     /// Um registo com o resultado antes, como no save.
     fn jogo(fase: u32, casa: u32, fora: u32, dia: u16, golos: Option<(u8, u8)>) -> Vec<u8> {
@@ -209,6 +231,6 @@ mod testes {
         e[26] = 1;
         (e[32], e[40], e[55], e[60]) = (2, 3, 6, 7);
         db.extend(e);
-        assert_eq!(provas(&db, [7, 9]), BTreeMap::from([(7, Prova { entidade: 45, numero: Some(60) })]));
+        assert_eq!(provas(&db, FM24, [7, 9]), BTreeMap::from([(7, Prova { entidade: 45, numero: Some(60) })]));
     }
 }
