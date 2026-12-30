@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ncOuGeO1B4Ozc4eTIz0I3MN4NX0avqspMCr7xZm68sw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hD8AQWxD5DBvvVUJvYCII2npdHD6ITplwowypt3Il/Y='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2440,7 +2440,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.272</small>
+<small class="versao">FM HUB, versão 0.273</small>
 </div>
 
 <script>
@@ -5962,7 +5962,7 @@ async function mostrar(){
   const clubes={};
   for(const j of jogadores.values())if(j.campos.Clube&&j.campos.Clube!=='VIZ')clubes[j.campos.Clube]=(clubes[j.campos.Clube]||0)+1;
   clubeBase=Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'';
-  indices.clear();maxValor=Math.max(0,...plantelAtual().map(j=>valorNum(j.campos['Valor Estimado'])||0));
+  esquecerContas();indices.clear();maxValor=Math.max(0,...plantelAtual().map(j=>valorNum(j.campos['Valor Estimado'])||0));
   anotarCarreira();mostrarCarreiras();mostrarAnular();contarAlertas();contarStamps();contarConquistas(ht.find(x=>x.id==='conquistas'));inicio();modoDinamico();
   mostrarLembrete(registos.length+ht.length+pr.length);
   const caixa=(t,v)=>el('div',{className:'kpi'},el('small',{textContent:t}),el('b',{textContent:v}));
@@ -6054,7 +6054,19 @@ function destaques(){
 
 // letras que a normalização não separa (o turco "ı", o polaco "ł"…)
 const letras={ı:'i',ł:'l',ø:'o',đ:'d',ð:'d',ß:'ss',æ:'ae',œ:'oe',þ:'th'};
-const simples=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[ıłøđðßæœþ]/g,c=>letras[c]);
+// vários pedidos no mesmo instante (imagens a chegar, por exemplo) fazem a conta uma só vez, antes de pintar
+const porFrame=f=>{let p=0;return()=>{p||=requestAnimationFrame(()=>{p=0;f()})}};
+// chamada dezenas de milhares de vezes por ecrã, quase sempre com os mesmos nomes: guarda o que já fez
+const simplesFeitos=new Map();
+const simples=t=>{
+  let s=simplesFeitos.get(t);
+  if(s===undefined){
+    s=t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[ıłøđðßæœþ]/g,c=>letras[c]);
+    if(simplesFeitos.size>2e4)simplesFeitos.clear();
+    simplesFeitos.set(t,s);
+  }
+  return s;
+};
 
 const areas=['GR','Defesas','Médios','Avançados'];
 // Melhor posição da exportação ou do print. Um MO que também joga a PL, sem print, conta como avançado.
@@ -7889,7 +7901,13 @@ function epocasDe(x){
   const ano=d=>+epocaDe(d).slice(0,4),de=ano(x.de),ate=Math.max(de,ano(x.fim)-(x.ate&&/^0[78]$/.test(x.ate.slice(5,7))?1:0));
   return Array.from({length:ate-de+1},(_,i)=>de+i);
 }
+// As contas que pesam (cartas e lista GOAT) guardam-se até os dados voltarem a ser lidos
+let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null;
+function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null}
 function conquistas(j){
+  let q=contas_j.get(j);if(!q)contas_j.set(j,q=contarConquistasDe(j));return q;
+}
+function contarConquistasDe(j){
   const meus=[...printsTodos.filter(p=>p.id===j.id&&(p.carreira?.length||p.carreiraTotal||p.oficiais?.length)),...sairam.has(j.id)?[sairam.get(j.id)]:[]].sort((a,b)=>a.data.localeCompare(b.data)),linhas=new Map(),oficiais=new Map(),nosso=x=>clubeBase&&simples(x.equipa)===simples(clubeBase);
   let total=null,jogosTotal=0;const golos=[];
   for(const p of meus){
@@ -8764,6 +8782,9 @@ function goatPremio([,nome,lugar]){
   return/UEFA|Campeões/.test(nome)?'uefa':/Liga|Premier|Série|Serie|Bundesliga/.test(nome)?'pliga':'';
 }
 function goatDe(j){
+  let g=goat_j.get(j);if(!g)goat_j.set(j,g=contarGoat(j));return g;
+}
+function contarGoat(j){
   const q=conquistas(j),n={},mais=k=>k&&(n[k]=(n[k]||0)+1);
   const premios=premiosDe(j);premios.forEach(x=>mais(goatPremio(x)));
   // as Bolas de Ouro registadas à mão, sem repetir as que vieram do save
@@ -8784,6 +8805,9 @@ function goatDe(j){
 }
 // Os reais e os da carreira juntos, por pontos. Em caso de empate, o real fica à frente
 function goatLista(){
+  return goatFeita||=contarGoatLista();
+}
+function contarGoatLista(){
   const meus=deSempre().map(j=>({j,...goatDe(j)})).filter(x=>x.pontos>0);
   const todos=[...goatReais.map(r=>({real:r,pontos:r[1]})),...meus].sort((a,b)=>b.pontos-a.pontos||!!b.real-!!a.real||goatNome(a).localeCompare(goatNome(b),'pt'));
   todos.forEach((x,i)=>x.lugar=i+1);
@@ -9585,6 +9609,7 @@ function quadrosDaEpoca(a){
 }
 // As Épocas cabem num ecrã: no computador o palco enche a altura; no telemóvel encolhe quando ela não chega
 const epocasLargas=matchMedia('screen and (min-width:1000px)');
+const epocasDepois=porFrame(()=>caberEpocas());
 function caberEpocas(){
   const v=$('vLegado'),palco=v.querySelector('.palco-e');v.style.zoom='';
   // com os registos abertos a página volta a rolar
@@ -9601,7 +9626,7 @@ function caberEpocas(){
   for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
   v.style.zoom=de;
 }
-addEventListener('resize',caberEpocas);addEventListener('hashchange',()=>requestAnimationFrame(caberEpocas));
+addEventListener('resize',caberEpocas);addEventListener('hashchange',epocasDepois);
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('registos-epocas'))caberEpocas()},true);
 epocasLargas.addEventListener('change',()=>{if(document.body.dataset.vista==='epocas')legado('epocas')});
 // seta num círculo, nas pontas do que anda: vê-se que há mais para os lados
@@ -9681,7 +9706,7 @@ function linhaDoTempo(){
     if(Math.abs(e.deltaY)<4||Date.now()-rodouEm<250)return;rodouEm=Date.now();
     const i=Math.max(0,Math.min(l.length-1,actual+Math.sign(e.deltaY)));escolher(i);centrar(i,'smooth');
   },{passive:false});
-  requestAnimationFrame(caberEpocas);
+  epocasDepois();
   return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros),wrapped);
 }
 
@@ -12687,7 +12712,7 @@ function paginaHoje(){
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),resumo(),aCaminho(),blocos(gente)].filter(Boolean));
   if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
-  caberCapa();requestAnimationFrame(caberCapa);
+  caberCapa();capaDepois();
 }
 // No computador o Clube não tem submenu: a faixa conta o que há e leva a Por tratar e a O que mudou
 function faixaClube(gente){
@@ -12725,7 +12750,8 @@ function caberCapa(){
   v.style.zoom=de;
 }
 addEventListener('resize',caberCapa);
-$('vHoje').addEventListener('load',caberCapa,true);
+const capaDepois=porFrame(caberCapa);
+$('vHoje').addEventListener('load',capaDepois,true);
 function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[seccaoContinuidade(),oQueMudou(),historicoImportacoes()].filter(Boolean))}
 
 /* ---------- Navegação (o botão "voltar" do telemóvel funciona) ---------- */
