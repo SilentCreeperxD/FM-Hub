@@ -1168,7 +1168,7 @@ const INGLES={
 "100 internacionalizações":"100 caps",
 "200 golos de carreira":"200 career goals",
 "400 jogos de carreira":"400 career appearances",
-"100 golos e assistências de carreira":"100 career goals and assists",
+"150 golos e assistências de carreira":"150 career goals and assists",
 "150 jogos sem sofrer pelo clube":"150 clean sheets for the club",
 "Sem dados de carreira":"No career data",
 "até agora":"so far",

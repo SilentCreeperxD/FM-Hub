@@ -363,10 +363,11 @@ function mapaC(j){
 const maior=(a,b)=>a==null&&b==null?null:Math.max(a||0,b||0);
 // médios e extremos medem-se em golos e assistências juntos
 const golosEAssist=(q,t)=>{const g=maior(t.golos??q.total,q.golosClube),a=maior(t.assist,q.assistClube);return g==null&&a==null?null:(g||0)+(a||0)};
-const objetivosPosicao=[[150,'jogos sem sofrer pelo clube',(q)=>q.semSofrer],[400,'jogos de carreira',(q,t)=>maior(t.jogos,q.jogos)],[100,'golos e assistências de carreira',golosEAssist],[200,'golos de carreira',(q,t)=>maior(t.golos??q.total,q.golosClube)]];
+const objetivosPosicao=[[150,'jogos sem sofrer pelo clube',(q)=>q.semSofrer],[400,'jogos de carreira',(q,t)=>maior(t.jogos,q.jogos)],[150,'golos e assistências de carreira',golosEAssist],[200,'golos de carreira',(q,t)=>maior(t.golos??q.total,q.golosClube)]];
 function objetivoDaPosicao(j,q){
   // um extremo que também faz de ponta de lança conta como extremo, se é atrás do avançado que joga melhor
-  const area=areaDe(j)==='Avançados'&&melhorPos(j)?.startsWith('MO')?'Médios':areaDe(j);
+  // o trinco mede-se como os defesas, em jogos
+  const pos=melhorPos(j),area=areaDe(j)==='Avançados'&&pos?.startsWith('MO')?'Médios':areaDe(j)==='Médios'&&(pos||j.campos['Posição'])?.startsWith('MD')?'Defesas':areaDe(j);
   const[meta,nome,ler]=objetivosPosicao[Math.max(0,areas.indexOf(area))],n=ler(q,prints.get(j.id)?.carreiraTotal||{});
   return passo(n>=meta,`${meta} ${nome}`,n==null?'Sem dados':n>=meta?`${milhar(n)} até agora`:`faltam ${milhar(meta-n)}`);
 }
