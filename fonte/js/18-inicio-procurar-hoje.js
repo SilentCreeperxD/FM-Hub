@@ -303,10 +303,10 @@ function capaTopo(destaques){
 }
 // Os dois modos com lugar próprio no ecrã inicial
 const desenhoAtalho={gloria:'<path d="M8 21c0-5 9-5 9-9S7 10 7 6.5 11 3 13 3M17 3v5M17 3h4l-1.3 1.7L21 6.5h-4"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};
-// A estrada da Caminhada em pequeno, só em duas cores: o caminho e, ao fundo, o estádio
+// O logo da Caminhada, só em duas cores: o trajeto a pontilhado, as paragens e a estrela no fim
 const miniEstrada=(()=>{
   const via='M30 72C30 56 90 62 88 46S34 40 38 26s26-7 38-12';
-  return `<path d="${via}" fill="none" stroke="#c7a6f0" stroke-width="9" stroke-linecap="round"/><path d="${via}" fill="none" stroke="#3d2b60" stroke-width="1.600" stroke-dasharray="4 5"/><path d="M70 18q16-17 32 0v5H70z" fill="#f4eefc"/><path d="M72 16V4M100 16V4" stroke="#f4eefc" stroke-width="2.500" stroke-linecap="round"/>`;
+  return `<path d="${via}" fill="none" stroke="#c7a6f0" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="1 7"/>`+[[30,72],[72,52],[39,31]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#f4eefc"/>`).join('')+'<path transform="translate(84 10)" fill="#f4eefc" d="M0-11l3 7.500 8 .500-6 5 2 8-7-4.500-7 4.500 2-8-6-5 8-.500z"/>';
 })();
 function atalhosCapa(){
   const desenho=(classe,caixa,d)=>`<svg class="${classe}" viewBox="${caixa}" aria-hidden="true">${d}</svg>`;
