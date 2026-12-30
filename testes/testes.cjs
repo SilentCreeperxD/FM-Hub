@@ -46,6 +46,18 @@ async function repor(p,b,escolhas={}){
   await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));return t;
 }
 
+teste('visita à app: seis passos a partir da chegada e outra vez nas Definições',async p=>{
+  await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>abrirNoHoje());
+  const d=p.locator('dialog.visita'),seguinte=d.locator('.accoes button:not(.sec)');
+  await p.getByRole('button',{name:'Ver a app',exact:true}).click();
+  for(const[h,t]of[['hoje','Clube'],['plantel','Plantel'],['cartas','Coleção'],['financas','Finanças'],['epocas','Legado'],['dados','Atualizar']]){
+    await p.waitForFunction(h=>location.hash==='#'+h,h);assert.equal(await d.locator('h2').textContent(),t);await seguinte.click();
+  }
+  await d.waitFor({state:'detached'});await p.waitForFunction(()=>location.hash==='#hoje');assert.equal(await p.locator('.chegada').count(),0);
+  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:'Ver a visita à app'}).click();
+  await p.keyboard.press('Escape');await d.waitFor({state:'detached'});
+});
+
 teste('computador: a seta deixa um menu aberto ao mudar de menu; no telemóvel não há setas',async p=>{
   await gravar(p,[['1','2035-03-12',{}]]);
   const seta=p.locator('.seta-menu[data-menu=financas]'),outro=p.locator('.sub-aberto');
