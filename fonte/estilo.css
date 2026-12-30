@@ -556,7 +556,8 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .candidatos .camisola-r text{fill:currentColor;opacity:.8}
 .balneario.candidatos{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px;margin:6px 0 12px}
 .candidatos .cabide{padding-top:6px;border-top-width:1px}.candidatos .cabide::before{height:7px;width:1px}.candidatos .placa-c{font-size:10px}
-.parede{position:relative;overflow:hidden;margin:12px -6px 0;padding:14px 10px 12px;border-radius:14px;border:1px solid #e8c35680;text-align:center;color:#f4ecd4;
+.titulo-p{position:relative;margin:0 0 14px;font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#e8c356}
+.parede{position:relative;overflow:hidden;margin:-6px -6px 0;padding:18px 10px 14px;border-radius:14px;border:1px solid #e8c35680;text-align:center;color:#f4ecd4;
   background:linear-gradient(180deg,#0b0f1a,#161c2c);box-shadow:inset 0 0 0 4px #0b0f1a,inset 0 0 0 5px #e8c35640,0 0 18px #e8c35626}
 .foco-p{position:absolute;left:50%;top:-30px;width:150%;height:240px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(48% 70% at 50% 0,#ffe7a64d,transparent 70%);animation:foco-p 5s ease-in-out infinite alternate}
 @keyframes foco-p{from{opacity:.65}to{opacity:1}}@media(prefers-reduced-motion:reduce){.foco-p{animation:none}}

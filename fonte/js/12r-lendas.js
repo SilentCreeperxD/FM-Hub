@@ -143,9 +143,9 @@ function hallOfFame(){
   const dentro=todos.filter(x=>estaRetirado(x.j)),fora=todos.filter(x=>!estaRetirado(x.j)),cores=coresCamisola();
   const peca=({j,q})=>el('button',{type:'button',className:'cabide',ariaLabel:`Camisola de ${nomeDe(j)}`,onclick:()=>abrirCamisola(j.id)},camisolaRetirada(j,cores),
     el('small',{className:'placa-c',textContent:anosNoClube(q)}),retirouSeTalvez(j)&&el('em',{textContent:'?',title:'Retirou-se?'}));
-  const s=el('section',{className:'hof'},el('div',{className:'entre'},el('h2',{textContent:'Hall of Fame'}),el('button',{type:'button',className:'sec',textContent:'Todas as cartas',onclick:()=>{location.hash='#cartas'}})),
+  const s=el('section',{className:'hof'},
     // a parede de honra está sempre acesa: sem ninguém, há um lugar à espera
-    el('div',{className:'parede'},el('span',{className:'foco-p',ariaHidden:'true'}),
+    el('div',{className:'parede'},el('span',{className:'foco-p',ariaHidden:'true'}),el('p',{className:'titulo-p',role:'heading',ariaLevel:'2',textContent:'★ Hall of Fame ★'}),
       el('div',{className:'balneario'},...dentro.length?dentro.map(peca):[el('div',{className:'cabide vaga-h'},el('span',{className:'camisola-r',ariaHidden:'true',textContent:'?'}),el('small',{className:'placa-c',textContent:'À espera'}))]),
       !dentro.length&&el('small',{className:'legenda-p',textContent:'Ainda ninguém entrou. Um candidato entra quando se retirar.'})),
     fora.length>0&&el('h3',{textContent:'Candidatos'}),fora.length>0&&el('div',{className:'balneario candidatos'},...fora.map(peca)),

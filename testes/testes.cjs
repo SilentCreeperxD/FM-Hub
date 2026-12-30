@@ -1317,7 +1317,6 @@ teste('clube: Hall of Fame por jogos e melhores de cada época, com empates à v
   await sub(p,'Lendas');await p.getByRole('button',{name:'Camisola de J2'}).click();assert.match(await p.innerText('.camisola-d'),/250 jogos e 15 títulos/);
   // quem está no plantel não se pode dar como retirado
   assert.equal(await p.getByRole('button',{name:'Retirou-se'}).count(),0);await p.getByRole('button',{name:'Ver carta'}).click();await p.waitForSelector('.carta-grande[open]');await p.getByRole('button',{name:'Fechar'}).last().click();await p.getByRole('button',{name:'Fechar'}).click();
-  await p.getByRole('button',{name:'Todas as cartas'}).click();await p.waitForSelector('.album .colecao');
 });
 
 teste('Hall of Fame: a retirada lida do save só conta quando a data chega, e a marca à mão manda',async p=>{
