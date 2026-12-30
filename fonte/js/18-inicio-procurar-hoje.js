@@ -277,7 +277,8 @@ function abrirNoHoje(){chegada=true;calarConquista();location.hash='#hoje'}
 function fimChegada(){if(!chegada)return false;chegada=false;soltarConquista();return true}
 const noEcraInicial=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
-  vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),!noEcraInicial()&&matchMedia('(pointer: coarse)').matches&&vazio('Para a abrires como as outras apps: no menu do navegador, escolhe «Adicionar ao ecrã principal».'),el('button',{type:'button',className:'sec',textContent:'Percebido',onclick:e=>{fimChegada();e.target.closest('section').remove();faixaClube(porJogador(alertas().filter(a=>!adiado(a))));caberCapa()}}));
+  vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),!noEcraInicial()&&matchMedia('(pointer: coarse)').matches&&vazio('Para a abrires como as outras apps: no menu do navegador, escolhe «Adicionar ao ecrã principal».'),el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ver a app',onclick:()=>visitar()}),
+    el('button',{type:'button',className:'sec',textContent:'Agora não',onclick:e=>{fimChegada();e.target.closest('section').remove();faixaClube(porJogador(alertas().filter(a=>!adiado(a))));caberCapa()}})));
 // O que pede atenção e não é de um jogador: entra no bloco dos alertas
 function agora(){
   const a=plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'),saldo=contas.at(-1)?.saldo,abertas=decisoes.filter(x=>!x.feita).length;

@@ -46,6 +46,25 @@ async function repor(p,b,escolhas={}){
   await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));return t;
 }
 
+teste('visita à app: seis passos a partir da chegada e outra vez nas Definições',async p=>{
+  await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>abrirNoHoje());
+  const d=p.locator('dialog.visita'),seguinte=d.locator('.accoes button:not(.sec)');
+  await p.getByRole('button',{name:'Ver a app',exact:true}).click();
+  for(const[h,t]of[['hoje','Clube'],['plantel','Plantel'],['cartas','Coleção'],['financas','Finanças'],['epocas','Legado'],['dados','Atualizar']]){
+    await p.waitForFunction(h=>location.hash==='#'+h,h);assert.equal(await d.locator('h2').textContent(),t);await seguinte.click();
+  }
+  await d.waitFor({state:'detached'});await p.waitForFunction(()=>location.hash==='#hoje');assert.equal(await p.locator('.chegada').count(),0);
+  await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:'Ver a visita à app'}).click();
+  await p.keyboard.press('Escape');await d.waitFor({state:'detached'});
+  // em inglês, a visita sai toda traduzida
+  await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');await p.waitForFunction(()=>document.documentElement.lang==='en-GB');
+  await p.evaluate(()=>visitar());
+  for(const t of['Club','Squad','Collection','Finances','Legacy','Update']){
+    await p.waitForFunction(t=>document.querySelector('dialog.visita h2')?.textContent===t,t);
+    assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Sair|Concluir/);await seguinte.click();
+  }
+});
+
 teste('idioma: o globo passa a app para inglês britânico sem mexer nos dados, e volta',async p=>{
   await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)','Salário':'1 000 € p/s'}]]);
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');
