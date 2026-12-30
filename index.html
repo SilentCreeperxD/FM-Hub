@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E1SHjUnWTijR1mQ8G8Yd24Z1JDNIa2QLKRzAES2ZuQ4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SQ5rN0WHzZDYUhEG+8UhQ3Jv/VOKldYZRn8nJXRq/q8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -883,7 +883,8 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
 .estrada-c{position:relative;margin:8px auto;max-width:520px;overflow:hidden;border-radius:18px;--ceu:#3a3566;--horizonte:#3d6a8f;--chao:#2b5a50;--fim:#23473c;--piso:#c9b48a;--traco:#8d7b58;
   background:linear-gradient(var(--ceu) 0,var(--horizonte) 80px,var(--chao) 150px,var(--fim))}
-.estrada-c.deitada{max-width:none;margin:0;height:460px;background:linear-gradient(var(--ceu) 0,var(--horizonte) 45px,var(--chao) 85px,var(--fim))}
+.estrada-c.deitada{max-width:none;margin:0;height:500px;background:linear-gradient(var(--ceu) 0,var(--horizonte) 80px,var(--chao) 150px,var(--fim))}
+.estrada-c.deitada .p-estadio svg{transform:scale(1.3);transform-origin:50% 100%}
 .rolo-c{overflow-x:auto;border-radius:18px;margin:8px 0}
 :root[data-tema=claro] .estrada-c{--ceu:#c9c2ee;--horizonte:#b4d6ec;--chao:#a9cfa6;--fim:#93bf8f}
 /* os temas da época mudam o céu, o chão e o caminho; no claro não há temas */
@@ -8835,7 +8836,7 @@ const paisagensTema={
     extras:[[[34,30,'<ellipse cx="17" cy="19" rx="16" ry="11" fill="#f47f1f"/><path d="M17 8q-9 11 0 22M17 8q9 11 0 22" stroke="#c25e10" fill="none"/><path d="M16 9l1-7 4 1" stroke="#4d7a3a" stroke-width="3" fill="none"/><path d="M8 17l4-4 3 4zM19 17l3-4 4 4zM9 22q8 7 16 0z" fill="#ffd23f"/>'],.3,20],['abobora',.82,44],['abobora',.95,8],[morcego,.02,60],[morcego,.12,16],[morcego,.45,36]]},
   pascoa:{pecas:{arvore:[30,42,copa('#e58fb4','#f6bcd2')],tufos:[34,18,'<path d="M7 17V9M17 17V6M27 17v-7" stroke="#4d8a4f" stroke-width="2"/>'+bolas([[7,8,'#f2a0c0'],[17,6,'#f6d877'],[27,9,'#c7a6f0']],4)+bolas([[7,8,'#fff'],[17,6,'#e8a33a'],[27,9,'#fff']],1.500)],
       pedras:[46,24,'<ellipse cx="11" cy="14" rx="7" ry="9" fill="#f2a0c0"/><ellipse cx="25" cy="15" rx="7" ry="9" fill="#f6d877"/><ellipse cx="38" cy="14" rx="7" ry="9" fill="#9fd3e8"/><path d="M5 13q6 4 12 0M19 14q6-4 12 0M32 13h12" stroke="#fff" stroke-width="2" fill="none"/>']},
-    extras:[['coelha',.42,26]]},
+    extras:[]},
   verao:{pecas:{arvore:[40,46,'<path d="M19 46q-3-16 3-30" stroke="#8a6440" stroke-width="4" fill="none"/><path d="M22 16Q10 6 1 17q12-4 21-1zM22 16Q13 0 4 3q12 2 18 13zM22 16Q26 0 38 4q-12 2-16 12zM22 16q14-6 17 7-8-9-17-7z" fill="#3f9a62"/>'+bolas([[21,18,'#8a5a2a'],[25,17,'#a06a30']],3)]},
     extras:[[[40,44,'<path d="M20 12v31" stroke="#e9edf2" stroke-width="3"/><path d="M1 18Q4 2 20 2t19 16q-10-6-19 0-9-6-19 0z" fill="#ff8a4c"/><path d="M20 2q-9 5-8 14 8-5 8 2 0-7 8-2 1-9-8-14z" fill="#ffd23f"/>'],.55,40],[[20,20,'<circle cx="10" cy="10" r="9" fill="#fff"/><path d="M10 1q-7 9 0 18z" fill="#e8434f"/><path d="M10 1q7 9 0 18z" fill="#1f9ad6"/>'],.6,18]]},
   santos:{pecas:{pedras:[30,36,'<path d="M6 22h18l-3 13H9z" fill="#c4663f"/><circle cx="15" cy="15" r="11" fill="#3f9a52"/><circle cx="10" cy="11" r="4" fill="#59b468"/><path d="M19 8V1h9v6h-9" fill="#ffd23f"/>']},
@@ -8846,7 +8847,6 @@ const paisagensTema={
 };
 function desenhoDaPeca(nome,tema){
   if(Array.isArray(nome))return nome;
-  if(nome==='coelha')return[62,58,desenhoCoelha(31,56,.3).replaceAll('(#corpo)','(#corpo-c)').replace('id="corpo"','id="corpo-c"')]; // a coelha dele, a mesma do tema da Páscoa
   if(nome==='bandeiras')return bandeirinhas;
   if(nome==='abobora')return paisagensTema.halloween.extras[0][0];
   return paisagensTema[tema]?.pecas[nome]||pecasCampo[nome];
@@ -8856,20 +8856,45 @@ function pecaCampo(nome,onde,tema){
   s.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="${larga?'100%':w}" height="${h}"${larga?' preserveAspectRatio="none"':''}>${desenho}</svg>`;s.style.cssText=onde;return s;
 }
 // em(f) diz onde fica um ponto a f (0 a 1) do comprimento: a posição ao longo e o lado onde a estrada não passa
+// deitada há muito mais chão: enche-se por filas, em todo o sítio onde a estrada não passa
+const ALTO=500;
+function paisagemLarga(comprido,estradaY,tema){
+  const l=[],ocupado=[];
+  // a peça cabe se ficar longe da estrada (e dos marcos) e das peças já postas
+  const cabe=(x,y,w,h)=>[-60,-30,0,30,60].every(k=>{const e=estradaY(x+w/2+k);return e<y-30||e>y+h+30})&&!ocupado.some(([a,b,c,d])=>x<a+c+14&&x+w+14>a&&y<b+d+8&&y+h+8>b);
+  const por=(nome,x,y,forcar)=>{
+    const[w,h]=desenhoDaPeca(nome,tema);
+    if(!forcar&&!cabe(x,y,w,h))return false;
+    ocupado.push([x,y,w,h]);l.push(pecaCampo(nome,`left:${x/comprido*100}%;top:${y}px`,tema));return true;
+  };
+  por('estadio',comprido-134,96,true);
+  // o lago onde sobra mais chão, por baixo do cimo da estrada
+  let fundo=0;for(let x=120;x<comprido-220;x+=20)if(estradaY(x+48)<estradaY(fundo+48))fundo=x;
+  por('lago',fundo,ALTO-50,true);
+  for(const[nome,f,recuo]of paisagensTema[tema]?.extras||[]){
+    const x=Math.max(8,f*(comprido-80));
+    if(nome==='bandeiras')l.push(pecaCampo(nome,`left:${x/comprido*100}%;top:0;width:260px`,tema));
+    else if(nome===morcego||nome[2]?.includes('stroke-linecap'))por(nome,x,8+recuo,true); // no céu
+    else[0,60,-60,120,-120].some(k=>[ALTO-60,180,ALTO-130].some(y=>por(nome,x+k,y)));
+  }
+  const vez=['arvore','tufos','pedras','tufos','pinheiro','tufos','arvore','tufos','pinheiro'];
+  [150,215,280,340,395,448].forEach((y,fila)=>{for(let x=20+(fila*47)%110,i=fila*4;x<comprido-60;x+=108,i++)por(vez[i%vez.length],x+(i*29)%31,y+(i*17)%19-9)});
+  return l;
+}
 function paisagem(comprido,deitada,ladoLivre,tema){
   const l=[];
   const ponto=(nome,ao,recuo)=>{
-    const[,h]=desenhoDaPeca(nome,tema),lado=ladoLivre(ao+(deitada?25:h/2));
-    if(nome==='bandeiras'){l.push(pecaCampo(nome,deitada?`left:${ao/comprido*100}%;top:0;width:260px`:`left:0;top:${ao}px;width:100%`,tema));return}
-    const afasta=nome==='lago'?-22:recuo,ate=deitada&&lado==='top'?afasta+72:afasta; // deitada, o céu fica livre em cima
-    l.push(pecaCampo(nome,deitada?`left:${ao/comprido*100}%;${lado}:${nome==='lago'?(lado==='top'?64:-18):ate}px`:`${lado}:${afasta}px;top:${ao}px`,tema));
+    const[,h]=desenhoDaPeca(nome,tema),lado=ladoLivre(ao+h/2);
+    if(nome==='bandeiras'){l.push(pecaCampo(nome,`left:0;top:${ao}px;width:100%`,tema));return}
+    l.push(pecaCampo(nome,`${lado}:${nome==='lago'?-22:recuo}px;top:${ao}px`,tema));
   };
-  l.push(pecaCampo('estadio',deitada?'right:10px;top:8px':'left:8px;top:66px',tema));
-  const passoP=deitada?95:70,recuos=[10,34,58,18],ordem=['arvore','pedras','pinheiro','arvore','lago','pinheiro','pedras','arvore'];
-  for(let a=deitada?70:150,i=0;a<comprido-(deitada?150:80);a+=passoP,i++){const nome=ordem[i%ordem.length];ponto(nome,a,recuos[i%recuos.length])}
-  for(let a=deitada?120:180,i=0;a<comprido-60;a+=passoP,i++){
+  if(deitada)return paisagemLarga(comprido,ladoLivre,tema);
+  l.push(pecaCampo('estadio','left:8px;top:66px',tema));
+  const passoP=70,recuos=[10,34,58,18],ordem=['arvore','pedras','pinheiro','arvore','lago','pinheiro','pedras','arvore'];
+  for(let a=150,i=0;a<comprido-80;a+=passoP,i++){const nome=ordem[i%ordem.length];ponto(nome,a,recuos[i%recuos.length])}
+  for(let a=180,i=0;a<comprido-60;a+=passoP,i++){
     // árvore só uma vez sim, outra não, e nunca em cima do lago
-    if(i%2===0&&Math.abs((a-(deitada?450:430)+4*passoP)%(8*passoP)-4*passoP)>75)ponto(i%4?'pinheiro':'arvore',a,[52,6][i/2%2]);
+    if(i%2===0&&Math.abs((a-430+4*passoP)%(8*passoP)-4*passoP)>75)ponto(i%4?'pinheiro':'arvore',a,[52,6][i/2%2]);
     ponto('tufos',a+28,[20,44,30][i%3]);
   }
   for(const[nome,f,recuo]of paisagensTema[tema]?.extras||[])ponto(nome,Math.max(8,f*(comprido-80)),recuo);
@@ -8882,7 +8907,9 @@ function estradaC(lista){
   const com=lista.map(({j})=>({j,n:caminho(j).jogos,metal:caminho(j).metal})),andam=com.filter(x=>x.n>0).sort((a,b)=>a.n-b.n),espera=com.filter(x=>!(x.n>0));
   const deitada=ecraLargo.matches,tema=document.documentElement.dataset.epoca||'';
   // "ao" é ao longo do caminho, em píxeis; "a través" é em percentagem
-  const margem=deitada?66:48,passoJ=46,minimo=deitada?190:128,xs=[50,76,24,76,50];
+  const margem=deitada?66:48,passoJ=46,minimo=deitada?190:128;
+  // deitada, "a través" é a altura: a estrada fica toda abaixo do céu
+  const xs=deitada?[64,82,43,80,61]:[50,76,24,76,50];
   const troços=marcosEstrada.map(([de],i)=>{const ate=marcosEstrada[i+1]?.[0]??Infinity;return andam.filter(x=>x.n>=de&&x.n<ate)});
   const altos=troços.slice(0,4).map(l=>Math.max(minimo,margem*2+(l.length-1)*passoJ));
   const acima=troços[4].length*passoJ,antes=deitada?60:32,depois=deitada?80:32,inicio=[antes];
@@ -8891,7 +8918,8 @@ function estradaC(lista){
   // a curva entre dois marcos: a posição ao longo (ao) e a través (at)
   const curva=(i,t,k)=>{const u=1-t,a=k==='at'?[xs[i],xs[i],xs[i+1],xs[i+1]]:[inicio[i],inicio[i]+altos[i]*.45,inicio[i+1]-altos[i]*.45,inicio[i+1]];return u*u*u*a[0]+3*u*u*t*a[1]+3*u*t*t*a[2]+t*t*t*a[3]};
   const atravesEm=ao=>{
-    const i=altos.findIndex((h,k)=>ao<=inicio[k+1]);if(i<0||ao<inicio[0])return 50;
+    if(ao<inicio[0])return xs[0];
+    const i=altos.findIndex((h,k)=>ao<=inicio[k+1]);if(i<0)return xs[4];
     let a=0,b=1;for(let k=0;k<20;k++){const m=(a+b)/2;curva(i,m,'ao')<ao?a=m:b=m}return curva(i,a,'at');
   };
   const lugares=[];
@@ -8906,13 +8934,13 @@ function estradaC(lista){
     l.forEach((x,k)=>lugares.push({...x,ao:inicio[i]+d[k],at:atravesEm(inicio[i]+d[k])}));
   });
   const P=(ao,at)=>deitada?`${ao} ${at}`:`${at} ${C-ao}`;
-  const d=altos.map((h,i)=>`M${P(inicio[i],xs[i])}C${P(inicio[i]+h*.45,xs[i])} ${P(inicio[i+1]-h*.45,xs[i+1])} ${P(inicio[i+1],xs[i+1])}`).join('')+(acima?`M${P(inicio[4],50)}L${P(inicio[4]+acima,50)}`:'');
+  const d=altos.map((h,i)=>`M${P(inicio[i],xs[i])}C${P(inicio[i]+h*.45,xs[i])} ${P(inicio[i+1]-h*.45,xs[i+1])} ${P(inicio[i+1],xs[i+1])}`).join('')+(acima?`M${P(inicio[4],xs[4])}L${P(inicio[4]+acima,xs[4])}`:'');
   const onde=(ao,at)=>deitada?`left:${ao/C*100}%;top:${at}%`:`left:${at}%;top:${C-ao}px`;
   const fundo=svg('svg',{class:'via',viewBox:deitada?`0 0 ${C} 100`:`0 0 100 ${C}`,preserveAspectRatio:'none','aria-hidden':'true'},svg('path',{d,class:'piso'}),svg('path',{d,class:'tracos'}));
   const marcos=marcosEstrada.map(([n,nome,classe],i)=>el('div',{className:'marco-c'+(classe?' m-'+classe:''),style:onde(inicio[i],xs[i])},n?el('b',{textContent:String(n)}):'',el('span',{textContent:nome})));
   const gente=lugares.map(x=>{const b=bolaC(x.j,x.metal,ondeEsta(x.j).saiu);b.style.cssText=onde(x.ao,x.at);return b});
   // nas peças, "ao" conta do topo (em pé) ou da esquerda (deitada)
-  const livre=a=>deitada?(atravesEm(a)>50?'top':'bottom'):(atravesEm(C-a)>50?'left':'right');
+  const livre=a=>deitada?atravesEm(a)*ALTO/100:(atravesEm(C-a)>50?'left':'right');
   const caixa=el('div',{className:'estrada-c'+(deitada?' deitada':''),style:deitada?`min-width:${Math.round(C)}px`:`height:${C}px`},...paisagem(C,deitada,livre,tema),fundo,...marcos,...gente);
   return el('div',{className:'caminhada-c'},deitada?el('div',{className:'rolo-c'},caixa):caixa,
     espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'');
@@ -14795,7 +14823,6 @@ Object.assign(desenhosTema,temasNovos.cartas);
 /* ---------- Temas sazonais da interface ----------
    Na época (a mesma das cartas, em 12e-temas.js) a app veste cores, um cenário atrás de tudo, enfeites no topo, nas caixas
    e no ícone do Plantel. Desligam-se no mesmo interruptor do menu lateral. No modo claro não aparecem. */
-var desenhoCoelha; // a Caminhada também a usa
 const desenhosUI=(()=>{
 const branco='#f6f3ef',sombra='#e3ddd6',castanho='#6f5a48',escuro='#4a3a30',cinza=castanho;
 const orelha=`<!-- orelha da frente -->
@@ -14832,7 +14859,6 @@ const cabecaCoelha=`<!-- orelha de trás -->
 `;
 const coelha=(x,y,e)=>`<g transform="translate(${x} ${y}) scale(${e})"><g transform="translate(-95 -176)">${corpoCoelha}${cabecaCoelha}${orelha}
 ${caraCoelha}</g></g>`;
-desenhoCoelha=coelha;
 
 const R=n=>Math.round(n*10)/10;let s=5;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 const svg=(w,h,c,extra='')=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${extra}>${c}</svg>`;

@@ -869,7 +869,8 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
 .estrada-c{position:relative;margin:8px auto;max-width:520px;overflow:hidden;border-radius:18px;--ceu:#3a3566;--horizonte:#3d6a8f;--chao:#2b5a50;--fim:#23473c;--piso:#c9b48a;--traco:#8d7b58;
   background:linear-gradient(var(--ceu) 0,var(--horizonte) 80px,var(--chao) 150px,var(--fim))}
-.estrada-c.deitada{max-width:none;margin:0;height:460px;background:linear-gradient(var(--ceu) 0,var(--horizonte) 45px,var(--chao) 85px,var(--fim))}
+.estrada-c.deitada{max-width:none;margin:0;height:500px;background:linear-gradient(var(--ceu) 0,var(--horizonte) 80px,var(--chao) 150px,var(--fim))}
+.estrada-c.deitada .p-estadio svg{transform:scale(1.3);transform-origin:50% 100%}
 .rolo-c{overflow-x:auto;border-radius:18px;margin:8px 0}
 :root[data-tema=claro] .estrada-c{--ceu:#c9c2ee;--horizonte:#b4d6ec;--chao:#a9cfa6;--fim:#93bf8f}
 /* os temas da época mudam o céu, o chão e o caminho; no claro não há temas */

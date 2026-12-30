@@ -1,7 +1,6 @@
 /* ---------- Temas sazonais da interface ----------
    Na época (a mesma das cartas, em 12e-temas.js) a app veste cores, um cenário atrás de tudo, enfeites no topo, nas caixas
    e no ícone do Plantel. Desligam-se no mesmo interruptor do menu lateral. No modo claro não aparecem. */
-var desenhoCoelha; // a Caminhada também a usa
 const desenhosUI=(()=>{
 const branco='#f6f3ef',sombra='#e3ddd6',castanho='#6f5a48',escuro='#4a3a30',cinza=castanho;
 const orelha=`<!-- orelha da frente -->
@@ -38,7 +37,6 @@ const cabecaCoelha=`<!-- orelha de trás -->
 `;
 const coelha=(x,y,e)=>`<g transform="translate(${x} ${y}) scale(${e})"><g transform="translate(-95 -176)">${corpoCoelha}${cabecaCoelha}${orelha}
 ${caraCoelha}</g></g>`;
-desenhoCoelha=coelha;
 
 const R=n=>Math.round(n*10)/10;let s=5;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 const svg=(w,h,c,extra='')=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${extra}>${c}</svg>`;
