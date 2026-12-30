@@ -881,7 +881,7 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .goat-busto{position:absolute;left:20%;right:20%;bottom:29%;height:43%;display:grid;place-items:end center}.goat-busto svg{width:100%;height:100%;display:block}
 .goat-busto .retrato{width:100%;height:auto;aspect-ratio:1;margin:0}
 .goat-nome{position:absolute;left:0;right:0;bottom:0;height:29%;border-top:2px solid var(--ouro);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqi}
-.goat-nome strong{max-width:100%;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5cqi;font-weight:900}.goat-nome small{font-size:7cqi;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#ffffffb0}
+.goat-nome strong{max-width:100%;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5cqi;font-weight:900}.goat-nome small{font-size:11cqi;font-weight:800;white-space:nowrap;color:#ffd34d}
 .goat-col.meu .goat-nome strong{text-decoration:underline}
 .goat .goat-faixa{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:clamp(36px,calc(16dvh - 84px),54px);height:clamp(36px,calc(16dvh - 84px),54px);margin:0 0 6px;padding:0 10px;scroll-margin-top:8px;background:var(--painel);border:1px solid var(--linha);border-left:6px solid var(--f);border-radius:6px;color:#fff;font-weight:900;letter-spacing:2px;text-transform:uppercase}
 .goat .goat-faixa[aria-expanded=true]{border-color:var(--f)}
