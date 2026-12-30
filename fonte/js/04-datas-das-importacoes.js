@@ -117,7 +117,7 @@ function juntarPrint(a,b){
   }
   // O save só tem o preço da compra; o historial do jogo pode mostrar mais. Da mesma compra fica o valor mais alto
   if(b.carreira?.length&&a.carreira?.length){
-    const preco=t=>/^[\d.,]+\s?[mM]?\s?€$/.test(t||'')?valorNum(t):null,chave=x=>parseInt(x.ano)+'|'+simples(x.equipa),antes=new Map(a.carreira.map(x=>[chave(x),x.info]));
+    const preco=t=>/^[\d.,]+\s?[mM]?\s?[€£]$/.test(t||'')?valorNum(t):null,chave=x=>parseInt(x.ano)+'|'+simples(x.equipa),antes=new Map(a.carreira.map(x=>[chave(x),x.info]));
     r.carreira=r.carreira.map(x=>{const v=antes.get(chave(x));return preco(x.info)!==null&&preco(v)>preco(x.info)?{...x,info:v}:x});
   }
   return r;

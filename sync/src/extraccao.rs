@@ -378,8 +378,17 @@ pub struct Alheio {
     pub prova: &'static str,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Serialize)]
+pub struct Moeda {
+    pub libras: bool,
+    /// A taxa do save. A app usa-a para somar valores guardados na outra moeda.
+    pub euros_por_libra: Option<f32>,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Extraccao {
+    /// A moeda em que o dinheiro foi escrito.
+    pub moeda: Moeda,
     pub esquema: &'static str,
     pub programa: &'static str,
     pub origem: Origem,
@@ -429,6 +438,8 @@ pub struct Pedido {
     /// Nome do clube no save. Sem ele, é o do treinador; sem esse, o da maioria dos `ids`.
     pub clube: Option<String>,
     pub investigar: bool,
+    /// A carreira joga em libras: o dinheiro sai como o save o guarda, sem converter.
+    pub libras: bool,
 }
 
 pub fn versao(s: &Save) -> Resultado<version::SaveVersion> {
@@ -998,7 +1009,8 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         clube,
         equipas: clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)).map(|c| equipas::do_clube(&db, c)).unwrap_or_default(),
         hoje: &data_jogo,
-        euros_por_libra: contratos::euros_por_libra(&db),
+        // em libras o valor do save já é o do ecrã: a taxa é 1 e o símbolo troca-se no fim
+        euros_por_libra: if pedido.libras { Some(1.0) } else { contratos::euros_por_libra(&db) },
         nomes: &nomes_entre,
         epocas: None,
         historial: None,
@@ -1116,7 +1128,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let nosso = lista.iter().position(|c| Some(c.uid) == clube);
     let nosso_id = nosso.and_then(|i| id_do_jogo(lista, i));
     let pais = nosso.and_then(|i| lista[i].nation_index);
+    let moeda = Moeda { libras: pedido.libras, euros_por_libra: contratos::euros_por_libra(&db) };
     Ok(Extraccao {
+        moeda,
         esquema: ESQUEMA,
         programa: concat!("fmhub-sync ", env!("CARGO_PKG_VERSION")),
         origem: Origem {

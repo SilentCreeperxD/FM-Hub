@@ -320,4 +320,11 @@ Três carreiras de FM24 (uma longa, de ~170 mil pessoas; uma inglesa de divisão
 - Actualizar de um ficheiro feito por um Sync mais antigo para o actual: nada se perde; juntam-se a classificação e o calendário. Só muda o `quando`, que é a data do ficheiro do save.
 - Não há um save de FM27 entre estes: o FM27 desta versão só está conferido pelos testes com dados inventados.
 
-Falta ler ou provar no FM24: 4 tipos de cláusula (1, 4, 12, 17; faltam prints de contratos), pontos retirados na classificação, prolongamentos e penáltis, equipa do ano da liga, final europeia ganha, moeda que não seja euro (sai sempre em €).
+Falta ler ou provar no FM24: 4 tipos de cláusula (1, 4, 12, 17; faltam prints de contratos), pontos retirados na classificação, prolongamentos e penáltis, equipa do ano da liga, final europeia ganha, moedas que não sejam euro nem libra.
+
+## Moeda da carreira (30/12/2026)
+
+- O save guarda o dinheiro em libras. Quem joga em libras escolhe-o na página do PC (ou `--libras`): o Sync não converte, arredonda com os mesmos passos e escreve «£». A escolha fica em `moeda.txt`, ao lado da chave. O programa não sabe descobrir sozinho a moeda da carreira.
+- Conferido com 16 pares de ecrã (os mesmos contratos em euros e em libras, FM27): todos batem certo com uma só taxa e a tabela `PASSOS`. Falta correr sobre esse save e comparar.
+- O ficheiro leva `carreira.moeda = {simbolo, euros_por_libra}`. A app usa o símbolo nos seus totais e converte pela taxa os valores antigos guardados na outra moeda.
+
