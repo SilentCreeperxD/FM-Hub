@@ -2107,7 +2107,11 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.match(await v.locator('.goat-col.p1 img[alt^="Lugar"]').getAttribute('alt'),/^Lugar 1 da lista GOAT/);
   assert.equal(await v.locator('.goat-faixa').count(),4);assert.equal(await v.locator('.goat-lista li,.goat-grelha li').count(),0,'os patamares chegam fechados');
   // fechada, a página cabe no ecrã
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight),'a GOAT fechada não devia rolar');
+  // também com uma letra mais larga, como a de outros aparelhos
+  const cabe=()=>p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight||`rola ${document.documentElement.scrollHeight-innerHeight}px`);
+  assert.equal(await cabe(),true,'a GOAT fechada não devia rolar');
+  const larga=await p.addStyleTag({content:'body,button{font-family:"DejaVu Sans",Verdana,sans-serif!important}'});
+  assert.equal(await cabe(),true,'a GOAT fechada não devia rolar com letra larga');await larga.evaluate(e=>e.remove());
   // abre um patamar de cada vez, e juntos vão do 4.º ao 100.º
   let n=0;for(const k of['10','25','50','100']){await v.locator(`.goat-faixa.t${k}`).click();n+=await v.locator('.goat-lista li,.goat-grelha li').count();assert.equal(await v.locator('.goat-faixa[aria-expanded=true]').count(),1)}
   assert.equal(n,97);await v.locator('.goat-faixa.t10').click();assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+M\s+Maradona/);
