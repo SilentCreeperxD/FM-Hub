@@ -2089,7 +2089,8 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.deepEqual(await p.evaluate(()=>['Liga dos Campeões','Taça da Liga','Supertaça Europeia','Liga Europa','Premier League','Primeira Liga Portuguesa','League Two'].map(goatTitulo)),['cl','taca','super','le','lf','lp','lm']);
   await p.evaluate(()=>{location.hash='#goat'});await p.waitForSelector('#vLegado .goat-podio');const v=p.locator('#vLegado');
   assert.deepEqual(await v.locator('.goat-col strong').allInnerTexts(),['C. Ronaldo','Messi','Pelé']);
-  assert.match(await v.locator('.goat-col.p1 em').innerText(),/G\.O\.A\.T/);assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+M\s+Maradona/);
+  assert.match(await v.locator('.goat-col.p1 em').innerText(),/G\.O\.A\.T/);
+  assert.equal(await v.locator('.goat-falta').count(),await p.evaluate(()=>goatLista().find(x=>x.j?.id==='1').lugar>100?1:0),'só aparece enquanto o melhor está fora do top 100');assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+M\s+Maradona/);
   await v.getByRole('button',{name:'Ver os 100'}).click();assert.equal(await v.locator('.goat-lista li').count(),97);
   await v.getByRole('button',{name:'Só o meu clube'}).click();
   const lugar=await p.evaluate(()=>goatLista().find(x=>x.j?.id==='1').lugar);assert.match(await v.locator('.goat-lista li').first().innerText(),new RegExp(lugar>100?'—':'#'+lugar));
@@ -2153,11 +2154,11 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
       [['1',[linha('34/35','Meu',60),linha('33/34','Meu',60)]],['2',[linha('34/35','Meu',3)]],['3',[linha('34/35','Meu',300)]],['4',[linha('34/35','Meu',9),linha('33/34','Outro',9)]]].map(([id,carreira])=>({id,data:'2035-02-12',quando:1,carreira,oficiais:carreira,posicoes:{},dados:{},funcoes:[],stats:[]})));
     await mostrar();location.hash='#gloria';
   });
-  const v=p.locator('#vLegado');await v.getByRole('button',{name:'Seguir'}).first().waitFor();
-  assert.equal(await v.getByRole('button',{name:'Seguir'}).count(),2,'só os jovens cujo primeiro clube é o nosso');
-  await v.getByRole('button',{name:'Seguir'}).first().click();await v.locator('.estrada-c .bola-c').waitFor();
-  await v.locator('.bola-c').click();await p.locator('dialog.ficha-c .topo-g').waitFor();await p.locator('dialog.ficha-c').getByRole('button',{name:'Fechar'}).click();
-  await v.getByRole('button',{name:'Agora não'}).click();await v.getByText('Deixados de fora (1)').waitFor();
+  const v=p.locator('#vLegado');await v.locator('.estrada-c .bola-c').nth(1).waitFor();
+  assert.deepEqual(await p.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','segue']],'começa só com os jovens cujo primeiro clube é o nosso');
+  assert.match(await v.locator('.semeados-c').innerText(),/Começámos com estes/);
+  await v.locator('.bola-c').first().click();await p.locator('dialog.ficha-c .topo-g').waitFor();await p.locator('dialog.ficha-c').getByRole('button',{name:'Fechar'}).click();
+  await p.evaluate(()=>{location.hash='#gloria/2'});await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.getByText('Deixados de fora (1)').waitFor();
   await v.getByRole('combobox',{name:'Juntar outro jovem'}).selectOption('4');await v.locator('.estrada-c .bola-c').nth(1).waitFor();
   await v.getByRole('button',{name:'Pistas'}).click();assert.equal(await v.locator('.pistas-c li').count(),2);await v.locator('.pistas-c a.m-bronze').waitFor();
   assert.match(await v.locator('.ultimo').innerText(),/chegou aos 100 jogos/);
@@ -2172,6 +2173,16 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   assert.equal(await v.locator('.pistas-c li').count(),1);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
   assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','nao'],['2','nao'],['4','segue']]);
+});
+
+teste('GOAT: diz quanto falta ao melhor do plantel para entrar no top 100',async p=>{
+  await gravar(p,[['1','2035-02-12',{Clube:'Meu',Jogador:'Um Novo','Posição':'PL (C)',Idade:'20'}]]);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',carta:'',selecao:[{t:'mundial',a:'2034'}],quando:1}]);await mostrar();location.hash='#goat'});
+  const f=p.locator('#vLegado .goat-falta');await f.waitFor();
+  const{porta,meu}=await p.evaluate(()=>({porta:goatLista()[99].pontos,meu:goatDe(jogadores.get('1')).pontos}));
+  assert.ok(meu>0);assert.equal((await f.locator('em').innerText()).replace(/\D/g,''),String(porta-meu+1)+'100');
+  await f.click();await p.locator('.goat-ficha').waitFor();
+  await p.locator('.goat-ficha').waitFor();
 });
 
 teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Edições têm separadores, e nada rola',async p=>{

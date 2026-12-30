@@ -871,6 +871,9 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .goat-col b{width:100%;display:grid;place-items:center;height:50px;border-radius:8px 8px 0 0;font-size:28px;color:#111722;background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 45%,var(--painel)))}
 .goat-col.p1 b{height:76px;font-size:34px}.goat-col.p3 b{height:36px;font-size:22px}
 .goat-col.meu strong{color:var(--teal)}
+.goat-falta{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;width:100%;margin-bottom:12px;padding:10px 12px;text-align:left;font:inherit;color:inherit;background:var(--painel);border:1px solid var(--ouro);border-radius:var(--r-painel)}
+.goat-falta .retrato{width:44px;height:44px;font-size:18px;line-height:40px;display:grid;place-items:center;overflow:hidden}
+.goat-falta span:not(.retrato){display:flex;flex-direction:column;min-width:0}.goat-falta progress{grid-column:1/-1;width:100%;height:8px;accent-color:var(--ouro)}.goat-falta em{grid-column:1/-1;font-style:normal;font-weight:700}
 .goat-lista{list-style:none;margin:0;padding:0}.goat-lista li{border-bottom:1px solid var(--linha)}
 .goat-lista button{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 8px;background:none;color:var(--texto);text-align:left;font-weight:400}
 .goat-lista button b{width:36px;flex:none;font-size:13.5px}.goat-lista .retrato{width:36px;height:36px;margin:0;font-size:12px;flex:none}
