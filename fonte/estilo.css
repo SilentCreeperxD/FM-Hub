@@ -881,8 +881,7 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 :root[data-epoca=santos] .estrada-c{--ceu:#1e2350;--horizonte:#5a3f72;--chao:#2f5a48;--fim:#223f36}
 :root[data-epoca=anonovo] .estrada-c{--ceu:#0b0f2a;--horizonte:#2c2f66;--chao:#1f3d3a;--fim:#152a2a;--piso:#a99a78}
 :root[data-epoca=carnaval] .estrada-c{--ceu:#4a2070;--horizonte:#b8447a;--chao:#2f6b52;--fim:#22503f}
-:root[data-epoca=natal] .estrada-c::before,:root[data-epoca=carnaval] .estrada-c::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1.500px,transparent 2px) 0 0/53px 61px,radial-gradient(circle,#fff 1px,transparent 1.500px) 27px 33px/47px 43px;opacity:.7}
-:root[data-epoca=carnaval] .estrada-c::before{background:radial-gradient(circle,#ffd23f 2.500px,transparent 3px) 0 0/71px 89px,radial-gradient(circle,#e8649a 2.500px,transparent 3px) 29px 41px/83px 67px,radial-gradient(circle,#4ad0c0 2px,transparent 2.500px) 53px 17px/61px 97px}
+:root[data-epoca=natal] .estrada-c::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1.500px,transparent 2px) 0 0/53px 61px,radial-gradient(circle,#fff 1px,transparent 1.500px) 27px 33px/47px 43px;opacity:.7}
 .estrada-c>.via{position:absolute;inset:0;width:100%;height:100%}
 .via path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.via .piso{stroke:var(--piso);stroke-width:18}.via .tracos{stroke:var(--traco);stroke-width:2;stroke-dasharray:6 10}
 .peca-c{position:absolute;line-height:0;pointer-events:none}
