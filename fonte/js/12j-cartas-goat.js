@@ -68,14 +68,15 @@ function molduraGoat(lugar){
   if(k)v+=g(k.length>1?'translate(75.5 3.5) scale(.78) translate(-69 -4)':'translate(86 11) scale(.85) translate(-84 -14)',k==='1'?g('translate(0 3)',sDistintivo(k,m)):sDistintivo(k,m));
   return{chave:k,cor:b,img:`data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='580' viewBox='0 0 100 58'>${v}</svg>`)}`};
 }
-function frenteGoat([,k,m,b],lugar,pontos){
+function frenteGoat([,k,m,b],lugar,pontos,semPlacas){ // no pódio da lista vão sem placas: o lugar já se vê e os pontos vão por baixo do nome
   // moldura preta por dentro da borda dourada; só o 1.º leva a segunda linha de ouro
   let s="<rect x='.9' y='.9' width='98.2' height='139.7' rx='4.4' fill='none' stroke='#0d0a05' stroke-width='1.8'/>";
   if(k==='1')s+=`<rect x='2.1' y='2.1' width='95.8' height='137.3' rx='3.4' fill='none' stroke='${goatOuro}' stroke-width='.7'/>`;
   s+=sMarca()+sDistintivo(k,m);
+  if(semPlacas)return s;
   const cor=k==='1'?goatOuro:goatAmarelo,fundo=k==='1'?goatPreto:b,n=milhar(Math.round(pontos)).replace(/\D/g,' ');
-  return s+sPlaca(3,34,28,23,cor,fundo)+sTexto(17,47,lugar>9?11.5:13,'#'+lugar,cor)+sTexto(17,52.5,4,'LUGAR','#fff')
-    +sPlaca(69,34,28,23,cor,fundo)+sTexto(83,45.8,n.length>5?6.9:8,n,cor)+sTexto(83,52.5,4,'PONTOS','#fff');
+  s+=sPlaca(3,34,28,23,cor,fundo)+sTexto(17,47,lugar>9?11.5:13,'#'+lugar,cor)+sTexto(17,52.5,4,'LUGAR','#fff');
+  return s+sPlaca(69,34,28,23,cor,fundo)+sTexto(83,45.8,n.length>5?6.9:8,n,cor)+sTexto(83,52.5,4,'PONTOS','#fff');
 }
 const svgGoat=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1415' viewBox='0 0 100 141.5'>${s}</svg>`);
 // o lugar do jogador na lista, só se estiver no top 100

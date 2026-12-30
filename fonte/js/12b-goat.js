@@ -119,9 +119,9 @@ function cartaPodio(x){
   const busto=el('span',{className:'goat-busto',ariaHidden:'true'});
   if(foto)busto.append(retrato({...x.j,id:''},foto));
   else{const cor=k==='1'?'#c9a24a':'#ffffffd0';busto.innerHTML=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><path d="M6 64C7 48 16 44 24 42V36H36V42C44 44 53 48 54 64Z" fill="${cor}"/><ellipse cx="30" cy="23" rx="13" ry="17" fill="${cor}"/></svg>`}
-  const faixa=el('span',{className:'goat-nome'},el('strong',{textContent:nome}),el('small',{textContent:goatQuem(x)}));faixa.style.background=b;
+  const faixa=el('span',{className:'goat-nome'},el('strong',{textContent:nome}),el('small',{textContent:pts(x.pontos)}));faixa.style.background=b;
   return el('button',{type:'button',className:'goat-col p'+k+(x.j?' meu':''),onclick:()=>abrirGoat(x)},
-    el('img',{src:svgGoat(fundoGoat(p)),alt:''}),busto,el('img',{src:svgGoat(frenteGoat(p,x.lugar,x.pontos)),alt:`Lugar ${x.lugar} da lista GOAT, ${pts(x.pontos)}`}),faixa);
+    el('img',{src:svgGoat(fundoGoat(p)),alt:''}),busto,el('img',{src:svgGoat(frenteGoat(p,x.lugar,x.pontos,true)),alt:`Lugar ${x.lugar} da lista GOAT, ${pts(x.pontos)}`}),faixa);
 }
 function paginaGoat(){
   const s=el('section',{className:'goat'});
