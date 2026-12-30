@@ -2650,5 +2650,7 @@ const INGLES={
 "Um ficheiro JSON com os teus dados, para os repor neste ou noutro aparelho.":"A JSON file with your data, to restore it on this or another device.",
 "Uma cópia ou um ficheiro de perfis":"A backup or a profiles file",
 "Atualizar e Cópias estão arrumados como as Definições: uma opção por linha e as explicações num \"?\".":"Update and Backups are laid out like Settings: one option per line, with explanations behind a \"?\".",
-"A importação do FM24 e a lista de quem falta abrem-se com um toque.":"The FM24 import and the list of who is missing open with one tap."
+"A importação do FM24 e a lista de quem falta abrem-se com um toque.":"The FM24 import and the list of who is missing open with one tap.",
+"Inglês britânico: toca no globo do menu inicial para trocar de idioma.":"British English: tap the globe on the main menu to switch language.",
+"A página do FM HUB Sync no PC também tem inglês.":"The FM HUB Sync page on the PC has English too."
 };

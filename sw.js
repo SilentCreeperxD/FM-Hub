@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.264',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.265',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.264',obrigatoria:false,
-  adicionado:[],
-  alterado:['Atualizar e Cópias estão arrumados como as Definições: uma opção por linha e as explicações num "?".','A importação do FM24 e a lista de quem falta abrem-se com um toque.'],
+const NOVIDADES={versao:'0.265',obrigatoria:false,
+  adicionado:['Inglês britânico: toca no globo do menu inicial para trocar de idioma.','A página do FM HUB Sync no PC também tem inglês.'],
+  alterado:[],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
