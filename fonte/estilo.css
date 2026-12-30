@@ -663,7 +663,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 input[type=file]{padding:10px 12px;border-style:dashed}
 .resultado:not(:empty){margin:10px 0 0;padding:10px 12px;border-radius:var(--r-cartao);background:var(--claro);font-size:13.5px;white-space:normal;overflow-wrap:anywhere}.resultado.ok:not(:empty){background:color-mix(in srgb,var(--positivo) 12%,var(--painel))}.resultado.mau:not(:empty){background:color-mix(in srgb,var(--negativo) 12%,var(--painel))}
 .estado-copia{margin-bottom:12px;padding-left:12px;border-left:3px solid var(--atencao);border-radius:2px}.estado-copia strong,.estado-copia small{display:block}.estado-copia strong{color:var(--atencao);font-weight:650}.estado-copia.em-dia{border-color:var(--positivo)}.estado-copia.em-dia strong{color:var(--positivo)}
-.repor{display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--divide)}.repor strong{display:block;color:var(--texto);font-size:14.5px;font-weight:600}.versao{display:block;text-align:center;margin-top:16px}
+.repor{display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--divide)}.repor strong{display:block;color:var(--texto);font-size:14.5px;font-weight:600}.versao{display:block;text-align:center;margin-top:16px}.nao-oficial{display:block;margin:16px 0 0;text-align:center;color:var(--texto2,inherit);font-size:12px;opacity:.75}
 /* No perfil a barra própria substitui o topo da app */
 body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
 @media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}

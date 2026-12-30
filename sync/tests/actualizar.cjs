@@ -10,7 +10,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
   const ate=async(f,oque)=>{for(const fim=Date.now()+30000;Date.now()<fim;await espera(100))if(await f())return;throw Error('à espera de: '+oque+'\n'+janela.slice(-800))};
   try{
     // a mesma fonte com um número maior faz de versão nova
-    for(const f of['Cargo.toml','Cargo.lock','LICENCA-fmsave.txt','src','vendor','examples','tests/comum'])fs.cpSync(path.join(sync,f),path.join(copia,f),{recursive:true});
+    for(const f of['Cargo.toml','Cargo.lock','LICENCA-fmsave.txt','LICENCAS-bibliotecas.txt','src','vendor','examples','tests/comum'])fs.cpSync(path.join(sync,f),path.join(copia,f),{recursive:true});
     const alvo=path.join(sync,'target');cargo(sync,alvo,'build');cargo(sync,alvo,'run','--example','save_inventado','--',casa);fs.copyFileSync(path.join(alvo,'debug',nome),exe);fs.chmodSync(exe,0o755);
     fs.writeFileSync(path.join(copia,'Cargo.toml'),fs.readFileSync(path.join(copia,'Cargo.toml'),'utf8').replace(/(name = "fmhub-sync"\nversion = ")[^"]+/,(_,a)=>a+'99.0.0'));
     fs.writeFileSync(path.join(copia,'Cargo.lock'),fs.readFileSync(path.join(sync,'Cargo.lock'),'utf8').replace(/(name = "fmhub-sync"\nversion = ")[^"]+/,(_,a)=>a+'99.0.0'));
