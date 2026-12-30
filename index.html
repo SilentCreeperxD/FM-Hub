@@ -1851,8 +1851,10 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .x-velho{display:none!important}
 .accoes:not(:has(>:not(.x-velho))){display:none}
 .x-topo{position:sticky;top:0;z-index:30;display:flex;justify-content:flex-end;flex:none;height:0;margin:0;padding:0}
-.x-topo>button.x-fechar{flex:none;width:40px;height:40px;min-height:40px;margin:-6px -6px 0 0;padding:0;border:1px solid var(--linha);border-radius:50%;background:var(--painel);color:inherit;font-size:16px;line-height:1;box-shadow:0 2px 8px #0005}
+.x-topo>button.x-fechar{flex:none;width:40px;height:40px;min-height:40px;margin:-6px -6px 0 0;padding:0;border:1px solid color-mix(in srgb,var(--teal) 45%,transparent);border-radius:50%;background:var(--claro);color:var(--teal);font-size:16px;line-height:1;box-shadow:0 2px 8px #0005}
 dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{padding-right:44px}
+/* no pergaminho dos selos, o X é da tinta e do metal do selo */
+.selo-um>.x-topo>button.x-fechar{background:var(--papel-antigo);border-color:var(--cor-s);color:#6e5830}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
