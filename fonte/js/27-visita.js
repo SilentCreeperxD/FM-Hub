@@ -6,7 +6,7 @@ const passosVisita=[
   ['plantel','#navPlantel','Plantel','Os teus jogadores. Toca num deles para abrir o perfil.'],
   ['cartas','#navColecao','Coleção','As cartas e os livros do teu clube, que se vão completando com as épocas.'],
   ['financas','#navFinancas','Finanças','O saldo, os salários e os contratos.'],
-  ['epocas','#navLegado','Legado','A história que vais fazendo: épocas e troféus.'],
+  ['epocas','#navLegado','Legado','A história que vais fazendo: épocas, troféus e outras surpresas.'],
   ['dados','#abrirMenu','Atualizar','Jogaste mais uns meses? O FM HUB Sync, um programa para o PC, lê o teu save sem o alterar e traz as novidades.']
 ];
 function visitar(){
