@@ -66,7 +66,7 @@ const deDinheiro=(k,v)=>/sal[áa]rio|valor|expira|contrat|cl[áa]usula|pre[çc]o
 function parteDe({registos,fotos,notas,historia,prints},com){
   const sem=(o,fora)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!fora(k,v))),campo=(k,v)=>!com.dinheiro&&deDinheiro(k,v)||!com.atributos&&colunasAtributo.has(k);
   return{registos:registos.map(x=>({...x,campos:sem(x.campos,campo)})),fotos:com.fotos?fotos:[],
-    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao','stamps','capitao','carta','moldura','tema','torneios'].includes(k)),quando:0}),
+    notas:notas.filter(n=>n.id!=='definicoes').map(n=>com.pessoal?n:{id:n.id,texto:'',...sem(n,k=>!['grupo','grupos','estadias','bolas','selecao','stamps','capitao','carta','moldura','tema','torneios','retirado','hof','camisola'].includes(k)),quando:0}),
     historia:historia.filter(x=>Object.hasOwn(tiposPartilha,x.tipo)&&(!tiposPartilha[x.tipo]||com[tiposPartilha[x.tipo]])&&(com.dinheiro||x.tipo!=='cenario')).map(x=>{
       if(['epoca','trofeu'].includes(x.tipo)&&!com.pessoal)return{...x,notas:'',quando:0};
       return!com.dinheiro&&['alvo','observado'].includes(x.tipo)?{...sem(x,k=>['valor','salario','expira'].includes(k)),quando:0}:x}).map(x=>!com.atributos&&x.atributos?{...sem(x,k=>k==='atributos'),quando:0}:x),
@@ -115,7 +115,7 @@ async function escolherNomes(nomes_,gente){
   return Object.fromEntries(listas.filter(x=>x[1].value).map(([n,s])=>[n,s.value]));
 }
 // Os tipos que o historiaOk sabe conferir. Um tipo novo tem de entrar nos dois.
-const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','liga','calendario','gloria','final']);
+const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','liga','calendario','gloria','final','retirada']);
 const avisoFora=n=>`Dados que esta versão da app não conhece, ficam de fora: ${n}. Atualiza a app e volta a importar.`;
 function lerCopia(texto,escolhas={}){
   const c=JSON.parse(texto),objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -129,6 +129,8 @@ function lerCopia(texto,escolhas={}){
     &&(n.grupos==null||Array.isArray(n.grupos)&&n.grupos.every(x=>objeto(x)&&[x.de,x.em,x.g].every(v=>typeof v==='string')))
     &&(n.estadias==null||Array.isArray(n.estadias)&&n.estadias.every(x=>objeto(x)&&/^\d{4}-\d\d-\d\d$/.test(x.de)&&typeof x.ate==='string'&&/^(\d{4}-\d\d-\d\d)?$/.test(x.ate)))
     &&(n.favorito==null||typeof n.favorito==='boolean')
+    &&(n.retirado==null||typeof n.retirado==='boolean')&&(n.hof==null||typeof n.hof==='boolean')
+    &&(n.camisola==null||Number.isInteger(n.camisola)&&n.camisola>0&&n.camisola<100)
     &&(n.plano==null||objeto(n.plano)&&[n.plano.estado,n.plano.sucessor].every(v=>v==null||typeof v==='string'))
     &&(n.bolas==null||Array.isArray(n.bolas)&&n.bolas.every(a=>/^\d{4}$/.test(a)&&typeof a==='string'))
     &&(n.stamps==null||Array.isArray(n.stamps)&&n.stamps.every(x=>typeof x==='string'))
@@ -152,6 +154,7 @@ function lerCopia(texto,escolhas={}){
     x.tipo==='pesquisa'?texto_(x.nome)&&(x.equipas==null||Array.isArray(x.equipas)&&x.equipas.every(texto_))&&(x.apagado||Array.isArray(x.criterios)&&x.criterios.every(k=>objeto(k)&&texto_(k.c)&&['min','max'].includes(k.op)&&Number.isFinite(k.v))):
     x.tipo==='tactica'?texto_(x.nome)&&(x.apagado||Array.isArray(x.onze)&&x.onze.length===11&&x.onze.every(v=>objeto(v)&&Object.hasOwn(lugares,v.pos)&&[v.papel,v.sigla,v.tarefa,v.titular,v.suplente,v.jovem].every(k=>k==null||texto_(k))&&(v.x==null||Number.isFinite(v.x)))):
     x.tipo==='decisao'?texto_(x.texto)&&dia(x.criada)&&[x.prazo,x.feita].every(d=>d==null||d===''||dia(d))&&(x.jogador==null||texto_(x.jogador))&&(x.estado==null||texto_(x.estado))&&(x.alerta==null||texto_(x.alerta)&&x.alerta.includes(':')&&(x.acao==null||texto_(x.acao))&&objeto(x.base)&&dia(x.base.data)&&Number.isFinite(x.base.urg)&&texto_(x.base.texto)):
+    x.tipo==='retirada'?dia(x.data)&&texto_(x.idJogador)&&x.idJogador&&(x.anunciada==null||dia(x.anunciada)):
     x.tipo==='final'?texto_(x.epoca)&&texto_(x.nome)&&Array.isArray(x.jogaram)&&x.jogaram.every(texto_)&&(x.capitao==null||texto_(x.capitao)):
     x.tipo==='gloria'?texto_(x.idJogador)&&['segue','nao'].includes(x.estado):
     x.tipo==='liga'?texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&typeof x.nome==='string'&&Number.isFinite(x.lugar)&&objeto(x.tabela)&&['jogos','pontos'].every(k=>Number.isFinite(x.tabela[k]))&&(x.classificacao==null||Array.isArray(x.classificacao)&&x.classificacao.every(y=>objeto(y)&&texto_(y.nome)&&['jogos','v','e','d','gm','gs','pontos'].every(k=>Number.isFinite(y[k])))):

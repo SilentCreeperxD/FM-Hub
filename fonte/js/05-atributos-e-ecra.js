@@ -61,7 +61,7 @@ function comEmblemaDe(cara,clube){
   return f?el('span',{className:'com-emblema'},cara,el('img',{className:'emblema-c',src:f.dados,alt:''})):cara;
 }
 
-let seguidos=new Map(),jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],alvos=[],observados=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',soJovens=false,escolhidos=[];
+let retiradas=new Map(),seguidos=new Map(),jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],alvos=[],observados=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',soJovens=false,escolhidos=[];
 
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();
@@ -98,6 +98,7 @@ async function mostrar(){
   contas=ht.filter(x=>x.tipo==='financas').sort((a,b)=>a.data.localeCompare(b.data));
   jogadores=atuais(registos);
   sairam=new Map(ht.filter(x=>x.tipo==='antigo').map(x=>[x.idJogador,x]));
+  retiradas=new Map(ht.filter(x=>x.tipo==='retirada').map(x=>[x.idJogador,x.data]));
   antigos=new Map([...sairam.values()].filter(x=>!jogadores.has(x.idJogador)).map(x=>[x.idJogador,{id:x.idJogador,antigo:true,ultima:'',campos:{Jogador:x.nome,...x.nascimento?{'Data Nasc.':dataPt(x.nascimento)}:{},Nac:x.nac||'','Posição':x.posicao,Clube:x.clube||''}}]));
   {const vistos=new Set();nomesIguais=new Set();for(const j of jogadores.values()){const n=separarNome(nomeFM(j)).nome;(vistos.has(n)?nomesIguais:vistos).add(n)}}
   historias=new Map();

@@ -379,13 +379,6 @@ const ultimaClassificacao=d=>historia.filter(x=>x.tipo==='epoca'&&x.lugar).sort(
 
 // Troféus a partir dos quais o cabeçalho do Clube muda de moldura: as mesmas cores dos cartões
 const moldurasClube=[['lenda',100],['ouro',50],['prata',25],['bronze',10]];
-// Quem tem mais jogos pelo clube, já com quem saiu; o cartão abre ao tocar
-function hallOfFame(){
-  const l=deSempre().map(j=>({j,q:conquistas(j)})).filter(x=>x.q.nivel[2]).sort((a,b)=>b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
-  return l.length>0&&el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Hall of Fame'}),el('button',{type:'button',className:'sec',textContent:'Todas as cartas',onclick:()=>{location.hash='#cartas'}})),
-    el('div',{className:'fama'},...l.slice(0,10).map(({j,q})=>el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(j)}: ${resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},cartaoColecao(j,q)))),
-    vazio(l.length>10?`Os 10 com mais jogos, dos ${l.length} que chegaram aos ${molduras.at(-2)[2]} pelo clube.`:`Quem chegou aos ${molduras.at(-2)[2]} jogos pelo clube, por ordem.`));
-}
 // Onze com mais jogos pelo clube na táctica principal: cada um numa posição que sabe fazer bem, e o total de jogos o maior possível
 const onzeBase=['GR-C','D-E','D-C','D-C','D-D','MD-C','MD-C','MO-E','MO-C','MO-D','PL-C'];
 // Com uma época, contam só os jogos dessa época

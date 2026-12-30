@@ -579,7 +579,7 @@ teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor c
   await p.getByRole('button',{name:'Editar Liga, 2032/33'}).click();await p.fill('#hLugar','4');await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(()=>historia.some(x=>x.lugar===4));assert.equal(await p.evaluate(()=>historia.length),4);
   if(await p.isVisible('#registo'))await p.click('#hCancelar');await p.getByRole('button',{name:'Apagar taça, 2033/34'}).click();await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>historia.length===3);
   assert.equal(await p.evaluate(async()=>(await todos('historia')).filter(x=>x.apagado).length),1);
-  await sub(p,'Recordes');assert.match(await p.locator('#vLegado').innerText(),/Goleador\s+Mais golos · 2034\/35\s+9/);
+  await sub(p,'Recordes');await p.getByRole('button',{name:'Numa época'}).click();assert.match(await p.getByRole('button',{name:/^Mais golos: Goleador/}).innerText(),/2034\/35\s+9\s[^]*Goleador/);
 });
 teste('clube: a moldura muda aos 10, 25, 50 e 100 troféus, e volta atrás se deixarem de ser tantos',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1'})]);
@@ -593,11 +593,11 @@ teste('clube: melhores de sempre só com o que está nos prints, clube e carreir
   await gravar(p,[est('1',{Jogador:'Um-1'}),est('2',{Jogador:'Dois-2'}),est('3',{Jogador:'Tres-3'})]);
   const c=(ano,equipa,jogos,golos)=>({ano,equipa,jogos,golos});
   await comPrints(p,[print('1',{carreira:[c('34/35','Meu',20,5),c('33/34','Outro',30,40)],carreiraTotal:{jogos:50,golos:45}}),print('2',{carreira:[c('34/35','Meu',25,8)],carreiraTotal:{jogos:200,golos:60}})]);
-  await p.evaluate(()=>{location.hash='#recordes'});const s=p.locator('#vLegado section',{has:p.getByRole('heading',{name:'Melhores de sempre'})});
-  await s.getByRole('button',{name:'Golos'}).click();let l=await s.locator('li').allInnerTexts();
-  assert.equal(l.length,2);assert.match(l[0],/1\.º[^]*Dois[^]*faltam linhas[^]*pelo menos 8/);assert.match(l[1],/2\.º[^]*Um[^]*1 época · só liga\s+5$/);
-  await s.getByRole('button',{name:'Carreira toda'}).click();l=await s.locator('li').allInnerTexts();assert.match(l[0],/Dois[^]*60/);assert.match(l[1],/Um[^]*45/);
-  assert.match(await s.innerText(),/2 de 3 jogadores/);
+  await p.evaluate(()=>{location.hash='#recordes'});const golos=p.getByRole('button',{name:/^Mais golos/});
+  await golos.click();let l=await p.locator('.top5 li').allInnerTexts();
+  assert.equal(l.length,2);assert.match(l[0],/1\.º[^]*Dois[^]*faltam linhas[^]*\+8/);assert.match(l[1],/2\.º[^]*Um[^]*só liga[^]*5$/);
+  await p.getByRole('button',{name:'Fechar'}).click();await p.getByRole('button',{name:'Carreira toda'}).click();await golos.click();
+  l=await p.locator('.top5 li').allInnerTexts();assert.match(l[0],/Dois[^]*60/);assert.match(l[1],/Um[^]*45/);
 });
 teste('perfil: cabe no telemóvel sem scroll vertical, em vários tamanhos',async p=>{
   await gravar(p,[est('1',atributos('12'))]);
@@ -1187,7 +1187,7 @@ teste('cartões: contam todos os oficiais; as épocas sem esse dado ficam com os
   assert.deepEqual(await ver(),[50,10,'7.00','Normal',true]);
   await p.evaluate(async l=>{await gravar([],[],[],[],l.map(x=>juntarPrint(prints.get('1'),x)));await mostrar()},[print('1',{carreira:liga,oficiais:of})]);
   assert.deepEqual(await ver(),[84,20,'7.50','Normal',false]);
-  await p.evaluate(()=>{location.hash='#recordes'});assert.match(await p.locator('#vLegado section',{has:p.getByRole('heading',{name:'Melhores de sempre'})}).innerText(),/2 épocas\s*84/);
+  await p.evaluate(()=>{location.hash='#recordes'});assert.match(await p.getByRole('button',{name:/^Mais jogos/}).innerText(),/84\s[^]*A/);
   await p.evaluate(()=>{location.hash='#j/1'});await p.evaluate(()=>abrirRegistos('1'));assert.match(await p.innerText('.mostra'),/84 jogos no clube\s*Liga, taças e provas continentais\. Próxima moldura aos 100 jogos/);await p.getByRole('button',{name:'Fechar'}).click();
   const b=await copia(p);await p.locator('.pergunta .sec').click();const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>prints.get('1').oficiais),of);
   const mau=JSON.parse(b);mau.prints[0].oficiais=[{jogos:1}];await p.evaluate(()=>{location.hash='#dados'});await p.setInputFiles('#copia',ficheiro('m.json',Buffer.from(JSON.stringify(mau)),'application/json'));await p.waitForFunction(()=>/não é uma cópia válida/.test(document.getElementById('msgCopia').textContent));
@@ -1298,11 +1298,13 @@ teste('hoje: destaques da época, quem está perto da moldura seguinte e o que e
 /* ---------- 0.138: Hall of Fame e época a época ---------- */
 teste('clube: Hall of Fame por jogos e melhores de cada época, com empates à vista; sem dados não aparecem',async p=>{
   await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu'})));await p.evaluate(()=>{location.hash='#lendas'});await p.waitForSelector('#vLegado:not([hidden]) section');
-  assert.equal(await p.locator('.fama,.roda-e').count(),0);
+  assert.equal(await p.locator('.hof,.roda-e').count(),0);
   const e=(ano,jogos,golos,assist,equipa='Meu')=>({ano,equipa,jogos,golos,assist,nota:7});
   await comPrints(p,[print('1',{carreira:[e('34/35',60,10,0),e('33/34',50,3,1)]}),print('2',{carreira:[e('34/35',60,2,0),e('33/34',190,3,9)]}),print('3',{carreira:[e('34/35',9,99,0,'Outro'),e('34/35',5,1,0),e('33/34',4,0,0)]}),print('4',{carreira:[e('32/33',99,50,50)]})]);
-  await p.evaluate(()=>{location.hash='#plantel';location.hash='#lendas'});await p.waitForSelector('.fama');
-  assert.deepEqual(await p.locator('.fama .quem-c strong').allTextContents(),['J2','J1']);
+  await p.evaluate(()=>{location.hash='#plantel';location.hash='#lendas'});await p.waitForSelector('.hof');
+  // recordistas com 100 jogos são candidatos; no Hall of Fame só entram depois de se retirarem
+  assert.equal(await p.locator('.balneario:not(.candidatos) .cabide').count(),0);
+  assert.deepEqual(await p.locator('.candidatos .c-nome').allTextContents(),['J2']);
   await sub(p,'Histórico');assert.deepEqual(await p.locator('.roda-e button').allTextContents(),['34/35','33/34']);
   const numeros=()=>p.locator('.q-destaques li').allTextContents();
   assert.deepEqual(await numeros(),['10golosJ1','60jogosJ1']);
@@ -1310,8 +1312,17 @@ teste('clube: Hall of Fame por jogos e melhores de cada época, com empates à v
   assert.match(await p.locator('.q-recordes').innerText(),/Nenhum nesta época/);
   await p.getByRole('option',{name:'Época 2034/35'}).click();assert.match(await p.locator('.q-recordes').innerText(),/10\s*golos\s*J1/);
   await p.getByRole('button',{name:'Ver a época 2034/35'}).click();assert.match(await p.locator('dialog').innerText(),/Época 2034\/35/);await p.getByRole('button',{name:'Fechar'}).click();
-  await sub(p,'Lendas');await p.locator('.fama button').first().click();await p.waitForSelector('.mostra[open]');await p.getByRole('button',{name:'Fechar'}).click();
+  await sub(p,'Lendas');await p.getByRole('button',{name:'Camisola de J2'}).click();assert.match(await p.innerText('.camisola-d'),/Recorde: mais jogos/);
+  // quem está no plantel não se pode dar como retirado
+  assert.equal(await p.getByRole('button',{name:'Retirou-se'}).count(),0);await p.getByRole('button',{name:'Ver carta'}).click();await p.waitForSelector('.carta-grande[open]');await p.getByRole('button',{name:'Fechar'}).last().click();await p.getByRole('button',{name:'Fechar'}).click();
   await p.getByRole('button',{name:'Todas as cartas'}).click();await p.waitForSelector('.album .colecao');
+});
+
+teste('Hall of Fame: a retirada lida do save só conta quando a data chega, e a marca à mão manda',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um',Clube:'Meu'})]);
+  const r=await p.evaluate(async()=>{const c={app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[],prints:[],historia:[{id:'r|90',tipo:'retirada',idJogador:'90',data:'2035-01-01',quando:1},{id:'r|91',tipo:'retirada',idJogador:'91',anunciada:'2035-01-01',data:'2035-06-30',quando:1}]},l=lerCopia(JSON.stringify(c));
+    await gravar([],[],[],l.historia);await mostrar();const a=['90','91'].map(id=>estaRetirado({id}));notas.set('90',{id:'90',texto:'',retirado:false});return[l.historiaFora,a,estaRetirado({id:'90'})]});
+  assert.deepEqual(r,[0,[true,false],false]);
 });
 
 /* ---------- 0.139: resumo da época ---------- */
@@ -1351,7 +1362,12 @@ teste('antigos jogadores: contam no Clube sem entrar no plantel, abrem o cartão
   assert.deepEqual(await p.evaluate(()=>[jogadores.size,antigos.size,plantelAtual().length,donoDe(mercado[0]).id]),[4,2,4,'90']);
   const s=p.locator('section',{has:p.getByRole('heading',{name:'Antigos jogadores'})}).last(),t=await s.innerText();
   assert.match(t,/2 jogadores[\s\S]*Velho Goleador\s*2029\/30 a 2030\/31 · Longe\s*110[\s\S]*Velho Suplente\s*2030\/31 · Longe\s*3/);assert.doesNotMatch(t,/J1/);
-  assert.equal(await p.locator('.fama button').count(),2);await sub(p,'Histórico');await p.getByRole('option',{name:'Época 2030/31'}).click();assert.match(await p.locator('.q-destaques').innerText(),/40\s*golos\s*Velho Goleador/);await sub(p,'Lendas');
+  assert.equal(await p.locator('.cabide').count(),2);
+  // quem saiu marca-se como retirado, com o número, e a camisola sobe; vai na cópia
+  await p.getByRole('button',{name:'Camisola de Velho Goleador'}).click();await p.getByRole('button',{name:'Retirou-se'}).click();
+  await p.getByRole('spinbutton',{name:'Número da camisola'}).fill('9');await p.getByRole('spinbutton',{name:'Número da camisola'}).press('Tab');await p.waitForFunction(()=>notas.get('90').camisola===9);
+  await p.getByRole('button',{name:'Fechar'}).click();assert.deepEqual(await p.locator('.balneario:not(.candidatos) .c-num').allTextContents(),['9']);
+  assert.deepEqual(await p.evaluate(async()=>{const l=lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],prints:[],notas:await todos('notas')})).notas.find(n=>n.id==='90');return[l.retirado,l.camisola,estaRetirado(pessoa('90'))]}),[true,9,true]);await sub(p,'Histórico');await p.getByRole('option',{name:'Época 2030/31'}).click();assert.match(await p.locator('.q-destaques').innerText(),/40\s*golos\s*Velho Goleador/);await sub(p,'Lendas');
   await s.getByRole('link',{name:'Velho Goleador'}).click();assert.match(await p.innerText('dialog'),/110[\s\S]*jogos/i);assert.equal(await p.locator('dialog').getByText(/Registar|Ver perfil/).count(),0);
 });
 
@@ -1908,7 +1924,7 @@ teste('correções visíveis: sem "null épocas", empate no homem do jogo igual,
   await gravar(p,pos.map((x,i)=>est(String(i+1),{Jogador:i?i===1?'Abel':'Meio '+i:'Zeca',HdJ:i<2?'7':'1'})));
   await comPrints(p,pos.map((x,i)=>print(String(i+1),{posicoes:{[x]:5},carreira:[{ano:'33/34',equipa:'Meu',jogos:110,golos:1,assist:1,nota:7}]})));
   await p.evaluate(async()=>{await gravar([],[],[],[{id:'a|90',tipo:'antigo',idJogador:'90',nome:'Antigo Sem Ano',nascimento:'2001-02-03',nac:'POR',posicao:'PL (C)',clube:'Longe',data:'2035-02-12',oficiais:[{ano:'',equipa:'Meu',jogos:900,golos:500,assist:1,nota:7}],quando:5}]);await mostrar();location.hash='#recordes'});
-  const r=await p.innerText('#vLegado');assert.match(r,/Antigo Sem Ano/);assert.doesNotMatch(r,/null|undefined|NaN/);
+  const r=await p.innerText('#vLegado');assert.match(r,/A\. Ano/);assert.doesNotMatch(r,/null|undefined|NaN/);
   await p.evaluate(()=>{location.hash='#estatisticas'});await p.getByRole('button',{name:'Equipa',exact:true}).click();
   assert.match(await p.locator('#vEstatisticas').innerText(),/Abel\s+Vezes homem do jogo/);
   const b=await p.locator('#abrirMenu').boundingBox();assert.deepEqual([b.width,b.height],[44,44]);
