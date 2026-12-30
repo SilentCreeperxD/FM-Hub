@@ -3,7 +3,7 @@
 const VERSAO='0.265',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.265',obrigatoria:false,
-  adicionado:['Coleção: os livros Molduras e Edições já abrem e folheiam-se, com quem tem cada uma.'],
+  adicionado:['Coleção: os livros Molduras e Edições já abrem, com quem tem cada uma.'],
   alterado:['Os quatro livros da Coleção estão agora numa estante de madeira, centrada no ecrã.'],
   removido:[],
   corrigido:[]};
