@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NiveVqijdzA1l5ZXvVHRJ1r0RWfERan35ldepIGBZHE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i+iNOUrcHWEpECD73iQNZDlnZCIi8HJxQQRxDNTjHKA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -561,10 +561,11 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .anos-t{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.anos-t button{margin:0;width:auto;min-height:44px}
 /* Épocas: a roda à esquerda e os quatro quadros da época escolhida */
 .linha-epocas{container-type:inline-size}.linha-epocas>.linha-g{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px;align-items:stretch}
-.linha-epocas{--passo:40px;--alto:calc(100cqw - 66px)}
+.linha-epocas{--passo:40px;--alto:min(calc(100cqw - 66px),max(270px,calc(100dvh - 500px)))}
 .roda-e{height:var(--alto);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:calc((var(--alto) - var(--passo))/2) 0;box-sizing:border-box;background:linear-gradient(var(--linha),var(--linha)) calc(100% - 10px) 0/2px 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}.roda-e::-webkit-scrollbar{display:none}
 .roda-e button{display:flex;align-items:center;justify-content:flex-end;gap:7px;width:100%;height:var(--passo);min-height:0;margin:0;padding:0 6px 0 0;background:none;border:0;white-space:nowrap;color:var(--suave);font-size:13px;font-weight:600;scroll-snap-align:center}.roda-e button::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--suave);flex:none;box-sizing:border-box}
 .roda-e button[aria-selected=true]{gap:5px;color:var(--texto);font-size:14px;font-weight:800}.roda-e button[aria-selected=true]::after{width:12px;height:12px;margin-right:-1px;background:var(--teal);box-shadow:0 0 0 3px var(--painel),0 0 0 5px var(--teal)}.roda-e button[aria-selected=false]::after{margin-right:0}
+@media (max-width:999px){.linha-epocas .quadro-e{aspect-ratio:auto;height:calc((var(--alto) - 8px)/2)}}
 .quadros-e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .quadro-e{aspect-ratio:1;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:8px 6px;border-radius:14px;background:var(--claro);border:1px solid var(--linha);text-align:center;overflow-wrap:anywhere}.quadro-e h3{margin:0;font-size:10px;line-height:1.2;text-align:center;text-transform:uppercase;letter-spacing:.05em;color:var(--suave)}.quadro-e small{display:block;text-align:center;font-size:12px;line-height:1.3}
 /* o título fica em cima; o resto ao centro do espaço que sobra */
@@ -698,6 +699,7 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 .pendentes a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--texto);background:#ffffff14;text-decoration:none}.pendentes a.mau{color:var(--negativo);background:color-mix(in srgb,var(--negativo) 15%,transparent)}
 .topo-hoje .factos{margin-top:14px}.topo-hoje .clube-h label{cursor:pointer;flex:none}
 .tipo-est{margin-top:12px}.tipo-est .filtros{margin:0}
+.tipo-est .filtros{flex-wrap:nowrap;gap:6px}.tipo-est .filtros button{flex:1 1 auto;min-width:0;padding-left:6px;padding-right:6px}
 /* ---------- Primeira entrada ---------- */
 .passos-sync{margin:2px 0 6px;font-size:14px;line-height:1.45;text-align:left}.passos-sync>strong{display:block;margin-bottom:10px}.passos-sync .passos li{font-size:14px;padding-bottom:10px}.passos-sync .passos li::before,.passos-sync .passos li:last-child::before{top:-2px}.passos-sync a{color:var(--teal);font-weight:650}
 @media(pointer:fine){.passos-sync .so-telemovel{display:none}}
@@ -1231,6 +1233,7 @@ body[data-vista=perfil]{padding-bottom:0}
 /* vitrine */
 #vPerfil .vitrine-v.duas{display:grid;grid-template-columns:1fr 1fr;align-content:start;column-gap:6px;row-gap:2px}
 #vPerfil .vitrine-v.duas small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:999px){#vPerfil .fixo-p:not(.tira) .vitrine-v.duas{grid-template-columns:minmax(0,1fr)}}
 #vPerfil .fixo-p{margin-bottom:0}
 #vPerfil .fixo-p.tira .mini-carta{border-radius:6px;overflow:hidden}
 #vPerfil .fixo-p.tira h2{display:none}
@@ -2348,8 +2351,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <label><span id="hRotulo">Competição</span><input id="hNome" required></label>
 <label id="hLugarCaixa">Classificação (opcional)<input id="hLugar" type="number" min="1" inputmode="numeric"></label>
 <label>Notas (opcional)<textarea id="hNotas"></textarea></label>
-<button>Guardar</button>
-<button type="button" class="sec" id="hCancelar">Fechar</button>
+<div class="accoes"><button type="button" class="sec" id="hCancelar">Fechar</button><button>Guardar</button></div>
 <p id="msgHistoria" class="resultado" role="status"></p>
 </form>
 </div>
@@ -2419,7 +2421,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.267</small>
+<small class="versao">FM HUB, versão 0.268</small>
 </div>
 
 <script>
@@ -2611,7 +2613,7 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
   }catch(e){fim.catch(()=>{});t.abort();throw e}
   // uma transacção cancelada pelo navegador pode não dizer porquê
   await fim.catch(e=>{throw e?.name==='QuotaExceededError'?claro(semEspaco):e||claro('A gravação foi interrompida. Nada foi gravado: tenta outra vez.')});
-  marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.filter(x=>x.tipo!=='cenario').map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
+  marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.filter(x=>x.tipo!=='cenario'&&x.tipo!=='conquistas').map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
 }
 
 /* ---------- O que uma importação muda, antes de gravar ---------- */
@@ -3346,7 +3348,7 @@ function separadores(id,abas,aberta=abaPerfil,rotulo='Secções do perfil',pre='
   return{barra,corpo:el('div',{className:'abas'},...paineis),abrir:n=>abrir(n,true)};
 }
 
-const nomesCurtosAtr={'Cabeceamento':'Cabeceam.','Lançamentos longos':'Lanç. longos','Primeiro toque':'1.º toque','Remates de longe':'Remat. longe','Agressividade':'Agressivid.','Imprevisibilidade':'Imprevisib.','Índice de trabalho':'Índ. trab.','Posicionamento':'Posicionam.','Trabalho de equipa':'Trab. equipa','Alcance aéreo':'Alc. aéreo','Comando de área':'Com. área','Excentricidade':'Excentric.','Tendência para socar':'Tend. socar','Tendência para sair da baliza':'Tend. a sair'};
+const nomesCurtosAtr={'Concentração':'Concentr.','Determinação':'Determin.','Aptidão física':'Apt. física','Visão de jogo':'Visão jogo','Cabeceamento':'Cabeceam.','Lançamentos longos':'Lanç. longos','Primeiro toque':'1.º toque','Remates de longe':'Remat. longe','Agressividade':'Agressivid.','Imprevisibilidade':'Imprevisib.','Índice de trabalho':'Índ. trab.','Posicionamento':'Posicionam.','Trabalho de equipa':'Trab. equipa','Alcance aéreo':'Alc. aéreo','Comando de área':'Com. área','Excentricidade':'Excentric.','Tendência para socar':'Tend. socar','Tendência para sair da baliza':'Tend. a sair'};
 function perfil(j){
   const c=j.campos,id=j.id,foto=fotos.get(id);
   const msg=el('p',{role:'status',className:'mau'});

@@ -2288,6 +2288,13 @@ teste('carta Internacional: os torneios jogados vêm do Sync, juntam-se aos ante
   const b=await copia(p),q=await novo();await repor(q,b);assert.equal(await q.evaluate(()=>torneiosDe('1').length),2);
 });
 
+teste('Histórico em telemóvel pequeno continua legível',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um-1',Nac:'POR'})]);
+  await p.evaluate(()=>gravar([],[],[],[{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1},{id:'l',tipo:'epoca',nome:'Liga A',epoca:'2033/34',lugar:1,notas:'',quando:1}]).then(mostrar));
+  await p.setViewportSize({width:360,height:640});await p.evaluate(()=>{location.hash='#epocas'});await p.locator('#vLegado .linha-epocas').waitFor();await p.waitForTimeout(300);
+  const z=await p.evaluate(()=>+document.getElementById('vLegado').style.zoom||1);assert.ok(z>.55,'encolheu para '+z);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
