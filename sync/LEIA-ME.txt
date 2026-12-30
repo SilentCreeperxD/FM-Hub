@@ -121,3 +121,5 @@ data stays at home.
 Keep the black window open while you play (you can minimise it). Its messages
 are in Portuguese. This program is not digitally signed yet, so Windows may warn
 you; don't turn your antivirus off to run it.
+
+Unofficial project, not affiliated with Sports Interactive or SEGA.

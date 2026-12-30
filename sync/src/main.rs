@@ -29,8 +29,8 @@ const LICENCAS: &str = concat!(
     include_str!("../vendor/fm_save_parser/LICENSE"),
     "\nA estrutura das estatísticas e do historial vem do projecto fmsave (https://github.com/rhiever/fmsave):\n\n",
     include_str!("../LICENCA-fmsave.txt"),
-    "\nUsa também zstd (BSD-3-Clause, Meta Platforms) e as bibliotecas Rust image, zstd, memmap2, serde, serde_json,\n",
-    "thiserror, sha2 e miniz_oxide (MIT ou Apache-2.0) e qrcodegen (MIT, Project Nayuki).\n\nProjecto independente, sem ligação à Sports Interactive nem à SEGA.\n"
+    "\nProjecto independente, sem ligação à Sports Interactive nem à SEGA.\n\n",
+    include_str!("../LICENCAS-bibliotecas.txt")
 );
 
 fn main() {
@@ -70,6 +70,7 @@ fn main() {
 
 #[derive(Default)]
 struct Opcoes {
+    libras: bool,
     copia: Option<PathBuf>,
     clube: Option<String>,
     saida: Option<PathBuf>,
@@ -83,6 +84,10 @@ fn opcoes(l: &[&str]) -> Resultado<Opcoes> {
     while let Some(k) = it.next() {
         if *k == "--investigar" {
             o.investigar = true;
+            continue;
+        }
+        if *k == "--libras" {
+            o.libras = true;
             continue;
         }
         if !["--copia", "--clube", "--saida", "--app"].contains(k) {
@@ -168,6 +173,7 @@ impl Ligacao {
     fn abrir(dados_do_programa: &Path, depois_de_actualizar: bool) -> Option<Ligacao> {
         let dados = rede::Dados::default();
         let painel = Painel::novo(env!("CARGO_PKG_VERSION"));
+        painel.moeda_em(dados_do_programa.join(MOEDA));
         let ficheiro = dados_do_programa.join(CHAVE);
         let inicio = Instant::now();
         let porta = loop {
@@ -250,6 +256,9 @@ impl Ligacao {
     }
 }
 
+/// Onde fica a escolha da moeda.
+const MOEDA: &str = "moeda.txt";
+
 /// Onde fica escrito de que carreira se está a tratar.
 const CARREIRA: &str = "carreira.json";
 
@@ -298,7 +307,7 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
     }
     let copia = o.copia.as_ref().map(|p| std::fs::read_to_string(p).map_err(|e| Erro(format!("Não consigo abrir a cópia: {e}"))).and_then(|t| Copia::ler(&t))).transpose()?;
     println!("A ler {}. Pode demorar um minuto.", save.display());
-    let pedido = Pedido { ids: copia.as_ref().map(Copia::ids).unwrap_or_default(), clube: o.clube.clone(), investigar: o.investigar };
+    let pedido = Pedido { ids: copia.as_ref().map(Copia::ids).unwrap_or_default(), clube: o.clube.clone(), investigar: o.investigar, libras: o.libras };
     let e = extraccao::extrair(&leitura::abrir(save)?, &pedido)?;
     let carreira = Carreira::de(&e);
     if so_desta.is_some_and(|c| c.outra(&carreira)) {
@@ -432,7 +441,7 @@ fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>, painel: &Pai
         Some(c) => println!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
         None => println!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
     }
-    let o = Opcoes { copia, app: Some(pasta.join(FICHEIRO)), ..Default::default() };
+    let o = Opcoes { copia, app: Some(pasta.join(FICHEIRO)), libras: painel.libras(), ..Default::default() };
     let c = protegido(|| extrair(save, &o, so_desta, Some(painel)))?;
     if c.is_some() {
         println!("\nPronto. Junta-se ao que já tens no FM HUB: nada é apagado.\nSe não usares o Wi-Fi, passa o ficheiro {FICHEIRO} para o telemóvel e carrega-o em Dados, como uma cópia.");

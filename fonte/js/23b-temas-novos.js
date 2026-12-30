@@ -1,7 +1,6 @@
 /* ---------- Temas novos: Passagem de Ano, Carnaval e Santos Populares ----------
    Cada um traz a carta, o cenário da app, o que se mexe, o topo, os enfeites do ícone e do logótipo e o menu inicial.
    Juntam-se aos temas de 12e, 24 e 25; este ficheiro tem de vir antes de 24-temas-ui.js. Os Santos só aparecem a quem está em Portugal. */
-let emPortugal=()=>navigator.language==='pt-PT'||['Europe/Lisbon','Atlantic/Azores','Atlantic/Madeira'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
 const temasNovos=(()=>{
 const R=n=>Math.round(n*10)/10;
 let s=1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -147,3 +146,4 @@ function vivosInicio(k,W,H){
 return{anoQueVem,cartas,fundo,vivos,topos,luzes,cabecas,marcas,cores,inicio,vivosInicio};
 })();
 Object.assign(desenhosTema,temasNovos.cartas);
+pintarSazonal(); // um tema destes escolhido fora de época só agora existe

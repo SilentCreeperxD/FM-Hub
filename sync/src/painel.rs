@@ -63,6 +63,8 @@ pub struct Vista {
     pub endereco: Option<String>,
     /// Quando chegou a última cópia inteira do telemóvel, em milissegundos desde 1970.
     pub telemovel: Option<u64>,
+    /// A carreira joga em libras; sem escolha, euros.
+    pub libras: bool,
 }
 
 #[derive(Default)]
@@ -70,6 +72,7 @@ struct Interior {
     vista: Vista,
     em_uso: Option<PathBuf>,
     pedido: Option<PathBuf>,
+    moeda: Option<PathBuf>,
     /// O que o telemóvel está a enviar e o último envio completo. Fica só na memória.
     partes: Vec<String>,
     telemovel: String,
@@ -101,6 +104,34 @@ impl Painel {
         if let Ok(mut i) = self.0 .0.lock() {
             f(&mut i.vista);
         }
+    }
+
+    /// Onde a escolha da moeda fica guardada entre aberturas.
+    pub fn moeda_em(&self, ficheiro: PathBuf) {
+        if let Ok(mut i) = self.0 .0.lock() {
+            i.vista.libras = std::fs::read_to_string(&ficheiro).is_ok_and(|t| t.trim() == "libra");
+            i.moeda = Some(ficheiro);
+        }
+    }
+
+    pub fn libras(&self) -> bool {
+        self.0 .0.lock().is_ok_and(|i| i.vista.libras)
+    }
+
+    /// Guarda a escolha e volta a ler o save em uso.
+    fn mudar_moeda(&self, moeda: &str) -> bool {
+        let Ok(mut i) = self.0 .0.lock() else { return false };
+        if !["euro", "libra"].contains(&moeda) {
+            return false;
+        }
+        i.vista.libras = moeda == "libra";
+        if let Some(f) = &i.moeda {
+            // se não der para gravar, vale até fechar o programa
+            let _ = std::fs::write(f, moeda);
+        }
+        i.pedido = i.em_uso.clone();
+        self.0 .1.notify_all();
+        true
     }
 
     /// Uma parte do que o telemóvel envia, por ordem. Falso se não for a que se esperava.
@@ -183,6 +214,7 @@ impl Painel {
                 let t = self.0 .0.lock().ok()?.telemovel.clone();
                 (!t.is_empty()).then_some(("text/plain; charset=utf-8", t))
             }
+            ("POST", c) if c.starts_with("/moeda/") => self.mudar_moeda(&c["/moeda/".len()..]).then(|| ("application/json", "{}".into())),
             ("POST", c) => self.escolher(c.strip_prefix("/usar/")?).then(|| ("application/json", "{}".into())),
             _ => None,
         }
@@ -226,6 +258,20 @@ pub fn abrir_no_navegador(url: &str) {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    #[test]
+    fn a_moeda_fica_guardada_e_so_aceita_as_duas() {
+        let f = std::env::temp_dir().join(format!("fmhub-moeda-{}", std::process::id()));
+        let _ = std::fs::remove_file(&f);
+        let p = Painel::novo("0");
+        p.moeda_em(f.clone());
+        assert!(!p.libras() && p.responder("POST", "/moeda/dolar").is_none());
+        assert!(p.responder("POST", "/moeda/libra").is_some() && p.libras());
+        let outro = Painel::novo("0");
+        outro.moeda_em(f.clone());
+        assert!(outro.libras());
+        std::fs::remove_file(f).unwrap();
+    }
 
     #[test]
     fn so_se_escolhe_um_save_da_lista() {

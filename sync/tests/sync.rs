@@ -152,7 +152,7 @@ fn investigar_mostra_onde_anda_um_id_em_falta() {
     let u = p[1].idu.unwrap().0.to_le_bytes();
     let k = b.windows(12).position(|w| w[..4] == n && w[4..8] == u && w[8..] == u).unwrap();
     b[k] ^= 0x40;
-    let e = extrair(&leitura::abrir(&ficheiro("investigar", &embrulhar(&b))).unwrap(), &Pedido { ids: [id.clone(), p[0].id()].into(), clube: None, investigar: true }).unwrap();
+    let e = extrair(&leitura::abrir(&ficheiro("investigar", &embrulhar(&b))).unwrap(), &Pedido { ids: [id.clone(), p[0].id()].into(), clube: None, investigar: true, libras: false }).unwrap();
     assert_eq!(e.em_falta, [id.clone()]);
     let i = e.investigacao.unwrap();
     assert_eq!(i.em_falta[&id].len(), 1);
@@ -396,4 +396,18 @@ fn lesoes_premios_e_tacticas_chegam_a_app() {
     let h = para_a_app(&e, None).unwrap()["historia"].clone();
     let t = h.as_array().unwrap().iter().find(|x| x["tipo"] == "tactica").unwrap();
     assert_eq!((&t["id"], &t["principal"], &t["mentalidade"], &t["onze"][0]["x"]), (&"s|Uma".into(), &true.into(), &"".into(), &37.into()));
+}
+
+#[test]
+fn em_libras_o_dinheiro_sai_como_o_save_o_guarda() {
+    let mut p = plantel();
+    p[0].salario = 25_500;
+    let salario = |libras| {
+        let e = correr("libras", &p, Pedido { libras, ..do_clube() }).unwrap();
+        let a = para_a_app(&e, None).unwrap();
+        let r = a["registos"].as_array().unwrap().iter().find(|r| r["id"] == p[0].id().as_str()).unwrap();
+        (r["campos"]["Salário"].as_str().unwrap().to_string(), a["carreira"]["moeda"]["simbolo"].clone(), a.to_string().contains('€'))
+    };
+    assert_eq!(salario(true), ("25.500\u{a0}£ p/s".to_string(), "£".into(), false));
+    assert_eq!(salario(false).1, "€");
 }

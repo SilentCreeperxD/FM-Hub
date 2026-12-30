@@ -11,6 +11,8 @@ addEventListener('click',e=>{
 });
 const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
+// Num ecrã sem dados, o caminho para os trazer fica ali mesmo
+const irAtualizar=()=>el('button',{type:'button',className:'sec ir-dados',textContent:'Atualizar dados',onclick:()=>{location.hash='#dados'}});
 // Onde ainda não há nada para mostrar: como vai ficar, com nomes inventados
 const exemplo=linhas=>el('div',{className:'exemplo',inert:true},el('small',{className:'etiqueta-ex',textContent:'Exemplo'}),
   el('ul',{className:'mov'},...linhas.map(([nome,de,v,classe])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:nome}),el('small',{textContent:de})),el('b',{textContent:v,className:classe||''})))));
@@ -78,38 +80,4 @@ function recordes(){
   melhor('Mais novo registado',idades.map(r=>({...r,n:-r.c.Idade})),r=>[r.c.Idade+' anos',diaCurto(r.data)]);
   melhor('Mais velho registado',idades.map(r=>({...r,n:+r.c.Idade})),r=>[r.c.Idade+' anos',diaCurto(r.data)]);
   return l;
-}
-// O melhor numa só época, na equipa A, entre as épocas com estatísticas importadas
-function recordesEpoca(){
-  const l=epocasComDados().flatMap(ep=>linhasEpoca(ep).filter(x=>equipaDe(x).g==='Equipa A').map(x=>({...x,ep})));
-  return[['golos','Mais golos'],['assist','Mais assistências'],['nota','Melhor nota média'],['mec','Mais vezes homem do jogo'],['jogos','Mais jogos']].map(([k,titulo])=>{
-    const m=metrica[k],v=x=>valorRank(m,x.campos)||0,x=l.filter(x=>v(x)>0).sort((a,b)=>v(b)-v(a)||a.ep.localeCompare(b.ep)||nomeDe(a).localeCompare(nomeDe(b),'pt'))[0];
-    if(!x)return null;
-    const iguais=l.filter(y=>y!==x&&v(y)===v(x)).length;
-    return linhaMarca(jogadores.get(x.id),`${titulo} · ${x.ep}${iguais?` · mais ${iguais} com o mesmo`:''}`,mostrarMetrica(m,x.campos));
-  }).filter(Boolean);
-}
-// Carreira: no clube, os mesmos números dos cartões; na carreira toda, só o total escrito no print, que é de liga;
-// se o total do print tiver mais jogos do que as linhas visíveis, faltam linhas e a soma é um mínimo.
-const melhoresSempre={onde:'clube',k:'jogos'};
-function topoCarreira(){
-  const{onde,k}=melhoresSempre;
-  return(onde==='clube'?deSempre():[...jogadores.values()]).map(j=>{
-    const pr=prints.get(j.id);if(!sairam.has(j.id)&&!pr?.carreira?.length&&!pr?.oficiais?.length)return null;
-    if(onde!=='clube')return{j,v:pr.carreiraTotal?.[k]??null,nota:'Carreira toda, só liga'};
-    const q=conquistas(j);return{j,v:q[{jogos:'jogos',golos:'golosClube',assist:'assistClube'}[k]],minimo:q.falta,nota:[q.epocas!=null&&(q.epocas===1?'1 época':q.epocas+' épocas'),q.soLiga&&'só liga'].filter(Boolean).join(' · ')};
-  }).filter(x=>x?.v>0).sort((a,b)=>b.v-a.v||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
-}
-function seccaoSempre(){
-  const s=el('section'),comPrint=[...jogadores.values()].filter(j=>prints.get(j.id)?.carreira?.length).length;
-  const pintar=()=>{
-    const l=topoCarreira();
-    s.replaceChildren(el('h2',{textContent:'Melhores de sempre'}),...comPrint||antigos.size?[
-      botoes([['clube','No clube'],['total','Carreira toda']],melhoresSempre.onde,v=>{melhoresSempre.onde=v;pintar()},'Que carreira contar'),
-      Object.assign(botoes([['jogos','Jogos'],['golos','Golos'],['assist','Assistências']],melhoresSempre.k,v=>{melhoresSempre.k=v;pintar()},'O que contar'),{className:'ordenar'}),
-      l.length?el('ul',{className:'mov'},...l.slice(0,5).map(x=>linhaMarca(x.j,x.nota+(x.minimo?' · faltam linhas no historial':''),(x.minimo?'pelo menos ':'')+milhar(x.v),1+l.filter(y=>y.v>x.v).length))):vazio('Ninguém com este número no historial.'),
-      vazio(`Só conta quem tem historial de carreira: ${comPrint} de ${jogadores.size} jogadores${antigos.size&&melhoresSempre.onde==='clube'?`, e ${antigos.size===1?'1 que já saiu':antigos.size+' que já saíram'}`:''}.`)]
-      :[vazio('Precisa do historial de carreira dos jogadores. Vem com o FM HUB Sync, em Dados.')]);
-  };
-  pintar();return s;
 }

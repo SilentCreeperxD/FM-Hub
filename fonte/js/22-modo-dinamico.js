@@ -195,7 +195,7 @@ function ligarModo(v){
 function ligarDinamico(v){ligarModo(v?'1':'0')}
 for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click',()=>{
   // nada desaparece: o que não combina com o tema escolhido desliga-se
-  if(temaClaro()&&temaDoDia())porSazonal(false); // no claro não há cenários de época
+  if(temaClaro()&&temaDeAgora())porSazonal(false); // no claro não há cenários de época
   if(dinamico)ligarModo('0');else if(pessoal)modoDinamico(); // no dinâmico é o emblema que manda no claro e no escuro
 });
 // o interruptor do menu lateral; sem emblema, leva a Definições para o escolher
@@ -203,7 +203,7 @@ $('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!fotos.has(
 // o sazonal, ao ligar, desliga o dinâmico e o personalizado
 function ligarSazonal(v){
   if(v&&(dinamico||pessoal))ligarModo('0');
-  if(v&&temaDoDia()&&temaClaro()){try{localStorage.setItem('fmhub.tema','escuro')}catch{}pintarTema('escuro')}
+  if(v&&temaDeAgora()&&temaClaro()){try{localStorage.setItem('fmhub.tema','escuro')}catch{}pintarTema('escuro')}
   porSazonal(v);modoDinamico();
 }
 $('temasMenu').onclick=()=>ligarSazonal(escondidos.has('temas'));
@@ -212,6 +212,20 @@ function escolherTema(v){
   if(v==='s')return ligarSazonal(true);
   if(v==='0')porSazonal(false);
   ligarModo(v);
+}
+// Fora de época: como no Personalizado, ligar abre logo a lista e o nome volta a abri-la ou a fechá-la
+let foraAberto=false;
+function foraDeEpoca(){
+  const ligado=temaFora!==null,aberto=ligado&&foraAberto;
+  const repintar=()=>{pintarSazonal();modoDinamico()};
+  const nome=el('button',{type:'button',className:'nome-fora',textContent:'Temas fora de época',onclick:()=>{
+    if(temaFora===null){porTemaFora('');foraAberto=true}else foraAberto=!foraAberto;pintarEscolhaDinamico()}});
+  nome.setAttribute('aria-expanded',String(aberto));
+  const chave=el('button',{type:'button',className:'interruptor',role:'switch',ariaLabel:'Ligar os temas fora de época',ariaChecked:String(ligado),onclick:()=>{
+    porTemaFora(ligado?null:'');foraAberto=!ligado;repintar()}});
+  const opcao=([k,n])=>el('button',{type:'button',ariaPressed:String(temaFora===k),onclick:()=>{porTemaFora(k);ligarSazonal(true)}},el('i',{},imagemTema(k,0),desenhosTema[k][1]&&imagemTema(k,1)),n);
+  return el('div',{className:'fora-epoca'},el('div',{className:'liga-fora'},nome,chave),
+    ...aberto?[el('div',{className:'escolha-fora',role:'group',ariaLabel:'Temas fora de época'},...temasDaApp().map(k=>opcao([k,nomesTema[k]])))]:[]);
 }
 // Personalizado: ligar abre logo as cores ali mesmo; o nome volta a abri-las ou a fechá-las
 let coresAbertas=false;
@@ -244,6 +258,7 @@ function pintarEscolhaDinamico(){
     el('div',{className:'filtros',role:'group',ariaLabel:'Cores da app'},opcao('Cores da app','0'),opcao('Modo dinâmico','1'),opcao('Sazonal','s'),opcao('Personalizado','p')),
     el('small',{textContent:pessoal?'Escolhe as cores. O modo claro e o escuro continuam a funcionar.':actual==='s'?'Enfeita a app nas épocas festivas, como o Natal ou o Verão.':actual==='0'?'As cores de origem do FM HUB.'
       :tem?'As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.':'Falta o emblema do clube: toca no círculo para o escolher.'}),
+    foraDeEpoca(),
     ...pessoal?[linhaDeCores('Principal','p',principais),linhaDeCores('Secundária','s',vivas),linhaDeCores('Detalhes','t',vivas)]:[],
     ...dinamico?[el('div',{className:'emblema-dinamico'},...trocaEmblema())]:[]);
 }

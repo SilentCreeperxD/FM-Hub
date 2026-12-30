@@ -177,15 +177,16 @@ const icone=n=>svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{
 const noCabecalho=['Nascimento','Altura','Peso','Salário','Contrato até','Selecção','Selecção sub-21','Nacionalidade','Pé esquerdo','Pé direito','Descrição da imprensa','Personalidade','Relação com a imprensa'];
 
 // Valores escritos como no FM ("3M €") mostram-se como os outros: "3 M€"
-const comUnidade=v=>(v||'').replace(/(\d)\s*(mM|M|m)\s*€/g,(_,n,u)=>n+' '+{mM:'mil M€',M:'M€',m:'mil €'}[u]);
+const comUnidade=v=>(v||'').replace(/(\d)\s*(mM|M|m)\s*([€£])/g,(_,n,u,s)=>n+' '+{mM:'mil M',M:'M',m:'mil '}[u]+s);
 // O save traz o salário por extenso ("82.000 € p/s"): escreve-se como no resto da app
-const salarioCurto=v=>/\d\s*€/.test(v||'')&&valorNum(v)!==null?euros(valorNum(v)):valorCurto(v);
+const salarioCurto=v=>/\d\s*[€£]/.test(v||'')&&valorNum(v)!==null?euros(valorNum(v)):valorCurto(v);
 // "37M € - 41M €" -> "37–41 M€"; "105m € p/s" -> "105 mil €". O texto do FM fica ao tocar.
 function valorCurto(v){
-  const l=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)].map(([,n,u])=>[n.replace('.',','),{mM:'mil M€',M:'M€',m:'mil €'}[u]||'€']);
-  if(!l.length||l.length>2||l.some(x=>x[1]==='€'))return v||'';
+  const s=/£/.test(v||'')?'£':'€';
+  const l=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)].map(([,n,u])=>[n.replace('.',','),{mM:'mil M'+s,M:'M'+s,m:'mil '+s}[u]||s]);
+  if(!l.length||l.length>2||l.some(x=>x[1]===s))return v||'';
   const[a,b]=l;
-  if(b&&a[1]==='mil €'&&b[1]==='M€'){a[0]=String(+(parseFloat(a[0].replace(',','.'))/1000).toFixed(2)).replace('.',',');a[1]='M€'} // 900 mil a 1,4 M€ -> 0,9–1,4 M€
+  if(b&&a[1]==='mil '+s&&b[1]==='M'+s){a[0]=String(+(parseFloat(a[0].replace(',','.'))/1000).toFixed(2)).replace('.',',');a[1]='M'+s} // 900 mil a 1,4 M€ -> 0,9–1,4 M€
   return !b?a.join(' '):a[1]===b[1]?`${a[0]}–${b[0]} ${b[1]}`:`${a.join(' ')} – ${b.join(' ')}`;
 }
 const meses3=['jan.','fev.','mar.','abr.','maio','jun.','jul.','ago.','set.','out.','nov.','dez.'];

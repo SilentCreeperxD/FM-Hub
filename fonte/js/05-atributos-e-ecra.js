@@ -19,11 +19,18 @@ const gruposFechados=new Set(); // grupos recolhidos no perfil
 const setores={GR:'GR',D:'Defesas',DA:'Defesas',MD:'Médios',M:'Médios',MO:'Médios',PL:'Avançados'};
 // "D/DA (DE), M (D)" -> Defesas e Médios
 const setoresDe=p=>new Set((p||'').replace(/\([^)]*\)/g,'').split(/[,\/]/).map(x=>setores[x.trim()]).filter(Boolean));
-// "37M € - 41M €" -> 39000000 (média; M = milhões, m = milhares). "8.5M" é 8,5 milhões; em "10.000" o ponto separa milhares
+// A moeda da carreira: "€" sem mais nada; o Sync diz "£" a quem joga em libras, e traz a taxa do save
+let simbolo='€',eurosPorLibra=null;
+function moedaDe(m){simbolo=m?.simbolo==='£'?'£':'€';eurosPorLibra=m?.euros_por_libra||null}
+// para os títulos fixos, escritos em euros
+const naMoeda=t=>t.replace(/€/g,simbolo);
+// "37M € - 41M €" -> 39000000 (média; M = milhões, m = milhares). "8.5M" é 8,5 milhões; em "10.000" o ponto separa milhares.
+// Um valor guardado na outra moeda passa para a da carreira, para as somas e comparações não misturarem as duas
 function valorNum(v){
+  const outra=eurosPorLibra&&(v||'').includes(simbolo==='£'?'€':'£'),taxa=!outra?1:simbolo==='£'?1/eurosPorLibra:eurosPorLibra;
   const n=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)]
     .map(([,x,u])=>parseFloat((u&&/^\d+\.\d{1,2}$/.test(x)?x:x.replace(/\./g,'')).replace(',','.'))*({mM:1e9,M:1e6,m:1e3}[u]||1));
-  return n.length?n.reduce((a,b)=>a+b)/n.length:null;
+  return n.length?n.reduce((a,b)=>a+b)/n.length*taxa:null;
 }
 
 /* ---------- Ecrã ---------- */
@@ -61,7 +68,7 @@ function comEmblemaDe(cara,clube){
   return f?el('span',{className:'com-emblema'},cara,el('img',{className:'emblema-c',src:f.dados,alt:''})):cara;
 }
 
-let seguidos=new Map(),jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],alvos=[],observados=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',soJovens=false,escolhidos=[];
+let retiradas=new Map(),seguidos=new Map(),jogadores=new Map(),historias=new Map(),fotos=new Map(),notas=new Map(),historia=[],mercado=[],contas=[],tacticas=[],pesquisas=[],alvos=[],observados=[],cenarios=[],decisoes=[],defs={},prints=new Map(),printsTodos=[],ultimaData,setor='',soJovens=false,escolhidos=[];
 
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();
@@ -74,6 +81,7 @@ async function mostrar(){
   for(const x of pr.sort((a,b)=>a.data.localeCompare(b.data)))prints.set(x.id,juntarPrint(prints.get(x.id)||{},x));
   // antes de tudo o resto: as estrelas estimadas só entram se o utilizador as quiser
   defs=ht.find(x=>x.tipo==='definicoes')||{};
+  moedaDe(defs.carreira?.moeda);
   if(defs.estrelasEstimadas!==false)for(const[id,p]of prints)prints.set(id,comEstimativa(p));
   // o que se registou à mão vale mais do que o mesmo lido do save
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
@@ -98,6 +106,7 @@ async function mostrar(){
   contas=ht.filter(x=>x.tipo==='financas').sort((a,b)=>a.data.localeCompare(b.data));
   jogadores=atuais(registos);
   sairam=new Map(ht.filter(x=>x.tipo==='antigo').map(x=>[x.idJogador,x]));
+  retiradas=new Map(ht.filter(x=>x.tipo==='retirada').map(x=>[x.idJogador,x.data]));
   antigos=new Map([...sairam.values()].filter(x=>!jogadores.has(x.idJogador)).map(x=>[x.idJogador,{id:x.idJogador,antigo:true,ultima:'',campos:{Jogador:x.nome,...x.nascimento?{'Data Nasc.':dataPt(x.nascimento)}:{},Nac:x.nac||'','Posição':x.posicao,Clube:x.clube||''}}]));
   {const vistos=new Set();nomesIguais=new Set();for(const j of jogadores.values()){const n=separarNome(nomeFM(j)).nome;(vistos.has(n)?nomesIguais:vistos).add(n)}}
   historias=new Map();
