@@ -99,12 +99,20 @@ function atalhoGoat(j){
   b.onclick=()=>abrirGoat(eu||{j,pontos:0,linhas:[]});return b;
 }
 let goatSoClube=false,goatTudo=false;
+// A página usa as peças das cartas GOAT: a placa em bico, o bode sobre o 1.º e a cor de cada patamar
+function corGoat(e,lugar){
+  const p=patamaresGoat.find(x=>lugar<=x[0]);
+  e.style.setProperty('--f',p?.[3]||'#2b2619');e.style.setProperty('--n',!p?'#b9ad90':lugar===1?goatOuro:goatAmarelo);return e;
+}
+function bodeGoat(){
+  const s=el('span',{className:'goat-bode',ariaHidden:'true'});s.innerHTML=`<svg viewBox="28 0 44 39">${sBode()}</svg>`;return s;
+}
 function paginaGoat(){
   const s=el('section',{className:'goat'});
   const pintar=()=>{
     const todos=goatLista(),top=todos.slice(0,100),aqui=new Set(plantelAtual().map(j=>j.id)),meus=todos.filter(x=>x.j&&aqui.has(x.j.id));
-    const degrau=(x,n)=>el('button',{type:'button',className:'goat-col p'+n+(x.j?' meu':''),onclick:()=>abrirGoat(x)},n===1&&el('em',{textContent:'G.O.A.T'}),goatRetrato(x),el('strong',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}),el('small',{textContent:pts(x.pontos)}),el('b',{textContent:n}));
-    const linha=x=>el('li',{className:x.j?'meu':''},el('button',{type:'button',onclick:()=>abrirGoat(x)},el('b',{textContent:x.lugar<=100?'#'+x.lugar:'—'}),goatRetrato(x),el('span',{textContent:goatNome(x)}),el('small',{textContent:pts(x.pontos)})));
+    const degrau=(x,n)=>el('button',{type:'button',className:'goat-col p'+n+(x.j?' meu':''),onclick:()=>abrirGoat(x)},n===1&&el('em',{textContent:'G.O.A.T'}),n===1&&bodeGoat(),goatRetrato(x),el('strong',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}),el('small',{textContent:pts(x.pontos)}),el('b',{textContent:n}));
+    const linha=x=>el('li',{className:x.j?'meu':''},el('button',{type:'button',onclick:()=>abrirGoat(x)},corGoat(el('b',{textContent:x.lugar<=100?'#'+x.lugar:'—'}),x.lugar),goatRetrato(x),el('span',{textContent:goatNome(x)}),el('small',{textContent:pts(x.pontos)})));
     const l=goatSoClube?meus:top.slice(3),ver=goatTudo?l:l.slice(0,goatSoClube?20:12);
     // enquanto ninguém do plantel está no top 100: quanto falta ao melhor (empatado fica atrás de um jogador real)
     const melhor=meus[0]?.lugar>100&&meus[0],porta=melhor&&top[99].pontos,falta=melhor&&el('button',{type:'button',className:'goat-falta',onclick:()=>abrirGoat(melhor)},goatRetrato(melhor),
