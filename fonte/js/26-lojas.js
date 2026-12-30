@@ -9,7 +9,7 @@
 ['Instalável no telemóvel, com ícones e cache para abrir sem rede',4,1],
 ['Os dados do Sync chegam à app instalada pela loja',5,0,'Hoje o PC devolve o telemóvel ao site, no browser. É o ponto técnico mais importante.'],
 ['Carreira de exemplo para experimentar sem PC nem save',4,0,'Quem analisa a app na loja não tem um save.'],
-['Sem secções "Em breve"',1,0,'Temas e Molduras na Coleção.'],
+['Sem secções "Em breve"',1,1],
 ['FM HUB Sync instala sem aviso do Windows (assinado)',3,0,'As lojas não o exigem, os utilizadores sim.'],
 ['Testada num Android real',1,1],
 ['Testada num iPhone real',1,0,'Sem registo de teste.'],

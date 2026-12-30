@@ -224,6 +224,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 /* ----- Coleção: cabe no ecrã, sem rolar (a roda do rato passa as páginas) ----- */
 body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]){padding-bottom:0}
 body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEstante,#vCartas,#vStamps){max-width:none}
+body:is([data-vista=molduras],[data-vista=edicoes]) :is(#vMolduras,#vEdicoes){max-width:1100px;margin-inline:auto}
 #colecao,#vStamps:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto 420px minmax(0,1fr);align-items:center;column-gap:12px}
 :is(#colecao,#vStamps)>*{grid-column:1/-1}
 :is(#colecao,#vStamps)>.volta-c{grid-column:2;margin:0 12px 8px 0}

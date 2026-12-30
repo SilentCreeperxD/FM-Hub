@@ -3,7 +3,7 @@
 const menus=[
   ['hoje','Clube',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
   ['plantel','Plantel',[['plantel','Jogadores'],['onze','Campo'],['estatisticas','Época']]],
-  ['colecao','Coleção',[['estante','Álbuns'],['cartas','Cartas'],['stamps','Livro de Selos']]],
+  ['colecao','Coleção',[['estante','Álbuns'],['cartas','Cartas'],['stamps','Livro de Selos'],['molduras','Molduras'],['edicoes','Edições']]],
   ['financas','Finanças',[['financas','Resumo'],['salarios','Plantel e contratos'],['transferencias','Mercado']]],
   ['legado','Legado',[['epocas','Histórico'],['lendas','Lendas'],['gloria','Glória'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]
@@ -18,7 +18,7 @@ const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
 const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>v!=='simulador'&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
-const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,calendario:paginaCalendario,resultados:paginaResultados,planeamento:paginaPlaneamento,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
+const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,molduras:paginaMolduras,edicoes:paginaEdicoes,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,calendario:paginaCalendario,resultados:paginaResultados,planeamento:paginaPlaneamento,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido

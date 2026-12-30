@@ -1821,7 +1821,7 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,21);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,23);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
@@ -2069,6 +2069,16 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','nao'],['4','nao']]);
 });
 
+teste('coleção: os quatro livros na estante; Molduras e Edições mostram quem tem cada uma',async p=>{
+  await gravar(p,[['1','2035-02-12',{Clube:'Meu',Jogador:'Um','Posição':'PL (C)'}],['2','2035-02-12',{Clube:'Meu',Jogador:'Dois','Posição':'GR'}]]);
+  await p.evaluate(()=>{location.hash='#estante'});assert.equal(await p.locator('#vEstante button.na-estante').count(),4);
+  await p.getByRole('button',{name:/^Molduras/}).click();await p.locator('#vMolduras .obra').first().waitFor();
+  assert.equal(await p.locator('#vMolduras .obra').count(),5);assert.equal(await p.locator('#vMolduras .o-normal figcaption strong').innerText(),'2 jogadores');
+  await p.locator('#vMolduras .carta-livro').click();await p.locator('dialog[open] .colecao').first().waitFor();await p.keyboard.press('Escape');
+  await p.evaluate(()=>{location.hash='#edicoes'});await p.locator('#vEdicoes .ficha-ed').first().waitFor();
+  assert.equal(await p.locator('#vEdicoes .ficha-ed').count(),8);assert.equal(await p.locator('#vEdicoes .carta-vazia').count(),8);
+  assert.ok(await p.locator('#vEdicoes .temas-ed figure').count()>=6);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+});
 teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu lateral',async p=>{
   await gravar(p,Array.from({length:12},(_,i)=>[String(i+1),'2035-02-12',{Clube:'Meu',Jogador:'J'+String(i+1).padStart(2,'0'),'Posição':i<2?'GR':'PL (C)'}]));
   await p.emulateMedia({reducedMotion:'no-preference'});await p.evaluate(()=>{location.hash='#cartas'});

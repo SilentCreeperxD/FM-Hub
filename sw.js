@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.263',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.264',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.263',obrigatoria:false,
-  adicionado:[],
-  alterado:['A árvore das conquistas foi redesenhada: cabe num ecrã do telemóvel, com tronco, ramos e a platina no topo.'],
+const NOVIDADES={versao:'0.264',obrigatoria:false,
+  adicionado:['Coleção: os livros Molduras e Edições já abrem, com quem tem cada uma.'],
+  alterado:['Os quatro livros da Coleção estão agora numa estante de madeira.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
