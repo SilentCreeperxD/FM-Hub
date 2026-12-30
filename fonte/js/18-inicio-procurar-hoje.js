@@ -201,7 +201,7 @@ function oQueMudou(){
   const filtros=(todas.length>2||grupos.length>1)&&el('div',{className:'campos-plano'},todas.length>2&&escolha('Desde',[['','A vez anterior'],...todas.slice(0,-1).reverse().map(d=>[d,diaCurto(d)])],mudouDesde,v=>{mudouDesde=v}),grupos.length>1&&escolha('Equipa',[['','Todas'],...grupos.map(g=>[g,nomeGrupo(g)])],mudouEquipa,v=>{mudouEquipa=v}));
   const blocos=[],sem=[],bloco=(t,quando,l)=>blocos.push(el('div',{className:'mudou'},el('div',{className:'entre'},el('div',{className:'sub',textContent:`${t} (${l.length})`}),el('small',{textContent:quando})),...ateN(l,3)));
   for(const[t,tem,compara]of tiposMudanca){
-    const m=mudancas(tem,compara),quando=`${intervalo(m.de.length>1?[m.de[0],m.de.at(-1)]:m.de)} → ${diaCurto(m.ate)}`;
+    const m=mudancas(tem,compara),quando=m.ate?`${intervalo(m.de.length>1?[m.de[0],m.de.at(-1)]:m.de)} → ${diaCurto(m.ate)}`:'';
     if(!m.comPar)sem.push(m.ate?mudouDesde?`${t}: não há com que comparar desde ${diaCurto(mudouDesde)}.`:`${t}: só há uma data, ${diaCurto(m.ate)}.`:`${t}: ainda sem dados.`);
     else if(m.l.length)bloco(t,quando,m.l.map(x=>cadaUm(x.j,x.de,x.v)));
     else sem.push(`${t}: nada mudou, ${quando}.`);

@@ -159,6 +159,7 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .corpo-j .logo-j{width:44px;height:44px}
 .corpo-j strong{flex:1;min-width:0;font-size:17px;text-align:left;overflow-wrap:anywhere}
 .onde-j{flex:none;padding:2px 9px;border-radius:999px;background:#0006;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+:root[data-tema=claro] .onde-j{background:#ffffffc9}
 .logo-j{display:flex;flex:none;align-items:center;justify-content:center;width:38px;height:38px}
 .logo-j img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}.logo-j b{font-size:22px}
 .jogo-grande{--cor:var(--teal);--cor-b:var(--suave);margin:8px 0 8px;padding:14px 10px 16px;border-radius:20px;text-align:center;border:2px solid transparent;background:linear-gradient(115deg,var(--fundo,color-mix(in srgb,var(--cor) 30%,transparent)) 0 49.6%,var(--fundo-b,color-mix(in srgb,var(--cor-b) 30%,transparent)) 50.4%) padding-box,linear-gradient(var(--base-j,#15161b),var(--base-j,#15161b)) padding-box,linear-gradient(90deg,var(--cor) 50%,var(--cor-b) 50%) border-box;box-shadow:inset 0 1px 0 #ffffff40,0 6px 0 #0008,0 14px 20px #0008}
@@ -1713,7 +1714,7 @@ dialog.aviso-wrapped .accoes{background:none}
 .fita-fin .carta-p .dentro,.fita-fin .carta-p .colecao.forma .dentro{aspect-ratio:4/6;--fim:88cqi}
 .fita-fin .carta-p .colecao.forma .dentro{--fim:74cqi;padding-bottom:17cqi}
 .fita-fin .carta-p .quem-c{min-height:0}.fita-fin .carta-p .quem-c strong{font-size:12px;-webkit-line-clamp:1}
-.fita-fin .um-numero b{font-size:13px;font-weight:600;line-height:1.3}.fita-fin .um-numero small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fita-fin .um-numero b{font-size:13px;font-weight:600;line-height:1.3}.fita-fin .um-numero small{font-size:10px;line-height:1.3;overflow-wrap:anywhere}
 .lados-fin{display:grid;grid-template-columns:minmax(0,1fr)}.lados-fin h3{margin:12px 0 0;font-size:13px}
 .atalho-fin{display:flex;justify-content:space-between;gap:8px;padding:10px 0 0;text-decoration:none;color:var(--teal);font-weight:600}
 .bloco-fin{display:block;text-align:center;padding:10px 14px;border:1px solid var(--linha);border-radius:12px;color:var(--teal);font-weight:600;text-decoration:none}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EVqPWFgXR34+2LWPGBS4FmBmZNZ2AFgnWuY+amcLNlc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HtcNYn9h1AFQnoK/bWVtjKIgSfqqHXmKBc4WXTYwm78='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -173,6 +173,7 @@ th[aria-sort] .ord{color:var(--teal)}th[aria-sort=descending] .ord::after{conten
 .corpo-j .logo-j{width:44px;height:44px}
 .corpo-j strong{flex:1;min-width:0;font-size:17px;text-align:left;overflow-wrap:anywhere}
 .onde-j{flex:none;padding:2px 9px;border-radius:999px;background:#0006;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+:root[data-tema=claro] .onde-j{background:#ffffffc9}
 .logo-j{display:flex;flex:none;align-items:center;justify-content:center;width:38px;height:38px}
 .logo-j img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}.logo-j b{font-size:22px}
 .jogo-grande{--cor:var(--teal);--cor-b:var(--suave);margin:8px 0 8px;padding:14px 10px 16px;border-radius:20px;text-align:center;border:2px solid transparent;background:linear-gradient(115deg,var(--fundo,color-mix(in srgb,var(--cor) 30%,transparent)) 0 49.6%,var(--fundo-b,color-mix(in srgb,var(--cor-b) 30%,transparent)) 50.4%) padding-box,linear-gradient(var(--base-j,#15161b),var(--base-j,#15161b)) padding-box,linear-gradient(90deg,var(--cor) 50%,var(--cor-b) 50%) border-box;box-shadow:inset 0 1px 0 #ffffff40,0 6px 0 #0008,0 14px 20px #0008}
@@ -1727,7 +1728,7 @@ dialog.aviso-wrapped .accoes{background:none}
 .fita-fin .carta-p .dentro,.fita-fin .carta-p .colecao.forma .dentro{aspect-ratio:4/6;--fim:88cqi}
 .fita-fin .carta-p .colecao.forma .dentro{--fim:74cqi;padding-bottom:17cqi}
 .fita-fin .carta-p .quem-c{min-height:0}.fita-fin .carta-p .quem-c strong{font-size:12px;-webkit-line-clamp:1}
-.fita-fin .um-numero b{font-size:13px;font-weight:600;line-height:1.3}.fita-fin .um-numero small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fita-fin .um-numero b{font-size:13px;font-weight:600;line-height:1.3}.fita-fin .um-numero small{font-size:10px;line-height:1.3;overflow-wrap:anywhere}
 .lados-fin{display:grid;grid-template-columns:minmax(0,1fr)}.lados-fin h3{margin:12px 0 0;font-size:13px}
 .atalho-fin{display:flex;justify-content:space-between;gap:8px;padding:10px 0 0;text-decoration:none;color:var(--teal);font-weight:600}
 .bloco-fin{display:block;text-align:center;padding:10px 14px;border:1px solid var(--linha);border-radius:12px;color:var(--teal);font-weight:600;text-decoration:none}
@@ -2320,7 +2321,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="anular" data-sub="dados" hidden></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.261</small>
+<small class="versao">FM HUB, versão 0.262</small>
 </div>
 
 <script>
@@ -3243,6 +3244,7 @@ function separadores(id,abas,aberta=abaPerfil,rotulo='Secções do perfil',pre='
   return{barra,corpo:el('div',{className:'abas'},...paineis),abrir:n=>abrir(n,true)};
 }
 
+const nomesCurtosAtr={'Cabeceamento':'Cabeceam.','Lançamentos longos':'Lanç. longos','Primeiro toque':'1.º toque','Remates de longe':'Remat. longe','Agressividade':'Agressivid.','Imprevisibilidade':'Imprevisib.','Índice de trabalho':'Índ. trab.','Posicionamento':'Posicionam.','Trabalho de equipa':'Trab. equipa','Alcance aéreo':'Alc. aéreo','Comando de área':'Com. área','Excentricidade':'Excentric.','Tendência para socar':'Tend. socar','Tendência para sair da baliza':'Tend. a sair'};
 function perfil(j){
   const c=j.campos,id=j.id,foto=fotos.get(id);
   const msg=el('p',{role:'status',className:'mau'});
@@ -3380,6 +3382,8 @@ function perfil(j){
   let atrEcra=null;
   if(temAtributos){
     const lst=el('div',{className:'atr-col'});
+    // nos ecrãs estreitos, o nome que não cabe passa à forma curta (o completo fica no title)
+    new ResizeObserver(()=>{for(const s of lst.querySelectorAll('p span')){s.textContent=s.title;if(s.scrollWidth>s.clientWidth&&nomesCurtosAtr[s.title])s.textContent=nomesCurtosAtr[s.title]}}).observe(lst);
     const pintar=()=>{
       const[,ch='',de='']=listaDe(posA);
       const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]));return el('div',{},
@@ -3722,7 +3726,7 @@ function estatisticas(pr){
     textContent:k==='jogos'?`${x.jogos??'-'}${x.suplente?` (${x.suplente})`:''}`:k==='nota'?x.nota?.toFixed(2).replace('.',',')??'-':x[k]??'-'})));
   return el('section',{},el('h2',{textContent:'Por competição'}),el('div',{className:'rolar'},ordenavel(tabela('stats',
     el('tr',{},el('th',{textContent:'Competição'}),...cols.map(([t])=>el('th',{textContent:t}))),
-    [...pr.stats.map(x=>fila(x.comp,x)),pr.total&&fixa(fila('Total no clube',pr.total),'fim')].filter(Boolean)))),
+    [...pr.stats.map(x=>fila(x.comp.replace('(selecção)','(seleção)'),x)),pr.total&&fixa(fila('Total no clube',pr.total),'fim')].filter(Boolean)))),
     el('small',{textContent:`Época até ${dataPt(pr.dataStats)}. Jogos (como suplente), ${gr?'golos sofridos, jogos sem sofrer':'golos, assistências'}, melhor em campo, amarelos, vermelhos. O total é só do clube (jogos oficiais).`}));
 }
 
@@ -4550,7 +4554,7 @@ function resumoFinancas(){
   pintar();
   return[el('section',{className:'conta'},el('div',{className:'entre'},el('h2',{textContent:'Contas do clube'}),el('small',{textContent:diaCurto(f.data)})),
       el('div',{className:'quadros'},...tiles),
-      f.saldo!=null&&antes?.saldo!=null&&el('small',{className:'pe-grupo',textContent:`${f.saldo>=antes.saldo?'Mais':'Menos'} ${valorFin(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}.`}),
+      f.saldo!=null&&antes?.saldo!=null&&el('small',{className:'pe-grupo',textContent:f.saldo===antes.saldo?`Igual a ${diaCurto(antes.data)}.`:`${f.saldo>antes.saldo?'Mais':'Menos'} ${valorFin(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}.`}),
       detalhe),
     f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do FM, de '+diaCurto(f.data)}))),
     el('section',{},el('h2',{textContent:'Orçamentos'}),
@@ -9251,7 +9255,7 @@ function oQueMudou(){
   const filtros=(todas.length>2||grupos.length>1)&&el('div',{className:'campos-plano'},todas.length>2&&escolha('Desde',[['','A vez anterior'],...todas.slice(0,-1).reverse().map(d=>[d,diaCurto(d)])],mudouDesde,v=>{mudouDesde=v}),grupos.length>1&&escolha('Equipa',[['','Todas'],...grupos.map(g=>[g,nomeGrupo(g)])],mudouEquipa,v=>{mudouEquipa=v}));
   const blocos=[],sem=[],bloco=(t,quando,l)=>blocos.push(el('div',{className:'mudou'},el('div',{className:'entre'},el('div',{className:'sub',textContent:`${t} (${l.length})`}),el('small',{textContent:quando})),...ateN(l,3)));
   for(const[t,tem,compara]of tiposMudanca){
-    const m=mudancas(tem,compara),quando=`${intervalo(m.de.length>1?[m.de[0],m.de.at(-1)]:m.de)} → ${diaCurto(m.ate)}`;
+    const m=mudancas(tem,compara),quando=m.ate?`${intervalo(m.de.length>1?[m.de[0],m.de.at(-1)]:m.de)} → ${diaCurto(m.ate)}`:'';
     if(!m.comPar)sem.push(m.ate?mudouDesde?`${t}: não há com que comparar desde ${diaCurto(mudouDesde)}.`:`${t}: só há uma data, ${diaCurto(m.ate)}.`:`${t}: ainda sem dados.`);
     else if(m.l.length)bloco(t,quando,m.l.map(x=>cadaUm(x.j,x.de,x.v)));
     else sem.push(`${t}: nada mudou, ${quando}.`);
