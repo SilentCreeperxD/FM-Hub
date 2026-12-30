@@ -1093,6 +1093,7 @@ const INGLES={
 "{}{} jogos":"{}{} appearances",
 "só se voltar":"only if they return",
 "A Caminhada":"The Journey",
+"Antigos":"Former",
 "Ainda não segues ninguém. Escolhe nas sugestões.":"You're not following anyone yet. Choose from the suggestions.",
 "Agora não":"Not now",
 "Temas fora de época":"Out-of-season themes",

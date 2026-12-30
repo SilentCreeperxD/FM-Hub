@@ -24,6 +24,8 @@ function inicio(){
   const vazia=nadaGuardado(),s=$('save');document.body.classList.toggle('vazia',vazia);
   $('semNada').hidden=!vazia;$('semNada').replaceChildren(...vazia?[el('h2',{painel:'Começar',textContent:'Ainda não há dados'}),vazio('Traz o teu clube para a app. Fica tudo neste aparelho.'),comecar()]:[]);
   $('outras').replaceChildren(...outrasCarreiras().map(b=>el('button',{type:'button',className:'save',onclick:()=>mudarCarreira(b)},retrato({id:'',campos:{Jogador:nomeCarreira(b)}}),el('div',{},el('strong',{textContent:nomeCarreira(b)}),el('small',{textContent:carreiras.lista[b].data?dataPt(carreiras.lista[b].data):'Sem dados'})))));
+  const cam=$('caminhadaInicio');cam.hidden=!jogadores.size;
+  cam.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoAtalho.gloria}</svg>`;cam.append(el('span',{textContent:'A Caminhada'}),el('b',{textContent:'›',ariaHidden:'true'}));
   $('comecar').replaceChildren(...jogadores.size?[]:[comecar()]);s.hidden=!jogadores.size;
   const pc=$('perfilInicio');pc.hidden=!jogadores.size;
   if(jogadores.size)pc.replaceChildren(fotoPerfil());
@@ -40,7 +42,7 @@ function trocaEmblema(){
   return[troca,erro];
 }
 // Os factos do clube que a capa não mostra já, numa barra que anda sozinha
-function resumo(){
+function resumo(primeiros=[]){
   const l=plantelAtual(),a=l.filter(j=>equipaDe(j).g==='Equipa A'),valor=j=>valorNum(j.campos['Valor Estimado'])||0;
   const contar=x=>{const m={};for(const k of x)if(k)m[k]=(m[k]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])};
   const ep=epocasComDados()[0],le=ep?linhasEpoca(ep).filter(x=>equipaDe(x).g==='Equipa A'):[];
@@ -49,7 +51,7 @@ function resumo(){
   const de=(t,j,v)=>facto(t,`${curtoNome(j)} · ${v}`,'#j/'+encodeURIComponent(j.id));
   const total=l.reduce((x,j)=>x+valor(j),0),idades=a.map(j=>nEst(j.campos.Idade)).filter(Boolean),caro=[...l].sort((x,y)=>valor(y)-valor(x))[0],pais=contar(l.map(codigoPais));
   const salarios=l.reduce((x,j)=>x+(salarioDe(j)||0),0),acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')}).length,fora=l.filter(j=>equipaDe(j).g==='Loans').length;
-  const todos_=[
+  const todos_=[...primeiros.map(([t,v,href,nota])=>facto(t,v,href,nota)),
       caro&&valor(caro)>0&&de('Mais valioso',caro,curto(valor(caro))),
       total>0&&facto(['valor do plantel',notaCobertura(coberturaDados(l,'valor'),'avaliados')].filter(Boolean).join(' · '),valorTotal(total)),
       idades.length>0&&facto('Idade média (A)',virgula(idades.reduce((x,y)=>x+y,0)/idades.length)),
@@ -302,7 +304,8 @@ function capaTopo(destaques){
   const tacas=[...por].sort((a,b)=>ordemTaca(a[0])-ordemTaca(b[0])||b[1]-a[1]).slice(0,4);
   // sem lugar, troféus nem destaques, o cartão diz o que falta em vez de ficar em branco
   const semFeitos=!pos&&!trofeus.length&&!destaques;
-  const factos=resumo();
+  // no telemóvel a classificação e o total de troféus andam na faixa; no computador, que não a tem, ficam no rodapé
+  const factos=resumo([pos&&['Classificação',`${pos.lugar}.º na ${liga(pos.nome||'Liga')}`,'#epocas',pos.tabela?.jogos>0&&`${pos.tabela.pontos} pts · ${pos.tabela.jogos} jogos`],trofeus.length>0&&['Troféus',String(trofeus.length),'#museu']].filter(Boolean));
   return el('section',{className:'topo-hoje capa-clube'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
     tacas.length>0&&el('a',{className:'capa-tacas',href:'#museu'},...tacas.map(([n,k])=>el('span',{},desenhoTaca(n),el('b',{textContent:'×'+k}),el('small',{textContent:n.replace(' Portuguesa','').replace(' de Portugal','')})))),
     (pos||trofeus.length>0)&&el('div',{className:'capa-feitos'},

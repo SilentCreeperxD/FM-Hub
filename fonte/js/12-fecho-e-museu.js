@@ -108,9 +108,11 @@ function legado(vista){
   const arquivo=el('section',{className:'registos-h'},el('div',{className:'entre'},registos,registar('Registar','epoca')),
     !blocos.length&&vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
-  const vistas={goat:()=>[paginaGoat()],epocas:()=>epocasLargas.matches?[palcoEpocas(),arquivo]:[cab,linhaDoTempo(),arquivo],lendas:()=>{const l=[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos()].filter(Boolean);return l.length?l:[el('section',{},el('h2',{textContent:'Lendas'}),vazio('Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.'))]},museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
+  const vistas={goat:()=>[paginaGoat()],epocas:()=>epocasLargas.matches?[palcoEpocas(),arquivo]:[cab,linhaDoTempo(),arquivo],lendas:()=>parteLendas(hallOfFame(),'Lendas','Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.'),onzeh:()=>parteLendas(seccaoOnzeHistorico(),'Onze histórico','Ainda não há jogadores com jogos e posições para fazer um onze.'),antigos:()=>parteLendas(arquivoAntigos(),'Antigos jogadores','Ainda não há antigos jogadores.'),museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
   $('vLegado').replaceChildren(...vistas[vista]().filter(Boolean));
 }
+// Cada separador das Lendas: o que há para mostrar ou um aviso de que ainda não há
+const parteLendas=(s,t,aviso)=>[s||el('section',{},el('h2',{textContent:t}),vazio(aviso))];
 // Quem entrou, saiu ou voltou em cada importação
 function historicoImportacoes(){
   const l=movimentos().reverse();

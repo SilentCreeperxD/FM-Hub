@@ -12,11 +12,11 @@ const menus=[
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
 // ("Jogos" sozinho já quer dizer jogos feitos por um jogador, e em inglês é outra palavra)
-const abas=[[['onze','Onze'],['reforcos','Reforços']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Lendas'],['goat','GOAT']]];
+const abas=[[['onze','Onze'],['reforcos','Reforços']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Hall of Fame'],['onzeh','Onze'],['antigos','Antigos'],['goat','GOAT']]];
 // o Plano das próximas épocas abre-se dentro do Onze
 const abaDe=v=>v==='planeamento'?'onze':v;
 const abasDe=v=>abas.find(g=>g.some(a=>a[0]===abaDe(v)));
-const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],jogos:['estatisticas','Jogos'],museu:['epocas','Museu'],goat:['lendas','GOAT'],gloria:['plantel','A Caminhada'],simulador:['transferencias','Simulador']},antigosEnderecos={clube:'epocas',contratos:'salarios',evolucao:'financas',procurar:'reforcos',alvos:'reforcos',plano:'planeamento',calendario:'jogos',resultados:'jogos'};
+const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],jogos:['estatisticas','Jogos'],museu:['epocas','Museu'],goat:['lendas','GOAT'],onzeh:['lendas','Onze histórico'],antigos:['lendas','Antigos jogadores'],gloria:['gloria','A Caminhada'],simulador:['transferencias','Simulador']},antigosEnderecos={clube:'epocas',contratos:'salarios',evolucao:'financas',procurar:'reforcos',alvos:'reforcos',plano:'planeamento',calendario:'jogos',resultados:'jogos'};
 // um endereço antigo que hoje é uma parte de outro ecrã leva até essa parte
 const ancoras={alvos:'vAlvos',procurar:'vAlvos',resultados:'vResultados'};
 const maiusculaId=t=>'v'+t[0].toUpperCase()+t.slice(1);
@@ -25,7 +25,7 @@ const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>v==='gloria'?'vLegado':v==='definicoes'?'vDados':v!=='simulador'&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
 const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,molduras:paginaMolduras,edicoes:paginaEdicoes,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,jogos:paginaJogos,planeamento:paginaPlaneamento,reforcos(){paginaReforcos();paginaAlvos()},simulador:paginaSimulador,
-  financas,salarios:financas,transferencias:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
+  financas,salarios:financas,transferencias:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,onzeh:legado,antigos:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
 const deLado=matchMedia('(min-width:1000px)');

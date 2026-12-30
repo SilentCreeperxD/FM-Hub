@@ -117,7 +117,7 @@ function plantel(){
       (q?simples(nomeDe(j)).includes(q):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
       &&(!setor||setoresDe(j.campos['Posição']).has(setor))
       &&(!soJovens||nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao));
-  $('verFormacao').hidden=$('verGloria').hidden=!soJovens;
+  $('verFormacao').hidden=!soJovens;
   // por área: dentro de cada uma, estrelas de capacidade se todos as tiverem, senão valor estimado
   const porArea=ordem==='area',bloco=j=>equipaDe(j).g+'|'+(porArea?areaDe(j):'');
   const grupos_=new Map();

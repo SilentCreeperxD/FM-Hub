@@ -141,7 +141,7 @@ body[data-vista=transferencias] #vFinancas{grid-template-columns:minmax(0,1fr)}
 #vFinancas svg.disp{max-width:640px;margin-inline:auto}
 
 /* Legado */
-body:is([data-vista=epocas],[data-vista=lendas]) #vLegado>:is(.cabeca,.linha-epocas,.registos-h,section:first-child){grid-column:1/-1}
+body:is([data-vista=epocas],[data-vista=lendas],[data-vista=onzeh],[data-vista=antigos]) #vLegado>:is(.cabeca,.linha-epocas,.registos-h,section:first-child){grid-column:1/-1}
 #vLegado .cabeca{position:static}
 body[data-vista=museu] #vLegado>:is(.sala,section:last-child){grid-column:1/-1}
 body[data-vista=recordes] #vLegado{grid-template-rows:repeat(3,auto) 1fr}

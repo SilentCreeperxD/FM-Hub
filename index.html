@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-68Fvj7xLLWSH7LhbFYVpBx8h1tz1uM+7IPSyT0+DXNU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-647TJ4Cy93OV2AUp0NDTB+gt23xPlDauri8HO4PkXWk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1448,7 +1448,7 @@ button.bloco-j{width:auto;margin:0;padding-top:0;padding-bottom:0;border:0;borde
 .bloco-lado{flex:none;width:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--c);text-decoration:none}.bloco-lado svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-linejoin:round}.bloco-lado .ponto{fill:none;stroke:var(--painel);stroke-width:2.6;stroke-linecap:round}.bloco-lado b{font-size:15px}
 #vHoje .factos{margin:10px 4px 0;gap:28px}
 /* a barra lê-se por cima de qualquer cenário: a mesma faixa do computador */
-#vHoje .capa-clube .factos{margin:8px 0 0;min-width:0;background:none!important}
+#vHoje .capa-clube .factos{margin:8px -12px -10px;padding:6px 12px;min-width:0;border-top:2px solid var(--teal);border-radius:0 0 15px 15px;background:color-mix(in srgb,var(--painel) 88%,transparent)!important}:root[data-clube] #vHoje .capa-clube .factos{border-color:var(--detalhe)}@media (max-width:999px){#vHoje .capa-feitos{display:none}#vHoje.justa .capa-clube .factos{margin-bottom:-8px}}
 @media (max-width:999px){body:has(#vHoje:not([hidden])) #submenu{display:none}}
 #vHoje .factos small{display:block}#vHoje .factos small::first-letter{text-transform:uppercase}
 /* conquistas do treinador */
@@ -1502,6 +1502,8 @@ body[data-vista=hoje]:not(.inicio){padding-bottom:0}
 .atalhos-h .a-goat{background:linear-gradient(120deg,#17150f,#2d2716);border-color:#b9914a;color:#f0d28a}
 .atalhos-h svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .atalhos-h span{white-space:nowrap}.atalhos-h b{margin-left:auto;font-size:20px;opacity:.7}
+#caminhadaInicio{display:flex;align-items:center;gap:12px;width:100%;max-width:360px;min-height:60px;margin-top:10px;padding:8px 18px;box-sizing:border-box;border-radius:16px;border:1px solid #8d6fc0;background:linear-gradient(120deg,#2b2346,#4a3470);color:#f4eefc;font-weight:700;font-size:18px;text-decoration:none}#caminhadaInicio[hidden]{display:none}
+#caminhadaInicio svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#caminhadaInicio b{margin-left:auto;font-size:22px;opacity:.7}
 #vHoje .cartas-p{max-width:400px;margin-inline:auto}
 #vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:56cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
 body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;align-content:start;align-items:start}
@@ -2100,7 +2102,7 @@ body[data-vista=transferencias] #vFinancas{grid-template-columns:minmax(0,1fr)}
 #vFinancas svg.disp{max-width:640px;margin-inline:auto}
 
 /* Legado */
-body:is([data-vista=epocas],[data-vista=lendas]) #vLegado>:is(.cabeca,.linha-epocas,.registos-h,section:first-child){grid-column:1/-1}
+body:is([data-vista=epocas],[data-vista=lendas],[data-vista=onzeh],[data-vista=antigos]) #vLegado>:is(.cabeca,.linha-epocas,.registos-h,section:first-child){grid-column:1/-1}
 #vLegado .cabeca{position:static}
 body[data-vista=museu] #vLegado>:is(.sala,section:last-child){grid-column:1/-1}
 body[data-vista=recordes] #vLegado{grid-template-rows:repeat(3,auto) 1fr}
@@ -2404,7 +2406,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <body>
 <div id="vInicio">
 <button type="button" class="icone idioma" id="idioma" aria-label="Idioma: português. Mudar para inglês" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button>
-<div class="meio"><span class="logo-i"><img class="logo" src="icone-192.png" alt=""></span><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#hoje"><strong>Entrar</strong></a><div id="outras"></div></div>
+<div class="meio"><span class="logo-i"><img class="logo" src="icone-192.png" alt=""></span><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#hoje"><strong>Entrar</strong></a><a id="caminhadaInicio" href="#gloria" hidden></a><div id="outras"></div></div>
 <button type="button" id="lojas" aria-label="Caminho até às lojas" hidden></button><small id="versaoInicio"></small><a id="perfilInicio" href="#treinador" aria-label="Perfil" hidden></a>
 </div>
 <header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="busca" id="busca" hidden><input id="buscaTopo" type="search" placeholder="Jogador" aria-label="Procurar jogador" autocomplete="off" enterkeyhint="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21"/></svg><div id="achados" hidden></div></div><div class="atalhos"><button type="button" class="icone" id="abrirMenu" aria-label="Menu" title="Menu" popovertarget="lateral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><b id="pontoDados" hidden></b></button></div></header>
@@ -2446,7 +2448,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <div class="accoes ferramentas-p"><a class="botao sec" href="#criterios">Critérios</a><a class="botao sec" href="#comparar">Comparar</a></div>
 </div>
 <div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
-<div class="accoes atalhos-p"><a class="botao sec" id="verGloria" href="#gloria" hidden>A Caminhada</a><a class="botao sec" id="verFormacao" href="#formacao" hidden>Formação: minutos e lançados</a></div>
+<div class="accoes atalhos-p"><a class="botao sec" id="verFormacao" href="#formacao" hidden>Formação: minutos e lançados</a></div>
 <div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
 </section>
 <div id="favoritos"></div>
@@ -3662,6 +3664,7 @@ const INGLES={
 "{}{} jogos":"{}{} appearances",
 "só se voltar":"only if they return",
 "A Caminhada":"The Journey",
+"Antigos":"Former",
 "Ainda não segues ninguém. Escolhe nas sugestões.":"You're not following anyone yet. Choose from the suggestions.",
 "Agora não":"Not now",
 "Temas fora de época":"Out-of-season themes",
@@ -6342,7 +6345,7 @@ function plantel(){
       (q?simples(nomeDe(j)).includes(q):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
       &&(!setor||setoresDe(j.campos['Posição']).has(setor))
       &&(!soJovens||nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao));
-  $('verFormacao').hidden=$('verGloria').hidden=!soJovens;
+  $('verFormacao').hidden=!soJovens;
   // por área: dentro de cada uma, estrelas de capacidade se todos as tiverem, senão valor estimado
   const porArea=ordem==='area',bloco=j=>equipaDe(j).g+'|'+(porArea?areaDe(j):'');
   const grupos_=new Map();
@@ -8639,9 +8642,11 @@ function legado(vista){
   const arquivo=el('section',{className:'registos-h'},el('div',{className:'entre'},registos,registar('Registar','epoca')),
     !blocos.length&&vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
-  const vistas={goat:()=>[paginaGoat()],epocas:()=>epocasLargas.matches?[palcoEpocas(),arquivo]:[cab,linhaDoTempo(),arquivo],lendas:()=>{const l=[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos()].filter(Boolean);return l.length?l:[el('section',{},el('h2',{textContent:'Lendas'}),vazio('Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.'))]},museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
+  const vistas={goat:()=>[paginaGoat()],epocas:()=>epocasLargas.matches?[palcoEpocas(),arquivo]:[cab,linhaDoTempo(),arquivo],lendas:()=>parteLendas(hallOfFame(),'Lendas','Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.'),onzeh:()=>parteLendas(seccaoOnzeHistorico(),'Onze histórico','Ainda não há jogadores com jogos e posições para fazer um onze.'),antigos:()=>parteLendas(arquivoAntigos(),'Antigos jogadores','Ainda não há antigos jogadores.'),museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
   $('vLegado').replaceChildren(...vistas[vista]().filter(Boolean));
 }
+// Cada separador das Lendas: o que há para mostrar ou um aviso de que ainda não há
+const parteLendas=(s,t,aviso)=>[s||el('section',{},el('h2',{textContent:t}),vazio(aviso))];
 // Quem entrou, saiu ou voltou em cada importação
 function historicoImportacoes(){
   const l=movimentos().reverse();
@@ -13000,6 +13005,8 @@ function inicio(){
   const vazia=nadaGuardado(),s=$('save');document.body.classList.toggle('vazia',vazia);
   $('semNada').hidden=!vazia;$('semNada').replaceChildren(...vazia?[el('h2',{painel:'Começar',textContent:'Ainda não há dados'}),vazio('Traz o teu clube para a app. Fica tudo neste aparelho.'),comecar()]:[]);
   $('outras').replaceChildren(...outrasCarreiras().map(b=>el('button',{type:'button',className:'save',onclick:()=>mudarCarreira(b)},retrato({id:'',campos:{Jogador:nomeCarreira(b)}}),el('div',{},el('strong',{textContent:nomeCarreira(b)}),el('small',{textContent:carreiras.lista[b].data?dataPt(carreiras.lista[b].data):'Sem dados'})))));
+  const cam=$('caminhadaInicio');cam.hidden=!jogadores.size;
+  cam.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoAtalho.gloria}</svg>`;cam.append(el('span',{textContent:'A Caminhada'}),el('b',{textContent:'›',ariaHidden:'true'}));
   $('comecar').replaceChildren(...jogadores.size?[]:[comecar()]);s.hidden=!jogadores.size;
   const pc=$('perfilInicio');pc.hidden=!jogadores.size;
   if(jogadores.size)pc.replaceChildren(fotoPerfil());
@@ -13016,7 +13023,7 @@ function trocaEmblema(){
   return[troca,erro];
 }
 // Os factos do clube que a capa não mostra já, numa barra que anda sozinha
-function resumo(){
+function resumo(primeiros=[]){
   const l=plantelAtual(),a=l.filter(j=>equipaDe(j).g==='Equipa A'),valor=j=>valorNum(j.campos['Valor Estimado'])||0;
   const contar=x=>{const m={};for(const k of x)if(k)m[k]=(m[k]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])};
   const ep=epocasComDados()[0],le=ep?linhasEpoca(ep).filter(x=>equipaDe(x).g==='Equipa A'):[];
@@ -13025,7 +13032,7 @@ function resumo(){
   const de=(t,j,v)=>facto(t,`${curtoNome(j)} · ${v}`,'#j/'+encodeURIComponent(j.id));
   const total=l.reduce((x,j)=>x+valor(j),0),idades=a.map(j=>nEst(j.campos.Idade)).filter(Boolean),caro=[...l].sort((x,y)=>valor(y)-valor(x))[0],pais=contar(l.map(codigoPais));
   const salarios=l.reduce((x,j)=>x+(salarioDe(j)||0),0),acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')}).length,fora=l.filter(j=>equipaDe(j).g==='Loans').length;
-  const todos_=[
+  const todos_=[...primeiros.map(([t,v,href,nota])=>facto(t,v,href,nota)),
       caro&&valor(caro)>0&&de('Mais valioso',caro,curto(valor(caro))),
       total>0&&facto(['valor do plantel',notaCobertura(coberturaDados(l,'valor'),'avaliados')].filter(Boolean).join(' · '),valorTotal(total)),
       idades.length>0&&facto('Idade média (A)',virgula(idades.reduce((x,y)=>x+y,0)/idades.length)),
@@ -13278,7 +13285,8 @@ function capaTopo(destaques){
   const tacas=[...por].sort((a,b)=>ordemTaca(a[0])-ordemTaca(b[0])||b[1]-a[1]).slice(0,4);
   // sem lugar, troféus nem destaques, o cartão diz o que falta em vez de ficar em branco
   const semFeitos=!pos&&!trofeus.length&&!destaques;
-  const factos=resumo();
+  // no telemóvel a classificação e o total de troféus andam na faixa; no computador, que não a tem, ficam no rodapé
+  const factos=resumo([pos&&['Classificação',`${pos.lugar}.º na ${liga(pos.nome||'Liga')}`,'#epocas',pos.tabela?.jogos>0&&`${pos.tabela.pontos} pts · ${pos.tabela.jogos} jogos`],trofeus.length>0&&['Troféus',String(trofeus.length),'#museu']].filter(Boolean));
   return el('section',{className:'topo-hoje capa-clube'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
     tacas.length>0&&el('a',{className:'capa-tacas',href:'#museu'},...tacas.map(([n,k])=>el('span',{},desenhoTaca(n),el('b',{textContent:'×'+k}),el('small',{textContent:n.replace(' Portuguesa','').replace(' de Portugal','')})))),
     (pos||trofeus.length>0)&&el('div',{className:'capa-feitos'},
@@ -13405,11 +13413,11 @@ const menus=[
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
 // ("Jogos" sozinho já quer dizer jogos feitos por um jogador, e em inglês é outra palavra)
-const abas=[[['onze','Onze'],['reforcos','Reforços']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Lendas'],['goat','GOAT']]];
+const abas=[[['onze','Onze'],['reforcos','Reforços']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Hall of Fame'],['onzeh','Onze'],['antigos','Antigos'],['goat','GOAT']]];
 // o Plano das próximas épocas abre-se dentro do Onze
 const abaDe=v=>v==='planeamento'?'onze':v;
 const abasDe=v=>abas.find(g=>g.some(a=>a[0]===abaDe(v)));
-const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],jogos:['estatisticas','Jogos'],museu:['epocas','Museu'],goat:['lendas','GOAT'],gloria:['plantel','A Caminhada'],simulador:['transferencias','Simulador']},antigosEnderecos={clube:'epocas',contratos:'salarios',evolucao:'financas',procurar:'reforcos',alvos:'reforcos',plano:'planeamento',calendario:'jogos',resultados:'jogos'};
+const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],jogos:['estatisticas','Jogos'],museu:['epocas','Museu'],goat:['lendas','GOAT'],onzeh:['lendas','Onze histórico'],antigos:['lendas','Antigos jogadores'],gloria:['gloria','A Caminhada'],simulador:['transferencias','Simulador']},antigosEnderecos={clube:'epocas',contratos:'salarios',evolucao:'financas',procurar:'reforcos',alvos:'reforcos',plano:'planeamento',calendario:'jogos',resultados:'jogos'};
 // um endereço antigo que hoje é uma parte de outro ecrã leva até essa parte
 const ancoras={alvos:'vAlvos',procurar:'vAlvos',resultados:'vResultados'};
 const maiusculaId=t=>'v'+t[0].toUpperCase()+t.slice(1);
@@ -13418,7 +13426,7 @@ const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>v==='gloria'?'vLegado':v==='definicoes'?'vDados':v!=='simulador'&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
 const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,molduras:paginaMolduras,edicoes:paginaEdicoes,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,jogos:paginaJogos,planeamento:paginaPlaneamento,reforcos(){paginaReforcos();paginaAlvos()},simulador:paginaSimulador,
-  financas,salarios:financas,transferencias:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
+  financas,salarios:financas,transferencias:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,onzeh:legado,antigos:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
 const deLado=matchMedia('(min-width:1000px)');
