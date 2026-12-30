@@ -2089,9 +2089,14 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.deepEqual(await p.evaluate(()=>['Liga dos Campeões','Taça da Liga','Supertaça Europeia','Liga Europa','Premier League','Primeira Liga Portuguesa','League Two'].map(goatTitulo)),['cl','taca','super','le','lf','lp','lm']);
   await p.evaluate(()=>{location.hash='#goat'});await p.waitForSelector('#vLegado .goat-podio');const v=p.locator('#vLegado');
   assert.deepEqual(await v.locator('.goat-col strong').allInnerTexts(),['C. Ronaldo','Messi','Pelé']);
-  assert.match(await v.locator('.goat-col.p1 em').innerText(),/G\.O\.A\.T/);
-  assert.equal(await v.locator('.goat-falta').count(),await p.evaluate(()=>goatLista().find(x=>x.j?.id==='1').lugar>100?1:0),'só aparece enquanto o melhor está fora do top 100');assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+M\s+Maradona/);
-  await v.getByRole('button',{name:'Ver os 100'}).click();assert.equal(await v.locator('.goat-lista li').count(),97);
+  assert.match(await v.locator('.goat-col.p1 img[alt^="Lugar"]').getAttribute('alt'),/^Lugar 1 da lista GOAT/);
+  assert.equal(await v.locator('.goat-faixa').count(),4);assert.equal(await v.locator('.goat-lista li,.goat-grelha li').count(),0,'os patamares chegam fechados');
+  // fechada, a página cabe no ecrã
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight),'a GOAT fechada não devia rolar');
+  // abre um patamar de cada vez, e juntos vão do 4.º ao 100.º
+  let n=0;for(const k of['10','25','50','100']){await v.locator(`.goat-faixa.t${k}`).click();n+=await v.locator('.goat-lista li,.goat-grelha li').count();assert.equal(await v.locator('.goat-faixa[aria-expanded=true]').count(),1)}
+  assert.equal(n,97);await v.locator('.goat-faixa.t10').click();assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+M\s+Maradona/);
+  await v.locator('.goat-faixa.t10').click();assert.equal(await v.locator('.goat-lista li').count(),0);
   await v.getByRole('button',{name:'Só o meu clube'}).click();
   const lugar=await p.evaluate(()=>goatLista().find(x=>x.j?.id==='1').lugar);assert.match(await v.locator('.goat-lista li').first().innerText(),new RegExp(lugar>100?'—':'#'+lugar));
   await v.locator('.goat-lista button').first().click();const d=p.locator('.goat-ficha');assert.match(await d.innerText(),/1× Bola de Ouro[^]*2 000 pts/);
@@ -2178,11 +2183,12 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
 teste('GOAT: diz quanto falta ao melhor do plantel para entrar no top 100',async p=>{
   await gravar(p,[['1','2035-02-12',{Clube:'Meu',Jogador:'Um Novo','Posição':'PL (C)',Idade:'20'}]]);
   await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',carta:'',selecao:[{t:'mundial',a:'2034'}],quando:1}]);await mostrar();location.hash='#goat'});
-  const f=p.locator('#vLegado .goat-falta');await f.waitFor();
+  const f=p.locator('#vLegado .goat-meu');await f.waitFor();
   const{porta,meu}=await p.evaluate(()=>({porta:goatLista()[99].pontos,meu:goatDe(jogadores.get('1')).pontos}));
-  assert.ok(meu>0);assert.equal((await f.locator('em').innerText()).replace(/\D/g,''),String(porta-meu+1)+'100');
-  await f.click();await p.locator('.goat-ficha').waitFor();
-  await p.locator('.goat-ficha').waitFor();
+  assert.ok(meu>0);assert.equal((await f.locator('small').innerText()).replace(/\D/g,''),String(porta-meu+1)+'100');
+  await f.click();
+  // a ficha tem a moldura do patamar, o lugar, os pontos e as conquistas
+  await p.locator('.goat-ficha .goat-cab h2').waitFor();assert.equal(await p.locator('.goat-ficha .goat-placas>span').count(),2);await p.locator('.goat-ficha .goat-conq').waitFor();
 });
 
 teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Edições têm separadores, e nada rola',async p=>{
