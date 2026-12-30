@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const noInicio=()=>['','#','#inicio'].includes(location.hash);
 document.body.classList.toggle('inicio',noInicio()); // antes de ler os dados, para não se ver o plantel a piscar
-$('versaoInicio').textContent='Versão '+/versão ([\d.]+)/.exec($('vDados').textContent)[1];
+$('versaoInicio').textContent='Versão '+/versão ([\d.]+)/.exec(textoPt($('vDados')))[1];
 let db;
 /* Cada carreira tem a sua base de dados: nada se mistura, e a primeira fica onde sempre esteve.
    A lista (nome, data e identificação de cada uma) vive neste aparelho e refaz-se a partir das bases, se se perder. */
@@ -125,7 +125,7 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
   }catch(e){fim.catch(()=>{});t.abort();throw e}
   // uma transacção cancelada pelo navegador pode não dizer porquê
   await fim.catch(e=>{throw e?.name==='QuotaExceededError'?claro(semEspaco):e||claro('A gravação foi interrompida. Nada foi gravado: tenta outra vez.')});
-  marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.filter(x=>x.tipo!=='cenario').map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
+  marcarAlteracoes([...registos.map(r=>'importação '+r.data),...fotos.map(x=>'foto '+x.id),...notas.map(x=>'nota '+x.id),...historia.filter(x=>x.tipo!=='cenario'&&x.tipo!=='conquistas').map(x=>'história '+x.id),...prints.map(x=>'print '+x.id+x.data)]);
 }
 
 /* ---------- O que uma importação muda, antes de gravar ---------- */

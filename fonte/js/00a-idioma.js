@@ -1,0 +1,129 @@
+/* ---------- Idioma ---------- */
+// A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
+// os dados guardados, as chaves e a lógica ficam sempre em português.
+const EM_INGLES=(()=>{try{return localStorage.getItem('idioma')==='en'}catch{return false}})();
+const ATRIBUTOS_COM_TEXTO=['aria-label','placeholder','title','data-dica','alt'];
+// texto em português de um elemento, mesmo depois de traduzido: é o que a lógica da app deve ler
+const textoPt=e=>!EM_INGLES?e.textContent:e.nodeType===3?(e.__en===e.nodeValue?e.__pt:e.nodeValue):[...e.childNodes].map(textoPt).join('');
+const atributoPt=(e,a)=>{const g=e.__atr?.[a];return g&&g[1]===e.getAttribute(a)?g[0]:e.getAttribute(a)};
+const traduzir=(()=>{
+  const limpa=s=>s.replace(/[ \t\r\n]+/g,' ').trim(),escapa=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const exato=new Map,minusculas=new Map,moldes=[],feitos=new Map;
+  for(const[pt,en]of Object.entries(INGLES)){
+    if(!pt.includes('{}')){exato.set(pt,en);const m=pt.toLowerCase();if(!minusculas.has(m))minusculas.set(m,en);continue}
+    const fixo=pt.replaceAll('{}','');
+    if(!/\p{L}{2}|\p{L}.*\p{L}| \p{L} /u.test(fixo))continue;
+    moldes.push({re:new RegExp('^'+pt.split('{}').map(escapa).join('(.*?)')+'$','su'),en,peso:fixo.length,
+      chave:pt.split('{}').reduce((a,b)=>b.length>a.length?b:a)});
+  }
+  moldes.sort((a,b)=>b.peso-a.peso);
+  // números e dinheiro à britânica: 1,5 M € -> €1.5M
+  const numeros=s=>{
+    let t=s.replace(/(\d),(\d)(?!\d{2}(?!\d))/g,'$1.$2').replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g,'$1,');
+    if(t.includes('€'))t=t.replace(/(\d) (?=\d{3}(?!\d))/g,'$1,').replace(/ p\/s\b/g,' p/w').replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1,').replace(/([+\-−]?)(\d[\d.,]*) ?(mM|M|m|mil M|mil)? ?€/g,(_,s,n,u)=>s+'€'+n+({mM:'bn','mil M':'bn',M:'M',m:'k',mil:'k'}[u]||''));
+    return t.replace(/(\d+)\.º/g,(_,n)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'));
+  };
+  const direto=s=>{
+    let r=exato.get(s);if(r!==undefined)return r;
+    r=minusculas.get(s.toLowerCase());
+    if(r===undefined)return;
+    if(s===s.toUpperCase())return r.toUpperCase();
+    return s[0]===s[0].toLowerCase()?r[0].toLowerCase()+r.slice(1):r[0].toUpperCase()+r.slice(1);
+  };
+  // posições à maneira do FM em inglês: "D (C)", "DA/MD (E)", "MO (D), PL (C)" e as siglas das cartas
+  const funcoesCampo={GR:'GK',D:'D',DA:'WB',MD:'DM',M:'M',MO:'AM',PL:'ST'},lados={D:'R',E:'L',C:'C'};
+  const siglas={'jan.':'Jan','fev.':'Feb','mar.':'Mar','abr.':'Apr',maio:'May','jun.':'Jun','jul.':'Jul','ago.':'Aug','set.':'Sep','out.':'Oct','nov.':'Nov','dez.':'Dec',GR:'GK',PL:'ST',DC:'CB',DD:'RB',DE:'LB',DAE:'LWB',DAD:'RWB',MDC:'CDM',MC:'CM',ME:'LM',MD:'DM',MOC:'CAM',MOE:'LW',MOD:'RW',MED:'MID',ATQ:'ATT'};
+  const posicoes=/^(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?(?:, ?(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?)*$/;
+  const posicao=s=>s.replace(/\(([DEC]+)\)|[A-Z]+/g,(x,l)=>l?'('+[...l].map(c=>lados[c]).join('')+')':funcoesCampo[x]??x);
+  const mesesEn={jan:'Jan',fev:'Feb',mar:'Mar',abr:'Apr',maio:'May',jun:'Jun',jul:'Jul',ago:'Aug',set:'Sep',out:'Oct',nov:'Nov',dez:'Dec'};
+  // "1 set. 2034" -> "1 Sep 2034"; antes de separar frases, para o ponto do mês não contar
+  const datas=s=>s.replace(/(\d{1,2}) (jan|fev|mar|abr|jun|jul|ago|set|out|nov|dez)\./g,(_,d,m)=>d+' '+mesesEn[m]).replace(/(\d{1,2}) maio\b/g,'$1 May');
+  function parte(s,fundo){
+    const corte=datas(s).match(/^(\s*)(.*?)(\s*)$/s),[,antes,meio,depois]=corte;
+    if(!meio||!/\p{L}/u.test(meio))return antes+numeros(meio)+depois;
+    // textos com várias linhas traduzem-se linha a linha
+    if(meio.includes('\n'))return antes+meio.split('\n').map(x=>parte(x,fundo)).join('\n')+depois;
+    return antes+corpo(limpa(meio),fundo)+depois;
+  }
+  function corpo(s,fundo){
+    if(Object.hasOwn(siglas,s))return siglas[s];
+    if(posicoes.test(s)&&/[ ,\/]|^(DA|MO)$/.test(s))return posicao(s);
+    let r=direto(s);if(r!==undefined)return r;
+    if(fundo>4)return numeros(s);
+    // pontuação, setas e números à volta não mudam a frase
+    let m=s.match(/^([^\p{L}]+?\s*)(\p{L}.*)$/u);
+    if(m&&!/\d/.test(m[1])){r=direto(m[2])??direto(m[1].replace(/^[\d.,\s]+$/,'')+m[2]);if(r!==undefined)return numeros(m[1])+r}
+    m=s.match(/^(.*\p{L}.*?)(\s*[:.…!?›→]+|:? *\([^()]*\)| -| [+\-−]?\d[\d.,/%]*)$/u);
+    if(m){r=direto(m[1]);if(r!==undefined)return r+parte(m[2],fundo+1)}
+    // frases seguidas traduzem-se uma a uma
+    const frases=s.split(/(?<=[.?!])\s+(?=[\p{Lu}\d])/u);
+    if(frases.length>1)return frases.map(x=>parte(x,fundo+1)).join(' ');
+    if(s.includes(' · '))return s.split(' · ').map(x=>parte(x,fundo+1)).join(' · ');
+    for(const x of moldes){
+      if(!s.includes(x.chave))continue;
+      const c=x.re.exec(s);if(!c)continue;
+      let i=0;
+      return x.en.replace(/\{(\d*)\}/g,(_,n)=>parte(c[n?+n:++i]??'',fundo+1));
+    }
+    for(const sep of [' · ','; ','. ',': ',', ',' — ',' – ',' / ',' + ']){
+      const p=s.split(sep);
+      if(p.length>1)return p.map((x,i)=>parte(sep==='. '&&i<p.length-1?x+'.':x,fundo+1)).join(sep==='. '?' ':sep);
+    }
+    // "12 jogos", "Jogos 12", "Jogos (3)"
+    m=s.match(/^([+\-−]?\d[\d.,]*[%★]?)\s+(\p{L}.*)$/u);
+    if(m&&!/^(?:mM|M|m|mil M|mil)? ?€/.test(m[2]))return numeros(m[1])+' '+parte(m[2],fundo+1);
+    m=s.match(/^(.*\p{L}.*?)(\s+[+\-−]?\(?\d.*)$/u);
+    if(m){const t=direto(m[1]);if(t!==undefined)return t+numeros(m[2])}
+    return numeros(s);
+  }
+  return s=>{
+    if(!EM_INGLES||!s)return s;
+    let r=feitos.get(s);
+    if(r===undefined){if(feitos.size>20000)feitos.clear();feitos.set(s,r=parte(String(s),0))}
+    return r;
+  };
+})();
+if(EM_INGLES&&typeof document!=='undefined'){
+  document.documentElement.lang='en-GB';
+  const fora=e=>e&&(e.closest?.('script,style,textarea,[translate="no"],[contenteditable="true"]'));
+  const no=n=>{
+    if(n.nodeValue===n.__en||fora(n.parentElement))return;
+    const en=traduzir(n.nodeValue);
+    if(en!==n.nodeValue){n.__pt=n.nodeValue;n.__en=en;n.nodeValue=en}
+  };
+  const atributo=(e,a)=>{
+    const v=e.getAttribute(a);if(!v||e.__atr?.[a]?.[1]===v)return;
+    const en=traduzir(v);
+    if(en!==v){(e.__atr??={})[a]=[v,en];e.setAttribute(a,en)}
+  };
+  const tudo=raiz=>{
+    if(raiz.nodeType===3)return no(raiz);
+    if(raiz.nodeType!==1||raiz.matches('script,style'))return;
+    for(const a of ATRIBUTOS_COM_TEXTO)atributo(raiz,a);
+    for(const f of raiz.childNodes)tudo(f);
+  };
+  new MutationObserver(l=>{
+    for(const m of l){
+      if(m.type==='childList')m.addedNodes.forEach(tudo);
+      else if(m.type==='characterData')no(m.target);
+      else atributo(m.target,m.attributeName);
+    }
+  }).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATRIBUTOS_COM_TEXTO});
+  tudo(document.documentElement);
+  // o que se desenha em imagem (cartas, passaporte, infografias) também muda
+  const c=globalThis.CanvasRenderingContext2D?.prototype;
+  if(c)for(const f of ['fillText','strokeText','measureText']){const de=c[f];c[f]=function(t,...r){return de.call(this,traduzir(String(t)),...r)}}
+  const perguntar=globalThis.confirm;
+  if(perguntar)globalThis.confirm=t=>perguntar.call(globalThis,traduzir(t));
+}
+if(typeof document!=='undefined'){
+  // o globo do menu inicial troca de idioma; a app volta a abrir já traduzida
+  const globo=document.getElementById('idioma');
+  if(globo){
+    if(EM_INGLES)globo.setAttribute('aria-label','Language: English (UK). Switch to Portuguese');
+    globo.onclick=()=>{
+      try{localStorage.setItem('idioma',EM_INGLES?'pt':'en')}catch{return}
+      location.reload();
+    };
+  }
+}

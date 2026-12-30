@@ -131,7 +131,7 @@ function paginaOnze(){
   const avisos=[...new Set(t.onze.map(x=>x.pos))].map(p=>({p,...cobertura(t,p)}));
   const nomeLig=a=>a?[ligacao(a.j),el('small',{textContent:[a.g!=='Equipa A'&&nomeGrupo(a.g),a.repetido&&'cobre 2 lugares',a.nivel==null&&'sem perfil'].filter(Boolean).join(' · ')})]:[el('span',{textContent:'ninguém'})];
   v.replaceChildren(...[
-    el('section',{},el('h2',{painel:'Tática',textContent:t.nome}),
+    el('section',{},el('h2',{painel:'Tática',textContent:t.nome}),epocasDoOnze(''),
       tacticas.length>1&&botoes(tacticas.map(x=>[x.id,x.nome+(x.principal?' ★':'')]),t.id,x=>{oz.tactica=x;paginaOnze()},'Tática'),
       t.mentalidade&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Mentalidade: '+t.mentalidade}),
       taticaDoSave(t)&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Lida do save, com os jogadores que lá estão escolhidos.'}),

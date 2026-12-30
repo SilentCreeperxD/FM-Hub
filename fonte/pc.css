@@ -65,7 +65,7 @@ section>label>select{max-width:420px}
 
 /* ----- Ecrãs em colunas ----- */
 #vHoje,#vAlertas,#corpoMudancas,#vOnze,#vAlvos,#vSimulador,#vComparar,#vCriterios,
-body:is([data-menu=financas],[data-menu=legado]) :is(#vFinancas,#vLegado){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
+body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinancas,#vLegado){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
 /* um painel sozinho (ecrã vazio, sem plantel) não se estica */
 :is(#vHoje,#vAlertas,#corpoMudancas,#vOnze,#vAlvos,#vSimulador,#vComparar,#vCriterios,#vFinancas,#vLegado)>section:only-child{grid-column:1/-1;width:100%;max-width:760px;justify-self:start}
 
@@ -387,14 +387,13 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 .pt-pass .carimbo{width:min(100%,140px)}
 }
 
-/* Menu lateral → Temas */
-#temasAbrir{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin:0;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--suave);font:inherit;font-size:14px;font-weight:600;cursor:pointer;flex:none}
-#temasAbrir .chevron{margin-left:auto;transition:rotate .2s}#temasAbrir[aria-expanded=true] .chevron{rotate:90deg}
-#temasCaixa{margin-left:20px;padding-bottom:6px}#temasCaixa .lateral-linha{min-height:42px;padding-left:4px;box-sizing:content-box}
+/* Menu lateral: temas */
+/* os temas estão sempre à vista, por baixo das entradas */
+.lateral-titulo{margin:14px 0 0;padding:14px 14px 0;border-top:1px solid var(--linha);font-size:13px;color:inherit}#temasCaixa{padding-bottom:6px}#temasCaixa .lateral-linha{min-height:42px;padding:10px 14px 0;margin-top:4px;border-top:0}
+:root[data-tema=claro] .lateral-titulo{border-top-color:#ffffff33}:root[data-clube] .lateral-titulo{border-top-color:var(--linha)}
+#lateral:has(#pessoalCores:not([hidden]))::backdrop{background:#0002}#lateral{overflow-y:auto}
 #pessoalNome{flex:1;min-height:30px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #pessoalCores{padding:8px 0 0 4px}
-:root[data-tema=claro] #lateral #temasAbrir{color:var(--d-a9cfc8,#a9cfc8)}
-#lateral:has(#pessoalCores:not([hidden]))::backdrop{background:#0002}
 /* cada interruptor de tema tem a sua bola; desligado, fica cinzento */
 :is(.i-dinamico,.i-sazonal,.i-pessoal)::after{background:#8a94a3 center/contain no-repeat}
 .i-dinamico::after{top:1px;left:1px;width:26px;height:26px;border:0;background:radial-gradient(circle,#fff 0 3px,#0000 3.500px),conic-gradient(#ff0033,#ff8a00,#ffee00,#22e03a,#00d9ff,#2457ff,#a020ff,#ff00a8,#ff0033);filter:grayscale(1) brightness(1.100)}
@@ -426,10 +425,15 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 .i-sazonal[data-t="carnaval"][aria-checked=true]::after{border-color:#2fbf71;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27%238a3fd1%27%20d%3D%27M1.500%209q5-3%2010.500%200%205.500-3%2010.500%200%20.5%208-5.500%209-4%200-5-3.500-1%203.500-5%203.500-6-1-5.500-9z%27/%3E%3Ccircle%20cx%3D%277%27%20cy%3D%2712%27%20r%3D%272.2%27%20fill%3D%27%23fff%27%20opacity%3D%271%27/%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%2712%27%20r%3D%272.2%27%20fill%3D%27%23fff%27%20opacity%3D%271%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%274%27%20r%3D%272%27%20fill%3D%27%23ffcf2e%27%20opacity%3D%271%27/%3E%3Ccircle%20cx%3D%275%27%20cy%3D%275%27%20r%3D%271.5%27%20fill%3D%27%232fbf71%27%20opacity%3D%271%27/%3E%3Ccircle%20cx%3D%2719%27%20cy%3D%275%27%20r%3D%271.5%27%20fill%3D%27%23ff5d73%27%20opacity%3D%271%27/%3E%3C/svg%3E")}
 .i-sazonal[data-t="santos"][aria-checked=true]{border-color:#ffd23f;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27264%27%20height%3D%27136%27%20viewBox%3D%270%200%2066%2034%27%3E%3Cpath%20fill%3D%27%231c5590%27%20d%3D%27M0%200h66v34H0z%27/%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20d%3D%27M0%206q17%208%2036%200%27/%3E%3Cpath%20fill%3D%27%23ffd23f%27%20d%3D%27M3%208h7v9l-3.500-3-3.500%203z%27/%3E%3Cpath%20fill%3D%27%23e0303f%27%20d%3D%27M14%2010h7v9l-3.500-3-3.500%203z%27/%3E%3Cpath%20fill%3D%27%232fbf71%27%20d%3D%27M25%209h7v9l-3.500-3-3.500%203z%27/%3E%3Ccircle%20cx%3D%2710%27%20cy%3D%2727%27%20r%3D%272%27%20fill%3D%27%23ffd23f%27%20opacity%3D%271%27/%3E%3Ccircle%20cx%3D%2723%27%20cy%3D%2727%27%20r%3D%272%27%20fill%3D%27%23ff8a4c%27%20opacity%3D%271%27/%3E%3C/svg%3E");box-shadow:0 0 12px 1px #ffd23f99}
 .i-sazonal[data-t="santos"][aria-checked=true]::after{border-color:#ffd23f;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27%23b5651d%27%20d%3D%27M7%2016h10l-1.500%207h-7z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2710%27%20r%3D%277%27%20fill%3D%27%232f9e4a%27%20opacity%3D%271%27/%3E%3Ccircle%20cx%3D%277.5%27%20cy%3D%2712%27%20r%3D%274%27%20fill%3D%27%233fb45a%27%20opacity%3D%271%27/%3E%3Ccircle%20cx%3D%2716.5%27%20cy%3D%2712%27%20r%3D%274%27%20fill%3D%27%233fb45a%27%20opacity%3D%271%27/%3E%3Cpath%20stroke%3D%27%236b4a1d%27%20d%3D%27M14%208l3-6%27/%3E%3Cpath%20fill%3D%27%23e0303f%27%20d%3D%27M17%201h6v5h-6z%27/%3E%3C/svg%3E")}
-/* no menu lateral os quatro interruptores de tema têm o mesmo tamanho: 60x32 */
+/* os quatro interruptores de tema têm o mesmo tamanho: 60x32 */
 #temasCaixa .tema-alt{zoom:.8;width:75px}#temasCaixa .tema-alt[aria-checked=false] span{translate:35px 0}
 #temasCaixa .interruptor{box-sizing:border-box;width:60px;height:32px}
 #temasCaixa .interruptor::after{top:2px;left:2px;width:26px;height:26px;box-sizing:border-box}
 #temasCaixa .interruptor[aria-checked=true]::after{translate:28px 0}
 #temasCaixa :is(.i-sazonal,.i-pessoal)[aria-checked=true]::after{top:1px;left:1px}
 #guardarCores{display:block;width:auto;min-height:36px;margin:10px 0 4px auto;padding:0 18px;font-size:13px}
+
+/* Jogos: o que falta à esquerda, o que já se jogou à direita */
+@media(min-width:1000px){#vJogos:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}#vResultados:empty{display:none}#vJogos>:is(#vCalendario,#vResultados){width:100%;margin:0;max-width:none}#vJogos>#vCalendario:has(+:empty){grid-column:1/-1;max-width:760px}}
+/* Reforços: o campo à esquerda, à vista, e os alvos ao lado */
+@media(min-width:1000px){#vReforcos:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}#corpoReforcos{position:sticky;top:12px}#vReforcos>#vAlvos{display:block}#vReforcos>#vAlvos>section:only-child{max-width:none}}

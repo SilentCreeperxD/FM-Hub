@@ -94,6 +94,8 @@ function experienciaDoPlano(p){
       fotoNo(a),el('span',{},el('b',{textContent:nomeNo(a)}),el('small',{textContent:[a.alvo?chaves[a.alvo.pos][0]:a.j.campos['Posição'],idadeNo(a,n)+' anos'].filter(Boolean).join(' · ')})))));
   }),el('small',{className:'pl-pe',textContent:'A turquesa, os titulares do plano.'}));
 }
+// a mesma fila no Onze e no Plano: o de agora e o das épocas que vêm
+const epocasDoOnze=n=>Object.assign(botoes([['','Agora'],...nomesEpoca.map((x,i)=>[i,epocaDoAno(anoEpoca()+i)])],n,x=>{if(x==='')location.hash='#onze';else{plano_.epoca=x;if(location.hash==='#planeamento')paginaPlaneamento();else location.hash='#planeamento'}},'Época'),{className:'filtros camadas'});
 function paginaPlaneamento(){
   const v=$('vPlaneamento');if(!plantelAtual().length)return v.replaceChildren(el('section',{},vazio('Traz primeiro o plantel, em Dados.')));
   const p=planoDaEpoca(plano_.epoca),{t,n}=p,pintar=(k,x)=>{plano_[k]=x;paginaPlaneamento()},linha=(classe,texto)=>el('small',{className:classe,style:'display:block;margin-bottom:8px',textContent:texto});
@@ -104,7 +106,7 @@ function paginaPlaneamento(){
   const afinar=el('button',{type:'button',className:'sec',ariaExpanded:String(plano_.aberto),ariaLabel:'O que mostrar',title:'O que mostrar',onclick:()=>pintar('aberto',!plano_.aberto)},icone('afinar'));
   const modos=plano_.aberto&&el('div',{className:'pl-modos'},Object.assign(botoes(modosDoPlano,plano_.modo,x=>{plano_.aberto=false;pintar('modo',x)},'O que mostrar'),{className:'filtros'}));
   v.replaceChildren(el('section',{},el('h2',{textContent:t.nome}),
-    el('div',{className:'pl-escolha'},filtros(nomesEpoca.map((x,i)=>[i,epocaDoAno(anoEpoca()+i)]),n,'epoca','Época'),afinar),modos||'',
+    el('div',{className:'pl-escolha'},epocasDoOnze(n),afinar),modos||'',
     linha('',`${modosDoPlano.find(m=>m[0]===plano_.modo)[1]} · ${resumoDoPlano(p)}`),
     linha(vazios?'mau':curtos?'aviso':'',[vazios&&`${vazios} ${vazios===1?'posição sem ninguém':'posições sem ninguém'}`,curtos&&`${curtos} sem suplente`].filter(Boolean).join(' · ')||'Todas as posições com suplente.'),
     campo_,
@@ -159,7 +161,7 @@ function abrirLugar(i){
     ...outros.length?[el('h3',{textContent:'Também fazem a posição'}),el('ul',{},...outros.slice(0,6).map(a=>el('li',{className:'pl-opcao'},caraNoLugar(a),el('div',{className:'pl-quem'},ligacao(a.j),el('small',{textContent:[idadeNo(a,n)&&idadeNo(a,n)+' anos',nomeGrupo(a.g)].filter(Boolean).join(' · ')})),
       el('button',{type:'button',className:'sec',textContent:'Pôr aqui',ariaLabel:'Pôr '+curtoNome(a.j)+' como primeira escolha',onclick:()=>porTitular(a.j)}))))]:[],
     el('h3',{textContent:'Alvos para esta posição'}),al.length?el('ul',{},...al.map(alvo)):vazio('Ainda não há alvos para esta posição.'),
-    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Procurar mais nos Alvos',onclick:()=>{alvosPos=v.pos;d.close();location.hash='#alvos'}}),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Procurar mais nos Alvos',onclick:()=>{alvosPos=v.pos;d.close();verAlvos()}}),
       defs.planeamento?.[chaveLugar(p.t,i)]&&el('button',{type:'button',className:'sec',textContent:'Voltar à sugestão',onclick:()=>depois(()=>{const x={...defs.planeamento};delete x[chaveLugar(p.t,i)];return guardarDefs({planeamento:x})})})));
   document.body.append(d);d.showModal();
 }

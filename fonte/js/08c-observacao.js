@@ -31,7 +31,7 @@ function porqueDe(p,l){
 }
 const coresFalta=['#4bbf73','#e8a53c','#ef6b62'];
 function paginaReforcos(){
-  const v=$('vReforcos');if(!plantelAtual().length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),vazio('Traz primeiro o plantel, em Dados.')));
+  const v=$('corpoReforcos');if(!plantelAtual().length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),vazio('Traz primeiro o plantel, em Dados.')));
   const p=planoDaEpoca(reforcos.epoca),{t,n}=p,faltas=p.lugares.map(l=>faltaNo(l,n));
   const relvado=el('div',{className:'relvado obs-campo'},...p.lugares.map((l,i)=>{
     const a=l.lista[0],[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):'ninguém',sigla=l.v.sigla||chaves[l.v.pos][0];
@@ -42,7 +42,8 @@ function paginaReforcos(){
   v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),
     Object.assign(botoes(nomesEpoca.map((x,i)=>[i,epocaDoAno(anoEpoca()+i)]),n,x=>{reforcos.epoca=x;paginaReforcos()},'Época'),{className:'filtros camadas'}),
     el('small',{className:urgentes?'mau':'',style:'display:block;margin-bottom:8px',textContent:[urgentes&&`${urgentes} ${urgentes===1?'posição urgente':'posições urgentes'}`,vigiar&&`${vigiar} a vigiar`].filter(Boolean).join(' · ')||'Todas as posições cobertas.'}),
-    relvado,
+    // no telemóvel os alvos ficam por baixo do campo
+    el('button',{type:'button',className:'sec ir-alvos',style:'margin:0 0 10px',textContent:'Ver os alvos',onclick:()=>$('vAlvos').scrollIntoView({behavior:'smooth'})}),relvado,
     el('small',{className:'legenda pontos',style:'margin-top:8px'},...[[2,'urgente'],[1,'a vigiar'],[0,'coberto']].map(([g,t])=>el('span',{style:'--cor:'+coresFalta[g],textContent:t}))),
     el('small',{style:'display:block',textContent:'Toca numa posição para ver quem tens e quem podes contratar.'+(t.modelo?' Sem tática do save ou criada no Onze, mostra-se um 4-2-3-1.':'')})));
 }
@@ -98,7 +99,7 @@ function abrirReforco(i){
     el('h3',{textContent:g?'Porquê':'Porque está coberta'}),...porqueDe(p,l),
     el('h3',{textContent:'Quem tens'}),l.lista.length?el('ul',{},...l.lista.map(meu)):el('p',{className:g?'mau':'',textContent:'Ninguém do clube para esta posição.'}),
     el('h3',{textContent:'Quem podes contratar'}),rec.length?el('ul',{},...rec.map(linha)):vazio('Ainda não há alvos nem jogadores das tuas listas para esta posição. Junta jogadores a uma lista no FM ou escreve um alvo.'),
-    el('div',{className:'accoes'},botaoS('Ver todos nos Alvos',null,()=>{d.close();alvosPos=v.pos;alvosFiltrar=true;alvosSeg=alvos.some(x=>x.pos===v.pos)?'meus':'listas';location.hash='#alvos'}),
+    el('div',{className:'accoes'},botaoS('Ver todos nos Alvos',null,()=>{d.close();alvosPos=v.pos;alvosFiltrar=true;alvosSeg=alvos.some(x=>x.pos===v.pos)?'meus':'listas';verAlvos()}),
       botaoS('Novo alvo',null,()=>{d.close();alvosPos=v.pos;editarAlvo()})));
 }
 

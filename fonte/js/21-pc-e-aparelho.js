@@ -124,7 +124,7 @@ mostrarPC();
 
 (async()=>{
   try{
-    const espera=setTimeout(()=>$('estado').textContent==='A verificar…'&&aviso(
+    const espera=setTimeout(()=>textoPt($('estado'))==='A verificar…'&&aviso(
       `A base de dados não responde (${location.protocol}). Fecha todos os separadores e o navegador e volta a abrir.`),5000);
     await acharCarreiras();
     db=await abrir().finally(()=>clearTimeout(espera));
@@ -148,7 +148,7 @@ mostrarPC();
 const paineisFechados=new Set();try{for(const k of JSON.parse(localStorage.getItem('fmhub.paineis'))||[])paineisFechados.add(k)}catch{}
 const tituloPainel=s=>{const c=s.firstElementChild;return c?.tagName==='H2'?c:c?.classList.contains('entre')?c.querySelector('h2'):null};
 // Sem números nem "jogadores": "Poucos minutos (15)" e "Poucos minutos (14)" são o mesmo painel
-const chavePainel=s=>{const h=tituloPainel(s);return(s.closest('[id^=v]')?.id||'')+' '+(h.painel||(h.firstElementChild||h).textContent.replace(/\(?\d[\d\/]*\)?/g,'').trim())};
+const chavePainel=s=>{const h=tituloPainel(s);return(s.closest('[id^=v]')?.id||'')+' '+(h.painel||textoPt(h.firstElementChild||h).replace(/\(?\d[\d\/]*\)?/g,'').trim())};
 function mudarPainel(s,fechar){
   const b=s.querySelector(':scope>.seta-painel');if(!b)return;
   const k=chavePainel(s);paineisFechados[fechar?'add':'delete'](k);
@@ -166,7 +166,7 @@ function porSetas(){
     if(s.querySelector(':scope>.seta-painel'))continue;
     const h=tituloPainel(s);
     if(!h||s.children.length<2||s.querySelector(':scope>form')||s.closest('.carrossel,.fixo-p,.folha-perfil,.palco-e')){s.classList.remove('recolhe','recolhido');continue}
-    const c=s.firstElementChild,b=el('button',{type:'button',className:'seta-painel',ariaLabel:'Mostrar '+(h.firstElementChild||h).textContent});
+    const c=s.firstElementChild,b=el('button',{type:'button',className:'seta-painel',ariaLabel:'Mostrar '+textoPt(h.firstElementChild||h)});
     b.onclick=()=>mudarPainel(s,!s.classList.contains('recolhido'));
     c.onclick=e=>{if(e.target.closest('button,a,select,input'))return;e.preventDefault();b.click()}; // o título das Notas é uma etiqueta do campo
     s.classList.add('recolhe');c.after(b);pintarPainel(s,b,paineisFechados.has(chavePainel(s)));
@@ -179,7 +179,8 @@ async function mostrarAparelho(){
   const guardada=await self.caches?.match('./',{ignoreSearch:true}).catch(()=>null),pronta=!!guardada&&!!navigator.serviceWorker?.controller;
   const fixo=await navigator.storage?.persisted?.().catch(()=>false),uso=(await navigator.storage?.estimate?.().catch(()=>null))?.usage;
   $('aparelho').hidden=false;
-  $('aparelho').replaceChildren(...[el('h2',{textContent:'Este aparelho'}),el('ul',{},...[linha('Abrir sem internet',pronta?'Pronta':'Ainda não'),linha('Dados protegidos',fixo?'Sim':'Não garantido'),uso>0&&linha('Espaço usado',uso<1048576?'menos de 1 MB':milhar(Math.round(uso/1048576))+' MB')].filter(Boolean)),
+  $('aparelho').replaceChildren(...[el('h2',{textContent:'Este aparelho'}),
+    jogadores.size>0&&el('div',{className:'def'},el('span',{textContent:'Visita à app'}),el('button',{type:'button',className:'sec',textContent:'Ver',ariaLabel:'Ver a visita à app',onclick:()=>visitar()})),el('ul',{},...[linha('Abrir sem internet',pronta?'Pronta':'Ainda não'),linha('Dados protegidos',fixo?'Sim':'Não garantido'),uso>0&&linha('Espaço usado',uso<1048576?'menos de 1 MB':milhar(Math.round(uso/1048576))+' MB')].filter(Boolean)),
     !pronta&&el('small',{textContent:'Abre a app uma vez com internet e volta a este ecrã.'}),
     !fixo&&el('small',{textContent:'Se faltar espaço, o navegador pode apagar os dados. Instala a app no ecrã inicial e guarda cópias.'})].filter(Boolean));
 }

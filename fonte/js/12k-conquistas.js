@@ -329,7 +329,7 @@ const vistasConq={
 function paginaConquistas(){
   const v=$('vConquistas');
   if(!jogadores.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Conquistas'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
-  v.replaceChildren(el('h2',{textContent:'Conquistas'}),botoes([['lista','Lista'],['arvore','Árvore']],abaConq,x=>{abaConq=x;paginaConquistas()},'Vista das conquistas'),...vistasConq[abaConq]());
+  v.replaceChildren(el('a',{href:'#treinador',className:'voltar-t',textContent:'‹ Perfil'}),el('h2',{textContent:'Conquistas'}),el('p',{className:'frase-conq',textContent:'O que tu alcançaste como treinador nesta carreira.'}),botoes([['lista','Lista'],['arvore','Árvore']],abaConq,x=>{abaConq=x;paginaConquistas()},'Vista das conquistas'),...vistasConq[abaConq]());
 }
 /* ---- o perfil do treinador: junta todas as carreiras ---- */
 // ainda não há foto escolhida: um boneco no lugar dela
@@ -341,7 +341,7 @@ function paginaTreinador(){
     grupo('pt-lic',el('h2',{textContent:'Perfil'}),...r.lista.length?[cartaoLicenca(r),el('small',{className:'lc-dica',textContent:'Toca no cartão para o virar.'})]
       :[el('section',{},vazio('A licença e o passaporte aparecem quando abrires uma carreira com dados.'))]),
     r.lista.length&&grupo('pt-pass',el('h3',{textContent:'Passaporte'}),passaporteTreinador(r)),
-    grupo('pt-carr',el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q m4'+(c.conquistas.platina?'':' fechada')},iconeConq(4,'platina'),el('span',{},el('b',{textContent:nomeCarreira(base)}),
+    grupo('pt-carr',jogadores.size>0&&el('a',{className:'botao sec ver-conq',href:'#conquistas',textContent:'Ver as conquistas desta carreira'}),el('h3',{textContent:'As tuas carreiras'}),...lista.map(([base,c])=>el('div',{className:'linha-q m4'+(c.conquistas.platina?'':' fechada')},iconeConq(4,'platina'),el('span',{},el('b',{textContent:nomeCarreira(base)}),
         el('small',{textContent:`${c.conquistas.n} de ${obrigatoriasConq.length} conquistas`+(c.conquistas.platina?' · platina ganha':'')}),barraConq(c.conquistas.n,obrigatoriasConq.length)))),
       el('div',{className:'nivel-linha'},el('b',{textContent:`Nível ${nivel}`}),barraConq(resto,200),el('small',{textContent:`${pts} pontos de conquistas · faltam ${200-resto} para o nível ${nivel+1}`})),
       vazio(lista.length?'Cada carreira entra aqui, ou atualiza-se, quando a abres.':'Ainda não há carreiras com dados.'))));

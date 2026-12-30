@@ -111,7 +111,7 @@ function ordenavel(tab,{ini,aoMudar}={}){
   const cabs=[...tab.tHead.rows[0].cells];
   const ler=(tr,i)=>{const c=tr.cells[i];if(!c)return null;
     if(c.dataset.v!==undefined)return c.dataset.v===''?null:Number.isNaN(+c.dataset.v)?simples(c.dataset.v):+c.dataset.v;
-    return valorOrd(c.textContent)};
+    return valorOrd(textoPt(c))};
   const aplicar=(i,desc)=>{
     cabs.forEach((c,k)=>k===i?c.setAttribute('aria-sort',desc?'descending':'ascending'):c.removeAttribute('aria-sort'));
     for(const tb of tab.tBodies){
@@ -126,7 +126,7 @@ function ordenavel(tab,{ini,aoMudar}={}){
   cabs.forEach((th,i)=>{
     if(!th.textContent.trim()||th.dataset.semOrdem)return;
     const link=th.querySelector('a,.retrato');
-    const b=el('button',{type:'button',className:'ord',ariaLabel:'Ordenar por '+(th.dataset.nome||th.textContent)},...(link?['⇅']:th.childNodes));
+    const b=el('button',{type:'button',className:'ord',ariaLabel:'Ordenar por '+(th.dataset.nome||textoPt(th))},...(link?['⇅']:th.childNodes));
     th.append(b);
     b.onclick=()=>{
       const antes=th.getAttribute('aria-sort');

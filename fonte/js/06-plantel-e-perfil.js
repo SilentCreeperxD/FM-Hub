@@ -32,6 +32,8 @@ const setaAtributo=(x,neutro)=>{
 };
 
 // O que se mostra ao lado dos atributos. Preferência deste aparelho: fora da base de dados e da cópia
+// Os temas sazonais vêm desligados num aparelho novo; quem já usava a app fica como estava
+try{if(localStorage.getItem('fmhub.temas')===null)localStorage.setItem('fmhub.temas',localStorage.getItem('fmhub.escolhas')===null?'0':'1')}catch{}
 const escondidos=new Set();try{for(const k of['setas','lugares','temas'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
 const interruptor=(k,texto,caixa)=>{
   const aplicar=()=>{const on=!escondidos.has(k);caixa.classList.toggle('sem-'+k,!on);b.ariaChecked=String(on)};
@@ -103,7 +105,7 @@ function plantel(){
       (q?simples(nomeDe(j)).includes(q):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
       &&(!setor||setoresDe(j.campos['Posição']).has(setor))
       &&(!soJovens||nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao));
-  $('verFormacao').hidden=!soJovens;
+  $('verFormacao').hidden=$('verGloria').hidden=!soJovens;
   // por área: dentro de cada uma, estrelas de capacidade se todos as tiverem, senão valor estimado
   const porArea=ordem==='area',bloco=j=>equipaDe(j).g+'|'+(porArea?areaDe(j):'');
   const grupos_=new Map();
@@ -247,7 +249,7 @@ function cabecalho(j,pr,foto,eq,msg){
       ...[kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
         nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
     // a data só aparece quando há dados de outra altura ou estrelas estimadas
-    (j.ultima!==ultimaData||/ de \d| a \d/.test(linhaDatas(j).textContent.split(' · ').slice(1).join()))&&linhaDatas(j),msg);
+    (j.ultima!==ultimaData||/ de \d| a \d/.test(textoPt(linhaDatas(j)).split(' · ').slice(1).join()))&&linhaDatas(j),msg);
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
 function barraPerfil(j,foto,escolher,remover,comparar){
@@ -303,7 +305,7 @@ function separadores(id,abas,aberta=abaPerfil,rotulo='Secções do perfil',pre='
   return{barra,corpo:el('div',{className:'abas'},...paineis),abrir:n=>abrir(n,true)};
 }
 
-const nomesCurtosAtr={'Cabeceamento':'Cabeceam.','Lançamentos longos':'Lanç. longos','Primeiro toque':'1.º toque','Remates de longe':'Remat. longe','Agressividade':'Agressivid.','Imprevisibilidade':'Imprevisib.','Índice de trabalho':'Índ. trab.','Posicionamento':'Posicionam.','Trabalho de equipa':'Trab. equipa','Alcance aéreo':'Alc. aéreo','Comando de área':'Com. área','Excentricidade':'Excentric.','Tendência para socar':'Tend. socar','Tendência para sair da baliza':'Tend. a sair'};
+const nomesCurtosAtr={'Concentração':'Concentr.','Determinação':'Determin.','Aptidão física':'Apt. física','Visão de jogo':'Visão jogo','Cabeceamento':'Cabeceam.','Lançamentos longos':'Lanç. longos','Primeiro toque':'1.º toque','Remates de longe':'Remat. longe','Agressividade':'Agressivid.','Imprevisibilidade':'Imprevisib.','Índice de trabalho':'Índ. trab.','Posicionamento':'Posicionam.','Trabalho de equipa':'Trab. equipa','Alcance aéreo':'Alc. aéreo','Comando de área':'Com. área','Excentricidade':'Excentric.','Tendência para socar':'Tend. socar','Tendência para sair da baliza':'Tend. a sair'};
 function perfil(j){
   const c=j.campos,id=j.id,foto=fotos.get(id);
   const msg=el('p',{role:'status',className:'mau'});
@@ -466,14 +468,14 @@ function perfil(j){
       selo_.onclick=()=>folha(ind)}
   }
   const querem=['Minutos','G+A por 90','Homem do jogo','% Remates','% Passe','Fintas por 90','Desarmes ganhos','Amarelos'];
-  const nomeBloco=d=>d.querySelector('small').textContent,todos=st?[...st.querySelectorAll('.blocos>div')]:[];
+  const nomeBloco=d=>textoPt(d.querySelector('small')),todos=st?[...st.querySelectorAll('.blocos>div')]:[];
   let tiles=todos.filter(d=>querem.includes(nomeBloco(d)));
   if(!comp)tiles.push(...todos.filter(d=>['Jogos','Golos','Assistências','Nota média'].includes(nomeBloco(d))));
   // no computador são nove, em três por três; os que faltarem (guarda-redes) saem da lista de reserva
   const casa=conquistas(j);
   if(st&&casa.epocas!=null)todos.push(el('div',{},el('b',{textContent:casa.epocas+(minimo(casa)?'+':'')}),el('small',{textContent:'Anos no clube'})));
   if(matchMedia('screen and (min-width:1000px)').matches)tiles=['Nota média','Minutos','Homem do jogo','G+A por 90','Fintas por 90','Desarmes ganhos','% Remates','% Passe','Anos no clube','Amarelos','Golos','Assistências','Jogos','Golos + assist.'].map(n=>todos.find(d=>nomeBloco(d)===n)).filter(Boolean).slice(0,9);
-  const epocaE=(st||comp||selo_)&&ecra(st?st.querySelector('h2').textContent.replace('Estatísticas','Época'):'Época',selo_,
+  const epocaE=(st||comp||selo_)&&ecra(st?textoPt(st.querySelector('h2')).replace('Estatísticas','Época'):'Época',selo_,
     tiles.length>0&&el('div',{className:'blocos'},...tiles),
     comp&&comp.querySelector('.rolar'));
 
@@ -482,7 +484,7 @@ function perfil(j){
     const s=passaporte(j);s.querySelector('details').open=true;folha(el('div',{className:'folha-epocas'},s,carreira(j,pr)||''))}))}
 
   const fichas=fichaJogador(j,pr,eq,escolhaEq),val={};
-  for(const s of fichas)for(const li of s.querySelectorAll('ul.ficha li'))val[li.firstChild.textContent]??=li.lastChild.textContent;
+  for(const s of fichas)for(const li of s.querySelectorAll('ul.ficha li'))val[textoPt(li.firstChild)]??=textoPt(li.lastChild);
   const grelha=ks=>el('ul',{className:'ficha-g'},...ks.map(([k,r])=>val[k]&&el('li',{},el('small',{textContent:r||k}),el('b',{textContent:val[k]}))).filter(Boolean));
   const extras=[...(pr?.contrato?.premios||[]),...(pr?.contrato?.clausulas||[])];
   const fora=c.Clube&&c.Clube!==clubeBase;
@@ -492,8 +494,8 @@ function perfil(j){
     const l=fichaJogador(j,pr,eq,escolhaEq);
     for(const s of l){
       if(s.querySelector('details'))continue;
-      if(/^(Prémios|Cláusulas) do contrato$/.test(s.querySelector('h2').textContent)){s.replaceChildren();continue}
-      for(const li of s.querySelectorAll('ul.ficha li'))if(vistos.includes(li.firstChild.textContent))li.remove();
+      if(/^(Prémios|Cláusulas) do contrato$/.test(textoPt(s.querySelector('h2')))){s.replaceChildren();continue}
+      for(const li of s.querySelectorAll('ul.ficha li'))if(vistos.includes(textoPt(li.firstChild)))li.remove();
     }
     folha(el('div',{},...l.filter(s=>s.querySelector('li'))));
   };

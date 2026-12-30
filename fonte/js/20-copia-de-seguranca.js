@@ -278,7 +278,7 @@ async function importarCopia(f,aoGravar){
       +(c.historiaFora?' '+avisoFora(c.historiaFora):'')
       +(c.semDono.length?` Atenção: não encontrei no plantel: ${c.semDono.join(', ')}.`:'')
       +(semPlantel.length?` Atenção: ID sem jogador no plantel: ${semPlantel.join(', ')}. Importa primeiro a exportação do FM.`:'');
-    await onde.acabar({onde:'msgCopia',classe:msg.className,texto:msg.textContent});
+    await onde.acabar({onde:'msgCopia',classe:msg.className,texto:textoPt(msg)});
     // com avisos, fica em Dados para se lerem
     if(vazia&&c.registos.length&&!onde.mudou&&msg.className==='resultado ok')return void($('copia').value='',abrirNoHoje());
   }catch(e){await onde?.desistir().catch(()=>{});msg.className='resultado mau';msg.textContent=e.message}
