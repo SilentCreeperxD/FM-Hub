@@ -208,13 +208,13 @@ async function imagemCartao(j){
     await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
     const q=cartao.getBoundingClientRect(),e=L/q.width,A=Math.round(q.height*e),tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d');
     c.setTransform(e,0,0,e,-q.left*e,-q.top*e);
-    // a moldura está no interior da carta: por baixo pinta-se em esquadria, para os cantos não ficarem vazios,
+    // a moldura está no interior da carta: por baixo pinta-se só ela, em esquadria, para os cantos não ficarem vazios,
     // e tira-se o brilho de fora, que os escureceria
-    const moldura=cartao.querySelector('.dentro')??cartao,raio=getComputedStyle(moldura).borderTopLeftRadius;
-    moldura.style.boxShadow=partes(getComputedStyle(moldura).boxShadow).filter(s=>s.endsWith('inset')).join(',')||'none';
-    moldura.style.borderRadius='0';
-    await pintarCaixa(c,getComputedStyle(moldura),q.left,q.top,q.width,q.height,e);
-    moldura.style.borderRadius=raio;
+    const moldura=cartao.querySelector('.dentro')??cartao,m=getComputedStyle(moldura),zonas=m.backgroundClip.split(', ');
+    const camadas=partes(m.backgroundImage).filter((f,n)=>f!=='none'&&zonas[n%zonas.length]!=='padding-box');
+    await pintarCaixa(c,{borderTopWidth:'0px',borderLeftWidth:'0px',borderTopLeftRadius:'0px',boxShadow:'none',backgroundClip:'border-box',
+      backgroundColor:camadas.length?m.backgroundColor:m.borderTopColor,backgroundImage:camadas.join(', ')||'none'},q.left,q.top,q.width,q.height,e);
+    moldura.style.boxShadow=partes(m.boxShadow).filter(s=>s.endsWith('inset')).join(',')||'none';
     await pintarElemento(c,cartao,e);
     return await new Promise((ok,mau)=>tela.toBlob(b=>b?ok(b):mau(Error('imagem')),'image/png'));
   }finally{fora.remove()}
