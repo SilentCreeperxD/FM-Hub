@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o0MiUBOpFllFhw/VuNb6phaUwr+osSvS9rJhYwcebjI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NM3CeHigiolrg9YuKOc50dJs0v3dGj9n/Hk79ZBTarQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2429,7 +2429,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.270</small>
+<small class="versao">FM HUB, versão 0.271</small>
 </div>
 
 <script>
@@ -5122,6 +5122,91 @@ const INGLES={
 "{} meses de finanças":"{} months of finances",
 "{} mês de finanças":"{} month of finances",
 "{} fotografias":"{} photos",
+"Curaçau":"Curaçao",
+"Lanç. longos":"Long throws",
+"Com. área":"Command of area",
+"Excentric.":"Eccentric.",
+"Ref|1x1|Jg Mãos":"Ref|1v1|Handling",
+"Perfil gráfico":"Graphic profile",
+"Salário: peso acima de (vezes o peso nos minutos)":"Wage: weight above (times the weight in minutes)",
+"(vezes o peso nos minutos)":"(times the weight in minutes)",
+"Época até {}.":"Season up to {}.",
+"Jogos (como suplente), {}, melhor em campo, amarelos, vermelhos.":"Appearances (as substitute), {}, player of the match, yellows, reds.",
+"O total é só do clube (jogos oficiais).":"The total is for the club only (official matches).",
+"por data":"by date",
+"Menos de {} minutos em {}, o mesmo que cinco jogos inteiros, em qualquer equipa.":"Fewer than {} minutes in {}, the same as five full matches, in any team.",
+"Conta o que vem nos dados importados: jogos de sub-19 e sub-23 podem não entrar.":"Counts what comes in the imported data: under-19 and under-23 matches may not be included.",
+"Valor do alvo: o preço que escreveste ou, sem ele, o valor de base do save, que costuma ser menos do que o clube pede.":"Target value: the price you wrote or, without it, the base value from the save, which is usually less than the club asks.",
+"Salário e contrato vêm do save quando lá estão.":"Wage and contract come from the save when present.",
+"A nota é a da época.":"The rating is for this season.",
+"os teus que fazem bem a posição e os outros alvos para o mesmo lugar":"your players who play the position well and the other targets for the same spot",
+"Deixar de acompanhar {}?":"Stop following {}?",
+"Continua na tua lista do FM.":"Remains on your FM list.",
+"Lidas do save de {}, {}.":"Read from the save on {}, {}.",
+"O valor de base é o que o save guarda: o preço no jogo pode ser outro.":"The base value is what the save stores: the in-game price may differ.",
+"O Sync ainda não reconhece a liga de {}.":"Sync doesn't recognise {}'s league yet.",
+"Podem faltar troféus e classificações.":"Trophies and standings may be missing.",
+"Estão todos no livro.":"They're all in the book.",
+"{} {} {} antes desta carreira e não {}.":"{} {} {} before this career and doesn't {}.",
+"Conta o próximo a lá chegar.":"The next one to get there counts.",
+"{} jogador já tinha {} jogos antes desta carreira e não conta.":"{} player already had {} appearances before this career and doesn't count.",
+"{} jogadores já tinham {} jogos antes desta carreira e não contam.":"{} players already had {} appearances before this career and don't count.",
+"{} época acabou.":"{} season is over.",
+"Fica em Legado, Histórico até 1 de agosto de {}, pela data do jogo.":"It stays in Legacy, History until 1 August {}, by the game date.",
+"{}: a época acabou.":"{}: the season is over.",
+"Ninguém ainda":"Nobody yet",
+"Eleito para a Equipa do Ano da liga na última época.":"Named in the league's Team of the Year last season.",
+"Jogou um grande torneio pela seleção.":"Played in a major tournament for the national team.",
+"Entrou na lista GOAT.":"Made the GOAT list.",
+"sábado gordo a terça":"Carnival Saturday to Tuesday",
+"à volta da Páscoa":"around Easter",
+"Por ganhar":"To be earned",
+"Temas da época":"Seasonal themes",
+"Aer|Cmd|Jg Mãos|Ref|1x1|Pos|Cnc":"Aer|Cmd|Handling|Ref|1v1|Pos|Cnc",
+"Até {}, no {}.":"Up to {}, in {}.",
+"A cores, o lugar dos três primeiros em {} (nota, percentagens e valores por 90 só a partir de {} minutos).":"In colour, the top three places in {} (rating, percentages and per-90 values only from {} minutes).",
+"Jogos oficiais, com {} ou mais em cada época.":"Official matches, with {} or more in each season.",
+"A nota depende também da posição e dos adversários: serve para olhar com atenção, não para decidir sozinha.":"Ratings also depend on position and opponents: use them to look closer, not to decide on their own.",
+"No FM27 o Sync ainda não lê os jogos.":"In FM27 Sync can't read matches yet.",
+"{}{} que a app ainda não sabe nomear.":"{}{} that the app can't name yet.",
+"E mais {} que a app ainda não sabe nomear.":"And {} more that the app can't name yet.",
+"Um ficheiro de perfis mostra {}.":"A profiles file shows {}.",
+"Nenhuma tarefa.":"No tasks.",
+"Escreve aqui o que queres fazer no FM quando voltares ao computador.":"Write here what you want to do in FM when you're back at the computer.",
+"Recebido do PC":"Received from PC",
+"Dados recebidos do PC a {}":"Data received from PC on {}",
+"todos já cá estavam":"all already here",
+"Atenção: ID sem jogador no plantel: {}.":"Warning: ID without a player in the squad: {}.",
+"Importa primeiro a exportação do FM.":"Import the FM export first.",
+"A base de dados não responde ({}).":"The database isn't responding ({}).",
+"Fecha todos os separadores e o navegador e volta a abrir.":"Close all tabs and the browser and open again.",
+"Versão {}: média {} em 10.":"Version {}: average {} out of 10.",
+"Tudo conta a partir de 9 em cada critério.":"Everything counts from 9 on each criterion.",
+"Jogos oficiais, entre os jogadores que ainda":"Official matches, among players still",
+"tenho nos dados":"in my data",
+"{}% dos golos":"{}% of goals",
+"{} dos golos":"{} of goals",
+"{}× Prémio UEFA ou Champions":"{}× UEFA or Champions award",
+"{}× Mundial de seleções":"{}× World Cup",
+"Foi capitão e jogou a final de {}":"Captained the side and played in the {} final",
+"{} · carta cheia":"{} · card full",
+"«Uma é sorte, duas é classe, e depois?»":"“One is luck, two is class, and then?”",
+"set.":"Sep",
+"Dados até {}":"Data up to {}",
+"Comparado com {}":"Compared with {}",
+"Contrato: de {} para {}":"Contract: from {} to {}",
+"o salário de {}.":"the wage of {}.",
+"✓ Foi capitão e jogou a final de {}":"✓ Captained the side and played in the {} final",
+"Defesa Com Bola: ninguém":"Ball Playing Defender: nobody",
+"Dados de {} (só as funções visíveis).":"Data from {} (visible roles only).",
+"Conta o que vem na exportação: jogos de sub-19 e sub-23 podem não entrar.":"Counts what comes in the export: under-19 and under-23 matches may not be included.",
+"Vendas {}":"Sales {}",
+"Compras {}":"Purchases {}",
+"Salários {} por semana":"Wages {} per week",
+"Salários {}{} por semana":"Wages {}{} per week",
+"{}; o salário de {}.":"{}; the wage of {}.",
+"{}; o salário de {}":"{}; the wage of {}",
+"{}, com dados de {}.":"{}, with data from {}.",
 "Ver a app":"Show me around",
 "Sair":"Exit",
 "Anterior":"Back",
@@ -5175,11 +5260,14 @@ const traduzir=(()=>{
   };
   // posições à maneira do FM em inglês: "D (C)", "DA/MD (E)", "MO (D), PL (C)" e as siglas das cartas
   const funcoesCampo={GR:'GK',D:'D',DA:'WB',MD:'DM',M:'M',MO:'AM',PL:'ST'},lados={D:'R',E:'L',C:'C'};
-  const siglas={GR:'GK',PL:'ST',DC:'CB',DD:'RB',DE:'LB',DAE:'LWB',DAD:'RWB',MDC:'CDM',MC:'CM',ME:'LM',MD:'DM',MOC:'CAM',MOE:'LW',MOD:'RW',MED:'MID',ATQ:'ATT'};
+  const siglas={'jan.':'Jan','fev.':'Feb','mar.':'Mar','abr.':'Apr',maio:'May','jun.':'Jun','jul.':'Jul','ago.':'Aug','set.':'Sep','out.':'Oct','nov.':'Nov','dez.':'Dec',GR:'GK',PL:'ST',DC:'CB',DD:'RB',DE:'LB',DAE:'LWB',DAD:'RWB',MDC:'CDM',MC:'CM',ME:'LM',MD:'DM',MOC:'CAM',MOE:'LW',MOD:'RW',MED:'MID',ATQ:'ATT'};
   const posicoes=/^(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?(?:, ?(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?)*$/;
   const posicao=s=>s.replace(/\(([DEC]+)\)|[A-Z]+/g,(x,l)=>l?'('+[...l].map(c=>lados[c]).join('')+')':funcoesCampo[x]??x);
+  const mesesEn={jan:'Jan',fev:'Feb',mar:'Mar',abr:'Apr',maio:'May',jun:'Jun',jul:'Jul',ago:'Aug',set:'Sep',out:'Oct',nov:'Nov',dez:'Dec'};
+  // "1 set. 2034" -> "1 Sep 2034"; antes de separar frases, para o ponto do mês não contar
+  const datas=s=>s.replace(/(\d{1,2}) (jan|fev|mar|abr|jun|jul|ago|set|out|nov|dez)\./g,(_,d,m)=>d+' '+mesesEn[m]).replace(/(\d{1,2}) maio\b/g,'$1 May');
   function parte(s,fundo){
-    const corte=s.match(/^(\s*)(.*?)(\s*)$/s),[,antes,meio,depois]=corte;
+    const corte=datas(s).match(/^(\s*)(.*?)(\s*)$/s),[,antes,meio,depois]=corte;
     if(!meio||!/\p{L}/u.test(meio))return antes+numeros(meio)+depois;
     // textos com várias linhas traduzem-se linha a linha
     if(meio.includes('\n'))return antes+meio.split('\n').map(x=>parte(x,fundo)).join('\n')+depois;
@@ -5205,7 +5293,7 @@ const traduzir=(()=>{
       let i=0;
       return x.en.replace(/\{(\d*)\}/g,(_,n)=>parte(c[n?+n:++i]??'',fundo+1));
     }
-    for(const sep of [' · ','. ',': ',', ',' — ',' – ',' / ',' + ']){
+    for(const sep of [' · ','; ','. ',': ',', ',' — ',' – ',' / ',' + ']){
       const p=s.split(sep);
       if(p.length>1)return p.map((x,i)=>parte(sep==='. '&&i<p.length-1?x+'.':x,fundo+1)).join(sep==='. '?' ':sep);
     }
