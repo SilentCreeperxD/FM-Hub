@@ -229,7 +229,7 @@ return antigos;
 const coresDaEpoca={natal:['#8a1f38','#e8b84a','#f4f7fb'],halloween:['#4b2a85','#f47f1f','#f5e6b8'],pascoa:['#6d4a8c','#f2a0c0','#f6d877'],verao:['#0f7c72','#ffd23f','#ff8a4c'],...temasNovos.cores};
 function epocaUI(){
   let claro=temaClaro();
-  return claro||escondidos.has('temas')?'':temaDoDia();
+  return claro||escondidos.has('temas')?'':temaDeAgora();
 }
 let epocaPosta='',medidaPosta='';
 const temaParado=matchMedia('(prefers-reduced-motion: reduce)');

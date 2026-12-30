@@ -1515,6 +1515,21 @@ teste('janelas: fecham por um X preso ao topo, mesmo depois de rolar',async p=>{
   assert.deepEqual(await p.evaluate(()=>ouvidos),['fechar']);
 });
 
+teste('temas fora de época: escolhem-se nas Definições, ficam no aparelho e desligam-se de volta à data',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);await p.clock.setFixedTime(new Date('2028-09-15T12:00:00'));await p.evaluate(()=>{location.hash='#definicoes'});
+  const caixa=p.locator('#dinamico .fora-epoca'),lista=caixa.locator('.escolha-fora'),chave=caixa.getByRole('switch');
+  assert.equal(await lista.count(),0);await chave.click();await lista.waitFor();
+  await caixa.locator('.nome-fora').click();assert.equal(await lista.count(),0);await caixa.locator('.nome-fora').click();
+  await lista.getByRole('button',{name:'Halloween'}).click();await p.waitForFunction(()=>document.documentElement.dataset.epoca==='halloween');
+  await p.reload();await p.waitForFunction(()=>document.documentElement.dataset.epoca==='halloween');
+  await p.evaluate(()=>{location.hash='#definicoes'});await p.locator('#dinamico .fora-epoca').getByRole('switch').click();
+  await p.waitForFunction(()=>!document.documentElement.dataset.epoca);
+});
+teste('em junho a app arranca (os Santos perguntam pelo país antes de tudo estar carregado)',async p=>{
+  const erros=[];p.on('pageerror',e=>erros.push(e.message));await p.clock.setFixedTime(new Date('2028-06-10T12:00:00'));await p.reload();
+  await p.waitForFunction(()=>typeof jogadores!=='undefined');await p.waitForTimeout(300);assert.deepEqual(erros,[]);
+});
+
 /* ---------- 0.146 ---------- */
 teste('preço de uma compra: fica o mais alto entre o print e o save, sem mexer em empréstimos nem noutras épocas',async p=>{
   const f=(a,b)=>p.evaluate(([a,b])=>{const c=(data,l)=>({data,dados:{},carreira:l.map(([ano,equipa,info])=>({ano,equipa,info,jogos:1}))});return juntarPrint(c('2035-02-07',a),c('2035-02-12',b)).carreira.map(x=>x.info??null)},[a,b]);
@@ -2115,11 +2130,11 @@ teste('temas animados: param sem uso, um toque só não os acorda, e a poupança
   assert.equal(await p.evaluate(()=>document.documentElement.dataset.epoca),'natal');
 });
 teste('temas sazonais: aparecem na época certa e a Páscoa acompanha o calendário',async p=>{
-  const t=await p.evaluate(()=>['2028-11-30','2028-12-01','2029-01-06','2029-01-07','2028-10-31','2028-04-02','2028-04-23','2028-04-24','2027-03-28','2028-07-15','2028-09-01'].map(d=>temaDoDia(new Date(d+'T12:00:00'))));
+  const t=await p.evaluate(()=>['2028-11-30','2028-12-01','2028-12-29','2029-01-07','2028-10-31','2028-04-02','2028-04-23','2028-04-24','2027-03-28','2028-07-15','2028-09-01'].map(d=>temaDoDia(new Date(d+'T12:00:00'))));
   assert.deepEqual(t,['','natal','natal','','halloween','pascoa','pascoa','','pascoa','verao','']);
   // Passagem de Ano passa à frente do Natal; o Carnaval vai do sábado gordo à terça (em 2029 é a 13 de fevereiro)
   const novos=await p.evaluate(()=>['2028-12-29','2028-12-30','2029-01-02','2029-01-03','2029-02-09','2029-02-10','2029-02-13','2029-02-14'].map(d=>temaDoDia(new Date(d+'T12:00:00'))));
-  assert.deepEqual(novos,['natal','anonovo','anonovo','natal','','carnaval','carnaval','']);
+  assert.deepEqual(novos,['natal','anonovo','anonovo','','','carnaval','carnaval','']);
   assert.deepEqual(await p.evaluate(()=>['2026-12-30','2026-12-31','2027-01-01','2027-01-02'].map(d=>temasNovos.anoQueVem(new Date(d+'T12:00:00')))),[2027,2027,2027,2027]);
   assert.deepEqual(await p.evaluate(()=>['2027-12-31','2028-12-30','2030-01-01'].map(d=>temasNovos.anoQueVem(new Date(d+'T12:00:00')))),[2028,2029,2030]);
   // os Santos só em Portugal; fora, o fim de junho continua a ser Verão

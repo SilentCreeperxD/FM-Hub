@@ -1,8 +1,8 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.278',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.279',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.278',obrigatoria:false,
+const NOVIDADES={versao:'0.279',obrigatoria:false,
   adicionado:['Hall of Fame com as camisolas de quem já se retirou, e os candidatos.','Top 5 ao tocar num recorde.'],
   alterado:['Os recordes passam a ser ícones, com seis à vista de uma vez.'],
   removido:[],

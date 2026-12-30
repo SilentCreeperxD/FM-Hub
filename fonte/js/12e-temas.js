@@ -12,13 +12,19 @@ function domingoDePascoa(a){
   const n=a%19,b=Math.floor(a/100),c=a%100,h=(19*n+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((n+11*h+22*l)/451),t=h+l-7*m+114;
   return new Date(a,Math.floor(t/31)-1,t%31+1);
 }
-// Passagem de Ano de 30/12 a 2/1 (passa à frente do Natal, de 1/12 a 6/1), Halloween de 20/10 a 2/11, Carnaval do sábado gordo à terça,
+// Natal de 1/12 a 29/12, Passagem de Ano de 30/12 a 2/1 (o Natal não volta depois), Halloween de 20/10 a 2/11, Carnaval do sábado gordo à terça,
 // Páscoa nas duas semanas antes e na semana depois, Santos Populares de 1/6 a 29/6 (só em Portugal), Verão de 21/6 a 31/8
+let emPortugal=()=>navigator.language==='pt-PT'||['Europe/Lisbon','Atlantic/Azores','Atlantic/Madeira'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone);
 function temaDoDia(d=new Date()){
   const md=(d.getMonth()+1)*100+d.getDate(),dias=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-domingoDePascoa(d.getFullYear()))/864e5);
-  return md>=1230||md<=102?'anonovo':md>=1201||md<=106?'natal':md>=1020&&md<=1102?'halloween':dias>=-50&&dias<=-47?'carnaval':dias>=-14&&dias<=7?'pascoa':
+  return md>=1230||md<=102?'anonovo':md>=1201&&md<=1229?'natal':md>=1020&&md<=1102?'halloween':dias>=-50&&dias<=-47?'carnaval':dias>=-14&&dias<=7?'pascoa':
     md>=601&&md<=629&&emPortugal()?'santos':md>=621&&md<=831?'verao':'';
 }
+// Fora de época: null segue só a data; '' está ligado mas sem tema escolhido (também segue a data)
+let temaFora=null;try{temaFora=localStorage.getItem('fmhub.temaFora')}catch{}
+function porTemaFora(v){temaFora=v;try{v===null?localStorage.removeItem('fmhub.temaFora'):localStorage.setItem('fmhub.temaFora',v)}catch{}}
+// O tema em uso: o escolhido nas Definições ou o da data. desenhosTema.anonovo e carnaval juntam-se mais à frente
+function temaDeAgora(){return temaFora&&desenhosTema[temaFora]&&(temaFora!=='santos'||emPortugal())?temaFora:temaDoDia()}
 const enderecos=new Map();
 function imagemTema(t,i){
   const k=t+i;if(!enderecos.has(k))enderecos.set(k,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(desenhosTema[t][i]));
@@ -31,6 +37,6 @@ function porSazonal(v){
 }
 function pintarSazonal(){
   const b=$('temasMenu'),ligado=!escondidos.has('temas');
-  b.ariaChecked=String(ligado);b.dataset.t=temaDoDia();document.body.classList.toggle('sem-temas',!ligado);
+  b.ariaChecked=String(ligado);b.dataset.t=temaDeAgora();document.body.classList.toggle('sem-temas',!ligado);
 }
 pintarSazonal();
