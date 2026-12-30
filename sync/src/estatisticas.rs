@@ -22,6 +22,8 @@ use std::ops::Range;
 
 const EPOCA: &[u8] = b"\x03\x01tad.\x0f\x00";
 const INDICE: &[u8] = b"\x03\x01tad.\x04\x00";
+/// O FM20 tem um byte a mais no cabeçalho dos índices e das linhas.
+const INDICE_FM20: &[u8] = b"\x02\x01tad.\x03\x00\x00";
 
 /// O que muda de uma versão do jogo para outra: o FM27 acrescentou 16 bytes ao fim de cada linha.
 struct Formato {
@@ -30,13 +32,17 @@ struct Formato {
     /// Bytes de uma linha do historial, e a versão que o índice e o ficheiro trazem.
     unidade: usize,
     versao: u8,
+    /// O FM20: um byte a mais no cabeçalho.
+    antigo: bool,
 }
+
+const FM20: Formato = Formato { linha: 0, unidade: 96, versao: 2, antigo: true };
 
 fn formato(fm27: bool) -> Formato {
     if fm27 {
-        Formato { linha: 155, unidade: 168, versao: 7 }
+        Formato { linha: 155, unidade: 168, versao: 7, antigo: false }
     } else {
-        Formato { linha: 139, unidade: 152, versao: 6 }
+        Formato { linha: 139, unidade: 152, versao: 6, antigo: false }
     }
 }
 
@@ -147,6 +153,8 @@ pub struct Epoca {
     pub propria: PorProva,
     /// Por outras equipas na mesma época.
     pub outras: Vec<(u32, PorProva)>,
+    /// No FM20 não sei ler o homem do jogo, os vermelhos, os penáltis nem os golos sofridos.
+    pub parcial: bool,
 }
 
 impl Epoca {
@@ -216,7 +224,7 @@ fn epocas(b: &[u8], quem: &BTreeSet<u32>, f: &Formato) -> Option<HashMap<u32, Ep
         let pessoa = u32_at(b, o + 1)?;
         let ler = quem.contains(&pessoa);
         o += 21;
-        let mut e = Epoca { propria: linhas(&mut o, 8, ler)?, outras: vec![] };
+        let mut e = Epoca { propria: linhas(&mut o, 8, ler)?, outras: vec![], parcial: false };
         o += 20;
         for _ in 0..contar(&mut o, 16)? {
             let equipa = u32_at(b, o + 1)?;
@@ -234,6 +242,8 @@ fn epocas(b: &[u8], quem: &BTreeSet<u32>, f: &Formato) -> Option<HashMap<u32, Ep
 /// O índice e as linhas do historial.
 pub struct Historial {
     unidade: usize,
+    /// Onde começam as linhas.
+    inicio: usize,
     indice: Vec<u8>,
     /// Onde estão, no índice, os valores de cada lista.
     listas: Vec<Range<usize>>,
@@ -258,7 +268,7 @@ pub(crate) struct Listas {
 }
 
 pub(crate) fn listas(b: &[u8], unidade: usize, versao: u16) -> Option<Listas> {
-    let mut o = b.strip_prefix(INDICE).map(|_| INDICE.len())?;
+    let mut o = [INDICE, INDICE_FM20].iter().find(|c| b.starts_with(c))?.len();
     let soltas = valores(b, &mut o)?;
     let quantas = u32_at(b, o)?;
     o += 4;
@@ -268,18 +278,20 @@ pub(crate) fn listas(b: &[u8], unidade: usize, versao: u16) -> Option<Listas> {
     (u32_at(b, o)? as usize == unidade && u16_at(b, o + 4)? == versao).then_some(Listas { listas: v, livres, referidas })
 }
 
-/// Em que byte começa a linha de cada valor de uma lista: cada valor guarda-se menos o anterior.
+/// Em que byte começa a linha de cada valor de uma lista: cada valor guarda-se menos o anterior. No FM20 guarda-se o
+/// próprio byte.
 pub(crate) fn posicoes<'a>(indice: &'a [u8], lista: &Range<usize>) -> impl Iterator<Item = usize> + 'a {
-    let mut anterior = 0u32;
+    let (mut anterior, soma) = (0u32, !indice.starts_with(INDICE_FM20));
     indice[lista.clone()].chunks_exact(4).map(move |c| {
         let v = u32::from_le_bytes(c.try_into().unwrap());
-        v.wrapping_add(std::mem::replace(&mut anterior, v)) as usize
+        let antes = std::mem::replace(&mut anterior, v);
+        v.wrapping_add(if soma { antes } else { 0 }) as usize
     })
 }
 
 /// As linhas de cada lista, noutro par de ficheiros da mesma família. `None` se não baterem certo um com o outro.
 pub fn apontadas<'a>(indice: &[u8], linhas: &'a [u8], unidade: usize) -> Option<Vec<Vec<&'a [u8]>>> {
-    let corpo = linhas.strip_prefix(b"\x03\x01tmc.\x01\x00")?;
+    let corpo = linhas.strip_prefix(b"\x03\x01tmc.\x01\x00").or_else(|| linhas.strip_prefix(b"\x02\x01tmc.\x01\x00\x00"))?;
     let Listas { listas, referidas, .. } = listas(indice, unidade, 1)?;
     if corpo.len() != referidas * unidade {
         return None;
@@ -291,13 +303,16 @@ impl Historial {
     /// `None` se o índice não falar de todas as linhas, uma vez cada.
     fn novo(indice: Vec<u8>, linhas: Vec<u8>, f: &Formato) -> Option<Historial> {
         let Listas { listas, referidas, .. } = listas(&indice, f.unidade, f.versao.into())?;
-        let corpo = linhas.strip_prefix(&cabecalho(f.versao))?.len();
-        (corpo == referidas * f.unidade).then_some(Historial { unidade: f.unidade, indice, listas, linhas })
+        let inicio = if f.antigo { CABECALHO + 1 } else { CABECALHO };
+        let comeco = cabecalho(f.versao);
+        let certo = if f.antigo { linhas.first() == Some(&2) && linhas.get(1..inicio - 1) == Some(&comeco[1..]) && linhas.get(inicio - 1) == Some(&0) } else { linhas.starts_with(&comeco) };
+        let corpo = linhas.len().checked_sub(inicio)?;
+        (certo && corpo == referidas * f.unidade).then_some(Historial { unidade: f.unidade, inicio, indice, listas, linhas })
     }
 
     /// O ano em que a carreira começou: o mais antigo do save, sem contar uma ou outra linha perdida.
     pub fn primeiro_ano(&self) -> Option<u16> {
-        let linhas = self.linhas[CABECALHO..].chunks_exact(self.unidade);
+        let linhas = self.linhas[self.inicio..].chunks_exact(self.unidade);
         let todas = linhas.len();
         let mut anos: BTreeMap<u16, usize> = BTreeMap::new();
         for a in linhas.filter_map(|r| u16_at(r, 11)) {
@@ -310,7 +325,7 @@ impl Historial {
     pub fn lista(&self, n: u32) -> Option<Vec<Passada>> {
         posicoes(&self.indice, self.listas.get(n as usize)?)
             .map(|o| {
-                let r = self.linhas.get(CABECALHO..)?.get(o..o + self.unidade).filter(|r| o % self.unidade == 0 && r[0] == 0)?;
+                let r = self.linhas.get(self.inicio..)?.get(o..o + self.unidade).filter(|r| o % self.unidade == 0 && r[0] == 0)?;
                 // os mesmos campos da época, com os primeiros por outra ordem
                 let mut l = vec![0; self.unidade - 13];
                 l[0] = 1;
@@ -339,11 +354,46 @@ pub fn lista_da_pessoa(d: &[u8], nomes: usize) -> Option<u32> {
 }
 
 /// O historial de todos. `None` se não tiver a forma conhecida.
-pub fn historial(s: &Save, fm27: bool) -> Option<Historial> {
-    Historial::novo(s.interno("player_stats_hist_ls.dat").ok()?, s.interno("player_stats_hist_dt.cmt").ok()?, &formato(fm27))
+pub fn historial(s: &Save, fm27: bool, fm20: bool) -> Option<Historial> {
+    Historial::novo(s.interno("player_stats_hist_ls.dat").ok()?, s.interno("player_stats_hist_dt.cmt").ok()?, &if fm20 { FM20 } else { formato(fm27) })
 }
 
 /// A época em curso de quem interessa. `None` se não tiver a forma conhecida.
 pub fn epoca(s: &Save, quem: &BTreeSet<u32>, fm27: bool) -> Option<HashMap<u32, Epoca>> {
     epocas(&s.interno("player_stats.dat").ok()?, quem, &formato(fm27))
+}
+
+#[cfg(test)]
+mod testes_fm20 {
+    use super::*;
+
+    fn v(n: u32) -> [u8; 4] {
+        n.to_le_bytes()
+    }
+
+    #[test]
+    fn o_indice_do_fm20_guarda_o_proprio_byte() {
+        let valores = [v(48), v(72), v(96)].concat();
+        let de = |cabecalho: &[u8]| {
+            let indice = [cabecalho, &valores].concat();
+            posicoes(&indice, &(cabecalho.len()..indice.len())).collect::<Vec<_>>()
+        };
+        assert_eq!(de(INDICE_FM20), [48, 72, 96]);
+        assert_eq!(de(INDICE), [48, 120, 168]);
+    }
+
+    #[test]
+    fn o_historial_do_fm20_tem_linhas_mais_curtas() {
+        // uma lista com uma linha, que começa no byte 0
+        let indice = [INDICE_FM20, &v(0), &v(1), &v(1), &v(0), &v(0), &v(96), &[2, 0]].concat();
+        let mut r = vec![0; 96];
+        r[1..5].copy_from_slice(&v(7));
+        r[7..11].fill(255);
+        r[11..13].copy_from_slice(&2021u16.to_le_bytes());
+        r[31] = LIGA as u8;
+        let linhas = [&b"\x02\x01tmc.\x02\x00\x00"[..], &r].concat();
+        let h = Historial::novo(indice, linhas, &FM20).unwrap();
+        let l = h.lista(0).unwrap();
+        assert_eq!((l[0].equipa, l[0].ano, h.primeiro_ano()), (Some(7), 2021, Some(2021)));
+    }
 }

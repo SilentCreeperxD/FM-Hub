@@ -5,10 +5,14 @@
 //! 20  i32 valor · i32 (igual ao valor) · i32 valor com os objectivos, em libras
 //! 32  u8 tipo (1 compra, 3 empréstimo, 4 livre) · data · 01 01 · 38 bytes
 //! ```
+//!
+//! No FM20 (conferido no ecrã) o registo começa por `02` e tem 56 bytes; o resto é igual.
 
 use fm_save_parser::bytes::{i32_at, u32_at, FmDate};
 
-const TAMANHO: usize = 77;
+/// O primeiro byte e o tamanho do registo.
+const FM24: (u8, usize) = (6, 77);
+const FM20: (u8, usize) = (2, 56);
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Tipo {
@@ -29,9 +33,9 @@ pub struct Movimento {
     pub libras_com_objectivos: u32,
 }
 
-fn em(d: &[u8], o: usize) -> Option<Movimento> {
-    let r = d.get(o..o + TAMANHO)?;
-    if r[0] != 6 || r[5] != 0 || r[10] != 0 || r[15] != 0 || r[37..39] != [1, 1] {
+fn em(d: &[u8], o: usize, (marca, tamanho): (u8, usize)) -> Option<Movimento> {
+    let r = d.get(o..o + tamanho)?;
+    if r[0] != marca || r[5] != 0 || r[10] != 0 || r[15] != 0 || r[37..39] != [1, 1] {
         return None;
     }
     let tipo = match r[32] {
@@ -56,18 +60,39 @@ fn em(d: &[u8], o: usize) -> Option<Movimento> {
 /// Os movimentos em que `nossa` diz que sim a uma das equipas, e só a uma.
 pub fn do_clube(d: &[u8], nossa: impl Fn(u32) -> bool) -> Vec<Movimento> {
     let mut v = vec![];
+    let formato = if d.starts_with(&[2, 1]) { FM20 } else { FM24 };
     let mut o = 0;
-    while let Some(k) = d.get(o..).and_then(|z| memchr::memchr(6, z)) {
+    while let Some(k) = d.get(o..).and_then(|z| memchr::memchr(formato.0, z)) {
         o += k;
-        match em(d, o) {
+        match em(d, o, formato) {
             Some(m) => {
                 if m.de.is_some_and(&nossa) != m.para.is_some_and(&nossa) {
                     v.push(m);
                 }
-                o += TAMANHO;
+                o += formato.1;
             }
             None => o += 1,
         }
     }
     v
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn le_o_registo_do_fm20() {
+        let mut r = vec![0u8; FM20.1];
+        r[0] = 2;
+        for (o, v) in [(1, 9u32), (6, 70), (11, 55), (20, 1000), (28, 2000)] {
+            r[o..o + 4].copy_from_slice(&v.to_le_bytes());
+        }
+        r[32] = 1;
+        r[33..37].copy_from_slice(&[243, 0, 0xe7, 7]);
+        r[37..39].copy_from_slice(&[1, 1]);
+        let d = [&[2, 1][..], b"tad.", &r].concat();
+        let m = do_clube(&d, |e| e == 55);
+        assert_eq!((m.len(), m[0].pessoa, m[0].data.as_str(), m[0].libras, m[0].libras_com_objectivos), (1, 9, "2023-08-31", 1000, 2000));
+    }
 }

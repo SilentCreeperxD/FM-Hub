@@ -19,6 +19,7 @@ use crate::tabela;
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
 use crate::premios::{self, Premio};
+use crate::jogos_fm20;
 use crate::jogos;
 use crate::tacticas::{self, Tactica};
 use crate::transferencias::{self, Tipo};
@@ -683,6 +684,17 @@ fn com_anteriores(mut h: Historico, idu: u32, x: &Contexto) -> Historico {
     h
 }
 
+/// No FM20 não há ficheiro de estatísticas: somam-se os jogos que cada ficha traz, pela equipa principal.
+fn epocas_fm20(quem: &[(&Player, u32)], x: &Contexto) -> HashMap<u32, Epoca> {
+    let Some(equipa) = x.equipas.iter().find(|e| *e.1 == "Equipa A").map(|e| *e.0) else { return HashMap::new() };
+    // a época começa a 1 de julho; num campeonato de ano civil não sei, e a lista cheia protege os totais
+    let ano: u16 = x.hoje.get(..4).and_then(|a| a.parse().ok()).unwrap_or(0);
+    let inicio = format!("{}-07-01", if x.hoje.get(5..7).is_some_and(|m| m >= "07") { ano } else { ano.saturating_sub(1) });
+    let fichas: Vec<(u32, &[u8])> = quem.iter().filter_map(|(p, u)| Some((numero(x.db, p)?, &x.db[p.db_offset..fim_do_registo(x.db, p, *u)]))).collect();
+    let Some(liga) = jogos_fm20::liga(fichas.iter().map(|f| f.1), equipa, &inicio) else { return HashMap::new() };
+    fichas.iter().filter_map(|(n, f)| Some((*n, jogos_fm20::epoca(f, equipa, &inicio, liga)?))).collect()
+}
+
 /// Tem no historial guardado alguma linha pelo clube.
 fn jogou_no_clube(p: &Player, idu: u32, x: &Contexto) -> bool {
     passadas(p, fim_do_registo(x.db, p, idu), None, x).is_some_and(|l| l.iter().any(|p| p.equipa.is_some_and(|e| x.nossa(e))))
@@ -854,7 +866,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
         estrelas: None,
-        lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27))),
+        lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27, x.fm20))),
         premios: premios_de(p, x),
         torneios: vec![],
         camisola: nosso.or(cedido_a_nos).zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa, x.fm27, x.fm20)),
@@ -925,7 +937,7 @@ fn marcados(s: &Save, db: &[u8], formato: calendario::Formato, equipa: u32, hoje
     // os adversários e as outras equipas da liga
     let seguidas: BTreeSet<u32> = adversarios.iter().copied().chain(l.tabela.linhas.iter().map(|x| x.equipa)).collect();
     let deles = calendario::ler(s, formato, &seguidas, &format!("{}-01-01", l.ano), "9999", hoje);
-    let provas = calendario::provas(db, jogos.iter().chain(&deles).map(|j| j.fase).collect::<BTreeSet<_>>());
+    let provas = calendario::provas(db, formato, jogos.iter().chain(&deles).map(|j| j.fase).collect::<BTreeSet<_>>());
     let nomes = palmares::nomes(s, clube);
     // os particulares não têm prova e não contam para a forma
     let forma = |quem: u32| {
@@ -1059,12 +1071,15 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
             }
         }
     }
-    contexto.historial = estatisticas::historial(s, fm27);
+    contexto.historial = estatisticas::historial(s, fm27, contexto.fm20);
     let no_clube: BTreeSet<u32> = escolhidos.iter().filter(|(p, u)| clube_uid(p) == clube || tem_contrato_com(p, *u, &contexto)).map(|x| x.1).collect();
     let sairam: Vec<(&Player, u32)> = todos.iter().zip(&ids).filter_map(|(p, i)| Some((p, i.ok()?))).filter(|(p, u)| !no_clube.contains(u) && jogou_no_clube(p, *u, &contexto)).collect();
     contexto.epocas = estatisticas::epoca(s, &escolhidos.iter().chain(&sairam).filter_map(|x| numero(&db, x.0)).collect(), fm27);
     // no FM27 o save não traz as épocas de antes da carreira: sem elas não há totais da carreira toda
     contexto.primeiro_ano = if fm27 { u16::MAX } else { contexto.historial.as_ref().and_then(Historial::primeiro_ano).unwrap_or(0) };
+    if contexto.fm20 {
+        contexto.epocas = Some(epocas_fm20(&escolhidos, &contexto));
+    }
     let mut jogadores: Vec<Jogador> = escolhidos.iter().map(|(p, u)| converter(p, *u, pedido.investigar, &contexto)).collect();
     // comparam-se com o plantel, por isso só depois de se saber quem lá está
     let forca = estrelas::forca(escolhidos.iter().zip(&jogadores).filter(|x| x.1.do_plantel).map(|x| x.0 .0.current_ability));
@@ -1104,7 +1119,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .zip(contexto.euros_por_libra)
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
-    let palmares = equipa.filter(|_| contexto.primeiro_ano > 0 && !fm27).and_then(|e| palmares::ler(s, e, &clube_de, contexto.primeiro_ano));
+    // no FM20 não se lê o historial: o primeiro ano vem dos pódios
+    let desde = if contexto.fm20 { 1 } else { contexto.primeiro_ano };
+    let palmares = equipa.filter(|_| desde > 0 && !fm27).and_then(|e| palmares::ler(s, e, &clube_de, desde));
     let liga = equipa.and_then(|e| {
         let (ano, mes) = (contexto.hoje.get(..4)?.parse::<u16>().ok()?, contexto.hoje.get(5..7)?.parse::<u8>().ok()?);
         let cruzado = contexto.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro);
@@ -1125,7 +1142,11 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .as_ref()
         .and_then(|l| l.tabela.linhas.iter().map(|x| Some(Classificada { nome: nome_da_equipa(x.equipa)?, nossa: Some(x.equipa) == equipa, linha: x.clone() })).collect())
         .unwrap_or_default();
-    let (calendario, outros) = equipa.map(|e| marcados(s, &db, if fm27 { calendario::FM27 } else { calendario::FM24 }, e, contexto.hoje, liga.as_ref(), &nome_da_equipa, &clube_de)).unwrap_or_default();
+    let (calendario, outros) = equipa.map(|e| marcados(s, &db, match () {
+        _ if fm27 => calendario::FM27,
+        _ if contexto.fm20 => calendario::FM20,
+        _ => calendario::FM24,
+    }, e, contexto.hoje, liga.as_ref(), &nome_da_equipa, &clube_de)).unwrap_or_default();
     let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e)).unwrap_or_default();
     let finais = equipa.zip(palmares.as_ref()).map(|(e, p)| {
         p.trofeus.iter().filter(|t| t.prova == "Liga dos Campeões").filter_map(|t| {
