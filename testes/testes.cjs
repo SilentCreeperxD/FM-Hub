@@ -1302,7 +1302,9 @@ teste('clube: Hall of Fame por jogos e melhores de cada época, com empates à v
   const e=(ano,jogos,golos,assist,equipa='Meu')=>({ano,equipa,jogos,golos,assist,nota:7});
   await comPrints(p,[print('1',{carreira:[e('34/35',60,10,0),e('33/34',50,3,1)]}),print('2',{carreira:[e('34/35',60,2,0),e('33/34',190,3,9)]}),print('3',{carreira:[e('34/35',9,99,0,'Outro'),e('34/35',5,1,0),e('33/34',4,0,0)]}),print('4',{carreira:[e('32/33',99,50,50)]})]);
   await p.evaluate(()=>{location.hash='#plantel';location.hash='#lendas'});await p.waitForSelector('.hof');
-  // recordistas com 100 jogos são candidatos; no Hall of Fame só entram depois de se retirarem
+  // 200 jogos sem títulos não chega; com 15 passa a candidato, e só entra no Hall of Fame depois de se retirar
+  assert.equal(await p.locator('.cabide').count(),0);
+  await p.evaluate(async()=>{await gravar([],[],[],Array.from({length:15},(_,i)=>({id:'hof'+i,tipo:'trofeu',nome:'Taça '+i,epoca:'2033/34',notas:'',quando:1})));await mostrar()});
   assert.equal(await p.locator('.balneario:not(.candidatos) .cabide').count(),0);
   assert.deepEqual(await p.locator('.candidatos .c-nome').allTextContents(),['J2']);
   await sub(p,'Histórico');assert.deepEqual(await p.locator('.roda-e button').allTextContents(),['34/35','33/34']);
@@ -1312,7 +1314,7 @@ teste('clube: Hall of Fame por jogos e melhores de cada época, com empates à v
   assert.match(await p.locator('.q-recordes').innerText(),/Nenhum nesta época/);
   await p.getByRole('option',{name:'Época 2034/35'}).click();assert.match(await p.locator('.q-recordes').innerText(),/10\s*golos\s*J1/);
   await p.getByRole('button',{name:'Ver a época 2034/35'}).click();assert.match(await p.locator('dialog').innerText(),/Época 2034\/35/);await p.getByRole('button',{name:'Fechar'}).click();
-  await sub(p,'Lendas');await p.getByRole('button',{name:'Camisola de J2'}).click();assert.match(await p.innerText('.camisola-d'),/Recorde: mais jogos/);
+  await sub(p,'Lendas');await p.getByRole('button',{name:'Camisola de J2'}).click();assert.match(await p.innerText('.camisola-d'),/250 jogos e 15 títulos/);
   // quem está no plantel não se pode dar como retirado
   assert.equal(await p.getByRole('button',{name:'Retirou-se'}).count(),0);await p.getByRole('button',{name:'Ver carta'}).click();await p.waitForSelector('.carta-grande[open]');await p.getByRole('button',{name:'Fechar'}).last().click();await p.getByRole('button',{name:'Fechar'}).click();
   await p.getByRole('button',{name:'Todas as cartas'}).click();await p.waitForSelector('.album .colecao');
@@ -1362,7 +1364,9 @@ teste('antigos jogadores: contam no Clube sem entrar no plantel, abrem o cartão
   assert.deepEqual(await p.evaluate(()=>[jogadores.size,antigos.size,plantelAtual().length,donoDe(mercado[0]).id]),[4,2,4,'90']);
   const s=p.locator('section',{has:p.getByRole('heading',{name:'Antigos jogadores'})}).last(),t=await s.innerText();
   assert.match(t,/2 jogadores[\s\S]*Velho Goleador\s*2029\/30 a 2030\/31 · Longe\s*110[\s\S]*Velho Suplente\s*2030\/31 · Longe\s*3/);assert.doesNotMatch(t,/J1/);
-  assert.equal(await p.locator('.cabide').count(),2);
+  // quem saiu e não chega aos critérios entra por escolha do utilizador
+  assert.equal(await p.locator('.cabide').count(),0);
+  for(const id of['90','1']){await p.getByRole('button',{name:'+ Candidato'}).click();await p.getByRole('combobox',{name:'Jogador'}).selectOption(id);await p.getByRole('button',{name:'Juntar'}).click();await p.locator('.cabide').nth(id==='90'?0:1).waitFor()}
   // quem saiu marca-se como retirado, com o número, e a camisola sobe; vai na cópia
   await p.getByRole('button',{name:'Camisola de Velho Goleador'}).click();await p.getByRole('button',{name:'Retirou-se'}).click();
   await p.getByRole('spinbutton',{name:'Número da camisola'}).fill('9');await p.getByRole('spinbutton',{name:'Número da camisola'}).press('Tab');await p.waitForFunction(()=>notas.get('90').camisola===9);

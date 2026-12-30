@@ -71,22 +71,21 @@ function seccaoRecordes(){
 
 /* Hall of Fame: a camisola sobe quando quem a fez por merecer se retira */
 const jogosOuro=()=>molduras.find(x=>x[0]==='ouro')[2];
-const jogosParaRecorde=()=>molduras.find(x=>x[0]==='bronze')[2];
+const jogosComTitulos=200,titulosNoHof=15;
 // A marca à mão manda; sem ela, o que o Sync vier a ler. Quem está no plantel não está retirado
 function estaRetirado(j){
   if(plantelAtual().some(x=>x.id===j.id))return false;
   const m=notas.get(j.id)?.retirado,quando=retiradas.get(j.id);
   return m??!!(quando&&quando<=ultimaData); // o save pode trazer só o anúncio, com a data ainda por chegar
 }
-function motivosHof(j,q=conquistas(j),lideres=lideresDeSempre()){
-  const l=[];
+function motivosHof(j,q=conquistas(j),titulos=titulosPorJogador()){
+  const l=[],t=titulos.get(j.id)||0;
   if(q.jogos>=jogosOuro())l.push(`${milhar(q.jogos)} jogos pelo clube`);
-  if(q.jogos>=jogosParaRecorde())l.push(...lideres.filter(x=>x.id===j.id).map(x=>x.titulo));
+  else if(q.jogos>=jogosComTitulos&&t>=titulosNoHof)l.push(`${milhar(q.jogos)} jogos e ${t} títulos`);
   if(q.bolas.length)l.push('Bola de Ouro');
   if(notas.get(j.id)?.hof)l.push('Escolha tua');
   return l;
 }
-const lideresDeSempre=()=>categoriasRecorde.c.filter(([k])=>k!=='mec').map(([,titulo,f])=>{const x=rankingRecorde('c',f)[0];return x&&{id:x.j.id,titulo:'Recorde: '+titulo.toLowerCase()}}).filter(Boolean);
 // O número que usava: o escrito à mão, ou o da última importação que o trouxe
 function numeroDe(j){
   return notas.get(j.id)?.camisola??[...printsTodos].filter(p=>p.id===j.id&&p.camisola).sort((a,b)=>a.data.localeCompare(b.data)).at(-1)?.camisola??null;
@@ -139,7 +138,7 @@ function escolherCandidato(ja){
   d.onclose=()=>d.remove();document.body.append(d);d.showModal();
 }
 function hallOfFame(){
-  const lideres=lideresDeSempre(),todos=deSempre().map(j=>({j,q:conquistas(j)})).filter(x=>motivosHof(x.j,x.q,lideres).length).sort((a,b)=>b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
+  const titulos=titulosPorJogador(),todos=deSempre().map(j=>({j,q:conquistas(j)})).filter(x=>motivosHof(x.j,x.q,titulos).length).sort((a,b)=>b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
   if(!deSempre().some(j=>conquistas(j).jogos>0))return null;
   const dentro=todos.filter(x=>estaRetirado(x.j)),fora=todos.filter(x=>!estaRetirado(x.j)),cores=coresCamisola();
   const peca=({j,q})=>el('button',{type:'button',className:'cabide',ariaLabel:`Camisola de ${nomeDe(j)}`,onclick:()=>abrirCamisola(j.id)},camisolaRetirada(j,cores),
@@ -147,7 +146,7 @@ function hallOfFame(){
   const s=el('section',{className:'hof'},el('div',{className:'entre'},el('h2',{textContent:'Hall of Fame'}),el('button',{type:'button',className:'sec',textContent:'Todas as cartas',onclick:()=>{location.hash='#cartas'}})),
     dentro.length?el('div',{className:'balneario'},...dentro.map(peca)):vazio('Ainda ninguém pendurou a camisola. Sobe quando um candidato se retira.'),
     fora.length>0&&el('h3',{textContent:'Candidatos'}),fora.length>0&&el('div',{className:'balneario candidatos'},...fora.map(peca)),
-    vazio(`Entram os que se retiram com ${jogosOuro()} jogos pelo clube, um recorde com ${jogosParaRecorde()} jogos ou uma Bola de Ouro.`),
+    vazio(`Entram os que se retiram com ${jogosOuro()} jogos pelo clube, ${jogosComTitulos} jogos e ${titulosNoHof} títulos ou uma Bola de Ouro.`),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'+ Candidato',onclick:()=>escolherCandidato(new Set(todos.map(x=>x.j.id)))})));
   lerCoresDoEmblema().then(mudou=>mudou&&s.isConnected&&repintarHof());
   return s;
