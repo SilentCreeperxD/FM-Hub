@@ -5,6 +5,7 @@
 
 use crate::hub::Linha;
 use serde::Serialize;
+use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream};
@@ -13,8 +14,19 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, UNIX_EPOCH};
 
 pub const PAGINA: &str = include_str!("painel.html");
-/// Quantos saves se mostram para escolher.
+/// Quantos saves de cada edição se mostram para escolher.
 const SAVES: usize = 30;
+
+/// A edição pelo nome da pasta do jogo: "Football Manager 2020" é o FM20 e "Football Manager 27" o FM27. Um save
+/// posto noutro sítio fica sem edição: só lendo-o se saberia.
+fn edicao(p: &Path) -> String {
+    let ano = p.components().rev().find_map(|c| {
+        let n = c.as_os_str().to_str()?.strip_prefix("Football Manager ")?;
+        let n = n.strip_prefix("20").filter(|r| r.len() == 2).unwrap_or(n);
+        (n.len() == 2 && n.bytes().all(|b| b.is_ascii_digit())).then_some(n)
+    });
+    ano.map(|a| format!("FM{a}")).unwrap_or_default()
+}
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -33,6 +45,8 @@ pub struct SaveVisto {
     /// Milissegundos desde 1970.
     pub gravado: u64,
     pub em_uso: bool,
+    /// "FM20", "FM24"… ou vazio, se não se souber.
+    pub edicao: String,
     #[serde(skip)]
     caminho: PathBuf,
 }
@@ -177,9 +191,16 @@ impl Painel {
     /// Os saves que há, do mais recente para o mais antigo.
     pub fn saves(&self, l: Vec<PathBuf>) {
         let Ok(mut i) = self.0 .0.lock() else { return };
-        let saves = l.into_iter().take(SAVES).filter_map(|p| {
+        let mut vistos: BTreeMap<String, usize> = BTreeMap::new();
+        let saves = l.into_iter().filter_map(|p| {
+            let edicao = edicao(&p);
+            let n = vistos.entry(edicao.clone()).or_default();
+            *n += 1;
+            if *n > SAVES {
+                return None;
+            }
             let gravado = p.metadata().ok()?.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_millis() as u64;
-            Some(SaveVisto { id: id_de(&p), nome: p.file_stem()?.to_string_lossy().into_owned(), gravado, em_uso: i.em_uso.as_ref() == Some(&p), caminho: p })
+            Some(SaveVisto { id: id_de(&p), nome: p.file_stem()?.to_string_lossy().into_owned(), gravado, em_uso: i.em_uso.as_ref() == Some(&p), edicao, caminho: p })
         });
         let saves = saves.collect();
         i.vista.saves = saves;
@@ -271,6 +292,15 @@ mod testes {
         outro.moeda_em(f.clone());
         assert!(outro.libras());
         std::fs::remove_file(f).unwrap();
+    }
+
+    #[test]
+    fn a_edicao_vem_da_pasta_do_jogo() {
+        let de = |pasta: &str| edicao(&PathBuf::from(pasta).join("games").join("um.fm"));
+        assert_eq!(de("Sports Interactive/Football Manager 2020"), "FM20");
+        assert_eq!(de("Sports Interactive/Football Manager 27"), "FM27");
+        assert_eq!(de("Football Manager Touch"), "");
+        assert_eq!(edicao(Path::new("Transferidos/um.fm")), "");
     }
 
     #[test]

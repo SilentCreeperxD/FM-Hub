@@ -43,6 +43,12 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     // um save estragado escolhido na página não estraga o que havia
     fs.writeFileSync(path.join(jogos,'Mau.fm'),'x');fs.utimesSync(path.join(jogos,'Mau.fm'),hora-99999,hora-99999);await linha('Mau').getByRole('button').click();await p.waitForFunction(()=>/não é um save/.test(document.getElementById('mensagem').textContent));
     await estado('Pronto: Terra Clube');assert.match(await p.inputValue('#relatorio'),/Motivo: Este ficheiro não é um save/);assert.match(ficheiro(),/^1999000777-/);certo('um save estragado não estraga nada');
+    // com saves de duas edições aparece a escolha, e fica guardada
+    assert.equal(await p.locator('#comEdicao').isVisible(),false);
+    const antigo=path.join(casa,'Documents','Sports Interactive','Football Manager 2020','games');fs.mkdirSync(antigo,{recursive:true});por('Outra.fm',path.join(antigo,'Ana - Velho.fm'),hora-99000);
+    await linha('Ana - Velho').waitFor();await p.selectOption('#edicao','FM20');assert.equal(await linha('Ana - Nosso').count(),0);assert.equal(await linha('Ana - Velho').count(),1);
+    await p.reload();await linha('Ana - Velho').waitFor();assert.equal(await p.inputValue('#edicao'),'FM20');assert.equal(await linha('Ana - Nosso').count(),0);
+    await p.selectOption('#edicao','');assert.equal(await linha('Ana - Nosso').count(),1);certo('escolher a edição do FM');
     await p.click('#idioma');await estado('Ready: Terra Clube');assert.match(await p.innerText('#cobertura'),/Squad and attributes\s*4 players[^]*Not supported yet/);assert.match(await p.textContent('#saves'),/Saved on/);
     if(imagens)await p.screenshot({path:path.join(imagens,'painel-en.png'),fullPage:true});
     await p.click('#idioma');await estado('Pronto: Terra Clube');certo('a página em inglês britânico, e de volta');

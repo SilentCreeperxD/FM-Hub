@@ -92,6 +92,9 @@ Na primeira vez, o programa usa o save mais recente. Depois lembra-se dessa
 carreira e ignora os saves das outras. Para mudar, carrega em "Usar" ao lado do
 save que queres, na página. Um save copiado para esta pasta também serve, para
 quem o tem fora da pasta do jogo.
+Se houver saves de mais do que uma edição do FM, por cima da lista podes
+escolher a edição (FM20, FM24, FM27). A edição vem da pasta do jogo onde o
+save está.
 
 SE CORRER MAL
 No fundo da página, "Copiar relatório" junta a versão, o que foi lido e o que
