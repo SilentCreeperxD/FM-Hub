@@ -36,7 +36,7 @@ function paginaFormacao(){
   const rever=poucos.length>0&&el('section',{},el('h2',{textContent:`Jogam pouco (${poucos.length})`}),el('ul',{className:'lista-plano'},...(formacao.poucos?poucos:poucos.slice(0,5)).map(j=>{
     return el('li',{className:'item-plano'},el('div',{className:'entre'},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos.Idade+' anos',j.campos['Posição'],equipaDe(j).g==='Loans'?'emprestado'+(j.campos.Clube?': '+j.campos.Clube:''):nomeGrupo(equipaDe(j).g),tempo(j),valorCurto(j.campos['Valor Estimado'])].filter(Boolean).join(' · ')}))))})),
     !formacao.poucos&&poucos.length>5&&el('button',{type:'button',className:'sec',textContent:`Ver os ${poucos.length}`,onclick:()=>{formacao.poucos=true;paginaFormacao()}}),
-    vazio(`Menos de ${poucoTempo} minutos em ${epoca}, o mesmo que cinco jogos inteiros, em qualquer equipa. Conta o que vem na exportação: jogos de sub-19 e sub-23 podem não entrar.`));
+    vazio(`Menos de ${poucoTempo} minutos em ${epoca}, o mesmo que cinco jogos inteiros, em qualquer equipa. Conta o que vem nos dados importados: jogos de sub-19 e sub-23 podem não entrar.`));
   const grupos=equipas.map(g=>{const m=jovens.filter(j=>equipaDe(j).g===g).sort((a,b)=>(min(b)??-1)-(min(a)??-1)||valor(b)-valor(a));
     return m.length>0&&el('section',{},el('h2',{textContent:`${g==='Loans'?'Emprestados':g} (${m.length})`}),...ateN(m.map(j=>linha(j,el('b',{textContent:tempo(j)}),g==='Loans'&&j.campos.Clube,valorCurto(j.campos['Valor Estimado']))),5))}).filter(Boolean);
   const la=lancados(formacao.idade),ver=formacao.todos?la:la.slice(0,5);
