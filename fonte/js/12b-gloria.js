@@ -1,6 +1,6 @@
 /* ---------- A Caminhada: os miúdos da formação a caminho de lendas ---------- */
 const escaloesJovens=['U-23','U-21','U-19','U-18'],idadeFormacao=21;
-let gloria={recusados:false,todas:false},gloriaAberto='',gloriaVista='';
+let gloria={recusados:false,todas:false,semeados:[]},gloriaAberto='',gloriaVista='';
 const marcarGloria=async(id,estado)=>{await gravar([],[],[],[{id:'g|'+id,tipo:'gloria',idJogador:id,estado,quando:Date.now()}]);await mostrar()};
 // O save não diz quem saiu da formação: aceita-se quem está num escalão jovem ou fez a primeira época conhecida no nosso clube
 function daFormacao(j,q){
@@ -27,8 +27,8 @@ function ordemGloria(){
   return[...seguidos].filter(x=>x[1]==='segue').map(x=>x[0]).filter(id=>pessoa(id)).map(id=>{const j=pessoa(id),c=caminho(j);return{j,perto:ondeEsta(j).saiu?-1:(c.jogos||0)/(c.seguinte?.[2]||molduras[0][2])}}).sort((a,b)=>b.perto-a.perto||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
 }
 function sugestoesGloria(){
-  const candidatos=plantelAtual().filter(j=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao&&seguidos.get(j.id)!=='segue').map(j=>{const q=conquistas(j);return{j,q,porque:daFormacao(j,q)}});
-  const sugestoes=candidatos.filter(x=>x.porque&&seguidos.get(x.j.id)!=='nao').sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0)||nEst(a.j.campos.Idade)-nEst(b.j.campos.Idade));
+  const candidatos=candidatosGloria().filter(x=>seguidos.get(x.j.id)!=='segue');
+  const sugestoes=candidatos.filter(x=>x.porque&&seguidos.get(x.j.id)!=='nao').sort(porJogos);
   const recusados=candidatos.filter(x=>seguidos.get(x.j.id)==='nao'),outros=candidatos.filter(x=>!x.porque&&seguidos.get(x.j.id)!=='nao');
   const botao=(t,classe,f)=>el('button',{type:'button',className:classe,textContent:t,onclick:f});
   const sugestao=(x,recusado)=>el('li',{},quemGloria(x.j,[sobre(x.j),x.q.jogos>0&&x.q.jogos+' jogos'].filter(Boolean).join(' · ')),el('small',{textContent:x.porque}),
@@ -91,13 +91,6 @@ const marcosEstrada=[[0,'Estreia',''],...[...molduras].reverse().filter(m=>m[2])
 const irAoMapa=(j,classe,...filhos)=>el('a',{className:classe,href:'#gloria/'+encodeURIComponent(j.id),ariaLabel:nomeDe(j)},...filhos);
 const faceG=j=>retrato({...j,id:''},fotos.get(j.id));
 const jogosG=n=>n===null?'Sem jogos nos dados':n===1?'1 jogo':`${milhar(n)} jogos`;
-// Quem está no clube e mais perto do patamar seguinte
-function proximoPasso(lista){
-  const x=lista.map(({j})=>({j,c:caminho(j)})).filter(x=>x.c.jogos>0&&x.c.seguinte&&!ondeEsta(x.j).saiu).sort((a,b)=>(a.c.seguinte[2]-a.c.jogos)-(b.c.seguinte[2]-b.c.jogos))[0];
-  if(!x)return'';
-  const[classe,,meta]=x.c.seguinte;
-  return irAoMapa(x.j,'proximo-c m-'+(x.c.metal||classe),faceG(x.j),el('span',{},el('strong',{textContent:`Faltam ${meta-x.c.jogos} jogos a ${curtoNome(x.j)}`}),el('small',{textContent:`para chegar a ${estatutos[classe]} (${meta})`})));
-}
 /* A paisagem da estrada: peças desenhadas, sempre do lado contrário ao caminho. Na época de um tema, mudam as peças e o céu */
 const tronco=(x,y,h)=>`<rect x="${x}" y="${y}" width="4" height="${h}" fill="#6b4a32"/>`;
 const copa=(c,luz,extra='')=>tronco(13,28,12)+`<circle cx="15" cy="17" r="13" fill="${c}"/><circle cx="11" cy="13" r="5" fill="${luz}"/>`+extra;
@@ -365,14 +358,22 @@ function mapaC(j){
   const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'No Hall of Fame'})));
   return el('section',{},el('h2',{textContent:'O caminho'}),el('ol',{className:'mapa-c'},...itens,...fim?[fim]:[]));
 }
+// O grande objetivo depende de onde joga: um defesa não se mede em golos
+// a carreira nunca pode ter menos do que o que já fez no clube
+const maior=(a,b)=>a==null&&b==null?null:Math.max(a||0,b||0);
+const objetivosPosicao=[[100,'jogos sem sofrer pelo clube',(q)=>q.semSofrer],[500,'jogos de carreira',(q,t)=>maior(t.jogos,q.jogos)],[100,'assistências de carreira',(q,t)=>maior(t.assist,q.assistClube)],[200,'golos de carreira',(q,t)=>maior(t.golos??q.total,q.golosClube)]];
+function objetivoDaPosicao(j,q){
+  const[meta,nome,ler]=objetivosPosicao[Math.max(0,areas.indexOf(areaDe(j)))],n=ler(q,prints.get(j.id)?.carreiraTotal||{});
+  return passo(n>=meta,`${meta} ${nome}`,n==null?'Sem dados':n>=meta?`${milhar(n)} até agora`:`faltam ${milhar(meta-n)}`);
+}
 function percursoGloria(j){
   const{q}=caminho(j),gr=areaDe(j)==='GR',campos=j.campos;
   // o resto do save: só o que os dados dizem
   const texto=selecao(campos['Internacionalizações'],campos.Golos)||prints.get(j.id)?.dados['Selecção']||'',caps=parseInt(campos['Internacionalizações'])||parseInt(texto)||0,semCaps=!caps&&!campos['Internacionalizações'];
-  const golos=q.total,bolas=q.bolas;
+  const bolas=q.bolas;
   const save=[passo(caps>0,'Seleção A',caps?`${caps} ${caps===1?'internacionalização':'internacionalizações'}`:semCaps?'Sem dados da seleção':'Ainda por estrear'),
     passo(caps>=100,'100 internacionalizações',caps&&caps<100?'faltam '+(100-caps):''),
-    !gr&&passo(golos>=200,'200 golos de carreira',golos==null?'Sem dados de carreira':golos>=200?golos+' golos':golos+' até agora'),
+    objetivoDaPosicao(j,q),
     passo(bolas.length>0,'Bola de Ouro',bolas.length?bolas.join(', '):'Ainda por ganhar')].filter(Boolean);
   save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
@@ -390,10 +391,25 @@ function percursoGloria(j){
 let modoCaminhada='estrada';
 function entradaC(){
   const lista=ordemGloria(),corpo=el('div',{className:'entrada-c'});
-  const pintar=()=>corpo.replaceChildren(...[proximoPasso(lista),botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
+  const pintar=()=>corpo.replaceChildren(...[botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
     modoCaminhada==='pistas'?pistasC(lista):estradaC(lista),ultimoMomento(lista)].filter(Boolean));
   if(lista.length)pintar();else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
-  return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),corpo,sugestoesGloria()];
+  return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),
+    corpo,sugestoesGloria()];
+}
+// Quem nunca escolheu ninguém não começa numa estrada vazia: seguem-se as três primeiras sugestões, que pode tirar
+let aSemear=false;
+function candidatosGloria(){
+  return plantelAtual().filter(j=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao).map(j=>{const q=conquistas(j);return{j,q,porque:daFormacao(j,q)}});
+}
+const porJogos=(a,b)=>(b.q.jogos||0)-(a.q.jogos||0)||nEst(a.j.campos.Idade)-nEst(b.j.campos.Idade);
+async function semearGloria(){
+  if(aSemear||seguidos.size||!location.hash.startsWith('#gloria'))return;
+  const ids=candidatosGloria().filter(x=>x.porque).sort(porJogos).slice(0,3).map(x=>x.j.id);
+  if(!ids.length)return;
+  aSemear=true;
+  try{gloria.semeados=ids;await gravar([],[],[],ids.map(id=>({id:'g|'+id,tipo:'gloria',idJogador:id,estado:'segue',quando:Date.now()})));await mostrar()}
+  finally{aSemear=false}
 }
 // A entrada é a estrada com todos; tocar num jogador abre o mapa dele
 function paginaGloria(){
@@ -401,4 +417,5 @@ function paginaGloria(){
   $('vLegado').replaceChildren(...(id?percursoGloria(pessoa(id)):entradaC()).filter(Boolean));
   if(id!==gloriaVista){gloriaVista=id;scrollTo(0,0)}
   gloriaAberto=id;
+  semearGloria();
 }

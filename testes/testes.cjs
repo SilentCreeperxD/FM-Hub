@@ -48,6 +48,17 @@ async function repor(p,b,escolhas={}){
   await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));return t;
 }
 
+teste('tutoriais: o pop-up salta uma vez em cada funcionalidade e o ? repete-o',async p=>{
+  await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{localStorage.setItem('teste.tutoriais','1');localStorage.removeItem('fmhub.tutoriais')});
+  await gravar(p,[['1','2035-03-12',{Idade:'18',Clube:'Teste'}]]);
+  const d=p.locator('dialog.tutorial');
+  for(const[h,t]of[['gloria','A Caminhada'],['goat','GOAT'],['estante','Coleção'],['planeamento','Planear as épocas'],['simulador','Simulador']]){
+    await p.evaluate(h=>{location.hash='#'+h},h);await d.waitFor();assert.equal(await d.locator('h2').last().textContent(),t);assert.equal(await d.locator('.tut-txt li').count(),3);
+    await d.locator('.tut-txt>button').click();await d.waitFor({state:'detached'});
+    await p.evaluate(()=>{location.hash='#plantel'});await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForTimeout(700);assert.equal(await d.count(),0);
+    await p.getByRole('button',{name:'Como funciona: '+t}).click();await d.waitFor();await d.locator('.tut-txt>button').click();await d.waitFor({state:'detached'});
+  }
+});
 teste('visita à app: sete passos a partir da chegada e outra vez nas Definições',async p=>{
   await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>abrirNoHoje());
   const d=p.locator('dialog.visita'),seguinte=d.locator('.accoes button:not(.sec)');
@@ -1050,13 +1061,14 @@ teste('hoje: o que mudou, só com duas datas do mesmo tipo, e sem inventar mudan
   // época nova: os minutos recomeçam e não se comparam
   await gravar(p,[['1','2035-08-20',{Jogador:'Um-1',Jogos:'2',Mins:'2.000'}],['2','2035-08-20',{Jogador:'Dois-2',Jogos:'1',Mins:'90'}]]);assert.doesNotMatch(await ver(),/Minutos jogados \(/);
 });
-teste('hoje: cabe num ecrã, sem descer, e com a barra que anda debaixo dos destaques (no computador, debaixo da pesquisa)',async p=>{
+teste('hoje: cabe num ecrã, sem descer, com a Caminhada e o GOAT à mão e a barra que anda dentro do cartão do clube (no computador, debaixo da pesquisa)',async p=>{
   await gravar(p,Array.from({length:6},(_,i)=>[String(i+1),'2035-05-12',{Jogador:'Jogador '+i,Expira:'30/6/2035',Gls:String(10-i),Ast:String(i),'C Méd':'7,0'}]));
   for(const[width,height]of[[320,568],[360,640],[393,800],[844,390],[768,1024],[1280,720],[1920,1080]]){
     await p.setViewportSize({width,height});await p.evaluate(()=>{location.hash='#plantel'});await p.evaluate(()=>{location.hash='#hoje'});await p.waitForSelector('#vHoje .factos',{state:width<1000?'visible':'attached'});
     await p.waitForFunction(()=>{const v=document.getElementById('vHoje'),r=e=>e.getBoundingClientRect(),n=r(document.querySelector('nav'));
       if(document.documentElement.scrollHeight>innerHeight+1)return false;
-      if(innerWidth<1000){const f=v.querySelector('.factos');return f.previousElementSibling===(v.querySelector('.destaques-h')||v.querySelector('.topo-hoje'))&&r(v.lastElementChild).bottom<=n.top+1}
+      if([...v.querySelectorAll('.atalhos-h a')].map(a=>a.getAttribute('href')).join()!=='#gloria,#goat')return false;
+      if(innerWidth<1000){const f=v.querySelector('.factos'),q=v.querySelector('.atalhos-h');if(q.previousElementSibling!==v.querySelector('.topo-hoje'))return false;return !!f.closest('.topo-hoje')&&r(f).height>0&&r(v.lastElementChild).bottom<=n.top+1}
       const l=r(v.querySelector('.b-lesao')),a=r(v.querySelector('.b-alerta')),f=r(document.getElementById('faixaClube'));
       return f.height>0&&f.top>=r(document.getElementById('busca')).bottom-1&&f.bottom<=r(v).top+1&&a.left<l.left&&Math.abs(a.top-l.top)<1&&Math.abs(a.height-l.height)<1&&l.bottom<=innerHeight+1},null,{timeout:5000}).catch(()=>assert.fail(`não cabe em ${width}×${height}`));
   }
@@ -1280,7 +1292,7 @@ teste('cartões: o fundo liso do retrato sai, os outros ficam inteiros, a foto g
 });
 
 /* ---------- 0.134: Hoje com destaques ---------- */
-teste('hoje: destaques da época, quem está perto da moldura seguinte e o que está pendente, só com o que os dados provam',async p=>{
+teste('hoje: destaques da época, e o que está pendente, só com o que os dados provam',async p=>{
   const ver=async()=>{await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.waitForSelector('#vHoje .topo-hoje');return p.locator('#vHoje').innerText()};
   await gravar(p,[est('1',{Jogador:'Um-1',Clube:'Meu',Idade:'25'})]);let t=await ver();assert.doesNotMatch(t,/A caminho da história|undefined|null|NaN|false/);
   await gravar(p,[est('1',{Jogador:'Um-1',Clube:'Meu',Idade:'25',Jogos:'20',Mins:'1.800',Gls:'9',Ast:'2','Cl Med':'7.10'}),est('2',{Jogador:'Dois-2',Clube:'Meu',Idade:'27',Jogos:'20',Mins:'1.800',Gls:'9',Ast:'5','Cl Med':'7.40'}),est('3',{Jogador:'Tres-3',Clube:'Meu',Idade:'26',Jogos:'1',Mins:'10',Gls:'0','Cl Med':'9.90'})]);
@@ -1288,11 +1300,9 @@ teste('hoje: destaques da época, quem está perto da moldura seguinte e o que e
   t=await ver();const f=await p.locator('.carta-p').allTextContents();
   // a terceira é de quem tem mais jogos entre os que sobram; quem jogou 10 minutos não tem nota que conte
   assert.match(f[0],/^DDois9golos$/);assert.match(f[1],/^DDois5assistências$/);assert.match(f[2],/^UUm7,10cl\. média$/);assert.equal(f.length,3);
-  const m=await p.locator('.marcos-h li').evaluateAll(l=>l.map(x=>[x.className,x.querySelector('.quem small').textContent,x.querySelector('.barra-m i').style.width]));
-  assert.deepEqual(m,[['aro-bronze','Falta 1 jogo para os 100','99%'],['aro-prata','Faltam 10 jogos para os 250','96%']]);
   assert.match(t,/Idade média \(A\)\s*26,0/i);assert.doesNotMatch(t,/undefined|null|NaN|false/);
-  // os marcos passam para o lado, sem abrir para baixo
-  assert.equal(await p.locator('.marcos-h details').count(),0);
+  // a barra dos jogos que faltam saiu do Clube
+  assert.equal(await p.locator('#vHoje .marcos-h').count(),0);
 });
 
 /* ---------- 0.138: Hall of Fame e época a época ---------- */
@@ -1341,15 +1351,18 @@ teste('resumo da época: imagem com os melhores, os marcos e as transferências 
 });
 
 /* ---------- 0.141: onze histórico ---------- */
-teste('onze histórico: mais jogos no clube, cada um na sua posição; sem onze completo não aparece',async p=>{
+teste('onze histórico: melhor época e, em empate, mais jogos, cada um na sua posição; sem onze completo não aparece',async p=>{
   const pos=['GR','D (E)','D (C)','D (C)','D (D)','MD','MD','MO (E)','MO (C)','MO (D)','PL (C)','PL (C)','D (EC)'];
   await gravar(p,pos.map((x,i)=>est(String(i+1),{Jogador:'J'+(i+1),Clube:'Meu','Posição':x})));
-  const jogos=[50,20,60,40,70,80,90,30,120,10,45,260,200],por=l=>p.evaluate(async l=>{await gravar([],[],[],[],l);location.hash='#lendas';await mostrar()},l),o=(id,n)=>({id,data:'2035-02-12',quando:1,dados:{},oficiais:[{ano:'34/35',equipa:'Meu',jogos:n,golos:0,assist:0,nota:7}]});
-  await por(jogos.slice(0,9).map((n,i)=>o(String(i+1),n)));assert.equal(await p.getByRole('heading',{name:'Onze histórico'}).count(),0);
+  const jogos=[50,20,60,40,70,80,90,30,120,10,45,260,200],por=l=>p.evaluate(async l=>{await gravar([],[],[],[],l);location.hash='#onzeh';await mostrar()},l),o=(id,n)=>({id,data:'2035-02-12',quando:1,dados:{},oficiais:[{ano:'34/35',equipa:'Meu',jogos:n,golos:0,assist:0,nota:7}]});
+  await por(jogos.slice(0,9).map((n,i)=>o(String(i+1),n)));assert.equal(await p.locator('#vLegado .relvado').count(),0);
   await por(jogos.map((n,i)=>o(String(i+1),n)));
   // o 13 faz lateral ou central: fica a lateral, porque sai quem tem 20 jogos e não quem tem 40
   assert.deepEqual(await p.evaluate(()=>onzeHistorico().l.map((x,i)=>i===5||i===6?'MD':x.j.id)),['1','13','3','4','5','MD','MD','8','9','10','12']);
-  const b=p.getByRole('button',{name:/^PL: J12, 260 jogos/});assert.match(await b.getAttribute('class'),/aro-/);await b.click();assert.match(await p.innerText('dialog'),/J12/);
+  const b=p.getByRole('button',{name:/^PL: J12, melhor média 7,00/});assert.equal(await b.locator('.colecao').count(),1,'a mesma cartinha do onze atual');await b.click();assert.match(await p.innerText('dialog'),/J12/);await p.evaluate(()=>document.querySelector('dialog[open]').close());
+  // uma época melhor passa à frente de mais jogos; com menos de 10 jogos não conta
+  await por([{...o('11',45),oficiais:[{ano:'34/35',equipa:'Meu',jogos:45,golos:0,assist:0,nota:8},{ano:'33/34',equipa:'Meu',jogos:3,golos:0,assist:0,nota:9.5}]}]);
+  await p.getByRole('button',{name:'PL: J11, melhor média 8,00 em 2034/35'}).waitFor();
 });
 
 /* ---------- 0.142: antigos jogadores ---------- */
@@ -1359,19 +1372,21 @@ teste('antigos jogadores: contam no Clube sem entrar no plantel, abrem o cartão
   const copia={app:'fmclubhub',versao:1,registos:[],fotos:[],notas:[],prints:[{id:'1',data:'2035-02-12',quando:1,posicoes:{},funcoes:[],dados:{},stats:[],carreira:[],oficiais:[ano('30/31',120,4)]},{id:'2',data:'2035-02-12',quando:1,posicoes:{},funcoes:[],dados:{},stats:[],oficiais:[ano('30/31',9,1)]}],
     historia:[ant('90','Velho Goleador',ano('30/31',50,40),ano('29/30',60,30)),ant('91','Velho Suplente',ano('30/31',3,0)),ant('1','J1',ano('30/31',120,4)),{id:'t9',tipo:'transferencia',data:'2031-08-01',sentido:'saida',nome:'Velho Goleador',idJogador:'90',clube:'Longe',valor:'9M €',quando:1}]};
   assert.equal(await p.evaluate(c=>{try{lerCopia(JSON.stringify({...c,historia:[{...c.historia[0],oficiais:[{ano:1}]}]}));return'passou'}catch{return'recusada'}},copia),'recusada');
-  await p.evaluate(async c=>{const l=lerCopia(JSON.stringify(c));await gravar([],[],[],l.historia,l.prints);location.hash='#lendas';await mostrar()},copia);
+  await p.evaluate(async c=>{const l=lerCopia(JSON.stringify(c));await gravar([],[],[],l.historia,l.prints);location.hash='#antigos';await mostrar()},copia);
   assert.deepEqual(await p.evaluate(()=>[jogadores.size,antigos.size,plantelAtual().length,donoDe(mercado[0]).id]),[4,2,4,'90']);
   const s=p.locator('section',{has:p.getByRole('heading',{name:'Antigos jogadores'})}).last(),t=await s.innerText();
-  assert.match(t,/2 jogadores[\s\S]*Velho Goleador\s*2029\/30 a 2030\/31 · Longe\s*110[\s\S]*Velho Suplente\s*2030\/31 · Longe\s*3/);assert.doesNotMatch(t,/J1/);
+  assert.match(t,/2 jogadores[\s\S]*V\. Goleador[\s\S]*2029 – 2031\s*110 jogos[\s\S]*V\. Suplente[\s\S]*2030 – 2031\s*3 jogos/);assert.doesNotMatch(t,/J1/);
   // quem saiu e não chega aos critérios entra por escolha do utilizador
   assert.equal(await p.locator('.cabide:not(.vaga-h)').count(),0);
+  await p.evaluate(()=>{location.hash='#lendas'});await p.locator('.hof').waitFor();
   for(const id of['90','1']){await p.getByRole('button',{name:'+ Candidato'}).click();await p.getByRole('combobox',{name:'Jogador'}).selectOption(id);await p.getByRole('button',{name:'Juntar'}).click();await p.locator('.cabide:not(.vaga-h)').nth(id==='90'?0:1).waitFor()}
   // quem saiu marca-se como retirado, com o número, e a camisola sobe; vai na cópia
   await p.getByRole('button',{name:'Camisola de Velho Goleador'}).click();await p.getByRole('button',{name:'Retirou-se'}).click();
-  await p.getByRole('spinbutton',{name:'Número da camisola'}).fill('9');await p.getByRole('spinbutton',{name:'Número da camisola'}).press('Tab');await p.waitForFunction(()=>notas.get('90').camisola===9);
+  // a janela volta a pintar-se depois de gravar: só então se escreve o número
+  await p.getByRole('button',{name:'Ainda joga'}).waitFor();await p.getByRole('spinbutton',{name:'Número da camisola'}).fill('9');await p.getByRole('spinbutton',{name:'Número da camisola'}).press('Tab');await p.waitForFunction(()=>notas.get('90').camisola===9);
   await p.getByRole('button',{name:'Fechar'}).click();assert.deepEqual(await p.locator('.balneario:not(.candidatos) .c-num').allTextContents(),['9']);
   assert.deepEqual(await p.evaluate(async()=>{const l=lerCopia(JSON.stringify({app:'fmclubhub',versao:1,registos:[],fotos:[],prints:[],notas:await todos('notas')})).notas.find(n=>n.id==='90');return[l.retirado,l.camisola,estaRetirado(pessoa('90'))]}),[true,9,true]);await sub(p,'Histórico');await p.getByRole('option',{name:'Época 2030/31'}).click();assert.match(await p.locator('.q-destaques').innerText(),/40\s*golos\s*Velho Goleador/);await sub(p,'Lendas');
-  await s.getByRole('link',{name:'Velho Goleador'}).click();assert.match(await p.innerText('dialog'),/110[\s\S]*jogos/i);assert.equal(await p.locator('dialog').getByText(/Registar|Ver perfil/).count(),0);
+  await p.evaluate(()=>{location.hash='#antigos'});await s.getByRole('link',{name:'Velho Goleador'}).click();assert.match(await p.innerText('dialog'),/110[\s\S]*jogos/i);assert.equal(await p.locator('dialog').getByText(/Registar|Ver perfil/).count(),0);
 });
 
 /* ---------- 0.143: troféus e classificações do save ---------- */
@@ -1475,8 +1490,8 @@ teste('deslizar para o lado muda de separador; na vertical, nas margens e no que
     for(let i=1;i<=6;i++)await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x1+(x2-x1)*i/6,y:y1+(y2-y1)*i/6}]});
     await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(180)};
   const onde=()=>p.evaluate(()=>location.hash);
-  // mais abaixo: a barra de factos do topo já anda para o lado, e o gesto é dela
-  await dedo(300,640,120,650);assert.equal(await onde(),'#alertas');
+  // nos quadrados: a faixa de factos e os blocos já andam para o lado, e o gesto é deles
+  const q=await p.locator('#vHoje .atalhos-h').boundingBox(),y=q.y+q.height/2;await dedo(300,y,120,y+10);assert.equal(await onde(),'#alertas');
   await dedo(300,400,120,410);assert.equal(await onde(),'#mudancas');
   await dedo(100,400,280,410);assert.equal(await onde(),'#alertas');
   await dedo(300,600,200,300);await dedo(8,400,250,400);assert.equal(await onde(),'#alertas');
@@ -1782,9 +1797,9 @@ teste('onze histórico: escolhe-se a época e contam só os jogos dela',async p=
   const pos=['GR','D (E)','D (C)','D (C)','D (D)','MD','MD','MO (E)','MO (C)','MO (D)','PL (C)','PL (C)'];
   await gravar(p,pos.map((x,i)=>est(String(i+1),{Jogador:'J'+(i+1),'Posição':x})));
   const l=pos.map((x,i)=>print(String(i+1),{oficiais:[{ano:'34/35',equipa:'Meu',jogos:i===10?30:20,golos:0,assist:0},{ano:'33/34',equipa:'Meu',jogos:i===11?50:10,golos:0,assist:0},...i<4?[{ano:'32/33',equipa:'Meu',jogos:9,golos:0,assist:0}]:[]]}));
-  await p.evaluate(async l=>{await gravar([],[],[],[],l);location.hash='#lendas';await mostrar()},l);
+  await p.evaluate(async l=>{await gravar([],[],[],[],l);location.hash='#onzeh';await mostrar()},l);
   const s=p.locator('section',{has:p.getByRole('heading',{name:'Onze histórico'})}).last(),e=s.getByLabel('Época do onze');assert.match(await s.innerText(),/J12\s*70 jogos/);
-  await e.selectOption({label:'2034/35'});let t=await s.innerText();assert.match(t,/J11\s*30 jogos/);assert.doesNotMatch(t,/J12/);assert.match(t,/mais jogos em 2034\/35/);
+  await e.selectOption({label:'2034/35'});let t=await s.innerText();assert.match(t,/J11\s*30 jogos/);assert.doesNotMatch(t,/J12/);assert.match(t,/melhor média em 2034\/35/);
   await e.selectOption({label:'2032/33'});assert.match(await s.innerText(),/Não há jogadores suficientes para um onze em 2032\/33/);
   await e.selectOption({label:'De sempre'});assert.match(await s.innerText(),/70 jogos/);
 });
@@ -1923,11 +1938,14 @@ teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; o
   for(const[v,novo]of[['clube','epocas'],['procurar','reforcos'],['alvos','reforcos'],['calendario','jogos'],['resultados','jogos']]){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,novo)}
   // a Coleção só tem um ecrã: a barra do submenu não aparece
   await ir('cartas');assert.ok(await p.locator('#submenu').isHidden());
+  for(const[v,nome]of[['onzeh','Onze'],['antigos','Antigos']]){await ir(v);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome)}
+  // A Caminhada entra pelo Clube
+  await ir('hoje');await p.click('#vHoje .atalhos-h .a-gloria');await p.waitForFunction(()=>document.body.dataset.vista==='gloria');
   // o Onze (com o Plano) e os Reforços (com os Alvos) são abas do Campo; o Museu é do Histórico e a GOAT das Lendas; o Simulador está nas Finanças
   for(const[v,nome]of[['reforcos','Reforços'],['planeamento','Onze']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Campo');
     assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);assert.equal(await p.locator('#v'+v[0].toUpperCase()+v.slice(1)).isVisible(),true,v)}
   for(const[v,s,nome]of[['museu','Histórico','Museu'],['goat','Lendas','GOAT']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),s);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome)}
-  await ir('gloria');assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Jogadores');assert.ok(await p.locator('#vLegado').isVisible());
+  await ir('gloria');assert.ok(await p.locator('#submenu').isHidden());assert.equal(await p.locator('nav [aria-current]').count(),0);assert.ok(await p.locator('#vLegado').isVisible());
   await ir('onze');await ir('simulador');assert.ok(await p.locator('#vSimulador').isVisible());assert.ok(await p.locator('#abasPlano').isHidden());assert.match(await p.locator('nav [aria-current]').innerText(),/^Finanças/);
   for(const[v,nome]of[['onze','Onze'],['classificacao','Classificação']]){await ir(v);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);
     assert.equal(await p.evaluate(()=>[$('abasPlano'),$('abasPlano').parentElement].some(e=>getComputedStyle(e).position==='sticky')),false,'as abas não acompanham o scroll')}
@@ -1966,9 +1984,10 @@ teste('correções visíveis: sem "null épocas", empate no homem do jogo igual,
   await p.evaluate(()=>{location.hash='#estatisticas'});await p.getByRole('button',{name:'Equipa',exact:true}).click();
   assert.match(await p.locator('#vEstatisticas').innerText(),/Abel\s+Vezes homem do jogo/);
   const b=await p.locator('#abrirMenu').boundingBox();assert.deepEqual([b.width,b.height],[44,44]);
-  await p.evaluate(()=>{pintarTema('claro');location.hash='#lendas'});
-  const fundos=await p.evaluate(()=>[...document.querySelectorAll('.relvado .retrato')].map(e=>{const s=getComputedStyle(e);return[s.color,s.backgroundColor+' '+s.backgroundImage.slice(0,60)]}));
-  assert.ok(fundos.length);for(const[cor,fundo]of fundos){assert.equal(cor,'rgb(197, 214, 229)');assert.ok(fundo.includes('rgb(53, 69, 95)'),fundo)}
+  await p.evaluate(()=>{pintarTema('claro');location.hash='#onzeh'});
+  // o onze histórico usa as cartinhas: as iniciais ficam claras sobre a carta, que é escura mesmo em modo claro
+  const cores=await p.evaluate(()=>[...document.querySelectorAll('#vLegado .relvado .iniciais')].map(e=>getComputedStyle(e).color));
+  assert.ok(cores.length);for(const c of cores)assert.ok(c.match(/\d+/g).slice(0,3).reduce((n,x)=>n+Number(x),0)>540,c);
 });
 teste('hoje: a barra de factos anda sozinha e dá a volta, para os dois lados',async p=>{
   await p.emulateMedia({reducedMotion:'no-preference'});
@@ -2085,8 +2104,18 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.deepEqual(await p.evaluate(()=>['Liga dos Campeões','Taça da Liga','Supertaça Europeia','Liga Europa','Premier League','Primeira Liga Portuguesa','League Two'].map(goatTitulo)),['cl','taca','super','le','lf','lp','lm']);
   await p.evaluate(()=>{location.hash='#goat'});await p.waitForSelector('#vLegado .goat-podio');const v=p.locator('#vLegado');
   assert.deepEqual(await v.locator('.goat-col strong').allInnerTexts(),['C. Ronaldo','Messi','Pelé']);
-  assert.match(await v.locator('.goat-col.p1 em').innerText(),/G\.O\.A\.T/);assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+M\s+Maradona/);
-  await v.getByRole('button',{name:'Ver os 100'}).click();assert.equal(await v.locator('.goat-lista li').count(),97);
+  assert.match(await v.locator('.goat-col.p1 img[alt^="Lugar"]').getAttribute('alt'),/^Lugar 1 da lista GOAT/);
+  assert.equal(await v.locator('.goat-faixa').count(),4);assert.equal(await v.locator('.goat-lista li,.goat-grelha li').count(),0,'os patamares chegam fechados');
+  // fechada, a página cabe no ecrã
+  // também com uma letra mais larga, como a de outros aparelhos
+  const cabe=()=>p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight||`rola ${document.documentElement.scrollHeight-innerHeight}px`);
+  assert.equal(await cabe(),true,'a GOAT fechada não devia rolar');
+  const larga=await p.addStyleTag({content:'body,button{font-family:"DejaVu Sans",Verdana,sans-serif!important}'});
+  assert.equal(await cabe(),true,'a GOAT fechada não devia rolar com letra larga');await larga.evaluate(e=>e.remove());
+  // abre um patamar de cada vez, e juntos vão do 4.º ao 100.º
+  let n=0;for(const k of['10','25','50','100']){await v.locator(`.goat-faixa.t${k}`).click();n+=await v.locator('.goat-lista li,.goat-grelha li').count();assert.equal(await v.locator('.goat-faixa[aria-expanded=true]').count(),1)}
+  assert.equal(n,97);await v.locator('.goat-faixa.t10').click();assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+M\s+Maradona/);
+  await v.locator('.goat-faixa.t10').click();assert.equal(await v.locator('.goat-lista li').count(),0);
   await v.getByRole('button',{name:'Só o meu clube'}).click();
   const lugar=await p.evaluate(()=>goatLista().find(x=>x.j?.id==='1').lugar);assert.match(await v.locator('.goat-lista li').first().innerText(),new RegExp(lugar>100?'—':'#'+lugar));
   await v.locator('.goat-lista button').first().click();const d=p.locator('.goat-ficha');assert.match(await d.innerText(),/1× Bola de Ouro[^]*2 000 pts/);
@@ -2149,11 +2178,10 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
       [['1',[linha('34/35','Meu',60),linha('33/34','Meu',60)]],['2',[linha('34/35','Meu',3)]],['3',[linha('34/35','Meu',300)]],['4',[linha('34/35','Meu',9),linha('33/34','Outro',9)]]].map(([id,carreira])=>({id,data:'2035-02-12',quando:1,carreira,oficiais:carreira,posicoes:{},dados:{},funcoes:[],stats:[]})));
     await mostrar();location.hash='#gloria';
   });
-  const v=p.locator('#vLegado');await v.getByRole('button',{name:'Seguir'}).first().waitFor();
-  assert.equal(await v.getByRole('button',{name:'Seguir'}).count(),2,'só os jovens cujo primeiro clube é o nosso');
-  await v.getByRole('button',{name:'Seguir'}).first().click();await v.locator('.estrada-c .bola-c').waitFor();
-  await v.locator('.bola-c').click();await p.locator('dialog.ficha-c .topo-g').waitFor();await p.locator('dialog.ficha-c').getByRole('button',{name:'Fechar'}).click();
-  await v.getByRole('button',{name:'Agora não'}).click();await v.getByText('Deixados de fora (1)').waitFor();
+  const v=p.locator('#vLegado');await v.locator('.estrada-c .bola-c').nth(1).waitFor();
+  assert.deepEqual(await p.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','segue']],'começa só com os jovens cujo primeiro clube é o nosso');
+  await v.locator('.bola-c').first().click();await p.locator('dialog.ficha-c .topo-g').waitFor();await p.locator('dialog.ficha-c').getByRole('button',{name:'Fechar'}).click();
+  await p.evaluate(()=>{location.hash='#gloria/2'});await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.getByText('Deixados de fora (1)').waitFor();
   await v.getByRole('combobox',{name:'Juntar outro jovem'}).selectOption('4');await v.locator('.estrada-c .bola-c').nth(1).waitFor();
   await v.getByRole('button',{name:'Pistas'}).click();assert.equal(await v.locator('.pistas-c li').count(),2);await v.locator('.pistas-c a.m-bronze').waitFor();
   assert.match(await v.locator('.ultimo').innerText(),/chegou aos 100 jogos/);
@@ -2168,6 +2196,17 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   assert.equal(await v.locator('.pistas-c li').count(),1);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
   assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','nao'],['2','nao'],['4','segue']]);
+});
+
+teste('GOAT: diz quanto falta ao melhor do plantel para entrar no top 100',async p=>{
+  await gravar(p,[['1','2035-02-12',{Clube:'Meu',Jogador:'Um Novo','Posição':'PL (C)',Idade:'20'}]]);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',carta:'',selecao:[{t:'mundial',a:'2034'}],quando:1}]);await mostrar();location.hash='#goat'});
+  const f=p.locator('#vLegado .goat-meu');await f.waitFor();
+  const{porta,meu}=await p.evaluate(()=>({porta:goatLista()[99].pontos,meu:goatDe(jogadores.get('1')).pontos}));
+  assert.ok(meu>0);assert.equal((await f.locator('small').innerText()).replace(/\D/g,''),String(porta-meu+1)+'100');
+  await f.click();
+  // a ficha tem a moldura do patamar, o lugar, os pontos e as conquistas
+  await p.locator('.goat-ficha .goat-cab h2').waitFor();assert.equal(await p.locator('.goat-ficha .goat-placas>span').count(),2);await p.locator('.goat-ficha .goat-conq').waitFor();
 });
 
 teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Edições têm separadores, e nada rola',async p=>{
@@ -2400,6 +2439,8 @@ teste('Histórico em telemóvel pequeno continua legível',async p=>{
     const abertos=[],erros=[],trocar=x=>{trocas['t'+i]=x};
     const novo=async()=>{const c=await b.newContext({viewport:{width:390,height:840},acceptDownloads:true,reducedMotion:'reduce'}),p=await c.newPage();abertos.push(c);
       // o aviso do Wrapped salta por cima de qualquer ecrã: fora do teste dele, fecha-se sozinho
+      // os tutoriais dão-se por vistos, menos no teste deles
+      await c.addInitScript(()=>{try{if(!localStorage.getItem('teste.tutoriais'))localStorage.setItem('fmhub.tutoriais','["gloria","goat","estante","planeamento","simulador"]')}catch{}});
       await c.addInitScript(()=>new MutationObserver(()=>{let quer;try{quer=localStorage.getItem('teste.wrapped')}catch{}if(!quer)for(const d of document.querySelectorAll('dialog.aviso-wrapped')){d.close();d.remove()}}).observe(document,{childList:true,subtree:true}));
       p.setDefaultTimeout(8000);p.on('pageerror',e=>erros.push(e.message));await p.goto(`${base}t${i}/#plantel`);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return p};
     try{const p=await novo();await f(p,novo,p.context(),trocar);assert.deepEqual(erros.filter(e=>!/could not be cloned|valid key/.test(e)),[]);console.log('ok   ',n)}

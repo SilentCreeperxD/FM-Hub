@@ -31,6 +31,14 @@ function abrirFecho(a){
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),f.l.length>0&&el('button',{type:'button',textContent:'Imagem para partilhar',onclick:()=>{d.close();abrirResumo(a)}}))].filter(Boolean));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
 }
+// A mesma peça do Plantel, no papel do cromo; a risca de baixo diz o setor
+const cromoAntigo=(k,[um,varios])=>({j,q})=>{
+  const n=q[{jogos:'jogos',golos:'golosClube',assist:'assistClube'}[k]]||0,pos=[...posicoesDe(j.campos['Posição'])][0];
+  return el('a',{className:'cartao s-'+(areas.indexOf(areaDe(j))+5)%5,href:'#lendas',ariaLabel:curtoNome(j),title:nomeDe(j),onclick:e=>{e.preventDefault();abrirCartao(j.id,true)}},
+    retrato(j,fotos.get(j.id)),
+    el('div',{className:'quem-e'},el('strong',{textContent:nomePeca(j)}),el('small',{},bandeira(codigoPais(j))||'',pos?pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-',''):'')),
+    el('div',{className:'quanto'},el('small',{textContent:anosDeCromo(q)}),el('b',{textContent:`${milhar(n)} ${n===1?um:varios}`}))); // o clube de agora fica de fora, para a carta ter a altura das do Plantel
+};
 // Quem já saiu, com o que fez no clube. O perfil fica para quem ainda está nos dados
 const ordemAntigos={k:'jogos'};
 function arquivoAntigos(){
@@ -38,9 +46,9 @@ function arquivoAntigos(){
   if(!l.length)return null;
   const s=el('section'),procura=el('input',{type:'search',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar antigos jogadores'}),lista=el('div');let todosA=false;
   const pintar=()=>{
-    const k=ordemAntigos.k,t=simples(procura.value.trim()),v=x=>x.q[campo[k]]||0,o=l.filter(x=>simples(nomeDe(x.j)).includes(t)&&(!ordemAntigos.area||areaDe(x.j)===ordemAntigos.area)).sort((a,b)=>v(b)-v(a)||b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')),ver=todosA||t?o:o.slice(0,8);
+    const k=ordemAntigos.k,t=simples(procura.value.trim()),v=x=>x.q[campo[k]]||0,o=l.filter(x=>simples(nomeDe(x.j)).includes(t)&&(!ordemAntigos.area||areaDe(x.j)===ordemAntigos.area)).sort((a,b)=>v(b)-v(a)||b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')),ver=todosA||t?o:o.slice(0,12),rotulo={jogos:['jogo','jogos'],golos:['golo','golos'],assist:['assist.','assist.']}[k];
     lista.replaceChildren(...[chipsArea(ordemAntigos.area||'',a=>{ordemAntigos.area=a;pintar()}),Object.assign(botoes([['jogos','Jogos'],['golos','Golos'],['assist','Assistências']],k,x=>{ordemAntigos.k=x;pintar()},'Ordenar por'),{className:'ordenar'}),
-      o.length?el('ul',{className:'mov antigos'},...ver.map(({j,q})=>{const a=q.anos,li=linhaMarca(j,[a.length>1?`${epocaDoAno(a[0])} a ${epocaDoAno(a.at(-1))}`:epocaDoAno(a[0]),sairam.get(j.id).clube||'sem clube'].join(' · '),milhar(v({q})));li.querySelector('.retrato').classList.add('aro-'+q.nivel[0]);return li})):vazio('Ninguém com esse nome.'),
+      o.length?el('div',{className:'cromos'},...ver.map(cromoAntigo(k,rotulo))):vazio('Ninguém com esse nome.'),
       ver.length<o.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${o.length}`,onclick:()=>{todosA=true;pintar()}})].filter(Boolean));
   };
   procura.oninput=pintar;pintar();
@@ -108,9 +116,11 @@ function legado(vista){
   const arquivo=el('section',{className:'registos-h'},el('div',{className:'entre'},registos,registar('Registar','epoca')),
     !blocos.length&&vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
-  const vistas={goat:()=>[paginaGoat()],epocas:()=>epocasLargas.matches?[palcoEpocas(),arquivo]:[cab,linhaDoTempo(),arquivo],lendas:()=>{const l=[hallOfFame(),seccaoOnzeHistorico(),arquivoAntigos()].filter(Boolean);return l.length?l:[el('section',{},el('h2',{textContent:'Lendas'}),vazio('Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.'))]},museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
+  const vistas={goat:()=>[paginaGoat()],epocas:()=>epocasLargas.matches?[palcoEpocas(),arquivo]:[cab,linhaDoTempo(),arquivo],lendas:()=>parteLendas(hallOfFame(),'Lendas','Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.'),onzeh:()=>parteLendas(seccaoOnzeHistorico(),'Onze histórico','Ainda não há jogadores com jogos e posições para fazer um onze.'),antigos:()=>parteLendas(arquivoAntigos(),'Antigos jogadores','Ainda não há antigos jogadores.'),museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
   $('vLegado').replaceChildren(...vistas[vista]().filter(Boolean));
 }
+// Cada separador das Lendas: o que há para mostrar ou um aviso de que ainda não há
+const parteLendas=(s,t,aviso)=>[s||el('section',{},el('h2',{textContent:t}),vazio(aviso))];
 // Quem entrou, saiu ou voltou em cada importação
 function historicoImportacoes(){
   const l=movimentos().reverse();

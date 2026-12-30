@@ -40,20 +40,43 @@ function fundoGoat([,k,m,b,sombra,centro]){
 }
 const sPlaca=(x,y,w,h,cor,fundo=goatPreto)=>sForma(`M${x} ${y}H${x+w}V${y+h-4}L${x+w/2} ${y+h}L${x} ${y+h-4}Z`,fundo)
   +sForma(`M${x+1.2} ${y+1.2}H${x+w-1.2}V${y+h-4.7}L${x+w/2} ${y+h-1.3}L${x+1.2} ${y+h-4.7}Z`,'none',`stroke='${cor}' stroke-width='.7'`);
-function frenteGoat([,k,m,b],lugar,pontos){
+const sMarca=()=>sPlaca(4,4,27,18,goatOuro)+sTexto(17.5,13.2,6.2,'G.O.A.T',goatOuro)+sEstrelas([[17.5,17.5,.42]],goatOuro);
+// o canto direito: coroa no 1.º, medalha no 2.º e 3.º, placa do patamar nos outros
+function sDistintivo(k,m){
+  if(k==='1')return`<g transform='translate(84 11)'>${sForma('M-7 4L-8-5L-3.5-1L0-7L3.5-1L8-5L7 4Z',goatOuro)}<rect x='-7' y='5' width='14' height='2' fill='${goatOuro}'/></g>`;
+  if(k==='2'||k==='3'){
+    const escuro=k==='2'?'#252e3d':'#3f1f0a';
+    return sForma('M76 3H82L87 15H81Z','#fff')+sForma('M94 3H88L81 15H87Z',escuro)+sBola(84,19,8.6,goatPreto)+sBola(84,19,7.6,m)+sBola(84,19,5.8,'none',`stroke='${escuro}' stroke-width='.7'`)
+      +[...Array(16)].map((_,i)=>sBola((84+6.7*Math.cos(i*Math.PI/8)).toFixed(2),(19+6.7*Math.sin(i*Math.PI/8)).toFixed(2),.45,escuro)).join('')+sTexto(84,21.9,8,k,escuro);
+  }
+  return sPlaca(69,4,27,20,goatOuro)+sTexto(82.5,10.5,4.6,'TOP','#fff')+sTexto(82.5,19.2,k==='100'?9.2:10.5,k,m);
+}
+// A moldura do nome na ficha: os enfeites da carta do patamar, deitados. Fora do top 100 fica só a marca
+function molduraGoat(lugar){
+  const[,k,m,b,sombra]=patamaresGoat.find(x=>lugar<=x[0])||[0,'','#f2c14e','#2b2619','#221e13'];
+  const g=(t,c)=>`<g transform='${t}'>${c}</g>`,louros=cor=>g('translate(50 8) scale(1 .7) translate(-50 -23)',sLouros(cor,7,8)),lados=(x,cor)=>sEstrelas([[x,44,.9],[100-x,44,.9]],cor);
+  let v=`<rect width='100' height='58' fill='${b}'/>`+(sombra?sForma('M0 58L100 14V58Z',sombra):'');
+  if(k==='50')v+=sLosango(9,43,m)+sLosango(91,43,m);
+  if(k==='25')v+=sTraco('M-4 34L50 2L104 34',m,1)+lados(9,m);
+  if(k==='10')v+=louros(m)+sEstrelas([[50,7,1],[40,9,.65],[60,9,.65]],m);
+  if(k==='3')v+=g('translate(0 -19)',sRaios(m))+louros(m)+sAro(29,27,m,1.1)+sAro(29,30,goatOuro,.5)+lados(8,m);
+  if(k==='2')v+=g('translate(0 -19)',sRaios(m))+louros(m)+lados(8,m);
+  if(k==='1')v+=louros(goatOuro)+lados(8,goatOuro)+g('translate(50 18) scale(.5) translate(-50 -26)',sBode());
+  v+="<rect x='.8' y='.8' width='98.4' height='56.4' rx='5' fill='none' stroke='#0d0a05' stroke-width='1.6'/>";
+  if(k==='1')v+=`<rect x='1.9' y='1.9' width='96.2' height='54.2' rx='4' fill='none' stroke='${goatOuro}' stroke-width='.6'/>`;
+  v+=g('translate(3.5 3.5) scale(.78) translate(-4 -4)',sMarca());
+  if(k)v+=g(k.length>1?'translate(75.5 3.5) scale(.78) translate(-69 -4)':'translate(86 11) scale(.85) translate(-84 -14)',k==='1'?g('translate(0 3)',sDistintivo(k,m)):sDistintivo(k,m));
+  return{chave:k,cor:b,img:`data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='580' viewBox='0 0 100 58'>${v}</svg>`)}`};
+}
+function frenteGoat([,k,m,b],lugar,pontos,semPlacas){ // no pódio da lista vão sem placas: o lugar já se vê e os pontos vão por baixo do nome
   // moldura preta por dentro da borda dourada; só o 1.º leva a segunda linha de ouro
   let s="<rect x='.9' y='.9' width='98.2' height='139.7' rx='4.4' fill='none' stroke='#0d0a05' stroke-width='1.8'/>";
   if(k==='1')s+=`<rect x='2.1' y='2.1' width='95.8' height='137.3' rx='3.4' fill='none' stroke='${goatOuro}' stroke-width='.7'/>`;
-  s+=sPlaca(4,4,27,18,goatOuro)+sTexto(17.5,13.2,6.2,'G.O.A.T',goatOuro)+sEstrelas([[17.5,17.5,.42]],goatOuro);
-  if(k==='1')s+=`<g transform='translate(84 11)'>${sForma('M-7 4L-8-5L-3.5-1L0-7L3.5-1L8-5L7 4Z',goatOuro)}<rect x='-7' y='5' width='14' height='2' fill='${goatOuro}'/></g>`;
-  else if(k==='2'||k==='3'){
-    const escuro=k==='2'?'#252e3d':'#3f1f0a';
-    s+=sForma('M76 3H82L87 15H81Z','#fff')+sForma('M94 3H88L81 15H87Z',escuro)+sBola(84,19,8.6,goatPreto)+sBola(84,19,7.6,m)+sBola(84,19,5.8,'none',`stroke='${escuro}' stroke-width='.7'`)
-      +[...Array(16)].map((_,i)=>sBola((84+6.7*Math.cos(i*Math.PI/8)).toFixed(2),(19+6.7*Math.sin(i*Math.PI/8)).toFixed(2),.45,escuro)).join('')+sTexto(84,21.9,8,k,escuro);
-  }else s+=sPlaca(69,4,27,20,goatOuro)+sTexto(82.5,10.5,4.6,'TOP','#fff')+sTexto(82.5,19.2,k==='100'?9.2:10.5,k,m);
+  s+=sMarca()+sDistintivo(k,m);
+  if(semPlacas)return s;
   const cor=k==='1'?goatOuro:goatAmarelo,fundo=k==='1'?goatPreto:b,n=milhar(Math.round(pontos)).replace(/\D/g,' ');
-  return s+sPlaca(3,34,28,23,cor,fundo)+sTexto(17,47,lugar>9?11.5:13,'#'+lugar,cor)+sTexto(17,52.5,4,'LUGAR','#fff')
-    +sPlaca(69,34,28,23,cor,fundo)+sTexto(83,45.8,n.length>5?6.9:8,n,cor)+sTexto(83,52.5,4,'PONTOS','#fff');
+  s+=sPlaca(3,34,28,23,cor,fundo)+sTexto(17,47,lugar>9?11.5:13,'#'+lugar,cor)+sTexto(17,52.5,4,'LUGAR','#fff');
+  return s+sPlaca(69,34,28,23,cor,fundo)+sTexto(83,45.8,n.length>5?6.9:8,n,cor)+sTexto(83,52.5,4,'PONTOS','#fff');
 }
 const svgGoat=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1415' viewBox='0 0 100 141.5'>${s}</svg>`);
 // o lugar do jogador na lista, só se estiver no top 100

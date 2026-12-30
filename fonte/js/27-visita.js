@@ -20,7 +20,7 @@ function visitar(){
       el('li',{textContent:'No PC, abre o FM HUB Sync.'}),
       el('li',{className:'so-toque',textContent:'Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código do PC. Depois da primeira vez, basta "Ir buscar ao PC".'}),
       el('li',{className:'so-rato',textContent:'Carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'}),
-      el('li',{textContent:'Vês o que muda antes de gravar.'})),
+      el('li',{textContent:'Vê o que muda antes de gravar.'})),
       el('small',{textContent:'Encontras isto no menu, em Atualizar.'})),
     // os temas que existem, com uma amostra de cada época e o interruptor ali mesmo
     ligar=el('button',{type:'button',className:'interruptor',role:'switch',ariaLabel:'Ligar o sazonal',ariaChecked:String(!escondidos.has('temas')),onclick:()=>{ligarSazonal(escondidos.has('temas'));ligar.ariaChecked=String(!escondidos.has('temas'));setTimeout(arrumar,60)}}),

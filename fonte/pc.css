@@ -97,8 +97,8 @@ body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinan
 /* Onze: o campo fica à vista enquanto se lê o resto */
 #vOnze{grid-template-columns:minmax(0,600px) minmax(300px,1fr);grid-template-rows:repeat(5,auto) 1fr}
 #vOnze>*{grid-column:2}#vOnze>section:first-child{grid-column:1;grid-row:1/-1;position:sticky;top:12px}
-#vOnze .relvado,#vPlaneamento .relvado,#vReforcos .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
-:is(#vOnze,#vPlaneamento,#vReforcos) .peca{width:108px}:is(#vOnze,#vPlaneamento,#vReforcos) .peca :is(b,small){max-width:106px}
+#vOnze .relvado,#vPlaneamento .relvado,#vReforcos .relvado,#vLegado .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca{width:108px}:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca :is(b,small){max-width:106px}
 
 /* Estatísticas */
 .filtros-est .barra-p input{max-width:360px}
@@ -116,8 +116,20 @@ body[data-vista=copias] #vDados{max-width:760px}
 #vAlvos{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 /* sozinhos no ecrã, os Alvos e a GOAT usam a largura toda */
 #vAlvos>section:only-child{max-width:none}
-body[data-vista=goat] #vLegado>section.goat:only-child{max-width:none;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-auto-rows:min-content;column-gap:20px;align-items:start}
-body[data-vista=goat] section.goat>*{grid-column:1}body[data-vista=goat] section.goat>.goat-podio{grid-column:2;grid-row:1/span 30;position:sticky;top:12px}
+body[data-vista=goat] #vLegado>section.goat:only-child{max-width:none;padding:18px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start;min-height:calc(100dvh - 210px)}
+body[data-vista=goat] .goat-esq{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,3dvh,32px);position:sticky;top:126px;height:calc(100dvh - 248px);min-height:480px}
+body[data-vista=goat] .goat-dir{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:calc(100dvh - 248px)}
+body[data-vista=goat] .goat-marca{height:clamp(48px,7.5dvh,84px);margin:0 auto}
+body[data-vista=goat] .goat .goat-podio{width:min(100%,calc(145dvh - 360px));margin:0 auto;gap:10px 16px;grid-template-columns:1fr 1.35fr 1fr;grid-template-rows:auto auto}
+body[data-vista=goat] .goat-degrau{display:grid;place-items:center;grid-row:2;align-self:end;font-style:normal;font-weight:900;font-size:28px;line-height:1;border-radius:8px 8px 0 0;border:1.5px solid var(--ouro);border-bottom-width:3px}
+body[data-vista=goat] .goat-degrau.d1{grid-column:2;height:clamp(58px,9dvh,120px);background:#100c07;color:var(--ouro)}
+body[data-vista=goat] .goat-degrau.d2{grid-column:1;height:clamp(46px,6.5dvh,84px);background:#56647a;color:#fff}
+body[data-vista=goat] .goat-degrau.d3{grid-column:3;height:clamp(36px,4.5dvh,60px);background:#8a4a1f;color:#ffd0a6}
+body[data-vista=goat] .goat-dir>:is(.goat-faixa,.goat-meu,.goat-lista,.goat-grelha,.filtros){width:100%;max-width:none}
+body[data-vista=goat] .goat-dir>.goat-faixa{flex:none;min-height:42px;height:42px;margin-bottom:8px;font-size:14px;scroll-margin-top:126px}
+body[data-vista=goat] .goat-faixa b{font-size:17px}
+body[data-vista=goat] .goat-dir>.goat-meu{flex:none;flex-direction:column;justify-content:center;gap:2px;min-height:46px;margin:0;padding:8px}
+body[data-vista=goat] .goat-meu>span{margin:0;text-align:center}body[data-vista=goat] .goat-meu>i{display:none}
 #vCriterios{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:repeat(2,auto) 1fr}
 #vCriterios>*{grid-column:1}#vCriterios>section:last-child{grid-column:2;grid-row:1/-1}
 
@@ -141,7 +153,7 @@ body[data-vista=transferencias] #vFinancas{grid-template-columns:minmax(0,1fr)}
 #vFinancas svg.disp{max-width:640px;margin-inline:auto}
 
 /* Legado */
-body:is([data-vista=epocas],[data-vista=lendas]) #vLegado>:is(.cabeca,.linha-epocas,.registos-h,section:first-child){grid-column:1/-1}
+body:is([data-vista=epocas],[data-vista=lendas],[data-vista=onzeh],[data-vista=antigos]) #vLegado>:is(.cabeca,.linha-epocas,.registos-h,section:first-child){grid-column:1/-1}
 #vLegado .cabeca{position:static}
 body[data-vista=museu] #vLegado>:is(.sala,section:last-child){grid-column:1/-1}
 body[data-vista=recordes] #vLegado{grid-template-rows:repeat(3,auto) 1fr}
@@ -242,17 +254,16 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 #vHoje>*{margin:0!important}
 #vHoje>.chegada{grid-column:1/-1}
 #vHoje>.topo-hoje{grid-column:1;grid-row:1/span 2;display:flex;flex-direction:column}
-#vHoje:not(:has(>.destaques-h,>.marcos-h))>.topo-hoje:has(>.capa-vazia){grid-column:1/-1}
+#vHoje:not(:has(>.destaques-h))>.topo-hoje:has(>.capa-vazia){grid-column:1/-1}
 #vHoje>.topo-hoje>.capa-vazia{flex:1}
 #vHoje>.topo-hoje .capa-tacas{flex:1;grid-template-columns:repeat(2,1fr);align-content:space-evenly;gap:14px}
 #vHoje>.topo-hoje .capa-tacas .taca-m{width:74px;height:90px}
-#vHoje>:is(.destaques-h,.marcos-h){grid-column:2}
+#vHoje>.destaques-h{grid-column:2}
 #vHoje>.destaques-h{grid-row:1}
-#vHoje:not(:has(>.marcos-h))>.destaques-h{grid-row:1/span 2}
-#vHoje>.marcos-h{grid-row:2;align-content:center}
+#vHoje>.destaques-h{grid-row:1/span 2}
 /* a última linha: alertas debaixo dos troféus, lesionados ao lado, com a mesma altura */
 #vHoje>.capa-blocos{grid-column:1/-1;grid-row:3;gap:16px}#vHoje>.capa-blocos>.capa-bloco{height:auto;min-height:72px}#vHoje>.capa-blocos>.b-alerta{order:-1}
-#vHoje>.factos{display:none}
+#vHoje .factos{display:none}
 /* a faixa fica debaixo da pesquisa, de um lado ao outro do espaço à direita dos menus */
 body[data-vista=hoje]:not(.inicio){padding-bottom:12px}
 body[data-vista=hoje]:not(.inicio) #faixaClube:not([hidden]){display:flex;margin:10px calc(50% - (100vw - var(--lado)) / 2) 0}
@@ -345,18 +356,17 @@ body[data-vista=epocas] #vLegado:not([hidden]){display:block}
 }
 /* ----- Clube: enche a altura toda ----- */
 @media screen and (min-width:1000px){
-body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto minmax(0,1fr) auto auto}
+body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto minmax(0,1fr) auto auto auto}
 #vHoje:not(:has(>.chegada))>*{margin-top:0}
 #vHoje>.chegada{grid-row:1}
 #vHoje>.topo-hoje{grid-row:2/4;min-height:0}
-#vHoje>.destaques-h{grid-row:2;min-height:0;display:flex;flex-direction:column}
-#vHoje>.marcos-h{grid-row:3}
-#vHoje>.capa-blocos,#vHoje>.factos{grid-row:4}
+#vHoje>.destaques-h{grid-row:2/4;min-height:0;display:flex;flex-direction:column}
+#vHoje>.atalhos-h{grid-column:1/-1;grid-row:4}
+#vHoje>.capa-blocos{grid-row:5}
 #vHoje>.topo-hoje .capa-tacas .taca-m{width:auto;height:clamp(60px,14vh,190px)}
 #vHoje>.topo-hoje .capa-tacas b{font-size:clamp(18px,3vh,32px)}#vHoje>.topo-hoje .capa-tacas small{font-size:clamp(12px,1.7vh,17px)}
 #vHoje .destaques-h .cartas-p{flex:1;min-height:0;display:flex;justify-content:center;max-width:none;width:100%;margin:0}
 #vHoje .destaques-h .carta-p{height:100%;flex:1 1 0;min-width:0;max-width:clamp(120px,27vh,250px)}#vHoje .destaques-h .carta-p>.colecao{display:block;height:100%}#vHoje .destaques-h .carta-p .dentro{aspect-ratio:auto;height:100%}
-#vHoje>.marcos-h{padding-block:clamp(8px,1.6vh,20px)}
 #vHoje>.capa-blocos>.capa-bloco{min-height:clamp(62px,8vh,100px)}
 #vHoje>.factos{align-content:space-evenly;font-size:clamp(14px,1.8vh,19px)}
 }
