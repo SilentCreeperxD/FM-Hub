@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A4oYplZwiQYvy4+nCDHWAWpVnkEimbiXIm7jmZUKnPk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WIizstGA9i9Wumk+QwxXqLWAbtrKBQqWrTgyx524Yug='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -890,12 +890,15 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 /* os temas da época mudam o céu, o chão e o caminho; no claro não há temas */
 :root[data-epoca=natal] .estrada-c{--ceu:#1b2550;--horizonte:#4a6a96;--chao:#b4c8dd;--fim:#8fa9c4;--piso:#6f7f9c;--traco:#eef4fb}
 :root[data-epoca=halloween] .estrada-c{--ceu:#2a1a45;--horizonte:#c2622a;--chao:#43334a;--fim:#261f30;--piso:#8d7a66;--traco:#4d3f36}
-:root[data-epoca=pascoa] .estrada-c{--ceu:#7a6fb0;--horizonte:#a9c4ea;--chao:#5f9f62;--fim:#477f4d;--piso:#d9c29a;--traco:#9a8360}
+:root[data-epoca=pascoa] .estrada-c{--ceu:#a86fb6;--horizonte:#f6bcd6;--chao:#dc8cac;--fim:#bd6890;--piso:#f6e3c8;--traco:#cf93a8}
 :root[data-epoca=verao] .estrada-c{--ceu:#5a4a9a;--horizonte:#f09a62;--chao:#e3c588;--fim:#cfa968;--piso:#9c6b42;--traco:#f4dfae}
 :root[data-epoca=santos] .estrada-c{--ceu:#1e2350;--horizonte:#5a3f72;--chao:#2f5a48;--fim:#223f36}
 :root[data-epoca=anonovo] .estrada-c{--ceu:#0b0f2a;--horizonte:#2c2f66;--chao:#1f3d3a;--fim:#152a2a;--piso:#a99a78}
 :root[data-epoca=carnaval] .estrada-c{--ceu:#4a2070;--horizonte:#b8447a;--chao:#2f6b52;--fim:#22503f}
 :root[data-epoca=natal] .estrada-c::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1.500px,transparent 2px) 0 0/53px 61px,radial-gradient(circle,#fff 1px,transparent 1.500px) 27px 33px/47px 43px;opacity:.7}
+/* Verão: o pôr do sol, o mar e a rebentação na areia */
+:root[data-epoca=verao] .estrada-c{background:linear-gradient(var(--ceu) 0,var(--horizonte) 66px,#1d6f9c 68px,#2f9fbd 120px,#6cc8c9 146px,var(--chao) 150px,var(--fim))}
+:root[data-epoca=verao] .estrada-c::before{content:'';position:absolute;left:0;right:0;top:108px;height:60px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%2260%22%3E%3Cpath%20d%3D%22M0%2014q15-8%2030%200t30%200%2030%200%2030%200%2030%200%2030%200%22%20fill%3D%22none%22%20stroke%3D%22%23bfeaf0%22%20stroke-width%3D%222%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M0%2038C16%2036%2022%2020%2040%2020c12%200%2016%2010%208%2014%2014-4%2020%204%2032%206%2016%202%2022-18%2044-18%2012%200%2016%2010%208%2014%2014-4%2026%200%2048%202v10q-15%209-30%201-16%2010-32%200-14%209-30%200-16%209-32%200-14%208-28%200-14%206-28-1z%22%20fill%3D%22%23f4fbff%22/%3E%3Cpath%20d%3D%22M0%2049q14%207%2028%201%2016%209%2032%200%2016%209%2030%200%2016%2010%2032%200%2015%208%2030-1%2014%206%2028%200v5q-14%206-28%201-15%208-30%201-16%209-32%201-14%208-30%200-16%208-32%200-14%205-28-2z%22%20fill%3D%22%23b08a4e%22%20opacity%3D%22.45%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2217%22%20r%3D%222.500%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%221.500%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2210%22%20r%3D%221.500%22/%3E%3Ccircle%20cx%3D%22136%22%20cy%3D%2219%22%20r%3D%222.500%22/%3E%3Ccircle%20cx%3D%22144%22%20cy%3D%2226%22%20r%3D%221.500%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%2212%22%20r%3D%221.500%22/%3E%3C/g%3E%3C/svg%3E") repeat-x}
 .estrada-c>.via{position:absolute;inset:0;width:100%;height:100%}
 .via path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.via .piso{stroke:var(--piso);stroke-width:18}.via .tracos{stroke:var(--traco);stroke-width:2;stroke-dasharray:6 10}
 .peca-c{position:absolute;line-height:0;pointer-events:none}
@@ -8853,7 +8856,7 @@ const paisagensTema={
   halloween:{pecas:{estadio:assombrado,arvore:[30,42,'<path d="M15 42V14M15 24L5 14M15 20l10-10M15 30l8-6M15 14l-5-10M15 14l4-12" stroke="#1d1626" stroke-width="3" fill="none"/>'],pinheiro:[28,42,pinho('#1f3a38')],
       pedras:[30,30,'<path d="M4 29V12a11 11 0 0 1 22 0v17z" fill="#8d8a9c"/><path d="M15 9v12M10 13h10" stroke="#57546a" stroke-width="3"/>'],tufos:[34,16,ervas('#4d4560')],lago:[96,62,agua('#4a3f57','#4f7f45',ondas)]},
     extras:[[[34,30,'<ellipse cx="17" cy="19" rx="16" ry="11" fill="#f47f1f"/><path d="M17 8q-9 11 0 22M17 8q9 11 0 22" stroke="#c25e10" fill="none"/><path d="M16 9l1-7 4 1" stroke="#4d7a3a" stroke-width="3" fill="none"/><path d="M8 17l4-4 3 4zM19 17l3-4 4 4zM9 22q8 7 16 0z" fill="#ffd23f"/>'],.3,20],['abobora',.82,44],['abobora',.95,8],[morcego,.02,60],[morcego,.12,16],[morcego,.45,36]]},
-  pascoa:{pecas:{lago:encolhe(cesto,.6),arvore:[30,42,copa('#e58fb4','#f6bcd2')],tufos:[34,18,'<path d="M7 17V9M17 17V6M27 17v-7" stroke="#4d8a4f" stroke-width="2"/>'+bolas([[7,8,'#f2a0c0'],[17,6,'#f6d877'],[27,9,'#c7a6f0']],4)+bolas([[7,8,'#fff'],[17,6,'#e8a33a'],[27,9,'#fff']],1.500)],
+  pascoa:{pecas:{lago:encolhe(cesto,.6),arvore:[30,42,copa('#f9cfe0','#fff4f8')],tufos:[34,18,'<path d="M7 17V9M17 17V6M27 17v-7" stroke="#4d8a4f" stroke-width="2"/>'+bolas([[7,8,'#f2a0c0'],[17,6,'#f6d877'],[27,9,'#c7a6f0']],4)+bolas([[7,8,'#fff'],[17,6,'#e8a33a'],[27,9,'#fff']],1.500)],
       pedras:[46,24,'<ellipse cx="11" cy="14" rx="7" ry="9" fill="#f2a0c0"/><ellipse cx="25" cy="15" rx="7" ry="9" fill="#f6d877"/><ellipse cx="38" cy="14" rx="7" ry="9" fill="#9fd3e8"/><path d="M5 13q6 4 12 0M19 14q6-4 12 0M32 13h12" stroke="#fff" stroke-width="2" fill="none"/>']},
     extras:[]},
   verao:{pecas:{estadio:farol,lago:encolhe(castelo,.64),arvore:[52,62,palmeira],pinheiro:[52,62,palmeira],pedras:[44,46,chapeu('#ff6b4a','#fff4d6')],
@@ -8884,7 +8887,7 @@ function paisagemLarga(comprido,estradaY,tema){
   const cabe=(x,y,w,h)=>[-60,-30,0,30,60].every(k=>{const e=estradaY(x+w/2+k);return e<y-30||e>y+h+30})&&!ocupado.some(([a,b,c,d])=>x<a+c+14&&x+w+14>a&&y<b+d+8&&y+h+8>b);
   const por=(nome,x,y,forcar)=>{
     const[w,h]=desenhoDaPeca(nome,tema);
-    if(!forcar&&!cabe(x,y,w,h))return false;
+    if(!forcar&&(!cabe(x,y,w,h)||tema==='verao'&&y<170))return false; // no Verão, o mar fica limpo
     ocupado.push([x,y,w,h]);l.push(pecaCampo(nome,`left:${x/comprido*100}%;top:${y}px`,tema));return true;
   };
   por('estadio',comprido-134,96,true);
