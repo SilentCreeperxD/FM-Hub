@@ -1342,7 +1342,7 @@ teste('resumo da época: imagem com os melhores, os marcos e as transferências 
 });
 
 /* ---------- 0.141: onze histórico ---------- */
-teste('onze histórico: mais jogos no clube, cada um na sua posição; sem onze completo não aparece',async p=>{
+teste('onze histórico: melhor época e, em empate, mais jogos, cada um na sua posição; sem onze completo não aparece',async p=>{
   const pos=['GR','D (E)','D (C)','D (C)','D (D)','MD','MD','MO (E)','MO (C)','MO (D)','PL (C)','PL (C)','D (EC)'];
   await gravar(p,pos.map((x,i)=>est(String(i+1),{Jogador:'J'+(i+1),Clube:'Meu','Posição':x})));
   const jogos=[50,20,60,40,70,80,90,30,120,10,45,260,200],por=l=>p.evaluate(async l=>{await gravar([],[],[],[],l);location.hash='#onzeh';await mostrar()},l),o=(id,n)=>({id,data:'2035-02-12',quando:1,dados:{},oficiais:[{ano:'34/35',equipa:'Meu',jogos:n,golos:0,assist:0,nota:7}]});
@@ -1350,7 +1350,10 @@ teste('onze histórico: mais jogos no clube, cada um na sua posição; sem onze 
   await por(jogos.map((n,i)=>o(String(i+1),n)));
   // o 13 faz lateral ou central: fica a lateral, porque sai quem tem 20 jogos e não quem tem 40
   assert.deepEqual(await p.evaluate(()=>onzeHistorico().l.map((x,i)=>i===5||i===6?'MD':x.j.id)),['1','13','3','4','5','MD','MD','8','9','10','12']);
-  const b=p.getByRole('button',{name:/^PL: J12, 260 jogos/});assert.equal(await b.locator('.colecao').count(),1,'a mesma cartinha do onze atual');await b.click();assert.match(await p.innerText('dialog'),/J12/);
+  const b=p.getByRole('button',{name:/^PL: J12, melhor média 7,00/});assert.equal(await b.locator('.colecao').count(),1,'a mesma cartinha do onze atual');await b.click();assert.match(await p.innerText('dialog'),/J12/);await p.evaluate(()=>document.querySelector('dialog[open]').close());
+  // uma época melhor passa à frente de mais jogos; com menos de 10 jogos não conta
+  await por([{...o('11',45),oficiais:[{ano:'34/35',equipa:'Meu',jogos:45,golos:0,assist:0,nota:8},{ano:'33/34',equipa:'Meu',jogos:3,golos:0,assist:0,nota:9.5}]}]);
+  await p.getByRole('button',{name:'PL: J11, melhor média 8,00 em 2034/35'}).waitFor();
 });
 
 /* ---------- 0.142: antigos jogadores ---------- */
@@ -1787,7 +1790,7 @@ teste('onze histórico: escolhe-se a época e contam só os jogos dela',async p=
   const l=pos.map((x,i)=>print(String(i+1),{oficiais:[{ano:'34/35',equipa:'Meu',jogos:i===10?30:20,golos:0,assist:0},{ano:'33/34',equipa:'Meu',jogos:i===11?50:10,golos:0,assist:0},...i<4?[{ano:'32/33',equipa:'Meu',jogos:9,golos:0,assist:0}]:[]]}));
   await p.evaluate(async l=>{await gravar([],[],[],[],l);location.hash='#onzeh';await mostrar()},l);
   const s=p.locator('section',{has:p.getByRole('heading',{name:'Onze histórico'})}).last(),e=s.getByLabel('Época do onze');assert.match(await s.innerText(),/J12\s*70 jogos/);
-  await e.selectOption({label:'2034/35'});let t=await s.innerText();assert.match(t,/J11\s*30 jogos/);assert.doesNotMatch(t,/J12/);assert.match(t,/mais jogos em 2034\/35/);
+  await e.selectOption({label:'2034/35'});let t=await s.innerText();assert.match(t,/J11\s*30 jogos/);assert.doesNotMatch(t,/J12/);assert.match(t,/melhor média em 2034\/35/);
   await e.selectOption({label:'2032/33'});assert.match(await s.innerText(),/Não há jogadores suficientes para um onze em 2032\/33/);
   await e.selectOption({label:'De sempre'});assert.match(await s.innerText(),/70 jogos/);
 });
