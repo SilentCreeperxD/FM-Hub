@@ -118,6 +118,9 @@ const morcego=[44,20,'<path d="M22 7l3-4 1 5c6-6 12-6 17-3-4 1-5 4-5 7-4-3-7-2-9
 const fogo=c=>[52,52,`<g stroke="${c}" stroke-width="3" stroke-linecap="round">`+Array.from({length:10},(_,i)=>{const a=i*Math.PI/5,p=r=>`${(26+r*Math.cos(a)).toFixed(1)} ${(26+r*Math.sin(a)).toFixed(1)}`;return`<path d="M${p(9)}L${p(i%2?19:24)}"/>`}).join('')+'</g>'+bolas([[26,26,'#fff']],3)];
 const bandeirinhas=[360,30,'<path d="M0 3Q180 22 360 3" fill="none" stroke="#f4f7fb" stroke-width="1.500"/>'+Array.from({length:18},(_,i)=>{const x=6+i*20,t=(x+6)/360,y=3+38*t*(1-t);return`<path d="M${x} ${y.toFixed(1)}h13l-6.500 13z" fill="${['#e8434f','#ffd23f','#2bb598','#4aa3e0'][i%4]}"/>`}).join('')];
 // o que cada tema troca (mesmo nome) ou junta (extras: peça, ao longo do caminho de 0 a 1, afastamento da margem)
+const palmeira='<ellipse cx="27" cy="58" rx="16" ry="4" fill="#a8814a" opacity=".55"/><path d="M24 58q-4-20 5-38" stroke="#7a4f2a" stroke-width="6" fill="none"/><path d="M29 20Q14 4 1 22q16-6 28-1zM29 20Q18-4 3 7q17 1 25 16zM29 20Q34-3 50 4q-16 3-21 19zM29 20q18-9 23 9-10-11-23-6z" fill="#1f7a42" stroke="#14532d" stroke-width="1"/>'+bolas([[27,23,'#6b3f1c'],[33,22,'#8a5526']],4);
+const chapeu=(a,b)=>`<path d="M5 45h34l-4-7H9z" fill="${b}" opacity=".9"/><path d="M22 14v28" stroke="#6b4a32" stroke-width="3"/><path d="M2 19Q5 2 22 2t20 17q-10-6-20 0-10-6-20 0z" fill="${a}"/><path d="M22 2q-9 5-9 15 9-5 9 2 0-7 9-2 0-10-9-15z" fill="${b}"/>`;
+const boia='<circle cx="10" cy="10" r="9" fill="#fff"/><path d="M10 1q-7 9 0 18z" fill="#e8434f"/><path d="M10 1q7 9 0 18z" fill="#1f9ad6"/>';
 const paisagensTema={
   natal:{pecas:{arvore:[30,42,copa('#3d7a62','#4d8c70','<path d="M3 14C5 2 25 2 27 14q-6-4-12-1T3 14z" fill="#f4f8fc"/>')],pinheiro:[28,42,pinho('#2f6b55','<path d="M14 0l6 11q-6-3-12 0z" fill="#f4f8fc"/>'+bolas([[10,19,'#e8434f'],[18,25,'#ffd23f'],[8,31,'#4aa3e0'],[21,32,'#e8434f']],2))],
       pedras:[46,24,'<path d="M2 22Q8 6 20 8t10 7q12-5 14 7z" fill="#f4f8fc"/>'],tufos:[34,16,'<path d="M2 15q7-12 15 0zM19 15q6-9 13 0z" fill="#f4f8fc"/>'],lago:[96,62,agua('#e8f1f8','#a9d4ee','M28 24l12 8-4 10M40 32l18-2 10 8')]},
@@ -128,8 +131,9 @@ const paisagensTema={
   pascoa:{pecas:{arvore:[30,42,copa('#e58fb4','#f6bcd2')],tufos:[34,18,'<path d="M7 17V9M17 17V6M27 17v-7" stroke="#4d8a4f" stroke-width="2"/>'+bolas([[7,8,'#f2a0c0'],[17,6,'#f6d877'],[27,9,'#c7a6f0']],4)+bolas([[7,8,'#fff'],[17,6,'#e8a33a'],[27,9,'#fff']],1.500)],
       pedras:[46,24,'<ellipse cx="11" cy="14" rx="7" ry="9" fill="#f2a0c0"/><ellipse cx="25" cy="15" rx="7" ry="9" fill="#f6d877"/><ellipse cx="38" cy="14" rx="7" ry="9" fill="#9fd3e8"/><path d="M5 13q6 4 12 0M19 14q6-4 12 0M32 13h12" stroke="#fff" stroke-width="2" fill="none"/>']},
     extras:[]},
-  verao:{pecas:{arvore:[40,46,'<path d="M19 46q-3-16 3-30" stroke="#8a6440" stroke-width="4" fill="none"/><path d="M22 16Q10 6 1 17q12-4 21-1zM22 16Q13 0 4 3q12 2 18 13zM22 16Q26 0 38 4q-12 2-16 12zM22 16q14-6 17 7-8-9-17-7z" fill="#3f9a62"/>'+bolas([[21,18,'#8a5a2a'],[25,17,'#a06a30']],3)]},
-    extras:[[[40,44,'<path d="M20 12v31" stroke="#e9edf2" stroke-width="3"/><path d="M1 18Q4 2 20 2t19 16q-10-6-19 0-9-6-19 0z" fill="#ff8a4c"/><path d="M20 2q-9 5-8 14 8-5 8 2 0-7 8-2 1-9-8-14z" fill="#ffd23f"/>'],.55,40],[[20,20,'<circle cx="10" cy="10" r="9" fill="#fff"/><path d="M10 1q-7 9 0 18z" fill="#e8434f"/><path d="M10 1q7 9 0 18z" fill="#1f9ad6"/>'],.6,18]]},
+  verao:{pecas:{arvore:[52,62,palmeira],pinheiro:[52,62,palmeira],pedras:[44,46,chapeu('#ff6b4a','#fff4d6')],
+      tufos:[24,22,'<path d="M12 1l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#f0743c"/>'+bolas([[12,12,'#ffd9a8']],2)]},
+    extras:[[[44,46,chapeu('#1f8fd0','#fff4d6')],.3,30],[[44,46,chapeu('#ffc23a','#e8434f')],.72,24],[[20,20,boia],.55,34],[[20,20,boia],.85,16],[[52,62,palmeira],.92,34]]},
   santos:{pecas:{pedras:[30,36,'<path d="M6 22h18l-3 13H9z" fill="#c4663f"/><circle cx="15" cy="15" r="11" fill="#3f9a52"/><circle cx="10" cy="11" r="4" fill="#59b468"/><path d="M19 8V1h9v6h-9" fill="#ffd23f"/>']},
     extras:[['bandeiras',.2,0],['bandeiras',.55,0],['bandeiras',.86,0]]},
   anonovo:{pecas:{},extras:[[fogo('#ffd23f'),.02,8],[fogo('#e8649a'),.08,56],[fogo('#4ad0c0'),.3,20],[fogo('#c7a6f0'),.72,30]]},
@@ -164,7 +168,10 @@ function paisagemLarga(comprido,estradaY,tema){
   por('lago',fundo,ALTO-50,true);
   for(const[nome,f,recuo]of paisagensTema[tema]?.extras||[]){
     const x=Math.max(8,f*(comprido-80));
-    if(nome==='bandeiras')l.push(pecaCampo(nome,`left:${x/comprido*100}%;top:0;width:260px`,tema));
+    if(nome==='bandeiras'){ // fitas de ponta a ponta: cada entrada é uma fila
+      const n=Math.ceil(comprido/300),fila=l.filter(p=>p.classList.contains('p-bandeiras')).length/n;
+      if(fila<2)for(let k=0;k<n;k++)l.push(pecaCampo(nome,`left:${k/n*100}%;top:${fila*56}px;width:${100/n}%`,tema));
+    }
     else if(nome===morcego||nome[2]?.includes('stroke-linecap'))por(nome,x,8+recuo,true); // no céu
     else[0,60,-60,120,-120].some(k=>[ALTO-60,180,ALTO-130].some(y=>por(nome,x+k,y)));
   }
