@@ -27,7 +27,7 @@ function pintarPonto(){
   ponto.hidden=!nova&&!copia;ponto.textContent=nova?'!':'';
   a.title=a.ariaLabel=nova?'Menu: há uma versão nova em Dados':copia?'Menu: falta guardar uma cópia':'Menu';
 }
-$('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').parentNode,false);$('exportar').click()};
+$('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').closest('section'),false);$('exportar').click()};
 
 // A cópia completa, como texto: é a que se guarda em ficheiro e a que se envia para o PC
 async function copiaTexto(){

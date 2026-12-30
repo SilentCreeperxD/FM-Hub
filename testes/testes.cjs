@@ -27,7 +27,7 @@ const pedem=p=>p.evaluate(()=>new Set(alertas().filter(a=>a.urg>0&&!adiado(a)).m
 const atributos=v=>({Pas:v,'Téc':'10',Des:'10',Mar:'10',Vel:'10',Cab:'10'});
 async function importar(p,fs_,datas){
   await p.goto(p.url().split('#')[0]+'#dados');
-  await p.fill('#data',datas[0]);await p.setInputFiles('#ficheiro',fs_);
+  await p.evaluate(()=>{$('exportacaoFM').open=true});await p.fill('#data',datas[0]);await p.setInputFiles('#ficheiro',fs_);
   const i=p.locator('#porFicheiro input');for(let k=0;k<await i.count();k++)await i.nth(k).fill(datas[k]);
   await p.click('#importar');await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>document.getElementById('msg').textContent);
   return p.textContent('#msg');
@@ -646,7 +646,7 @@ const anosCertos=mais=>html(...pessoas(mais)); // feitos a 12/02/2035: entre 10 
 const corrigir=async(p,data)=>{await p.evaluate(()=>{location.hash='#dados'});await p.getByRole('button',{name:'Corrigir a importação de '+data}).click()};
 teste('datas: as idades denunciam a data errada antes de gravar, e a data certa não avisa',async p=>{
   await p.evaluate(()=>{location.hash='#dados'});
-  const tentar=async d=>{await p.fill('#data',d);await p.setInputFiles('#ficheiro',ficheiro('a.html',anosCertos()));await p.click('#importar');const t=await p.textContent('.pergunta');await p.click('.pergunta .sec');await p.waitForFunction(()=>/cancelada/.test(document.getElementById('msg').textContent));return t};
+  const tentar=async d=>{await p.evaluate(()=>{$('exportacaoFM').open=true});await p.fill('#data',d);await p.setInputFiles('#ficheiro',ficheiro('a.html',anosCertos()));await p.click('#importar');const t=await p.textContent('.pergunta');await p.click('.pergunta .sec');await p.waitForFunction(()=>/cancelada/.test(document.getElementById('msg').textContent));return t};
   assert.match(await tentar('2053-02-12'),/entre 10\/02\/2035 e 13\/02\/2035.*mesmo assim/);assert.match(await tentar('2035-02-14'),/entre 10/);
   assert.doesNotMatch(await tentar('2035-02-12'),/Confirma|mesmo assim/);assert.equal(await p.evaluate(async()=>(await todos('registos')).length),0);
 });
@@ -728,7 +728,7 @@ teste('datas à vista: atributos e estrelas dizem de quando são, no perfil e em
 });
 
 /* ---------- 0.113: importar com resumo ---------- */
-const abrirImportacao=async(p,data,...fs_)=>{await p.evaluate(()=>{location.hash='#dados'});await p.fill('#data',data);await p.setInputFiles('#ficheiro',fs_);await p.click('#importar');await p.waitForSelector('.pergunta');return p.textContent('.pergunta')};
+const abrirImportacao=async(p,data,...fs_)=>{await p.evaluate(()=>{location.hash='#dados'});await p.evaluate(()=>{$('exportacaoFM').open=true});await p.fill('#data',data);await p.setInputFiles('#ficheiro',fs_);await p.click('#importar');await p.waitForSelector('.pergunta');return p.textContent('.pergunta')};
 const cancelar=async p=>{await p.click('.pergunta .sec');await p.waitForFunction(()=>/cancelada/.test(document.getElementById('msg').textContent))};
 teste('resumo: diz o que muda antes de gravar, e cancelar não grava nada',async p=>{
   const cab=['IDU','Jogador','Clube','Valor Estimado','Expira','Pas','Téc','Des','Mar','Vel'],l=(id,clube,v,ex,pas,des)=>[id,'Teste '+id,clube,v,ex,pas,'10',des,'10','10'];
@@ -798,7 +798,7 @@ teste('segurança: nenhum ecrã é travado pela política',async p=>{
   assert.deepEqual(l,[]);
 });
 teste('limites: ficheiro vazio, grande demais ou com tabela enorme é recusado e nada se grava',async p=>{
-  await p.evaluate(()=>{location.hash='#dados'});await p.fill('#data','2035-02-12');
+  await p.evaluate(()=>{location.hash='#dados'});await p.evaluate(()=>{$('exportacaoFM').open=true});await p.fill('#data','2035-02-12');
   const tenta=async(f,r)=>{await p.setInputFiles('#ficheiro',f);await p.click('#importar');await p.waitForFunction(r=>new RegExp(r).test(document.getElementById('msg').textContent),r)};
   await tenta(ficheiro('v.html',Buffer.alloc(0)),'está vazio');
   await tenta(ficheiro('g.html',Buffer.alloc(20*1048576+1,32)),'tem 21 MB e o limite é 20 MB');
