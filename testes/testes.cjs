@@ -2047,6 +2047,37 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.equal(await q.evaluate(()=>goatDe(jogadores.get('1')).pontos),4100);
 });
 
+teste('carreira longa: as contas guardadas refazem-se quando entram dados novos',async p=>{
+  const transferencia=(id,data,sentido,extra={})=>({id,tipo:'transferencia',data,sentido,nome:'Um-1',clube:'Outro',valor:'1M €',quando:1,...extra});
+  await gravar(p,[['1','2035-09-12',{Jogador:'Um-1',Jogos:'3'}],['2','2035-09-12',{Jogador:'Dois-2',Jogos:'1'}],['3','2035-08-12',{Jogador:'No limite'}],['4','2035-08-11',{Jogador:'Saiu'}]]);
+  const ler=()=>p.evaluate(()=>({estadias:estadiasDe(jogadores.get('1')).map(x=>[x.de,x.fim]),jogos:linhasEpoca('2035/36').find(x=>x.id==='1').campos.Jogos,plantel:plantelAtual().map(j=>j.id).sort().join()}));
+  // o plantel são os que vêm até 31 dias antes da última exportação
+  assert.deepEqual(await ler(),{estadias:[],jogos:'3',plantel:'1,2,3'});
+  await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},[transferencia('t1','2035-07-01','entrada')]);
+  await gravar(p,[['1','2035-10-12',{Jogador:'Um-1',Jogos:'7'}]]);
+  assert.deepEqual(await ler(),{estadias:[['2035-07-01','2035-10-12']],jogos:'7',plantel:'1,2'});
+  // um nome repetido não diz de quem é a transferência; com o identificador, diz
+  await gravar(p,[['5','2035-10-12',{Jogador:'Um-1'}]]);
+  assert.deepEqual((await ler()).estadias,[]);
+  await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},[transferencia('t2','2035-08-01','entrada',{idJogador:'1'})]);
+  assert.deepEqual((await ler()).estadias,[['2035-08-01','2035-10-12']]);
+});
+
+teste('ecrã de 320 px: um empréstimo com valor não alarga a página das Mudanças',async p=>{
+  await p.setViewportSize({width:320,height:568});
+  await gravar(p,[['1','2035-01-12',{Jogador:'Nome Bastante Comprido-1'}],['1','2035-07-20',{Jogador:'Nome Bastante Comprido-1'}]]);
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'t',tipo:'transferencia',data:'2035-07-01',sentido:'saida',nome:'Nome Bastante Comprido-1',idJogador:'1',clube:'Clube De Nome Muito Comprido',valor:'Empréstimo - 925 mil €',quando:1}]);await mostrar();location.hash='#mudancas'});
+  await p.waitForSelector('#vMudancas .mudou .mov b');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0);
+});
+
+teste('erro a abrir um ecrã: a app diz que os dados continuam guardados',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);
+  // um registo estragado, sem campos, escrito por fora da app
+  await p.evaluate(()=>new Promise(ok=>{const t=db.transaction('registos','readwrite');t.objectStore('registos').put({id:'9',data:'2035-03-12'});t.oncomplete=ok}));
+  await p.reload();await p.waitForFunction(()=>/dados continuam guardados/.test(document.getElementById('estado').textContent));
+});
+
 teste('temas sazonais da interface: cenário e cores na época, e o interruptor e o modo claro tiram-nos',async p=>{
   assert.equal(await p.evaluate(()=>temaDoDia()&&document.documentElement.dataset.epoca||''),'','de origem estão desligados');await comEpoca(p);
   const estado=()=>p.evaluate(()=>({epoca:document.documentElement.dataset.epoca||'',cenario:!!document.getElementById('cenarioEpoca'),pecas:document.querySelectorAll('.epoca-peca').length,botao:getComputedStyle(document.documentElement).getPropertyValue('--botao').trim()}));

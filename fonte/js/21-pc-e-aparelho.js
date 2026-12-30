@@ -137,8 +137,11 @@ mostrarPC();
     if(voltaEnvio)await enviado();
     if(doTelemovel)esperarTelemovel();
   }catch(e){
+    console.error(e);
     $('estado').className='mau';
     $('estado').textContent=e?.name==='VersionError'?'Estes dados foram guardados por uma versão mais recente da app. Abre o index.html mais novo.'
+      // a base abriu: a falha foi a mostrar, e os dados continuam lá
+      :db?`Houve um erro a abrir a app; os dados continuam guardados. Guarda uma cópia em ☰, Dados, e procura uma atualização no mesmo menu. (${e?.message||e})`
       :`Não consigo guardar dados neste modo (${location.protocol}): ${e?.message||e}`;
   }
 })();

@@ -132,7 +132,7 @@ function passaporteTreinador(r){
   const caixa=el('div',{className:'passaporte'});
   const paginas=paginasPassaporte(r);passPagina=Math.min(passPagina,paginas.length-1);
   const folha=()=>{const p=paginas[passPagina];
-    return el('div',{className:'pp-folha'+(p.id?' id':'')},el('header',{},el('span',{},p.bandeira&&el('img',{src:`bandeiras/${p.bandeira}.webp`,alt:''}),p.titulo),el('span',{textContent:passPagina+1})),
+    return el('div',{className:'pp-folha'+(p.id?' id':'')},el('header',{},el('span',{},p.bandeira&&el('img',{onerror:e=>e.target.remove(),src:`bandeiras/${p.bandeira}.webp`,alt:''}),p.titulo),el('span',{textContent:passPagina+1})),
       ...(p.corpo?p.corpo:[el('div',{className:'pp-carimbos'},...p.itens.map(torto)),p.rodape&&el('small',{textContent:p.rodape})].filter(Boolean)))};
   const virar=s=>{
     const nova=passPagina+s;if(nova<0){passAberto=false;return pintar()}if(nova>=paginas.length)return;

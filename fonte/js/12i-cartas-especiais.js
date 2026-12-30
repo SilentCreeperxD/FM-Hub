@@ -102,7 +102,7 @@ function vestirEspecial(carta,j,q,k){
 const guardarNaCarta=async(id,x,depois)=>{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',quando:Date.now(),...x}]);await mostrar();depois?.()};
 const nomesTema={nenhum:'Sem sazonal',natal:'Natal',anonovo:'Passagem de Ano',carnaval:'Carnaval',halloween:'Halloween',pascoa:'Páscoa',santos:'Santos Populares',verao:'Verão'};
 function amostraEspecial(j,k){
-  if(k==='internacional'){const p=codigoPais(j);return quadrado('amostra',bandeirasCarta[p]?el('img',{src:'bandeiras/'+p+'.webp',alt:''}):'★')}
+  if(k==='internacional'){const p=codigoPais(j);return quadrado('amostra',bandeirasCarta[p]?el('img',{src:'bandeiras/'+p+'.webp',alt:'',onerror:e=>e.target.replaceWith('★')}):'★')}
   if(k==='goat')return quadrado('amostra goat-amostra','G');
   if(!desenhosEspeciais[k])return quadrado('amostra','★');
   const e=fundoEspecial(k+'-amostra',()=>desenhosEspeciais[k].replace(/\{[abc]\}/g,''));e.className='';

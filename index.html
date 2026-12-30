@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cfbzUm9+VG58s2Ohu65BjCtSdHluEqOWDw/uVlqQ1RM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q8PcUFZJWvCWkyeE9O4/uO3DzfhmgDLDT32EBLoo3ig='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -259,7 +259,9 @@ body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-h
 .feito b{font-size:27px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--d-a5ecdf,#a5ecdf)}.feito small{font-size:12px;line-height:1.3;text-align:left;color:var(--a-c3d3d8,#c3d3d8)}.feito strong{font-size:14.5px;font-weight:700;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .marcos-h .retrato{border:2px solid var(--m);width:46px;height:46px}.marcos-h .barra-m{display:block;height:5px;border-radius:3px;overflow:hidden;background:#ffffff1c;margin-top:6px}.barra-m i{display:block;height:100%;border-radius:3px;background:var(--m)}.marcos-h b{min-width:44px;color:var(--m);font-size:20px!important;font-weight:800;letter-spacing:-.02em}
 #vHoje .botao{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--linha);color:var(--teal);font-size:14px;font-weight:600;text-decoration:none}#vHoje section:not(.topo-hoje) .botao{margin-top:10px}.decisoes>small{display:block;text-align:left}
-.mudou+.mudou{margin-top:14px}.mudou .entre{align-items:baseline}.mudou .sub{margin:0}.mudou b{white-space:nowrap}.mais-h summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}
+.mudou+.mudou{margin-top:14px}.mudou .entre{align-items:baseline}.mudou .sub{margin:0}.mudou b{white-space:nowrap}
+/* "Empréstimo - 925 mil €" não cabe numa linha num telemóvel pequeno */
+.mudou .mov b{white-space:normal}.mais-h summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:14px;font-weight:600}
 .decisoes li{gap:4px}.decisoes .marca{flex:none;display:grid;place-items:center;width:40px;height:44px;margin:0 0 0 -8px}.decisoes .marca input{width:22px;height:22px;margin:0;accent-color:var(--teal)}.decisoes li strong{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.decisoes .icone{border:0;flex:none}.feita strong{text-decoration:line-through;color:var(--suave)}.decisoes>.sec{margin-top:8px}
 .favorito[aria-pressed=true] svg{fill:#f7c948;stroke:#f7c948}
 #semNada{display:none}body.vazia:is([data-menu=hoje],[data-menu=plantel],[data-menu=colecao],[data-menu=financas]){#semNada{display:block}#estado,#submenu,#abasPlano,[id^=v]:not(#versaoNova){display:none}}body.vazia :is(#estadoDados,#exportar,#aparelho){display:none}
@@ -9948,7 +9950,7 @@ function vestirEspecial(carta,j,q,k){
 const guardarNaCarta=async(id,x,depois)=>{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',quando:Date.now(),...x}]);await mostrar();depois?.()};
 const nomesTema={nenhum:'Sem sazonal',natal:'Natal',anonovo:'Passagem de Ano',carnaval:'Carnaval',halloween:'Halloween',pascoa:'Páscoa',santos:'Santos Populares',verao:'Verão'};
 function amostraEspecial(j,k){
-  if(k==='internacional'){const p=codigoPais(j);return quadrado('amostra',bandeirasCarta[p]?el('img',{src:'bandeiras/'+p+'.webp',alt:''}):'★')}
+  if(k==='internacional'){const p=codigoPais(j);return quadrado('amostra',bandeirasCarta[p]?el('img',{src:'bandeiras/'+p+'.webp',alt:'',onerror:e=>e.target.replaceWith('★')}):'★')}
   if(k==='goat')return quadrado('amostra goat-amostra','G');
   if(!desenhosEspeciais[k])return quadrado('amostra','★');
   const e=fundoEspecial(k+'-amostra',()=>desenhosEspeciais[k].replace(/\{[abc]\}/g,''));e.className='';
@@ -10544,7 +10546,7 @@ function passaporteTreinador(r){
   const caixa=el('div',{className:'passaporte'});
   const paginas=paginasPassaporte(r);passPagina=Math.min(passPagina,paginas.length-1);
   const folha=()=>{const p=paginas[passPagina];
-    return el('div',{className:'pp-folha'+(p.id?' id':'')},el('header',{},el('span',{},p.bandeira&&el('img',{src:`bandeiras/${p.bandeira}.webp`,alt:''}),p.titulo),el('span',{textContent:passPagina+1})),
+    return el('div',{className:'pp-folha'+(p.id?' id':'')},el('header',{},el('span',{},p.bandeira&&el('img',{onerror:e=>e.target.remove(),src:`bandeiras/${p.bandeira}.webp`,alt:''}),p.titulo),el('span',{textContent:passPagina+1})),
       ...(p.corpo?p.corpo:[el('div',{className:'pp-carimbos'},...p.itens.map(torto)),p.rodape&&el('small',{textContent:p.rodape})].filter(Boolean)))};
   const virar=s=>{
     const nova=passPagina+s;if(nova<0){passAberto=false;return pintar()}if(nova>=paginas.length)return;
@@ -13610,8 +13612,11 @@ mostrarPC();
     if(voltaEnvio)await enviado();
     if(doTelemovel)esperarTelemovel();
   }catch(e){
+    console.error(e);
     $('estado').className='mau';
     $('estado').textContent=e?.name==='VersionError'?'Estes dados foram guardados por uma versão mais recente da app. Abre o index.html mais novo.'
+      // a base abriu: a falha foi a mostrar, e os dados continuam lá
+      :db?`Houve um erro a abrir a app; os dados continuam guardados. Guarda uma cópia em ☰, Dados, e procura uma atualização no mesmo menu. (${e?.message||e})`
       :`Não consigo guardar dados neste modo (${location.protocol}): ${e?.message||e}`;
   }
 })();
