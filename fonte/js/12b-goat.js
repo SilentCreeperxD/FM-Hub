@@ -63,7 +63,7 @@ const goatRetrato=x=>x.real?el('span',{className:'retrato',textContent:x.real[0]
 const lugarMundial=l=>l<=100?`#${l} no mundo`:'fora do top 100';
 function cabecaGoat(x){
   const a=molduraGoat(x.lugar||Infinity),nome=goatNomeInteiro(x),caixa=el('div',{className:'goat-cab p'+a.chave},el('img',{src:a.img,alt:''}),
-    el('div',{},el('h2',{textContent:nome.length>14?nome.replace(' ','\n'):nome}),el('small',{textContent:x.real?'Lenda':'Do teu clube'})));
+    el('div',{},el('h2',{textContent:nome.length>14?nome.replace(' ','\n'):nome}),el('small',{textContent:goatQuem(x)})));
   const placa=(v,r)=>{const s=el('span',{},el('b',{textContent:v}),el('small',{textContent:r}));s.style.setProperty('--f',a.chave==='1'?'#17120a':a.cor);return s};
   return[caixa,el('div',{className:'goat-placas'},placa(x.lugar?x.lugar<=100?'#'+x.lugar:'+100':'—','Lugar'),placa(pts(x.pontos).replace(' pts',''),'Pontos'))];
 }
@@ -106,6 +106,9 @@ function atalhoGoat(j){
 }
 let goatSoClube=false,goatTudo=false,goatAberto='';
 // A página usa as peças das cartas GOAT: o pódio em cartas e os patamares nas cores de cada um, que abrem um de cada vez
+// quem, na lista, ainda jogava em dezembro de 2026; o resto são lendas
+const goatNoAtivo=new Set(['Messi','Cristiano Ronaldo','Modrić','Neymar','Lewandowski','Mbappé','Neuer','Luis Suárez','Sergio Ramos','Benzema','Salah','De Bruyne','Haaland']);
+const goatQuem=x=>!x.real?'Do teu clube':goatNoAtivo.has(x.real[0])?'No ativo':'Lenda';
 const goatFaixas=[['10',3,10],['25',10,25],['50',25,50],['100',50,100]];
 function corGoat(e,lugar){
   const p=patamaresGoat.find(x=>lugar<=x[0]);
@@ -116,7 +119,7 @@ function cartaPodio(x){
   const busto=el('span',{className:'goat-busto',ariaHidden:'true'});
   if(foto)busto.append(retrato({...x.j,id:''},foto));
   else{const cor=k==='1'?'#c9a24a':'#ffffffd0';busto.innerHTML=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><path d="M6 64C7 48 16 44 24 42V36H36V42C44 44 53 48 54 64Z" fill="${cor}"/><ellipse cx="30" cy="23" rx="13" ry="17" fill="${cor}"/></svg>`}
-  const faixa=el('span',{className:'goat-nome'},el('strong',{textContent:nome}),el('small',{textContent:x.real?'Lenda':'Do teu clube'}));faixa.style.background=b;
+  const faixa=el('span',{className:'goat-nome'},el('strong',{textContent:nome}),el('small',{textContent:goatQuem(x)}));faixa.style.background=b;
   return el('button',{type:'button',className:'goat-col p'+k+(x.j?' meu':''),onclick:()=>abrirGoat(x)},
     el('img',{src:svgGoat(fundoGoat(p)),alt:''}),busto,el('img',{src:svgGoat(frenteGoat(p,x.lugar,x.pontos)),alt:`Lugar ${x.lugar} da lista GOAT, ${pts(x.pontos)}`}),faixa);
 }
@@ -143,10 +146,13 @@ function paginaGoat(){
     const melhor=!goatSoClube&&meus[0],meu=melhor&&el('button',{type:'button',className:'goat-meu',onclick:()=>abrirGoat(melhor)},el('strong',{textContent:'O teu melhor'}),
       el('span',{},el('b',{textContent:goatNome(melhor)}),el('small',{textContent:melhor.lugar>100?`Faltam ${pts(top[99].pontos-melhor.pontos+1)} para o top 100`:lugarMundial(melhor.lugar)})),el('i',{textContent:'›',ariaHidden:'true'}));
     const marca=el('img',{className:'goat-marca',alt:'G.O.A.T',src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='270' height='180' viewBox='4 4 27 18'>${sMarca()}</svg>`)});
-    s.replaceChildren(...[marca,el('div',{className:'goat-podio'},cartaPodio(top[1]),cartaPodio(top[0]),cartaPodio(top[2])),
-      botoes([[false,'Todos'],[true,'Só o meu clube']],goatSoClube,v=>{goatSoClube=v;goatTudo=false;pintar()},'Que jogadores mostrar'),
+    // no computador o pódio fica à esquerda, em cima dos degraus, e o resto à direita
+    const degraus=[2,1,3].map(n=>el('i',{className:'goat-degrau d'+n,textContent:n,ariaHidden:'true'}));
+    const esq=el('div',{className:'goat-esq'},marca,el('div',{className:'goat-podio'},cartaPodio(top[1]),cartaPodio(top[0]),cartaPodio(top[2]),...degraus));
+    const dir=el('div',{className:'goat-dir'},...[botoes([[false,'Todos'],[true,'Só o meu clube']],goatSoClube,v=>{goatSoClube=v;goatTudo=false;pintar()},'Que jogadores mostrar'),
       ...goatSoClube?clube():goatFaixas.flatMap(faixa),meu,
       (goatSoClube||goatAberto)&&el('small',{className:'nota',textContent:'Jogadores reais: ordem cruzada de várias listas de melhores de sempre; conquistas da Wikipédia (dezembro de 2026). Os pontos deles seguem a posição.'})].filter(Boolean));
+    s.replaceChildren(esq,dir);
   };
   pintar();return s;
 }

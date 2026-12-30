@@ -1531,6 +1531,7 @@ const INGLES={
 "20 épocas somadas":"20 seasons in total",
 "Lenda":"Legend",
 "Do teu clube":"From your club",
+"No ativo":"Still playing",
 "Champions com 2 clubes":"Champions League with 2 clubs",
 "Campeão em 4 países":"Champion in 4 countries",
 "30 épocas somadas":"30 seasons in total",
