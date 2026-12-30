@@ -14,12 +14,14 @@ if(voltaEnvio||doTelemovel)history.replaceState(null,'','#copias');
 function mostrarPC(){
   const pc=lerPC();
   $('paraPC').hidden=!pc;
+  const duvida=(nome,id)=>{const b=el('button',{type:'button',className:'duvida',textContent:'?',ariaLabel:'Ajuda: '+nome});b.setAttribute('aria-controls',id);b.setAttribute('aria-expanded','false');return b};
   $('doPC').replaceChildren(...pc?[
     el('button',{type:'button',textContent:'Ir buscar ao PC',id:'buscarPC',onclick:()=>buscarAoPC(pc)}),
-    el('div',{},vazio('O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código do PC: o endereço pode ter mudado.')),
-    el('button',{type:'button',className:'sec',textContent:'Esquecer este PC',onclick:()=>guardarPC(null)})
+    el('div',{className:'def'},el('span',{textContent:'PC ligado'}),duvida('PC ligado','ajPC'),el('button',{type:'button',className:'sec',textContent:'Esquecer',ariaLabel:'Esquecer este PC',onclick:()=>guardarPC(null)})),
+    el('p',{className:'nota ajuda',id:'ajPC',hidden:true,textContent:'O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código do PC: o endereço pode ter mudado.'})
   ]:[Object.assign(vazio('Abre o FM HUB Sync no PC e aponta a câmara do telemóvel ao código que ele mostra. Depois da primeira vez, basta um botão aqui.'),{className:'so-toque'}),
-    Object.assign(vazio('Estás no computador: abre o FM HUB Sync e carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'),{className:'so-rato'}),passosSync()]);
+    Object.assign(vazio('Estás no computador: abre o FM HUB Sync e carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'),{className:'so-rato'}),
+    el('details',{id:'ajudaSync',className:'def-mais'},el('summary',{textContent:'Ainda não tens o FM HUB Sync?'}),passosSync())]);
 }
 async function descomprimir(t){
   const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),partes=[];let n=0;
