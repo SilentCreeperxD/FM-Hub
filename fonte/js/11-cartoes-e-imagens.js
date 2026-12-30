@@ -327,7 +327,7 @@ function abrirCartao(id,comPerfil){
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
     bv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
-    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},...[bv,b,!jaSaiu(pessoa(id))&&botaoSelos(id,pintar)].filter(Boolean)),msg),...escolhasNoCartao(id,pintar),
+    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'+(jaSaiu(pessoa(id))?' iguais':'')},bv,b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
         ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));

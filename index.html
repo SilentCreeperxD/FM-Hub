@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-flo3zb7dMHh63LlRzSQrfZZXCe4d+TEBzEDlezIsHtY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x6KY2UFGSrXHDp8ZGAF9HAQ5AC+ua3W+8wKl4XElXag='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1968,6 +1968,7 @@ dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{pad
 .colecao.antiga .figura img{filter:sepia(.7) contrast(.95)}
 .colecao.antiga .nivel{background:#3a2a14;color:#efe4c8;border-radius:2cqi;padding:.8cqi 2.8cqi;justify-self:start;text-shadow:none}
 .colecao.antiga :is(.quem-c strong,.quem-c small,.dados-c b,.dados-c small,.selos-c span){color:#3a2a14;text-shadow:none}
+.accoes-carta.iguais>*{flex:1 1 0!important;width:auto!important;min-width:0!important}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -8422,7 +8423,7 @@ function abrirCartao(id,comPerfil){
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
     bv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
-    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},...[bv,b,!jaSaiu(pessoa(id))&&botaoSelos(id,pintar)].filter(Boolean)),msg),...escolhasNoCartao(id,pintar),
+    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'+(jaSaiu(pessoa(id))?' iguais':'')},bv,b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
         ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));

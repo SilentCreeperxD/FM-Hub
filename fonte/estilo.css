@@ -1954,3 +1954,4 @@ dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{pad
 .colecao.antiga .figura img{filter:sepia(.7) contrast(.95)}
 .colecao.antiga .nivel{background:#3a2a14;color:#efe4c8;border-radius:2cqi;padding:.8cqi 2.8cqi;justify-self:start;text-shadow:none}
 .colecao.antiga :is(.quem-c strong,.quem-c small,.dados-c b,.dados-c small,.selos-c span){color:#3a2a14;text-shadow:none}
+.accoes-carta.iguais>*{flex:1 1 0!important;width:auto!important;min-width:0!important}
