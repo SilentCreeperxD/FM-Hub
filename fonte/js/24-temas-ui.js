@@ -231,6 +231,8 @@ function epocaUI(){
   let claro=temaClaro();
   return claro||escondidos.has('temas')?'':temaDoDia();
 }
+// Por norma só o topo e as cartas se enfeitam; o cenário e as cores na app toda são à escolha, neste aparelho
+$('temasTudo').onclick=()=>{temaCompleto=!temaCompleto;try{localStorage.setItem('fmhub.temasTudo',temaCompleto?'1':'0')}catch{}enfeitarEpoca('');modoDinamico()};
 let epocaPosta='',medidaPosta='';
 const temaParado=matchMedia('(prefers-reduced-motion: reduce)');
 function peca(p){
@@ -244,11 +246,12 @@ const comoImagem=s=>'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
 function enfeitarEpoca(k){
   const r=document.documentElement;
   if(!k){
-    delete r.dataset.epoca;epocaPosta=medidaPosta='';
+    delete r.dataset.epoca;delete r.dataset.topoEpoca;epocaPosta=medidaPosta='';
     for(const e of document.querySelectorAll('.epoca-peca'))e.remove();
     return;
   }
-  r.dataset.epoca=k;
+  // data-topo-epoca dá só o espaço para o enfeite do topo; data-epoca veste a app toda
+  r.dataset.topoEpoca=k;if(temaCompleto)r.dataset.epoca=k;
   let fundo=$('cenarioEpoca'),topo=$('enfeiteEpoca');
   if(!fundo){
     fundo=el('div',{id:'cenarioEpoca',className:'epoca-peca',ariaHidden:'true'});topo=el('div',{id:'enfeiteEpoca',className:'epoca-peca',ariaHidden:'true'});
@@ -257,8 +260,8 @@ function enfeitarEpoca(k){
   const W=document.documentElement.clientWidth,H=fundo.offsetHeight||innerHeight,vivo=!temaParado.matches&&!poupanca,medida=k+W+'x'+H+vivo;
   if(medida!==medidaPosta){
     medidaPosta=medida;
-    fundo.style.backgroundImage=comoImagem(desenhosUI.fundo[k](W,H,vivo));
-    fundo.replaceChildren(...(vivo?desenhosUI.vivos[k](W,H):[]).map(peca));
+    fundo.hidden=!temaCompleto;
+    if(temaCompleto){fundo.style.backgroundImage=comoImagem(desenhosUI.fundo[k](W,H,vivo));fundo.replaceChildren(...(vivo?desenhosUI.vivos[k](W,H):[]).map(peca))}
     const faixa=desenhosUI.topos[k](W);
     topo.style.height=faixa.match(/height="(\d+)"/)[1]+'px';topo.style.backgroundImage=comoImagem(faixa);
     topo.replaceChildren(...(vivo&&desenhosUI.luzes[k]?desenhosUI.luzes[k](W):[]).map(peca));
@@ -279,7 +282,7 @@ function enfeitarEpoca(k){
 function vestirEpoca(){
   const antes=epocaPosta,k=epocaUI();enfeitarEpoca(k);
   const cores=coresDaEpoca[k];
-  if(!cores){if(antes&&antes!==k)tirarTemaDoClube();return false}
+  if(!cores||!temaCompleto){if(antes&&(antes!==k||!temaCompleto))tirarTemaDoClube();return false}
   const[um,dois,tres]=cores.map(x=>corPessoal('','',x));
   aplicarTema(temaDe({um,dois,tres,claro:false}),false);
   return true;

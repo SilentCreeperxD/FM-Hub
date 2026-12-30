@@ -2187,7 +2187,6 @@ const INGLES={
 "Cores da app":"App colours",
 "Modo dinâmico":"Dynamic mode",
 "Personalizado":"Custom",
-"Escolhe as cores. O modo claro e o escuro continuam a funcionar.":"Choose the colours. Light and dark mode still work.",
 "O modo dinâmico pinta a app com as cores do emblema do teu clube.":"Dynamic mode paints the app with your club badge's colours.",
 "As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.":"The colours come from your club badge, including the light or dark background.",
 "Falta o emblema do clube: toca no círculo para o escolher.":"The club badge is missing: tap the circle to choose it.",
@@ -2645,7 +2644,6 @@ const INGLES={
 "As cores de origem do FM HUB.":"FM HUB's original colours.",
 "Atualizar dados":"Update data",
 "Cópia em ficheiro":"File backup",
-"Enfeita a app nas épocas festivas, como o Natal ou o Verão.":"Dresses up the app for festive seasons, such as Christmas or summer.",
 "Enviar":"Send",
 "Esquecer":"Forget",
 "Extras":"Extras",
@@ -2788,5 +2786,15 @@ const INGLES={
 "Carrega em \"Abrir o FM HUB neste PC\". Para o telemóvel, aponta-lhe a câmara ao código.":"Press “Open FM HUB on this PC”. For your phone, point its camera at the code.",
 "Vês o que muda antes de gravar.":"You see what changes before saving.",
 "Encontras isto no menu, em Atualizar.":"You'll find this in the menu, under Update.",
-"Visita guiada: a app mostra-se em seis passos, à chegada ou nas Definições.":"Guided tour: the app introduces itself in six steps, on arrival or from Settings."
+"Visita guiada: a app mostra-se em seis passos, à chegada ou nas Definições.":"Guided tour: the app introduces itself in six steps, on arrival or from Settings.",
+"O que tu alcançaste como treinador nesta carreira.":"What you have achieved as a manager in this career.",
+"O que os teus jogadores alcançaram":"What your players have achieved",
+"Ver as conquistas desta carreira":"See this career's achievements",
+"‹ Perfil":"‹ Profile",
+"Ver os alvos":"See the targets",
+"Atualização da app":"App update",
+"Sazonal na app toda":"Seasonal across the whole app",
+"As cores são as que escolheste. O modo claro e o escuro continuam a funcionar.":"The colours are the ones you chose. Light and dark mode still work.",
+"Nas épocas festivas, como o Natal ou o Verão, a app muda de cores e de cenário.":"In festive seasons, such as Christmas or summer, the app changes its colours and scenery.",
+"Nas épocas festivas, como o Natal ou o Verão, enfeita o topo e as cartas.":"In festive seasons, such as Christmas or summer, it dresses up the top and the cards."
 };

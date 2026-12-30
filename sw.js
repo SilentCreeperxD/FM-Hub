@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.271',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.272',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.271',obrigatoria:false,
-  adicionado:[],
-  alterado:[],
+const NOVIDADES={versao:'0.272',obrigatoria:false,
+  adicionado:['Nas Definições podes pôr o tema sazonal na app toda, como estava.'],
+  alterado:['O Legado passa a ter três separadores: Histórico (com o Museu), Lendas (com a GOAT) e Recordes.','A caminho da glória está agora no Plantel, em Jovens.','O menu lateral fica com quatro entradas: Carreiras, Perfil, Dados e Definições.','O calendário e os resultados estão juntos em Jogos.','O Plano abre-se no Onze e os Alvos estão por baixo dos Reforços.','O tema sazonal passa a enfeitar só o topo e as cartas.'],
   removido:[],
-  corrigido:['Em telemóveis pequenos, o Histórico já não encolhe até ficar ilegível.','A Vitrine do perfil deixa de cortar o texto em ecrãs altos.','Os botões das Estatísticas passam a caber numa só linha.','Quatro atributos com nomes compridos já não aparecem cortados.','Na janela de registar uma época, os botões Fechar e Guardar ficam lado a lado.','Desbloquear uma conquista deixa de contar como alteração por guardar na cópia.']};
+  corrigido:['Na licença de treinador, os textos já não ficam colados.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

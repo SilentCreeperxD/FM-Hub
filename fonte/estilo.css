@@ -668,7 +668,7 @@ input[type=file]{padding:10px 12px;border-style:dashed}
 body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
 @media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}
 /* Os avisos da app vivem em Dados; no símbolo fica um ponto */
-body:not(.inicio,[data-menu=dados])>#versaoNova,body:not([data-menu=dados])>#lembrete,body[data-vista=copias]>#lembrete{display:none}
+body:not(.inicio,[data-menu=dados],[data-menu=definicoes])>#versaoNova,body:not([data-menu=dados])>#lembrete,body[data-vista=copias]>#lembrete{display:none}
 #abrirMenu{position:relative}
 #pontoDados{position:absolute;left:calc(50% + 4px);top:9px;width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 2px var(--fundo);pointer-events:none}
 #pontoDados:not(:empty){left:calc(50% + 2px);top:5px;width:16px;height:16px;color:var(--fundo);font-size:12px;font-weight:800;line-height:16px;text-align:center}
@@ -742,7 +742,7 @@ ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;marg
 :root[data-tema=claro] #lateral{background:linear-gradient(180deg,var(--d-123f3b,#123f3b),var(--d-0d2e2d,#0d2e2d));border-left:0;color:#fff}
 :root[data-tema=claro] #lateral :is(a,.lateral-linha,#fecharMenu){color:var(--d-a9cfc8,#a9cfc8)}
 :root[data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:var(--d-35c2a833,#35c2a833);color:#fff}
-:root[data-tema=claro] .lateral-linha{border-top-color:#ffffff33}
+:root[data-tema=claro] .lateral-linha{border-top-color:var(--linha)}
 @media(prefers-reduced-motion:no-preference){#lateral:popover-open{animation:entra-lateral .2s ease-out}}@keyframes entra-lateral{from{translate:100% 0}}
 
 /* ---------- Planeamento ---------- */
@@ -1279,8 +1279,8 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .marca-app h1{position:relative}
 .epoca-marca{position:absolute;width:19px;height:18px;right:-17px;top:-9px;transform:rotate(14deg)}
 #navPlantel svg{overflow:visible}
-:root[data-epoca=natal] .topo{padding-top:26px}:root[data-epoca=halloween] .topo{padding-top:38px}
-:root[data-epoca=pascoa] .topo{padding-top:34px}:root[data-epoca=verao] .topo{padding-top:26px}
+:root[data-topo-epoca=natal] .topo{padding-top:26px}:root[data-topo-epoca=halloween] .topo{padding-top:38px}
+:root[data-topo-epoca=pascoa] .topo{padding-top:34px}:root[data-topo-epoca=verao] .topo{padding-top:26px}
 :root[data-epoca] body{background:var(--fundo)}
 /* só o Hoje mostra o cenário todo; nos outros ecrãs há texto solto por cima, por isso leva um véu */
 :root[data-epoca] body:not([data-vista=hoje]) #cenarioEpoca::after{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--fundo) 62%,transparent)}
@@ -1510,7 +1510,7 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 .licenca .face small{color:#d9e4e8cc;font-size:11px;display:block}.licenca .verso{transform:rotateY(180deg);gap:3px;justify-content:flex-start}
 .licenca .frente::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ff9ad522 42%,#8fe3ff30 50%,#ffe98f22 58%,transparent 70%);transform:translateX(-100%);animation:holo-l 6s ease-in-out infinite}
 @keyframes holo-l{35%,100%{transform:translateX(100%)}}
-.lc-topo{display:flex;justify-content:space-between}.licenca .lc-topo small{letter-spacing:.14em;text-transform:uppercase;font-weight:800;font-size:10px}
+.lc-topo,.lc-fundo{width:100%}.lc-topo{display:flex;justify-content:space-between}.licenca .lc-topo small{letter-spacing:.14em;text-transform:uppercase;font-weight:800;font-size:10px}
 .lc-meio{flex:1;display:flex;gap:14px;align-items:center}.lc-foto{width:22%;aspect-ratio:4/5;border-radius:8px;background:#0006;border:1px solid #ffffff2a;display:grid;place-items:center;color:#bfe9df;flex:none}
 .lc-foto svg,.pp-foto svg{width:62%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .lc-grau{display:block;font-size:clamp(24px,9vw,34px);font-weight:900;line-height:1.1;background:linear-gradient(180deg,#fff3c4,#ffc93c 55%,#c8901c);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -1571,7 +1571,7 @@ body.inicio #vInicio{position:relative;isolation:isolate}
 :root[data-epoca=verao] #vInicio :is(.save,.caminho){border-color:#ff8a4c99}
 :root[data-epoca=verao] #vInicio :is(.save,.caminho)::before{left:-1px;right:-1px;top:-14px;height:30px;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2234%22%20height%3D%2230%22%20viewBox%3D%220%200%2034%2030%22%3E%3Cpath%20d%3D%22M17%204L20%2011.5%2028%2012%2022%2017.500%2024%2025%2017%2021%2010%2025%2012%2017.500%206%2012%2014%2011.500Z%22%20fill%3D%22%23ff8a4c%22%20stroke%3D%22%23ff8a4c%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2215%22%20r%3D%221.4%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E"),url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22352%22%20height%3D%228%22%20viewBox%3D%220%200%20352%208%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20x%3D%2214%22%20y%3D%220%22%20width%3D%22108%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23e8447a%22/%3E%3Crect%20x%3D%22122%22%20width%3D%2278%22%20height%3D%224%22%20fill%3D%22%23ff8a4c%22/%3E%3Crect%20x%3D%22200%22%20width%3D%2274%22%20height%3D%224%22%20fill%3D%22%23ffd23f%22/%3E%3Crect%20x%3D%22274%22%20width%3D%2264%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%2324d0c0%22/%3E%3C/svg%3E");background-size:32px 28px,100% 8px;background-position:right 16px top 0,0 14px}
 /* temas novos (23b-temas-novos.js) */
-:root[data-epoca=anonovo] .topo{padding-top:30px}:root[data-epoca=carnaval] .topo,:root[data-epoca=santos] .topo{padding-top:34px}
+:root[data-topo-epoca=anonovo] .topo{padding-top:30px}:root[data-topo-epoca=carnaval] .topo,:root[data-topo-epoca=santos] .topo{padding-top:34px}
 .colecao.tema:not(.sem-temas .auto)-anonovo{--base:#03050e}.colecao.tema:not(.sem-temas .auto)-carnaval{--base:#2c0f48}.colecao.tema:not(.sem-temas .auto)-santos{--base:#0c2a52}
 :root:is([data-epoca=anonovo],[data-epoca=carnaval],[data-epoca=santos]) :is(.factos,#vInicio .caminho.sec,#vInicio .passos){background:color-mix(in srgb,var(--painel) 93%,transparent);border-radius:var(--r-cartao)}
 :root:is([data-epoca=anonovo],[data-epoca=carnaval],[data-epoca=santos]) .factos{padding:8px 12px}:root:is([data-epoca=anonovo],[data-epoca=carnaval],[data-epoca=santos]) #vInicio .passos{padding:10px 12px 4px}
@@ -1592,8 +1592,8 @@ body.inicio #vInicio{position:relative;isolation:isolate}
 :root[data-epoca=santos] section::after{content:'';position:absolute;left:12px;top:-4px;width:74px;height:18px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2274%22%20height%3D%2218%22%20viewBox%3D%220%200%2074%2018%22%20%3E%3Cpath%20d%3D%22M0%201Q37.0%2010%2074%201%22%20fill%3D%22none%22%20stroke%3D%22%23f4f7fb%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M14.5%204.4h8v8l-4-3-4%203z%22%20fill%3D%22%2335a8e8%22/%3E%3Cpath%20d%3D%22M33.0%205.5h8v8l-4-3-4%203z%22%20fill%3D%22%23e8463c%22/%3E%3Cpath%20d%3D%22M51.5%204.4h8v8l-4-3-4%203z%22%20fill%3D%22%23ffd23f%22/%3E%3C/svg%3E") no-repeat;pointer-events:none}
 :root[data-epoca=santos] #vInicio :is(.save,.caminho){border-color:#ffd23f80}
 :root[data-epoca=santos] #vInicio :is(.save,.caminho)::before{left:8px;right:8px;top:-3px;height:24px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22352%22%20height%3D%2224%22%20viewBox%3D%220%200%20352%2024%22%20preserveAspectRatio%3D%22xMidYMin%20slice%22%3E%3Cpath%20d%3D%22M0%201Q88.0%209%20176%201%22%20fill%3D%22none%22%20stroke%3D%22%23f4f7fb%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M15.6%202.6h8v8l-4-3-4%203z%22%20fill%3D%22%23ffd23f%22/%3E%3Cpath%20d%3D%22M35.1%203.8h8v8l-4-3-4%203z%22%20fill%3D%22%232fbf71%22/%3E%3Cpath%20d%3D%22M54.7%204.6h8v8l-4-3-4%203z%22%20fill%3D%22%2335a8e8%22/%3E%3Cpath%20d%3D%22M74.2%205.0h8v8l-4-3-4%203z%22%20fill%3D%22%23e8463c%22/%3E%3Cpath%20d%3D%22M93.8%205.0h8v8l-4-3-4%203z%22%20fill%3D%22%23ffd23f%22/%3E%3Cpath%20d%3D%22M113.3%204.6h8v8l-4-3-4%203z%22%20fill%3D%22%232fbf71%22/%3E%3Cpath%20d%3D%22M132.9%203.8h8v8l-4-3-4%203z%22%20fill%3D%22%2335a8e8%22/%3E%3Cpath%20d%3D%22M152.4%202.6h8v8l-4-3-4%203z%22%20fill%3D%22%23e8463c%22/%3E%3Cg%20transform%3D%22translate%28176%200%29%22%3E%3Cpath%20d%3D%22M0%201Q88.0%209%20176%201%22%20fill%3D%22none%22%20stroke%3D%22%23f4f7fb%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M15.6%202.6h8v8l-4-3-4%203z%22%20fill%3D%22%23ffd23f%22/%3E%3Cpath%20d%3D%22M35.1%203.8h8v8l-4-3-4%203z%22%20fill%3D%22%232fbf71%22/%3E%3Cpath%20d%3D%22M54.7%204.6h8v8l-4-3-4%203z%22%20fill%3D%22%2335a8e8%22/%3E%3Cpath%20d%3D%22M74.2%205.0h8v8l-4-3-4%203z%22%20fill%3D%22%23e8463c%22/%3E%3Cpath%20d%3D%22M93.8%205.0h8v8l-4-3-4%203z%22%20fill%3D%22%23ffd23f%22/%3E%3Cpath%20d%3D%22M113.3%204.6h8v8l-4-3-4%203z%22%20fill%3D%22%232fbf71%22/%3E%3Cpath%20d%3D%22M132.9%203.8h8v8l-4-3-4%203z%22%20fill%3D%22%2335a8e8%22/%3E%3Cpath%20d%3D%22M152.4%202.6h8v8l-4-3-4%203z%22%20fill%3D%22%23e8463c%22/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
-:root[data-epoca] body.inicio #vInicio .idioma{margin-top:30px;background:var(--fundo);border:1.5px solid var(--detalhe,#e8b84a);border-radius:50%;box-shadow:0 2px 10px #0008}
-:root[data-epoca] body.inicio.vazia #vInicio .idioma{margin-top:-6px}
+:root[data-topo-epoca] body.inicio #vInicio .idioma{margin-top:30px;background:var(--fundo);border:1.5px solid var(--detalhe,#e8b84a);border-radius:50%;box-shadow:0 2px 10px #0008}
+:root[data-topo-epoca] body.inicio.vazia #vInicio .idioma{margin-top:-6px}
 /* caminho até às lojas, só no aparelho do dono: saco no canto inferior esquerdo, em frente ao perfil */
 #lojas{position:absolute;left:0;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--painel);border:2px solid var(--teal);color:var(--teal)}#lojas[hidden]{display:none}
 :root[data-epoca] #lojas{bottom:calc(50px + env(safe-area-inset-bottom))}#lojas svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1823,3 +1823,7 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .seps-ed button[aria-selected=true]{z-index:1;height:45px;font-size:14px;box-shadow:inset 0 2px 0 #ffffff55}
 /* a folha do separador aberto leva a mesma cartolina no cimo */
 .livro-edicoes .folhas>.folha{border-top:7px solid var(--sep)}
+
+.frase-conq{margin:2px 0 12px;color:var(--suave);font-size:14px}.ver-conq{display:block;margin:4px 0 18px;text-align:center}
+.capa-frase{display:block;margin-top:8px}
+@media(min-width:1000px){.ir-alvos{display:none}}

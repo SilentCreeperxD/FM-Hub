@@ -293,9 +293,9 @@ teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
   assert.match(await p.textContent('#vDados'),/versão 99.0/);
   assert.deepEqual(await p.evaluate(()=>caches.keys()),['fmhub-99.0']);
 });
-teste('menu lateral: procurar atualização diz que está em dia, e com versão nova abre a janela',async(p,_,ctx,trocar)=>{
+teste('Definições: procurar atualização diz que está em dia, e com versão nova abre a janela',async(p,_,ctx,trocar)=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller);
-  await p.click('#abrirMenu');await p.click('#procurarVersao');await p.waitForFunction(()=>/mais recente/.test(document.getElementById('msgVersao').textContent));
+  await p.click('#abrirMenu');await p.click('#navDefinicoes');await p.click('#procurarVersao');await p.waitForFunction(()=>/mais recente/.test(document.getElementById('msgVersao').textContent));
   trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace('obrigatoria:false','obrigatoria:true').replace(/versao:'[\d.]+'/,"versao:'99.0'")});
   await p.click('#procurarVersao');await p.waitForSelector('dialog.pergunta');assert.match(await p.textContent('dialog.pergunta'),/versão 99\.0/);
 });
@@ -565,7 +565,7 @@ teste('resumo do clube: classificação da liga mais recente, valor e emblema na
 teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor classificação',async p=>{
   await gravar(p,[est('1',{Jogador:'Goleador-1',Gls:'9'}),est('2',{Jogador:'Outro-2',Gls:'3'})]);await p.evaluate(()=>{location.hash='#clube'});await p.waitForSelector('#vLegado .cabeca');
   const por=async(tipo,ep,nome,lug)=>{await p.selectOption('#hTipo',tipo);await p.fill('#hEpoca',ep);await p.fill('#hNome',nome);if(lug)await p.fill('#hLugar',lug);await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(n=>document.getElementById('msgHistoria').textContent.includes(n)&&!document.querySelector('#formHistoria button').disabled,nome+(lug?`: ${lug}`:'')+(lug?'.º lugar':'')+` (${ep})`)};
-  await sub(p,'Museu');await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
+  await aba(p,'Museu');await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
   await por('trofeu','2032/33','Taça');await por('trofeu','2033/34','taça');await por('epoca','2032/33','Liga',"5");await por('epoca','2033/34','Liga',"2");
   await p.click('#hCancelar');await sub(p,'Histórico');await p.locator('.registos-epocas>summary').click();assert.match(await p.locator('.cronologia').innerText(),/2033\/34[^]*2\.º[^]*Melhor registo[^]*2032\/33[^]*5\.º/);
   assert.equal(await p.getByRole('button',{name:'Editar Liga, 2032/33'}).count(),0);await p.getByRole('button',{name:'Editar ou apagar registos'}).click();
@@ -1485,7 +1485,7 @@ teste('museu: um troféu por época em cada sala, finais perdidas à parte e a e
   await p.evaluate(async([h,l])=>{await gravar([],[],[],h,l);location.hash='#clube';await mostrar()},[[reg('a','trofeu','2033/34','Liga Nacional'),reg('b','trofeu','2032/33','Liga Nacional'),reg('c','trofeu','2033/34','Taça do País'),
     reg('d','epoca','2033/34','Liga Nacional',{lugar:1,tabela:tab}),reg('e','epoca','2032/33','Liga Nacional',{lugar:2}),reg('f','epoca','2031/32','Taça do País',{lugar:2,notas:'Final perdida'})],
     ['1','2','3'].map(i=>printVazio(i,{carreira:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i}],oficiais:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i,assist:0}]}))]);
-  await sub(p,'Museu');const m=p.locator('#vLegado');
+  await aba(p,'Museu');const m=p.locator('#vLegado');
   assert.deepEqual(await m.locator('.sala h2').allTextContents(),['Competições nacionais','Finais perdidas']);
   // um 2.º lugar no campeonato não é uma final; sem saber o país e a divisão, nada fica a tracejado
   assert.deepEqual(await m.locator('button.peca-m').evaluateAll(l=>l.map(x=>x.ariaLabel)),['Liga Nacional, ganho 2 vezes, 2 seguidas','Taça do País, ganho 1 vez','Taça do País, 2031/32']);
@@ -1564,7 +1564,7 @@ teste('planeamento: a barra e o ecrã cabem num telemóvel estreito',async p=>{
   await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)',Idade:'22'}]]);
   for(const w of [360,390]){
     await p.setViewportSize({width:w,height:800});
-    for(const h of ['plantel','planeamento','alvos','salarios','transferencias','financas','hoje']){await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForFunction(h=>document.body.dataset.vista===h,h);
+    for(const h of ['plantel','planeamento','reforcos','salarios','transferencias','financas','hoje']){await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForFunction(h=>document.body.dataset.vista===h,h);
       assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0,h+' a '+w);}
   }
 });
@@ -1776,7 +1776,7 @@ teste('Época: tabela completa e calendário lidos do save',async p=>{
   const quarto=p.locator('#vClassificacao .ver-equipa',{hasText:'Quarto'});await quarto.click();
   assert.match(await p.locator('#vClassificacao .jogos-equipa').textContent(),/Rival9 set\. 2026 · Fora3-1Outro2 set\. 2026 · Casa · Liga Inventada0-2/);
   await quarto.click();assert.equal(await p.locator('#vClassificacao .jogos-equipa').count(),0);
-  let x=await ver('vCalendario');assert.match(x,/Próximo jogo.*Quarto/);assert.equal(await p.locator('#vCalendario .linhas-j').count(),0);assert.match(x,/Últimos jogos delesRival9 set\. 2026 · Fora3-1/);assert.match(await ver('vResultados'),/Outro.*3-1.*Rival.*0-2/);x=await ver('vCalendario');assert.match(x,/A seguir.*Quinto/);assert.match(x,/Quarto3\.º na liga/);
+  let x=await ver('vCalendario');assert.equal(await p.evaluate(()=>document.body.dataset.vista),'jogos');assert.match(x,/Próximo jogo.*Quarto/);assert.equal(await p.locator('#vCalendario .linhas-j').count(),0);assert.match(x,/Últimos jogos delesRival9 set\. 2026 · Fora3-1/);assert.match(await ver('vResultados'),/Outro.*3-1.*Rival.*0-2/);x=await ver('vCalendario');assert.match(x,/A seguir.*Quinto/);assert.match(x,/Quarto3\.º na liga/);
   // fora de casa, o adversário fica à esquerda; a nossa forma vem dos resultados
   const lado=p.locator('#vCalendario .lado-g');assert.match(await lado.first().textContent(),/Quarto/);assert.equal(await lado.first().locator('.forma-j i').count(),5);assert.equal(await lado.first().locator('.forma-j i.d').count(),1);assert.equal(await lado.last().locator('.forma-j i').count(),2);
   assert.equal(await p.locator('#vCalendario .seguintes-j li.casa').count(),1);
@@ -1844,11 +1844,12 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   const lic=t.locator('.licenca');assert.match(await lic.textContent(),/Nacional/);await lic.click();assert.equal(await lic.getAttribute('aria-pressed'),'true');assert.match(await lic.textContent(),/Para chegar a UEFA B/);
   await t.getByRole('button',{name:'Abrir o passaporte'}).click();await t.locator('.pp-folha.id').waitFor();assert.match(await t.locator('.pp-folha').textContent(),/Primeiro clubeMeu/);
   await t.getByRole('button',{name:'Página seguinte'}).click();await t.locator('.pp-folha:not(.virando) header',{hasText:'Portugal'}).waitFor();assert.ok(await t.locator('.pp-folha:not(.virando) .carimbo').count()>=3);
-  await p.evaluate(()=>{location.hash='#hoje'});await p.locator('#abrirMenu').click();await p.locator('#lateral .lateral-perfil a').click();await t.waitFor();
+  await p.evaluate(()=>{location.hash='#hoje'});await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#treinador"]').click();await t.waitFor();
   // o Perfil está fora do save: sem menus nem pesquisa, só a marca
   for(const s of['body>nav','#busca','#abrirMenu'])assert.equal(await p.locator(s).isVisible(),false,s);assert.ok(await p.locator('.marca-app h1').isVisible());
   await t.getByRole('link',{name:'‹ Menu inicial'}).click();await p.locator('#vInicio').waitFor();await p.evaluate(()=>{location.hash='#hoje'});
-  await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#conquistas"]').click();await v.waitFor();
+  assert.equal(await p.locator('#lateral a').count(),4);
+  await p.evaluate(()=>{location.hash='#treinador'});await t.getByRole('link',{name:'Ver as conquistas desta carreira'}).click();await v.waitFor();await v.getByRole('link',{name:'‹ Perfil'}).click();await t.waitFor();
 });
 teste('app sem dados: todos os ecrãs abrem sem erros',async p=>{
   for(const v of await p.evaluate(()=>menus.flatMap(m=>m[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])))){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)}
@@ -1856,17 +1857,19 @@ teste('app sem dados: todos os ecrãs abrem sem erros',async p=>{
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,23);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,20);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
-    assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
+    assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(!['Dados','Definições'].includes(menu))assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
-  for(const[v,novo]of[['clube','epocas'],['procurar','alvos']]){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,novo)}
+  for(const[v,novo]of[['clube','epocas'],['procurar','reforcos'],['alvos','reforcos'],['calendario','jogos'],['resultados','jogos']]){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,novo)}
   // a Coleção só tem um ecrã: a barra do submenu não aparece
   await ir('cartas');assert.ok(await p.locator('#submenu').isHidden());
-  // Onze, Plano, Reforços e Alvos são abas do Campo; o Simulador está nas Finanças
-  for(const[v,nome]of[['reforcos','Reforços'],['alvos','Alvos'],['planeamento','Plano']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Campo');
+  // o Onze (com o Plano) e os Reforços (com os Alvos) são abas do Campo; o Museu é do Histórico e a GOAT das Lendas; o Simulador está nas Finanças
+  for(const[v,nome]of[['reforcos','Reforços'],['planeamento','Onze']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Campo');
     assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);assert.equal(await p.locator('#v'+v[0].toUpperCase()+v.slice(1)).isVisible(),true,v)}
-  await ir('simulador');assert.ok(await p.locator('#vSimulador').isVisible());assert.ok(await p.locator('#abasPlano').isHidden());assert.match(await p.locator('nav [aria-current]').innerText(),/^Finanças/);
+  for(const[v,s,nome]of[['museu','Histórico','Museu'],['goat','Lendas','GOAT']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),s);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome)}
+  await ir('gloria');assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Jogadores');assert.ok(await p.locator('#vLegado').isVisible());
+  await ir('onze');await ir('simulador');assert.ok(await p.locator('#vSimulador').isVisible());assert.ok(await p.locator('#abasPlano').isHidden());assert.match(await p.locator('nav [aria-current]').innerText(),/^Finanças/);
   for(const[v,nome]of[['onze','Onze'],['classificacao','Classificação']]){await ir(v);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);
     assert.equal(await p.evaluate(()=>[$('abasPlano'),$('abasPlano').parentElement].some(e=>getComputedStyle(e).position==='sticky')),false,'as abas não acompanham o scroll')}
   await ir('formacao');assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Jogadores')
@@ -1959,7 +1962,7 @@ teste('modo dinâmico: usa as cores do emblema, fica guardado e desliga sem deix
   const vars=()=>p.evaluate(()=>[document.documentElement.dataset.clube||'',document.documentElement.dataset.tema,document.documentElement.getAttribute('style')||'',getComputedStyle(document.body).getPropertyValue('--teal').trim()]);
   const antes=await vars();
   await p.evaluate(()=>{location.hash='#definicoes'});
-  await p.getByRole('button',{name:'Modo dinâmico'}).click();
+  await p.getByRole('switch',{name:'Modo dinâmico'}).click();
   await p.getByText('Falta o emblema do clube').waitFor();assert.deepEqual(await vars(),antes,'sem emblema nada muda');
   // fundo branco, aro dourado e faixa azul
   const png=await p.evaluate(()=>{const t=document.createElement('canvas');t.width=t.height=96;const c=t.getContext('2d');
@@ -1973,7 +1976,7 @@ teste('modo dinâmico: usa as cores do emblema, fica guardado e desliga sem deix
   assert.deepEqual(await p.evaluate(()=>[...new Set([...document.querySelector('style').textContent.matchAll(/var\(--([ad]-[0-9a-f]+),/g)].map(m=>'--'+m[1]))].filter(n=>!document.documentElement.style.getPropertyValue(n))),[]);
   await p.reload();await p.waitForFunction(()=>document.documentElement.dataset.clube);
   await p.evaluate(()=>{location.hash='#definicoes'});
-  await p.getByRole('button',{name:'Cores da app'}).click();
+  await p.getByRole('switch',{name:'Modo dinâmico'}).click();
   await p.waitForFunction(()=>!document.documentElement.dataset.clube);
   assert.deepEqual(await vars(),antes);
 });
@@ -1989,13 +1992,15 @@ teste('tema personalizado: nunca principal e secundária iguais, mantém o claro
   await semEpoca(p);
   await gravar(p,[['1','2035-03-12',{}]]);
   await p.evaluate(()=>{location.hash='#definicoes'});
-  await p.getByRole('button',{name:'Personalizado'}).click();
+  await p.getByRole('switch',{name:'Modo personalizado'}).click();
   await p.waitForFunction(()=>document.documentElement.hasAttribute('data-pessoal'));
   const cor=(grupo,nome)=>p.getByRole('group',{name:grupo}).getByRole('button',{name:nome,exact:true});
   await cor('Secundária','Vermelho').click();
   await cor('Principal','Vermelho').click();
-  await p.waitForFunction(()=>defs.cores?.p==='vermelho');
   await p.locator('[aria-label="Secundária"] button[aria-label="Vermelho"]:disabled').waitFor();
+  // só vale depois de guardar
+  assert.notEqual(await p.evaluate(()=>defs.cores?.p),'vermelho');await p.click('#guardarCores');
+  await p.waitForFunction(()=>defs.cores?.p==='vermelho');
   assert.notEqual(await p.evaluate(()=>defs.cores.s),'vermelho');
   // o interruptor claro/escuro continua à vista e muda o fundo sem largar as cores
   const fundo=()=>p.evaluate(()=>document.documentElement.style.getPropertyValue('--fundo'));
@@ -2003,7 +2008,7 @@ teste('tema personalizado: nunca principal e secundária iguais, mantém o claro
   await p.waitForFunction(()=>document.documentElement.dataset.tema==='claro');assert.notEqual(await fundo(),escuro);
   await p.reload();await p.waitForFunction(()=>document.documentElement.hasAttribute('data-pessoal')&&defs.cores?.p==='vermelho');
   await p.evaluate(()=>{location.hash='#definicoes'});
-  await p.getByRole('button',{name:'Cores da app'}).click();
+  await p.getByRole('switch',{name:'Modo personalizado'}).click();
   await p.waitForFunction(()=>!document.documentElement.dataset.clube&&!document.documentElement.hasAttribute('data-pessoal'));
   // o interruptor da barra lateral liga e desliga o mesmo tema, e o dinâmico toma-lhe o lugar
   const estado=()=>p.evaluate(()=>[$('dinamicoMenu'),$('pessoalMenu')].map(b=>b.getAttribute('aria-checked')).join());
@@ -2040,17 +2045,19 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
 teste('temas sazonais da interface: cenário e cores na época, e o interruptor e o modo claro tiram-nos',async p=>{
   const estado=()=>p.evaluate(()=>({epoca:document.documentElement.dataset.epoca||'',cenario:!!document.getElementById('cenarioEpoca'),pecas:document.querySelectorAll('.epoca-peca').length,botao:getComputedStyle(document.documentElement).getPropertyValue('--botao').trim()}));
   const em=async d=>{await p.clock.setFixedTime(new Date(d+'T12:00:00'));await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return estado()};
-  const fora=await em('2028-09-15');assert.deepEqual([fora.epoca,fora.pecas],['',0]);
+  const leve=await em('2028-12-15');assert.equal(leve.epoca,'');assert.equal(await p.evaluate(()=>document.documentElement.dataset.topoEpoca),'natal');assert.ok(await p.locator('#enfeiteEpoca').isVisible());assert.equal(await p.locator('#cenarioEpoca').isVisible(),false);
+  const fora=await em('2028-09-15');assert.equal(leve.botao,fora.botao,'por norma as cores não mudam');
+  await p.evaluate(()=>localStorage.setItem('fmhub.temasTudo','1'));assert.deepEqual([fora.epoca,fora.pecas],['',0]);
   for(const[d,k]of[['2028-12-15','natal'],['2028-10-28','halloween'],['2028-04-10','pascoa'],['2028-07-15','verao'],['2028-12-31','anonovo'],['2029-02-13','carnaval']]){
     const e=await em(d);assert.equal(e.epoca,k);assert.ok(e.cenario);assert.notEqual(e.botao,fora.botao,k);
   }
-  await p.click('#abrirMenu');await p.click('#temasAbrir');await p.click('#temasMenu');
+  await p.evaluate(()=>{location.hash='#definicoes'});await p.click('#temasMenu');
   await p.waitForFunction(()=>!document.documentElement.dataset.epoca);assert.deepEqual(await estado(),fora);
   await p.click('#temasMenu');await p.waitForFunction(()=>document.documentElement.dataset.epoca==='carnaval');
   await p.evaluate(()=>localStorage.setItem('fmhub.tema','claro'));assert.equal((await em('2028-12-15')).epoca,'');
 });
 teste('temas animados: param sem uso, um toque só não os acorda, e a poupança de bateria tira-os',async p=>{
-  await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date('2028-12-15T12:00:00')});await p.reload();
+  await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date('2028-12-15T12:00:00')});await p.evaluate(()=>localStorage.setItem('fmhub.temasTudo','1'));await p.reload();
   await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');
   const parado=()=>p.evaluate(()=>document.documentElement.hasAttribute('data-parado'));
   const tocar=()=>p.evaluate(()=>dispatchEvent(new PointerEvent('pointerdown')));
@@ -2097,7 +2104,6 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   const primeiro=await nome.textContent();await seguinte.click();await v.getByText('2 de 2').waitFor();
   assert.notEqual(await nome.textContent(),primeiro);
   await p.evaluate(()=>deslizar(-1));await v.getByText('1 de 2').waitFor();
-  await p.evaluate(()=>deslizar(-1));await p.waitForFunction(()=>location.hash==='#lendas');
   await p.evaluate(()=>location.hash='#gloria/todos');await v.locator('a.jogador-g').nth(1).click();await v.getByText('2 de 2').waitFor();
   await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.getByText('1 de 1').waitFor();
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
@@ -2127,7 +2133,7 @@ teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Ediç
     await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).click();assert.ok(await p.locator('#vEdicoes .tema-ed').count()>=2);assert.ok(await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).isDisabled());
   }
 });
-teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu lateral',async p=>{
+teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas nas Definições',async p=>{
   await gravar(p,Array.from({length:12},(_,i)=>[String(i+1),'2035-02-12',{Clube:'Meu',Jogador:'J'+String(i+1).padStart(2,'0'),'Posição':i<2?'GR':'PL (C)'}]));
   await p.emulateMedia({reducedMotion:'no-preference'});await p.evaluate(()=>{location.hash='#cartas'});
   await p.getByRole('button',{name:'Abrir'}).click();await p.waitForSelector('.capa-album',{state:'detached'});
@@ -2155,7 +2161,7 @@ teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu late
   await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 23 selos'}).click();
   await p.locator('.menus-album').getByRole('button',{name:'Raridade'}).click();await p.locator('.ordens').getByRole('button',{name:'Nome'}).click();assert.equal(await titulo(),'Nome');
   assert.equal(await p.locator('#vStamps .casas button').count(),9);assert.doesNotMatch(await p.innerText('#vStamps'),/Three-Peat|Capitão Eterno/);
-  await p.click('#abrirMenu');await p.click('#temasAbrir');const t=p.getByRole('switch',{name:'Temas sazonais'});assert.equal(await t.getAttribute('aria-checked'),'true');await t.click();
+  await p.evaluate(()=>{location.hash='#definicoes'});const t=p.getByRole('switch',{name:'Temas sazonais'});assert.equal(await t.getAttribute('aria-checked'),'true');await t.click();
   assert.ok(await p.evaluate(()=>document.body.classList.contains('sem-temas')));await p.reload();await p.waitForFunction(()=>document.body.classList.contains('sem-temas'));
 });
 

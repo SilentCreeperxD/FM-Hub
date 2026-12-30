@@ -119,7 +119,7 @@ function abrirCapa(onde,titulo,repintar){
   capaViva?.remove();capaViva=null;
   const alvo=document.querySelector(onde);if(!alvo||semMovimento.matches||!alvo.animate)return repintar();
   const tipo=tipoDaCapa(onde);
-  const capa=capaViva=el('div',{className:'capa-album fancy de-'+tipo},argolas(),el('span',{className:'capa-meio'},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''})),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'}));
+  const capa=capaViva=el('div',{className:'capa-album fancy de-'+tipo},argolas(),el('span',{className:'capa-meio'},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''}),tipo==='selos'&&el('small',{className:'capa-frase',textContent:'O que os teus jogadores alcançaram'})),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'}));
   capa.dataset.de=onde;
   const tirar=()=>{capa.remove();if(capaViva===capa)capaViva=null};
   let aAbrir=false;

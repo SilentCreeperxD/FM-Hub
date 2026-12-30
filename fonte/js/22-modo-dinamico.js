@@ -198,8 +198,8 @@ for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click'
   if(temaClaro()&&temaDoDia())porSazonal(false); // no claro não há cenários de época
   if(dinamico)ligarModo('0');else if(pessoal)modoDinamico(); // no dinâmico é o emblema que manda no claro e no escuro
 });
-// o interruptor do menu lateral; sem emblema, leva a Definições para o escolher
-$('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!fotos.has(idEmblema)){$('lateral').hidePopover();location.hash='#definicoes'}};
+// sem emblema, a caixa por baixo pede-o
+$('dinamicoMenu').onclick=()=>ligarDinamico(!dinamico);
 // o sazonal, ao ligar, desliga o dinâmico e o personalizado
 function ligarSazonal(v){
   if(v&&(dinamico||pessoal))ligarModo('0');
@@ -207,12 +207,6 @@ function ligarSazonal(v){
   porSazonal(v);modoDinamico();
 }
 $('temasMenu').onclick=()=>ligarSazonal(escondidos.has('temas'));
-// nas Definições são quatro à escolha e só um fica marcado: as cores da app também tiram o sazonal
-function escolherTema(v){
-  if(v==='s')return ligarSazonal(true);
-  if(v==='0')porSazonal(false);
-  ligarModo(v);
-}
 // Personalizado: ligar abre logo as cores ali mesmo; o nome volta a abri-las ou a fechá-las
 let coresAbertas=false;
 $('pessoalMenu').onclick=()=>{coresAbertas=!pessoal;ligarModo(pessoal?'0':'p')};
@@ -221,15 +215,15 @@ $('pessoalNome').onclick=()=>{
   if(coresAbertas)return largarCores();
   coresAbertas=true;pintarEscolhaDinamico();
 };
-// fechar as cores ou o menu sem guardar volta às cores que estavam
+// fechar as cores ou sair das Definições sem guardar volta às cores que estavam
 function largarCores(){
   if(!coresAbertas&&!rascunho)return;
   coresAbertas=false;rascunho=null;modoDinamico();
 }
-$('lateral').addEventListener('toggle',e=>{if(e.newState==='closed')largarCores()});
+addEventListener('hashchange',largarCores);
 async function guardarCores(){
   const cores=coresDaqui();defs={...defs,cores};rascunho=null;coresAbertas=false;
-  $('lateral').hidePopover();modoDinamico();await guardarDefs({cores});
+  modoDinamico();await guardarDefs({cores});
 }
 function pintarEscolhaDinamico(){
   $('pessoalMenu').setAttribute('aria-checked',String(pessoal));
@@ -238,12 +232,10 @@ function pintarEscolhaDinamico(){
   caixa.replaceChildren(...caixa.hidden?[]:[linhaDeCores('Principal','p',principais,true),linhaDeCores('Secundária','s',vivas,true),linhaDeCores('Detalhes','t',vivas,true),
     el('button',{type:'button',id:'guardarCores',textContent:'Guardar',onclick:guardarCores})]);
   const actual=pessoal?'p':dinamico?'1':escondidos.has('temas')?'0':'s';
-  const opcao=(t,v)=>el('button',{type:'button',textContent:t,ariaPressed:String(actual===v),onclick:()=>escolherTema(v)});
   const tem=fotos.has(idEmblema);
+  $('linhaTudo').hidden=actual!=='s';$('temasTudo').setAttribute('aria-checked',String(temaCompleto));
   $('dinamico').replaceChildren(
-    el('div',{className:'filtros',role:'group',ariaLabel:'Cores da app'},opcao('Cores da app','0'),opcao('Modo dinâmico','1'),opcao('Sazonal','s'),opcao('Personalizado','p')),
-    el('small',{textContent:pessoal?'Escolhe as cores. O modo claro e o escuro continuam a funcionar.':actual==='s'?'Enfeita a app nas épocas festivas, como o Natal ou o Verão.':actual==='0'?'As cores de origem do FM HUB.'
+    el('small',{textContent:pessoal?'As cores são as que escolheste. O modo claro e o escuro continuam a funcionar.':actual==='s'?temaCompleto?'Nas épocas festivas, como o Natal ou o Verão, a app muda de cores e de cenário.':'Nas épocas festivas, como o Natal ou o Verão, enfeita o topo e as cartas.':actual==='0'?'As cores de origem do FM HUB.'
       :tem?'As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.':'Falta o emblema do clube: toca no círculo para o escolher.'}),
-    ...pessoal?[linhaDeCores('Principal','p',principais),linhaDeCores('Secundária','s',vivas),linhaDeCores('Detalhes','t',vivas)]:[],
     ...dinamico?[el('div',{className:'emblema-dinamico'},...trocaEmblema())]:[]);
 }

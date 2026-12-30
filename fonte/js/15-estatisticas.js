@@ -423,7 +423,7 @@ function escolhaDaProva(provas,pintar){
   s.onchange=()=>{provaDoCalendario=s.value;pintar()};
   return s;
 }
-// o Calendário e os Resultados são dois separadores sobre os mesmos jogos e a mesma caixa de competições
+// os que faltam e os resultados são duas partes dos Jogos, com a mesma caixa de competições
 function jogosDaEpoca(v,titulo,pintar){
   const c=calendarioAtual,jogos=c?.jogos||[];
   if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados. No FM27 o Sync ainda não lê os jogos.')));
@@ -435,18 +435,20 @@ function jogosDaEpoca(v,titulo,pintar){
 }
 const comMais=(lista,n,desenha)=>lista.length>n?[desenha(lista.slice(0,n)),el('details',{className:'mais-h'},el('summary',{textContent:`Mais ${lista.length-n}`}),desenha(lista.slice(n)))]:[desenha(lista)];
 function paginaCalendario(){
-  const v=$('vCalendario'),d=jogosDaEpoca(v,'Calendário',paginaCalendario);if(!d)return;
+  const v=$('vCalendario'),d=jogosDaEpoca(v,'Calendário',paginaJogos);if(!d)return;
   const{c,jogos,provaDe,cima,l}=d,[primeiro,...seguintes]=l.filter(j=>!j.golos&&j.data>=c.data);
   // a nossa forma conta todas as provas, como a do adversário
   const nossaForma=jogos.filter(j=>j.golos).slice(-5).map(resultadoDe).join('');
   v.replaceChildren(cima,el('section',{},el('h2',{textContent:'Próximo jogo'}),primeiro?jogoGrande(primeiro,provaDe,nossaForma):vazio('Não há jogos marcados.')),
     ...seguintes.length?[el('section',{},el('h2',{textContent:'A seguir'}),...comMais(seguintes,5,x=>el('ol',{className:'seguintes-j'},...x.map(j=>bilheteDoJogo(j,provaDe)))))]:[]);
 }
+// os que faltam e os já jogados, no mesmo ecrã; a caixa das competições vale para os dois
+function paginaJogos(){paginaCalendario();paginaResultados()}
 function paginaResultados(){
-  const v=$('vResultados'),d=jogosDaEpoca(v,'Resultados',paginaResultados);if(!d)return;
-  const{c,provaDe,cima,l}=d,feitos=l.filter(j=>j.golos).reverse();
+  const v=$('vResultados');v.replaceChildren();if(!calendarioAtual?.jogos?.length)return;
+  const{c,provaDe,l}=jogosDaEpoca(v,'Resultados',paginaJogos),feitos=l.filter(j=>j.golos).reverse();
   // um jogo sem resultado e já para trás é um que não se conseguiu ler
   const semNada=l.filter(j=>!j.golos&&j.data<c.data).length;
-  v.replaceChildren(cima,el('section',{},el('h2',{textContent:'Resultados'}),...feitos.length?comMais(feitos,8,x=>el('ul',{className:'linhas-j'},...x.map(j=>linhaDoResultado(j,provaDe(j))))):[vazio('Ainda não há resultados.')]),
+  v.replaceChildren(el('section',{},el('h2',{textContent:'Resultados'}),...feitos.length?comMais(feitos,8,x=>el('ul',{className:'linhas-j'},...x.map(j=>linhaDoResultado(j,provaDe(j))))):[vazio('Ainda não há resultados.')]),
     ...semNada?[vazio(semNada===1?'Há 1 jogo já passado de que não consegui ler o resultado.':`Há ${semNada} jogos já passados de que não consegui ler o resultado.`)]:[]);
 }
