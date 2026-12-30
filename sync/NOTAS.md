@@ -296,6 +296,7 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 - Transferências: procurado a 29/12/2026 com o ecrã (19 entradas, 26 saídas), e não encontrado. As verbas exactas aparecem nas notícias, nos recordes do clube (`tc_record_man.dat`) e em tabelas por pessoa; o `transfer_man.dat` tem, no fim, registos `para · de (índices de clube) · data · tipo · pessoa`, mas só 12 do clube.
 - De fora até serem conferidos com prints: transferências, tácticas, capitães, palmarés, prémios individuais, antigos jogadores e olheiros. O `transfer_man.dat` não tem os registos na forma do FM24.
 - Caras e moeda diferente de euro não estão tratadas.
+- Calendário (0.23.0): o mesmo `fix_man.dat`, com marcador 0x1f, 16 bytes por golo na lista e o resultado a poder começar 54 bytes depois do registo anterior. O lugar dos adversários sai dos blocos por equipa do `comp_N.dat`. Conferido contra o fmsave 0.26.2 (51 jogos iguais, 31 com resultado) e, nos jogos da liga, o lugar contra a tabela (34 em 34). Falta conferir contra o jogo.
 
 ## Emblemas trocados (0.22.1)
 
@@ -307,6 +308,6 @@ O mapa de nome para ID dos clubes usava o `uid` do leitor de origem, que é o do
 - **Prova de cada jogo:** fase → prova na tabela de fases do `game_db.dat`. O nome vem dos pódios (`palmares::nomes`); os particulares ficam sem nome.
 - **Adversários:** lugar na liga (`tabela::lugares`) e forma (últimos 5 oficiais, do mesmo `fix_man.dat`). Um 0-0 não tem lista de golos. Com os jogos de liga de cada equipa refaz-se a tabela certa (18 em 18, em dois saves).
 - **Tabela completa:** sai se se souber o nome de todas as equipas.
-- **Por confirmar:** prolongamentos, penáltis e FM27 (no FM27 o calendário não se lê).
+- **Por confirmar:** prolongamentos, penáltis e o FM27 contra o jogo.
 
 `outros`, no registo do calendário, são os jogos oficiais já jogados esta época pelas equipas da liga e pelos nossos adversários (casa, fora, golos, prova). Conferido num save FM24: as tabelas das 18 equipas, refeitas a partir deles, batem certo com a classificação.
