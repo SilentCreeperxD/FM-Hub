@@ -1,7 +1,7 @@
 # Lojas: o que está preparado
 
-## Formulário de opinião (por criar)
-Google Forms ou outro, **sem** recolher emails e sem pedir ficheiros. Depois, pôr o endereço em `fonte/js/28-opiniao.js`.
+## Formulário de opinião (criado; endereço em `fonte/js/28-opiniao.js`)
+Google Forms, **sem** recolher emails e sem pedir ficheiros.
 
 Título: **FM HUB: erros e ideias / bugs and ideas**
 Texto de abertura: "Não escrevas nomes nem envies saves ou ficheiros. / Don't include names, saves or files."
