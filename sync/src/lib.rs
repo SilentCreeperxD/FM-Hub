@@ -31,6 +31,7 @@ pub mod percurso;
 pub mod pessoa;
 pub mod premios;
 pub mod rede;
+pub mod recordes;
 pub mod retiradas;
 pub mod selecao;
 pub mod tabela;

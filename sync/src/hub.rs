@@ -288,6 +288,15 @@ fn retiradas(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
     })
 }
 
+/// Recordes do clube. É um tipo que as apps mais antigas deixam de fora. Um por época e por tipo: o da época em
+/// curso é substituído quando o save trouxer um melhor.
+fn recordes(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
+    e.recordes.iter().map(|r| {
+        json!({"id": format!("rc|{}|{}", r.epoca, r.tipo), "tipo": "recorde", "recorde": r.tipo, "epoca": r.epoca, "idJogador": r.idu, "nome": r.nome,
+            "nascimento": r.nascimento, "valor": r.valor, "data": r.data, "quando": e.origem.gravado_em})
+    })
+}
+
 /// As listas preferenciais. Todos levam a hora do save: na app contam só os do save mais recente.
 fn observados(e: &Extraccao, euros: bool) -> impl Iterator<Item = Value> + '_ {
     e.observados.iter().flatten().map(move |o| {
@@ -516,6 +525,7 @@ pub fn para_a_app(e: &Extraccao, com_copia: Option<(&Comparacao, &Copia)>) -> Re
     let mut historia = if salario { historia(e, com_copia.map(|x| x.1)) } else { vec![] };
     historia.extend(antigos(e));
     historia.extend(retiradas(e));
+    historia.extend(recordes(e));
     historia.extend(observados(e, salario));
     historia.extend(palmares(e));
     historia.extend(liga(e));

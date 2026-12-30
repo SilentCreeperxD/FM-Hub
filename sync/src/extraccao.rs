@@ -16,6 +16,7 @@ use crate::leitura::Save;
 use crate::observacao;
 use crate::palmares::{self, Palmares};
 use crate::tabela;
+use crate::recordes;
 use crate::retiradas;
 use crate::selecao::{self, Selecao};
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
@@ -205,6 +206,18 @@ pub struct Antigo {
     pub depois: Vec<EpocaNoClube>,
     pub premios: Vec<Premio>,
     pub selecao: Option<Selecao>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct RecordeDoClube {
+    /// "2029/30".
+    pub epoca: String,
+    pub tipo: &'static str,
+    pub idu: String,
+    pub nome: String,
+    pub nascimento: Option<String>,
+    pub valor: Option<f64>,
+    pub data: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -418,6 +431,8 @@ pub struct Extraccao {
     pub antigos: Vec<Antigo>,
     /// Fins de carreira anunciados de quem é do plantel ou já cá jogou.
     pub retiradas: Vec<Retirada>,
+    /// Recordes de jogadores do clube, época a época.
+    pub recordes: Vec<RecordeDoClube>,
     /// Pela ordem das listas do save. `None` se não as consegui procurar.
     pub observados: Option<Vec<Observado>>,
     /// Classificações e troféus do clube. `None` se não os consegui provar.
@@ -1110,6 +1125,33 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .collect();
     retiradas.sort_by(|a, b| a.idu.cmp(&b.idu));
     retiradas.dedup_by(|a, b| a.idu == b.idu);
+    let ler = |nome: &str| s.interno(nome).unwrap_or_default();
+    let (historia, actual) = (ler("tc_extended_club_records_history_dt.cmt"), ler("tc_record_man.dat"));
+    let ano_do_jogo: u16 = contexto.hoje.get(..4).and_then(|a| a.parse().ok()).unwrap_or(0);
+    // só a equipa principal tem recordes: das equipas do clube, a que der mais
+    let lidos = contexto.equipas.keys().map(|&e| recordes::ler(&historia, &actual, e, ano_do_jogo)).max_by_key(|l| l.len()).unwrap_or_default();
+    let pessoas: HashMap<u32, (&Player, u32)> = todos.iter().zip(&ids).filter_map(|(p, i)| Some((numero(&db, p)?, (p, i.ok()?)))).collect();
+    // quem já não é jogador procura-se na lista de pessoas, na zona onde estão os jogadores
+    let zona = (blocos.iter().min().map_or(0, |b| b.saturating_sub(1 << 22)), blocos.iter().max().map_or(0, |b| b + (1 << 22)));
+    let fora: HashMap<u32, Option<recordes::Fora>> = lidos
+        .iter()
+        .map(|r| r.pessoa)
+        .filter(|n| !pessoas.contains_key(n))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .map(|n| (n, recordes::pessoa_fora(&db, n, zona.0, zona.1, &nomes, lay.nation_after_name, &limites)))
+        .collect();
+    let recordes_do_clube: Vec<RecordeDoClube> = lidos
+        .into_iter()
+        .filter_map(|r| {
+            let (idu, nome, nascimento) = match pessoas.get(&r.pessoa) {
+                Some((p, u)) => (*u, nome_no_jogo(p, *u, &contexto)?, p.date_of_birth.clone()),
+                None => fora.get(&r.pessoa)?.clone().map(|f| (f.idu, f.nome, f.nascimento))?,
+            };
+            let epoca = format!("{}/{:02}", r.ano, (r.ano + 1) % 100);
+            Some(RecordeDoClube { epoca, tipo: r.tipo, idu: idu.to_string(), nome, nascimento, valor: r.valor, data: r.data })
+        })
+        .collect();
     let ha: BTreeSet<&str> = jogadores.iter().map(|j| j.idu.as_str()).collect();
     let observados = treinador.zip(s.interno("scout_man.dat").ok()).map(|(t, d)| {
         let quem = todos.iter().zip(&ids).filter_map(|(p, i)| Some((numero(&db, p)?, (p, i.ok()?)))).collect();
@@ -1185,6 +1227,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         jogadores,
         antigos,
         retiradas,
+        recordes: recordes_do_clube,
         observados,
         palmares,
         liga,
