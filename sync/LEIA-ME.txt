@@ -101,3 +101,23 @@ bloqueado, deixa ficar. O código está à vista em:
 https://github.com/SilentCreeperxD/fm-hub/tree/main/sync
 
 O ficheiro criado tem os dados da tua carreira: não o publiques.
+
+----------------------------------------------------------------------
+ENGLISH
+
+FM HUB Sync (experimental) reads your latest Football Manager 2024 or 27 save
+and creates the data for FM HUB. The save is only read, never changed, and your
+data stays at home.
+
+1. Extract this .zip to a folder (right click, "Extract all").
+2. Double-click fmhub-sync. A page opens in your browser, only on this PC. Use
+   the "English" button at the top right. Windows may ask whether to let the
+   program use the network: it is only so your phone can fetch the data over
+   your home Wi-Fi. Allowing private networks is enough.
+3. The first time, with your phone on the same Wi-Fi, point the camera at the
+   code on the page and open the address. FM HUB opens with the data.
+4. Read the summary the app shows before confirming.
+
+Keep the black window open while you play (you can minimise it). Its messages
+are in Portuguese. This program is not digitally signed yet, so Windows may warn
+you; don't turn your antivirus off to run it.

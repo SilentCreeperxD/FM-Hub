@@ -148,7 +148,7 @@ $('hTipo').onchange=formTipo;
 // O formulário abre por cima do ecrã e volta ao seu sítio quando se fecha
 const abrirRegisto=()=>{
   const caixa=$('registo');if(caixa.closest('dialog'))return;
-  const casa=caixa.parentNode,seguinte=caixa.nextSibling,d=el('dialog',{className:'pergunta mostra registo-d',ariaLabel:$('tituloForm').textContent},caixa);
+  const casa=caixa.parentNode,seguinte=caixa.nextSibling,d=el('dialog',{className:'pergunta mostra registo-d',ariaLabel:textoPt($('tituloForm'))},caixa);
   caixa.hidden=false;d.onclose=()=>{caixa.hidden=true;casa.insertBefore(caixa,seguinte);d.remove();limparForm()};d.onclick=e=>{if(e.target===d)d.close()};
   document.body.append(d);d.showModal();
 };

@@ -38,7 +38,7 @@ const melodias={
 function tocarSom(qual,x){const a=ligarAudio();if(a)try{melodias[qual](a,x)}catch{}}
 
 /* Nas janelas: um som ao aceitar ou avançar e outro ao fechar. Fecha quem carrega em Fechar, Cancelar, ✕, fora ou Esc. */
-const botaoDeFechar=b=>b.ariaLabel==='Fechar'||/^(Fechar|Cancelar|Agora não|✕)$/.test(b.textContent.trim());
+const botaoDeFechar=b=>atributoPt(b,'aria-label')==='Fechar'||/^(Fechar|Cancelar|Agora não|✕)$/.test(textoPt(b).trim());
 for(const e of['pointerdown','keydown'])document.addEventListener(e,x=>{
   ligarAudio();
   const d=x.target.closest?.('dialog');if(d&&(e==='pointerdown'||x.key==='Escape')&&d.somAceite===true)d.somAceite=false;
