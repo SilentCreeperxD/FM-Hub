@@ -32,6 +32,8 @@ const setaAtributo=(x,neutro)=>{
 };
 
 // O que se mostra ao lado dos atributos. Preferência deste aparelho: fora da base de dados e da cópia
+// Os temas sazonais vêm desligados num aparelho novo; quem já usava a app fica como estava
+try{if(localStorage.getItem('fmhub.temas')===null)localStorage.setItem('fmhub.temas',localStorage.getItem('fmhub.escolhas')===null?'0':'1')}catch{}
 const escondidos=new Set();try{for(const k of['setas','lugares','temas'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
 const interruptor=(k,texto,caixa)=>{
   const aplicar=()=>{const on=!escondidos.has(k);caixa.classList.toggle('sem-'+k,!on);b.ariaChecked=String(on)};
@@ -103,7 +105,7 @@ function plantel(){
       (q?simples(nomeDe(j)).includes(q):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
       &&(!setor||setoresDe(j.campos['Posição']).has(setor))
       &&(!soJovens||nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao));
-  $('verFormacao').hidden=!soJovens;
+  $('verFormacao').hidden=$('verGloria').hidden=!soJovens;
   // por área: dentro de cada uma, estrelas de capacidade se todos as tiverem, senão valor estimado
   const porArea=ordem==='area',bloco=j=>equipaDe(j).g+'|'+(porArea?areaDe(j):'');
   const grupos_=new Map();

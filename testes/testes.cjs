@@ -17,6 +17,8 @@ const gravar=(p,l)=>p.evaluate(async l=>{await gravar(l.map(([id,data,campos])=>
 // nas Finanças, o que só se vê quando se pede
 const gavetas=p=>p.locator('#vFinancas .gaveta-fin').evaluateAll(l=>l.forEach(d=>d.open=true));
 const aba=(p,nome)=>p.getByRole('tab',{name:nome}).click();
+// o endereço muda logo, mas o ecrã só se pinta a seguir
+const museu=async p=>{await aba(p,'Museu');await p.waitForFunction(()=>document.body.dataset.vista==='museu')};
 const sub=async(p,nome)=>{const b=p.locator('#submenu').getByRole('button',{name:nome,exact:true});await b.click();await p.locator('#submenu [aria-pressed=true]').filter({hasText:nome}).waitFor()};
 // O que não cabe nos ecrãs do perfil abre-se pelo menu +
 const noMenu=async(p,nome)=>{if(await p.locator('dialog.folha-perfil').count())await p.locator('dialog.folha-perfil>.sec').click();if(['Atributos em detalhe','Percurso completo','Mais dados','Características','Funções'].includes(nome)&&await p.locator(`#vPerfil button.abre[title="${nome}"]`).count())return p.locator(`#vPerfil button.abre[title="${nome}"]`).evaluate(b=>b.click());await p.click('#vPerfil [aria-label="Mais opções"]');await p.locator('#vPerfil .menu').getByRole('button',{name:nome,exact:true}).click()};
@@ -46,20 +48,23 @@ async function repor(p,b,escolhas={}){
   await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent));return t;
 }
 
-teste('visita à app: seis passos a partir da chegada e outra vez nas Definições',async p=>{
+teste('visita à app: sete passos a partir da chegada e outra vez nas Definições',async p=>{
   await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>abrirNoHoje());
   const d=p.locator('dialog.visita'),seguinte=d.locator('.accoes button:not(.sec)');
   await p.getByRole('button',{name:'Ver a app',exact:true}).click();
-  for(const[h,t]of[['hoje','Clube'],['plantel','Plantel'],['cartas','Coleção'],['financas','Finanças'],['epocas','Legado'],['dados','Atualizar']]){
-    await p.waitForFunction(h=>location.hash==='#'+h,h);assert.equal(await d.locator('h2').textContent(),t);await seguinte.click();
+  for(const[h,t]of[['hoje','Clube'],['plantel','Plantel'],['cartas','Coleção'],['financas','Finanças'],['epocas','Legado'],['hoje','Temas'],['dados','Atualizar']]){
+    await p.waitForFunction(h=>location.hash==='#'+h,h);assert.equal(await d.locator('h2').textContent(),t);
+    // os sazonais vêm desligados e podem ligar-se ali mesmo
+    if(t==='Temas'){const l=d.getByRole('switch',{name:'Ligar o sazonal'});assert.equal(await l.getAttribute('aria-checked'),'false');await l.click();assert.equal(await p.evaluate(()=>escondidos.has('temas')),false);await l.click()}
+    await seguinte.click();
   }
   await d.waitFor({state:'detached'});await p.waitForFunction(()=>location.hash==='#hoje');assert.equal(await p.locator('.chegada').count(),0);
   await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:'Ver a visita à app'}).click();
   await p.keyboard.press('Escape');await d.waitFor({state:'detached'});
   // em inglês, a visita sai toda traduzida
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');await p.waitForFunction(()=>document.documentElement.lang==='en-GB');
-  await p.evaluate(()=>visitar());
-  for(const t of['Club','Squad','Collection','Finances','Legacy','Update']){
+  await p.waitForFunction(()=>jogadores.size>0);await p.evaluate(()=>visitar());
+  for(const t of['Club','Squad','Collection','Finances','Legacy','Themes','Update']){
     await p.waitForFunction(t=>document.querySelector('dialog.visita h2')?.textContent===t,t);
     assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Sair|Concluir/);await seguinte.click();
   }
@@ -293,9 +298,9 @@ teste('abre sem internet e actualiza sem perder dados',async(p,_,ctx,trocar)=>{
   assert.match(await p.textContent('#vDados'),/versão 99.0/);
   assert.deepEqual(await p.evaluate(()=>caches.keys()),['fmhub-99.0']);
 });
-teste('menu lateral: procurar atualização diz que está em dia, e com versão nova abre a janela',async(p,_,ctx,trocar)=>{
+teste('Definições: procurar atualização diz que está em dia, e com versão nova abre a janela',async(p,_,ctx,trocar)=>{
   await p.waitForFunction(()=>navigator.serviceWorker.controller);
-  await p.click('#abrirMenu');await p.click('#procurarVersao');await p.waitForFunction(()=>/mais recente/.test(document.getElementById('msgVersao').textContent));
+  await p.click('#abrirMenu');await p.click('#navDefinicoes');await p.click('#procurarVersao');await p.waitForFunction(()=>/mais recente/.test(document.getElementById('msgVersao').textContent));
   trocar({'sw.js':fs.readFileSync(path.join(raiz,'sw.js'),'utf8').replace(/VERSAO='[\d.]+'/,"VERSAO='99.0'").replace('obrigatoria:false','obrigatoria:true').replace(/versao:'[\d.]+'/,"versao:'99.0'")});
   await p.click('#procurarVersao');await p.waitForSelector('dialog.pergunta');assert.match(await p.textContent('dialog.pergunta'),/versão 99\.0/);
 });
@@ -565,7 +570,7 @@ teste('resumo do clube: classificação da liga mais recente, valor e emblema na
 teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor classificação',async p=>{
   await gravar(p,[est('1',{Jogador:'Goleador-1',Gls:'9'}),est('2',{Jogador:'Outro-2',Gls:'3'})]);await p.evaluate(()=>{location.hash='#clube'});await p.waitForSelector('#vLegado .cabeca');
   const por=async(tipo,ep,nome,lug)=>{await p.selectOption('#hTipo',tipo);await p.fill('#hEpoca',ep);await p.fill('#hNome',nome);if(lug)await p.fill('#hLugar',lug);await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(n=>document.getElementById('msgHistoria').textContent.includes(n)&&!document.querySelector('#formHistoria button').disabled,nome+(lug?`: ${lug}`:'')+(lug?'.º lugar':'')+` (${ep})`)};
-  await sub(p,'Museu');await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
+  await museu(p);await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
   await por('trofeu','2032/33','Taça');await por('trofeu','2033/34','taça');await por('epoca','2032/33','Liga',"5");await por('epoca','2033/34','Liga',"2");
   await p.click('#hCancelar');await sub(p,'Histórico');await p.locator('.registos-epocas>summary').click();assert.match(await p.locator('.cronologia').innerText(),/2033\/34[^]*2\.º[^]*Melhor registo[^]*2032\/33[^]*5\.º/);
   assert.equal(await p.getByRole('button',{name:'Editar Liga, 2032/33'}).count(),0);await p.getByRole('button',{name:'Editar ou apagar registos'}).click();
@@ -1485,7 +1490,7 @@ teste('museu: um troféu por época em cada sala, finais perdidas à parte e a e
   await p.evaluate(async([h,l])=>{await gravar([],[],[],h,l);location.hash='#clube';await mostrar()},[[reg('a','trofeu','2033/34','Liga Nacional'),reg('b','trofeu','2032/33','Liga Nacional'),reg('c','trofeu','2033/34','Taça do País'),
     reg('d','epoca','2033/34','Liga Nacional',{lugar:1,tabela:tab}),reg('e','epoca','2032/33','Liga Nacional',{lugar:2}),reg('f','epoca','2031/32','Taça do País',{lugar:2,notas:'Final perdida'})],
     ['1','2','3'].map(i=>printVazio(i,{carreira:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i}],oficiais:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i,assist:0}]}))]);
-  await sub(p,'Museu');const m=p.locator('#vLegado');
+  await museu(p);const m=p.locator('#vLegado');
   assert.deepEqual(await m.locator('.sala h2').allTextContents(),['Competições nacionais','Finais perdidas']);
   // um 2.º lugar no campeonato não é uma final; sem saber o país e a divisão, nada fica a tracejado
   assert.deepEqual(await m.locator('button.peca-m').evaluateAll(l=>l.map(x=>x.ariaLabel)),['Liga Nacional, ganho 2 vezes, 2 seguidas','Taça do País, ganho 1 vez','Taça do País, 2031/32']);
@@ -1564,7 +1569,7 @@ teste('planeamento: a barra e o ecrã cabem num telemóvel estreito',async p=>{
   await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)',Idade:'22'}]]);
   for(const w of [360,390]){
     await p.setViewportSize({width:w,height:800});
-    for(const h of ['plantel','planeamento','alvos','salarios','transferencias','financas','hoje']){await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForFunction(h=>document.body.dataset.vista===h,h);
+    for(const h of ['plantel','planeamento','reforcos','salarios','transferencias','financas','hoje']){await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForFunction(h=>document.body.dataset.vista===h,h);
       assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0,h+' a '+w);}
   }
 });
@@ -1776,7 +1781,7 @@ teste('Época: tabela completa e calendário lidos do save',async p=>{
   const quarto=p.locator('#vClassificacao .ver-equipa',{hasText:'Quarto'});await quarto.click();
   assert.match(await p.locator('#vClassificacao .jogos-equipa').textContent(),/Rival9 set\. 2026 · Fora3-1Outro2 set\. 2026 · Casa · Liga Inventada0-2/);
   await quarto.click();assert.equal(await p.locator('#vClassificacao .jogos-equipa').count(),0);
-  let x=await ver('vCalendario');assert.match(x,/Próximo jogo.*Quarto/);assert.equal(await p.locator('#vCalendario .linhas-j').count(),0);assert.match(x,/Últimos jogos delesRival9 set\. 2026 · Fora3-1/);assert.match(await ver('vResultados'),/Outro.*3-1.*Rival.*0-2/);x=await ver('vCalendario');assert.match(x,/A seguir.*Quinto/);assert.match(x,/Quarto3\.º na liga/);
+  let x=await ver('vCalendario');assert.equal(await p.evaluate(()=>document.body.dataset.vista),'jogos');assert.match(x,/Próximo jogo.*Quarto/);assert.equal(await p.locator('#vCalendario .linhas-j').count(),0);assert.match(x,/Últimos jogos delesRival9 set\. 2026 · Fora3-1/);assert.match(await ver('vResultados'),/Outro.*3-1.*Rival.*0-2/);x=await ver('vCalendario');assert.match(x,/A seguir.*Quinto/);assert.match(x,/Quarto3\.º na liga/);
   // fora de casa, o adversário fica à esquerda; a nossa forma vem dos resultados
   const lado=p.locator('#vCalendario .lado-g');assert.match(await lado.first().textContent(),/Quarto/);assert.equal(await lado.first().locator('.forma-j i').count(),5);assert.equal(await lado.first().locator('.forma-j i.d').count(),1);assert.equal(await lado.last().locator('.forma-j i').count(),2);
   assert.equal(await p.locator('#vCalendario .seguintes-j li.casa').count(),1);
@@ -1844,11 +1849,12 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   const lic=t.locator('.licenca');assert.match(await lic.textContent(),/Nacional/);await lic.click();assert.equal(await lic.getAttribute('aria-pressed'),'true');assert.match(await lic.textContent(),/Para chegar a UEFA B/);
   await t.getByRole('button',{name:'Abrir o passaporte'}).click();await t.locator('.pp-folha.id').waitFor();assert.match(await t.locator('.pp-folha').textContent(),/Primeiro clubeMeu/);
   await t.getByRole('button',{name:'Página seguinte'}).click();await t.locator('.pp-folha:not(.virando) header',{hasText:'Portugal'}).waitFor();assert.ok(await t.locator('.pp-folha:not(.virando) .carimbo').count()>=3);
-  await p.evaluate(()=>{location.hash='#hoje'});await p.locator('#abrirMenu').click();await p.locator('#lateral .lateral-perfil a').click();await t.waitFor();
+  await p.evaluate(()=>{location.hash='#hoje'});await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#treinador"]').click();await t.waitFor();
   // o Perfil está fora do save: sem menus nem pesquisa, só a marca
   for(const s of['body>nav','#busca','#abrirMenu'])assert.equal(await p.locator(s).isVisible(),false,s);assert.ok(await p.locator('.marca-app h1').isVisible());
   await t.getByRole('link',{name:'‹ Menu inicial'}).click();await p.locator('#vInicio').waitFor();await p.evaluate(()=>{location.hash='#hoje'});
-  await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#conquistas"]').click();await v.waitFor();
+  assert.equal(await p.locator('#lateral a').count(),4);
+  await p.evaluate(()=>{location.hash='#treinador'});await t.getByRole('link',{name:'Ver as conquistas desta carreira'}).click();await v.waitFor();await v.getByRole('link',{name:'‹ Perfil'}).click();await t.waitFor();
 });
 teste('app sem dados: todos os ecrãs abrem sem erros',async p=>{
   for(const v of await p.evaluate(()=>menus.flatMap(m=>m[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])))){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)}
@@ -1856,17 +1862,19 @@ teste('app sem dados: todos os ecrãs abrem sem erros',async p=>{
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,23);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,20);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
-    assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
+    assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(!['Dados','Definições'].includes(menu))assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
-  for(const[v,novo]of[['clube','epocas'],['procurar','alvos']]){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,novo)}
+  for(const[v,novo]of[['clube','epocas'],['procurar','reforcos'],['alvos','reforcos'],['calendario','jogos'],['resultados','jogos']]){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,novo)}
   // a Coleção só tem um ecrã: a barra do submenu não aparece
   await ir('cartas');assert.ok(await p.locator('#submenu').isHidden());
-  // Onze, Plano, Reforços e Alvos são abas do Campo; o Simulador está nas Finanças
-  for(const[v,nome]of[['reforcos','Reforços'],['alvos','Alvos'],['planeamento','Plano']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Campo');
+  // o Onze (com o Plano) e os Reforços (com os Alvos) são abas do Campo; o Museu é do Histórico e a GOAT das Lendas; o Simulador está nas Finanças
+  for(const[v,nome]of[['reforcos','Reforços'],['planeamento','Onze']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Campo');
     assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);assert.equal(await p.locator('#v'+v[0].toUpperCase()+v.slice(1)).isVisible(),true,v)}
-  await ir('simulador');assert.ok(await p.locator('#vSimulador').isVisible());assert.ok(await p.locator('#abasPlano').isHidden());assert.match(await p.locator('nav [aria-current]').innerText(),/^Finanças/);
+  for(const[v,s,nome]of[['museu','Histórico','Museu'],['goat','Lendas','GOAT']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),s);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome)}
+  await ir('gloria');assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Jogadores');assert.ok(await p.locator('#vLegado').isVisible());
+  await ir('onze');await ir('simulador');assert.ok(await p.locator('#vSimulador').isVisible());assert.ok(await p.locator('#abasPlano').isHidden());assert.match(await p.locator('nav [aria-current]').innerText(),/^Finanças/);
   for(const[v,nome]of[['onze','Onze'],['classificacao','Classificação']]){await ir(v);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);
     assert.equal(await p.evaluate(()=>[$('abasPlano'),$('abasPlano').parentElement].some(e=>getComputedStyle(e).position==='sticky')),false,'as abas não acompanham o scroll')}
   await ir('formacao');assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Jogadores')
@@ -1890,6 +1898,8 @@ teste('primeiro acesso: receber do computador vem primeiro; registar abre por ci
   assert.equal(await p.evaluate(()=>historia.length),0);
 });
 // as cores da app, do clube e à mão veem-se fora da época: aqui desliga-se o tema sazonal, para o dia em que correm não contar
+// os temas sazonais vêm desligados: os testes deles ligam-nos primeiro
+const comEpoca=async p=>{await p.evaluate(()=>localStorage.setItem('fmhub.temas','1'));await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
 const semEpoca=async p=>{await p.evaluate(()=>localStorage.setItem('fmhub.temas','0'));await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
 teste('correções visíveis: sem "null épocas", empate no homem do jogo igual, Dados com 44 px e iniciais legíveis em modo claro',async p=>{
   await semEpoca(p);
@@ -2038,18 +2048,20 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
 });
 
 teste('temas sazonais da interface: cenário e cores na época, e o interruptor e o modo claro tiram-nos',async p=>{
+  assert.equal(await p.evaluate(()=>temaDoDia()&&document.documentElement.dataset.epoca||''),'','de origem estão desligados');await comEpoca(p);
   const estado=()=>p.evaluate(()=>({epoca:document.documentElement.dataset.epoca||'',cenario:!!document.getElementById('cenarioEpoca'),pecas:document.querySelectorAll('.epoca-peca').length,botao:getComputedStyle(document.documentElement).getPropertyValue('--botao').trim()}));
   const em=async d=>{await p.clock.setFixedTime(new Date(d+'T12:00:00'));await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return estado()};
   const fora=await em('2028-09-15');assert.deepEqual([fora.epoca,fora.pecas],['',0]);
   for(const[d,k]of[['2028-12-15','natal'],['2028-10-28','halloween'],['2028-04-10','pascoa'],['2028-07-15','verao'],['2028-12-31','anonovo'],['2029-02-13','carnaval']]){
     const e=await em(d);assert.equal(e.epoca,k);assert.ok(e.cenario);assert.notEqual(e.botao,fora.botao,k);
   }
-  await p.click('#abrirMenu');await p.click('#temasAbrir');await p.click('#temasMenu');
+  await p.click('#abrirMenu');await p.click('#temasMenu');
   await p.waitForFunction(()=>!document.documentElement.dataset.epoca);assert.deepEqual(await estado(),fora);
   await p.click('#temasMenu');await p.waitForFunction(()=>document.documentElement.dataset.epoca==='carnaval');
   await p.evaluate(()=>localStorage.setItem('fmhub.tema','claro'));assert.equal((await em('2028-12-15')).epoca,'');
 });
 teste('temas animados: param sem uso, um toque só não os acorda, e a poupança de bateria tira-os',async p=>{
+  await comEpoca(p);
   await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date('2028-12-15T12:00:00')});await p.reload();
   await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');
   const parado=()=>p.evaluate(()=>document.documentElement.hasAttribute('data-parado'));
@@ -2097,7 +2109,6 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   const primeiro=await nome.textContent();await seguinte.click();await v.getByText('2 de 2').waitFor();
   assert.notEqual(await nome.textContent(),primeiro);
   await p.evaluate(()=>deslizar(-1));await v.getByText('1 de 2').waitFor();
-  await p.evaluate(()=>deslizar(-1));await p.waitForFunction(()=>location.hash==='#lendas');
   await p.evaluate(()=>location.hash='#gloria/todos');await v.locator('a.jogador-g').nth(1).click();await v.getByText('2 de 2').waitFor();
   await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.getByText('1 de 1').waitFor();
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
@@ -2128,6 +2139,7 @@ teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Ediç
   }
 });
 teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu lateral',async p=>{
+  await comEpoca(p);
   await gravar(p,Array.from({length:12},(_,i)=>[String(i+1),'2035-02-12',{Clube:'Meu',Jogador:'J'+String(i+1).padStart(2,'0'),'Posição':i<2?'GR':'PL (C)'}]));
   await p.emulateMedia({reducedMotion:'no-preference'});await p.evaluate(()=>{location.hash='#cartas'});
   await p.getByRole('button',{name:'Abrir'}).click();await p.waitForSelector('.capa-album',{state:'detached'});
@@ -2155,7 +2167,7 @@ teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu late
   await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 23 selos'}).click();
   await p.locator('.menus-album').getByRole('button',{name:'Raridade'}).click();await p.locator('.ordens').getByRole('button',{name:'Nome'}).click();assert.equal(await titulo(),'Nome');
   assert.equal(await p.locator('#vStamps .casas button').count(),9);assert.doesNotMatch(await p.innerText('#vStamps'),/Three-Peat|Capitão Eterno/);
-  await p.click('#abrirMenu');await p.click('#temasAbrir');const t=p.getByRole('switch',{name:'Temas sazonais'});assert.equal(await t.getAttribute('aria-checked'),'true');await t.click();
+  await p.click('#abrirMenu');const t=p.getByRole('switch',{name:'Temas sazonais'});assert.equal(await t.getAttribute('aria-checked'),'true');await t.click();
   assert.ok(await p.evaluate(()=>document.body.classList.contains('sem-temas')));await p.reload();await p.waitForFunction(()=>document.body.classList.contains('sem-temas'));
 });
 
@@ -2264,6 +2276,7 @@ teste('cartas GOAT: só no top 100, escolhidas na carta, com o patamar, o lugar 
 });
 
 teste('carta grande: moldura e tema em quadrados, só as ganhas, e vão na cópia',async(p,novo)=>{
+  await comEpoca(p);
   await gravar(p,[est('1',{Jogador:'Um-1'})]);await comPrints(p,[print('1',{carreira:[{ano:'34/35',equipa:'Meu',jogos:260}]})]);
   await p.evaluate(()=>abrirCartao('1'));const d=p.locator('dialog.mostra'),carta=d.locator('.colecao'),q=n=>d.getByRole('button',{name:n,exact:true});
   assert.match(await carta.getAttribute('class'),/prata/);assert.ok(await q('Moldura dos 400 jogos').isDisabled());assert.ok(await q('Partilhar imagem').isVisible());assert.ok(await q('Escolher selos').isVisible());
