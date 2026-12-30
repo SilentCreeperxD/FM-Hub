@@ -120,7 +120,10 @@ function paginaOnze(){
     sugestao:'O onze da app, sem olhar para as tuas escolhas.'};
   // só compara quando se conhecem estrelas do titular; sem print não há base para o trocar
   const entra=o.sugestao.map((a,i)=>[a,o.titular[i],i]).filter(([a])=>a&&!o.titular.some(x=>x?.j===a.j));
-  const difer=entra.filter(([a,b])=>a.estr!==null&&(!b||b.estr!==null)),semBase=o.titular.filter(a=>a&&a.estr===null).map(a=>curtoNome(a.j));
+  // não sugere quem, lesionado, só recupera depois do próximo jogo
+  const hoje=calendarioAtual?.data,proximo=hoje&&calendarioAtual.jogos.filter(x=>!x.golos&&x.data>=hoje).map(x=>x.data).sort()[0];
+  const chega=j=>!lesionado(j)||!!proximo&&lesaoDe(j)?.volta<=proximo;
+  const difer=entra.filter(([a,b])=>chega(a.j)&&a.estr!==null&&(!b||b.estr!==null)),semBase=o.titular.filter(a=>a&&a.estr===null).map(a=>curtoNome(a.j));
   const passa=b=>{const k=o.sugestao.findIndex(a=>a?.j===b.j);return k<0?` (tens ${curtoNome(b.j)})`:` (${curtoNome(b.j)} passa para ${chaves[t.onze[k].pos][0]})`};
   const editar=el('button',{type:'button',className:'sec',textContent:'Editar tática'});editar.onclick=()=>editarTactica(t);
   const doJogo=!taticaDoSave(t)&&noSave.find(x=>simples(x.nome)===simples(t.nome)),usar=doJogo&&el('button',{type:'button',className:'sec',textContent:'Usar a do save'});

@@ -1076,11 +1076,11 @@ teste('carreiras: um save de outra vai para uma carreira nova e a que estava fic
   assert.deepEqual(await p.evaluate(()=>[clubeBase,jogadores.get('1').campos.Pas,notas.size,fotos.size,historia.length,idsDaqui()]),['Deles','15',0,0,0,['A-1']]);assert.equal((await bases(p)).length,2);
   // o mesmo save outra vez: já não pergunta e não muda nada
   const la=await estadoDe(p);assert.match(await largar(p,f),/Nada muda/);await sim(p);await esperarMsg(p,'reposta');assert.equal(await estadoDe(p),la);
-  await p.getByRole('button',{name:'Abrir a carreira Meu'}).click();await p.waitForFunction(()=>clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
+  await p.getByRole('button',{name:'Abrir a carreira Meu'}).click();await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
   // com a outra aberta, o ficheiro vai para a dona
   assert.match(await largar(p,doSync('A-1','Deles',cinco('Deles','2/2/2001 (33 anos)').map(([i,,c])=>[i,'2035-03-12',c]))),/é da carreira Deles, 12\/02\/2035/);await sim(p);await p.waitForFunction(()=>/12\/03\/2035/.test(document.querySelector('.pergunta')?.innerText));await marcar(p);await sim(p);await recarregou(p);await esperarMsg(p,'reposta');
   assert.deepEqual(await p.evaluate(()=>[clubeBase,ultimaData,historias.get('1').length]),['Deles','2035-03-12',2]);
-  await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#outras button').click();await p.waitForFunction(()=>clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
+  await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#outras button').click();await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
 });
 teste('carreiras: ligar ao save, não perder a ligação com uma cópia antiga e distinguir dois saves do mesmo clube',async(p,novo)=>{
   await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));await p.evaluate(()=>guardarDefs({limites:{x:3}}));const velha=await copia(p);await nao(p);
@@ -1099,16 +1099,16 @@ teste('carreiras: nome, carreira nova, apagar só a aberta, e a lista refaz-se s
   await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));const antes=await p.evaluate(()=>jogadores.size);await p.evaluate(()=>{location.hash='#dados'});
   await p.getByRole('button',{name:'Editar a carreira Meu'}).click();await p.getByLabel('Nome da carreira').fill('Primeira <b>');await p.locator('.pergunta').getByRole('button',{name:'Guardar'}).click();await p.waitForFunction(()=>/Primeira <b>/.test(document.getElementById('listaCarreiras').innerText));
   await p.click('#carreiraNova');await sim(p);await p.waitForFunction(()=>typeof jogadores!=='undefined'&&!jogadores.size&&document.getElementById('outras').children.length===1);assert.ok(await p.isVisible('#carreiras'));
-  await gravar(p,[['9','2030-01-01',{Clube:'Outro'}]]);await p.evaluate(()=>localStorage.removeItem('fmhub.carreiras'));await p.reload();await p.waitForFunction(()=>clubeBase==='Meu');
+  await gravar(p,[['9','2030-01-01',{Clube:'Outro'}]]);await p.evaluate(()=>localStorage.removeItem('fmhub.carreiras'));await p.reload();await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Meu');
   assert.deepEqual(await p.evaluate(()=>Object.keys(carreiras.lista).map(nomeCarreira).sort()),['Outro','Primeira <b>']);
-  await p.evaluate(()=>{location.hash='#dados'});await p.getByRole('button',{name:'Abrir a carreira Outro'}).click();await p.waitForFunction(()=>clubeBase==='Outro');await p.evaluate(()=>{location.hash='#dados'});
-  await p.getByRole('button',{name:'Editar a carreira Outro'}).click();await p.getByRole('button',{name:'Apagar carreira'}).click();await sim(p);await p.waitForFunction(()=>clubeBase==='Meu');
+  await p.evaluate(()=>{location.hash='#dados'});await p.getByRole('button',{name:'Abrir a carreira Outro'}).click();await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Outro');await p.evaluate(()=>{location.hash='#dados'});
+  await p.getByRole('button',{name:'Editar a carreira Outro'}).click();await p.getByRole('button',{name:'Apagar carreira'}).click();await sim(p);await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Meu');
   assert.deepEqual(await bases(p),['fmclubhub']);assert.equal(await p.evaluate(()=>jogadores.size),antes);
 });
 teste('carreiras: exportação HTML de outro clube vai para uma carreira nova e a mensagem aparece lá',async p=>{
   await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));
   await abrirImportacao(p,'2023-07-10',ficheiro('a.html',html(['IDU','Jogador','Clube'],...['11','12','13','14','15'].map(i=>[i,'N'+i,'Deles']))));await sim(p);await p.waitForFunction(()=>/Importar/.test(document.querySelector('.pergunta')?.innerText));await marcar(p);await sim(p);await recarregou(p);
-  await p.waitForFunction(()=>/Lidos 5 jogadores: 5 novos/.test(document.getElementById('msg').textContent)&&clubeBase==='Deles');assert.equal(await p.evaluate(()=>jogadores.size),5);
+  await p.waitForFunction(()=>/Lidos 5 jogadores: 5 novos/.test(document.getElementById('msg').textContent)&&typeof clubeBase!=='undefined'&&clubeBase==='Deles');assert.equal(await p.evaluate(()=>jogadores.size),5);
 });
 teste('historial: o mais recente não esconde as épocas anteriores de outro print',async p=>{
   const l=(ano,equipa,jogos)=>({ano,equipa,jogos}),pr=(data,carreira,x={})=>({id:'1',data,quando:1,posicoes:{},funcoes:[],dados:{},stats:[],carreira,...x});
@@ -1832,10 +1832,13 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   await t.getByRole('link',{name:'‹ Menu inicial'}).click();await p.locator('#vInicio').waitFor();await p.evaluate(()=>{location.hash='#hoje'});
   await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#conquistas"]').click();await v.waitFor();
 });
+teste('app sem dados: todos os ecrãs abrem sem erros',async p=>{
+  for(const v of await p.evaluate(()=>menus.flatMap(m=>m[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])))){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)}
+});
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
-  assert.equal(l.length,21);assert.equal(await p.locator('nav a:visible').count(),5);
+  assert.equal(l.length,23);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
     assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(menu!=='Dados')assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
@@ -2083,6 +2086,29 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','nao'],['4','nao']]);
 });
 
+teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Edições têm separadores, e nada rola',async p=>{
+  await gravar(p,[['1','2035-02-12',{Clube:'Meu',Jogador:'Um','Posição':'PL (C)'}],['2','2035-02-12',{Clube:'Meu',Jogador:'Dois','Posição':'GR'}]]);
+  const semRolar=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth),true,await p.evaluate(()=>location.hash+' '+innerHeight+' '+document.documentElement.scrollHeight));
+  for(const altura of[844,667]){
+    await p.setViewportSize({width:390,height:altura});await p.evaluate(()=>{location.hash='#plantel'});await p.evaluate(()=>{location.hash='#estante'});
+    assert.equal(await p.locator('#vEstante button.na-estante').count(),4);await semRolar();
+    // o mesmo espaço em cima e em baixo
+    const[a,b]=await p.evaluate(()=>{const r=document.querySelector('#vEstante .estante').getBoundingClientRect();return[r.top-document.querySelector('.topo').getBoundingClientRect().bottom,document.querySelector('nav').getBoundingClientRect().top-r.bottom]});
+    assert.ok(Math.abs(a-b)<3,a+' / '+b);
+    await p.getByRole('button',{name:/^Molduras/}).click();await p.locator('#vMolduras .f-moldura').waitFor();await semRolar();
+    for(let i=0;i<4;i++)await p.locator('#vMolduras').getByRole('button',{name:'Página seguinte'}).click();
+    assert.equal(await p.locator('#vMolduras .f-moldura>strong').innerText(),'2 jogadores');
+    await p.locator('#vMolduras .carta-livro').click();await p.locator('dialog[open] .colecao').first().waitFor();await p.keyboard.press('Escape');
+    await p.locator('#vMolduras').getByRole('button',{name:'Página seguinte'}).click();await p.locator('#vMolduras .contra-capa').waitFor();
+    await p.evaluate(()=>{location.hash='#edicoes'});await p.locator('#vEdicoes .f-edicoes').waitFor();await semRolar();
+    // um separador por categoria, todos dentro da capa; só os temas têm páginas
+    assert.equal(await p.locator('#vEdicoes [role=tab]').count(),4);assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),3);assert.equal(await p.locator('#vEdicoes .virar').count(),0);
+    assert.equal(await p.evaluate(()=>{const c=document.querySelector('#vEdicoes .capa').getBoundingClientRect(),f=document.querySelector('#vEdicoes .seps-ed').getBoundingClientRect();return f.left>=c.left&&f.right<=c.right&&f.top>=c.top}),true);
+    await p.locator('#vEdicoes').getByRole('tab',{name:'Títulos'}).click();await p.locator('#vEdicoes .nome-ed').first().click();await p.locator('dialog[open]').getByText('Ainda ninguém o ganhou.').waitFor();await p.keyboard.press('Escape');
+    await p.locator('#vEdicoes').getByRole('tab',{name:'Temas'}).click();assert.equal(await p.locator('#vEdicoes .tema-ed').count(),4);await semRolar();
+    await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).click();assert.ok(await p.locator('#vEdicoes .tema-ed').count()>=2);assert.ok(await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).isDisabled());
+  }
+});
 teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu lateral',async p=>{
   await gravar(p,Array.from({length:12},(_,i)=>[String(i+1),'2035-02-12',{Clube:'Meu',Jogador:'J'+String(i+1).padStart(2,'0'),'Posição':i<2?'GR':'PL (C)'}]));
   await p.emulateMedia({reducedMotion:'no-preference'});await p.evaluate(()=>{location.hash='#cartas'});
