@@ -11,7 +11,7 @@ section{background:var(--caixa);border:1px solid var(--linha);border-radius:14px
 #estado[data-fase=ler]::before,#estado[data-fase=erro]::before,#estado[data-fase=fechado]::before{background:var(--aviso)}
 #mensagem{color:var(--aviso);margin:8px 0 0}
 .qr svg{display:block;width:min(260px,100%);border-radius:10px;margin:0 0 12px}
-a{color:var(--cor)}button{font:inherit;color:#0d1722;background:var(--cor);border:0;border-radius:9px;padding:7px 14px;cursor:pointer}
+a{color:var(--cor)}a.botao{display:inline-block;color:#0d1722;background:var(--cor);border-radius:9px;padding:7px 14px;text-decoration:none}button{font:inherit;color:#0d1722;background:var(--cor);border:0;border-radius:9px;padding:7px 14px;cursor:pointer}
 button.sec{background:none;color:var(--texto);border:1px solid var(--linha)}button:disabled{opacity:.5;cursor:default}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--texto);outline-offset:2px}
 ul{list-style:none;margin:0;padding:0}li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--linha)}li:first-child{border:0}
@@ -25,10 +25,9 @@ details{margin-top:12px}summary{cursor:pointer}textarea{width:100%;height:170px;
 <header><h1>FM HUB Sync</h1><small id="versao"></small></header>
 <section class="larga" id="novidade" hidden><h2 id="tituloNovo"></h2><p class="fraco">Descarrega-se do site do FM HUB e o programa volta a abrir sozinho. A carreira e o código do telemóvel ficam iguais.</p><button type="button" id="atualizar">Atualizar</button> <small id="aAtualizar" role="status"></small></section>
 <section class="larga"><p id="estado" role="status">A abrir…</p><small id="lido"></small><p id="mensagem" hidden></p></section>
-<section><h2>Passar para o telemóvel</h2><div id="comRede" hidden>
+<section><h2>Ver no FM HUB</h2><p>Neste PC:</p><p><a id="aqui" class="botao" target="_blank" rel="noopener">Abrir o FM HUB neste PC</a></p><h2 style="margin-top:18px">Passar para o telemóvel</h2><div id="comRede" hidden>
 <p>Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código e abre o endereço.</p><div class="qr" id="qr"></div>
 <p>Depois, no FM HUB, em Dados, basta tocar em «Ir buscar ao PC». Se este PC mudar de endereço na rede, lê aqui o código novo.</p>
-<p><a id="aqui" target="_blank" rel="noopener">Abrir o FM HUB neste PC</a></p>
 <small>Não partilhes o código: quem estiver na tua rede e o tiver pode ver estes dados.</small>
 <details><summary>O código está sempre a mudar?</summary><p class="fraco">O router pode dar outro endereço ao PC. Nas definições do router, procura a reserva de endereço (ou DHCP estático) e reserva o atual para este PC: <span id="ip"></span>. Assim o código deixa de mudar nesta rede.</p></details>
 </div><p id="semRede">Este PC não parece estar numa rede de casa. Quando estiver, o código aparece aqui.</p></section>
@@ -42,6 +41,8 @@ const $=i=>document.getElementById(i),base=location.pathname.replace(/\/$/,''),n
 const el=(t,p,...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e},hora=ms=>new Date(ms).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});
 let antes='',pedido='',versao='',nova=null,aTrocar=false;
 const site='https://silentcreeperxd.github.io/FM-Hub/',maior=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return(a[i]||0)>(b[i]||0);return false};
+// neste PC não é preciso rede de casa
+$('aqui').href=location.origin+'/'+base.split('/').pop();
 function pintar(v){
   const l=v.leitura,fase=v.fase;
   // depois de atualizar, a página também é outra
@@ -51,7 +52,7 @@ function pintar(v){
   $('estado').textContent=fase==='ler'?v.mensagem||'A procurar saves…':fase==='erro'?'Ainda não há dados para passar':'Pronto'+(l.clube?': '+l.clube:'');
   $('lido').textContent=l?`Data no jogo: ${l.data_jogo.split('-').reverse().join('/')}. Quando gravares o jogo, atualizo sozinho.`:'';
   $('mensagem').hidden=fase==='ler'||!v.mensagem;$('mensagem').textContent=v.mensagem;
-  $('comRede').hidden=!v.qr;$('semRede').hidden=!!v.qr;$('qr').innerHTML=v.qr||'';if(v.endereco)$('aqui').href=v.endereco;
+  $('comRede').hidden=!v.qr;$('semRede').hidden=!!v.qr;$('qr').innerHTML=v.qr||'';
   $('ip').textContent=v.endereco?new URL(v.endereco).hostname:'';
   $('telemovel').hidden=!v.telemovel;if(v.telemovel)$('quando').textContent=hora(v.telemovel);
   $('semSaves').hidden=v.saves.length>0;

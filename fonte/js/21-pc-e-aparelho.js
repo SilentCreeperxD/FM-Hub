@@ -4,7 +4,7 @@
      e depois só as imagens que não tem. A política de segurança só deixa falar com a porta do Sync.
    - Pelo endereço, para os outros e na primeira vez: a app vai até lá e a resposta volta com os dados comprimidos a seguir ao #,
      que o navegador nunca envia ao site. Há um limite de 2 MB, por isso as imagens vão pequenas e só as que couberem. Passam pelas mesmas verificações e pelo mesmo resumo de uma cópia. O endereço só se guarda depois de confirmar. */
-const enderecoPC=t=>/^(10\.\d+|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}:\d{2,5}\/[a-z0-9]{16}$/.test(t||'')?t:null;
+const enderecoPC=t=>/^(127\.0\.0\.1|(10\.\d+|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}):\d{2,5}\/[a-z0-9]{16}$/.test(t||'')?t:null;
 const lerPC=()=>{try{return enderecoPC(localStorage.getItem('fmhub.pc'))}catch{return null}};
 const guardarPC=v=>{try{v?localStorage.setItem('fmhub.pc',v):localStorage.removeItem('fmhub.pc')}catch{}mostrarPC()};
 const chegou=location.hash.startsWith('#receber=')?location.hash.slice(9):'';

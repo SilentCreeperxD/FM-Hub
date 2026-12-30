@@ -111,13 +111,14 @@ function aoRolar(e,sentido,fazer){
     if((Math.abs(dx)>Math.abs(dy)?dx:dy)*sentido<-40)fazer();
   },{passive:true});
 }
+const tipoDaCapa=onde=>/album/i.test(onde)?'album':/molduras/i.test(onde)?'molduras':/edicoes/i.test(onde)?'temas':'selos';
 // Ao entrar aparece a capa fechada; abre ao tocar, sobre a primeira página
 let capaViva=null;
 const capaDe=onde=>capaViva?.dataset.de===onde?[capaViva]:[];
 function abrirCapa(onde,titulo,repintar){
   capaViva?.remove();capaViva=null;
   const alvo=document.querySelector(onde);if(!alvo||semMovimento.matches||!alvo.animate)return repintar();
-  const tipo=onde.includes('album')?'album':'selos';
+  const tipo=tipoDaCapa(onde);
   const capa=capaViva=el('div',{className:'capa-album fancy de-'+tipo},argolas(),el('span',{className:'capa-meio'},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''})),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'}));
   capa.dataset.de=onde;
   const tirar=()=>{capa.remove();if(capaViva===capa)capaViva=null};
@@ -207,7 +208,7 @@ function coleccao(painel){
 /* ---- no computador: a Coleção cabe no ecrã e a roda do rato passa as páginas ---- */
 const noComputador=matchMedia('screen and (min-width:1000px)');
 // o que encolhe ou cresce em cada ecrã e a largura com que é desenhado
-const porCaber={estante:['#vEstante .estante',()=>760],cartas:['#colecao .album-pasta',()=>duasFolhas.matches?760:460],stamps:['#vStamps .livro',()=>920]};
+const porCaber={cartas:['#colecao .album-pasta',()=>duasFolhas.matches?760:460],stamps:['#vStamps .livro',()=>920]};
 function ajustarAoEcra(){
   for(const[sel,largura]of Object.values(porCaber)){
     const e=document.querySelector(sel);if(!e)continue;
@@ -222,11 +223,27 @@ function ajustarAoEcra(){
   }
 }
 // outra vez no quadro seguinte, para quando o ecrã ainda está a aparecer
-function caberNoEcra(){ajustarAoEcra();requestAnimationFrame(ajustarAoEcra)}
-addEventListener('resize',ajustarAoEcra);
+function caberNoEcra(){const f=()=>{ajustarAoEcra();caberSemRolar()};f();requestAnimationFrame(f)}
+addEventListener('resize',()=>{ajustarAoEcra();caberSemRolar()});
+/* A estante e os livros das Molduras e Edições cabem sempre no ecrã, sem rolar */
+function caberSemRolar(){
+  const barra=document.querySelector('nav'),baixo=noComputador.matches?innerHeight:barra.getBoundingClientRect().top;
+  const estante=document.querySelector('#vEstante .estante');
+  if(estante?.offsetParent){
+    // o mesmo espaço entre a pesquisa e os livros de cima e entre as legendas de baixo e a barra
+    Object.assign(estante.style,{zoom:'1',marginTop:'0px',width:'',marginInline:''});
+    // a largura fica presa: senão, ao encolher, os livros alargavam e voltavam a crescer
+    estante.style.width=estante.clientWidth+'px';estante.style.marginInline='auto';
+    const cima=document.querySelector('.topo').getBoundingClientRect().bottom,r=estante.getBoundingClientRect();
+    const z=Math.min(noComputador.matches?1.2:1,(baixo-cima-24)/r.height),folga=(baixo-cima-r.height*z)/2;
+    estante.style.zoom=String(z);estante.style.marginTop=(folga-(r.top-cima))/z+'px';
+  }
+  for(const capa of document.querySelectorAll(':is(#vMolduras,#vEdicoes) .livro>.capa'))if(capa.offsetParent)
+    capa.style.height=Math.max(300,Math.min(760,baixo-capa.getBoundingClientRect().top-scrollY-10))+'px';
+}
 let ultimaRoda=0,ultimaViragem=0;
 addEventListener('wheel',x=>{
-  if(!noComputador.matches||(atual!=='cartas'&&atual!=='stamps')||x.ctrlKey||document.querySelector('dialog[open]')||x.target.closest?.('nav,#achados'))return;
+  if(!noComputador.matches||(atual!=='cartas'&&atual!=='stamps'&&!(atual in paginaAberta))||x.ctrlKey||document.querySelector('dialog[open]')||x.target.closest?.('nav,#achados'))return;
   const agora=performance.now(),seguido=agora-ultimaRoda<120;ultimaRoda=agora;
   // a capa fechada e a contracapa já trataram deste gesto
   if(x.defaultPrevented){ultimaViragem=agora;return}
@@ -236,5 +253,5 @@ addEventListener('wheel',x=>{
   if(Math.abs(d)<4||seguido||agora-ultimaViragem<600)return;
   ultimaViragem=agora;
   if(capaViva?.isConnected){if(d>0)capaViva.click();return}
-  (atual==='cartas'?virarAlbum:virarPagina)(d>0?1:-1);
+  const s=d>0?1:-1;if(atual in paginaAberta)virarPasta(atual,s);else(atual==='cartas'?virarAlbum:virarPagina)(s);
 },{passive:false});
