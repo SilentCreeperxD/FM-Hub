@@ -1488,7 +1488,12 @@ teste('janelas: fecham por um X preso ao topo, mesmo depois de rolar',async p=>{
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));document.body.append(d);d.showModal();d.scrollTop=9999});
   const d=p.locator('dialog.pergunta[open]'),x=d.getByRole('button',{name:'Fechar'});
   assert.equal(await x.count(),1);const a=await x.boundingBox(),b=await d.boundingBox();
-  assert(a.y-b.y<30&&b.x+b.width-a.x-a.width<30);await x.click();await p.waitForFunction(()=>!document.querySelector('dialog.pergunta[open]'));
+  assert(a.y-b.y<30&&b.x+b.width-a.x-a.width<30);
+  await p.evaluate(()=>{window.ouvidos=[];tocarSom=q=>ouvidos.push(q)});await x.click();await p.waitForFunction(()=>ouvidos.length);
+  assert.deepEqual(await p.evaluate(()=>ouvidos),['fechar']);assert.equal(await p.locator('dialog.pergunta[open]').count(),0);
+  // o "Sair" da visita também passou a X e soa a fechar
+  await p.evaluate(()=>{ouvidos.length=0;visitar()});await p.locator('dialog.visita .x-fechar').click();await p.waitForFunction(()=>ouvidos.length);
+  assert.deepEqual(await p.evaluate(()=>ouvidos),['fechar']);
 });
 
 /* ---------- 0.146 ---------- */

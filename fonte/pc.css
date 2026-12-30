@@ -106,7 +106,7 @@ body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinan
 /* Formação e Dados: painéis de alturas diferentes, em duas colunas seguidas */
 #vFormacao,body:is([data-vista=dados],[data-vista=definicoes]) #vDados{columns:2;column-gap:16px}
 #vFormacao>section,body:is([data-vista=dados],[data-vista=definicoes]) #vDados>section:not(.fora,.vazio){break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
-#vFormacao>section:first-child,#vDados>:is(.resultado,.versao){column-span:all}
+#vFormacao>section:first-child,#vDados>:is(.resultado,.versao,.nao-oficial){column-span:all}
 #vFormacao>section:only-child{display:block;column-span:all}
 body[data-vista=copias] #vDados{max-width:760px}
 

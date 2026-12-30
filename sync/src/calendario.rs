@@ -13,13 +13,25 @@
 //! prova`, e a prova tem aí também o número que dá o nome ao seu `comp_N.dat`.
 //!
 //! Conferido no FM24: os jogos da liga dão os mesmos J, V, E, D e golos que a tabela. Não sei ler prolongamentos nem
-//! desempates por penáltis, e no FM27 não se lê.
+//! desempates por penáltis.
+//!
+//! No FM27 (27.2.1) o marcador é 0x1f e cada golo da lista tem 16 bytes. Conferido contra o fmsave 0.26.2, não contra o jogo.
 
 use crate::leitura::Save;
 use fm_save_parser::bytes::{u32_at, FmDate};
 use std::collections::{BTreeMap, BTreeSet};
 
-const MARCA: u8 = 0x18;
+/// O que muda de um FM para o outro: o marcador do registo e o tamanho de cada golo na lista do resultado.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Formato {
+    marca: u8,
+    golo: usize,
+    /// A distância do registo ao primeiro byte onde pode começar o resultado do jogo seguinte.
+    corpo: usize,
+}
+
+pub const FM24: Formato = Formato { marca: 0x18, golo: 8, corpo: REGISTO };
+pub const FM27: Formato = Formato { marca: 0x1f, golo: 16, corpo: 54 };
 /// Bytes do registo que se exigem a seguir à equipa da casa.
 const REGISTO: usize = 55;
 /// Dois registos mais afastados do que isto são de listas diferentes.
@@ -39,9 +51,9 @@ pub struct Jogo {
     pub golos: Option<(u8, u8)>,
 }
 
-fn registo(d: &[u8], r: usize) -> Option<Jogo> {
+fn registo(d: &[u8], r: usize, f: Formato) -> Option<Jogo> {
     let x = d.get(r.checked_sub(12)?..r + REGISTO)?;
-    if x[0] != MARCA || x[12 + 4] != 0xff || x[12 + 11] != 0xff {
+    if x[0] != f.marca || x[12 + 4] != 0xff || x[12 + 11] != 0xff {
         return None;
     }
     let equipa = |o: usize| u32_at(d, o).filter(|e| *e > 0 && *e < 3_000_000);
@@ -50,22 +62,22 @@ fn registo(d: &[u8], r: usize) -> Option<Jogo> {
 }
 
 /// O resultado que está imediatamente antes do registo em `r`, sem passar para antes de `desde`.
-fn resultado(d: &[u8], desde: usize, r: usize) -> Option<(u8, u8)> {
+fn resultado(d: &[u8], desde: usize, r: usize, f: Formato) -> Option<(u8, u8)> {
     let nucleo = r.checked_sub(12)?;
     let de = desde.max(r.saturating_sub(RECUO));
     (de..=nucleo.checked_sub(29)?).rev().find_map(|o| {
-        if d[o] != MARCA || d[o + 6..o + 9] != [255; 3] || d[o + 10..o + 13] != [255; 3] {
+        if d[o] != f.marca || d[o + 6..o + 9] != [255; 3] || d[o + 10..o + 13] != [255; 3] {
             return None;
         }
-        let fim = o + 29 + 8 * u32_at(d, o + 25).filter(|n| *n <= 100)? as usize;
+        let fim = o + 29 + f.golo * u32_at(d, o + 25).filter(|n| *n <= 100)? as usize;
         // a lista de golos acaba onde começa o registo
         (fim == nucleo && d[o + 5] <= 40 && d[o + 9] <= 40).then_some((d[o + 5], d[o + 9]))
     })
 }
 
 /// Os jogos da maior lista de registos em que entra uma das equipas, de `de` (incluído) a `ate` (excluído). `hoje` é a data do save.
-fn jogos(d: &[u8], equipas: &BTreeSet<u32>, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
-    let todos: Vec<(usize, Jogo)> = memchr::memchr_iter(MARCA, d).filter_map(|m| Some((m + 12, registo(d, m + 12)?))).collect();
+fn jogos(d: &[u8], f: Formato, equipas: &BTreeSet<u32>, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
+    let todos: Vec<(usize, Jogo)> = memchr::memchr_iter(f.marca, d).filter_map(|m| Some((m + 12, registo(d, m + 12, f)?))).collect();
     let mut maior = 0..0;
     let mut inicio = 0;
     for i in 1..=todos.len() {
@@ -82,16 +94,16 @@ fn jogos(d: &[u8], equipas: &BTreeSet<u32>, de: &str, ate: &str, hoje: &str) -> 
         if (!equipas.contains(&j.casa) && !equipas.contains(&j.fora)) || j.data.as_str() < de || j.data.as_str() >= ate {
             continue;
         }
-        let desde = if i > maior.start { todos[i - 1].0 + REGISTO } else { 0 };
-        let golos = (j.data.as_str() <= hoje).then(|| resultado(d, desde, *r)).flatten();
+        let desde = if i > maior.start { todos[i - 1].0 + f.corpo } else { 0 };
+        let golos = (j.data.as_str() <= hoje).then(|| resultado(d, desde, *r, f)).flatten();
         let x = saida.entry((j.data.clone(), j.casa, j.fora)).or_insert_with(|| j.clone());
         x.golos = x.golos.or(golos);
     }
     saida.into_values().collect()
 }
 
-pub fn ler(s: &Save, equipas: &BTreeSet<u32>, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
-    s.interno("fix_man.dat").map(|d| jogos(&d, equipas, de, ate, hoje)).unwrap_or_default()
+pub fn ler(s: &Save, f: Formato, equipas: &BTreeSet<u32>, de: &str, ate: &str, hoje: &str) -> Vec<Jogo> {
+    s.interno("fix_man.dat").map(|d| jogos(&d, f, equipas, de, ate, hoje)).unwrap_or_default()
 }
 
 /// A prova de uma fase.
@@ -139,7 +151,7 @@ mod testes {
         let mut d = vec![0; 8];
         if let Some((a, b)) = golos {
             let mut p = vec![0; 29];
-            (p[0], p[5], p[9]) = (MARCA, a, b);
+            (p[0], p[5], p[9]) = (FM24.marca, a, b);
             p[6..9].fill(255);
             p[10..13].fill(255);
             p[25] = 1;
@@ -148,7 +160,7 @@ mod testes {
             d.extend([0; 8]);
         }
         let mut r = vec![0; 12 + REGISTO];
-        r[0] = MARCA;
+        r[0] = FM24.marca;
         r[1..5].copy_from_slice(&fase.to_le_bytes());
         r[12..16].copy_from_slice(&casa.to_le_bytes());
         r[19..23].copy_from_slice(&fora.to_le_bytes());
@@ -162,7 +174,7 @@ mod testes {
     #[test]
     fn so_os_jogos_da_equipa_com_o_resultado_dos_jogados() {
         let d = [jogo(7, 10, 11, 32, Some((3, 1))), jogo(7, 12, 13, 33, Some((9, 9))), jogo(8, 14, 10, 40, None), jogo(7, 10, 15, 90, None)].concat();
-        let l = jogos(&d, &BTreeSet::from([10]), "2034-07-01", "2035-07-01", "2035-03-01");
+        let l = jogos(&d, FM24, &BTreeSet::from([10]), "2034-07-01", "2035-07-01", "2035-03-01");
         assert_eq!(l.iter().map(|j| (j.data.as_str(), j.fase, j.casa, j.fora, j.golos)).collect::<Vec<_>>(),
             [("2035-02-01", 7, 10, 11, Some((3, 1))), ("2035-02-09", 8, 14, 10, None), ("2035-03-31", 7, 10, 15, None)]);
     }
@@ -174,7 +186,18 @@ mod testes {
         let fim = d.len() - (12 + REGISTO);
         d.drain(fim - 8..fim);
         d[8 + 1 + 25] = 0;
-        assert_eq!(jogos(&d, &BTreeSet::from([10]), "2034-07-01", "2035-07-01", "2035-03-01")[0].golos, Some((0, 0)));
+        assert_eq!(jogos(&d, FM24, &BTreeSet::from([10]), "2034-07-01", "2035-07-01", "2035-03-01")[0].golos, Some((0, 0)));
+    }
+
+    #[test]
+    fn no_fm27_o_marcador_e_o_tamanho_dos_golos_sao_outros() {
+        // o mesmo jogo, com o marcador e os 16 bytes por golo do FM27
+        let mut d = jogo(7, 10, 11, 32, Some((1, 0)));
+        d[8 + 1] = FM27.marca;
+        let r = d.len() - (12 + REGISTO);
+        d.splice(r..r, [0; 8]);
+        d[r + 8] = FM27.marca;
+        assert_eq!(jogos(&d, FM27, &BTreeSet::from([10]), "2034-07-01", "2035-07-01", "2035-03-01")[0].golos, Some((1, 0)));
     }
 
     #[test]

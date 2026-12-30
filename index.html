@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1FuaXZOqsw1d9BNiLbMaNuNTICLG27Q7O2y8nWsuPbA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qx5CujqS/o/fpbPhadviY3tJLXsG18Jx8/T0l32Loy0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -677,7 +677,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 input[type=file]{padding:10px 12px;border-style:dashed}
 .resultado:not(:empty){margin:10px 0 0;padding:10px 12px;border-radius:var(--r-cartao);background:var(--claro);font-size:13.5px;white-space:normal;overflow-wrap:anywhere}.resultado.ok:not(:empty){background:color-mix(in srgb,var(--positivo) 12%,var(--painel))}.resultado.mau:not(:empty){background:color-mix(in srgb,var(--negativo) 12%,var(--painel))}
 .estado-copia{margin-bottom:12px;padding-left:12px;border-left:3px solid var(--atencao);border-radius:2px}.estado-copia strong,.estado-copia small{display:block}.estado-copia strong{color:var(--atencao);font-weight:650}.estado-copia.em-dia{border-color:var(--positivo)}.estado-copia.em-dia strong{color:var(--positivo)}
-.repor{display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--divide)}.repor strong{display:block;color:var(--texto);font-size:14.5px;font-weight:600}.versao{display:block;text-align:center;margin-top:16px}
+.repor{display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--divide)}.repor strong{display:block;color:var(--texto);font-size:14.5px;font-weight:600}.versao{display:block;text-align:center;margin-top:16px}.nao-oficial{display:block;margin:16px 0 0;text-align:center;color:var(--texto2,inherit);font-size:12px;opacity:.75}
 /* No perfil a barra própria substitui o topo da app */
 body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
 @media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}
@@ -1963,7 +1963,7 @@ body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinan
 /* Formação e Dados: painéis de alturas diferentes, em duas colunas seguidas */
 #vFormacao,body:is([data-vista=dados],[data-vista=definicoes]) #vDados{columns:2;column-gap:16px}
 #vFormacao>section,body:is([data-vista=dados],[data-vista=definicoes]) #vDados>section:not(.fora,.vazio){break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
-#vFormacao>section:first-child,#vDados>:is(.resultado,.versao){column-span:all}
+#vFormacao>section:first-child,#vDados>:is(.resultado,.versao,.nao-oficial){column-span:all}
 #vFormacao>section:only-child{display:block;column-span:all}
 body[data-vista=copias] #vDados{max-width:760px}
 
@@ -2453,7 +2453,8 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.273</small>
+<p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
+<small class="versao">FM HUB, versão 0.275</small>
 </div>
 
 <script>
@@ -4351,6 +4352,9 @@ const INGLES={
 "Importar exportação do FM":"Import FM export",
 "Sem o Sync, com um ficheiro HTML do jogo":"Without Sync, with an HTML file from the game",
 "Repor uma cópia":"Restore a backup",
+"App não oficial, sem ligação à Sports Interactive nem à SEGA.":"Unofficial app, not affiliated with Sports Interactive or SEGA.",
+"Football Manager é uma marca da Sports Interactive.":"Football Manager is a trademark of Sports Interactive.",
+"App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.":"Unofficial app, not affiliated with Sports Interactive or SEGA. Football Manager is a trademark of Sports Interactive.",
 "Já usaste a app e guardaste o ficheiro JSON":"You've used the app and saved the JSON file",
 "Como tiro a exportação do FM?":"How do I get the FM export?",
 "No FM, abre o plantel numa vista com as colunas IDU e Jogador.":"In FM, open the squad in a view with the IDU and Jogador columns.",
@@ -5431,7 +5435,7 @@ const melodias={
 function tocarSom(qual,x){const a=ligarAudio();if(a)try{melodias[qual](a,x)}catch{}}
 
 /* Nas janelas: um som ao aceitar ou avançar e outro ao fechar. Fecha quem carrega em Fechar, Cancelar, ✕, fora ou Esc. */
-const botaoDeFechar=b=>atributoPt(b,'aria-label')==='Fechar'||/^(Fechar|Cancelar|Agora não|✕)$/.test(textoPt(b).trim());
+const botaoDeFechar=b=>atributoPt(b,'aria-label')==='Fechar'||/^(Fechar|Cancelar|Agora não|Sair|✕)$/.test(textoPt(b).trim());
 for(const e of['pointerdown','keydown'])document.addEventListener(e,x=>{
   ligarAudio();
   const d=x.target.closest?.('dialog');if(d&&(e==='pointerdown'||x.key==='Escape')&&d.somAceite===true)d.somAceite=false;
@@ -12414,7 +12418,7 @@ function passosSync(){
 function comecar(){
   const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{if(id==='ficheiro')$('exportacaoFM').open=true;const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
   const opcao=(classe,t,de,f)=>el('button',{type:'button',className:'caminho '+classe,onclick:f},el('strong',{textContent:t}),el('small',{textContent:de}));
-  return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),passosSync(),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),
+  return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),passosSync(),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),el('small',{className:'nao-oficial',textContent:'App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.'}),
     el('details',{className:'ajuda-importar'},el('summary',{textContent:'Como tiro a exportação do FM?'}),el('ol',{className:'passos'},
       ...['No FM, abre o plantel numa vista com as colunas IDU e Jogador.','Carrega em Ctrl+P, escolhe "Página Web" e guarda o ficheiro.','Passa o ficheiro para este aparelho e importa-o aqui, com a data do jogo.'].map(t=>el('li',{textContent:t})))));
 }
