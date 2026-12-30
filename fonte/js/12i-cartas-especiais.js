@@ -130,7 +130,8 @@ function escolhasNoCartao(id,depois){
   const epoca=temaDeAgora(),tema=edicao?'':temaDaCarta(j)||'nenhum';
   const sazonais=Object.entries(nomesTema).filter(([k])=>k!=='santos'||emPortugal()).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
     ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:escondidos.has('temas')?k:''},depois)));
-  return[grupo('Moldura',...metais),grupo('Edição',...fila),grupo('Sazonal',...sazonais)];
+  // o cromo de quem saiu não leva moldura nem sazonal
+  return jaSaiu(j)?[grupo('Edição',...fila)]:[grupo('Moldura',...metais),grupo('Edição',...fila),grupo('Sazonal',...sazonais)];
 }
 // Os torneios de seleção juntam-se nos registos do jogador
 function torneiosNoRegisto(id,depois){

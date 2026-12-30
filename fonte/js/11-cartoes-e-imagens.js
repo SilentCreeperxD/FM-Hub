@@ -103,6 +103,10 @@ function statsFrente(x,gr,mais=''){
   return[[num(gr?x.semSofrer:x.golos),gr?'Sem sofrer':'Golos'],[num(x.assist),'Ast'],[x.nota?dec(x.nota):'—','Class. Ger.']]
     .map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r})));
 }
+// Quem já saiu: está nos registos de saída e não veio na última importação
+const jaSaiu=j=>sairam.has(j.id)&&(!!j.antigo||j.ultima!==ultimaData);
+// Os anos no clube, no lugar do nome da moldura
+const anosDeCromo=q=>q.anos.length?`${q.anos[0]} – ${q.anos.at(-1)+1}`:'Antigo';
 // forcar: nos livros da Coleção; '' é só a moldura, sem edição nem sazonal, ou o nome da edição a mostrar
 function cartaoColecao(j,q=conquistas(j),forcar){
   const gr=areaDe(j)==='GR',escolhida=forcar==null&&molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
@@ -110,14 +114,16 @@ function cartaoColecao(j,q=conquistas(j),forcar){
   const figura=figuraDe(j);
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
-  const especial=forcar==null?especialDaCarta(j):forcar==='bola'?'':forcar,bola=forcar==null?q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma':forcar==='bola',tema=bola||especial||forcar!=null?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
+  const especial=forcar==null?especialDaCarta(j):forcar==='bola'?'':forcar,bola=forcar==null?q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma':forcar==='bola',tema=bola||especial||forcar!=null||jaSaiu(j)?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
   const posNumero=[pos&&(pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-','')),numero&&'#'+numero].filter(Boolean).join(' ');
-  const carta=el('span',{className:'colecao '+classe+(bola?' bola':'')+(tema?' tema tema-'+tema+(meu?'':' auto'):'')},el('span',{className:'dentro'},
+  // o cromo de caderneta é a carta de quem saiu; edições e Bola de Ouro mantêm o seu desenho
+  const cromo=forcar==null&&!especial&&!bola&&jaSaiu(j);
+  const carta=el('span',{className:cromo?'colecao antiga':'colecao '+classe+(bola?' bola':'')+(tema?' tema tema-'+tema+(meu?'':' auto'):'')},el('span',{className:'dentro'},
     tema&&imagemTema(tema,0),figura,el('i',{className:'veu'}),tema&&desenhosTema[tema][1]&&imagemTema(tema,1),
-    el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:q.nivel[0]==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
+    el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:cromo?anosDeCromo(q):nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:cromo?'':q.nivel[0]==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
-    el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:q.nota},gr,q.falta?'+':'')),meta));
+    el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:q.nota},gr,q.falta?'+':'')),!cromo&&meta||''));
   return darForma(especial?vestirEspecial(carta,j,q,especial):carta,especial);
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
@@ -194,7 +200,7 @@ async function pintarElemento(c,o,e,limite=1e6){
   const forma=await pintarCaixa(c,s,q.left,q.top,q.width,q.height,e),b=px(s.borderTopWidth);
   c.save();if(s.overflow==='hidden'){if(px(s.borderTopLeftRadius)){forma(b);c.clip()}limite=Math.min(limite,q.bottom)}
   for(const n of['::before','::after']){const z=getComputedStyle(o,n);if(z.content!=='none'&&z.position==='absolute')await pintarCaixa(c,z,q.left+b+px(z.left),q.top+b+px(z.top),o.clientWidth-px(z.left)-px(z.right),o.clientHeight-px(z.top)-px(z.bottom),e)}
-  if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition)}}
+  if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}c.filter=s.filter;encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition);c.filter='none'}}
   else for(const f of o.childNodes)if(f.nodeType===3)pintarTexto(c,f,s,e,limite);else await pintarElemento(c,f,e,limite);
   c.restore();
   if(recorte)c.restore();

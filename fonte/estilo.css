@@ -1517,6 +1517,8 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 .carta-grande .colecao{display:block;width:100%;max-width:270px;margin-inline:auto}
 /* o verso e o brilho: a carta inclina-se para onde está o dedo */
 .carta-grande .carta-3d .colecao{margin:0}
+/* a classe "frente" também é usada no campo das finanças: aqui não pode pôr a carta em três colunas */
+.carta-3d .face.frente{display:block}
 .carta-3d{width:100%;max-width:270px;margin:0 auto 10px;perspective:1100px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;--px:50%;--py:30%}
 .carta-3d .inclina{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s ease}
 .carta-3d.a-seguir .inclina{transition:transform .08s linear}
@@ -1945,3 +1947,10 @@ dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{pad
 .escolha-fora>button[aria-pressed=true]{border-color:var(--teal);background:var(--claro)}
 .escolha-fora i{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:8px}
 .escolha-fora i>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* ---------- Cromo de caderneta: a carta de quem já saiu ---------- */
+.colecao.antiga>.dentro{--fundo-c:linear-gradient(#cdb98e,#cdb98e);background:#cdb98e;color:#3a2a14;border:3cqi solid #efe4c8;box-shadow:inset 0 0 0 1.2cqi #8a6a3a,0 4px 14px #0005}
+.colecao.antiga>.dentro::before,.colecao.antiga>.dentro::after{display:none}
+.colecao.antiga .veu{background:linear-gradient(transparent calc(var(--fim) - 2.7cqi),#8a6a3a calc(var(--fim) - 2.7cqi),#8a6a3a calc(var(--fim) - 2cqi),#efe4c8 calc(var(--fim) - 2cqi))}
+.colecao.antiga .figura img{filter:sepia(.7) contrast(.95)}
+.colecao.antiga .nivel{background:#3a2a14;color:#efe4c8;border-radius:2cqi;padding:.8cqi 2.8cqi;justify-self:start;text-shadow:none}
+.colecao.antiga :is(.quem-c strong,.quem-c small,.dados-c b,.dados-c small,.selos-c span){color:#3a2a14;text-shadow:none}
