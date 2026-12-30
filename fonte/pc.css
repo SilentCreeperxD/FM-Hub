@@ -242,14 +242,13 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 #vHoje>*{margin:0!important}
 #vHoje>.chegada{grid-column:1/-1}
 #vHoje>.topo-hoje{grid-column:1;grid-row:1/span 2;display:flex;flex-direction:column}
-#vHoje:not(:has(>.destaques-h,>.marcos-h))>.topo-hoje:has(>.capa-vazia){grid-column:1/-1}
+#vHoje:not(:has(>.destaques-h))>.topo-hoje:has(>.capa-vazia){grid-column:1/-1}
 #vHoje>.topo-hoje>.capa-vazia{flex:1}
 #vHoje>.topo-hoje .capa-tacas{flex:1;grid-template-columns:repeat(2,1fr);align-content:space-evenly;gap:14px}
 #vHoje>.topo-hoje .capa-tacas .taca-m{width:74px;height:90px}
-#vHoje>:is(.destaques-h,.marcos-h){grid-column:2}
+#vHoje>.destaques-h{grid-column:2}
 #vHoje>.destaques-h{grid-row:1}
-#vHoje:not(:has(>.marcos-h))>.destaques-h{grid-row:1/span 2}
-#vHoje>.marcos-h{grid-row:2;align-content:center}
+#vHoje>.destaques-h{grid-row:1/span 2}
 /* a última linha: alertas debaixo dos troféus, lesionados ao lado, com a mesma altura */
 #vHoje>.capa-blocos{grid-column:1/-1;grid-row:3;gap:16px}#vHoje>.capa-blocos>.capa-bloco{height:auto;min-height:72px}#vHoje>.capa-blocos>.b-alerta{order:-1}
 #vHoje .factos{display:none}
@@ -349,15 +348,13 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto 
 #vHoje:not(:has(>.chegada))>*{margin-top:0}
 #vHoje>.chegada{grid-row:1}
 #vHoje>.topo-hoje{grid-row:2/4;min-height:0}
-#vHoje>.destaques-h{grid-row:2;min-height:0;display:flex;flex-direction:column}
-#vHoje>.marcos-h{grid-row:3}
+#vHoje>.destaques-h{grid-row:2/4;min-height:0;display:flex;flex-direction:column}
 #vHoje>.atalhos-h{grid-column:1/-1;grid-row:4}
 #vHoje>.capa-blocos{grid-row:5}
 #vHoje>.topo-hoje .capa-tacas .taca-m{width:auto;height:clamp(60px,14vh,190px)}
 #vHoje>.topo-hoje .capa-tacas b{font-size:clamp(18px,3vh,32px)}#vHoje>.topo-hoje .capa-tacas small{font-size:clamp(12px,1.7vh,17px)}
 #vHoje .destaques-h .cartas-p{flex:1;min-height:0;display:flex;justify-content:center;max-width:none;width:100%;margin:0}
 #vHoje .destaques-h .carta-p{height:100%;flex:1 1 0;min-width:0;max-width:clamp(120px,27vh,250px)}#vHoje .destaques-h .carta-p>.colecao{display:block;height:100%}#vHoje .destaques-h .carta-p .dentro{aspect-ratio:auto;height:100%}
-#vHoje>.marcos-h{padding-block:clamp(8px,1.6vh,20px)}
 #vHoje>.capa-blocos>.capa-bloco{min-height:clamp(62px,8vh,100px)}
 #vHoje>.factos{align-content:space-evenly;font-size:clamp(14px,1.8vh,19px)}
 }

@@ -1,6 +1,6 @@
 /* ---------- A Caminhada: os miúdos da formação a caminho de lendas ---------- */
 const escaloesJovens=['U-23','U-21','U-19','U-18'],idadeFormacao=21;
-let gloria={recusados:false,todas:false},gloriaAberto='',gloriaVista='';
+let gloria={recusados:false,todas:false,semeados:[]},gloriaAberto='',gloriaVista='';
 const marcarGloria=async(id,estado)=>{await gravar([],[],[],[{id:'g|'+id,tipo:'gloria',idJogador:id,estado,quando:Date.now()}]);await mostrar()};
 // O save não diz quem saiu da formação: aceita-se quem está num escalão jovem ou fez a primeira época conhecida no nosso clube
 function daFormacao(j,q){
@@ -27,8 +27,8 @@ function ordemGloria(){
   return[...seguidos].filter(x=>x[1]==='segue').map(x=>x[0]).filter(id=>pessoa(id)).map(id=>{const j=pessoa(id),c=caminho(j);return{j,perto:ondeEsta(j).saiu?-1:(c.jogos||0)/(c.seguinte?.[2]||molduras[0][2])}}).sort((a,b)=>b.perto-a.perto||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
 }
 function sugestoesGloria(){
-  const candidatos=plantelAtual().filter(j=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao&&seguidos.get(j.id)!=='segue').map(j=>{const q=conquistas(j);return{j,q,porque:daFormacao(j,q)}});
-  const sugestoes=candidatos.filter(x=>x.porque&&seguidos.get(x.j.id)!=='nao').sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0)||nEst(a.j.campos.Idade)-nEst(b.j.campos.Idade));
+  const candidatos=candidatosGloria().filter(x=>seguidos.get(x.j.id)!=='segue');
+  const sugestoes=candidatos.filter(x=>x.porque&&seguidos.get(x.j.id)!=='nao').sort(porJogos);
   const recusados=candidatos.filter(x=>seguidos.get(x.j.id)==='nao'),outros=candidatos.filter(x=>!x.porque&&seguidos.get(x.j.id)!=='nao');
   const botao=(t,classe,f)=>el('button',{type:'button',className:classe,textContent:t,onclick:f});
   const sugestao=(x,recusado)=>el('li',{},quemGloria(x.j,[sobre(x.j),x.q.jogos>0&&x.q.jogos+' jogos'].filter(Boolean).join(' · ')),el('small',{textContent:x.porque}),
@@ -410,7 +410,22 @@ function entradaC(){
   const pintar=()=>corpo.replaceChildren(...[proximoPasso(lista),botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
     modoCaminhada==='pistas'?pistasC(lista):estradaC(lista),ultimoMomento(lista)].filter(Boolean));
   if(lista.length)pintar();else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
-  return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),corpo,sugestoesGloria()];
+  return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),
+    lista.length>0&&lista.every(x=>gloria.semeados.includes(x.j.id))&&el('p',{className:'nota semeados-c',textContent:'Começámos com estes da formação. Tira quem não quiseres.'}),corpo,sugestoesGloria()];
+}
+// Quem nunca escolheu ninguém não começa numa estrada vazia: seguem-se as três primeiras sugestões, que pode tirar
+let aSemear=false;
+function candidatosGloria(){
+  return plantelAtual().filter(j=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao).map(j=>{const q=conquistas(j);return{j,q,porque:daFormacao(j,q)}});
+}
+const porJogos=(a,b)=>(b.q.jogos||0)-(a.q.jogos||0)||nEst(a.j.campos.Idade)-nEst(b.j.campos.Idade);
+async function semearGloria(){
+  if(aSemear||seguidos.size||!location.hash.startsWith('#gloria'))return;
+  const ids=candidatosGloria().filter(x=>x.porque).sort(porJogos).slice(0,3).map(x=>x.j.id);
+  if(!ids.length)return;
+  aSemear=true;
+  try{gloria.semeados=ids;await gravar([],[],[],ids.map(id=>({id:'g|'+id,tipo:'gloria',idJogador:id,estado:'segue',quando:Date.now()})));await mostrar()}
+  finally{aSemear=false}
 }
 // A entrada é a estrada com todos; tocar num jogador abre o mapa dele
 function paginaGloria(){
@@ -418,4 +433,5 @@ function paginaGloria(){
   $('vLegado').replaceChildren(...(id?percursoGloria(pessoa(id)):entradaC()).filter(Boolean));
   if(id!==gloriaVista){gloriaVista=id;scrollTo(0,0)}
   gloriaAberto=id;
+  semearGloria();
 }

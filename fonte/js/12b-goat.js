@@ -106,7 +106,11 @@ function paginaGoat(){
     const degrau=(x,n)=>el('button',{type:'button',className:'goat-col p'+n+(x.j?' meu':''),onclick:()=>abrirGoat(x)},n===1&&el('em',{textContent:'G.O.A.T'}),goatRetrato(x),el('strong',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}),el('small',{textContent:pts(x.pontos)}),el('b',{textContent:n}));
     const linha=x=>el('li',{className:x.j?'meu':''},el('button',{type:'button',onclick:()=>abrirGoat(x)},el('b',{textContent:x.lugar<=100?'#'+x.lugar:'—'}),goatRetrato(x),el('span',{textContent:goatNome(x)}),el('small',{textContent:pts(x.pontos)})));
     const l=goatSoClube?meus:top.slice(3),ver=goatTudo?l:l.slice(0,goatSoClube?20:12);
-    s.replaceChildren(...[el('div',{className:'goat-podio'},degrau(top[1],2),degrau(top[0],1),degrau(top[2],3)),
+    // enquanto ninguém do plantel está no top 100: quanto falta ao melhor (empatado fica atrás de um jogador real)
+    const melhor=meus[0]?.lugar>100&&meus[0],porta=melhor&&top[99].pontos,falta=melhor&&el('button',{type:'button',className:'goat-falta',onclick:()=>abrirGoat(melhor)},goatRetrato(melhor),
+      el('span',{},el('small',{textContent:'O teu melhor'}),el('strong',{textContent:goatNome(melhor)})),el('b',{textContent:pts(melhor.pontos)}),
+      el('progress',{max:porta+1,value:melhor.pontos,ariaHidden:'true'}),el('em',{textContent:`Faltam ${pts(porta-melhor.pontos+1)} para o top 100`}));
+    s.replaceChildren(...[el('div',{className:'goat-podio'},degrau(top[1],2),degrau(top[0],1),degrau(top[2],3)),falta,
       botoes([[false,'Todos'],[true,'Só o meu clube']],goatSoClube,v=>{goatSoClube=v;goatTudo=false;pintar()},'Que jogadores mostrar'),
       l.length?el('ul',{className:'goat-lista'},...ver.map(linha)):vazio('Os jogadores do plantel atual ainda não têm pontos. Somam com jogos, golos, prémios e títulos.'),
       ver.length<l.length&&el('button',{type:'button',className:'sec',textContent:goatSoClube?`Ver os ${l.length}`:'Ver os 100',onclick:()=>{goatTudo=true;pintar()}}),
