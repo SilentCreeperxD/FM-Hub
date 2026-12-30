@@ -1546,6 +1546,8 @@ body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:
 .carta-grande .colecao{display:block;width:100%;max-width:270px;margin-inline:auto}
 /* o verso e o brilho: a carta inclina-se para onde está o dedo */
 .carta-grande .carta-3d .colecao{margin:0}
+/* a classe "frente" também é usada no campo das finanças: aqui não pode pôr a carta em três colunas */
+.carta-3d .face.frente{display:block}
 .carta-3d{width:100%;max-width:270px;margin:0 auto 10px;perspective:1100px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;--px:50%;--py:30%}
 .carta-3d .inclina{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s ease}
 .carta-3d.a-seguir .inclina{transition:transform .08s linear}
@@ -1795,8 +1797,8 @@ dialog.aviso-wrapped .accoes{background:none}
 #cartoes:not(.lista) .sinais{gap:0 5px;font-size:10.5px}#cartoes:not(.lista) .sinais small{font-size:10.5px}
 #cartoes:not(.lista) .cartao.m-lenda::after{letter-spacing:8px;top:4px;font-size:11px}
 /* no campo, a carta do jogador em pequeno: mesma forma, moldura e edição */
-:is(#vOnze,#vPlaneamento,#vReforcos) .relvado{height:700px}#vReforcos .relvado.obs-campo{height:720px}
-:is(#vOnze,#vPlaneamento,#vReforcos) .peca.mc{width:74px;height:100px;justify-content:flex-end;padding:0 0 11px}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .relvado{height:700px}#vReforcos .relvado.obs-campo{height:720px}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca.mc{width:74px;height:100px;justify-content:flex-end;padding:0 0 11px}
 .peca.mc>.colecao{position:absolute;inset:0;pointer-events:none}
 .peca.mc>.colecao>.dentro{width:100%;height:100%;aspect-ratio:auto;padding:0!important;--fim:100%!important;border-width:2px;border-radius:9px}
 .peca.mc>.colecao>.dentro::after{display:none}.peca.mc>.colecao.forma>.dentro{border-width:0;border-radius:0}
@@ -1805,7 +1807,7 @@ dialog.aviso-wrapped .accoes{background:none}
 .peca.mc>.vazia .retrato{margin:0 0 22px}
 .peca.mc :is(b,small){position:relative;z-index:1;max-width:100%;width:100%;box-sizing:border-box;background:#000b;color:#fff;padding:0 2px;border-radius:0;line-height:1.2;text-align:center}
 .peca.mc b{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.peca.mc small{font-size:9.5px}.peca.mc small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--n);margin-right:3px;vertical-align:1px}
+.peca.mc.hist small::before{display:none}.peca.mc small{font-size:9.5px}.peca.mc small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--n);margin-right:3px;vertical-align:1px}
 .peca.mc.desconhecido small::before{background:none;border:1px solid var(--n)}
 .peca.mc>.falta{position:absolute;left:0;right:0;top:-7px;z-index:4;max-width:none;margin:0 auto;width:max-content;font-size:9.5px}
 /* formas das cartas: o recorte vem do 12o-formas.js; os números sobem para não caírem na ponta */
@@ -1992,3 +1994,19 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .tut-txt li::before{content:counter(n);position:static;flex:none;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--cor);background:none;color:var(--cor);font-weight:700;font-size:14px}
 .tut-txt li>div{flex:1;min-width:0}.tut-txt li b{display:block;font-size:15px}.tut-txt li span{display:block;font-size:13.5px;line-height:1.35;opacity:.75}
 .tut-txt>button{width:100%;margin:6px 0 0;min-height:48px;font-size:16px}
+/* ---------- Cromo de caderneta: a carta de quem já saiu ---------- */
+.colecao.antiga>.dentro{--fundo-c:linear-gradient(#cdb98e,#cdb98e);background:#cdb98e;color:#3a2a14;border:3cqi solid #efe4c8;box-shadow:inset 0 0 0 1.2cqi #8a6a3a,0 4px 14px #0005}
+.colecao.antiga>.dentro::before,.colecao.antiga>.dentro::after{display:none}
+.colecao.antiga .veu{background:linear-gradient(transparent calc(var(--fim) - 2.7cqi),#8a6a3a calc(var(--fim) - 2.7cqi),#8a6a3a calc(var(--fim) - 2cqi),#efe4c8 calc(var(--fim) - 2cqi))}
+.colecao.antiga .figura img{filter:sepia(.7) contrast(.95)}
+.colecao.antiga .nivel{background:#3a2a14;color:#efe4c8;border-radius:2cqi;padding:.8cqi 2.8cqi;justify-self:start;text-shadow:none}
+.colecao.antiga :is(.quem-c strong,.quem-c small,.dados-c b,.dados-c small,.selos-c span){color:#3a2a14;text-shadow:none}
+.accoes-carta.iguais>*{flex:1 1 0!important;width:auto!important;min-width:0!important}
+/* Antigos: a grelha do Plantel em papel de cromo */
+.cromos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px -8px 10px}@media(min-width:700px){.cromos{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));margin-inline:0}}
+.cromos .cartao.cartao.cartao{gap:3px;padding:10px 5px;background:#efe4c8;border:2px solid #8a6a3a;border-radius:10px 10px 18px 18px;box-shadow:inset 0 -4px 0 var(--setor),0 2px 6px #0005;color:#3a2a14}
+.cromos .retrato{width:58px;height:58px;font-size:18px;border:2px solid #8a6a3a;background:#cdb98e;color:#3a2a14}.cromos .retrato img{filter:sepia(.7) contrast(.95)}
+.cromos .retrato.sem-foto::before{opacity:.25}
+.cromos .cartao strong{font-size:13px;line-height:1.2;margin:0;color:#3a2a14}
+.cromos .cartao small{display:block;font-size:11px;color:#6b5330;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cromos .quanto{width:100%;min-width:0}.cromos .quanto b{display:block;font-size:13.5px;line-height:1.3;color:#3a2a14}

@@ -98,11 +98,17 @@ function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.sl
 // O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
 function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDeAgora();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
 // A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
-function statsFrente(x,gr,mais=''){
+function statsFrente(x,gr,mais='',rotulo='Class. Ger.'){
   const num=v=>v==null?'—':milhar(v)+mais;
-  return[[num(gr?x.semSofrer:x.golos),gr?'Sem sofrer':'Golos'],[num(x.assist),'Ast'],[x.nota?dec(x.nota):'—','Class. Ger.']]
+  return[[num(gr?x.semSofrer:x.golos),gr?'Sem sofrer':'Golos'],[num(x.assist),'Ast'],[x.nota?dec(x.nota):'—',rotulo]]
     .map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r})));
 }
+// Quem já saiu: está nos registos de saída e não veio na última importação
+const jaSaiu=j=>sairam.has(j.id)&&(!!j.antigo||j.ultima!==ultimaData);
+// Os anos no clube, no lugar do nome da moldura
+const anosDeCromo=q=>q.anos.length?`${q.anos[0]} – ${q.anos.at(-1)+1}`:'Antigo';
+// A melhor média de uma época pelo clube; com poucos jogos não conta, para um jogo bom não a inflar
+const melhorEpoca=(q,epoca)=>q.casa.filter(y=>y.nota>0&&y.jogos>=minimoNota&&(!epoca||anoDe(y.ano)===epoca)).sort((a,b)=>b.nota-a.nota)[0];
 // forcar: nos livros da Coleção; '' é só a moldura, sem edição nem sazonal, ou o nome da edição a mostrar
 function cartaoColecao(j,q=conquistas(j),forcar){
   const gr=areaDe(j)==='GR',escolhida=forcar==null&&molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
@@ -110,14 +116,17 @@ function cartaoColecao(j,q=conquistas(j),forcar){
   const figura=figuraDe(j);
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
-  const especial=forcar==null?especialDaCarta(j):forcar==='bola'?'':forcar,bola=forcar==null?q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma':forcar==='bola',tema=bola||especial||forcar!=null?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
+  const especial=forcar==null?especialDaCarta(j):forcar==='bola'?'':forcar,bola=forcar==null?q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma':forcar==='bola',tema=bola||especial||forcar!=null||jaSaiu(j)?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
   const posNumero=[pos&&(pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-','')),numero&&'#'+numero].filter(Boolean).join(' ');
-  const carta=el('span',{className:'colecao '+classe+(bola?' bola':'')+(tema?' tema tema-'+tema+(meu?'':' auto'):'')},el('span',{className:'dentro'},
+  // o cromo de caderneta é a carta de quem saiu; edições e Bola de Ouro mantêm o seu desenho
+  const cromo=forcar==null&&!especial&&!bola&&jaSaiu(j);
+  const melhor=cromo&&melhorEpoca(q);
+  const carta=el('span',{className:cromo?'colecao antiga':'colecao '+classe+(bola?' bola':'')+(tema?' tema tema-'+tema+(meu?'':' auto'):'')},el('span',{className:'dentro'},
     tema&&imagemTema(tema,0),figura,el('i',{className:'veu'}),tema&&desenhosTema[tema][1]&&imagemTema(tema,1),
-    el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:q.nivel[0]==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
+    el('span',{className:'topo-c'},fotos.has(idEmblema)?emblema():el('i'),el('span',{className:'nivel',textContent:cromo?anosDeCromo(q):nomeNivel(q)||clubeBase||'Plantel'}),el('i',{className:'losangos',textContent:cromo?'':q.nivel[0]==='lenda'?'★':'◆'.repeat(4-molduras.indexOf(q.nivel)),ariaHidden:'true'})),
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
-    el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:q.nota},gr,q.falta?'+':'')),meta));
+    el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:melhor?melhor.nota:q.nota},gr,q.falta?'+':'',melhor?'Melhor época':'Class. Ger.')),!cromo&&meta||''));
   return darForma(especial?vestirEspecial(carta,j,q,especial):carta,especial);
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
@@ -194,7 +203,7 @@ async function pintarElemento(c,o,e,limite=1e6){
   const forma=await pintarCaixa(c,s,q.left,q.top,q.width,q.height,e),b=px(s.borderTopWidth);
   c.save();if(s.overflow==='hidden'){if(px(s.borderTopLeftRadius)){forma(b);c.clip()}limite=Math.min(limite,q.bottom)}
   for(const n of['::before','::after']){const z=getComputedStyle(o,n);if(z.content!=='none'&&z.position==='absolute')await pintarCaixa(c,z,q.left+b+px(z.left),q.top+b+px(z.top),o.clientWidth-px(z.left)-px(z.right),o.clientHeight-px(z.top)-px(z.bottom),e)}
-  if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition)}}
+  if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}c.filter=s.filter;encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition);c.filter='none'}}
   else for(const f of o.childNodes)if(f.nodeType===3)pintarTexto(c,f,s,e,limite);else await pintarElemento(c,f,e,limite);
   c.restore();
   if(recorte)c.restore();
@@ -318,7 +327,7 @@ function abrirCartao(id,comPerfil){
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
     bv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
-    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},bv,b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
+    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'+(jaSaiu(pessoa(id))?' iguais':'')},bv,b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
         ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));
@@ -386,12 +395,13 @@ const ultimaClassificacao=d=>historia.filter(x=>x.tipo==='epoca'&&x.lugar).sort(
 const moldurasClube=[['lenda',100],['ouro',50],['prata',25],['bronze',10]];
 // Onze com mais jogos pelo clube na táctica principal: cada um numa posição que sabe fazer bem, e o total de jogos o maior possível
 const onzeBase=['GR-C','D-E','D-C','D-C','D-D','MD-C','MD-C','MO-E','MO-C','MO-D','PL-C'];
-// Com uma época, contam só os jogos dessa época
+// Escolhe-se pela melhor média de uma época (com minimoNota jogos); quem não a tem só entra se faltar gente, pelos jogos
+// Com uma época, conta só essa época
 function onzeHistorico(epoca){
   const t=tacticas.find(x=>x.principal)||tacticas[0]||{nome:'4-2-3-1',onze:onzeBase.map(pos=>({pos}))},q=new Map(deSempre().map(j=>[j,conquistas(j)]).filter(([,q])=>q.jogos>0));
   if(epoca)for(const[j,x]of q){const n=x.casa.filter(y=>anoDe(y.ano)===epoca).reduce((a,y)=>a+(y.jogos||0),0);if(n)q.set(j,{...x,jogosAqui:n});else q.delete(j)}
-  const jogos=x=>epoca?x.jogosAqui:x.jogos,l=distribuir(t.onze,[...q.keys()],false,(j,v)=>{const a=avaliar(j,{pos:v.pos});return a?.grau===2&&a},a=>jogos(q.get(a.j)));
-  return l.every(Boolean)?{t,l:l.map(a=>({j:a.j,q:q.get(a.j),jogos:jogos(q.get(a.j))}))}:null;
+  const jogos=x=>epoca?x.jogosAqui:x.jogos,melhor=x=>melhorEpoca(x,epoca),peso=x=>(melhor(x)?.nota||0)*1e5+jogos(x),l=distribuir(t.onze,[...q.keys()],false,(j,v)=>{const a=avaliar(j,{pos:v.pos});return a?.grau===2&&a},a=>peso(q.get(a.j)));
+  return l.every(Boolean)?{t,l:l.map(a=>({j:a.j,q:q.get(a.j),jogos:jogos(q.get(a.j)),melhor:melhor(q.get(a.j))}))}:null;
 }
 // no relvado não cabe um nome comprido: "João Carlos Silva" fica "J. Silva"
 const nomePeca=j=>{const n=curtoNome(j),p=n.split(' ');return n.length>10&&p.length>1?`${p[0][0]}. ${p.at(-1)}`:n};
@@ -402,10 +412,10 @@ function seccaoOnzeHistorico(){
   const s=el('section'),escolha=el('select',{ariaLabel:'Época do onze'},new Option('De sempre',0),...epocas.map(a=>new Option(epocaDoAno(a),a,a===onzeDaEpoca,a===onzeDaEpoca)));
   const pintar=()=>{
     const a=onzeDaEpoca,o=onzeHistorico(a),ep=a&&epocaDoAno(a),qual=a?`em ${ep}`:'pelo clube';
-    s.replaceChildren(el('h2',{textContent:'Onze histórico'}),epocas.length>1?escolha:'',...o?[el('div',{className:'relvado'},...o.l.map(({j,q,jogos},i)=>{const[x,y]=sitio(o.t,i);
-      return el('button',{type:'button',className:'peca'+(q.nivel?' aro-'+q.nivel[0]:''),style:`left:${x}%;top:${y}%;--n:var(--m,#64748b)`,ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${a?`${jogos===1?'1 jogo':jogos+' jogos'} em ${ep}`:resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
-        retrato(j,fotos.get(j.id)),el('b',{textContent:nomePeca(j)}),el('small',{textContent:jogos===1?'1 jogo':jogos+' jogos'}))})),
-      vazio(`Quem tem mais jogos ${qual} em cada posição que sabe fazer${tacticas.length?`, na tática ${o.t.nome}, que é a de agora`:''}. ${sairam.size?'Conta com quem já saiu':'Só entra quem está nos teus dados'}${a?', menos os que o jogo já apagou. Não é a lista dos titulares de cada jogo.':'.'}`)]
+    s.replaceChildren(el('h2',{textContent:'Onze histórico'}),epocas.length>1?escolha:'',...o?[el('div',{className:'relvado'},...o.l.map(({j,q,jogos,melhor},i)=>{const[x,y]=sitio(o.t,i),n=jogos===1?'1 jogo':jogos+' jogos',marca=melhor?dec(melhor.nota)+(a?'':` · ${epocaDoAno(anoDe(melhor.ano)).slice(2)}`):n;
+      return el('button',{type:'button',className:'peca mc hist',style:`left:${x}%;top:${y}%`,ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${melhor?`melhor média ${dec(melhor.nota)} em ${epocaDoAno(anoDe(melhor.ano))}`:a?`${n} em ${ep}`:resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
+        miniCarta(j,true),el('b',{textContent:nomePeca(j)}),el('small',{textContent:marca}))})),
+      vazio(`Quem tem a melhor média ${a?qual:'numa época pelo clube'} em cada posição que sabe fazer${tacticas.length?`, na tática ${o.t.nome}, que é a de agora`:''}. Contam as épocas com ${minimoNota} ou mais jogos. ${sairam.size?'Conta com quem já saiu':'Só entra quem está nos teus dados'}${a?', menos os que o jogo já apagou. Não é a lista dos titulares de cada jogo.':'.'}`)]
       :[vazio(`Não há jogadores suficientes para um onze ${qual}: faltam posições, ou o jogo já apagou quem as fazia.`)]);
   };
   escolha.onchange=()=>{onzeDaEpoca=+escolha.value;pintar()};pintar();return s;
