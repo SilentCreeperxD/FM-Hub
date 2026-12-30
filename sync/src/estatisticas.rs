@@ -32,13 +32,17 @@ struct Formato {
     /// Bytes de uma linha do historial, e a versão que o índice e o ficheiro trazem.
     unidade: usize,
     versao: u8,
+    /// O FM20: um byte a mais no cabeçalho.
+    antigo: bool,
 }
+
+const FM20: Formato = Formato { linha: 0, unidade: 96, versao: 2, antigo: true };
 
 fn formato(fm27: bool) -> Formato {
     if fm27 {
-        Formato { linha: 155, unidade: 168, versao: 7 }
+        Formato { linha: 155, unidade: 168, versao: 7, antigo: false }
     } else {
-        Formato { linha: 139, unidade: 152, versao: 6 }
+        Formato { linha: 139, unidade: 152, versao: 6, antigo: false }
     }
 }
 
@@ -238,6 +242,8 @@ fn epocas(b: &[u8], quem: &BTreeSet<u32>, f: &Formato) -> Option<HashMap<u32, Ep
 /// O índice e as linhas do historial.
 pub struct Historial {
     unidade: usize,
+    /// Onde começam as linhas.
+    inicio: usize,
     indice: Vec<u8>,
     /// Onde estão, no índice, os valores de cada lista.
     listas: Vec<Range<usize>>,
@@ -297,13 +303,16 @@ impl Historial {
     /// `None` se o índice não falar de todas as linhas, uma vez cada.
     fn novo(indice: Vec<u8>, linhas: Vec<u8>, f: &Formato) -> Option<Historial> {
         let Listas { listas, referidas, .. } = listas(&indice, f.unidade, f.versao.into())?;
-        let corpo = linhas.strip_prefix(&cabecalho(f.versao))?.len();
-        (corpo == referidas * f.unidade).then_some(Historial { unidade: f.unidade, indice, listas, linhas })
+        let inicio = if f.antigo { CABECALHO + 1 } else { CABECALHO };
+        let comeco = cabecalho(f.versao);
+        let certo = if f.antigo { linhas.first() == Some(&2) && linhas.get(1..inicio - 1) == Some(&comeco[1..]) && linhas.get(inicio - 1) == Some(&0) } else { linhas.starts_with(&comeco) };
+        let corpo = linhas.len().checked_sub(inicio)?;
+        (certo && corpo == referidas * f.unidade).then_some(Historial { unidade: f.unidade, inicio, indice, listas, linhas })
     }
 
     /// O ano em que a carreira começou: o mais antigo do save, sem contar uma ou outra linha perdida.
     pub fn primeiro_ano(&self) -> Option<u16> {
-        let linhas = self.linhas[CABECALHO..].chunks_exact(self.unidade);
+        let linhas = self.linhas[self.inicio..].chunks_exact(self.unidade);
         let todas = linhas.len();
         let mut anos: BTreeMap<u16, usize> = BTreeMap::new();
         for a in linhas.filter_map(|r| u16_at(r, 11)) {
@@ -316,7 +325,7 @@ impl Historial {
     pub fn lista(&self, n: u32) -> Option<Vec<Passada>> {
         posicoes(&self.indice, self.listas.get(n as usize)?)
             .map(|o| {
-                let r = self.linhas.get(CABECALHO..)?.get(o..o + self.unidade).filter(|r| o % self.unidade == 0 && r[0] == 0)?;
+                let r = self.linhas.get(self.inicio..)?.get(o..o + self.unidade).filter(|r| o % self.unidade == 0 && r[0] == 0)?;
                 // os mesmos campos da época, com os primeiros por outra ordem
                 let mut l = vec![0; self.unidade - 13];
                 l[0] = 1;
@@ -345,8 +354,8 @@ pub fn lista_da_pessoa(d: &[u8], nomes: usize) -> Option<u32> {
 }
 
 /// O historial de todos. `None` se não tiver a forma conhecida.
-pub fn historial(s: &Save, fm27: bool) -> Option<Historial> {
-    Historial::novo(s.interno("player_stats_hist_ls.dat").ok()?, s.interno("player_stats_hist_dt.cmt").ok()?, &formato(fm27))
+pub fn historial(s: &Save, fm27: bool, fm20: bool) -> Option<Historial> {
+    Historial::novo(s.interno("player_stats_hist_ls.dat").ok()?, s.interno("player_stats_hist_dt.cmt").ok()?, &if fm20 { FM20 } else { formato(fm27) })
 }
 
 /// A época em curso de quem interessa. `None` se não tiver a forma conhecida.
