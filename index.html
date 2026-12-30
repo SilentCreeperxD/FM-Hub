@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xa7hkCZ+9WXIXazefxbYzrEEb6EY07lhdIDoiOqQmt8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CfjC21QZz/EDoARlgqHpw7cWoOnb++A2TkNoAevKXVM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -879,9 +879,10 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .goat,.goat-ficha{--texto:#f7f1e3;--suave:#b9ad90;--painel:#17120a;--linha:#3a2f17;--activa:#2a2210;--teal:#ffd34d;--ouro:#f2c14e;color:var(--texto)}
 section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;border:1.5px solid var(--ouro);border-radius:var(--r-painel);padding:8px}
 .goat .filtros{margin:0 0 8px}.goat .filtros button{min-height:36px}
-.goat .filtros button[aria-pressed=true],.goat>button.sec:hover{background:var(--ouro);border-color:var(--ouro);color:#17120a}
-.goat .filtros button[aria-pressed=false],.goat>button.sec{background:#17120a;border:1px solid var(--linha);color:var(--texto)}
-.goat .nota,.goat>small{color:var(--suave)}
+.goat .filtros button[aria-pressed=true],.goat-dir>button.sec:hover{background:var(--ouro);border-color:var(--ouro);color:#17120a}
+.goat .filtros button[aria-pressed=false],.goat-dir>button.sec{background:#17120a;border:1px solid var(--linha);color:var(--texto)}
+.goat .nota,.goat-dir>small{color:var(--suave)}
+.goat-esq,.goat-dir{display:contents}.goat-degrau{display:none}
 .goat-marca{display:block;height:clamp(34px,6dvh,58px);margin:0 auto 6px}
 .goat .goat-podio{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;align-items:end;width:min(100%,max(220px,calc(62dvh - 215px)));margin:0 auto 8px}
 .goat-podio .goat-col{position:relative;display:block;width:100%;min-width:0;min-height:0;padding:0;aspect-ratio:100/141.5;border:2px solid var(--ouro);border-radius:11px;overflow:hidden;background:#000;color:#fff;container-type:inline-size;grid-row:1}
@@ -2106,9 +2107,19 @@ body[data-vista=copias] #vDados{max-width:760px}
 #vAlvos{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 /* sozinhos no ecrã, os Alvos e a GOAT usam a largura toda */
 #vAlvos>section:only-child{max-width:none}
-body[data-vista=goat] #vLegado>section.goat:only-child{max-width:none;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:20px;align-items:start}
-body[data-vista=goat] section.goat>*{grid-column:1}body[data-vista=goat] section.goat>.goat-podio{grid-column:2;grid-row:1/span 30;position:sticky;top:12px;width:min(100%,460px)}
-body[data-vista=goat] section.goat>:is(.goat-faixa,.goat-meu,.goat-lista,.goat-grelha,.filtros){width:100%;max-width:none}
+body[data-vista=goat] #vLegado>section.goat:only-child{max-width:none;padding:18px;display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:24px;align-items:start;min-height:calc(100dvh - 210px)}
+body[data-vista=goat] .goat-esq{display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:126px;height:calc(100dvh - 248px);min-height:480px}
+body[data-vista=goat] .goat-dir{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - 248px)}
+body[data-vista=goat] .goat-marca{height:clamp(56px,9dvh,96px);margin:0 auto}
+body[data-vista=goat] .goat .goat-podio{width:min(100%,calc(112dvh - 290px));margin:0 auto;gap:10px 14px;grid-template-rows:auto auto}
+body[data-vista=goat] .goat-degrau{display:grid;place-items:center;grid-row:2;align-self:end;font-style:normal;font-weight:900;font-size:34px;border-radius:8px 8px 0 0;border:1.5px solid var(--ouro);border-bottom-width:3px}
+body[data-vista=goat] .goat-degrau.d1{grid-column:2;height:clamp(64px,13dvh,150px);background:#100c07;color:var(--ouro)}
+body[data-vista=goat] .goat-degrau.d2{grid-column:1;height:clamp(46px,9dvh,104px);background:#56647a;color:#fff}
+body[data-vista=goat] .goat-degrau.d3{grid-column:3;height:clamp(34px,6.5dvh,76px);background:#8a4a1f;color:#ffd0a6}
+body[data-vista=goat] .goat-dir>:is(.goat-faixa,.goat-meu,.goat-lista,.goat-grelha,.filtros){width:100%;max-width:none}
+body[data-vista=goat] .goat-dir>.goat-faixa{flex:1 0 auto;height:auto;min-height:56px;max-height:110px;margin-bottom:10px;font-size:19px;scroll-margin-top:126px}
+body[data-vista=goat] .goat-faixa b{font-size:28px}
+body[data-vista=goat] .goat-dir>.goat-meu{flex:none;min-height:66px;margin:0}
 #vCriterios{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:repeat(2,auto) 1fr}
 #vCriterios>*{grid-column:1}#vCriterios>section:last-child{grid-column:2;grid-row:1/-1}
 
@@ -4093,6 +4104,7 @@ const INGLES={
 "20 épocas somadas":"20 seasons in total",
 "Lenda":"Legend",
 "Do teu clube":"From your club",
+"No ativo":"Still playing",
 "Champions com 2 clubes":"Champions League with 2 clubs",
 "Campeão em 4 países":"Champion in 4 countries",
 "30 épocas somadas":"30 seasons in total",
@@ -9352,7 +9364,7 @@ const goatRetrato=x=>x.real?el('span',{className:'retrato',textContent:x.real[0]
 const lugarMundial=l=>l<=100?`#${l} no mundo`:'fora do top 100';
 function cabecaGoat(x){
   const a=molduraGoat(x.lugar||Infinity),nome=goatNomeInteiro(x),caixa=el('div',{className:'goat-cab p'+a.chave},el('img',{src:a.img,alt:''}),
-    el('div',{},el('h2',{textContent:nome.length>14?nome.replace(' ','\n'):nome}),el('small',{textContent:x.real?'Lenda':'Do teu clube'})));
+    el('div',{},el('h2',{textContent:nome.length>14?nome.replace(' ','\n'):nome}),el('small',{textContent:goatQuem(x)})));
   const placa=(v,r)=>{const s=el('span',{},el('b',{textContent:v}),el('small',{textContent:r}));s.style.setProperty('--f',a.chave==='1'?'#17120a':a.cor);return s};
   return[caixa,el('div',{className:'goat-placas'},placa(x.lugar?x.lugar<=100?'#'+x.lugar:'+100':'—','Lugar'),placa(pts(x.pontos).replace(' pts',''),'Pontos'))];
 }
@@ -9395,6 +9407,9 @@ function atalhoGoat(j){
 }
 let goatSoClube=false,goatTudo=false,goatAberto='';
 // A página usa as peças das cartas GOAT: o pódio em cartas e os patamares nas cores de cada um, que abrem um de cada vez
+// quem, na lista, ainda jogava em dezembro de 2026; o resto são lendas
+const goatNoAtivo=new Set(['Messi','Cristiano Ronaldo','Modrić','Neymar','Lewandowski','Mbappé','Neuer','Luis Suárez','Sergio Ramos','Benzema','Salah','De Bruyne','Haaland']);
+const goatQuem=x=>!x.real?'Do teu clube':goatNoAtivo.has(x.real[0])?'No ativo':'Lenda';
 const goatFaixas=[['10',3,10],['25',10,25],['50',25,50],['100',50,100]];
 function corGoat(e,lugar){
   const p=patamaresGoat.find(x=>lugar<=x[0]);
@@ -9405,7 +9420,7 @@ function cartaPodio(x){
   const busto=el('span',{className:'goat-busto',ariaHidden:'true'});
   if(foto)busto.append(retrato({...x.j,id:''},foto));
   else{const cor=k==='1'?'#c9a24a':'#ffffffd0';busto.innerHTML=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><path d="M6 64C7 48 16 44 24 42V36H36V42C44 44 53 48 54 64Z" fill="${cor}"/><ellipse cx="30" cy="23" rx="13" ry="17" fill="${cor}"/></svg>`}
-  const faixa=el('span',{className:'goat-nome'},el('strong',{textContent:nome}),el('small',{textContent:x.real?'Lenda':'Do teu clube'}));faixa.style.background=b;
+  const faixa=el('span',{className:'goat-nome'},el('strong',{textContent:nome}),el('small',{textContent:goatQuem(x)}));faixa.style.background=b;
   return el('button',{type:'button',className:'goat-col p'+k+(x.j?' meu':''),onclick:()=>abrirGoat(x)},
     el('img',{src:svgGoat(fundoGoat(p)),alt:''}),busto,el('img',{src:svgGoat(frenteGoat(p,x.lugar,x.pontos)),alt:`Lugar ${x.lugar} da lista GOAT, ${pts(x.pontos)}`}),faixa);
 }
@@ -9432,10 +9447,13 @@ function paginaGoat(){
     const melhor=!goatSoClube&&meus[0],meu=melhor&&el('button',{type:'button',className:'goat-meu',onclick:()=>abrirGoat(melhor)},el('strong',{textContent:'O teu melhor'}),
       el('span',{},el('b',{textContent:goatNome(melhor)}),el('small',{textContent:melhor.lugar>100?`Faltam ${pts(top[99].pontos-melhor.pontos+1)} para o top 100`:lugarMundial(melhor.lugar)})),el('i',{textContent:'›',ariaHidden:'true'}));
     const marca=el('img',{className:'goat-marca',alt:'G.O.A.T',src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='270' height='180' viewBox='4 4 27 18'>${sMarca()}</svg>`)});
-    s.replaceChildren(...[marca,el('div',{className:'goat-podio'},cartaPodio(top[1]),cartaPodio(top[0]),cartaPodio(top[2])),
-      botoes([[false,'Todos'],[true,'Só o meu clube']],goatSoClube,v=>{goatSoClube=v;goatTudo=false;pintar()},'Que jogadores mostrar'),
+    // no computador o pódio fica à esquerda, em cima dos degraus, e o resto à direita
+    const degraus=[2,1,3].map(n=>el('i',{className:'goat-degrau d'+n,textContent:n,ariaHidden:'true'}));
+    const esq=el('div',{className:'goat-esq'},marca,el('div',{className:'goat-podio'},cartaPodio(top[1]),cartaPodio(top[0]),cartaPodio(top[2]),...degraus));
+    const dir=el('div',{className:'goat-dir'},...[botoes([[false,'Todos'],[true,'Só o meu clube']],goatSoClube,v=>{goatSoClube=v;goatTudo=false;pintar()},'Que jogadores mostrar'),
       ...goatSoClube?clube():goatFaixas.flatMap(faixa),meu,
       (goatSoClube||goatAberto)&&el('small',{className:'nota',textContent:'Jogadores reais: ordem cruzada de várias listas de melhores de sempre; conquistas da Wikipédia (dezembro de 2026). Os pontos deles seguem a posição.'})].filter(Boolean));
+    s.replaceChildren(esq,dir);
   };
   pintar();return s;
 }
