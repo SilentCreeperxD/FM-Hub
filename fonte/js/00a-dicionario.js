@@ -2793,8 +2793,6 @@ const INGLES={
 "‹ Perfil":"‹ Profile",
 "Ver os alvos":"See the targets",
 "Atualização da app":"App update",
-"Sazonal na app toda":"Seasonal across the whole app",
 "As cores são as que escolheste. O modo claro e o escuro continuam a funcionar.":"The colours are the ones you chose. Light and dark mode still work.",
-"Nas épocas festivas, como o Natal ou o Verão, a app muda de cores e de cenário.":"In festive seasons, such as Christmas or summer, the app changes its colours and scenery.",
-"Nas épocas festivas, como o Natal ou o Verão, enfeita o topo e as cartas.":"In festive seasons, such as Christmas or summer, it dresses up the top and the cards."
+"Enfeita a app nas épocas festivas, como o Natal ou o Verão.":"Dresses up the app for festive seasons, such as Christmas or summer."
 };

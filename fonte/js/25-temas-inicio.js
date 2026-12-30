@@ -107,8 +107,6 @@ function enfeitarInicio(k,vivo){
   if(medida===medidaInicio)return;medidaInicio=medida;
   chapeu.style.backgroundImage=comoImagem(enfeitesInicio.chapeu(k));
   const faixa=(classe,s)=>{const e=el('div',{className:classe});e.style.backgroundImage=comoImagem(s);return e};
-  // com o tema leve, no menu inicial também só se enfeita o topo
-  if(!temaCompleto)return c.replaceChildren(faixa('enf-topo',enfeitesInicio.topo(k,W)));
   c.replaceChildren(faixa('enf-topo',enfeitesInicio.topo(k,W)),faixa('enf-chao',enfeitesInicio.chao(k,W)),...(vivo?enfeitesInicio.vivos(k,W,H):[]).map(peca));
 }
 if(epocaPosta)enfeitarInicio(epocaPosta,!temaParado.matches&&!poupanca);

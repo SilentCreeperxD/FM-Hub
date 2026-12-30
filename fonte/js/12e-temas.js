@@ -25,7 +25,6 @@ function imagemTema(t,i){
   return el('img',{src:enderecos.get(k),alt:'',className:i?'tema-frente':'tema-fundo'});
 }
 // O interruptor do menu lateral; a escolha fica neste aparelho. A bola veste o tema da altura
-let temaCompleto=false;try{temaCompleto=localStorage.getItem('fmhub.temasTudo')==='1'}catch{}
 function porSazonal(v){
   escondidos[v?'delete':'add']('temas');try{localStorage.setItem('fmhub.temas',v?'1':'0')}catch{}
   pintarSazonal();

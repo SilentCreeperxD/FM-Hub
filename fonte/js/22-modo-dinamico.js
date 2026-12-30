@@ -233,9 +233,8 @@ function pintarEscolhaDinamico(){
     el('button',{type:'button',id:'guardarCores',textContent:'Guardar',onclick:guardarCores})]);
   const actual=pessoal?'p':dinamico?'1':escondidos.has('temas')?'0':'s';
   const tem=fotos.has(idEmblema);
-  $('linhaTudo').hidden=actual!=='s';$('temasTudo').setAttribute('aria-checked',String(temaCompleto));
   $('dinamico').replaceChildren(
-    el('small',{textContent:pessoal?'As cores são as que escolheste. O modo claro e o escuro continuam a funcionar.':actual==='s'?temaCompleto?'Nas épocas festivas, como o Natal ou o Verão, a app muda de cores e de cenário.':'Nas épocas festivas, como o Natal ou o Verão, enfeita o topo e as cartas.':actual==='0'?'As cores de origem do FM HUB.'
+    el('small',{textContent:pessoal?'As cores são as que escolheste. O modo claro e o escuro continuam a funcionar.':actual==='s'?'Enfeita a app nas épocas festivas, como o Natal ou o Verão.':actual==='0'?'As cores de origem do FM HUB.'
       :tem?'As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.':'Falta o emblema do clube: toca no círculo para o escolher.'}),
     ...dinamico?[el('div',{className:'emblema-dinamico'},...trocaEmblema())]:[]);
 }

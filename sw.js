@@ -3,8 +3,8 @@
 const VERSAO='0.272',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.272',obrigatoria:false,
-  adicionado:['Nas Definições podes pôr o tema sazonal na app toda, como estava.'],
-  alterado:['O Legado passa a ter três separadores: Histórico (com o Museu), Lendas (com a GOAT) e Recordes.','A caminho da glória está agora no Plantel, em Jovens.','O menu lateral fica com quatro entradas: Carreiras, Perfil, Dados e Definições.','O calendário e os resultados estão juntos em Jogos.','O Plano abre-se no Onze e os Alvos estão por baixo dos Reforços.','O tema sazonal passa a enfeitar só o topo e as cartas.'],
+  adicionado:[],
+  alterado:['O Legado passa a ter três separadores: Histórico (com o Museu), Lendas (com a GOAT) e Recordes.','A caminho da glória está agora no Plantel, em Jovens.','O menu lateral fica com quatro entradas: Carreiras, Perfil, Dados e Definições.','O calendário e os resultados estão juntos em Jogos.','O Plano abre-se no Onze e os Alvos estão por baixo dos Reforços.'],
   removido:[],
   corrigido:['Na licença de treinador, os textos já não ficam colados.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

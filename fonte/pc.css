@@ -17,8 +17,8 @@ nav a:hover{background:#ffffff0d;color:var(--texto)}nav a[aria-current]:hover{ba
 .topo{justify-content:flex-start;min-height:72px;padding:12px 0 0}
 .topo>.marca-app{position:fixed;z-index:6;top:18px;left:16px}
 body>header.topo.topo>.marca-app.marca-app{visibility:visible}
-:root:is([data-topo-epoca=natal],[data-topo-epoca=halloween]) .topo>.marca-app{top:44px}
-:root:is([data-topo-epoca=natal],[data-topo-epoca=halloween]) nav{padding-top:110px}
+:root:is([data-epoca=natal],[data-epoca=halloween]) .topo>.marca-app{top:44px}
+:root:is([data-epoca=natal],[data-epoca=halloween]) nav{padding-top:110px}
 /* O submenu do menu escolhido abre entre ele e o seguinte */
 nav{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8886 transparent}
 nav #submenu[hidden]{display:none}

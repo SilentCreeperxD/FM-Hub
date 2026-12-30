@@ -2047,9 +2047,7 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
 teste('temas sazonais da interface: cenário e cores na época, e o interruptor e o modo claro tiram-nos',async p=>{
   const estado=()=>p.evaluate(()=>({epoca:document.documentElement.dataset.epoca||'',cenario:!!document.getElementById('cenarioEpoca'),pecas:document.querySelectorAll('.epoca-peca').length,botao:getComputedStyle(document.documentElement).getPropertyValue('--botao').trim()}));
   const em=async d=>{await p.clock.setFixedTime(new Date(d+'T12:00:00'));await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');return estado()};
-  const leve=await em('2028-12-15');assert.equal(leve.epoca,'');assert.equal(await p.evaluate(()=>document.documentElement.dataset.topoEpoca),'natal');assert.ok(await p.locator('#enfeiteEpoca').isVisible());assert.equal(await p.locator('#cenarioEpoca').isVisible(),false);
-  const fora=await em('2028-09-15');assert.equal(leve.botao,fora.botao,'por norma as cores não mudam');
-  await p.evaluate(()=>localStorage.setItem('fmhub.temasTudo','1'));assert.deepEqual([fora.epoca,fora.pecas],['',0]);
+  const fora=await em('2028-09-15');assert.deepEqual([fora.epoca,fora.pecas],['',0]);
   for(const[d,k]of[['2028-12-15','natal'],['2028-10-28','halloween'],['2028-04-10','pascoa'],['2028-07-15','verao'],['2028-12-31','anonovo'],['2029-02-13','carnaval']]){
     const e=await em(d);assert.equal(e.epoca,k);assert.ok(e.cenario);assert.notEqual(e.botao,fora.botao,k);
   }
@@ -2059,7 +2057,7 @@ teste('temas sazonais da interface: cenário e cores na época, e o interruptor 
   await p.evaluate(()=>localStorage.setItem('fmhub.tema','claro'));assert.equal((await em('2028-12-15')).epoca,'');
 });
 teste('temas animados: param sem uso, um toque só não os acorda, e a poupança de bateria tira-os',async p=>{
-  await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date('2028-12-15T12:00:00')});await p.evaluate(()=>localStorage.setItem('fmhub.temasTudo','1'));await p.reload();
+  await p.emulateMedia({reducedMotion:'no-preference'});await p.clock.install({time:new Date('2028-12-15T12:00:00')});await p.reload();
   await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');
   const parado=()=>p.evaluate(()=>document.documentElement.hasAttribute('data-parado'));
   const tocar=()=>p.evaluate(()=>dispatchEvent(new PointerEvent('pointerdown')));
