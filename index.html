@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GYoo36QjcbQHhf0bifOPGCa8fxmWp8R7StXKgRQSPAI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pDlxAa4i/9HQrMubiC+yJpAa7gzjmfz0kVUIoG/na+k='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -974,7 +974,7 @@ dialog.folha-stamp{text-align:center}
 @media(max-width:999px){body[data-menu=colecao]>#submenu{display:none}}
 @media(max-width:999px){body[data-menu=colecao]>#submenu{display:none}}
 /* ---------- Coleção: a entrada e o álbum de argolas ---------- */
-#vEstante,#vCartas,#vStamps{max-width:760px;margin-inline:auto}
+#vEstante,#vCartas,#vStamps,#vMolduras,#vEdicoes{max-width:760px;margin-inline:auto}
 .titulo-c{margin:4px 0 14px}
 .estante{display:grid;grid-template-columns:repeat(2,minmax(0,260px));justify-content:center;gap:16px}
 .na-estante{display:block;width:100%;min-height:0;margin:0;padding:0;background:none;border:0;color:var(--texto)}
@@ -1084,7 +1084,6 @@ dialog.folha-stamp{text-align:center}
 .casas button.ganho .casa-s{border-color:transparent}
 /* Livros de luxo: filete duplo e cantos dourados (azuis no das molduras) */
 .capa-c.livro-t{background:#7a1f2b;border-left:12px solid #53131d}.capa-c.livro-m{background:#8c2a55;border-left:12px solid #5f1a39}
-div.na-estante{cursor:default}
 #vEstante .estante{margin-top:12px}
 .fancy{--filete:#d9b362}
 .capa-c.fancy::after,.capa-album.fancy::after,.contra-capa::after{content:'';position:absolute;inset:10px;border:2px solid var(--filete,#d9b362);outline:1px solid var(--filete,#d9b362);outline-offset:-7px;border-radius:4px 9px 9px 4px;pointer-events:none;
@@ -1765,6 +1764,68 @@ section .nota.ajuda,[id^=def]>.nota{margin:0 0 10px;font-size:13px;color:var(--s
 #ajudaSync .passos-sync>strong{display:none}
 section>.repor{margin-top:0;padding-top:0;border-top:0}
 #estadoDados li.quem-falta{display:block;padding-top:0;padding-bottom:0}.quem-falta>.def-mais>summary{gap:12px;font-weight:400}.quem-falta summary>span{margin-right:auto}.quem-falta .def-mais>small{display:block;padding-bottom:10px}
+/* ---------- Coleção: a estante de madeira, o quadro das Molduras e o arquivo das Edições ---------- */
+#vEstante .estante{grid-template-columns:repeat(2,minmax(0,240px));gap:26px 20px;padding:0 12px}
+/* cada livro pousa na tábua do seu lugar; as duas de cada fila juntam-se numa só */
+#vEstante .na-estante small{position:relative;margin-top:26px}
+#vEstante .na-estante small::before{content:'';position:absolute;top:-26px;height:13px;left:-10px;right:-10px;background:linear-gradient(180deg,#a8764a 0 3px,#7a4f2e 3px 8px,#56361f 8px);box-shadow:0 8px 12px #000a}
+#vEstante .na-estante:nth-child(odd) small::before{left:-20px;border-radius:4px 0 0 4px}
+#vEstante .na-estante:nth-child(even) small::before{right:-20px;border-radius:0 4px 4px 0}
+#vEstante .capa-c strong{font-size:15px;white-space:nowrap}
+#vEstante .capa-c.pasta{padding-left:30px;padding-right:12px}
+.capa-c.livro-m.fancy{border:14px solid;border-color:#6d2143 #5f1a39 #4d152e #5f1a39;border-radius:4px}
+.capa-c.livro-m.fancy::after{inset:5px;border-radius:2px}
+.na-estante.arquivo{position:relative}
+.arquivo .capa-c.livro-t{z-index:1;width:100%;box-sizing:border-box;border-left-width:0}
+.arquivo .seps{position:absolute;top:0;left:0;width:100%;aspect-ratio:3/4}
+.seps i{position:absolute;right:-9px;width:18px;height:17%;border-radius:0 7px 7px 0;background:#d9b362}
+.seps i:nth-child(1){top:8%}.seps i:nth-child(2){top:29%;background:#a8323f}.seps i:nth-child(3){top:50%;background:#c98a5c}.seps i:nth-child(4){top:71%;background:#53131d}
+/* por dentro */
+.carta-livro{display:block;width:100%;min-height:0;margin:0;padding:0;background:none;border:0}
+.carta-livro>*{display:block;width:100%}
+.carta-vazia{display:grid;place-items:center;width:100%;aspect-ratio:5/7;box-sizing:border-box;border:2px dashed var(--linha);border-radius:8px;font:700 40px Georgia,serif;color:var(--suave)}
+/* Molduras e Edições: livros como o dos Selos, na cor da sua capa */
+body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes]){padding-bottom:0}
+body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao{display:none}
+.livro-molduras>.capa,.livro-edicoes>.capa{display:flex;flex-direction:column;box-sizing:border-box}
+.livro-molduras>.capa{background:linear-gradient(135deg,#8c2a55,#5f1a39);--sob:#5f1a39}
+.livro-edicoes>.capa{background:linear-gradient(135deg,#7a1f2b,#53131d);--sob:#53131d}
+.capa-album.fancy.de-molduras,.contra-capa.de-molduras{background:linear-gradient(135deg,#8c2a55,#5f1a39)}
+.capa-album.fancy.de-temas,.contra-capa.de-temas{background:linear-gradient(135deg,#7a1f2b,#53131d)}
+.capa-album.de-molduras .argolas,.capa-album.de-temas .argolas{display:none}
+:is(.livro-molduras,.livro-edicoes) .paginas{flex:1;min-height:0;display:flex;flex-direction:column}
+:is(.livro-molduras,.livro-edicoes) .folhas{flex:1;min-height:0}
+:is(.livro-molduras,.livro-edicoes) .virar{color:#f4efe0}
+:is(.livro-molduras,.livro-edicoes) .folhas>.folha{min-height:0;height:auto;align-items:center;text-align:center;padding:14px 12px 30px;overflow:hidden}
+:is(.f-moldura,.f-edicoes,.f-temas)>*{position:relative;z-index:1}
+.f-moldura>p{margin:2px 0 8px;font-size:13px;color:#4a4030}.f-moldura>strong{margin-top:8px;font-size:15px}.f-moldura>small{font-size:12.5px;color:#4a4030}
+.o-lenda h2{color:#5f3f8d}.o-ouro h2{color:#8a6410}.o-prata h2{color:#4d5c6e}.o-bronze h2{color:#8a4a20}
+/* a carta ocupa o que sobra da folha, sem sair dela */
+.lugar{flex:1;min-height:0;align-self:stretch;container-type:size;display:flex;align-items:center;justify-content:center}
+.lugar>*,.lugar>.carta-vazia{width:min(100cqw,71cqh)}
+.carta-livro{display:block;min-height:0;margin:0;padding:0;background:none;border:0;color:inherit}
+.carta-livro>*{display:block;width:100%}
+.carta-vazia{display:grid;place-items:center;width:100%;aspect-ratio:5/7;box-sizing:border-box;border:2px dashed #8a7040;border-radius:8px;background:#c9ac6f55;font:700 36px Georgia,serif;color:#6e5830}
+.quatro{flex:1;min-height:0;align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.bolsa-ed{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+.nome-ed{display:flex;flex-direction:column;width:100%;min-height:34px;margin:2px 0 0;padding:0;background:none;border:0;color:#2b2a26;font-family:Georgia,serif;line-height:1.2}
+.nome-ed strong{font-size:13px}.nome-ed small{font-size:11px;color:#4a4030;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tema-ed{margin:0;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+.tema-ed span{display:block;position:relative;aspect-ratio:5/7;border-radius:8px;overflow:hidden;box-shadow:0 3px 8px #0005}
+.tema-ed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tema-ed.agora span{outline:3px solid #8c2a55}
+.tema-ed b{font-size:13px;line-height:1.2;margin-top:4px}.tema-ed small{font-size:11px;line-height:1.2;color:#4a4030}
+.f-temas>.quatro{gap:10px 8px}.folhas>.f-temas.folha{padding-inline:10px}
+/* os separadores das Edições: orelhas de cartolina presas ao cimo da folha, dentro da capa; se não couberem, a fila anda para o lado */
+.seps-ed{display:flex;align-items:flex-end;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:46px;margin:2px 14px 0;padding:0 4px;flex:none}
+.seps-ed button{flex:1 0 auto;position:relative;width:auto;min-width:82px;height:36px;min-height:0;margin:0 0 0 -6px;padding:0 14px 4px;border:0;background:var(--sep);color:#f4efe0;font:700 13px Georgia,serif;white-space:nowrap;
+  clip-path:polygon(0 100%,9px 7px,12px 2px,17px 0,calc(100% - 17px) 0,calc(100% - 12px) 2px,calc(100% - 9px) 7px,100% 100%)}
+.seps-ed button:first-child{margin-left:0}
+/* no dourado e no cobre as letras são escuras */
+.seps-ed button:nth-child(odd){color:#2b1a05}
+.seps-ed button[aria-selected=true]{z-index:1;height:45px;font-size:14px;box-shadow:inset 0 2px 0 #ffffff55}
+/* a folha do separador aberto leva a mesma cartolina no cimo */
+.livro-edicoes .folhas>.folha{border-top:7px solid var(--sep)}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -1989,7 +2050,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 @media(min-width:1000px){#vLegado .quadros-e{grid-template-columns:repeat(4,minmax(0,1fr))}#vLegado .linha-epocas{--alto:calc((100cqw - 94px)/4)}#vLegado .linha-epocas>.linha-g{grid-template-columns:70px minmax(0,1fr)}#vLegado .quadro-e li strong{font-size:14px}#vLegado .quadro-e li b{font-size:22px}#vLegado .quadro-e li small{font-size:13px}#vLegado .quadro-e ul{gap:12px}#vLegado .quadro-e h3{font-size:11px}
 
 /* ----- Coleção: cabe no ecrã, sem rolar (a roda do rato passa as páginas) ----- */
-body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]){padding-bottom:0}
+body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps],[data-vista=molduras],[data-vista=edicoes]){padding-bottom:0}
 body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEstante,#vCartas,#vStamps){max-width:none}
 #colecao,#vStamps:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto 420px minmax(0,1fr);align-items:center;column-gap:12px}
 :is(#colecao,#vStamps)>*{grid-column:1/-1}
@@ -2231,6 +2292,8 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <div id="vEstante" hidden></div>
 <div id="vCartas" hidden><div id="colecao"></div></div>
 <div id="vStamps" hidden></div>
+<div id="vMolduras" hidden></div>
+<div id="vEdicoes" hidden></div>
 <div id="vConquistas" hidden></div>
 <div id="vTreinador" hidden></div>
 <div id="vFormacao" hidden></div>
@@ -2356,7 +2419,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="foraUltima" data-sub="dados"></section>
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
-<small class="versao">FM HUB, versão 0.265</small>
+<small class="versao">FM HUB, versão 0.266</small>
 </div>
 
 <script>
@@ -4939,13 +5002,14 @@ function statsFrente(x,gr,mais=''){
   return[[num(gr?x.semSofrer:x.golos),gr?'Sem sofrer':'Golos'],[num(x.assist),'Ast'],[x.nota?dec(x.nota):'—','Class. Ger.']]
     .map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r})));
 }
-function cartaoColecao(j,q=conquistas(j)){
-  const gr=areaDe(j)==='GR',escolhida=molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
+// forcar: nos livros da Coleção; '' é só a moldura, sem edição nem sazonal, ou o nome da edição a mostrar
+function cartaoColecao(j,q=conquistas(j),forcar){
+  const gr=areaDe(j)==='GR',escolhida=forcar==null&&molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const dado=(v,rot)=>el('span',{},el('b',{textContent:v}),el('small',{textContent:rot}));
   const figura=figuraDe(j);
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
-  const especial=especialDaCarta(j),bola=q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma',tema=bola||especial?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
+  const especial=forcar==null?especialDaCarta(j):forcar==='bola'?'':forcar,bola=forcar==null?q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma':forcar==='bola',tema=bola||especial||forcar!=null?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
   const posNumero=[pos&&(pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-','')),numero&&'#'+numero].filter(Boolean).join(' ');
   const carta=el('span',{className:'colecao '+classe+(bola?' bola':'')+(tema?' tema tema-'+tema+(meu?'':' auto'):'')},el('span',{className:'dentro'},
     tema&&imagemTema(tema,0),figura,el('i',{className:'veu'}),tema&&desenhosTema[tema][1]&&imagemTema(tema,1),
@@ -6044,14 +6108,17 @@ const argolas=()=>el('span',{className:'argolas',ariaHidden:'true'},...[0,1,2,3]
 function paginaEstante(){
   const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
   const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
+  const niveis=new Set([...jogadores.values()].map(j=>conquistas(j).nivel[0])).size,donos=donosDasEdicoes(),ganhas=[...donos.values()].filter(l=>l.length).length;
   const capa=(destino,classe,titulo,conta,...dentro)=>el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
     el('span',{className:'capa-c '+classe},...dentro,el('strong',{textContent:titulo})),el('small',{textContent:conta}));
-  // os livros que ainda não têm nada dentro
-  const porVir=(classe,tipo,titulo)=>el('div',{className:'na-estante'},el('span',{className:'capa-c '+classe},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('strong',{textContent:titulo})),el('small',{textContent:'Em breve'}));
+  const selo=tipo=>el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo));
+  // o arquivo das edições: os separadores de cor saem pelo lado
+  const arquivo=capa('edicoes','livro-t fancy','Edições',`${ganhas} de ${donos.size} edições`,selo('temas'));
+  arquivo.classList.add('arquivo');arquivo.prepend(el('span',{className:'seps',ariaHidden:'true'},...[0,1,2,3].map(()=>el('i'))));
   v.replaceChildren(...[el('div',{className:'estante'},
     capa('cartas','pasta fancy','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d fancy','Livro de Selos',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))),
-    porVir('livro-t fancy','temas','Edições'),porVir('livro-m fancy','molduras','Molduras'))].filter(Boolean));
+    capa('molduras','livro-m fancy','Molduras',`${niveis} de ${molduras.length} molduras`,selo('molduras')),arquivo)].filter(Boolean));
   caberNoEcra();
   if(defs.stamps)abrirNovos(true);
 }
@@ -6352,13 +6419,14 @@ function aoRolar(e,sentido,fazer){
     if((Math.abs(dx)>Math.abs(dy)?dx:dy)*sentido<-40)fazer();
   },{passive:true});
 }
+const tipoDaCapa=onde=>/album/i.test(onde)?'album':/molduras/i.test(onde)?'molduras':/edicoes/i.test(onde)?'temas':'selos';
 // Ao entrar aparece a capa fechada; abre ao tocar, sobre a primeira página
 let capaViva=null;
 const capaDe=onde=>capaViva?.dataset.de===onde?[capaViva]:[];
 function abrirCapa(onde,titulo,repintar){
   capaViva?.remove();capaViva=null;
   const alvo=document.querySelector(onde);if(!alvo||semMovimento.matches||!alvo.animate)return repintar();
-  const tipo=onde.includes('album')?'album':'selos';
+  const tipo=tipoDaCapa(onde);
   const capa=capaViva=el('div',{className:'capa-album fancy de-'+tipo},argolas(),el('span',{className:'capa-meio'},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('strong',{textContent:titulo}),el('small',{textContent:clubeBase||''})),el('button',{type:'button',className:'abrir-capa',textContent:'Abrir'}));
   capa.dataset.de=onde;
   const tirar=()=>{capa.remove();if(capaViva===capa)capaViva=null};
@@ -6448,7 +6516,7 @@ function coleccao(painel){
 /* ---- no computador: a Coleção cabe no ecrã e a roda do rato passa as páginas ---- */
 const noComputador=matchMedia('screen and (min-width:1000px)');
 // o que encolhe ou cresce em cada ecrã e a largura com que é desenhado
-const porCaber={estante:['#vEstante .estante',()=>760],cartas:['#colecao .album-pasta',()=>duasFolhas.matches?760:460],stamps:['#vStamps .livro',()=>920]};
+const porCaber={cartas:['#colecao .album-pasta',()=>duasFolhas.matches?760:460],stamps:['#vStamps .livro',()=>920]};
 function ajustarAoEcra(){
   for(const[sel,largura]of Object.values(porCaber)){
     const e=document.querySelector(sel);if(!e)continue;
@@ -6463,11 +6531,27 @@ function ajustarAoEcra(){
   }
 }
 // outra vez no quadro seguinte, para quando o ecrã ainda está a aparecer
-function caberNoEcra(){ajustarAoEcra();requestAnimationFrame(ajustarAoEcra)}
-addEventListener('resize',ajustarAoEcra);
+function caberNoEcra(){const f=()=>{ajustarAoEcra();caberSemRolar()};f();requestAnimationFrame(f)}
+addEventListener('resize',()=>{ajustarAoEcra();caberSemRolar()});
+/* A estante e os livros das Molduras e Edições cabem sempre no ecrã, sem rolar */
+function caberSemRolar(){
+  const barra=document.querySelector('nav'),baixo=noComputador.matches?innerHeight:barra.getBoundingClientRect().top;
+  const estante=document.querySelector('#vEstante .estante');
+  if(estante?.offsetParent){
+    // o mesmo espaço entre a pesquisa e os livros de cima e entre as legendas de baixo e a barra
+    Object.assign(estante.style,{zoom:'1',marginTop:'0px',width:'',marginInline:''});
+    // a largura fica presa: senão, ao encolher, os livros alargavam e voltavam a crescer
+    estante.style.width=estante.clientWidth+'px';estante.style.marginInline='auto';
+    const cima=document.querySelector('.topo').getBoundingClientRect().bottom,r=estante.getBoundingClientRect();
+    const z=Math.min(noComputador.matches?1.2:1,(baixo-cima-24)/r.height),folga=(baixo-cima-r.height*z)/2;
+    estante.style.zoom=String(z);estante.style.marginTop=(folga-(r.top-cima))/z+'px';
+  }
+  for(const capa of document.querySelectorAll(':is(#vMolduras,#vEdicoes) .livro>.capa'))if(capa.offsetParent)
+    capa.style.height=Math.max(300,Math.min(760,baixo-capa.getBoundingClientRect().top-scrollY-10))+'px';
+}
 let ultimaRoda=0,ultimaViragem=0;
 addEventListener('wheel',x=>{
-  if(!noComputador.matches||(atual!=='cartas'&&atual!=='stamps')||x.ctrlKey||document.querySelector('dialog[open]')||x.target.closest?.('nav,#achados'))return;
+  if(!noComputador.matches||(atual!=='cartas'&&atual!=='stamps'&&!(atual in paginaAberta))||x.ctrlKey||document.querySelector('dialog[open]')||x.target.closest?.('nav,#achados'))return;
   const agora=performance.now(),seguido=agora-ultimaRoda<120;ultimaRoda=agora;
   // a capa fechada e a contracapa já trataram deste gesto
   if(x.defaultPrevented){ultimaViragem=agora;return}
@@ -6477,7 +6561,7 @@ addEventListener('wheel',x=>{
   if(Math.abs(d)<4||seguido||agora-ultimaViragem<600)return;
   ultimaViragem=agora;
   if(capaViva?.isConnected){if(d>0)capaViva.click();return}
-  (atual==='cartas'?virarAlbum:virarPagina)(d>0?1:-1);
+  const s=d>0?1:-1;if(atual in paginaAberta)virarPasta(atual,s);else(atual==='cartas'?virarAlbum:virarPagina)(s);
 },{passive:false});
 /* ---------- Épocas: a linha do tempo, com quatro quadros da época escolhida ---------- */
 let epocaEscolhida=0,registosAbertos=false,wrappedDaEpoca=null;
@@ -7793,6 +7877,138 @@ function miniCarta(j){
   const c=cartaoColecao(j);
   for(const x of c.querySelectorAll('.topo-c,.quem-c,.fila-c,.dados-c,.meta-c,.goat-frente'))x.remove();
   return c;
+}
+/* ---------- Coleção: os livros das Molduras e das Edições ---------- */
+const nomesAte=l=>l.length<3?l.map(curtoNome).join(', '):`${curtoNome(l[0])} e mais ${l.length-1}`;
+const botaoCarta=(j,q,forcar)=>el('button',{type:'button',className:'carta-livro',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q,forcar));
+const lugarVazio=()=>el('span',{className:'carta-vazia',ariaHidden:'true'},'?');
+const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.'));
+/* As Molduras são um livro como o dos Selos: capa, folhas que se viram e contracapa. A altura é a que sobra no ecrã: nunca se rola */
+const paginaAberta={molduras:0},folhasEm={molduras:0};
+function desenharPasta(vista,titulo,folhas){
+  const v=$(maiusculaId(vista)),passo=duasPaginas.matches?2:1,total=folhasEm[vista]=folhas.length;
+  // uma posição depois da última folha é a contracapa
+  const fim=paginaAberta[vista]>=total,ultima=total-1-(total-1)%passo;
+  paginaAberta[vista]=fim?total:Math.max(0,Math.min(ultima,paginaAberta[vista]-paginaAberta[vista]%passo));
+  const p=paginaAberta[vista],primeira=fim?ultima:p,onde='#'+v.id+' .livro>.capa';
+  const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?p===0:fim,onclick:()=>virarPasta(vista,s)});
+  const vistas=folhas.slice(primeira,primeira+passo).map((f,i)=>{f.append(el('span',{className:'numero-s',textContent:String(primeira+i+1)}));return f});
+  if(vistas.length<passo)vistas.push(el('div',{className:'folha'}));
+  v.replaceChildren(voltarColecao(titulo),
+    el('div',{className:'livro livro-'+vista},el('div',{className:'capa'},
+      el('div',{className:'paginas'},el('div',{className:'folhas'},...vistas),!fim?cantoDobrado(()=>virarPasta(vista,1)):''),
+      el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:passo===2&&primeira+1<total?`${primeira+1}–${primeira+2} de ${total}`:`${primeira+1} de ${total}`}),seta(1,'›','Página seguinte')),
+      ...fim?[contracapa(tipoDaCapa(onde),()=>virarPasta(vista,-1))]:[],
+      ...capaDe(onde))));
+  caberNoEcra();
+}
+const repintarPasta=vista=>({molduras:paginaMolduras})[vista](true);
+const virarPasta=(vista,s)=>virarFolha({s,pagina:paginaAberta[vista],total:folhasEm[vista],passo:duasPaginas.matches?2:1,folhas:'#'+maiusculaId(vista)+' .folhas',onde:'#'+maiusculaId(vista),mudar:p=>{paginaAberta[vista]=p;repintarPasta(vista)}});
+duasPaginas.addEventListener('change',()=>{if(atual in paginaAberta)repintarPasta(atual)});
+function abrirPasta(vista,titulo,pintar){
+  // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
+  const entra=atual!==vista&&atual!=='perfil';if(entra)paginaAberta[vista]=0;
+  pintar();
+  if(entra)abrirCapa('#'+maiusculaId(vista)+' .livro>.capa',titulo,pintar);
+}
+function paginaMolduras(repintar){
+  const v=$('vMolduras');if(!jogadores.size)return semJogadores(v,'Molduras');
+  const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)})),presentes=new Set(plantelAtual().map(j=>j.id));
+  const folhas=()=>molduras.map(([k,nome,n])=>{
+    const tem=todos.filter(x=>x.q.nivel[0]===k).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0));
+    // o mais perto de lá chegar, entre os que ainda estão no plantel
+    const perto=n&&todos.filter(x=>presentes.has(x.j.id)&&x.q.jogos!=null&&x.q.jogos<n).sort((a,b)=>b.q.jogos-a.q.jogos)[0];
+    return el('div',{className:'folha f-moldura o-'+k},el('h2',{textContent:nome}),el('p',{textContent:n?n+' jogos pelo clube':'Até 99 jogos'}),
+      el('div',{className:'lugar'},tem.length?botaoCarta(tem[0].j,tem[0].q,''):lugarVazio()),
+      el('strong',{textContent:tem.length?tem.length===1?'1 jogador':tem.length+' jogadores':'Ninguém ainda'}),
+      el('small',{textContent:tem.length?nomesAte(tem.map(x=>x.j)):' '}),
+      el('small',{textContent:perto?`Mais perto: ${curtoNome(perto.j)}, ${n-perto.q.jogos===1?'falta 1':'faltam '+(n-perto.q.jogos)}`:' '}));
+  });
+  const pintar=()=>desenharPasta('molduras','Molduras',folhas());
+  if(repintar===true)pintar();else abrirPasta('molduras','Molduras',pintar);
+}
+// [edição, como se ganha]; sem texto, é o do selo com o mesmo nome
+const livroEdicoes=[
+  ['toty','Eleito para a Equipa do Ano da liga na última época.'],
+  ['triplete'],['threepeat'],['capitao'],['lenda'],
+  ['internacional','Jogou um grande torneio pela seleção.'],
+  ['goat','Entrou na lista GOAT.'],
+  ['bola','O melhor do mundo nesse ano.']
+];
+const datasTema={natal:'1 dez a 6 jan',anonovo:'30 dez a 2 jan',carnaval:'sábado gordo a terça',pascoa:'à volta da Páscoa',santos:'1 a 29 jun',verao:'21 jun a 31 ago',halloween:'20 out a 2 nov'};
+// Quem tem cada edição
+function donosDasEdicoes(){
+  const m=new Map(livroEdicoes.map(([k])=>[k,[]]));
+  for(const j of deSempre()){
+    for(const k of especiaisDe(j))m.get(k).push(j);
+    if(conquistas(j).bolas.length)m.get('bola').push(j);
+  }
+  return m;
+}
+// Como se ganha, num toque no nome, como nos selos
+function abrirEdicao(nome,como,donos){
+  const d=janela(nome,'folha-stamp');
+  d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),el('h2',{textContent:nome}),el('p',{textContent:como}),
+    el('p',{className:'rodape-s',textContent:donos.length?'Ganho por: '+donos.map(curtoNome).join(', '):'Ainda ninguém o ganhou.'}));
+  abrirJanela(d);
+}
+/* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página.
+   As cores são as das abas da capa na estante, pela mesma ordem */
+const sepsEdicoes=[
+  ['equipa','Equipa','#d9b362',['toty','lenda','internacional']],
+  ['titulos','Títulos','#a8323f',['triplete','threepeat','capitao']],
+  ['individual','Individual','#c98a5c',['goat','bola']],
+  ['temas','Temas','#53131d']
+];
+let separadorAberto='equipa',paginaDosTemas=0;
+const temasDaApp=()=>Object.keys(nomesTema).filter(k=>k!=='nenhum'&&(k!=='santos'||emPortugal()));
+const paginasDeTemas=()=>Math.ceil(temasDaApp().length/4);
+function bolsaDaEdicao(k,donos){
+  const l=donos.get(k),j=l[0],nome=k==='bola'?'Bola de Ouro':nomesEspeciais[k],como=livroEdicoes.find(e=>e[0]===k)[1]||stamps.find(x=>x[0]===k)[3],ver=()=>abrirEdicao(nome,como,l);
+  return el('div',{className:'bolsa-ed'},el('div',{className:'lugar'},j?botaoCarta(j,conquistas(j),k):el('button',{type:'button',className:'carta-livro',ariaLabel:nome+', por ganhar',onclick:ver},lugarVazio())),
+    el('button',{type:'button',className:'nome-ed',onclick:ver},el('strong',{textContent:nome}),el('small',{textContent:j?nomesAte(l):'Por ganhar'})));
+}
+function folhaDoSeparador([k,nome,,edicoes]){
+  if(edicoes){
+    const donos=donosDasEdicoes();
+    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
+  }
+  const agora=temaDoDia();
+  return el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'quatro'},...temasDaApp().slice(paginaDosTemas*4,paginaDosTemas*4+4).map(t=>{
+    const fundo=imagemTema(t,0),frente=desenhosTema[t][1]&&imagemTema(t,1);fundo.className='';if(frente)frente.className='';
+    return el('figure',{className:'tema-ed'+(t===agora?' agora':'')},el('div',{className:'lugar'},el('span',{},fundo,frente||'')),el('b',{textContent:nomesTema[t]}),el('small',{textContent:t===agora?'Agora':datasTema[t]}));
+  })),el('span',{className:'numero-s',textContent:String(paginaDosTemas+1)}));
+}
+function virarTemas(s){
+  const p=paginaDosTemas+s;if(separadorAberto!=='temas'||p<0||p>=paginasDeTemas())return false;
+  folhear('#vEdicoes .folhas',s,()=>{paginaDosTemas=p;desenharEdicoes()});tocarSom('pagina');return true;
+}
+function abrirSeparador(k){separadorAberto=k;paginaDosTemas=0;tocarSom('pagina');desenharEdicoes()}
+function desenharEdicoes(){
+  const aberto=sepsEdicoes.find(x=>x[0]===separadorAberto),temas=separadorAberto==='temas',total=paginasDeTemas();
+  const fila=$('vEdicoes').querySelector('.seps-ed'),rolado=fila?.scrollLeft||0;
+  const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?!paginaDosTemas:paginaDosTemas>=total-1,onclick:()=>virarTemas(s)});
+  $('vEdicoes').replaceChildren(voltarColecao('Edições'),el('div',{className:'livro livro-edicoes'},el('div',{className:'capa',style:'--sep:'+aberto[2]},
+    el('div',{className:'seps-ed',role:'tablist'},...sepsEdicoes.map(([k,nome,cor])=>el('button',{type:'button',role:'tab',ariaSelected:String(k===separadorAberto),textContent:nome,style:'--sep:'+cor,onclick:()=>abrirSeparador(k)}))),
+    el('div',{className:'paginas'},el('div',{className:'folhas'},folhaDoSeparador(aberto)),temas&&paginaDosTemas<total-1?cantoDobrado(()=>virarTemas(1)):''),
+    temas?el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:`${paginaDosTemas+1} de ${total}`}),seta(1,'›','Página seguinte')):'',
+    ...capaDe('#vEdicoes .livro>.capa'))));
+  $('vEdicoes').querySelector('.seps-ed').scrollLeft=rolado;
+  caberNoEcra();
+}
+// o dedo para o lado vira a página dos temas; no fim dela passa ao separador do lado
+function trocarEdicao(passo){
+  if(virarTemas(passo))return true;
+  const a=sepsEdicoes[sepsEdicoes.findIndex(x=>x[0]===separadorAberto)+passo];
+  if(a)abrirSeparador(a[0]);
+  return!!a;
+}
+function paginaEdicoes(){
+  if(!jogadores.size&&!antigos.size)return semJogadores($('vEdicoes'),'Edições');
+  // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
+  const entra=atual!=='edicoes'&&atual!=='perfil';if(entra){separadorAberto='equipa';paginaDosTemas=0}
+  desenharEdicoes();
+  if(entra)abrirCapa('#vEdicoes .livro>.capa','Edições',desenharEdicoes);
 }
 /* ---------- Comparar ---------- */
 // Por posição: [nome, chave, desejáveis]. MD vem do destaque do FM num print; as outras são listas nossas.
@@ -9546,7 +9762,7 @@ function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[sec
 const menus=[
   ['hoje','Clube',[['hoje','Resumo'],['alertas','Por tratar'],['mudancas','O que mudou']]],
   ['plantel','Plantel',[['plantel','Jogadores'],['onze','Campo'],['estatisticas','Época']]],
-  ['colecao','Coleção',[['estante','Álbuns'],['cartas','Cartas'],['stamps','Livro de Selos']]],
+  ['colecao','Coleção',[['estante','Álbuns'],['cartas','Cartas'],['stamps','Livro de Selos'],['molduras','Molduras'],['edicoes','Edições']]],
   ['financas','Finanças',[['financas','Resumo'],['salarios','Plantel e contratos'],['transferencias','Mercado']]],
   ['legado','Legado',[['epocas','Histórico'],['lendas','Lendas'],['gloria','Glória'],['museu','Museu'],['recordes','Recordes'],['goat','GOAT']]],
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias'],['definicoes','Definições']]]
@@ -9561,7 +9777,7 @@ const menuDe=v=>menus.find(m=>m[2].some(s=>s[0]===(filhos[v]?.[0]||v)));
 const nomeVista=v=>filhos[v]?.[1]||(m=>{const s=m?.[2].find(s=>s[0]===v);return!s?'Jogadores':s[1]==='Resumo'?m[1]:s[1]})(menuDe(v));
 // vários submenus partilham a mesma caixa, que é a do menu
 const caixaDe=v=>v!=='simulador'&&['financas','legado','dados'].includes(menuDe(v)?.[0])?maiusculaId(menuDe(v)[0]):maiusculaId(v);
-const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,calendario:paginaCalendario,resultados:paginaResultados,planeamento:paginaPlaneamento,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
+const pintores={estante:paginaEstante,cartas:paginaCartas,stamps:paginaStamps,molduras:paginaMolduras,edicoes:paginaEdicoes,conquistas:paginaConquistas,treinador:paginaTreinador,hoje:paginaHoje,alertas:paginaAlertas,mudancas:paginaMudancas,plantel,onze:paginaOnze,estatisticas:paginaEstatisticas,formacao:paginaFormacao,classificacao:paginaClassificacao,calendario:paginaCalendario,resultados:paginaResultados,planeamento:paginaPlaneamento,reforcos:paginaReforcos,alvos:paginaAlvos,simulador:paginaSimulador,
   financas,salarios:financas,transferencias:financas,epocas:legado,lendas:legado,museu:legado,recordes:legado,goat:legado,gloria:paginaGloria,comparar:comparacao,criterios:()=>paginaCriterios(),dados:foraDaUltima,copias(){},definicoes(){definirNomes();definirLimites();definirAtributos();definirEstrelas()}};
 let rolagem=0,atual='plantel',navegou=false,dePerfil,idPerfil;
 // no computador os menus estão de pé: o submenu abre por baixo do que está escolhido
@@ -9670,6 +9886,8 @@ function deslizar(passo){
   // na Glória o dedo percorre primeiro os jogadores que segues; no fim deles passa ao separador
   if(atual==='gloria'&&trocarGloria(passo))return;
   if(atual==='stamps'&&virarPagina(passo))return;
+  if(atual in paginaAberta&&virarPasta(atual,passo))return;
+  if(atual==='edicoes'&&trocarEdicao(passo))return;
   if(atual==='cartas'&&virarAlbum(passo))return;
   const v=subs[i+passo];if(!v)return;
   addEventListener('hashchange',()=>entrar($(caixaDe(v)),passo),{once:true});location.hash='#'+v;
@@ -11549,7 +11767,7 @@ if(epocaPosta)enfeitarInicio(epocaPosta,!temaParado.matches&&!poupanca);
 ['Instalável no telemóvel, com ícones e cache para abrir sem rede',4,1],
 ['Os dados do Sync chegam à app instalada pela loja',5,0,'Hoje o PC devolve o telemóvel ao site, no browser. É o ponto técnico mais importante.'],
 ['Carreira de exemplo para experimentar sem PC nem save',4,0,'Quem analisa a app na loja não tem um save.'],
-['Sem secções "Em breve"',1,0,'Temas e Molduras na Coleção.'],
+['Sem secções "Em breve"',1,1],
 ['FM HUB Sync instala sem aviso do Windows (assinado)',3,0,'As lojas não o exigem, os utilizadores sim.'],
 ['Testada num Android real',1,1],
 ['Testada num iPhone real',1,0,'Sem registo de teste.'],

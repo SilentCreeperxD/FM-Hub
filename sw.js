@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.265',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.266',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.265',obrigatoria:false,
-  adicionado:[],
-  alterado:[],
+const NOVIDADES={versao:'0.266',obrigatoria:false,
+  adicionado:['Coleção: os livros Molduras e Edições já abrem, com quem tem cada uma.'],
+  alterado:['Os quatro livros da Coleção estão agora numa estante de madeira, centrada no ecrã.'],
   removido:[],
-  corrigido:['O ecrã «O que mudou» já não falha quando ainda não há dados.','Os nomes compridos dos atributos deixam de aparecer cortados no perfil.','Nas transferências, a data deixa de ficar cortada.','No modo claro, «Casa» e «Fora» voltam a ler-se no calendário.','No Histórico, a época em curso mostra o lugar na liga.','«A app mudaria» já não sugere lesionados que falham o próximo jogo.','Depois de receber do PC, a app já não diz que repôs um ficheiro.','Nomes compridos cabem nas cartas «Em destaque».','Já não aparece «lesionado, lesionado» na faixa do computador.','Pequenos acertos de texto.']};
+  corrigido:[]};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
