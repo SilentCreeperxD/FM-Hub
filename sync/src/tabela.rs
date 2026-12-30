@@ -187,8 +187,8 @@ fn tabela_fm27(prova: u32, d: &[u8], equipa: u32) -> Option<Atual> {
     })
 }
 
-/// O lugar na liga de cada uma das equipas. Quem estiver em duas tabelas, ou em nenhuma, fica de fora. Só no FM24.
-pub fn lugares(s: &Save, equipas: &BTreeSet<u32>) -> BTreeMap<u32, u32> {
+/// O lugar na liga de cada uma das equipas. Quem estiver em duas tabelas, ou em nenhuma, fica de fora.
+pub fn lugares(s: &Save, equipas: &BTreeSet<u32>, fm27: bool) -> BTreeMap<u32, u32> {
     let mut achados: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
     for e in &s.conteudo.entries {
         let ficheiro = e.file_name();
@@ -196,6 +196,12 @@ pub fn lugares(s: &Save, equipas: &BTreeSet<u32>) -> BTreeMap<u32, u32> {
             continue;
         }
         let Ok(d) = s.conteudo.read_entry(e) else { continue };
+        if fm27 {
+            for (equipa, l) in equipas.iter().filter_map(|e| Some((*e, tabela_fm27(0, &d, *e)?.lugar))) {
+                achados.entry(equipa).or_default().push(l);
+            }
+            continue;
+        }
         if memchr::memmem::find(&d, LIGAS).is_none() {
             continue;
         }
