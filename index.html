@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UmgUiR7cV7Vc6WndPy9b2oQpN5rPPILbvZ/2+7lI7V8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-flo3zb7dMHh63LlRzSQrfZZXCe4d+TEBzEDlezIsHtY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -8422,7 +8422,7 @@ function abrirCartao(id,comPerfil){
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
     bv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
-    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},bv,b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
+    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},...[bv,b,!jaSaiu(pessoa(id))&&botaoSelos(id,pintar)].filter(Boolean)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
         ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));
@@ -10472,8 +10472,8 @@ function escolhasNoCartao(id,depois){
   const epoca=temaDeAgora(),tema=edicao?'':temaDaCarta(j)||'nenhum';
   const sazonais=Object.entries(nomesTema).filter(([k])=>k!=='santos'||emPortugal()).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
     ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:escondidos.has('temas')?k:''},depois)));
-  // o cromo de quem saiu não leva moldura nem sazonal
-  return jaSaiu(j)?[grupo('Edição',...fila)]:[grupo('Moldura',...metais),grupo('Edição',...fila),grupo('Sazonal',...sazonais)];
+  // quem já saiu fica como está: não há nada para escolher na carta
+  return jaSaiu(j)?[]:[grupo('Moldura',...metais),grupo('Edição',...fila),grupo('Sazonal',...sazonais)];
 }
 // Os torneios de seleção juntam-se nos registos do jogador
 function torneiosNoRegisto(id,depois){
