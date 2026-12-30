@@ -23,7 +23,7 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     const estado=t=>p.waitForFunction(t=>document.getElementById('estado').textContent===t,t),linha=n=>p.locator('#saves li').filter({hasText:n});
     await p.goto(url());await estado('Pronto: Nosso Clube');assert.equal(await linha('Ana - Nosso').locator('.uso').count(),1);assert.equal(await p.locator('#qr svg').count(),1);
     assert.match(await p.innerText('#cobertura'),/Plantel e atributos\s*4 jogadores[^]*Ainda não suportado/);
-    assert.equal(await p.textContent('#ip'),'192.168.1.9');assert.equal(await p.getAttribute('#aqui','href'),'http://192.168.1.9:47124/abcdefghijkmnpqr');
+    assert.equal(await p.textContent('#ip'),'192.168.1.9');assert.equal(await p.getAttribute('#aqui','href'),'http://127.0.0.1:47124/abcdefghijkmnpqr');
     const r=await p.inputValue('#relatorio');assert.match(r,/FM HUB Sync \d/);assert.doesNotMatch(r,/Nosso|Ana|Terra|192\.168|abcdefgh/);
     if(imagens)await p.screenshot({path:path.join(imagens,'painel.png'),fullPage:true});
     certo('estado, código, cobertura e relatório sem nomes');
