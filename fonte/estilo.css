@@ -895,7 +895,7 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 /* os temas da época mudam o céu, o chão e o caminho; no claro não há temas */
 :root[data-epoca=natal] .estrada-c{--ceu:#1b2550;--horizonte:#4a6a96;--chao:#b4c8dd;--fim:#8fa9c4;--piso:#6f7f9c;--traco:#eef4fb}
 :root[data-epoca=halloween] .estrada-c{--ceu:#2a1a45;--horizonte:#c2622a;--chao:#43334a;--fim:#261f30;--piso:#8d7a66;--traco:#4d3f36}
-:root[data-epoca=pascoa] .estrada-c{--ceu:#a86fb6;--horizonte:#f6bcd6;--chao:#dc8cac;--fim:#bd6890;--piso:#f6e3c8;--traco:#cf93a8}
+:root[data-epoca=pascoa] .estrada-c{--piso:#a8577f;--traco:#fde6f0;background:linear-gradient(#4b2478 0,#7a43a3 16%,#b56cb8 36%,#e59bc4 60%,#f6bfd8 80%,#fbd9e8)}
 :root[data-epoca=verao] .estrada-c{--ceu:#5a4a9a;--horizonte:#f09a62;--chao:#e3c588;--fim:#cfa968;--piso:#9c6b42;--traco:#f4dfae}
 :root[data-epoca=santos] .estrada-c{--ceu:#1e2350;--horizonte:#5a3f72;--chao:#2f5a48;--fim:#223f36}
 :root[data-epoca=anonovo] .estrada-c{--ceu:#0b0f2a;--horizonte:#2c2f66;--chao:#1f3d3a;--fim:#152a2a;--piso:#a99a78}
