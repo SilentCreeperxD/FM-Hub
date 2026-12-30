@@ -242,6 +242,8 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 #vHoje>*{margin:0!important}
 #vHoje>.chegada{grid-column:1/-1}
 #vHoje>.topo-hoje{grid-column:1;grid-row:1/span 2;display:flex;flex-direction:column}
+#vHoje:not(:has(>.destaques-h,>.marcos-h))>.topo-hoje:has(>.capa-vazia){grid-column:1/-1}
+#vHoje>.topo-hoje>.capa-vazia{flex:1}
 #vHoje>.topo-hoje .capa-tacas{flex:1;grid-template-columns:repeat(2,1fr);align-content:space-evenly;gap:14px}
 #vHoje>.topo-hoje .capa-tacas .taca-m{width:74px;height:90px}
 #vHoje>:is(.destaques-h,.marcos-h){grid-column:2}

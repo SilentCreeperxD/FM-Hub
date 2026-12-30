@@ -1476,6 +1476,12 @@ teste('deslizar para o lado muda de separador; na vertical, nas margens e no que
   await no_carrossel(60,320,()=>abaPerfil.nome==='Geral');assert.equal(await sep(),'Geral');assert.match(await onde(),/^#j\//);
 });
 
+teste('primeira utilização: ecrãs sem dados dizem o que falta e levam à atualização',async p=>{
+  await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>{location.hash='#hoje'});
+  await p.locator('#vHoje .capa-vazia').getByRole('button',{name:'Atualizar dados'}).click();await p.waitForFunction(()=>location.hash==='#dados');
+  await p.evaluate(()=>{location.hash='#financas'});await p.locator('#vFinancas').getByRole('button',{name:'Atualizar dados'}).click();await p.waitForFunction(()=>location.hash==='#dados');
+});
+
 /* ---------- 0.146 ---------- */
 teste('preço de uma compra: fica o mais alto entre o print e o save, sem mexer em empréstimos nem noutras épocas',async p=>{
   const f=(a,b)=>p.evaluate(([a,b])=>{const c=(data,l)=>({data,dados:{},carreira:l.map(([ano,equipa,info])=>({ano,equipa,info,jogos:1}))});return juntarPrint(c('2035-02-07',a),c('2035-02-12',b)).carreira.map(x=>x.info??null)},[a,b]);

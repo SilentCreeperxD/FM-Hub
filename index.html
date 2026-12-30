@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hD8AQWxD5DBvvVUJvYCII2npdHD6ITplwowypt3Il/Y='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eV3HxeF9zJRD8SE6rWh43sj9h9Gf3ujLa3GbMn4wDao='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -703,6 +703,9 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 /* ---------- Primeira entrada ---------- */
 .passos-sync{margin:2px 0 6px;font-size:14px;line-height:1.45;text-align:left}.passos-sync>strong{display:block;margin-bottom:10px}.passos-sync .passos li{font-size:14px;padding-bottom:10px}.passos-sync .passos li::before,.passos-sync .passos li:last-child::before{top:-2px}.passos-sync a{color:var(--teal);font-weight:650}
 @media(pointer:fine){.passos-sync .so-telemovel{display:none}}
+.chegada .accoes .sec{flex:none;white-space:nowrap}
+.ir-dados{display:block;width:auto;margin-top:12px;padding-inline:18px}
+.capa-vazia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:14px;text-align:center}.capa-vazia small{max-width:36ch}
 .chegada small{display:block;text-align:left}.chegada button{margin-top:12px}.chegada .accoes{display:flex;gap:8px}
 /* Visita guiada: o ecrã fica à vista, escurecido, com um botão iluminado */
 dialog.visita{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit}
@@ -2088,6 +2091,8 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 #vHoje>*{margin:0!important}
 #vHoje>.chegada{grid-column:1/-1}
 #vHoje>.topo-hoje{grid-column:1;grid-row:1/span 2;display:flex;flex-direction:column}
+#vHoje:not(:has(>.destaques-h,>.marcos-h))>.topo-hoje:has(>.capa-vazia){grid-column:1/-1}
+#vHoje>.topo-hoje>.capa-vazia{flex:1}
 #vHoje>.topo-hoje .capa-tacas{flex:1;grid-template-columns:repeat(2,1fr);align-content:space-evenly;gap:14px}
 #vHoje>.topo-hoje .capa-tacas .taca-m{width:74px;height:90px}
 #vHoje>:is(.destaques-h,.marcos-h){grid-column:2}
@@ -3512,6 +3517,7 @@ const INGLES={
 "A caminho da glória":"Road to Glory",
 "Ainda não segues ninguém. Escolhe nas sugestões.":"You're not following anyone yet. Choose from the suggestions.",
 "Agora não":"Not now",
+"A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.":"The league position, trophies and featured players show up here once there is season data.",
 "Juntar outro jovem":"Add another youngster",
 "Falta alguém? Juntar outro jovem":"Someone missing? Add another youngster",
 "{} ({} anos)":"{} ({} years old)",
@@ -7265,7 +7271,7 @@ function paginaPlaneamento(){
   const modos=plano_.aberto&&el('div',{className:'pl-modos'},Object.assign(botoes(modosDoPlano,plano_.modo,x=>{plano_.aberto=false;pintar('modo',x)},'O que mostrar'),{className:'filtros'}));
   v.replaceChildren(el('section',{},el('h2',{textContent:t.nome}),
     el('div',{className:'pl-escolha'},epocasDoOnze(n),afinar),modos||'',
-    linha('',`${modosDoPlano.find(m=>m[0]===plano_.modo)[1]} · ${resumoDoPlano(p)}`),
+    linha('',[modosDoPlano.find(m=>m[0]===plano_.modo)[1],resumoDoPlano(p)].filter(Boolean).join(' · ')),
     linha(vazios?'mau':curtos?'aviso':'',[vazios&&`${vazios} ${vazios===1?'posição sem ninguém':'posições sem ninguém'}`,curtos&&`${curtos} sem suplente`].filter(Boolean).join(' · ')||'Todas as posições com suplente.'),
     campo_,
     !exp&&el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),
@@ -7607,7 +7613,7 @@ function gaveta(titulo,...filhos){
 const classeSinal=n=>n<0?'mau':n>0?'ok':'';
 const faltaFin='Vem com o FM HUB Sync ou num ficheiro de perfis. Importa-o em Dados.';
 function financas(vista){
-  const semNada=(titulo,texto)=>el('section',{},el('h2',{textContent:titulo}),vazio(texto));
+  const semNada=(titulo,texto)=>el('section',{},el('h2',{textContent:titulo}),vazio(texto),irAtualizar());
   if(!contas.length&&!mercado.length&&!plantelAtual().some(j=>salarioDe(j)!==null))return $('vFinancas').replaceChildren(semNada('Finanças','Ainda não há dados. Vêm com o FM HUB Sync ou num ficheiro de perfis, em Dados.'));
   $('vFinancas').replaceChildren(...{financas:resumoFinancas,salarios:plantelFinancas,transferencias:mercadoFinancas}[vista]().filter(Boolean));
 }
@@ -7774,6 +7780,8 @@ addEventListener('click',e=>{
 });
 const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
+// Num ecrã sem dados, o caminho para os trazer fica ali mesmo
+const irAtualizar=()=>el('button',{type:'button',className:'sec ir-dados',textContent:'Atualizar dados',onclick:()=>{location.hash='#dados'}});
 // Onde ainda não há nada para mostrar: como vai ficar, com nomes inventados
 const exemplo=linhas=>el('div',{className:'exemplo',inert:true},el('small',{className:'etiqueta-ex',textContent:'Exemplo'}),
   el('ul',{className:'mov'},...linhas.map(([nome,de,v,classe])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:nome}),el('small',{textContent:de})),el('b',{textContent:v,className:classe||''})))));
@@ -11944,6 +11952,7 @@ function paginaOnze(){
   const v=$('vOnze'),t=tacticas.find(x=>x.id===oz.tactica)||tacticas[0];
   const nova=el('button',{type:'button',className:'sec',textContent:'Nova tática'});
   nova.onclick=()=>editarTactica();
+  if(!t)nova.classList.add('ir-dados');
   if(!jogadores.size||!t)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onze'}),
     vazio(jogadores.size?'Ainda não há táticas. Cria uma aqui ou importa em Dados o ficheiro com as tuas.':'Traz primeiro os dados do jogo, em Dados.'),jogadores.size&&nova));
   oz.tactica=t.id;
@@ -12648,15 +12657,18 @@ function lugarAgora(){
   const pos=ultimaClassificacao(divisaoActual()),viva=ligaAtual?.tabela.jogos>0&&(!pos||ligaAtual.epoca>pos.epoca)?ligaAtual:null;
   return viva||(pos&&pos.epoca===epocaDe(ultimaData)?pos:null);
 }
-function capaTopo(){
+function capaTopo(destaques){
   const[troca,erro]=trocaEmblema(),trofeus=historia.filter(x=>x.tipo==='trofeu'),por=new Map(),pos=lugarAgora();
   for(const x of trofeus)por.set(x.nome,(por.get(x.nome)||0)+1);
   const tacas=[...por].sort((a,b)=>ordemTaca(a[0])-ordemTaca(b[0])||b[1]-a[1]).slice(0,4);
+  // sem lugar, troféus nem destaques, o cartão diz o que falta em vez de ficar em branco
+  const semFeitos=!pos&&!trofeus.length&&!destaques;
   return el('section',{className:'topo-hoje capa-clube'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
     tacas.length>0&&el('a',{className:'capa-tacas',href:'#museu'},...tacas.map(([n,k])=>el('span',{},desenhoTaca(n),el('b',{textContent:'×'+k}),el('small',{textContent:n.replace(' Portuguesa','').replace(' de Portugal','')})))),
     (pos||trofeus.length>0)&&el('div',{className:'capa-feitos'},
       pos?el('a',{href:'#epocas'},el('b',{textContent:pos.lugar+'.º'}),` na ${liga(pos.nome||'Liga')}`,pos.tabela?.jogos>0&&el('small',{textContent:`${pos.tabela.pontos} pts · ${pos.tabela.jogos} jogos`})):el('span'),
-      trofeus.length>0&&el('a',{href:'#museu'},el('b',{textContent:String(trofeus.length)}),trofeus.length===1?' troféu':' troféus')));
+      trofeus.length>0&&el('a',{href:'#museu'},el('b',{textContent:String(trofeus.length)}),trofeus.length===1?' troféu':' troféus')),
+    semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
 }
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
 function cartaPequena(j,valor,rotulo){
@@ -12710,7 +12722,8 @@ function blocos(gente){
 function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
-  v.replaceChildren(...[boasVindas(),capaTopo(),emDestaque(),resumo(),aCaminho(),blocos(gente)].filter(Boolean));
+  const destaques=emDestaque();
+  v.replaceChildren(...[boasVindas(),capaTopo(destaques),destaques,resumo(),aCaminho(),blocos(gente)].filter(Boolean));
   if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
   caberCapa();capaDepois();
 }

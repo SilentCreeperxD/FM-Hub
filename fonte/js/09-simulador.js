@@ -108,7 +108,7 @@ function gaveta(titulo,...filhos){
 const classeSinal=n=>n<0?'mau':n>0?'ok':'';
 const faltaFin='Vem com o FM HUB Sync ou num ficheiro de perfis. Importa-o em Dados.';
 function financas(vista){
-  const semNada=(titulo,texto)=>el('section',{},el('h2',{textContent:titulo}),vazio(texto));
+  const semNada=(titulo,texto)=>el('section',{},el('h2',{textContent:titulo}),vazio(texto),irAtualizar());
   if(!contas.length&&!mercado.length&&!plantelAtual().some(j=>salarioDe(j)!==null))return $('vFinancas').replaceChildren(semNada('Finanças','Ainda não há dados. Vêm com o FM HUB Sync ou num ficheiro de perfis, em Dados.'));
   $('vFinancas').replaceChildren(...{financas:resumoFinancas,salarios:plantelFinancas,transferencias:mercadoFinancas}[vista]().filter(Boolean));
 }

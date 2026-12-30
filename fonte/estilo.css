@@ -689,6 +689,9 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 /* ---------- Primeira entrada ---------- */
 .passos-sync{margin:2px 0 6px;font-size:14px;line-height:1.45;text-align:left}.passos-sync>strong{display:block;margin-bottom:10px}.passos-sync .passos li{font-size:14px;padding-bottom:10px}.passos-sync .passos li::before,.passos-sync .passos li:last-child::before{top:-2px}.passos-sync a{color:var(--teal);font-weight:650}
 @media(pointer:fine){.passos-sync .so-telemovel{display:none}}
+.chegada .accoes .sec{flex:none;white-space:nowrap}
+.ir-dados{display:block;width:auto;margin-top:12px;padding-inline:18px}
+.capa-vazia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:14px;text-align:center}.capa-vazia small{max-width:36ch}
 .chegada small{display:block;text-align:left}.chegada button{margin-top:12px}.chegada .accoes{display:flex;gap:8px}
 /* Visita guiada: o ecrã fica à vista, escurecido, com um botão iluminado */
 dialog.visita{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit}

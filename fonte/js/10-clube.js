@@ -11,6 +11,8 @@ addEventListener('click',e=>{
 });
 const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
+// Num ecrã sem dados, o caminho para os trazer fica ali mesmo
+const irAtualizar=()=>el('button',{type:'button',className:'sec ir-dados',textContent:'Atualizar dados',onclick:()=>{location.hash='#dados'}});
 // Onde ainda não há nada para mostrar: como vai ficar, com nomes inventados
 const exemplo=linhas=>el('div',{className:'exemplo',inert:true},el('small',{className:'etiqueta-ex',textContent:'Exemplo'}),
   el('ul',{className:'mov'},...linhas.map(([nome,de,v,classe])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:nome}),el('small',{textContent:de})),el('b',{textContent:v,className:classe||''})))));

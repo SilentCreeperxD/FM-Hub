@@ -1065,6 +1065,7 @@ const INGLES={
 "A caminho da glória":"Road to Glory",
 "Ainda não segues ninguém. Escolhe nas sugestões.":"You're not following anyone yet. Choose from the suggestions.",
 "Agora não":"Not now",
+"A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.":"The league position, trophies and featured players show up here once there is season data.",
 "Juntar outro jovem":"Add another youngster",
 "Falta alguém? Juntar outro jovem":"Someone missing? Add another youngster",
 "{} ({} anos)":"{} ({} years old)",
