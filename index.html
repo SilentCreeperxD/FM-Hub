@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0o2JPu47fTx8wnCi4ISbGHmCcHADBFgEKIeGeh4Dhy8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O+f5UsK0SVm/UmmmHaQcM33AQz9QEHoy4AGoURbLP5w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1971,6 +1971,14 @@ dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{pad
 .colecao.antiga .nivel{background:#3a2a14;color:#efe4c8;border-radius:2cqi;padding:.8cqi 2.8cqi;justify-self:start;text-shadow:none}
 .colecao.antiga :is(.quem-c strong,.quem-c small,.dados-c b,.dados-c small,.selos-c span){color:#3a2a14;text-shadow:none}
 .accoes-carta.iguais>*{flex:1 1 0!important;width:auto!important;min-width:0!important}
+/* Antigos: a grelha do Plantel em papel de cromo */
+.cromos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px -8px 10px}@media(min-width:700px){.cromos{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));margin-inline:0}}
+.cromos .cartao.cartao.cartao{gap:3px;padding:10px 5px;background:#efe4c8;border:2px solid #8a6a3a;border-radius:10px 10px 18px 18px;box-shadow:inset 0 -4px 0 var(--setor),0 2px 6px #0005;color:#3a2a14}
+.cromos .retrato{width:58px;height:58px;font-size:18px;border:2px solid #8a6a3a;background:#cdb98e;color:#3a2a14}.cromos .retrato img{filter:sepia(.7) contrast(.95)}
+.cromos .retrato.sem-foto::before{opacity:.25}
+.cromos .cartao strong{font-size:13px;line-height:1.2;margin:0;color:#3a2a14}
+.cromos .cartao small{display:block;font-size:11px;color:#6b5330;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cromos .quanto{width:100%;min-width:0}.cromos .quanto b{display:block;font-size:13.5px;line-height:1.3;color:#3a2a14}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -8594,6 +8602,14 @@ function abrirFecho(a){
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),f.l.length>0&&el('button',{type:'button',textContent:'Imagem para partilhar',onclick:()=>{d.close();abrirResumo(a)}}))].filter(Boolean));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
 }
+// A mesma peça do Plantel, no papel do cromo; a risca de baixo diz o setor
+const cromoAntigo=(k,[um,varios])=>({j,q})=>{
+  const n=q[{jogos:'jogos',golos:'golosClube',assist:'assistClube'}[k]]||0,pos=[...posicoesDe(j.campos['Posição'])][0];
+  return el('a',{className:'cartao s-'+(areas.indexOf(areaDe(j))+5)%5,href:'#lendas',ariaLabel:curtoNome(j),title:nomeDe(j),onclick:e=>{e.preventDefault();abrirCartao(j.id,true)}},
+    retrato(j,fotos.get(j.id)),
+    el('div',{className:'quem-e'},el('strong',{textContent:curtoNome(j)}),el('small',{},bandeira(codigoPais(j))||'',pos?pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-',''):'')),
+    el('div',{className:'quanto'},el('small',{textContent:anosDeCromo(q)}),el('b',{textContent:`${milhar(n)} ${n===1?um:varios}`}),el('small',{textContent:sairam.get(j.id).clube||'sem clube'})));
+};
 // Quem já saiu, com o que fez no clube. O perfil fica para quem ainda está nos dados
 const ordemAntigos={k:'jogos'};
 function arquivoAntigos(){
@@ -8601,9 +8617,9 @@ function arquivoAntigos(){
   if(!l.length)return null;
   const s=el('section'),procura=el('input',{type:'search',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar antigos jogadores'}),lista=el('div');let todosA=false;
   const pintar=()=>{
-    const k=ordemAntigos.k,t=simples(procura.value.trim()),v=x=>x.q[campo[k]]||0,o=l.filter(x=>simples(nomeDe(x.j)).includes(t)&&(!ordemAntigos.area||areaDe(x.j)===ordemAntigos.area)).sort((a,b)=>v(b)-v(a)||b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')),ver=todosA||t?o:o.slice(0,8);
+    const k=ordemAntigos.k,t=simples(procura.value.trim()),v=x=>x.q[campo[k]]||0,o=l.filter(x=>simples(nomeDe(x.j)).includes(t)&&(!ordemAntigos.area||areaDe(x.j)===ordemAntigos.area)).sort((a,b)=>v(b)-v(a)||b.q.jogos-a.q.jogos||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt')),ver=todosA||t?o:o.slice(0,12),rotulo={jogos:['jogo','jogos'],golos:['golo','golos'],assist:['assist.','assist.']}[k];
     lista.replaceChildren(...[chipsArea(ordemAntigos.area||'',a=>{ordemAntigos.area=a;pintar()}),Object.assign(botoes([['jogos','Jogos'],['golos','Golos'],['assist','Assistências']],k,x=>{ordemAntigos.k=x;pintar()},'Ordenar por'),{className:'ordenar'}),
-      o.length?el('ul',{className:'mov antigos'},...ver.map(({j,q})=>{const a=q.anos,li=linhaMarca(j,[a.length>1?`${epocaDoAno(a[0])} a ${epocaDoAno(a.at(-1))}`:epocaDoAno(a[0]),sairam.get(j.id).clube||'sem clube'].join(' · '),milhar(v({q})));li.querySelector('.retrato').classList.add('aro-'+q.nivel[0]);return li})):vazio('Ninguém com esse nome.'),
+      o.length?el('div',{className:'cromos'},...ver.map(cromoAntigo(k,rotulo))):vazio('Ninguém com esse nome.'),
       ver.length<o.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${o.length}`,onclick:()=>{todosA=true;pintar()}})].filter(Boolean));
   };
   procura.oninput=pintar;pintar();
