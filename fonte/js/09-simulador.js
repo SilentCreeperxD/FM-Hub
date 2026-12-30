@@ -143,7 +143,7 @@ function resumoFinancas(){
   pintar();
   return[el('section',{className:'conta'},el('div',{className:'entre'},el('h2',{textContent:'Contas do clube'}),el('small',{textContent:diaCurto(f.data)})),
       el('div',{className:'quadros'},...tiles),
-      f.saldo!=null&&antes?.saldo!=null&&el('small',{className:'pe-grupo',textContent:`${f.saldo>=antes.saldo?'Mais':'Menos'} ${valorFin(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}.`}),
+      f.saldo!=null&&antes?.saldo!=null&&el('small',{className:'pe-grupo',textContent:f.saldo===antes.saldo?`Igual a ${diaCurto(antes.data)}.`:`${f.saldo>antes.saldo?'Mais':'Menos'} ${valorFin(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}.`}),
       detalhe),
     f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do FM, de '+diaCurto(f.data)}))),
     el('section',{},el('h2',{textContent:'Orçamentos'}),

@@ -645,7 +645,7 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     let fora = e.diagnostico.transferencias_incompletas;
     l.push(if fm27 { nao("Transferências", ainda_nao) } else { linha("Transferências", fora > 0, format!("{} lidas{}", e.transferencias.len(), if fora > 0 { format!(". De fora: {fora}, por não saber o nome ou o outro clube") } else { String::new() })) });
     l.push(match &e.palmares {
-        Some(p) => linha("Classificações e troféus", !p.sem_nome.is_empty(), format!("{} classificações e {} troféus{}", p.classificacoes.len(), p.trofeus.len(), if p.sem_nome.is_empty() { String::new() } else { format!(". {} épocas numa liga que ainda não reconheço", p.sem_nome.len()) })),
+        Some(p) => linha("Classificações e troféus", !p.sem_nome.is_empty(), format!("{} classificações e {} troféus{}", p.classificacoes.len(), p.trofeus.len(), if p.sem_nome.is_empty() { String::new() } else { if p.sem_nome.len() == 1 { ". 1 época numa liga que ainda não reconheço".to_string() } else { format!(". {} épocas numa liga que ainda não reconheço", p.sem_nome.len()) } })),
         None if fm27 && e.liga.is_some() => linha("Classificações e troféus", true, "A classificação atual da liga vem. Os troféus ainda não os sei ler no FM27".into()),
         None => nao("Classificações e troféus", "Não os consegui confirmar, por isso ficam de fora"),
     });
@@ -665,7 +665,7 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
         None => nao("Listas preferenciais e olheiros", "Não as consegui ler"),
     });
     if com(&|j| j.estrelas.is_some()) > 0 {
-        l.push(Linha { nome: "Estrelas", estado: "estimado", nota: "Aproximadas, menos certas no potencial. Desde a app 0.190 só aparecem se pedires, porque podem revelar o que ainda não sabes".into() });
+        l.push(Linha { nome: "Estrelas", estado: "estimado", nota: "Aproximadas, menos certas no potencial. Aparecem de início e podem revelar o que ainda não sabes; desligam-se na app, em Definições".into() });
     }
     l.push(Linha { nome: "Equipa técnica, historial médico completo, FM26", estado: "futuro", nota: "Não vêm nesta versão".into() });
     l

@@ -14,10 +14,10 @@ const poucasAlteracoes=5,diasSemAviso=3;
 const pedeCopia=e=>!e?.feita||e.mudou.some(x=>x.startsWith('importação '))||e.mudou.length>=poucasAlteracoes||Date.now()-e.desde>=diasSemAviso*864e5;
 function mostrarLembrete(haDados){
   const e=lerPorGuardar(),n=e?.mudou.length||0;
-  $('estadoCopia').replaceChildren(...haDados?[el('div',{className:'estado-copia '+(e?.feita&&!n?'em-dia':'falta')},el('strong',{textContent:!e?.feita?'Sem cópia guardada':n?'Cópia por atualizar':'Cópia em dia'}),
-    el('small',{textContent:!e?.feita?'Os dados estão só neste aparelho.':`${e.reposta?'Reposta de um ficheiro a':'Última cópia:'} ${new Date(e.feita).toLocaleDateString('pt-PT')}`+(n?` · ${n} ${n===1?'alteração':'alterações'} desde então`:'')}))]:[]);
+  $('estadoCopia').replaceChildren(...haDados?[el('div',{className:'estado-copia '+(e?.feita&&!n?'em-dia':'falta')},el('strong',{textContent:!e?.feita?'Sem cópia guardada':e.pc?n?'Sem cópia guardada':'Recebido do PC':n?'Cópia por atualizar':'Cópia em dia'}),
+    el('small',{textContent:!e?.feita?'Os dados estão só neste aparelho.':`${e.pc?'Dados recebidos do PC a':e.reposta?'Reposta de um ficheiro a':'Última cópia:'} ${new Date(e.feita).toLocaleDateString('pt-PT')}`+(n?` · ${n} ${n===1?'alteração':'alterações'} desde então`:'')}))]:[]);
   $('lembrete').hidden=!haDados||!!e&&(!n||!pedeCopia(e));
-  $('lembrete').firstChild.textContent=e?.feita?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
+  $('lembrete').firstChild.textContent=e?.feita&&!e.pc?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
     :'Ainda não guardaste nenhuma cópia dos dados.';
   pintarPonto();
 }
@@ -264,7 +264,7 @@ async function importarCopia(f,aoGravar){
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
     if(novosIds.length){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:novosIds}}])}
     // repor uma cópia numa app vazia: não há nada por guardar
-    if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[],reposta:true});
+    if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[],...aoGravar?{pc:true}:{reposta:true}});
     await mostrar();
     if(escolhas.trazidas().length){const apagadas={...defs.apagadas};for(const d of escolhas.trazidas())delete apagadas[d];await guardarDefs({apagadas})}
     await guardarAnulavel(f.name,antesDe);
