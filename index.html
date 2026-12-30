@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BDH/Z2b4mcNzjzKx2TWtVg1yvphAR905+JBfZ6VgegU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cq0HD6mljtO39PQ90KW0A9yLt7rvNWegWSwwc0SU5FM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -568,13 +568,14 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .candidatos .camisola-r .c-um{fill:none;stroke:currentColor;stroke-width:1.6;stroke-dasharray:4 3}
 .candidatos .camisola-r .c-gola{stroke:currentColor;stroke-width:1.6;stroke-dasharray:4 3}
 .candidatos .camisola-r text{fill:currentColor;opacity:.8}
-.balneario.candidatos{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px;margin:6px 0 12px}
-.candidatos .cabide{padding-top:6px;border-top-width:1px}.candidatos .cabide::before{height:7px;width:1px}.candidatos .placa-c{font-size:10px}
+.balneario.candidatos{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 4px;margin:6px 0 12px}
+.candidatos .cabide{padding-top:6px;border-top-width:1px}.candidatos .cabide::before{height:7px;width:1px}.candidatos .placa-c{font-size:11px}
 .titulo-p{position:relative;margin:0 0 14px;font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#e8c356}
 .parede{position:relative;overflow:hidden;margin:-6px -6px 0;padding:18px 10px 14px;border-radius:14px;border:1px solid #e8c35680;text-align:center;color:#f4ecd4;
   background:linear-gradient(180deg,#0b0f1a,#161c2c);box-shadow:inset 0 0 0 4px #0b0f1a,inset 0 0 0 5px #e8c35640,0 0 18px #e8c35626}
 .foco-p{position:absolute;left:50%;top:-30px;width:150%;height:240px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(48% 70% at 50% 0,#ffe7a64d,transparent 70%);animation:foco-p 5s ease-in-out infinite alternate}
 @keyframes foco-p{from{opacity:.65}to{opacity:1}}@media(prefers-reduced-motion:reduce){.foco-p{animation:none}}
+.legenda-p{position:relative;display:block;margin-top:10px;font-size:17px;font-style:italic;color:#e8c356}
 .parede .balneario{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;margin:6px 0}
 .parede .cabide{width:calc(33.3% - 6px);border-top-color:#e8c356}.parede .cabide::before{background:#e8c356}
 .parede .camisola-r{filter:drop-shadow(0 6px 10px #000a) drop-shadow(0 0 10px #e8c35659)}
@@ -5333,7 +5334,8 @@ const INGLES={
 "Retirou-se?":"Retired?",
 "Tirar dos candidatos":"Remove from candidates",
 "Ver carta":"See card",
-"Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection."
+"Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection.",
+"À espera de candidatos...":"Waiting for candidates..."
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -11230,7 +11232,8 @@ function hallOfFame(){
   const s=el('section',{className:'hof'},
     // a parede de honra está sempre acesa: sem ninguém, há um lugar à espera
     el('div',{className:'parede'},el('span',{className:'foco-p',ariaHidden:'true'}),el('p',{className:'titulo-p',role:'heading',ariaLevel:'2',textContent:'★ Hall of Fame ★'}),
-      el('div',{className:'balneario'},...dentro.length?dentro.map(peca):[el('div',{className:'cabide vaga-h',role:'img',ariaLabel:'Ainda ninguém entrou'},el('span',{className:'camisola-r',ariaHidden:'true',textContent:'?'}))])),
+      el('div',{className:'balneario'},...dentro.length?dentro.map(peca):[el('div',{className:'cabide vaga-h',role:'img',ariaLabel:'Ainda ninguém entrou'},el('span',{className:'camisola-r',ariaHidden:'true',textContent:'?'}))]),
+      !dentro.length&&el('small',{className:'legenda-p',textContent:'À espera de candidatos...'})),
     fora.length>0&&el('h3',{textContent:'Candidatos'}),fora.length>0&&el('div',{className:'balneario candidatos'},...fora.map(peca)),
     vazio(`Entram os que se retiram com ${jogosOuro()} jogos pelo clube, ${jogosComTitulos} jogos e ${titulosNoHof} títulos ou uma Bola de Ouro.`),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'+ Candidato',onclick:()=>escolherCandidato(new Set(todos.map(x=>x.j.id)))})));
