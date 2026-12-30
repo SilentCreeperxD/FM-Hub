@@ -362,3 +362,38 @@ pub fn historial(s: &Save, fm27: bool, fm20: bool) -> Option<Historial> {
 pub fn epoca(s: &Save, quem: &BTreeSet<u32>, fm27: bool) -> Option<HashMap<u32, Epoca>> {
     epocas(&s.interno("player_stats.dat").ok()?, quem, &formato(fm27))
 }
+
+#[cfg(test)]
+mod testes_fm20 {
+    use super::*;
+
+    fn v(n: u32) -> [u8; 4] {
+        n.to_le_bytes()
+    }
+
+    #[test]
+    fn o_indice_do_fm20_guarda_o_proprio_byte() {
+        let valores = [v(48), v(72), v(96)].concat();
+        let de = |cabecalho: &[u8]| {
+            let indice = [cabecalho, &valores].concat();
+            posicoes(&indice, &(cabecalho.len()..indice.len())).collect::<Vec<_>>()
+        };
+        assert_eq!(de(INDICE_FM20), [48, 72, 96]);
+        assert_eq!(de(INDICE), [48, 120, 168]);
+    }
+
+    #[test]
+    fn o_historial_do_fm20_tem_linhas_mais_curtas() {
+        // uma lista com uma linha, que começa no byte 0
+        let indice = [INDICE_FM20, &v(0), &v(1), &v(1), &v(0), &v(0), &v(96), &[2, 0]].concat();
+        let mut r = vec![0; 96];
+        r[1..5].copy_from_slice(&v(7));
+        r[7..11].fill(255);
+        r[11..13].copy_from_slice(&2021u16.to_le_bytes());
+        r[31] = LIGA as u8;
+        let linhas = [&b"\x02\x01tmc.\x02\x00\x00"[..], &r].concat();
+        let h = Historial::novo(indice, linhas, &FM20).unwrap();
+        let l = h.lista(0).unwrap();
+        assert_eq!((l[0].equipa, l[0].ano, h.primeiro_ano()), (Some(7), 2021, Some(2021)));
+    }
+}
