@@ -38,9 +38,9 @@ desta carreira. O jogo mostra o valor como um intervalo: aqui vem um só valor,
 dentro dele ou muito perto.
 
 NO FM20 vêm, para já, o plantel com os atributos, os contratos (salários,
-prémios e cláusulas), o valor e as finanças. Ainda não vêm as estatísticas, o
-historial, as transferências, as classificações e os troféus, o calendário, as
-lesões, as táticas nem os olheiros.
+prémios e cláusulas), o valor, as finanças, as transferências, as lesões, a
+tática e os capitães. Ainda não vêm as estatísticas, o historial, as
+classificações e os troféus, o calendário nem os olheiros.
 
 COMO SE USA
 1. Extrai este .zip para uma pasta (botão direito, "Extrair tudo").

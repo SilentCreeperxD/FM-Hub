@@ -854,7 +854,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
         estrelas: None,
-        lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27))),
+        lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27, x.fm20))),
         premios: premios_de(p, x),
         torneios: vec![],
         camisola: nosso.or(cedido_a_nos).zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa, x.fm27, x.fm20)),

@@ -9,18 +9,41 @@
 //! lugar     3a 00 02 · u16 posição (um bit) · u16 lado · 8 bytes de papel e tarefa (um bit cada) · 01 01 · …
 //! ```
 //!
+//! No FM20 (conferido no ecrã) o ficheiro começa por `02 01`; o bloco é marcado por `06 02` e tem 23 lugares; a táctica é
+//! `22 21 00 f8 07 00 · u32 n · nome · 13 bytes · instruções (o 6.º é a mentalidade)`; o lugar começa por `21 00 02`; e a
+//! lista dos capitães é `21 00 · u32 n · n × (01 · u32 pessoa · u32)`.
+//!
 //! Os escolhidos estão pela ordem dos lugares e valem para todas as tácticas da equipa.
 
 use fm_save_parser::bytes::{u16_at, u32_at};
 use serde::Serialize;
 
-const TACTICA: &[u8] = &[0x22, 0x3a, 0, 0x18, 2, 0, 0];
-const LUGAR: &[u8] = &[0x3a, 0, 2];
-const BLOCO: &[u8] = &[9, 3];
+/// O que muda de um FM para o outro.
+struct Formato {
+    bloco: &'static [u8],
+    tactica: &'static [u8],
+    /// Onde está o tamanho do nome, a contar da marca da táctica.
+    nome: usize,
+    /// Do fim do nome ao byte da mentalidade.
+    mentalidade: usize,
+    lugar: &'static [u8],
+    /// Quantos lugares tem a lista dos escolhidos.
+    no_bloco: usize,
+    /// A marca da lista dos capitães, o primeiro byte de cada um e o tamanho de cada entrada.
+    capitaes: ([u8; 2], u8, usize),
+    /// Papéis que se conferiram neste FM e que passam à frente dos comuns.
+    papeis: &'static [(u8, &'static str, &'static str)],
+}
+
+const FM24: Formato = Formato { bloco: &[9, 3], tactica: &[0x22, 0x3a, 0, 0x18, 2, 0, 0], nome: 8, mentalidade: 15, lugar: &[0x3a, 0, 2], no_bloco: 26, capitaes: ([0x3a, 0], 2, 5), papeis: &[] };
+const FM20: Formato = Formato { bloco: &[6, 2], tactica: &[0x22, 0x21, 0, 0xf8, 7, 0], nome: 6, mentalidade: 18, lugar: &[0x21, 0, 2], no_bloco: 23, capitaes: ([0x21, 0], 1, 9), papeis: &[(3, "Al", "Ala"), (20, "AC", "Avançado Completo")] };
+
+fn formato(b: &[u8]) -> &'static Formato {
+    if b.starts_with(&[2, 1]) { &FM20 } else { &FM24 }
+}
+
 const LUGARES: usize = 11;
 const NINGUEM: u32 = u32::MAX;
-/// Quantos lugares tem a lista dos escolhidos, e o máximo que se aceita na dos capitães.
-const NO_BLOCO: usize = 26;
 
 /// Pelo bit da posição: como a app lhe chama. O segundo não existe no jogo actual.
 const POSICOES: [Option<&str>; 15] = [
@@ -79,13 +102,14 @@ fn unico<T: Copy>(bits: u64, l: impl Iterator<Item = (u8, T)>) -> Option<T> {
     v.next().filter(|_| v.next().is_none())
 }
 
-fn lugar(b: &[u8], o: usize, pessoa: u32) -> Option<Lugar> {
+fn lugar(b: &[u8], o: usize, pessoa: u32, f: &Formato) -> Option<Lugar> {
     let (posicao, lado) = (u16_at(b, o + 3)?, u16_at(b, o + 5)?);
     if posicao.count_ones() != 1 || b.get(o + 15..o + 17)? != [1, 1] {
         return None;
     }
     let papel = u64::from_le_bytes(b.get(o + 7..o + 15)?.try_into().ok()?);
-    let nome = unico(papel, PAPEIS.iter().map(|p| (p.0, p)));
+    let comuns = PAPEIS.iter().filter(|p| f.papeis.iter().all(|x| x.0 != p.0));
+    let nome = unico(papel, f.papeis.iter().chain(comuns).map(|p| (p.0, p)));
     Some(Lugar {
         pos: (*POSICOES.get(posicao.trailing_zeros() as usize)?)?,
         sigla: nome.map(|p| p.1),
@@ -101,16 +125,16 @@ fn lugar(b: &[u8], o: usize, pessoa: u32) -> Option<Lugar> {
     })
 }
 
-fn tactica(b: &[u8], escolhidos: &[u32]) -> Option<Tactica> {
-    let n = u32_at(b, 8).filter(|n| (1..=60).contains(n))? as usize;
-    let nome = std::str::from_utf8(b.get(12..12 + n)?).ok()?.trim().to_string();
-    let instrucoes = 12 + n + 13;
-    let mentalidade = match b.get(instrucoes + 2)? {
+fn tactica(b: &[u8], escolhidos: &[u32], f: &Formato) -> Option<Tactica> {
+    let n = u32_at(b, f.nome).filter(|n| (1..=60).contains(n))? as usize;
+    let de = f.nome + 4;
+    let nome = std::str::from_utf8(b.get(de..de + n)?).ok()?.trim().to_string();
+    let mentalidade = match b.get(de + n + f.mentalidade)? {
         4 => Some("Equilibrada"),
         5 => Some("Positiva"),
         _ => None, // as outras ainda não se viram no jogo
     };
-    let mut onze: Vec<Lugar> = memchr::memmem::find_iter(b, LUGAR).filter_map(|o| Some((b.get(o + 15..o + 17)? == [1, 1]).then_some(o)?)).zip(escolhidos).map(|(o, p)| lugar(b, o, *p)).collect::<Option<_>>()?;
+    let mut onze: Vec<Lugar> = memchr::memmem::find_iter(b, f.lugar).filter_map(|o| Some((b.get(o + 15..o + 17)? == [1, 1]).then_some(o)?)).zip(escolhidos).map(|(o, p)| lugar(b, o, *p, f)).collect::<Option<_>>()?;
     if onze.len() != LUGARES || onze[0].pos != "GR-C" || nome.is_empty() {
         return None;
     }
@@ -133,35 +157,41 @@ fn tactica(b: &[u8], escolhidos: &[u32]) -> Option<Tactica> {
 /// O número de pessoa do capitão e do subcapitão desta equipa, por esta ordem. A seguir aos escolhidos vem a lista:
 /// `3a 00 · u32 n · n × (02 · u32 pessoa)`.
 pub fn capitaes(b: &[u8], equipa: u32) -> Vec<u32> {
+    let f = formato(b);
     let Some(bloco) = bloco(b, equipa) else { return vec![] };
-    let Some(o) = u32_at(bloco, 2).map(|t| 6 + t as usize + 4 * NO_BLOCO) else { return vec![] };
-    if bloco.get(o..o + 2) != Some(&[0x3a, 0]) {
+    let Some(o) = u32_at(bloco, 2).map(|t| 6 + t as usize + 4 * f.no_bloco) else { return vec![] };
+    let (marca, primeiro, tamanho) = f.capitaes;
+    if bloco.get(o..o + 2) != Some(&marca[..]) {
         return vec![];
     }
-    let n = u32_at(bloco, o + 2).filter(|n| *n <= NO_BLOCO as u32).unwrap_or(0) as usize;
-    let l: Option<Vec<u32>> = (0..n).map(|i| (*bloco.get(o + 6 + 5 * i)? == 2).then(|| u32_at(bloco, o + 7 + 5 * i))?).collect();
+    let n = u32_at(bloco, o + 2).filter(|n| *n as usize <= f.no_bloco).unwrap_or(0) as usize;
+    let l: Option<Vec<u32>> = (0..n).map(|i| (*bloco.get(o + 6 + tamanho * i)? == primeiro).then(|| u32_at(bloco, o + 7 + tamanho * i))?).collect();
     l.unwrap_or_default().into_iter().take(2).collect()
 }
 
-/// O bloco de uma equipa, do `09 03` até ao seguinte.
+/// O bloco de uma equipa, da marca até à seguinte.
 fn bloco(b: &[u8], equipa: u32) -> Option<&[u8]> {
     if b.get(2..6) != Some(b"tad.".as_slice()) {
         return None;
     }
+    let f = formato(b);
     // a seguir à marca de um bloco vem o tamanho do texto
-    let blocos: Vec<usize> = memchr::memmem::find_iter(b, BLOCO).filter(|o| *o >= 23 && u32_at(b, o + 2).is_some_and(|n| n <= 40)).collect();
+    let blocos: Vec<usize> = memchr::memmem::find_iter(b, f.bloco).filter(|o| *o >= 23 && u32_at(b, o + 2).is_some_and(|n| n <= 40)).collect();
     let i = blocos.iter().position(|o| u32_at(b, o - 4) == Some(equipa))?;
-    Some(&b[blocos[i]..blocos.get(i + 1).copied().unwrap_or(b.len())])
+    // no FM20 a marca é curta e aparece noutros sítios: o bloco acaba no seguinte que tenha um número de equipa antes
+    let fim = blocos[i + 1..].iter().copied().find(|o| f.no_bloco == 26 || u32_at(b, o - 4).is_some_and(|e| (1..3_000_000).contains(&e) && u32_at(b, o + 2) == Some(0) && u32_at(b, o + 6).is_some_and(|p| p < 3_000_000)));
+    Some(&b[blocos[i]..fim.unwrap_or(b.len())])
 }
 
 /// As tácticas guardadas para esta equipa, pela ordem do jogo. Vazio se o ficheiro não for o que conheço.
 pub fn ler(b: &[u8], equipa: u32) -> Vec<Tactica> {
+    let f = formato(b);
     let Some(bloco) = bloco(b, equipa) else { return vec![] };
     let texto = u32_at(bloco, 2).unwrap_or(0) as usize;
     let Some(escolhidos) = (0..LUGARES).map(|k| u32_at(bloco, 6 + texto + 4 * k)).collect::<Option<Vec<_>>>() else { return vec![] };
-    let onde: Vec<usize> = memchr::memmem::find_iter(bloco, TACTICA).collect();
+    let onde: Vec<usize> = memchr::memmem::find_iter(bloco, f.tactica).collect();
     let fins = onde.iter().skip(1).copied().chain([bloco.len()]);
-    onde.iter().zip(fins).filter_map(|(a, z)| tactica(&bloco[*a..z], &escolhidos)).collect()
+    onde.iter().zip(fins).filter_map(|(a, z)| tactica(&bloco[*a..z], &escolhidos, f)).collect()
 }
 
 #[cfg(test)]
@@ -169,21 +199,22 @@ mod testes {
     use super::*;
 
     fn lugar(pos: u16, lado: u16, papel: u64) -> Vec<u8> {
-        [LUGAR, &pos.to_le_bytes(), &lado.to_le_bytes(), &papel.to_le_bytes(), &[1, 1, 1], &[0; 20]].concat()
+        [FM24.lugar, &pos.to_le_bytes(), &lado.to_le_bytes(), &papel.to_le_bytes(), &[1, 1, 1], &[0; 20]].concat()
     }
 
     fn ficheiro(marca_do_lugar: u8) -> Vec<u8> {
         let nome = "4-3-3 inventada";
+        let (marca_do_bloco, marca_da_tactica) = (FM24.bloco, FM24.tactica);
         let mut b = [&[3, 1][..], b"tad.", &[26, 0, 2, 0, 12], &[0; 8]].concat();
-        b.extend([&55u32.to_le_bytes()[..], BLOCO, &3u32.to_le_bytes(), b"abc"].concat());
+        b.extend([&55u32.to_le_bytes()[..], marca_do_bloco, &3u32.to_le_bytes(), b"abc"].concat());
         b.extend((101u32..127).flat_map(u32::to_le_bytes));
-        b.extend([TACTICA, &[0], &(nome.len() as u32).to_le_bytes(), nome.as_bytes(), &[0; 13], &[4, 1, 5], &[0; 20]].concat());
+        b.extend([marca_da_tactica, &[0], &(nome.len() as u32).to_le_bytes(), nome.as_bytes(), &[0; 13], &[4, 1, 5], &[0; 20]].concat());
         // papel por conhecer no médio centro
         let papeis = [(1u16, 0u16, 1u64 << 12 | 1 << 21), (4, 0, 1 << 2 | 1 << 22), (16, 32, 1 << 24 | 1 << 21), (16, 16, 1 << 1 | 1 << 21), (8, 0, 1 << 2 | 1 << 23), (1024, 32, 1 << 47 | 1 << 22)];
         for (p, l, f) in papeis.into_iter().chain([(128, 16, 1 << 33 | 1 << 21), (1024, 0, 1 << 5 | 1 << 34), (2048, 0, 1 << 7 | 1 << 22), (4096, 0, 1 << 27 | 1 << 22), (16384, 0, 1 << 11 | 1 << 23)]) {
             b.extend(lugar(p, l, f));
         }
-        let o = memchr::memmem::rfind(&b, LUGAR).unwrap();
+        let o = memchr::memmem::rfind(&b, FM24.lugar).unwrap();
         b[o + 15] = marca_do_lugar;
         b
     }
@@ -201,7 +232,7 @@ mod testes {
     #[test]
     fn o_capitao_e_o_sub_sao_os_dois_primeiros_da_lista() {
         let mut b = [&[3, 1][..], b"tad.", &[26, 0, 2, 0, 12], &[0; 8]].concat();
-        b.extend([&55u32.to_le_bytes()[..], BLOCO, &0u32.to_le_bytes()].concat());
+        b.extend([&55u32.to_le_bytes()[..], FM24.bloco, &0u32.to_le_bytes()].concat());
         b.extend((101u32..127).flat_map(u32::to_le_bytes));
         b.extend([0x3a, 0, 3, 0, 0, 0]);
         b.extend([205u32, 209, 201].iter().flat_map(|n| [&[2][..], &n.to_le_bytes()].concat()));

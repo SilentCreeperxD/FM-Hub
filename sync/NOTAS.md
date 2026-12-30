@@ -329,7 +329,7 @@ Falta ler ou provar no FM24: 4 tipos de cláusula (1, 4, 12, 17; faltam prints d
 - O ficheiro leva `carreira.moeda = {simbolo, euros_por_libra}`. A app usa o símbolo nos seus totais e converte pela taxa os valores antigos guardados na outra moeda.
 
 
-## FM20 (Sync 0.26.0)
+## FM20 (Sync 0.26.0 e 0.27.0)
 
 Um save 20.4.4, conferido contra ecrãs da mesma data: lista do plantel, três perfis (um guarda-redes), um contrato e as finanças.
 
@@ -340,4 +340,8 @@ Um save 20.4.4, conferido contra ecrãs da mesma data: lista do plantel, três p
 - **Contratos:** `n` em `k+13`, acontecimentos começados por 02, `w` sem o tipo e sem o zero. `01 FF FF FF` é o contrato com o clube de quem está emprestado. De quem nos está emprestado, o ecrã mostra o salário e o fim do empréstimo. Cláusulas em `contratos::condicoes_fm20`; a 27 (rescisão para clubes na Liga dos Campeões) ainda não sai.
 - **Camisola:** como no FM24, sem o byte a seguir à data 1/1/1900.
 - **Finanças:** no início do registo do clube (`financas::ler_fm20`). Lucro do mês, desta época e da passada batem ao euro. Saem só as parcelas conferidas: bilheteira, salários de jogadores e prémios.
-- **Por ler:** estatísticas, historial, calendário e tabelas (não há `rgman`), transferências, lesões, táticas, olheiros, troféus.
+- **Lesões (0.27.0):** `injury_manager.dat` é a versão 7 com um byte a mais antes da primeira lista. Na ficha, a lesão começa por `01`, há dois bytes entre o tipo e o «foi num jogo» e os bytes do jogo são 23. Nomes, duração e datas conferidos com o departamento clínico.
+- **Táticas e capitães (0.27.0):** formato em `src/tacticas.rs`. Onze, papéis, tarefas, mentalidade e capitães conferidos com o ecrã. O papel do bit 3 é «Ala» (no ecrã «Al»); no FM24 está como «Defesa Ala Invertido» (`AI`): **por conferir**, pode ser o mesmo «Al» mal lido.
+- **Transferências (0.27.0):** registo do FM24 começado por `02`, com 56 bytes. Datas, valores e valores com objetivos da época conferidos.
+- **Jogos (ainda não sai):** em `game_db` há o historial do treinador (`equipa, adversário, data, idu do treinador, outro, 3, …, 02 02 02 03, golos nossos, golos deles`), sem casa/fora nem prova, e uma lista com os últimos jogos de cada equipa (`data · u16 · u32 45 · u8 golos casa · u8 golos fora · u32 casa · u32 fora · 01 ? 00 ?`), que não tem a época toda. O calendário marcado e a tabela não foram encontrados.
+- **Por ler:** estatísticas, historial (`player_stats_hist_dt.cmt` tem linhas de 96 bytes começadas pela equipa; falta a ligação à pessoa), calendário e tabelas (não há `rgman`), olheiros, troféus, antigos jogadores.
