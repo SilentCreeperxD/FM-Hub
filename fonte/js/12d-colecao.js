@@ -175,14 +175,17 @@ const argolas=()=>el('span',{className:'argolas',ariaHidden:'true'},...[0,1,2,3]
 function paginaEstante(){
   const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
   const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
+  const niveis=new Set([...jogadores.values()].map(j=>conquistas(j).nivel[0])).size,donos=donosDasEdicoes(),ganhas=[...donos.values()].filter(l=>l.length).length;
   const capa=(destino,classe,titulo,conta,...dentro)=>el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
     el('span',{className:'capa-c '+classe},...dentro,el('strong',{textContent:titulo})),el('small',{textContent:conta}));
-  // os livros que ainda não têm nada dentro
-  const porVir=(classe,tipo,titulo)=>el('div',{className:'na-estante'},el('span',{className:'capa-c '+classe},el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo)),el('strong',{textContent:titulo})),el('small',{textContent:'Em breve'}));
+  const selo=tipo=>el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo));
+  // o arquivo das edições: os separadores de cor saem pelo lado
+  const arquivo=capa('edicoes','livro-t fancy','Edições',`${ganhas} de ${donos.size} edições`,selo('temas'));
+  arquivo.classList.add('arquivo');arquivo.prepend(el('span',{className:'seps',ariaHidden:'true'},...[0,1,2,3].map(()=>el('i'))));
   v.replaceChildren(...[el('div',{className:'estante'},
     capa('cartas','pasta fancy','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d fancy','Livro de Selos',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))),
-    porVir('livro-t fancy','temas','Edições'),porVir('livro-m fancy','molduras','Molduras'))].filter(Boolean));
+    capa('molduras','livro-m fancy','Molduras',`${niveis} de ${molduras.length} molduras`,selo('molduras')),arquivo)].filter(Boolean));
   caberNoEcra();
   if(defs.stamps)abrirNovos(true);
 }

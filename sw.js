@@ -1,8 +1,8 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.266',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.267',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.266',obrigatoria:false,
+const NOVIDADES={versao:'0.267',obrigatoria:false,
   adicionado:['Depois de receber os dados pela primeira vez, a app diz como a pôr no ecrã inicial.'],
   alterado:['O resumo antes de gravar está em linguagem mais simples.','À chegada aparecem primeiro as boas-vindas; a faixa de cima e o aviso das conquistas vêm depois.','Nas Finanças, um mês ainda sem movimentos deixa de aparecer a zeros.'],
   removido:[],
