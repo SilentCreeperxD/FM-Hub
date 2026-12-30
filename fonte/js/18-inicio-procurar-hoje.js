@@ -259,17 +259,6 @@ function faixaFavoritos(){
   return l.length>0&&el('div',{className:'favoritos-p'},el('h2',{textContent:'Favoritos'}),el('div',{},...l.map(j=>el('a',{href:'#j/'+encodeURIComponent(j.id)},retrato({...j,id:''},fotos.get(j.id)),el('small',{textContent:curtoNome(j)})))));
 }
 const classeMoldura=j=>{const n=conquistas(j).nivel[0];return n?' m-'+n:''};
-// Quem está mais perto da moldura seguinte. Com o historial incompleto, os jogos são um mínimo e o que falta é um máximo
-const pertoDe=50;
-function aCaminho(){
-  const l=plantelAtual().map(j=>({j,q:conquistas(j)})).filter(x=>x.q.jogos>0&&x.q.seguinte).map(x=>({...x,faltam:x.q.seguinte[2]-x.q.jogos})).filter(x=>x.faltam<=pertoDe).sort((a,b)=>a.faltam-b.faltam||b.q.jogos-a.q.jogos).slice(0,4);
-  if(!l.length)return false;
-  const linhas=l.map(({j,q,faltam})=>{
-    const[classe,,meta]=q.seguinte,li=cadaUm(j,`${q.falta||q.soLiga?'No máximo, falta':'Falta'}${faltam===1?'':'m'} ${faltam===1?'1 jogo':faltam+' jogos'} para ${classe==='lenda'?'ser Lenda do Clube':'os '+meta}`,el('b',{},milhar(q.jogos),el('small',{textContent:q.jogos===1?'jogo':'jogos'})));
-    li.classList.add('aro-'+classe);li.querySelector('.quem').append(el('span',{className:'barra-m'},el('i',{style:`width:${Math.floor(q.jogos/meta*100)}%`})));return li;
-  });
-  return el('section',{className:'marcos-h','aria-label':'A caminho da história'},el('ul',{className:'mov'},...linhas));
-}
 // Primeira vez que os dados entram: o Hoje abre a dizer que o clube chegou
 let chegada=false;
 // à chegada, primeiro só as boas-vindas: a faixa e o aviso das conquistas esperam
@@ -313,10 +302,10 @@ function capaTopo(destaques){
     semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
 }
 // Os dois modos com lugar próprio no ecrã inicial
-const desenhoAtalho={gloria:'<path d="M8 21c0-5 9-5 9-9S7 10 7 6.5 11 3 13 3M17 3v5M17 3h4l-1.3 1.7L21 6.5h-4"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};
+const desenhoAtalho={gloria:'<path d="M3 21v-3c0-2 2-3 4-3s4-1 4-3 1-3 4-3 3-1 4-3"/><circle cx="7" cy="15" r="1.6" fill="currentColor"/><circle cx="12" cy="11" r="1.6" fill="currentColor"/><circle cx="19.5" cy="4.5" r="1.8" fill="currentColor"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};
 function atalhosCapa(){
   return el('div',{className:'atalhos-h'},...[['gloria','A Caminhada'],['goat','G.O.A.T']].map(([v,t])=>{
-    const a=el('a',{className:'a-'+v,href:'#'+v});a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoAtalho[v]}</svg>`;a.append(el('span',{textContent:t}),el('b',{textContent:'›',ariaHidden:'true'}));return a;
+    const a=el('a',{className:'a-'+v,href:'#'+v,ariaLabel:t});a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoAtalho[v]}</svg>`;a.append(el('span',{textContent:t}),el('b',{textContent:'›',ariaHidden:'true'}));return a;
   }));
 }
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
@@ -372,7 +361,7 @@ function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   const destaques=emDestaque();
-  v.replaceChildren(...[boasVindas(),capaTopo(destaques),atalhosCapa(),destaques,aCaminho(),blocos(gente)].filter(Boolean));
+  v.replaceChildren(...[boasVindas(),capaTopo(destaques),destaques,atalhosCapa(),blocos(gente)].filter(Boolean));
   if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
   caberCapa();capaDepois();
 }

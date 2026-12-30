@@ -1057,7 +1057,7 @@ teste('hoje: cabe num ecrã, sem descer, com a Caminhada e o GOAT à mão e a ba
     await p.waitForFunction(()=>{const v=document.getElementById('vHoje'),r=e=>e.getBoundingClientRect(),n=r(document.querySelector('nav'));
       if(document.documentElement.scrollHeight>innerHeight+1)return false;
       if([...v.querySelectorAll('.atalhos-h a')].map(a=>a.getAttribute('href')).join()!=='#gloria,#goat')return false;
-      if(innerWidth<1000){const f=v.querySelector('.factos');return !!f.closest('.topo-hoje')&&r(f).height>0&&r(v.lastElementChild).bottom<=n.top+1}
+      if(innerWidth<1000){const f=v.querySelector('.factos'),q=v.querySelector('.atalhos-h');if(q.previousElementSibling!==(v.querySelector('.destaques-h')||v.querySelector('.topo-hoje')))return false;return !!f.closest('.topo-hoje')&&r(f).height>0&&r(v.lastElementChild).bottom<=n.top+1}
       const l=r(v.querySelector('.b-lesao')),a=r(v.querySelector('.b-alerta')),f=r(document.getElementById('faixaClube'));
       return f.height>0&&f.top>=r(document.getElementById('busca')).bottom-1&&f.bottom<=r(v).top+1&&a.left<l.left&&Math.abs(a.top-l.top)<1&&Math.abs(a.height-l.height)<1&&l.bottom<=innerHeight+1},null,{timeout:5000}).catch(()=>assert.fail(`não cabe em ${width}×${height}`));
   }
@@ -1281,7 +1281,7 @@ teste('cartões: o fundo liso do retrato sai, os outros ficam inteiros, a foto g
 });
 
 /* ---------- 0.134: Hoje com destaques ---------- */
-teste('hoje: destaques da época, quem está perto da moldura seguinte e o que está pendente, só com o que os dados provam',async p=>{
+teste('hoje: destaques da época, e o que está pendente, só com o que os dados provam',async p=>{
   const ver=async()=>{await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.waitForSelector('#vHoje .topo-hoje');return p.locator('#vHoje').innerText()};
   await gravar(p,[est('1',{Jogador:'Um-1',Clube:'Meu',Idade:'25'})]);let t=await ver();assert.doesNotMatch(t,/A caminho da história|undefined|null|NaN|false/);
   await gravar(p,[est('1',{Jogador:'Um-1',Clube:'Meu',Idade:'25',Jogos:'20',Mins:'1.800',Gls:'9',Ast:'2','Cl Med':'7.10'}),est('2',{Jogador:'Dois-2',Clube:'Meu',Idade:'27',Jogos:'20',Mins:'1.800',Gls:'9',Ast:'5','Cl Med':'7.40'}),est('3',{Jogador:'Tres-3',Clube:'Meu',Idade:'26',Jogos:'1',Mins:'10',Gls:'0','Cl Med':'9.90'})]);
@@ -1289,11 +1289,9 @@ teste('hoje: destaques da época, quem está perto da moldura seguinte e o que e
   t=await ver();const f=await p.locator('.carta-p').allTextContents();
   // a terceira é de quem tem mais jogos entre os que sobram; quem jogou 10 minutos não tem nota que conte
   assert.match(f[0],/^DDois9golos$/);assert.match(f[1],/^DDois5assistências$/);assert.match(f[2],/^UUm7,10cl\. média$/);assert.equal(f.length,3);
-  const m=await p.locator('.marcos-h li').evaluateAll(l=>l.map(x=>[x.className,x.querySelector('.quem small').textContent,x.querySelector('.barra-m i').style.width]));
-  assert.deepEqual(m,[['aro-bronze','Falta 1 jogo para os 100','99%'],['aro-prata','Faltam 10 jogos para os 250','96%']]);
   assert.match(t,/Idade média \(A\)\s*26,0/i);assert.doesNotMatch(t,/undefined|null|NaN|false/);
-  // os marcos passam para o lado, sem abrir para baixo
-  assert.equal(await p.locator('.marcos-h details').count(),0);
+  // a barra dos jogos que faltam saiu do Clube
+  assert.equal(await p.locator('#vHoje .marcos-h').count(),0);
 });
 
 /* ---------- 0.138: Hall of Fame e época a época ---------- */
@@ -1478,8 +1476,8 @@ teste('deslizar para o lado muda de separador; na vertical, nas margens e no que
     for(let i=1;i<=6;i++)await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x1+(x2-x1)*i/6,y:y1+(y2-y1)*i/6}]});
     await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(180)};
   const onde=()=>p.evaluate(()=>location.hash);
-  // mais abaixo: a barra de factos do topo já anda para o lado, e o gesto é dela
-  await dedo(300,640,120,650);assert.equal(await onde(),'#alertas');
+  // nos quadrados: a faixa de factos e os blocos já andam para o lado, e o gesto é deles
+  const q=await p.locator('#vHoje .atalhos-h').boundingBox(),y=q.y+q.height/2;await dedo(300,y,120,y+10);assert.equal(await onde(),'#alertas');
   await dedo(300,400,120,410);assert.equal(await onde(),'#mudancas');
   await dedo(100,400,280,410);assert.equal(await onde(),'#alertas');
   await dedo(300,600,200,300);await dedo(8,400,250,400);assert.equal(await onde(),'#alertas');
