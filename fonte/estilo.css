@@ -1764,8 +1764,8 @@ dialog.aviso-wrapped .accoes{background:none}
 #cartoes:not(.lista) .sinais{gap:0 5px;font-size:10.5px}#cartoes:not(.lista) .sinais small{font-size:10.5px}
 #cartoes:not(.lista) .cartao.m-lenda::after{letter-spacing:8px;top:4px;font-size:11px}
 /* no campo, a carta do jogador em pequeno: mesma forma, moldura e edição */
-:is(#vOnze,#vPlaneamento,#vReforcos) .relvado{height:700px}#vReforcos .relvado.obs-campo{height:720px}
-:is(#vOnze,#vPlaneamento,#vReforcos) .peca.mc{width:74px;height:100px;justify-content:flex-end;padding:0 0 11px}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .relvado{height:700px}#vReforcos .relvado.obs-campo{height:720px}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca.mc{width:74px;height:100px;justify-content:flex-end;padding:0 0 11px}
 .peca.mc>.colecao{position:absolute;inset:0;pointer-events:none}
 .peca.mc>.colecao>.dentro{width:100%;height:100%;aspect-ratio:auto;padding:0!important;--fim:100%!important;border-width:2px;border-radius:9px}
 .peca.mc>.colecao>.dentro::after{display:none}.peca.mc>.colecao.forma>.dentro{border-width:0;border-radius:0}
@@ -1774,7 +1774,7 @@ dialog.aviso-wrapped .accoes{background:none}
 .peca.mc>.vazia .retrato{margin:0 0 22px}
 .peca.mc :is(b,small){position:relative;z-index:1;max-width:100%;width:100%;box-sizing:border-box;background:#000b;color:#fff;padding:0 2px;border-radius:0;line-height:1.2;text-align:center}
 .peca.mc b{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.peca.mc small{font-size:9.5px}.peca.mc small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--n);margin-right:3px;vertical-align:1px}
+.peca.mc.hist small::before{display:none}.peca.mc small{font-size:9.5px}.peca.mc small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--n);margin-right:3px;vertical-align:1px}
 .peca.mc.desconhecido small::before{background:none;border:1px solid var(--n)}
 .peca.mc>.falta{position:absolute;left:0;right:0;top:-7px;z-index:4;max-width:none;margin:0 auto;width:max-content;font-size:9.5px}
 /* formas das cartas: o recorte vem do 12o-formas.js; os números sobem para não caírem na ponta */

@@ -403,8 +403,8 @@ function seccaoOnzeHistorico(){
   const pintar=()=>{
     const a=onzeDaEpoca,o=onzeHistorico(a),ep=a&&epocaDoAno(a),qual=a?`em ${ep}`:'pelo clube';
     s.replaceChildren(el('h2',{textContent:'Onze histórico'}),epocas.length>1?escolha:'',...o?[el('div',{className:'relvado'},...o.l.map(({j,q,jogos},i)=>{const[x,y]=sitio(o.t,i);
-      return el('button',{type:'button',className:'peca'+(q.nivel?' aro-'+q.nivel[0]:''),style:`left:${x}%;top:${y}%;--n:var(--m,#64748b)`,ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${a?`${jogos===1?'1 jogo':jogos+' jogos'} em ${ep}`:resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
-        retrato(j,fotos.get(j.id)),el('b',{textContent:nomePeca(j)}),el('small',{textContent:jogos===1?'1 jogo':jogos+' jogos'}))})),
+      return el('button',{type:'button',className:'peca mc hist',style:`left:${x}%;top:${y}%`,ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${a?`${jogos===1?'1 jogo':jogos+' jogos'} em ${ep}`:resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
+        miniCarta(j,true),el('b',{textContent:nomePeca(j)}),el('small',{textContent:jogos===1?'1 jogo':jogos+' jogos'}))})),
       vazio(`Quem tem mais jogos ${qual} em cada posição que sabe fazer${tacticas.length?`, na tática ${o.t.nome}, que é a de agora`:''}. ${sairam.size?'Conta com quem já saiu':'Só entra quem está nos teus dados'}${a?', menos os que o jogo já apagou. Não é a lista dos titulares de cada jogo.':'.'}`)]
       :[vazio(`Não há jogadores suficientes para um onze ${qual}: faltam posições, ou o jogo já apagou quem as fazia.`)]);
   };

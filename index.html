@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L+udL9ZssS1Up9heTH83T+Li958ZjPlLAnCuAm8NtIA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nFuBS9ckV2jaccbZ7aILY1kzQh9isBnBEWTaWl78ZrQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1778,8 +1778,8 @@ dialog.aviso-wrapped .accoes{background:none}
 #cartoes:not(.lista) .sinais{gap:0 5px;font-size:10.5px}#cartoes:not(.lista) .sinais small{font-size:10.5px}
 #cartoes:not(.lista) .cartao.m-lenda::after{letter-spacing:8px;top:4px;font-size:11px}
 /* no campo, a carta do jogador em pequeno: mesma forma, moldura e edição */
-:is(#vOnze,#vPlaneamento,#vReforcos) .relvado{height:700px}#vReforcos .relvado.obs-campo{height:720px}
-:is(#vOnze,#vPlaneamento,#vReforcos) .peca.mc{width:74px;height:100px;justify-content:flex-end;padding:0 0 11px}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .relvado{height:700px}#vReforcos .relvado.obs-campo{height:720px}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca.mc{width:74px;height:100px;justify-content:flex-end;padding:0 0 11px}
 .peca.mc>.colecao{position:absolute;inset:0;pointer-events:none}
 .peca.mc>.colecao>.dentro{width:100%;height:100%;aspect-ratio:auto;padding:0!important;--fim:100%!important;border-width:2px;border-radius:9px}
 .peca.mc>.colecao>.dentro::after{display:none}.peca.mc>.colecao.forma>.dentro{border-width:0;border-radius:0}
@@ -1788,7 +1788,7 @@ dialog.aviso-wrapped .accoes{background:none}
 .peca.mc>.vazia .retrato{margin:0 0 22px}
 .peca.mc :is(b,small){position:relative;z-index:1;max-width:100%;width:100%;box-sizing:border-box;background:#000b;color:#fff;padding:0 2px;border-radius:0;line-height:1.2;text-align:center}
 .peca.mc b{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.peca.mc small{font-size:9.5px}.peca.mc small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--n);margin-right:3px;vertical-align:1px}
+.peca.mc.hist small::before{display:none}.peca.mc small{font-size:9.5px}.peca.mc small::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--n);margin-right:3px;vertical-align:1px}
 .peca.mc.desconhecido small::before{background:none;border:1px solid var(--n)}
 .peca.mc>.falta{position:absolute;left:0;right:0;top:-7px;z-index:4;max-width:none;margin:0 auto;width:max-content;font-size:9.5px}
 /* formas das cartas: o recorte vem do 12o-formas.js; os números sobem para não caírem na ponta */
@@ -2056,8 +2056,8 @@ body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinan
 /* Onze: o campo fica à vista enquanto se lê o resto */
 #vOnze{grid-template-columns:minmax(0,600px) minmax(300px,1fr);grid-template-rows:repeat(5,auto) 1fr}
 #vOnze>*{grid-column:2}#vOnze>section:first-child{grid-column:1;grid-row:1/-1;position:sticky;top:12px}
-#vOnze .relvado,#vPlaneamento .relvado,#vReforcos .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
-:is(#vOnze,#vPlaneamento,#vReforcos) .peca{width:108px}:is(#vOnze,#vPlaneamento,#vReforcos) .peca :is(b,small){max-width:106px}
+#vOnze .relvado,#vPlaneamento .relvado,#vReforcos .relvado,#vLegado .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca{width:108px}:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca :is(b,small){max-width:106px}
 
 /* Estatísticas */
 .filtros-est .barra-p input{max-width:360px}
@@ -8480,8 +8480,8 @@ function seccaoOnzeHistorico(){
   const pintar=()=>{
     const a=onzeDaEpoca,o=onzeHistorico(a),ep=a&&epocaDoAno(a),qual=a?`em ${ep}`:'pelo clube';
     s.replaceChildren(el('h2',{textContent:'Onze histórico'}),epocas.length>1?escolha:'',...o?[el('div',{className:'relvado'},...o.l.map(({j,q,jogos},i)=>{const[x,y]=sitio(o.t,i);
-      return el('button',{type:'button',className:'peca'+(q.nivel?' aro-'+q.nivel[0]:''),style:`left:${x}%;top:${y}%;--n:var(--m,#64748b)`,ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${a?`${jogos===1?'1 jogo':jogos+' jogos'} em ${ep}`:resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
-        retrato(j,fotos.get(j.id)),el('b',{textContent:nomePeca(j)}),el('small',{textContent:jogos===1?'1 jogo':jogos+' jogos'}))})),
+      return el('button',{type:'button',className:'peca mc hist',style:`left:${x}%;top:${y}%`,ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${a?`${jogos===1?'1 jogo':jogos+' jogos'} em ${ep}`:resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
+        miniCarta(j,true),el('b',{textContent:nomePeca(j)}),el('small',{textContent:jogos===1?'1 jogo':jogos+' jogos'}))})),
       vazio(`Quem tem mais jogos ${qual} em cada posição que sabe fazer${tacticas.length?`, na tática ${o.t.nome}, que é a de agora`:''}. ${sairam.size?'Conta com quem já saiu':'Só entra quem está nos teus dados'}${a?', menos os que o jogo já apagou. Não é a lista dos titulares de cada jogo.':'.'}`)]
       :[vazio(`Não há jogadores suficientes para um onze ${qual}: faltam posições, ou o jogo já apagou quem as fazia.`)]);
   };
@@ -11332,8 +11332,9 @@ function darForma(carta,k){
 }
 /* ---------- A carta do jogador em pequeno, para o campo ---------- */
 // É a própria carta grande (moldura, edição e forma) sem os números; o nome e a posição vão por cima
-function miniCarta(j){
-  if(!j?.id||!jogadores.has(j.id))return el('i',{className:'vazia'},j?retrato(j):'?');
+// antigo: quem já saiu também tem carta (no onze histórico)
+function miniCarta(j,antigo){
+  if(!j?.id||!antigo&&!jogadores.has(j.id))return el('i',{className:'vazia'},j?retrato(j):'?');
   const c=cartaoColecao(j);
   for(const x of c.querySelectorAll('.topo-c,.quem-c,.fila-c,.dados-c,.meta-c,.goat-frente'))x.remove();
   return c;

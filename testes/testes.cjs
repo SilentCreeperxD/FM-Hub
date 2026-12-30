@@ -1350,7 +1350,7 @@ teste('onze histórico: mais jogos no clube, cada um na sua posição; sem onze 
   await por(jogos.map((n,i)=>o(String(i+1),n)));
   // o 13 faz lateral ou central: fica a lateral, porque sai quem tem 20 jogos e não quem tem 40
   assert.deepEqual(await p.evaluate(()=>onzeHistorico().l.map((x,i)=>i===5||i===6?'MD':x.j.id)),['1','13','3','4','5','MD','MD','8','9','10','12']);
-  const b=p.getByRole('button',{name:/^PL: J12, 260 jogos/});assert.match(await b.getAttribute('class'),/aro-/);await b.click();assert.match(await p.innerText('dialog'),/J12/);
+  const b=p.getByRole('button',{name:/^PL: J12, 260 jogos/});assert.equal(await b.locator('.colecao').count(),1,'a mesma cartinha do onze atual');await b.click();assert.match(await p.innerText('dialog'),/J12/);
 });
 
 /* ---------- 0.142: antigos jogadores ---------- */
@@ -1972,8 +1972,9 @@ teste('correções visíveis: sem "null épocas", empate no homem do jogo igual,
   assert.match(await p.locator('#vEstatisticas').innerText(),/Abel\s+Vezes homem do jogo/);
   const b=await p.locator('#abrirMenu').boundingBox();assert.deepEqual([b.width,b.height],[44,44]);
   await p.evaluate(()=>{pintarTema('claro');location.hash='#onzeh'});
-  const fundos=await p.evaluate(()=>[...document.querySelectorAll('.relvado .retrato')].map(e=>{const s=getComputedStyle(e);return[s.color,s.backgroundColor+' '+s.backgroundImage.slice(0,60)]}));
-  assert.ok(fundos.length);for(const[cor,fundo]of fundos){assert.equal(cor,'rgb(197, 214, 229)');assert.ok(fundo.includes('rgb(53, 69, 95)'),fundo)}
+  // o onze histórico usa as cartinhas: as iniciais ficam claras sobre a carta, que é escura mesmo em modo claro
+  const cores=await p.evaluate(()=>[...document.querySelectorAll('#vLegado .relvado .iniciais')].map(e=>getComputedStyle(e).color));
+  assert.ok(cores.length);for(const c of cores)assert.ok(c.match(/\d+/g).slice(0,3).reduce((n,x)=>n+Number(x),0)>540,c);
 });
 teste('hoje: a barra de factos anda sozinha e dá a volta, para os dois lados',async p=>{
   await p.emulateMedia({reducedMotion:'no-preference'});

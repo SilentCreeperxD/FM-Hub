@@ -97,8 +97,8 @@ body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinan
 /* Onze: o campo fica à vista enquanto se lê o resto */
 #vOnze{grid-template-columns:minmax(0,600px) minmax(300px,1fr);grid-template-rows:repeat(5,auto) 1fr}
 #vOnze>*{grid-column:2}#vOnze>section:first-child{grid-column:1;grid-row:1/-1;position:sticky;top:12px}
-#vOnze .relvado,#vPlaneamento .relvado,#vReforcos .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
-:is(#vOnze,#vPlaneamento,#vReforcos) .peca{width:108px}:is(#vOnze,#vPlaneamento,#vReforcos) .peca :is(b,small){max-width:106px}
+#vOnze .relvado,#vPlaneamento .relvado,#vReforcos .relvado,#vLegado .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca{width:108px}:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca :is(b,small){max-width:106px}
 
 /* Estatísticas */
 .filtros-est .barra-p input{max-width:360px}
