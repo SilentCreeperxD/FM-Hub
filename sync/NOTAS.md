@@ -296,7 +296,7 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 - Transferências: procurado a 29/12/2026 com o ecrã (19 entradas, 26 saídas), e não encontrado. As verbas exactas aparecem nas notícias, nos recordes do clube (`tc_record_man.dat`) e em tabelas por pessoa; o `transfer_man.dat` tem, no fim, registos `para · de (índices de clube) · data · tipo · pessoa`, mas só 12 do clube.
 - De fora até serem conferidos com prints: transferências, tácticas, capitães, palmarés, prémios individuais, antigos jogadores e olheiros. O `transfer_man.dat` não tem os registos na forma do FM24.
 - Caras e moeda diferente de euro não estão tratadas.
-- Calendário (0.23.0): o mesmo `fix_man.dat`, com marcador 0x1f, 16 bytes por golo na lista e o resultado a poder começar 54 bytes depois do registo anterior. O lugar dos adversários sai dos blocos por equipa do `comp_N.dat`. Conferido contra o fmsave 0.26.2 (51 jogos iguais, 31 com resultado) e, nos jogos da liga, o lugar contra a tabela (34 em 34). Falta conferir contra o jogo.
+- Calendário (0.24.0): o mesmo `fix_man.dat`, com marcador 0x1f, 16 bytes por golo na lista e o resultado a poder começar 54 bytes depois do registo anterior. O lugar dos adversários sai dos blocos por equipa do `comp_N.dat`. Conferido contra o fmsave 0.26.2 (51 jogos iguais, 31 com resultado) e, nos jogos da liga, o lugar contra a tabela (34 em 34). Falta conferir contra o jogo.
 
 ## Emblemas trocados (0.22.1)
 
