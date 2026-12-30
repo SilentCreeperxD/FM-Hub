@@ -179,7 +179,8 @@ async function mostrarAparelho(){
   const guardada=await self.caches?.match('./',{ignoreSearch:true}).catch(()=>null),pronta=!!guardada&&!!navigator.serviceWorker?.controller;
   const fixo=await navigator.storage?.persisted?.().catch(()=>false),uso=(await navigator.storage?.estimate?.().catch(()=>null))?.usage;
   $('aparelho').hidden=false;
-  $('aparelho').replaceChildren(...[el('h2',{textContent:'Este aparelho'}),el('ul',{},...[linha('Abrir sem internet',pronta?'Pronta':'Ainda não'),linha('Dados protegidos',fixo?'Sim':'Não garantido'),uso>0&&linha('Espaço usado',uso<1048576?'menos de 1 MB':milhar(Math.round(uso/1048576))+' MB')].filter(Boolean)),
+  $('aparelho').replaceChildren(...[el('h2',{textContent:'Este aparelho'}),
+    jogadores.size>0&&el('div',{className:'def'},el('span',{textContent:'Visita à app'}),el('button',{type:'button',className:'sec',textContent:'Ver',ariaLabel:'Ver a visita à app',onclick:()=>visitar()})),el('ul',{},...[linha('Abrir sem internet',pronta?'Pronta':'Ainda não'),linha('Dados protegidos',fixo?'Sim':'Não garantido'),uso>0&&linha('Espaço usado',uso<1048576?'menos de 1 MB':milhar(Math.round(uso/1048576))+' MB')].filter(Boolean)),
     !pronta&&el('small',{textContent:'Abre a app uma vez com internet e volta a este ecrã.'}),
     !fixo&&el('small',{textContent:'Se faltar espaço, o navegador pode apagar os dados. Instala a app no ecrã inicial e guarda cópias.'})].filter(Boolean));
 }
