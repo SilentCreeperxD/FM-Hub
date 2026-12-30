@@ -5,7 +5,13 @@
 const abreviar=n=>{const p=n.trim().split(/\s+/);return p.length<2||p[0].endsWith('.')?n:p[0][0]+'. '+p.slice(1).join(' ')};
 const cortado=e=>{
   const x=e.clientWidth?e:e.parentElement;if(!x?.clientWidth)return false;
-  return x.scrollWidth>x.clientWidth||getComputedStyle(x).webkitLineClamp>0&&x.scrollHeight>x.clientHeight+4;
+  if(x.scrollWidth>x.clientWidth)return true;
+  const s=getComputedStyle(x);
+  if(s.webkitLineClamp>0&&x.scrollHeight>x.clientHeight+4)return true;
+  // um nome partido a meio da palavra também não coube
+  if(s.overflowWrap!=='anywhere')return false;
+  x.style.overflowWrap='normal';const partido=x.scrollWidth>x.clientWidth;x.style.overflowWrap='';
+  return partido;
 };
 function nomesQueCabem(){
   const curtos=new Map(),vezes=new Map();

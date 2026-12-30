@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NDPX6Pjjayt9O35nOb1MyeQGhFjIzkMe8nsPE1FDxMk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OQmLvDyMpepnCy1WBrb7uPKhpzyR0hjAvCjWngdnvm0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -577,7 +577,8 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .q-trofeus[role=button]{cursor:pointer}.mini-tacas{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px}.mini-tacas .taca-m{width:100%;height:100%;min-height:0}.mini-tacas.n1{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}.mini-tacas.n2{grid-template-rows:minmax(0,1fr)}.mini-tacas.n3>:last-child{grid-column:1/-1}
 .todas-tacas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
 /* registar e editar: em baixo de tudo, sem se impor */
-#vLegado>.registos-h{background:none;border:0;box-shadow:none;padding-top:0;padding-bottom:0}.registos-h>.entre{align-items:flex-start}.registos-epocas{flex:1;min-width:0}.registos-epocas>summary{font-size:12.5px;color:var(--suave)}.registos-h .sec{background:none;border:0;color:var(--suave);text-decoration:underline;font-size:12.5px;width:auto}
+#vLegado>.registos-h{background:none;border:0;box-shadow:none;padding-top:0;padding-bottom:0}.registos-h>.entre{align-items:flex-start}.registos-epocas{flex:1;min-width:0}
+.aviso-palmares{display:block;margin-top:6px}.registos-epocas>summary{font-size:12.5px;color:var(--suave)}.registos-h .sec{background:none;border:0;color:var(--suave);text-decoration:underline;font-size:12.5px;width:auto}
 .nicho{text-align:center;padding:14px 0 6px;background:radial-gradient(ellipse 50% 55% at 50% 38%,#ffffff14,transparent)}.nicho .taca-m{display:block;margin:0 auto;width:128px;height:138px}.nicho h2{margin:8px 0 2px;justify-content:center}.nicho small{display:block;text-align:center}.conquista .centro{text-align:center;margin:8px 0}.conquista .lideres-a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:14px 0}.conquista .lideres-a>div{min-width:0}.conquista .lideres-a b{display:block;font-size:22px;text-align:center}.conquista .lideres-a small{display:block;text-align:center}.conquista .lideres-a strong{display:block;font-size:13px;overflow-wrap:anywhere}
 .antes-plano .depois{text-align:right}.antes-plano .depois small{display:block;text-align:right}.antes-plano b{font-size:16px}.item-plano>small{display:block;text-align:left;margin-bottom:4px}.item-plano>label{display:block;margin-top:8px}.item-plano select{margin-bottom:0}.item-plano .entre>select{width:auto;max-width:42%}.planeamento .botao{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--teal)}.lista-plano .item-plano{display:block;padding:12px 0}.campos-plano{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-top:8px}.campos-plano input{margin-bottom:0}.item-plano .quem{flex:1;min-width:0}.item-plano .quem small{display:block;text-align:left}.item-plano .retrato{width:44px;height:44px;margin:0;flex:none;font-size:14px}.item-plano .entre{align-items:center}.nova-entrada{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.nova-entrada button{grid-column:1/-1}.accoes-plano{flex-wrap:wrap}.accoes-plano button{flex:1 1 40%}
 .item-plano .stats th small{text-align:left}.conclusoes{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}.conclusao{width:100%;text-align:left;white-space:normal}
@@ -1333,6 +1334,7 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .cartas-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.carta-p{display:block;min-width:0;color:inherit;text-decoration:none}
 .carta-p .dentro{aspect-ratio:4/6.1;--fim:70cqi;padding:5cqi 5cqi 6cqi;text-align:center;border-radius:9cqi}
 .carta-p .quem-c{min-height:22px;display:flex;justify-content:center;align-items:center}.carta-p .quem-c strong{font-size:14.5px;line-height:1.15;text-align:center}
+.destaques-h .carta-p .quem-c strong{-webkit-line-clamp:1}
 .um-numero{position:relative;display:flex;flex-direction:column}.um-numero b{font-size:26px;line-height:1.15;font-weight:800}.um-numero small{font-size:12px;color:#c3cfdc}
 #vHoje>.marcos-h{padding:0 12px}.marcos-h ul{margin:0}
 .marcos-h ul.mov{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.marcos-h ul::-webkit-scrollbar{display:none}.marcos-h ul.mov>li{flex:0 0 100%;min-width:0;scroll-snap-align:start;border:0}.marcos-h ul.mov>li:not(:only-child){flex-basis:92%}
@@ -8521,7 +8523,7 @@ function escolhaDaProva(provas,pintar){
 // o Calendário e os Resultados são dois separadores sobre os mesmos jogos e a mesma caixa de competições
 function jogosDaEpoca(v,titulo,pintar){
   const c=calendarioAtual,jogos=c?.jogos||[];
-  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados.')));
+  if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados. No FM27 o Sync ainda não lê os jogos.')));
   const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
   const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
   // sem painel à volta: uma linha com a época e a caixa, para os jogos começarem mais acima
@@ -9421,7 +9423,7 @@ function paginaHoje(){
 function faixaClube(gente){
   const f=$('faixaClube'),n=[],item=(href,quem,que)=>n.push([href,quem,que]),ficha=j=>'#j/'+encodeURIComponent(j.id);
   const vistos=new Set();
-  for(const j of plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&lesionado(j)))vistos.add(j.id),item(ficha(j),curtoNome(j),'lesionado, '+quantoFalta(j));
+  for(const j of plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&lesionado(j)))vistos.add(j.id),item(ficha(j),curtoNome(j),lesaoDe(j)?.volta?'lesionado, '+quantoFalta(j):'lesionado');
   for(const g of gente.filter(g=>Math.max(...g.map(a=>a.urg))>1&&!vistos.has(g[0].j.id)).slice(0,8))item('#alertas',curtoNome(g[0].j),(motivoCurto[g[0].k]||tiposAlerta[g[0].k][2]).toLowerCase());
   for(const j of plantelAtual()){const q=conquistas(j),falta=q.seguinte?q.seguinte[2]-q.jogos:0;if(q.jogos>0&&falta>0&&falta<=10)item(ficha(j),curtoNome(j),`a ${falta===1?'1 jogo':falta+' jogos'} dos ${q.seguinte[2]}`)}
   for(const[t,tem,compara]of tiposMudanca){const m=mudancas(tem,compara);if(m.comPar&&m.l.length)item('#mudancas',t,m.l.length===1?'1 mudança':m.l.length+' mudanças')}
@@ -10099,7 +10101,13 @@ async function mostrarAnular(){
 const abreviar=n=>{const p=n.trim().split(/\s+/);return p.length<2||p[0].endsWith('.')?n:p[0][0]+'. '+p.slice(1).join(' ')};
 const cortado=e=>{
   const x=e.clientWidth?e:e.parentElement;if(!x?.clientWidth)return false;
-  return x.scrollWidth>x.clientWidth||getComputedStyle(x).webkitLineClamp>0&&x.scrollHeight>x.clientHeight+4;
+  if(x.scrollWidth>x.clientWidth)return true;
+  const s=getComputedStyle(x);
+  if(s.webkitLineClamp>0&&x.scrollHeight>x.clientHeight+4)return true;
+  // um nome partido a meio da palavra também não coube
+  if(s.overflowWrap!=='anywhere')return false;
+  x.style.overflowWrap='normal';const partido=x.scrollWidth>x.clientWidth;x.style.overflowWrap='';
+  return partido;
 };
 function nomesQueCabem(){
   const curtos=new Map(),vezes=new Map();
