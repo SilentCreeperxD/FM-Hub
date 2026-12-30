@@ -2793,6 +2793,11 @@ const INGLES={
 "‹ Perfil":"‹ Profile",
 "Ver os alvos":"See the targets",
 "Atualização da app":"App update",
-"As cores são as que escolheste. O modo claro e o escuro continuam a funcionar.":"The colours are the ones you chose. Light and dark mode still work.",
-"Enfeita a app nas épocas festivas, como o Natal ou o Verão.":"Dresses up the app for festive seasons, such as Christmas or summer."
+"Escolhe as cores. O modo claro e o escuro continuam a funcionar.":"Choose the colours. Light and dark mode still work.",
+"Enfeita a app nas épocas festivas, como o Natal ou o Verão.":"Dresses up the app for festive seasons, such as Christmas or summer.",
+"No menu escolhes o aspeto da app. Só um destes três fica ligado de cada vez:":"In the menu you choose how the app looks. Only one of these three can be on at a time:",
+"as cores do emblema do teu clube.":"the colours of your club's crest.",
+"as cores que tu escolheres.":"the colours you choose.",
+"a app veste-se nestas alturas do ano.":"the app dresses up at these times of the year.",
+"Ligar o sazonal":"Turn on seasonal"
 };

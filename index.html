@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbp86giXg9+77HrfTd0ZHhRAmF4+bBkGBXUunkeNe24='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ncOuGeO1B4Ozc4eTIz0I3MN4NX0avqspMCr7xZm68sw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1841,6 +1841,9 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .frase-conq{margin:2px 0 12px;color:var(--suave);font-size:14px}.ver-conq{display:block;margin:4px 0 18px;text-align:center}
 .capa-frase{display:block;margin-top:8px}
 @media(min-width:1000px){.ir-alvos{display:none}}
+.visita .temas-v{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px;line-height:1.4}.visita .temas-v li{display:block;padding:3px 0;border:0}.visita .temas-v b{margin-right:6px}
+.visita .epocas-v{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 0}.visita .epocas-v>span{min-width:0;font-size:10.5px;line-height:1.2;text-align:center;color:var(--suave)}.visita .epocas-v i{display:block;position:relative;height:58px;margin-bottom:4px;border-radius:9px;overflow:hidden;border:1px solid var(--linha)}.visita .epocas-v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.visita .liga-v{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px;font-weight:600}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2230,8 +2233,11 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 .pt-pass .carimbo{width:min(100%,140px)}
 }
 
-/* Definições → Temas */
-#temasCaixa{padding-bottom:6px}#temasCaixa .lateral-linha{min-height:42px;padding:10px 0 0;box-sizing:content-box}#temasCaixa .lateral-linha:first-child{border-top:0;margin-top:0;padding-top:0}
+/* Menu lateral: temas */
+/* os temas estão sempre à vista, por baixo das entradas */
+.lateral-titulo{margin:14px 0 0;padding:14px 14px 0;border-top:1px solid var(--linha);font-size:13px;color:inherit}#temasCaixa{padding-bottom:6px}#temasCaixa .lateral-linha{min-height:42px;padding:10px 14px 0;margin-top:4px;border-top:0}
+:root[data-tema=claro] .lateral-titulo{border-top-color:#ffffff33}:root[data-clube] .lateral-titulo{border-top-color:var(--linha)}
+#lateral:has(#pessoalCores:not([hidden]))::backdrop{background:#0002}#lateral{overflow-y:auto}
 #pessoalNome{flex:1;min-height:30px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #pessoalCores{padding:8px 0 0 4px}
 /* cada interruptor de tema tem a sua bola; desligado, fica cinzento */
@@ -2286,7 +2292,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <button type="button" id="lojas" aria-label="Caminho até às lojas" hidden></button><small id="versaoInicio"></small><a id="perfilInicio" href="#treinador" aria-label="Perfil" hidden></a>
 </div>
 <header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="busca" id="busca" hidden><input id="buscaTopo" type="search" placeholder="Jogador" aria-label="Procurar jogador" autocomplete="off" enterkeyhint="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21"/></svg><div id="achados" hidden></div></div><div class="atalhos"><button type="button" class="icone" id="abrirMenu" aria-label="Menu" title="Menu" popovertarget="lateral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><b id="pontoDados" hidden></b></button></div></header>
-<aside id="lateral" popover aria-label="Menu"><div class="lateral-topo"><strong>Menu</strong><button type="button" class="icone" id="fecharMenu" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/></svg>Carreiras</a><a href="#treinador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Perfil</a><a href="#dados" id="navDados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>Dados</a><a href="#definicoes" id="navDefinicoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Definições</a></aside>
+<aside id="lateral" popover aria-label="Menu"><div class="lateral-topo"><strong>Menu</strong><button type="button" class="icone" id="fecharMenu" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/></svg>Carreiras</a><a href="#treinador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Perfil</a><a href="#dados" id="navDados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>Dados</a><a href="#definicoes" id="navDefinicoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Definições</a><h2 class="lateral-titulo">Temas</h2><div id="temasCaixa"><div class="lateral-linha"><span id="rotuloTema">Tema claro</span><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></div><div class="lateral-linha"><span>Dinâmico</span><button type="button" id="dinamicoMenu" class="interruptor i-dinamico" role="switch" aria-checked="false" aria-label="Modo dinâmico"></button></div><div class="lateral-linha"><span>Sazonal</span><button type="button" id="temasMenu" class="interruptor i-sazonal" role="switch" aria-checked="true" aria-label="Temas sazonais"></button></div><div class="lateral-linha"><button type="button" id="pessoalNome" aria-expanded="false" aria-controls="pessoalCores">Personalizado</button><button type="button" id="pessoalMenu" class="interruptor i-pessoal" role="switch" aria-checked="false" aria-label="Modo personalizado"></button></div><div id="pessoalCores" hidden></div></div></aside>
 <small id="estado">A verificar…</small>
 <div class="faixa" id="versaoNova" role="status" hidden><span>Há uma versão nova da app.</span><button type="button">Atualizar</button></div>
 <div class="faixa" id="lembrete" role="status" hidden><span></span><button type="button">Guardar</button></div>
@@ -2410,8 +2416,8 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <input id="copia" type="file" accept=".json,application/json">
 </section>
 
-<section data-sub="definicoes"><h2>Temas</h2>
-<div id="temasCaixa"><div class="lateral-linha"><span id="rotuloTema">Tema claro</span><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></div><div class="lateral-linha"><span>Dinâmico</span><button type="button" id="dinamicoMenu" class="interruptor i-dinamico" role="switch" aria-checked="false" aria-label="Modo dinâmico"></button></div><div class="lateral-linha"><span>Sazonal</span><button type="button" id="temasMenu" class="interruptor i-sazonal" role="switch" aria-checked="true" aria-label="Temas sazonais"></button></div><div class="lateral-linha"><button type="button" id="pessoalNome" aria-expanded="false" aria-controls="pessoalCores">Personalizado</button><button type="button" id="pessoalMenu" class="interruptor i-pessoal" role="switch" aria-checked="false" aria-label="Modo personalizado"></button></div><div id="pessoalCores" hidden></div></div>
+<section data-sub="definicoes"><h2>Aspeto</h2>
+<div class="def"><span>Modo claro</span><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></div>
 <div id="dinamico"></div></section>
 
 <section data-sub="definicoes"><h2>Som e animações</h2>
@@ -5234,8 +5240,13 @@ const INGLES={
 "‹ Perfil":"‹ Profile",
 "Ver os alvos":"See the targets",
 "Atualização da app":"App update",
-"As cores são as que escolheste. O modo claro e o escuro continuam a funcionar.":"The colours are the ones you chose. Light and dark mode still work.",
-"Enfeita a app nas épocas festivas, como o Natal ou o Verão.":"Dresses up the app for festive seasons, such as Christmas or summer."
+"Escolhe as cores. O modo claro e o escuro continuam a funcionar.":"Choose the colours. Light and dark mode still work.",
+"Enfeita a app nas épocas festivas, como o Natal ou o Verão.":"Dresses up the app for festive seasons, such as Christmas or summer.",
+"No menu escolhes o aspeto da app. Só um destes três fica ligado de cada vez:":"In the menu you choose how the app looks. Only one of these three can be on at a time:",
+"as cores do emblema do teu clube.":"the colours of your club's crest.",
+"as cores que tu escolheres.":"the colours you choose.",
+"a app veste-se nestas alturas do ano.":"the app dresses up at these times of the year.",
+"Ligar o sazonal":"Turn on seasonal"
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -6017,6 +6028,8 @@ const setaAtributo=(x,neutro)=>{
 };
 
 // O que se mostra ao lado dos atributos. Preferência deste aparelho: fora da base de dados e da cópia
+// Os temas sazonais vêm desligados num aparelho novo; quem já usava a app fica como estava
+try{if(localStorage.getItem('fmhub.temas')===null)localStorage.setItem('fmhub.temas',localStorage.getItem('fmhub.escolhas')===null?'0':'1')}catch{}
 const escondidos=new Set();try{for(const k of['setas','lugares','temas'])if(localStorage.getItem('fmhub.'+k)==='0')escondidos.add(k)}catch{}
 const interruptor=(k,texto,caixa)=>{
   const aplicar=()=>{const on=!escondidos.has(k);caixa.classList.toggle('sem-'+k,!on);b.ariaChecked=String(on)};
@@ -13836,8 +13849,8 @@ for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click'
   if(temaClaro()&&temaDoDia())porSazonal(false); // no claro não há cenários de época
   if(dinamico)ligarModo('0');else if(pessoal)modoDinamico(); // no dinâmico é o emblema que manda no claro e no escuro
 });
-// sem emblema, a caixa por baixo pede-o
-$('dinamicoMenu').onclick=()=>ligarDinamico(!dinamico);
+// o interruptor do menu lateral; sem emblema, leva a Definições para o escolher
+$('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!fotos.has(idEmblema)){$('lateral').hidePopover();location.hash='#definicoes'}};
 // o sazonal, ao ligar, desliga o dinâmico e o personalizado
 function ligarSazonal(v){
   if(v&&(dinamico||pessoal))ligarModo('0');
@@ -13845,6 +13858,12 @@ function ligarSazonal(v){
   porSazonal(v);modoDinamico();
 }
 $('temasMenu').onclick=()=>ligarSazonal(escondidos.has('temas'));
+// nas Definições são quatro à escolha e só um fica marcado: as cores da app também tiram o sazonal
+function escolherTema(v){
+  if(v==='s')return ligarSazonal(true);
+  if(v==='0')porSazonal(false);
+  ligarModo(v);
+}
 // Personalizado: ligar abre logo as cores ali mesmo; o nome volta a abri-las ou a fechá-las
 let coresAbertas=false;
 $('pessoalMenu').onclick=()=>{coresAbertas=!pessoal;ligarModo(pessoal?'0':'p')};
@@ -13853,15 +13872,15 @@ $('pessoalNome').onclick=()=>{
   if(coresAbertas)return largarCores();
   coresAbertas=true;pintarEscolhaDinamico();
 };
-// fechar as cores ou sair das Definições sem guardar volta às cores que estavam
+// fechar as cores ou o menu sem guardar volta às cores que estavam
 function largarCores(){
   if(!coresAbertas&&!rascunho)return;
   coresAbertas=false;rascunho=null;modoDinamico();
 }
-addEventListener('hashchange',largarCores);
+$('lateral').addEventListener('toggle',e=>{if(e.newState==='closed')largarCores()});
 async function guardarCores(){
   const cores=coresDaqui();defs={...defs,cores};rascunho=null;coresAbertas=false;
-  modoDinamico();await guardarDefs({cores});
+  $('lateral').hidePopover();modoDinamico();await guardarDefs({cores});
 }
 function pintarEscolhaDinamico(){
   $('pessoalMenu').setAttribute('aria-checked',String(pessoal));
@@ -13870,10 +13889,13 @@ function pintarEscolhaDinamico(){
   caixa.replaceChildren(...caixa.hidden?[]:[linhaDeCores('Principal','p',principais,true),linhaDeCores('Secundária','s',vivas,true),linhaDeCores('Detalhes','t',vivas,true),
     el('button',{type:'button',id:'guardarCores',textContent:'Guardar',onclick:guardarCores})]);
   const actual=pessoal?'p':dinamico?'1':escondidos.has('temas')?'0':'s';
+  const opcao=(t,v)=>el('button',{type:'button',textContent:t,ariaPressed:String(actual===v),onclick:()=>escolherTema(v)});
   const tem=fotos.has(idEmblema);
   $('dinamico').replaceChildren(
-    el('small',{textContent:pessoal?'As cores são as que escolheste. O modo claro e o escuro continuam a funcionar.':actual==='s'?'Enfeita a app nas épocas festivas, como o Natal ou o Verão.':actual==='0'?'As cores de origem do FM HUB.'
+    el('div',{className:'filtros',role:'group',ariaLabel:'Cores da app'},opcao('Cores da app','0'),opcao('Modo dinâmico','1'),opcao('Sazonal','s'),opcao('Personalizado','p')),
+    el('small',{textContent:pessoal?'Escolhe as cores. O modo claro e o escuro continuam a funcionar.':actual==='s'?'Enfeita a app nas épocas festivas, como o Natal ou o Verão.':actual==='0'?'As cores de origem do FM HUB.'
       :tem?'As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.':'Falta o emblema do clube: toca no círculo para o escolher.'}),
+    ...pessoal?[linhaDeCores('Principal','p',principais),linhaDeCores('Secundária','s',vivas),linhaDeCores('Detalhes','t',vivas)]:[],
     ...dinamico?[el('div',{className:'emblema-dinamico'},...trocaEmblema())]:[]);
 }
 /* ---------- Segredo ---------- */
@@ -14781,7 +14803,7 @@ if(epocaPosta)enfeitarInicio(epocaPosta,!temaParado.matches&&!poupanca);
   }
 }
 /* ---------- Visita guiada ----------
-   Seis passos por cima dos ecrãs verdadeiros: ilumina o botão do menu de cada um e diz para que serve.
+   Sete passos por cima dos ecrãs verdadeiros: ilumina o botão do menu de cada um e diz para que serve.
    Começa no cartão de boas-vindas e pode rever-se nas Definições. */
 const passosVisita=[
   ['hoje','#navHoje','Clube','Como está a época e o que pede a tua atenção. É aqui que começas.'],
@@ -14789,6 +14811,7 @@ const passosVisita=[
   ['cartas','#navColecao','Coleção','As cartas e os livros do teu clube, que se vão completando com as épocas.'],
   ['financas','#navFinancas','Finanças','O saldo, os salários e os contratos.'],
   ['epocas','#navLegado','Legado','A história que vais fazendo: épocas, troféus e outras surpresas.'],
+  ['hoje','#abrirMenu','Temas','No menu escolhes o aspeto da app. Só um destes três fica ligado de cada vez:'],
   ['dados','#abrirMenu','Atualizar','Jogaste mais uns meses? O FM HUB Sync, um programa para o PC, lê o teu save sem o alterar e traz as novidades.']
 ];
 function visitar(){
@@ -14803,10 +14826,15 @@ function visitar(){
       el('li',{className:'so-rato',textContent:'Carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'}),
       el('li',{textContent:'Vês o que muda antes de gravar.'})),
       el('small',{textContent:'Encontras isto no menu, em Atualizar.'})),
+    // os temas que existem, com uma amostra de cada época e o interruptor ali mesmo
+    ligar=el('button',{type:'button',className:'interruptor',role:'switch',ariaLabel:'Ligar o sazonal',ariaChecked:String(!escondidos.has('temas')),onclick:()=>{ligarSazonal(escondidos.has('temas'));ligar.ariaChecked=String(!escondidos.has('temas'));setTimeout(arrumar,60)}}),
+    aspetos=el('div',{},el('ul',{className:'temas-v'},...[['Dinâmico','as cores do emblema do teu clube.'],['Personalizado','as cores que tu escolheres.'],['Sazonal','a app veste-se nestas alturas do ano.']].map(([n,t])=>el('li',{},el('b',{textContent:n}),el('span',{textContent:t})))),
+      el('div',{className:'epocas-v'},...Object.entries(nomesTema).filter(([k])=>desenhosTema[k]&&(k!=='santos'||emPortugal())).map(([k,n])=>el('span',{},el('i',{},imagemTema(k,0),desenhosTema[k][1]&&imagemTema(k,1)),n))),
+      el('div',{className:'liga-v'},el('span',{textContent:'Ligar o sazonal'}),ligar)),
     sair=el('button',{type:'button',className:'sec',textContent:'Sair',onclick:()=>d.close()}),
     antes=el('button',{type:'button',className:'sec',textContent:'Anterior',onclick:()=>ir(n-1)}),
     depois=el('button',{type:'button',onclick:()=>n<passosVisita.length-1?ir(n+1):d.close()}),
-    balao=el('div',{className:'balao'},conta,titulo,texto,sync,el('div',{className:'accoes'},sair,antes,depois)),
+    balao=el('div',{className:'balao'},conta,titulo,texto,aspetos,sync,el('div',{className:'accoes'},sair,antes,depois)),
     d=el('dialog',{className:'visita'},foco,balao);
   d.setAttribute('aria-labelledby','visitaTitulo');
   // o balão fica ao lado do botão iluminado: à direita no menu do computador, senão por cima ou por baixo
@@ -14823,7 +14851,7 @@ function visitar(){
   }
   function ir(i){
     n=i;const[vista,sel,t,dica]=passosVisita[n];alvo=document.querySelector(sel);
-    conta.textContent=`${n+1} de ${passosVisita.length}`;titulo.textContent=t;texto.textContent=dica;sync.hidden=vista!=='dados';
+    conta.textContent=`${n+1} de ${passosVisita.length}`;titulo.textContent=t;texto.textContent=dica;sync.hidden=vista!=='dados';aspetos.hidden=t!=='Temas';
     antes.hidden=!n;depois.textContent=n<passosVisita.length-1?'Seguinte':'Concluir';
     if(location.hash!=='#'+vista)location.replace('#'+vista);
     // o ecrã só se pinta depois de o endereço mudar

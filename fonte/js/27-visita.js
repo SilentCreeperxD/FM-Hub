@@ -1,5 +1,5 @@
 /* ---------- Visita guiada ----------
-   Seis passos por cima dos ecrãs verdadeiros: ilumina o botão do menu de cada um e diz para que serve.
+   Sete passos por cima dos ecrãs verdadeiros: ilumina o botão do menu de cada um e diz para que serve.
    Começa no cartão de boas-vindas e pode rever-se nas Definições. */
 const passosVisita=[
   ['hoje','#navHoje','Clube','Como está a época e o que pede a tua atenção. É aqui que começas.'],
@@ -7,6 +7,7 @@ const passosVisita=[
   ['cartas','#navColecao','Coleção','As cartas e os livros do teu clube, que se vão completando com as épocas.'],
   ['financas','#navFinancas','Finanças','O saldo, os salários e os contratos.'],
   ['epocas','#navLegado','Legado','A história que vais fazendo: épocas, troféus e outras surpresas.'],
+  ['hoje','#abrirMenu','Temas','No menu escolhes o aspeto da app. Só um destes três fica ligado de cada vez:'],
   ['dados','#abrirMenu','Atualizar','Jogaste mais uns meses? O FM HUB Sync, um programa para o PC, lê o teu save sem o alterar e traz as novidades.']
 ];
 function visitar(){
@@ -21,10 +22,15 @@ function visitar(){
       el('li',{className:'so-rato',textContent:'Carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'}),
       el('li',{textContent:'Vês o que muda antes de gravar.'})),
       el('small',{textContent:'Encontras isto no menu, em Atualizar.'})),
+    // os temas que existem, com uma amostra de cada época e o interruptor ali mesmo
+    ligar=el('button',{type:'button',className:'interruptor',role:'switch',ariaLabel:'Ligar o sazonal',ariaChecked:String(!escondidos.has('temas')),onclick:()=>{ligarSazonal(escondidos.has('temas'));ligar.ariaChecked=String(!escondidos.has('temas'));setTimeout(arrumar,60)}}),
+    aspetos=el('div',{},el('ul',{className:'temas-v'},...[['Dinâmico','as cores do emblema do teu clube.'],['Personalizado','as cores que tu escolheres.'],['Sazonal','a app veste-se nestas alturas do ano.']].map(([n,t])=>el('li',{},el('b',{textContent:n}),el('span',{textContent:t})))),
+      el('div',{className:'epocas-v'},...Object.entries(nomesTema).filter(([k])=>desenhosTema[k]&&(k!=='santos'||emPortugal())).map(([k,n])=>el('span',{},el('i',{},imagemTema(k,0),desenhosTema[k][1]&&imagemTema(k,1)),n))),
+      el('div',{className:'liga-v'},el('span',{textContent:'Ligar o sazonal'}),ligar)),
     sair=el('button',{type:'button',className:'sec',textContent:'Sair',onclick:()=>d.close()}),
     antes=el('button',{type:'button',className:'sec',textContent:'Anterior',onclick:()=>ir(n-1)}),
     depois=el('button',{type:'button',onclick:()=>n<passosVisita.length-1?ir(n+1):d.close()}),
-    balao=el('div',{className:'balao'},conta,titulo,texto,sync,el('div',{className:'accoes'},sair,antes,depois)),
+    balao=el('div',{className:'balao'},conta,titulo,texto,aspetos,sync,el('div',{className:'accoes'},sair,antes,depois)),
     d=el('dialog',{className:'visita'},foco,balao);
   d.setAttribute('aria-labelledby','visitaTitulo');
   // o balão fica ao lado do botão iluminado: à direita no menu do computador, senão por cima ou por baixo
@@ -41,7 +47,7 @@ function visitar(){
   }
   function ir(i){
     n=i;const[vista,sel,t,dica]=passosVisita[n];alvo=document.querySelector(sel);
-    conta.textContent=`${n+1} de ${passosVisita.length}`;titulo.textContent=t;texto.textContent=dica;sync.hidden=vista!=='dados';
+    conta.textContent=`${n+1} de ${passosVisita.length}`;titulo.textContent=t;texto.textContent=dica;sync.hidden=vista!=='dados';aspetos.hidden=t!=='Temas';
     antes.hidden=!n;depois.textContent=n<passosVisita.length-1?'Seguinte':'Concluir';
     if(location.hash!=='#'+vista)location.replace('#'+vista);
     // o ecrã só se pinta depois de o endereço mudar

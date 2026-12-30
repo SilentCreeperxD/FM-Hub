@@ -387,8 +387,11 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 .pt-pass .carimbo{width:min(100%,140px)}
 }
 
-/* Definições → Temas */
-#temasCaixa{padding-bottom:6px}#temasCaixa .lateral-linha{min-height:42px;padding:10px 0 0;box-sizing:content-box}#temasCaixa .lateral-linha:first-child{border-top:0;margin-top:0;padding-top:0}
+/* Menu lateral: temas */
+/* os temas estão sempre à vista, por baixo das entradas */
+.lateral-titulo{margin:14px 0 0;padding:14px 14px 0;border-top:1px solid var(--linha);font-size:13px;color:inherit}#temasCaixa{padding-bottom:6px}#temasCaixa .lateral-linha{min-height:42px;padding:10px 14px 0;margin-top:4px;border-top:0}
+:root[data-tema=claro] .lateral-titulo{border-top-color:#ffffff33}:root[data-clube] .lateral-titulo{border-top-color:var(--linha)}
+#lateral:has(#pessoalCores:not([hidden]))::backdrop{background:#0002}#lateral{overflow-y:auto}
 #pessoalNome{flex:1;min-height:30px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #pessoalCores{padding:8px 0 0 4px}
 /* cada interruptor de tema tem a sua bola; desligado, fica cinzento */
