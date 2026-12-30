@@ -4,6 +4,7 @@
 !.gitignore
 !README.md
 !index.html
+!privacidade.html
 !fonte/
 !fonte/pagina.html
 !fonte/estilo.css
@@ -27,6 +28,13 @@
 !.github/workflows/
 !.github/workflows/testes.yml
 !.github/workflows/publicar.yml
+!.github/workflows/loja.yml
+!lojas/
+!lojas/LEIA.md
+!lojas/msix/
+!lojas/msix/AppxManifest.xml
+!lojas/msix/empacotar.ps1
+!lojas/msix/experimentar.ps1
 !sync/
 !sync/README.md
 !sync/NOTAS.md

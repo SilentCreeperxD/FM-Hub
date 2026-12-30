@@ -340,6 +340,8 @@ fn automatico(ficar: bool, depois_de_actualizar: bool) -> Resultado<()> {
     println!("FM HUB Sync {}\nO save só é lido: nada é alterado nem enviado pela internet.\n", env!("CARGO_PKG_VERSION"));
     let pasta = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default();
     let dados = pasta_de_dados(&pasta);
+    // instalado pela loja, a pasta do programa não se pode escrever
+    let pasta = if actualizar::da_loja() { dados.clone() } else { pasta };
     let mut ligacao = if ficar {
         let Some(l) = Ligacao::abrir(&dados, depois_de_actualizar) else { return Ok(()) };
         l

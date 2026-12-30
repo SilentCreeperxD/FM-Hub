@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hD8AQWxD5DBvvVUJvYCII2npdHD6ITplwowypt3Il/Y='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SvYLBtQrIHqeYiKOA3r9IN6/PXeWZmoH3ctIwP7+CEU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2436,6 +2436,11 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <section id="aparelho" data-sub="definicoes" hidden></section>
 
 <section data-sub="definicoes" id="atualizarApp"><h2>Atualização da app</h2><button type="button" id="procurarVersao" class="sec" hidden>Procurar atualização</button><small id="msgVersao" role="status"></small></section>
+
+<section data-sub="definicoes"><h2>Privacidade e opinião</h2>
+<div class="def"><span>Os teus dados ficam no aparelho</span><a class="botao sec" href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></div>
+<div class="def" id="opiniao" hidden><span>Erros e ideias</span><a class="botao sec" target="_blank" rel="noopener noreferrer">Dar opinião</a></div>
+</section>
 
 <section id="foraUltima" data-sub="dados"></section>
 
@@ -5246,7 +5251,12 @@ const INGLES={
 "as cores do emblema do teu clube.":"the colours of your club's crest.",
 "as cores que tu escolheres.":"the colours you choose.",
 "a app veste-se nestas alturas do ano.":"the app dresses up at these times of the year.",
-"Ligar o sazonal":"Turn on seasonal"
+"Ligar o sazonal":"Turn on seasonal",
+"Privacidade e opinião":"Privacy and feedback",
+"Os teus dados ficam no aparelho":"Your data stays on your device",
+"Privacidade":"Privacy",
+"Erros e ideias":"Bugs and ideas",
+"Dar opinião":"Give feedback"
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -14889,6 +14899,12 @@ function visitar(){
     if(location.hash==='#hoje')navegar();else location.replace('#hoje')});
   addEventListener('resize',outraMedida);
   document.body.append(d);d.showModal();ir(0);
+}
+/* ---------- Dar opinião ----------
+   O botão só aparece quando houver um formulário: pôr aqui o endereço (ver lojas/LEIA.md). Nada é enviado pela app. */
+{
+  const FORMULARIO='';
+  if(FORMULARIO){$('opiniao').hidden=false;$('opiniao').querySelector('a').href=FORMULARIO}
 }
 </script>
 </body>

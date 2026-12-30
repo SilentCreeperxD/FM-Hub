@@ -2799,5 +2799,10 @@ const INGLES={
 "as cores do emblema do teu clube.":"the colours of your club's crest.",
 "as cores que tu escolheres.":"the colours you choose.",
 "a app veste-se nestas alturas do ano.":"the app dresses up at these times of the year.",
-"Ligar o sazonal":"Turn on seasonal"
+"Ligar o sazonal":"Turn on seasonal",
+"Privacidade e opinião":"Privacy and feedback",
+"Os teus dados ficam no aparelho":"Your data stays on your device",
+"Privacidade":"Privacy",
+"Erros e ideias":"Bugs and ideas",
+"Dar opinião":"Give feedback"
 };
