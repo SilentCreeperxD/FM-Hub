@@ -231,7 +231,7 @@ teste('lembrete de cópia: aparece, só sai depois de confirmar, cópia vai e vo
   await abrirDados(p);await p.waitForSelector('#lembrete');
   await copia(p);await p.click('.pergunta .sec');assert.ok(await p.isVisible('#pontoDados'));
   const b=await copia(p);await p.click('.pergunta button:not(.sec)');await p.waitForSelector('#pontoDados',{state:'hidden'});
-  const q=await novo(),t=await repor(q,b);assert.match(t,/1 jogador \(1 ainda/);assert.ok(await q.isHidden('#lembrete'));
+  const q=await novo(),t=await repor(q,b);assert.match(t,/1 jogador: novo/);assert.ok(await q.isHidden('#lembrete'));
   assert.deepEqual(JSON.parse(await copia(q)),JSON.parse(b));
   await gravar(q,[['2','2035-02-12',{}]]);assert.match(await q.textContent('#lembrete'),/1 alteração desde/);
 });
@@ -1346,9 +1346,11 @@ teste('primeira entrada: diz onde arranjar o Sync, abre o Hoje uma vez com o que
   await p.goto(raizP+'#dados');assert.equal(await p.locator('#doPC .passos-sync a').count(),1);
   const cab=['IDU','Jogador','Clube','Posição','Idade','Expira','Inf'],linha=(i,idade,expira,inf='-')=>[i,'J'+i,'Meu','PL (C)',idade,expira,inf];
   await importar(p,ficheiro('a.html',html(cab,linha('1','30','30/6/2035','Les'),linha('2','20','30/6/2039'),linha('3','19','30/6/2039'))),['2035-02-12']);
-  await p.waitForSelector('#vHoje .chegada');
+  await p.waitForSelector('#vHoje .chegada');assert.ok(await p.evaluate(()=>$('faixaClube').hidden),'a faixa espera pelas boas-vindas');
   const agora=await p.locator('.b-alerta .bloco-fila').textContent();assert.match(agora,/Contratos1 a acabar/);assert.equal(await p.locator('.b-lesao .bloco-lado').getAttribute('aria-label'),'Lesionados: 1');assert.match(await p.locator('.b-lesao .bloco-j').innerText(),/J1\s*lesionado/);
-  await p.click('#navPlantel');await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden]) .topo-hoje');assert.equal(await p.locator('.chegada').count(),0);
+  await p.click('#navPlantel');await p.click('#navHoje');await p.waitForSelector('#vHoje:not([hidden]) .topo-hoje');assert.equal(await p.locator('.chegada').count(),0);assert.ok(await p.evaluate(()=>!$('faixaClube').hidden));
+  // o Sync, aberto neste PC, chega por 127.0.0.1: a app aceita o endereço e recusa os de fora
+  assert.ok(await p.evaluate(()=>!!enderecoPC('127.0.0.1:47124/abcdefghijkmnpqs')&&!enderecoPC('8.8.8.8:47124/abcdefghijkmnpqs')));
   // segunda importação: fica em Dados
   await importar(p,ficheiro('b.html',html(cab,linha('1','30','30/6/2035'))),['2035-03-12']);assert.equal(await p.evaluate(()=>location.hash),'#dados');
   await gravar(p,[['1','2035-03-12',{Clube:'Meu','Posição':'PL (C)',Idade:'30'}],['2','2035-03-12',{Clube:'Meu','Posição':'PL (C)',Idade:'20'}]]);
