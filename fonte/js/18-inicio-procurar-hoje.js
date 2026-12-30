@@ -24,8 +24,6 @@ function inicio(){
   const vazia=nadaGuardado(),s=$('save');document.body.classList.toggle('vazia',vazia);
   $('semNada').hidden=!vazia;$('semNada').replaceChildren(...vazia?[el('h2',{painel:'Começar',textContent:'Ainda não há dados'}),vazio('Traz o teu clube para a app. Fica tudo neste aparelho.'),comecar()]:[]);
   $('outras').replaceChildren(...outrasCarreiras().map(b=>el('button',{type:'button',className:'save',onclick:()=>mudarCarreira(b)},retrato({id:'',campos:{Jogador:nomeCarreira(b)}}),el('div',{},el('strong',{textContent:nomeCarreira(b)}),el('small',{textContent:carreiras.lista[b].data?dataPt(carreiras.lista[b].data):'Sem dados'})))));
-  const cam=$('caminhadaInicio');cam.hidden=!jogadores.size;
-  cam.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoAtalho.gloria}</svg>`;cam.append(el('span',{textContent:'A Caminhada'}),el('b',{textContent:'›',ariaHidden:'true'}));
   $('comecar').replaceChildren(...jogadores.size?[]:[comecar()]);s.hidden=!jogadores.size;
   const pc=$('perfilInicio');pc.hidden=!jogadores.size;
   if(jogadores.size)pc.replaceChildren(fotoPerfil());

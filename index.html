@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-647TJ4Cy93OV2AUp0NDTB+gt23xPlDauri8HO4PkXWk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L+udL9ZssS1Up9heTH83T+Li958ZjPlLAnCuAm8NtIA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1502,8 +1502,6 @@ body[data-vista=hoje]:not(.inicio){padding-bottom:0}
 .atalhos-h .a-goat{background:linear-gradient(120deg,#17150f,#2d2716);border-color:#b9914a;color:#f0d28a}
 .atalhos-h svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .atalhos-h span{white-space:nowrap}.atalhos-h b{margin-left:auto;font-size:20px;opacity:.7}
-#caminhadaInicio{display:flex;align-items:center;gap:12px;width:100%;max-width:360px;min-height:60px;margin-top:10px;padding:8px 18px;box-sizing:border-box;border-radius:16px;border:1px solid #8d6fc0;background:linear-gradient(120deg,#2b2346,#4a3470);color:#f4eefc;font-weight:700;font-size:18px;text-decoration:none}#caminhadaInicio[hidden]{display:none}
-#caminhadaInicio svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#caminhadaInicio b{margin-left:auto;font-size:22px;opacity:.7}
 #vHoje .cartas-p{max-width:400px;margin-inline:auto}
 #vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:56cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
 body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;align-content:start;align-items:start}
@@ -2406,7 +2404,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <body>
 <div id="vInicio">
 <button type="button" class="icone idioma" id="idioma" aria-label="Idioma: português. Mudar para inglês" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button>
-<div class="meio"><span class="logo-i"><img class="logo" src="icone-192.png" alt=""></span><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#hoje"><strong>Entrar</strong></a><a id="caminhadaInicio" href="#gloria" hidden></a><div id="outras"></div></div>
+<div class="meio"><span class="logo-i"><img class="logo" src="icone-192.png" alt=""></span><span class="nome">FM HUB</span><p class="lema">O teu clube vai contigo.</p><div id="comecar"></div><a class="save" id="save" href="#hoje"><strong>Entrar</strong></a><div id="outras"></div></div>
 <button type="button" id="lojas" aria-label="Caminho até às lojas" hidden></button><small id="versaoInicio"></small><a id="perfilInicio" href="#treinador" aria-label="Perfil" hidden></a>
 </div>
 <header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="busca" id="busca" hidden><input id="buscaTopo" type="search" placeholder="Jogador" aria-label="Procurar jogador" autocomplete="off" enterkeyhint="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21"/></svg><div id="achados" hidden></div></div><div class="atalhos"><button type="button" class="icone" id="abrirMenu" aria-label="Menu" title="Menu" popovertarget="lateral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><b id="pontoDados" hidden></b></button></div></header>
@@ -13005,8 +13003,6 @@ function inicio(){
   const vazia=nadaGuardado(),s=$('save');document.body.classList.toggle('vazia',vazia);
   $('semNada').hidden=!vazia;$('semNada').replaceChildren(...vazia?[el('h2',{painel:'Começar',textContent:'Ainda não há dados'}),vazio('Traz o teu clube para a app. Fica tudo neste aparelho.'),comecar()]:[]);
   $('outras').replaceChildren(...outrasCarreiras().map(b=>el('button',{type:'button',className:'save',onclick:()=>mudarCarreira(b)},retrato({id:'',campos:{Jogador:nomeCarreira(b)}}),el('div',{},el('strong',{textContent:nomeCarreira(b)}),el('small',{textContent:carreiras.lista[b].data?dataPt(carreiras.lista[b].data):'Sem dados'})))));
-  const cam=$('caminhadaInicio');cam.hidden=!jogadores.size;
-  cam.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoAtalho.gloria}</svg>`;cam.append(el('span',{textContent:'A Caminhada'}),el('b',{textContent:'›',ariaHidden:'true'}));
   $('comecar').replaceChildren(...jogadores.size?[]:[comecar()]);s.hidden=!jogadores.size;
   const pc=$('perfilInicio');pc.hidden=!jogadores.size;
   if(jogadores.size)pc.replaceChildren(fotoPerfil());
