@@ -152,6 +152,7 @@ function paginaGoat(){
     const dir=el('div',{className:'goat-dir'},...[botoes([[false,'Todos'],[true,'Só o meu clube']],goatSoClube,v=>{goatSoClube=v;goatTudo=false;pintar()},'Que jogadores mostrar'),
       ...goatSoClube?clube():goatFaixas.flatMap(faixa),meu,
       (goatSoClube||goatAberto)&&el('small',{className:'nota',textContent:'Jogadores reais: ordem cruzada de várias listas de melhores de sempre; conquistas da Wikipédia (dezembro de 2026). Os pontos deles seguem a posição.'})].filter(Boolean));
+    s.classList.toggle('fechada',!goatSoClube&&!goatAberto);
     s.replaceChildren(esq,dir);
   };
   pintar();return s;
