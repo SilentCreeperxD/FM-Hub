@@ -321,3 +321,8 @@ Três carreiras de FM24 (uma longa, de ~170 mil pessoas; uma inglesa de divisão
 - Não há um save de FM27 entre estes: o FM27 desta versão só está conferido pelos testes com dados inventados.
 
 Falta ler ou provar no FM24: 4 tipos de cláusula (1, 4, 12, 17; faltam prints de contratos), pontos retirados na classificação, prolongamentos e penáltis, equipa do ano da liga, final europeia ganha, moeda que não seja euro (sai sempre em €).
+
+## Selecção e percurso de quem saiu (30/12/2026, A Caminhada)
+
+- **Internacionalizações (só FM24)**: o bloco está descrito em `src/selecao.rs`. Saem nos campos com os nomes da exportação do jogo (`Internacionalizações`, `Golos`, `Presenças For`, `Gol For`) e, em quem saiu, em `selecao`. Sem bloco não se escreve nada. Falta conferir com um print do jogo. No FM27 o formato é outro (ver `docs/FORMAT.md` do FM-SaveLens-27) e não está feito.
+- **Depois de sair**: o registo `antigo` traz `depois`, com os jogos oficiais noutros clubes desde a primeira época no nosso.

@@ -16,6 +16,7 @@ use crate::leitura::Save;
 use crate::observacao;
 use crate::palmares::{self, Palmares};
 use crate::tabela;
+use crate::selecao::{self, Selecao};
 use crate::percurso::{self, EpocaNoClube, Escrita, Estatisticas, Historico};
 use crate::pessoa;
 use crate::premios::{self, Premio};
@@ -175,6 +176,8 @@ pub struct Jogador {
     pub estrelas: Option<Estrelas>,
     pub lesao: Option<Lesao>,
     pub premios: Vec<Premio>,
+    /// Internacionalizações e golos pela selecção. Só FM24.
+    pub selecao: Option<Selecao>,
     /// As fases finais de selecções dos últimos jogos. Só quem é do plantel.
     pub torneios: Vec<jogos::Torneio>,
     pub atributos: BTreeMap<&'static str, u8>,
@@ -197,7 +200,10 @@ pub struct Antigo {
     pub clube: Option<String>,
     /// Todos os jogos oficiais pelo clube, da época mais recente para a mais antiga.
     pub oficiais: Vec<EpocaNoClube>,
+    /// Os jogos oficiais noutros clubes desde que passou pelo nosso: empréstimos e o que fez depois de sair.
+    pub depois: Vec<EpocaNoClube>,
     pub premios: Vec<Premio>,
+    pub selecao: Option<Selecao>,
 }
 
 /// Quem está nas listas preferenciais do treinador ou já foi observado pelos olheiros dele. Só o que é público: nem atributos, nem salário.
@@ -526,6 +532,8 @@ pub fn posicao(valor: impl Fn(&str) -> u8) -> String {
 
 /// O que é preciso, além do jogador, para ler os contratos.
 struct Contexto<'a> {
+    /// Onde começam os atributos, a contar do registo. Só no FM24, para a selecção.
+    atributos: Option<usize>,
     /// Formato do FM27: muda pormenores dos contratos, e o que ainda não foi conferido fica de fora.
     fm27: bool,
     db: &'a [u8],
@@ -668,13 +676,24 @@ fn jogou_no_clube(p: &Player, idu: u32, x: &Contexto) -> bool {
 }
 
 /// Os jogos oficiais pelo clube de quem já lá não está. `None` se não chegou a jogar.
+fn selecao_de(p: &Player, fim: usize, x: &Contexto) -> Option<Selecao> {
+    let inicio = p.db_offset + x.atributos?;
+    selecao::ler(x.db.get(inicio..(x.nomes)(p.db_offset, fim)?)?)
+}
+
 fn antigo(p: &Player, idu: u32, x: &Contexto) -> Option<Antigo> {
     let fim = fim_do_registo(x.db, p, idu);
     let epoca = numero(x.db, p).and_then(|n| x.epocas.as_ref()?.get(&n));
     let mut l = passadas(p, fim, epoca, x)?;
+    let carreira = historico(&l, x)?.oficiais;
     l.retain(|p| p.equipa.is_some_and(|e| x.nossa(e)));
     let oficiais: Vec<_> = historico(&l, x)?.oficiais.into_iter().filter(|e| e.numeros.jogos > 0).collect();
+    let desde = oficiais.iter().map(|e| e.ano.clone()).min()?;
+    let nossas: BTreeSet<&String> = oficiais.iter().map(|e| &e.equipa).collect();
+    let depois = carreira.into_iter().filter(|e| e.numeros.jogos > 0 && e.ano >= desde && !nossas.contains(&e.equipa)).collect();
     (!oficiais.is_empty()).then_some(Antigo {
+        depois,
+        selecao: selecao_de(p, fim, x),
         idu: idu.to_string(),
         nome: nome_no_jogo(p, idu, x)?,
         nascimento: p.date_of_birth.clone(),
@@ -831,6 +850,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         estrelas: None,
         lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27))),
         premios: premios_de(p, x),
+        selecao: selecao_de(p, fim, x),
         torneios: vec![],
         camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa, x.fm27)),
         atributos: atributos(p),
@@ -991,6 +1011,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let fm27 = v.layout_major() == 27;
     let mut contexto = Contexto {
         fm27,
+        atributos: (v.layout_major() == 24).then(|| lay.attributes()),
         db: &db,
         paises: &paises,
         treinador,

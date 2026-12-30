@@ -149,6 +149,12 @@ fn campos_validados(j: &Jogador, salario: bool) -> Map<String, Value> {
     if let Some(v) = &j.clube {
         c.insert("Clube".into(), json!(v));
     }
+    // com os nomes das colunas da exportação do jogo
+    if let Some(s) = j.selecao {
+        for (k, v) in [("Internacionalizações", s.jogos), ("Golos", s.golos), ("Presenças For", s.jovem_jogos), ("Gol For", s.jovem_golos)] {
+            c.insert(k.into(), json!(v.to_string()));
+        }
+    }
     // "Equipa", na exportação do jogo, é a da selecção
     if let Some(v) = j.equipa {
         c.insert("Equipa do Clube".into(), json!(v));
@@ -267,8 +273,9 @@ fn antigos(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
     e.antigos.iter().map(|a| {
         let gr = a.posicao == "GR";
         let oficiais: Vec<Value> = a.oficiais.iter().map(|x| json!(epoca(x, gr))).collect();
+        let depois: Vec<Value> = a.depois.iter().map(|x| json!(epoca(x, gr))).collect();
         json!({"id": format!("a|{}", a.idu), "tipo": "antigo", "idJogador": a.idu, "nome": a.nome, "nascimento": a.nascimento, "nac": a.nacionalidade,
-            "posicao": a.posicao, "clube": a.clube, "data": e.origem.data_jogo, "oficiais": oficiais, "premios": premios(&a.premios), "quando": e.origem.gravado_em})
+            "posicao": a.posicao, "clube": a.clube, "data": e.origem.data_jogo, "oficiais": oficiais, "depois": depois, "selecao": a.selecao, "premios": premios(&a.premios), "quando": e.origem.gravado_em})
     })
 }
 
