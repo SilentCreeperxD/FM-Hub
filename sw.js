@@ -3,7 +3,7 @@
 const VERSAO='0.275',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
 const NOVIDADES={versao:'0.275',obrigatoria:false,
-  adicionado:['A Caminhada: a estrada com todos os que segues, as pistas e o mapa época a época de cada jogador, com momentos para partilhar.'],
+  adicionado:['A Caminhada: a estrada com todos os que segues, as pistas e o mapa época a época de cada jogador, com momentos para partilhar. A paisagem muda com os temas e, no computador, a estrada anda de lado.'],
   alterado:['A caminho da glória passa a chamar-se A Caminhada.'],
   removido:[],
   corrigido:[]};

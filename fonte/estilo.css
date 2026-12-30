@@ -867,10 +867,23 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .titulo-c,.entrada-c{grid-column:1/-1;min-width:0}.titulo-c h2{margin:0;font-size:24px;text-align:left}.titulo-c small{display:block;margin-bottom:10px;text-align:left}
 .proximo-c{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--mt,var(--teal)) 60%,transparent);border-radius:14px;color:inherit;text-decoration:none;text-align:left}
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
-.estrada-c{position:relative;margin:8px auto;max-width:520px;overflow:hidden;border-radius:18px;background:linear-gradient(#3a3566 0,#3d6a8f 35%,#2b5a50 70%,#23473c)}
-:root[data-tema=claro] .estrada-c{background:linear-gradient(#c9c2ee 0,#b4d6ec 35%,#a9cfa6 70%,#93bf8f)}
+.estrada-c{position:relative;margin:8px auto;max-width:520px;overflow:hidden;border-radius:18px;--ceu:#3a3566;--horizonte:#3d6a8f;--chao:#2b5a50;--fim:#23473c;--piso:#c9b48a;--traco:#8d7b58;
+  background:linear-gradient(var(--ceu) 0,var(--horizonte) 80px,var(--chao) 150px,var(--fim))}
+.estrada-c.deitada{max-width:none;margin:0;height:460px;background:linear-gradient(var(--ceu) 0,var(--horizonte) 45px,var(--chao) 85px,var(--fim))}
+.rolo-c{overflow-x:auto;border-radius:18px;margin:8px 0}
+:root[data-tema=claro] .estrada-c{--ceu:#c9c2ee;--horizonte:#b4d6ec;--chao:#a9cfa6;--fim:#93bf8f}
+/* os temas da época mudam o céu, o chão e o caminho; no claro não há temas */
+:root[data-epoca=natal] .estrada-c{--ceu:#1b2550;--horizonte:#4a6a96;--chao:#b4c8dd;--fim:#8fa9c4;--piso:#6f7f9c;--traco:#eef4fb}
+:root[data-epoca=halloween] .estrada-c{--ceu:#2a1a45;--horizonte:#c2622a;--chao:#43334a;--fim:#261f30;--piso:#8d7a66;--traco:#4d3f36}
+:root[data-epoca=pascoa] .estrada-c{--ceu:#7a6fb0;--horizonte:#a9c4ea;--chao:#5f9f62;--fim:#477f4d;--piso:#d9c29a;--traco:#9a8360}
+:root[data-epoca=verao] .estrada-c{--ceu:#5a4a9a;--horizonte:#f09a62;--chao:#6f9a52;--fim:#4a7a42;--piso:#e6cd94;--traco:#a48a58}
+:root[data-epoca=santos] .estrada-c{--ceu:#1e2350;--horizonte:#5a3f72;--chao:#2f5a48;--fim:#223f36}
+:root[data-epoca=anonovo] .estrada-c{--ceu:#0b0f2a;--horizonte:#2c2f66;--chao:#1f3d3a;--fim:#152a2a;--piso:#a99a78}
+:root[data-epoca=carnaval] .estrada-c{--ceu:#4a2070;--horizonte:#b8447a;--chao:#2f6b52;--fim:#22503f}
+:root[data-epoca=natal] .estrada-c::before,:root[data-epoca=carnaval] .estrada-c::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 1.500px,transparent 2px) 0 0/53px 61px,radial-gradient(circle,#fff 1px,transparent 1.500px) 27px 33px/47px 43px;opacity:.7}
+:root[data-epoca=carnaval] .estrada-c::before{background:radial-gradient(circle,#ffd23f 2.500px,transparent 3px) 0 0/71px 89px,radial-gradient(circle,#e8649a 2.500px,transparent 3px) 29px 41px/83px 67px,radial-gradient(circle,#4ad0c0 2px,transparent 2.500px) 53px 17px/61px 97px}
 .estrada-c>.via{position:absolute;inset:0;width:100%;height:100%}
-.via path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.via .piso{stroke:#c9b48a;stroke-width:18}.via .tracos{stroke:#8d7b58;stroke-width:2;stroke-dasharray:6 10}
+.via path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.via .piso{stroke:var(--piso);stroke-width:18}.via .tracos{stroke:var(--traco);stroke-width:2;stroke-dasharray:6 10}
 .peca-c{position:absolute;line-height:0;pointer-events:none}
 /* os marcos são placas escuras com o metal no contorno e no número; os jogadores são bolinhas */
 .marco-c{position:absolute;transform:translate(-50%,-50%);display:flex;gap:7px;align-items:baseline;white-space:nowrap;padding:5px 12px;border-radius:6px;background:var(--fundo);border:2px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;z-index:1}.marco-c b{font-size:18px;color:var(--mt,var(--teal))}.marco-c span{font-weight:700}
