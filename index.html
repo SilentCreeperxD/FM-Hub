@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JFCAP4C6OPHS5UFFMEMo0FtUl43ROQZNZQdNvFUffKY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TtEoymAQmnfWpyckqgeeyIgElhNJ80ZBLuxbXwSml1w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1495,12 +1495,17 @@ button.bloco-j{width:auto;margin:0;padding-top:0;padding-bottom:0;border:0;borde
 #avisoConq{position:fixed;z-index:60;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 24px));display:flex;gap:11px;align-items:center;text-align:left;margin:0;padding:11px;background:var(--painel);color:var(--texto);border:1px solid var(--mq);border-radius:14px;box-shadow:0 10px 30px #0008;transform:translate(-50%,200%);visibility:hidden;transition:transform .35s,visibility .35s}
 #avisoConq.ver{transform:translate(-50%,0);visibility:visible}#avisoConq small,#avisoConq b{display:block}
 /* A capa cabe num ecrã: nada por baixo da barra que anda e a página não desce */
-html:has(body[data-vista=hoje]:not(.inicio)){overflow:hidden;overscroll-behavior:none}
-body[data-vista=hoje]:not(.inicio){padding-bottom:0}
+html:has(body[data-vista=hoje]:not(.inicio)){overscroll-behavior:none}
+@media (min-width:1000px){html:has(body[data-vista=hoje]:not(.inicio)){overflow:hidden}body[data-vista=hoje]:not(.inicio){padding-bottom:0}}
+.atalhos-h{display:flex;gap:8px;margin-top:8px}
+.atalhos-h a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:14px;border:1px solid #8d6fc0;background:linear-gradient(120deg,#2b2346,#4a3470);color:#f4eefc;font-weight:700;font-size:15px;text-decoration:none}
+.atalhos-h .a-goat{background:linear-gradient(120deg,#17150f,#2d2716);border-color:#b9914a;color:#f0d28a}
+.atalhos-h svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.atalhos-h span{white-space:nowrap}.atalhos-h b{margin-left:auto;font-size:20px;opacity:.7}
 #vHoje .cartas-p{max-width:400px;margin-inline:auto}
 #vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:62cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
 body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;align-content:start;align-items:start}
-#vHoje.dupla>*{min-width:0;margin:0}#vHoje.dupla>.topo-hoje{grid-column:1;grid-row:1}#vHoje.dupla>.destaques-h{grid-column:2;grid-row:1}#vHoje.dupla>.capa-blocos{grid-column:1;grid-row:2;align-self:stretch}#vHoje.dupla>.capa-blocos>.capa-bloco{height:auto;min-height:64px}#vHoje.dupla>.marcos-h{grid-column:2;grid-row:2;align-self:stretch;align-content:center}#vHoje.dupla>.factos{grid-column:1/-1;grid-row:3;margin:0}#vHoje.dupla>.chegada{display:none}#vHoje.dupla>.topo-hoje{align-self:stretch}
+#vHoje.dupla>*{min-width:0;margin:0}#vHoje.dupla>.topo-hoje{grid-column:1;grid-row:1}#vHoje.dupla>.destaques-h{grid-column:2;grid-row:1}#vHoje.dupla>.atalhos-h{grid-column:1/-1;grid-row:2}#vHoje.dupla>.capa-blocos{grid-column:1;grid-row:4;align-self:stretch}#vHoje.dupla>.capa-blocos>.capa-bloco{height:auto;min-height:64px}#vHoje.dupla>.marcos-h{grid-column:2;grid-row:4;align-self:stretch;align-content:center}#vHoje.dupla>.factos{grid-column:1/-1;grid-row:3;margin:0}#vHoje.dupla>.chegada{display:none}#vHoje.dupla>.topo-hoje{align-self:stretch}
 .favoritos-p h2{margin:12px 0 6px}.favoritos-p>div{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}.favoritos-p a{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;text-decoration:none;text-align:center}.favoritos-p .retrato{width:52px;height:52px;margin:0}.favoritos-p small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Carta grande: partilhar e selos lado a lado, depois a moldura e o tema em quadrados */
 .partilha .accoes-carta{display:flex;gap:8px;margin:0}
@@ -2299,13 +2304,14 @@ body[data-vista=epocas] #vLegado:not([hidden]){display:block}
 }
 /* ----- Clube: enche a altura toda ----- */
 @media screen and (min-width:1000px){
-body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto minmax(0,1fr) auto auto}
+body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto minmax(0,1fr) auto auto auto}
 #vHoje:not(:has(>.chegada))>*{margin-top:0}
 #vHoje>.chegada{grid-row:1}
 #vHoje>.topo-hoje{grid-row:2/4;min-height:0}
 #vHoje>.destaques-h{grid-row:2;min-height:0;display:flex;flex-direction:column}
 #vHoje>.marcos-h{grid-row:3}
-#vHoje>.capa-blocos,#vHoje>.factos{grid-row:4}
+#vHoje>.atalhos-h{grid-column:1/-1;grid-row:4}
+#vHoje>.capa-blocos,#vHoje>.factos{grid-row:5}
 #vHoje>.topo-hoje .capa-tacas .taca-m{width:auto;height:clamp(60px,14vh,190px)}
 #vHoje>.topo-hoje .capa-tacas b{font-size:clamp(18px,3vh,32px)}#vHoje>.topo-hoje .capa-tacas small{font-size:clamp(12px,1.7vh,17px)}
 #vHoje .destaques-h .cartas-p{flex:1;min-height:0;display:flex;justify-content:center;max-width:none;width:100%;margin:0}
@@ -13279,6 +13285,13 @@ function capaTopo(destaques){
       trofeus.length>0&&el('a',{href:'#museu'},el('b',{textContent:String(trofeus.length)}),trofeus.length===1?' troféu':' troféus')),
     semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
 }
+// Os dois modos com lugar próprio no ecrã inicial
+const desenhoAtalho={gloria:'<path d="M8 21c0-5 9-5 9-9S7 10 7 6.5 11 3 13 3M17 3v5M17 3h4l-1.3 1.7L21 6.5h-4"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};
+function atalhosCapa(){
+  return el('div',{className:'atalhos-h'},...[['gloria','A Caminhada'],['goat','G.O.A.T']].map(([v,t])=>{
+    const a=el('a',{className:'a-'+v,href:'#'+v});a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoAtalho[v]}</svg>`;a.append(el('span',{textContent:t}),el('b',{textContent:'›',ariaHidden:'true'}));return a;
+  }));
+}
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
 function cartaPequena(j,valor,rotulo){
   const c=cartaoColecao(j);for(const x of c.querySelectorAll('.topo-c,.fila-c,.meta-c,.quem-c small,.quem-c .bandeira'))x.remove();
@@ -13332,7 +13345,7 @@ function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   const destaques=emDestaque();
-  v.replaceChildren(...[boasVindas(),capaTopo(destaques),destaques,resumo(),aCaminho(),blocos(gente)].filter(Boolean));
+  v.replaceChildren(...[boasVindas(),capaTopo(destaques),atalhosCapa(),destaques,resumo(),aCaminho(),blocos(gente)].filter(Boolean));
   if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
   caberCapa();capaDepois();
 }
@@ -13352,12 +13365,13 @@ function faixaClube(gente){
   f.replaceChildren(el('a',{href:'#alertas',textContent:`Por tratar (${gente.length})`}),pista,el('a',{href:'#mudancas',textContent:'O que mudou ›'}));
   f.hidden=false;
 }
-// A capa cabe sempre num ecrã e acaba nos blocos (no computador, na margem): aperta-se primeiro e só depois encolhe (ou cresce)
+// No computador a capa cabe toda num ecrã. No telemóvel o primeiro ecrã acaba na faixa de valores e o resto
+// (marcos, lesionados e alertas) vê-se a descer: aperta-se primeiro e só depois encolhe
 function caberCapa(){
   const v=$('vHoje');v.style.zoom='';v.style.height='';v.classList.remove('justa','dupla');
   if(v.hidden||!v.offsetParent)return;
   const grande=matchMedia('(min-width:1000px)').matches,baixo=grande?14:document.querySelector('nav').offsetHeight+6;
-  const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo,alto=()=>v.getBoundingClientRect().height;
+  const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo,fim=v.querySelector(':scope>.factos')||v.lastElementChild,alto=()=>fim.getBoundingClientRect().bottom-v.getBoundingClientRect().top;
   // no computador enche a altura; só encolhe quando não cabe
   if(grande){
     const cabe=z=>{v.style.zoom=z;v.style.height=livre/z+'px';return v.scrollHeight<=v.clientHeight+1&&[...v.querySelectorAll(':scope>.topo-hoje,:scope>.destaques-h')].every(x=>x.scrollHeight<=x.clientHeight+1)};
@@ -13367,7 +13381,8 @@ function caberCapa(){
   }
   if(innerWidth>innerHeight&&innerHeight<600)v.classList.add('dupla');
   if(alto()*.92>livre)v.classList.add('justa');
-  let de=.3,ate=1.15;
+  let de=.3,ate=1;
+  v.style.zoom=ate;if(alto()<=livre)return;
   for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
   v.style.zoom=de;
 }

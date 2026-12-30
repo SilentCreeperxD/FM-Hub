@@ -1481,12 +1481,17 @@ button.bloco-j{width:auto;margin:0;padding-top:0;padding-bottom:0;border:0;borde
 #avisoConq{position:fixed;z-index:60;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 24px));display:flex;gap:11px;align-items:center;text-align:left;margin:0;padding:11px;background:var(--painel);color:var(--texto);border:1px solid var(--mq);border-radius:14px;box-shadow:0 10px 30px #0008;transform:translate(-50%,200%);visibility:hidden;transition:transform .35s,visibility .35s}
 #avisoConq.ver{transform:translate(-50%,0);visibility:visible}#avisoConq small,#avisoConq b{display:block}
 /* A capa cabe num ecrã: nada por baixo da barra que anda e a página não desce */
-html:has(body[data-vista=hoje]:not(.inicio)){overflow:hidden;overscroll-behavior:none}
-body[data-vista=hoje]:not(.inicio){padding-bottom:0}
+html:has(body[data-vista=hoje]:not(.inicio)){overscroll-behavior:none}
+@media (min-width:1000px){html:has(body[data-vista=hoje]:not(.inicio)){overflow:hidden}body[data-vista=hoje]:not(.inicio){padding-bottom:0}}
+.atalhos-h{display:flex;gap:8px;margin-top:8px}
+.atalhos-h a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:14px;border:1px solid #8d6fc0;background:linear-gradient(120deg,#2b2346,#4a3470);color:#f4eefc;font-weight:700;font-size:15px;text-decoration:none}
+.atalhos-h .a-goat{background:linear-gradient(120deg,#17150f,#2d2716);border-color:#b9914a;color:#f0d28a}
+.atalhos-h svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.atalhos-h span{white-space:nowrap}.atalhos-h b{margin-left:auto;font-size:20px;opacity:.7}
 #vHoje .cartas-p{max-width:400px;margin-inline:auto}
 #vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:62cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
 body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;align-content:start;align-items:start}
-#vHoje.dupla>*{min-width:0;margin:0}#vHoje.dupla>.topo-hoje{grid-column:1;grid-row:1}#vHoje.dupla>.destaques-h{grid-column:2;grid-row:1}#vHoje.dupla>.capa-blocos{grid-column:1;grid-row:2;align-self:stretch}#vHoje.dupla>.capa-blocos>.capa-bloco{height:auto;min-height:64px}#vHoje.dupla>.marcos-h{grid-column:2;grid-row:2;align-self:stretch;align-content:center}#vHoje.dupla>.factos{grid-column:1/-1;grid-row:3;margin:0}#vHoje.dupla>.chegada{display:none}#vHoje.dupla>.topo-hoje{align-self:stretch}
+#vHoje.dupla>*{min-width:0;margin:0}#vHoje.dupla>.topo-hoje{grid-column:1;grid-row:1}#vHoje.dupla>.destaques-h{grid-column:2;grid-row:1}#vHoje.dupla>.atalhos-h{grid-column:1/-1;grid-row:2}#vHoje.dupla>.capa-blocos{grid-column:1;grid-row:4;align-self:stretch}#vHoje.dupla>.capa-blocos>.capa-bloco{height:auto;min-height:64px}#vHoje.dupla>.marcos-h{grid-column:2;grid-row:4;align-self:stretch;align-content:center}#vHoje.dupla>.factos{grid-column:1/-1;grid-row:3;margin:0}#vHoje.dupla>.chegada{display:none}#vHoje.dupla>.topo-hoje{align-self:stretch}
 .favoritos-p h2{margin:12px 0 6px}.favoritos-p>div{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}.favoritos-p a{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;text-decoration:none;text-align:center}.favoritos-p .retrato{width:52px;height:52px;margin:0}.favoritos-p small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Carta grande: partilhar e selos lado a lado, depois a moldura e o tema em quadrados */
 .partilha .accoes-carta{display:flex;gap:8px;margin:0}
