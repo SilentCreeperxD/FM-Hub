@@ -26,6 +26,9 @@ function goatPremio([,nome,lugar]){
   return/UEFA|Campeões/.test(nome)?'uefa':/Liga|Premier|Série|Serie|Bundesliga/.test(nome)?'pliga':'';
 }
 function goatDe(j){
+  let g=goat_j.get(j);if(!g)goat_j.set(j,g=contarGoat(j));return g;
+}
+function contarGoat(j){
   const q=conquistas(j),n={},mais=k=>k&&(n[k]=(n[k]||0)+1);
   const premios=premiosDe(j);premios.forEach(x=>mais(goatPremio(x)));
   // as Bolas de Ouro registadas à mão, sem repetir as que vieram do save
@@ -46,6 +49,9 @@ function goatDe(j){
 }
 // Os reais e os da carreira juntos, por pontos. Em caso de empate, o real fica à frente
 function goatLista(){
+  return goatFeita||=contarGoatLista();
+}
+function contarGoatLista(){
   const meus=deSempre().map(j=>({j,...goatDe(j)})).filter(x=>x.pontos>0);
   const todos=[...goatReais.map(r=>({real:r,pontos:r[1]})),...meus].sort((a,b)=>b.pontos-a.pontos||!!b.real-!!a.real||goatNome(a).localeCompare(goatNome(b),'pt'));
   todos.forEach((x,i)=>x.lugar=i+1);

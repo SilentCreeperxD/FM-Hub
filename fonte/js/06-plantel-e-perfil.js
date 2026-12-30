@@ -58,7 +58,19 @@ function destaques(){
 
 // letras que a normalização não separa (o turco "ı", o polaco "ł"…)
 const letras={ı:'i',ł:'l',ø:'o',đ:'d',ð:'d',ß:'ss',æ:'ae',œ:'oe',þ:'th'};
-const simples=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[ıłøđðßæœþ]/g,c=>letras[c]);
+// vários pedidos no mesmo instante (imagens a chegar, por exemplo) fazem a conta uma só vez, antes de pintar
+const porFrame=f=>{let p=0;return()=>{p||=requestAnimationFrame(()=>{p=0;f()})}};
+// chamada dezenas de milhares de vezes por ecrã, quase sempre com os mesmos nomes: guarda o que já fez
+const simplesFeitos=new Map();
+const simples=t=>{
+  let s=simplesFeitos.get(t);
+  if(s===undefined){
+    s=t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[ıłøđðßæœþ]/g,c=>letras[c]);
+    if(simplesFeitos.size>2e4)simplesFeitos.clear();
+    simplesFeitos.set(t,s);
+  }
+  return s;
+};
 
 const areas=['GR','Defesas','Médios','Avançados'];
 // Melhor posição da exportação ou do print. Um MO que também joga a PL, sem print, conta como avançado.
