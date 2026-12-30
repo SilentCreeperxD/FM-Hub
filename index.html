@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HtcNYn9h1AFQnoK/bWVtjKIgSfqqHXmKBc4WXTYwm78='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NDPX6Pjjayt9O35nOb1MyeQGhFjIzkMe8nsPE1FDxMk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -3992,7 +3992,7 @@ function paginaFormacao(){
   const rever=poucos.length>0&&el('section',{},el('h2',{textContent:`Jogam pouco (${poucos.length})`}),el('ul',{className:'lista-plano'},...(formacao.poucos?poucos:poucos.slice(0,5)).map(j=>{
     return el('li',{className:'item-plano'},el('div',{className:'entre'},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos.Idade+' anos',j.campos['Posição'],equipaDe(j).g==='Loans'?'emprestado'+(j.campos.Clube?': '+j.campos.Clube:''):nomeGrupo(equipaDe(j).g),tempo(j),valorCurto(j.campos['Valor Estimado'])].filter(Boolean).join(' · ')}))))})),
     !formacao.poucos&&poucos.length>5&&el('button',{type:'button',className:'sec',textContent:`Ver os ${poucos.length}`,onclick:()=>{formacao.poucos=true;paginaFormacao()}}),
-    vazio(`Menos de ${poucoTempo} minutos em ${epoca}, o mesmo que cinco jogos inteiros, em qualquer equipa. Conta o que vem na exportação: jogos de sub-19 e sub-23 podem não entrar.`));
+    vazio(`Menos de ${poucoTempo} minutos em ${epoca}, o mesmo que cinco jogos inteiros, em qualquer equipa. Conta o que vem nos dados importados: jogos de sub-19 e sub-23 podem não entrar.`));
   const grupos=equipas.map(g=>{const m=jovens.filter(j=>equipaDe(j).g===g).sort((a,b)=>(min(b)??-1)-(min(a)??-1)||valor(b)-valor(a));
     return m.length>0&&el('section',{},el('h2',{textContent:`${g==='Loans'?'Emprestados':g} (${m.length})`}),...ateN(m.map(j=>linha(j,el('b',{textContent:tempo(j)}),g==='Loans'&&j.campos.Clube,valorCurto(j.campos['Valor Estimado']))),5))}).filter(Boolean);
   const la=lancados(formacao.idade),ver=formacao.todos?la:la.slice(0,5);
@@ -6464,7 +6464,9 @@ function abrirTacas(a,tacas){
 }
 function quadrosDaEpoca(a){
   const quadro=(classe,titulo,...c)=>el('div',{className:'quadro-e '+classe},el('h3',{textContent:titulo}),...c);
-  const x=ligaDaEpoca(a),tacas=registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
+  // sem lugar final, a época em curso mostra o lugar de agora (não conta como título em lado nenhum)
+  const agora=!ligaDaEpoca(a)&&ligaAtual&&anoDe(ligaAtual.epoca)===a;
+  const x=agora?ligaAtual:ligaDaEpoca(a),tacas=registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
   const l=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
   // uma linha por número: valor, o quê e quem
   const marca=(valor,que,quem)=>el('li',{},el('b',{textContent:valor}),el('small',{textContent:que}),el('strong',{textContent:quem}));
@@ -6476,7 +6478,7 @@ function quadrosDaEpoca(a){
   const trof=quadro('q-trofeus',tacas.length>4?`Troféus (${tacas.length})`:'Troféus',tacas.length?el('div',{className:'mini-tacas n'+Math.min(tacas.length,4)},...tacas.slice(0,4).map(t=>desenhoTaca(t.nome,false,true))):vazio('Sem troféus nesta época.'));
   if(tacas.length)tocavel(trof,`Ver os troféus de ${epocaDoAno(a)}: ${tacas.map(t=>t.nome).join(', ')}`,()=>abrirTacas(a,tacas));
   return[
-    quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:liga(x.nome)}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`})].filter(Boolean):[vazio('Sem classificação registada.')]),
+    quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:liga(x.nome)}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`+(agora?' · em curso':'')})].filter(Boolean):[vazio('Sem classificação registada.')]),
     trof,
     dest,
     quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>marca(r.valor,r.titulo,r.quem))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}))];
@@ -6523,11 +6525,11 @@ function palcoEpocas(){
     epocaEscolhida=a;
     anos.forEach((b,i)=>{const aqui=ordem[i][0]===a;b.ariaSelected=String(aqui);b.tabIndex=aqui?0:-1;if(aqui&&linha.offsetParent)linha.scrollLeft=b.offsetLeft-(linha.clientWidth-b.offsetWidth)/2});
     anterior.disabled=a===ordem[0][0];seguinte.disabled=a===ordem.at(-1)[0];
-    const x=ligaDaEpoca(a),tacas=tacasDe(a),gente=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
+    const agora=!ligaDaEpoca(a)&&ligaAtual&&anoDe(ligaAtual.epoca)===a,x=agora?ligaAtual:ligaDaEpoca(a),tacas=tacasDe(a),gente=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
     const vitrine=el('section',{className:'vitrine-e'},el('h2',{textContent:'Troféus de '+epocaDoAno(a)}),
       tacas.length?el('div',{className:'prateleira-e'},...tacas.map(t=>el('button',{type:'button',ariaLabel:t.nome+': ver no museu',onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome),el('strong',{textContent:t.nome})))):vazio('Sem troféus nesta época.'));
     const lugar=el('section',{className:'lugar-g'},el('h2',{textContent:'Na liga'}),...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('strong',{textContent:liga(x.nome)}),
-      x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos · ${x.tabela.v}V ${x.tabela.e}E ${x.tabela.d}D · ${x.tabela.gm}-${x.tabela.gs}`})].filter(Boolean):[vazio('Sem classificação registada.')]);
+      x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos · ${x.tabela.v}V ${x.tabela.e}E ${x.tabela.d}D · ${x.tabela.gm}-${x.tabela.gs}`+(agora?' · em curso':'')})].filter(Boolean):[vazio('Sem classificação registada.')]);
     const cartas=[['golos',['golo','golos']],['assist',['assistência','assistências']],['jogos',['jogo','jogos']]].map(([k,[um,varios]])=>{const m=melhorDa(gente,k);if(!m)return null;
       const c=cartaPequena(m.j,String(m.v),m.v===1?um:varios);if(!jogadores.has(m.j.id))c.removeAttribute('href');return c}).filter(Boolean);
     const ver=gente.length>0&&el('button',{type:'button',className:'sec',textContent:'Ver a época',onclick:()=>abrirFecho(a)}),
@@ -8665,7 +8667,10 @@ function paginaOnze(){
     sugestao:'O onze da app, sem olhar para as tuas escolhas.'};
   // só compara quando se conhecem estrelas do titular; sem print não há base para o trocar
   const entra=o.sugestao.map((a,i)=>[a,o.titular[i],i]).filter(([a])=>a&&!o.titular.some(x=>x?.j===a.j));
-  const difer=entra.filter(([a,b])=>a.estr!==null&&(!b||b.estr!==null)),semBase=o.titular.filter(a=>a&&a.estr===null).map(a=>curtoNome(a.j));
+  // não sugere quem, lesionado, só recupera depois do próximo jogo
+  const hoje=calendarioAtual?.data,proximo=hoje&&calendarioAtual.jogos.filter(x=>!x.golos&&x.data>=hoje).map(x=>x.data).sort()[0];
+  const chega=j=>!lesionado(j)||!!proximo&&lesaoDe(j)?.volta<=proximo;
+  const difer=entra.filter(([a,b])=>chega(a.j)&&a.estr!==null&&(!b||b.estr!==null)),semBase=o.titular.filter(a=>a&&a.estr===null).map(a=>curtoNome(a.j));
   const passa=b=>{const k=o.sugestao.findIndex(a=>a?.j===b.j);return k<0?` (tens ${curtoNome(b.j)})`:` (${curtoNome(b.j)} passa para ${chaves[t.onze[k].pos][0]})`};
   const editar=el('button',{type:'button',className:'sec',textContent:'Editar tática'});editar.onclick=()=>editarTactica(t);
   const doJogo=!taticaDoSave(t)&&noSave.find(x=>simples(x.nome)===simples(t.nome)),usar=doJogo&&el('button',{type:'button',className:'sec',textContent:'Usar a do save'});
@@ -9755,10 +9760,10 @@ const poucasAlteracoes=5,diasSemAviso=3;
 const pedeCopia=e=>!e?.feita||e.mudou.some(x=>x.startsWith('importação '))||e.mudou.length>=poucasAlteracoes||Date.now()-e.desde>=diasSemAviso*864e5;
 function mostrarLembrete(haDados){
   const e=lerPorGuardar(),n=e?.mudou.length||0;
-  $('estadoCopia').replaceChildren(...haDados?[el('div',{className:'estado-copia '+(e?.feita&&!n?'em-dia':'falta')},el('strong',{textContent:!e?.feita?'Sem cópia guardada':n?'Cópia por atualizar':'Cópia em dia'}),
-    el('small',{textContent:!e?.feita?'Os dados estão só neste aparelho.':`${e.reposta?'Reposta de um ficheiro a':'Última cópia:'} ${new Date(e.feita).toLocaleDateString('pt-PT')}`+(n?` · ${n} ${n===1?'alteração':'alterações'} desde então`:'')}))]:[]);
+  $('estadoCopia').replaceChildren(...haDados?[el('div',{className:'estado-copia '+(e?.feita&&!n?'em-dia':'falta')},el('strong',{textContent:!e?.feita?'Sem cópia guardada':e.pc?n?'Sem cópia guardada':'Recebido do PC':n?'Cópia por atualizar':'Cópia em dia'}),
+    el('small',{textContent:!e?.feita?'Os dados estão só neste aparelho.':`${e.pc?'Dados recebidos do PC a':e.reposta?'Reposta de um ficheiro a':'Última cópia:'} ${new Date(e.feita).toLocaleDateString('pt-PT')}`+(n?` · ${n} ${n===1?'alteração':'alterações'} desde então`:'')}))]:[]);
   $('lembrete').hidden=!haDados||!!e&&(!n||!pedeCopia(e));
-  $('lembrete').firstChild.textContent=e?.feita?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
+  $('lembrete').firstChild.textContent=e?.feita&&!e.pc?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
     :'Ainda não guardaste nenhuma cópia dos dados.';
   pintarPonto();
 }
@@ -10005,7 +10010,7 @@ async function importarCopia(f,aoGravar){
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
     if(novosIds.length){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:novosIds}}])}
     // repor uma cópia numa app vazia: não há nada por guardar
-    if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[],reposta:true});
+    if(vazia&&c.registos.length)escreverPorGuardar({feita:Date.now(),mudou:[],...aoGravar?{pc:true}:{reposta:true}});
     await mostrar();
     if(escolhas.trazidas().length){const apagadas={...defs.apagadas};for(const d of escolhas.trazidas())delete apagadas[d];await guardarDefs({apagadas})}
     await guardarAnulavel(f.name,antesDe);

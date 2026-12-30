@@ -6,7 +6,7 @@ const NOVIDADES={versao:'0.262',obrigatoria:false,
   adicionado:[],
   alterado:[],
   removido:[],
-  corrigido:['O ecrã «O que mudou» já não falha quando ainda não há dados.','Os nomes compridos dos atributos deixam de aparecer cortados no perfil.','Nas transferências, a data deixa de ficar cortada.','No modo claro, «Casa» e «Fora» voltam a ler-se no calendário.','Pequenos acertos de texto.']};
+  corrigido:['O ecrã «O que mudou» já não falha quando ainda não há dados.','Os nomes compridos dos atributos deixam de aparecer cortados no perfil.','Nas transferências, a data deixa de ficar cortada.','No modo claro, «Casa» e «Fora» voltam a ler-se no calendário.','No Histórico, a época em curso mostra o lugar na liga.','«A app mudaria» já não sugere lesionados que falham o próximo jogo.','Depois de receber do PC, a app já não diz que repôs um ficheiro.','Pequenos acertos de texto.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
