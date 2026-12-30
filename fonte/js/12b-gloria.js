@@ -180,7 +180,9 @@ function paisagemLarga(comprido,estradaY,tema){
     if(!forcar&&(!cabe(x,y,w,h)||tema==='verao'&&y<170))return false; // no Verão, o mar fica limpo
     ocupado.push([x,y,w,h]);l.push(pecaCampo(nome,`left:${x/comprido*100}%;top:${y}px`,tema));return true;
   };
-  por('estadio',comprido-134,96,true);
+  // na Páscoa não há horizonte: a paisagem sobe quase até ao topo
+  const semCeu=tema==='pascoa';
+  por('estadio',comprido-134,semCeu?62:96,true);
   // o lago onde sobra mais chão, por baixo do cimo da estrada
   let fundo=0;for(let x=120;x<comprido-220;x+=20)if(estradaY(x+48)<estradaY(fundo+48))fundo=x;
   const fx=lugarDestaque[tema]?.[1];
@@ -195,8 +197,10 @@ function paisagemLarga(comprido,estradaY,tema){
     else if(nome===morcego||nome[2]?.includes('stroke-linecap'))por(nome,x,8+recuo,true); // no céu
     else[0,60,-60,120,-120].some(k=>[ALTO-60,180,ALTO-130].some(y=>por(nome,x+k,y)));
   }
+  // as palmeiras primeiro, logo abaixo da rebentação
+  if(tema==='verao')for(const f of[.08,.3,.62])[0,50,-50,100,-100].some(k=>[182,238].some(y=>por('arvore',f*comprido+k,y)));
   const vez=['arvore','tufos','pedras','tufos','pinheiro','tufos','arvore','tufos','pinheiro'];
-  [150,215,280,340,395,448].forEach((y,fila)=>{for(let x=20+(fila*47)%110,i=fila*4;x<comprido-60;x+=108,i++)if(tema!=='carnaval'||vez[i%vez.length]!=='tufos'||i%2)por(vez[i%vez.length],x+(i*29)%31,y+(i*17)%19-9)});
+  (semCeu?[45,115,185,255,320,385,448]:tema==='verao'?[182,238,305,372,436]:[128,190,255,320,385,448]).forEach((y,fila)=>{for(let x=20+(fila*47)%110,i=fila*4;x<comprido-60;x+=108,i++)if(tema!=='carnaval'||vez[i%vez.length]!=='tufos'||i%2)por(vez[i%vez.length],x+(i*29)%31,y+(i*17)%19-9)});
   return l;
 }
 function paisagem(comprido,deitada,ladoLivre,tema){
@@ -230,8 +234,8 @@ function estradaC(lista){
   const deitada=ecraLargo.matches,tema=document.documentElement.dataset.epoca||'';
   // "ao" é ao longo do caminho, em píxeis; "a través" é em percentagem
   const margem=deitada?66:48,passoJ=46,minimo=deitada?190:128;
-  // deitada, "a través" é a altura: a estrada fica toda abaixo do céu
-  const xs=deitada?[64,82,43,80,61]:[50,76,24,76,50];
+  // deitada, "a través" é a altura: a estrada começa e acaba a meio
+  const xs=deitada?[50,70,34,70,50]:[50,76,24,76,50];
   const troços=marcosEstrada.map(([de],i)=>{const ate=marcosEstrada[i+1]?.[0]??Infinity;return andam.filter(x=>x.n>=de&&x.n<ate)});
   const altos=troços.slice(0,4).map(l=>Math.max(minimo,margem*2+(l.length-1)*passoJ));
   const acima=troços[4].length*passoJ,antes=deitada?60:32,depois=deitada?80:32,inicio=[antes];
