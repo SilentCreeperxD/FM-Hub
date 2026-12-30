@@ -885,6 +885,8 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 /* A Caminhada */
 .titulo-c,.entrada-c{grid-column:1/-1;min-width:0}.titulo-c h2{margin:0;font-size:24px;text-align:left}.titulo-c small{display:block;margin-bottom:10px;text-align:left}
 .proximo-c{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--mt,var(--teal)) 60%,transparent);border-radius:14px;color:inherit;text-decoration:none;text-align:left}
+.proximo-w{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:stretch;gap:4px;margin:0 0 10px;touch-action:pan-y}.proximo-w .proximo-c{margin:0}
+.proximo-w .seta-p{min-height:44px;padding:0;border:0;background:none;color:var(--teal);font-size:30px;line-height:1}
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
 .estrada-c{position:relative;margin:8px auto;max-width:520px;overflow:hidden;border-radius:18px;--ceu:#3a3566;--horizonte:#3d6a8f;--chao:#2b5a50;--fim:#23473c;--piso:#c9b48a;--traco:#8d7b58;
   background:linear-gradient(var(--ceu) 0,var(--horizonte) 80px,var(--chao) 150px,var(--fim))}
