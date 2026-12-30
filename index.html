@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A3wwiWOdzFMiTs14el74U44d8vZxm0WTjAalO+nfdt4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2Zh1AWYqgIXApm8ZJjdv9R0e2QrV6I9hRc9vQTTct4o='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -928,8 +928,6 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 /* A Caminhada */
 .titulo-c,.entrada-c{grid-column:1/-1;min-width:0}.titulo-c h2{margin:0;font-size:24px;text-align:left}.titulo-c small{display:block;margin-bottom:10px;text-align:left}
 .proximo-c{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--mt,var(--teal)) 60%,transparent);border-radius:14px;color:inherit;text-decoration:none;text-align:left}
-.proximo-w{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:stretch;gap:4px;margin:0 0 10px;touch-action:pan-y}.proximo-w .proximo-c{margin:0}
-.proximo-w .seta-p{min-height:44px;padding:0;border:0;background:none;color:var(--teal);font-size:30px;line-height:1}
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
 .estrada-c{position:relative;margin:8px auto;max-width:520px;overflow:hidden;border-radius:18px;--ceu:#3a3566;--horizonte:#3d6a8f;--chao:#2b5a50;--fim:#23473c;--piso:#c9b48a;--traco:#8d7b58;
   background:linear-gradient(var(--ceu) 0,var(--horizonte) 80px,var(--chao) 150px,var(--fim))}
@@ -9051,22 +9049,6 @@ const marcosEstrada=[[0,'Estreia',''],...[...molduras].reverse().filter(m=>m[2])
 const irAoMapa=(j,classe,...filhos)=>el('a',{className:classe,href:'#gloria/'+encodeURIComponent(j.id),ariaLabel:nomeDe(j)},...filhos);
 const faceG=j=>retrato({...j,id:''},fotos.get(j.id));
 const jogosG=n=>n===null?'Sem jogos nos dados':n===1?'1 jogo':`${milhar(n)} jogos`;
-// Quem está no clube e mais perto do patamar seguinte; as setas e o dedo mostram os outros
-let proximoVisto=0;
-function proximoPasso(lista){
-  const todos=lista.map(({j})=>({j,c:caminho(j)})).filter(x=>x.c.jogos>0&&x.c.seguinte&&!ondeEsta(x.j).saiu).sort((a,b)=>(a.c.seguinte[2]-a.c.jogos)-(b.c.seguinte[2]-b.c.jogos));
-  if(!todos.length)return'';
-  const cartao=x=>{const[classe,,meta]=x.c.seguinte;return irAoMapa(x.j,'proximo-c m-'+(x.c.metal||classe),faceG(x.j),el('span',{},el('strong',{textContent:`Faltam ${meta-x.c.jogos} jogos a ${curtoNome(x.j)}`}),el('small',{textContent:`para chegar a ${estatutos[classe]} (${meta})`})))};
-  proximoVisto=Math.min(proximoVisto,todos.length-1);
-  if(todos.length===1)return cartao(todos[0]);
-  const caixa=el('div',{className:'proximo-w'});let de=null;
-  const mudar=passo=>{proximoVisto=(proximoVisto+passo+todos.length)%todos.length;pintar()};
-  const seta=(passo,t,nome)=>el('button',{type:'button',className:'seta-p',textContent:t,ariaLabel:nome,onclick:()=>mudar(passo)});
-  const pintar=()=>caixa.replaceChildren(seta(-1,'‹','Jogador anterior'),cartao(todos[proximoVisto]),seta(1,'›','Jogador seguinte'));
-  caixa.ontouchstart=e=>{de=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null};
-  caixa.ontouchend=e=>{if(!de)return;const t=e.changedTouches[0],dx=t.clientX-de.x,dy=t.clientY-de.y;de=null;if(Math.abs(dx)>40&&Math.abs(dx)>2*Math.abs(dy)){e.preventDefault();mudar(dx<0?1:-1)}};
-  pintar();return caixa;
-}
 /* A paisagem da estrada: peças desenhadas, sempre do lado contrário ao caminho. Na época de um tema, mudam as peças e o céu */
 const tronco=(x,y,h)=>`<rect x="${x}" y="${y}" width="4" height="${h}" fill="#6b4a32"/>`;
 const copa=(c,luz,extra='')=>tronco(13,28,12)+`<circle cx="15" cy="17" r="13" fill="${c}"/><circle cx="11" cy="13" r="5" fill="${luz}"/>`+extra;
@@ -9367,7 +9349,7 @@ function percursoGloria(j){
 let modoCaminhada='estrada';
 function entradaC(){
   const lista=ordemGloria(),corpo=el('div',{className:'entrada-c'});
-  const pintar=()=>corpo.replaceChildren(...[proximoPasso(lista),botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
+  const pintar=()=>corpo.replaceChildren(...[botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
     modoCaminhada==='pistas'?pistasC(lista):estradaC(lista),ultimoMomento(lista)].filter(Boolean));
   if(lista.length)pintar();else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
   return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),
@@ -13779,7 +13761,7 @@ function deslizar(passo){
 {
   let de=null;
   // o que já anda para o lado, ou se arrasta, fica com o gesto; as margens são do "voltar" do telemóvel
-  const ocupado=e=>{for(;e&&e!==document.body;e=e.parentElement){if(e.matches('input,select,textarea,dialog,.menu,.capa-album,.pp-livro,.proximo-w'))return true;if(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true}return false};
+  const ocupado=e=>{for(;e&&e!==document.body;e=e.parentElement){if(e.matches('input,select,textarea,dialog,.menu,.capa-album,.pp-livro'))return true;if(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true}return false};
   addEventListener('touchstart',e=>{const t=e.touches[0];de=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24&&!ocupado(e.target)?{x:t.clientX,y:t.clientY,h:e.timeStamp}:null},{passive:true});
   addEventListener('touchcancel',()=>{de=null});
   addEventListener('touchend',e=>{

@@ -91,22 +91,6 @@ const marcosEstrada=[[0,'Estreia',''],...[...molduras].reverse().filter(m=>m[2])
 const irAoMapa=(j,classe,...filhos)=>el('a',{className:classe,href:'#gloria/'+encodeURIComponent(j.id),ariaLabel:nomeDe(j)},...filhos);
 const faceG=j=>retrato({...j,id:''},fotos.get(j.id));
 const jogosG=n=>n===null?'Sem jogos nos dados':n===1?'1 jogo':`${milhar(n)} jogos`;
-// Quem está no clube e mais perto do patamar seguinte; as setas e o dedo mostram os outros
-let proximoVisto=0;
-function proximoPasso(lista){
-  const todos=lista.map(({j})=>({j,c:caminho(j)})).filter(x=>x.c.jogos>0&&x.c.seguinte&&!ondeEsta(x.j).saiu).sort((a,b)=>(a.c.seguinte[2]-a.c.jogos)-(b.c.seguinte[2]-b.c.jogos));
-  if(!todos.length)return'';
-  const cartao=x=>{const[classe,,meta]=x.c.seguinte;return irAoMapa(x.j,'proximo-c m-'+(x.c.metal||classe),faceG(x.j),el('span',{},el('strong',{textContent:`Faltam ${meta-x.c.jogos} jogos a ${curtoNome(x.j)}`}),el('small',{textContent:`para chegar a ${estatutos[classe]} (${meta})`})))};
-  proximoVisto=Math.min(proximoVisto,todos.length-1);
-  if(todos.length===1)return cartao(todos[0]);
-  const caixa=el('div',{className:'proximo-w'});let de=null;
-  const mudar=passo=>{proximoVisto=(proximoVisto+passo+todos.length)%todos.length;pintar()};
-  const seta=(passo,t,nome)=>el('button',{type:'button',className:'seta-p',textContent:t,ariaLabel:nome,onclick:()=>mudar(passo)});
-  const pintar=()=>caixa.replaceChildren(seta(-1,'‹','Jogador anterior'),cartao(todos[proximoVisto]),seta(1,'›','Jogador seguinte'));
-  caixa.ontouchstart=e=>{de=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null};
-  caixa.ontouchend=e=>{if(!de)return;const t=e.changedTouches[0],dx=t.clientX-de.x,dy=t.clientY-de.y;de=null;if(Math.abs(dx)>40&&Math.abs(dx)>2*Math.abs(dy)){e.preventDefault();mudar(dx<0?1:-1)}};
-  pintar();return caixa;
-}
 /* A paisagem da estrada: peças desenhadas, sempre do lado contrário ao caminho. Na época de um tema, mudam as peças e o céu */
 const tronco=(x,y,h)=>`<rect x="${x}" y="${y}" width="4" height="${h}" fill="#6b4a32"/>`;
 const copa=(c,luz,extra='')=>tronco(13,28,12)+`<circle cx="15" cy="17" r="13" fill="${c}"/><circle cx="11" cy="13" r="5" fill="${luz}"/>`+extra;
@@ -407,7 +391,7 @@ function percursoGloria(j){
 let modoCaminhada='estrada';
 function entradaC(){
   const lista=ordemGloria(),corpo=el('div',{className:'entrada-c'});
-  const pintar=()=>corpo.replaceChildren(...[proximoPasso(lista),botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
+  const pintar=()=>corpo.replaceChildren(...[botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
     modoCaminhada==='pistas'?pistasC(lista):estradaC(lista),ultimoMomento(lista)].filter(Boolean));
   if(lista.length)pintar();else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
   return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),
