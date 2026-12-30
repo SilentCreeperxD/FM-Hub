@@ -890,16 +890,16 @@ fn investigar(s: &Save, d: &[u8], todos: &[Player], ids: &[Identidade], pedidos:
 }
 
 /// O calendário da época em curso. Uma época vai de Julho a Junho ou de Janeiro a Dezembro, conforme o país.
-fn marcados(s: &Save, db: &[u8], equipa: u32, hoje: &str, liga: Option<&Liga>, nome: &dyn Fn(u32) -> Option<String>, clube: &dyn Fn(u32) -> Option<u32>) -> (Vec<Marcado>, Vec<Alheio>) {
+fn marcados(s: &Save, db: &[u8], formato: calendario::Formato, equipa: u32, hoje: &str, liga: Option<&Liga>, nome: &dyn Fn(u32) -> Option<String>, clube: &dyn Fn(u32) -> Option<u32>) -> (Vec<Marcado>, Vec<Alheio>) {
     let Some(l) = liga else { return (vec![], vec![]) };
     let dia = if l.cruzado { "07-01" } else { "01-01" };
     let inicio = format!("{}-{dia}", l.ano);
-    let jogos = calendario::ler(s, &BTreeSet::from([equipa]), &inicio, &format!("{}-{dia}", l.ano + 1), hoje);
+    let jogos = calendario::ler(s, formato, &BTreeSet::from([equipa]), &inicio, &format!("{}-{dia}", l.ano + 1), hoje);
     let adversarios: BTreeSet<u32> = jogos.iter().map(|j| if j.casa == equipa { j.fora } else { j.casa }).collect();
-    let lugares = tabela::lugares(s, &adversarios);
+    let lugares = tabela::lugares(s, &adversarios, formato == calendario::FM27);
     // os adversários e as outras equipas da liga
     let seguidas: BTreeSet<u32> = adversarios.iter().copied().chain(l.tabela.linhas.iter().map(|x| x.equipa)).collect();
-    let deles = calendario::ler(s, &seguidas, &format!("{}-01-01", l.ano), "9999", hoje);
+    let deles = calendario::ler(s, formato, &seguidas, &format!("{}-01-01", l.ano), "9999", hoje);
     let provas = calendario::provas(db, jogos.iter().chain(&deles).map(|j| j.fase).collect::<BTreeSet<_>>());
     let nomes = palmares::nomes(s, clube);
     // os particulares não têm prova e não contam para a forma
@@ -1097,7 +1097,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .as_ref()
         .and_then(|l| l.tabela.linhas.iter().map(|x| Some(Classificada { nome: nome_da_equipa(x.equipa)?, nossa: Some(x.equipa) == equipa, linha: x.clone() })).collect())
         .unwrap_or_default();
-    let (calendario, outros) = equipa.filter(|_| !fm27).map(|e| marcados(s, &db, e, contexto.hoje, liga.as_ref(), &nome_da_equipa, &clube_de)).unwrap_or_default();
+    let (calendario, outros) = equipa.map(|e| marcados(s, &db, if fm27 { calendario::FM27 } else { calendario::FM24 }, e, contexto.hoje, liga.as_ref(), &nome_da_equipa, &clube_de)).unwrap_or_default();
     let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e)).unwrap_or_default();
     let finais = equipa.zip(palmares.as_ref()).map(|(e, p)| {
         p.trofeus.iter().filter(|t| t.prova == "Liga dos Campeões").filter_map(|t| {

@@ -708,7 +708,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 input[type=file]{padding:10px 12px;border-style:dashed}
 .resultado:not(:empty){margin:10px 0 0;padding:10px 12px;border-radius:var(--r-cartao);background:var(--claro);font-size:13.5px;white-space:normal;overflow-wrap:anywhere}.resultado.ok:not(:empty){background:color-mix(in srgb,var(--positivo) 12%,var(--painel))}.resultado.mau:not(:empty){background:color-mix(in srgb,var(--negativo) 12%,var(--painel))}
 .estado-copia{margin-bottom:12px;padding-left:12px;border-left:3px solid var(--atencao);border-radius:2px}.estado-copia strong,.estado-copia small{display:block}.estado-copia strong{color:var(--atencao);font-weight:650}.estado-copia.em-dia{border-color:var(--positivo)}.estado-copia.em-dia strong{color:var(--positivo)}
-.repor{display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--divide)}.repor strong{display:block;color:var(--texto);font-size:14.5px;font-weight:600}.versao{display:block;text-align:center;margin-top:16px}
+.repor{display:block;margin-top:16px;padding-top:14px;border-top:1px solid var(--divide)}.repor strong{display:block;color:var(--texto);font-size:14.5px;font-weight:600}.versao{display:block;text-align:center;margin-top:16px}.nao-oficial{display:block;margin:16px 0 0;text-align:center;color:var(--texto2,inherit);font-size:12px;opacity:.75}
 /* No perfil a barra própria substitui o topo da app */
 body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
 @media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}
@@ -734,6 +734,9 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 /* ---------- Primeira entrada ---------- */
 .passos-sync{margin:2px 0 6px;font-size:14px;line-height:1.45;text-align:left}.passos-sync>strong{display:block;margin-bottom:10px}.passos-sync .passos li{font-size:14px;padding-bottom:10px}.passos-sync .passos li::before,.passos-sync .passos li:last-child::before{top:-2px}.passos-sync a{color:var(--teal);font-weight:650}
 @media(pointer:fine){.passos-sync .so-telemovel{display:none}}
+.chegada .accoes .sec{flex:none;white-space:nowrap}
+.ir-dados{display:block;width:auto;margin-top:12px;padding-inline:18px}
+.capa-vazia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:14px;text-align:center}.capa-vazia small{max-width:36ch}
 .chegada small{display:block;text-align:left}.chegada button{margin-top:12px}.chegada .accoes{display:flex;gap:8px}
 /* Visita guiada: o ecrã fica à vista, escurecido, com um botão iluminado */
 dialog.visita{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit}
@@ -1875,3 +1878,11 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .visita .temas-v{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px;line-height:1.4}.visita .temas-v li{display:block;padding:3px 0;border:0}.visita .temas-v b{margin-right:6px}
 .visita .epocas-v{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 0}.visita .epocas-v>span{min-width:0;font-size:10.5px;line-height:1.2;text-align:center;color:var(--suave)}.visita .epocas-v i{display:block;position:relative;height:58px;margin-bottom:4px;border-radius:9px;overflow:hidden;border:1px solid var(--linha)}.visita .epocas-v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .visita .liga-v{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px;font-weight:600}
+/* O X das janelas: preso ao topo direito, por cima do que rola */
+.x-velho{display:none!important}
+.accoes:not(:has(>:not(.x-velho))){display:none}
+.x-topo{position:sticky;top:0;z-index:30;display:flex;justify-content:flex-end;flex:none;height:0;margin:0;padding:0}
+.x-topo>button.x-fechar{flex:none;width:40px;height:40px;min-height:40px;margin:-6px -6px 0 0;padding:0;border:1px solid color-mix(in srgb,var(--teal) 45%,transparent);border-radius:50%;background:var(--claro);color:var(--teal);font-size:16px;line-height:1;box-shadow:0 2px 8px #0005}
+dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{padding-right:44px}
+/* no pergaminho dos selos, o X é da tinta e do metal do selo */
+.selo-um>.x-topo>button.x-fechar{background:var(--papel-antigo);border-color:var(--cor-s);color:#6e5830}
