@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Rz4xR6+0ZY66RWfYAD+lDW3odZiZPLhAVxGMtHQTs2o='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h+KZf3xFUnkltGksJJM4Nb5t7SrAeI2INOukwRh8yEc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -881,8 +881,11 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .titulo-c,.entrada-c{grid-column:1/-1;min-width:0}.titulo-c h2{margin:0;font-size:24px;text-align:left}.titulo-c small{display:block;margin-bottom:10px;text-align:left}
 .proximo-c{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--mt,var(--teal)) 60%,transparent);border-radius:14px;color:inherit;text-decoration:none;text-align:left}
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
-.estrada-c{position:relative;margin:8px auto;max-width:520px}.estrada-c>svg{position:absolute;inset:0;width:100%;height:100%}
-.estrada-c path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.estrada-c .piso{stroke:var(--linha);stroke-width:18}.estrada-c .tracos{stroke:var(--fundo);stroke-width:2;stroke-dasharray:6 10}
+.estrada-c{position:relative;margin:8px auto;max-width:520px;overflow:hidden;border-radius:18px;background:linear-gradient(#3a3566 0,#3d6a8f 35%,#2b5a50 70%,#23473c)}
+:root[data-tema=claro] .estrada-c{background:linear-gradient(#c9c2ee 0,#b4d6ec 35%,#a9cfa6 70%,#93bf8f)}
+.estrada-c>.via{position:absolute;inset:0;width:100%;height:100%}
+.via path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.via .piso{stroke:#c9b48a;stroke-width:18}.via .tracos{stroke:#8d7b58;stroke-width:2;stroke-dasharray:6 10}
+.peca-c{position:absolute;line-height:0;pointer-events:none}
 /* os marcos são placas escuras com o metal no contorno e no número; os jogadores são bolinhas */
 .marco-c{position:absolute;transform:translate(-50%,-50%);display:flex;gap:7px;align-items:baseline;white-space:nowrap;padding:5px 12px;border-radius:6px;background:var(--fundo);border:2px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;z-index:1}.marco-c b{font-size:18px;color:var(--mt,var(--teal))}.marco-c span{font-weight:700}
 .bola-c{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--claro);border:3px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;flex:none}
@@ -8790,6 +8793,31 @@ function proximoPasso(lista){
   const[classe,,meta]=x.c.seguinte;
   return irAoMapa(x.j,'proximo-c m-'+(x.c.metal||classe),faceG(x.j),el('span',{},el('strong',{textContent:`Faltam ${meta-x.c.jogos} jogos a ${curtoNome(x.j)}`}),el('small',{textContent:`para chegar a ${estatutos[classe]} (${meta})`})));
 }
+/* A paisagem da estrada: peças desenhadas, sempre no lado mais largo para não taparem o caminho */
+const pecasCampo={
+  arvore:[30,42,'<rect x="13" y="28" width="4" height="12" fill="#6b4a32"/><circle cx="15" cy="17" r="13" fill="#46875c"/><circle cx="11" cy="13" r="5" fill="#5a9d6e"/>'],
+  pinheiro:[28,42,'<rect x="12" y="32" width="4" height="9" fill="#6b4a32"/><path d="M14 0l11 20h-6l8 14H1l8-14H3z" fill="#357a60"/>'],
+  pedras:[46,24,'<path d="M2 22l5-12 11-4 9 8 3 8z" fill="#8d99a6"/><path d="M7 10l11-4 2 6-8 3z" fill="#aab5c0"/><path d="M27 22l4-9 8-1 5 10z" fill="#77838f"/>'],
+  tufos:[34,16,'<path d="M2 15l3-10 3 10 3-13 3 13M22 15l2-8 3 8 3-10 2 10" fill="none" stroke="#5a9d6e" stroke-width="2"/>'],
+  lago:[96,62,'<path d="M8 30C6 12 30 4 52 8s42 6 40 24-24 26-46 24S10 48 8 30z" fill="#c9b48a"/><path d="M14 30C13 17 32 10 52 13s35 6 34 20-20 20-40 18S15 43 14 30z" fill="#3f86b5"/><path d="M30 26q7-4 14 0t14 0M40 39q6-4 12 0t12 0" fill="none" stroke="#a9d4ee" stroke-width="2"/>'],
+  estadio:[104,58,'<path d="M8 30Q52 4 96 30v26H8z" fill="#48607f"/><path d="M16 34Q52 14 88 34v22H16z" fill="#2c3c57"/><rect x="28" y="42" width="48" height="14" fill="#4a9a62"/><path d="M10 30V7M94 30V7" stroke="#8fa0ba" stroke-width="3"/><rect x="3" y="1" width="14" height="8" rx="2" fill="#fbeaa8"/><rect x="87" y="1" width="14" height="8" rx="2" fill="#fbeaa8"/>'],
+  relvado:[88,46,'<rect x="1" y="1" width="86" height="44" fill="#4a9a62" stroke="#e8efe8" stroke-width="1.5"/><path d="M44 1v44M1 13h11v20H1M87 13H76v20h11" fill="none" stroke="#e8efe8"/><circle cx="44" cy="23" r="8" fill="none" stroke="#e8efe8"/>']
+};
+function pecaCampo(nome,lado,recuo,y){
+  const[w,h,desenho]=pecasCampo[nome],s=el('span',{className:'peca-c p-'+nome,ariaHidden:'true'});
+  s.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${desenho}</svg>`;s.style.cssText=`${lado}:${recuo}px;top:${y}px`;return s;
+}
+// xEmY diz onde passa a estrada (em %) a cada altura
+function paisagem(H,xEmY){
+  const largo=y=>xEmY(y)>50?'left':'right';
+  const l=[pecaCampo('estadio','left',8,66),pecaCampo('relvado','right',8,H-62)];
+  const ordem=['arvore','pedras','tufos','pinheiro','lago','pedras','arvore','tufos'],recuos=[10,34,58,18];
+  for(let y=150,i=0;y<H-130;y+=78,i++){
+    const nome=ordem[i%ordem.length],h=pecasCampo[nome][1],lado=largo(y+h/2);
+    l.push(pecaCampo(nome,lado,nome==='lago'?-22:recuos[i%recuos.length],y));
+  }
+  return l;
+}
 /* A estrada: cada troço vai de um marco ao seguinte; os jogadores ficam no troço dos jogos que têm */
 function estradaC(lista){
   const com=lista.map(({j})=>({j,n:caminho(j).jogos,metal:caminho(j).metal})),andam=com.filter(x=>x.n>0).sort((a,b)=>a.n-b.n),espera=com.filter(x=>!(x.n>0));
@@ -8813,10 +8841,11 @@ function estradaC(lista){
     l.forEach((x,k)=>lugares.push({...x,x:xEm(i,y[i]-d[k]),y:y[i]-d[k]}));
   });
   const d=altos.map((h,i)=>`M${xs[i]} ${y[i]}C${xs[i]} ${y[i]-h*.45} ${xs[i+1]} ${y[i+1]+h*.45} ${xs[i+1]} ${y[i+1]}`).join('')+(acima?`M50 ${y[4]}V${y[4]-acima}`:'');
-  const fundo=svg('svg',{viewBox:`0 0 100 ${H}`,preserveAspectRatio:'none','aria-hidden':'true'},svg('path',{d,class:'piso'}),svg('path',{d,class:'tracos'}));
+  const xEmY=alvo=>{const i=altos.findIndex((h,k)=>alvo>=y[k+1]);return i<0||alvo>y[0]?50:xEm(i,alvo)};
+  const fundo=svg('svg',{class:'via',viewBox:`0 0 100 ${H}`,preserveAspectRatio:'none','aria-hidden':'true'},svg('path',{d,class:'piso'}),svg('path',{d,class:'tracos'}));
   const marcos=marcosEstrada.map(([n,nome,classe],i)=>el('div',{className:'marco-c'+(classe?' m-'+classe:''),style:`left:${xs[i]}%;top:${y[i]}px`},n?el('b',{textContent:String(n)}):'',el('span',{textContent:nome})));
   const gente=lugares.map(x=>{const b=bolaC(x.j,x.metal,ondeEsta(x.j).saiu);b.style.cssText=`left:${x.x}%;top:${x.y}px`;return b});
-  return el('div',{className:'caminhada-c'},el('div',{className:'estrada-c',style:`height:${H}px`},fundo,...marcos,...gente),
+  return el('div',{className:'caminhada-c'},el('div',{className:'estrada-c',style:`height:${H}px`},...paisagem(H,xEmY),fundo,...marcos,...gente),
     espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'');
 }
 const iniciaisC=j=>{const p=nomeDe(j).split(/[\s.]+/).filter(Boolean);return((p[0]?.[0]||'')+(p.length>1?p.at(-1)[0]:'')).toUpperCase()};

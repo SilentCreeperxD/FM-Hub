@@ -98,6 +98,31 @@ function proximoPasso(lista){
   const[classe,,meta]=x.c.seguinte;
   return irAoMapa(x.j,'proximo-c m-'+(x.c.metal||classe),faceG(x.j),el('span',{},el('strong',{textContent:`Faltam ${meta-x.c.jogos} jogos a ${curtoNome(x.j)}`}),el('small',{textContent:`para chegar a ${estatutos[classe]} (${meta})`})));
 }
+/* A paisagem da estrada: peças desenhadas, sempre no lado mais largo para não taparem o caminho */
+const pecasCampo={
+  arvore:[30,42,'<rect x="13" y="28" width="4" height="12" fill="#6b4a32"/><circle cx="15" cy="17" r="13" fill="#46875c"/><circle cx="11" cy="13" r="5" fill="#5a9d6e"/>'],
+  pinheiro:[28,42,'<rect x="12" y="32" width="4" height="9" fill="#6b4a32"/><path d="M14 0l11 20h-6l8 14H1l8-14H3z" fill="#357a60"/>'],
+  pedras:[46,24,'<path d="M2 22l5-12 11-4 9 8 3 8z" fill="#8d99a6"/><path d="M7 10l11-4 2 6-8 3z" fill="#aab5c0"/><path d="M27 22l4-9 8-1 5 10z" fill="#77838f"/>'],
+  tufos:[34,16,'<path d="M2 15l3-10 3 10 3-13 3 13M22 15l2-8 3 8 3-10 2 10" fill="none" stroke="#5a9d6e" stroke-width="2"/>'],
+  lago:[96,62,'<path d="M8 30C6 12 30 4 52 8s42 6 40 24-24 26-46 24S10 48 8 30z" fill="#c9b48a"/><path d="M14 30C13 17 32 10 52 13s35 6 34 20-20 20-40 18S15 43 14 30z" fill="#3f86b5"/><path d="M30 26q7-4 14 0t14 0M40 39q6-4 12 0t12 0" fill="none" stroke="#a9d4ee" stroke-width="2"/>'],
+  estadio:[104,58,'<path d="M8 30Q52 4 96 30v26H8z" fill="#48607f"/><path d="M16 34Q52 14 88 34v22H16z" fill="#2c3c57"/><rect x="28" y="42" width="48" height="14" fill="#4a9a62"/><path d="M10 30V7M94 30V7" stroke="#8fa0ba" stroke-width="3"/><rect x="3" y="1" width="14" height="8" rx="2" fill="#fbeaa8"/><rect x="87" y="1" width="14" height="8" rx="2" fill="#fbeaa8"/>'],
+  relvado:[88,46,'<rect x="1" y="1" width="86" height="44" fill="#4a9a62" stroke="#e8efe8" stroke-width="1.5"/><path d="M44 1v44M1 13h11v20H1M87 13H76v20h11" fill="none" stroke="#e8efe8"/><circle cx="44" cy="23" r="8" fill="none" stroke="#e8efe8"/>']
+};
+function pecaCampo(nome,lado,recuo,y){
+  const[w,h,desenho]=pecasCampo[nome],s=el('span',{className:'peca-c p-'+nome,ariaHidden:'true'});
+  s.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${desenho}</svg>`;s.style.cssText=`${lado}:${recuo}px;top:${y}px`;return s;
+}
+// xEmY diz onde passa a estrada (em %) a cada altura
+function paisagem(H,xEmY){
+  const largo=y=>xEmY(y)>50?'left':'right';
+  const l=[pecaCampo('estadio','left',8,66),pecaCampo('relvado','right',8,H-62)];
+  const ordem=['arvore','pedras','tufos','pinheiro','lago','pedras','arvore','tufos'],recuos=[10,34,58,18];
+  for(let y=150,i=0;y<H-130;y+=78,i++){
+    const nome=ordem[i%ordem.length],h=pecasCampo[nome][1],lado=largo(y+h/2);
+    l.push(pecaCampo(nome,lado,nome==='lago'?-22:recuos[i%recuos.length],y));
+  }
+  return l;
+}
 /* A estrada: cada troço vai de um marco ao seguinte; os jogadores ficam no troço dos jogos que têm */
 function estradaC(lista){
   const com=lista.map(({j})=>({j,n:caminho(j).jogos,metal:caminho(j).metal})),andam=com.filter(x=>x.n>0).sort((a,b)=>a.n-b.n),espera=com.filter(x=>!(x.n>0));
@@ -121,10 +146,11 @@ function estradaC(lista){
     l.forEach((x,k)=>lugares.push({...x,x:xEm(i,y[i]-d[k]),y:y[i]-d[k]}));
   });
   const d=altos.map((h,i)=>`M${xs[i]} ${y[i]}C${xs[i]} ${y[i]-h*.45} ${xs[i+1]} ${y[i+1]+h*.45} ${xs[i+1]} ${y[i+1]}`).join('')+(acima?`M50 ${y[4]}V${y[4]-acima}`:'');
-  const fundo=svg('svg',{viewBox:`0 0 100 ${H}`,preserveAspectRatio:'none','aria-hidden':'true'},svg('path',{d,class:'piso'}),svg('path',{d,class:'tracos'}));
+  const xEmY=alvo=>{const i=altos.findIndex((h,k)=>alvo>=y[k+1]);return i<0||alvo>y[0]?50:xEm(i,alvo)};
+  const fundo=svg('svg',{class:'via',viewBox:`0 0 100 ${H}`,preserveAspectRatio:'none','aria-hidden':'true'},svg('path',{d,class:'piso'}),svg('path',{d,class:'tracos'}));
   const marcos=marcosEstrada.map(([n,nome,classe],i)=>el('div',{className:'marco-c'+(classe?' m-'+classe:''),style:`left:${xs[i]}%;top:${y[i]}px`},n?el('b',{textContent:String(n)}):'',el('span',{textContent:nome})));
   const gente=lugares.map(x=>{const b=bolaC(x.j,x.metal,ondeEsta(x.j).saiu);b.style.cssText=`left:${x.x}%;top:${x.y}px`;return b});
-  return el('div',{className:'caminhada-c'},el('div',{className:'estrada-c',style:`height:${H}px`},fundo,...marcos,...gente),
+  return el('div',{className:'caminhada-c'},el('div',{className:'estrada-c',style:`height:${H}px`},...paisagem(H,xEmY),fundo,...marcos,...gente),
     espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'');
 }
 const iniciaisC=j=>{const p=nomeDe(j).split(/[\s.]+/).filter(Boolean);return((p[0]?.[0]||'')+(p.length>1?p.at(-1)[0]:'')).toUpperCase()};

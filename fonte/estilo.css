@@ -867,8 +867,11 @@ td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var
 .titulo-c,.entrada-c{grid-column:1/-1;min-width:0}.titulo-c h2{margin:0;font-size:24px;text-align:left}.titulo-c small{display:block;margin-bottom:10px;text-align:left}
 .proximo-c{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--mt,var(--teal)) 60%,transparent);border-radius:14px;color:inherit;text-decoration:none;text-align:left}
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
-.estrada-c{position:relative;margin:8px auto;max-width:520px}.estrada-c>svg{position:absolute;inset:0;width:100%;height:100%}
-.estrada-c path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.estrada-c .piso{stroke:var(--linha);stroke-width:18}.estrada-c .tracos{stroke:var(--fundo);stroke-width:2;stroke-dasharray:6 10}
+.estrada-c{position:relative;margin:8px auto;max-width:520px;overflow:hidden;border-radius:18px;background:linear-gradient(#3a3566 0,#3d6a8f 35%,#2b5a50 70%,#23473c)}
+:root[data-tema=claro] .estrada-c{background:linear-gradient(#c9c2ee 0,#b4d6ec 35%,#a9cfa6 70%,#93bf8f)}
+.estrada-c>.via{position:absolute;inset:0;width:100%;height:100%}
+.via path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.via .piso{stroke:#c9b48a;stroke-width:18}.via .tracos{stroke:#8d7b58;stroke-width:2;stroke-dasharray:6 10}
+.peca-c{position:absolute;line-height:0;pointer-events:none}
 /* os marcos são placas escuras com o metal no contorno e no número; os jogadores são bolinhas */
 .marco-c{position:absolute;transform:translate(-50%,-50%);display:flex;gap:7px;align-items:baseline;white-space:nowrap;padding:5px 12px;border-radius:6px;background:var(--fundo);border:2px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;z-index:1}.marco-c b{font-size:18px;color:var(--mt,var(--teal))}.marco-c span{font-weight:700}
 .bola-c{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--claro);border:3px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;flex:none}
