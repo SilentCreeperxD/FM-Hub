@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.277',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.278',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.277',obrigatoria:false,
-  adicionado:['Carreiras em libras: escolhes a moeda na página do FM HUB Sync (versão 0.25.0).'],
-  alterado:['A app mostra e soma o dinheiro na moeda da tua carreira.'],
+const NOVIDADES={versao:'0.278',obrigatoria:false,
+  adicionado:['Temas fora de época, em Definições → Aspeto.'],
+  alterado:['O tema de Natal acaba a 29 de dezembro, quando começa o da Passagem de Ano.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['Em junho a app já não pára no arranque.']};
 const FICHEIROS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
