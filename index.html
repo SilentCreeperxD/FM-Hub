@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J93K0PkKLz9zZ6xgGYoX1o835sB7ruIZ+YgAsV6buUg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z8ZxADOg1v58VFSBTLJD7rl3RL1elxYlnUjDx8KV/vY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1971,6 +1971,24 @@ dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{pad
 .escolha-fora>button[aria-pressed=true]{border-color:var(--teal);background:var(--claro)}
 .escolha-fora i{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:8px}
 .escolha-fora i>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Tutoriais */
+.com-tut{position:relative}
+.tut-q{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;min-height:0;min-width:0;margin:0;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--fraco,#94a3b8);box-shadow:none;font-size:14px;font-weight:700;line-height:1;opacity:.75}
+.tut-q::after{content:'';position:absolute;inset:-8px}
+#vPlaneamento>.com-tut>.tut-q{right:52px;top:14px}
+#vLegado>.titulo-c.com-tut>.tut-q{right:0;top:4px}
+#vEstante>.tut-q{top:-40px;right:0}
+dialog.tutorial{box-sizing:border-box;width:min(420px,100%);max-width:100%;max-height:calc(100dvh - 24px);margin:auto auto 0;padding:0;overflow:auto;border:0;border-top:3px solid var(--cor);border-radius:24px 24px 0 0;background:var(--painel);color:inherit;outline:0}
+dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
+@media(min-width:700px){dialog.tutorial{margin:auto;border-radius:24px}}
+.tut-arte{display:flex;justify-content:center;height:min(210px,26dvh);overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.tut-palco{flex:none}.tut-palco *{margin-top:0!important;animation:none!important}
+.tut-txt{padding:4px 20px 20px}.tut-txt h2{margin:0;font-size:26px}.tut-txt>p{margin:4px 0 14px;opacity:.75;font-size:15px}
+.tut-txt ol{list-style:none;margin:0;padding:0;counter-reset:n}
+.tut-txt li{display:flex;justify-content:flex-start;align-items:flex-start;gap:12px;margin:0 0 13px;padding:0;border:0;text-align:left;counter-increment:n}
+.tut-txt li::before{content:counter(n);position:static;flex:none;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--cor);background:none;color:var(--cor);font-weight:700;font-size:14px}
+.tut-txt li>div{flex:1;min-width:0}.tut-txt li b{display:block;font-size:15px}.tut-txt li span{display:block;font-size:13.5px;line-height:1.35;opacity:.75}
+.tut-txt>button{width:100%;margin:6px 0 0;min-height:48px;font-size:16px}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2581,6 +2599,43 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 /* ---------- Dicionário português -> inglês britânico ---------- */
 // {} marca um valor variável; {1}, {2}... trocam-lhe a ordem
 const INGLES={
+"Os miúdos da formação, a caminho de lendas.":"The youth players, on their way to becoming legends.",
+"Começar a caminhada":"Start the journey",
+"A estrada conta os jogos":"The road counts matches",
+"100 Regular, 250 Veterano, 400 Símbolo e 600 Lenda do Clube.":"100 Regular, 250 Veteran, 400 Icon and 600 Club Legend.",
+"Toca num jogador":"Tap a player",
+"Abre o percurso dele, época a época.":"See their path, season by season.",
+"Já segues jogadores da formação":"You already follow youth players",
+"Podes mudar: tira quem quiseres e junta outros nas sugestões.":"You can change this: remove anyone and add others from the suggestions.",
+"Escolhes quem segues":"You choose who to follow",
+"Tira quem quiseres e junta outros nas sugestões.":"Remove anyone and add others from the suggestions.",
+"Os teus jogadores no meio dos maiores de sempre.":"Your players among the greatest of all time.",
+"Ver a lista":"See the list",
+"Tudo vale pontos":"Everything earns points",
+"Prémios, títulos, jogos e golos pelo teu clube.":"Awards, trophies, matches and goals for your club.",
+"Chega ao top 100":"Reach the top 100",
+"Vê quanto falta ao teu melhor jogador.":"See how far your best player is.",
+"Toca num nome":"Tap a name",
+"Mostra de onde vêm os pontos. Nos teus, podes juntar títulos de seleção.":"See where the points come from. For your players, you can add international trophies.",
+"As cartas do teu clube, que valorizam a cada época.":"Your club's cards, gaining value every season.",
+"Abrir a coleção":"Open the collection",
+"Cada jogador tem uma carta":"Every player has a card",
+"A moldura muda com os jogos pelo clube.":"The frame changes with matches for the club.",
+"Coleciona selos":"Collect stamps",
+"Cada feito vale um selo: Época de sonho, Bola de Ouro, Triplete… Alguns são secretos. Os 4 melhores vão na carta.":"Each feat earns a stamp: Dream season, Ballon d'Or, Treble… Some are secret. The best 4 go on the card.",
+"Há edições especiais":"There are special editions",
+"Aparecem à medida que a carreira evolui.":"They appear as your career unfolds.",
+"Planear as épocas":"Plan the seasons",
+"O teu onze de hoje e dos próximos anos.":"Your XI today and in the years ahead.",
+"Planear":"Plan",
+"Escolhe a época":"Pick the season",
+"Quem acaba contrato sai do campo.":"Players whose contract ends leave the pitch.",
+"Toca numa posição":"Tap a position",
+"Vê quem pode jogar ali e os alvos a contratar.":"See who can play there and the targets to sign.",
+"Muda a vista":"Change the view",
+"Titulares, suplentes, jovens ou experiência.":"Starters, backups, youngsters or experience.",
+"Como funciona":"How it works",
+"Como funciona: {}":"How it works: {}",
 "Ver a caminhada":"See the journey",
 "Último momento":"Latest moment",
 "Momento":"Moment",
@@ -3744,7 +3799,6 @@ const INGLES={
 "Ainda sem pontos":"No points yet",
 "O teu melhor":"Your best",
 "Faltam {} para o top 100":"{} short of the top 100",
-"Começámos com estes da formação. Tira quem não quiseres.":"We started you off with these academy players. Remove anyone you like.",
 "Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.":"This player's data has no appearances, goals, awards or titles yet.",
 "Só soma o que a app sabe: títulos ganhos no teu clube, prémios lidos do save e o que registares.":"Only counts what the app knows: titles won at your club, awards read from the save and what you record.",
 "Registar título de seleção":"Record national team title",
@@ -5408,7 +5462,7 @@ const INGLES={
 "No PC, abre o FM HUB Sync.":"On your PC, open FM HUB Sync.",
 "Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código do PC. Depois da primeira vez, basta \"Ir buscar ao PC\".":"With your phone on the same Wi-Fi, point the camera at the code on the PC. After the first time, just use “Get from PC”.",
 "Carrega em \"Abrir o FM HUB neste PC\". Para o telemóvel, aponta-lhe a câmara ao código.":"Press “Open FM HUB on this PC”. For your phone, point its camera at the code.",
-"Vês o que muda antes de gravar.":"You see what changes before saving.",
+"Vê o que muda antes de gravar.":"See what changes before saving.",
 "Encontras isto no menu, em Atualizar.":"You'll find this in the menu, under Update.",
 "Visita guiada: a app mostra-se em seis passos, à chegada ou nas Definições.":"Guided tour: the app introduces itself in six steps, on arrival or from Settings.",
 "O que tu alcançaste como treinador nesta carreira.":"What you have achieved as a manager in this career.",
@@ -9244,7 +9298,7 @@ function entradaC(){
     modoCaminhada==='pistas'?pistasC(lista):estradaC(lista),ultimoMomento(lista)].filter(Boolean));
   if(lista.length)pintar();else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
   return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),
-    lista.length>0&&lista.every(x=>gloria.semeados.includes(x.j.id))&&el('p',{className:'nota semeados-c',textContent:'Começámos com estes da formação. Tira quem não quiseres.'}),corpo,sugestoesGloria()];
+    corpo,sugestoesGloria()];
 }
 // Quem nunca escolheu ninguém não começa numa estrada vazia: seguem-se as três primeiras sugestões, que pode tirar
 let aSemear=false;
@@ -15571,7 +15625,7 @@ function visitar(){
       el('li',{textContent:'No PC, abre o FM HUB Sync.'}),
       el('li',{className:'so-toque',textContent:'Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código do PC. Depois da primeira vez, basta "Ir buscar ao PC".'}),
       el('li',{className:'so-rato',textContent:'Carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'}),
-      el('li',{textContent:'Vês o que muda antes de gravar.'})),
+      el('li',{textContent:'Vê o que muda antes de gravar.'})),
       el('small',{textContent:'Encontras isto no menu, em Atualizar.'})),
     // os temas que existem, com uma amostra de cada época e o interruptor ali mesmo
     ligar=el('button',{type:'button',className:'interruptor',role:'switch',ariaLabel:'Ligar o sazonal',ariaChecked:String(!escondidos.has('temas')),onclick:()=>{ligarSazonal(escondidos.has('temas'));ligar.ariaChecked=String(!escondidos.has('temas'));setTimeout(arrumar,60)}}),
@@ -15617,6 +15671,66 @@ function visitar(){
   const FORMULARIO='https://forms.gle/ES3wpvWZdyhZcVbY6';
   if(FORMULARIO){$('opiniao').hidden=false;$('opiniao').querySelector('a').href=FORMULARIO}
 }
+/* ---------- Tutoriais: um pop-up na primeira vez em cada funcionalidade, e um "?" para o rever ----------
+   O que já se viu fica neste aparelho. A imagem do pop-up é uma cópia do que está no ecrã. */
+const tutoriais={
+  gloria:{ancora:'#vLegado>.titulo-c',arte:'#vLegado .estrada-c',cor:'#a78bfa',titulo:'A Caminhada',frase:'Os miúdos da formação, a caminho de lendas.',botao:'Começar a caminhada',
+    pontos:()=>[['A estrada conta os jogos','100 Regular, 250 Veterano, 400 Símbolo e 600 Lenda do Clube.'],['Toca num jogador','Abre o percurso dele, época a época.'],
+      // quem já escolheu os seus não lê que a app escolheu por si
+      gloria.semeados.length&&[...seguidos].every(([id,estado])=>estado!=='segue'||gloria.semeados.includes(id))?['Já segues jogadores da formação','Podes mudar: tira quem quiseres e junta outros nas sugestões.']:['Escolhes quem segues','Tira quem quiseres e junta outros nas sugestões.']]},
+  goat:{ancora:'#vLegado>section.goat',arte:'#vLegado .goat-podio',cor:'#fbbf24',titulo:'GOAT',frase:'Os teus jogadores no meio dos maiores de sempre.',botao:'Ver a lista',
+    pontos:()=>[['Tudo vale pontos','Prémios, títulos, jogos e golos pelo teu clube.'],['Chega ao top 100','Vê quanto falta ao teu melhor jogador.'],['Toca num nome','Mostra de onde vêm os pontos. Nos teus, podes juntar títulos de seleção.']]},
+  estante:{ancora:'#vEstante:has(.estante)',arte:'#vEstante .estante',cor:'#d9b263',titulo:'Coleção',frase:'As cartas do teu clube, que valorizam a cada época.',botao:'Abrir a coleção',
+    pontos:()=>[['Cada jogador tem uma carta','A moldura muda com os jogos pelo clube.'],['Coleciona selos','Cada feito vale um selo: Época de sonho, Bola de Ouro, Triplete… Alguns são secretos. Os 4 melhores vão na carta.'],['Há edições especiais','Aparecem à medida que a carreira evolui.']]},
+  planeamento:{ancora:'#vPlaneamento>section:has(.pl-escolha)',arte:'#vPlaneamento .relvado',cor:'#2dd4bf',titulo:'Planear as épocas',frase:'O teu onze de hoje e dos próximos anos.',botao:'Planear',
+    pontos:()=>[['Escolhe a época','Quem acaba contrato sai do campo.'],['Toca numa posição','Vê quem pode jogar ali e os alvos a contratar.'],['Muda a vista','Titulares, suplentes, jovens ou experiência.']]}
+};
+const tutoriaisVistos=()=>{try{return JSON.parse(localStorage.getItem('fmhub.tutoriais'))||[]}catch{return[]}};
+// a imagem: o bloco do ecrã, dentro de cópias vazias de quem o envolve (sem caixa própria), para ficar com o mesmo aspeto
+function arteTutorial(sel){
+  const de=document.querySelector(sel);if(!de?.offsetWidth)return null;
+  let copia=de.cloneNode(true);copia.style.width=de.offsetWidth+'px';copia.style.margin='0';
+  for(let p=de.parentElement;p&&p.tagName!=='MAIN';p=p.parentElement){const c=p.cloneNode(false);c.hidden=false;c.removeAttribute('style');c.style.display='contents';c.append(copia);copia=c}
+  const palco=el('div',{className:'tut-palco'},copia);palco.style.width=de.offsetWidth+'px';
+  return el('div',{className:'tut-arte',inert:true,ariaHidden:'true'},palco);
+}
+function abrirTutorial(v){
+  const t=tutoriais[v];if(!t||document.querySelector('dialog[open]'))return;
+  const arte=arteTutorial(t.arte),d=el('dialog',{className:'tutorial',ariaLabel:'Como funciona: '+t.titulo});
+  d.style.setProperty('--cor',t.cor);
+  d.append(...[arte,el('div',{className:'tut-txt'},el('h2',{textContent:t.titulo}),el('p',{textContent:t.frase}),
+    el('ol',{},...t.pontos().map(([a,b])=>el('li',{},el('div',{},el('b',{textContent:a}),el('span',{textContent:b}))))),
+    el('button',{type:'button',textContent:t.botao,onclick:()=>d.close()}))].filter(Boolean));
+  const vistos=tutoriaisVistos();
+  if(!vistos.includes(v))try{localStorage.setItem('fmhub.tutoriais',JSON.stringify([...vistos,v]))}catch{}
+  d.onclose=()=>{d.remove();soltarConquista()};
+  d.onclick=e=>{if(e.target===d)d.close()};
+  calarConquista();document.body.append(d);d.tabIndex=-1;d.showModal();d.focus();
+  // a cópia encolhe até caber na largura do pop-up (no PC o ecrã é bem mais largo)
+  const palco=arte?.firstChild;if(palco){const l=parseFloat(palco.style.width);palco.style.zoom=Math.min(1,arte.clientWidth/l)}
+}
+// Depois de cada pintura: o "?" no ecrã e, na primeira vez, o pop-up
+let tutorialMarcado=0;
+function verTutorial(){
+  const v=document.body.dataset.vista,t=tutoriais[v],onde=t&&document.querySelector(t.ancora);
+  if(!onde)return;
+  if(!onde.querySelector(':scope>.tut-q')){
+    onde.classList.add('com-tut');
+    onde.append(el('button',{type:'button',className:'tut-q',textContent:'?',title:'Como funciona',ariaLabel:'Como funciona: '+t.titulo,onclick:e=>{e.stopPropagation();abrirTutorial(v)}}));
+  }
+  if(tutoriaisVistos().includes(v)||chegada)return;
+  // nunca por cima de outra janela: fica para quando ela fechar
+  const outra=document.querySelector('dialog[open]');
+  if(outra){if(!outra.esperaTutorial){outra.esperaTutorial=true;outra.addEventListener('close',marcarTutorial,{once:true})}return}
+  // a Caminhada escolhe primeiro os três da formação
+  if(v==='gloria'&&aSemear)return marcarTutorial();
+  abrirTutorial(v);
+}
+// espera que o ecrã assente antes de o copiar
+// (sem recomeçar a espera a cada mudança, senão um ecrã que se mexe nunca chegava a vez)
+function marcarTutorial(){tutorialMarcado||=setTimeout(()=>{tutorialMarcado=0;verTutorial()},350)}
+new MutationObserver(marcarTutorial).observe(document.body,{childList:true,subtree:true});
+addEventListener('hashchange',marcarTutorial);
 </script>
 </body>
 </html>

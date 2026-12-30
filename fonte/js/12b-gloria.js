@@ -411,7 +411,7 @@ function entradaC(){
     modoCaminhada==='pistas'?pistasC(lista):estradaC(lista),ultimoMomento(lista)].filter(Boolean));
   if(lista.length)pintar();else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
   return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),
-    lista.length>0&&lista.every(x=>gloria.semeados.includes(x.j.id))&&el('p',{className:'nota semeados-c',textContent:'Começámos com estes da formação. Tira quem não quiseres.'}),corpo,sugestoesGloria()];
+    corpo,sugestoesGloria()];
 }
 // Quem nunca escolheu ninguém não começa numa estrada vazia: seguem-se as três primeiras sugestões, que pode tirar
 let aSemear=false;
