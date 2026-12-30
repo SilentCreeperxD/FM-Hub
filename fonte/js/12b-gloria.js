@@ -1,4 +1,4 @@
-/* ---------- Road to Glory: os miúdos da formação a caminho de lendas ---------- */
+/* ---------- A Caminhada: os miúdos da formação a caminho de lendas ---------- */
 const escaloesJovens=['U-23','U-21','U-19','U-18'],idadeFormacao=21;
 let gloria={recusados:false,todas:false},gloriaAberto='',gloriaVista='';
 const marcarGloria=async(id,estado)=>{await gravar([],[],[],[{id:'g|'+id,tipo:'gloria',idJogador:id,estado,quando:Date.now()}]);await mostrar()};
@@ -20,21 +20,11 @@ function ondeEsta(j){
   const clube=sairam.get(j.id)?.clube||j.campos.Clube;
   return{texto:clube&&clube!==clubeBase?'agora no '+clube:'saiu do clube',saiu:true};
 }
-const barraMeta=(n,meta,metal)=>el('div',{className:'barrinha'+(metal?' m-'+metal:''),role:'progressbar',ariaValueNow:String(n),ariaValueMin:'0',ariaValueMax:String(meta),ariaLabel:`${n} de ${meta} jogos pelo clube`},el('i',{style:`width:${Math.min(100,n/meta*100)}%`}));
 const sobre=j=>[j.campos['Posição'],nEst(j.campos.Idade)&&j.campos.Idade+' anos'].filter(Boolean).join(' · ');
-const quemGloria=(j,detalhe,destino)=>el(destino?'a':'div',{className:'jogador-g',...destino?{href:destino}:{}},retrato({...j,id:''},fotos.get(j.id)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:detalhe})));
-function metaGloria(j){
-  const c=caminho(j),onde=ondeEsta(j),n=c.jogos,mais=c.q.falta?'+':'';
-  if(n===null)return[el('small',{textContent:'Sem jogos pelo clube nos dados.'})];
-  const meta=c.seguinte?.[2]||molduras[0][2],falta=meta-n;
-  return[barraMeta(n,meta,c.metal),el('div',{className:'meta'+(c.metal?' m-'+c.metal:'')},el('span',{textContent:c.seguinte?`${n}${mais} de ${meta} jogos`:`${n}${mais} jogos`}),el('b',{textContent:!c.seguinte?'Lenda do Clube':onde.saiu?'só se voltar':'faltam '+falta}))];
-}
+const quemGloria=(j,detalhe)=>el('div',{className:'jogador-g'},retrato({...j,id:''},fotos.get(j.id)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:detalhe})));
 // primeiro quem está mais perto do patamar seguinte; quem saiu fica no fim
 function ordemGloria(){
   return[...seguidos].filter(x=>x[1]==='segue').map(x=>x[0]).filter(id=>pessoa(id)).map(id=>{const j=pessoa(id),c=caminho(j);return{j,perto:ondeEsta(j).saiu?-1:(c.jogos||0)/(c.seguinte?.[2]||molduras[0][2])}}).sort((a,b)=>b.perto-a.perto||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'));
-}
-function todosGloria(lista){
-  return el('section',{},el('h2',{textContent:'A caminho da glória'}),lista.length?el('ul',{className:'lista-g'},...lista.map(({j})=>el('li',{},quemGloria(j,[sobre(j),ondeEsta(j).texto].join(' · '),'#gloria/'+encodeURIComponent(j.id)),...metaGloria(j)))):vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
 }
 function sugestoesGloria(){
   const candidatos=plantelAtual().filter(j=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao&&seguidos.get(j.id)!=='segue').map(j=>{const q=conquistas(j);return{j,q,porque:daFormacao(j,q)}});
@@ -54,7 +44,7 @@ function sugestoesGloria(){
 const abrirGloria=id=>location.replace('#gloria/'+encodeURIComponent(id));
 function trocarGloria(passo){
   const ids=ordemGloria().map(x=>x.j.id),i=ids.indexOf(gloriaAberto),id=i<0?null:ids[i+passo];
-  if(!id||location.hash==='#gloria/todos')return false;
+  if(!id||!location.hash.startsWith('#gloria/')||location.hash==='#gloria/todos')return false;
   addEventListener('hashchange',()=>entrar($('vLegado'),passo),{once:true});abrirGloria(id);return true;
 }
 function barraTroca(j){
@@ -97,22 +87,132 @@ const classeEstatuto=metal=>'cartao-g '+(metal?'e-'+metal+' m-'+metal:'e-novato'
 const corGloria=m=>m==='ouro'?'var(--rg-ouro)':`var(--${m})`;
 // um passo do caminho; o metal só entra nos que já foram alcançados
 const passo=(feito,titulo,detalhe,{metal='',agora=false,seg='',extra}={})=>{const li=el('li',{className:[feito?'ok':agora?'ag':'pf',metal&&'m-'+metal].filter(Boolean).join(' ')},el('span',{className:'marca-g'},metal?insigniaGloria(metal):'',el('i',{ariaHidden:'true'},feito?icone('certo'):'')),el('div',{},el('strong',{textContent:titulo}),el('small',{textContent:detalhe}),extra||''));if(metal)li.dataset.metal=metal;if(seg){li.dataset.seg=seg;li.style.setProperty('--seg',corGloria(seg))}return li};
+const marcosEstrada=[[0,'Estreia',''],...[...molduras].reverse().filter(m=>m[2]).map(([classe,nome,n])=>[n,estatutos[classe],classe])];
+const irAoMapa=(j,classe,...filhos)=>el('a',{className:classe,href:'#gloria/'+encodeURIComponent(j.id),ariaLabel:nomeDe(j)},...filhos);
+const faceG=j=>retrato({...j,id:''},fotos.get(j.id));
+const jogosG=n=>n===null?'Sem jogos nos dados':n===1?'1 jogo':`${milhar(n)} jogos`;
+// Quem está no clube e mais perto do patamar seguinte
+function proximoPasso(lista){
+  const x=lista.map(({j})=>({j,c:caminho(j)})).filter(x=>x.c.jogos>0&&x.c.seguinte&&!ondeEsta(x.j).saiu).sort((a,b)=>(a.c.seguinte[2]-a.c.jogos)-(b.c.seguinte[2]-b.c.jogos))[0];
+  if(!x)return'';
+  const[classe,,meta]=x.c.seguinte;
+  return irAoMapa(x.j,'proximo-c m-'+(x.c.metal||classe),faceG(x.j),el('span',{},el('strong',{textContent:`Faltam ${meta-x.c.jogos} jogos a ${curtoNome(x.j)}`}),el('small',{textContent:`para chegar a ${estatutos[classe]} (${meta})`})));
+}
+/* A estrada: cada troço vai de um marco ao seguinte; os jogadores ficam no troço dos jogos que têm */
+function estradaC(lista){
+  const com=lista.map(({j})=>({j,n:caminho(j).jogos,metal:caminho(j).metal})),andam=com.filter(x=>x.n>0).sort((a,b)=>a.n-b.n),espera=com.filter(x=>!(x.n>0));
+  const margem=52,passoJ=58,xs=[50,76,24,76,50];
+  const troços=marcosEstrada.map(([de],i)=>{const ate=marcosEstrada[i+1]?.[0]??Infinity;return andam.filter(x=>x.n>=de&&x.n<ate)});
+  const altos=troços.slice(0,4).map(l=>Math.max(128,margem*2+(l.length-1)*passoJ));
+  const acima=troços[4].length*passoJ,H=altos.reduce((a,b)=>a+b,0)+acima+64,y=[H-32];
+  for(const h of altos)y.push(y.at(-1)-h);
+  // a curva entre dois marcos e o x dela a uma altura dada
+  const curva=(i,t,k)=>{const u=1-t,a=k==='x'?[xs[i],xs[i],xs[i+1],xs[i+1]]:[y[i],y[i]-altos[i]*.45,y[i+1]+altos[i]*.45,y[i+1]];return u*u*u*a[0]+3*u*u*t*a[1]+3*u*t*t*a[2]+t*t*t*a[3]};
+  const xEm=(i,alvo)=>{let a=0,b=1;for(let k=0;k<20;k++){const m=(a+b)/2;curva(i,m,'y')>alvo?a=m:b=m}return curva(i,a,'x')};
+  const lugares=[];
+  troços.forEach((l,i)=>{
+    if(!l.length)return;
+    if(i===4){l.forEach((x,k)=>lugares.push({...x,x:xs[4],y:y[4]-passoJ*(k+1)+8}));return}
+    const de=marcosEstrada[i][0],ate=marcosEstrada[i+1][0],alto=altos[i];
+    // à altura dos jogos, mas sem tapar os marcos nem uns aos outros
+    const d=l.map(x=>Math.min(alto-margem,Math.max(margem,alto*(x.n-de)/(ate-de))));
+    for(let k=1;k<d.length;k++)d[k]=Math.max(d[k],d[k-1]+passoJ);
+    for(let k=d.length-1;k>=0;k--)d[k]=Math.min(d[k],alto-margem-(d.length-1-k)*passoJ);
+    l.forEach((x,k)=>lugares.push({...x,x:xEm(i,y[i]-d[k]),y:y[i]-d[k]}));
+  });
+  const d=altos.map((h,i)=>`M${xs[i]} ${y[i]}C${xs[i]} ${y[i]-h*.45} ${xs[i+1]} ${y[i+1]+h*.45} ${xs[i+1]} ${y[i+1]}`).join('')+(acima?`M50 ${y[4]}V${y[4]-acima}`:'');
+  const fundo=svg('svg',{viewBox:`0 0 100 ${H}`,preserveAspectRatio:'none','aria-hidden':'true'},svg('path',{d,class:'piso'}),svg('path',{d,class:'tracos'}));
+  const marcos=marcosEstrada.map(([n,nome,classe],i)=>el('div',{className:'marco-c'+(classe?' m-'+classe:''),style:`left:${xs[i]}%;top:${y[i]}px`},n?el('b',{textContent:String(n)}):'',el('span',{textContent:nome})));
+  const gente=lugares.map(x=>{const fora=ondeEsta(x.j).saiu;const a=irAoMapa(x.j,['pino-c',x.x>50?'esq':'',fora?'fora':'',x.metal?'m-'+x.metal:''].filter(Boolean).join(' '),
+    faceG(x.j),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:jogosG(x.n)})));a.style.cssText=`left:${x.x}%;top:${x.y}px`;return a});
+  return el('div',{className:'caminhada-c'},el('div',{className:'estrada-c',style:`height:${H}px`},fundo,...marcos,...gente),
+    espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>irAoMapa(x.j,'',faceG(x.j),el('span',{textContent:curtoNome(x.j)}))))||'');
+}
+/* As pistas: uma barra por jogador, até aos 600 */
+function pistasC(lista){
+  const meta=molduras[0][2],l=lista.map(({j})=>({j,c:caminho(j)})).sort((a,b)=>(b.c.jogos||0)-(a.c.jogos||0));
+  return el('ul',{className:'pistas-c'},...l.map(({j,c})=>{
+    const n=c.jogos,onde=ondeEsta(j),falta=c.seguinte&&!onde.saiu&&n!==null&&`faltam ${c.seguinte[2]-n} para ${estatutos[c.seguinte[0]]}`;
+    return el('li',{},irAoMapa(j,c.metal?'m-'+c.metal:'',el('span',{className:'linha'},faceG(j),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[onde.texto,falta].filter(Boolean).join(' · ')})),el('b',{textContent:n===null?'–':milhar(n)+(c.q.falta?'+':'')})),
+      el('span',{className:'barra-c',role:'progressbar',ariaValueNow:String(n||0),ariaValueMin:'0',ariaValueMax:String(meta),ariaLabel:`${n||0} de ${meta} jogos pelo clube`},el('i',{style:`width:${Math.min(100,(n||0)/meta*100)}%`}),
+        ...molduras.filter(m=>m[2]).map(([classe,,v])=>el('s',{className:'m-'+classe+((n||0)>=v?' feito':''),style:`left:${Math.min(98,v/meta*100)}%`})))));
+  }));
+}
+/* ---------- Momentos ---------- */
+const momentosDe=j=>patamaresDe(conquistas(j));
+function ultimoMomento(lista){
+  const x=lista.flatMap(({j})=>momentosDe(j).map(m=>({j,m}))).sort((a,b)=>b.m.ano-a.m.ano||b.m.n-a.m.n)[0];
+  if(!x)return'';
+  return irAoMapa(x.j,'proximo-c ultimo m-'+x.m.classe,faceG(x.j),el('span',{},el('small',{textContent:'Último momento · '+epocaDoAno(x.m.ano)}),el('strong',{textContent:`${curtoNome(x.j)} chegou aos ${x.m.n} jogos`})));
+}
+const metaisImagem={bronze:['#a5602f','#ecb790','#7a4a22'],prata:['#98a2af','#f4f7fa','#7d8794'],ouro:['#a9802f','#f0dcaa','#8a6a2a'],lenda:['#7b52c7','#c9a8ff','#5a3a96']};
+async function imagemMomento(j,m){
+  const L=1080,A=1350,tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d'),tons=metaisImagem[m.classe],letra=getComputedStyle(document.body).fontFamily;
+  c.fillStyle='#141c2b';c.fillRect(0,0,L,A);c.strokeStyle=tons[0];c.lineWidth=10;c.strokeRect(40,40,L-80,A-80);c.textAlign='center';
+  const texto=(t,y,tam,cor,peso=700)=>{c.font=`${peso} ${tam}px ${letra}`;c.fillStyle=cor;c.fillText(traduzir(t),L/2,y,L-160)};
+  texto('A Caminhada',150,40,'#9aa8bd');
+  const g=c.createLinearGradient(250,200,830,520);tons.forEach((t,i)=>g.addColorStop(i/2,t));
+  texto(String(m.n),500,360,g,900);texto(`jogos pelo ${clubeBase}`,590,52,'#fff');
+  const foto=fotos.get(j.id)?.dados,img=foto&&await carregar(await recortar(foto)).catch(()=>null);
+  c.save();c.beginPath();c.arc(L/2,830,170,0,7);c.fillStyle='#35455f';c.fill();c.clip();
+  if(img){const e=Math.max(340/img.naturalWidth,340/img.naturalHeight);c.drawImage(img,L/2-img.naturalWidth*e/2,660,img.naturalWidth*e,img.naturalHeight*e)}
+  else texto(nomeDe(j).split(' ').map(x=>x[0]).slice(0,2).join(''),870,120,'#fff');
+  c.restore();c.beginPath();c.arc(L/2,830,170,0,7);c.strokeStyle=tons[1];c.lineWidth=10;c.stroke();
+  texto(nomeDe(j),1110,72,'#fff',800);texto(`${estatutos[m.classe]} · ${epocaDoAno(m.ano)}`,1180,42,tons[1]);texto('FM HUB',1275,30,'#9aa8bd');
+  return new Promise((ok,mau)=>tela.toBlob(b=>b?ok(b):mau(Error('imagem')),'image/png'));
+}
+function momentoC(j,m){
+  const estado=el('small',{role:'status'});
+  return el('div',{className:'momento-c m-'+m.classe},el('small',{textContent:'Momento · '+epocaDoAno(m.ano)}),el('b',{textContent:String(m.n)}),el('span',{textContent:`jogos pelo ${clubeBase}`}),el('strong',{textContent:estatutos[m.classe]}),
+    el('button',{type:'button',textContent:'Partilhar',onclick:async()=>{try{estado.textContent=await entregarImagem(await imagemMomento(j,m),`momento-${m.n}-jogos.png`)}catch{estado.textContent='Não consegui criar a imagem.'}}}),estado);
+}
+/* ---------- O mapa de um jogador ---------- */
+// Uma linha por época: o que fez no clube e, se saiu emprestado, onde
+function epocasCaminhada(j){
+  const q=conquistas(j),anos=new Map(),ano=a=>anos.get(a)||anos.set(a,{ano:a,casa:null,fora:[]}).get(a);
+  for(const x of q.casa)if(anoDe(x.ano))ano(anoDe(x.ano)).casa=x;
+  for(const x of q.linhas)if(anoDe(x.ano)&&x.jogos>0&&simples(x.equipa)!==simples(clubeBase))ano(anoDe(x.ano)).fora.push(x.equipa);
+  const l=[...anos.values()].filter(x=>x.casa?.jogos>0||x.fora.length).sort((a,b)=>a.ano-b.ano);
+  const estreia=l.find(x=>x.casa?.jogos>0),golo=l.find(x=>x.casa?.golos>0),melhor=[...l].sort((a,b)=>(b.casa?.jogos||0)-(a.casa?.jogos||0))[0],marcos=patamaresDe(q);
+  return l.map(x=>{
+    const jogos=x.casa?.jogos||0,passou=marcos.filter(m=>m.ano===x.ano);
+    const titulo=x===estreia?'A estreia':passou.length?`Passa os ${passou.at(-1).n}`:x===golo?'O primeiro golo':x===melhor&&jogos>=20?'A época da afirmação':x.fora.length&&jogos<10?'Fora de casa':jogos>=20?'Na rotação':'À procura de minutos';
+    return{...x,jogos,titulo,passou,trofeus:jogos?historia.filter(t=>t.tipo==='trofeu'&&anoDe(t.epoca)===x.ano):[]};
+  });
+}
+const idadeNaCaminhada=(j,a)=>idadeNaEpoca(j,a)??(nEst(j.campos.Idade)&&ultimaData?nEst(j.campos.Idade)-(anoEpoca()-a):null);
+function agoraC(j){
+  const c=caminho(j),onde=ondeEsta(j),l=[],n=c.jogos;
+  const linha=(t,v,feito)=>l.push(el('li',{className:feito?'feito':''},el('span',{textContent:t}),el('b',{textContent:v})));
+  if(c.seguinte)linha(`Chegar aos ${c.seguinte[2]} jogos`,onde.saiu?'só se voltar':n===null?'sem dados':`${n} de ${c.seguinte[2]}`);
+  const caps=parseInt(j.campos['Internacionalizações'])||0;
+  linha('Jogar pela seleção A',caps?'feito':'por fazer',caps>0);
+  const capitao=!!notas.get(j.id)?.capitao?.length||historia.some(f=>f.tipo==='final'&&f.capitao===j.id&&f.jogaram?.includes(j.id));
+  linha('Ser capitão numa final',capitao?'feito':'por fazer',capitao);
+  return el('section',{className:'agora-c'},el('h2',{textContent:'Agora'}),el('ul',{},...l));
+}
+function mapaC(j){
+  const gr=areaDe(j)==='GR',l=epocasCaminhada(j),conta=(n,um,muitos)=>n===1?'1 '+um:`${n} ${muitos}`;
+  if(!l.length)return el('section',{},el('h2',{textContent:'O caminho'}),vazio('Ainda não há épocas com jogos nos dados.'));
+  const itens=l.flatMap(x=>{
+    const idade=idadeNaCaminhada(j,x.ano),marco=x.passou.at(-1);
+    const feitos=[conta(x.jogos,'jogo','jogos'),gr?x.casa?.semSofrer>0&&`${x.casa.semSofrer} sem sofrer`:x.casa?.golos>0&&conta(x.casa.golos,'golo','golos'),x.trofeus.length&&conta(x.trofeus.length,'troféu','troféus')].filter(Boolean).join(' · ');
+    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{textContent:idade??''}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('small',{textContent:epocaDoAno(x.ano)})),el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
+      ...x.passou.map(m=>el('li',{className:'com-momento m-'+m.classe},el('i',{textContent:'★'}),momentoC(j,m)))];
+  });
+  const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'Camisola retirada'})));
+  return el('section',{},el('h2',{textContent:'O caminho'}),el('ol',{className:'mapa-c'},...itens,...fim?[fim]:[]));
+}
 function percursoGloria(j){
   const c=caminho(j),{q,jogos:n}=c,gr=areaDe(j)==='GR',onde=ondeEsta(j),campos=j.campos;
-  const estreia=Math.min(...q.casa.filter(x=>x.jogos>0&&anoDe(x.ano)).map(x=>anoDe(x.ano))),quando=new Map(patamaresDe(q).map(x=>[x.n,'Na época '+epocaDoAno(x.ano)]));
-  const clube=[passo(n>0,'Estreia',n>0?(Number.isFinite(estreia)?'Época '+epocaDoAno(estreia):''):'Ainda por acontecer',{agora:!(n>0)}),
-    ...[...molduras].reverse().filter(m=>m[2]).map(([classe,nome,meta])=>{
-      const feito=n>=meta,agora=c.seguinte?.[2]===meta&&n>0;
-      return passo(feito,`${meta} jogos · ${nome}`,feito?quando.get(meta)||'Alcançado':agora?(onde.saiu?`Saiu com ${n} jogos`:`${n} jogos · faltam ${meta-n}`):'',{metal:feito?classe:'',agora,seg:agora?classe:'',extra:agora&&barraMeta(n,meta,c.metal)})})];
-  // o resto do save: só o que os dados dizem. A selecção não vem no FM Sync, só na exportação do jogo ou na ficha
+  // o resto do save: só o que os dados dizem
   const texto=selecao(campos['Internacionalizações'],campos.Golos)||prints.get(j.id)?.dados['Selecção']||'',caps=parseInt(campos['Internacionalizações'])||parseInt(texto)||0,semCaps=!caps&&!campos['Internacionalizações'];
   const golos=q.total,bolas=q.bolas;
   const save=[passo(caps>0,'Seleção A',caps?`${caps} ${caps===1?'internacionalização':'internacionalizações'}`:semCaps?'Sem dados da seleção':'Ainda por estrear'),
     passo(caps>=100,'100 internacionalizações',caps&&caps<100?'faltam '+(100-caps):''),
     !gr&&passo(golos>=200,'200 golos de carreira',golos==null?'Sem dados de carreira':golos>=200?golos+' golos':golos+' até agora'),
     passo(bolas.length>0,'Bola de Ouro',bolas.length?bolas.join(', '):'Ainda por ganhar')].filter(Boolean);
-  // a linha de cada passo desvanece para a cor do seguinte, até lhe tocar
-  for(const l of[clube,save])l.forEach((li,i)=>{const p=l[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?p.dataset.metal?corGloria(p.dataset.metal):'var(--teal)':p.dataset.seg?corGloria(p.dataset.seg):'var(--linha)')});
+  save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
   const numeros=[[n,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Ast.'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
   const opcao=(ic,t,f)=>el('button',{type:'button',onclick:()=>{janela.hidePopover();f()}},icone(ic),el('span',{textContent:t}));
@@ -120,19 +220,25 @@ function percursoGloria(j){
   // abre por baixo do "+", encostada à direita dele
   mais.onclick=()=>{janela.togglePopover();const r=mais.getBoundingClientRect();janela.style.top=r.bottom+6+'px';janela.style.right=document.documentElement.clientWidth-r.right+'px'};
   return[barraTroca(j),
-    el('section',{className:'topo-g '+classeEstatuto(c.metal)},el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},retrato({...j,id:''},fotos.get(j.id)),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):''),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
+    el('section',{className:'topo-g '+classeEstatuto(c.metal)},el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):''),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
       numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),mais,janela,cantos()),
-    el('section',{className:'estatuto-g '+classeEstatuto(c.metal)},Object.assign(el('h2',{className:'titulo-g'},el('span',{textContent:estatutos[c.metal]})),{painel:'Estatuto'}),el('ol',{className:'caminho-g'},...clube),cantos()),
+    agoraC(j),mapaC(j),
     el('section',{},el('h2',{textContent:'Lenda mundial'}),el('ol',{className:'caminho-g'},...save)),
-    sugestoesGloria(),
-    el('a',{className:'voltar-g',href:'#gloria/todos',textContent:'Ver todos os que segues'}),
+    el('a',{className:'voltar-g',href:'#gloria',textContent:'‹ Voltar à estrada'}),
     el('button',{type:'button',className:'sec deixar-g',textContent:'Deixar de seguir',onclick:async()=>{await marcarGloria(j.id,'nao');location.replace('#gloria')}})];
 }
-// O separador abre logo num jogador: o último que viste, ou o primeiro da ordem
+let modoCaminhada='estrada';
+function entradaC(){
+  const lista=ordemGloria(),corpo=el('div',{className:'entrada-c'});
+  const pintar=()=>corpo.replaceChildren(...[proximoPasso(lista),botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
+    modoCaminhada==='pistas'?pistasC(lista):estradaC(lista),ultimoMomento(lista)].filter(Boolean));
+  if(lista.length)pintar();else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
+  return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),corpo,sugestoesGloria()];
+}
+// A entrada é a estrada com todos; tocar num jogador abre o mapa dele
 function paginaGloria(){
-  const m=location.hash.match(/^#gloria\/(.+)$/),pedido=m?decodeURIComponent(m[1]):'',ids=ordemGloria().map(x=>x.j.id);
-  const id=pedido==='todos'?'':[pedido,gloriaAberto,ids[0]].find(x=>ids.includes(x))||'';
-  $('vLegado').replaceChildren(...(id?percursoGloria(pessoa(id)):[todosGloria(ordemGloria()),sugestoesGloria()]).filter(Boolean));
+  const m=location.hash.match(/^#gloria\/(.+)$/),pedido=m?decodeURIComponent(m[1]):'',id=ordemGloria().some(x=>x.j.id===pedido)?pedido:'';
+  $('vLegado').replaceChildren(...(id?percursoGloria(pessoa(id)):entradaC()).filter(Boolean));
   if(id!==gloriaVista){gloriaVista=id;scrollTo(0,0)}
-  if(id)gloriaAberto=id;
+  gloriaAberto=id;
 }

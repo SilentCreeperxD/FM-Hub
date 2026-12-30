@@ -2108,27 +2108,27 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   await p.evaluate(async()=>{
     const linha=(ano,equipa,jogos)=>({ano,equipa,jogos,golos:2,assist:1,nota:7});
     await gravar([['1',{Idade:'20',Clube:'Meu'}],['2',{Idade:'18',Clube:'Meu'}],['3',{Idade:'29',Clube:'Meu'}],['4',{Idade:'19',Clube:'Meu'}]].map(([id,c])=>({id,data:'2035-02-12',campos:{IDU:id,Jogador:'Teste '+id,'Posição':'M (C)',...c}})),[],[],[],
-      [['1',[linha('34/35','Meu',60),linha('33/34','Meu',60)]],['2',[linha('34/35','Meu',3)]],['3',[linha('34/35','Meu',300)]],['4',[linha('34/35','Meu',9),linha('33/34','Outro',9)]]].map(([id,carreira])=>({id,data:'2035-02-12',quando:1,carreira,posicoes:{},dados:{},funcoes:[],stats:[]})));
+      [['1',[linha('34/35','Meu',60),linha('33/34','Meu',60)]],['2',[linha('34/35','Meu',3)]],['3',[linha('34/35','Meu',300)]],['4',[linha('34/35','Meu',9),linha('33/34','Outro',9)]]].map(([id,carreira])=>({id,data:'2035-02-12',quando:1,carreira,oficiais:carreira,posicoes:{},dados:{},funcoes:[],stats:[]})));
     await mostrar();location.hash='#gloria';
   });
   const v=p.locator('#vLegado');await v.getByRole('button',{name:'Seguir'}).first().waitFor();
   assert.equal(await v.getByRole('button',{name:'Seguir'}).count(),2,'só os jovens cujo primeiro clube é o nosso');
-  await v.getByRole('button',{name:'Seguir'}).first().click();await v.locator('.troca-g').waitFor();
-  await p.evaluate(()=>location.hash='#gloria/todos');await v.locator('.meta.m-bronze').waitFor();await p.evaluate(()=>location.hash='#gloria');
+  await v.getByRole('button',{name:'Seguir'}).first().click();await v.locator('.estrada-c .pino-c').waitFor();
   await v.getByRole('button',{name:'Agora não'}).click();await v.getByText('Deixados de fora (1)').waitFor();
-  await v.getByRole('heading',{name:'Regular'}).waitFor();
-  assert.equal(await v.locator('.caminho-g li.ok.m-bronze').count(),1,'os 100 jogos a bronze, a estreia na cor do tema');
-  // abre logo num jogador; as setas e o dedo passam aos outros, e a lista continua à mão
-  const nome=v.locator('.troca-g strong'),seguinte=v.getByRole('button',{name:'Jogador seguinte'});
-  assert.equal(await seguinte.isDisabled(),true,'com um só seguido não há para onde ir');
-  await v.getByRole('combobox',{name:'Juntar outro jovem'}).selectOption('4');await v.getByText('1 de 2').waitFor();
-  const primeiro=await nome.textContent();await seguinte.click();await v.getByText('2 de 2').waitFor();
+  await v.getByRole('combobox',{name:'Juntar outro jovem'}).selectOption('4');await v.locator('.estrada-c .pino-c').nth(1).waitFor();
+  await v.getByRole('button',{name:'Pistas'}).click();assert.equal(await v.locator('.pistas-c li').count(),2);await v.locator('.pistas-c a.m-bronze').waitFor();
+  assert.match(await v.locator('.ultimo').innerText(),/chegou aos 100 jogos/);
+  // tocar num jogador abre o mapa dele, com o momento dos 100 jogos
+  await v.locator('.pistas-c a').first().click();await v.locator('.mapa-c').waitFor();
+  assert.equal(await v.locator('.momento-c.m-bronze').count(),1);
+  const nome=v.locator('.troca-g strong'),primeiro=await nome.textContent();
+  await v.getByRole('button',{name:'Jogador seguinte'}).click();await v.getByText('2 de 2').waitFor();
   assert.notEqual(await nome.textContent(),primeiro);
   await p.evaluate(()=>deslizar(-1));await v.getByText('1 de 2').waitFor();
-  await p.evaluate(()=>location.hash='#gloria/todos');await v.locator('a.jogador-g').nth(1).click();await v.getByText('2 de 2').waitFor();
-  await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.getByText('1 de 1').waitFor();
+  await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.locator('.pistas-c li').waitFor();
+  assert.equal(await v.locator('.pistas-c li').count(),1);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
-  assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','nao'],['4','nao']]);
+  assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','nao'],['2','nao'],['4','segue']]);
 });
 
 teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Edições têm separadores, e nada rola',async p=>{
