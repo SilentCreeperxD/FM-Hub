@@ -302,11 +302,13 @@ function capaTopo(destaques){
   const tacas=[...por].sort((a,b)=>ordemTaca(a[0])-ordemTaca(b[0])||b[1]-a[1]).slice(0,4);
   // sem lugar, troféus nem destaques, o cartão diz o que falta em vez de ficar em branco
   const semFeitos=!pos&&!trofeus.length&&!destaques;
+  const factos=resumo();
   return el('section',{className:'topo-hoje capa-clube'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
     tacas.length>0&&el('a',{className:'capa-tacas',href:'#museu'},...tacas.map(([n,k])=>el('span',{},desenhoTaca(n),el('b',{textContent:'×'+k}),el('small',{textContent:n.replace(' Portuguesa','').replace(' de Portugal','')})))),
     (pos||trofeus.length>0)&&el('div',{className:'capa-feitos'},
       pos?el('a',{href:'#epocas'},el('b',{textContent:pos.lugar+'.º'}),` na ${liga(pos.nome||'Liga')}`,pos.tabela?.jogos>0&&el('small',{textContent:`${pos.tabela.pontos} pts · ${pos.tabela.jogos} jogos`})):el('span'),
       trofeus.length>0&&el('a',{href:'#museu'},el('b',{textContent:String(trofeus.length)}),trofeus.length===1?' troféu':' troféus')),
+    factos,
     semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
 }
 // Os dois modos com lugar próprio no ecrã inicial
@@ -369,7 +371,7 @@ function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   const destaques=emDestaque();
-  v.replaceChildren(...[boasVindas(),capaTopo(destaques),atalhosCapa(),destaques,resumo(),aCaminho(),blocos(gente)].filter(Boolean));
+  v.replaceChildren(...[boasVindas(),capaTopo(destaques),atalhosCapa(),destaques,aCaminho(),blocos(gente)].filter(Boolean));
   if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
   caberCapa();capaDepois();
 }
@@ -389,13 +391,12 @@ function faixaClube(gente){
   f.replaceChildren(el('a',{href:'#alertas',textContent:`Por tratar (${gente.length})`}),pista,el('a',{href:'#mudancas',textContent:'O que mudou ›'}));
   f.hidden=false;
 }
-// No computador a capa cabe toda num ecrã. No telemóvel o primeiro ecrã acaba na faixa de valores e o resto
-// (marcos, lesionados e alertas) vê-se a descer: aperta-se primeiro e só depois encolhe
+// A capa cabe sempre num ecrã e acaba nos blocos (no computador, na margem): aperta-se primeiro e só depois encolhe (ou cresce)
 function caberCapa(){
   const v=$('vHoje');v.style.zoom='';v.style.height='';v.classList.remove('justa','dupla');
   if(v.hidden||!v.offsetParent)return;
   const grande=matchMedia('(min-width:1000px)').matches,baixo=grande?14:document.querySelector('nav').offsetHeight+6;
-  const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo,fim=v.querySelector(':scope>.factos')||v.lastElementChild,alto=()=>fim.getBoundingClientRect().bottom-v.getBoundingClientRect().top;
+  const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo,alto=()=>v.getBoundingClientRect().height;
   // no computador enche a altura; só encolhe quando não cabe
   if(grande){
     const cabe=z=>{v.style.zoom=z;v.style.height=livre/z+'px';return v.scrollHeight<=v.clientHeight+1&&[...v.querySelectorAll(':scope>.topo-hoje,:scope>.destaques-h')].every(x=>x.scrollHeight<=x.clientHeight+1)};
@@ -405,8 +406,7 @@ function caberCapa(){
   }
   if(innerWidth>innerHeight&&innerHeight<600)v.classList.add('dupla');
   if(alto()*.92>livre)v.classList.add('justa');
-  let de=.3,ate=1;
-  v.style.zoom=ate;if(alto()<=livre)return;
+  let de=.3,ate=1.15;
   for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
   v.style.zoom=de;
 }

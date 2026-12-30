@@ -252,7 +252,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 #vHoje>.marcos-h{grid-row:2;align-content:center}
 /* a última linha: alertas debaixo dos troféus, lesionados ao lado, com a mesma altura */
 #vHoje>.capa-blocos{grid-column:1/-1;grid-row:3;gap:16px}#vHoje>.capa-blocos>.capa-bloco{height:auto;min-height:72px}#vHoje>.capa-blocos>.b-alerta{order:-1}
-#vHoje>.factos{display:none}
+#vHoje .factos{display:none}
 /* a faixa fica debaixo da pesquisa, de um lado ao outro do espaço à direita dos menus */
 body[data-vista=hoje]:not(.inicio){padding-bottom:12px}
 body[data-vista=hoje]:not(.inicio) #faixaClube:not([hidden]){display:flex;margin:10px calc(50% - (100vw - var(--lado)) / 2) 0}
@@ -352,7 +352,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto 
 #vHoje>.destaques-h{grid-row:2;min-height:0;display:flex;flex-direction:column}
 #vHoje>.marcos-h{grid-row:3}
 #vHoje>.atalhos-h{grid-column:1/-1;grid-row:4}
-#vHoje>.capa-blocos,#vHoje>.factos{grid-row:5}
+#vHoje>.capa-blocos{grid-row:5}
 #vHoje>.topo-hoje .capa-tacas .taca-m{width:auto;height:clamp(60px,14vh,190px)}
 #vHoje>.topo-hoje .capa-tacas b{font-size:clamp(18px,3vh,32px)}#vHoje>.topo-hoje .capa-tacas small{font-size:clamp(12px,1.7vh,17px)}
 #vHoje .destaques-h .cartas-p{flex:1;min-height:0;display:flex;justify-content:center;max-width:none;width:100%;margin:0}

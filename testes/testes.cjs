@@ -1050,15 +1050,14 @@ teste('hoje: o que mudou, só com duas datas do mesmo tipo, e sem inventar mudan
   // época nova: os minutos recomeçam e não se comparam
   await gravar(p,[['1','2035-08-20',{Jogador:'Um-1',Jogos:'2',Mins:'2.000'}],['2','2035-08-20',{Jogador:'Dois-2',Jogos:'1',Mins:'90'}]]);assert.doesNotMatch(await ver(),/Minutos jogados \(/);
 });
-teste('hoje: a Caminhada e o GOAT estão à mão; no telemóvel a faixa fica no primeiro ecrã e o resto vê-se a descer (no computador cabe tudo)',async p=>{
+teste('hoje: cabe num ecrã, sem descer, com a Caminhada e o GOAT à mão e a barra que anda dentro do cartão do clube (no computador, debaixo da pesquisa)',async p=>{
   await gravar(p,Array.from({length:6},(_,i)=>[String(i+1),'2035-05-12',{Jogador:'Jogador '+i,Expira:'30/6/2035',Gls:String(10-i),Ast:String(i),'C Méd':'7,0'}]));
   for(const[width,height]of[[320,568],[360,640],[393,800],[844,390],[768,1024],[1280,720],[1920,1080]]){
     await p.setViewportSize({width,height});await p.evaluate(()=>{location.hash='#plantel'});await p.evaluate(()=>{location.hash='#hoje'});await p.waitForSelector('#vHoje .factos',{state:width<1000?'visible':'attached'});
     await p.waitForFunction(()=>{const v=document.getElementById('vHoje'),r=e=>e.getBoundingClientRect(),n=r(document.querySelector('nav'));
-      if([...v.querySelectorAll('.atalhos-h a')].map(a=>a.getAttribute('href')).join()!=='#gloria,#goat')return false;
-      if(innerWidth<1000){const f=v.querySelector('.factos');if(f.previousElementSibling!==(v.querySelector('.destaques-h')||v.querySelector('.atalhos-h'))||r(f).bottom+scrollY>n.top+1)return false;
-        scrollTo(0,1e6);const ok=r(v.lastElementChild).bottom<=n.top+1&&document.documentElement.scrollWidth<=innerWidth;scrollTo(0,0);return ok}
       if(document.documentElement.scrollHeight>innerHeight+1)return false;
+      if([...v.querySelectorAll('.atalhos-h a')].map(a=>a.getAttribute('href')).join()!=='#gloria,#goat')return false;
+      if(innerWidth<1000){const f=v.querySelector('.factos');return !!f.closest('.topo-hoje')&&r(f).height>0&&r(v.lastElementChild).bottom<=n.top+1}
       const l=r(v.querySelector('.b-lesao')),a=r(v.querySelector('.b-alerta')),f=r(document.getElementById('faixaClube'));
       return f.height>0&&f.top>=r(document.getElementById('busca')).bottom-1&&f.bottom<=r(v).top+1&&a.left<l.left&&Math.abs(a.top-l.top)<1&&Math.abs(a.height-l.height)<1&&l.bottom<=innerHeight+1},null,{timeout:5000}).catch(()=>assert.fail(`não cabe em ${width}×${height}`));
   }
