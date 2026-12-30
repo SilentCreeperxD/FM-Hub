@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h+KZf3xFUnkltGksJJM4Nb5t7SrAeI2INOukwRh8yEc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E7O8XUDj5Rlqql/Hk6YydsZvVRcc5dBV2TR0JW08n1Y='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -8800,8 +8800,7 @@ const pecasCampo={
   pedras:[46,24,'<path d="M2 22l5-12 11-4 9 8 3 8z" fill="#8d99a6"/><path d="M7 10l11-4 2 6-8 3z" fill="#aab5c0"/><path d="M27 22l4-9 8-1 5 10z" fill="#77838f"/>'],
   tufos:[34,16,'<path d="M2 15l3-10 3 10 3-13 3 13M22 15l2-8 3 8 3-10 2 10" fill="none" stroke="#5a9d6e" stroke-width="2"/>'],
   lago:[96,62,'<path d="M8 30C6 12 30 4 52 8s42 6 40 24-24 26-46 24S10 48 8 30z" fill="#c9b48a"/><path d="M14 30C13 17 32 10 52 13s35 6 34 20-20 20-40 18S15 43 14 30z" fill="#3f86b5"/><path d="M30 26q7-4 14 0t14 0M40 39q6-4 12 0t12 0" fill="none" stroke="#a9d4ee" stroke-width="2"/>'],
-  estadio:[104,58,'<path d="M8 30Q52 4 96 30v26H8z" fill="#48607f"/><path d="M16 34Q52 14 88 34v22H16z" fill="#2c3c57"/><rect x="28" y="42" width="48" height="14" fill="#4a9a62"/><path d="M10 30V7M94 30V7" stroke="#8fa0ba" stroke-width="3"/><rect x="3" y="1" width="14" height="8" rx="2" fill="#fbeaa8"/><rect x="87" y="1" width="14" height="8" rx="2" fill="#fbeaa8"/>'],
-  relvado:[88,46,'<rect x="1" y="1" width="86" height="44" fill="#4a9a62" stroke="#e8efe8" stroke-width="1.5"/><path d="M44 1v44M1 13h11v20H1M87 13H76v20h11" fill="none" stroke="#e8efe8"/><circle cx="44" cy="23" r="8" fill="none" stroke="#e8efe8"/>']
+  estadio:[104,58,'<path d="M8 30Q52 4 96 30v26H8z" fill="#48607f"/><path d="M16 34Q52 14 88 34v22H16z" fill="#2c3c57"/><rect x="28" y="42" width="48" height="14" fill="#4a9a62"/><path d="M10 30V7M94 30V7" stroke="#8fa0ba" stroke-width="3"/><rect x="3" y="1" width="14" height="8" rx="2" fill="#fbeaa8"/><rect x="87" y="1" width="14" height="8" rx="2" fill="#fbeaa8"/>']
 };
 function pecaCampo(nome,lado,recuo,y){
   const[w,h,desenho]=pecasCampo[nome],s=el('span',{className:'peca-c p-'+nome,ariaHidden:'true'});
@@ -8810,12 +8809,18 @@ function pecaCampo(nome,lado,recuo,y){
 // xEmY diz onde passa a estrada (em %) a cada altura
 function paisagem(H,xEmY){
   const largo=y=>xEmY(y)>50?'left':'right';
-  const l=[pecaCampo('estadio','left',8,66),pecaCampo('relvado','right',8,H-62)];
-  const ordem=['arvore','pedras','tufos','pinheiro','lago','pedras','arvore','tufos'],recuos=[10,34,58,18];
-  for(let y=150,i=0;y<H-130;y+=78,i++){
-    const nome=ordem[i%ordem.length],h=pecasCampo[nome][1],lado=largo(y+h/2);
-    l.push(pecaCampo(nome,lado,nome==='lago'?-22:recuos[i%recuos.length],y));
+  const l=[pecaCampo('estadio','left',8,66)];
+  const ponto=(nome,y,recuo)=>{const h=pecasCampo[nome][1];l.push(pecaCampo(nome,largo(y+h/2),recuo,y))};
+  const ordem=['arvore','pedras','pinheiro','arvore','lago','pinheiro','pedras','arvore'],recuos=[10,34,58,18];
+  for(let y=150,i=0;y<H-80;y+=70,i++){const nome=ordem[i%ordem.length];ponto(nome,y,nome==='lago'?-22:recuos[i%recuos.length])}
+  // as árvores a mais e a relva ficam entre as outras peças, mais afastadas da margem ou mais junto dela
+  for(let y=180,i=0;y<H-60;y+=70,i++){
+    // árvore só uma vez sim, outra não, e nunca em cima do lago
+    if(i%2===0&&Math.abs((y-430+280)%560-280)>75)ponto(i%4?'pinheiro':'arvore',y,[82,6][i/2%2]);
+    ponto('tufos',y+28,[20,64,44][i%3]);
   }
+  for(const[recuo,y]of[[14,H-52],[58,H-78],[96,H-40]])l.push(pecaCampo('tufos','right',recuo,y));
+  l.push(pecaCampo('arvore','right',22,H-124),pecaCampo('pinheiro','left',16,H-60));
   return l;
 }
 /* A estrada: cada troço vai de um marco ao seguinte; os jogadores ficam no troço dos jogos que têm */
