@@ -38,7 +38,9 @@ function abrirTacas(a,tacas){
 }
 function quadrosDaEpoca(a){
   const quadro=(classe,titulo,...c)=>el('div',{className:'quadro-e '+classe},el('h3',{textContent:titulo}),...c);
-  const x=ligaDaEpoca(a),tacas=registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
+  // sem lugar final, a época em curso mostra o lugar de agora (não conta como título em lado nenhum)
+  const agora=!ligaDaEpoca(a)&&ligaAtual&&anoDe(ligaAtual.epoca)===a;
+  const x=agora?ligaAtual:ligaDaEpoca(a),tacas=registosDe(a).filter(y=>y.tipo==='trofeu').sort((a,b)=>ordemTaca(a.nome)-ordemTaca(b.nome));
   const l=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
   // uma linha por número: valor, o quê e quem
   const marca=(valor,que,quem)=>el('li',{},el('b',{textContent:valor}),el('small',{textContent:que}),el('strong',{textContent:quem}));
@@ -50,7 +52,7 @@ function quadrosDaEpoca(a){
   const trof=quadro('q-trofeus',tacas.length>4?`Troféus (${tacas.length})`:'Troféus',tacas.length?el('div',{className:'mini-tacas n'+Math.min(tacas.length,4)},...tacas.slice(0,4).map(t=>desenhoTaca(t.nome,false,true))):vazio('Sem troféus nesta época.'));
   if(tacas.length)tocavel(trof,`Ver os troféus de ${epocaDoAno(a)}: ${tacas.map(t=>t.nome).join(', ')}`,()=>abrirTacas(a,tacas));
   return[
-    quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:liga(x.nome)}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`})].filter(Boolean):[vazio('Sem classificação registada.')]),
+    quadro('q-liga','Lugar na liga',...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('small',{textContent:liga(x.nome)}),x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos`+(agora?' · em curso':'')})].filter(Boolean):[vazio('Sem classificação registada.')]),
     trof,
     dest,
     quadro('q-recordes','Recordes batidos',re.length?el('ul',{},...re.slice(0,3).map(r=>marca(r.valor,r.titulo,r.quem))):vazio('Nenhum nesta época.'),re.length>3&&el('small',{textContent:`e mais ${re.length-3}`}))];
@@ -97,11 +99,11 @@ function palcoEpocas(){
     epocaEscolhida=a;
     anos.forEach((b,i)=>{const aqui=ordem[i][0]===a;b.ariaSelected=String(aqui);b.tabIndex=aqui?0:-1;if(aqui&&linha.offsetParent)linha.scrollLeft=b.offsetLeft-(linha.clientWidth-b.offsetWidth)/2});
     anterior.disabled=a===ordem[0][0];seguinte.disabled=a===ordem.at(-1)[0];
-    const x=ligaDaEpoca(a),tacas=tacasDe(a),gente=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
+    const agora=!ligaDaEpoca(a)&&ligaAtual&&anoDe(ligaAtual.epoca)===a,x=agora?ligaAtual:ligaDaEpoca(a),tacas=tacasDe(a),gente=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
     const vitrine=el('section',{className:'vitrine-e'},el('h2',{textContent:'Troféus de '+epocaDoAno(a)}),
       tacas.length?el('div',{className:'prateleira-e'},...tacas.map(t=>el('button',{type:'button',ariaLabel:t.nome+': ver no museu',onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome),el('strong',{textContent:t.nome})))):vazio('Sem troféus nesta época.'));
     const lugar=el('section',{className:'lugar-g'},el('h2',{textContent:'Na liga'}),...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('strong',{textContent:liga(x.nome)}),
-      x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos · ${x.tabela.v}V ${x.tabela.e}E ${x.tabela.d}D · ${x.tabela.gm}-${x.tabela.gs}`})].filter(Boolean):[vazio('Sem classificação registada.')]);
+      x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos · ${x.tabela.v}V ${x.tabela.e}E ${x.tabela.d}D · ${x.tabela.gm}-${x.tabela.gs}`+(agora?' · em curso':'')})].filter(Boolean):[vazio('Sem classificação registada.')]);
     const cartas=[['golos',['golo','golos']],['assist',['assistência','assistências']],['jogos',['jogo','jogos']]].map(([k,[um,varios]])=>{const m=melhorDa(gente,k);if(!m)return null;
       const c=cartaPequena(m.j,String(m.v),m.v===1?um:varios);if(!jogadores.has(m.j.id))c.removeAttribute('href');return c}).filter(Boolean);
     const ver=gente.length>0&&el('button',{type:'button',className:'sec',textContent:'Ver a época',onclick:()=>abrirFecho(a)}),

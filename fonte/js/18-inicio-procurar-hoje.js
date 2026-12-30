@@ -201,7 +201,7 @@ function oQueMudou(){
   const filtros=(todas.length>2||grupos.length>1)&&el('div',{className:'campos-plano'},todas.length>2&&escolha('Desde',[['','A vez anterior'],...todas.slice(0,-1).reverse().map(d=>[d,diaCurto(d)])],mudouDesde,v=>{mudouDesde=v}),grupos.length>1&&escolha('Equipa',[['','Todas'],...grupos.map(g=>[g,nomeGrupo(g)])],mudouEquipa,v=>{mudouEquipa=v}));
   const blocos=[],sem=[],bloco=(t,quando,l)=>blocos.push(el('div',{className:'mudou'},el('div',{className:'entre'},el('div',{className:'sub',textContent:`${t} (${l.length})`}),el('small',{textContent:quando})),...ateN(l,3)));
   for(const[t,tem,compara]of tiposMudanca){
-    const m=mudancas(tem,compara),quando=`${intervalo(m.de.length>1?[m.de[0],m.de.at(-1)]:m.de)} → ${diaCurto(m.ate)}`;
+    const m=mudancas(tem,compara),quando=m.ate?`${intervalo(m.de.length>1?[m.de[0],m.de.at(-1)]:m.de)} → ${diaCurto(m.ate)}`:'';
     if(!m.comPar)sem.push(m.ate?mudouDesde?`${t}: não há com que comparar desde ${diaCurto(mudouDesde)}.`:`${t}: só há uma data, ${diaCurto(m.ate)}.`:`${t}: ainda sem dados.`);
     else if(m.l.length)bloco(t,quando,m.l.map(x=>cadaUm(x.j,x.de,x.v)));
     else sem.push(`${t}: nada mudou, ${quando}.`);
@@ -365,7 +365,7 @@ function paginaHoje(){
 function faixaClube(gente){
   const f=$('faixaClube'),n=[],item=(href,quem,que)=>n.push([href,quem,que]),ficha=j=>'#j/'+encodeURIComponent(j.id);
   const vistos=new Set();
-  for(const j of plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&lesionado(j)))vistos.add(j.id),item(ficha(j),curtoNome(j),'lesionado, '+quantoFalta(j));
+  for(const j of plantelAtual().filter(j=>equipaDe(j).g==='Equipa A'&&lesionado(j)))vistos.add(j.id),item(ficha(j),curtoNome(j),lesaoDe(j)?.volta?'lesionado, '+quantoFalta(j):'lesionado');
   for(const g of gente.filter(g=>Math.max(...g.map(a=>a.urg))>1&&!vistos.has(g[0].j.id)).slice(0,8))item('#alertas',curtoNome(g[0].j),(motivoCurto[g[0].k]||tiposAlerta[g[0].k][2]).toLowerCase());
   for(const j of plantelAtual()){const q=conquistas(j),falta=q.seguinte?q.seguinte[2]-q.jogos:0;if(q.jogos>0&&falta>0&&falta<=10)item(ficha(j),curtoNome(j),`a ${falta===1?'1 jogo':falta+' jogos'} dos ${q.seguinte[2]}`)}
   for(const[t,tem,compara]of tiposMudanca){const m=mudancas(tem,compara);if(m.comPar&&m.l.length)item('#mudancas',t,m.l.length===1?'1 mudança':m.l.length+' mudanças')}
