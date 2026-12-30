@@ -654,12 +654,12 @@ teste('perfil: o cabeçalho leva a moldura do cartão, e a bola só com Bola de 
   await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',bolas:['2034'],quando:1}]);await mostrar()});await p.waitForSelector('#vPerfil .com-bola');assert.match(await cls(),/moldura-cartao normal com-bola/);
   await p.evaluate(()=>{location.hash='#j/2'});await p.waitForFunction(()=>document.querySelector('#vPerfil .cabeca')?.className==='cabeca');
 });
-teste('cartões: a imagem tem 1080×1350, sai sem rede e vai para a partilha ou para as transferências',async p=>{
+teste('cartões: a imagem é só a carta, cortada pela moldura, sai sem rede e vai para a partilha ou para as transferências',async p=>{
   await gravar(p,[est('1',{Jogador:'Işıl Kaya-1'})]);await p.evaluate(()=>{location.hash='#j/1'});await p.click('.mini-carta');await p.context().setOffline(true);
   const botao=p.getByRole('button',{name:'Partilhar imagem'}),pronto=()=>p.waitForFunction(()=>!document.querySelector('.partilhar').disabled);
   await p.evaluate(()=>{navigator.canShare=()=>false});
   const[d]=await Promise.all([p.waitForEvent('download'),botao.click()]);const b=fs.readFileSync(await d.path());
-  assert.equal(d.suggestedFilename(),'fmhub-cartao-isil-kaya.png');assert.deepEqual([b.toString('latin1',1,4),b.readUInt32BE(16),b.readUInt32BE(20)],['PNG',1080,1350]);
+  assert.equal(d.suggestedFilename(),'fmhub-cartao-isil-kaya.png');assert.deepEqual([b.toString('latin1',1,4),b.readUInt32BE(16),b.readUInt32BE(20)],['PNG',1500,b.readUInt32BE(20)]);assert.ok(b.readUInt32BE(20)>1800&&b.readUInt32BE(20)<2400);
   await pronto();assert.match(await p.textContent('.partilha small'),/Imagem criada/);
   // com partilha: recebe o ficheiro; desistir não é erro nem descarrega nada
   await p.evaluate(()=>{window.idas=[];navigator.canShare=()=>true;navigator.share=async x=>{idas.push(x.files[0].type+' '+x.files[0].name);throw new DOMException('','AbortError')}});
