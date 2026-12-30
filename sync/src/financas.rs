@@ -13,6 +13,10 @@
 //! Cada bloco: `01 · u32 · 02 · 10 despesas · 02 · 47 valores · 2 listas (u8 n, n × (valor, competição))`.
 //! No FM27 há 4 bytes a menos antes do orçamento de salários: está em f+63 e os blocos começam em f+67.
 //!
+//! No FM20 não vem depois do nome: `f` está perto do início do registo do clube, os salários em f+18 e os blocos em
+//! f+67. Cada bloco é `01 · u32 · 01 · 10 despesas · 01 · 43 valores · 2 listas`, e os valores são os do FM24 uma casa
+//! antes. O orçamento de salários só o encontrei no último mês fechado.
+//!
 //! Mais à frente vem o histórico, `u32 n` e n meses de 49 bytes, e depois o saldo.
 
 use fm_save_parser::bytes::{i32_at, u32_at};
@@ -83,8 +87,9 @@ fn mes(d: &[u8], o: usize) -> Option<Mes> {
 
 /// A lista dos meses: tem de se ler inteira, e cada saldo tem de ser o anterior mais o lucro do mês. Em 2 de 60 meses
 /// o saldo mudou por fora do lucro, por isso aceita-se até um em cada dez.
+/// No FM20 há quase todos os meses pequenas mexidas fora do lucro, e não se conta isso.
 /// O último tem de levar ao saldo de hoje. Se não, não sai nenhum.
-fn meses(d: &[u8], de: usize, saldo: i64, lucro_do_mes: i64) -> Vec<Mes> {
+fn meses(d: &[u8], de: usize, saldo: i64, lucro_do_mes: i64, fm20: bool) -> Vec<Mes> {
     let ate = (de + ATE_AO_SALDO).min(d.len());
     let perto = |a: i64, b: i64| (a - b).abs() <= 2;
     (de..ate)
@@ -92,7 +97,7 @@ fn meses(d: &[u8], de: usize, saldo: i64, lucro_do_mes: i64) -> Vec<Mes> {
             let n = u32_at(d, o).map(|n| n as usize).filter(|n| (1..=MAIS_MESES).contains(n))?;
             let l: Vec<Mes> = (0..n).map(|i| mes(d, o + 4 + i * MES)).collect::<Option<_>>()?;
             let soltos = l.windows(2).filter(|x| !perto(x[0].saldo + x[1].totais.lucro(), x[1].saldo)).count();
-            (soltos * 10 <= n && perto(l[n - 1].saldo + lucro_do_mes, saldo)).then_some(l)
+            ((fm20 || soltos * 10 <= n) && perto(l[n - 1].saldo + lucro_do_mes, saldo)).then_some(l)
         })
         .unwrap_or_default()
 }
@@ -103,8 +108,9 @@ struct Bloco {
 }
 
 impl Bloco {
-    fn ler(d: &[u8], o: &mut usize) -> Option<Bloco> {
-        if *d.get(*o)? != 1 || *d.get(*o + 5)? != 2 || *d.get(*o + 6 + 4 * DESPESAS)? != 2 {
+    fn ler(d: &[u8], o: &mut usize, fm20: bool) -> Option<Bloco> {
+        let (marca, antes, quantos) = if fm20 { (1, 1, VALORES - 4) } else { (2, 0, VALORES) };
+        if *d.get(*o)? != 1 || *d.get(*o + 5)? != marca || *d.get(*o + 6 + 4 * DESPESAS)? != marca {
             return None;
         }
         let (a, b) = (*o + 6, *o + 7 + 4 * DESPESAS);
@@ -112,10 +118,10 @@ impl Bloco {
         for (i, v) in despesas.iter_mut().enumerate() {
             *v = i32_at(d, a + 4 * i)? as i64;
         }
-        for (i, v) in valores.iter_mut().enumerate() {
+        for (i, v) in valores.iter_mut().skip(antes).take(quantos).enumerate() {
             *v = i32_at(d, b + 4 * i)? as i64;
         }
-        *o = b + 4 * VALORES;
+        *o = b + 4 * quantos;
         for _ in 0..2 {
             *o += 1 + 8 * *d.get(*o)? as usize;
         }
@@ -147,17 +153,20 @@ fn mes_fechado(d: &[u8], fim: usize) -> Option<(i64, i64)> {
 /// No FM27 há uma data vazia a mais antes do valor.
 ///
 /// O saldo só sai se for igual ao do último mês mais o que entrou e saiu desde então.
-fn saldo(d: &[u8], de: usize, mes: i64, fm27: bool) -> Option<i64> {
+fn saldo(d: &[u8], de: usize, mes: i64, fm27: bool, fm20: bool) -> Option<i64> {
     const DEPOIS: [u8; 16] = [0, 0, 0, 0, 1, 0, 0x6c, 7, 1, 0, 0x6c, 7, 1, 0, 0x6c, 7];
     let zona = d.get(de..(de + ATE_AO_SALDO).min(d.len()))?;
-    let o = de + memchr::memmem::find_iter(zona, &DEPOIS).find(|&o| o >= 6 && o >= 11 && if fm27 { zona[o - 11..o - 4] == [255, 0, 0, 1, 0, 0x6c, 7] } else { zona[o - 6..o - 4] == [255, 0] })? - 4;
+    let o = de + memchr::memmem::find_iter(zona, &DEPOIS).find(|&o| o >= 6 && o >= 11 && if fm20 { zona[o - 5] == 255 } else if fm27 { zona[o - 11..o - 4] == [255, 0, 0, 1, 0, 0x6c, 7] } else { zona[o - 6..o - 4] == [255, 0] })? - 4;
     let valor = i32_at(d, o)? as i64;
     // no primeiro mês da carreira, o saldo guardado ainda não tem o lucro desse mês
     let bate = |(antes, lucro): (i64, i64)| [antes + mes, antes + lucro + mes].iter().any(|x| (x - valor).abs() <= 2);
     (de + MES..o).rev().take(1000).filter_map(|fim| mes_fechado(d, fim)).any(bate).then_some(valor)
 }
 
-pub fn ler(d: &[u8], clube: &Club, fm27: bool) -> Option<Financas> {
+pub fn ler(d: &[u8], clube: &Club, fm27: bool, fm20: bool) -> Option<Financas> {
+    if fm20 {
+        return ler_fm20(d, clube);
+    }
     let mut marca = vec![];
     for t in [clube.name.as_ref()?, clube.short_name.as_ref()?] {
         marca.extend((t.len() as u32).to_le_bytes());
@@ -171,12 +180,12 @@ pub fn ler(d: &[u8], clube: &Club, fm27: bool) -> Option<Financas> {
     }
     let menos = if fm27 { 4 } else { 0 };
     let mut b = f + 71 - menos;
-    let [mes, _, passada, epoca] = [Bloco::ler(d, &mut b)?, Bloco::ler(d, &mut b)?, Bloco::ler(d, &mut b)?, Bloco::ler(d, &mut b)?];
+    let [mes, _, passada, epoca] = [Bloco::ler(d, &mut b, false)?, Bloco::ler(d, &mut b, false)?, Bloco::ler(d, &mut b, false)?, Bloco::ler(d, &mut b, false)?];
     let v = |o: usize| u32_at(d, o).map(|v| v as i32 as i64);
-    let saldo = mes.totais().and_then(|t| saldo(d, b, t.lucro(), fm27));
+    let saldo = mes.totais().and_then(|t| saldo(d, b, t.lucro(), fm27, false));
     Some(Financas {
         saldo,
-        meses: saldo.zip(mes.totais()).map(|(s, t)| meses(d, b, s, t.lucro())).unwrap_or_default(),
+        meses: saldo.zip(mes.totais()).map(|(s, t)| meses(d, b, s, t.lucro(), false)).unwrap_or_default(),
         orcamento_transferencias: v(f + 5)?,
         orcamento_salarios: v(f + 67 - menos)?,
         salarios: v(f + 22)?,
@@ -189,6 +198,35 @@ pub fn ler(d: &[u8], clube: &Club, fm27: bool) -> Option<Financas> {
         salarios_de_jogadores: mes.despesas[4],
         premios: mes.despesas[7],
         bonus_de_fidelidade: mes.despesas[8],
+    })
+}
+
+fn ler_fm20(d: &[u8], clube: &Club) -> Option<Financas> {
+    let (f, [mes, _, passada, epoca], b) = (clube.offset + 30..clube.offset + 200).filter(|&f| d.get(f) == Some(&1)).find_map(|f| {
+        let mut b = f + 67;
+        let l = [Bloco::ler(d, &mut b, true)?, Bloco::ler(d, &mut b, true)?, Bloco::ler(d, &mut b, true)?, Bloco::ler(d, &mut b, true)?];
+        Some((f, l, b))
+    })?;
+    let v = |o: usize| u32_at(d, o).map(|v| v as i32 as i64);
+    let saldo = mes.totais().and_then(|t| saldo(d, b, t.lucro(), false, true));
+    let meses = saldo.zip(mes.totais()).map(|(s, t)| meses(d, b, s, t.lucro(), true)).unwrap_or_default();
+    let orcamento_salarios = meses.last()?.orcamento_salarios;
+    Some(Financas {
+        saldo,
+        orcamento_transferencias: v(f + 5)?,
+        orcamento_salarios,
+        salarios: v(f + 18)?,
+        meses,
+        mes: mes.totais(),
+        epoca: epoca.totais(),
+        epoca_passada: passada.totais(),
+        bilheteira: mes.valores[20],
+        // só entram as parcelas conferidas no ecrã
+        bilhetes_anuais: 0,
+        televisao: 0,
+        salarios_de_jogadores: mes.despesas[4],
+        premios: mes.despesas[7],
+        bonus_de_fidelidade: 0,
     })
 }
 
@@ -242,7 +280,7 @@ mod testes {
     #[test]
     fn totais_e_saldo_que_batem_certo() {
         let (d, c) = save(5060, 0);
-        let f = ler(&d, &c, false).unwrap();
+        let f = ler(&d, &c, false, false).unwrap();
         assert_eq!((f.orcamento_transferencias, f.salarios, f.orcamento_salarios), (800, 60, 70));
         assert_eq!(f.mes, Some(Totais { receita: 130, despesa: 70 }));
         assert_eq!((f.epoca.map(|t| t.lucro()), f.epoca_passada.map(|t| t.lucro())), (Some(70), Some(-6001)));
@@ -253,11 +291,11 @@ mod testes {
     #[test]
     fn na_duvida_fica_vazio() {
         let (d, c) = save(4000, 0);
-        assert_eq!(ler(&d, &c, false).unwrap().saldo, None);
+        assert_eq!(ler(&d, &c, false, false).unwrap().saldo, None);
         let (d, c) = save(5060, 1);
-        let f = ler(&d, &c, false).unwrap();
+        let f = ler(&d, &c, false, false).unwrap();
         assert_eq!((f.mes, f.saldo), (None, None));
         assert!(f.epoca.is_some());
-        assert_eq!(ler(&d[..300], &c, false), None);
+        assert_eq!(ler(&d[..300], &c, false, false), None);
     }
 }

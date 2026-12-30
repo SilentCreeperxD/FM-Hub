@@ -12,6 +12,9 @@
 //! +1       data da última renovação, que é o início mostrado no ecrã; sem renovação, a mesma do início
 //! +20      w: data · tipo · u32 · u32 equipa · u32 0 · u32 libras por semana · 01 xx 00 · 4 bytes de situação
 //! ```
+//!
+//! No FM20 (20.4.4) há menos um byte antes de `n` (`k+13`), os acontecimentos começam por 02 e, em `w`, faltam o tipo
+//! e o zero: data · u32 · u32 equipa · u32 libras por semana · 01 00 · 4 bytes de situação.
 
 use fm_save_parser::bytes::FmDate;
 use fm_save_parser::clubs::ClubTable;
@@ -19,6 +22,7 @@ use fm_save_parser::clubs::ClubTable;
 const ACONTECIMENTO: usize = 29;
 const MAIS_ACONTECIMENTOS: usize = 60;
 const MARCA: [u8; 5] = [3, 4, 0, 0, 0];
+const MARCA_FM20: [u8; 5] = [1, 4, 0, 0, 0];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Situacao {
@@ -47,6 +51,7 @@ pub struct Contrato {
     cedido: bool,
     /// Posição da data do fim, de onde se lêem as condições.
     onde: usize,
+    fm20: bool,
 }
 
 impl Contrato {
@@ -74,49 +79,55 @@ fn situacao(b: &[u8]) -> Situacao {
 }
 
 /// `sem_fim`: aceitar também os que não têm data de fim (o jogo escreve 1900), que ficam com o fim vazio.
-fn contrato_em(d: &[u8], k: usize, sem_fim: bool) -> Option<Contrato> {
+fn contrato_em(d: &[u8], k: usize, sem_fim: bool, fm20: bool) -> Option<Contrato> {
     if d.get(k.checked_sub(8)?..k - 4)? != [255; 4] {
         // os do clube têm a marca; o da equipa B vem logo a seguir ao fecho do principal
         let antes = d.get(k.checked_sub(25)?..k - 8)?;
-        if antes[..5] != MARCA && !matches!(antes[8..], [1, _, 0, 255, 3, ..]) {
+        let marca = if fm20 { antes[2..7] == MARCA_FM20 } else { antes[..5] == MARCA || matches!(antes[8..], [1, _, 0, 255, 3, ..]) };
+        if !marca {
             return None;
         }
     }
     let marcado = data(d, k);
     let aberto = sem_fim && FmDate::read(d, k).is_some_and(|x| x.year == 1900);
     let (fim, inicio) = (marcado.or_else(|| aberto.then(String::new))?, data(d, k + 4)?);
-    let n = u32_em(d, k + 14)? as usize;
-    if n > MAIS_ACONTECIMENTOS || (0..n).any(|i| d.get(k + 18 + i * ACONTECIMENTO) != Some(&7)) {
+    let (contagem, primeiro, marca) = if fm20 { (13, 17, 2) } else { (14, 18, 7) };
+    let n = u32_em(d, k + contagem)? as usize;
+    if n > MAIS_ACONTECIMENTOS || (0..n).any(|i| d.get(k + primeiro + i * ACONTECIMENTO) != Some(&marca)) {
         return None;
     }
-    let depois = k + 18 + n * ACONTECIMENTO;
+    let depois = k + primeiro + n * ACONTECIMENTO;
     let w = depois + 20;
-    let r = d.get(w..w + 28)?;
-    if FmDate::read(d, w).is_none() || u32_em(d, w + 13)? != 0 || r[21] != 1 || r[23] != 0 {
+    // onde estão a equipa, o salário e a situação
+    let (tamanho, equipa, libras, situ) = if fm20 { (22, 8, 12, 18) } else { (28, 9, 17, 24) };
+    let r = d.get(w..w + tamanho)?;
+    let fecho = if fm20 { r[16] == 1 && r[17] == 0 } else { u32_em(d, w + 13)? == 0 && r[21] == 1 && r[23] == 0 };
+    if FmDate::read(d, w).is_none() || !fecho {
         return None;
     }
     let renovado = data(d, depois + 1).unwrap_or_else(|| inicio.clone());
-    Some(Contrato { equipa: u32_em(d, w + 9)?, inicio, renovado, fim, libras_por_semana: u32_em(d, w + 17)?, situacao: situacao(&r[24..]), estatuto: d[k + 8], cedido: r[24..] == [1, 0, 0, 0], onde: k })
+    let situ = &r[situ..situ + 4];
+    Some(Contrato { equipa: u32_em(d, w + equipa)?, inicio, renovado, fim, libras_por_semana: u32_em(d, w + libras)?, situacao: situacao(situ), estatuto: d[k + 8], cedido: situ == if fm20 { [1, 255, 255, 255] } else { [1, 0, 0, 0] }, onde: k, fm20 })
 }
 
 /// Todos os contratos entre `de` e `ate`, também os que já acabaram e os que ainda não começaram.
-pub fn todos(d: &[u8], de: usize, ate: usize) -> Vec<Contrato> {
-    (de + 8..ate.min(d.len())).filter_map(|k| contrato_em(&d[..ate.min(d.len())], k, false)).collect()
+pub fn todos(d: &[u8], de: usize, ate: usize, fm20: bool) -> Vec<Contrato> {
+    (de + 8..ate.min(d.len())).filter_map(|k| contrato_em(&d[..ate.min(d.len())], k, false, fm20)).collect()
 }
 
 /// O contrato já começado e sem data de fim com este clube, se for um só. O jogo mostra "-" em "Expira" e, no salário,
 /// o que o save tem ou "N/D" quando é zero.
-pub fn sem_termo(d: &[u8], de: usize, ate: usize, hoje: &str, clube: u32, clubes: Option<&ClubTable>) -> Option<Contrato> {
+pub fn sem_termo(d: &[u8], de: usize, ate: usize, hoje: &str, clube: u32, clubes: Option<&ClubTable>, fm20: bool) -> Option<Contrato> {
     let d = &d[..ate.min(d.len())];
-    let mut l = (de + 8..d.len()).filter_map(|k| contrato_em(d, k, true)).filter(|c| {
+    let mut l = (de + 8..d.len()).filter_map(|k| contrato_em(d, k, true, fm20)).filter(|c| {
         c.fim.is_empty() && c.inicio.as_str() <= hoje && c.situacao == Situacao::DoClube && clubes.and_then(|t| t.team(c.equipa)).is_some_and(|x| x.0.uid == clube)
     });
     l.next().filter(|_| l.next().is_none())
 }
 
 /// Os que já começaram e ainda não acabaram.
-pub fn em_vigor(d: &[u8], de: usize, ate: usize, hoje: &str) -> Vec<Contrato> {
-    todos(d, de, ate).into_iter().filter(|c| c.vigora(hoje)).collect()
+pub fn em_vigor(d: &[u8], de: usize, ate: usize, hoje: &str, fm20: bool) -> Vec<Contrato> {
+    todos(d, de, ate, fm20).into_iter().filter(|c| c.vigora(hoje)).collect()
 }
 
 /// FM27: o contrato com o clube de um jogador emprestado a outro conta como do clube.
@@ -186,15 +197,18 @@ fn unico<'a>(mut l: impl Iterator<Item = &'a Contrato>) -> Option<&'a Contrato> 
 /// ```
 ///
 /// -1 é sem número. Abaixo disso o número vem escrito como -2 menos ele; o jogo mostra-o da mesma maneira.
-pub fn camisola(registo: &[u8], pessoa: u32, equipa: u32, fm27: bool) -> Option<u8> {
+///
+/// No FM20 falta o byte a seguir à data 1/1/1900.
+pub fn camisola(registo: &[u8], pessoa: u32, equipa: u32, fm27: bool, fm20: bool) -> Option<u8> {
     const SEM_DATA: [u8; 4] = [1, 0, 0x6c, 7];
     let par = [pessoa.to_le_bytes(), equipa.to_le_bytes()].concat();
-    let mut l = memchr::memmem::find_iter(registo, &par).filter(|&p| p >= 24 && if fm27 { FmDate::read(registo, p - 5).is_some() } else { registo[p - 5..p - 1] == SEM_DATA } && data(registo, p - 24).is_some());
+    let falta = usize::from(fm20);
+    let mut l = memchr::memmem::find_iter(registo, &par).filter(|&p| p >= 24 && if fm27 { FmDate::read(registo, p - 5).is_some() } else { registo[p + falta - 5..p + falta - 1] == SEM_DATA } && data(registo, p + falta - 24).is_some());
     let p = l.next()?;
     if l.next().is_some() {
         return None;
     }
-    let v = registo[p - 17] as i8 as i16;
+    let v = registo[p + falta - 17] as i8 as i16;
     u8::try_from(if v < -1 { -2 - v } else { v }).ok().filter(|n| (1..=99).contains(n))
 }
 
@@ -230,6 +244,9 @@ pub fn condicoes(d: &[u8], c: &Contrato, fm27: bool) -> Option<Condicoes> {
     const POR_COMPETICAO: usize = 31;
     const PREFIXO: [u8; 6] = [1, 0, 1, 0, 0x6c, 7];
     const MAIS_LISTAS: usize = 32;
+    if c.fm20 {
+        return condicoes_fm20(d, c);
+    }
     let fim = c.onde.checked_sub(28)?;
     if d.get(fim..fim + 2)? != [0, 0] || d[fim + 3..fim + 8] != MARCA || d[fim.checked_sub(2)?..fim] != [0, 0] {
         return None;
@@ -259,6 +276,29 @@ pub fn condicoes(d: &[u8], c: &Contrato, fm27: bool) -> Option<Condicoes> {
             });
             achadas.push(Condicoes { lealdade_por_semana: u32_em(d, c.onde - 12)?, clausulas: clausulas.collect(), por_competicao: itens().filter_map(|i| u32_em(i, 10)).collect() });
         }
+    }
+    achadas.pop().filter(|_| achadas.is_empty())
+}
+
+/// FM20: a mesma lista de cláusulas, `u8 n · n × 8 bytes`, depois de `4 × FF · 00 00` (no lugar das 8 × FF) e a acabar em
+/// `k-29`. Seguem-se `6 × 00 · FF · 01 04 00 00 00`. A lista por competição ainda não a vi preenchida.
+fn condicoes_fm20(d: &[u8], c: &Contrato) -> Option<Condicoes> {
+    let fim = c.onde.checked_sub(29)?;
+    if d.get(fim..fim + 5)? != [0; 5] || d[fim + 6..fim + 11] != MARCA_FM20 {
+        return None;
+    }
+    let mut achadas = vec![];
+    for n in 0..=32 {
+        let Some(b) = fim.checked_sub(8 * n).filter(|b| *b >= 7) else { break };
+        if d[b - 1] as usize != n || d[b - 3..b - 1] != [0; 2] || d[b - 7..b - 3] != [255; 4] {
+            continue;
+        }
+        let clausulas = d[b..fim].chunks_exact(8).map(|x| Clausula {
+            libras: u32_em(x, 0).filter(|v| *v != u32::MAX),
+            numero: Some(u16::from_le_bytes([x[4], x[5]])).filter(|v| *v != u16::MAX),
+            tipo: u16::from_le_bytes([x[6], x[7]]),
+        });
+        achadas.push(Condicoes { lealdade_por_semana: u32_em(d, c.onde - 12)?, clausulas: clausulas.collect(), por_competicao: vec![] });
     }
     achadas.pop().filter(|_| achadas.is_empty())
 }
@@ -499,7 +539,7 @@ mod testes {
         v.extend([0, 0, 0, 3, 4, 0, 0, 0]);
         v.resize(onde + 20, 0);
         v[onde - 12..onde - 8].copy_from_slice(&40_000u32.to_le_bytes());
-        let c = Contrato { equipa: 1, inicio: String::new(), renovado: String::new(), fim: String::new(), libras_por_semana: 1, situacao: Situacao::DoClube, estatuto: 1, cedido: false, onde };
+        let c = Contrato { equipa: 1, inicio: String::new(), renovado: String::new(), fim: String::new(), libras_por_semana: 1, situacao: Situacao::DoClube, estatuto: 1, cedido: false, onde, fm20: false };
         (v, c)
     }
 
@@ -533,7 +573,7 @@ mod testes {
     }
 
     fn um(equipa: u32, fim: &str, libras_por_semana: u32, situacao: Situacao) -> Contrato {
-        Contrato { equipa, inicio: "2030-01-01".into(), renovado: "2030-01-01".into(), fim: fim.into(), libras_por_semana, situacao, estatuto: 1, cedido: false, onde: 0 }
+        Contrato { equipa, inicio: "2030-01-01".into(), renovado: "2030-01-01".into(), fim: fim.into(), libras_por_semana, situacao, estatuto: 1, cedido: false, onde: 0, fm20: false }
     }
 
     #[test]
@@ -578,24 +618,61 @@ mod testes {
         d.extend([0; 5]);
         [7u32, 0, 100].iter().for_each(|x| d.extend(x.to_le_bytes()));
         d.extend([1, 0, 0, 255, 255, 255, 255]);
-        let c = todos(&d, 0, d.len());
+        let c = todos(&d, 0, d.len(), false);
         assert_eq!(c.iter().map(|c| (c.fim.as_str(), c.libras_por_semana, c.situacao)).collect::<Vec<_>>(), [("2033-06-30", 100, Situacao::DoClube)]);
         assert_eq!((c[0].inicio.as_str(), c[0].renovado.as_str()), ("2029-07-02", "2029-07-02"));
         // renovado depois: o início do ecrã muda, o do primeiro contrato fica
         d[60 + 19..60 + 23].copy_from_slice(&[1, 0, 0xef, 7]);
-        let c = todos(&d, 0, d.len());
+        let c = todos(&d, 0, d.len(), false);
         assert_eq!((c[0].inicio.as_str(), c[0].renovado.as_str()), ("2029-07-02", "2031-01-01"));
         // sem data de fim não conta como contrato lido, mas sabe-se que existe
         let mut s = d.clone();
         s[60..64].copy_from_slice(&[1, 0, 0x6c, 7]);
-        assert!(todos(&s, 0, s.len()).is_empty());
-        assert_eq!(contrato_em(&s, 60, true).map(|c| (c.fim, c.libras_por_semana)), Some((String::new(), 100)));
+        assert!(todos(&s, 0, s.len(), false).is_empty());
+        assert_eq!(contrato_em(&s, 60, true, false).map(|c| (c.fim, c.libras_por_semana)), Some((String::new(), 100)));
         // o da equipa B não a tem: vem logo depois do fecho do principal
         d[60 - 25] = 0;
         d[60 - 17..60 - 12].copy_from_slice(&[1, 0, 0, 255, 3]);
-        assert_eq!(todos(&d, 0, d.len()).len(), 1);
+        assert_eq!(todos(&d, 0, d.len(), false).len(), 1);
         // sem a marca nem os FF não é um contrato
         d[60 - 17] = 0;
-        assert!(todos(&d, 0, d.len()).is_empty());
+        assert!(todos(&d, 0, d.len(), false).is_empty());
+    }
+
+    #[test]
+    fn contrato_e_clausulas_do_fm20() {
+        let u = |v: u32| v.to_le_bytes();
+        let data = |dia: u16, ano: u16| [dia.to_le_bytes(), ano.to_le_bytes()].concat();
+        let mut d = vec![0x55u8; 40];
+        // cláusulas: 4 × FF · 00 00 · n · lista, e o resto até à data do fim
+        d.extend([255, 255, 255, 255, 0, 0, 1]);
+        d.extend([u(700).as_slice(), &[255, 255, 32, 0]].concat());
+        d.extend([0, 0, 0, 0, 0, 255, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        d.extend(u(300));
+        d.extend([255; 8]);
+        let k = d.len();
+        d.extend(data(180, 2027));
+        d.extend(data(182, 2022));
+        d.extend([1, 1, 4, 0, 0]);
+        d.extend(u(1));
+        d.push(2);
+        d.extend([0; 28]);
+        d.push(0);
+        d.extend(data(359, 2022));
+        d.extend([0; 15]);
+        d.extend(data(1, 1900));
+        d.extend(u(9000));
+        d.extend(u(777));
+        d.extend(u(3700));
+        d.extend([1, 0, 255, 255, 255, 255]);
+        d.extend([0; 8]);
+        let c = todos(&d, 0, d.len(), true);
+        assert_eq!(c.len(), 1);
+        assert_eq!(c[0].onde, k);
+        assert_eq!((c[0].equipa, c[0].libras_por_semana, c[0].estatuto, c[0].situacao), (777, 3700, 1, Situacao::DoClube));
+        let x = condicoes(&d, &c[0], false).unwrap();
+        assert_eq!(x.lealdade_por_semana, 300);
+        assert_eq!(x.clausulas, [Clausula { tipo: 32, numero: None, libras: Some(700) }]);
+        assert!(todos(&d, 0, d.len(), false).is_empty());
     }
 }

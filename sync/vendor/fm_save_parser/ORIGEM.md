@@ -14,3 +14,4 @@ Em `src/container.rs` e `src/version.rs`, assinaladas com "FM HUB patch":
 2. Limita a 64 MB o índice descomprimido.
 3. Um cabeçalho estragado dá erro em vez de rebentar.
 4. Lê os arquivos de imagens do próprio jogo (data/*.fmf), que cortam cada ficheiro em blocos com o tamanho à frente.
+5. Lê saves do FM20: zlib, cabeçalho `02 01`, registo do jogador, nomes e clubes (`layout::FM20`, `clubs::locate_fm20`).

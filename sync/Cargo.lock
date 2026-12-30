@@ -141,6 +141,7 @@ name = "fm_save_parser"
 version = "0.2.0"
 dependencies = [
  "memmap2",
+ "miniz_oxide 0.8.9",
  "serde",
  "serde_json",
  "thiserror",
@@ -149,7 +150,7 @@ dependencies = [
 
 [[package]]
 name = "fmhub-sync"
-version = "0.25.0"
+version = "0.26.0"
 dependencies = [
  "fm_save_parser",
  "image",

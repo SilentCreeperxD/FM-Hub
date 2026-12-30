@@ -28,7 +28,7 @@ quando carregas em "Atualizar".
 
 CARAS E EMBLEMAS
 Vêm das imagens que tens no PC: os pacotes que puseste na pasta graphics do teu
-FM (24, 26 ou 27) e, no FM24 do Steam, as que o próprio jogo traz. Vão as do
+FM (20, 24, 26 ou 27) e, no FM24 do Steam, as que o próprio jogo traz. Vão as do
 plantel, dos observados, dos antigos jogadores e de quem foi transferido, e os
 emblemas dos clubes deles (precisa da app 0.255). O programa não traz imagens.
 
@@ -36,6 +36,11 @@ NO FM27 ainda não vêm as transferências, as táticas, os troféus, os prémio
 individuais, os antigos jogadores nem os olheiros. O historial só tem as épocas
 desta carreira. O jogo mostra o valor como um intervalo: aqui vem um só valor,
 dentro dele ou muito perto.
+
+NO FM20 vêm, para já, o plantel com os atributos, os contratos (salários,
+prémios e cláusulas), o valor e as finanças. Ainda não vêm as estatísticas, o
+historial, as transferências, as classificações e os troféus, o calendário, as
+lesões, as táticas nem os olheiros.
 
 COMO SE USA
 1. Extrai este .zip para uma pasta (botão direito, "Extrair tudo").

@@ -159,6 +159,23 @@ pub const FM27: PlayerLayout = PlayerLayout {
     transfer_gap: Some(2),
 };
 
+/// FM HUB patch. FM20 (20.4.4 save, DB tag "2040"): the FM24 record with a header four bytes shorter and no second
+/// date, so weight and height sit eight bytes into what FM24 calls the tail.
+pub const FM20: PlayerLayout = PlayerLayout {
+    name: "FM20",
+    confidence: Confidence::Verified,
+    header_len: 15,
+    intl_team: Some(11),
+    club: Some(15),
+    weight_in_tail: Some(8),
+    height_in_tail: Some(10),
+    nation_after_name: Some(9),
+    personality_after_name: Some(13),
+    club_entry: None,
+    transfer_extra: None,
+    transfer_gap: None,
+};
+
 /// Layout for a detected major version. `None` means "no evidence-backed layout":
 /// callers should fall back to [`crate::players::probe_layout`].
 ///
@@ -167,6 +184,7 @@ pub const FM27: PlayerLayout = PlayerLayout {
 /// they are deliberately left to the probe.
 pub fn layout_for(major: u16) -> Option<&'static PlayerLayout> {
     match major {
+        20 => Some(&FM20),
         24 => Some(&FM24),
         26 => Some(&FM26),
         27 => Some(&FM27),

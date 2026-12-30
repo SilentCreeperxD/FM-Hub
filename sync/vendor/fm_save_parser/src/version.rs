@@ -17,6 +17,8 @@ use crate::error::{FmError, Result};
 use serde::Serialize;
 
 pub const CHUNK_MAGIC: [u8; 2] = [0x03, 0x01];
+/// FM HUB patch: FM20 writes the same chunk header with `02 01`.
+pub const CHUNK_MAGIC_FM20: [u8; 2] = [0x02, 0x01];
 pub const CHUNK_HEADER_LEN: usize = 8;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -27,7 +29,7 @@ pub struct ChunkHeader {
 }
 
 pub fn chunk_header(d: &[u8]) -> Option<ChunkHeader> {
-    if d.len() < CHUNK_HEADER_LEN || d[..2] != CHUNK_MAGIC {
+    if d.len() < CHUNK_HEADER_LEN || (d[..2] != CHUNK_MAGIC && d[..2] != CHUNK_MAGIC_FM20) {
         return None;
     }
     let kind: String = d[2..6].iter().rev().map(|&b| b as char).collect();
@@ -118,11 +120,13 @@ pub fn parse_db_header(d: &[u8]) -> Option<DbHeader> {
     // FM24: tag at 20, date at 36; FM26: tag at 26, date at 42; FM27: tag at 26, date at 50.
     let current_date = tag_at.and_then(|o| {
         let end = o + 8;
-        let year = u16_at(d, end + 2)?;
-        [8usize, 16].into_iter().find_map(|gap| {
+        // FM HUB patch: FM20 has two more bytes before the database year
+        let (at, gaps): (usize, &[usize]) = if d[..2] == CHUNK_MAGIC_FM20 { (4, &[6]) } else { (2, &[8, 16]) };
+        let year = u16_at(d, end + at)?;
+        gaps.iter().find_map(|&gap| {
             let y = u16_at(d, end + gap)?;
             let date = FmDate::read(d, end + gap + 4)?;
-            (y.abs_diff(year) <= 3 && date.is_plausible() && !date.is_null()).then_some(date)
+            (y.abs_diff(year) <= 4 && date.is_plausible() && !date.is_null()).then_some(date)
         })
     });
     Some(DbHeader { format: hdr.version, db_version, tag, current_date, marker_offset })
@@ -185,6 +189,8 @@ pub fn detect(container: &FmContainer) -> Result<SaveVersion> {
     let db_head = match container.find("game_db.dat") {
         // FM HUB patch: saves without compression
         Some(e) if container.header.header_flag == crate::container::COMPRESSION_NONE => container.compressed(e).get(..64).map(<[u8]>::to_vec),
+        // FM HUB patch: FM20 (zlib) has no cheap prefix read here
+        Some(e) if container.header.header_flag == crate::container::COMPRESSION_ZLIB => container.read_entry(e)?.get(..64).map(<[u8]>::to_vec),
         Some(e) => {
             use std::io::Read;
             let mut head = vec![0u8; 64];

@@ -18,7 +18,7 @@
 //!    ids must be inside the respective name tables and the birth date must be real.
 
 use crate::bytes::{i16_at, u16_at, u32_at, u8_at, FmDate};
-use crate::layout::{
+use crate::layout::{FM20, 
     self, PlayerLayout, ATTRIBUTE_COUNT, ATTRIBUTE_NAMES, PERSONALITY_COUNT, PERSONALITY_NAMES,
     POSITION_COUNT, POSITION_NAMES, REPUTATION_OFFSET, UID_OFFSET,
 };
@@ -45,11 +45,13 @@ pub struct NameLimits {
     pub nations: u16,
     /// In-game date (ISO); no one can be born after it.
     pub latest_birth: Option<String>,
+    /// FM HUB patch: name ids without separator bytes (FM20).
+    pub compact: bool,
 }
 
 impl Default for NameLimits {
     fn default() -> Self {
-        NameLimits { nations: MAX_NATIONS, latest_birth: None }
+        NameLimits { nations: MAX_NATIONS, latest_birth: None, compact: false }
     }
 }
 
@@ -173,7 +175,7 @@ fn ability_block_ok(d: &[u8], r: usize, lay: &PlayerLayout) -> bool {
         return false;
     }
     let date_ok = |o: usize| FmDate::read(d, r + o).is_some_and(|dt| dt.is_null() || dt.is_plausible());
-    date_ok(lay.joined_date()) && date_ok(lay.second_date())
+    date_ok(lay.joined_date()) && (lay.name == FM20.name || date_ok(lay.second_date())) // FM HUB patch: FM20 has one date only
 }
 
 /// All anchor positions `r` (CA offsets), ascending.
@@ -236,12 +238,14 @@ pub struct NameBlock {
 }
 
 fn name_block_at(d: &[u8], q: usize, names: &NameTables, nation_after: Option<usize>, limits: &NameLimits, first_as_common: bool) -> Option<NameBlock> {
-    if d.get(q + 4)? | d.get(q + 9)? | d.get(q + 14)? != 0 {
+    // FM HUB patch: FM20 writes the three ids back to back, without the separator bytes
+    let step = if limits.compact { 4 } else { 5 };
+    if !limits.compact && d.get(q + 4)? | d.get(q + 9)? | d.get(q + 14)? != 0 {
         return None;
     }
     let f = u32_at(d, q)?;
-    let s = u32_at(d, q + 5)?;
-    let c = u32_at(d, q + 10)?;
+    let s = u32_at(d, q + step)?;
+    let c = u32_at(d, q + 2 * step)?;
     if f as usize >= names.first.len() || s as usize >= names.last.len() {
         return None;
     }
@@ -258,16 +262,17 @@ fn name_block_at(d: &[u8], q: usize, names: &NameTables, nation_after: Option<us
     if c != u32::MAX && c as usize >= names.common.len() && !common_is_first {
         return None;
     }
-    let len = u32_at(d, q + 15)?;
+    let len = u32_at(d, q + 3 * step)?;
     if len > MAX_FULL_NAME {
         return None;
     }
-    let raw = d.get(q + 19..q + 19 + len as usize)?;
+    let text = q + 3 * step + 4;
+    let raw = d.get(text..text + len as usize)?;
     let full = std::str::from_utf8(raw).ok()?;
     if full.chars().any(char::is_control) {
         return None;
     }
-    let after = q + 19 + len as usize;
+    let after = text + len as usize;
     let dob = FmDate::read(d, after)?;
     if dob.ymd().is_none() || !(1900..=2100).contains(&dob.year) {
         return None;
@@ -344,6 +349,7 @@ pub fn read_player(
     let best = pos.iter().enumerate().max_by_key(|(i, v)| (**v, std::cmp::Reverse(*i))).map(|(i, _)| i).unwrap_or(0);
 
     let block_end = next_r.map(|n| n.saturating_sub(19)).unwrap_or(d.len());
+    let limits = &NameLimits { compact: lay.name == FM20.name, ..limits.clone() };
     let nb = names.and_then(|n| find_name_block(d, tail, block_end, n, lay.nation_after_name, limits));
     let after = nb.as_ref().map(|b| b.after);
     let nation_index = after.zip(lay.nation_after_name).and_then(|(a, o)| u16_at(d, a + o));

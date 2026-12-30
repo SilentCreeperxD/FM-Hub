@@ -32,7 +32,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 pub const ESQUEMA: &str = "fmhub.sync.extraccao.v1";
 
 /// Versões cujo registo da pessoa já foi confirmado. As outras só se abrem para investigar.
-pub const VERSOES: &[u16] = &[24, 27];
+pub const VERSOES: &[u16] = &[20, 24, 27];
 
 /// Atributo no leitor → coluna do FM HUB. O que não está aqui não sai do programa.
 pub const ATRIBUTOS: [(&str, &str); 47] = [
@@ -465,6 +465,7 @@ fn clube_da_maioria<'a>(l: impl Iterator<Item = &'a Player>) -> Option<u32> {
 const VALOR: usize = 92;
 /// No FM27 está um byte mais à frente. O ecrã mostra um intervalo à volta dele.
 const VALOR_FM27: usize = 93;
+const VALOR_FM20: usize = 88;
 /// O preço pedido pelo clube, em libras, ou `0xFFFFFFFF` se não há. O ecrã mostra-o no lugar do valor.
 const PRECO_PEDIDO: usize = 149;
 
@@ -479,7 +480,14 @@ const LIMITE_DO_VALOR: u32 = 299_000_000;
 
 fn valor_em_libras(p: &Player, x: &Contexto) -> Option<u32> {
     // no FM27 ainda não sei onde está o preço pedido
-    let (pedido, valor) = if x.fm27 { (None, VALOR_FM27) } else { (preco_pedido(x.db, p.db_offset), VALOR) };
+    // no FM20 também não
+    let (pedido, valor) = if x.fm27 {
+        (None, VALOR_FM27)
+    } else if x.fm20 {
+        (None, VALOR_FM20)
+    } else {
+        (preco_pedido(x.db, p.db_offset), VALOR)
+    };
     [pedido, u32_at(x.db, p.db_offset + valor)].into_iter().flatten().find(|v| (1..1_000_000_000).contains(v))
 }
 
@@ -539,6 +547,8 @@ pub fn posicao(valor: impl Fn(&str) -> u8) -> String {
 struct Contexto<'a> {
     /// Formato do FM27: muda pormenores dos contratos, e o que ainda não foi conferido fica de fora.
     fm27: bool,
+    /// Formato do FM20: contratos e valor noutro sítio.
+    fm20: bool,
     db: &'a [u8],
     paises: &'a [u32],
     treinador: Option<Treinador>,
@@ -613,8 +623,8 @@ fn fim_do_registo(d: &[u8], p: &Player, idu: u32) -> usize {
 }
 
 fn contratos_em_vigor(p: &Player, fim: usize, x: &Contexto) -> Vec<contratos::Contrato> {
-    let mut l = contratos::em_vigor(x.db, p.db_offset, fim, x.hoje);
-    if x.fm27 {
+    let mut l = contratos::em_vigor(x.db, p.db_offset, fim, x.hoje, x.fm20);
+    if x.fm27 || x.fm20 {
         contratos::recuperar_emprestados(&mut l);
     }
     l
@@ -718,7 +728,7 @@ fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Cont
                 dg.observados_por_identificar += 1;
                 continue;
             };
-            let contrato = contratos::de_fora(&contratos::todos(x.db, p.db_offset, fim_do_registo(x.db, p, idu)), clube_uid(p), |e| Some(x.clubes?.team(e)?.0.uid), x.hoje);
+            let contrato = contratos::de_fora(&contratos::todos(x.db, p.db_offset, fim_do_registo(x.db, p, idu), x.fm20), clube_uid(p), |e| Some(x.clubes?.team(e)?.0.uid), x.hoje);
             onde.insert(pessoa, l.len());
             l.push(Observado {
                 idu: idu.to_string(),
@@ -801,10 +811,14 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
     let (condicoes, clausulas_por_ler) = nosso.and_then(|c| condicoes(c, x)).unwrap_or_default();
     let emprestimo = contratos::emprestimo(&contratos);
     let do_plantel = x.clube.is_some() && !equipa_b && (nosso.is_some() || clube_uid(p) == x.clube);
-    let aberto = x.clube.filter(|_| do_plantel && nosso.is_none()).and_then(|c| contratos::sem_termo(x.db, p.db_offset, fim, x.hoje, c, x.clubes));
-    let salario = nosso.or(aberto.as_ref()).zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t));
+    // FM20: de quem nos está emprestado, o ecrã mostra o salário, o fim e o estatuto do empréstimo
+    let cedido_a_nos = emprestimo.filter(|c| x.fm20 && do_plantel && nosso.is_none() && x.nossa(c.equipa));
+    let aberto = x.clube.filter(|_| do_plantel && nosso.is_none() && cedido_a_nos.is_none()).and_then(|c| contratos::sem_termo(x.db, p.db_offset, fim, x.hoje, c, x.clubes, x.fm20));
+    let salario = nosso.or(cedido_a_nos).or(aberto.as_ref()).zip(x.euros_por_libra).and_then(|(c, t)| contratos::como_no_ecra(c.libras_por_semana, t));
     let falta_no_contrato = match (do_plantel, nosso, x.clube) {
         (true, Some(_), _) if salario.is_none() => Some("Não sei como o jogo mostra este salário"),
+        (true, None, _) if cedido_a_nos.is_some_and(|c| c.libras_por_semana == 0) => Some("Emprestado sem salário a cargo do clube, como no jogo (N/D)"),
+        (true, None, _) if cedido_a_nos.is_some() => None,
         (true, None, _) if aberto.as_ref().is_some_and(|c| c.libras_por_semana == 0) => Some("Sem data de fim nem salário, como no jogo (N/D)"),
         (true, None, _) if aberto.is_some() => Some("Contrato sem data de fim"),
         (true, None, _) if contratos.iter().any(|c| c.situacao == contratos::Situacao::DoClube) => Some("O contrato é com outro clube"),
@@ -828,14 +842,14 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         do_plantel,
         equipa_b,
         equipa: nosso.and_then(|c| contratos::outra_equipa(x.db, c)).or(p.club_id.map(|e| e as u32)).and_then(|e| x.equipas.get(&e).copied()),
-        fim_contrato: nosso.map(|c| c.fim.clone()),
+        fim_contrato: nosso.or(cedido_a_nos).map(|c| c.fim.clone()),
         salario,
         falta_no_contrato,
-        estatuto: nosso.and_then(|c| contratos::estatuto(c.estatuto, x.fm27)),
+        estatuto: nosso.or(cedido_a_nos).and_then(|c| contratos::estatuto(c.estatuto, x.fm27)),
         condicoes,
         clausulas_por_ler,
         // quem não tem data de fim e tem o valor a zero aparece no jogo com "0 €": é um zero verdadeiro
-        valor: valor(p, x).or_else(|| (aberto.is_some() && u32_at(x.db, p.db_offset + VALOR) == Some(0)).then(|| "0 €".into())),
+        valor: valor(p, x).or_else(|| (aberto.is_some() && !x.fm20 && u32_at(x.db, p.db_offset + VALOR) == Some(0)).then(|| "0 €".into())),
         posicoes: NO_CAMPO.iter().filter_map(|&(k, c)| Some((c, a_vontade(p.positions.get(k)?)?))).collect(),
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
@@ -843,7 +857,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27))),
         premios: premios_de(p, x),
         torneios: vec![],
-        camisola: nosso.zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa, x.fm27)),
+        camisola: nosso.or(cedido_a_nos).zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa, x.fm27, x.fm20)),
         atributos: atributos(p),
         estatisticas: epoca.map(percurso::estatisticas),
         historico: passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)).map(|h| com_anteriores(h, idu, x)),
@@ -955,7 +969,7 @@ fn marcados(s: &Save, db: &[u8], formato: calendario::Formato, equipa: u32, hoje
 pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let v = versao(s)?;
     if !VERSOES.contains(&v.layout_major()) && !pedido.investigar {
-        return erro(format!("Este save é do FM{} e por agora só leio o FM24 e o FM27.", v.layout_major()));
+        return erro(format!("Este save é do FM{} e por agora só leio o FM20, o FM24 e o FM27.", v.layout_major()));
     }
     let Some(lay) = layout::layout_for(v.layout_major()) else {
         return erro(format!("Não conheço o formato do FM{}.", v.layout_major()));
@@ -963,11 +977,12 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let Some(data_jogo) = v.current_date.clone() else { return erro("Não encontrei a data do jogo dentro do save.") };
     let db = s.interno("game_db.dat")?;
     let Some(nomes) = names::locate(&db) else { return erro("Não encontrei a lista de nomes dentro do save.") };
-    let clubes = clubs::locate(&db, lay.club_entry);
+    let clubes = if v.layout_major() == 20 { clubs::locate_fm20(&db) } else { clubs::locate(&db, lay.club_entry) };
     let paises = nations::locate_table(&db).unwrap_or_default();
     let limites = NameLimits {
         nations: if paises.is_empty() { NameLimits::default().nations } else { paises.len() as u16 },
         latest_birth: Some(data_jogo.clone()),
+        compact: v.layout_major() == 20,
     };
     let todos = players::extract_players(&db, lay, Some(&nomes), clubes.as_ref(), &limites);
     let blocos: Vec<usize> = todos.iter().map(|p| p.db_offset).collect();
@@ -1002,6 +1017,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let fm27 = v.layout_major() == 27;
     let mut contexto = Contexto {
         fm27,
+        fm20: v.layout_major() == 20,
         db: &db,
         paises: &paises,
         treinador,
@@ -1084,7 +1100,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     let financas = clubes
         .as_ref()
         .and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube))
-        .and_then(|c| financas::ler(&db, c, fm27))
+        .and_then(|c| financas::ler(&db, c, fm27, contexto.fm20))
         .zip(contexto.euros_por_libra)
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);

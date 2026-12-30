@@ -643,6 +643,7 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     let fm27 = e.origem.versao_gravacao.as_deref().is_some_and(|v| v.starts_with("27."));
     let ainda_nao = "Ainda não sei ler isto no FM27";
     let mut l = vec![linha("Plantel e atributos", n == 0, format!("{n} jogadores"))];
+    let fm20 = e.origem.versao_gravacao.as_deref().is_some_and(|v| v.starts_with("20."));
     let mut faltas: BTreeMap<&str, usize> = BTreeMap::new();
     for m in plantel.iter().filter_map(|j| j.falta_no_contrato) {
         *faltas.entry(m).or_default() += 1;
@@ -686,6 +687,13 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
         Some(o) => linha("Listas preferenciais e olheiros", por_identificar > 0, format!("{} jogadores{}", o.len(), if por_identificar > 0 { format!(". {por_identificar} por identificar") } else { String::new() })),
         None => nao("Listas preferenciais e olheiros", "Não as consegui ler"),
     });
+    // no FM20 só leio o plantel, os contratos, o valor e as finanças
+    if fm20 {
+        const POR_LER: [&str; 7] = ["Estatísticas da época", "Historial", "Transferências", "Classificações e troféus", "Lesões atuais", "Táticas", "Listas preferenciais e olheiros"];
+        for x in l.iter_mut().filter(|x| POR_LER.contains(&x.nome)) {
+            (x.estado, x.nota) = ("nao", "Ainda não sei ler isto no FM20".into());
+        }
+    }
     if com(&|j| j.estrelas.is_some()) > 0 {
         l.push(Linha { nome: "Estrelas", estado: "estimado", nota: "Aproximadas, menos certas no potencial. Aparecem de início e podem revelar o que ainda não sabes; desligam-se na app, em Definições".into() });
     }
