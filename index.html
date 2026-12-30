@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LzF2CyVannO1z7S9dxwZUEWs6502pQsY0WTwQKt4Ekg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y+OO7aYLXGWg+TfZOoB2DnMiKNzZj5n52z1wBGQlqg8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -565,7 +565,23 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .cabide{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 0;border:0;border-top:2px solid #8886;border-radius:0;background:none;color:inherit;font:inherit;min-width:0}
 .cabide::before{content:'';position:absolute;left:50%;top:0;width:2px;height:12px;background:#8888}
 .cabide em{position:absolute;top:6px;right:4px;width:18px;height:18px;border-radius:50%;background:#e8c356;color:#1a1d26;font:800 12px/18px sans-serif}
-.candidatos .camisola-r{opacity:.55;filter:saturate(.7)}
+.candidatos .camisola-r .c-um{fill:none;stroke:currentColor;stroke-width:1.6;stroke-dasharray:4 3}
+.candidatos .camisola-r .c-gola{stroke:currentColor;stroke-width:1.6;stroke-dasharray:4 3}
+.candidatos .camisola-r text{fill:currentColor;opacity:.8}
+.parede{position:relative;overflow:hidden;margin:12px -6px 0;padding:14px 10px 12px;border-radius:14px;border:1px solid #e8c35680;text-align:center;color:#f4ecd4;
+  background:linear-gradient(180deg,#0b0f1a,#161c2c);box-shadow:inset 0 0 0 4px #0b0f1a,inset 0 0 0 5px #e8c35640,0 0 18px #e8c35626}
+.foco-p{position:absolute;left:50%;top:-30px;width:150%;height:240px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(48% 70% at 50% 0,#ffe7a64d,transparent 70%);animation:foco-p 5s ease-in-out infinite alternate}
+@keyframes foco-p{from{opacity:.65}to{opacity:1}}@media(prefers-reduced-motion:reduce){.foco-p{animation:none}}
+.titulo-p{position:relative;margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e8c356}
+.parede .balneario{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;margin:6px 0}
+.parede .cabide{width:calc(33.3% - 6px);border-top-color:#e8c356}.parede .cabide::before{background:#e8c356}
+.parede .camisola-r{filter:drop-shadow(0 6px 10px #000a) drop-shadow(0 0 10px #e8c35659)}
+.parede .placa-c{margin-top:4px;padding:1px 10px;border-radius:4px;background:linear-gradient(180deg,#f6dc8c,#b8862a);color:#1a1d26;font-weight:800}
+.vaga-h .camisola-r{width:100%;aspect-ratio:100/96;display:grid;place-items:center;margin-top:10px;font-size:34px;font-weight:800;color:#e8c356;filter:drop-shadow(0 0 8px #e8c35680);
+  background:#e8c3561f;-webkit-mask:none;border:0;position:relative}
+.vaga-h .camisola-r::before{content:'';position:absolute;inset:0;background:#e8c35666;-webkit-mask:var(--camisola) center/contain no-repeat;mask:var(--camisola) center/contain no-repeat;z-index:-1}
+.vaga-h .camisola-r{background:none;isolation:isolate}
+.legenda-p{position:relative;display:block;margin-top:6px;opacity:.75}
 .camisola-r{display:block;width:100%}.camisola-r svg{display:block;width:100%;height:auto}
 .camisola-r .c-um{fill:var(--um);stroke:var(--dois);stroke-width:2}.camisola-r .c-gola{fill:none;stroke:var(--dois);stroke-width:5}
 .camisola-r text{fill:var(--sobre);text-anchor:middle;font-weight:800;font-family:inherit}.camisola-r .c-nome{font-size:10px}.camisola-r .c-num{font-size:32px}
@@ -5298,7 +5314,9 @@ const INGLES={
 "Retirou-se?":"Retired?",
 "Tirar dos candidatos":"Remove from candidates",
 "Ver carta":"See card",
-"Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection."
+"Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection.",
+"★ Camisolas retiradas ★":"★ Retired shirts ★",
+"À espera":"Waiting"
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -11155,9 +11173,12 @@ function hallOfFame(){
   if(!deSempre().some(j=>conquistas(j).jogos>0))return null;
   const dentro=todos.filter(x=>estaRetirado(x.j)),fora=todos.filter(x=>!estaRetirado(x.j)),cores=coresCamisola();
   const peca=({j,q})=>el('button',{type:'button',className:'cabide',ariaLabel:`Camisola de ${nomeDe(j)}`,onclick:()=>abrirCamisola(j.id)},camisolaRetirada(j,cores),
-    el('small',{textContent:anosNoClube(q)}),retirouSeTalvez(j)&&el('em',{textContent:'?',title:'Retirou-se?'}));
+    el('small',{className:'placa-c',textContent:anosNoClube(q)}),retirouSeTalvez(j)&&el('em',{textContent:'?',title:'Retirou-se?'}));
   const s=el('section',{className:'hof'},el('div',{className:'entre'},el('h2',{textContent:'Hall of Fame'}),el('button',{type:'button',className:'sec',textContent:'Todas as cartas',onclick:()=>{location.hash='#cartas'}})),
-    dentro.length?el('div',{className:'balneario'},...dentro.map(peca)):vazio('Ainda ninguém pendurou a camisola. Sobe quando um candidato se retira.'),
+    // a parede de honra está sempre acesa: sem ninguém, há um lugar à espera
+    el('div',{className:'parede'},el('span',{className:'foco-p',ariaHidden:'true'}),el('p',{className:'titulo-p',textContent:'★ Camisolas retiradas ★'}),
+      el('div',{className:'balneario'},...dentro.length?dentro.map(peca):[el('div',{className:'cabide vaga-h'},el('span',{className:'camisola-r',ariaHidden:'true',textContent:'?'}),el('small',{className:'placa-c',textContent:'À espera'}))]),
+      !dentro.length&&el('small',{className:'legenda-p',textContent:'Ainda ninguém pendurou a camisola. Sobe quando um candidato se retira.'})),
     fora.length>0&&el('h3',{textContent:'Candidatos'}),fora.length>0&&el('div',{className:'balneario candidatos'},...fora.map(peca)),
     vazio(`Entram os que se retiram com ${jogosOuro()} jogos pelo clube, ${jogosComTitulos} jogos e ${titulosNoHof} títulos ou uma Bola de Ouro.`),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'+ Candidato',onclick:()=>escolherCandidato(new Set(todos.map(x=>x.j.id)))})));

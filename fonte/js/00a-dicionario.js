@@ -2823,5 +2823,7 @@ const INGLES={
 "Retirou-se?":"Retired?",
 "Tirar dos candidatos":"Remove from candidates",
 "Ver carta":"See card",
-"Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection."
+"Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection.",
+"★ Camisolas retiradas ★":"★ Retired shirts ★",
+"À espera":"Waiting"
 };
