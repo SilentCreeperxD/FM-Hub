@@ -17,6 +17,8 @@ const gravar=(p,l)=>p.evaluate(async l=>{await gravar(l.map(([id,data,campos])=>
 // nas Finanças, o que só se vê quando se pede
 const gavetas=p=>p.locator('#vFinancas .gaveta-fin').evaluateAll(l=>l.forEach(d=>d.open=true));
 const aba=(p,nome)=>p.getByRole('tab',{name:nome}).click();
+// o endereço muda logo, mas o ecrã só se pinta a seguir
+const museu=async p=>{await aba(p,'Museu');await p.waitForFunction(()=>document.body.dataset.vista==='museu')};
 const sub=async(p,nome)=>{const b=p.locator('#submenu').getByRole('button',{name:nome,exact:true});await b.click();await p.locator('#submenu [aria-pressed=true]').filter({hasText:nome}).waitFor()};
 // O que não cabe nos ecrãs do perfil abre-se pelo menu +
 const noMenu=async(p,nome)=>{if(await p.locator('dialog.folha-perfil').count())await p.locator('dialog.folha-perfil>.sec').click();if(['Atributos em detalhe','Percurso completo','Mais dados','Características','Funções'].includes(nome)&&await p.locator(`#vPerfil button.abre[title="${nome}"]`).count())return p.locator(`#vPerfil button.abre[title="${nome}"]`).evaluate(b=>b.click());await p.click('#vPerfil [aria-label="Mais opções"]');await p.locator('#vPerfil .menu').getByRole('button',{name:nome,exact:true}).click()};
@@ -565,7 +567,7 @@ teste('resumo do clube: classificação da liga mais recente, valor e emblema na
 teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor classificação',async p=>{
   await gravar(p,[est('1',{Jogador:'Goleador-1',Gls:'9'}),est('2',{Jogador:'Outro-2',Gls:'3'})]);await p.evaluate(()=>{location.hash='#clube'});await p.waitForSelector('#vLegado .cabeca');
   const por=async(tipo,ep,nome,lug)=>{await p.selectOption('#hTipo',tipo);await p.fill('#hEpoca',ep);await p.fill('#hNome',nome);if(lug)await p.fill('#hLugar',lug);await p.click('#formHistoria button:not(.sec)');await p.waitForFunction(n=>document.getElementById('msgHistoria').textContent.includes(n)&&!document.querySelector('#formHistoria button').disabled,nome+(lug?`: ${lug}`:'')+(lug?'.º lugar':'')+` (${ep})`)};
-  await aba(p,'Museu');await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
+  await museu(p);await p.getByRole('button',{name:'Registar troféu'}).click();assert.equal(await p.inputValue('#hTipo'),'trofeu');
   await por('trofeu','2032/33','Taça');await por('trofeu','2033/34','taça');await por('epoca','2032/33','Liga',"5");await por('epoca','2033/34','Liga',"2");
   await p.click('#hCancelar');await sub(p,'Histórico');await p.locator('.registos-epocas>summary').click();assert.match(await p.locator('.cronologia').innerText(),/2033\/34[^]*2\.º[^]*Melhor registo[^]*2032\/33[^]*5\.º/);
   assert.equal(await p.getByRole('button',{name:'Editar Liga, 2032/33'}).count(),0);await p.getByRole('button',{name:'Editar ou apagar registos'}).click();
@@ -1485,7 +1487,7 @@ teste('museu: um troféu por época em cada sala, finais perdidas à parte e a e
   await p.evaluate(async([h,l])=>{await gravar([],[],[],h,l);location.hash='#clube';await mostrar()},[[reg('a','trofeu','2033/34','Liga Nacional'),reg('b','trofeu','2032/33','Liga Nacional'),reg('c','trofeu','2033/34','Taça do País'),
     reg('d','epoca','2033/34','Liga Nacional',{lugar:1,tabela:tab}),reg('e','epoca','2032/33','Liga Nacional',{lugar:2}),reg('f','epoca','2031/32','Taça do País',{lugar:2,notas:'Final perdida'})],
     ['1','2','3'].map(i=>printVazio(i,{carreira:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i}],oficiais:[{ano:'2033/34',equipa:'Meu',jogos:10*i,golos:+i,assist:0}]}))]);
-  await aba(p,'Museu');const m=p.locator('#vLegado');
+  await museu(p);const m=p.locator('#vLegado');
   assert.deepEqual(await m.locator('.sala h2').allTextContents(),['Competições nacionais','Finais perdidas']);
   // um 2.º lugar no campeonato não é uma final; sem saber o país e a divisão, nada fica a tracejado
   assert.deepEqual(await m.locator('button.peca-m').evaluateAll(l=>l.map(x=>x.ariaLabel)),['Liga Nacional, ganho 2 vezes, 2 seguidas','Taça do País, ganho 1 vez','Taça do País, 2031/32']);
