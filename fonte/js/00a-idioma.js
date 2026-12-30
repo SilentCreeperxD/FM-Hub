@@ -32,11 +32,14 @@ const traduzir=(()=>{
   };
   // posições à maneira do FM em inglês: "D (C)", "DA/MD (E)", "MO (D), PL (C)" e as siglas das cartas
   const funcoesCampo={GR:'GK',D:'D',DA:'WB',MD:'DM',M:'M',MO:'AM',PL:'ST'},lados={D:'R',E:'L',C:'C'};
-  const siglas={GR:'GK',PL:'ST',DC:'CB',DD:'RB',DE:'LB',DAE:'LWB',DAD:'RWB',MDC:'CDM',MC:'CM',ME:'LM',MD:'DM',MOC:'CAM',MOE:'LW',MOD:'RW',MED:'MID',ATQ:'ATT'};
+  const siglas={'jan.':'Jan','fev.':'Feb','mar.':'Mar','abr.':'Apr',maio:'May','jun.':'Jun','jul.':'Jul','ago.':'Aug','set.':'Sep','out.':'Oct','nov.':'Nov','dez.':'Dec',GR:'GK',PL:'ST',DC:'CB',DD:'RB',DE:'LB',DAE:'LWB',DAD:'RWB',MDC:'CDM',MC:'CM',ME:'LM',MD:'DM',MOC:'CAM',MOE:'LW',MOD:'RW',MED:'MID',ATQ:'ATT'};
   const posicoes=/^(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?(?:, ?(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?)*$/;
   const posicao=s=>s.replace(/\(([DEC]+)\)|[A-Z]+/g,(x,l)=>l?'('+[...l].map(c=>lados[c]).join('')+')':funcoesCampo[x]??x);
+  const mesesEn={jan:'Jan',fev:'Feb',mar:'Mar',abr:'Apr',maio:'May',jun:'Jun',jul:'Jul',ago:'Aug',set:'Sep',out:'Oct',nov:'Nov',dez:'Dec'};
+  // "1 set. 2034" -> "1 Sep 2034"; antes de separar frases, para o ponto do mês não contar
+  const datas=s=>s.replace(/(\d{1,2}) (jan|fev|mar|abr|jun|jul|ago|set|out|nov|dez)\./g,(_,d,m)=>d+' '+mesesEn[m]).replace(/(\d{1,2}) maio\b/g,'$1 May');
   function parte(s,fundo){
-    const corte=s.match(/^(\s*)(.*?)(\s*)$/s),[,antes,meio,depois]=corte;
+    const corte=datas(s).match(/^(\s*)(.*?)(\s*)$/s),[,antes,meio,depois]=corte;
     if(!meio||!/\p{L}/u.test(meio))return antes+numeros(meio)+depois;
     // textos com várias linhas traduzem-se linha a linha
     if(meio.includes('\n'))return antes+meio.split('\n').map(x=>parte(x,fundo)).join('\n')+depois;
@@ -62,7 +65,7 @@ const traduzir=(()=>{
       let i=0;
       return x.en.replace(/\{(\d*)\}/g,(_,n)=>parte(c[n?+n:++i]??'',fundo+1));
     }
-    for(const sep of [' · ','. ',': ',', ',' — ',' – ',' / ',' + ']){
+    for(const sep of [' · ','; ','. ',': ',', ',' — ',' – ',' / ',' + ']){
       const p=s.split(sep);
       if(p.length>1)return p.map((x,i)=>parte(sep==='. '&&i<p.length-1?x+'.':x,fundo+1)).join(sep==='. '?' ':sep);
     }
