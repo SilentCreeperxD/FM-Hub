@@ -29,7 +29,7 @@ const INGLES={
 "por fazer":"to do",
 "O caminho":"The path",
 "Ainda não há épocas com jogos nos dados.":"No seasons with games in the data yet.",
-"Camisola retirada":"Retired shirt",
+"No Hall of Fame":"In the Hall of Fame",
 "‹ Voltar à estrada":"‹ Back to the road",
 "Itália":"Italy",
 "Espanha":"Spain",

@@ -214,7 +214,7 @@ function mapaC(j){
     return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{textContent:idade??''}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('small',{textContent:epocaDoAno(x.ano)})),el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
       ...x.passou.map(m=>el('li',{className:'com-momento m-'+m.classe},el('i',{textContent:'★'}),momentoC(j,m)))];
   });
-  const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'Camisola retirada'})));
+  const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'No Hall of Fame'})));
   return el('section',{},el('h2',{textContent:'O caminho'}),el('ol',{className:'mapa-c'},...itens,...fim?[fim]:[]));
 }
 function percursoGloria(j){

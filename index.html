@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-06i1WtmGb7OdFyhqhIIdfYlQuhpgcjk+rz8IHSHcIeo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Rz4xR6+0ZY66RWfYAD+lDW3odZiZPLhAVxGMtHQTs2o='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2530,7 +2530,7 @@ const INGLES={
 "por fazer":"to do",
 "O caminho":"The path",
 "Ainda não há épocas com jogos nos dados.":"No seasons with games in the data yet.",
-"Camisola retirada":"Retired shirt",
+"No Hall of Fame":"In the Hall of Fame",
 "‹ Voltar à estrada":"‹ Back to the road",
 "Itália":"Italy",
 "Espanha":"Spain",
@@ -8906,7 +8906,7 @@ function mapaC(j){
     return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{textContent:idade??''}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('small',{textContent:epocaDoAno(x.ano)})),el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
       ...x.passou.map(m=>el('li',{className:'com-momento m-'+m.classe},el('i',{textContent:'★'}),momentoC(j,m)))];
   });
-  const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'Camisola retirada'})));
+  const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'No Hall of Fame'})));
   return el('section',{},el('h2',{textContent:'O caminho'}),el('ol',{className:'mapa-c'},...itens,...fim?[fim]:[]));
 }
 function percursoGloria(j){
