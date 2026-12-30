@@ -43,6 +43,9 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     // um save estragado escolhido na página não estraga o que havia
     fs.writeFileSync(path.join(jogos,'Mau.fm'),'x');fs.utimesSync(path.join(jogos,'Mau.fm'),hora-99999,hora-99999);await linha('Mau').getByRole('button').click();await p.waitForFunction(()=>/não é um save/.test(document.getElementById('mensagem').textContent));
     await estado('Pronto: Terra Clube');assert.match(await p.inputValue('#relatorio'),/Motivo: Este ficheiro não é um save/);assert.match(ficheiro(),/^1999000777-/);certo('um save estragado não estraga nada');
+    await p.click('#idioma');await estado('Ready: Terra Clube');assert.match(await p.innerText('#cobertura'),/Squad and attributes\s*4 players[^]*Not supported yet/);assert.match(await p.textContent('#saves'),/Saved on/);
+    if(imagens)await p.screenshot({path:path.join(imagens,'painel-en.png'),fullPage:true});
+    await p.click('#idioma');await estado('Pronto: Terra Clube');certo('a página em inglês britânico, e de volta');
     await p.setViewportSize({width:390,height:800});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(erros,[]);console.log('Certo: página do Sync no PC.');
   }finally{await desligar();await b?.close();for(const d of[casa,pasta,dados,origem])fs.rmSync(d,{recursive:true,force:true})}
