@@ -328,3 +328,16 @@ Falta ler ou provar no FM24: 4 tipos de cláusula (1, 4, 12, 17; faltam prints d
 - Conferido com 16 pares de ecrã (os mesmos contratos em euros e em libras, FM27): todos batem certo com uma só taxa e a tabela `PASSOS`. Falta correr sobre esse save e comparar.
 - O ficheiro leva `carreira.moeda = {simbolo, euros_por_libra}`. A app usa o símbolo nos seus totais e converte pela taxa os valores antigos guardados na outra moeda.
 
+
+## FM20 (Sync 0.26.0)
+
+Um save 20.4.4, conferido contra ecrãs da mesma data: lista do plantel, três perfis (um guarda-redes), um contrato e as finanças.
+
+- **Contentor:** versão 7 e um fluxo zlib por ficheiro (byte 0x19 = 1). O diretório é igual. Os ficheiros começam por `02 01` em vez de `03 01`.
+- **Jogador:** o registo do FM24 com o cabeçalho 4 bytes mais curto (`header_len` 15) e uma só data. Atributos, identidade, valor, altura e peso iguais.
+- **Nomes:** os três números sem os bytes de separação. Personalidade a +13.
+- **Clubes:** o nome vem depois de uma parte de tamanho variável e os números das equipas logo a seguir ao nome curto (`clubs::locate_fm20`).
+- **Contratos:** `n` em `k+13`, acontecimentos começados por 02, `w` sem o tipo e sem o zero. `01 FF FF FF` é o contrato com o clube de quem está emprestado. De quem nos está emprestado, o ecrã mostra o salário e o fim do empréstimo. Cláusulas em `contratos::condicoes_fm20`; a 27 (rescisão para clubes na Liga dos Campeões) ainda não sai.
+- **Camisola:** como no FM24, sem o byte a seguir à data 1/1/1900.
+- **Finanças:** no início do registo do clube (`financas::ler_fm20`). Lucro do mês, desta época e da passada batem ao euro. Saem só as parcelas conferidas: bilheteira, salários de jogadores e prémios.
+- **Por ler:** estatísticas, historial, calendário e tabelas (não há `rgman`), transferências, lesões, táticas, olheiros, troféus.

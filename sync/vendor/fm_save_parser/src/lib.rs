@@ -79,6 +79,7 @@ pub fn analyze(c: &FmContainer, opts: &Options) -> Result<SaveData> {
         nations.add_user_names(text);
     }
     let limits = players::NameLimits {
+        compact: layout.name == layout::FM20.name,
         nations: if nations.uids.is_empty() { players::NameLimits::default().nations } else { nations.uids.len() as u16 },
         latest_birth: version.current_date.clone(),
     };

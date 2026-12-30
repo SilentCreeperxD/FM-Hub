@@ -364,6 +364,80 @@ pub fn locate(d: &[u8], shape: Option<ClubEntryShape>) -> Option<ClubTable> {
         .max_by_key(|t| t.stats().teams)
 }
 
+/// FM HUB patch (FM20, 20.4.4 save). The club header is the FM24 one, but the names come after a section of variable
+/// length and the team ids follow the short name directly: `str long, str short, u8 n, n × u32 team id`.
+fn header_fm20(d: &[u8], s: usize) -> bool {
+    let (Some(uid), Some(uid2)) = (u32_at(d, s + 4), u32_at(d, s + 8)) else { return false };
+    if uid == 0 || uid != uid2 {
+        return false;
+    }
+    match d.get(s + 12) {
+        Some(0) => (0..4).all(|j| matches!(i32_at(d, s + 13 + 4 * j), Some(-1..=MAX_NATION))),
+        Some(0x0c) => true,
+        _ => false,
+    }
+}
+
+fn names_teams_fm20(d: &[u8], q: usize) -> Option<(String, String, Vec<u32>)> {
+    let text = |at: usize| -> Option<(String, usize)> {
+        let l = u32_at(d, at)? as usize;
+        if !(2..=100).contains(&l) {
+            return None;
+        }
+        Some((d.get(at + 4..at + 4 + l).and_then(valid_text)?, at + 4 + l))
+    };
+    let (long, q) = text(q)?;
+    let (short, q) = text(q)?;
+    let n = *d.get(q)? as usize;
+    if !(1..=40).contains(&n) {
+        return None;
+    }
+    let ids = (0..n).map(|j| u32_at(d, q + 1 + 4 * j).filter(|&v| v <= MAX_TEAM_ID)).collect::<Option<Vec<_>>>()?;
+    let mut unique = ids.clone();
+    unique.sort_unstable();
+    unique.dedup();
+    (unique.len() == ids.len()).then_some((long, short, ids))
+}
+
+pub fn locate_fm20(d: &[u8]) -> Option<ClubTable> {
+    let find = |index: u32, from: usize, to: usize| {
+        let pat = index.to_le_bytes();
+        (from..to.min(d.len().saturating_sub(40))).find(|&k| d[k..k + 4] == pat && header_fm20(d, k))
+    };
+    let start = (0..d.len().saturating_sub(40)).find(|&k| d[k..k + 4] == [0; 4] && header_fm20(d, k) && find(1, k + 29, k + 100_000).is_some())?;
+    let mut chain = vec![start];
+    while let Some(next) = find(chain.len() as u32, chain[chain.len() - 1] + 29, chain[chain.len() - 1] + CHAIN_SEARCH) {
+        chain.push(next);
+    }
+    let mut clubs = Vec::with_capacity(chain.len());
+    let mut team_owner = HashMap::new();
+    for (i, &s) in chain.iter().enumerate() {
+        let end = chain.get(i + 1).copied().unwrap_or((s + 64 * 1024).min(d.len()));
+        let nation_index = (0..4).filter_map(|j| i32_at(d, s + 13 + 4 * j)).find(|&v| v >= 0).map(|v| v as u32);
+        let mut club = Club {
+            index: i as u32,
+            uid: u32_at(d, s + 4).unwrap_or(0),
+            name: None,
+            short_name: None,
+            nation_index: if d.get(s + 12) == Some(&0) { nation_index } else { None },
+            teams: Vec::new(),
+            resolution: Resolution::Unresolved,
+            offset: s,
+        };
+        if d.get(s + 12) == Some(&0) {
+            if let Some((long, short, ids)) = (s + 29..end).find_map(|q| names_teams_fm20(d, q)) {
+                (club.name, club.short_name, club.teams) = (Some(long), Some(short), ids);
+                club.resolution = Resolution::Structural;
+                for (slot, &t) in club.teams.iter().enumerate() {
+                    team_owner.entry(t).or_insert((i, slot as u8));
+                }
+            }
+        }
+        clubs.push(club);
+    }
+    Some(ClubTable { clubs, entry_shape: CLUB_ENTRY_FM24, team_owner })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

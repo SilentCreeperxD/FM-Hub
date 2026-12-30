@@ -23,10 +23,19 @@ pub struct Treinador {
 /// Quando a carreira foi criada, no relógio do computador. Está em `game_info.dat`, 50 bytes depois da versão,
 /// e com o número do treinador distingue duas carreiras começadas da mesma maneira. Vai em bruto: além do dia
 /// e do ano traz 7 bits por decifrar, que devem ser a hora.
+///
+/// No FM20 o cabeçalho tem um byte a mais e a data está 47 bytes depois da versão.
 pub fn criacao(info: &[u8]) -> Option<u32> {
-    let o = 12 + u32_at(info, 8).filter(|n| (1..=32).contains(n))? as usize + 50;
-    fm_save_parser::bytes::FmDate::read(info, o).filter(|d| (2023..2100).contains(&d.year))?;
+    let fm20 = fm20(info);
+    let (versao, depois, primeiro) = if fm20 { (9, 47, 2019) } else { (8, 50, 2023) };
+    let o = versao + 4 + u32_at(info, versao).filter(|n| (1..=32).contains(n))? as usize + depois;
+    fm_save_parser::bytes::FmDate::read(info, o).filter(|d| (primeiro..2100).contains(&d.year))?;
     u32_at(info, o)
+}
+
+/// Os ficheiros do FM20 começam por `02 01`, e não `03 01`.
+fn fm20(d: &[u8]) -> bool {
+    d.starts_with(&fm_save_parser::version::CHUNK_MAGIC_FM20)
 }
 
 /// `None` quando não há a certeza: treinador sem clube, ou formato diferente do conhecido.
@@ -34,7 +43,7 @@ pub fn treinador(humanos: &[u8], d: &[u8], clubes: &ClubTable) -> Option<Treinad
     if humanos.get(2..6)? != b"tad." {
         return None;
     }
-    let n = u32_at(humanos, 10).filter(|n| *n > 0)?;
+    let n = u32_at(humanos, if fm20(humanos) { 11 } else { 10 }).filter(|n| *n > 0)?;
     let marca = n.to_le_bytes();
     let mut achados: Vec<Treinador> = vec![];
     for fim in memchr::memmem::find_iter(d, &marca) {

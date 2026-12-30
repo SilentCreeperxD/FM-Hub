@@ -34,6 +34,8 @@ pub const MAGIC: [u8; 6] = [0x02, 0x01, b'f', b'm', b'f', b'.'];
 pub const COMPRESSION_ZSTD: u8 = 3;
 /// FM HUB patch: saves written with compression turned off store the entries as they are.
 pub const COMPRESSION_NONE: u8 = 0;
+/// FM HUB patch: FM20 saves (container 07) use one zlib stream per file.
+pub const COMPRESSION_ZLIB: u8 = 1;
 /// FM HUB patch: most bytes a directory tree may take once decompressed.
 const MAX_DIRECTORY: u64 = 64 * 1024 * 1024;
 pub const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
@@ -129,9 +131,9 @@ impl FmContainer {
         let body_length = u64_at(d, 9).ok_or_else(|| invalid("truncated header"))?;
         let header_length = u64_at(d, 17).ok_or_else(|| invalid("truncated header"))?;
         let header_flag = u8_at(d, 25).ok_or_else(|| invalid("truncated header"))?;
-        if header_flag != COMPRESSION_ZSTD && header_flag != COMPRESSION_NONE {
+        if ![COMPRESSION_ZSTD, COMPRESSION_ZLIB, COMPRESSION_NONE].contains(&header_flag) {
             return Err(FmError::InvalidFile(format!(
-                "compression id {header_flag} at 0x19 (only 0 = none and 3 = zstd are known); see FORMAT.md §9"
+                "compression id {header_flag} at 0x19 (only 0 = none, 1 = zlib and 3 = zstd are known); see FORMAT.md §9"
             )));
         }
         let signature = &d[..SIGNATURE.len()];
@@ -146,11 +148,15 @@ impl FmContainer {
         let header = ContainerHeader { container_version, body_length, header_length, header_flag, data_start, directory_offset };
 
         let mut dir_bytes = Vec::new();
+        if header_flag == COMPRESSION_ZLIB {
+            dir_bytes = zlib(&d[dir_sig_end..], MAX_DIRECTORY as usize).map_err(|e| FmError::DecompressionError(format!("directory: {e}")))?;
+        } else {
         match em_blocos(&d[dir_sig_end..], MAX_DIRECTORY as usize + 1) {
             Some(r) => r.map(|b| dir_bytes = b),
             None => zstd::stream::Decoder::new(&d[dir_sig_end..]).and_then(|z| z.take(MAX_DIRECTORY + 1).read_to_end(&mut dir_bytes)).map(|_| ()),
         }
             .map_err(|e| FmError::DecompressionError(format!("directory: {e}")))?;
+        }
         if dir_bytes.len() as u64 > MAX_DIRECTORY {
             return Err(invalid("directory tree is too large"));
         }
@@ -203,8 +209,12 @@ impl FmContainer {
             }
             return Ok(out);
         }
-        let out = em_blocos(self.compressed(entry), entry.uncompressed_size as usize)
+        let out = if self.header.header_flag == COMPRESSION_ZLIB {
+            zlib(self.compressed(entry), entry.uncompressed_size as usize)
+        } else {
+            em_blocos(self.compressed(entry), entry.uncompressed_size as usize)
             .unwrap_or_else(|| zstd::bulk::decompress(self.compressed(entry), entry.uncompressed_size as usize))
+        }
             .map_err(|e| FmError::DecompressionError(format!("{}: {e}", entry.path)))?;
         if out.len() as u64 != entry.uncompressed_size {
             return Err(FmError::DecompressionError(format!(
@@ -242,6 +252,12 @@ fn em_blocos(mut b: &[u8], max: usize) -> Option<std::io::Result<Vec<u8>>> {
         b = &b[4 + n..];
     }
     Some(Ok(out))
+}
+
+/// FM HUB patch: one zlib stream of at most `max` bytes.
+fn zlib(b: &[u8], max: usize) -> std::io::Result<Vec<u8>> {
+    miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(b, max)
+        .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, format!("zlib: {:?}", e.status)))
 }
 
 fn opt_timestamp(t: i64) -> Option<i64> {
@@ -325,6 +341,34 @@ pub(crate) fn build_container(title: &str, files: &[(&str, &str, &[u8])], subdir
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn um_save_com_zlib_abre_como_os_outros() {
+        let z = |b: &[u8]| miniz_oxide::deflate::compress_to_vec_zlib(b, 6);
+        let mut bytes = build_container("x", &[], None);
+        let (frame, mut dir) = (z(b"ola"), Vec::new());
+        let put = |v: &mut Vec<u8>, s: &str| {
+            v.extend((s.len() as u32).to_le_bytes());
+            v.extend(s.as_bytes());
+        };
+        put(&mut dir, "x");
+        dir.extend(1u32.to_le_bytes());
+        put(&mut dir, "a");
+        put(&mut dir, ".dat");
+        for v in [0, frame.len() as u64, 3] {
+            dir.extend(v.to_le_bytes());
+        }
+        dir.extend([UNSET_TIMESTAMP.to_le_bytes(), UNSET_TIMESTAMP.to_le_bytes()].concat());
+        dir.extend(0u32.to_le_bytes());
+        bytes.truncate(9);
+        bytes.extend((17 + frame.len() as u64).to_le_bytes());
+        bytes.extend(17u64.to_le_bytes());
+        bytes.push(COMPRESSION_ZLIB);
+        bytes.extend(&frame);
+        bytes.extend(SIGNATURE);
+        bytes.extend(z(&dir));
+        assert_eq!(FmContainer::from_bytes(bytes).unwrap().read("a.dat").unwrap(), b"ola");
+    }
 
     #[test]
     fn roundtrip_synthetic_container() {
