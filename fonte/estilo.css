@@ -958,7 +958,7 @@ dialog.folha-stamp{text-align:center}
 @media(max-width:999px){body[data-menu=colecao]>#submenu{display:none}}
 @media(max-width:999px){body[data-menu=colecao]>#submenu{display:none}}
 /* ---------- Coleção: a entrada e o álbum de argolas ---------- */
-#vEstante,#vCartas,#vStamps{max-width:760px;margin-inline:auto}
+#vEstante,#vCartas,#vStamps,#vMolduras,#vEdicoes{max-width:760px;margin-inline:auto}
 .titulo-c{margin:4px 0 14px}
 .estante{display:grid;grid-template-columns:repeat(2,minmax(0,260px));justify-content:center;gap:16px}
 .na-estante{display:block;width:100%;min-height:0;margin:0;padding:0;background:none;border:0;color:var(--texto)}
@@ -1739,7 +1739,6 @@ section .nota.ajuda,[id^=def]>.nota{margin:0 0 10px;font-size:13px;color:var(--s
 .def-mais[open]>summary::after{transform:rotate(45deg)}
 /* ---------- Coleção: a estante de madeira, o quadro das Molduras e o arquivo das Edições ---------- */
 #vEstante .estante{grid-template-columns:repeat(2,minmax(0,240px));gap:26px 20px;padding:0 12px}
-@media(max-width:999px){#vEstante .estante{margin-top:clamp(12px,calc(100svh - 740px),120px)}}
 /* cada livro pousa na tábua do seu lugar; as duas de cada fila juntam-se numa só */
 #vEstante .na-estante small{position:relative;margin-top:26px}
 #vEstante .na-estante small::before{content:'';position:absolute;top:-26px;height:13px;left:-10px;right:-10px;background:linear-gradient(180deg,#a8764a 0 3px,#7a4f2e 3px 8px,#56361f 8px);box-shadow:0 8px 12px #000a}
@@ -1758,28 +1757,35 @@ section .nota.ajuda,[id^=def]>.nota{margin:0 0 10px;font-size:13px;color:var(--s
 .carta-livro{display:block;width:100%;min-height:0;margin:0;padding:0;background:none;border:0}
 .carta-livro>*{display:block;width:100%}
 .carta-vazia{display:grid;place-items:center;width:100%;aspect-ratio:5/7;box-sizing:border-box;border:2px dashed var(--linha);border-radius:8px;font:700 40px Georgia,serif;color:var(--suave)}
-.molduras-livro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
-.obra{margin:0;text-align:center}
-.obra.o-lenda{grid-column:1/-1;width:56%;justify-self:center}
-.obra .aro{padding:10px;border-radius:6px;background:var(--painel);border:3px solid var(--c)}
-.o-lenda{--c:#9b7bd4}.o-ouro{--c:#d9b362}.o-prata{--c:#c3ccd6}.o-bronze{--c:#c98a5c}.o-normal{--c:var(--linha)}
-.obra figcaption{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:8px}
-.obra figcaption b{font:700 15px Georgia,serif}.obra figcaption i,.obra figcaption small{font-size:12px;font-style:normal;color:var(--suave)}
-.obra figcaption strong{font-size:13px}
-.abas-ed{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
-.abas-ed button{flex:1 0 auto;width:auto;min-height:0;margin:0;padding:8px 10px;border:0;border-radius:8px 8px 0 0;background:#7a1f2b;color:#f4efe0;font-size:11.5px;font-weight:700}
-.folhas-ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:14px 10px;background:var(--painel);border-top:4px solid #7a1f2b;border-radius:0 0 10px 10px}
-.ficha-ed{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;scroll-margin-top:80px}
-.ficha-ed h3{margin:4px 0 0;font:700 15px Georgia,serif}.ficha-ed p{margin:0;font-size:11.5px;color:var(--suave)}
-.ficha-ed strong{font-size:12px}.ficha-ed small{font-size:12px;color:var(--suave)}
-.temas-ed{margin-top:18px;scroll-margin-top:80px}
-.temas-ed>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.temas-ed figure{margin:0;text-align:center}
-.temas-ed figure span{display:block;position:relative;aspect-ratio:5/7;border-radius:8px;overflow:hidden}
+/* Molduras e Edições: livros como o dos Selos, na cor da sua capa */
+body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes]){padding-bottom:0}
+body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao{display:none}
+.livro-molduras>.capa,.livro-edicoes>.capa{display:flex;flex-direction:column;box-sizing:border-box}
+.livro-molduras>.capa{background:linear-gradient(135deg,#8c2a55,#5f1a39);--sob:#5f1a39}
+.livro-edicoes>.capa{background:linear-gradient(135deg,#7a1f2b,#53131d);--sob:#53131d}
+.capa-album.fancy.de-molduras,.contra-capa.de-molduras{background:linear-gradient(135deg,#8c2a55,#5f1a39)}
+.capa-album.fancy.de-temas,.contra-capa.de-temas{background:linear-gradient(135deg,#7a1f2b,#53131d)}
+.capa-album.de-molduras .argolas,.capa-album.de-temas .argolas{display:none}
+:is(.livro-molduras,.livro-edicoes) .paginas{flex:1;min-height:0;display:flex;flex-direction:column}
+:is(.livro-molduras,.livro-edicoes) .folhas{flex:1;min-height:0}
+:is(.livro-molduras,.livro-edicoes) .virar{color:#f4efe0}
+:is(.livro-molduras,.livro-edicoes) .folhas>.folha{min-height:0;height:auto;align-items:center;text-align:center;padding:14px 12px 30px;overflow:hidden}
+:is(.f-moldura,.f-edicoes,.f-temas)>*{position:relative;z-index:1}
+.f-moldura>p{margin:2px 0 8px;font-size:13px;color:#4a4030}.f-moldura>strong{margin-top:8px;font-size:15px}.f-moldura>small{font-size:12.5px;color:#4a4030}
+.o-lenda h2{color:#5f3f8d}.o-ouro h2{color:#8a6410}.o-prata h2{color:#4d5c6e}.o-bronze h2{color:#8a4a20}
+/* a carta ocupa o que sobra da folha, sem sair dela */
+.lugar{flex:1;min-height:0;align-self:stretch;container-type:size;display:flex;align-items:center;justify-content:center}
+.lugar>*{width:min(100cqw,71cqh)}
+.carta-livro{display:block;min-height:0;margin:0;padding:0;background:none;border:0;color:inherit}
+.carta-livro>*{display:block;width:100%}
+.carta-vazia{display:grid;place-items:center;width:100%;aspect-ratio:5/7;box-sizing:border-box;border:2px dashed #8a7040;border-radius:8px;background:#c9ac6f55;font:700 36px Georgia,serif;color:#6e5830}
+.quatro{flex:1;min-height:0;align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.bolsa-ed{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+.nome-ed{display:flex;flex-direction:column;width:100%;min-height:34px;margin:2px 0 0;padding:0;background:none;border:0;color:#2b2a26;font-family:Georgia,serif;line-height:1.2}
+.nome-ed strong{font-size:13px}.nome-ed small{font-size:11px;color:#4a4030;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.temas-ed{flex:1;min-height:0;align-self:stretch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,132px);align-content:center;gap:12px 8px;margin-top:8px}
+.temas-ed figure{margin:0;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+.temas-ed span{display:block;position:relative;aspect-ratio:5/7;border-radius:6px;overflow:hidden}
 .temas-ed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.temas-ed .agora span{outline:3px solid #d9b362}
-.temas-ed b{display:block;font-size:11.5px;margin-top:5px}.temas-ed small{font-size:10px;color:var(--suave)}
-@media(min-width:1000px){
-.molduras-livro{grid-template-columns:repeat(5,minmax(0,1fr))}.obra.o-lenda{grid-column:auto;width:100%}
-.folhas-ed{grid-template-columns:repeat(4,minmax(0,1fr))}.temas-ed>div{grid-template-columns:repeat(7,minmax(0,1fr))}
-}
+.temas-ed .agora span{outline:3px solid #8c2a55}
+.temas-ed b{font-size:11px;line-height:1.15;margin-top:3px}.temas-ed small{font-size:9.5px;line-height:1.15;color:#4a4030}

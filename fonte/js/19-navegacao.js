@@ -127,6 +127,7 @@ function deslizar(passo){
   // na Glória o dedo percorre primeiro os jogadores que segues; no fim deles passa ao separador
   if(atual==='gloria'&&trocarGloria(passo))return;
   if(atual==='stamps'&&virarPagina(passo))return;
+  if(atual in paginaAberta&&virarPasta(atual,passo))return;
   if(atual==='cartas'&&virarAlbum(passo))return;
   const v=subs[i+passo];if(!v)return;
   addEventListener('hashchange',()=>entrar($(caixaDe(v)),passo),{once:true});location.hash='#'+v;

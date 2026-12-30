@@ -2069,15 +2069,26 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','segue'],['2','nao'],['4','nao']]);
 });
 
-teste('coleção: os quatro livros na estante; Molduras e Edições mostram quem tem cada uma',async p=>{
+teste('coleção: os quatro livros na estante; Molduras e Edições folheiam-se, e nada rola',async p=>{
   await gravar(p,[['1','2035-02-12',{Clube:'Meu',Jogador:'Um','Posição':'PL (C)'}],['2','2035-02-12',{Clube:'Meu',Jogador:'Dois','Posição':'GR'}]]);
-  await p.evaluate(()=>{location.hash='#estante'});assert.equal(await p.locator('#vEstante button.na-estante').count(),4);
-  await p.getByRole('button',{name:/^Molduras/}).click();await p.locator('#vMolduras .obra').first().waitFor();
-  assert.equal(await p.locator('#vMolduras .obra').count(),5);assert.equal(await p.locator('#vMolduras .o-normal figcaption strong').innerText(),'2 jogadores');
-  await p.locator('#vMolduras .carta-livro').click();await p.locator('dialog[open] .colecao').first().waitFor();await p.keyboard.press('Escape');
-  await p.evaluate(()=>{location.hash='#edicoes'});await p.locator('#vEdicoes .ficha-ed').first().waitFor();
-  assert.equal(await p.locator('#vEdicoes .ficha-ed').count(),8);assert.equal(await p.locator('#vEdicoes .carta-vazia').count(),8);
-  assert.ok(await p.locator('#vEdicoes .temas-ed figure').count()>=6);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  const semRolar=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth),true,await p.evaluate(()=>location.hash+' '+innerHeight+' '+document.documentElement.scrollHeight));
+  for(const altura of[844,667]){
+    await p.setViewportSize({width:390,height:altura});await p.evaluate(()=>{location.hash='#plantel'});await p.evaluate(()=>{location.hash='#estante'});
+    assert.equal(await p.locator('#vEstante button.na-estante').count(),4);await semRolar();
+    // o mesmo espaço em cima e em baixo
+    const[a,b]=await p.evaluate(()=>{const r=document.querySelector('#vEstante .estante').getBoundingClientRect();return[r.top-document.querySelector('.topo').getBoundingClientRect().bottom,document.querySelector('nav').getBoundingClientRect().top-r.bottom]});
+    assert.ok(Math.abs(a-b)<3,a+' / '+b);
+    await p.getByRole('button',{name:/^Molduras/}).click();await p.locator('#vMolduras .f-moldura').waitFor();await semRolar();
+    for(let i=0;i<4;i++)await p.locator('#vMolduras').getByRole('button',{name:'Página seguinte'}).click();
+    assert.equal(await p.locator('#vMolduras .f-moldura>strong').innerText(),'2 jogadores');
+    await p.locator('#vMolduras .carta-livro').click();await p.locator('dialog[open] .colecao').first().waitFor();await p.keyboard.press('Escape');
+    await p.locator('#vMolduras').getByRole('button',{name:'Página seguinte'}).click();await p.locator('#vMolduras .contra-capa').waitFor();
+    await p.evaluate(()=>{location.hash='#edicoes'});await p.locator('#vEdicoes .bolsa-ed').first().waitFor();await semRolar();
+    assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),4);
+    await p.locator('#vEdicoes .nome-ed').first().click();await p.locator('dialog[open]').getByText('Ainda ninguém o ganhou.').waitFor();await p.keyboard.press('Escape');
+    for(let i=0;i<2;i++)await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).click();
+    assert.ok(await p.locator('#vEdicoes .temas-ed figure').count()>=6);await semRolar();
+  }
 });
 teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu lateral',async p=>{
   await gravar(p,Array.from({length:12},(_,i)=>[String(i+1),'2035-02-12',{Clube:'Meu',Jogador:'J'+String(i+1).padStart(2,'0'),'Posição':i<2?'GR':'PL (C)'}]));
