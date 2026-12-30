@@ -36,8 +36,8 @@ const cromoAntigo=(k,[um,varios])=>({j,q})=>{
   const n=q[{jogos:'jogos',golos:'golosClube',assist:'assistClube'}[k]]||0,pos=[...posicoesDe(j.campos['Posição'])][0];
   return el('a',{className:'cartao s-'+(areas.indexOf(areaDe(j))+5)%5,href:'#lendas',ariaLabel:curtoNome(j),title:nomeDe(j),onclick:e=>{e.preventDefault();abrirCartao(j.id,true)}},
     retrato(j,fotos.get(j.id)),
-    el('div',{className:'quem-e'},el('strong',{textContent:curtoNome(j)}),el('small',{},bandeira(codigoPais(j))||'',pos?pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-',''):'')),
-    el('div',{className:'quanto'},el('small',{textContent:anosDeCromo(q)}),el('b',{textContent:`${milhar(n)} ${n===1?um:varios}`}),el('small',{textContent:sairam.get(j.id).clube||'sem clube'})));
+    el('div',{className:'quem-e'},el('strong',{textContent:nomePeca(j)}),el('small',{},bandeira(codigoPais(j))||'',pos?pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-',''):'')),
+    el('div',{className:'quanto'},el('small',{textContent:anosDeCromo(q)}),el('b',{textContent:`${milhar(n)} ${n===1?um:varios}`}))); // o clube de agora fica de fora, para a carta ter a altura das do Plantel
 };
 // Quem já saiu, com o que fez no clube. O perfil fica para quem ainda está nos dados
 const ordemAntigos={k:'jogos'};

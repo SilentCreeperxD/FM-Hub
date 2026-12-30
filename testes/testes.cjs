@@ -1364,7 +1364,7 @@ teste('antigos jogadores: contam no Clube sem entrar no plantel, abrem o cartão
   await p.evaluate(async c=>{const l=lerCopia(JSON.stringify(c));await gravar([],[],[],l.historia,l.prints);location.hash='#antigos';await mostrar()},copia);
   assert.deepEqual(await p.evaluate(()=>[jogadores.size,antigos.size,plantelAtual().length,donoDe(mercado[0]).id]),[4,2,4,'90']);
   const s=p.locator('section',{has:p.getByRole('heading',{name:'Antigos jogadores'})}).last(),t=await s.innerText();
-  assert.match(t,/2 jogadores[\s\S]*Velho Goleador[\s\S]*2029 – 2031\s*110 jogos\s*Longe[\s\S]*Velho Suplente[\s\S]*2030 – 2031\s*3 jogos\s*Longe/);assert.doesNotMatch(t,/J1/);
+  assert.match(t,/2 jogadores[\s\S]*V\. Goleador[\s\S]*2029 – 2031\s*110 jogos[\s\S]*V\. Suplente[\s\S]*2030 – 2031\s*3 jogos/);assert.doesNotMatch(t,/J1/);
   // quem saiu e não chega aos critérios entra por escolha do utilizador
   assert.equal(await p.locator('.cabide:not(.vaga-h)').count(),0);
   await p.evaluate(()=>{location.hash='#lendas'});await p.locator('.hof').waitFor();
