@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gO1KG9EudUPPDIDItUTn2IrnlgBNZ96CIvi1rsi/rHY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7TgU9RjVuiUL5NNj9W4JDT6XsX2OKqOgdgFxYmsGPfQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -8081,17 +8081,16 @@ async function pintarElemento(c,o,e,limite=1e6){
   c.restore();
   if(recorte)c.restore();
 }
+// Só a carta, como para imprimir: cortada pela moldura, com os cantos transparentes e sem nada à volta
 async function imagemCartao(j){
   if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
-  const L=1080,A=1350,larg=300,e=850/larg,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
+  const L=1500,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
   document.body.append(fora);
   try{
     await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
-    const tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d'),s=getComputedStyle(cartao),raiz=getComputedStyle(document.documentElement),q=cartao.getBoundingClientRect();
-    c.fillStyle=raiz.getPropertyValue('--fundo');c.fillRect(0,0,L,A);
-    c.globalAlpha=.3;gradiente(c,`radial-gradient(circle at 50% 42%, ${s.getPropertyValue('--m')}, transparent 72%)`,0,0,L,A);c.globalAlpha=1;
-    c.font=`650 34px ${s.fontFamily}`;c.textAlign='center';c.fillStyle=raiz.getPropertyValue('--texto');c.fillText([clubeBase,'FM HUB'].filter(Boolean).join(' · '),L/2,1312,850);
-    c.setTransform(e,0,0,e,(L-850)/2-q.left*e,52-q.top*e);
+    const q=cartao.getBoundingClientRect(),e=L/q.width,A=Math.round(q.height*e),tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d');
+    c.beginPath();c.roundRect(0,0,L,A,px(getComputedStyle(cartao).borderTopLeftRadius)*e);c.clip();
+    c.setTransform(e,0,0,e,-q.left*e,-q.top*e);
     await pintarElemento(c,cartao,e);
     return await new Promise((ok,mau)=>tela.toBlob(b=>b?ok(b):mau(Error('imagem')),'image/png'));
   }finally{fora.remove()}
