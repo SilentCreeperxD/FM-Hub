@@ -23,6 +23,9 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 const PODIOS: &[u8] = b"\x03\x01tmc.\x03\x00";
 const PODIO: usize = 55;
+/// No FM20 o cabeçalho tem um byte a mais e cada pódio um byte a menos.
+const PODIOS_FM20: &[u8] = b"\x02\x01tmc.\x02\x00\x00";
+const PODIO_FM20: usize = 54;
 const LIGA: usize = 24;
 const TACA: usize = 18;
 const NENHUMA: u32 = u32::MAX;
@@ -34,6 +37,8 @@ enum Tipo {
     /// Tem grupos: o campeão só se sabe pelo pódio.
     LigaPorGrupos,
     Taca,
+    /// Só o pódio conta: as linhas das séries têm outro número.
+    PorPodio,
 }
 
 /// Quem ganhou a prova, na realidade, nas épocas que acabaram de 2019 a 2022, e quem perdeu a final ou ficou em
@@ -125,13 +130,50 @@ struct Podio {
 type Podios = HashMap<u32, BTreeMap<u16, Podio>>;
 
 fn podios(b: &[u8]) -> Option<Podios> {
-    let corpo = b.strip_prefix(PODIOS).filter(|c| c.len() % PODIO == 0)?;
+    let (corpo, tamanho) = match b.strip_prefix(PODIOS_FM20) {
+        Some(c) => (c, PODIO_FM20),
+        None => (b.strip_prefix(PODIOS)?, PODIO),
+    };
+    if corpo.len() % tamanho != 0 {
+        return None;
+    }
     let mut m = Podios::new();
-    for r in corpo.chunks_exact(PODIO) {
+    for r in corpo.chunks_exact(tamanho) {
         let p = Podio { inicio: u16_at(r, 6)?, equipas: [u32_at(r, 8)?, u32_at(r, 12)?, u32_at(r, 16)?] };
         m.entry(u32_at(r, 0)?).or_default().insert(u16_at(r, 4)?, p);
     }
     Some(m)
+}
+
+/// No FM20 os resultados reais param em 2019 e não chegam para reconhecer as provas; vão pelo número delas, que é
+/// o da base de dados do jogo.
+static PROVAS_FM20: [(u32, Prova); 19] = [
+    (45, prova("Primeira Liga Portuguesa", Tipo::Liga, [0; 4], 0)),
+    (46, prova("Segunda Liga Portuguesa", Tipo::Liga, [0; 4], 0)),
+    (4085, prova("Campeonato de Portugal", Tipo::PorPodio, [0; 4], 0)),
+    (664, prova("Taça de Portugal", Tipo::Taca, [0; 4], 0)),
+    (4072, prova("Taça da Liga", Tipo::Taca, [0; 4], 0)),
+    (158, prova("Supertaça", Tipo::Taca, [0; 4], 0)),
+    (643, prova("Liga dos Campeões", Tipo::Taca, [0; 4], 0)),
+    (645, prova("Liga Europa", Tipo::Taca, [0; 4], 0)),
+    (646, prova("Supertaça Europeia", Tipo::Taca, [0; 4], 0)),
+    (7, prova("Premier League", Tipo::Liga, [0; 4], 0)),
+    (8, prova("Championship", Tipo::Liga, [0; 4], 0)),
+    (9, prova("League One", Tipo::Liga, [0; 4], 0)),
+    (10, prova("League Two", Tipo::Liga, [0; 4], 0)),
+    (150, prova("National League", Tipo::Liga, [0; 4], 0)),
+    (668, prova("FA Cup", Tipo::Taca, [0; 4], 0)),
+    (669, prova("League Cup", Tipo::Taca, [0; 4], 0)),
+    (670, prova("Community Shield", Tipo::Taca, [0; 4], 0)),
+    (671, prova("EFL Trophy", Tipo::Taca, [0; 4], 0)),
+    (151, prova("FA Trophy", Tipo::Taca, [0; 4], 0)),
+];
+
+fn provas_do_save(b: &[u8], podios: &Podios, clube: &dyn Fn(u32) -> Option<u32>) -> BTreeMap<u32, &'static Prova> {
+    if !b.starts_with(PODIOS_FM20) {
+        return reconhecer(podios, clube);
+    }
+    PROVAS_FM20.iter().filter(|(id, _)| podios.contains_key(id)).map(|(id, p)| (*id, p)).collect()
 }
 
 /// As provas que se reconhecem pelos resultados reais. Se duas servirem para o mesmo nome, nenhuma serve.
@@ -149,8 +191,10 @@ fn reconhecer(podios: &Podios, clube: &dyn Fn(u32) -> Option<u32>) -> BTreeMap<u
 
 /// O nome das provas que se reconhecem, pelo número delas.
 pub fn nomes(s: &Save, clube: &dyn Fn(u32) -> Option<u32>) -> BTreeMap<u32, &'static str> {
-    let podios = s.interno("comp_history_dt.cmt").ok().and_then(|b| podios(&b)).unwrap_or_default();
-    reconhecer(&podios, clube).into_iter().map(|(id, p)| (id, p.nome)).collect()
+    let b = s.interno("comp_history_dt.cmt").unwrap_or_default();
+    let podios = podios(&b).unwrap_or_default();
+    let provas = provas_do_save(&b, &podios, clube);
+    provas.into_iter().map(|(id, p)| (id, p.nome)).collect()
 }
 
 /// Uma linha da lista das taças.
@@ -304,6 +348,11 @@ impl Tabelas<'_> {
                 Tipo::Liga => 3,
                 Tipo::LigaPorGrupos => 1,
                 Tipo::Taca => 2,
+                Tipo::PorPodio => {
+                    let ganhas = self.podios[id].iter().filter(|x| x.1.inicio >= desde && x.1.equipas[0] == equipa);
+                    p.trofeus.extend(ganhas.map(|x| Trofeu { prova: prova.nome, ano: x.0 - 1, adversario: None }));
+                    continue;
+                }
             };
             for (fim, podio) in self.podios[id].iter().filter(|x| x.1.inicio >= desde) {
                 if let Some(lugar) = podio.equipas[..lugares].iter().position(|e| *e == equipa) {
@@ -325,8 +374,9 @@ impl Tabelas<'_> {
 /// `None` se não houver exactamente uma leitura que bata certo.
 pub fn ler(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, desde: u16) -> Option<Palmares> {
     let f = |nome: &str| s.interno(nome).ok();
-    let podios = podios(&f("comp_history_dt.cmt")?)?;
-    let provas = reconhecer(&podios, clube);
+    let historia = f("comp_history_dt.cmt")?;
+    let podios = podios(&historia)?;
+    let provas = provas_do_save(&historia, &podios, clube);
     // há saves com historiais de um ano antes: as provas dizem qual foi a primeira época jogada
     let desde = provas.keys().flat_map(|id| podios[id].values()).map(|p| p.inicio).filter(|a| *a > 0).min().map_or(desde, |a| a.max(desde));
     let (il, dl) = (f("tc_league_history_ls.dat")?, f("tc_league_history_dt.cmt")?);
@@ -341,6 +391,18 @@ pub fn ler(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, desde: u16
 
 #[cfg(test)]
 mod testes {
+    #[test]
+    fn no_fm20_as_provas_vao_pelo_numero() {
+        let mut b = super::PODIOS_FM20.to_vec();
+        let mut r = vec![0; super::PODIO_FM20];
+        r[..4].copy_from_slice(&45u32.to_le_bytes());
+        r[4..6].copy_from_slice(&2020u16.to_le_bytes());
+        b.extend(r);
+        let podios = super::podios(&b).unwrap();
+        let provas = super::provas_do_save(&b, &podios, &|e| Some(e));
+        assert_eq!(provas.iter().map(|(id, p)| (*id, p.nome)).collect::<Vec<_>>(), [(45, "Primeira Liga Portuguesa")]);
+    }
+
     use super::*;
 
     const NOSSA: u32 = 300;

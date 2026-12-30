@@ -19,11 +19,14 @@ pub struct Numeros {
     pub nota: Option<String>,
     pub sofridos: u32,
     pub sem_sofrer: u32,
+    /// Sem homem do jogo, vermelhos nem golos sofridos: não os sei ler neste FM.
+    #[serde(skip)]
+    pub parcial: bool,
 }
 
 impl From<Linha> for Numeros {
     fn from(l: Linha) -> Numeros {
-        Numeros { jogos: l.titular, suplente: l.suplente, golos: l.golos, assistencias: l.assistencias, homem_do_jogo: l.homem_do_jogo, amarelos: l.amarelos, vermelhos: l.vermelhos, nota: l.nota(), sofridos: l.sofridos, sem_sofrer: l.sem_sofrer }
+        Numeros { jogos: l.titular, suplente: l.suplente, golos: l.golos, assistencias: l.assistencias, homem_do_jogo: l.homem_do_jogo, amarelos: l.amarelos, vermelhos: l.vermelhos, nota: l.nota(), sofridos: l.sofridos, sem_sofrer: l.sem_sofrer, parcial: false }
     }
 }
 
@@ -93,11 +96,15 @@ pub fn estatisticas(e: &Epoca) -> Estatisticas {
         ("Vermelhos", n(t.vermelhos)),
     ];
     let provas = [("Liga", LIGA), ("Taça", TACA), ("Continental", CONTINENTAL), ("Internacional (selecção)", SELECCAO), ("Não Oficiais", PARTICULARES)];
+    let parcial = |mut n: Numeros| {
+        n.parcial = e.parcial;
+        n
+    };
     Estatisticas {
         // o jogo escreve um traço no que não há
-        colunas: colunas.into_iter().map(|(k, v)| (k, v.unwrap_or_else(|| "-".into()))).collect(),
-        por_prova: provas.into_iter().filter_map(|(k, p)| Some((k, e.de(p).filter(|l| l.jogos() > 0)?.into()))).collect(),
-        total: t.into(),
+        colunas: colunas.into_iter().filter(|(k, _)| !e.parcial || !["HdJ", "Pens", "Vermelhos"].contains(k)).map(|(k, v)| (k, v.unwrap_or_else(|| "-".into()))).collect(),
+        por_prova: provas.into_iter().filter_map(|(k, p)| Some((k, parcial(e.de(p).filter(|l| l.jogos() > 0)?.into())))).collect(),
+        total: parcial(t.into()),
     }
 }
 

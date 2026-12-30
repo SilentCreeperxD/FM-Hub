@@ -379,7 +379,10 @@ fn numeros(n: &Numeros, guarda_redes: bool) -> Map<String, Value> {
     if let Some(v) = n.nota.as_ref().and_then(|v| v.parse::<f64>().ok()) {
         m.insert("nota".into(), json!(v));
     }
-    if guarda_redes {
+    if n.parcial {
+        m.remove("mec");
+        m.remove("verm");
+    } else if guarda_redes {
         m.insert("sofridos".into(), json!(n.sofridos));
         m.insert("semSofrer".into(), json!(n.sem_sofrer));
     }
@@ -687,9 +690,9 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
         Some(o) => linha("Listas preferenciais e olheiros", por_identificar > 0, format!("{} jogadores{}", o.len(), if por_identificar > 0 { format!(". {por_identificar} por identificar") } else { String::new() })),
         None => nao("Listas preferenciais e olheiros", "Não as consegui ler"),
     });
-    // no FM20 só leio o plantel, os contratos, o valor e as finanças
+    // no FM20 isto ainda não se lê
     if fm20 {
-        const POR_LER: [&str; 7] = ["Estatísticas da época", "Historial", "Transferências", "Classificações e troféus", "Lesões atuais", "Táticas", "Listas preferenciais e olheiros"];
+        const POR_LER: [&str; 1] = ["Listas preferenciais e olheiros"];
         for x in l.iter_mut().filter(|x| POR_LER.contains(&x.nome)) {
             (x.estado, x.nota) = ("nao", "Ainda não sei ler isto no FM20".into());
         }

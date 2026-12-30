@@ -17,6 +17,9 @@
 //! lesão   02 (03 no FM27) · u16 tipo · u8 foi num jogo · 26 bytes do jogo, se foi · data · u16 dias até treinar · u16 dias até recuperar · 21 bytes
 //! ```
 //!
+//! No FM20 (conferido no ecrã) a lesão começa por `01`, há dois bytes entre o tipo e o «foi num jogo» e os bytes do
+//! jogo são 23.
+//!
 //! e o texto de cada tipo, na língua do jogo, nos ficheiros `.apm` dos jogos: `01 · u16 tipo · u32 n · texto · u8 · u32`.
 
 use crate::pessoa::dias;
@@ -25,6 +28,8 @@ use serde::Serialize;
 use std::collections::HashMap;
 
 const CABECALHO: &[u8] = b"\x03\x01tad.\x07\x00";
+/// O FM20 tem a mesma versão, com outra marca no início.
+const CABECALHO_FM20: &[u8] = b"\x02\x01tad.\x07\x00";
 /// O FM27 é a versão 8 e acaba com estes bytes.
 const CABECALHO_FM27: &[u8] = b"\x03\x01tad.\x08\x00";
 const FECHO_FM27: &[u8] = b"\x01\0\0\0\0\0\xff\xff";
@@ -50,10 +55,11 @@ pub struct Lesao {
 pub fn lesionados(b: &[u8]) -> Option<HashMap<u32, (String, String)>> {
     let fm27 = b.starts_with(CABECALHO_FM27);
     let b = if fm27 { b.strip_suffix(FECHO_FM27)? } else { b };
-    if !fm27 && !b.starts_with(CABECALHO) {
+    if !fm27 && !b.starts_with(CABECALHO) && !b.starts_with(CABECALHO_FM20) {
         return None;
     }
-    let mut o = CABECALHO.len() + 4;
+    // o FM20 tem mais um byte antes da primeira lista
+    let mut o = CABECALHO.len() + 4 + usize::from(b.starts_with(CABECALHO_FM20));
     let mut m = HashMap::new();
     for (i, linha) in [14usize, 14, 13, 15, 4, 4, 5].into_iter().enumerate() {
         let corpo = o + 4..(o + 4).checked_add((u32_at(b, o)? as usize).checked_mul(linha)?)?;
@@ -77,16 +83,16 @@ pub fn lesionados(b: &[u8]) -> Option<HashMap<u32, (String, String)>> {
 }
 
 /// O tipo e o dia da lesão que dá exactamente as duas datas de regresso. `None` se não houver uma e uma só.
-fn tipo(registo: &[u8], treino: &str, volta: &str, fm27: bool) -> Option<(u16, String)> {
-    // o byte com que começa cada lesão
-    let marca = if fm27 { 3 } else { 2 };
+fn tipo(registo: &[u8], treino: &str, volta: &str, fm27: bool, fm20: bool) -> Option<(u16, String)> {
+    // o byte com que começa cada lesão, a distância ao «foi num jogo» e o tamanho dos dados do jogo
+    let (marca, salto, do_jogo) = if fm20 { (1, 5, 23) } else { (if fm27 { 3 } else { 2 }, 3, BYTES_DO_JOGO) };
     let listas = registo.windows(3).enumerate().filter(|(_, x)| x[0] == 1 && (1..=MAIS_LESOES).contains(&x[1]) && x[2] == marca);
     let mut l: Vec<_> = listas
         .flat_map(|(k, x)| k + 2..=k + 2 + (x[1] as usize - 1) * MAIOR_LESAO)
         .filter(|&k| registo.get(k) == Some(&marca))
         .filter_map(|k| {
-            let num_jogo = *registo.get(k + 3)? as usize;
-            let o = k + 4 + (num_jogo <= 1).then_some(num_jogo * BYTES_DO_JOGO)?;
+            let num_jogo = *registo.get(k + salto)? as usize;
+            let o = k + salto + 1 + (num_jogo <= 1).then_some(num_jogo * do_jogo)?;
             let desde = FmDate::read(registo, o)?.iso()?;
             let faltam = |ate: &str| Some(dias(ate)? - dias(&desde)?);
             let certo = faltam(treino)? == u16_at(registo, o + 4)? as i64 && faltam(volta)? == u16_at(registo, o + 6)? as i64;
@@ -98,8 +104,8 @@ fn tipo(registo: &[u8], treino: &str, volta: &str, fm27: bool) -> Option<(u16, S
     (l.len() == 1).then(|| l.remove(0))
 }
 
-pub fn lesao(registo: &[u8], (treino, volta): &(String, String), nomes: &HashMap<u16, String>, fm27: bool) -> Lesao {
-    let t = tipo(registo, treino, volta, fm27);
+pub fn lesao(registo: &[u8], (treino, volta): &(String, String), nomes: &HashMap<u16, String>, fm27: bool, fm20: bool) -> Lesao {
+    let t = tipo(registo, treino, volta, fm27, fm20);
     Lesao { nome: t.as_ref().and_then(|t| nomes.get(&t.0).cloned()), desde: t.map(|t| t.1), treino: treino.clone(), volta: volta.clone() }
 }
 
@@ -147,6 +153,14 @@ mod testes {
     }
 
     #[test]
+    fn a_lista_do_fm20_tem_um_byte_a_mais() {
+        let mut b = [CABECALHO_FM20, &[0; 5]].concat();
+        b.extend([&1u32.to_le_bytes()[..], &[1], &data(270, 2023), &data(280, 2023), &77u32.to_le_bytes(), &[0]].concat());
+        b.extend([0u8; 24]);
+        assert_eq!(lesionados(&b).unwrap().keys().collect::<Vec<_>>(), [&77]);
+    }
+
+    #[test]
     fn le_as_duas_listas_e_exige_o_fim_certo() {
         let mut b = ficheiro();
         let m = lesionados(&b).unwrap();
@@ -162,7 +176,7 @@ mod testes {
         let uma = |tipo: u8, dia, dias: [u8; 2], resto: usize| [vec![2, tipo, 0, 0], data(dia, 2031), vec![dias[0], 0, dias[1], 0], vec![3; resto]].concat();
         let registo = [vec![9, 1, 2], uma(94, 26, [21, 36], 21), uma(22, 59, [10, 18], 21)].concat();
         for (volta, nome, desde) in [(("2031-02-16", "2031-03-03"), "antiga", "2031-01-26"), (("2031-03-10", "2031-03-18"), "nova", "2031-02-28")] {
-            let l = lesao(&registo, &(volta.0.into(), volta.1.into()), &nomes, false);
+            let l = lesao(&registo, &(volta.0.into(), volta.1.into()), &nomes, false, false);
             assert_eq!((l.nome.as_deref(), l.desde.as_deref()), (Some(nome), Some(desde)));
         }
         let linha = |t, v| [vec![1], data(t, 2031), data(v, 2031), 7u32.to_le_bytes().to_vec(), vec![0]].concat();
@@ -181,10 +195,10 @@ mod testes {
             [vec![9, 9, 1, 1, 2], vec![94, 0], meio, data(40, 2031), dias.to_le_bytes().to_vec(), 25u16.to_le_bytes().to_vec(), vec![3; 9]].concat()
         };
         for jogo in [false, true] {
-            let l = lesao(&registo(jogo, 10), &volta, &nomes, false);
+            let l = lesao(&registo(jogo, 10), &volta, &nomes, false, false);
             assert_eq!((l.nome.as_deref(), l.desde.as_deref()), (Some("estiramento inventado"), Some("2031-02-09")));
         }
-        assert_eq!(lesao(&registo(false, 11), &volta, &nomes, false).nome, None);
+        assert_eq!(lesao(&registo(false, 11), &volta, &nomes, false, false).nome, None);
     }
 
     #[test]

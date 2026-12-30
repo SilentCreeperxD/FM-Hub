@@ -23,6 +23,7 @@ pub mod financas;
 pub mod hub;
 pub mod identidade;
 pub mod jogos;
+pub mod jogos_fm20;
 pub mod leitura;
 pub mod observacao;
 pub mod painel;

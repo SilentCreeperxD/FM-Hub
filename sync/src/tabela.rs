@@ -19,6 +19,12 @@ use std::collections::{BTreeMap, BTreeSet};
 const LINHA: usize = 36;
 const CABECA: usize = 9;
 const LIGAS: &[u8] = b"/leagues/";
+/// O FM20 escreve o caminho da prova com barras ao contrário.
+const LIGAS_FM20: &[u8] = b"\\leagues\\";
+
+fn de_liga(d: &[u8]) -> bool {
+    [LIGAS, LIGAS_FM20].iter().any(|x| memchr::memmem::find(d, x).is_some())
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Atual {
@@ -202,7 +208,7 @@ pub fn lugares(s: &Save, equipas: &BTreeSet<u32>, fm27: bool) -> BTreeMap<u32, u
             }
             continue;
         }
-        if memchr::memmem::find(&d, LIGAS).is_none() {
+        if !de_liga(&d) {
             continue;
         }
         let mut vistas: Vec<BTreeMap<u32, Soma>> = vec![];
@@ -231,7 +237,7 @@ pub fn ler(s: &Save, equipa: u32, fm27: bool) -> Option<Atual> {
         let Ok(d) = s.conteudo.read_entry(e) else { continue };
         if fm27 {
             achadas.extend(tabela_fm27(prova, &d, equipa));
-        } else if memchr::memmem::find(&d, LIGAS).is_some() {
+        } else if de_liga(&d) {
             achadas.extend(tabelas(&d, equipa).iter().filter_map(|t| lugar(prova, t, equipa)));
         }
     }
@@ -269,6 +275,13 @@ mod testes {
         assert_eq!((a.lugar, a.equipas, a.jogos, a.vitorias, a.empates, a.marcados, a.pontos), (2, 4, 2, 1, 1, 6, 4));
         assert_eq!(lugar(9, &t[0], 1).unwrap().lugar, 1);
         assert_eq!(lugar(9, &t[0], 8), None);
+    }
+
+    #[test]
+    fn o_fm20_escreve_o_caminho_ao_contrario() {
+        assert!(de_liga(b".\\europe\\xxx\\leagues\\"));
+        assert!(de_liga(b"./europe/xxx/leagues/"));
+        assert!(!de_liga(b".\\europe\\xxx\\cups\\"));
     }
 
     #[test]
