@@ -692,7 +692,7 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     });
     // no FM20 isto ainda não se lê
     if fm20 {
-        const POR_LER: [&str; 3] = ["Historial", "Classificações e troféus", "Listas preferenciais e olheiros"];
+        const POR_LER: [&str; 1] = ["Listas preferenciais e olheiros"];
         for x in l.iter_mut().filter(|x| POR_LER.contains(&x.nome)) {
             (x.estado, x.nota) = ("nao", "Ainda não sei ler isto no FM20".into());
         }
