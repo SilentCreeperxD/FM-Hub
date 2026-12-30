@@ -534,7 +534,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .quadro-r{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:14px 10px 12px;border-radius:16px;border:1px solid #e8c35659;background:radial-gradient(90% 55% at 50% 0,#e8c35629,transparent);color:inherit;font:inherit}
 .quadro-r>b{font-size:34px;line-height:1.1}
 .rec-ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(160deg,#f6dc8c,#b8862a);color:#1a1d26}
-.rec-ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rec-ic .rede{stroke-width:1;opacity:.7}
+.rec-ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .quadro-r .dono,.quadro-r .caca{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;font-size:12px;font-weight:700}
 .quadro-r .dono{padding:3px 0}.quadro-r .dono>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .quadro-r .retrato{width:28px!important;height:28px!important;flex:none;font-size:10px!important}

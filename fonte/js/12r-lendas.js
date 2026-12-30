@@ -2,7 +2,7 @@
 const iconesRecorde={
   jogos:()=>iconesVerso.jogos,golos:()=>iconesVerso.golos,
   assist:()=>'<path d="M3 7c3 0 4 3 7 4l8 2c2 .5 3 1.5 3 3v1H3zM6 17v3M11 17v3M17 17v3M10 11l2-2M13 12l2-2"/>',
-  semSofrer:()=>'<path d="M2.5 18.5V5.5h19v13"/><path class="rede" d="M5.5 5.5V9M9 5.5V8M15 5.5V8M18.5 5.5V9M2.5 9.5H6M18 9.5h3.5M2.5 14H5M19 14h2.5"/><ellipse cx="12" cy="14" rx="3.6" ry="4.5"/>',
+  semSofrer:()=>'<circle cx="12" cy="12" r="10"/><path d="m12 8.4 3.4 2.5-1.3 4H9.900l-1.3-4zM12 8.400V5.500M15.400 10.900l2.700-.9M14.100 14.900l1.700 2.300M9.900 14.900l-1.7 2.300M8.600 10.900 5.900 10" stroke-width="1.3"/><path d="M4.9 4.9l14.2 14.2" stroke-width="2.8"/>',
   titulos:()=>iconesVerso.taca,nota:()=>iconesVerso.nota,mec:()=>iconesVerso.liga
 };
 function iconeRecorde(k){
