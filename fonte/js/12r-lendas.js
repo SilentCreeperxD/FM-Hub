@@ -146,8 +146,7 @@ function hallOfFame(){
   const s=el('section',{className:'hof'},
     // a parede de honra está sempre acesa: sem ninguém, há um lugar à espera
     el('div',{className:'parede'},el('span',{className:'foco-p',ariaHidden:'true'}),el('p',{className:'titulo-p',role:'heading',ariaLevel:'2',textContent:'★ Hall of Fame ★'}),
-      el('div',{className:'balneario'},...dentro.length?dentro.map(peca):[el('div',{className:'cabide vaga-h'},el('span',{className:'camisola-r',ariaHidden:'true',textContent:'?'}),el('small',{className:'placa-c',textContent:'À espera'}))]),
-      !dentro.length&&el('small',{className:'legenda-p',textContent:'Ainda ninguém entrou. Um candidato entra quando se retirar.'})),
+      el('div',{className:'balneario'},...dentro.length?dentro.map(peca):[el('div',{className:'cabide vaga-h',role:'img',ariaLabel:'Ainda ninguém entrou'},el('span',{className:'camisola-r',ariaHidden:'true',textContent:'?'}))])),
     fora.length>0&&el('h3',{textContent:'Candidatos'}),fora.length>0&&el('div',{className:'balneario candidatos'},...fora.map(peca)),
     vazio(`Entram os que se retiram com ${jogosOuro()} jogos pelo clube, ${jogosComTitulos} jogos e ${titulosNoHof} títulos ou uma Bola de Ouro.`),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'+ Candidato',onclick:()=>escolherCandidato(new Set(todos.map(x=>x.j.id)))})));

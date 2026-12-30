@@ -569,7 +569,6 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
   background:#e8c3561f;-webkit-mask:none;border:0;position:relative}
 .vaga-h .camisola-r::before{content:'';position:absolute;inset:0;background:#e8c35666;-webkit-mask:var(--camisola) center/contain no-repeat;mask:var(--camisola) center/contain no-repeat;z-index:-1}
 .vaga-h .camisola-r{background:none;isolation:isolate}
-.legenda-p{position:relative;display:block;margin-top:6px;opacity:.75}
 .camisola-r{display:block;width:100%}.camisola-r svg{display:block;width:100%;height:auto}
 .camisola-r .c-um{fill:var(--um);stroke:var(--dois);stroke-width:2}.camisola-r .c-gola{fill:none;stroke:var(--dois);stroke-width:5}
 .camisola-r text{fill:var(--sobre);text-anchor:middle;font-weight:800;font-family:inherit}.camisola-r .c-nome{font-size:10px}.camisola-r .c-num{font-size:32px}
