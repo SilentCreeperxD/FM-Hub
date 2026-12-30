@@ -20,8 +20,8 @@ League à National League North e South, e diz quando não consegue ler as
 classificações e os troféus (precisa da app 0.183).
 Estima também as estrelas de capacidade, potencial e reputação (precisa da app
 0.182). São aproximadas, vêm marcadas com ≈ e nunca tapam as que puseste à mão.
-Podem revelar o que os teus olheiros ainda não sabem: desde a app 0.190 só
-aparecem se as pedires, em Dados, Definições.
+Podem revelar o que os teus olheiros ainda não sabem: aparecem de início e
+podes desligá-las em Definições.
 O save só é lido, nunca é alterado, e os teus dados não saem de casa. À internet
 vai só a página do programa, para ver se há uma versão nova e a descarregar
 quando carregas em "Atualizar".

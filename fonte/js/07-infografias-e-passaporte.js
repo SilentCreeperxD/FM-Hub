@@ -81,7 +81,7 @@ function estatisticas(pr){
     textContent:k==='jogos'?`${x.jogos??'-'}${x.suplente?` (${x.suplente})`:''}`:k==='nota'?x.nota?.toFixed(2).replace('.',',')??'-':x[k]??'-'})));
   return el('section',{},el('h2',{textContent:'Por competição'}),el('div',{className:'rolar'},ordenavel(tabela('stats',
     el('tr',{},el('th',{textContent:'Competição'}),...cols.map(([t])=>el('th',{textContent:t}))),
-    [...pr.stats.map(x=>fila(x.comp,x)),pr.total&&fixa(fila('Total no clube',pr.total),'fim')].filter(Boolean)))),
+    [...pr.stats.map(x=>fila(x.comp.replace('(selecção)','(seleção)'),x)),pr.total&&fixa(fila('Total no clube',pr.total),'fim')].filter(Boolean)))),
     el('small',{textContent:`Época até ${dataPt(pr.dataStats)}. Jogos (como suplente), ${gr?'golos sofridos, jogos sem sofrer':'golos, assistências'}, melhor em campo, amarelos, vermelhos. O total é só do clube (jogos oficiais).`}));
 }
 

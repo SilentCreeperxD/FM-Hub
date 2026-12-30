@@ -303,6 +303,7 @@ function separadores(id,abas,aberta=abaPerfil,rotulo='Secções do perfil',pre='
   return{barra,corpo:el('div',{className:'abas'},...paineis),abrir:n=>abrir(n,true)};
 }
 
+const nomesCurtosAtr={'Cabeceamento':'Cabeceam.','Lançamentos longos':'Lanç. longos','Primeiro toque':'1.º toque','Remates de longe':'Remat. longe','Agressividade':'Agressivid.','Imprevisibilidade':'Imprevisib.','Índice de trabalho':'Índ. trab.','Posicionamento':'Posicionam.','Trabalho de equipa':'Trab. equipa','Alcance aéreo':'Alc. aéreo','Comando de área':'Com. área','Excentricidade':'Excentric.','Tendência para socar':'Tend. socar','Tendência para sair da baliza':'Tend. a sair'};
 function perfil(j){
   const c=j.campos,id=j.id,foto=fotos.get(id);
   const msg=el('p',{role:'status',className:'mau'});
@@ -440,6 +441,8 @@ function perfil(j){
   let atrEcra=null;
   if(temAtributos){
     const lst=el('div',{className:'atr-col'});
+    // nos ecrãs estreitos, o nome que não cabe passa à forma curta (o completo fica no title)
+    new ResizeObserver(()=>{for(const s of lst.querySelectorAll('p span')){s.textContent=s.title;if(s.scrollWidth>s.clientWidth&&nomesCurtosAtr[s.title])s.textContent=nomesCurtosAtr[s.title]}}).observe(lst);
     const pintar=()=>{
       const[,ch='',de='']=listaDe(posA);
       const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]));return el('div',{},

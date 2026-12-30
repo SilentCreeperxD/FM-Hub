@@ -1075,11 +1075,11 @@ teste('carreiras: um save de outra vai para uma carreira nova e a que estava fic
   assert.deepEqual(await p.evaluate(()=>[clubeBase,jogadores.get('1').campos.Pas,notas.size,fotos.size,historia.length,idsDaqui()]),['Deles','15',0,0,0,['A-1']]);assert.equal((await bases(p)).length,2);
   // o mesmo save outra vez: já não pergunta e não muda nada
   const la=await estadoDe(p);assert.match(await largar(p,f),/Nada muda/);await sim(p);await esperarMsg(p,'reposta');assert.equal(await estadoDe(p),la);
-  await p.getByRole('button',{name:'Abrir a carreira Meu'}).click();await p.waitForFunction(()=>clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
+  await p.getByRole('button',{name:'Abrir a carreira Meu'}).click();await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
   // com a outra aberta, o ficheiro vai para a dona
   assert.match(await largar(p,doSync('A-1','Deles',cinco('Deles','2/2/2001 (33 anos)').map(([i,,c])=>[i,'2035-03-12',c]))),/é da carreira Deles, 12\/02\/2035/);await sim(p);await p.waitForFunction(()=>/12\/03\/2035/.test(document.querySelector('.pergunta')?.innerText));await marcar(p);await sim(p);await recarregou(p);await esperarMsg(p,'reposta');
   assert.deepEqual(await p.evaluate(()=>[clubeBase,ultimaData,historias.get('1').length]),['Deles','2035-03-12',2]);
-  await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#outras button').click();await p.waitForFunction(()=>clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
+  await p.evaluate(()=>{location.hash='#inicio'});await p.locator('#outras button').click();await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Meu');assert.equal(await estadoDe(p),antes);
 });
 teste('carreiras: ligar ao save, não perder a ligação com uma cópia antiga e distinguir dois saves do mesmo clube',async(p,novo)=>{
   await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));await p.evaluate(()=>guardarDefs({limites:{x:3}}));const velha=await copia(p);await nao(p);
@@ -1098,16 +1098,16 @@ teste('carreiras: nome, carreira nova, apagar só a aberta, e a lista refaz-se s
   await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));const antes=await p.evaluate(()=>jogadores.size);await p.evaluate(()=>{location.hash='#dados'});
   await p.getByRole('button',{name:'Editar a carreira Meu'}).click();await p.getByLabel('Nome da carreira').fill('Primeira <b>');await p.locator('.pergunta').getByRole('button',{name:'Guardar'}).click();await p.waitForFunction(()=>/Primeira <b>/.test(document.getElementById('listaCarreiras').innerText));
   await p.click('#carreiraNova');await sim(p);await p.waitForFunction(()=>typeof jogadores!=='undefined'&&!jogadores.size&&document.getElementById('outras').children.length===1);assert.ok(await p.isVisible('#carreiras'));
-  await gravar(p,[['9','2030-01-01',{Clube:'Outro'}]]);await p.evaluate(()=>localStorage.removeItem('fmhub.carreiras'));await p.reload();await p.waitForFunction(()=>clubeBase==='Meu');
+  await gravar(p,[['9','2030-01-01',{Clube:'Outro'}]]);await p.evaluate(()=>localStorage.removeItem('fmhub.carreiras'));await p.reload();await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Meu');
   assert.deepEqual(await p.evaluate(()=>Object.keys(carreiras.lista).map(nomeCarreira).sort()),['Outro','Primeira <b>']);
-  await p.evaluate(()=>{location.hash='#dados'});await p.getByRole('button',{name:'Abrir a carreira Outro'}).click();await p.waitForFunction(()=>clubeBase==='Outro');await p.evaluate(()=>{location.hash='#dados'});
-  await p.getByRole('button',{name:'Editar a carreira Outro'}).click();await p.getByRole('button',{name:'Apagar carreira'}).click();await sim(p);await p.waitForFunction(()=>clubeBase==='Meu');
+  await p.evaluate(()=>{location.hash='#dados'});await p.getByRole('button',{name:'Abrir a carreira Outro'}).click();await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Outro');await p.evaluate(()=>{location.hash='#dados'});
+  await p.getByRole('button',{name:'Editar a carreira Outro'}).click();await p.getByRole('button',{name:'Apagar carreira'}).click();await sim(p);await p.waitForFunction(()=>typeof clubeBase!=='undefined'&&clubeBase==='Meu');
   assert.deepEqual(await bases(p),['fmclubhub']);assert.equal(await p.evaluate(()=>jogadores.size),antes);
 });
 teste('carreiras: exportação HTML de outro clube vai para uma carreira nova e a mensagem aparece lá',async p=>{
   await gravar(p,cinco('Meu','1/1/2010 (25 anos)'));
   await abrirImportacao(p,'2023-07-10',ficheiro('a.html',html(['IDU','Jogador','Clube'],...['11','12','13','14','15'].map(i=>[i,'N'+i,'Deles']))));await sim(p);await p.waitForFunction(()=>/Importar/.test(document.querySelector('.pergunta')?.innerText));await marcar(p);await sim(p);await recarregou(p);
-  await p.waitForFunction(()=>/Lidos 5 jogadores: 5 novos/.test(document.getElementById('msg').textContent)&&clubeBase==='Deles');assert.equal(await p.evaluate(()=>jogadores.size),5);
+  await p.waitForFunction(()=>/Lidos 5 jogadores: 5 novos/.test(document.getElementById('msg').textContent)&&typeof clubeBase!=='undefined'&&clubeBase==='Deles');assert.equal(await p.evaluate(()=>jogadores.size),5);
 });
 teste('historial: o mais recente não esconde as épocas anteriores de outro print',async p=>{
   const l=(ano,equipa,jogos)=>({ano,equipa,jogos}),pr=(data,carreira,x={})=>({id:'1',data,quando:1,posicoes:{},funcoes:[],dados:{},stats:[],carreira,...x});
@@ -1828,6 +1828,9 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   for(const s of['body>nav','#busca','#abrirMenu'])assert.equal(await p.locator(s).isVisible(),false,s);assert.ok(await p.locator('.marca-app h1').isVisible());
   await t.getByRole('link',{name:'‹ Menu inicial'}).click();await p.locator('#vInicio').waitFor();await p.evaluate(()=>{location.hash='#hoje'});
   await p.locator('#abrirMenu').click();await p.locator('#lateral a[href="#conquistas"]').click();await v.waitFor();
+});
+teste('app sem dados: todos os ecrãs abrem sem erros',async p=>{
+  for(const v of await p.evaluate(()=>menus.flatMap(m=>m[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])))){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)}
 });
 teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; os endereços antigos continuam a abrir',async p=>{
   await gravar(p,gente);
