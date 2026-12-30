@@ -11,7 +11,7 @@
     });
   };
   const sobre=()=>{
-    const versao=el('button',{type:'button',className:'sobre-versao',textContent:$('versaoInicio').textContent}),conta=el('small',{role:'status'});
+    const versao=el('button',{type:'button',className:'sobre-versao',textContent:textoPt($('versaoInicio'))}),conta=el('small',{role:'status'});
     const d=el('dialog',{className:'pergunta sobre',ariaLabel:'Sobre a app'},el('img',{src:'icone-192.png',alt:''}),el('strong',{textContent:'FM HUB'}),versao,conta,
       el('button',{type:'button',className:'sec',textContent:'Fechar',autofocus:true,onclick:()=>d.close()}));
     seteToques(versao,t=>{conta.textContent=t});

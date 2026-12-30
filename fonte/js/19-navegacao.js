@@ -274,7 +274,7 @@ $('importar').onclick=async()=>{
       +(repetidos?` ${repetidos} linhas repetidas foram juntas.`:'')
       +(semId.length?` Atenção: sem ID ficaram de fora ${semId.length}: ${semId.join(', ')}.`:'')
       +(faltam.length?` Atenção: ${faltam.length} jogadores de ${dataPt(antes)} não estão em ${dataPt(d)}: ${faltam.slice(0,6).join(', ')}${faltam.length>6?'…':''}. Se vierem noutro ficheiro, importa-o com a mesma data. Ninguém foi apagado.`:'');
-    await onde.acabar({onde:'msg',classe:msg.className,texto:msg.textContent});
+    await onde.acabar({onde:'msg',classe:msg.className,texto:textoPt(msg)});
     if(vazia&&!onde.mudou&&msg.className==='resultado ok')abrirNoHoje();
   }catch(e){await onde?.desistir().catch(()=>{});msg.className='resultado mau';msg.textContent=e.message}
   finally{botao.disabled=false}

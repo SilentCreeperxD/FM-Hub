@@ -240,7 +240,7 @@ function camposFicha(j){
 }
 function desenharFicha(j,campos,ligados){
   const c=j.campos,v=k=>ligados.has(k)&&campos.find(x=>x.k===k)?.v,cod=codigoPais(j),caixas=['estrelas','valor','contrato','selecao','salario'].flatMap(k=>v(k)||[]);
-  const datas=linhaDatas(j).textContent.split(' · ').filter(t=>t.startsWith('Dados')||t.startsWith('atributos')&&v('atributos')||t.startsWith('estrelas')&&v('estrelas')).join(' · ');
+  const datas=textoPt(linhaDatas(j)).split(' · ').filter(t=>t.startsWith('Dados')||t.startsWith('atributos')&&v('atributos')||t.startsWith('estrelas')&&v('estrelas')).join(' · ');
   return el('div',{className:'ficha-img'},
     el('div',{className:'quem-f'},retrato(j,v('foto')?fotos.get(j.id):null),el('div',{},
       el('small',{},bandeira(cod)||'',[c['Posição'],c.Idade&&c.Idade+' anos'].filter(Boolean).join(' · ')),el('strong',{textContent:curtoNome(j)}),
