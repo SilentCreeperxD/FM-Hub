@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xrpKlO9vO30KP3vKezdG7onyEeMMg4YMddD6vcn6cqo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DLuYoDuKoh4KOZbKWXiGGxFScaaHa/+RH6XiZXOTQxw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1498,13 +1498,15 @@ body[data-vista=hoje]:not(.inicio){padding-bottom:0}
 .atalhos-h{display:flex;gap:8px;margin-top:8px}
 .atalhos-h a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:14px;border:1px solid #8d6fc0;background:linear-gradient(120deg,#2b2346,#4a3470);color:#f4eefc;font-weight:700;font-size:15px;text-decoration:none}
 .atalhos-h .a-goat{background:linear-gradient(120deg,#17150f,#2d2716);border-color:#b9914a;color:#f0d28a}
-.atalhos-h svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.atalhos-h .icone-a{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .atalhos-h span{white-space:nowrap}.atalhos-h b{margin-left:auto;font-size:20px;opacity:.7}
-@media (max-width:999px){.atalhos-h a{aspect-ratio:5/4;justify-content:center;padding:8px;border-radius:16px}.atalhos-h b,.atalhos-h .a-gloria span,.atalhos-h .a-goat svg{display:none}.atalhos-h .a-gloria svg{width:66%;height:80%;stroke-width:1.3}.atalhos-h .a-goat span{font-size:34px;font-weight:800;letter-spacing:.02em}}
+.atalhos-h .estrada-a{display:none}.atalhos-h a{position:relative;overflow:hidden}.atalhos-h .a-gloria b{color:#c7a6f0;opacity:1}.atalhos-h .a-goat b{color:#f0d28a;opacity:1}
+@media (max-width:999px){.atalhos-h a{aspect-ratio:5/4;flex-direction:column;justify-content:center;gap:6px;padding:8px;border-radius:16px}.atalhos-h b{position:absolute;top:4px;right:11px;z-index:1;margin:0;font-size:30px;line-height:1}
+.atalhos-h .a-gloria{justify-content:flex-end}.atalhos-h .a-gloria .icone-a{display:none}.atalhos-h .a-gloria .estrada-a{display:block;width:100%;height:0;flex:1;min-height:0;stroke-width:0}.atalhos-h .a-goat svg{width:56%;height:46%;stroke-width:1.4}.atalhos-h span{font-size:17px}.atalhos-h .a-goat span{font-size:22px;font-weight:800;letter-spacing:.02em}}
 #vHoje .cartas-p{max-width:400px;margin-inline:auto}
 #vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:56cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
 body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;align-content:start;align-items:start}
-#vHoje.dupla>*{min-width:0;margin:0}#vHoje.dupla>.topo-hoje{grid-column:1;grid-row:1}#vHoje.dupla>.destaques-h{grid-column:2;grid-row:1}#vHoje.dupla>.atalhos-h{grid-column:1/-1;grid-row:2;margin:0}#vHoje.dupla>.atalhos-h a{aspect-ratio:auto;height:64px}#vHoje.dupla>.atalhos-h svg{height:46px}#vHoje.dupla>.capa-blocos{grid-column:1/-1;grid-row:3;align-self:stretch}#vHoje.dupla>.capa-blocos>.capa-bloco{height:auto;min-height:64px}#vHoje.dupla>.marcos-h{grid-column:2;grid-row:3;align-self:stretch;align-content:center}#vHoje.dupla>.factos{grid-column:1/-1;grid-row:3;margin:0}#vHoje.dupla>.chegada{display:none}#vHoje.dupla>.topo-hoje{align-self:stretch}
+#vHoje.dupla>*{min-width:0;margin:0}#vHoje.dupla>.topo-hoje{grid-column:1;grid-row:1}#vHoje.dupla>.destaques-h{grid-column:2;grid-row:1}#vHoje.dupla>.atalhos-h{grid-column:1/-1;grid-row:2;margin:0}#vHoje.dupla>.atalhos-h a{aspect-ratio:auto;height:64px}#vHoje.dupla>.atalhos-h a{flex-direction:row;justify-content:center}#vHoje.dupla>.atalhos-h .a-gloria .estrada-a,#vHoje.dupla>.atalhos-h .a-goat svg{width:80px;height:46px;flex:none}#vHoje.dupla>.capa-blocos{grid-column:1/-1;grid-row:3;align-self:stretch}#vHoje.dupla>.capa-blocos>.capa-bloco{height:auto;min-height:64px}#vHoje.dupla>.marcos-h{grid-column:2;grid-row:3;align-self:stretch;align-content:center}#vHoje.dupla>.factos{grid-column:1/-1;grid-row:3;margin:0}#vHoje.dupla>.chegada{display:none}#vHoje.dupla>.topo-hoje{align-self:stretch}
 .favoritos-p h2{margin:12px 0 6px}.favoritos-p>div{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}.favoritos-p a{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;text-decoration:none;text-align:center}.favoritos-p .retrato{width:52px;height:52px;margin:0}.favoritos-p small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Carta grande: partilhar e selos lado a lado, depois a moldura e o tema em quadrados */
 .partilha .accoes-carta{display:flex;gap:8px;margin:0}
@@ -13297,10 +13299,22 @@ function capaTopo(destaques){
     semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
 }
 // Os dois modos com lugar próprio no ecrã inicial
-const desenhoAtalho={gloria:'<path d="M3 21v-3c0-2 2-3 4-3s4-1 4-3 1-3 4-3 3-1 4-3"/><circle cx="7" cy="15" r="1.6" fill="currentColor"/><circle cx="12" cy="11" r="1.6" fill="currentColor"/><circle cx="19.5" cy="4.5" r="1.8" fill="currentColor"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};
+const desenhoAtalho={gloria:'<path d="M8 21c0-5 9-5 9-9S7 10 7 6.5 11 3 13 3M17 3v5M17 3h4l-1.3 1.7L21 6.5h-4"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};
+// A estrada da Caminhada em pequeno, com as mesmas peças: o estádio ao fundo, as árvores e quem lá anda
+const miniEstrada=(()=>{
+  const via='M30 82C30 64 92 70 90 52S30 46 34 30s36-8 44-13',arvore=(x,y)=>`<rect x="${x-1}" y="${y+4}" width="2" height="7" fill="#6b4a32"/><circle cx="${x}" cy="${y}" r="6.500" fill="#46875c"/><circle cx="${x-2}" cy="${y-2}" r="2.500" fill="#5a9d6e"/>`;
+  const gente=(x,y,cor)=>`<circle cx="${x}" cy="${y}" r="6" fill="#1c2b3b" stroke="${cor}" stroke-width="2"/><circle cx="${x}" cy="${y-1.800}" r="1.800" fill="#f4eefc"/><path d="M${x-3} ${y+3.500}q3-4.500 6 0z" fill="#f4eefc"/>`;
+  return '<path d="M0 46Q30 34 62 42t58-8v46H0z" fill="#2c5a50"/><path d="M68 17q18-17 36 0v9H68z" fill="#48607f"/><path d="M73 20q13-10 26 0v6H73z" fill="#2c3c57"/><rect x="78" y="22" width="16" height="4" fill="#4a9a62"/><path d="M69 18V4M103 18V4" stroke="#8fa0ba" stroke-width="1.500"/><path d="M66 2h6v3h-6zM100 2h6v3h-6z" fill="#ffe9a8"/>'
+    +arvore(13,42)+arvore(108,54)+arvore(14,66)+arvore(103,70)
+    +`<path d="${via}" fill="none" stroke="#c9b48a" stroke-width="10" stroke-linecap="round"/><path d="${via}" fill="none" stroke="#6b5c3f" stroke-width="1" stroke-dasharray="4 5"/>`
+    +gente(38,68,'#c98a54')+gente(84,50,'#cfd6de')+gente(40,31,'#c7a6f0');
+})();
 function atalhosCapa(){
+  const desenho=(classe,caixa,d)=>`<svg class="${classe}" viewBox="${caixa}" aria-hidden="true">${d}</svg>`;
   return el('div',{className:'atalhos-h'},...[['gloria','A Caminhada'],['goat','G.O.A.T']].map(([v,t])=>{
-    const a=el('a',{className:'a-'+v,href:'#'+v,ariaLabel:t});a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoAtalho[v]}</svg>`;a.append(el('span',{textContent:t}),el('b',{textContent:'›',ariaHidden:'true'}));return a;
+    const a=el('a',{className:'a-'+v,href:'#'+v,ariaLabel:t});
+    a.innerHTML=desenho('icone-a','0 0 24 24',desenhoAtalho[v])+(v==='gloria'?desenho('estrada-a','0 0 120 80',miniEstrada):'');
+    a.append(el('span',{textContent:t}),el('b',{textContent:'›',ariaHidden:'true'}));return a;
   }));
 }
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
@@ -13356,7 +13370,7 @@ function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   const destaques=emDestaque();
-  v.replaceChildren(...[boasVindas(),capaTopo(destaques),destaques,atalhosCapa(),blocos(gente)].filter(Boolean));
+  v.replaceChildren(...[boasVindas(),capaTopo(destaques),atalhosCapa(),destaques,blocos(gente)].filter(Boolean));
   if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
   caberCapa();capaDepois();
 }

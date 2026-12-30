@@ -1057,7 +1057,7 @@ teste('hoje: cabe num ecrã, sem descer, com a Caminhada e o GOAT à mão e a ba
     await p.waitForFunction(()=>{const v=document.getElementById('vHoje'),r=e=>e.getBoundingClientRect(),n=r(document.querySelector('nav'));
       if(document.documentElement.scrollHeight>innerHeight+1)return false;
       if([...v.querySelectorAll('.atalhos-h a')].map(a=>a.getAttribute('href')).join()!=='#gloria,#goat')return false;
-      if(innerWidth<1000){const f=v.querySelector('.factos'),q=v.querySelector('.atalhos-h');if(q.previousElementSibling!==(v.querySelector('.destaques-h')||v.querySelector('.topo-hoje')))return false;return !!f.closest('.topo-hoje')&&r(f).height>0&&r(v.lastElementChild).bottom<=n.top+1}
+      if(innerWidth<1000){const f=v.querySelector('.factos'),q=v.querySelector('.atalhos-h');if(q.previousElementSibling!==v.querySelector('.topo-hoje'))return false;return !!f.closest('.topo-hoje')&&r(f).height>0&&r(v.lastElementChild).bottom<=n.top+1}
       const l=r(v.querySelector('.b-lesao')),a=r(v.querySelector('.b-alerta')),f=r(document.getElementById('faixaClube'));
       return f.height>0&&f.top>=r(document.getElementById('busca')).bottom-1&&f.bottom<=r(v).top+1&&a.left<l.left&&Math.abs(a.top-l.top)<1&&Math.abs(a.height-l.height)<1&&l.bottom<=innerHeight+1},null,{timeout:5000}).catch(()=>assert.fail(`não cabe em ${width}×${height}`));
   }

@@ -302,10 +302,22 @@ function capaTopo(destaques){
     semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
 }
 // Os dois modos com lugar próprio no ecrã inicial
-const desenhoAtalho={gloria:'<path d="M3 21v-3c0-2 2-3 4-3s4-1 4-3 1-3 4-3 3-1 4-3"/><circle cx="7" cy="15" r="1.6" fill="currentColor"/><circle cx="12" cy="11" r="1.6" fill="currentColor"/><circle cx="19.5" cy="4.5" r="1.8" fill="currentColor"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};
+const desenhoAtalho={gloria:'<path d="M8 21c0-5 9-5 9-9S7 10 7 6.5 11 3 13 3M17 3v5M17 3h4l-1.3 1.7L21 6.5h-4"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};
+// A estrada da Caminhada em pequeno, com as mesmas peças: o estádio ao fundo, as árvores e quem lá anda
+const miniEstrada=(()=>{
+  const via='M30 82C30 64 92 70 90 52S30 46 34 30s36-8 44-13',arvore=(x,y)=>`<rect x="${x-1}" y="${y+4}" width="2" height="7" fill="#6b4a32"/><circle cx="${x}" cy="${y}" r="6.500" fill="#46875c"/><circle cx="${x-2}" cy="${y-2}" r="2.500" fill="#5a9d6e"/>`;
+  const gente=(x,y,cor)=>`<circle cx="${x}" cy="${y}" r="6" fill="#1c2b3b" stroke="${cor}" stroke-width="2"/><circle cx="${x}" cy="${y-1.800}" r="1.800" fill="#f4eefc"/><path d="M${x-3} ${y+3.500}q3-4.500 6 0z" fill="#f4eefc"/>`;
+  return '<path d="M0 46Q30 34 62 42t58-8v46H0z" fill="#2c5a50"/><path d="M68 17q18-17 36 0v9H68z" fill="#48607f"/><path d="M73 20q13-10 26 0v6H73z" fill="#2c3c57"/><rect x="78" y="22" width="16" height="4" fill="#4a9a62"/><path d="M69 18V4M103 18V4" stroke="#8fa0ba" stroke-width="1.500"/><path d="M66 2h6v3h-6zM100 2h6v3h-6z" fill="#ffe9a8"/>'
+    +arvore(13,42)+arvore(108,54)+arvore(14,66)+arvore(103,70)
+    +`<path d="${via}" fill="none" stroke="#c9b48a" stroke-width="10" stroke-linecap="round"/><path d="${via}" fill="none" stroke="#6b5c3f" stroke-width="1" stroke-dasharray="4 5"/>`
+    +gente(38,68,'#c98a54')+gente(84,50,'#cfd6de')+gente(40,31,'#c7a6f0');
+})();
 function atalhosCapa(){
+  const desenho=(classe,caixa,d)=>`<svg class="${classe}" viewBox="${caixa}" aria-hidden="true">${d}</svg>`;
   return el('div',{className:'atalhos-h'},...[['gloria','A Caminhada'],['goat','G.O.A.T']].map(([v,t])=>{
-    const a=el('a',{className:'a-'+v,href:'#'+v,ariaLabel:t});a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoAtalho[v]}</svg>`;a.append(el('span',{textContent:t}),el('b',{textContent:'›',ariaHidden:'true'}));return a;
+    const a=el('a',{className:'a-'+v,href:'#'+v,ariaLabel:t});
+    a.innerHTML=desenho('icone-a','0 0 24 24',desenhoAtalho[v])+(v==='gloria'?desenho('estrada-a','0 0 120 80',miniEstrada):'');
+    a.append(el('span',{textContent:t}),el('b',{textContent:'›',ariaHidden:'true'}));return a;
   }));
 }
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
@@ -361,7 +373,7 @@ function paginaHoje(){
   const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   const destaques=emDestaque();
-  v.replaceChildren(...[boasVindas(),capaTopo(destaques),destaques,atalhosCapa(),blocos(gente)].filter(Boolean));
+  v.replaceChildren(...[boasVindas(),capaTopo(destaques),atalhosCapa(),destaques,blocos(gente)].filter(Boolean));
   if(chegada)$('faixaClube').hidden=true;else faixaClube(gente);
   caberCapa();capaDepois();
 }
