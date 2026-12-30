@@ -82,11 +82,12 @@ function paginaEdicoes(repintar){
       return el('div',{className:'bolsa-ed'},el('div',{className:'lugar'},j?botaoCarta(j,conquistas(j),k):el('button',{type:'button',className:'carta-livro',ariaLabel:nome(k)+', por ganhar',onclick:ver},lugarVazio())),
         el('button',{type:'button',className:'nome-ed',onclick:ver},el('strong',{textContent:nome(k)}),el('small',{textContent:j?nomesAte(l):'Por ganhar'})));
     });
-    return[...[0,4].map(i=>el('div',{className:'folha f-edicoes'},el('h2',{textContent:'Edições'}),el('div',{className:'quatro'},...bolsas.slice(i,i+4)))),
-      el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'temas-ed'},...temas.map(([k,n])=>{
-        const fundo=imagemTema(k,0),frente=desenhosTema[k][1]&&imagemTema(k,1);fundo.className='';if(frente)frente.className='';
-        return el('figure',{className:k===agora?'agora':''},el('div',{className:'lugar'},el('span',{},fundo,frente||'')),el('b',{textContent:n}),el('small',{textContent:k===agora?'Agora':datasTema[k]}));
-      })))];
+    const cartoes=temas.map(([k,n])=>{
+      const fundo=imagemTema(k,0),frente=desenhosTema[k][1]&&imagemTema(k,1);fundo.className='';if(frente)frente.className='';
+      return el('figure',{className:'tema-ed'+(k===agora?' agora':'')},el('div',{className:'lugar'},el('span',{},fundo,frente||'')),el('b',{textContent:n}),el('small',{textContent:k===agora?'Agora':datasTema[k]}));
+    });
+    const quatro=(titulo,classe,l)=>Array.from({length:Math.ceil(l.length/4)},(_,i)=>el('div',{className:'folha '+classe},el('h2',{textContent:titulo}),el('div',{className:'quatro'},...l.slice(i*4,i*4+4))));
+    return[...quatro('Edições','f-edicoes',bolsas),...quatro('Temas da época','f-temas',cartoes)];
   };
   const pintar=()=>desenharPasta('edicoes','Edições',folhas());
   if(repintar===true)pintar();else abrirPasta('edicoes','Edições',pintar);

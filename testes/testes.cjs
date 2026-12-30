@@ -2087,7 +2087,8 @@ teste('coleção: os quatro livros na estante; Molduras e Edições folheiam-se,
     assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),4);
     await p.locator('#vEdicoes .nome-ed').first().click();await p.locator('dialog[open]').getByText('Ainda ninguém o ganhou.').waitFor();await p.keyboard.press('Escape');
     for(let i=0;i<2;i++)await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).click();
-    assert.ok(await p.locator('#vEdicoes .temas-ed figure').count()>=6);await semRolar();
+    assert.equal(await p.locator('#vEdicoes .tema-ed').count(),4);await semRolar();
+    await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).click();assert.ok(await p.locator('#vEdicoes .tema-ed').count()>=2);
   }
 });
 teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu lateral',async p=>{
