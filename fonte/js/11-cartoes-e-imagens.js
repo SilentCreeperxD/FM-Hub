@@ -97,13 +97,14 @@ function statsFrente(x,gr,mais=''){
   return[[num(gr?x.semSofrer:x.golos),gr?'Sem sofrer':'Golos'],[num(x.assist),'Ast'],[x.nota?dec(x.nota):'—','Class. Ger.']]
     .map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r})));
 }
-function cartaoColecao(j,q=conquistas(j)){
-  const gr=areaDe(j)==='GR',escolhida=molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
+// forcar: nos livros da Coleção; '' é só a moldura, sem edição nem sazonal, ou o nome da edição a mostrar
+function cartaoColecao(j,q=conquistas(j),forcar){
+  const gr=areaDe(j)==='GR',escolhida=forcar==null&&molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const dado=(v,rot)=>el('span',{},el('b',{textContent:v}),el('small',{textContent:rot}));
   const figura=figuraDe(j);
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
-  const especial=especialDaCarta(j),bola=q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma',tema=bola||especial?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
+  const especial=forcar==null?especialDaCarta(j):forcar==='bola'?'':forcar,bola=forcar==null?q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma':forcar==='bola',tema=bola||especial||forcar!=null?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
   const posNumero=[pos&&(pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-','')),numero&&'#'+numero].filter(Boolean).join(' ');
   const carta=el('span',{className:'colecao '+classe+(bola?' bola':'')+(tema?' tema tema-'+tema+(meu?'':' auto'):'')},el('span',{className:'dentro'},
     tema&&imagemTema(tema,0),figura,el('i',{className:'veu'}),tema&&desenhosTema[tema][1]&&imagemTema(tema,1),

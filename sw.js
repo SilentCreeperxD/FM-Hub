@@ -1,8 +1,8 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.266',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.267',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.266',obrigatoria:false,
+const NOVIDADES={versao:'0.267',obrigatoria:false,
   adicionado:['Inglês britânico: toca no globo do menu inicial para trocar de idioma.','A página do FM HUB Sync no PC também tem inglês.'],
   alterado:[],
   removido:[],
