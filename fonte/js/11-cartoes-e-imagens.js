@@ -199,7 +199,7 @@ async function pintarElemento(c,o,e,limite=1e6){
   c.restore();
   if(recorte)c.restore();
 }
-// Só a carta, como para imprimir: cortada pela moldura, com os cantos transparentes e sem nada à volta
+// Só a carta, como para imprimir: cortada pela moldura, que enche também os cantos, e sem nada à volta
 async function imagemCartao(j){
   if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
   const L=1500,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
@@ -207,8 +207,14 @@ async function imagemCartao(j){
   try{
     await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
     const q=cartao.getBoundingClientRect(),e=L/q.width,A=Math.round(q.height*e),tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d');
-    c.beginPath();c.roundRect(0,0,L,A,px(getComputedStyle(cartao).borderTopLeftRadius)*e);c.clip();
     c.setTransform(e,0,0,e,-q.left*e,-q.top*e);
+    // a moldura está no interior da carta: por baixo pinta-se em esquadria, para os cantos não ficarem vazios,
+    // e tira-se o brilho de fora, que os escureceria
+    const moldura=cartao.querySelector('.dentro')??cartao,raio=getComputedStyle(moldura).borderTopLeftRadius;
+    moldura.style.boxShadow=partes(getComputedStyle(moldura).boxShadow).filter(s=>s.endsWith('inset')).join(',')||'none';
+    moldura.style.borderRadius='0';
+    await pintarCaixa(c,getComputedStyle(moldura),q.left,q.top,q.width,q.height,e);
+    moldura.style.borderRadius=raio;
     await pintarElemento(c,cartao,e);
     return await new Promise((ok,mau)=>tela.toBlob(b=>b?ok(b):mau(Error('imagem')),'image/png'));
   }finally{fora.remove()}
