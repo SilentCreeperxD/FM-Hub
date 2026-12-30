@@ -119,8 +119,10 @@ function resumoFinancas(){
   const ha=metricasConta.filter(([k])=>contas.some(x=>x[k]!=null));
   const rotulos={saldo:'Saldo global',lucroMes:'Resultado do mês',lucroEpoca:'Resultado da época',receitaMes:'Receita do mês',despesaMes:'Despesa do mês'};
   const botoesK=[];
-  const botaoK=(k,rotulo,v,classe)=>{const b=quadro(rotulo,valorFin(v),classe,{onclick:()=>escolher(k)});b.dataset.k=k;b.dataset.dica=`${rotulo}: ${inteiro(v)}`;botoesK.push(b);return b};
-  const tiles=Object.entries(rotulos).filter(([k])=>f[k]!=null).map(([k,r])=>botaoK(k,r,f[k],/^(saldo|lucro)/.test(k)?classeSinal(f[k]):''));
+  const botaoK=(k,rotulo,v,classe,texto)=>{const b=quadro(rotulo,texto||valorFin(v),classe,{onclick:()=>escolher(k)});b.dataset.k=k;b.dataset.dica=`${rotulo}: ${inteiro(v)}`;botoesK.push(b);return b};
+  // no início do mês o jogo tem tudo a zero: um traço e uma frase, para não parecer que faltam dados
+  const mesVazio=f.receitaMes===0&&f.despesaMes===0;
+  const tiles=Object.entries(rotulos).filter(([k])=>f[k]!=null).map(([k,r])=>botaoK(k,r,f[k],/^(saldo|lucro)/.test(k)?classeSinal(f[k]):'',mesVazio&&/Mes$/.test(k)&&f[k]===0?'—':''));
   const maxE=Math.max(0,...epocas.map(x=>x.lucro)),minE=Math.min(0,...epocas.map(x=>x.lucro)),largE=maxE-minE;
   const porEpoca=()=>[el('ul',{className:'partes por-epoca'},...epocas.map(x=>el('li',{},el('div',{className:'entre'},el('span',{},x.ep,x.ate&&el('small',{textContent:'até '+diaCurto(x.ate)})),el('b',{textContent:x.cerca?'≈ '+milhoes(Math.round(x.lucro/1e6)*1e6):milhoes(x.lucro),className:x.lucro<0?'mau':'ok'})),
       el('div',{className:'trilho dois',ariaHidden:'true'},el('div',{style:`--cor:var(--${x.lucro<0?'negativo':'positivo'});margin-left:${(Math.min(0,x.lucro)-minE)/largE*100}%;width:${Math.abs(x.lucro)/largE*100}%`}),el('i',{style:`left:${-minE/largE*100}%`}))))),
@@ -143,7 +145,8 @@ function resumoFinancas(){
   pintar();
   return[el('section',{className:'conta'},el('div',{className:'entre'},el('h2',{textContent:'Contas do clube'}),el('small',{textContent:diaCurto(f.data)})),
       el('div',{className:'quadros'},...tiles),
-      f.saldo!=null&&antes?.saldo!=null&&el('small',{className:'pe-grupo',textContent:f.saldo===antes.saldo?`Igual a ${diaCurto(antes.data)}.`:`${f.saldo>antes.saldo?'Mais':'Menos'} ${valorFin(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}.`}),
+      mesVazio&&el('small',{className:'pe-grupo',textContent:'Este mês ainda não tem receitas nem despesas.'}),
+      f.saldo!=null&&antes?.saldo!=null&&el('small',{className:'pe-grupo',textContent:f.saldo===antes.saldo?`Saldo igual ao de ${diaCurto(antes.data)}.`:`${f.saldo>antes.saldo?'Mais':'Menos'} ${valorFin(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}.`}),
       detalhe),
     f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do FM, de '+diaCurto(f.data)}))),
     el('section',{},el('h2',{textContent:'Orçamentos'}),
