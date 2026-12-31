@@ -2975,5 +2975,11 @@ const INGLES={
 "Esconder as indicações":"Hide the instructions",
 "Voltar a {}":"Back to {}",
 "A visita guiada deixa explorar cada ecrã antes de avançar, com coisas para experimentar em 13 passos.":"The guided tour lets you explore each screen before moving on, with things to try in 13 steps.",
-"Pacotes de caras e emblemas recomendados, na visita.":"Recommended face and badge packs, in the tour."
+"Pacotes de caras e emblemas recomendados, na visita.":"Recommended face and badge packs, in the tour.",
+"⇄ Emprestado":"⇄ On loan",
+"Veio emprestado":"On loan to us",
+"Veio emprestado · até {}":"On loan to us · until {}",
+"Só aparecem as posições naturais e as muito à vontade.":"Only natural and accomplished positions are shown.",
+"Muito à vontade":"Accomplished",
+"Natural":"Natural"
 };
