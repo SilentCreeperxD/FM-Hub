@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+x2I+Dn8bklBNfwUa77rWkCpHQSAfjHGGzub0NchX1E='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HF/wa97qTBPcoLpw7WVYVh9MUo7f95KDYrz0iA2iroE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2062,6 +2062,7 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .sinais .veio{color:var(--teal);font-weight:650}
 .posicoes-n{justify-content:center;font-size:12.5px;margin:0}
 .posicoes-n b{font-weight:650}
+<<<<<<< HEAD
 
 /* ---------- Onze: botões na carta, escolha em cartas, lugar vago e imagem para partilhar ---------- */
 .menu-peca{position:absolute;z-index:8;transform:translate(-50%,-50%);display:flex;gap:6px;padding:6px;border-radius:14px;background:#0b0f18f2;border:1px solid #ffffff40;box-shadow:0 8px 24px #0009}
@@ -2079,6 +2080,14 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .onze-img .topo-o{display:flex;gap:10px;align-items:center;margin-bottom:10px}.onze-img .topo-o img,.onze-img .topo-o>svg{width:36px;height:36px;object-fit:contain;flex:none}
 .onze-img .topo-o b,.onze-img .topo-o small{display:block}.onze-img .relvado{height:640px}
 .onze-img .pe-f{display:flex;justify-content:space-between;margin-top:8px;font-size:11px}
+=======
+/* o mesmo aviso do menu, no sítio onde se carrega a seguir */
+:is(#submenu button,.sub-aberto button,#navDados,.na-estante)[data-aviso]::after{content:attr(data-aviso);content:attr(data-aviso)/"";display:inline-block;box-sizing:border-box;min-width:17px;height:17px;margin-left:7px;padding:0 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center;vertical-align:middle}
+:is(#submenu button,.sub-aberto button,#navDados,.na-estante)[data-aviso=""]::after{min-width:9px;width:9px;height:9px;padding:0}
+#navDados[data-aviso]::after{margin-left:auto}
+.na-estante{position:relative}.na-estante[data-aviso]::after{position:absolute;top:-6px;right:2px;margin:0;z-index:5;box-shadow:0 0 0 2px var(--fundo)}
+.bloco-lado[data-aviso] b{min-width:17px;padding:0 4px;border-radius:999px;background:#c93a3a;color:#fff;line-height:17px;text-align:center}
+>>>>>>> claude/avisos-menus
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2539,7 +2548,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 <button type="button" id="lojas" aria-label="Caminho até às lojas" hidden></button><small id="versaoInicio"></small><a id="perfilInicio" href="#treinador" aria-label="Perfil" hidden></a>
 </div>
 <header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="busca" id="busca" hidden><input id="buscaTopo" type="search" placeholder="Jogador" aria-label="Procurar jogador" autocomplete="off" enterkeyhint="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21"/></svg><div id="achados" hidden></div></div><div class="atalhos"><button type="button" class="icone" id="abrirMenu" aria-label="Menu" title="Menu" popovertarget="lateral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><b id="pontoDados" hidden></b></button></div></header>
-<aside id="lateral" popover aria-label="Menu"><div class="lateral-topo"><strong>Menu</strong><button type="button" class="icone" id="fecharMenu" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/></svg>Carreiras</a><a href="#treinador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Perfil</a><a href="#dados" id="navDados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>Dados</a><a href="#definicoes" id="navDefinicoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Definições</a><h2 class="lateral-titulo">Temas</h2><div id="temasCaixa"><div class="lateral-linha"><span id="rotuloTema">Tema claro</span><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></div><div class="lateral-linha"><span>Dinâmico</span><button type="button" id="dinamicoMenu" class="interruptor i-dinamico" role="switch" aria-checked="false" aria-label="Modo dinâmico"></button></div><div class="lateral-linha"><span>Sazonal</span><button type="button" id="temasMenu" class="interruptor i-sazonal" role="switch" aria-checked="true" aria-label="Temas sazonais"></button></div><div class="lateral-linha"><button type="button" id="pessoalNome" aria-expanded="false" aria-controls="pessoalCores">Personalizado</button><button type="button" id="pessoalMenu" class="interruptor i-pessoal" role="switch" aria-checked="false" aria-label="Modo personalizado"></button></div><div id="pessoalCores" hidden></div></div></aside>
+<aside id="lateral" popover aria-label="Menu"><div class="lateral-topo"><strong>Menu</strong><button type="button" class="icone" id="fecharMenu" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/></svg>Carreiras</a><a href="#treinador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Perfil</a><a href="#dados" id="navDados" data-destino="dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>Dados</a><a href="#definicoes" id="navDefinicoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Definições</a><h2 class="lateral-titulo">Temas</h2><div id="temasCaixa"><div class="lateral-linha"><span id="rotuloTema">Tema claro</span><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></div><div class="lateral-linha"><span>Dinâmico</span><button type="button" id="dinamicoMenu" class="interruptor i-dinamico" role="switch" aria-checked="false" aria-label="Modo dinâmico"></button></div><div class="lateral-linha"><span>Sazonal</span><button type="button" id="temasMenu" class="interruptor i-sazonal" role="switch" aria-checked="true" aria-label="Temas sazonais"></button></div><div class="lateral-linha"><button type="button" id="pessoalNome" aria-expanded="false" aria-controls="pessoalCores">Personalizado</button><button type="button" id="pessoalMenu" class="interruptor i-pessoal" role="switch" aria-checked="false" aria-label="Modo personalizado"></button></div><div id="pessoalCores" hidden></div></div></aside>
 <small id="estado">A verificar…</small>
 <div class="faixa" id="versaoNova" role="status" hidden><span>Há uma versão nova da app.</span><button type="button">Atualizar</button></div>
 <div class="faixa" id="lembrete" role="status" hidden><span></span><button type="button">Guardar</button></div>
@@ -10027,8 +10036,8 @@ function paginaEstante(){
   const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
   const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
   const niveis=new Set([...jogadores.values()].map(j=>conquistas(j).nivel[0])).size,donos=donosDasEdicoes(),ganhas=[...donos.values()].filter(l=>l.length).length;
-  const capa=(destino,classe,titulo,conta,...dentro)=>el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
-    el('span',{className:'capa-c '+classe},...dentro,el('strong',{textContent:titulo})),el('small',{textContent:conta}));
+  const capa=(destino,classe,titulo,conta,...dentro)=>{const b=el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
+    el('span',{className:'capa-c '+classe},...dentro,el('strong',{textContent:titulo})),el('small',{textContent:conta}));b.dataset.destino=destino;return b};
   const selo=tipo=>el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo));
   // o arquivo das edições: os separadores de cor saem pelo lado
   const arquivo=capa('edicoes','livro-t fancy','Edições',`${ganhas} de ${donos.size} edições`,selo('temas'));
@@ -10186,7 +10195,7 @@ duasPaginas.addEventListener('change',()=>{if(atual==='stamps')desenharLivro()})
 function contarStamps(){
   stampsCalculados=totyCalculado=null;
   const b=$('navColecao').querySelector('b'),n=defs.stamps?stampsNovos().length:0;
-  b.hidden=!n;b.textContent=n>99?'99+':String(n);
+  b.hidden=!n;b.textContent=n>99?'99+':String(n);porAviso('stamps',n?b.textContent:undefined);
 }
 /* ---------- Temas sazonais das cartas ----------
    Aparecem sozinhos na época (pelo relógio do aparelho) e desligam-se no menu lateral. A moldura continua a ser a dos jogos;
@@ -13296,14 +13305,14 @@ function cartaoAlerta(as,botao){
 const linhaMinutos=(as,botao)=>el('div',{className:'alerta curta'},el('div',{},ligacao(as[0].j),el('small',{textContent:nomeGrupo(as[0].g)+' · '+as[0].texto.replace(/, (\d+%) do mais utilizado$/,' ($1)')})),botao);
 function contarAlertas(){
   const a=$('navHoje'),n=jogadores.size?porJogador(alertas().filter(x=>x.urg>0&&!adiado(x))).length:0,b=a.lastChild;
-  b.hidden=!n;b.textContent=n>99?'99+':n;contarContratos();
+  b.hidden=!n;b.textContent=n>99?'99+':n;porAviso('alertas',n?b.textContent:undefined);contarContratos();
   a.title=n?`Clube: ${n} ${n===1?'jogador pede':'jogadores pedem'} atenção`:'Clube';a.setAttribute('aria-label',a.title);
 }
 // contratos a acabar: o aviso das Finanças
 const aExpirar=()=>plantelAtual().filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&equipaDe(j).g!=='VIZ (B)'}).length;
 function contarContratos(){
   const a=$('navFinancas'),n=jogadores.size?aExpirar():0,b=a.lastChild;
-  b.hidden=!n;b.textContent=n>99?'99+':n;
+  b.hidden=!n;b.textContent=n>99?'99+':n;porAviso('salarios',n?b.textContent:undefined);
   a.title=n?`Finanças: ${n===1?'1 contrato a expirar':n+' contratos a expirar'}`:'Finanças';a.setAttribute('aria-label',a.title);
 }
 function paginaAlertas(){
@@ -13849,7 +13858,7 @@ function emDestaque(){
 const desenhoBloco={lesao:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',alerta:'<path d="M12 2.5 23 21.5H1z"/><path class="ponto" d="M12 9v6M12 18.400v.200"/>'};
 // Um bloco: cada jogador ou aviso é uma página que se puxa para o lado; o ícone leva à lista toda
 function bloco(tipo,href,nome,vazio_,itens){
-  const i=el('a',{className:'bloco-lado',href});i.setAttribute('aria-label',`${nome}: ${itens.length}`);
+  const i=el('a',{className:'bloco-lado',href});i.setAttribute('aria-label',`${nome}: ${itens.length}`);if(href==='#alertas')i.dataset.destino='alertas';
   i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoBloco[tipo]}</svg>`;i.append(el('b',{textContent:String(itens.length)}));
   const pagina=x=>{
     if(x.j)return el('a',{className:'bloco-j',href:'#j/'+encodeURIComponent(x.j.id)},retrato({...x.j,id:''},fotos.get(x.j.id)),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:x.d})));
@@ -13933,6 +13942,11 @@ const menus=[
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias']]],
   ['definicoes','Definições',[['definicoes','Definições']]]
 ];
+// Um aviso leva até onde se resolve: cada sítio que lá conduz diz o destino (data-destino) e mostra o mesmo número, "!" ou ponto
+const avisosMenu={};
+function pintarAvisos(){for(const e of document.querySelectorAll('[data-destino]')){const t=avisosMenu[e.dataset.destino];if(t===undefined)delete e.dataset.aviso;else e.dataset.aviso=t}}
+function porAviso(destino,t){if(t===undefined)delete avisosMenu[destino];else avisosMenu[destino]=String(t);pintarAvisos()}
+const filaDe=(m,aberto)=>{const f=botoes(m[2],aberto,x=>{location.hash='#'+x},'Submenu de '+m[1]);f.className='filtros camadas vistas-p';[...f.children].forEach((b,i)=>b.dataset.destino=m[2][i][0]);return f};
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
 // ("Jogos" sozinho já quer dizer jogos feitos por um jogador, e em inglês é outra palavra)
@@ -13972,10 +13986,11 @@ function arrumarSubmenu(){
   for(const m of menus){
     const seta=barra.querySelector(`.seta-menu[data-menu="${m[0]}"]`);if(!seta)continue;
     const aberto=estaAberto(m[0]);seta.ariaExpanded=String(aberto);
-    if(deLado.matches&&aberto&&m[0]!==menuAtual&&m[0]!=='hoje')seta.after(el('div',{className:'sub-aberto'},Object.assign(botoes(m[2],'',x=>{location.hash='#'+x},'Submenu de '+m[1]),{className:'filtros camadas vistas-p'})));
+    if(deLado.matches&&aberto&&m[0]!==menuAtual&&m[0]!=='hoje')seta.after(el('div',{className:'sub-aberto'},filaDe(m,'')));
   }
   if(deLado.matches&&a){const depois=a.nextElementSibling?.classList.contains('seta-menu')?a.nextElementSibling:a;if(s.previousElementSibling!==depois)depois.after(s)}else if(s.parentElement===barra)barra.after(s);
   s.hidden=!menuPintado||(deLado.matches&&menuAtual==='hoje')||menus.find(m=>m[0]===menuAtual)?.[2].length<2||!!(deLado.matches&&a&&!estaAberto(menuAtual));
+  pintarAvisos();
 }
 deLado.addEventListener('change',arrumarSubmenu);
 function pintarMenus(vista){
@@ -13989,7 +14004,7 @@ function pintarMenus(vista){
   // entrar num menu volta a mostrar o submenu, mesmo que se tivesse fechado
   if(menu&&menu[0]!==menuAtual&&abertos[menu[0]]===false)delete abertos[menu[0]];
   menuAtual=menu?.[0];menuPintado=!!menu&&vista!=='perfil';
-  if(menu)$('submenu').replaceChildren(Object.assign(botoes(menu[2],aberto,x=>{location.hash='#'+x},'Submenu de '+menu[1]),{className:'filtros camadas vistas-p'}));
+  if(menu)$('submenu').replaceChildren(filaDe(menu,aberto));
   arrumarSubmenu();
   // no telemóvel o separador escolhido pode ficar fora do ecrã: vai para o meio da fila
   if(menu)requestAnimationFrame(()=>{const b=$('submenu').querySelector('[aria-pressed=true]'),f=b?.parentElement;if(f){const r=b.getBoundingClientRect(),c=f.getBoundingClientRect();f.scrollLeft+=r.left+r.width/2-c.left-c.width/2}});
@@ -14017,6 +14032,7 @@ function navegar(){
   document.querySelector('dialog.escolha')?.close();if(vista!==atual||j&&j.id!==idPerfil)document.querySelector('dialog.mostra')?.close();
   if(j)perfil(j);else $('vPerfil').replaceChildren();
   pintores[vista]?.(vista);
+  pintarAvisos();
   esconderBalao();
   if(vista!==atual||j&&j.id!==idPerfil)$('lateral').togglePopover(false); // voltar a pintar o mesmo ecrã não fecha o menu
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);
@@ -14246,6 +14262,7 @@ function mostrarLembrete(haDados){
 function pintarPonto(){
   const nova=!$('versaoNova').hidden,copia=!$('lembrete').hidden,ponto=$('pontoDados'),a=$('abrirMenu');
   ponto.hidden=!nova&&!copia;ponto.textContent=nova?'!':'';
+  porAviso('dados',nova?'!':copia?'':undefined);porAviso('copias',copia?'':undefined);
   a.title=a.ariaLabel=nova?'Menu: há uma versão nova em Dados':copia?'Menu: falta guardar uma cópia':'Menu';
 }
 $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').closest('section'),false);$('exportar').click()};
