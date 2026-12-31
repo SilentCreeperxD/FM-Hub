@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U3HUBsAuA9T7xYFnI/EOSy5rcEsNCOMXbOIPvjkLpnc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FeQoes3ovdFhPqF/LFo5YFlyVv1U80tSCtk/xK5tYQo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2850,7 +2850,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.301</small>
+<small class="versao">FM HUB, versão 0.302</small>
 </div>
 
 <script>
@@ -4086,7 +4086,7 @@ const INGLES={
 "O teu melhor":"Your best",
 "Faltam {} para o top 100":"{} short of the top 100",
 "Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.":"This player's data has no appearances, goals, awards or titles yet.",
-"Só soma o que a app sabe: títulos ganhos no teu clube, prémios lidos do save e o que registares.":"Only counts what the app knows: titles won at your club, awards read from the save and what you record.",
+"Só soma o que a app sabe: jogos e golos oficiais no teu clube (nos outros, só os da liga), títulos ganhos no teu clube, prémios lidos do save e o que registares.":"Only counts what the app knows: competitive games and goals at your club (league only elsewhere), titles won at your club, awards read from the save and what you record.",
 "Registar título de seleção":"Record national team title",
 "Só o meu clube":"My club only",
 "Que jogadores mostrar":"Which players to show",
@@ -7102,7 +7102,7 @@ function perfil(j){
           n&&!neutro&&selo(lugar(j,colegas,x=>x[abr]?Number(x[abr]):null),eq.g)||el('i')),simples(nome),v?n:null,tipo==='chave'?2:tipo?1:0);
       }));
       uls.push(ul);
-      const m=media(c,l.map(x=>x[0]));
+      const m=media(c,l.map(x=>x[0]),pesoAtributo(ch,de));
       const g=el('details',{className:'grupo',open:!gruposFechados.has(titulo)},el('summary',{},el('h3',{textContent:titulo}),m!==null&&el('small',{textContent:'média '+virgula(m)})),ul,
         l.some(x=>comportamentos.has(x[0]))&&el('small',{className:'pe-grupo',textContent:'A cinzento, comportamentos: o número diz quanto o faz, não se é bom ou mau.'}));
       g.ontoggle=()=>gruposFechados[g.open?'delete':'add'](titulo);
@@ -7190,7 +7190,7 @@ function perfil(j){
     new ResizeObserver(()=>{for(const s of lst.querySelectorAll('p span')){s.textContent=s.title;if(s.scrollWidth>s.clientWidth&&nomesCurtosAtr[s.title])s.textContent=nomesCurtosAtr[s.title]}}).observe(lst);
     const pintar=()=>{
       const[,ch='',de='']=listaDe(posA);
-      const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]));return el('div',{},
+      const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]),pesoAtributo(ch,de));return el('div',{},
         el('h3',{},titulo,m!==null&&el('small',{textContent:virgula(m)})),
         ...l.map(([abr,nome])=>{const v=c[abr],neutro=comportamentos.has(abr);return el('p',{className:lista(ch).includes(abr)?'chave':lista(de).includes(abr)?'desejavel':''},
           el('span',{textContent:nome,title:nome}),el('b',{textContent:v||'–',className:v&&!neutro?cor(Number(v)):''}))}))});
@@ -7453,11 +7453,13 @@ function svg(tag,attrs={},...filhos){
   for(const k in attrs)e.setAttribute(k,attrs[k]);
   e.append(...filhos.filter(Boolean));return e;
 }
-// Média (1 a 20) dos atributos com valor; null se houver menos de metade.
-function media(c,abrs){
-  const v=abrs.map(k=>Number(c[k]||NaN)).filter(Number.isFinite);
-  return v.length&&v.length>=abrs.length/2?v.reduce((a,b)=>a+b)/v.length:null;
+// Média (1 a 20) dos atributos com valor; null se houver menos de metade. Sem pesos, todos contam igual.
+function media(c,abrs,peso=()=>1){
+  const v=abrs.map(k=>[Number(c[k]||NaN),peso(k)]).filter(x=>Number.isFinite(x[0]));
+  return v.length&&v.length>=abrs.length/2?v.reduce((a,[n,p])=>a+n*p,0)/v.reduce((a,[,p])=>a+p,0):null;
 }
+// Nas categorias de um jogador, o atributo essencial da posição conta 3 vezes, o desejável 2 e os outros 1
+const pesoAtributo=(ch,de)=>k=>lista(ch).includes(k)?3:lista(de).includes(k)?2:1;
 const virgula=v=>v===null?'-':v.toFixed(1).replace('.',',');
 const lista=l=>l.split('|');
 // Escala de cores (1 a 20), pelo valor arredondado que se vê no ecrã.
@@ -8657,11 +8659,13 @@ function contarConquistasDe(j){
   }
   const todas=[...linhas.values()],soLiga=todas.filter(x=>nosso(x)&&!oficiais.has(anoDe(x.ano))),casa=[...oficiais.values(),...soLiga];
   const soma=(l,k)=>l.some(x=>x[k]!=null)?l.reduce((a,x)=>a+(x[k]||0),0):null;
+  // o que as taças e as provas continentais juntam, no clube, ao historial (que só traz a liga)
+  const alem=k=>[...oficiais].reduce((a,[ano,x])=>a+Math.max(0,(x[k]||0)-soma(todas.filter(y=>nosso(y)&&anoDe(y.ano)===ano),k)),0);
   const estadias=estadiasDe(j),anos=[...new Set([...casa.map(x=>anoDe(x.ano)).filter(Boolean),...estadias.flatMap(epocasDe)])].sort((a,b)=>a-b),n=anos.length,jogos=soma(casa,'jogos'),i=molduras.findIndex(x=>(jogos||0)>=x[2]);
   // um total só se mostra com todas as parcelas; a classificação pesa os jogos de cada época
   const jogou=casa.filter(x=>x.jogos>0),certo=(...ks)=>jogou.length&&jogou.every(x=>ks.every(k=>x[k]!=null))?jogou.reduce((a,x)=>a+ks.reduce((b,k)=>b+x[k],0),0):null;
   const comNota=jogou.filter(x=>x.nota>0),nota=comNota.length?comNota.reduce((a,x)=>a+x.nota*x.jogos,0)/soma(comNota,'jogos'):null;
-  return{nivel:molduras[i],seguinte:molduras[i-1],linhas:todas,estadias,anos,epocas:todas.length||estadias.length||n?n:null,jogos,participa:certo('golos','assist'),semSofrer:certo('semSofrer'),nota,golos,total,
+  return{nivel:molduras[i],seguinte:molduras[i-1],linhas:todas,estadias,anos,epocas:todas.length||estadias.length||n?n:null,jogos,participa:certo('golos','assist'),semSofrer:certo('semSofrer'),nota,golos,total,alemJogos:alem('jogos'),alemGolos:alem('golos'),
     golosClube:soma(casa,'golos'),assistClube:soma(casa,'assist'),soLiga:soLiga.some(x=>x.jogos>0),
     falta:jogosTotal>(soma(todas,'jogos')||0),casa,bolas:[...new Set([...notas.get(j.id)?.bolas||[],...bolasDoSave(j)])].sort(),print:meus.at(-1)?.data};
 }
@@ -9968,8 +9972,9 @@ function contarGoat(j){
   }
   (notas.get(j.id)?.selecao||[]).forEach(x=>mais(x.t));
   const soma=k=>q.linhas.reduce((a,x)=>a+(x[k]||0),0);
-  const jogos=Math.max(soma('jogos'),...printsTodos.filter(p=>p.id===j.id).map(p=>p.carreiraTotal?.jogos||0),sairam.get(j.id)?.carreiraTotal?.jogos||0),golos=Math.max(soma('golos'),q.total||0);
-  const area=areaDe(j),porJogo=area==='GR'?4:2,porGolo=goatPorGolo[area]??4;
+  // no clube contam todos os jogos oficiais; nos outros, o save só tem os da liga
+  const jogos=Math.max(soma('jogos'),...printsTodos.filter(p=>p.id===j.id).map(p=>p.carreiraTotal?.jogos||0),sairam.get(j.id)?.carreiraTotal?.jogos||0)+q.alemJogos,golos=Math.max(soma('golos'),q.total||0)+q.alemGolos;
+  const area=areaDe(j),porJogo=area==='GR'?4:area==='Defesas'?3:2,porGolo=goatPorGolo[area]??4;
   const linhas=[...Object.entries(n).map(([k,c])=>[`${c}× ${goatNomes[k]}`,c*goatValor[k]]).sort((a,b)=>b[1]-a[1]),
     ...jogos?[[`${jogos} ${jogos===1?'jogo':'jogos'}`,jogos*porJogo]]:[],...golos&&porGolo?[[`${golos} ${golos===1?'golo':'golos'}`,golos*porGolo]]:[]];
   return{pontos:linhas.reduce((a,x)=>a+x[1],0),linhas};
@@ -10018,7 +10023,7 @@ function abrirGoat(x){
     const tirar=y=>{const nome=selecoes.find(s=>s[0]===y.t)[1],b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${nome} ${y.a}`},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar ${nome} ${y.a}?`,'Apagar'))guardar(minhas.filter(z=>z!==y))};return el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${nome} ${y.a}`})),b)};
     const aberto=!!d.querySelector('details')?.open||!!erro;
     d.replaceChildren(...[...topo,...conquistasG(agora.linhas.length?linhas(agora.linhas):vazio('Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.')),
-      vazio('Só soma o que a app sabe: títulos ganhos no teu clube, prémios lidos do save e o que registares.'),
+      vazio('Só soma o que a app sabe: jogos e golos oficiais no teu clube (nos outros, só os da liga), títulos ganhos no teu clube, prémios lidos do save e o que registares.'),
       el('details',{open:aberto},el('summary',{textContent:'Registar título de seleção'}),minhas.length>0&&el('ul',{className:'mov'},...minhas.map(tirar)),juntar,erro&&el('small',{className:'mau',role:'alert',textContent:erro})),
       el('div',{className:'accoes'},fechar,!j.antigo&&document.body.dataset.vista!=='perfil'&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(j.id)}}))].filter(Boolean));
   };
