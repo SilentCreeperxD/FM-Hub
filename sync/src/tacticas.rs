@@ -15,7 +15,8 @@
 //!
 //! No FM27 (conferido no ecrã) a táctica é `22 44 00 1b 02 00 01`, a mentalidade está 14 bytes depois do nome e cada
 //! lugar tem duas entradas seguidas, com e sem posse de bola: `44 00 02 · u16 posição · u16 lado · 00 01 01 · …`,
-//! de tamanho variável. O papel com bola são os últimos 8 bytes da primeira, com outra numeração.
+//! de tamanho variável. O papel com bola são os últimos 8 bytes da primeira, com outra numeração. Na segunda, o papel vem depois do
+//! último bloco fechado por `02 02 02 · 8 zeros · ff`.
 //!
 //! Os escolhidos estão pela ordem dos lugares e valem para todas as tácticas da equipa.
 
@@ -45,11 +46,12 @@ const FM20: Formato = Formato { bloco: &[6, 2], tactica: &[0x22, 0x21, 0, 0xf8, 
 const FM27: Formato = Formato { tactica: &[0x22, 0x44, 0, 0x1b, 2, 0, 1], mentalidade: 14, lugar: &[0x44, 0, 2], capitaes: ([0x44, 0], 2, 5), ..FM24 };
 
 /// Papéis com bola no FM27, os que se viram no ecrã. Já não há tarefas. Onde não vi o nome por extenso fica a sigla.
-const PAPEIS_FM27: [(u8, &str, &str); 11] = [
+const PAPEIS_FM27: [(u8, &str, &str); 12] = [
     (1, "DC", "Defesa Central"),
     (2, "DL", "Defesa Lateral"),
     (3, "AI", "Ala Invertido"),
     (4, "MD", "MD"),
+    (10, "AvR", "Avançado Recuado"),
     (11, "AC", "AC"),
     (12, "GRC", "GRC"),
     (15, "CJR", "Construtor de Jogo Recuado"),
@@ -58,6 +60,23 @@ const PAPEIS_FM27: [(u8, &str, &str); 11] = [
     (41, "SA", "SA"),
     (49, "EAI", "Extremo de Apoio Interior"),
 ];
+
+/// Papéis sem bola no FM27, pela sigla que o ecrã mostra.
+const SEM_BOLA_FM27: [(u8, &str); 7] = [(1, "GRL"), (3, "DC"), (9, "DL"), (20, "MC"), (32, "MOT"), (36, "MAE"), (43, "AE")];
+/// Fecha cada bloco da entrada sem bola; o papel vem 8 bytes depois do último.
+const FECHO: [u8; 12] = [2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0xff];
+
+/// O papel da entrada sem bola que começa em `o`. Os blocos vêm seguidos.
+fn sem_bola(b: &[u8], o: usize) -> Option<&'static str> {
+    let mut fim = None;
+    let mut de = o;
+    while let Some(k) = b.get(de..(de + 40).min(b.len())).and_then(|z| memchr::memmem::find(z, &FECHO)) {
+        de += k + FECHO.len();
+        fim = Some(de);
+    }
+    let papel = u64::from_le_bytes(b.get(fim? + 8..fim? + 16)?.try_into().ok()?);
+    unico(papel, SEM_BOLA_FM27.into_iter())
+}
 
 fn formato(b: &[u8]) -> &'static Formato {
     if b.starts_with(&[2, 1]) { &FM20 } else { &FM24 }
@@ -97,6 +116,9 @@ pub struct Lugar {
     pub sigla: Option<&'static str>,
     pub papel: Option<&'static str>,
     pub tarefa: Option<&'static str>,
+    /// Sigla do papel sem posse de bola; só no FM27.
+    #[serde(rename = "semBola", skip_serializing_if = "Option::is_none")]
+    pub sem_bola: Option<&'static str>,
     /// Descaído para a esquerda ou para a direita, se estiver sozinho na posição.
     pub lado: Option<Lado>,
     #[serde(skip)]
@@ -132,6 +154,7 @@ fn montar(posicao: u16, lado: u16, nome: Option<&(u8, &'static str, &'static str
         sigla: nome.map(|p| p.1),
         papel: nome.map(|p| p.2),
         tarefa,
+        sem_bola: None,
         lado: match lado {
             0x10 => Some(Lado::Esquerda),
             0x20 => Some(Lado::Direita),
@@ -162,7 +185,9 @@ fn lugares_fm27(b: &[u8], escolhidos: &[u32], f: &Formato) -> Option<Vec<Lugar>>
         .map(|(e, p)| {
             let papel = u64::from_le_bytes(b.get(e[1].checked_sub(8)?..e[1])?.try_into().ok()?);
             let nome = unico(papel, PAPEIS_FM27.iter().map(|p| (p.0, p)));
-            montar(u16_at(b, e[0] + 3)?, u16_at(b, e[0] + 5)?, nome, None, *p)
+            let mut l = montar(u16_at(b, e[0] + 3)?, u16_at(b, e[0] + 5)?, nome, None, *p)?;
+            l.sem_bola = sem_bola(b, e[1]);
+            Some(l)
         })
         .collect()
 }
@@ -173,9 +198,6 @@ fn tactica(b: &[u8], escolhidos: &[u32], f: &Formato) -> Option<Tactica> {
     let nome = std::str::from_utf8(b.get(de..de + n)?).ok()?.trim().to_string();
     let fm27 = f.lugar == FM27.lugar;
     let mentalidade = match b.get(de + n + f.mentalidade)? {
-        // no FM27 só se viu a equilibrada, e há dois bytes iguais: têm de concordar
-        4 if fm27 && b.get(de + n + 12) != Some(&4) => None,
-        5 if fm27 => None,
         4 => Some("Equilibrada"),
         5 => Some("Positiva"),
         _ => None, // as outras ainda não se viram no jogo
@@ -285,7 +307,7 @@ mod testes {
         let mut b = [&[3, 1][..], b"tad.", &[27, 0, 2, 0, 12], &[0; 8]].concat();
         b.extend([&55u32.to_le_bytes()[..], FM27.bloco, &0u32.to_le_bytes()].concat());
         b.extend((101u32..127).flat_map(u32::to_le_bytes));
-        b.extend([FM27.tactica, &[0], &(nome.len() as u32).to_le_bytes(), nome.as_bytes(), &[0; 12], &[4, 1, 4], &[0; 20]].concat());
+        b.extend([FM27.tactica, &[0], &(nome.len() as u32).to_le_bytes(), nome.as_bytes(), &[0; 12], &[4, 1, 5], &[0; 20]].concat());
         let posicoes = [1u16, 4, 16, 16, 8, 8192, 128, 128, 2048, 4096, 16384];
         let papeis = [12u8, 3, 24, 1, 2, 60, 4, 15, 49, 27, 11];
         for (p, r) in posicoes.into_iter().zip(papeis) {
@@ -294,11 +316,19 @@ mod testes {
             }
         }
         let t = ler(&b, 55, true).remove(0);
-        assert_eq!((t.nome.as_str(), t.mentalidade), (nome, Some("Equilibrada")));
+        assert_eq!((t.nome.as_str(), t.mentalidade), (nome, Some("Positiva")));
         assert_eq!(t.onze.iter().find(|l| l.pessoa == Some(102)).and_then(|l| l.sigla), Some("AI"));
         assert_eq!(t.onze.iter().find(|l| l.pessoa == Some(103)).and_then(|l| l.papel), Some("Central de Construção"));
         assert_eq!(t.onze.iter().find(|l| l.pessoa == Some(106)).map(|l| (l.pos, l.sigla)), Some(("MO-C", None)));
         assert!(ler(&b, 55, false).is_empty());
+    }
+
+    #[test]
+    fn o_papel_sem_bola_vem_depois_do_ultimo_fecho() {
+        let bloco = |papel: u64| [&FECHO[..], &[0; 8], &papel.to_le_bytes(), &[9]].concat();
+        let d = [&[0; 20][..], &bloco(1 << 3 | 1 << 21), &bloco(1 << 36 | 1 << 21), &[0; 60]].concat();
+        assert_eq!(sem_bola(&d, 0), Some("MAE"));
+        assert_eq!(sem_bola(&[0; 50], 0), None);
     }
 
     #[test]

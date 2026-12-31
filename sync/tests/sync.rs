@@ -391,7 +391,7 @@ fn lesoes_premios_e_tacticas_chegam_a_app() {
     assert_eq!((&a["dados"]["Características"], &b["dados"]["Características"]), (&"Remata de longe; mais 2 por identificar".into(), &"Nenhuma".into()));
     assert!(b["lesao"].is_null() && b.get("lesao").is_some());
 
-    let lugar = || Lugar { pos: "M-C", sigla: Some("MC"), papel: Some("Médio Centro"), tarefa: Some("Au"), lado: Some(Lado::Esquerda), pessoa: None, titular: Some(p[0].id()) };
+    let lugar = || Lugar { pos: "M-C", sigla: Some("MC"), papel: Some("Médio Centro"), tarefa: Some("Au"), sem_bola: None, lado: Some(Lado::Esquerda), pessoa: None, titular: Some(p[0].id()) };
     e.tacticas = vec![Tactica { nome: "Uma".into(), mentalidade: None, onze: (0..11).map(|_| lugar()).collect() }];
     let h = para_a_app(&e, None).unwrap()["historia"].clone();
     let t = h.as_array().unwrap().iter().find(|x| x["tipo"] == "tactica").unwrap();
