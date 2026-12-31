@@ -114,7 +114,7 @@ function paginaOnze(){
       ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
       miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
-    b.onclick=()=>a?menuPeca(b,[['Trocar',()=>escolherLugar(t,i,o)],['Ver carta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
+    b.onclick=()=>a?menuPeca(b,[['Trocar','comparar',()=>escolherLugar(t,i,o)],['Ver carta','vercarta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
   }));
   const textos={titular:tuas?`${tuas} escolhidos por ti (ponto verde)${tuas<11?`, ${11-tuas} sugeridos`:''}.`:'Todos sugeridos.',
     suplente:'O melhor a seguir em cada lugar. Os emprestados não contam.',jovem:`Até ${idadeJovem} anos, de qualquer equipa, fora dos titulares e suplentes.`,
@@ -159,7 +159,7 @@ function menuPeca(peca,accoes){
   const campo_=peca.parentElement,aberto=campo_.querySelector('.menu-peca'),outra=aberto?.peca!==peca;
   aberto?.fechar();if(!outra)return;
   const m=el('div',{className:'menu-peca',role:'group',ariaLabel:peca.ariaLabel,style:`left:clamp(62px,${peca.style.left},calc(100% - 62px));top:${peca.style.top}`},
-    ...accoes.map(([texto,f])=>el('button',{type:'button',textContent:texto,onclick:()=>{m.fechar();f()}})));
+    ...accoes.map(([nome,desenho,f])=>el('button',{type:'button',title:nome,ariaLabel:nome,onclick:()=>{m.fechar();f()}},icone(desenho))));
   const fora=e=>{if(!m.isConnected)return m.fechar();if(e.type==='keydown'?e.key==='Escape':!m.contains(e.target)&&!peca.contains(e.target))m.fechar()};
   m.peca=peca;m.fechar=()=>{m.remove();document.removeEventListener('click',fora,true);document.removeEventListener('keydown',fora,true)};
   document.addEventListener('click',fora,true);document.addEventListener('keydown',fora,true);
