@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rRT4JONn8BAyLh7/vQb9lyl1gAWqt/+FkPk7ulzzTI4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6Xj4uF8apwd1qKq7eezBM++LLTTOciaYJ+ar1vnk8k0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -222,7 +222,7 @@ p.ok,p.mau,#estado.mau{white-space:normal}
 .peca b,.peca small{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;background:var(--a-0f1826d9,#0f1826d9);padding:0 5px}
 .peca b{border-radius:6px 6px 0 0;margin-top:2px}.peca small{border-radius:0 0 6px 6px;font-size:11.5px;color:var(--suave)}
 .peca.tua b::before{content:"● ";color:var(--teal);font-size:8px;vertical-align:2px}
-.cobertura{display:flex;flex-wrap:wrap;gap:6px}.cobertura li{display:flex;gap:7px;align-items:baseline;padding:5px 11px;border:0;border-radius:999px;background:var(--claro);font-size:12.5px}.cobertura li.mau{background:#f38c851f;color:var(--negativo)}
+.cobertura{display:flex;flex-wrap:wrap;gap:6px}.cobertura li{display:flex;gap:7px;align-items:baseline;padding:5px 11px;border:0;border-radius:999px;background:color-mix(in srgb,var(--positivo) 14%,transparent);color:var(--positivo);font-size:12.5px}.cobertura li.mau{background:#f38c851f;color:var(--negativo)}
 section.recolhe>.tit-aj{padding-right:40px}.tit-aj{align-items:center}.accoes:has(>.partilhar-onze){flex-wrap:wrap}.accoes>.partilhar-onze{flex:1 0 100%}.tit-aj h2{margin-bottom:0}.tit-aj .dica{background:none;width:30px;height:30px;min-height:30px;padding:5px;margin:0}
 .bloco-f{display:flex;flex-direction:column;align-items:center;margin:0;padding:10px 4px 8px;background:var(--claro);color:var(--texto);border:1px solid transparent;border-radius:var(--r-cartao);box-shadow:none;line-height:1.3;font-weight:400}.bloco-f:disabled{opacity:1;cursor:default}.bloco-f[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
 .liga-tab :is(th,td){padding-left:3px;padding-right:3px}.equipa-c{display:flex;align-items:center;gap:5px}.emb-l{width:18px;height:18px;flex:none;object-fit:contain}span.emb-l{border-radius:50%;background:var(--claro);display:grid;place-items:center;font-size:11px}span.emb-l::before{content:attr(data-i)}
@@ -4715,6 +4715,7 @@ const INGLES={
 "Nada: a sugestão tem os mesmos onze jogadores.":"Nothing: the suggestion has the same eleven players.",
 "Sem comparação, porque faltam as estrelas de: {}.":"No comparison, because stars are missing for: {}.",
 "Profundidade":"Depth",
+"A vermelho: não chegam para os lugares.":"In red: not enough for the spots.",
 "Jogam pouco":"Playing little",
 "Jogam pouco: menos de {} minutos em {}, em qualquer equipa.":"Playing little: under {} minutes in {}, for any team.",
 "Toca no número para ver só esses.":"Tap the number to see only them.",
@@ -13455,8 +13456,8 @@ function paginaOnze(){
       el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar)),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
-    el('section',{},tituloComDica('Cobertura na Equipa A','Quantos fazem a posição, para quantos lugares tem na tática. Conta quem a faz muito à vontade, natural ou segundo a exportação; o mesmo jogador pode contar em várias.'),
-      el('ul',{className:'cobertura'},...avisos.map(c=>el('li',{className:c.aviso&&c.aviso!=='a mais'?'mau':'',title:`${c.q} para ${c.n} ${c.n===1?'lugar':'lugares'}${c.aviso?' · '+c.aviso:''}`},el('span',{textContent:chaves[c.p][0]}),el('b',{textContent:`${c.q}/${c.n}`})))))].filter(Boolean));
+    el('section',{},tituloComDica('Cobertura na Equipa A','Quantos fazem a posição, para quantos lugares tem na tática. Conta quem a faz muito à vontade, natural ou segundo a exportação; o mesmo jogador pode contar em várias. A vermelho: não chegam para os lugares.'),
+      el('ul',{className:'cobertura'},...avisos.map(c=>el('li',{className:c.q<c.n?'mau':'',title:`${c.q} para ${c.n} ${c.n===1?'lugar':'lugares'}${c.aviso?' · '+c.aviso:''}`},el('span',{textContent:chaves[c.p][0]}),el('b',{textContent:`${c.q}/${c.n}`})))))].filter(Boolean));
 }
 
 // tocar numa carta do campo: os botões aparecem por cima dela, e um toque fora fecha-os

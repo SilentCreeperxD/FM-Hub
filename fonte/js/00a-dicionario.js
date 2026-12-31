@@ -1875,6 +1875,7 @@ const INGLES={
 "Nada: a sugestão tem os mesmos onze jogadores.":"Nothing: the suggestion has the same eleven players.",
 "Sem comparação, porque faltam as estrelas de: {}.":"No comparison, because stars are missing for: {}.",
 "Profundidade":"Depth",
+"A vermelho: não chegam para os lugares.":"In red: not enough for the spots.",
 "Jogam pouco":"Playing little",
 "Jogam pouco: menos de {} minutos em {}, em qualquer equipa.":"Playing little: under {} minutes in {}, for any team.",
 "Toca no número para ver só esses.":"Tap the number to see only them.",
