@@ -150,7 +150,7 @@ dependencies = [
 
 [[package]]
 name = "fmhub-sync"
-version = "0.32.0"
+version = "0.33.0"
 dependencies = [
  "fm_save_parser",
  "image",

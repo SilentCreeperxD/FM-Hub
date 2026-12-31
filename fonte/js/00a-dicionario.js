@@ -3112,5 +3112,7 @@ const INGLES={
 "No computador, o número das cartas especiais em destaque já não fica cortado.":"On a computer, the number on featured special cards is no longer cut off.",
 "A Revelação e o Reforço passam a ser um só de cada por época, para a melhor média de quem chega ao clube.":"Breakthrough and New Signing now go to just one player each per season: the best average among those who join the club.",
 "O sazonal da carta segue o tema que está no ecrã, incluindo os temas fora de época.":"The seasonal look on a card follows the theme on screen, including out-of-season themes.",
-"No livro das Edições, cada carta mostra só o nome, o país, a posição e os selos.":"In the Editions book, each card shows only the name, country, position and badges."
+"No livro das Edições, cada carta mostra só o nome, o país, a posição e os selos.":"In the Editions book, each card shows only the name, country, position and badges.",
+"O modo dinâmico pode usar as cores do equipamento principal do teu clube: basta teres um kitpack na pasta graphics do FM.":"Dynamic mode can use the colours of your club's home kit: just have a kit pack in your FM graphics folder.",
+"O FM HUB Sync já sabe ler no FM27 as épocas de antes da carreira, quando o jogo as guardar no save.":"FM HUB Sync can now read the seasons before your career in FM27, once the game stores them in the save."
 };

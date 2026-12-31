@@ -321,7 +321,7 @@ Dois saves da mesma carreira (29/12/2026 e 14/1/2027), com prints.
 - Castigos (`src/castigos.rs`): formato do fmsave. O único caso do clube nestes saves é da equipa B, que não entra na exportação.
 - Historial de antes da carreira: ver a secção seguinte.
 
-### Historial de antes da carreira no FM27 (31/12/2026)
+### 0.33.0 (31/12/2026): historial de antes da carreira no FM27
 
 - **O formato é o do FM24** (`pl_hist_dt.cmt`, `pl_hist_ls.dat` e a tabela IDU → lista em `game_db.dat`); só muda o tipo, que traz mais 0x40. Já se lê.
 - **A meio da primeira época só lá estão três jogadores**, nenhum do clube. Num deles as épocas batem com a carreira real, ano a ano, valores incluídos.
