@@ -2589,13 +2589,15 @@ teste('programador: escondido, edita só a carreira de teste e não toca na verd
   assert.equal(await p.locator('#navProgramador,#chipTeste').count(),0);
   const tudo=()=>p.evaluate(async()=>JSON.stringify(await Promise.all(['registos','notas','historia','prints'].map(todos))));
   const antes=await tudo();
+  // a palavra verdadeira não vem para o repositório: o teste põe a sua
+  await p.evaluate(async()=>{resumoDev=await resumir('experiencia')});
   // manter o dedo na versão e escrever a palavra
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('.simbolo >> visible=true').catch(()=>p.click('#vInicio .logo'));
   await p.locator('.sobre-versao').click({delay:1700});
   await p.getByLabel('Palavra-passe').fill('errada');await p.getByRole('button',{name:'Entrar'}).click();
   assert.equal(await p.locator('dialog.prog').count(),0);
   await p.click('.simbolo >> visible=true').catch(()=>p.click('#vInicio .logo'));await p.locator('.sobre-versao').click({delay:1700});
-  await p.getByLabel('Palavra-passe').fill('bancada');await p.getByRole('button',{name:'Entrar'}).click();
+  await p.getByLabel('Palavra-passe').fill('experiencia');await p.getByRole('button',{name:'Entrar'}).click();
   await p.getByRole('button',{name:'Criar cópia da carreira aberta'}).click();
   await p.waitForSelector('#chipTeste');await p.waitForFunction(()=>jogadores.size===1);
   await p.click('#chipTeste');const d=p.locator('dialog.prog');
@@ -2616,6 +2618,9 @@ teste('programador: escondido, edita só a carreira de teste e não toca na verd
   await p.waitForFunction(()=>!document.getElementById('chipTeste')&&jogadores.size===1);
   assert.equal(await tudo(),antes);
   // jogadores inventados
+  // a página recarregou: o aparelho guardou o resumo da palavra do teste, e com a verdadeira já não abre
+  assert.equal(await p.locator('#navProgramador').count(),0);
+  await p.evaluate(async()=>{resumoDev=await resumir('experiencia');pintarDev()});
   await p.locator('#navProgramador').evaluate(a=>a.click());await p.getByRole('button',{name:'Criar carreira com jogadores inventados'}).click();
   await p.waitForFunction(()=>document.getElementById('chipTeste')&&jogadores.size===22);
   await p.click('#chipTeste');await p.locator('dialog.prog').getByRole('button',{name:'Apagar esta carreira de teste'}).click();
