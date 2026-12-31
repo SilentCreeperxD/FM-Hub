@@ -14,9 +14,9 @@ const lista=l=>l.split('|');
 // Escala de cores (1 a 20), pelo valor arredondado que se vê no ecrã.
 const escalaCores=[[18,'e6','18-20'],[15,'e5','15-17,9'],[13,'e4','13-14,9'],[10,'e3','10-12,9'],[6,'e2','6-9,9'],[0,'e1','abaixo de 6']];
 const cor=v=>v===null||Number.isNaN(v)?'':escalaCores.find(([min])=>Math.round(v*10)/10>=min)[1];
-// Classificação média: uma cor a cada duas décimas, do vermelho (até 6,3) aos três verdes (de 6,8 para cima)
-const coresNota=['#ff5f5f','#ff9a3d','#ffd93d','#b5dc4a','#6fd156','#33bd5c'];
-const corNota=v=>coresNota[Math.max(0,Math.min(coresNota.length-1,Math.floor((Math.round(v*10)-62)/2)))];
+// Classificação média: vermelho, laranja, amarelo e três verdes, pelos limites pedidos (7,5 fica no 2.º verde)
+const coresNota=['#ff5f5f','#ff9a3d','#ffd93d','#b5dc4a','#6fd156','#33bd5c'],limitesNota=[63,66,69,72,76];
+const corNota=v=>coresNota[limitesNota.filter(l=>Math.round(v*10)>=l).length];
 function pintaNota(e,v){if(v!=null&&v>0){e.classList.add('cm');e.style.setProperty('--cm',corNota(v))}return e}
 const escala=()=>el('div',{className:'escala',role:'img',ariaLabel:'Escala de cores de 1 a 20'},...escalaCores.map(([,classe,t])=>el('span',{className:classe,textContent:t.replace('-','–').replace('abaixo de ','< ')})));
 const eixosCampo=[['Ataque','Fnl|Rem Lo|SB|Cmp'],['Técnica','Téc|Pri|Fnt|Cruz'],['Criação','Pas|Vis|Decis|Tr Eq'],
