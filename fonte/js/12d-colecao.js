@@ -359,7 +359,7 @@ const virarPagina=s=>virarFolha({s,pagina:paginaDoLivro,total:folhasNoLivro,pass
 duasPaginas.addEventListener('change',()=>{if(atual==='stamps')desenharLivro()});
 // O número no menu: quantos stamps há por ver
 function contarStamps(){
-  stampsCalculados=totyCalculado=null;
+  stampsCalculados=totyCalculado=epocasCalculadas=null;
   const b=$('navColecao').querySelector('b'),n=defs.stamps?stampsNovos().length:0;
   b.hidden=!n;b.textContent=n>99?'99+':String(n);porAviso('stamps',n?b.textContent:undefined);
 }

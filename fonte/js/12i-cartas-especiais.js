@@ -10,23 +10,46 @@ threepeat:comumUltimate+"<circle cx='13' cy='66' r='10' fill='#1d1b26' stroke='#
 capitao:comumUltimate+"<circle cx='13' cy='64' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><path d='M17 60A5.6 5.6 0 1 0 17 68' fill='none' stroke='#f6efdf' stroke-width='2.8'/><circle cx='87' cy='64' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(87 63) scale(0.65)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g><path transform='translate(87 20) scale(1.4)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/><path transform='translate(13 22) scale(1.4)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/>",
 lenda:comumUltimate+"<path d='M3 40L6 27L10 34L13 25L16 34L20 27L23 40Z' fill='#f6efdf' opacity='1'/><rect x='3' y='41' width='20' height='2.4' fill='#f6efdf' opacity='1'/><ellipse cx='6' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-60 6 51)'/><ellipse cx='94' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(60 94 51)'/><ellipse cx='6.55' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-51 6.55 56.6)'/><ellipse cx='93.45' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(51 93.45 56.6)'/><ellipse cx='8.2' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-42 8.2 62.2)'/><ellipse cx='91.8' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(42 91.8 62.2)'/><ellipse cx='10.95' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-33 10.95 67.8)'/><ellipse cx='89.05' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(33 89.05 67.8)'/><ellipse cx='14.8' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-24 14.8 73.4)'/><ellipse cx='85.2' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(24 85.2 73.4)'/><ellipse cx='19.75' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-15 19.75 79)'/><ellipse cx='80.25' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(15 80.25 79)'/><circle cx='87' cy='20' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><text x='87' y='23' font-family='Arial,sans-serif' font-weight='bold' font-size='8' fill='#f6efdf' text-anchor='middle'>700</text>",
 };
-// Os desenhos das edições de selo: [cor da moldura e dos números, fundo]
-const coresDeSelo={champions:['#cfe0ff','#0b1650'],campeao:['#f2d27a','#0f3d2e'],artilheiro:['#ffd9c2','#5a0f16'],epoca:['#f4d9ff','#2b1250']};
+// Os desenhos das edições de época: [cor da moldura e dos números, fundo]
+const coresDeEpoca={revelacao:['#d8ff9a','#173a12'],reforco:['#ffd7a8','#5a2a06'],garcom:['#b9f6f0','#06363d'],veterano:['#e8c9a0','#2e2018']};
 {
   const fundo=c=>`<rect x='0' y='0' width='100' height='140' fill='${c}'/>`;
   const estrela=(x,y,z,c,o=1)=>`<path transform='translate(${x} ${y}) scale(${z})' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='${c}' opacity='${o}'/>`;
   const raios=(c,o)=>Array.from({length:12},(_,i)=>{const p=a=>`${(50+130*Math.cos(a)).toFixed(1)} ${(40+130*Math.sin(a)).toFixed(1)}`,a=i*Math.PI/6;return`<path d='M50 40L${p(a)}L${p(a+.22)}Z' fill='${c}' opacity='${o}'/>`}).join('');
-  desenhosEspeciais.champions=fundo('#0b1650')+raios('#3a5bd0',.25)+[[12,20,1.3],[88,20,1.3],[7,40,.8],[93,40,.8],[13,58,1],[87,58,1],[8,75,.6],[92,75,.6],[27,9,.7],[73,9,.7],[50,5,1.1]].map(([x,y,z])=>estrela(x,y,z,'#cfe0ff')).join('')+"<circle cx='50' cy='42' r='36' fill='none' stroke='#cfe0ff' stroke-width='.6' opacity='.6'/><circle cx='50' cy='42' r='42' fill='none' stroke='#cfe0ff' stroke-width='.4' stroke-dasharray='2 4' opacity='.6'/>";
-  desenhosEspeciais.campeao=fundo('#0f3d2e')+[0,1,2,3,4].map(i=>`<path d='M${-10+i*26} 140L${20+i*26} 0h12L${2+i*26} 140Z' fill='#17563f' opacity='.7'/>`).join('')+[-1,1].map(s=>Array.from({length:8},(_,i)=>{const x=50+s*(42-i*i*.45),y=30+i*7;return`<ellipse cx='${x.toFixed(1)}' cy='${y}' rx='4.2' ry='1.9' fill='#f2d27a' transform='rotate(${s*(60-i*9)} ${x.toFixed(1)} ${y})'/>`}).join('')).join('')+estrela(50,9,1.6,'#f2d27a');
-  desenhosEspeciais.artilheiro=fundo('#5a0f16')+[14,24,34,44].map(r=>`<circle cx='50' cy='42' r='${r}' fill='none' stroke='#e2555f' stroke-width='${r>30?.6:1}' opacity='.55'/>`).join('')+"<path d='M50 -6V14M50 70V90M2 42H18M82 42H98' stroke='#ffd9c2' stroke-width='1.2' fill='none'/><path d='M-10 112L60 62M-10 126L40 90' stroke='#ff8a5c' stroke-width='2.4' opacity='.5'/>";
-  desenhosEspeciais.epoca=fundo('#2b1250')+raios('#9a5ad0',.3)+[[10,18,1],[90,26,1.5],[14,50,1.4],[86,56,.9],[9,76,.8],[92,80,1],[30,8,.6],[70,10,.9]].map(([x,y,z])=>estrela(x,y,z,'#f4d9ff',.9)).join('')+"<path d='M-5 70Q30 40 55 52T108 24' fill='none' stroke='#f4d9ff' stroke-width='.8' opacity='.6'/>";
+  desenhosEspeciais.reforco=fundo('#5a2a06')+raios('#d97a22',.25)+[[12,20,1.3],[88,20,1.3],[7,40,.8],[93,40,.8],[13,58,1],[87,58,1],[8,75,.6],[92,75,.6],[27,9,.7],[73,9,.7],[50,5,1.1]].map(([x,y,z])=>estrela(x,y,z,'#ffd7a8')).join('')+"<circle cx='50' cy='42' r='36' fill='none' stroke='#ffd7a8' stroke-width='.6' opacity='.6'/><circle cx='50' cy='42' r='42' fill='none' stroke='#ffd7a8' stroke-width='.4' stroke-dasharray='2 4' opacity='.6'/>";
+  desenhosEspeciais.veterano=fundo('#2e2018')+[0,1,2,3,4].map(i=>`<path d='M${-10+i*26} 140L${20+i*26} 0h12L${2+i*26} 140Z' fill='#4a3424' opacity='.7'/>`).join('')+[-1,1].map(s=>Array.from({length:8},(_,i)=>{const x=50+s*(42-i*i*.45),y=30+i*7;return`<ellipse cx='${x.toFixed(1)}' cy='${y}' rx='4.2' ry='1.9' fill='#e8c9a0' transform='rotate(${s*(60-i*9)} ${x.toFixed(1)} ${y})'/>`}).join('')).join('')+estrela(50,9,1.6,'#e8c9a0');
+  desenhosEspeciais.garcom=fundo('#06363d')+[14,24,34,44].map(r=>`<circle cx='50' cy='42' r='${r}' fill='none' stroke='#2fb3ab' stroke-width='${r>30?.6:1}' opacity='.55'/>`).join('')+"<path d='M50 -6V14M50 70V90M2 42H18M82 42H98' stroke='#b9f6f0' stroke-width='1.2' fill='none'/><path d='M-10 112L60 62M-10 126L40 90' stroke='#2fd6c8' stroke-width='2.4' opacity='.5'/>";
+  desenhosEspeciais.revelacao=fundo('#173a12')+raios('#6fbf3a',.3)+[[10,18,1],[90,26,1.5],[14,50,1.4],[86,56,.9],[9,76,.8],[92,80,1],[30,8,.6],[70,10,.9]].map(([x,y,z])=>estrela(x,y,z,'#d8ff9a',.9)).join('')+"<path d='M-5 70Q30 40 55 52T108 24' fill='none' stroke='#d8ff9a' stroke-width='.8' opacity='.6'/>";
 }
 const bandeirasCarta={"POR":["#ff0000","#006600"],"ITA":["#009244","#ffffff","#d22935"],"ESP":["#ad131b","#f2bf00"],"MEX":["#d10f25","#006846","#ffffff"],"BRA":["#1e9f42","#f8e600","#2949a6"],"ARG":["#72abe1","#ffffff"],"GER":["#000000","#e30000","#ffcd00"],"BEL":["#000000","#ffd805","#f8162e"],"URU":["#ffffff","#0039ac"],"TUR":["#e80816"],"ENG":["#ffffff","#d10f23"],"SRB":["#ffffff","#c9353b","#0a4077"],"CIV":["#ff8200","#ffffff","#009a43"],"POL":["#ffffff","#e0123c"],"NOR":["#be0a2f","#00205e","#ffffff"],"NED":["#b31a28","#ffffff","#1f458e"],"AUT":["#cc0e2e","#ffffff"],"FRA":["#ffffff","#d10f25","#002655"],"COL":["#ffcc00","#002f8a","#cc0e2e"],"CRO":["#ff0000","#15159a","#ffffff"],"DEN":["#cc0e2e","#ffffff"],"SWE":["#005295","#fecb00"],"SUI":["#ff0000","#ffffff"],"SCO":["#0064bf","#ffffff"],"WAL":["#ffffff","#00ac35","#d60e34"],"NIR":["#ffffff","#d10000"],"IRL":["#129c5f","#ffffff","#ff873b"],"CZE":["#ffffff","#db1218","#0f4480"],"SVK":["#f31923","#ffffff","#084da5"],"SVN":["#0000c5","#da0000","#ffffff"],"HUN":["#d12838","#ffffff","#44704e"],"ROU":["#002b80","#fdd00f","#d10f25"],"BUL":["#ffffff","#00976e","#db240e"],"GRE":["#095eb1","#ffffff"],"UKR":["#0057bc","#ffd700"],"RUS":["#ffffff","#0039aa","#da291b"],"FIN":["#ffffff","#002e6e"],"ISL":["#003899","#db2626","#ffffff"],"BIH":["#00009e","#ffcc00"],"MNE":["#c70107","#d4ae37"],"MKD":["#d70000","#ffe600"],"ALB":["#ff0000","#020000"],"KOS":["#2349a8","#d1a64c"],"GEO":["#ffffff","#ff0000"],"ARM":["#de0010","#0033a2","#f4a600"],"ISR":["#ffffff","#0038bb"],"LUX":["#f22638","#ffffff","#00a1e1"],"CHI":["#da291b","#ffffff","#0039aa"],"PAR":["#da291b","#0039ac","#ffffff"],"PER":["#dc0e22","#ffffff"],"ECU":["#ffe800","#df000e","#001491"],"VEN":["#ffcc00","#d3132a","#002480"],"BOL":["#da291b","#007934","#ffdf00"],"USA":["#ffffff","#bf3c42","#182e5d"],"CAN":["#da291b","#ffffff"],"CRC":["#00148b","#ffffff","#de281a"],"PAN":["#ffffff","#de1017","#062258"],"HON":["#0b3a9c","#ffffff"],"JAM":["#ffb716","#000000","#007749"],"JPN":["#ffffff","#c0002b"],"KOR":["#ffffff","#010101","#0047a3"],"AUS":["#001f6b","#ffffff","#ea0029"],"CHN":["#f31923"],"IRN":["#ffffff","#df0000","#1e9f3e"],"KSA":["#145d30","#fdfffd"],"MAR":["#c4252b"],"ALG":["#ffffff","#006232"],"TUN":["#ed0013","#ffffff"],"EGY":["#d10f25","#000000","#ffffff"],"SEN":["#00853d","#e71921","#fcee3c"],"NGA":["#008851","#ffffff"],"GHA":["#d10f25","#006b3d","#fdd00f"],"CMR":["#fdd00f","#007a5c","#d10f25"],"MLI":["#10b635","#fdd00f","#d10f25"],"GUI":["#d10f25","#fdd00f","#00955e"],"GNB":["#fdd00f","#009f46","#d10f25"],"CPV":["#061875","#ffffff","#e23727"],"ANG":["#d1072e","#000000"],"MOZ":["#fce100","#007268","#d60e34"],"STP":["#0fad26","#ffcd00","#d60e34"],"COD":["#007eff","#d20e20","#f7d511"],"CGO":["#009836","#e0221e","#ffd000"],"GAB":["#009f5f","#fdd00f","#3874c5"],"BFA":["#009f46","#f3292b"],"TOG":["#006b4d","#ffcd00","#d60e34"],"BEN":["#00884f","#fdd00f","#ed0f2c"],"GAM":["#d10f25","#387824","#0a1c8f"],"RSA":["#007847","#e5372b","#000a8f"],"ZAM":["#168b00","#f07d00","#000000"],"EQG":["#3b9a00","#e71f17","#ffffff"],"CUW":["#002b80","#f8e80c"],"SUR":["#357e3d","#b8092b","#ffffff"]};
 const iris8=['#e0525c','#ee8a3a','#e9c23f','#57b368','#35a9b5','#4a7fd6','#7a5fd0','#c455a8'];
 const riscas=l=>`linear-gradient(135deg,${l.map((c,i)=>`${c} ${i*100/l.length}% ${(i+1)*100/l.length}%`).join(',')})`;
-const nomesEspeciais={toty:'Equipa do Ano',aniversario:'Aniversário',triplete:'Triplete',threepeat:'Three-Peat',capitao:'Capitão Eterno',lenda:'Lenda do Clube',internacional:'Internacional',goat:'GOAT',champions:'Rei da Europa',campeao:'Campeão',artilheiro:'Artilheiro',epoca:'Época de Sonho'};
-// as que vêm de um selo e mostram os números da época em que se ganharam
-const edicoesDeSelo=['champions','campeao','artilheiro','epoca'];
+const nomesEspeciais={toty:'Equipa do Ano',aniversario:'Aniversário',triplete:'Triplete',threepeat:'Three-Peat',capitao:'Capitão Eterno',lenda:'Lenda do Clube',internacional:'Internacional',goat:'GOAT',revelacao:'Revelação',reforco:'Reforço do Ano',garcom:'Melhor Assistente',veterano:'Veterano'};
+// As que se ganham numa época e não repetem nenhum selo; mostram os números dessa época
+const edicoesDeEpoca=['revelacao','reforco','garcom','veterano'];
+let epocasCalculadas=null;
+// Map id -> Map edição -> ano em que acaba a época mais recente que a valeu
+function edicoesGanhas(){
+  if(epocasCalculadas)return epocasCalculadas;
+  const assistentes=new Map(),m=new Map();
+  for(const[a,l]of epocasDoClube()){if(a>=anoEpoca())continue;const max=Math.max(0,...l.map(y=>y.x.assist||0));if(max)assistentes.set(a,new Set(l.filter(y=>y.x.assist===max).map(y=>y.j.id)))}
+  for(const j of deSempre()){
+    const q=conquistas(j),g=new Map(),nasceu=+nascimentoDe(j)?.input.match(/\d{4}/)[0]||0,dar=(k,a)=>g.set(k,Math.max(a+1,g.get(k)||0));
+    const primeira=Math.min(...q.linhas.map(x=>anoDe(x.ano)).filter(Boolean),...q.anos);
+    for(const x of q.casa){
+      const a=anoDe(x.ano);if(!a||a>=anoEpoca()||!(x.jogos>0))continue;
+      // a idade com que começou a época
+      if(nasceu&&a-nasceu<=21&&x.jogos>=20&&x.nota>=7)dar('revelacao',a);
+      if(nasceu&&a-nasceu>=33&&x.jogos>=20)dar('veterano',a);
+      // veio de fora: a primeira época no clube não é a primeira da carreira
+      if(q.anos[0]===a&&primeira<a&&!daAcademia(q)&&x.jogos>=20&&x.nota>=7.2)dar('reforco',a);
+      if(assistentes.get(a)?.has(j.id))dar('garcom',a);
+    }
+    m.set(j.id,g);
+  }
+  return epocasCalculadas=m;
+}
+const edicoesDe=id=>edicoesGanhas().get(id)||new Map();
 const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiática','Gold Cup'];
 // Onde está o emblema na bandeira (fração da largura): o jogador encosta à direita para ele ficar à vista
 const comEmblema={POR:.4,ESP:.33,BRA:.5,MEX:.5,WAL:.5,CRO:.5,SRB:.4,SVK:.33,SVN:.3,MNE:.5,ALB:.5,JPN:.5,CAN:.5,KOR:.5,MKD:.5,BIH:.55,KOS:.5,ANG:.5,MOZ:.2,ARG:.5,ECU:.5,BOL:.5,PAR:.5};
@@ -55,7 +78,7 @@ const torneiosDe=id=>[...new Map([...(prints.get(id)?.torneios||[]).filter(t=>t.
   ...(notas.get(id)?.selecao||[]).filter(x=>x.t!=='sel').map(x=>({n:x.t==='mundial'?'Mundial':'Continental',a:x.a}))].map(t=>[t.n+t.a,t])).values()].sort((a,b)=>a.a.localeCompare(b.a));
 function especiaisDe(j){
   const g=stampsDe(j.id);
-  return[totys().has(j.id)&&'toty',...['triplete','threepeat','capitao','lenda',...edicoesDeSelo].filter(k=>g.has(k)),torneiosDe(j.id).length>0&&'internacional',lugarGoat(j)&&'goat'].filter(Boolean);
+  return[totys().has(j.id)&&'toty',...['triplete','threepeat','capitao','lenda'].filter(k=>g.has(k)),...edicoesDeEpoca.filter(k=>edicoesDe(j.id).has(k)),torneiosDe(j.id).length>0&&'internacional',lugarGoat(j)&&'goat'].filter(Boolean);
 }
 // A de aniversário entra sozinha no dia; as outras são as que escolheres
 function especialDaCarta(j){
@@ -94,9 +117,9 @@ function vestirEspecial(carta,j,q,k){
       fundo.style.cssText=`width:${w}cqi;height:${w*3/4}cqi;left:${cx-w/2}cqi;top:${42.5-w*3/8}cqi`;
       if(f!=null)carta.classList.add('esp-lado');
     }
-  }else if(coresDeSelo[k]){
-    [m,base]=coresDeSelo[k];
-    epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1);
+  }else if(coresDeEpoca[k]){
+    [m,base]=coresDeEpoca[k];
+    epoca=q.casa.find(x=>anoDe(x.ano)===edicoesDe(id).get(k)-1);
   }else{
     m='#f6efdf';base='#1d1b26';liga=riscas(iris8);
     if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1);
@@ -126,7 +149,7 @@ function amostraEspecial(j,k){
 }
 // As edições, pela ordem da fila (a de Bola de Ouro entra à parte, porque não se escolhe como as outras)
 let verBloqueadas=false;
-const edicoes=['toty','triplete','threepeat','capitao','lenda','internacional','goat',...edicoesDeSelo];
+const edicoes=['toty','triplete','threepeat','capitao','lenda','internacional','goat',...edicoesDeEpoca];
 function escolhasNoCartao(id,depois){
   const j=pessoa(id),q=conquistas(j),hoje=fazAnos(j),especial=especialDaCarta(j),temBola=q.bolas.length>0,bola=temBola&&!especial&&notas.get(id)?.carta!=='nenhuma',edicao=!!especial||bola;
   const quadradoEscolha=(nome,cont,marcado,parado,escolher)=>el('button',{type:'button',className:'chip-q',title:nome,ariaLabel:nome,ariaPressed:String(!!marcado),disabled:!!parado&&!marcado,onclick:escolher},cont);

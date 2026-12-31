@@ -2397,9 +2397,9 @@ teste('cartas especiais: só com o feito, escolhidas na carta, aniversário pela
   await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},[t('a','2032/33','Liga dos Campeões'),t('b','2033/34','Liga dos Campeões'),t('c','2033/34','Liga Nacional'),t('d','2033/34','Taça do País')]);
   const de=id=>p.evaluate(id=>especiaisDe(pessoa(id)),id);
   // a TOTY não sai dos números: só da equipa do ano da liga lida do save, e dura uma época
-  assert.deepEqual(await de('1'),['triplete','champions','campeao','artilheiro','epoca']);
+  assert.deepEqual(await de('1'),['triplete','garcom']);
   const onze=(id,ano)=>p.evaluate(async([id,ano])=>{await gravar([],[],[],[],[{...prints.get(id),premios:[[ano,'Equipa do Ano da Primeira Liga',1]]}]);await mostrar()},[id,ano]);
-  await onze('1',2034);assert.deepEqual(await de('1'),['toty','triplete','champions','campeao','artilheiro','epoca']);
+  await onze('1',2034);assert.deepEqual(await de('1'),['toty','triplete','garcom']);
   await onze('2',2033);assert.ok(!(await de('2')).includes('toty'));
   const classe=id=>p.evaluate(id=>cartaoColecao(pessoa(id)).className,id);
   assert.ok(!(await classe('1')).includes('especial'));assert.ok((await classe('4')).includes('esp-aniversario'));

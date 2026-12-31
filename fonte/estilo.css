@@ -2155,7 +2155,7 @@ a.carta-p[role=button]{cursor:pointer}
 :is(.colecao,.atalho-cartao).mx-diamante,.cabeca.moldura-cartao.mx-diamante,.m-mx-diamante,.o-mx-diamante{--m:#bff4f4;--liga:linear-gradient(135deg,#4aa9c4,#bff4f4 18%,#ffffff 30%,#bff4f4 46%,#4aa9c4 62%,#bff4f4 78%,#ffffff 88%,#4aa9c4)}
 /* ---------- A ficha veste a edição da carta ---------- */
 .cabeca.moldura-cartao.ed{--fundo-m:linear-gradient(var(--base),var(--base));background:var(--fundo-m) padding-box,var(--liga) border-box;overflow:hidden}
-.ed-arte{position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:.42;pointer-events:none;-webkit-mask-image:linear-gradient(#000 40%,#0006);mask-image:linear-gradient(#000 40%,#0006)}
+.ed-arte{position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:.26;pointer-events:none;-webkit-mask-image:linear-gradient(#000 18%,transparent 48%);mask-image:linear-gradient(#000 18%,transparent 48%)}
 .cabeca.ed :is(h2,.descricao,.origem){text-shadow:0 1px 3px #000c}
 /* ---------- Carta grande: setas fora do retângulo, e as bloqueadas ---------- */
 .mostra.carta-grande{width:min(400px,calc(100vw - 80px))}
