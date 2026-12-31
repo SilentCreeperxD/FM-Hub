@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KrTvvt7cuvsN29+mlwAsygMqnFkK+sKukcU/s71VkwA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DekSiKWKdMDGaExFI+PM8E5mrHii9+hitTNIKQwSox8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1545,10 +1545,15 @@ body[data-vista=hoje]:not(.inicio){padding-bottom:0}
 .atalhos-h span{white-space:nowrap}.atalhos-h b{margin-left:auto;font-size:20px;opacity:.7}
 .atalhos-h .estrada-a{display:none}.atalhos-h a{position:relative;overflow:hidden}.atalhos-h .a-gloria b{color:#c7a6f0;opacity:1}.atalhos-h .a-goat b{color:#f0d28a;opacity:1}
 @media (max-width:999px){.atalhos-h a{aspect-ratio:5/4;flex-direction:column;justify-content:center;gap:6px;padding:8px;border-radius:16px}.atalhos-h b{position:absolute;top:4px;right:11px;z-index:1;margin:0;font-size:30px;line-height:1}
-.atalhos-h .a-gloria{justify-content:flex-end}.atalhos-h .a-gloria .icone-a{display:none}.atalhos-h .a-gloria .estrada-a{display:block;width:100%;height:0;flex:1;min-height:0;stroke-width:0}.atalhos-h .a-goat svg{width:56%;height:46%;stroke-width:1.4}.atalhos-h span{font-size:17px}.atalhos-h .a-goat span{font-size:22px;font-weight:800;letter-spacing:.02em}}
+.atalhos-h .a-gloria{justify-content:flex-end}.atalhos-h .a-gloria .icone-a{display:none}.atalhos-h .a-gloria .estrada-a{display:block;width:100%;height:0;flex:1;min-height:0;stroke-width:0}.atalhos-h .a-goat svg{width:68%;height:55%;stroke-width:1.4}.atalhos-h span{font-size:17px}.atalhos-h .a-goat span{font-size:22px;font-weight:800;letter-spacing:.02em}}
 #vHoje .cartas-p{max-width:400px;margin-inline:auto}
 #vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:56cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
-body:not(.inicio) #vHoje.dupla:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;align-content:start;align-items:start}
+body:not(.inicio) /* os dois botões com o relevo dos pop-ups: luz em cima, espessura em baixo e afundam ao carregar */
+.atalhos-h{gap:10px;margin-bottom:9px}
+.atalhos-h a{--lado:#2a1c4a;border-width:2px;border-color:#a98be0;background-image:linear-gradient(180deg,#ffffff29,transparent 34%,transparent 62%,#00000045),linear-gradient(120deg,#2b2346,#4a3470);box-shadow:inset 0 1px 0 #ffffff55,inset 0 -3px 6px #00000040,0 7px 0 var(--lado),0 9px 2px #0008,0 16px 20px #0009;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
+.atalhos-h a.a-goat{--lado:#5c4314;border-color:#d8ab54;background-image:linear-gradient(180deg,#ffffff24,transparent 34%,transparent 62%,#00000055),linear-gradient(120deg,#17150f,#2d2716)}
+.atalhos-h a:active{transform:translateY(5px);box-shadow:inset 0 1px 0 #ffffff33,inset 0 -2px 4px #00000040,0 2px 0 var(--lado),0 3px 2px #0008,0 6px 10px #0007}
+#vHoje.dupla:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;align-content:start;align-items:start}
 #vHoje.dupla>*{min-width:0;margin:0}#vHoje.dupla>.topo-hoje{grid-column:1;grid-row:1}#vHoje.dupla>.destaques-h{grid-column:2;grid-row:1}#vHoje.dupla>.atalhos-h{grid-column:1/-1;grid-row:2;margin:0}#vHoje.dupla>.atalhos-h a{aspect-ratio:auto;height:64px}#vHoje.dupla>.atalhos-h a{flex-direction:row;justify-content:center}#vHoje.dupla>.atalhos-h .a-gloria .estrada-a,#vHoje.dupla>.atalhos-h .a-goat svg{width:80px;height:46px;flex:none}#vHoje.dupla>.capa-blocos{grid-column:1/-1;grid-row:3;align-self:stretch}#vHoje.dupla>.capa-blocos>.capa-bloco{height:auto;min-height:64px}#vHoje.dupla>.marcos-h{grid-column:2;grid-row:3;align-self:stretch;align-content:center}#vHoje.dupla>.factos{grid-column:1/-1;grid-row:3;margin:0}#vHoje.dupla>.chegada{display:none}#vHoje.dupla>.topo-hoje{align-self:stretch}
 .favoritos-p h2{margin:12px 0 6px}.favoritos-p>div{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}.favoritos-p a{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;text-decoration:none;text-align:center}.favoritos-p .retrato{width:52px;height:52px;margin:0}.favoritos-p small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Carta grande: partilhar e selos lado a lado, depois a moldura e o tema em quadrados */
@@ -2044,6 +2049,14 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .cromos .cartao strong{font-size:13px;line-height:1.2;margin:0;color:#3a2a14}
 .cromos .cartao small{display:block;font-size:11px;color:#6b5330;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cromos .quanto{width:100%;min-width:0}.cromos .quanto b{display:block;font-size:13.5px;line-height:1.3;color:#3a2a14}
+/* Recordes: o teu melhor no meio das marcas reais */
+.top5 .reais{margin:12px 0 0;padding:10px 12px;border:1px solid #b9914a66;border-radius:12px;text-align:left}
+.top5 .reais h3{margin:0 0 4px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.top5 .reais ul{list-style:none;margin:0;padding:0}
+.top5 .reais li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px;border-radius:8px}
+.top5 .reais li span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-width:0}
+.top5 .reais li small{opacity:.65}
+.top5 .reais li.meu{background:#f2bd4526;box-shadow:inset 3px 0 0 #f2bd45}
 .troca-emblema{position:relative;display:inline-block;flex:none;cursor:pointer}
 .por-foto{position:absolute;right:-4px;bottom:-2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--botao);color:var(--sobre,#fff);border:2px solid var(--painel);pointer-events:none}
 .por-foto svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -2709,7 +2722,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.291</small>
+<small class="versao">FM HUB, versão 0.292</small>
 </div>
 
 <script>
@@ -9894,6 +9907,8 @@ const desenhos={
  threepeat:(c,f)=>{const g=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z}) translate(-100 -102)"><path d="M80 64h40c0 34-5 56-13 62v10l12 7v6H81v-6l12-7v-10c-8-6-13-28-13-62z" fill="${c}"/><path d="M81 72C52 56 44 100 88 116M119 72c29-16 37 28-7 44" fill="none" stroke="${c}" stroke-width="8"/></g>`;return g(63,100,.46)+g(137,100,.46)+g(100,94,.6)+`<text x="100" y="152" text-anchor="middle" font-size="22" font-weight="900" fill="${c}">3×</text>`+estrela(100,48,9,c)},
  capitao:(c,f)=>`<path d="M52 76q48 18 96 0v48q-48 18-96 0z" fill="${c}"/><path d="M52 86q48 18 96 0M52 114q48 18 96 0" fill="none" stroke="${f}" stroke-width="3"/><text x="100" y="123" text-anchor="middle" font-size="36" font-weight="900" fill="${f}">C</text>${estrela(100,58,12,c)}`,
  triplete:c=>copo(68,114,.44,c)+copo(132,114,.44,c)+copo(100,92,.66,c)+estrela(100,48,11,c),
+ ferro:(c,f)=>`<path d="M100 46l40 16v34c0 28-16 44-40 54-24-10-40-26-40-54V62z" fill="${c}"/><path d="M93 72h14v17h17v14h-17v17H93v-17H76V89h17z" fill="${f}"/>`,
+ cadeado:(c,f)=>`<path d="M76 92V74a24 24 0 0 1 48 0v18" fill="none" stroke="${c}" stroke-width="11"/><rect x="62" y="88" width="76" height="60" rx="10" fill="${c}"/><text x="100" y="133" text-anchor="middle" font-size="42" font-weight="900" fill="${f}">5</text>`,
  jogos:(c,e,m)=>`<path d="M78 48l-24 12 8 20 10-4v30h56V76l10 4 8-20-24-12c-4 8-12 11-22 11s-18-3-22-11z" fill="${m}" stroke="${c}" stroke-width="2.500" stroke-linejoin="round" opacity=".25"/><text x="100" y="112" text-anchor="middle" font-size="46" font-weight="900" fill="${c}">100</text><text x="100" y="134" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="3" fill="${c}">JOGOS</text>`,
  golos:(c,e,m)=>`<path d="M58 106V60h84v46" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><g stroke="${c}" stroke-width="1" opacity=".45">${[72,86,100,114,128].map(x=>`<path d="M${x} 62v42"/>`).join('')}${[74,88].map(y=>`<path d="M60 ${y}h80"/>`).join('')}</g>${bola(118,90,15,c,e)}<text x="100" y="140" text-anchor="middle" font-size="32" font-weight="900" fill="${c}">50</text><text x="100" y="154" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="2" fill="${c}">GOLOS</text>`,
  taca:(c,e,m)=>`<path d="M72 52h56v22c0 22-12 34-28 34S72 96 72 74z" fill="${m}"/><path d="M72 60H56c0 18 9 27 22 28M128 60h16c0 18-9 27-22 28" fill="none" stroke="${m}" stroke-width="7" stroke-linecap="round"/><path d="M93 106h14v18H93z" fill="${m}"/><path d="M80 124h40l6 14H74z" fill="${m}"/><rect x="68" y="138" width="64" height="9" rx="3" fill="${m}"/>`,
@@ -9921,6 +9936,8 @@ const stamps=[
   ['premio','rara','Para a vitrina','Ganhou um prémio individual.'],
   ['epoca','rara','Época de sonho','Fechou uma época com média de 7,50 em pelo menos 25 jogos.','Nem o treinador se atreveu a mexer.'],
   ['campeao','epica','Campeão','Ganhou o campeonato.'],
+  ['ferro','epica','De ferro','Uma época com 30 ou mais jogos e sem lesões de 3 semanas ou mais.'],
+  ['cadeado','epica','Cadeado','5 jogos seguidos sem sofrer golos.'],
   ['artilheiro','epica','Artilheiro','Melhor marcador do clube numa época.'],
   ['golos200','epica','Máquina de golos','200 golos pelo clube.'],
   ['dez','epica','Já é mobília','10 épocas no clube.','Sabe onde se guarda cada chave.'],
@@ -9948,6 +9965,19 @@ function titulosDasEpocas(){
 }
 // da academia: a primeira época conhecida da carreira é no nosso clube
 const daAcademia=q=>{const l=q.linhas.filter(x=>anoDe(x.ano));if(!clubeBase||q.falta||!l.length)return false;const p=Math.min(...l.map(x=>anoDe(x.ano)));return l.some(x=>anoDe(x.ano)===p&&simples(x.equipa)===simples(clubeBase))};
+// A melhor série sem sofrer golos que o Sync já viu (só lê os últimos jogos: fica a maior de todas as importações)
+const seguidosDe=id=>printsTodos.reduce((m,p)=>p.id===id&&p.seguidos?.n>(m?.n||0)?p.seguidos:m,null);
+// O save só tem as lesões atuais: a época conta se houve pelo menos 3 importações nela e nenhuma apanhou uma paragem de 3 semanas ou mais
+const lesaoLonga=l=>!!l?.volta&&!!l.desde&&Date.parse(l.volta)-Date.parse(l.desde)>=21*864e5;
+function semParagens(id,a){
+  const vistos=new Set();
+  for(const p of printsTodos){
+    if(p.id!==id||!('lesao' in p))continue;
+    if(lesaoLonga(p.lesao)&&[p.lesao.desde,p.lesao.volta].some(d=>anoDe(epocaDe(d))===a))return false;
+    const d=p.dataLesao||p.data;if(anoDe(epocaDe(d))===a)vistos.add(d);
+  }
+  return vistos.size>=3;
+}
 // O que se calcula uma vez para todos; refaz-se quando os dados mudam
 let stampsCalculados=null,finais=[];
 function todosOsStamps(){
@@ -9976,6 +10006,8 @@ function ganhosDe(j,q,c){
     dar('artilheiro',c.marcadores.get(a)?.has(j.id),a+1);
     if(ganhou(a,'cl')&&daAcademia(q))dar('capitao',notas.get(j.id)?.capitao?.includes(String(a))||c.finais.some(f=>anoDe(f.epoca)===a&&f.capitao===j.id&&f.jogaram?.includes(j.id)),a+1);
   }
+  const s=seguidosDe(j.id);dar('cadeado',areaDe(j)==='GR'&&s?.n>=5,s?.ano+1||0);
+  for(const x of q.casa){const a=anoDe(x.ano);dar('ferro',a<anoEpoca()&&x.jogos>=30&&semParagens(j.id,a),a+1)}
   // prémios e Bolas de Ouro só contam ganhos ao serviço do clube
   const aoServico=a=>jogou.has(a)||jogou.has(a-1);
   for(const x of premiosDe(j))if(x[2]===1&&x[1]!=='Bola de Ouro')dar('premio',aoServico(x[0]),x[0]);
@@ -10320,7 +10352,7 @@ function folhear(seletor,s,mudar){
 const cantoDobrado=virar=>el('button',{type:'button',className:'canto',ariaLabel:'Virar a página',onclick:virar});
 
 /* ---- que cartas e por que ordem (fica até se fechar a app) ---- */
-const semFiltros={feito:'',moldura:'',selos:0,raridade:'',area:'',equipa:''};
+const semFiltros={feito:'',moldura:'',edicao:'',selos:0,raridade:'',area:'',equipa:''};
 let filtrosAlbum={...semFiltros},ordemAlbum='moldura',inverterAlbum=false;
 // quadrados dos filtros: a cor da moldura, "mais de N" selos e a forma do selo de cada raridade (sem nada dentro)
 const quadrado=(classe,...dentro)=>el('span',{className:'quadrado '+classe},...dentro);
@@ -10331,6 +10363,7 @@ const equipasDoFiltro=todas=>equipas.filter(g=>['Equipa A','U-23','U-19','Loans'
 const opcoesFiltro=todas=>[
   ['feito','Conquistas',[['','Todos'],['marcos','Com conquistas',x=>temConquista(x.q)]]],
   ['moldura','Moldura',[['','Todas'],...molduras.slice(0,4).map((n,i,l)=>[n[0],i?`${n[2]} a ${l[i-1][2]-1} jogos`:n[1],x=>x.q.nivel===n,{cont:()=>quadrado('cor-m m-'+n[0])}]).reverse()]],
+  ['edicao','Edição',[['','Todas'],['qualquer','Com edição',x=>x.edicoes.length>0],...[...edicoes,'bola'].map(k=>[k,k==='bola'?'Bola de Ouro':nomesEspeciais[k],x=>x.edicoes.includes(k),{cont:()=>k==='bola'?quadrado('amostra de-ouro','★'):k==='internacional'?quadrado('amostra','INT'):amostraEspecial(null,k)}])]],
   ['selos','Selos',[[0,'Todos'],...[1,2,3,4].map(n=>[n,`Mais de ${n}`,x=>x.selos.size>n,{cont:()=>quadrado('',`>${n}`)}])]],
   ['raridade','Raridade',chipsRaridade((x,k)=>[...x.selos.keys()].some(id=>stampDe(id)[1]===k))],
   ['area','Posição',[['','Todas'],...areas.map((a,i)=>[a,siglas[a],x=>x.area===a,{area:i}])]],
@@ -10456,6 +10489,7 @@ const menusDoAlbum=(filtrar,ativos,ordenar,ordem)=>el('div',{className:'menus-al
 function coleccao(painel){
   const meus=new Set(plantelAtual().map(j=>j.id));
   const todas=[...jogadores.values()].map(j=>({j,q:conquistas(j),selos:stampsDe(j.id),area:areaDe(j),ca:meus.has(j.id)}));
+  for(const x of todas)x.edicoes=[...especiaisDe(x.j),...x.q.bolas.length?['bola']:[]];
   for(const x of todas)x.equipa=x.ca?equipaDe(x.j).g:'';
   const opcoes=opcoesFiltro(todas);
   const escolhidas=()=>ordenarCartas(todas.filter(x=>passaFiltros(x,opcoes,filtrosAlbum)));
@@ -10719,8 +10753,39 @@ const silhuetas={
   leaguecup:{a:'M27 12C10 12 12 44 32 54M53 12c17 0 15 32-5 42',c:'M27 8h26c0 24-3 39-9 46v12h-8V54c-6-7-9-22-9-46z M30 66h20v7H30z M25 73h30v11H25z',l:'M28 16h24'},
   escudo:{c:'M40 6c10 6 20 7 28 7 0 30-10 49-28 58C22 62 12 43 12 13c8 0 18-1 28-7z M24 73h32v11H24z',l:'M40 16c6 4 12 5 19 5 0 22-7 36-19 44-12-8-19-22-19-44 7 0 13-1 19-5z'},
   geral:{a:'M23 17H10c0 14 6 20 15 22M57 17h13c0 14-6 20-15 22',c:'M21 11h38v13c0 16-7 25-15 28v14h-8V52c-8-3-15-12-15-28z M28 66h24v7H28z M24 73h32v11H24z',l:'M26 19h28'}};
-const nomesSilhueta=[[/supertaca (europeia|uefa)/,'supereuropa'],[/conferencia/,'conferencia'],[/liga europa/,'europa'],[/campeoes/,'champions'],[/premier league/,'premier'],[/fa cup/,'facup'],[/league cup/,'leaguecup'],[/community shield/,'escudo'],[/taca da liga/,'tacaliga'],[/supertaca/,'super'],[/taca de portugal/,'taca'],[/primeira liga|liga portugal/,'ligapt']];
-const silhuetaDe=nome=>{const n=simples(nome);return nomesSilhueta.find(x=>x[0].test(n))?.[1]||'geral'};
+// Formas para as provas sem desenho próprio: cada uma fica com a sua, para nunca haver duas iguais na mesma carreira
+const formasLivres={
+  globo:{c:'M40 8a18 18 0 1 1 0 36 18 18 0 0 1 0-36z M37 44h6v8l9 14H28l9-14z M27 66h26v7H27z M22 73h36v11H22z',l:'M22 26h36M40 8c-13 10-13 26 0 36M40 8c13 10 13 26 0 36'},
+  prato:{c:'M40 8a28 28 0 1 1 0 56 28 28 0 0 1 0-56z M34 66h12l8 7H26z M22 73h36v11H22z',l:'M40 17a19 19 0 1 1 0 38 19 19 0 0 1 0-38zM40 27a9 9 0 1 1 0 18 9 9 0 0 1 0-18z'},
+  jarro:{a:'M50 22c18-2 18 28-1 34',c:'M27 9l26 4-5 12c10 9 14 21 7 31-3 5-8 8-11 10h-8c-3-2-8-5-11-10-7-10-3-22 7-31z M29 66h22v7H29z M24 73h32v11H24z',l:'M25 42h30'},
+  taça_rasa:{a:'M16 26C4 26 8 44 24 44M64 26c12 0 8 18-8 18',c:'M14 22h52c-2 16-12 24-22 26v12l8 6v0H28l8-6V48c-10-2-20-10-22-26z M28 66h24v7H28z M22 73h36v11H22z',l:'M22 30h36'},
+  ânfora:{a:'M32 18C18 18 18 36 26 40M48 18c14 0 14 18 6 22',c:'M32 8h16v6l-3 4c12 6 15 20 8 32-3 6-7 10-8 16H35c-1-6-5-10-8-16-7-12-4-26 8-32l-3-4z M29 66h22v7H29z M24 73h32v11H24z',l:'M27 34l6 5 7-5 7 5 6-5'},
+  asas:{a:'M26 20C10 8 2 20 6 34c6-4 12-2 14 4 2-8 6-10 10-8M54 20c16-12 24 0 20 14-6-4-12-2-14 4-2-8-6-10-10-8',c:'M28 18h24c0 22-4 32-9 36v12h-6V54c-5-4-9-14-9-36z M29 66h22v7H29z M24 73h32v11H24z',l:'M31 28h18'},
+  cúpula:{a:'M18 38C6 38 8 52 24 52M62 38c12 0 10 14-6 14',c:'M37 6h6v6h-6z M40 12c12 0 20 10 22 22H18c2-12 10-22 22-22z M16 36h48c-2 14-11 20-20 22v8h-8v-8c-9-2-18-8-20-22z M28 66h24v7H28z M22 73h36v11H22z',l:'M24 44h32'}};
+Object.assign(silhuetas,formasLivres);
+// As ligas principais de outros países: taças clássicas, cada uma a sua (só lembram a verdadeira)
+Object.assign(silhuetas,{
+  laliga:{a:'M27 16C12 18 12 40 31 50M53 16c15 2 15 24-4 34',c:'M25 10h30v5H25z M28 17h24c0 20-4 30-9 36l3 13H34l3-13c-5-6-9-16-9-36z M28 66h24v7H28z M23 73h34v11H23z',l:'M30 26h20M32 34h16'},
+  seriea:{c:'M40 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14z M29 18h22v5H29z M30 24h20l-3 34 5 8H28l5-8z M27 66h26v7H27z M22 73h36v11H22z',l:'M36 29l2 24M44 29l-2 24'},
+  bundesliga:{a:'M21 24C9 24 10 42 27 43M59 24c12 0 11 18-6 19',c:'M19 14h42c0 22-8 34-17 37v9l8 6H28l8-6v-9c-9-3-17-15-17-37z M28 66h24v7H28z M23 73h34v11H23z',l:'M21 22h38M25 32h30'},
+  ligue1:{c:'M23 8h34l-3 8c-3 18-6 30-10 38v12h-8V54c-4-8-7-20-10-38z M28 66h24v7H28z M23 73h34v11H23z',l:'M29 16c2 14 8 24 18 30M51 16c-2 8-5 14-9 18'},
+  eredivisie:{a:'M24 20c-10-2-12 16 4 22M56 20c10-2 12 16-4 22',c:'M22 12h36l-4 8c0 20-5 29-11 33v13h-6V53c-6-4-11-13-11-33z M29 66h22v7H29z M24 73h32v11H24z',l:'M27 20h26M30 38c6 5 14 5 20 0'}});
+const nomesSilhueta=[[/mundial|intercontinental/,'globo'],[/^la ?liga(?! ?2)|primera division/,'laliga'],[/^serie a\b|calcio a\b/,'seriea'],[/^bundesliga(?! ?2)|^1\. bundesliga/,'bundesliga'],[/^ligue 1\b/,'ligue1'],[/eredivisie/,'eredivisie'],[/segunda liga|liga portugal 2|liga 2\b|championship/,'prato'],[/liga 3\b|league one/,'jarro'],[/supertaca (europeia|uefa)/,'supereuropa'],[/conferencia/,'conferencia'],[/liga europa/,'europa'],[/campeoes/,'champions'],[/premier league/,'premier'],[/fa cup/,'facup'],[/league cup/,'leaguecup'],[/community shield/,'escudo'],[/taca da liga/,'tacaliga'],[/supertaca/,'super'],[/taca de portugal/,'taca'],[/primeira liga|liga portugal/,'ligapt']];
+const silhuetaPropria=n=>nomesSilhueta.find(x=>x[0].test(n))?.[1];
+// Os nomes sem desenho próprio (ou que o dividiriam com outra prova) recebem, por ordem, uma forma ainda livre
+let formasDadas=new Map(),formasDe='';
+function silhuetaDe(nome){
+  const meus=[...new Set([...historia.filter(x=>x.tipo==='trofeu'||finalPerdida(x)).map(x=>simples(x.nome))])].sort();
+  const todos=[...new Set([...meus,...[...divisoes.flatMap(x=>x[1]),...provasInt].map(simples),simples(nome)])],chave=todos.join('|');
+  if(chave!==formasDe){
+    formasDe=chave;formasDadas=new Map();const usadas=new Set(),livres=['geral',...Object.keys(formasLivres)];
+    // primeiro as provas desta carreira e, nelas, o nome mais curto (a prova principal) fica com o desenho próprio
+    const ordem=[...todos].sort((a,b)=>meus.includes(b)-meus.includes(a)||a.length-b.length||a.localeCompare(b)),sem=[];
+    for(const n of ordem){const f=silhuetaPropria(n);if(f&&!usadas.has(f)){formasDadas.set(n,f);usadas.add(f)}else sem.push(n)}
+    for(const n of sem){const h=[...n].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7),r=livres.filter(f=>!usadas.has(f)),f=r.length?r[h%r.length]:livres[h%livres.length];formasDadas.set(n,f);usadas.add(f)}
+  }
+  return formasDadas.get(simples(nome));
+}
 // sem: sem almofada, para os quadros da linha do tempo
 function desenhoTaca(nome,perdida,sem){
   const f=silhuetas[silhuetaDe(nome)];
@@ -10733,7 +10798,7 @@ function desenhoTaca(nome,perdida,sem){
 // a forma geral, que também diz por onde ordenar e que final conta como perdida
 const formaTaca=nome=>{const n=simples(nome);return/supertaca|community/.test(n)?'super':/campeoes|europa|conferencia|mundial|libertadores/.test(n)?'europa':/taca da liga|league cup/.test(n)?'tacaliga':/taca|cup|trophy/.test(n)?'taca':/segunda|liga 3|championship|league one|league two|national/.test(n)?'divisao':'liga'};
 const internacional=nome=>/campeoes|europa|europeia|conferencia|mundial|libertadores/.test(simples(nome));
-const ordemTaca=nome=>{const i=['champions','europa','conferencia','supereuropa','ligapt','premier','taca','facup','tacaliga','leaguecup','super','escudo','geral'].indexOf(silhuetaDe(nome));return i<0?99:i};
+const ordemTaca=nome=>{const i=['champions','europa','conferencia','supereuropa','ligapt','premier','laliga','seriea','bundesliga','ligue1','eredivisie','taca','facup','tacaliga','leaguecup','super','escudo','geral'].indexOf(silhuetaDe(nome));return i<0?99:i};
 // Só o que se disputa no país e na divisão do clube; se os dados não a disserem, não se adivinha.
 // [como a divisão aparece, provas dessa divisão, joga também na Europa]
 const tacasPt=['Taça de Portugal','Taça da Liga'],tacasEn=['FA Cup','League Cup'];
@@ -10885,7 +10950,7 @@ function vestirEspecial(carta,j,q,k){
   let epoca,m,base,liga,fundo;
   carta.classList.add('especial','esp-'+k);
   if(k==='toty'){
-    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];epoca=x;m='#e8c56a';base='#0a1238';carta.title='Equipa do Ano '+epocaDoAno(a);
+    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];if(x.jogos!=null)epoca=x;m='#e8c56a';base='#0a1238';carta.title='Equipa do Ano '+epocaDoAno(a);
   }else if(k==='aniversario'){
     m='#ffd34d';base='#7a1f5c';
   }else if(k==='internacional'){
@@ -10903,7 +10968,7 @@ function vestirEspecial(carta,j,q,k){
     }
   }else{
     m='#f6efdf';base='#1d1b26';liga=riscas(iris8);
-    if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1)||{};
+    if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1);
     if(k==='threepeat'){
       const fim=g.get(k);
       fundo=fundoEspecial(k+fim,()=>desenhosEspeciais[k].replace('{a}',String(fim-2).slice(2)).replace('{b}',String(fim-1).slice(2)).replace('{c}',String(fim).slice(2)));
@@ -12076,6 +12141,20 @@ function rankingRecorde(modo,f){
 const valorRecorde=(k,n)=>k==='nota'?dec(n):milhar(n);
 const notaRecorde=(modo,x)=>modo==='e'?epocaDoAno(anoDe(x.c.ano)):[anosNoClube(x.q),modo==='c'&&x.q.falta&&'faltam linhas',modo==='c'&&x.q.soLiga&&'só liga'].filter(Boolean).join(' · ');
 const anosNoClube=q=>q.anos.length?(q.anos.length>1?`${String(q.anos[0])}–${String(q.anos.at(-1)+1).slice(2)}`:epocaDoAno(q.anos[0])):'';
+// Marcas de futebolistas reais, só como texto: quem, quando e quanto. `e` numa época, `c` num só clube
+const marcasReais={
+  e:{golos:[['Messi','2011/12',73],['Gerd Müller','1972/73',67],['Cristiano Ronaldo','2014/15',61]],
+    assist:[['Messi','2019/20, só liga',21],['Thomas Müller','2019/20, só liga',21]],
+    semSofrer:[['Čech','2004/05, só liga',24]]},
+  c:{golos:[['Messi','Barcelona',672],['Pelé','Santos',643],['Cristiano Ronaldo','Real Madrid',450]],
+    jogos:[['Rogério Ceni','São Paulo',1197],['Giggs','Manchester United',963],['Maldini','Milan',902]]}
+};
+// O teu melhor no meio das marcas reais, pela ordem dos números
+function comparacaoReal(modo,k,melhor){
+  const reais=marcasReais[modo]?.[k];if(!reais||!melhor)return'';
+  const linhas=[...reais.map(([quem,quando,n])=>({quem,quando,n})),{quem:curtoNome(melhor.j),quando:notaRecorde(modo,melhor),n:melhor.n,meu:true}].sort((a,b)=>b.n-a.n||(b.meu?1:0)-(a.meu?1:0));
+  return el('section',{className:'reais'},el('h3',{textContent:'Contra a história'}),el('ul',{},...linhas.map(x=>el('li',{className:x.meu?'meu':''},el('span',{},el('strong',{textContent:x.quem}),el('small',{textContent:x.quando})),el('b',{textContent:valorRecorde(k,x.n)})))));
+}
 function abrirTop5(modo,[k,titulo,f]){
   const l=rankingRecorde(modo,f).slice(0,5),meus=new Set(plantelAtual().map(j=>j.id)),d=el('dialog',{className:'pergunta mostra top5',ariaLabel:titulo});
   d.append(iconeRecorde(k),el('h2',{textContent:titulo}),el('ol',{},...l.map(x=>{
@@ -12083,7 +12162,7 @@ function abrirTop5(modo,[k,titulo,f]){
     return el('li',{className:'p'+pos},el('span',{className:'ord',textContent:pos+'.º'}),retrato(x.j,fotos.get(x.j.id)),
       el('span',{className:'tq'},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:notaRecorde(modo,x)}),el('i',{style:`width:${Math.round(x.n/l[0].n*100)}%`})),
       meus.has(x.j.id)&&el('em',{className:'vivo',title:'Ainda no plantel',ariaLabel:'Ainda no plantel'}),el('b',{textContent:(modo==='c'&&x.q.falta?'+':'')+valorRecorde(k,x.n)}));
-  })),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
+  })),comparacaoReal(modo,k,l[0]),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();
 }
 let modoRecordes='c';
@@ -14466,7 +14545,7 @@ function lerCopia(texto,escolhas={}){
     &&Array.isArray(p.stats)&&p.stats.every(x=>linhaOk(x)&&typeof x.comp==='string')&&(p.total==null||linhaOk(p.total))
     &&(p.carreira==null||Array.isArray(p.carreira)&&p.carreira.every(x=>linhaOk(x)&&typeof x.ano==='string'&&typeof x.equipa==='string'))
     &&(p.oficiais==null||Array.isArray(p.oficiais)&&p.oficiais.every(x=>linhaOk(x)&&texto_(x.ano)&&texto_(x.equipa)))
-    &&(p.carreiraTotal==null||linhaOk(p.carreiraTotal))&&premiosOk(p.premios)&&(p.torneios==null||Array.isArray(p.torneios)&&p.torneios.every(x=>objeto(x)&&Number.isInteger(x.ano)&&texto_(x.nome)&&Number.isInteger(x.jogos)))&&(p.camisola==null||Number.isInteger(p.camisola))
+    &&(p.carreiraTotal==null||linhaOk(p.carreiraTotal))&&premiosOk(p.premios)&&(p.seguidos==null||objeto(p.seguidos)&&Number.isInteger(p.seguidos.n)&&Number.isInteger(p.seguidos.ano))&&(p.torneios==null||Array.isArray(p.torneios)&&p.torneios.every(x=>objeto(x)&&Number.isInteger(x.ano)&&texto_(x.nome)&&Number.isInteger(x.jogos)))&&(p.camisola==null||Number.isInteger(p.camisola))
     &&(p.lesao==null||objeto(p.lesao)&&(p.lesao.nome==null||texto_(p.lesao.nome))&&[p.lesao.desde,p.lesao.treino,p.lesao.volta].every(d=>d==null||dia(d)))&&(p.dataLesao==null||dia(p.dataLesao))
     &&(p.contrato==null||objeto(p.contrato)&&dia(p.contrato.data)&&dia(p.contrato.inicio)&&[p.contrato.premios,p.contrato.clausulas].every(l=>Array.isArray(l)&&l.every(x=>Array.isArray(x)&&x.length===2&&x.every(texto_))))
     &&(p.atributosChave==null||objeto(p.atributosChave)&&typeof p.atributosChave.papel==='string'&&[p.atributosChave.chave,p.atributosChave.desejavel].every(l=>Array.isArray(l)&&l.every(k=>typeof k==='string')));
