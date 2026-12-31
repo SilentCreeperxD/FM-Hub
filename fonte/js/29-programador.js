@@ -1,9 +1,11 @@
 /* ---------- Modo de programador ----------
-   Escondido: mantém-se o dedo na versão, na janela "Sobre a app", e escreve-se a palavra.
+   A palavra não está no código: só o seu resumo. Escondido: mantém-se o dedo na versão, na janela "Sobre a app", e escreve-se a palavra.
    Só se edita numa carreira de teste, numa base de dados à parte: as carreiras verdadeiras nunca são escritas daqui. */
-const chaveDev='fmhub.programador',palavraDev='bancada';
-const devLigado=()=>{try{return localStorage.getItem(chaveDev)==='1'}catch{return false}};
-const ligarDev=v=>{try{v?localStorage.setItem(chaveDev,'1'):localStorage.removeItem(chaveDev)}catch{}pintarDev()};
+const chaveDev='fmhub.programador';
+let resumoDev='f258aa60973de25a8d5beb6073bb94a7332f3a02a3964acb8ce32068d51e2e9b';
+const resumir=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fmhub|'+t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const devLigado=()=>{try{return localStorage.getItem(chaveDev)===resumoDev}catch{return false}};
+const ligarDev=v=>{try{v?localStorage.setItem(chaveDev,resumoDev):localStorage.removeItem(chaveDev)}catch{}pintarDev()};
 const lojasDev=['registos','fotos','notas','historia','prints'];
 const idDev=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const bt=(texto,onclick,classe='sec')=>el('button',{type:'button',className:classe,textContent:texto,onclick});
@@ -22,7 +24,7 @@ async function pedirProgramador(){
   if(devLigado())return abrirProgramador();
   const campo=el('input',{type:'password',autocomplete:'off',ariaLabel:'Palavra-passe'});
   if(!await perguntar('Modo de programador','Entrar',campo))return;
-  if(campo.value.trim().toLowerCase()!==palavraDev)return;
+  if(await resumir(campo.value.trim().toLowerCase())!==resumoDev)return;
   ligarDev(true);abrirProgramador();
 }
 

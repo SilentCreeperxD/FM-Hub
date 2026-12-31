@@ -259,9 +259,9 @@ function estradaC(lista){
   // nas peças, "ao" conta do topo (em pé) ou da esquerda (deitada)
   const livre=a=>deitada?atravesEm(a)*ALTO/100:(atravesEm(C-a)>50?'left':'right');
   const caixa=el('div',{className:'estrada-c'+(deitada?' deitada':''),style:deitada?`min-width:${Math.round(C)}px`:`height:${C}px`},...paisagem(C,deitada,livre,tema),fundo,...marcos,...gente);
-  // quem ainda não se estreou fica antes da estrada, à vista sem descer
-  return el('div',{className:'caminhada-c'},espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'',
-    deitada?el('div',{className:'rolo-c'},caixa):caixa);
+  // quem ainda não se estreou fica por baixo da estrada, preso ao fundo do ecrã para se ver sem descer
+  return el('div',{className:'caminhada-c'},deitada?el('div',{className:'rolo-c'},caixa):caixa,
+    espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'');
 }
 // mudar de tema, ou passar de telemóvel a computador, pede outra estrada
 const repintarEstrada=()=>{if(document.querySelector('#vLegado .estrada-c')&&!location.hash.startsWith('#gloria/'))paginaGloria()};
