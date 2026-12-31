@@ -176,8 +176,39 @@ const silhuetas={
   leaguecup:{a:'M27 12C10 12 12 44 32 54M53 12c17 0 15 32-5 42',c:'M27 8h26c0 24-3 39-9 46v12h-8V54c-6-7-9-22-9-46z M30 66h20v7H30z M25 73h30v11H25z',l:'M28 16h24'},
   escudo:{c:'M40 6c10 6 20 7 28 7 0 30-10 49-28 58C22 62 12 43 12 13c8 0 18-1 28-7z M24 73h32v11H24z',l:'M40 16c6 4 12 5 19 5 0 22-7 36-19 44-12-8-19-22-19-44 7 0 13-1 19-5z'},
   geral:{a:'M23 17H10c0 14 6 20 15 22M57 17h13c0 14-6 20-15 22',c:'M21 11h38v13c0 16-7 25-15 28v14h-8V52c-8-3-15-12-15-28z M28 66h24v7H28z M24 73h32v11H24z',l:'M26 19h28'}};
-const nomesSilhueta=[[/supertaca (europeia|uefa)/,'supereuropa'],[/conferencia/,'conferencia'],[/liga europa/,'europa'],[/campeoes/,'champions'],[/premier league/,'premier'],[/fa cup/,'facup'],[/league cup/,'leaguecup'],[/community shield/,'escudo'],[/taca da liga/,'tacaliga'],[/supertaca/,'super'],[/taca de portugal/,'taca'],[/primeira liga|liga portugal/,'ligapt']];
-const silhuetaDe=nome=>{const n=simples(nome);return nomesSilhueta.find(x=>x[0].test(n))?.[1]||'geral'};
+// Formas para as provas sem desenho próprio: cada uma fica com a sua, para nunca haver duas iguais na mesma carreira
+const formasLivres={
+  globo:{c:'M40 8a18 18 0 1 1 0 36 18 18 0 0 1 0-36z M37 44h6v8l9 14H28l9-14z M27 66h26v7H27z M22 73h36v11H22z',l:'M22 26h36M40 8c-13 10-13 26 0 36M40 8c13 10 13 26 0 36'},
+  prato:{c:'M40 8a28 28 0 1 1 0 56 28 28 0 0 1 0-56z M34 66h12l8 7H26z M22 73h36v11H22z',l:'M40 17a19 19 0 1 1 0 38 19 19 0 0 1 0-38zM40 27a9 9 0 1 1 0 18 9 9 0 0 1 0-18z'},
+  jarro:{a:'M50 22c18-2 18 28-1 34',c:'M27 9l26 4-5 12c10 9 14 21 7 31-3 5-8 8-11 10h-8c-3-2-8-5-11-10-7-10-3-22 7-31z M29 66h22v7H29z M24 73h32v11H24z',l:'M25 42h30'},
+  taça_rasa:{a:'M16 26C4 26 8 44 24 44M64 26c12 0 8 18-8 18',c:'M14 22h52c-2 16-12 24-22 26v12l8 6v0H28l8-6V48c-10-2-20-10-22-26z M28 66h24v7H28z M22 73h36v11H22z',l:'M22 30h36'},
+  ânfora:{a:'M32 18C18 18 18 36 26 40M48 18c14 0 14 18 6 22',c:'M32 8h16v6l-3 4c12 6 15 20 8 32-3 6-7 10-8 16H35c-1-6-5-10-8-16-7-12-4-26 8-32l-3-4z M29 66h22v7H29z M24 73h32v11H24z',l:'M27 34l6 5 7-5 7 5 6-5'},
+  asas:{a:'M26 20C10 8 2 20 6 34c6-4 12-2 14 4 2-8 6-10 10-8M54 20c16-12 24 0 20 14-6-4-12-2-14 4-2-8-6-10-10-8',c:'M28 18h24c0 22-4 32-9 36v12h-6V54c-5-4-9-14-9-36z M29 66h22v7H29z M24 73h32v11H24z',l:'M31 28h18'},
+  cúpula:{a:'M18 38C6 38 8 52 24 52M62 38c12 0 10 14-6 14',c:'M37 6h6v6h-6z M40 12c12 0 20 10 22 22H18c2-12 10-22 22-22z M16 36h48c-2 14-11 20-20 22v8h-8v-8c-9-2-18-8-20-22z M28 66h24v7H28z M22 73h36v11H22z',l:'M24 44h32'}};
+Object.assign(silhuetas,formasLivres);
+// As ligas principais de outros países: taças clássicas, cada uma a sua (só lembram a verdadeira)
+Object.assign(silhuetas,{
+  laliga:{a:'M27 16C12 18 12 40 31 50M53 16c15 2 15 24-4 34',c:'M25 10h30v5H25z M28 17h24c0 20-4 30-9 36l3 13H34l3-13c-5-6-9-16-9-36z M28 66h24v7H28z M23 73h34v11H23z',l:'M30 26h20M32 34h16'},
+  seriea:{c:'M40 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14z M29 18h22v5H29z M30 24h20l-3 34 5 8H28l5-8z M27 66h26v7H27z M22 73h36v11H22z',l:'M36 29l2 24M44 29l-2 24'},
+  bundesliga:{a:'M21 24C9 24 10 42 27 43M59 24c12 0 11 18-6 19',c:'M19 14h42c0 22-8 34-17 37v9l8 6H28l8-6v-9c-9-3-17-15-17-37z M28 66h24v7H28z M23 73h34v11H23z',l:'M21 22h38M25 32h30'},
+  ligue1:{c:'M23 8h34l-3 8c-3 18-6 30-10 38v12h-8V54c-4-8-7-20-10-38z M28 66h24v7H28z M23 73h34v11H23z',l:'M29 16c2 14 8 24 18 30M51 16c-2 8-5 14-9 18'},
+  eredivisie:{a:'M24 20c-10-2-12 16 4 22M56 20c10-2 12 16-4 22',c:'M22 12h36l-4 8c0 20-5 29-11 33v13h-6V53c-6-4-11-13-11-33z M29 66h22v7H29z M24 73h32v11H24z',l:'M27 20h26M30 38c6 5 14 5 20 0'}});
+const nomesSilhueta=[[/mundial|intercontinental/,'globo'],[/^la ?liga(?! ?2)|primera division/,'laliga'],[/^serie a\b|calcio a\b/,'seriea'],[/^bundesliga(?! ?2)|^1\. bundesliga/,'bundesliga'],[/^ligue 1\b/,'ligue1'],[/eredivisie/,'eredivisie'],[/segunda liga|liga portugal 2|liga 2\b|championship/,'prato'],[/liga 3\b|league one/,'jarro'],[/supertaca (europeia|uefa)/,'supereuropa'],[/conferencia/,'conferencia'],[/liga europa/,'europa'],[/campeoes/,'champions'],[/premier league/,'premier'],[/fa cup/,'facup'],[/league cup/,'leaguecup'],[/community shield/,'escudo'],[/taca da liga/,'tacaliga'],[/supertaca/,'super'],[/taca de portugal/,'taca'],[/primeira liga|liga portugal/,'ligapt']];
+const silhuetaPropria=n=>nomesSilhueta.find(x=>x[0].test(n))?.[1];
+// Os nomes sem desenho próprio (ou que o dividiriam com outra prova) recebem, por ordem, uma forma ainda livre
+let formasDadas=new Map(),formasDe='';
+function silhuetaDe(nome){
+  const meus=[...new Set([...historia.filter(x=>x.tipo==='trofeu'||finalPerdida(x)).map(x=>simples(x.nome))])].sort();
+  const todos=[...new Set([...meus,...[...divisoes.flatMap(x=>x[1]),...provasInt].map(simples),simples(nome)])],chave=todos.join('|');
+  if(chave!==formasDe){
+    formasDe=chave;formasDadas=new Map();const usadas=new Set(),livres=['geral',...Object.keys(formasLivres)];
+    // primeiro as provas desta carreira e, nelas, o nome mais curto (a prova principal) fica com o desenho próprio
+    const ordem=[...todos].sort((a,b)=>meus.includes(b)-meus.includes(a)||a.length-b.length||a.localeCompare(b)),sem=[];
+    for(const n of ordem){const f=silhuetaPropria(n);if(f&&!usadas.has(f)){formasDadas.set(n,f);usadas.add(f)}else sem.push(n)}
+    for(const n of sem){const h=[...n].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7),r=livres.filter(f=>!usadas.has(f)),f=r.length?r[h%r.length]:livres[h%livres.length];formasDadas.set(n,f);usadas.add(f)}
+  }
+  return formasDadas.get(simples(nome));
+}
 // sem: sem almofada, para os quadros da linha do tempo
 function desenhoTaca(nome,perdida,sem){
   const f=silhuetas[silhuetaDe(nome)];
@@ -190,7 +221,7 @@ function desenhoTaca(nome,perdida,sem){
 // a forma geral, que também diz por onde ordenar e que final conta como perdida
 const formaTaca=nome=>{const n=simples(nome);return/supertaca|community/.test(n)?'super':/campeoes|europa|conferencia|mundial|libertadores/.test(n)?'europa':/taca da liga|league cup/.test(n)?'tacaliga':/taca|cup|trophy/.test(n)?'taca':/segunda|liga 3|championship|league one|league two|national/.test(n)?'divisao':'liga'};
 const internacional=nome=>/campeoes|europa|europeia|conferencia|mundial|libertadores/.test(simples(nome));
-const ordemTaca=nome=>{const i=['champions','europa','conferencia','supereuropa','ligapt','premier','taca','facup','tacaliga','leaguecup','super','escudo','geral'].indexOf(silhuetaDe(nome));return i<0?99:i};
+const ordemTaca=nome=>{const i=['champions','europa','conferencia','supereuropa','ligapt','premier','laliga','seriea','bundesliga','ligue1','eredivisie','taca','facup','tacaliga','leaguecup','super','escudo','geral'].indexOf(silhuetaDe(nome));return i<0?99:i};
 // Só o que se disputa no país e na divisão do clube; se os dados não a disserem, não se adivinha.
 // [como a divisão aparece, provas dessa divisão, joga também na Europa]
 const tacasPt=['Taça de Portugal','Taça da Liga'],tacasEn=['FA Cup','League Cup'];
