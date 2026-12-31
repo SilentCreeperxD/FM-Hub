@@ -327,9 +327,9 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
         let mut dados = hub::para_a_app(&e, c.as_ref().zip(copia.as_ref()))?;
         let fontes = caras::fontes(e.origem.versao_gravacao.as_deref());
         if !fontes.is_empty() {
-            let clubes = caras::Clubes { nosso: e.clube_uid, outros: e.clubes.iter().filter_map(|(n, u)| Some((n.as_str(), (*u)?))).collect() };
+            let clubes = caras::Clubes { nosso: e.clube_uid, nome: e.clube.as_deref(), outros: e.clubes.iter().filter_map(|(n, u)| Some((n.as_str(), (*u)?))).collect() };
             let n = caras::juntar(&mut dados, &clubes, &fontes);
-            println!("Fotografias encontradas: {}. Emblemas: {}.", n.plantel + n.outros, n.emblemas);
+            println!("Fotografias encontradas: {}. Emblemas: {}. Equipamento do clube: {}.", n.plantel + n.outros, n.emblemas, if n.equipamentos > 0 { "sim" } else { "não" });
             imagens = Some(n);
         }
         escrever(p, &dados)?;

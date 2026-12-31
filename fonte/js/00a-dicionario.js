@@ -2351,6 +2351,7 @@ const INGLES={
 "Modo dinâmico":"Dynamic mode",
 "Personalizado":"Custom",
 "O modo dinâmico pinta a app com as cores do emblema do teu clube.":"Dynamic mode paints the app with your club badge's colours.",
+"As cores vêm do equipamento principal do teu clube, incluindo o fundo claro ou escuro.":"The colours come from your club's home kit, including the light or dark background.",
 "As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.":"The colours come from your club badge, including the light or dark background.",
 "Falta o emblema do clube: toca no círculo para o escolher.":"The club badge is missing: tap the circle to choose it.",
 "Faltam {} toques…":"{} taps to go…",

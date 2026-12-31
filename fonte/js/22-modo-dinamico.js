@@ -1,5 +1,6 @@
-/* ---------- Modo dinâmico: a app com as cores do emblema do clube ----------
-   A cor com mais área no emblema é a principal (o lugar do azul-escuro), a segunda é a secundária
+/* ---------- Modo dinâmico: a app com as cores do clube ----------
+   Vêm do equipamento principal, se o FM HUB Sync o encontrar num kitpack, ou então do emblema.
+   A cor com mais área é a principal (o lugar do azul-escuro), a segunda é a secundária
    (o lugar do turquesa) e a terceira fica nos detalhes. Só mexe em variáveis CSS; verde, coral, âmbar,
    ouro e prata continuam a querer dizer o mesmo em qualquer clube. */
 const chaveDinamico='fmhub.dinamico';
@@ -48,7 +49,20 @@ function coresDosPixeis(pixeis,lado){
   }
   // uma cor viva conta mesmo quando ocupa pouco (o vermelho de um emblema quase todo branco e preto)
   return[...caixas.values()].filter(k=>k.n>total*(Math.hypot(k.A,k.B)/k.n<.08?.04:.02)).sort((a,b)=>b.n-a.n)
-    .map(k=>({l:k.L/k.n,c:Math.hypot(k.A,k.B)/k.n,h:Math.round((Math.atan2(k.B,k.A)*180/Math.PI+360)%360)}));
+    .map(k=>({l:k.L/k.n,c:Math.hypot(k.A,k.B)/k.n,h:Math.round((Math.atan2(k.B,k.A)*180/Math.PI+360)%360),n:k.n}));
+}
+const labDe=k=>[k.l,k.c*Math.cos(k.h*Math.PI/180),k.c*Math.sin(k.h*Math.PI/180)];
+/* As cores da camisola. As dobras e as sombras dão tons a mais, que contam para a cor de que são sombra;
+   se sobrarem menos de três, o emblema completa */
+function coresDoEquipamento(cores,emblema=[]){
+  const l=[];
+  for(const k of cores){
+    const viva=k.c>=.05,igual=l.find(x=>viva&&x.c>=.05?Math.abs((x.h-k.h+540)%360-180)<=25:!viva&&x.c<.05&&Math.abs(x.l-k.l)<.4);
+    if(igual)igual.n+=k.n;else l.push({...k});
+  }
+  l.sort((a,b)=>b.n-a.n);
+  for(const k of emblema)if(l.length<3&&l.every(x=>Math.hypot(...labDe(x).map((v,i)=>v-labDe(k)[i]))>.2))l.push(k);
+  return l;
 }
 function papeisDe(cores){
   const um=cores[0]||{l:.25,c:.03,h:260},claro=um.l>.72;
@@ -110,17 +124,27 @@ async function pixeisDe(url){
   c.drawImage(i,0,0,96,96);return c.getImageData(0,0,96,96).data;
 }
 let emblemaLido={},vez=0;
+const equipamento=()=>clubeBase&&fotos.get('#k|'+clubeBase),haCores=()=>!!equipamento()||fotos.has(idEmblema);
+async function lerCores(){
+  const [kit,url]=[equipamento()?.dados,fotos.get(idEmblema)?.dados];
+  if(emblemaLido.kit===kit&&emblemaLido.url===url)return;
+  const ler=async u=>u?coresDosPixeis(await pixeisDe(u),96):[];
+  // uma imagem que não se consiga abrir não estraga a outra
+  const [k,e]=await Promise.all([ler(kit).catch(()=>[]),ler(url).catch(()=>[])]);
+  if(!k.length&&!e.length)throw Error('sem cores');
+  emblemaLido={kit,url,cores:k.length?coresDoEquipamento(k,e):e};
+}
 async function modoDinamico(){
-  const url=(dinamico||pessoal&&!defs.cores)&&fotos.get(idEmblema)?.dados,minha=++vez;pintarEscolhaDinamico();
+  const ha=(dinamico||pessoal&&!defs.cores)&&haCores(),minha=++vez;pintarEscolhaDinamico();
   if(vestirEpoca())return; // na época, as cores são as do tema sazonal
-  if(url&&emblemaLido.url!==url)try{emblemaLido={url,cores:coresDosPixeis(await pixeisDe(url),96)}}catch{if(!pessoal)return tirarTemaDoClube()}
+  if(ha)try{await lerCores()}catch{if(!pessoal)return tirarTemaDoClube()}
   if(minha!==vez)return;
   if(pessoal){
     const claro=temaClaro();
     pintarEscolhaDinamico(); // o emblema acabado de ler pode mudar a escolha de partida
     return aplicarTema(temaPessoal(claro),true);
   }
-  if(!url)return tirarTemaDoClube();
+  if(!ha)return tirarTemaDoClube();
   aplicarTema(temaDe(papeisDe(emblemaLido.cores)),false);
 }
 function aplicarTema(tema,meu){
@@ -155,7 +179,7 @@ let rascunho=null;
 function coresDaqui(){
   if(rascunho)return rascunho;
   if(defs.cores)return defs.cores;
-  if(!emblemaLido.cores||!fotos.has(idEmblema))return{p:'marinho',s:'turquesa',t:'dourado'};
+  if(!emblemaLido.cores||!haCores())return{p:'marinho',s:'turquesa',t:'dourado'};
   const{um,dois,tres}=papeisDe(emblemaLido.cores),p=maisProxima(principais,um),s=maisProxima(vivas,dois);
   return{p:p.id,s:(parecidas(p,s)?vivas.find(x=>!parecidas(p,x)):s).id,t:maisProxima(vivas,tres).id};
 }
@@ -210,7 +234,7 @@ for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click'
   if(dinamico)ligarModo('0');else if(pessoal)modoDinamico(); // no dinâmico é o emblema que manda no claro e no escuro
 });
 // o interruptor do menu lateral; sem emblema, leva a Definições para o escolher
-$('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!fotos.has(idEmblema)){$('lateral').hidePopover();location.hash='#definicoes'}};
+$('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!haCores()){$('lateral').hidePopover();location.hash='#definicoes'}};
 // o sazonal, ao ligar, desliga o dinâmico e o personalizado
 function ligarSazonal(v){
   if(v&&(dinamico||pessoal))ligarModo('0');
@@ -264,11 +288,11 @@ function pintarEscolhaDinamico(){
     el('button',{type:'button',id:'guardarCores',textContent:'Guardar',onclick:guardarCores})]);
   const actual=pessoal?'p':dinamico?'1':escondidos.has('temas')?'0':'s';
   const opcao=(t,v)=>el('button',{type:'button',textContent:t,ariaPressed:String(actual===v),onclick:()=>escolherTema(v)});
-  const tem=fotos.has(idEmblema);
+  const tem=haCores();
   $('dinamico').replaceChildren(
     el('div',{className:'filtros',role:'group',ariaLabel:'Cores da app'},opcao('Cores da app','0'),opcao('Modo dinâmico','1'),opcao('Sazonal','s'),opcao('Personalizado','p')),
     el('small',{textContent:pessoal?'Escolhe as cores. O modo claro e o escuro continuam a funcionar.':actual==='s'?'Enfeita a app nas épocas festivas, como o Natal ou o Verão.':actual==='0'?'As cores de origem do FM HUB.'
-      :tem?'As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.':'Falta o emblema do clube: toca no círculo para o escolher.'}),
+      :equipamento()?'As cores vêm do equipamento principal do teu clube, incluindo o fundo claro ou escuro.':tem?'As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.':'Falta o emblema do clube: toca no círculo para o escolher.'}),
     foraDeEpoca(),
     ...pessoal?[linhaDeCores('Principal','p',principais),linhaDeCores('Secundária','s',vivas),linhaDeCores('Detalhes','t',vivas)]:[],
     ...dinamico?[el('div',{className:'emblema-dinamico'},...trocaEmblema())]:[]);

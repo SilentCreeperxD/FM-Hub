@@ -2105,6 +2105,25 @@ teste('modo dinâmico: usa as cores do emblema, fica guardado e desliga sem deix
   assert.deepEqual(await vars(),antes);
 });
 
+teste('modo dinâmico: o equipamento do clube manda nas cores e o emblema só completa',async p=>{
+  await semEpoca(p);
+  await gravar(p,[['1','2035-03-12',{Clube:'Clube Um'}]]);
+  const r=await p.evaluate(async()=>{
+    const pintar=(l,a,f)=>{const t=document.createElement('canvas');t.width=l;t.height=a;f(t.getContext('2d'));return t.toDataURL()};
+    // camisola verde às riscas brancas, com sombra nas duas cores; emblema preto e dourado
+    const kit=pintar(120,140,c=>{for(let i=0;i<6;i++){c.fillStyle=i%2?'#ffffff':'#0a8a4a';c.fillRect(20,10+i*20,80,20);c.fillStyle=i%2?'#b9b9b9':'#076a30';c.fillRect(20,10+i*20,16,20)}c.fillStyle='#0a8a4a';c.fillRect(5,10,15,50)});
+    const emblema=pintar(96,96,c=>{c.fillStyle='#101010';c.fillRect(0,0,96,96);c.fillStyle='#e8b21e';c.fillRect(20,20,40,40)});
+    const tons=l=>l.map(k=>k.c<.05?(k.l>.8?'branco':'preto'):k.h>130&&k.h<170?'verde':k.h>60&&k.h<110?'dourado':'?').join();
+    fotos.set('#clube',{id:'#clube',dados:emblema});dinamico=true;await modoDinamico();const so=tons(emblemaLido.cores);
+    fotos.set('#k|Outro',{id:'#k|Outro',dados:kit});await modoDinamico();const outro=tons(emblemaLido.cores);
+    fotos.set('#k|Clube Um',{id:'#k|Clube Um',dados:kit});await modoDinamico();const com=tons(emblemaLido.cores),texto=document.getElementById('dinamico').textContent;
+    fotos.set('#k|Clube Um',{id:'#k|Clube Um',dados:'data:image/png;base64,AAAA'});await modoDinamico();
+    return{so,outro,com,texto,estragado:tons(emblemaLido.cores),clube:clubeBase};
+  });
+  assert.equal(r.clube,'Clube Um');assert.equal(r.so,'preto,dourado');assert.equal(r.outro,r.so,'o equipamento de outro clube não conta');
+  assert.equal(r.com,'verde,branco,preto');assert.match(r.texto,/equipamento principal/);assert.equal(r.estragado,r.so);
+});
+
 // ---- O que mudou desde a importação anterior
 const emData=(data,l)=>l.map(([id,,c])=>[id,data,c]);
 teste('índice incompleto conta menos na ordem do que um completo',async p=>{

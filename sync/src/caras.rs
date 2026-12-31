@@ -2,7 +2,8 @@
 //! `data/game/graphics.fmf`, que tem o mesmo formato dos saves e só é lido.
 //!
 //! Cada pasta tem um `config.xml` que liga o nome de um ficheiro ao ID do jogador:
-//! `<record from="nome" to="graphics/pictures/person/<ID>/portrait"/>`, ou `club/<ID>/logo` nos emblemas. Ao lado pode haver `nome_[mask].png`, onde o
+//! `<record from="nome" to="graphics/pictures/person/<ID>/portrait"/>`, ou `club/<ID>/logo` nos emblemas, ou `team/<ID>/kits/home` no
+//! equipamento principal, de que a app só tira as cores. Ao lado pode haver `nome_[mask].png`, onde o
 //! branco é a cara e o preto é o fundo: vai tal como está e é a app que recorta.
 
 use fm_save_parser::container::FmContainer;
@@ -139,6 +140,8 @@ type Achadas = HashMap<String, (usize, PathBuf, String)>;
 #[derive(Default)]
 pub struct Clubes<'a> {
     pub nosso: Option<u32>,
+    /// O nome do nosso, como vai para a app.
+    pub nome: Option<&'a str>,
     /// Nome tal como vai para a app → ID. Um nome que dois clubes tenham não está cá.
     pub outros: HashMap<&'a str, u32>,
 }
@@ -149,6 +152,8 @@ pub struct Contas {
     pub plantel: usize,
     pub outros: usize,
     pub emblemas: usize,
+    /// Equipamento principal do nosso clube: 1 ou 0.
+    pub equipamentos: usize,
 }
 
 /// Emblema do clube do treinador. É o mesmo ID que a app usa quando se escolhe à mão.
@@ -156,11 +161,14 @@ const NOSSO: &str = "#clube";
 /// Antes do nome do clube, nos emblemas dos outros.
 // "#c|" era o de antes da 0.22.1, que trazia o emblema do clube errado: a app já não o lê
 const OUTRO: &str = "#e|";
+/// Antes do nome do clube, no equipamento principal. Leva o nome para não ficar o do clube anterior.
+const EQUIPAMENTO: &str = "#k|";
 
 /// O que se procura, por ordem de importância: (ID na app, chave da imagem).
 fn procurados(app: &Value, clubes: &Clubes) -> Vec<(String, String)> {
     let lista = |k: &str| app[k].as_array().into_iter().flatten();
     let mut l: Vec<(String, String)> = clubes.nosso.iter().map(|u| (NOSSO.into(), format!("c|{u}"))).collect();
+    l.extend(clubes.nosso.zip(clubes.nome).map(|(u, n)| (format!("{EQUIPAMENTO}{n}"), format!("k|{u}"))));
     let pessoas = lista("registos").filter_map(|r| r["id"].as_str()).chain(lista("historia").filter_map(|h| h["idJogador"].as_str()));
     l.extend(pessoas.map(|i| (i.to_string(), format!("p|{i}"))));
     let nomes = lista("historia").filter_map(|h| h["clube"].as_str()).chain(lista("registos").filter_map(|r| r["campos"]["Clube"].as_str()));
@@ -240,7 +248,7 @@ pub fn juntar(app: &mut Value, clubes: &Clubes, origens: &[Origem]) -> Contas {
             if total > TOTAL {
                 return None;
             }
-            let conta = if id.starts_with('#') { &mut contas.emblemas } else if plantel.contains(id) { &mut contas.plantel } else { &mut contas.outros };
+            let conta = if id.starts_with(EQUIPAMENTO) { &mut contas.equipamentos } else if id.starts_with('#') { &mut contas.emblemas } else if plantel.contains(id) { &mut contas.plantel } else { &mut contas.outros };
             *conta += 1;
             Some(f)
         })
@@ -313,7 +321,7 @@ fn arquivo(c: FmContainer, onde: &Procura, achadas: &mut Achadas) -> Fonte {
     Fonte::Arquivo(c, indice)
 }
 
-/// Os pares (ficheiro, chave): "p|ID" para uma pessoa, "c|ID" para o emblema de um clube. Um nome que saia da pasta não se aceita.
+/// Os pares (ficheiro, chave): "p|ID" para uma pessoa, "c|ID" para o emblema de um clube, "k|ID" para o equipamento principal. Um nome que saia da pasta não se aceita.
 fn ligacoes(xml: &str) -> impl Iterator<Item = (String, String)> + '_ {
     let atributo = |r: &str, nome: &str| r.split_once(&format!("{nome}=\"")).and_then(|(_, t)| t.split_once('"')).map(|(v, _)| v.to_string());
     xml.split("<record ").skip(1).filter_map(move |r| {
@@ -321,7 +329,11 @@ fn ligacoes(xml: &str) -> impl Iterator<Item = (String, String)> + '_ {
         // os jogadores gerados pelo jogo apontam-se como "r-<ID>" (é assim que o NewGAN lhes dá cara)
         let chave = match para.strip_prefix("graphics/pictures/person/").and_then(|p| p.strip_suffix("/portrait")) {
             Some(id) => format!("p|{}", id.strip_prefix("r-").unwrap_or(id)),
-            None => format!("c|{}", para.strip_prefix("graphics/pictures/club/")?.strip_suffix("/logo")?),
+            None => match para.strip_prefix("graphics/pictures/club/").or_else(|| para.strip_prefix("graphics/pictures/team/"))?.split_once('/')? {
+                (id, "logo") if para.starts_with("graphics/pictures/club/") => format!("c|{id}"),
+                (id, "kits/home") => format!("k|{id}"),
+                _ => return None,
+            },
         };
         let dentro = Path::new(&de).components().all(|c| matches!(c, Component::Normal(_)));
         (dentro && !de.contains('\\') && !de.contains(':')).then_some((de, chave))
@@ -404,18 +416,19 @@ mod testes {
         let raiz = std::env::temp_dir().join(format!("fmhub-emblemas-{}", std::process::id()));
         let (meu, outro) = (raiz.join("Football Manager 27"), raiz.join("Football Manager 2024"));
         let xml = |l: &[(&str, &str)]| l.iter().map(|(a, b)| format!("<record from=\"{a}\" to=\"graphics/pictures/{b}\"/>")).collect::<String>();
-        for (p, l) in [(&meu, vec![("a", "club/61/logo"), ("b", "club/64/logo"), ("b", "club/64/icon")]), (&outro, vec![("a", "person/7/portrait"), ("b", "person/r-2002000001/portrait")])] {
+        for (p, l) in [(&meu, vec![("a", "club/61/logo"), ("b", "club/64/logo"), ("b", "club/64/icon"), ("a", "team/61/kits/away"), ("b", "team/61/kits/home"), ("a", "team/64/kits/home"), ("a", "team/61/logo")]), (&outro, vec![("a", "person/7/portrait"), ("b", "person/r-2002000001/portrait")])] {
             std::fs::create_dir_all(p).unwrap();
             std::fs::write(p.join("a.png"), b"aa").unwrap();
             std::fs::write(p.join("b.png"), b"bb").unwrap();
             std::fs::write(p.join("config.xml"), xml(&l)).unwrap();
         }
         let mut app = json!({"registos": [{"id": "2002000001"}], "historia": [{"idJogador": "7", "clube": "Outro"}, {"idJogador": "7", "clube": "Repetido"}]});
-        let clubes = Clubes { nosso: Some(61), outros: HashMap::from([("Outro", 64), ("Nosso", 61)]) };
+        let clubes = Clubes { nosso: Some(61), nome: Some("Nosso"), outros: HashMap::from([("Outro", 64), ("Nosso", 61)]) };
         assert!(mesmo_fm(&meu, Some("27.2.1")) && !mesmo_fm(&outro, Some("27.2.1")) && mesmo_fm(&outro, Some("24.4.2")) && !mesmo_fm(&meu, None));
         let origens = [&meu, &outro].map(|p| Origem { caminho: p.clone(), de_outro_fm: !mesmo_fm(p, Some("27.2.1")) });
-        assert_eq!(juntar(&mut app, &clubes, &origens), Contas { plantel: 0, outros: 1, emblemas: 2 });
-        assert_eq!(app["fotos"].as_array().unwrap().iter().map(|f| f["id"].as_str().unwrap()).collect::<Vec<_>>(), ["#clube", "7", "#e|Outro"]);
+        assert_eq!(juntar(&mut app, &clubes, &origens), Contas { plantel: 0, outros: 1, emblemas: 2, equipamentos: 1 });
+        assert_eq!(app["fotos"].as_array().unwrap().iter().map(|f| f["id"].as_str().unwrap()).collect::<Vec<_>>(), ["#clube", "#k|Nosso", "7", "#e|Outro"]);
+        assert_eq!(app["fotos"][1]["dados"], "data:image/png;base64,YmI=");
         assert_eq!(de_base64(&base64(b"abcde")).unwrap(), b"abcde");
         std::fs::remove_dir_all(&raiz).unwrap();
     }
