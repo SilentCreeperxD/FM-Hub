@@ -141,8 +141,8 @@ function paginaOnze(){
       el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar)),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
-    el('section',{},tituloComDica('Cobertura na Equipa A','Quantos fazem a posição, para quantos lugares tem na tática. Conta quem a faz muito à vontade, natural ou segundo a exportação; o mesmo jogador pode contar em várias. A vermelho: não chegam para os lugares.'),
-      el('ul',{className:'cobertura'},...avisos.map(c=>el('li',{className:c.q<c.n?'mau':'',title:`${c.q} para ${c.n} ${c.n===1?'lugar':'lugares'}${c.aviso?' · '+c.aviso:''}`},el('span',{textContent:chaves[c.p][0]}),el('b',{textContent:`${c.q}/${c.n}`})))))].filter(Boolean));
+    el('section',{},tituloComDica('Cobertura na Equipa A','Quantos fazem a posição, para um titular e um suplente por lugar. Conta quem a faz muito à vontade, natural ou segundo a exportação; o mesmo jogador pode contar em várias. A vermelho: falta suplente.'),
+      el('ul',{className:'cobertura'},...avisos.map(c=>el('li',{className:c.q<2*c.n?'mau':'',title:`${c.q} para ${c.n} ${c.n===1?'lugar':'lugares'}${c.aviso?' · '+c.aviso:''}`},el('span',{textContent:chaves[c.p][0]}),el('b',{textContent:`${c.q}/${2*c.n}`})))))].filter(Boolean));
 }
 
 // tocar numa carta do campo: os botões aparecem por cima dela, e um toque fora fecha-os
