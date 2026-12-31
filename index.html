@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HWoDsqMp56RNXvXCXOn1LRx3Oy3mdXtV7CP6frBwV7c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FZ4crIO9+dbieIqj+cilnmlxrp6GkG0tFGWvSW3Zc58='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#22324a">
@@ -62,7 +62,7 @@ p:empty{margin:0}p[role=status]{scroll-margin-bottom:90px}
 .destaque{font-size:20px;font-weight:700}
 .ok,.mau{white-space:nowrap}
 .rolar{overflow-x:auto}
-html{overscroll-behavior-x:none}
+html{overscroll-behavior-x:none;touch-action:pan-x pan-y}
 @keyframes entra-d{from{opacity:.2;transform:translateX(28px)}}@keyframes entra-e{from{opacity:.2;transform:translateX(-28px)}}@media(prefers-reduced-motion:no-preference){.entra-d{animation:entra-d .2s ease-out}.entra-e{animation:entra-e .2s ease-out}}
 .caracteristicas .tags{flex-wrap:wrap;margin-top:0}.caracteristicas small{display:block;margin-top:8px}.premios small{display:block}.premios>small{margin-top:10px}
 table{border-collapse:separate;border-spacing:2px;width:100%;font-size:14px}
@@ -2027,6 +2027,12 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .cromos .cartao strong{font-size:13px;line-height:1.2;margin:0;color:#3a2a14}
 .cromos .cartao small{display:block;font-size:11px;color:#6b5330;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cromos .quanto{width:100%;min-width:0}.cromos .quanto b{display:block;font-size:13.5px;line-height:1.3;color:#3a2a14}
+
+/* o sinal do símbolo do menu repete-se em Dados */
+#navDados[data-aviso=ponto]::after,#navDados[data-aviso="!"]::after{content:'';width:10px;height:10px;margin-left:auto;border-radius:50%;background:var(--teal);flex:none}
+#navDados[data-aviso="!"]::after{content:'!';width:18px;height:18px;color:var(--fundo);font-size:12px;font-weight:800;line-height:18px;text-align:center}
+:root[data-tema=claro] .tut-q{color:var(--suave);opacity:1}
+:root[data-tema=claro] .goat .filtros button[aria-pressed=false]{background:#17120a;color:#f5ead0;border-color:#7a6636}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2797,6 +2803,7 @@ const INGLES={
 "Zâmbia":"Zambia",
 "Guiné Equatorial":"Equatorial Guinea",
 "Versão":"Version",
+"A criar a imagem…":"Creating the image…",
 "Há outra janela do FM HUB aberta com uma versão antiga. Fecha todos os separadores e volta a abrir.":"Another FM HUB window is open with an old version. Close all tabs and open it again.",
 "Não há espaço livre neste aparelho. Nada foi gravado: liberta espaço e tenta outra vez.":"There is no free space on this device. Nothing was saved: free up space and try again.",
 "O ficheiro está vazio.":"The file is empty.",
@@ -8532,9 +8539,10 @@ function botaoPartilhar(id){
   return el('div',{className:'partilha'},b,msg);
 }
 // Cartão grande: partilhar, selos, moldura e tema
-function abrirCartao(id,comPerfil){
-  const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
+function abrirCartao(id,comPerfil,lista=plantelAtual().map(j=>j.id)){
+  const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))});
   const pintar=()=>{
+    const saiu=!!pessoa(id).antigo;
     const partilha=botaoPartilhar(id),[b,msg]=partilha.children,y=d.scrollTop;
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
@@ -8547,6 +8555,20 @@ function abrirCartao(id,comPerfil){
   };
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
   d.tabIndex=-1;pintar();document.body.append(d);d.showModal();d.focus();d.scrollTop=0;
+  // deslizar para o lado passa à carta seguinte, pela ordem de onde se abriu, sem fechar as escolhas
+  const passar=n=>{
+    const i=lista.indexOf(id),outra=i>=0&&lista[i+n];if(!outra)return;
+    id=outra;d.ariaLabel='Carta de '+nomeDe(pessoa(id));delete d.dataset.virada;pintar();verCarta(id);
+    d.querySelector('.carta-3d').animate([{transform:`translateX(${n*40}px)`,opacity:.3},{transform:'none',opacity:1}],180);
+  };
+  let dedo=null;
+  d.addEventListener('touchstart',e=>{dedo=e.touches.length===1&&!e.target.closest('input,select,textarea')?e.touches[0]:null},{passive:true});
+  d.addEventListener('touchend',e=>{
+    if(!dedo)return;
+    const t=e.changedTouches[0],dx=t.clientX-dedo.clientX,dy=t.clientY-dedo.clientY;dedo=null;
+    if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))passar(dx<0?1:-1);
+  },{passive:true});
+  d.onkeydown=e=>{const n={ArrowRight:1,ArrowLeft:-1}[e.key];if(n&&!e.target.closest('input,select,textarea'))passar(n)};
   verCarta(id);
 }
 // Registos do jogador: a origem de cada marco e o que se junta à mão
@@ -8666,12 +8688,12 @@ async function imagemResumo(a,l){
 }
 function abrirResumo(a){
   const l=epocasDoClube().find(x=>x[0]===a)?.[1];if(!l)return;
-  const ep=epocaDoAno(a),d=el('dialog',{className:'pergunta mostra',ariaLabel:'Resumo da época '+ep}),ver=el('img',{className:'ver-ficha',alt:'Resumo da época '+ep}),msg=el('small',{role:'status'});let f,endereco='';
+  const ep=epocaDoAno(a),d=el('dialog',{className:'pergunta mostra',ariaLabel:'Resumo da época '+ep}),ver=el('img',{className:'ver-ficha',alt:'Resumo da época '+ep,hidden:true}),msg=el('small',{role:'status',textContent:'A criar a imagem…'});let f,endereco='';
   const botao=(t,classe,x)=>el('button',{type:'button',className:classe,textContent:t,onclick:x,disabled:t!=='Fechar'});
   const partilhar=botao('Partilhar','',async()=>{msg.textContent=await entregarImagem(f,f.name)}),guardar=botao('Guardar','sec',()=>{msg.textContent=descarregar(f)});
   d.append(ver,msg,el('div',{className:'accoes'},botao('Fechar','sec',()=>d.close()),guardar,partilhar));d.onclose=()=>{URL.revokeObjectURL(endereco);d.remove()};document.body.append(d);d.showModal();
   return imagemResumo(a,l).then(b=>{
-    if(!d.isConnected)return;f=new File([b],`fmhub-epoca-${ep.replace('/','-')}.png`,{type:'image/png'});ver.src=endereco=URL.createObjectURL(f);
+    if(!d.isConnected)return;f=new File([b],`fmhub-epoca-${ep.replace('/','-')}.png`,{type:'image/png'});ver.src=endereco=URL.createObjectURL(f);ver.hidden=false;msg.textContent='';
     partilhar.hidden=!navigator.canShare?.({files:[f]});if(partilhar.hidden)guardar.className='';partilhar.disabled=guardar.disabled=false;
   }).catch(()=>{msg.className='mau';msg.textContent='Não consegui criar a imagem.'});
 }
@@ -9527,7 +9549,8 @@ function paginaGoat(){
     const quadro=x=>corGoat(el('li',{className:x.j?'meu':''},el('button',{type:'button',title:pts(x.pontos),onclick:()=>abrirGoat(x)},el('b',{textContent:'#'+x.lugar}),el('span',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}))),x.lugar);
     const faixa=([k,de,ate])=>{
       const aberta=goatAberto===k,b=corGoat(el('button',{type:'button',className:'goat-faixa',ariaExpanded:String(aberta)},el('span',{},'Top ',el('b',{textContent:k})),el('i',{textContent:aberta?'▴':'▾',ariaHidden:'true'})),ate);
-      b.onclick=()=>{goatAberto=aberta?'':k;pintar();const n=s.querySelector(`.goat-faixa.t${k}`);n.focus({preventScroll:true});if(!aberta)n.scrollIntoView({block:'start'})};
+      // a barra tocada fica no mesmo sítio do ecrã, também quando se fecha outra por cima
+      b.onclick=()=>{const antes=b.getBoundingClientRect().top;goatAberto=aberta?'':k;pintar();const n=s.querySelector(`.goat-faixa.t${k}`);n.focus({preventScroll:true});scrollBy(0,n.getBoundingClientRect().top-antes)};
       b.classList.add('t'+k);
       return[b,aberta&&el('ul',{className:ate>25?'goat-grelha c'+(ate>50?3:2):'goat-lista'},...top.slice(de,ate).map(ate>25?quadro:linha))];
     };
@@ -10165,7 +10188,7 @@ function coleccao(painel){
     const primeira=fim?ultima:paginaDoAlbum;
     const folha=n=>el('div',{className:'folha-a'},...Array.from({length:9},(_,i)=>{
       const x=cartas[n*9+i];if(!x)return el('div',{className:'bolsa',textContent:String(n*9+i+1),ariaHidden:'true'});
-      const b=el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);
+      const b=el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true,cartas.map(y=>y.j.id));
       return el('div',{className:'bolsa'},b);
     }));
     const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoAlbum===0:fim,onclick:()=>virarAlbum(s)});
@@ -10216,7 +10239,7 @@ function caberSemRolar(){
     estante.style.width=estante.clientWidth+'px';estante.style.marginInline='auto';
     const cima=document.querySelector('.topo').getBoundingClientRect().bottom,r=estante.getBoundingClientRect();
     const z=Math.min(noComputador.matches?1.2:1,(baixo-cima-24)/r.height),folga=(baixo-cima-r.height*z)/2;
-    estante.style.zoom=String(z);estante.style.marginTop=(folga-(r.top-cima))/z+'px';
+    estante.style.zoom=String(z);if(z>1)estante.style.width=parseFloat(estante.style.width)/z+'px';estante.style.marginTop=(folga-(r.top-cima))/z+'px';
   }
   for(const capa of document.querySelectorAll(':is(#vMolduras,#vEdicoes) .livro>.capa'))if(capa.offsetParent)
     capa.style.height=Math.max(300,Math.min(760,baixo-capa.getBoundingClientRect().top-scrollY-10))+'px';
@@ -10393,6 +10416,15 @@ function linhaDoTempo(){
     if(Math.abs(e.deltaY)<4||Date.now()-rodouEm<250)return;rodouEm=Date.now();
     const i=Math.max(0,Math.min(l.length-1,actual+Math.sign(e.deltaY)));escolher(i);centrar(i,'smooth');
   },{passive:false});
+  // o mesmo com o dedo: para cima ou para baixo por cima dos quadros
+  let dedo=null;
+  quadros.addEventListener('touchstart',e=>{dedo=e.touches.length===1?e.touches[0]:null},{passive:true});
+  quadros.addEventListener('touchend',e=>{
+    if(!dedo||document.querySelector('.registos-epocas[open]'))return;
+    const t=e.changedTouches[0],dx=t.clientX-dedo.clientX,dy=t.clientY-dedo.clientY;dedo=null;
+    if(Math.abs(dy)<40||Math.abs(dy)<2*Math.abs(dx))return;
+    const i=Math.max(0,Math.min(l.length-1,actual-Math.sign(dy)));escolher(i);centrar(i,'smooth');
+  },{passive:true});
   epocasDepois();
   return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros),wrapped);
 }
@@ -13958,6 +13990,7 @@ function mostrarLembrete(haDados){
 function pintarPonto(){
   const nova=!$('versaoNova').hidden,copia=!$('lembrete').hidden,ponto=$('pontoDados'),a=$('abrirMenu');
   ponto.hidden=!nova&&!copia;ponto.textContent=nova?'!':'';
+  $('navDados').dataset.aviso=nova?'!':copia?'ponto':''; // o mesmo sinal no sítio para onde ele aponta
   a.title=a.ariaLabel=nova?'Menu: há uma versão nova em Dados':copia?'Menu: falta guardar uma cópia':'Menu';
 }
 $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').closest('section'),false);$('exportar').click()};

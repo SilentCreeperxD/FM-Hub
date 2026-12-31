@@ -320,9 +320,10 @@ function botaoPartilhar(id){
   return el('div',{className:'partilha'},b,msg);
 }
 // Cartão grande: partilhar, selos, moldura e tema
-function abrirCartao(id,comPerfil){
-  const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
+function abrirCartao(id,comPerfil,lista=plantelAtual().map(j=>j.id)){
+  const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))});
   const pintar=()=>{
+    const saiu=!!pessoa(id).antigo;
     const partilha=botaoPartilhar(id),[b,msg]=partilha.children,y=d.scrollTop;
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
@@ -335,6 +336,20 @@ function abrirCartao(id,comPerfil){
   };
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
   d.tabIndex=-1;pintar();document.body.append(d);d.showModal();d.focus();d.scrollTop=0;
+  // deslizar para o lado passa à carta seguinte, pela ordem de onde se abriu, sem fechar as escolhas
+  const passar=n=>{
+    const i=lista.indexOf(id),outra=i>=0&&lista[i+n];if(!outra)return;
+    id=outra;d.ariaLabel='Carta de '+nomeDe(pessoa(id));delete d.dataset.virada;pintar();verCarta(id);
+    d.querySelector('.carta-3d').animate([{transform:`translateX(${n*40}px)`,opacity:.3},{transform:'none',opacity:1}],180);
+  };
+  let dedo=null;
+  d.addEventListener('touchstart',e=>{dedo=e.touches.length===1&&!e.target.closest('input,select,textarea')?e.touches[0]:null},{passive:true});
+  d.addEventListener('touchend',e=>{
+    if(!dedo)return;
+    const t=e.changedTouches[0],dx=t.clientX-dedo.clientX,dy=t.clientY-dedo.clientY;dedo=null;
+    if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))passar(dx<0?1:-1);
+  },{passive:true});
+  d.onkeydown=e=>{const n={ArrowRight:1,ArrowLeft:-1}[e.key];if(n&&!e.target.closest('input,select,textarea'))passar(n)};
   verCarta(id);
 }
 // Registos do jogador: a origem de cada marco e o que se junta à mão
@@ -454,12 +469,12 @@ async function imagemResumo(a,l){
 }
 function abrirResumo(a){
   const l=epocasDoClube().find(x=>x[0]===a)?.[1];if(!l)return;
-  const ep=epocaDoAno(a),d=el('dialog',{className:'pergunta mostra',ariaLabel:'Resumo da época '+ep}),ver=el('img',{className:'ver-ficha',alt:'Resumo da época '+ep}),msg=el('small',{role:'status'});let f,endereco='';
+  const ep=epocaDoAno(a),d=el('dialog',{className:'pergunta mostra',ariaLabel:'Resumo da época '+ep}),ver=el('img',{className:'ver-ficha',alt:'Resumo da época '+ep,hidden:true}),msg=el('small',{role:'status',textContent:'A criar a imagem…'});let f,endereco='';
   const botao=(t,classe,x)=>el('button',{type:'button',className:classe,textContent:t,onclick:x,disabled:t!=='Fechar'});
   const partilhar=botao('Partilhar','',async()=>{msg.textContent=await entregarImagem(f,f.name)}),guardar=botao('Guardar','sec',()=>{msg.textContent=descarregar(f)});
   d.append(ver,msg,el('div',{className:'accoes'},botao('Fechar','sec',()=>d.close()),guardar,partilhar));d.onclose=()=>{URL.revokeObjectURL(endereco);d.remove()};document.body.append(d);d.showModal();
   return imagemResumo(a,l).then(b=>{
-    if(!d.isConnected)return;f=new File([b],`fmhub-epoca-${ep.replace('/','-')}.png`,{type:'image/png'});ver.src=endereco=URL.createObjectURL(f);
+    if(!d.isConnected)return;f=new File([b],`fmhub-epoca-${ep.replace('/','-')}.png`,{type:'image/png'});ver.src=endereco=URL.createObjectURL(f);ver.hidden=false;msg.textContent='';
     partilhar.hidden=!navigator.canShare?.({files:[f]});if(partilhar.hidden)guardar.className='';partilhar.disabled=guardar.disabled=false;
   }).catch(()=>{msg.className='mau';msg.textContent='Não consegui criar a imagem.'});
 }

@@ -156,6 +156,15 @@ function linhaDoTempo(){
     if(Math.abs(e.deltaY)<4||Date.now()-rodouEm<250)return;rodouEm=Date.now();
     const i=Math.max(0,Math.min(l.length-1,actual+Math.sign(e.deltaY)));escolher(i);centrar(i,'smooth');
   },{passive:false});
+  // o mesmo com o dedo: para cima ou para baixo por cima dos quadros
+  let dedo=null;
+  quadros.addEventListener('touchstart',e=>{dedo=e.touches.length===1?e.touches[0]:null},{passive:true});
+  quadros.addEventListener('touchend',e=>{
+    if(!dedo||document.querySelector('.registos-epocas[open]'))return;
+    const t=e.changedTouches[0],dx=t.clientX-dedo.clientX,dy=t.clientY-dedo.clientY;dedo=null;
+    if(Math.abs(dy)<40||Math.abs(dy)<2*Math.abs(dx))return;
+    const i=Math.max(0,Math.min(l.length-1,actual-Math.sign(dy)));escolher(i);centrar(i,'smooth');
+  },{passive:true});
   epocasDepois();
   return el('section',{className:'linha-epocas'},el('div',{className:'linha-g'},roda,quadros),wrapped);
 }

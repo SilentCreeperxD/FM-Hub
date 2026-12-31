@@ -25,6 +25,7 @@ function mostrarLembrete(haDados){
 function pintarPonto(){
   const nova=!$('versaoNova').hidden,copia=!$('lembrete').hidden,ponto=$('pontoDados'),a=$('abrirMenu');
   ponto.hidden=!nova&&!copia;ponto.textContent=nova?'!':'';
+  $('navDados').dataset.aviso=nova?'!':copia?'ponto':''; // o mesmo sinal no sítio para onde ele aponta
   a.title=a.ariaLabel=nova?'Menu: há uma versão nova em Dados':copia?'Menu: falta guardar uma cópia':'Menu';
 }
 $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('exportar').closest('section'),false);$('exportar').click()};

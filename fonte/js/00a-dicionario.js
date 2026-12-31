@@ -149,6 +149,7 @@ const INGLES={
 "Zâmbia":"Zambia",
 "Guiné Equatorial":"Equatorial Guinea",
 "Versão":"Version",
+"A criar a imagem…":"Creating the image…",
 "Há outra janela do FM HUB aberta com uma versão antiga. Fecha todos os separadores e volta a abrir.":"Another FM HUB window is open with an old version. Close all tabs and open it again.",
 "Não há espaço livre neste aparelho. Nada foi gravado: liberta espaço e tenta outra vez.":"There is no free space on this device. Nothing was saved: free up space and try again.",
 "O ficheiro está vazio.":"The file is empty.",

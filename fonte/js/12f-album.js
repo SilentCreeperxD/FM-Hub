@@ -185,7 +185,7 @@ function coleccao(painel){
     const primeira=fim?ultima:paginaDoAlbum;
     const folha=n=>el('div',{className:'folha-a'},...Array.from({length:9},(_,i)=>{
       const x=cartas[n*9+i];if(!x)return el('div',{className:'bolsa',textContent:String(n*9+i+1),ariaHidden:'true'});
-      const b=el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true);
+      const b=el('button',{type:'button',ariaLabel:`Carta de ${nomeDe(x.j)}: ${nomeNivel(x.q)&&nomeNivel(x.q)+', '}${resumoCartao(x.q)}`},cartaoColecao(x.j,x.q));b.onclick=()=>abrirCartao(x.j.id,true,cartas.map(y=>y.j.id));
       return el('div',{className:'bolsa'},b);
     }));
     const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?paginaDoAlbum===0:fim,onclick:()=>virarAlbum(s)});
@@ -236,7 +236,7 @@ function caberSemRolar(){
     estante.style.width=estante.clientWidth+'px';estante.style.marginInline='auto';
     const cima=document.querySelector('.topo').getBoundingClientRect().bottom,r=estante.getBoundingClientRect();
     const z=Math.min(noComputador.matches?1.2:1,(baixo-cima-24)/r.height),folga=(baixo-cima-r.height*z)/2;
-    estante.style.zoom=String(z);estante.style.marginTop=(folga-(r.top-cima))/z+'px';
+    estante.style.zoom=String(z);if(z>1)estante.style.width=parseFloat(estante.style.width)/z+'px';estante.style.marginTop=(folga-(r.top-cima))/z+'px';
   }
   for(const capa of document.querySelectorAll(':is(#vMolduras,#vEdicoes) .livro>.capa'))if(capa.offsetParent)
     capa.style.height=Math.max(300,Math.min(760,baixo-capa.getBoundingClientRect().top-scrollY-10))+'px';
