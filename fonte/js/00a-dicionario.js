@@ -49,9 +49,6 @@ const INGLES={
 "Ver a caminhada":"See the journey",
 "Último momento":"Latest moment",
 "Momento":"Moment",
-"Estrada":"Road",
-"Pistas":"Lanes",
-"Como ver a caminhada":"How to view the journey",
 "{} que segues":"{} you follow",
 "Faltam {} jogos a {}":"{2} needs {1} more games",
 "para chegar a {} ({})":"to reach {} ({})",
@@ -3069,5 +3066,6 @@ const INGLES={
 "O menu ☰ já não tapa a visita guiada.":"The ☰ menu no longer covers the guided tour.",
 "Na lista GOAT, o top 25 vem em 2 colunas, o top 50 em 3 e o top 100 em 4.":"In the GOAT list, the top 25 comes in 2 columns, the top 50 in 3 and the top 100 in 4.",
 "As molduras da lista GOAT ganham mais dourado a cada patamar.":"The GOAT list frames get more gold with each tier.",
-"Os avisos do menu e das barras seguem até ao sítio onde se resolvem.":"The notices on the menu and the bars now lead to where you deal with them."
+"Os avisos do menu e das barras seguem até ao sítio onde se resolvem.":"The notices on the menu and the bars now lead to where you deal with them.",
+"Uma ferramenta de testes escondida. Para quem usa a app, nada muda.":"A hidden testing tool. For people using the app, nothing changes."
 };
