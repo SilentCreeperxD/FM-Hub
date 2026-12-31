@@ -673,6 +673,11 @@ teste('cartões: a imagem é só a carta, cortada pela moldura, sai sem rede e v
   const[d]=await Promise.all([p.waitForEvent('download'),botao.click()]);const b=fs.readFileSync(await d.path());
   assert.equal(d.suggestedFilename(),'fmhub-cartao-isil-kaya.png');assert.deepEqual([b.toString('latin1',1,4),b.readUInt32BE(16),b.readUInt32BE(20)],['PNG',1500,b.readUInt32BE(20)]);assert.ok(b.readUInt32BE(20)>1800&&b.readUInt32BE(20)<2400);
   await pronto();assert.match(await p.textContent('.partilha small'),/Imagem criada/);
+  // o PDF: uma página do tamanho de um cromo, com o índice a apontar para os objectos certos
+  const[dp]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Exportar em PDF'}).click()]);const f=fs.readFileSync(await dp.path()).toString('latin1');
+  assert.equal(dp.suggestedFilename(),'fmhub-cartao-isil-kaya.pdf');assert.match(f,/^%PDF-1\.4[\s\S]*\/MediaBox\[0 0 180 2\d\d(\.\d+)?\][\s\S]*\/Width 1500[\s\S]*DCTDecode[\s\S]*%%EOF\n$/);
+  const xref=+f.match(/startxref\n(\d+)/)[1];assert.equal(f.slice(xref,xref+4),'xref');
+  [...f.slice(xref).matchAll(/(\d{10}) 00000 n/g)].forEach((m,i)=>assert.ok(f.startsWith(i+1+' 0 obj',+m[1])));await pronto();
   // com partilha: recebe o ficheiro; desistir não é erro nem descarrega nada
   await p.evaluate(()=>{window.idas=[];navigator.canShare=()=>true;navigator.share=async x=>{idas.push(x.files[0].type+' '+x.files[0].name);throw new DOMException('','AbortError')}});
   let extra=0;p.on('download',()=>extra++);await botao.click();await pronto();await p.waitForTimeout(200);
@@ -1343,12 +1348,17 @@ teste('resumo da época: imagem com os melhores, os marcos e as transferências 
   const e=(ano,jogos,golos,assist,nota=7)=>({ano,equipa:'Meu',jogos,golos,assist,nota}),o=(id,...l)=>({id,data:'2035-02-12',quando:1,dados:{},oficiais:l});
   await p.evaluate(async l=>{await gravar([],[],[],[{id:'t1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'X',clube:'Y',valor:'3M €',quando:1},{id:'t2',tipo:'transferencia',data:'2033-08-01',sentido:'saida',nome:'Z',clube:'Y',valor:'9M €',quando:1},{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1}],l);await mostrar()},
     [o('1',e('33/34',60,3,1),e('34/35',45,20,2)),o('2',e('34/35',30,8,9)),o('3',e('34/35',9,5,0,9.9)),o('4',e('34/35',12,5,0,7.5)),o('5',e('34/35',1,5,0))]);
-  const t=await p.evaluate(()=>{const f=document.createElement('div'),l=epocasDoClube();f.className='fora-ecra';f.append(desenharResumo(...l[0]));document.body.append(f);const t=f.innerText;f.remove();return[l.length,t]});
+  const t=await p.evaluate(()=>{const l=epocasDoClube(),ler=foco=>{const f=document.createElement('div');f.className='fora-ecra';f.append(desenharResumo(...l[0],foco));document.body.append(f);const t=f.innerText;f.remove();return t};return[l.length,ler(''),ler('assist')]});
   assert.equal(t[0],1); // 2033/34 só tem um jogador
-  assert.match(t[1],/Época 2034\/35 · até 12 fev\. 2035\s*20\s*golos\s*J1\s*9\s*assistências\s*J2\s*7,50\s*cl\. média\s*J4\s*45\s*jogos\s*J1/);
+  assert.match(t[1],/Época 2034\/35 · até 12 fev\. 2035\s*J\s*Golos\s*J1\s*20\s*J\s*Assistências\s*J2\s*9\s*J\s*Cl\. média\s*J4\s*7,50\s*J\s*Jogos\s*J1\s*45/);
   assert.match(t[1],/Troféu\s*Taça A\s*100 jogos no clube\s*J1\s*Entradas\s*1 · 3 M€/);assert.doesNotMatch(t[1],/Saídas|J5|undefined|null|NaN|false/);
-  await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.getByRole('button',{name:'Resumo da época'}).click();await p.waitForFunction(()=>document.querySelector('.ver-ficha')?.naturalWidth===1080);
-  const[f]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Guardar'}).last().click()]);assert.equal(f.suggestedFilename(),'fmhub-epoca-2034-35.png');
+  // só um destaque: esse jogador e os três seguintes, sem os marcos da época
+  assert.match(t[2],/9\s*assistências\s*J2\s*J1\s*2 assistências/);assert.doesNotMatch(t[2],/Troféu|golos|undefined|NaN/);
+  await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.getByRole('button',{name:'Resumo da época'}).click();
+  const guardar=async()=>{await p.waitForFunction(()=>[...document.querySelectorAll('dialog .accoes button')].every(b=>!b.disabled));const[f]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Guardar'}).last().click()]);return f.suggestedFilename()};
+  assert.equal(await guardar(),'fmhub-epoca-2034-35.png');assert.equal(await p.evaluate(()=>document.querySelector('.ver-ficha').naturalWidth),1080);
+  const escolhas=p.getByRole('group',{name:'O que partilhar'});assert.deepEqual(await escolhas.getByRole('button').allInnerTexts(),['Todos','Golos','Assistências','Cl. média','Jogos']);
+  await escolhas.getByRole('button',{name:'Assistências'}).click();assert.equal(await guardar(),'fmhub-epoca-2034-35-assist.png');
 });
 
 /* ---------- 0.141: onze histórico ---------- */
