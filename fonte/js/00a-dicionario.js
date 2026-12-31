@@ -1308,6 +1308,7 @@ const INGLES={
 "{} selos desbloqueados":"{} stamps unlocked",
 "· carta cheia":"· card full",
 "Trocar":"Swap",
+"No aviso de selos desbloqueados, cada selo aparece uma só vez e abre para ver os jogadores.":"In the unlocked stamps notice, each stamp appears only once and opens to show the players.",
 "E mais {}. Estão todos no livro.":"And {} more. They're all in the book.",
 "Mais tarde":"Later",
 "Visto":"Seen",

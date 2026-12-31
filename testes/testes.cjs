@@ -2515,6 +2515,27 @@ teste('carta grande: a quem tem Bola de Ouro a edição é dela, mas pode tirar-
   await q('Bola de Ouro').click();await d.locator('.colecao.bola').waitFor();await q('Moldura normal').click();await d.locator('.colecao:not(.bola)').waitFor();
 });
 
+teste('aviso de selos: cada selo aparece uma vez e abre os jogadores que o ganharam',async p=>{
+  await p.setViewportSize({width:390,height:844});
+  const ids=['1','2','3','4','5','6'],nomes=['Rui Teste','Tom Exemplo','Ivo Modelo','Leo Ensaio','Gil Prova','Max Amostra'];
+  await gravar(p,ids.map((id,i)=>[id,'2035-03-12',{Jogador:nomes[i],'Posição':'PL (C)',Clube:'Meu'}]));
+  const e=(ano,golos)=>({ano,equipa:'Meu',jogos:40,golos,assist:9,nota:7.6});
+  await comPrints(p,ids.map((id,i)=>print(id,{carreira:[e('33/34',i?20:60),e('32/33',i?20:50),e('31/32',20)]})));
+  await p.evaluate(async()=>{await gravar([],[],[],[{...defs,id:'definicoes',tipo:'definicoes',stamps:{},quando:Date.now()}]);await mostrar();document.querySelectorAll('dialog').forEach(x=>x.remove());abrirNovos()});
+  const d=p.locator('dialog.folha-stamp'),nomesDosSelos=await d.locator('.novos-s strong').allInnerTexts();
+  assert.equal(new Set(nomesDosSelos).size,nomesDosSelos.length);
+  assert.equal(await d.locator('h2').innerText(),nomesDosSelos.length+' selos desbloqueados');
+  if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+'-fechado.png'});
+  const g=d.locator('.varios').filter({has:p.locator('small',{hasText:'6 jogadores'})}).first();
+  assert.equal(await g.locator('li').first().isVisible(),false);
+  await g.locator('summary').click();assert.equal(await g.locator('li').count(),6);assert.ok(await g.locator('li').last().isVisible());
+  if(process.env.FOTO){await g.locator('summary').click();await d.locator('.varios summary').last().click();await d.evaluate(x=>x.scrollTop=x.scrollHeight);await p.screenshot({path:process.env.FOTO+'-aberto.png'})}
+  // depois de trocar, o aviso volta com o mesmo selo aberto
+  const trocar=d.locator('details[open] li button');
+  if(await trocar.count()){await trocar.first().click();await p.getByRole('button',{name:'Guardar',exact:true}).click();await d.locator('.novos-s').waitFor();assert.equal(await d.locator('details[open]').count(),1)}
+  await d.getByRole('button',{name:'Visto'}).click();await p.waitForFunction(()=>stampsNovos().length===0);
+});
+
 teste('selos na carta grande: tocar ou passar o rato mostra a descrição, sem dizer quem mais o tem',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1'})]);await comPrints(p,[print('1',{carreira:[{ano:'34/35',equipa:'Meu',jogos:120}]})]);
   await p.evaluate(()=>abrirCartao('1'));await p.evaluate(()=>document.querySelectorAll('dialog.folha-stamp').forEach(x=>x.remove()));
