@@ -34,7 +34,7 @@ function folhear(seletor,s,mudar){
 const cantoDobrado=virar=>el('button',{type:'button',className:'canto',ariaLabel:'Virar a página',onclick:virar});
 
 /* ---- que cartas e por que ordem (fica até se fechar a app) ---- */
-const semFiltros={feito:'',moldura:'',selos:0,raridade:'',area:'',equipa:''};
+const semFiltros={feito:'',moldura:'',edicao:'',selos:0,raridade:'',area:'',equipa:''};
 let filtrosAlbum={...semFiltros},ordemAlbum='moldura',inverterAlbum=false;
 // quadrados dos filtros: a cor da moldura, "mais de N" selos e a forma do selo de cada raridade (sem nada dentro)
 const quadrado=(classe,...dentro)=>el('span',{className:'quadrado '+classe},...dentro);
@@ -45,6 +45,7 @@ const equipasDoFiltro=todas=>equipas.filter(g=>['Equipa A','U-23','U-19','Loans'
 const opcoesFiltro=todas=>[
   ['feito','Conquistas',[['','Todos'],['marcos','Com conquistas',x=>temConquista(x.q)]]],
   ['moldura','Moldura',[['','Todas'],...molduras.slice(0,4).map((n,i,l)=>[n[0],i?`${n[2]} a ${l[i-1][2]-1} jogos`:n[1],x=>x.q.nivel===n,{cont:()=>quadrado('cor-m m-'+n[0])}]).reverse()]],
+  ['edicao','Edição',[['','Todas'],['qualquer','Com edição',x=>x.edicoes.length>0],...[...edicoes,'bola'].map(k=>[k,k==='bola'?'Bola de Ouro':nomesEspeciais[k],x=>x.edicoes.includes(k),{cont:()=>k==='bola'?quadrado('amostra de-ouro','★'):k==='internacional'?quadrado('amostra','INT'):amostraEspecial(null,k)}])]],
   ['selos','Selos',[[0,'Todos'],...[1,2,3,4].map(n=>[n,`Mais de ${n}`,x=>x.selos.size>n,{cont:()=>quadrado('',`>${n}`)}])]],
   ['raridade','Raridade',chipsRaridade((x,k)=>[...x.selos.keys()].some(id=>stampDe(id)[1]===k))],
   ['area','Posição',[['','Todas'],...areas.map((a,i)=>[a,siglas[a],x=>x.area===a,{area:i}])]],
@@ -170,6 +171,7 @@ const menusDoAlbum=(filtrar,ativos,ordenar,ordem)=>el('div',{className:'menus-al
 function coleccao(painel){
   const meus=new Set(plantelAtual().map(j=>j.id));
   const todas=[...jogadores.values()].map(j=>({j,q:conquistas(j),selos:stampsDe(j.id),area:areaDe(j),ca:meus.has(j.id)}));
+  for(const x of todas)x.edicoes=[...especiaisDe(x.j),...x.q.bolas.length?['bola']:[]];
   for(const x of todas)x.equipa=x.ca?equipaDe(x.j).g:'';
   const opcoes=opcoesFiltro(todas);
   const escolhidas=()=>ordenarCartas(todas.filter(x=>passaFiltros(x,opcoes,filtrosAlbum)));

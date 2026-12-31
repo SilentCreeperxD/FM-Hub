@@ -40,6 +40,20 @@ function rankingRecorde(modo,f){
 const valorRecorde=(k,n)=>k==='nota'?dec(n):milhar(n);
 const notaRecorde=(modo,x)=>modo==='e'?epocaDoAno(anoDe(x.c.ano)):[anosNoClube(x.q),modo==='c'&&x.q.falta&&'faltam linhas',modo==='c'&&x.q.soLiga&&'só liga'].filter(Boolean).join(' · ');
 const anosNoClube=q=>q.anos.length?(q.anos.length>1?`${String(q.anos[0])}–${String(q.anos.at(-1)+1).slice(2)}`:epocaDoAno(q.anos[0])):'';
+// Marcas de futebolistas reais, só como texto: quem, quando e quanto. `e` numa época, `c` num só clube
+const marcasReais={
+  e:{golos:[['Messi','2011/12',73],['Gerd Müller','1972/73',67],['Cristiano Ronaldo','2014/15',61]],
+    assist:[['Messi','2019/20, só liga',21],['Thomas Müller','2019/20, só liga',21]],
+    semSofrer:[['Čech','2004/05, só liga',24]]},
+  c:{golos:[['Messi','Barcelona',672],['Pelé','Santos',643],['Cristiano Ronaldo','Real Madrid',450]],
+    jogos:[['Rogério Ceni','São Paulo',1197],['Giggs','Manchester United',963],['Maldini','Milan',902]]}
+};
+// O teu melhor no meio das marcas reais, pela ordem dos números
+function comparacaoReal(modo,k,melhor){
+  const reais=marcasReais[modo]?.[k];if(!reais||!melhor)return'';
+  const linhas=[...reais.map(([quem,quando,n])=>({quem,quando,n})),{quem:curtoNome(melhor.j),quando:notaRecorde(modo,melhor),n:melhor.n,meu:true}].sort((a,b)=>b.n-a.n||(b.meu?1:0)-(a.meu?1:0));
+  return el('section',{className:'reais'},el('h3',{textContent:'Contra a história'}),el('ul',{},...linhas.map(x=>el('li',{className:x.meu?'meu':''},el('span',{},el('strong',{textContent:x.quem}),el('small',{textContent:x.quando})),el('b',{textContent:valorRecorde(k,x.n)})))));
+}
 function abrirTop5(modo,[k,titulo,f]){
   const l=rankingRecorde(modo,f).slice(0,5),meus=new Set(plantelAtual().map(j=>j.id)),d=el('dialog',{className:'pergunta mostra top5',ariaLabel:titulo});
   d.append(iconeRecorde(k),el('h2',{textContent:titulo}),el('ol',{},...l.map(x=>{
@@ -47,7 +61,7 @@ function abrirTop5(modo,[k,titulo,f]){
     return el('li',{className:'p'+pos},el('span',{className:'ord',textContent:pos+'.º'}),retrato(x.j,fotos.get(x.j.id)),
       el('span',{className:'tq'},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:notaRecorde(modo,x)}),el('i',{style:`width:${Math.round(x.n/l[0].n*100)}%`})),
       meus.has(x.j.id)&&el('em',{className:'vivo',title:'Ainda no plantel',ariaLabel:'Ainda no plantel'}),el('b',{textContent:(modo==='c'&&x.q.falta?'+':'')+valorRecorde(k,x.n)}));
-  })),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
+  })),comparacaoReal(modo,k,l[0]),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();
 }
 let modoRecordes='c';
