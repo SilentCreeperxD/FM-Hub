@@ -192,9 +192,9 @@ function escolhasNoCartao(id,depois){
   const deFeito=moldurasExtra.map(([k,nome,como])=>quadradoEscolha(`${nome}: ${como}`,quadrado('cor-m m-mx-'+k),!edicao&&molduraDaCarta(j,q)===k,hoje||!feitos.some(x=>x[0]===k),
     ()=>guardarNaCarta(id,{carta:semEdicao,moldura:k},depois)));
   // uma edição tem desenho próprio: não leva sazonal
-  const epoca=temaDoDia(),tema=edicao?'':temaDaCarta(j)||'nenhum';
+  const epoca=epocaUI(),tema=edicao?'':temaDaCarta(j)||'nenhum';
   const sazonais=Object.entries(nomesTema).filter(([k])=>k!=='santos'||emPortugal()).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
-    ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:escondidos.has('temas')?k:''},depois)));
+    ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:''},depois)));
   // quem já saiu fica como está: não há nada para escolher na carta
   if(jaSaiu(j))return[];
   // as que ainda não são dele ficam escondidas até se pedir para as ver (no aniversário ficam todas paradas: não se esconde nada)

@@ -2457,11 +2457,15 @@ teste('carta grande: moldura e tema em quadrados, só as ganhas, e vão na cópi
   // o sazonal só se escolhe na sua época (o relógio do teste fica no Halloween); edições por ganhar ficam apagadas
   await p.evaluate(()=>{temaDoDia=()=>'halloween';document.querySelector('dialog.mostra').remove();abrirCartao('1')});await d.locator('.colecao.tema-halloween').waitFor();
   assert.ok(await q('Natal').isDisabled());assert.ok(await q('Equipa do Ano').isDisabled());assert.ok(await q('Bola de Ouro').isDisabled());
-  // escolhido com os temas da época desligados, aparece na mesma
-  await p.evaluate(()=>{escondidos.add('temas');document.body.classList.add('sem-temas')});await q('Halloween').click();await p.waitForFunction(()=>notas.get('1').tema==='halloween');
-  await d.locator('.colecao.tema-halloween').waitFor();assert.notEqual(await d.locator('.tema-fundo').evaluate(x=>getComputedStyle(x).display),'none');
+  // a carta segue o tema do ecrã: com o sazonal desligado não leva nenhum, mesmo escolhido
+  await q('Halloween').click();await p.waitForFunction(()=>notas.get('1').tema==='');
+  await p.evaluate(()=>{porSazonal(false);document.querySelector('dialog.mostra').remove();abrirCartao('1')});await d.locator('.colecao:not(.tema)').waitFor();
+  assert.ok(await q('Halloween').isDisabled());
+  // fora de época, o tema que o ecrã mostra é o que a carta oferece
+  await p.evaluate(()=>{porTemaFora('natal');porSazonal(true);document.querySelector('dialog.mostra').remove();abrirCartao('1')});await d.locator('.colecao.tema-natal').waitFor();
+  assert.ok(await q('Halloween').isDisabled());await p.evaluate(()=>porTemaFora(null));
   assert.ok(await p.evaluate(async()=>(await imagemCartao(pessoa('1'))).size>1000));
-  const b=await copia(p),r=await novo();await repor(r,b);assert.deepEqual(await r.evaluate(()=>[notas.get('1').moldura,notas.get('1').tema]),['bronze','halloween']);
+  const b=await copia(p),r=await novo();await repor(r,b);assert.deepEqual(await r.evaluate(()=>[notas.get('1').moldura,notas.get('1').tema]),['bronze','']);
   await p.evaluate(()=>{document.querySelectorAll('dialog').forEach(x=>x.remove());abrirCartao('1')});await q('Moldura dos 250 jogos').click();await d.locator('.colecao.prata').waitFor();await q('Sem sazonal').click();await d.locator('.colecao:not(.tema)').waitFor();
   assert.equal(await p.evaluate(()=>notas.get('1').moldura),'');
 });
