@@ -335,7 +335,9 @@ const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga
       if(aberta?.className==='jogos-equipa'){aberta.remove();nome.ariaExpanded='false';return}
       tr.after(el('tr',{className:'jogos-equipa'},el('td',{colSpan:8},...comMais(jogos,6,listaDosJogos))));nome.ariaExpanded='true';
     }}):x.nome;
-    tr.append(el('td',{className:'pos',textContent:i+1}),el('th',{scope:'row'},nome),...[x.jogos,x.v,x.e,x.d,x.gm+'-'+x.gs,x.pontos].map(v=>el('td',{textContent:v})));
+    const url=x.nossa?fotos.get(idEmblema)?.dados:emblemaAdversario(x.nome),logo=url?el('img',{className:'emb-l',src:url,alt:''}):el('span',{className:'emb-l',ariaHidden:'true'});
+    if(!url)logo.dataset.i=x.nome.trim().charAt(0);
+    tr.append(el('td',{className:'pos',textContent:i+1}),el('th',{scope:'row'},el('span',{className:'equipa-c'},logo,nome)),...[x.jogos,x.v,x.e,x.d,x.gm+'-'+x.gs,x.pontos].map(v=>el('td',{textContent:v})));
     return tr;
   })));
 function paginaClassificacao(){

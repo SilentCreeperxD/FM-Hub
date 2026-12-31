@@ -25,25 +25,27 @@ function lancados(ate){
   const l=deSempre().map(j=>{const casa=conquistas(j).casa.filter(x=>x.jogos>0&&anoDe(x.ano));return casa.length?{j,ano:Math.min(...casa.map(x=>anoDe(x.ano))),jogos:casa.reduce((a,x)=>a+x.jogos,0)}:null}).filter(Boolean),inicio=Math.min(...l.map(x=>x.ano));
   return l.filter(x=>x.ano>inicio).map(x=>({...x,idade:idadeNaEpoca(x.j,x.ano)})).filter(x=>x.idade&&x.idade<=ate).sort((a,b)=>b.jogos-a.jogos||b.ano-a.ano);
 }
+// o título do painel, com a explicação atrás de "?"
+const tituloComDica=(t,texto,m={})=>{const q=dica('ajuda',texto);q.ariaLabel='Ajuda: '+(m.painel||t);return el('div',{className:'entre tit-aj'},el('h2',{textContent:t,...m}),q)};
 function paginaFormacao(){
   const v=$('vFormacao'),l=plantelAtual();if(!l.length)return v.replaceChildren(el('section',{},vazio('Traz primeiro o plantel, em Dados.')));
   const jovens=l.filter(j=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=formacao.idade),epoca=epocaDe(ultimaData),daEpoca=new Map(linhasEpoca(epoca).map(x=>[x.id,x.campos])),min=j=>daEpoca.has(j.id)?nEst(daEpoca.get(j.id).Mins)||0:null;
   const andada=Math.max(0,...[...daEpoca.values()].map(c=>nEst(c.Mins)||0))>=epocaAndada,valor=j=>valorNum(j.campos['Valor Estimado'])||0,tempo=j=>min(j)===null?'minutos por saber':min(j)?milhar(min(j))+' min':'sem minutos';
   const linha=(j,fim,...mais)=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos.Idade+' anos',j.campos['Posição'],...mais].filter(Boolean).join(' · ')})),fim);
-  const topo=el('section',{},el('h2',{textContent:`Jovens (${jovens.length})`}),Object.assign(botoes([18,19,21,23].map(a=>[a,`Até ${a}`]),formacao.idade,a=>{Object.assign(formacao,{idade:a,todos:false,poucos:false});paginaFormacao()},'Idade'),{className:'filtros fila'}),
-    !jovens.length?vazio('Ninguém com esta idade no plantel.'):el('div',{className:'blocos'},...[['Na Equipa A',jovens.filter(j=>equipaDe(j).g==='Equipa A').length],['Emprestados',jovens.filter(j=>equipaDe(j).g==='Loans').length],...andada?[['Com pouco tempo',jovens.filter(j=>min(j)!==null&&min(j)<poucoTempo).length]]:[]].map(([t,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:t})))));
-  const poucos=andada?jovens.filter(j=>min(j)!==null&&min(j)<poucoTempo).sort((a,b)=>valor(b)-valor(a)):[];
-  const rever=poucos.length>0&&el('section',{},el('h2',{textContent:`Jogam pouco (${poucos.length})`}),el('ul',{className:'lista-plano'},...(formacao.poucos?poucos:poucos.slice(0,5)).map(j=>{
-    return el('li',{className:'item-plano'},el('div',{className:'entre'},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:[j.campos.Idade+' anos',j.campos['Posição'],equipaDe(j).g==='Loans'?'emprestado'+(j.campos.Clube?': '+j.campos.Clube:''):nomeGrupo(equipaDe(j).g),tempo(j),valorCurto(j.campos['Valor Estimado'])].filter(Boolean).join(' · ')}))))})),
-    !formacao.poucos&&poucos.length>5&&el('button',{type:'button',className:'sec',textContent:`Ver os ${poucos.length}`,onclick:()=>{formacao.poucos=true;paginaFormacao()}}),
-    vazio(`Menos de ${poucoTempo} minutos em ${epoca}, o mesmo que cinco jogos inteiros, em qualquer equipa. Conta o que vem nos dados importados: jogos de sub-19 e sub-23 podem não entrar.`));
-  const grupos=equipas.map(g=>{const m=jovens.filter(j=>equipaDe(j).g===g).sort((a,b)=>(min(b)??-1)-(min(a)??-1)||valor(b)-valor(a));
-    return m.length>0&&el('section',{},el('h2',{textContent:`${g==='Loans'?'Emprestados':g} (${m.length})`}),...ateN(m.map(j=>linha(j,el('b',{textContent:tempo(j)}),g==='Loans'&&j.campos.Clube,valorCurto(j.campos['Valor Estimado']))),5))}).filter(Boolean);
+  const pouco=j=>min(j)!==null&&min(j)<poucoTempo,poucos=andada?jovens.filter(pouco):[],so=formacao.poucos&&poucos.length>0;
+  const bloco=(t,n)=>el('div',{},el('b',{textContent:n}),el('small',{textContent:t}));
+  // "Jogam pouco" é um filtro das listas de baixo, para ninguém aparecer duas vezes
+  const filtro=andada&&el('button',{type:'button',className:'bloco-f',ariaPressed:String(so),disabled:!poucos.length,onclick:()=>{formacao.poucos=!so;paginaFormacao()}},el('b',{textContent:poucos.length}),el('small',{textContent:'Jogam pouco'}));
+  const topo=el('section',{},tituloComDica(`Jovens (${jovens.length})`,andada?`Jogam pouco: menos de ${poucoTempo} minutos em ${epoca}, em qualquer equipa. Toca no número para ver só esses. Jogos de sub-19 e sub-23 podem não entrar.`:'Quando a época for a meio, aparece aqui quem joga pouco.'),
+    Object.assign(botoes([18,19,21,23].map(a=>[a,`Até ${a}`]),formacao.idade,a=>{Object.assign(formacao,{idade:a,todos:false,poucos:false});paginaFormacao()},'Idade'),{className:'filtros fila'}),
+    !jovens.length?vazio('Ninguém com esta idade no plantel.'):el('div',{className:'blocos'},...[bloco('Na Equipa A',jovens.filter(j=>equipaDe(j).g==='Equipa A').length),bloco('Emprestados',jovens.filter(j=>equipaDe(j).g==='Loans').length),filtro].filter(Boolean)));
+  const grupos=equipas.map(g=>{const m=jovens.filter(j=>equipaDe(j).g===g&&(!so||pouco(j))).sort((a,b)=>(min(b)??-1)-(min(a)??-1)||valor(b)-valor(a));
+    return m.length>0&&el('section',{},el('h2',{textContent:`${g==='Loans'?'Emprestados':g} (${m.length})`}),...ateN(m.map(j=>linha(j,el('b',{textContent:tempo(j)}),g==='Loans'&&j.campos.Clube)),5))}).filter(Boolean);
   const la=lancados(formacao.idade),ver=formacao.todos?la:la.slice(0,5);
-  const historico=el('section',{},el('h2',{textContent:`Lançados por ti (${la.length})`}),la.length?el('ul',{className:'mov'},...ver.map(x=>el('li',{},retrato(x.j,fotos.get(x.j.id)),el('span',{className:'quem'},ligacao(x.j),el('small',{textContent:`${x.idade} anos no início de ${epocaDoAno(x.ano)}${x.j.antigo?' · já saiu':''}`})),el('b',{textContent:x.jogos===1?'1 jogo':milhar(x.jogos)+' jogos'})))):vazio('Ainda ninguém. Precisa do historial de carreira, que vem do FM HUB Sync, em Dados.'),
-    la.length>ver.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${la.length}`,onclick:()=>{formacao.todos=true;paginaFormacao()}}),
-    la.length>0&&vazio(`Primeiro jogo oficial pela equipa principal com ${formacao.idade} anos ou menos, da casa ou contratados: o save não diz aqui quem veio da academia. A primeira época guardada não conta, e faltam os antigos que o jogo já apagou.`));
-  v.replaceChildren(...[topo,rever,...grupos,historico].filter(Boolean));
+  const historico=el('section',{},tituloComDica(`Lançados por ti (${la.length})`,`Primeiro jogo oficial pela equipa principal com ${formacao.idade} anos ou menos, da casa ou contratados. A primeira época guardada não conta, e faltam os antigos que o jogo já apagou.`),
+    la.length?el('ul',{className:'mov'},...ver.map(x=>el('li',{},retrato(x.j,fotos.get(x.j.id)),el('span',{className:'quem'},ligacao(x.j),el('small',{textContent:`${x.idade} anos no início de ${epocaDoAno(x.ano)}${x.j.antigo?' · já saiu':''}`})),el('b',{textContent:x.jogos===1?'1 jogo':milhar(x.jogos)+' jogos'})))):vazio('Ainda ninguém. Precisa do historial de carreira, que vem do FM HUB Sync.'),
+    la.length>ver.length&&el('button',{type:'button',className:'sec',textContent:`Ver os ${la.length}`,onclick:()=>{formacao.todos=true;paginaFormacao()}}));
+  v.replaceChildren(...[topo,...grupos,historico].filter(Boolean));
 }
 /* ---------- Alvos: quem se quer contratar, escrito à mão e à parte do plantel ---------- */
 const estadosAlvo=[['prioritario','Prioritário'],['acompanhar','A acompanhar'],['alternativa','Alternativa'],['proposta','Proposta planeada'],['contratado','Contratado'],['desisti','Desisti']];
