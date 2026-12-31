@@ -3111,5 +3111,6 @@ const INGLES={
 "A carta Internacional tem o fundo de baixo numa cor sólida.":"The International card has a solid colour on its lower half.",
 "No computador, o número das cartas especiais em destaque já não fica cortado.":"On a computer, the number on featured special cards is no longer cut off.",
 "A Revelação e o Reforço passam a ser um só de cada por época, para a melhor média de quem chega ao clube.":"Breakthrough and New Signing now go to just one player each per season: the best average among those who join the club.",
-"O sazonal da carta segue o tema que está no ecrã, incluindo os temas fora de época.":"The seasonal look on a card follows the theme on screen, including out-of-season themes."
+"O sazonal da carta segue o tema que está no ecrã, incluindo os temas fora de época.":"The seasonal look on a card follows the theme on screen, including out-of-season themes.",
+"No livro das Edições, cada carta mostra só o nome, o país, a posição e os selos.":"In the Editions book, each card shows only the name, country, position and badges."
 };

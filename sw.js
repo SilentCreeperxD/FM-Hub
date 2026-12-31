@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.313',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.314',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.313',obrigatoria:true,
-  adicionado:['O estatuto do clube tem um símbolo por nível e, ao tocar, mostra o trajeto do clube.'],
-  alterado:['O estatuto nunca baixa, e chegar a uma final continental já dá o nível Continental.','Os destaques do Clube ficam alinhados, com ícones em vez de palavras.','A carta Internacional tem o fundo de baixo numa cor sólida.'],
+const NOVIDADES={versao:'0.314',obrigatoria:true,
+  adicionado:[],
+  alterado:['No livro das Edições, cada carta mostra só o nome, o país, a posição e os selos.'],
   removido:[],
-  corrigido:['No computador, o número das cartas especiais em destaque já não fica cortado.']};
+  corrigido:[]};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
