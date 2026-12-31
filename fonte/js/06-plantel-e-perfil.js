@@ -244,8 +244,10 @@ function cabecalho(j,pr,foto,eq,msg){
   // só as naturais, na cor da área do campo (a mesma dos filtros de posição); sem perfil com níveis, as da exportação
   const comNivel=Object.keys(lugares).filter(k=>niveis[pr?.posicoes?.[k]]?.[2]==='natural'),naturais=(comNivel.length?comNivel:[...posicoesDe(c['Posição'])].filter(k=>chaves[k])).map(k=>[chaves[k][0],areas.indexOf(setores[k.split('-')[0]])]);
   const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
-  const q=conquistas(j),comBola=q.bolas.length>0;
-  return el('section',{className:'cabeca'+(q.nivel[2]||comBola?' moldura-cartao '+q.nivel[0]:'')+(comBola?' com-bola':'')},
+  // o retângulo veste o que a carta veste: a moldura escolhida, a edição (cores e desenho) ou a Bola de Ouro
+  const q=conquistas(j),edicao=especialDaCarta(j),comBola=!edicao&&q.bolas.length>0&&notas.get(j.id)?.carta!=='nenhuma',moldura=molduraDaCarta(j,q),
+    classe=moldura&&extraDaCarta(moldura)?'mx-'+moldura:moldura||q.nivel[0];
+  const caixa=el('section',{className:'cabeca'+(q.nivel[2]||comBola||edicao||extraDaCarta(moldura)?' moldura-cartao '+classe:'')+(comBola?' com-bola':'')+(edicao?' ed ed-'+edicao:'')},
     el('div',{className:'identidade'+(foto?' com-busto':'')},foto?figuraDe(j):retrato(j,foto,'grande'),el('div',{},
       el('small',{className:'origem'},bandeira(cod)||'',[pais,c.Idade&&c.Idade+' anos',pr?.camisola&&'N.º '+pr.camisola].filter(Boolean).join(' · ')),
       el('h2',{textContent:curtoNome(j),title:nomeFM(j)}),
@@ -267,6 +269,12 @@ function cabecalho(j,pr,foto,eq,msg){
         nota?pintaNota(kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`),nota):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
     // a data só aparece quando há dados de outra altura ou estrelas estimadas
     (j.ultima!==ultimaData||/ de \d| a \d/.test(textoPt(linhaDatas(j)).split(' · ').slice(1).join()))&&linhaDatas(j),msg);
+  if(edicao){
+    const carta=cartaoColecao(j,q),arte=carta.querySelector('.esp-bandeira')||carta.querySelector('.esp-fundo,.goat-fundo'); // na Internacional, a bandeira
+    for(const v of['--m','--base','--liga'])caixa.style.setProperty(v,carta.style.getPropertyValue(v));
+    if(arte)caixa.prepend(el('img',{src:arte.getAttribute('src'),alt:'',className:'ed-arte'}));
+  }
+  return caixa;
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
 function barraPerfil(j,foto,escolher,remover,comparar){

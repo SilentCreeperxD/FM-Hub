@@ -22,6 +22,12 @@ const stamps=[
   ['golos200','epica','Máquina de golos','200 golos pelo clube.'],
   ['dez','epica','Já é mobília','10 épocas no clube.','Sabe onde se guarda cada chave.'],
   ['champions','lendaria','Rei da Europa','Ganhou a Liga dos Campeões.'],
+  ['jogos300','rara','Meio caminho','300 jogos pelo clube.'],
+  ['selecao','rara','Hino ao peito','Jogou um grande torneio pela seleção.'],
+  ['assist100','epica','Maestro','100 assistências pelo clube.'],
+  ['hdj50','lendaria','Noites dele','50 vezes homem do jogo.'],
+  ['penta','lendaria','Penta','5 campeonatos ganhos.'],
+  ['bola3','lendaria','Trono','3 Bolas de Ouro ao serviço do clube.','Há quem ganhe uma e há quem faça disto hábito.'],
   ['boladeouro','lendaria','Bola de Ouro','O melhor do mundo nesse ano.'],
   ['golos300','lendaria','Fora de série','300 golos pelo clube.'],
   ['maior','lendaria','O Maior','1.º de sempre em jogos ou golos do clube.','Nos recordes, só há um nome no topo.'],
@@ -75,6 +81,8 @@ function ganhosDe(j,q,c){
   const jogou=new Set(q.casa.filter(x=>x.jogos>0).map(x=>anoDe(x.ano))),ganhou=(a,t)=>jogou.has(a)&&c.titulos.get(a)?.has(t);
   dar('jogos',q.jogos>=100);dar('lenda',q.jogos>=molduras[0][2]);
   for(const[id,n]of[['golos',50],['golos100',100],['golos200',200],['golos300',300]])dar(id,q.golosClube>=n);
+  dar('jogos300',q.jogos>=300);dar('selecao',torneiosDe(j.id).length>0);dar('assist100',q.assistClube>=100);dar('hdj50',q.casa.reduce((s,x)=>s+(x.mec||0),0)>=50);
+  dar('penta',[...jogou].filter(a=>c.titulos.get(a)?.has('liga')).length>=5);
   dar('assist',q.assistClube>=25);dar('casa',q.jogos>0&&daAcademia(q));
   if(areaDe(j)==='GR'){dar('limpo25',q.semSofrer>=25);dar('limpo100',q.semSofrer>=100)}
   dar('hdj',q.casa.reduce((s,x)=>s+(x.mec||0),0)>=15);dar('dez',q.anos.length>=10);
@@ -92,6 +100,7 @@ function ganhosDe(j,q,c){
   const aoServico=a=>jogou.has(a)||jogou.has(a-1);
   for(const x of premiosDe(j))if(x[2]===1&&x[1]!=='Bola de Ouro')dar('premio',aoServico(x[0]),x[0]);
   for(const a of q.bolas)dar('boladeouro',aoServico(+a),+a);
+  dar('bola3',q.bolas.filter(a=>aoServico(+a)).length>=3);
   dar('maior',q.jogos>=100&&q.jogos===c.maxJogos||q.golosClube>=50&&q.golosClube===c.maxGolos);
   return g;
 }
@@ -350,7 +359,7 @@ const virarPagina=s=>virarFolha({s,pagina:paginaDoLivro,total:folhasNoLivro,pass
 duasPaginas.addEventListener('change',()=>{if(atual==='stamps')desenharLivro()});
 // O número no menu: quantos stamps há por ver
 function contarStamps(){
-  stampsCalculados=totyCalculado=null;
+  stampsCalculados=totyCalculado=epocasCalculadas=null;
   const b=$('navColecao').querySelector('b'),n=defs.stamps?stampsNovos().length:0;
   b.hidden=!n;b.textContent=n>99?'99+':String(n);porAviso('stamps',n?b.textContent:undefined);
 }

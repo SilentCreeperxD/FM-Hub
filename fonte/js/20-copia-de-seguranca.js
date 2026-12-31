@@ -16,7 +16,7 @@ function mostrarLembrete(haDados){
   const e=lerPorGuardar(),n=e?.mudou.length||0;
   $('estadoCopia').replaceChildren(...haDados?[el('div',{className:'estado-copia '+(e?.feita&&!n?'em-dia':'falta')},el('strong',{textContent:!e?.feita?'Sem cópia guardada':e.pc?n?'Sem cópia guardada':'Recebido do PC':n?'Cópia por atualizar':'Cópia em dia'}),
     el('small',{textContent:!e?.feita?'Os dados estão só neste aparelho.':`${e.pc?'Dados recebidos do PC a':e.reposta?'Reposta de um ficheiro a':'Última cópia:'} ${new Date(e.feita).toLocaleDateString('pt-PT')}`+(n?` · ${n} ${n===1?'alteração':'alterações'} desde então`:'')}))]:[]);
-  $('lembrete').hidden=!haDados||!!e&&(!n||!pedeCopia(e));
+  $('lembrete').hidden=!haDados||emTeste()||!!e&&(!n||!pedeCopia(e));
   $('lembrete').firstChild.textContent=e?.feita&&!e.pc?`${n} ${n===1?'alteração':'alterações'} desde a última cópia (${new Date(e.feita).toLocaleDateString('pt-PT')}).`
     :'Ainda não guardaste nenhuma cópia dos dados.';
   pintarPonto();
@@ -32,6 +32,7 @@ $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('expo
 
 // A cópia completa, como texto: é a que se guarda em ficheiro e a que se envia para o PC
 async function copiaTexto(){
+  if(emTeste())throw claro('A carreira de teste não se exporta.');
   const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
   return !registos.length&&!historia.length&&!prints.length?null
     :JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints});

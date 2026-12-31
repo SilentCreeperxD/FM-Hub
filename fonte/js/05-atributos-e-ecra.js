@@ -114,6 +114,7 @@ async function mostrar(){
     (historias.get(x.id)||historias.set(x.id,[]).get(x.id)).push(x);
   fotos=new Map(f.filter(x=>x.dados).map(x=>[x.id,x]));
   notas=new Map(n.map(x=>[x.id,x]));
+  pintarDev();
   const porData={};
   for(const r of registos)porData[r.data]=(porData[r.data]||0)+1;
   const datas=Object.keys(porData).sort().reverse();

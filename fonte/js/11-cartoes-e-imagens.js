@@ -25,7 +25,7 @@ function epocasDe(x){
 }
 // As contas que pesam (cartas e lista GOAT) guardam-se até os dados voltarem a ser lidos
 let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null;
-function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null}
+function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null;epocasCalculadas=null}
 function conquistas(j){
   let q=contas_j.get(j);if(!q)contas_j.set(j,q=contarConquistasDe(j));return q;
 }
@@ -103,7 +103,18 @@ function figuraDe(j){
   return figura;
 }
 // A moldura escolhida só vale enquanto for uma das já ganhas; sem escolha, manda o número de jogos
-function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)?k:''}
+// Molduras de feito: não são um nível, escolhem-se por cima do nível quando os dados as provam. [id, nome, como se ganha, prova]
+const moldurasExtra=[
+  ['casa','Prata da casa','Saiu da academia e chegou à equipa principal.',(q,g)=>g.has('casa')],
+  ['goleador','Goleador','100 golos pelo clube.',(q,g)=>g.has('golos100')],
+  ['muralha','Muralha','100 jogos sem sofrer golos.',(q,g)=>g.has('limpo100')],
+  ['europa','Europeia','Ganhou a Liga dos Campeões.',(q,g)=>g.has('champions')],
+  ['decada','Uma década','10 épocas no clube.',(q,g)=>g.has('dez')],
+  ['diamante','Diamante','800 jogos pelo clube.',q=>q.jogos>=800]
+];
+const extrasDe=(j,q=conquistas(j))=>{const g=stampsDe(j.id);return moldurasExtra.filter(x=>x[3](q,g))};
+function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)||extrasDe(j,q).some(x=>x[0]===k)?k:''}
+const extraDaCarta=k=>moldurasExtra.some(x=>x[0]===k);
 // O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
 function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDeAgora();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
 // A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
@@ -122,8 +133,8 @@ const anosDeCromo=q=>q.anos.length?`${q.anos[0]} – ${q.anos.at(-1)+1}`:'Antigo
 // A melhor média de uma época pelo clube; com poucos jogos não conta, para um jogo bom não a inflar
 const melhorEpoca=(q,epoca)=>q.casa.filter(y=>y.nota>0&&y.jogos>=minimoNota&&(!epoca||anoDe(y.ano)===epoca)).sort((a,b)=>b.nota-a.nota)[0];
 // forcar: nos livros da Coleção; '' é só a moldura, sem edição nem sazonal, ou o nome da edição a mostrar
-function cartaoColecao(j,q=conquistas(j),forcar){
-  const gr=areaDe(j)==='GR',escolhida=forcar==null&&molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
+function cartaoColecao(j,q=conquistas(j),forcar,moldura){
+  const gr=areaDe(j)==='GR',escolhida=moldura||forcar==null&&molduraDaCarta(j,q),extra=escolhida&&extraDaCarta(escolhida),classe=extra?'mx mx-'+escolhida:escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const dado=(v,rot)=>el('span',{},el('b',{textContent:v}),el('small',{textContent:rot}));
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
@@ -139,7 +150,7 @@ function cartaoColecao(j,q=conquistas(j),forcar){
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
     el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:melhor?melhor.nota:q.nota},gr,q.falta?'+':'',melhor?'Melhor época':'Class. Ger.')),!cromo&&meta||''));
-  return darForma(especial?vestirEspecial(carta,j,q,especial):carta,especial);
+  return darForma(especial?vestirEspecial(carta,j,q,especial):carta,especial||(extra&&q.nivel[0]==='lenda'?'lenda':''));
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
 const minimo=q=>q.falta&&!q.estadias.length;
@@ -365,16 +376,23 @@ function botaoPartilhar(id){
 }
 // Cartão grande: partilhar, selos, moldura e tema
 function abrirCartao(id,comPerfil){
-  const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
+  const d=el('dialog',{className:'pergunta mostra carta-grande'});
+  // as setas andam pelos jogadores na ordem do álbum
+  const quais=jogadores.has(id)?[...jogadores.values()]:deSempre();
+  const ordem=ordenarCartas(quais.map(j=>({j,q:conquistas(j),selos:stampsDe(j.id),area:areaDe(j)}))).map(x=>x.j.id);
+  const passar=s=>{const i=ordem.indexOf(id);if(i<0||ordem.length<2)return;id=ordem[(i+s+ordem.length)%ordem.length];d.dataset.virada='';pintar();d.focus();d.scrollTop=0;verCarta(id)};
+  d.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s&&!e.target.closest('input,select,textarea')){e.preventDefault();passar(s)}};
   const pintar=()=>{
+    const saiu=!!pessoa(id).antigo,setas=ordem.length>1&&ordem.includes(id)?[setaRoda(-1,'Jogador anterior',passar),setaRoda(1,'Jogador seguinte',passar)]:[];
+    d.ariaLabel='Carta de '+nomeDe(pessoa(id));
     const partilha=botaoPartilhar(id),[b,pdf,msg]=partilha.children,y=d.scrollTop;
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
     bv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
-    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},bv,b,pdf,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
+    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},...[bv,b,pdf,botaoSelos(id,pintar),botaoValidade(especialDaCarta(pessoa(id)),'na-carta')].filter(Boolean)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
-        ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));
+        ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)),...setas);
     d.scrollTop=y;
   };
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
