@@ -606,7 +606,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .q-liga .lugar-e+small{margin-top:10px}
 .lugar-e{font-size:36px!important;font-weight:800;line-height:1.05;text-align:center}
 .quadro-e ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}.quadro-e li{display:block;padding:0;border:0;min-height:0;text-align:center;line-height:1.15}.quadro-e li b{font-size:14px;font-weight:800;margin-right:3px}.quadro-e li small{display:inline;font-size:11px}.quadro-e li strong{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:379px){.quadro-e{padding:6px 4px}.quadro-e h3{font-size:9px}.quadro-e li{line-height:1.1}.quadro-e li b{font-size:12px}.quadro-e li small{font-size:10px}.quadro-e li strong{font-size:10px}.quadro-e ul{gap:1px}}
+@media(max-width:379px){.quadro-e{padding:6px 4px}.quadro-e h3{font-size:10.5px;letter-spacing:0}.quadro-e li{line-height:1.1}.quadro-e li b{font-size:14px}.quadro-e li small{font-size:11px}.quadro-e li strong{font-size:11.5px}.quadro-e ul{gap:2px}}
 .q-trofeus[role=button]{cursor:pointer}.mini-tacas{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px}.mini-tacas .taca-m{width:100%;height:100%;min-height:0}.mini-tacas.n1{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}.mini-tacas.n2{grid-template-rows:minmax(0,1fr)}.mini-tacas.n3>:last-child{grid-column:1/-1}
 .todas-tacas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
 /* registar e editar: em baixo de tudo, sem se impor */
@@ -1336,6 +1336,12 @@ dialog.folha-stamp{text-align:center}
 #vPerfil .posicoes-c b[style*=area0]{background:color-mix(in srgb,#ff8c00 45%,transparent);border-color:#ff8c00;color:color-mix(in srgb,#ff8c00 30%,var(--texto))}
 #vPerfil .atr-col h3{background:none;border-radius:0;padding:0 2px 3px;border-bottom:3px solid var(--teal);text-transform:uppercase;letter-spacing:.4px}
 
+/* o campo ao alto e, ao lado, o hexágono; os níveis por baixo dos dois */
+#vPerfil .carrossel.pronto .pos-par{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);grid-template-rows:minmax(0,auto) auto;align-content:center;gap:14px 10px;align-items:center}
+#vPerfil .carrossel.pronto .pos-par svg.campo{grid-column:1;grid-row:1;width:100%;height:100%;max-height:430px;min-height:0}
+#vPerfil .carrossel.pronto .pos-par svg.hexa{grid-column:2;grid-row:1;width:100%;height:100%;max-height:360px;min-height:0}
+#vPerfil .carrossel.pronto .pos-par .posicoes-n{grid-column:1/-1;grid-row:2}
+#vPerfil .carrossel.pronto .pos-par:not(:has(svg.hexa)) svg.campo,#vPerfil .carrossel.pronto .pos-par:not(:has(svg.campo)) svg.hexa{grid-column:1/-1}
 /* Perfil sem scroll vertical: a altura reparte-se em ajustarPerfil() */
 @media(max-width:699px){
 body[data-vista=perfil]{padding-bottom:0}
@@ -1351,10 +1357,6 @@ body[data-vista=perfil]{padding-bottom:0}
 #vPerfil .cabeca.justo .kpis>*{min-height:0;padding:4px 9px}
 #vPerfil .cabeca.justo .kpis b{font-size:15px}#vPerfil .cabeca.justo .kpis small{font-size:10px;line-height:1.3}
 #vPerfil .cabeca.justo .medidas svg{width:14px;height:14px}#vPerfil .cabeca.justo .pes-c .pes,#vPerfil .cabeca.justo .pes-c .pes svg{width:38px}
-/* posições: o campo e o hexágono enchem o ecrã */
-#vPerfil .carrossel.pronto .pos-par{flex:1;min-height:0;gap:10px;justify-content:center}
-#vPerfil .carrossel.pronto .pos-par svg.campo{flex:5 1 0;min-height:0;width:100%;height:auto;max-height:240px}
-#vPerfil .carrossel.pronto .pos-par svg.hexa{flex:6 1 0;min-height:0;width:100%;height:auto;max-height:300px}
 /* atributos */
 #vPerfil .carrossel.pronto .atr-col p{height:var(--la,19px);line-height:var(--la,19px);font-size:min(11px,calc(var(--la,19px)*.58))}
 #vPerfil .carrossel.pronto .atr-col p b{font-size:min(12.5px,calc(var(--la,19px)*.62));line-height:calc(var(--la,19px) - 3px);margin:1.5px 0}
@@ -1865,6 +1867,9 @@ dialog.aviso-wrapped .accoes{background:none}
 .quadros>.quadro{display:block;width:auto;min-height:0;margin:0;padding:6px 8px;text-align:left;border:1px solid #ffffff1a;border-radius:12px;background:#ffffff0d;color:inherit;font:inherit;box-shadow:none}
 .quadros>.quadro:first-child:nth-last-child(odd):not(.tres>*){grid-column:1/-1}
 .quadro small{display:block;font-size:11px;opacity:.75}.quadro b{font-size:14px;font-weight:600}
+/* telemóveis estreitos: os valores não partem e os botões de uma fila não deixam um sozinho na de baixo */
+.quadros.tres>.quadro b{white-space:nowrap;font-size:clamp(11.5px,3.7vw,14px)}
+@media(max-width:379px){.quadros.tres>.quadro{padding-inline:5px}.filtros-est .filtros>button[data-area],.filtros-est .filtros>button[data-area]~button,#vOnze .filtros.camadas>button{min-width:0;padding-inline:6px;flex:1 1 0}#vOnze .filtros.camadas>button{padding-inline:2px;font-size:12.5px;flex-basis:auto}}
 .quadros>button.quadro[aria-pressed=true]{border-color:var(--d-35c2a8,#35c2a8);background:#35c2a81f}
 :root[data-tema=claro] .quadros>.quadro{border-color:#0000001a;background:#00000008}
 .detalhe-fin h3{margin:12px 0 4px;font-size:14px}

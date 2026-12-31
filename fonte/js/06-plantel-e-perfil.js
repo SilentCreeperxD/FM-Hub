@@ -574,9 +574,9 @@ function ajustarPerfil(){
   for(const g of pista.querySelectorAll('.epocas-p')){g.style.removeProperty('height');for(const x of g.querySelectorAll('i[data-alt]'))x.style.height=x.dataset.alt+'px'}
   // no computador abre-se como um livro: dois quadrados de cada vez, com a carta e a vitrine ao lado
   if(matchMedia('screen and (min-width:1000px)').matches){
-    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-pontos.offsetHeight-28),alto=Math.min(livre,590);
+    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-pontos.offsetHeight-28),alto=Math.min(livre,720);
     v.style.setProperty('--folga',Math.floor((livre-alto)/2)+'px');
-    const altoF=Math.max(200,Math.min(330,alto*.52));
+    const altoF=Math.max(200,Math.min(innerWidth>=1700?390:330,alto*.52));
     fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
     v.style.setProperty('--alto',alto+'px');
     pista.classList.toggle('impar',ecras.length%2===1);
@@ -611,6 +611,8 @@ function encher(alto){
   pista.style.setProperty('--alto',alto+'px');
   // --u: 1 num quadrado de 590 px; as letras e a foto crescem com ele
   pista.style.setProperty('--u',(alto/590).toFixed(3));
+  // no primeiro quadrado conta também a largura, para o nome e os valores não partirem
+  if(grande)cabeca.style.setProperty('--u',Math.min(alto/590,cabeca.offsetWidth/400).toFixed(3));
   // atributos: a altura das linhas sai do número de linhas da coluna mais comprida
   const col=pista.querySelector('.atr-col');
   if(col){

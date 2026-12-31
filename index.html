@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SUhzCPCm5jhCbbeuJPKJ4eaoJmJfoZBT/1X6nn9rPWs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lJfPKfFdKv4Offycg/keQjtmecBEKoyeIdOCmJWBRxg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -620,7 +620,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .q-liga .lugar-e+small{margin-top:10px}
 .lugar-e{font-size:36px!important;font-weight:800;line-height:1.05;text-align:center}
 .quadro-e ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}.quadro-e li{display:block;padding:0;border:0;min-height:0;text-align:center;line-height:1.15}.quadro-e li b{font-size:14px;font-weight:800;margin-right:3px}.quadro-e li small{display:inline;font-size:11px}.quadro-e li strong{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:379px){.quadro-e{padding:6px 4px}.quadro-e h3{font-size:9px}.quadro-e li{line-height:1.1}.quadro-e li b{font-size:12px}.quadro-e li small{font-size:10px}.quadro-e li strong{font-size:10px}.quadro-e ul{gap:1px}}
+@media(max-width:379px){.quadro-e{padding:6px 4px}.quadro-e h3{font-size:10.5px;letter-spacing:0}.quadro-e li{line-height:1.1}.quadro-e li b{font-size:14px}.quadro-e li small{font-size:11px}.quadro-e li strong{font-size:11.5px}.quadro-e ul{gap:2px}}
 .q-trofeus[role=button]{cursor:pointer}.mini-tacas{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px}.mini-tacas .taca-m{width:100%;height:100%;min-height:0}.mini-tacas.n1{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}.mini-tacas.n2{grid-template-rows:minmax(0,1fr)}.mini-tacas.n3>:last-child{grid-column:1/-1}
 .todas-tacas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
 /* registar e editar: em baixo de tudo, sem se impor */
@@ -1350,6 +1350,12 @@ dialog.folha-stamp{text-align:center}
 #vPerfil .posicoes-c b[style*=area0]{background:color-mix(in srgb,#ff8c00 45%,transparent);border-color:#ff8c00;color:color-mix(in srgb,#ff8c00 30%,var(--texto))}
 #vPerfil .atr-col h3{background:none;border-radius:0;padding:0 2px 3px;border-bottom:3px solid var(--teal);text-transform:uppercase;letter-spacing:.4px}
 
+/* o campo ao alto e, ao lado, o hexágono; os níveis por baixo dos dois */
+#vPerfil .carrossel.pronto .pos-par{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);grid-template-rows:minmax(0,auto) auto;align-content:center;gap:14px 10px;align-items:center}
+#vPerfil .carrossel.pronto .pos-par svg.campo{grid-column:1;grid-row:1;width:100%;height:100%;max-height:430px;min-height:0}
+#vPerfil .carrossel.pronto .pos-par svg.hexa{grid-column:2;grid-row:1;width:100%;height:100%;max-height:360px;min-height:0}
+#vPerfil .carrossel.pronto .pos-par .posicoes-n{grid-column:1/-1;grid-row:2}
+#vPerfil .carrossel.pronto .pos-par:not(:has(svg.hexa)) svg.campo,#vPerfil .carrossel.pronto .pos-par:not(:has(svg.campo)) svg.hexa{grid-column:1/-1}
 /* Perfil sem scroll vertical: a altura reparte-se em ajustarPerfil() */
 @media(max-width:699px){
 body[data-vista=perfil]{padding-bottom:0}
@@ -1365,10 +1371,6 @@ body[data-vista=perfil]{padding-bottom:0}
 #vPerfil .cabeca.justo .kpis>*{min-height:0;padding:4px 9px}
 #vPerfil .cabeca.justo .kpis b{font-size:15px}#vPerfil .cabeca.justo .kpis small{font-size:10px;line-height:1.3}
 #vPerfil .cabeca.justo .medidas svg{width:14px;height:14px}#vPerfil .cabeca.justo .pes-c .pes,#vPerfil .cabeca.justo .pes-c .pes svg{width:38px}
-/* posições: o campo e o hexágono enchem o ecrã */
-#vPerfil .carrossel.pronto .pos-par{flex:1;min-height:0;gap:10px;justify-content:center}
-#vPerfil .carrossel.pronto .pos-par svg.campo{flex:5 1 0;min-height:0;width:100%;height:auto;max-height:240px}
-#vPerfil .carrossel.pronto .pos-par svg.hexa{flex:6 1 0;min-height:0;width:100%;height:auto;max-height:300px}
 /* atributos */
 #vPerfil .carrossel.pronto .atr-col p{height:var(--la,19px);line-height:var(--la,19px);font-size:min(11px,calc(var(--la,19px)*.58))}
 #vPerfil .carrossel.pronto .atr-col p b{font-size:min(12.5px,calc(var(--la,19px)*.62));line-height:calc(var(--la,19px) - 3px);margin:1.5px 0}
@@ -1879,6 +1881,9 @@ dialog.aviso-wrapped .accoes{background:none}
 .quadros>.quadro{display:block;width:auto;min-height:0;margin:0;padding:6px 8px;text-align:left;border:1px solid #ffffff1a;border-radius:12px;background:#ffffff0d;color:inherit;font:inherit;box-shadow:none}
 .quadros>.quadro:first-child:nth-last-child(odd):not(.tres>*){grid-column:1/-1}
 .quadro small{display:block;font-size:11px;opacity:.75}.quadro b{font-size:14px;font-weight:600}
+/* telemóveis estreitos: os valores não partem e os botões de uma fila não deixam um sozinho na de baixo */
+.quadros.tres>.quadro b{white-space:nowrap;font-size:clamp(11.5px,3.7vw,14px)}
+@media(max-width:379px){.quadros.tres>.quadro{padding-inline:5px}.filtros-est .filtros>button[data-area],.filtros-est .filtros>button[data-area]~button,#vOnze .filtros.camadas>button{min-width:0;padding-inline:6px;flex:1 1 0}#vOnze .filtros.camadas>button{padding-inline:2px;font-size:12.5px;flex-basis:auto}}
 .quadros>button.quadro[aria-pressed=true]{border-color:var(--d-35c2a8,#35c2a8);background:#35c2a81f}
 :root[data-tema=claro] .quadros>.quadro{border-color:#0000001a;background:#00000008}
 .detalhe-fin h3{margin:12px 0 4px;font-size:14px}
@@ -2381,6 +2386,9 @@ body[data-vista=epocas] #vLegado:not([hidden]){display:block}
 @media screen and (min-width:1000px){
 :is(#vHoje .destaques-h,.cartas-e) .carta-p>.colecao{container-type:size}
 :is(#vHoje .destaques-h,.cartas-e) .carta-p .dentro{--fim:max(50cqi,calc(100cqh - 52cqi))}
+/* nas cartas baixas das Épocas, o nome e o número têm sempre lugar por baixo da fotografia */
+#vLegado .cartas-e .carta-p .dentro{--fim:min(max(50cqi,calc(100cqh - 52cqi)),calc(100cqh - 92px))}
+body[data-vista=lendas] #vLegado>section.hof{justify-self:center}
 }
 @media screen and (min-width:1000px) and (max-width:1099px){.tempo-e{--n:5}}
 /* ----- Perfil: cada quadrado usa a altura toda (--u é 1 num quadrado de 590 px) ----- */
@@ -2397,6 +2405,35 @@ body[data-vista=epocas] #vLegado:not([hidden]){display:block}
 #vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis>.medidas{flex-direction:row;justify-content:space-evenly}
 #vPerfil#vPerfil .carrossel.pronto>.cabeca .medidas b{font-size:calc(24px*var(--u))}
 #vPerfil#vPerfil .carrossel.pronto>.cabeca .pes-c .pes,#vPerfil#vPerfil .carrossel.pronto>.cabeca .pes-c .pes svg{width:calc(84px*var(--u))}
+/* o primeiro quadrado: a letra nunca desce abaixo de um tamanho que se leia, e os retângulos ficam dois a dois */
+@media screen and (min-width:1000px){
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis{gap:max(6px,calc(8px*var(--u)))}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis>*{flex:1 1 calc(50% - 10px);padding:4px 8px}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis small{font-size:max(12.5px,calc(15px*var(--u)));line-height:1.25}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis:not(.pequenos) b,#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis.pequenos>:not(.medidas) b{font-size:clamp(18px,calc(34px*var(--u)),15cqi);white-space:nowrap;line-height:1.15}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .medidas b{font-size:clamp(16px,calc(27px*var(--u)),11cqi);white-space:nowrap}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis>*{container-type:inline-size}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .identidade :is(.origem,.descricao,.tag){font-size:max(13px,calc(16px*var(--u)))}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .posicoes-c b{font-size:max(13px,calc(16px*var(--u)))}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .avaliacao{margin:0}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .avaliacao small{font-size:max(12.5px,calc(15px*var(--u)))}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .avaliacao .estrelas{font-size:max(15px,calc(21px*var(--u)))}
+}
+/* ecrãs de computador baixos (portáteis): a fotografia e os intervalos encolhem, não a letra */
+@media screen and (min-width:1000px) and (max-height:800px){
+#vPerfil#vPerfil .carrossel.pronto>.cabeca{padding:10px 12px;gap:6px}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .identidade .retrato.grande{width:78px;height:78px}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .identidade .figura:not(.solta) img{inset:8px;width:100px;height:100px}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .identidade h2{font-size:24px;margin:0 0 3px}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .identidade .descricao{display:none}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .tags{margin-top:4px}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .pes-c .pes,#vPerfil#vPerfil .carrossel.pronto>.cabeca .pes-c .pes svg{width:42px}
+#vPerfil>.barra-perfil{padding-block:4px}
+}
+/* monitores grandes: os três quadrados crescem com o ecrã */
+@media screen and (min-width:1700px) and (min-height:850px){
+#vPerfil#vPerfil:not([hidden]){max-width:1460px;grid-template-columns:270px minmax(0,1fr) 0}
+}
 /* atributos: três colunas com as linhas espalhadas pela altura */
 #vPerfil .carrossel.pronto>.ecra>.atr-col{flex:1;min-height:0;container-type:inline-size;column-gap:6px}
 #vPerfil .carrossel.pronto .atr-col p{height:var(--la);line-height:var(--la);font-size:clamp(10.5px,2.75cqw,14px);padding-inline:2px}
@@ -2468,7 +2505,6 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto 
 #vPerfil>.fixo-p{grid-column:1;grid-row:2;width:auto;height:var(--alto);flex-direction:column;align-items:center;margin:0;overflow:hidden}
 #vPerfil>.fixo-p .mini-carta{height:var(--alto-f);flex:none}
 #vPerfil>.fixo-p section{width:100%;flex:1;min-height:0;overflow:hidden}
-#vPerfil>.carrossel.pronto .pos-par svg.campo{flex:none;width:100%;height:calc(var(--alto)*.4);max-height:none}#vPerfil>.carrossel.pronto .pos-par svg.hexa{flex:none;width:100%;height:calc(var(--alto)*.43);max-height:none}
 }
 /* Perfil: licença e carreiras à esquerda, passaporte à direita */
 @media screen and (min-width:1000px){
@@ -2532,6 +2568,9 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 @media(min-width:1000px){#vJogos:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}#vResultados:empty{display:none}#vJogos>:is(#vCalendario,#vResultados){width:100%;margin:0;max-width:none}#vJogos>#vCalendario:has(+:empty){grid-column:1/-1;max-width:760px}}
 /* Reforços: o campo à esquerda, à vista, e os alvos ao lado */
 @media(min-width:1000px){#vReforcos:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}#corpoReforcos{position:sticky;top:12px}#vReforcos>#vAlvos{display:block}#vReforcos>#vAlvos>section:only-child{max-width:none}}
+/* monitores grandes: o Clube dá mais largura aos jogadores em destaque e não estica sem fim */
+@media screen and (min-width:1600px){body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:minmax(0,5fr) minmax(0,6fr)}#vHoje .destaques-h .carta-p{max-width:clamp(120px,32vh,300px)}}
+@media screen and (min-width:1000px) and (min-height:1050px){body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){max-height:860px}}
 </style>
 </head>
 <body>
@@ -7096,9 +7135,9 @@ function ajustarPerfil(){
   for(const g of pista.querySelectorAll('.epocas-p')){g.style.removeProperty('height');for(const x of g.querySelectorAll('i[data-alt]'))x.style.height=x.dataset.alt+'px'}
   // no computador abre-se como um livro: dois quadrados de cada vez, com a carta e a vitrine ao lado
   if(matchMedia('screen and (min-width:1000px)').matches){
-    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-pontos.offsetHeight-28),alto=Math.min(livre,590);
+    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-pontos.offsetHeight-28),alto=Math.min(livre,720);
     v.style.setProperty('--folga',Math.floor((livre-alto)/2)+'px');
-    const altoF=Math.max(200,Math.min(330,alto*.52));
+    const altoF=Math.max(200,Math.min(innerWidth>=1700?390:330,alto*.52));
     fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
     v.style.setProperty('--alto',alto+'px');
     pista.classList.toggle('impar',ecras.length%2===1);
@@ -7133,6 +7172,8 @@ function encher(alto){
   pista.style.setProperty('--alto',alto+'px');
   // --u: 1 num quadrado de 590 px; as letras e a foto crescem com ele
   pista.style.setProperty('--u',(alto/590).toFixed(3));
+  // no primeiro quadrado conta também a largura, para o nome e os valores não partirem
+  if(grande)cabeca.style.setProperty('--u',Math.min(alto/590,cabeca.offsetWidth/400).toFixed(3));
   // atributos: a altura das linhas sai do número de linhas da coluna mais comprida
   const col=pista.querySelector('.atr-col');
   if(col){
@@ -7282,9 +7323,9 @@ function posicoesDe(p){
 }
 const estrelas=(n,est,max)=>n==null?null:el('span',{className:'estrelas'+(est?' estimadas':''),role:'img',ariaLabel:n+(max?' a '+max:'')+' estrelas'+(est?', estimativa':''),title:est?'Estimativa do Sync':''},
   ...[0,1,2,3,4].map(i=>el('i',{textContent:Math.max(n,max||0)>=i+1?'★':'☆',className:n>=i+1?'c':n>i?max>n?'m b':'m':max>=i+1?'b':max>i?'mb':''})));
-// Campo na horizontal, ataque para a direita; a esquerda do jogador fica em cima.
-const lugares={'GR-C':[12,50],'D-E':[35,17],'D-C':[35,50],'D-D':[35,83],'DA-E':[55,17],'DA-D':[55,83],
-  'MD-C':[55,50],'M-E':[78,17],'M-C':[78,50],'M-D':[78,83],'MO-E':[103,17],'MO-C':[103,50],'MO-D':[103,83],'PL-C':[130,50]};
+// Campo ao alto, ataque para cima; a esquerda do jogador fica à esquerda.
+const lugares={'GR-C':[50,136],'D-E':[17,113],'D-C':[50,113],'D-D':[83,113],'DA-E':[17,93],'DA-D':[83,93],
+  'MD-C':[50,93],'M-E':[17,70],'M-C':[50,70],'M-D':[83,70],'MO-E':[17,45],'MO-C':[50,45],'MO-D':[83,45],'PL-C':[50,18]};
 // à-vontade, como nos prints: [cor, raio, nome]
 const niveis={5:['var(--v18)',5.5,'natural'],4:['var(--v15)',5,'muito à vontade'],3:['var(--v13)',4.5,'à vontade'],
   2:['var(--v10)',4,'pouco à vontade'],1:['var(--v0)',3.5,'desajeitado']};
@@ -7303,16 +7344,16 @@ function campo(j,pr){
     return[g];
   };
   return el('section',{},el('h2',{textContent:'Posições'}),
-    svg('svg',{class:'campo',viewBox:'0 0 150 100',role:'img','aria-label':'Posições no campo: '+(c['Posição']||'')},
-      svg('rect',{class:'relva',width:150,height:100,rx:5}),
-      risco('rect',{x:2,y:2,width:146,height:96}),risco('line',{x1:75,y1:2,x2:75,y2:98}),
-      risco('circle',{cx:75,cy:50,r:12}),risco('rect',{x:2,y:25,width:22,height:50}),risco('rect',{x:126,y:25,width:22,height:50}),
+    svg('svg',{class:'campo',viewBox:'0 0 100 150',role:'img','aria-label':'Posições no campo: '+(c['Posição']||'')},
+      svg('rect',{class:'relva',width:100,height:150,rx:5}),
+      risco('rect',{x:2,y:2,width:96,height:146}),risco('line',{x1:2,y1:75,x2:98,y2:75}),
+      risco('circle',{cx:50,cy:75,r:12}),risco('rect',{x:25,y:2,width:50,height:22}),risco('rect',{x:25,y:126,width:50,height:22}),
       ...Object.entries(lugares).flatMap(([k,xy])=>bola(k,xy)).filter(Boolean)),
     pr&&el('small',{className:'legenda posicoes-n'},...[[5,'Natural'],[4,'Muito à vontade']].map(([v,palavra])=>{
       const l=Object.keys(lugares).filter(k=>pr.posicoes[k]===v).map(k=>chaves[k][0]);
       return l.length>0&&el('span',{style:'--cor:'+niveis[v][0]},el('b',{textContent:palavra}),' '+l.join(', '));
     }).filter(Boolean)),
-    el('small',{className:'pe-grupo',textContent:'Ataque para a direita. O aro marca a posição preferida.'+(pr?' Só aparecem as posições naturais e as muito à vontade.':' O nível em cada posição vem no ficheiro de perfis e no ficheiro do FM HUB Sync.')}));
+    el('small',{className:'pe-grupo',textContent:'Ataque para cima. O aro marca a posição preferida.'+(pr?' Só aparecem as posições naturais e as muito à vontade.':' O nível em cada posição vem no ficheiro de perfis e no ficheiro do FM HUB Sync.')}));
 }
 
 function funcoesPrint(pr){
@@ -10597,7 +10638,8 @@ function caberEpocas(){
   const baixo=epocasLargas.matches?12:document.querySelector('nav').offsetHeight+6;
   const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo;
   if(alto()<=livre)return;
-  let de=.3,ate=1;
+  // no telemóvel a letra não encolhe abaixo do que se lê: nos ecrãs muito pequenos a página rola um pouco
+  let de=epocasLargas.matches?.3:.8,ate=1;
   for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
   v.style.zoom=de;
 }

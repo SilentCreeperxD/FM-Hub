@@ -72,7 +72,8 @@ function caberEpocas(){
   const baixo=epocasLargas.matches?12:document.querySelector('nav').offsetHeight+6;
   const livre=innerHeight-(v.getBoundingClientRect().top+scrollY)-baixo;
   if(alto()<=livre)return;
-  let de=.3,ate=1;
+  // no telemóvel a letra não encolhe abaixo do que se lê: nos ecrãs muito pequenos a página rola um pouco
+  let de=epocasLargas.matches?.3:.8,ate=1;
   for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
   v.style.zoom=de;
 }
