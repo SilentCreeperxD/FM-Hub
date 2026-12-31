@@ -48,7 +48,7 @@ function verTutorial(){
     onde.classList.add('com-tut');
     onde.append(el('button',{type:'button',className:'tut-q',textContent:'?',title:'Como funciona',ariaLabel:'Como funciona: '+t.titulo,onclick:e=>{e.stopPropagation();abrirTutorial(v)}}));
   }
-  if(tutoriaisVistos().includes(v)||chegada)return;
+  if(tutoriaisVistos().includes(v)||chegada||document.querySelector('.visita'))return;
   // nunca por cima de outra janela: fica para quando ela fechar
   const outra=document.querySelector('dialog[open]');
   if(outra){if(!outra.esperaTutorial){outra.esperaTutorial=true;outra.addEventListener('close',marcarTutorial,{once:true})}return}

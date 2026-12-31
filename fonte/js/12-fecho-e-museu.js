@@ -5,14 +5,15 @@ function dadosFecho(a){
   const ep=epocaDoAno(a),l=epocasDoClube().find(x=>x[0]===a)?.[1]||[],meus=historia.filter(x=>x.epoca===ep),decorre=epocaDe(ultimaData)===ep;
   // primeira e última observação dentro da época
   const pares=tem=>[...historias].map(([id,h])=>{const o=h.filter(r=>epocaDe(r.data)===ep&&tem(r));return o.length>1&&{j:pessoa(id),a:o[0],b:o.at(-1)}}).filter(x=>x&&x.j);
-  const evolucao=pares(temAtrib).map(x=>{const e=diferencas(x.a.campos,x.b.campos);return{...x,e,n:e.sobe-e.desce}}).filter(x=>x.n>0).sort((x,y)=>y.n-x.n||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
+  const mudancas=pares(temAtrib).map(x=>{const e=diferencas(x.a.campos,x.b.campos);return{...x,e,n:e.sobe-e.desce}}).sort((x,y)=>y.n-x.n||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
+  const evolucao=mudancas.filter(x=>x.n>0),queda=mudancas.filter(x=>x.n<0).reverse();
   const valor=pares(r=>valorNum(r.campos['Valor Estimado'])>0).map(x=>({...x,n:valorNum(x.b.campos['Valor Estimado'])-valorNum(x.a.campos['Valor Estimado'])})).filter(x=>x.n>0&&valorMudou(x.a.campos['Valor Estimado'],x.b.campos['Valor Estimado'])).sort((x,y)=>y.n-x.n);
   // revelação: até aos 21 no início da época, com mais jogos, e sem uma época anterior com muitos jogos no clube
   const novos=l.filter(y=>{const i=idadeNaEpoca(y.j,a);return i&&i<=jovemAte&&y.x.jogos>=minimoNota&&!y.q.casa.some(c=>anoDe(c.ano)<a&&c.jogos>=minimoNota)}).sort((x,y)=>y.x.jogos-x.x.jogos||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
   const entradas=mercado.filter(x=>x.sentido==='entrada'&&epocaDe(x.data)===ep).map(x=>({...x,y:l.find(y=>simples(separarNome(nomeDe(y.j)).nome)===simples(separarNome(x.nome).nome))})).sort((x,y)=>(y.y?.x.jogos||0)-(x.y?.x.jogos||0)||pago(y)-pago(x));
   const datas=[...new Set([...historias.values()].flat().map(r=>r.data).filter(d=>epocaDe(d)===ep))].sort(),lugares=meus.filter(x=>x.tipo==='epoca'&&x.lugar),trofeus=meus.filter(x=>x.tipo==='trofeu'),contasEp=resultadoPorEpoca().find(x=>x.ep===ep);
   const falta=[!l.length&&'jogos e golos dos jogadores',!lugares.length&&'a classificação',datas.length<2&&'duas importações dessa época, para ver quem evoluiu',!contasEp&&'as contas',!decorre&&datas.length>0&&datas.at(-1).slice(5)<'05-01'&&datas.at(-1).slice(0,4)===String(a+1)&&`uma importação do fim da época (a última é de ${diaCurto(datas.at(-1))})`].filter(Boolean);
-  return{ep,l,decorre,evolucao,valor,novos,entradas,datas,lugares,trofeus,contasEp,falta};
+  return{ep,l,decorre,evolucao,queda,valor,novos,entradas,datas,lugares,trofeus,contasEp,falta};
 }
 function abrirFecho(a){
   const f=dadosFecho(a),d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:'Fecho da época '+f.ep}),bloco=(t,l,pe)=>l.length>0&&[el('div',{className:'sub',textContent:t}),el('ul',{className:'mov'},...l),pe&&el('small',{textContent:pe})];
@@ -60,13 +61,13 @@ const finalPerdida=x=>x.tipo==='epoca'&&x.lugar===2&&!x.tabela&&['super','europa
 function abrirConquista(x){
   const perdida=x.tipo==='epoca',a=anoDe(x.epoca),l=(epocasDoClube().find(e=>e[0]===a)?.[1]||[]),d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:`${x.nome}, ${x.epoca}`});
   const tabela=historia.find(y=>y.tipo==='epoca'&&y.tabela&&y.epoca===x.epoca&&simples(y.nome)===simples(x.nome))?.tabela,outros=historia.filter(y=>y.tipo==='trofeu'&&y.epoca===x.epoca&&y.id!==x.id).map(y=>y.nome);
-  const cx=(m,v,t)=>m&&el('div',{},el('b',{textContent:v}),el('small',{textContent:t}),el('strong',{textContent:curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'')}));
+  const cx=(m,v,t,n)=>m&&el('div',{},pintaNota(el('b',{textContent:v}),n),el('small',{textContent:t}),el('strong',{textContent:curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'')}));
   const golos=melhorDa(l,'golos'),assist=melhorDa(l,'assist'),nota=melhorDa(l.filter(y=>y.x.jogos>=minimoNota),'nota');
   const mais=[...l].sort((y,z)=>z.x.jogos-y.x.jogos||nomeDe(y.j).localeCompare(nomeDe(z.j),'pt')).slice(0,11);
   d.append(...[el('div',{className:'nicho'},desenhoTaca(x.nome,perdida),el('h2',{textContent:x.nome}),el('small',{textContent:(perdida?'Final perdida em ':'Conquistada em ')+x.epoca})),
     tabela&&el('p',{className:'centro',textContent:textoTabela(tabela)}),!perdida&&x.notas&&el('p',{className:'centro',textContent:x.notas}),
     outros.length>0&&el('p',{className:'centro'},el('small',{textContent:`${perdida?'Ganhou nessa época':'Na mesma época'}: ${outros.join(', ')}`})),
-    (golos||assist||nota)&&el('div',{className:'lideres-a'},...[cx(golos,golos?.v,golos?.v===1?'golo':'golos'),cx(assist,assist?.v,assist?.v===1?'assistência':'assistências'),cx(nota,nota&&dec(nota.v),'cl. média')].filter(Boolean)),
+    (golos||assist||nota)&&el('div',{className:'lideres-a'},...[cx(golos,golos?.v,golos?.v===1?'golo':'golos'),cx(assist,assist?.v,assist?.v===1?'assistência':'assistências'),cx(nota,nota&&dec(nota.v),'cl. média',nota?.v)].filter(Boolean)),
     mais.length>0&&el('div',{className:'sub',textContent:'Quem mais jogou nessa época'}),
     mais.length>0&&el('ul',{className:'mov'},...mais.map(y=>el('li',{},retrato(y.j,fotos.get(y.j.id)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(y.j)})),el('b',{textContent:y.x.jogos===1?'1 jogo':y.x.jogos+' jogos'})))),
     l.length?vazio('Jogos e números da época inteira, em todas as provas, de quem ainda está nos dados.'):vazio('Sem jogadores dessa época nos dados.'),

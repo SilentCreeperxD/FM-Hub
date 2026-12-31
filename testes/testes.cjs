@@ -59,15 +59,24 @@ teste('tutoriais: o pop-up salta uma vez em cada funcionalidade e o ? repete-o',
     await p.getByRole('button',{name:'Como funciona: '+t}).click();await d.waitFor();await d.locator('.tut-txt>button').click();await d.waitFor({state:'detached'});
   }
 });
-teste('visita à app: sete passos a partir da chegada e outra vez nas Definições',async p=>{
-  await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>abrirNoHoje());
-  const d=p.locator('dialog.visita'),seguinte=d.locator('.accoes button:not(.sec)');
+teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avança a pedido',async p=>{
+  await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)'}]]);await p.evaluate(()=>abrirNoHoje());
+  const d=p.locator('aside.visita'),seguinte=d.locator('.accoes button:not(.sec)'),feitos=d.locator('.fazer li.feito');
   await p.getByRole('button',{name:'Ver a app',exact:true}).click();
-  for(const[h,t]of[['hoje','Clube'],['plantel','Plantel'],['cartas','Coleção'],['financas','Finanças'],['epocas','Legado'],['hoje','Temas'],['dados','Atualizar']]){
-    await p.waitForFunction(h=>location.hash==='#'+h,h);assert.equal(await d.locator('h2').textContent(),t);
-    // os sazonais vêm desligados e podem ligar-se ali mesmo
+  const passos=['Clube','Por tratar','Plantel','Planeamento','Época','Coleção','Finanças','Simulador','Legado','A Caminhada','GOAT','Temas','Atualizar'];
+  for(const[i,t]of passos.entries()){
+    await p.waitForFunction(t=>document.querySelector('aside.visita h2')?.textContent===t,t);
+    // o cartão fica por cima da barra de menus e nenhuma janela abre sozinha
+    assert.equal(await p.locator('dialog[open]').count(),0);
+    assert.ok((await d.boundingBox()).y+(await d.boundingBox()).height<=(await p.locator('nav').boundingBox()).y);
+    if(t==='Plantel'){
+      await p.locator('#vPlantel a.cartao').click();await p.waitForFunction(()=>document.body.dataset.vista==='perfil');
+      await feitos.first().waitFor({state:'attached'});assert.ok(await d.locator('.voltar').isHidden());
+      await p.evaluate(()=>{location.hash='#financas'});await d.locator('.voltar').click();await p.waitForFunction(()=>location.hash==='#plantel');
+    }
     if(t==='Temas'){const l=d.getByRole('switch',{name:'Ligar o sazonal'});assert.equal(await l.getAttribute('aria-checked'),'false');await l.click();assert.equal(await p.evaluate(()=>escondidos.has('temas')),false);await l.click()}
-    await seguinte.click();
+    if(t==='Atualizar')assert.match(await d.innerText(),/Megapack/);
+    assert.equal(await seguinte.textContent(),i<passos.length-1?'Seguinte':'Concluir');await seguinte.click();
   }
   await d.waitFor({state:'detached'});await p.waitForFunction(()=>location.hash==='#hoje');assert.equal(await p.locator('.chegada').count(),0);
   await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:'Ver a visita à app'}).click();
@@ -75,9 +84,9 @@ teste('visita à app: sete passos a partir da chegada e outra vez nas Definiçõ
   // em inglês, a visita sai toda traduzida
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');await p.waitForFunction(()=>document.documentElement.lang==='en-GB');
   await p.waitForFunction(()=>jogadores.size>0);await p.evaluate(()=>visitar());
-  for(const t of['Club','Squad','Collection','Finances','Legacy','Themes','Update']){
-    await p.waitForFunction(t=>document.querySelector('dialog.visita h2')?.textContent===t,t);
-    assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Sair|Concluir/);await seguinte.click();
+  for(let i=0;i<13;i++){
+    await p.waitForFunction(i=>document.querySelector('aside.visita small')?.textContent.startsWith(i+1+' of'),i);await p.waitForTimeout(150);
+    assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Concluir/);await seguinte.click();
   }
 });
 
@@ -358,15 +367,16 @@ teste('onze: escolhe para o conjunto, não lugar a lugar',async p=>{
 });
 teste('onze: trocar no ecrã fica guardado, não duplica e sobrevive a reabrir e à cópia',async(p,novo)=>{
   await gravar(p,plantel);await comTactica(p,{1:{titular:'2'},2:{titular:'3'}});
-  await p.locator('.peca').nth(1).click();
-  await p.locator('.cand',{hasText:'Teste 12'}).getByRole('button',{name:'Escolher'}).click();await p.waitForSelector('dialog',{state:'detached'});
+  await p.locator('.peca').nth(1).click();await p.getByRole('button',{name:'Ver carta'}).click();await p.waitForSelector('dialog.carta-grande');await p.getByRole('button',{name:'Fechar'}).click();
+  await p.locator('.peca').nth(1).click();await p.getByRole('button',{name:'Trocar'}).click();
+  await p.locator('.cand',{hasText:'Teste 12'}).click();await p.waitForSelector('dialog',{state:'detached'});
   let o=await onze(p);assert.equal(o.titular[1],'12');assert.equal(new Set(o.titular).size,11);
   await p.reload();await p.waitForSelector('.peca.tua');o=await onze(p);assert.equal(o.titular[1],'12');
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.deepEqual(await onze(q),o);
 });
 teste('onze: trocar dois titulares troca-os entre si; escolha manual sai das outras camadas',async p=>{
   await gravar(p,plantel);await comTactica(p,{2:{titular:'3'},3:{titular:'4'},4:{suplente:'12'}});
-  await p.locator('.peca').nth(2).click();await p.locator('.cand',{hasText:'Nome4'}).getByRole('button',{name:'Escolher'}).click();await p.waitForSelector('dialog',{state:'detached'});
+  await p.locator('.peca').nth(2).click();await p.getByRole('button',{name:'Trocar'}).click();await p.locator('.cand',{hasText:'Nome4'}).click();await p.waitForSelector('dialog',{state:'detached'});
   let o=await onze(p);assert.deepEqual(o.titular.slice(2,4),['4','3']);assert.equal(o.suplente[4],'12');assert.ok(!o.titular.includes('12'));
 });
 teste('onze: não propõe trocar um titular sem print por outro só por ter print',async p=>{
@@ -672,6 +682,11 @@ teste('cartões: a imagem é só a carta, cortada pela moldura, sai sem rede e v
   const[d]=await Promise.all([p.waitForEvent('download'),botao.click()]);const b=fs.readFileSync(await d.path());
   assert.equal(d.suggestedFilename(),'fmhub-cartao-isil-kaya.png');assert.deepEqual([b.toString('latin1',1,4),b.readUInt32BE(16),b.readUInt32BE(20)],['PNG',1500,b.readUInt32BE(20)]);assert.ok(b.readUInt32BE(20)>1800&&b.readUInt32BE(20)<2400);
   await pronto();assert.match(await p.textContent('.partilha small'),/Imagem criada/);
+  // o PDF: uma página do tamanho de um cromo, com o índice a apontar para os objectos certos
+  const[dp]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Exportar em PDF'}).click()]);const f=fs.readFileSync(await dp.path()).toString('latin1');
+  assert.equal(dp.suggestedFilename(),'fmhub-cartao-isil-kaya.pdf');assert.match(f,/^%PDF-1\.4[\s\S]*\/MediaBox\[0 0 180 2\d\d(\.\d+)?\][\s\S]*\/Width 1500[\s\S]*DCTDecode[\s\S]*%%EOF\n$/);
+  const xref=+f.match(/startxref\n(\d+)/)[1];assert.equal(f.slice(xref,xref+4),'xref');
+  [...f.slice(xref).matchAll(/(\d{10}) 00000 n/g)].forEach((m,i)=>assert.ok(f.startsWith(i+1+' 0 obj',+m[1])));await pronto();
   // com partilha: recebe o ficheiro; desistir não é erro nem descarrega nada
   await p.evaluate(()=>{window.idas=[];navigator.canShare=()=>true;navigator.share=async x=>{idas.push(x.files[0].type+' '+x.files[0].name);throw new DOMException('','AbortError')}});
   let extra=0;p.on('download',()=>extra++);await botao.click();await pronto();await p.waitForTimeout(200);
@@ -1342,12 +1357,17 @@ teste('resumo da época: imagem com os melhores, os marcos e as transferências 
   const e=(ano,jogos,golos,assist,nota=7)=>({ano,equipa:'Meu',jogos,golos,assist,nota}),o=(id,...l)=>({id,data:'2035-02-12',quando:1,dados:{},oficiais:l});
   await p.evaluate(async l=>{await gravar([],[],[],[{id:'t1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'X',clube:'Y',valor:'3M €',quando:1},{id:'t2',tipo:'transferencia',data:'2033-08-01',sentido:'saida',nome:'Z',clube:'Y',valor:'9M €',quando:1},{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1}],l);await mostrar()},
     [o('1',e('33/34',60,3,1),e('34/35',45,20,2)),o('2',e('34/35',30,8,9)),o('3',e('34/35',9,5,0,9.9)),o('4',e('34/35',12,5,0,7.5)),o('5',e('34/35',1,5,0))]);
-  const t=await p.evaluate(()=>{const f=document.createElement('div'),l=epocasDoClube();f.className='fora-ecra';f.append(desenharResumo(...l[0]));document.body.append(f);const t=f.innerText;f.remove();return[l.length,t]});
+  const t=await p.evaluate(()=>{const l=epocasDoClube(),ler=foco=>{const f=document.createElement('div');f.className='fora-ecra';f.append(desenharResumo(...l[0],foco));document.body.append(f);const t=f.innerText;f.remove();return t};return[l.length,ler(''),ler('assist')]});
   assert.equal(t[0],1); // 2033/34 só tem um jogador
-  assert.match(t[1],/Época 2034\/35 · até 12 fev\. 2035\s*20\s*golos\s*J1\s*9\s*assistências\s*J2\s*7,50\s*cl\. média\s*J4\s*45\s*jogos\s*J1/);
+  assert.match(t[1],/Época 2034\/35 · até 12 fev\. 2035\s*J\s*Golos\s*J1\s*20\s*J\s*Assistências\s*J2\s*9\s*J\s*Cl\. média\s*J4\s*7,50\s*J\s*Jogos\s*J1\s*45/);
   assert.match(t[1],/Troféu\s*Taça A\s*100 jogos no clube\s*J1\s*Entradas\s*1 · 3 M€/);assert.doesNotMatch(t[1],/Saídas|J5|undefined|null|NaN|false/);
-  await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.getByRole('button',{name:'Resumo da época'}).click();await p.waitForFunction(()=>document.querySelector('.ver-ficha')?.naturalWidth===1080);
-  const[f]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Guardar'}).last().click()]);assert.equal(f.suggestedFilename(),'fmhub-epoca-2034-35.png');
+  // só um destaque: esse jogador e os três seguintes, sem os marcos da época
+  assert.match(t[2],/9\s*assistências\s*J2\s*J1\s*2 assistências/);assert.doesNotMatch(t[2],/Troféu|golos|undefined|NaN/);
+  await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});await p.getByRole('button',{name:'Resumo da época'}).click();
+  const guardar=async()=>{await p.waitForFunction(()=>[...document.querySelectorAll('dialog .accoes button')].every(b=>!b.disabled));const[f]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Guardar'}).last().click()]);return f.suggestedFilename()};
+  assert.equal(await guardar(),'fmhub-epoca-2034-35.png');assert.equal(await p.evaluate(()=>document.querySelector('.ver-ficha').naturalWidth),1080);
+  const escolhas=p.getByRole('group',{name:'O que partilhar'});assert.deepEqual(await escolhas.getByRole('button').allInnerTexts(),['Todos','Golos','Assistências','Cl. média','Jogos']);
+  await escolhas.getByRole('button',{name:'Assistências'}).click();assert.equal(await guardar(),'fmhub-epoca-2034-35-assist.png');
 });
 
 /* ---------- 0.141: onze histórico ---------- */
@@ -1526,7 +1546,7 @@ teste('janelas: fecham por um X preso ao topo, mesmo depois de rolar',async p=>{
   await p.evaluate(()=>{window.ouvidos=[];tocarSom=q=>ouvidos.push(q)});await x.click();await p.waitForFunction(()=>ouvidos.length);
   assert.deepEqual(await p.evaluate(()=>ouvidos),['fechar']);assert.equal(await p.locator('dialog.pergunta[open]').count(),0);
   // o "Sair" da visita também passou a X e soa a fechar
-  await p.evaluate(()=>{ouvidos.length=0;visitar()});await p.locator('dialog.visita .x-fechar').click();await p.waitForFunction(()=>ouvidos.length);
+  await p.evaluate(()=>{ouvidos.length=0;visitar()});await p.locator('aside.visita .x-fechar').click();await p.waitForFunction(()=>ouvidos.length);
   assert.deepEqual(await p.evaluate(()=>ouvidos),['fechar']);
 });
 
@@ -1652,6 +1672,18 @@ teste('planeamento: empréstimos regressam ou acabam, e um alvo junta-se ao plan
   await p.locator('dialog.pl-folha').getByRole('button',{name:'Juntar ao plano: Reforço'}).click();await p.waitForFunction(()=>alvos[0].estado==='proposta');
   await p.locator('dialog.pl-folha').getByRole('button',{name:'Tirar do plano: Reforço'}).waitFor();
   assert.equal(await p.evaluate(()=>planoDaEpoca(1).lugares.flatMap(l=>l.lista).filter(a=>a.alvo).length),1);
+});
+
+teste('onze: nas épocas seguintes o titular que sai deixa o lugar vago, até haver sucessor, e o onze partilha-se',async p=>{
+  await gravar(p,plantel.map(([id,d,c])=>[id,d,{...c,Expira:id==='11'?'30/6/2035':'30/6/2040'}]));await comTactica(p,{10:{titular:'11'}});
+  await p.getByRole('button',{name:'2035/36'}).click();const v=p.locator('#vPlaneamento');await v.locator('.relvado').waitFor();
+  assert.match(await v.innerText(),/Vais perder 1 titular: .*fim de contrato/);assert.equal(await v.locator('.peca.vaga').count(),1);
+  assert.ok(await p.evaluate(()=>{const l=planoDaEpoca(1).lugares[10];return l.perdido.j.id==='11'&&l.lista.length>0}));
+  await v.locator('.peca.vaga').click();await p.locator('dialog.pl-folha').getByRole('button',{name:/^Pôr .* como primeira escolha$/}).first().click();
+  await p.waitForFunction(()=>!planoDaEpoca(1).lugares[10].perdido);assert.equal(await p.evaluate(()=>planoDaEpoca(0).lugares[10].lista[0].j.id),'11');
+  await p.locator('dialog.pl-folha').getByRole('button',{name:'Deixar vago'}).click();await p.waitForFunction(()=>planoDaEpoca(1).lugares[10].perdido);
+  await p.locator('dialog.pl-folha').getByRole('button',{name:'Fechar'}).click();
+  await v.getByRole('button',{name:'Partilhar o onze'}).click();await p.waitForSelector('dialog.mostra img[src^=blob]');
 });
 
 /* ---------- 0.150: alvos ---------- */
@@ -2011,9 +2043,9 @@ teste('reforços: o campo diz o que falta em cada época e um toque mostra quem 
     {id:'o|9',tipo:'observado',idJogador:'9',nome:'Da Lista',nascimento:'2015-03-01',nac:'POR',posicao:'PL (C)',clube:'Longe',expira:'2035-06-30',valor:'3M €',listas:[['Jovens','2034-01-01']],data:'2035-02-12',quando:5}]);location.hash='#reforcos';await mostrar()},pos4231);
   const v=p.locator('#vReforcos'),ponta=()=>v.locator('.relvado .peca').nth(10);assert.equal(await v.locator('.relvado .peca').count(),11);
   await v.getByRole('button',{name:'2034/35'}).click();assert.match(await ponta().innerText(),/J1[^]*PL[^]*último ano/);
-  await v.getByRole('button',{name:'2035/36'}).click();assert.match(await ponta().innerText(),/ninguém[^]*sem ninguém/);
+  await v.getByRole('button',{name:'2035/36'}).click();assert.match(await ponta().innerText(),/!\s*vago[^]*titular a sair/);
   await ponta().click();const d=p.locator('dialog.pl-folha');
-  assert.match(await d.innerText(),/Ninguém do clube[^]*Barato[^]*Cabe no orçamento e nos salários[^]*Da Lista[^]*Na tua lista Jovens · Acaba contrato/);
+  assert.match(await d.innerText(),/Ninguém do clube[^]*Barato[^]*Cabe no orçamento e nos salários[^]*Da Lista[^]*Na tua lista Jovens[^\n]*Acaba contrato/);
   await d.getByRole('button',{name:'Seguir Da Lista'}).click();await p.waitForFunction(()=>alvos.some(x=>x.idJogador==='9'&&x.pos==='PL-C'));
   await d.getByRole('button',{name:'Simular Barato'}).click();await p.waitForSelector('#vSimulador:not([hidden]) [data-campo="entradas0valor"]');
   await p.locator('#vSimulador').getByLabel('Juntar um alvo').selectOption({label:'Da Lista · PL'});await p.waitForFunction(()=>cenarios[0].entradas.length===2);
@@ -2430,6 +2462,48 @@ teste('Histórico em telemóvel pequeno continua legível',async p=>{
   await p.evaluate(()=>gravar([],[],[],[{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1},{id:'l',tipo:'epoca',nome:'Liga A',epoca:'2033/34',lugar:1,notas:'',quando:1}]).then(mostrar));
   await p.setViewportSize({width:360,height:640});await p.evaluate(()=>{location.hash='#epocas'});await p.locator('#vLegado .linha-epocas').waitFor();await p.waitForTimeout(300);
   const z=await p.evaluate(()=>+document.getElementById('vLegado').style.zoom||1);assert.ok(z>.55,'encolheu para '+z);
+});
+
+// o código QR de "http://192.168.1.9:47124/abcdefghijkmnpqr", uma linha por número
+const qrDoPC='hpmk5b,det83l,fch9wd,fci8nx,fc9opp,dehlc1,hpm2yn,8wii9s,f8kvuz,apixgx,hr2e2u,cysao9,9i4ino,fg6qlz,aoibcb,cdy9na,gs99ea,alt1p2,f7p90s,auq72w,cajegs,8wb5zv,hq047u,df7b4l,fcgpoc,fcqll0,fckk31,dej4n6,hpv612';
+const qrOutro='13synz,u5kqp,yjo0t,ykacd,yk21p,u6ukh,13umpr,k162o,yu1do,wviqq,zutd7,mkz8h,o082f,u0ch6,vpddn,w6ne9,u5xbo,k1nvc,13tqaf,u728o,ykdmd,yjaov,yjwnh,u4ji1,13umm7';
+teste('leitor do código do PC: lê pela câmara, recusa outros códigos e desliga a câmara',async p=>{
+  const mostrar=codigo=>p.evaluate(codigo=>{
+    const linhas=codigo.split(',').map(x=>[...x].reduce((n,d)=>n*36n+BigInt(parseInt(d,36)),0n).toString(2).slice(1));
+    const tela=document.createElement('canvas'),c=tela.getContext('2d');tela.width=tela.height=(linhas.length+8)*8;
+    const pintar=()=>{c.fillStyle='#fff';c.fillRect(0,0,tela.width,tela.height);c.fillStyle='#000';linhas.forEach((l,y)=>[...l].forEach((v,x)=>+v&&c.fillRect((x+4)*8,(y+4)*8,8,8)))};
+    pintar();setInterval(pintar,50);
+    navigator.mediaDevices.getUserMedia=async()=>window.camara=tela.captureStream(20);
+    window.buscarAoPC=pc=>{window.qrLido=pc};lerCodigoPC();
+  },codigo);
+  await mostrar(qrOutro);const d=p.locator('dialog.leitor-qr');
+  await p.waitForFunction(()=>/código QR não é o do FM HUB Sync/.test(document.querySelector('dialog.leitor-qr p')?.textContent));
+  await d.getByRole('button',{name:'Fechar'}).click();
+  await p.waitForFunction(()=>camara.getTracks()[0].readyState==='ended');
+  assert.equal(await p.evaluate(()=>camara.getTracks()[0].readyState),'ended');
+  await mostrar(qrDoPC);await p.waitForFunction(()=>window.qrLido);
+  assert.equal(await p.evaluate(()=>qrLido),'192.168.1.9:47124/abcdefghijkmnpqr');assert.equal(await d.count(),0);
+  assert.equal(await p.evaluate(()=>camara.getTracks()[0].readyState),'ended');
+});
+teste('Wrapped: quem mais melhorou e quem mais piorou nos atributos',async p=>{
+  const at=(x,y)=>({'Cab':x,'Fnl':y,'Pas':'10','Téc':'10','Mar':'10','Des':'10'});
+  await p.evaluate(async l=>{await gravar(l,[],[],[],['1','2','3'].map(id=>({id,data:'2035-05-20',quando:1,carreira:[{ano:'34/35',equipa:'Meu',jogos:10,golos:1,assist:0,nota:7}],posicoes:{},dados:{}})));await mostrar()},[['2034-08-01','10','10','10','10'],['2035-05-20','13','14','8','7']].flatMap(([data,a,b,c,d])=>
+    [['1','Sobe Muito',a,b],['2','Desce Muito',c,d],['3','Igual','10','10']].map(([id,n,x,y])=>({id,data,campos:{IDU:id,Jogador:n,Idade:'24',Clube:'Meu',Equipa:'A','Posição':'M (C)',Jogos:'10',...at(x,y)}}))));
+  const t=await p.evaluate(()=>ecrasWrapped(2034).find(e=>e.nome==='atributos').c.map(x=>x.textContent).join('|'));
+  assert.match(t,/Quem mais melhorouSMSobe Muito\+7Finalização\+4Cabeceamento\+3/);assert.match(t,/Quem mais piorouDMDesce Muito−5Finalização−3Cabeceamento−2/);
+});
+teste('conquistas: Forreta pede 10 a custo zero na mesma época, sem empréstimos',async p=>{
+  const r=await p.evaluate(async()=>{
+    await gravar([{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Ana',Idade:'24',Clube:'Meu','Posição':'M (C)'}}]);
+    const t=(n,data,valor)=>({id:`t|${data}|J${n}|entrada`,tipo:'transferencia',sentido:'entrada',data,nome:'J'+n,clube:'Outro',valor,quando:1});
+    // 9 a zero em 2034/35 (verão e janeiro), mais um empréstimo e um pago
+    const nove=[1,2,3,4,5,6,7,8,9].map(n=>t(n,n<5?'2034-07-05':'2035-01-10',n===9?'0 €':'Livre'));
+    await gravar([],[],[],[...nove,t(10,'2035-01-12','Empréstimo'),t(11,'2035-01-13','500.000 €'),t(12,'2035-07-02','Livre')]);await mostrar();
+    const antes=calcularConquistas().get('forreta');
+    await gravar([],[],[],[t(13,'2035-01-20','Livre')]);await mostrar();
+    return[antes,calcularConquistas().get('forreta'),obrigatoriasConq.some(c=>c[0]==='forreta')];
+  });
+  assert.deepEqual(r,[{n:9},{ano:2034},false]);
 });
 
 (async()=>{

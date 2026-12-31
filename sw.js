@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.285',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.291',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.285',obrigatoria:false,
-  adicionado:['Site de apresentação do FM HUB, com o download do Sync e as instruções, em /site/.'],
-  alterado:[],
+const NOVIDADES={versao:'0.291',obrigatoria:true,
+  adicionado:['24 cores em cada linha do tema personalizado.','Ícone de galeria no emblema quando o clube ainda não tem imagem.'],
+  alterado:['Na ficha do jogador, no telemóvel, os pontinhos ficam dentro da moldura.','As cores que não se podem escolher aparecem a cinzento com uma cruz.','Estrelas mais vivas no modo claro.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['No modo dinâmico, um emblema quase todo branco ou preto passa a mostrar a sua cor viva.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

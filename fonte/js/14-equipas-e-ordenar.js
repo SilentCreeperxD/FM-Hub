@@ -34,6 +34,9 @@ function equipaDe(j){
 }
 // 'Loans' continua a ser a chave guardada; no ecrã diz-se Emprestados
 const nomeGrupo=g=>g==='Loans'?'Emprestados':g;
+// Está no nosso plantel mas é de outro clube: o save diz "Emprestado a" com o nome do nosso
+const veioEmprestado=j=>{const c=j.campos,fim=valorOrd(c['Fim do empréstimo']);
+  return!!c['Emprestado a']&&c['Emprestado a']===clubeBase&&equipaDe(j).g!=='Loans'&&(!(fim>0)||!ultimaData||fim>=+ultimaData.replaceAll('-',''))};
 const ordemEquipa=j=>equipas.indexOf(equipaDe(j).g);
 
 Object.assign(icones,{
