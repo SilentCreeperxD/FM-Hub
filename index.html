@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HWoDsqMp56RNXvXCXOn1LRx3Oy3mdXtV7CP6frBwV7c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iAXdg4Lf71/PQTNcRX6Dq5iv7HTLBO5JWigD4neN/b0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1816,7 +1816,7 @@ dialog.aviso-wrapped .accoes{background:none}
 #cartoes:not(.lista) .cartao.m-lenda::after{letter-spacing:8px;top:4px;font-size:11px}
 /* no campo, a carta do jogador em pequeno: mesma forma, moldura e edição */
 :is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .relvado{height:700px}#vReforcos .relvado.obs-campo{height:720px}
-:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca.mc{width:74px;height:100px;justify-content:flex-end;padding:0 0 11px}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado,.onze-img) .peca.mc{width:74px;height:100px;justify-content:flex-end;padding:0 0 11px}
 .peca.mc>.colecao{position:absolute;inset:0;pointer-events:none}
 .peca.mc>.colecao>.dentro{width:100%;height:100%;aspect-ratio:auto;padding:0!important;--fim:100%!important;border-width:2px;border-radius:9px}
 .peca.mc>.colecao>.dentro::after{display:none}.peca.mc>.colecao.forma>.dentro{border-width:0;border-radius:0}
@@ -2027,6 +2027,22 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .cromos .cartao strong{font-size:13px;line-height:1.2;margin:0;color:#3a2a14}
 .cromos .cartao small{display:block;font-size:11px;color:#6b5330;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cromos .quanto{width:100%;min-width:0}.cromos .quanto b{display:block;font-size:13.5px;line-height:1.3;color:#3a2a14}
+
+/* ---------- Onze: botões na carta, escolha em cartas, lugar vago e imagem para partilhar ---------- */
+.menu-peca{position:absolute;z-index:8;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:6px;width:116px;padding:6px;border-radius:12px;background:#0b0f18f2;border:1px solid #ffffff40;box-shadow:0 8px 24px #0009}
+.menu-peca button{width:100%;min-height:40px;margin:0;padding:4px 8px;font-size:13.5px}
+.partilhar-onze{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 6px}.partilhar-onze svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.escolha-cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.escolha-cartas .cand{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;width:100%;margin:0;padding:8px 2px;border:1px solid var(--linha);border-radius:12px;background:none;color:inherit;line-height:1.25}
+.escolha-cartas .cand.atual{border:2px solid var(--teal);padding:7px 1px}.escolha-cartas .cand:disabled{opacity:1}
+.escolha-cartas .peca.mc{position:relative;left:auto;top:auto;transform:none;flex:none;width:74px;height:96px;padding:0;pointer-events:none;margin-bottom:3px}
+.escolha-cartas .cand b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.escolha-cartas .cand small{display:block;font-size:11px;font-weight:400;text-align:center}
+.peca.mc>.vazia.perdido{border:2px dashed var(--negativo);color:var(--negativo);font-weight:800;font-size:30px;padding-bottom:18px}
+.aviso-vagas{margin:0 0 8px;font-size:13px}
+.onze-img{width:360px;padding:14px 12px 10px;box-sizing:border-box;background:var(--a-0f1826,#0f1826);color:var(--texto)}
+.onze-img .topo-o{display:flex;gap:10px;align-items:center;margin-bottom:10px}.onze-img .topo-o img,.onze-img .topo-o>svg{width:36px;height:36px;object-fit:contain;flex:none}
+.onze-img .topo-o b,.onze-img .topo-o small{display:block}.onze-img .relvado{height:640px}
+.onze-img .pe-f{display:flex;justify-content:space-between;margin-top:8px;font-size:11px}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -5571,7 +5587,19 @@ const INGLES={
 "Tirar dos candidatos":"Remove from candidates",
 "Ver carta":"See card",
 "Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection.",
-"À espera de candidatos...":"Waiting for candidates..."
+"À espera de candidatos...":"Waiting for candidates...",
+"Toca numa carta para trocar ou ver a carta.":"Tap a card to swap or to see it.",
+"Em campo":"On the pitch",
+"Partilhar o onze":"Share the line-up",
+"vago":"vacant",
+"{}: lugar vago, perdes {}":"{}: vacant spot, you lose {}",
+"titular a sair":"starter leaving",
+"Vais perder {} titular: {}.":"You're losing {} starter: {}.",
+"Vais perder {} titulares: {}.":"You're losing {} starters: {}.",
+"Perdes o titular: {} ({}). O lugar fica vago até escolheres quem entra.":"You lose your starter: {} ({}). The spot stays vacant until you pick who comes in.",
+"Perdes o titular: {} ({}).":"You lose your starter: {} ({}).",
+"Entra no lugar de {}, que sai.":"Comes in for {}, who is leaving.",
+"Deixar vago":"Leave vacant"
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -7553,28 +7581,42 @@ function planoDaEpoca(n){
     const lista=ordem.filter(id=>porId.has(id)&&!usados.has(id)).map(id=>{usados.add(id);return{...ver(porId.get(id),v),tua:true}});
     return{v,i,lista};
   });
+  // quem sai não é substituído sozinho: o lugar fica vago, a menos que tenhas escolhido o sucessor
+  if(n){const agora=planoDaEpoca(0).lugares;
+    for(const l of lugares_){
+      const s=agora[l.i].lista[0]?.j,primeiro=defs.planeamento?.[chaveLugar(t,l.i)]?.[0];
+      if(!s||l.lista[0]?.j.id===s.id||primeiro&&primeiro!==s.id&&l.lista[0]?.j.id===primeiro)continue;
+      if(porId.has(s.id)){if(!usados.has(s.id)){usados.add(s.id);l.lista.unshift(ver(s,l.v))}continue}
+      const x=porId.get(planoDe(s.id).sucessor),k=x?l.lista.findIndex(a=>a.j.id===x.id):-1;
+      if(x&&(k>=0||!usados.has(x.id))){if(k>=0)l.lista.splice(k,1);usados.add(x.id);l.lista.unshift({...ver(x,l.v),tua:true});l.substitui=s}
+      else l.perdido={j:s,motivo:foraEm(s,n)};
+    }
+  }
   for(let camada_=0;camada_<3;camada_++){
     // o sucessor escolhido no perfil vem logo a seguir ao titular
-    if(camada_===1)for(const l of lugares_){const s=l.lista.length===1&&porId.get(planoDe(l.lista[0].j.id).sucessor);if(s&&!usados.has(s.id)){usados.add(s.id);l.lista.push(ver(s,l.v))}}
-    const vagos=lugares_.filter(l=>l.lista.length<=camada_),r=distribuir(vagos.map(l=>l.v),gente.filter(j=>!usados.has(j.id)),false);
+    if(camada_===1)for(const l of lugares_){const s=!l.perdido&&l.lista.length===1&&porId.get(planoDe(l.lista[0].j.id).sucessor);if(s&&!usados.has(s.id)){usados.add(s.id);l.lista.push(ver(s,l.v))}}
+    const vagos=lugares_.filter(l=>l.lista.length+(l.perdido?1:0)<=camada_),r=distribuir(vagos.map(l=>l.v),gente.filter(j=>!usados.has(j.id)),false);
     r.forEach((a,k)=>{if(a){usados.add(a.j.id);vagos[k].lista.push(a)}});
   }
   if(n)for(const x of planeados()){
-    const l=lugares_.filter(l=>l.v.pos===x.pos).sort((a,b)=>a.lista.length-b.lista.length)[0];
-    if(l)l.lista.push({alvo:x});
+    // um reforço do plano entra primeiro no lugar que ficou vago
+    const l=lugares_.filter(l=>l.v.pos===x.pos).sort((a,b)=>!!b.perdido-!!a.perdido||a.lista.length-b.lista.length)[0];
+    if(l?.perdido){l.lista.unshift({alvo:x});l.substitui=l.perdido.j;delete l.perdido}
+    else if(l)l.lista.push({alvo:x});
   }
   // como no Onze: os jovens são quem fica fora dos dois primeiros de cada lugar
   const tapados=new Set(lugares_.flatMap(l=>l.lista.slice(0,2).map(a=>a.j?.id)));
   const jovens=distribuir(t.onze,gente.filter(j=>!tapados.has(j.id)&&idadeEm(j,n)&&idadeEm(j,n)<=idadeJovem),true);
   return{t,n,gente,jovens,lugares:lugares_};
 }
+// quem ocupa o lugar em cada camada; um lugar vago não tem titular
+const titularDe=l=>l.perdido?null:l.lista[0],reservaDe=l=>l.lista[l.perdido?0:1];
 const idadeNo=(a,n)=>a.alvo?a.alvo.idade&&a.alvo.idade+n:idadeEm(a.j,n)||null;
 const nomeNo=a=>a.alvo?a.alvo.nome:curtoNome(a.j);
 const fotoNo=a=>retrato(a.alvo?{campos:{Jogador:a.alvo.nome}}:a.j,!a.alvo&&fotos.get(a.j.id));
 // o mesmo círculo do campo, com a cor do nível nesta posição
 const caraNoLugar=a=>{const f=fotoNo(a);f.style.borderColor=niveis[a.nivel]?.[0]||'var(--a-64748b,#64748b)';return f};
 const estrelasNo=a=>{const p=!a.alvo&&prints.get(a.j.id);return p&&estrelas(p.capAtual,estimada(p,'capAtual'))};
-const estadoLugar=l=>!l.lista.length?'vazio':l.lista.length<2?'curto':'bom';
 // o que há a dizer sobre um jogador numa época
 function marcaNo(a,n){
   if(a.alvo)return[a.alvo.estado==='contratado'?'Contratado':'No plano','novo'];
@@ -7587,14 +7629,14 @@ function marcaNo(a,n){
 }
 // a mesma peça do campo do Onze: círculo, nome, posição e estrelas
 function pecaDoPlano(p,l){
-  const{t,n}=p,[x,y]=sitio(t,l.i),a=plano_.modo==='jovem'?p.jovens[l.i]:l.lista[plano_.modo==='suplente'?1:0],nome=a?nomeNo(a):'ninguém';
-  const b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
-    miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{},!n&&a?.j&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),nome),
+  const{t,n}=p,[x,y]=sitio(t,l.i),a=plano_.modo==='jovem'?p.jovens[l.i]:plano_.modo==='suplente'?reservaDe(l):titularDe(l),sai=plano_.modo==='titular'&&l.perdido,nome=a?nomeNo(a):sai?'vago':'ninguém';
+  const b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:sai?`${nomePapel(l.v)}: lugar vago, perdes ${curtoNome(sai.j)}`:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
+    sai?el('i',{className:'vazia perdido',textContent:'!'}):miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{},!n&&a?.j&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),nome),
     el('small',{textContent:(l.v.sigla||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
-  b.onclick=()=>abrirLugar(l.i);return b;
+  b.onclick=()=>abrirLugar(l.i);if(sai)b.classList.add('vaga');return b;
 }
 function resumoDoPlano(p){
-  const{n,lugares:l,gente}=p,idades=l.map(x=>x.lista[0]&&idadeNo(x.lista[0],n)).filter(Boolean),sal=gente.map(salarioDe),comSal=sal.filter(x=>x!==null);
+  const{n,lugares:l,gente}=p,idades=l.map(x=>titularDe(x)&&idadeNo(titularDe(x),n)).filter(Boolean),sal=gente.map(salarioDe),comSal=sal.filter(x=>x!==null);
   return[idades.length&&`Onze com ${dec1((idades.reduce((a,b)=>a+b,0)/idades.length).toFixed(1))} anos de média`,
     comSal.length&&`${milhoes(comSal.reduce((a,b)=>a+b,0))} por semana em salários${comSal.length<sal.length?` (${comSal.length} de ${sal.length} jogadores)`:''}`].filter(Boolean).join(' · ');
 }
@@ -7610,7 +7652,7 @@ function mudancasDoPlano(p){
     vazio('Sai quem fica sem contrato. Os jogadores de fora entram quando os juntas ao plano.'));
 }
 function experienciaDoPlano(p){
-  const{n}=p,titulares=new Set(p.lugares.map(l=>l.lista[0]?.j?.id).filter(Boolean)),todos_=[...p.gente.map(j=>({j})),...n?planeados().map(alvo=>({alvo})):[]];
+  const{n}=p,titulares=new Set(p.lugares.map(l=>titularDe(l)?.j?.id).filter(Boolean)),todos_=[...p.gente.map(j=>({j})),...n?planeados().map(alvo=>({alvo})):[]];
   const colunas=[['Formação','até 20 anos',0,20],['Emergentes','21 a 24',21,24],['No auge','25 a 30',25,30],['Experientes','31 ou mais',31,99]];
   return el('div',{className:'pl-matriz'},...colunas.map(([t,r,de,ate])=>{
     const l=todos_.filter(a=>{const i=idadeNo(a,n);return i&&i>=de&&i<=ate}).sort((a,b)=>idadeNo(a,n)-idadeNo(b,n));
@@ -7624,7 +7666,7 @@ function paginaPlaneamento(){
   const v=$('vPlaneamento');if(!plantelAtual().length)return v.replaceChildren(el('section',{},vazio('Traz primeiro o plantel, em Dados.')));
   const p=planoDaEpoca(plano_.epoca),{t,n}=p,pintar=(k,x)=>{plano_[k]=x;paginaPlaneamento()},linha=(classe,texto)=>el('small',{className:classe,style:'display:block;margin-bottom:8px',textContent:texto});
   const filtros=(l,actual,k,nome)=>Object.assign(botoes(l,actual,x=>pintar(k,x),nome),{className:'filtros camadas'});
-  const vazios=p.lugares.filter(l=>!l.lista.length).length,curtos=p.lugares.filter(l=>l.lista.length===1).length,exp=plano_.modo==='experiencia';
+  const vazios=p.lugares.filter(l=>!l.lista.length&&!l.perdido).length,curtos=p.lugares.filter(l=>l.lista.length===1&&!l.perdido).length,perdidos=p.lugares.filter(l=>l.perdido),exp=plano_.modo==='experiencia';
   const campo_=exp?experienciaDoPlano(p):el('div',{className:'relvado'},...p.lugares.map(l=>pecaDoPlano(p,l)));
   // o que o campo mostra escolhe-se como as equipas no Plantel: um botão que abre a fila, e fecha depois de escolher
   const afinar=el('button',{type:'button',className:'sec',ariaExpanded:String(plano_.aberto),ariaLabel:'O que mostrar',title:'O que mostrar',onclick:()=>pintar('aberto',!plano_.aberto)},icone('afinar'));
@@ -7632,9 +7674,11 @@ function paginaPlaneamento(){
   v.replaceChildren(el('section',{},el('h2',{textContent:t.nome}),
     el('div',{className:'pl-escolha'},epocasDoOnze(n),afinar),modos||'',
     linha('',[modosDoPlano.find(m=>m[0]===plano_.modo)[1],resumoDoPlano(p)].filter(Boolean).join(' · ')),
-    linha(vazios?'mau':curtos?'aviso':'',[vazios&&`${vazios} ${vazios===1?'posição sem ninguém':'posições sem ninguém'}`,curtos&&`${curtos} sem suplente`].filter(Boolean).join(' · ')||'Todas as posições com suplente.'),
+    perdidos.length>0?el('p',{className:'mau aviso-vagas',textContent:`Vais perder ${perdidos.length} ${perdidos.length===1?'titular':'titulares'}: ${perdidos.map(l=>`${curtoNome(l.perdido.j)} (${l.perdido.motivo})`).join(', ')}.`}):'',
+    linha(vazios?'mau':curtos?'aviso':'',[vazios&&`${vazios} ${vazios===1?'posição sem ninguém':'posições sem ninguém'}`,curtos&&`${curtos} sem suplente`].filter(Boolean).join(' · ')||(perdidos.length?'':'Todas as posições com suplente.')),
     campo_,
     !exp&&el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),
+    !exp&&botaoPartilharOnze(campo_,`${t.nome} · ${epocaDoAno(anoEpoca()+n)} · ${modosDoPlano.find(m=>m[0]===plano_.modo)[1]}`),
     !exp&&el('small',{style:'display:block',textContent:'Toca numa posição para ver as opções e os alvos.'+(t.modelo?' Sem tática do save ou criada no Onze, mostra-se um 4-2-3-1.':'')})),mudancasDoPlano(p));
 }
 // Alvos para um lugar: primeiro os teus, depois quem vem nas listas do FM e faz a posição
@@ -7652,7 +7696,9 @@ function abrirLugar(i){
   // gravar volta a pintar o ecrã e fecha a folha: abre-se outra vez no mesmo lugar
   const depois=async f=>{try{await f();abrirLugar(i)}catch{erro.textContent='Não consegui guardar.'}};
   const meus=l.lista.filter(a=>a.j),subir=k=>depois(()=>{const ids=meus.map(a=>a.j.id);[ids[k-1],ids[k]]=[ids[k],ids[k-1]];return guardarDefs({planeamento:{...defs.planeamento,[chaveLugar(p.t,i)]:ids}})});
-  const porTitular=j=>depois(()=>guardarDefs({planeamento:{...defs.planeamento,[chaveLugar(p.t,i)]:[j.id,...meus.map(a=>a.j.id).filter(x=>x!==j.id)].slice(0,3)}}));
+  // num lugar que perde o titular, escolher quem entra é escolher o sucessor dele: a ordem de agora não muda
+  const vagou=l.perdido?.j||l.substitui;
+  const porTitular=j=>depois(()=>vagou?guardarPlano(vagou.id,{sucessor:j.id}):guardarDefs({planeamento:{...defs.planeamento,[chaveLugar(p.t,i)]:[j.id,...meus.map(a=>a.j.id).filter(x=>x!==j.id)].slice(0,3)}}));
   // o sucessor do titular é o mesmo do perfil; escolhê-lo aqui passa-o para segundo
   const escolherSucessor=(j,id)=>depois(async()=>{const k=chaveLugar(p.t,i);if(defs.planeamento?.[k])await guardarDefs({planeamento:{...defs.planeamento,[k]:[j.id,id].filter(Boolean)}});await guardarPlano(j.id,{sucessor:id})});
   const sucessao=j=>{
@@ -7662,13 +7708,15 @@ function abrirLugar(i){
   };
   const opcao=(a,k)=>{
     const marca=marcaNo(a,n),j=a.j;
-    return el('li',{className:'pl-opcao'+(k?'':' titular')},el('span',{className:'pl-ordem',textContent:k+1}),caraNoLugar(a),
+    const ordemDele=k+(l.perdido?2:1);
+    return el('li',{className:'pl-opcao'+(ordemDele===1?' titular':'')},el('span',{className:'pl-ordem',textContent:ordemDele}),caraNoLugar(a),
       el('div',{className:'pl-quem'},j?ligacao(j):el('strong',{textContent:a.alvo.nome}),
         el('small',{textContent:[idadeNo(a,n)&&idadeNo(a,n)+' anos',j&&nomeGrupo(equipaDe(j).g),j&&expiraDe(j)&&'contrato até '+dataCurta(expiraDe(j)),a.alvo?.clube].filter(Boolean).join(' · ')}),
         el('span',{className:'pl-marcas'},estrelasNo(a),marca&&el('span',{className:'pl-marca '+marca[1],textContent:marca[0]}),a.grau===0&&el('span',{className:'pl-marca aviso',textContent:'adaptado'})),...!k&&j&&!n?sucessao(j):[]),
-      j&&k>0&&k<meus.length&&el('button',{type:'button',className:'sec pl-subir',textContent:'↑',ariaLabel:'Subir '+curtoNome(j),onclick:()=>subir(k)}));
+      j&&l.perdido&&el('button',{type:'button',className:'sec',textContent:'Pôr aqui',ariaLabel:'Pôr '+curtoNome(j)+' como primeira escolha',onclick:()=>porTitular(j)}),
+      j&&!vagou&&k>0&&k<meus.length&&el('button',{type:'button',className:'sec pl-subir',textContent:'↑',ariaLabel:'Subir '+curtoNome(j),onclick:()=>subir(k)}));
   };
-  const naLista=new Set(meus.map(a=>a.j.id)),outros=p.gente.filter(j=>!naLista.has(j.id)).map(j=>avaliar(j,v)).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a));
+  const naLista=new Set(meus.map(a=>a.j.id)),noutro=new Set(vagou?p.lugares.filter(x=>x!==l).map(x=>titularDe(x)?.j?.id):[]),outros=p.gente.filter(j=>!naLista.has(j.id)&&!noutro.has(j.id)).map(j=>avaliar(j,v)).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a));
   const alvo=({x,o,nome,idade,motivo})=>{
     const no=x&&['proposta','contratado'].includes(x.estado),b=el('button',{type:'button',className:no?'':'sec',textContent:x?.estado==='contratado'?'Contratado':no?'No plano ✓':'Juntar ao plano',disabled:x?.estado==='contratado',ariaPressed:String(!!no),ariaLabel:(no?'Tirar do plano: ':'Juntar ao plano: ')+nome});
     b.onclick=()=>depois(async()=>{
@@ -7681,11 +7729,13 @@ function abrirLugar(i){
   const al=alvosPara(v.pos);
   d.append(el('div',{className:'pl-cabeca'},el('div',{},el('h2',{textContent:`${chaves[v.pos][0]}${v.papel?' · '+nomePapel(v):''}`}),el('small',{textContent:`${nomesEpoca[n]} · ${epocaDoAno(anoEpoca()+n)}`})),
       el('button',{type:'button',className:'sec',textContent:'×',ariaLabel:'Fechar',onclick:()=>d.close()})),erro,
+    l.perdido?el('p',{className:'mau',textContent:`Perdes o titular: ${curtoNome(l.perdido.j)} (${l.perdido.motivo}). O lugar fica vago até escolheres quem entra.`}):'',
+    l.substitui?el('p',{className:'aviso',textContent:`Entra no lugar de ${curtoNome(l.substitui)}, que sai.`}):'',
     l.lista.length?el('ol',{},...l.lista.map(opcao)):el('p',{className:'mau',textContent:'Ninguém do clube para esta posição nesta época.'}),
     ...outros.length?[el('h3',{textContent:'Também fazem a posição'}),el('ul',{},...outros.slice(0,6).map(a=>el('li',{className:'pl-opcao'},caraNoLugar(a),el('div',{className:'pl-quem'},ligacao(a.j),el('small',{textContent:[idadeNo(a,n)&&idadeNo(a,n)+' anos',nomeGrupo(a.g)].filter(Boolean).join(' · ')})),
       el('button',{type:'button',className:'sec',textContent:'Pôr aqui',ariaLabel:'Pôr '+curtoNome(a.j)+' como primeira escolha',onclick:()=>porTitular(a.j)}))))]:[],
     el('h3',{textContent:'Alvos para esta posição'}),al.length?el('ul',{},...al.map(alvo)):vazio('Ainda não há alvos para esta posição.'),
-    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Procurar mais nos Alvos',onclick:()=>{alvosPos=v.pos;d.close();verAlvos()}}),
+    el('div',{className:'accoes'},l.substitui&&planoDe(l.substitui.id).sucessor?el('button',{type:'button',className:'sec',textContent:'Deixar vago',onclick:()=>depois(()=>guardarPlano(l.substitui.id,{sucessor:''}))}):'',el('button',{type:'button',className:'sec',textContent:'Procurar mais nos Alvos',onclick:()=>{alvosPos=v.pos;d.close();verAlvos()}}),
       defs.planeamento?.[chaveLugar(p.t,i)]&&el('button',{type:'button',className:'sec',textContent:'Voltar à sugestão',onclick:()=>depois(()=>{const x={...defs.planeamento};delete x[chaveLugar(p.t,i)];return guardarDefs({planeamento:x})})})));
   document.body.append(d);d.showModal();
 }
@@ -7694,6 +7744,7 @@ const reforcos={epoca:1};
 let alvosSeg='meus',alvosFiltrar=false;
 // O que falta num lugar numa época: [gravidade (2 falta mesmo, 1 a vigiar, 0 coberto), frase curta]
 function faltaNo(l,n){
+  if(l.perdido)return[2,'titular a sair'];
   const[a,b]=l.lista;if(!a)return[2,'sem ninguém'];
   const acaba=a.j&&!emprestimoDe(a.j).paraNos&&valorOrd(expiraDe(a.j)),ultimo=acaba&&acaba<inicioDaEpoca(n+1),idade=idadeNo(a,n);
   if(a.alvo)return[b?0:1,'no plano'];
@@ -7709,7 +7760,7 @@ const quedaGrande=1.5;
 // Porque é que o lugar está assim: a qualidade do titular e da reserva, e quantos fazem a posição
 function porqueDe(p,l){
   const pos=l.v.pos,dos=p.lugares.filter(x=>x.v.pos===pos).length,fazem=p.gente.filter(j=>avaliar(j,{pos})?.grau===2).length;
-  const titulares=p.lugares.map(x=>x.lista[0]?.j&&indice(x.lista[0].j,x.v.pos)?.v).filter(v=>v!=null).sort((a,b)=>a-b),meio=titulares.length>2?(titulares[(titulares.length-1)>>1]+titulares[titulares.length>>1])/2:null;
+  const titulares=p.lugares.map(x=>titularDe(x)?.j&&indice(titularDe(x).j,x.v.pos)?.v).filter(v=>v!=null).sort((a,b)=>a-b),meio=titulares.length>2?(titulares[(titulares.length-1)>>1]+titulares[titulares.length>>1])/2:null;
   const linha=(rotulo,a)=>{
     if(!a)return el('li',{},el('strong',{textContent:rotulo+': ninguém'}));
     if(a.alvo)return el('li',{className:'coluna'},el('strong',{textContent:`${rotulo}: ${a.alvo.nome}`}),el('small',{textContent:'Está no plano, ainda não no clube: qualidade por saber.'}));
@@ -7717,7 +7768,7 @@ function porqueDe(p,l){
     return el('li',{className:'coluna'},el('strong',{textContent:`${rotulo}: ${curtoNome(a.j)}`}),el('small',{textContent:[a.nivel!=null?niveis[a.nivel][2]:'posição por confirmar',a.estr!=null&&dec1(a.estr)+'★'].filter(Boolean).join(' · ')}),
       el('small',{textContent:i?`Índice ${virgula(i.v)}${i.parcial?` (incompleto, sabe-se ${i.sabe}%)`:''}${compara?', '+compara:''}`:'Sem índice: falta o perfil ou a nota.'}));
   };
-  return[el('ul',{},linha('Titular',l.lista[0]),linha('Reserva',l.lista[1])),
+  return[el('ul',{},linha('Titular',titularDe(l)),linha('Reserva',reservaDe(l))),
     el('small',{style:'display:block',textContent:`${fazem} ${fazem===1?'jogador faz':'jogadores fazem'} bem esta posição, para ${dos} ${dos===1?'lugar':'lugares'} na tática.`})];
 }
 const coresFalta=['#4bbf73','#e8a53c','#ef6b62'];
@@ -7725,9 +7776,9 @@ function paginaReforcos(){
   const v=$('corpoReforcos');if(!plantelAtual().length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),vazio('Traz primeiro o plantel, em Dados.')));
   const p=planoDaEpoca(reforcos.epoca),{t,n}=p,faltas=p.lugares.map(l=>faltaNo(l,n));
   const relvado=el('div',{className:'relvado obs-campo'},...p.lugares.map((l,i)=>{
-    const a=l.lista[0],[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):'ninguém',sigla=l.v.sigla||chaves[l.v.pos][0];
+    const a=titularDe(l),[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):l.perdido?'vago':'ninguém',sigla=l.v.sigla||chaves[l.v.pos][0];
     return el('button',{type:'button',className:'peca mc',ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`left:${x}%;top:${y}%;--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
-      miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{textContent:nome}),el('small',{textContent:sigla}),el('span',{className:'falta g'+g,textContent:texto}));
+      l.perdido?el('i',{className:'vazia perdido',textContent:'!'}):miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{textContent:nome}),el('small',{textContent:sigla}),el('span',{className:'falta g'+g,textContent:texto}));
   }));
   const conta=g=>faltas.filter(f=>f[0]===g).length,urgentes=conta(2),vigiar=conta(1);
   v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),
@@ -7785,9 +7836,10 @@ function abrirReforco(i){
     const b=r.x?botaoS('Simular','Simular '+r.nome,()=>{d.close();alvoNoSimulador(r.x)}):botaoS('Seguir','Seguir '+r.nome,()=>depois(()=>seguir(r.o,v.pos)));
     return linhaObs(caraDe(r.nome,r.x||r.o),r.nome,[[r.dados],[r.porque.filter(Boolean).join(' · '),'novo'],r.cabe],b,r.x&&(()=>fichaAlvo(r.x.id)));
   };
-  const rec=recomendados(v.pos,n,l.lista[0]);
+  const rec=recomendados(v.pos,n,l.perdido?{j:l.perdido.j}:l.lista[0]);
   const d=folha(`${chaves[v.pos][0]}${v.papel?' · '+nomePapel(v):''}`,`${epocaDoAno(anoEpoca()+n)} · ${texto}`,erro,
     el('h3',{textContent:g?'Porquê':'Porque está coberta'}),...porqueDe(p,l),
+    l.perdido?el('p',{className:'mau',textContent:`Perdes o titular: ${curtoNome(l.perdido.j)} (${l.perdido.motivo}).`}):'',
     el('h3',{textContent:'Quem tens'}),l.lista.length?el('ul',{},...l.lista.map(meu)):el('p',{className:g?'mau':'',textContent:'Ninguém do clube para esta posição.'}),
     el('h3',{textContent:'Quem podes contratar'}),rec.length?el('ul',{},...rec.map(linha)):vazio('Ainda não há alvos nem jogadores das tuas listas para esta posição. Junta jogadores a uma lista no FM ou escreve um alvo.'),
     el('div',{className:'accoes'},botaoS('Ver todos nos Alvos',null,()=>{d.close();alvosPos=v.pos;alvosFiltrar=true;alvosSeg=alvos.some(x=>x.pos===v.pos)?'meus':'listas';verAlvos()}),
@@ -8363,7 +8415,8 @@ function gradiente(c,texto,x,y,w,h){
     const a=/^[\d.]+deg$/.test(p[0])?px(p.shift())*Math.PI/180:Math.PI,s=Math.sin(a),k=-Math.cos(a);
     tam=Math.abs(w*s)+Math.abs(h*k);const X=x+w/2,Y=y+h/2;g=c.createLinearGradient(X-s*tam/2,Y-k*tam/2,X+s*tam/2,Y+k*tam/2);
   }
-  const l=p.flatMap(q=>{const[,cor,pos]=/^(.*?)((?:\s-?[\d.]+(?:px|%))*)$/s.exec(q);
+  // o navegador devolve algumas paragens como "calc(100% - 0.5px)": passam a píxeis
+  const l=p.map(q=>q.replace(/calc\((-?[\d.]+)% ([+-]) ([\d.]+)px\)/g,(_,a,s,b)=>a*tam/100+(s==='-'?-b:+b)+'px')).flatMap(q=>{const[,cor,pos]=/^(.*?)((?:\s-?[\d.]+(?:px|%))*)$/s.exec(q);
     return pos?pos.trim().split(/\s+/).map(v=>[cor,v.endsWith('%')?px(v)/100:px(v)/tam]):[[cor,null]]});
   l[0][1]??=0;l.at(-1)[1]??=1;
   l.forEach((q,i)=>{if(q[1]===null){const f=l.findIndex((z,n)=>n>i&&z[1]!==null);q[1]=l[i-1][1]+(l[f][1]-l[i-1][1])/(f-i+1)}});
@@ -12822,7 +12875,7 @@ function paginaOnze(){
       ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
       miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
-    b.onclick=()=>escolherLugar(t,i,o);return b;
+    b.onclick=()=>a?menuPeca(b,[['Trocar',()=>escolherLugar(t,i,o)],['Ver carta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
   }));
   const textos={titular:tuas?`${tuas} escolhidos por ti (ponto verde)${tuas<11?`, ${11-tuas} sugeridos`:''}.`:'Todos sugeridos.',
     suplente:'O melhor a seguir em cada lugar. Os emprestados não contam.',jovem:`Até ${idadeJovem} anos, de qualquer equipa, fora dos titulares e suplentes.`,
@@ -12846,7 +12899,8 @@ function paginaOnze(){
       taticaDoSave(t)&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Lida do save, com os jogadores que lá estão escolhidos.'}),
       Object.assign(botoes(camadas,oz.camada,x=>{oz.camada=x;paginaOnze()},'O que mostrar'),{className:'filtros camadas'}),relvado,
       el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),
-      el('small',{style:'display:block',textContent:textos[oz.camada]+' Toca num jogador para ver o motivo e trocar.'})),
+      el('small',{style:'display:block',textContent:textos[oz.camada]+' Toca numa carta para trocar ou ver a carta.'}),
+      botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`)),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
     el('section',{},el('h2',{textContent:'Profundidade'}),el('ul',{className:'fundo'},...t.onze.map((l,i)=>{
@@ -12861,13 +12915,44 @@ function paginaOnze(){
       el('div',{className:'accoes'},editar,tacticas.length<3&&nova,usar))].filter(Boolean));
 }
 
+// tocar numa carta do campo: os botões aparecem por cima dela, e um toque fora fecha-os
+function menuPeca(peca,accoes){
+  const campo_=peca.parentElement,aberto=campo_.querySelector('.menu-peca'),outra=aberto?.peca!==peca;
+  aberto?.fechar();if(!outra)return;
+  const m=el('div',{className:'menu-peca',role:'group',ariaLabel:peca.ariaLabel,style:`left:clamp(62px,${peca.style.left},calc(100% - 62px));top:${peca.style.top}`},
+    ...accoes.map(([texto,f])=>el('button',{type:'button',textContent:texto,onclick:()=>{m.fechar();f()}})));
+  const fora=e=>{if(!m.isConnected)return m.fechar();if(e.type==='keydown'?e.key==='Escape':!m.contains(e.target)&&!peca.contains(e.target))m.fechar()};
+  m.peca=peca;m.fechar=()=>{m.remove();document.removeEventListener('click',fora,true);document.removeEventListener('keydown',fora,true)};
+  document.addEventListener('click',fora,true);document.addEventListener('keydown',fora,true);
+  campo_.append(m);m.querySelector('button').focus({preventScroll:true});
+}
+
+/* ---------- O onze em imagem, para partilhar ---------- */
+function desenharOnze(campo_,legenda){
+  const copia=campo_.cloneNode(true);copia.querySelector('.menu-peca')?.remove();
+  for(const x of copia.querySelectorAll('.peca'))x.classList.remove('tua','vaga');
+  return el('div',{className:'onze-img'},el('div',{className:'topo-o'},fotos.has(idEmblema)?emblema():'',el('div',{},el('b',{textContent:clubeBase||'O meu clube'}),el('small',{textContent:legenda}))),
+    copia,el('div',{className:'pe-f'},el('span',{textContent:ultimaData?'Dados de '+diaCurto(ultimaData):''}),el('b',{textContent:'FM HUB'})));
+}
+function abrirOnzeImagem(campo_,legenda){
+  const d=el('dialog',{className:'pergunta mostra',ariaLabel:'Partilhar o onze'}),ver=el('img',{className:'ver-ficha',alt:'Onze'}),msg=el('small',{role:'status'});let f,endereco='';
+  const botao=(t,classe,x)=>el('button',{type:'button',className:classe,textContent:t,onclick:x,disabled:t!=='Fechar'});
+  const partilhar=botao('Partilhar','',async()=>{msg.textContent=await entregarImagem(f,f.name)}),guardar=botao('Guardar','sec',()=>{msg.textContent=descarregar(f)});
+  d.append(ver,msg,el('div',{className:'accoes'},botao('Fechar','sec',()=>d.close()),guardar,partilhar));d.onclose=()=>{URL.revokeObjectURL(endereco);d.remove()};document.body.append(d);d.showModal();
+  imagemDe(desenharOnze(campo_,legenda)).then(b=>{
+    if(!d.isConnected)return;f=new File([b],'fmhub-onze.png',{type:'image/png'});ver.src=endereco=URL.createObjectURL(f);
+    partilhar.hidden=!navigator.canShare?.({files:[f]});if(partilhar.hidden)guardar.className='';partilhar.disabled=guardar.disabled=false;
+  }).catch(()=>{msg.className='mau';msg.textContent='Não consegui criar a imagem.'});
+}
+const botaoPartilharOnze=(campo_,legenda)=>el('button',{type:'button',className:'sec partilhar-onze',onclick:()=>abrirOnzeImagem(campo_,legenda)},icone('partilhar'),el('span',{textContent:'Partilhar o onze'}));
+
 function escolherLugar(t,i,o){
   const l=t.onze[i],k=oz.camada==='sugestao'?'titular':oz.camada,rotulo={titular:'Titular',suplente:'Suplente',jovem:'Jovem'}[k];
   const agora=o[k][i],sugerido=oz.camada==='sugestao'?o.sugestao[i]:null;
   const onde=j=>['titular','suplente','jovem'].flatMap(c=>o[c].map((a,n)=>a?.j===j&&`${c} em ${t.onze[n].sigla||chaves[t.onze[n].pos][0]}`)).filter(Boolean)[0];
   const lista=plantelAtual().filter(j=>k!=='jovem'||Number(j.campos.Idade)<=idadeJovem).map(j=>avaliar(j,l)).filter(Boolean).sort((a,b)=>pesoDe(b,k==='jovem')-pesoDe(a,k==='jovem'));
   if(agora&&!lista.some(a=>a.j===agora.j))lista.unshift(agora);
-  const d=el('dialog',{className:'pergunta escolha'}),fechar=el('button',{type:'button',className:'sec',textContent:'Fechar'});
+  const d=el('dialog',{className:'pergunta escolha trocar'}),fechar=el('button',{type:'button',className:'sec',textContent:'Fechar'});
   fechar.onclick=()=>d.close();d.onclose=()=>d.remove();
   const erro=el('p',{className:'mau',role:'status'});
   const gravarEscolha=async onze=>{try{await guardarTactica({...t,onze});d.close()}catch{erro.textContent='Não consegui guardar.'}};
@@ -12880,16 +12965,16 @@ function escolherLugar(t,i,o){
     return gravarEscolha(onze);
   };
   const cand=a=>{
-    const eu=agora?.j===a.j,b=el('button',{type:'button',className:'sec',textContent:'Escolher'}),nota_=onde(a.j);
-    b.onclick=()=>escolher(a.j);
-    return el('div',{className:'cand'},retrato(a.j,fotos.get(a.j.id)),el('div',{},ligacao(a.j),
-      el('small',{textContent:[nomeGrupo(a.g),a.j.campos.Idade&&a.j.campos.Idade+' anos',nota_].filter(Boolean).join(' · ')}),el('small',{textContent:a.por.join(' · ')}),
-      sugerido?.j===a.j&&el('small',{className:'ok',textContent:'Sugestão da app'})),
-      eu&&a.j&&agora.tua?el('small',{className:'ok',textContent:'Tua escolha'}):b);
+    const eu=agora?.j===a.j,nota_=onde(a.j),b=el('button',{type:'button',className:'cand'+(eu?' atual':''),disabled:eu&&!!agora.tua,ariaLabel:nomeDe(a.j),onclick:()=>escolher(a.j)},
+      el('span',{className:'peca mc'},miniCarta(a.j)),el('b',{},lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),curtoNome(a.j)),
+      el('small',{textContent:[a.estr!=null?dec1(a.estr)+'★':a.nivel!=null&&niveis[a.nivel][2],a.j.campos.Idade&&a.j.campos.Idade+' anos'].filter(Boolean).join(' · ')}),
+      eu?el('small',{className:'ok',textContent:agora.tua?'Tua escolha':'Em campo'}):sugerido?.j===a.j?el('small',{className:'ok',textContent:'Sugestão da app'}):el('small',{textContent:nota_||nomeGrupo(a.g)}));
+    return b;
   };
   const soltar=agora?.tua&&el('button',{type:'button',className:'sec',textContent:'Voltar à sugestão'});
   if(soltar)soltar.onclick=()=>gravarEscolha(t.onze.map((x,n)=>{if(n!==i)return x;const y={...x};delete y[k];return y}));
-  d.append(el('h2',{textContent:`${rotulo}: ${chaves[l.pos][0]} · ${nomePapel(l)}`}),erro,...lista.length?lista.slice(0,15).map(cand):[vazio('Ninguém faz esta posição.')],
+  d.onclick=e=>{if(e.target===d)d.close()};
+  d.append(el('h2',{textContent:`${rotulo}: ${chaves[l.pos][0]} · ${nomePapel(l)}`}),erro,lista.length?el('div',{className:'escolha-cartas'},...lista.slice(0,15).map(cand)):vazio('Ninguém faz esta posição.'),
     el('div',{className:'accoes',style:'margin-top:12px'},soltar,fechar));
   document.body.append(d);d.showModal();
 }

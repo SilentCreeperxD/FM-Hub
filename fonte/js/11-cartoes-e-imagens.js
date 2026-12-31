@@ -151,7 +151,8 @@ function gradiente(c,texto,x,y,w,h){
     const a=/^[\d.]+deg$/.test(p[0])?px(p.shift())*Math.PI/180:Math.PI,s=Math.sin(a),k=-Math.cos(a);
     tam=Math.abs(w*s)+Math.abs(h*k);const X=x+w/2,Y=y+h/2;g=c.createLinearGradient(X-s*tam/2,Y-k*tam/2,X+s*tam/2,Y+k*tam/2);
   }
-  const l=p.flatMap(q=>{const[,cor,pos]=/^(.*?)((?:\s-?[\d.]+(?:px|%))*)$/s.exec(q);
+  // o navegador devolve algumas paragens como "calc(100% - 0.5px)": passam a píxeis
+  const l=p.map(q=>q.replace(/calc\((-?[\d.]+)% ([+-]) ([\d.]+)px\)/g,(_,a,s,b)=>a*tam/100+(s==='-'?-b:+b)+'px')).flatMap(q=>{const[,cor,pos]=/^(.*?)((?:\s-?[\d.]+(?:px|%))*)$/s.exec(q);
     return pos?pos.trim().split(/\s+/).map(v=>[cor,v.endsWith('%')?px(v)/100:px(v)/tam]):[[cor,null]]});
   l[0][1]??=0;l.at(-1)[1]??=1;
   l.forEach((q,i)=>{if(q[1]===null){const f=l.findIndex((z,n)=>n>i&&z[1]!==null);q[1]=l[i-1][1]+(l[f][1]-l[i-1][1])/(f-i+1)}});

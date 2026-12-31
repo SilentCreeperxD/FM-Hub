@@ -358,15 +358,16 @@ teste('onze: escolhe para o conjunto, não lugar a lugar',async p=>{
 });
 teste('onze: trocar no ecrã fica guardado, não duplica e sobrevive a reabrir e à cópia',async(p,novo)=>{
   await gravar(p,plantel);await comTactica(p,{1:{titular:'2'},2:{titular:'3'}});
-  await p.locator('.peca').nth(1).click();
-  await p.locator('.cand',{hasText:'Teste 12'}).getByRole('button',{name:'Escolher'}).click();await p.waitForSelector('dialog',{state:'detached'});
+  await p.locator('.peca').nth(1).click();await p.getByRole('button',{name:'Ver carta'}).click();await p.waitForSelector('dialog.carta-grande');await p.getByRole('button',{name:'Fechar'}).click();
+  await p.locator('.peca').nth(1).click();await p.getByRole('button',{name:'Trocar'}).click();
+  await p.locator('.cand',{hasText:'Teste 12'}).click();await p.waitForSelector('dialog',{state:'detached'});
   let o=await onze(p);assert.equal(o.titular[1],'12');assert.equal(new Set(o.titular).size,11);
   await p.reload();await p.waitForSelector('.peca.tua');o=await onze(p);assert.equal(o.titular[1],'12');
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);assert.deepEqual(await onze(q),o);
 });
 teste('onze: trocar dois titulares troca-os entre si; escolha manual sai das outras camadas',async p=>{
   await gravar(p,plantel);await comTactica(p,{2:{titular:'3'},3:{titular:'4'},4:{suplente:'12'}});
-  await p.locator('.peca').nth(2).click();await p.locator('.cand',{hasText:'Nome4'}).getByRole('button',{name:'Escolher'}).click();await p.waitForSelector('dialog',{state:'detached'});
+  await p.locator('.peca').nth(2).click();await p.getByRole('button',{name:'Trocar'}).click();await p.locator('.cand',{hasText:'Nome4'}).click();await p.waitForSelector('dialog',{state:'detached'});
   let o=await onze(p);assert.deepEqual(o.titular.slice(2,4),['4','3']);assert.equal(o.suplente[4],'12');assert.ok(!o.titular.includes('12'));
 });
 teste('onze: não propõe trocar um titular sem print por outro só por ter print',async p=>{
@@ -1654,6 +1655,18 @@ teste('planeamento: empréstimos regressam ou acabam, e um alvo junta-se ao plan
   assert.equal(await p.evaluate(()=>planoDaEpoca(1).lugares.flatMap(l=>l.lista).filter(a=>a.alvo).length),1);
 });
 
+teste('onze: nas épocas seguintes o titular que sai deixa o lugar vago, até haver sucessor, e o onze partilha-se',async p=>{
+  await gravar(p,plantel.map(([id,d,c])=>[id,d,{...c,Expira:id==='11'?'30/6/2035':'30/6/2040'}]));await comTactica(p,{10:{titular:'11'}});
+  await p.getByRole('button',{name:'2035/36'}).click();const v=p.locator('#vPlaneamento');await v.locator('.relvado').waitFor();
+  assert.match(await v.innerText(),/Vais perder 1 titular: .*fim de contrato/);assert.equal(await v.locator('.peca.vaga').count(),1);
+  assert.ok(await p.evaluate(()=>{const l=planoDaEpoca(1).lugares[10];return l.perdido.j.id==='11'&&l.lista.length>0}));
+  await v.locator('.peca.vaga').click();await p.locator('dialog.pl-folha').getByRole('button',{name:/^Pôr .* como primeira escolha$/}).first().click();
+  await p.waitForFunction(()=>!planoDaEpoca(1).lugares[10].perdido);assert.equal(await p.evaluate(()=>planoDaEpoca(0).lugares[10].lista[0].j.id),'11');
+  await p.locator('dialog.pl-folha').getByRole('button',{name:'Deixar vago'}).click();await p.waitForFunction(()=>planoDaEpoca(1).lugares[10].perdido);
+  await p.locator('dialog.pl-folha').getByRole('button',{name:'Fechar'}).click();
+  await v.getByRole('button',{name:'Partilhar o onze'}).click();await p.waitForSelector('dialog.mostra img[src^=blob]');
+});
+
 /* ---------- 0.150: alvos ---------- */
 teste('alvos: escrever, corrigir, filtrar, mudar o estado e levar para o Simulador, sem entrar no plantel',async p=>{
   await gravar(p,[est('1',{Jogador:'Titular','Posição':'PL (C)'}),est('2',{Jogador:'Ja Chegou','Posição':'M (C)'})]);await p.evaluate(()=>{location.hash='#alvos'});
@@ -2011,9 +2024,9 @@ teste('reforços: o campo diz o que falta em cada época e um toque mostra quem 
     {id:'o|9',tipo:'observado',idJogador:'9',nome:'Da Lista',nascimento:'2015-03-01',nac:'POR',posicao:'PL (C)',clube:'Longe',expira:'2035-06-30',valor:'3M €',listas:[['Jovens','2034-01-01']],data:'2035-02-12',quando:5}]);location.hash='#reforcos';await mostrar()},pos4231);
   const v=p.locator('#vReforcos'),ponta=()=>v.locator('.relvado .peca').nth(10);assert.equal(await v.locator('.relvado .peca').count(),11);
   await v.getByRole('button',{name:'2034/35'}).click();assert.match(await ponta().innerText(),/J1[^]*PL[^]*último ano/);
-  await v.getByRole('button',{name:'2035/36'}).click();assert.match(await ponta().innerText(),/ninguém[^]*sem ninguém/);
+  await v.getByRole('button',{name:'2035/36'}).click();assert.match(await ponta().innerText(),/!\s*vago[^]*titular a sair/);
   await ponta().click();const d=p.locator('dialog.pl-folha');
-  assert.match(await d.innerText(),/Ninguém do clube[^]*Barato[^]*Cabe no orçamento e nos salários[^]*Da Lista[^]*Na tua lista Jovens · Acaba contrato/);
+  assert.match(await d.innerText(),/Ninguém do clube[^]*Barato[^]*Cabe no orçamento e nos salários[^]*Da Lista[^]*Na tua lista Jovens[^\n]*Acaba contrato/);
   await d.getByRole('button',{name:'Seguir Da Lista'}).click();await p.waitForFunction(()=>alvos.some(x=>x.idJogador==='9'&&x.pos==='PL-C'));
   await d.getByRole('button',{name:'Simular Barato'}).click();await p.waitForSelector('#vSimulador:not([hidden]) [data-campo="entradas0valor"]');
   await p.locator('#vSimulador').getByLabel('Juntar um alvo').selectOption({label:'Da Lista · PL'});await p.waitForFunction(()=>cenarios[0].entradas.length===2);

@@ -114,7 +114,7 @@ function paginaOnze(){
       ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
       miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
-    b.onclick=()=>escolherLugar(t,i,o);return b;
+    b.onclick=()=>a?menuPeca(b,[['Trocar',()=>escolherLugar(t,i,o)],['Ver carta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
   }));
   const textos={titular:tuas?`${tuas} escolhidos por ti (ponto verde)${tuas<11?`, ${11-tuas} sugeridos`:''}.`:'Todos sugeridos.',
     suplente:'O melhor a seguir em cada lugar. Os emprestados não contam.',jovem:`Até ${idadeJovem} anos, de qualquer equipa, fora dos titulares e suplentes.`,
@@ -138,7 +138,8 @@ function paginaOnze(){
       taticaDoSave(t)&&el('small',{style:'display:block;margin-bottom:8px',textContent:'Lida do save, com os jogadores que lá estão escolhidos.'}),
       Object.assign(botoes(camadas,oz.camada,x=>{oz.camada=x;paginaOnze()},'O que mostrar'),{className:'filtros camadas'}),relvado,
       el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]})),el('span',{style:'--cor:var(--a-64748b,#64748b)',textContent:'tracejado: nível desconhecido'})),
-      el('small',{style:'display:block',textContent:textos[oz.camada]+' Toca num jogador para ver o motivo e trocar.'})),
+      el('small',{style:'display:block',textContent:textos[oz.camada]+' Toca numa carta para trocar ou ver a carta.'}),
+      botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`)),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
     el('section',{},el('h2',{textContent:'Profundidade'}),el('ul',{className:'fundo'},...t.onze.map((l,i)=>{
@@ -153,13 +154,44 @@ function paginaOnze(){
       el('div',{className:'accoes'},editar,tacticas.length<3&&nova,usar))].filter(Boolean));
 }
 
+// tocar numa carta do campo: os botões aparecem por cima dela, e um toque fora fecha-os
+function menuPeca(peca,accoes){
+  const campo_=peca.parentElement,aberto=campo_.querySelector('.menu-peca'),outra=aberto?.peca!==peca;
+  aberto?.fechar();if(!outra)return;
+  const m=el('div',{className:'menu-peca',role:'group',ariaLabel:peca.ariaLabel,style:`left:clamp(62px,${peca.style.left},calc(100% - 62px));top:${peca.style.top}`},
+    ...accoes.map(([texto,f])=>el('button',{type:'button',textContent:texto,onclick:()=>{m.fechar();f()}})));
+  const fora=e=>{if(!m.isConnected)return m.fechar();if(e.type==='keydown'?e.key==='Escape':!m.contains(e.target)&&!peca.contains(e.target))m.fechar()};
+  m.peca=peca;m.fechar=()=>{m.remove();document.removeEventListener('click',fora,true);document.removeEventListener('keydown',fora,true)};
+  document.addEventListener('click',fora,true);document.addEventListener('keydown',fora,true);
+  campo_.append(m);m.querySelector('button').focus({preventScroll:true});
+}
+
+/* ---------- O onze em imagem, para partilhar ---------- */
+function desenharOnze(campo_,legenda){
+  const copia=campo_.cloneNode(true);copia.querySelector('.menu-peca')?.remove();
+  for(const x of copia.querySelectorAll('.peca'))x.classList.remove('tua','vaga');
+  return el('div',{className:'onze-img'},el('div',{className:'topo-o'},fotos.has(idEmblema)?emblema():'',el('div',{},el('b',{textContent:clubeBase||'O meu clube'}),el('small',{textContent:legenda}))),
+    copia,el('div',{className:'pe-f'},el('span',{textContent:ultimaData?'Dados de '+diaCurto(ultimaData):''}),el('b',{textContent:'FM HUB'})));
+}
+function abrirOnzeImagem(campo_,legenda){
+  const d=el('dialog',{className:'pergunta mostra',ariaLabel:'Partilhar o onze'}),ver=el('img',{className:'ver-ficha',alt:'Onze'}),msg=el('small',{role:'status'});let f,endereco='';
+  const botao=(t,classe,x)=>el('button',{type:'button',className:classe,textContent:t,onclick:x,disabled:t!=='Fechar'});
+  const partilhar=botao('Partilhar','',async()=>{msg.textContent=await entregarImagem(f,f.name)}),guardar=botao('Guardar','sec',()=>{msg.textContent=descarregar(f)});
+  d.append(ver,msg,el('div',{className:'accoes'},botao('Fechar','sec',()=>d.close()),guardar,partilhar));d.onclose=()=>{URL.revokeObjectURL(endereco);d.remove()};document.body.append(d);d.showModal();
+  imagemDe(desenharOnze(campo_,legenda)).then(b=>{
+    if(!d.isConnected)return;f=new File([b],'fmhub-onze.png',{type:'image/png'});ver.src=endereco=URL.createObjectURL(f);
+    partilhar.hidden=!navigator.canShare?.({files:[f]});if(partilhar.hidden)guardar.className='';partilhar.disabled=guardar.disabled=false;
+  }).catch(()=>{msg.className='mau';msg.textContent='Não consegui criar a imagem.'});
+}
+const botaoPartilharOnze=(campo_,legenda)=>el('button',{type:'button',className:'sec partilhar-onze',onclick:()=>abrirOnzeImagem(campo_,legenda)},icone('partilhar'),el('span',{textContent:'Partilhar o onze'}));
+
 function escolherLugar(t,i,o){
   const l=t.onze[i],k=oz.camada==='sugestao'?'titular':oz.camada,rotulo={titular:'Titular',suplente:'Suplente',jovem:'Jovem'}[k];
   const agora=o[k][i],sugerido=oz.camada==='sugestao'?o.sugestao[i]:null;
   const onde=j=>['titular','suplente','jovem'].flatMap(c=>o[c].map((a,n)=>a?.j===j&&`${c} em ${t.onze[n].sigla||chaves[t.onze[n].pos][0]}`)).filter(Boolean)[0];
   const lista=plantelAtual().filter(j=>k!=='jovem'||Number(j.campos.Idade)<=idadeJovem).map(j=>avaliar(j,l)).filter(Boolean).sort((a,b)=>pesoDe(b,k==='jovem')-pesoDe(a,k==='jovem'));
   if(agora&&!lista.some(a=>a.j===agora.j))lista.unshift(agora);
-  const d=el('dialog',{className:'pergunta escolha'}),fechar=el('button',{type:'button',className:'sec',textContent:'Fechar'});
+  const d=el('dialog',{className:'pergunta escolha trocar'}),fechar=el('button',{type:'button',className:'sec',textContent:'Fechar'});
   fechar.onclick=()=>d.close();d.onclose=()=>d.remove();
   const erro=el('p',{className:'mau',role:'status'});
   const gravarEscolha=async onze=>{try{await guardarTactica({...t,onze});d.close()}catch{erro.textContent='Não consegui guardar.'}};
@@ -172,16 +204,16 @@ function escolherLugar(t,i,o){
     return gravarEscolha(onze);
   };
   const cand=a=>{
-    const eu=agora?.j===a.j,b=el('button',{type:'button',className:'sec',textContent:'Escolher'}),nota_=onde(a.j);
-    b.onclick=()=>escolher(a.j);
-    return el('div',{className:'cand'},retrato(a.j,fotos.get(a.j.id)),el('div',{},ligacao(a.j),
-      el('small',{textContent:[nomeGrupo(a.g),a.j.campos.Idade&&a.j.campos.Idade+' anos',nota_].filter(Boolean).join(' · ')}),el('small',{textContent:a.por.join(' · ')}),
-      sugerido?.j===a.j&&el('small',{className:'ok',textContent:'Sugestão da app'})),
-      eu&&a.j&&agora.tua?el('small',{className:'ok',textContent:'Tua escolha'}):b);
+    const eu=agora?.j===a.j,nota_=onde(a.j),b=el('button',{type:'button',className:'cand'+(eu?' atual':''),disabled:eu&&!!agora.tua,ariaLabel:nomeDe(a.j),onclick:()=>escolher(a.j)},
+      el('span',{className:'peca mc'},miniCarta(a.j)),el('b',{},lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),curtoNome(a.j)),
+      el('small',{textContent:[a.estr!=null?dec1(a.estr)+'★':a.nivel!=null&&niveis[a.nivel][2],a.j.campos.Idade&&a.j.campos.Idade+' anos'].filter(Boolean).join(' · ')}),
+      eu?el('small',{className:'ok',textContent:agora.tua?'Tua escolha':'Em campo'}):sugerido?.j===a.j?el('small',{className:'ok',textContent:'Sugestão da app'}):el('small',{textContent:nota_||nomeGrupo(a.g)}));
+    return b;
   };
   const soltar=agora?.tua&&el('button',{type:'button',className:'sec',textContent:'Voltar à sugestão'});
   if(soltar)soltar.onclick=()=>gravarEscolha(t.onze.map((x,n)=>{if(n!==i)return x;const y={...x};delete y[k];return y}));
-  d.append(el('h2',{textContent:`${rotulo}: ${chaves[l.pos][0]} · ${nomePapel(l)}`}),erro,...lista.length?lista.slice(0,15).map(cand):[vazio('Ninguém faz esta posição.')],
+  d.onclick=e=>{if(e.target===d)d.close()};
+  d.append(el('h2',{textContent:`${rotulo}: ${chaves[l.pos][0]} · ${nomePapel(l)}`}),erro,lista.length?el('div',{className:'escolha-cartas'},...lista.slice(0,15).map(cand)):vazio('Ninguém faz esta posição.'),
     el('div',{className:'accoes',style:'margin-top:12px'},soltar,fechar));
   document.body.append(d);d.showModal();
 }

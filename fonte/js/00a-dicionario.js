@@ -2923,5 +2923,17 @@ const INGLES={
 "Tirar dos candidatos":"Remove from candidates",
 "Ver carta":"See card",
 "Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection.",
-"À espera de candidatos...":"Waiting for candidates..."
+"À espera de candidatos...":"Waiting for candidates...",
+"Toca numa carta para trocar ou ver a carta.":"Tap a card to swap or to see it.",
+"Em campo":"On the pitch",
+"Partilhar o onze":"Share the line-up",
+"vago":"vacant",
+"{}: lugar vago, perdes {}":"{}: vacant spot, you lose {}",
+"titular a sair":"starter leaving",
+"Vais perder {} titular: {}.":"You're losing {} starter: {}.",
+"Vais perder {} titulares: {}.":"You're losing {} starters: {}.",
+"Perdes o titular: {} ({}). O lugar fica vago até escolheres quem entra.":"You lose your starter: {} ({}). The spot stays vacant until you pick who comes in.",
+"Perdes o titular: {} ({}).":"You lose your starter: {} ({}).",
+"Entra no lugar de {}, que sai.":"Comes in for {}, who is leaving.",
+"Deixar vago":"Leave vacant"
 };
