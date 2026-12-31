@@ -290,29 +290,59 @@ function lugarAgora(){
   const pos=ultimaClassificacao(divisaoActual()),viva=ligaAtual?.tabela.jogos>0&&(!pos||ligaAtual.epoca>pos.epoca)?ligaAtual:null;
   return viva||(pos&&pos.epoca===epocaDe(ultimaData)?pos:null);
 }
-// O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai da divisão e do que se ganhou
+// O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai das divisões e do que se ganhou.
+// É uma conquista: fica no nível mais alto alcançado, mesmo que o clube desça
 const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
+const comoChegar=['','Chegar ao segundo ou ao terceiro escalão','Chegar à primeira divisão ou ganhar a taça','Ganhar uma prova continental','Ganhar a Champions ou o Mundial de Clubes'];
 // um símbolo por nível: alfinete, mapa, bandeira, globo e globo com coroa
 const desenhosEstatuto=['<path d="M50 90C30 66 22 54 22 40a28 28 0 0 1 56 0c0 14-8 26-28 50z"/><circle cx="50" cy="40" r="10"/>',
   '<path d="M10 24l27-10 26 10 27-10v62l-27 10-26-10-27 10zM37 14v62M63 24v62"/>',
   '<path d="M20 94V8M20 14c22-10 38 12 62 2v42c-24 10-40-12-62-2"/>',
   globoMundo,
   `<g transform="translate(12 24) scale(.76)">${globoMundo}</g><path d="M26 24 20 4l17 9L50 3l13 10 17-9-6 20z"/>`];
-function nivelDoClube(){
-  const ganhos=historia.filter(x=>x.tipo==='trofeu'&&!x.apagado).map(x=>simples(x.nome)).filter(n=>!/sub-?\d|u-?\d\d|junior|juvenil|youth/.test(n));
-  if(ganhos.some(n=>/campeoes|champions(?!hip)|mundial|intercontinental|libertadores/.test(n)))return 4;
-  if(ganhos.some(internacional))return 3;
-  const liga_=divisaoActual()||lugarAgora()?.nome,d=liga_&&simples(liga_);
-  const degrau=!d?0:/campeonato de portugal/.test(d)?4:/^2\.|serie b|ligue 2|la ?liga 2|segunda|eerste/.test(d)?2:degrauDe(liga_);
-  // ganhar a taça do país ou a primeira divisão chega para ser um nome nacional
-  if(degrau===1||ganhos.some(n=>['taca','liga'].includes(formaTaca(n))&&degrauDe(n)===1&&!/campeonato de portugal/.test(n)))return 2;
-  return !d?null:degrau<=3?1:0;
+const equipaJovem=n=>/sub-?\d|u-?\d\d|junior|juvenil|youth/.test(n);
+function nivelDivisao(nome){
+  const d=simples(nome);
+  const degrau=/campeonato de portugal|distrital/.test(d)?4:/^2\.|serie b|ligue 2|la ?liga 2|segunda|eerste/.test(d)?2:degrauDe(nome);
+  return degrau===1?2:degrau<=3?1:0;
+}
+// Cada registo que dá estatuto: a época, o nível e o que aconteceu
+function feitosDoEstatuto(){
+  const l=[],daDivisao=nome=>['liga','divisao'].includes(formaTaca(nome))&&!internacional(nome);
+  for(const x of historia){
+    if(x.apagado||!['trofeu','epoca'].includes(x.tipo)||equipaJovem(simples(x.nome)))continue;
+    const n=simples(x.nome),ganho=x.tipo==='trofeu';
+    if(daDivisao(x.nome))l.push({epoca:x.epoca,n:nivelDivisao(x.nome),texto:liga(x.nome)});
+    if(!ganho)continue;
+    const nivel=/campeoes|champions(?!hip)|mundial|intercontinental|libertadores/.test(n)?4:internacional(x.nome)?3
+      :['taca','liga'].includes(formaTaca(x.nome))&&degrauDe(x.nome)===1&&!/campeonato de portugal/.test(n)?2:0;
+    if(nivel)l.push({epoca:x.epoca,n:nivel,texto:'Ganhaste: '+x.nome});
+  }
+  const agora_=divisaoActual()||lugarAgora()?.nome;
+  if(agora_)l.push({epoca:epocaDe(ultimaData),n:nivelDivisao(agora_),texto:liga(agora_)});
+  return l.sort((a,b)=>a.epoca.localeCompare(b.epoca));
+}
+function nivelDoClube(feitos=feitosDoEstatuto()){return feitos.length?Math.max(...feitos.map(x=>x.n)):null}
+function simboloEstatuto(n,classe){
+  const s=svg('svg',{viewBox:'-2 -2 104 104','aria-hidden':'true'});s.innerHTML=desenhosEstatuto[n];
+  return el('span',{className:classe+' e'+n},s);
+}
+// o trajeto: cada nível com a época e o feito que lá levou o clube
+function abrirEstatuto(){
+  const feitos=feitosDoEstatuto(),atual=nivelDoClube(feitos),d=janela('Estatuto do clube','folha-estatuto');
+  d.append(el('h2',{textContent:'Estatuto do clube'}),el('ol',{className:'trajeto-e'},...estatutosClube.map((nome,i)=>{
+    const feito=i<=atual&&feitos.find(x=>x.n>=i);
+    // "Mundial" sozinho traduz-se por "World Cup": aqui é o nível
+    return el('li',{className:feito?'alcancado':''},simboloEstatuto(i,'marco-e'),el('div',{},el('strong',{textContent:i===4&&EM_INGLES?'Worldwide':nome}),
+      i===atual&&el('em',{textContent:'Nível atual'}),
+      el('small',{textContent:feito?feito.epoca:'Por alcançar'}),el('small',{textContent:feito?feito.texto:comoChegar[i]})));
+  })),el('div',{className:'accoes'},fechar(d)));
+  abrirJanela(d);
 }
 function estatutoClube(){
   const n=nivelDoClube();if(n===null)return'';
-  const b=el('button',{type:'button',className:'estatuto-c e'+n,ariaLabel:'Estatuto do clube: '+estatutosClube[n]});
-  const s=svg('svg',{viewBox:'0 0 100 100','aria-hidden':'true'});s.innerHTML=desenhosEstatuto[n];
-  b.dataset.dica=`Estatuto do clube: ${estatutosClube[n]}. Sai da divisão e dos troféus.`;b.append(s);return b;
+  const b=el('button',{type:'button',className:'estatuto-c',ariaLabel:'Estatuto do clube: '+estatutosClube[n],onclick:abrirEstatuto});
+  b.append(simboloEstatuto(n,'marco-e'));return b;
 }
 function capaTopo(destaques){
   const[troca,erro]=trocaEmblema(),trofeus=historia.filter(x=>x.tipo==='trofeu'),por=new Map(),pos=lugarAgora();

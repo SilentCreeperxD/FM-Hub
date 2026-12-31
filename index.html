@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+vDIgL+8Ujz5W/5mtYh1p8xBIqjR0biSi79bLj4EyDs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aI8QlF4lO9c1Vsa9eqe0nwXiOqtPPlJY/EoeXxx5Fto='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -226,7 +226,7 @@ p.ok,p.mau,#estado.mau{white-space:normal}
 section.recolhe>.tit-aj{padding-right:40px}.tit-aj{align-items:center}.accoes:has(>.partilhar-onze){flex-wrap:wrap}.accoes>.partilhar-onze{flex:1 0 100%}.tit-aj h2{margin-bottom:0}.tit-aj .dica{background:none;width:30px;height:30px;min-height:30px;padding:5px;margin:0}
 .bloco-f{display:flex;flex-direction:column;align-items:center;margin:0;padding:10px 4px 8px;background:var(--claro);color:var(--texto);border:1px solid transparent;border-radius:var(--r-cartao);box-shadow:none;line-height:1.3;font-weight:400}.bloco-f:disabled{opacity:1;cursor:default}.bloco-f[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
 .liga-tab :is(th,td){padding-left:3px;padding-right:3px}.equipa-c{display:flex;align-items:center;gap:5px}.emb-l{width:18px;height:18px;flex:none;object-fit:contain}span.emb-l{border-radius:50%;background:var(--claro);display:grid;place-items:center;font-size:11px}span.emb-l::before{content:attr(data-i)}
-.capa-clube{position:relative}.capa-clube .clube-h{padding-right:52px}.estatuto-c{position:absolute;top:16px;right:18px;display:grid;place-items:center;width:42px;height:42px;min-height:42px;margin:0;padding:4px;background:none;border:0;box-shadow:none;color:#9aa7b4;cursor:help}.estatuto-c svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.estatuto-c.e1{color:var(--v15)}.estatuto-c.e2{color:#cd8a52}.estatuto-c.e3{color:#dfe7ee}.estatuto-c.e4{color:#f0c24a}.cand a{color:inherit}.camadas{gap:6px}.camadas button{flex:1 1 auto;padding:4px 6px}
+.capa-clube{position:relative}.capa-clube .clube-h{padding-right:52px}.estatuto-c{position:absolute;top:16px;right:18px;display:grid;place-items:center;width:48px;height:48px;min-height:48px;margin:0;padding:0;background:none;border:0;box-shadow:none;border-radius:50%;cursor:pointer}.marco-e{--cor-e:#9aa7b4;display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:var(--cor-e);color:#14202f;box-shadow:0 0 0 1px #0003}.marco-e.e1{--cor-e:#2fc72f}.marco-e.e2{--cor-e:#cd8a52}.marco-e.e3{--cor-e:#dfe7ee}.marco-e.e4{--cor-e:#f0c24a}.marco-e svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.trajeto-e{list-style:none;margin:8px 0;padding:0;text-align:left}.trajeto-e li{display:flex;justify-content:flex-start;align-items:flex-start;gap:12px;position:relative;margin:0;padding:0 0 14px;border:0}.trajeto-e li:not(:last-child)::before{content:'';position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--suave);opacity:.4}.trajeto-e .marco-e{width:44px;height:44px}.trajeto-e li:not(.alcancado) .marco-e{background:none;color:var(--suave);box-shadow:inset 0 0 0 2px var(--suave);opacity:.6}.trajeto-e div{flex:1;display:flex;flex-direction:column;min-width:0;text-align:left}.trajeto-e em{font-size:12px;font-style:normal;font-weight:700;color:var(--teal)}.trajeto-e div>*{margin:0;padding:0;align-self:flex-start;text-align:left}.trajeto-e small{font-size:13px;color:var(--suave)}.cand a{color:inherit}.camadas{gap:6px}.camadas button{flex:1 1 auto;padding:4px 6px}
 .cand{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linha)}
 .cand .retrato{width:40px;height:40px;font-size:13px;margin:0;flex:none}.cand>div{flex:1;min-width:0}.cand small{display:block}
 .cand button{width:auto;flex:none;min-height:40px;font-size:12.5px;padding:4px 10px}
@@ -1907,7 +1907,7 @@ dialog.aviso-wrapped .accoes{background:none}
 .colecao.forma-brasao .dados-c{padding-inline:6cqi}
 /* Internacional: a linha abaixo do jogador e com folga sobre o nome, e um painel escuro que ainda deixa ver o pano */
 .colecao.forma-brasao.esp-internacional .dentro{padding-bottom:14cqi;--fim:76.5cqi}.colecao.forma-brasao.esp-internacional .dados-c{padding-inline:8cqi;margin-top:1cqi}
-.colecao.esp-internacional .veu{background:linear-gradient(transparent calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) + .3cqi),color-mix(in srgb,var(--painel-int) 82%,transparent) calc(var(--fim) + .3cqi),color-mix(in srgb,var(--painel-int) 88%,transparent))}
+.colecao.esp-internacional .veu{background:linear-gradient(transparent calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) + .3cqi),var(--painel-int) calc(var(--fim) + .3cqi))}
 .colecao.esp-internacional :is(.quem-c,.fila-c,.dados-c){text-shadow:0 1px 3px #000d}
 .colecao.forma-coroa .goat-frente{transform:translateY(5cqi)}
 .carta-p .colecao.forma .dentro{padding-bottom:18cqi;--fim:56cqi}
@@ -4811,8 +4811,14 @@ const INGLES={
 "Quantos fazem a posição, para quantos lugares tem na tática.":"How many play the position, for how many spots it has in the tactic.",
 "Conta quem a faz muito à vontade, natural ou segundo a exportação; o mesmo jogador pode contar em várias.":"Counts who plays it as accomplished, natural or according to the export; the same player can count in several.",
 "Estatuto do clube: {}":"Club status: {}",
-"Estatuto do clube: {}.":"Club status: {}.",
-"Sai da divisão e dos troféus.":"Based on division and trophies.",
+"Estatuto do clube":"Club status",
+"Chegar ao segundo ou ao terceiro escalão":"Reach the second or third tier",
+"Chegar à primeira divisão ou ganhar a taça":"Reach the top flight or win the cup",
+"Ganhar uma prova continental":"Win a continental competition",
+"Ganhar a Champions ou o Mundial de Clubes":"Win the Champions League or the Club World Cup",
+"Ganhaste: {}":"Won: {}",
+"Nível atual":"Current level",
+"Por alcançar":"Still to reach",
 "Local":"Local",
 "Regional":"Regional",
 "Continental":"Continental",
@@ -14421,29 +14427,59 @@ function lugarAgora(){
   const pos=ultimaClassificacao(divisaoActual()),viva=ligaAtual?.tabela.jogos>0&&(!pos||ligaAtual.epoca>pos.epoca)?ligaAtual:null;
   return viva||(pos&&pos.epoca===epocaDe(ultimaData)?pos:null);
 }
-// O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai da divisão e do que se ganhou
+// O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai das divisões e do que se ganhou.
+// É uma conquista: fica no nível mais alto alcançado, mesmo que o clube desça
 const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
+const comoChegar=['','Chegar ao segundo ou ao terceiro escalão','Chegar à primeira divisão ou ganhar a taça','Ganhar uma prova continental','Ganhar a Champions ou o Mundial de Clubes'];
 // um símbolo por nível: alfinete, mapa, bandeira, globo e globo com coroa
 const desenhosEstatuto=['<path d="M50 90C30 66 22 54 22 40a28 28 0 0 1 56 0c0 14-8 26-28 50z"/><circle cx="50" cy="40" r="10"/>',
   '<path d="M10 24l27-10 26 10 27-10v62l-27 10-26-10-27 10zM37 14v62M63 24v62"/>',
   '<path d="M20 94V8M20 14c22-10 38 12 62 2v42c-24 10-40-12-62-2"/>',
   globoMundo,
   `<g transform="translate(12 24) scale(.76)">${globoMundo}</g><path d="M26 24 20 4l17 9L50 3l13 10 17-9-6 20z"/>`];
-function nivelDoClube(){
-  const ganhos=historia.filter(x=>x.tipo==='trofeu'&&!x.apagado).map(x=>simples(x.nome)).filter(n=>!/sub-?\d|u-?\d\d|junior|juvenil|youth/.test(n));
-  if(ganhos.some(n=>/campeoes|champions(?!hip)|mundial|intercontinental|libertadores/.test(n)))return 4;
-  if(ganhos.some(internacional))return 3;
-  const liga_=divisaoActual()||lugarAgora()?.nome,d=liga_&&simples(liga_);
-  const degrau=!d?0:/campeonato de portugal/.test(d)?4:/^2\.|serie b|ligue 2|la ?liga 2|segunda|eerste/.test(d)?2:degrauDe(liga_);
-  // ganhar a taça do país ou a primeira divisão chega para ser um nome nacional
-  if(degrau===1||ganhos.some(n=>['taca','liga'].includes(formaTaca(n))&&degrauDe(n)===1&&!/campeonato de portugal/.test(n)))return 2;
-  return !d?null:degrau<=3?1:0;
+const equipaJovem=n=>/sub-?\d|u-?\d\d|junior|juvenil|youth/.test(n);
+function nivelDivisao(nome){
+  const d=simples(nome);
+  const degrau=/campeonato de portugal|distrital/.test(d)?4:/^2\.|serie b|ligue 2|la ?liga 2|segunda|eerste/.test(d)?2:degrauDe(nome);
+  return degrau===1?2:degrau<=3?1:0;
+}
+// Cada registo que dá estatuto: a época, o nível e o que aconteceu
+function feitosDoEstatuto(){
+  const l=[],daDivisao=nome=>['liga','divisao'].includes(formaTaca(nome))&&!internacional(nome);
+  for(const x of historia){
+    if(x.apagado||!['trofeu','epoca'].includes(x.tipo)||equipaJovem(simples(x.nome)))continue;
+    const n=simples(x.nome),ganho=x.tipo==='trofeu';
+    if(daDivisao(x.nome))l.push({epoca:x.epoca,n:nivelDivisao(x.nome),texto:liga(x.nome)});
+    if(!ganho)continue;
+    const nivel=/campeoes|champions(?!hip)|mundial|intercontinental|libertadores/.test(n)?4:internacional(x.nome)?3
+      :['taca','liga'].includes(formaTaca(x.nome))&&degrauDe(x.nome)===1&&!/campeonato de portugal/.test(n)?2:0;
+    if(nivel)l.push({epoca:x.epoca,n:nivel,texto:'Ganhaste: '+x.nome});
+  }
+  const agora_=divisaoActual()||lugarAgora()?.nome;
+  if(agora_)l.push({epoca:epocaDe(ultimaData),n:nivelDivisao(agora_),texto:liga(agora_)});
+  return l.sort((a,b)=>a.epoca.localeCompare(b.epoca));
+}
+function nivelDoClube(feitos=feitosDoEstatuto()){return feitos.length?Math.max(...feitos.map(x=>x.n)):null}
+function simboloEstatuto(n,classe){
+  const s=svg('svg',{viewBox:'-2 -2 104 104','aria-hidden':'true'});s.innerHTML=desenhosEstatuto[n];
+  return el('span',{className:classe+' e'+n},s);
+}
+// o trajeto: cada nível com a época e o feito que lá levou o clube
+function abrirEstatuto(){
+  const feitos=feitosDoEstatuto(),atual=nivelDoClube(feitos),d=janela('Estatuto do clube','folha-estatuto');
+  d.append(el('h2',{textContent:'Estatuto do clube'}),el('ol',{className:'trajeto-e'},...estatutosClube.map((nome,i)=>{
+    const feito=i<=atual&&feitos.find(x=>x.n>=i);
+    // "Mundial" sozinho traduz-se por "World Cup": aqui é o nível
+    return el('li',{className:feito?'alcancado':''},simboloEstatuto(i,'marco-e'),el('div',{},el('strong',{textContent:i===4&&EM_INGLES?'Worldwide':nome}),
+      i===atual&&el('em',{textContent:'Nível atual'}),
+      el('small',{textContent:feito?feito.epoca:'Por alcançar'}),el('small',{textContent:feito?feito.texto:comoChegar[i]})));
+  })),el('div',{className:'accoes'},fechar(d)));
+  abrirJanela(d);
 }
 function estatutoClube(){
   const n=nivelDoClube();if(n===null)return'';
-  const b=el('button',{type:'button',className:'estatuto-c e'+n,ariaLabel:'Estatuto do clube: '+estatutosClube[n]});
-  const s=svg('svg',{viewBox:'0 0 100 100','aria-hidden':'true'});s.innerHTML=desenhosEstatuto[n];
-  b.dataset.dica=`Estatuto do clube: ${estatutosClube[n]}. Sai da divisão e dos troféus.`;b.append(s);return b;
+  const b=el('button',{type:'button',className:'estatuto-c',ariaLabel:'Estatuto do clube: '+estatutosClube[n],onclick:abrirEstatuto});
+  b.append(simboloEstatuto(n,'marco-e'));return b;
 }
 function capaTopo(destaques){
   const[troca,erro]=trocaEmblema(),trofeus=historia.filter(x=>x.tipo==='trofeu'),por=new Map(),pos=lugarAgora();
