@@ -176,8 +176,37 @@ const silhuetas={
   leaguecup:{a:'M27 12C10 12 12 44 32 54M53 12c17 0 15 32-5 42',c:'M27 8h26c0 24-3 39-9 46v12h-8V54c-6-7-9-22-9-46z M30 66h20v7H30z M25 73h30v11H25z',l:'M28 16h24'},
   escudo:{c:'M40 6c10 6 20 7 28 7 0 30-10 49-28 58C22 62 12 43 12 13c8 0 18-1 28-7z M24 73h32v11H24z',l:'M40 16c6 4 12 5 19 5 0 22-7 36-19 44-12-8-19-22-19-44 7 0 13-1 19-5z'},
   geral:{a:'M23 17H10c0 14 6 20 15 22M57 17h13c0 14-6 20-15 22',c:'M21 11h38v13c0 16-7 25-15 28v14h-8V52c-8-3-15-12-15-28z M28 66h24v7H28z M24 73h32v11H24z',l:'M26 19h28'}};
-const nomesSilhueta=[[/supertaca (europeia|uefa)/,'supereuropa'],[/conferencia/,'conferencia'],[/liga europa/,'europa'],[/campeoes/,'champions'],[/premier league/,'premier'],[/fa cup/,'facup'],[/league cup/,'leaguecup'],[/community shield/,'escudo'],[/taca da liga/,'tacaliga'],[/supertaca/,'super'],[/taca de portugal/,'taca'],[/primeira liga|liga portugal/,'ligapt']];
-const silhuetaDe=nome=>{const n=simples(nome);return nomesSilhueta.find(x=>x[0].test(n))?.[1]||'geral'};
+// Formas para as provas sem desenho próprio: cada uma fica com a sua, para nunca haver duas iguais na mesma carreira
+const formasLivres={
+  globo:{c:'M40 8a18 18 0 1 1 0 36 18 18 0 0 1 0-36z M37 44h6v8l9 14H28l9-14z M27 66h26v7H27z M22 73h36v11H22z',l:'M22 26h36M40 8c-13 10-13 26 0 36M40 8c13 10 13 26 0 36'},
+  prato:{c:'M40 8a28 28 0 1 1 0 56 28 28 0 0 1 0-56z M34 66h12l8 7H26z M22 73h36v11H22z',l:'M40 17a19 19 0 1 1 0 38 19 19 0 0 1 0-38zM40 27a9 9 0 1 1 0 18 9 9 0 0 1 0-18z'},
+  jarro:{a:'M50 22c18-2 18 28-1 34',c:'M27 9l26 4-5 12c10 9 14 21 7 31-3 5-8 8-11 10h-8c-3-2-8-5-11-10-7-10-3-22 7-31z M29 66h22v7H29z M24 73h32v11H24z',l:'M25 42h30'},
+  obelisco:{c:'M40 4l10 14-4 48H34l-4-48z M28 66h24v7H28z M22 73h36v11H22z',l:'M40 16v44'},
+  astro:{c:'M40 4l7 17 18 1-14 12 5 18-16-10-16 10 5-18-14-12 18-1z M37 46h6v20h-6z M28 66h24v7H28z M23 73h34v11H23z',l:'M34 28h12'},
+  taça_rasa:{a:'M16 26C4 26 8 44 24 44M64 26c12 0 8 18-8 18',c:'M14 22h52c-2 16-12 24-22 26v12l8 6v0H28l8-6V48c-10-2-20-10-22-26z M28 66h24v7H28z M22 73h36v11H22z',l:'M22 30h36'},
+  ânfora:{a:'M32 18C18 18 18 36 26 40M48 18c14 0 14 18 6 22',c:'M32 8h16v6l-3 4c12 6 15 20 8 32-3 6-7 10-8 16H35c-1-6-5-10-8-16-7-12-4-26 8-32l-3-4z M29 66h22v7H29z M24 73h32v11H24z',l:'M27 34l6 5 7-5 7 5 6-5'},
+  sino:{c:'M40 8c14 0 17 12 18 28 1 10 4 14 8 18H14c4-4 7-8 8-18 1-16 4-28 18-28z M36 54h8v12h-8z M28 66h24v7H28z M23 73h34v11H23z',l:'M24 44h32'},
+  asas:{a:'M26 20C10 8 2 20 6 34c6-4 12-2 14 4 2-8 6-10 10-8M54 20c16-12 24 0 20 14-6-4-12-2-14 4-2-8-6-10-10-8',c:'M28 18h24c0 22-4 32-9 36v12h-6V54c-5-4-9-14-9-36z M29 66h22v7H29z M24 73h32v11H24z',l:'M31 28h18'},
+  colunas:{c:'M18 14h44v8H18z M22 22h6v36h-6z M37 22h6v36h-6z M52 22h6v36h-6z M18 58h44v8H18z M28 66h24v7H28z M22 73h36v11H22z',l:'M24 18h32'},
+  losango:{c:'M40 4l22 30-22 30-22-30z M37 62h6v4h-6z M28 66h24v7H28z M23 73h34v11H23z',l:'M40 4v60M18 34h44'},
+  cúpula:{a:'M18 38C6 38 8 52 24 52M62 38c12 0 10 14-6 14',c:'M37 6h6v6h-6z M40 12c12 0 20 10 22 22H18c2-12 10-22 22-22z M16 36h48c-2 14-11 20-20 22v8h-8v-8c-9-2-18-8-20-22z M28 66h24v7H28z M22 73h36v11H22z',l:'M24 44h32'}};
+Object.assign(silhuetas,formasLivres);
+const nomesSilhueta=[[/mundial|intercontinental/,'globo'],[/segunda liga|liga portugal 2|liga 2\b|championship/,'prato'],[/liga 3\b|league one/,'jarro'],[/supertaca (europeia|uefa)/,'supereuropa'],[/conferencia/,'conferencia'],[/liga europa/,'europa'],[/campeoes/,'champions'],[/premier league/,'premier'],[/fa cup/,'facup'],[/league cup/,'leaguecup'],[/community shield/,'escudo'],[/taca da liga/,'tacaliga'],[/supertaca/,'super'],[/taca de portugal/,'taca'],[/primeira liga|liga portugal/,'ligapt']];
+const silhuetaPropria=n=>nomesSilhueta.find(x=>x[0].test(n))?.[1];
+// Os nomes sem desenho próprio (ou que o dividiriam com outra prova) recebem, por ordem, uma forma ainda livre
+let formasDadas=new Map(),formasDe='';
+function silhuetaDe(nome){
+  const meus=[...new Set([...historia.filter(x=>x.tipo==='trofeu'||finalPerdida(x)).map(x=>simples(x.nome))])].sort();
+  const todos=[...new Set([...meus,...[...divisoes.flatMap(x=>x[1]),...provasInt].map(simples),simples(nome)])],chave=todos.join('|');
+  if(chave!==formasDe){
+    formasDe=chave;formasDadas=new Map();const usadas=new Set(),livres=['geral',...Object.keys(formasLivres)];
+    // primeiro as provas desta carreira e, nelas, o nome mais curto (a prova principal) fica com o desenho próprio
+    const ordem=[...todos].sort((a,b)=>meus.includes(b)-meus.includes(a)||a.length-b.length||a.localeCompare(b)),sem=[];
+    for(const n of ordem){const f=silhuetaPropria(n);if(f&&!usadas.has(f)){formasDadas.set(n,f);usadas.add(f)}else sem.push(n)}
+    for(const n of sem){const h=[...n].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7),r=livres.filter(f=>!usadas.has(f)),f=r.length?r[h%r.length]:livres[h%livres.length];formasDadas.set(n,f);usadas.add(f)}
+  }
+  return formasDadas.get(simples(nome));
+}
 // sem: sem almofada, para os quadros da linha do tempo
 function desenhoTaca(nome,perdida,sem){
   const f=silhuetas[silhuetaDe(nome)];

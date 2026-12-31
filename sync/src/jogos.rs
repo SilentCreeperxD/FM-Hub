@@ -11,7 +11,7 @@
 
 use fm_save_parser::bytes::{u16_at, u32_at, FmDate};
 use serde::Serialize;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 const MARCAS: [[u8; 2]; 2] = [[0x14, 1], [0x3c, 1]];
 const CABECA: usize = 15;
@@ -68,6 +68,26 @@ pub fn torneios(d: &[u8], quem: &HashSet<u32>, jogadores: &[(usize, Option<u32>)
         m.entry(idu).or_default().push(Torneio { ano, nome, jogos });
     }
     m
+}
+
+/// A maior série de jogos seguidos sem sofrer golos de cada IDU de `quem`. `nossos` são os jogos oficiais já jogados
+/// pela equipa, por data, com os golos sofridos. Só conta o jogo em que esteve pelo menos 60 minutos; os jogos em que
+/// não entrou não partem a série.
+pub fn sem_sofrer(d: &[u8], nossos: &BTreeMap<String, u8>, quem: &HashSet<u32>, jogadores: &[(usize, Option<u32>)]) -> HashMap<u32, u32> {
+    let mut jogou: HashMap<u32, BTreeSet<String>> = HashMap::new();
+    for marca in MARCAS {
+        for o in memchr::memmem::find_iter(d, &marca) {
+            let i = jogadores.partition_point(|j| j.0 <= o + RECUO);
+            let Some(idu) = i.checked_sub(1).and_then(|i| jogadores[i].1).filter(|i| quem.contains(i)) else { continue };
+            let Some(l) = lista(d, o) else { continue };
+            jogou.entry(idu).or_default().extend(l.into_iter().filter(|j| j.2 >= 60).filter_map(|j| j.0.iso()).filter(|iso| nossos.contains_key(iso)));
+        }
+    }
+    jogou.into_iter().map(|(idu, datas)| (idu, maior_serie(datas.iter().map(|x| nossos[x] == 0)))).collect()
+}
+
+fn maior_serie(limpos: impl Iterator<Item = bool>) -> u32 {
+    limpos.fold((0, 0), |(agora, maior), limpo| if limpo { (agora + 1, maior.max(agora + 1)) } else { (0, maior) }).1
 }
 
 /// Os jogos de uma lista, ou nada se ela não se ler até ao fim.
@@ -145,6 +165,12 @@ mod testes {
             d.extend(registo(153, 2031, 77, None));
         }
         (d, j)
+    }
+
+    #[test]
+    fn a_serie_sem_sofrer_parte_quando_sofre() {
+        assert_eq!(maior_serie([true, true, false, true, true, true, false].into_iter()), 3);
+        assert_eq!(maior_serie([false].into_iter()), 0);
     }
 
     #[test]
