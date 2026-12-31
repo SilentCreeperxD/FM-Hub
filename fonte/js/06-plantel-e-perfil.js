@@ -154,6 +154,7 @@ function plantel(){
       (veioEmprestado(j)||lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
         veioEmprestado(j)&&el('small',{className:'veio',textContent:'⇄ Emprestado'}),
         lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
+        castigado(j)&&el('small',{className:'mau',textContent:'⊘ castigado'}),
         e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
         eq.duvida&&el('small',{className:'duvida',textContent:nomeGrupo(eq.g)+'?'}),
         j.ultima!==ultimaData&&el('small',{textContent:'visto em '+dataPt(j.ultima)})));
@@ -259,6 +260,7 @@ function cabecalho(j,pr,foto,eq,msg){
       kpi(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',salarioCurto(salario),salario),
       ].filter(Boolean)),
     textoLesao(j)&&el('p',{className:'fisico mau',textContent:'✚ '+textoLesao(j)}),
+    castigado(j)&&el('p',{className:'fisico mau',textContent:'⊘ Castigado'}),
     // em baixo, quatro retângulos pequenos: altura e peso, pés; contrato e nota
     el('div',{className:'kpis pequenos'},
       el('div',{className:'kpi medidas'},...[['altura',c.Altura||d.Altura,'Altura'],['peso',c.Peso||d.Peso,'Peso']].map(([ic,v,n])=>el('span',{title:n},icone(ic),el('b',{textContent:v||'–',ariaLabel:n+' '+(v||'por saber')})))),
