@@ -2175,6 +2175,16 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.equal(await q.evaluate(()=>goatDe(jogadores.get('1')).pontos),4100);
 });
 
+teste('GOAT: no clube contam taças e provas continentais, e o jogo de um defesa vale 3 pontos',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um-1','Posição':'D (C)'})]);
+  await comPrints(p,[print('1',{carreira:[{ano:'33/34',equipa:'Outro',jogos:10,golos:1},{ano:'34/35',equipa:'Meu',jogos:30,golos:2}],carreiraTotal:{jogos:40,golos:3},oficiais:[{ano:'34/35',equipa:'Meu',jogos:45,golos:5}]})]);
+  assert.equal(await p.evaluate(()=>{clubeBase='Meu';esquecerContas();return goatDe(jogadores.get('1')).pontos}),55*3+6*10);
+});
+
+teste('médias: o essencial da posição pesa 3, o desejável 2 e os outros 1',async p=>{
+  assert.equal(await p.evaluate(()=>media({a:'20',b:'10',c:'5'},['a','b','c'],pesoAtributo('a','b'))),(60+20+5)/6);
+});
+
 teste('temas sazonais da interface: cenário e cores na época, e o interruptor e o modo claro tiram-nos',async p=>{
   assert.equal(await p.evaluate(()=>temaDoDia()&&document.documentElement.dataset.epoca||''),'','de origem estão desligados');await comEpoca(p);
   const estado=()=>p.evaluate(()=>({epoca:document.documentElement.dataset.epoca||'',cenario:!!document.getElementById('cenarioEpoca'),pecas:document.querySelectorAll('.epoca-peca').length,botao:getComputedStyle(document.documentElement).getPropertyValue('--botao').trim()}));
