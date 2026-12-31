@@ -2223,7 +2223,7 @@ const INGLES={
 "estão":"are",
 "Não consegui anular. Nada foi alterado.":"Couldn't undo. Nothing was changed.",
 "Ir buscar ao PC":"Get from PC",
-"O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código QR do PC: o endereço pode ter mudado.":"FM HUB Sync has to be open on the PC, and both on the same Wi-Fi. Before saving, I show what changes. If the browser asks for permission for the local network, it's to talk to your PC. If it doesn't work, scan the PC code again: the address may have changed.",
+"O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código QR do PC: o endereço pode ter mudado.":"FM HUB Sync has to be open on the PC, and both on the same Wi-Fi. Before saving, I show what changes. If the browser asks for permission for the local network, it's to talk to your PC. If it doesn't work, scan the PC QR code again: the address may have changed.",
 "Esquecer este PC":"Forget this PC",
 "Estás no computador: abre o FM HUB Sync e carrega em \"Abrir o FM HUB neste PC\". Para o telemóvel, aponta-lhe a câmara ao código QR.":"You're on the computer: open FM HUB Sync and press \"Abrir o FM HUB neste PC\". For your phone, point its camera at the QR code.",
 "Dados do PC":"PC data",
