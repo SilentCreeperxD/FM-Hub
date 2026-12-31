@@ -57,21 +57,28 @@ function edicoesGanhas(){
   for(const[a,l]of epocasDoClube()){if(a>=anoEpoca())continue;for(const[k,onde]of[['assist',assistentes],['golos',marcadores]]){const max=Math.max(0,...l.map(y=>y.x[k]||0));if(max)onde.set(a,new Set(l.filter(y=>y.x[k]===max).map(y=>y.j.id)))}}
   for(const j of deSempre()){
     const q=conquistas(j),g=new Map(),nasceu=+nascimentoDe(j)?.input.match(/\d{4}/)[0]||0,dar=(k,a)=>{if(!edicoesQueRodam.includes(k)||a===anoEpoca()-1)g.set(k,Math.max(a+1,g.get(k)||0))};
-    const primeira=Math.min(...q.linhas.map(x=>anoDe(x.ano)).filter(Boolean),...q.anos);
     for(const x of q.casa){
       const a=anoDe(x.ano);if(!a||a>=anoEpoca()||!(x.jogos>0))continue;
       // a idade com que começou a época
-      if(nasceu&&a-nasceu<=21&&x.jogos>=20&&x.nota>=7)dar('revelacao',a);
       if(nasceu&&a-nasceu>=33&&x.jogos>=20)dar('veterano',a);
-      // veio de fora: a primeira época no clube não é a primeira da carreira
-      if(q.anos[0]===a&&primeira<a&&!daAcademia(q)&&x.jogos>=20&&x.nota>=7.2)dar('reforco',a);
       if(assistentes.get(a)?.has(j.id))dar('garcom',a);
       if(marcadores.get(a)?.has(j.id))dar('marcador',a);
     }
     m.set(j.id,g);
   }
+  for(const[k,de]of[['revelacao',revelacaoDe],['reforco',reforcoDe]]){const y=de(anoEpoca()-1);if(y)m.get(y.j.id)?.set(k,anoEpoca())}
   return epocasCalculadas=m;
 }
+// Revelação e Reforço: um só de cada por época. Entre quem chega ao clube nessa época e faz 20 jogos, a melhor média
+function melhorChegada(a,serve){
+  return deSempre().map(j=>{const q=conquistas(j),x=q.casa.find(x=>anoDe(x.ano)===a);
+    return x&&x.jogos>=20&&x.nota>0&&q.anos[0]===a&&!q.casa.some(c=>anoDe(c.ano)<a&&c.jogos>0)&&serve(j,q)&&{j,x,q}}).filter(Boolean)
+    .sort((x,y)=>y.x.nota-x.x.nota||y.x.jogos-x.x.jogos||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'))[0];
+}
+// a idade é a do início da época
+const revelacaoDe=a=>melhorChegada(a,j=>{const n=+nascimentoDe(j)?.input.match(/\d{4}/)[0];return n&&a-n<=21});
+// veio de fora: a primeira época no clube não é a primeira da carreira
+const reforcoDe=a=>melhorChegada(a,(j,q)=>!daAcademia(q)&&Math.min(...q.linhas.map(x=>anoDe(x.ano)).filter(Boolean),...q.anos)<a);
 const edicoesDe=id=>edicoesGanhas().get(id)||new Map();
 const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiática','Gold Cup'];
 // Onde está o emblema na bandeira (fração da largura): o jogador encosta à direita para ele ficar à vista
@@ -185,7 +192,7 @@ function escolhasNoCartao(id,depois){
   const deFeito=moldurasExtra.map(([k,nome,como])=>quadradoEscolha(`${nome}: ${como}`,quadrado('cor-m m-mx-'+k),!edicao&&molduraDaCarta(j,q)===k,hoje||!feitos.some(x=>x[0]===k),
     ()=>guardarNaCarta(id,{carta:semEdicao,moldura:k},depois)));
   // uma edição tem desenho próprio: não leva sazonal
-  const epoca=temaDeAgora(),tema=edicao?'':temaDaCarta(j)||'nenhum';
+  const epoca=temaDoDia(),tema=edicao?'':temaDaCarta(j)||'nenhum';
   const sazonais=Object.entries(nomesTema).filter(([k])=>k!=='santos'||emPortugal()).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
     ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:escondidos.has('temas')?k:''},depois)));
   // quem já saiu fica como está: não há nada para escolher na carta

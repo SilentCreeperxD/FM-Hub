@@ -116,7 +116,7 @@ const extrasDe=(j,q=conquistas(j))=>{const g=stampsDe(j.id);return moldurasExtra
 function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)||extrasDe(j,q).some(x=>x[0]===k)?k:''}
 const extraDaCarta=k=>moldurasExtra.some(x=>x[0]===k);
 // O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
-function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDeAgora();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
+function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDoDia();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
 // A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
 function statsFrente(x,gr,mais='',rotulo='Class. Ger.'){
   const num=v=>v==null?'—':milhar(v)+mais;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oUrzNFo0POamDUUNf8RouXMksPosyZGhvNtJS5iu4rk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fTYM2WrQoR/kpz1K2W/ZcoZ1yMZOT1glpHc7a4MrMgM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -3982,7 +3982,8 @@ const INGLES={
 "de média":"average",
 "Revelação":"Breakthrough",
 "{} anos no início da época":"{} years old at the start of the season",
-"Até {} anos, com mais jogos, na primeira época a sério no clube.":"Up to {} years old, with the most appearances, in their first real season at the club.",
+"Média de {} na primeira época no clube":"Average of {} in their first season at the club",
+"Uma por época: o jovem até 21 anos que chegou ao clube com a melhor média, com 20 jogos ou mais.":"One per season: the newcomer aged 21 or under with the best average rating, with 20 appearances or more.",
 "Abre o FM HUB Sync no PC e lê aqui o código QR que ele mostra. Depois da primeira vez, basta um botão.":"Open FM HUB Sync on your PC and scan the QR code it shows right here. After the first time, one button is enough.",
 "Ler o código QR do PC":"Scan the PC QR code",
 "Imagem da câmara":"Camera view",
@@ -8813,7 +8814,7 @@ const extrasDe=(j,q=conquistas(j))=>{const g=stampsDe(j.id);return moldurasExtra
 function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)||extrasDe(j,q).some(x=>x[0]===k)?k:''}
 const extraDaCarta=k=>moldurasExtra.some(x=>x[0]===k);
 // O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
-function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDeAgora();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
+function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDoDia();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
 // A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
 function statsFrente(x,gr,mais='',rotulo='Class. Ger.'){
   const num=v=>v==null?'—':milhar(v)+mais;
@@ -9254,8 +9255,8 @@ function dadosFecho(a){
   const mudancas=pares(temAtrib).map(x=>{const e=diferencas(x.a.campos,x.b.campos);return{...x,e,n:e.sobe-e.desce}}).sort((x,y)=>y.n-x.n||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
   const evolucao=mudancas.filter(x=>x.n>0),queda=mudancas.filter(x=>x.n<0).reverse();
   const valor=pares(r=>valorNum(r.campos['Valor Estimado'])>0).map(x=>({...x,n:valorNum(x.b.campos['Valor Estimado'])-valorNum(x.a.campos['Valor Estimado'])})).filter(x=>x.n>0&&valorMudou(x.a.campos['Valor Estimado'],x.b.campos['Valor Estimado'])).sort((x,y)=>y.n-x.n);
-  // revelação: até aos 21 no início da época, com mais jogos, e sem uma época anterior com muitos jogos no clube
-  const novos=l.filter(y=>{const i=idadeNaEpoca(y.j,a);return i&&i<=jovemAte&&y.x.jogos>=minimoNota&&!y.q.casa.some(c=>anoDe(c.ano)<a&&c.jogos>=minimoNota)}).sort((x,y)=>y.x.jogos-x.x.jogos||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
+  // revelação: a mesma da carta, uma só por época
+  const r=revelacaoDe(a),novos=l.filter(y=>y.j===r?.j);
   const entradas=mercado.filter(x=>x.sentido==='entrada'&&epocaDe(x.data)===ep).map(x=>({...x,y:l.find(y=>simples(separarNome(nomeDe(y.j)).nome)===simples(separarNome(x.nome).nome))})).sort((x,y)=>(y.y?.x.jogos||0)-(x.y?.x.jogos||0)||pago(y)-pago(x));
   const datas=[...new Set([...historias.values()].flat().map(r=>r.data).filter(d=>epocaDe(d)===ep))].sort(),lugares=meus.filter(x=>x.tipo==='epoca'&&x.lugar),trofeus=meus.filter(x=>x.tipo==='trofeu'),contasEp=resultadoPorEpoca().find(x=>x.ep===ep);
   const falta=[!l.length&&'jogos e golos dos jogadores',!lugares.length&&'a classificação',datas.length<2&&'duas importações dessa época, para ver quem evoluiu',!contasEp&&'as contas',!decorre&&datas.length>0&&datas.at(-1).slice(5)<'05-01'&&datas.at(-1).slice(0,4)===String(a+1)&&`uma importação do fim da época (a última é de ${diaCurto(datas.at(-1))})`].filter(Boolean);
@@ -9271,7 +9272,7 @@ function abrirFecho(a){
     f.decorre&&['05','06'].includes(ultimaData.slice(5,7))&&el('p',{className:'aviso-data',textContent:'A época está a acabar. Depois do último jogo, grava no FM e importa outra vez antes de a época nova começar: as estatísticas da época recomeçam do zero.'}),
     ...[bloco('Resultados',[...f.trofeus.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome})),b('Troféu','ok'))),...f.lugares.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)})),b(x.lugar+'.º')))]),
       bloco('Os melhores',[m('golos','golo','golos'),m('assist','assistência','assistências'),m('nota','de média','de média',f.l.filter(y=>y.x.jogos>=minimoNota),dec),m('jogos','jogo','jogos')].filter(Boolean)),
-      bloco('Revelação',f.novos.slice(0,1).map(y=>li(y.j,`${idadeNaEpoca(y.j,a)} anos no início da época`,b(jg(y.x.jogos)))),`Até ${jovemAte} anos, com mais jogos, na primeira época a sério no clube.`),
+      bloco('Revelação',f.novos.slice(0,1).map(y=>li(y.j,`Média de ${dec(y.x.nota)} na primeira época no clube`,b(jg(y.x.jogos)))),'Uma por época: o jovem até 21 anos que chegou ao clube com a melhor média, com 20 jogos ou mais.'),
       bloco('Quem mais evoluiu',f.evolucao.slice(0,3).map(x=>li(x.j,'',el('b',{},...setas(x.e)))),periodo),bloco('Quem mais valorizou',f.valor.slice(0,3).map(x=>li(x.j,`${valorCurto(x.a.campos['Valor Estimado'])} → ${valorCurto(x.b.campos['Valor Estimado'])}`,b('+'+curto(x.n),'ok'))),periodo),
       bloco('Contratações',f.entradas.slice(0,5).map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[x.clube,comUnidade(x.valor)].filter(Boolean).join(' · ')})),b(x.y?jg(x.y.x.jogos):'sem jogos nos dados'))),f.entradas.length>5?`E mais ${f.entradas.length-5}.`:''),
       f.contasEp&&bloco('Contas',[el('li',{},el('span',{className:'quem'},el('strong',{textContent:'Resultado da época'}),(f.contasEp.ate||f.contasEp.cerca)&&el('small',{textContent:f.contasEp.ate?'até '+diaCurto(f.contasEp.ate):'soma aproximada dos meses'})),b((f.contasEp.cerca?'≈ ':'')+euros(f.contasEp.lucro),f.contasEp.lucro<0?'mau':'ok'))])].filter(Boolean).flat().filter(Boolean),
@@ -11280,21 +11281,28 @@ function edicoesGanhas(){
   for(const[a,l]of epocasDoClube()){if(a>=anoEpoca())continue;for(const[k,onde]of[['assist',assistentes],['golos',marcadores]]){const max=Math.max(0,...l.map(y=>y.x[k]||0));if(max)onde.set(a,new Set(l.filter(y=>y.x[k]===max).map(y=>y.j.id)))}}
   for(const j of deSempre()){
     const q=conquistas(j),g=new Map(),nasceu=+nascimentoDe(j)?.input.match(/\d{4}/)[0]||0,dar=(k,a)=>{if(!edicoesQueRodam.includes(k)||a===anoEpoca()-1)g.set(k,Math.max(a+1,g.get(k)||0))};
-    const primeira=Math.min(...q.linhas.map(x=>anoDe(x.ano)).filter(Boolean),...q.anos);
     for(const x of q.casa){
       const a=anoDe(x.ano);if(!a||a>=anoEpoca()||!(x.jogos>0))continue;
       // a idade com que começou a época
-      if(nasceu&&a-nasceu<=21&&x.jogos>=20&&x.nota>=7)dar('revelacao',a);
       if(nasceu&&a-nasceu>=33&&x.jogos>=20)dar('veterano',a);
-      // veio de fora: a primeira época no clube não é a primeira da carreira
-      if(q.anos[0]===a&&primeira<a&&!daAcademia(q)&&x.jogos>=20&&x.nota>=7.2)dar('reforco',a);
       if(assistentes.get(a)?.has(j.id))dar('garcom',a);
       if(marcadores.get(a)?.has(j.id))dar('marcador',a);
     }
     m.set(j.id,g);
   }
+  for(const[k,de]of[['revelacao',revelacaoDe],['reforco',reforcoDe]]){const y=de(anoEpoca()-1);if(y)m.get(y.j.id)?.set(k,anoEpoca())}
   return epocasCalculadas=m;
 }
+// Revelação e Reforço: um só de cada por época. Entre quem chega ao clube nessa época e faz 20 jogos, a melhor média
+function melhorChegada(a,serve){
+  return deSempre().map(j=>{const q=conquistas(j),x=q.casa.find(x=>anoDe(x.ano)===a);
+    return x&&x.jogos>=20&&x.nota>0&&q.anos[0]===a&&!q.casa.some(c=>anoDe(c.ano)<a&&c.jogos>0)&&serve(j,q)&&{j,x,q}}).filter(Boolean)
+    .sort((x,y)=>y.x.nota-x.x.nota||y.x.jogos-x.x.jogos||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'))[0];
+}
+// a idade é a do início da época
+const revelacaoDe=a=>melhorChegada(a,j=>{const n=+nascimentoDe(j)?.input.match(/\d{4}/)[0];return n&&a-n<=21});
+// veio de fora: a primeira época no clube não é a primeira da carreira
+const reforcoDe=a=>melhorChegada(a,(j,q)=>!daAcademia(q)&&Math.min(...q.linhas.map(x=>anoDe(x.ano)).filter(Boolean),...q.anos)<a);
 const edicoesDe=id=>edicoesGanhas().get(id)||new Map();
 const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiática','Gold Cup'];
 // Onde está o emblema na bandeira (fração da largura): o jogador encosta à direita para ele ficar à vista
@@ -11408,7 +11416,7 @@ function escolhasNoCartao(id,depois){
   const deFeito=moldurasExtra.map(([k,nome,como])=>quadradoEscolha(`${nome}: ${como}`,quadrado('cor-m m-mx-'+k),!edicao&&molduraDaCarta(j,q)===k,hoje||!feitos.some(x=>x[0]===k),
     ()=>guardarNaCarta(id,{carta:semEdicao,moldura:k},depois)));
   // uma edição tem desenho próprio: não leva sazonal
-  const epoca=temaDeAgora(),tema=edicao?'':temaDaCarta(j)||'nenhum';
+  const epoca=temaDoDia(),tema=edicao?'':temaDaCarta(j)||'nenhum';
   const sazonais=Object.entries(nomesTema).filter(([k])=>k!=='santos'||emPortugal()).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
     ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:escondidos.has('temas')?k:''},depois)));
   // quem já saiu fica como está: não há nada para escolher na carta
@@ -12096,7 +12104,7 @@ function ecrasWrapped(a){
     jogos&&jogos.j!==assist?.j&&jogos.j!==nota?.j&&linha(jogos,curtoNome(jogos.j),'Mais jogos',jogos.x.jogos),marc&&linha(marc,curtoNome(marc.j),'2.º melhor marcador',marc.x.golos)].filter(Boolean);
   if(tops.length>1)ecras.push({nome:'melhores',c:[t('h2','Os melhores'),lista(...tops)]});
   const novo=f.novos.find(y=>y.j!==figura?.j)||f.novos[0];
-  if(novo)ecras.push({nome:'revelacao',c:[t('h2','A revelação'),carta(novo),caixa('wr-frase',t('p',`${idadeNaEpoca(novo.j,a)} anos no início da época`)),
+  if(novo)ecras.push({nome:'revelacao',c:[t('h2','A revelação'),carta(novo),caixa('wr-frase',t('p',`Média de ${dec(novo.x.nota)} na primeira época no clube`)),
     numeros([novo.x.jogos,'jogos'],[novo.x.golos||0,'golos'],[novo.x.assist||0,'assistências'])]});
   const mudou=[[f.evolucao[0],'Quem mais melhorou','ok',1],[f.queda[0],'Quem mais piorou','mau',-1]].filter(x=>x[0]);
   if(mudou.length)ecras.push({nome:'atributos',c:[t('h2','Nos atributos'),...mudou.map(([x,titulo,classe,lado])=>{
@@ -12439,8 +12447,8 @@ const livroEdicoes=[
   ['goat','Entrou na lista GOAT.'],
   ['marcador','Mais golos do clube na última época. Dura uma época.'],
   ['garcom','Mais assistências do clube na última época. Dura uma época.'],
-  ['revelacao','Até aos 21 anos, 20 jogos e média de 7,00 na última época. Dura uma época.'],
-  ['reforco','Primeira época no clube, vindo de fora, com 20 jogos e média de 7,20. Dura uma época.'],
+  ['revelacao','O jovem até 21 anos que chegou na última época com a melhor média, com 20 jogos. Só um. Dura uma época.'],
+  ['reforco','Quem veio de fora na última época com a melhor média, com 20 jogos. Só um. Dura uma época.'],
   ['veterano','Uma época com 20 jogos aos 33 anos ou mais.'],
   ['bola','O melhor do mundo nesse ano.']
 ];
