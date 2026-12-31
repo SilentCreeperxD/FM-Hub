@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BcJkUnyz5pHh+n6VH05WN0rRifkwQLpYkYKsTJH+dFk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q+yANATjn9dTyUmMG+hKwcVLgU1zfCYMaJccAJeJGk4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -8700,6 +8700,8 @@ function completarQueixo(k,c2,r,S,cx,olhos,F,fim,tom,queixo){
   let a=Math.round(cx),b=a;while(a>0&&opaco(a-1))a--;while(b<S-1&&opaco(b+1))b++;
   a=Math.max(a,Math.round(cx-F*.5));b=Math.min(b,Math.round(cx+F*.5));
   const colunas=[];for(let x=a;x<=b;x++){const s=[0,0,0];let q=0;for(let y=0;y<faixa;y++){const p=(y*S+x)*4;if(im[p+3]>128){q++;for(let z=0;z<3;z++)s[z]+=im[p+z]}}colunas.push(q?s.map(v=>v/q):null)}
+  // a cor dos lábios, se o print acabar em cima deles
+  const meioL=colunas.filter((v,q)=>v&&Math.abs(a+q-cx)<F*.09),labios=meioL.length?[0,1,2].map(z=>meioL.reduce((t,v)=>t+v[z],0)/meioL.length):null,ate=(fim-olhos)/F,naBoca=labios&&ate>.42&&ate<.53;
   // ao meio ficam os lábios e a sombra deles: a cor vem dos lados da boca
   const lados=colunas.filter((v,q)=>{const o=Math.abs(a+q-cx);return v&&o>F*.2&&o<F*.34}),cara=r.cara||r.pele||[150,115,95],
     lado=lados.length?[0,1,2].map(z=>lados.reduce((t,v)=>t+v[z],0)/lados.length):cara,curto=queixo-corte<F*.09,barba=lado[0]+lado[1]+lado[2]<(cara[0]+cara[1]+cara[2])*.9,
@@ -8714,18 +8716,23 @@ function completarQueixo(k,c2,r,S,cx,olhos,F,fim,tom,queixo){
   k.save();k.shadowColor='rgba(0,0,0,.45)';k.shadowBlur=S*.025;k.shadowOffsetY=S*.012;maxilar();k.fillStyle=tom(.93);k.fill();k.restore();
   k.save();maxilar();k.clip();k.drawImage(g,0,0);
   // a barba curta continua no queixo, em pintas sempre iguais para a mesma foto
-  if(barba&&!curto){let z=7;k.fillStyle=`rgba(${cara.map(v=>Math.round(v*.28)).join()},.34)`;for(let i=0;i<F*F*.09;i++){z=z*16807%2147483647;const x=a+z%1009/1009*(b-a);z=z*16807%2147483647;const y=corte-F*.08+z%1013/1013*(alt+F*.08);if(Math.abs(x-cx)>F*.2||y>olhos+F*.57)k.fillRect(x,y,1.1,1.1)}}
+  if(barba&&!curto){let z=7;k.fillStyle=`rgba(${cara.map(v=>Math.round(v*.28)).join()},.34)`;for(let i=0;i<F*F*.09;i++){z=z*16807%2147483647;const x=a+z%1009/1009*(b-a);z=z*16807%2147483647;const y=corte-F*.08+z%1013/1013*(alt+F*.08);const o=Math.hypot((x-cx)/(F*.21),(y-corte)/(F*.1));z=z*16807%2147483647;if(o>.75+z%997/997*.7)k.fillRect(x,y,1.1,1.1)}}
   const redondo=k.createRadialGradient(cx,corte,F*.12,cx,corte,F*.55);redondo.addColorStop(0,'rgba(0,0,0,0)');redondo.addColorStop(1,'rgba(0,0,0,.3)');k.fillStyle=redondo;k.fillRect(0,corte-F*.12,S,alt+F*.14);k.restore();
   // o fim da foto desvanece sobre o maxilar desenhado
-  const gr=c2.createLinearGradient(0,corte-F*.09,0,corte);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'#000');
-  c2.globalCompositeOperation='destination-out';c2.fillStyle=gr;c2.fillRect(0,corte-F*.09,S,S);c2.globalCompositeOperation='source-over';
+  const some=F*(naBoca?.025:.09),gr=c2.createLinearGradient(0,corte-some,0,corte);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'#000');
+  c2.globalCompositeOperation='destination-out';c2.fillStyle=gr;c2.fillRect(0,corte-some,S,S);c2.globalCompositeOperation='source-over';
   k.drawImage(c2.canvas,0,0);
-  // cortado acima da boca: um traço discreto, para a cara não ficar sem ela
-  const boca=olhos+F*.45;
-  if(corte<boca+F*.04){const w=F*.17;k.beginPath();k.moveTo(cx-w,boca);k.quadraticCurveTo(cx,boca+F*.02,cx+w,boca);k.lineWidth=F*.02;k.lineCap='round';k.strokeStyle=`rgba(${cara.map(v=>Math.round(v*.4)).join()},.85)`;k.stroke();
-    k.beginPath();k.moveTo(cx-w*.9,boca+F*.012);k.quadraticCurveTo(cx,boca+F*.022,cx+w*.9,boca+F*.012);k.quadraticCurveTo(cx+w*.45,boca+F*.085,cx,boca+F*.085);k.quadraticCurveTo(cx-w*.45,boca+F*.085,cx-w*.9,boca+F*.012);
-    const labio=k.createLinearGradient(0,boca,0,boca+F*.09);labio.addColorStop(0,`rgba(${[.8,.62,.6].map((q,z)=>Math.round(cara[z]*q)).join()},.9)`);labio.addColorStop(1,`rgba(${[.92,.76,.74].map((q,z)=>Math.round(cara[z]*q)).join()},.55)`);k.fillStyle=labio;k.fill();
-    const sob=k.createRadialGradient(cx,boca+F*.115,0,cx,boca+F*.115,F*.13);sob.addColorStop(0,'rgba(0,0,0,.2)');sob.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=sob;k.fillRect(cx-F*.14,boca+F*.085,F*.28,F*.14)}
+  if(naBoca){
+    // o resto do lábio de baixo, na cor do que se vê, e a sombra por baixo dele
+    const w=F*.15,alto=F*.045,cima=corte-F*.012;
+    const sob=k.createRadialGradient(cx,cima+F*.075,0,cx,cima+F*.075,F*.12);sob.addColorStop(0,'rgba(0,0,0,.2)');sob.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=sob;k.fillRect(cx-F*.13,cima+alto*.6,F*.26,F*.14);
+    k.beginPath();k.moveTo(cx-w,cima);k.bezierCurveTo(cx-w*.6,cima+alto,cx-w*.3,cima+alto,cx,cima+alto);k.bezierCurveTo(cx+w*.3,cima+alto,cx+w*.6,cima+alto,cx+w,cima);k.closePath();
+    const cor=q=>labios.map(v=>Math.round(v*q)).join(),lab=k.createLinearGradient(0,cima,0,cima+alto);lab.addColorStop(0,`rgb(${cor(1)})`);lab.addColorStop(1,`rgba(${cor(.88)},.75)`);k.fillStyle=lab;k.fill();
+  }else if(ate<=.42){
+    // cortado acima da boca: um traço discreto, para a cara não ficar sem ela
+    const boca=olhos+F*.45,w=F*.15;k.beginPath();k.moveTo(cx-w,boca);k.quadraticCurveTo(cx,boca+F*.02,cx+w,boca);
+    k.lineWidth=F*.022;k.lineCap='round';k.strokeStyle=`rgba(${cara.map(v=>Math.round(v*.45)).join()},.85)`;k.stroke();
+  }
 }
 // Abaixo da boca nada passa da linha do maxilar e do pescoço. Só o cabelo comprido fica: nesse caso sai apenas o que é pele
 function apararPescoco(c,r,S,cx,olhos,F){
