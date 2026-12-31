@@ -116,10 +116,14 @@ async function comOmbros(dados,cor){
   const h=y1-y0+1,larg=y=>Math.max(0,linhas[y][1]-linhas[y][0]+1),maior=(de,ate)=>{let m=0;for(let y=de;y<ate;y++)m=Math.max(m,larg(y));return m};
   const cabeca=maior(y0,y0+Math.round(h*.6)),fundo=y1-Math.round(h*.06),pescoco=larg(fundo);
   if(maior(y0+Math.round(h*.75),y1+1)>cabeca*1.15||!pescoco)return dados; // já tem ombros
-  const S=250,e=Math.min(S*.8/h,S*.72/(x1-x0+1)),eixo=(linhas[fundo][0]+linhas[fundo][1])/2,
-    base=S*.05+h*e,n=Math.min(pescoco*e,S*.34),cx=S/2,tela=el('canvas',{width:S,height:S}),k=tela.getContext('2d');
-  k.drawImage(t,x0,y0,x1-x0+1,h,cx-(eixo-x0)*e,S*.05,(x1-x0+1)*e,h*e);
-  const gola=base-S*.07,ombro=Math.min(base+S*.03,S*.86),claro=contraste(cor,'#ffffff')<1.6,debrum=claro?'#1d2430':'#ffffff';
+  const S=250,r=medirCara(d,L,x0,x1,y0,y1),tela=el('canvas',{width:S,height:S}),k=tela.getContext('2d');
+  // Com a cara medida, todas ficam do mesmo tamanho e com os olhos à mesma altura, seja qual for o cabelo ou o recorte.
+  // Sem olhos à vista (foto de lado, óculos escuros), enquadra-se pela silhueta
+  const e=r?S*.44/r.w:Math.min(S*.8/h,S*.72/(x1-x0+1)),eixo=r?r.eixo:(linhas[fundo][0]+linhas[fundo][1])/2,cx=S/2,
+    topo=r?S*.47-(r.olhos-y0)*e:S*.05,fim=topo+h*e,n=r?S*.25:Math.min(pescoco*e,S*.34),base=r?S*.86:fim;
+  if(r&&fim<S*.89)completarQueixo(k,r,cx,fim,e,S,(y,alto)=>{const tira=Math.max(3,Math.round(h*.025));k.drawImage(t,x0,y1-tira,x1-x0+1,tira,cx-(eixo-x0)*e,y,(x1-x0+1)*e,alto)});
+  k.drawImage(t,x0,y0,x1-x0+1,h,cx-(eixo-x0)*e,topo,(x1-x0+1)*e,h*e);
+  const gola=base-S*.05,ombro=Math.min(base+S*.02,S*.87),claro=contraste(cor,'#ffffff')<1.6,debrum=claro?'#1d2430':'#ffffff';
   const camisola=()=>{k.beginPath();k.moveTo(S*.03,S);k.bezierCurveTo(S*.05,ombro+S*.02,cx-n/2-S*.2,ombro,cx-n*.56,gola);
     k.quadraticCurveTo(cx,base+S*.07,cx+n*.56,gola);k.bezierCurveTo(cx+n/2+S*.2,ombro,S*.95,ombro+S*.02,S*.97,S);k.closePath()};
   camisola();k.fillStyle=cor;k.fill();
@@ -127,6 +131,41 @@ async function comOmbros(dados,cor){
   k.fillStyle=sombra;k.fill();k.lineWidth=2;k.strokeStyle='rgba(255,255,255,.22)';k.stroke();
   k.beginPath();k.moveTo(cx-n*.56,gola);k.quadraticCurveTo(cx,base+S*.07,cx+n*.56,gola);k.lineWidth=S*.028;k.lineCap='round';k.strokeStyle=debrum;k.stroke();
   return tela.toDataURL('image/webp',.92);
+}
+/* Onde estão os olhos e que largura tem a cara, pela cor da pele. O branco dos olhos é a única zona clara
+   e sem o vermelho da pele, dos dois lados do nariz. Devolve null quando não dá para ter a certeza */
+function medirCara(d,L,x0,x1,y0,y1){
+  const h=y1-y0+1,meio=Math.round((x0+x1)/2),mediana=l=>l.sort((a,b)=>a-b)[l.length>>1];
+  const cor=p=>{const r=d[p],g=d[p+1],b=d[p+2];return[.299*r+.587*g+.114*b,128-.169*r-.331*g+.5*b,128+.5*r-.419*g-.081*b]};
+  const am=[[],[],[]];for(let y=Math.round(y0+h*.5);y<y0+h*.68;y++)for(let x=meio-Math.round(h*.08);x<meio+h*.08;x++){const p=(y*L+x)*4;if(d[p+3]>128)cor(p).forEach((v,q)=>am[q].push(v))}
+  if(!am[0].length)return null;
+  const[Y,U,V]=am.map(mediana);if(V<136)return null; // a preto e branco não há pele que se distinga
+  const pele=p=>{if(d[p+3]<=128)return false;const[y,u,v]=cor(p);return Math.abs(u-U)<11&&Math.abs(v-V)<11&&y>Y*.55&&y<Y*1.45};
+  const linhas=[];for(let y=y0;y<=y1;y++){let a=-1,b=-1;for(let x=x0;x<=x1;x++)if(pele((y*L+x)*4)){if(a<0)a=x;b=x}linhas.push([a,b])}
+  const larg=linhas.map(([a,b])=>a<0?0:b-a+1),zona=larg.slice(Math.round(h*.45),Math.round(h*.85)).sort((a,b)=>a-b),w=zona[Math.floor(zona.length*.85)];
+  if(!(w>h*.3))return null;
+  const centros=[];for(let q=Math.round(h*.45);q<h*.85;q++)if(larg[q]>w*.85&&larg[q]<=w*1.04)centros.push((linhas[q][0]+linhas[q][1])/2);
+  if(!centros.length)return null;
+  const eixo=mediana(centros),olhos=[];
+  for(let y=y0;y<=y1;y++){let esq=0,dir=0;for(let x=Math.max(x0,Math.round(eixo-w*.32));x<=Math.min(x1,eixo+w*.32);x++){const p=(y*L+x)*4;if(d[p+3]<=128||Math.abs(x-eixo)<=w*.08)continue;const[c,,v]=cor(p);if(v<V-12&&c>Y*.7)x<eixo?esq++:dir++}olhos.push(Math.min(esq,dir))}
+  let melhor=0,onde=0;for(let q=Math.round(h*.15);q<h*.8;q++){let s=0;for(let z=-3;z<=3;z++)s+=olhos[q+z]||0;if(s>melhor){melhor=s;onde=q}}
+  if(melhor<w*.1)return null;
+  // o que há no fundo do recorte (pele ou barba) e a largura que lá tem, para o que faltar por baixo
+  const fim=[[],[],[]],abas=[];for(let y=y1-Math.max(5,Math.round(h*.05));y<y1;y++){let a=-1,b=-1;for(let x=x0;x<=x1;x++){const p=(y*L+x)*4;if(d[p+3]<=128)continue;if(a<0)a=x;b=x;
+    if(Math.abs(x-eixo)<w*.3&&cor(p)[0]>Y*.35)[0,1,2].forEach(n=>fim[n].push(d[p+n]))}if(a>=0)abas.push(b-a+1)}
+  return{w,eixo,olhos:y0+onde,pele:fim[0].length?fim.map(mediana):null,fundo:abas.length?mediana(abas):0};
+}
+// Um print cortado rente ao queixo (ou à boca) deixava a gola por cima da cara: desenha-se o que falta, por trás da foto.
+// O queixo continua as últimas linhas do recorte, para a pele e a barba seguirem sem corte à vista
+function completarQueixo(k,r,cx,fim,e,S,foto){
+  if(!r.pele)return;
+  const tom=(f,a=1)=>`rgba(${r.pele.map(v=>Math.round(v*f)).join()},${a})`,queixo=S*.47+S*.44*.66,cimo=fim-2,m=Math.min(S*.44,r.fundo*e*.98)/2,pescoco=Math.min(S*.26,m*2);
+  const colo=k.createLinearGradient(0,cimo,0,S*.86);colo.addColorStop(0,tom(.88));colo.addColorStop(1,tom(.66));k.fillStyle=colo;k.fillRect(cx-pescoco/2,cimo-4,pescoco,S*.9-cimo);
+  if(fim>=queixo)return;
+  const baixo=cimo+(queixo-cimo)*.55,forma=()=>{k.beginPath();k.moveTo(cx-m,cimo);k.bezierCurveTo(cx-m*.95,baixo,cx-m*.55,queixo,cx,queixo);k.bezierCurveTo(cx+m*.55,queixo,cx+m*.95,baixo,cx+m,cimo);k.closePath()};
+  k.save();k.shadowColor='rgba(0,0,0,.45)';k.shadowBlur=S*.025;k.shadowOffsetY=S*.012;forma();k.fillStyle=tom(.95);k.fill();k.restore();
+  k.save();forma();k.clip();foto(cimo,queixo-cimo);
+  const g=k.createLinearGradient(0,cimo,0,queixo);g.addColorStop(0,tom(1,0));g.addColorStop(.5,tom(1,.45));g.addColorStop(1,tom(.8,.9));k.fillStyle=g;k.fillRect(cx-m,cimo,m*2,queixo-cimo);k.restore();
 }
 // Retrato grande dos cartões e dos destaques; sem foto, as iniciais
 function figuraDe(j,cor){

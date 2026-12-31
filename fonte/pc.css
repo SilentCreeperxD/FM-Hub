@@ -298,6 +298,8 @@ body[data-vista=epocas] #vLegado:not([hidden]){display:block}
 @media screen and (min-width:1000px){
 :is(#vHoje .destaques-h,.cartas-e) .carta-p>.colecao{container-type:size}
 :is(#vHoje .destaques-h,.cartas-e) .carta-p .dentro{--fim:max(50cqi,calc(100cqh - 52cqi))}
+  /* no cromo a risca é opaca: acaba mais acima, para não cortar o nome */
+  :is(#vHoje .destaques-h,.cartas-e) .carta-p .antiga>.dentro{--fim:max(46cqi,calc(100cqh - 70cqi))}
 }
 @media screen and (min-width:1000px) and (max-width:1099px){.tempo-e{--n:5}}
 /* ----- Perfil: cada quadrado usa a altura toda (--u é 1 num quadrado de 590 px) ----- */

@@ -2027,6 +2027,9 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .colecao.antiga .figura img{filter:sepia(.7) contrast(.95)}
 .colecao.antiga .nivel{background:#3a2a14;color:#efe4c8;border-radius:2cqi;padding:.8cqi 2.8cqi;justify-self:start;text-shadow:none}
 .colecao.antiga :is(.quem-c strong,.quem-c small,.dados-c b,.dados-c small,.selos-c span){color:#3a2a14;text-shadow:none}
+.colecao.antiga .um-numero :is(b,small){color:#3a2a14;text-shadow:none}
+.quadro-e .abre-carta{display:block;width:fit-content;max-width:100%;margin-inline:auto;cursor:pointer;color:var(--teal)}
+a.carta-p[role=button]{cursor:pointer}
 /* Antigos: a grelha do Plantel em papel de cromo */
 .cromos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px -8px 10px}@media(min-width:700px){.cromos{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));margin-inline:0}}
 .cromos .cartao.cartao.cartao{gap:3px;padding:10px 5px;background:#efe4c8;border:2px solid #8a6a3a;border-radius:10px 10px 18px 18px;box-shadow:inset 0 -4px 0 var(--setor),0 2px 6px #0005;color:#3a2a14}
@@ -2043,6 +2046,9 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .top5 .reais li span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-width:0}
 .top5 .reais li small{opacity:.65}
 .top5 .reais li.meu{background:#f2bd4526;box-shadow:inset 3px 0 0 #f2bd45}
+/* leitura do cromo: letra maior e mais escura, e as iniciais sem a camisola por trás */
+.cromos .cartao strong{font-size:14.5px}.cromos .cartao small{font-size:12.5px;font-weight:600;color:#4d3919}.cromos .quanto b{font-size:15px}
+.cromos .cartao .retrato.sem-foto::before{display:none}
 .troca-emblema{position:relative;display:inline-block;flex:none;cursor:pointer}
 .por-foto{position:absolute;right:-4px;bottom:-2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--botao);color:var(--sobre,#fff);border:2px solid var(--painel);pointer-events:none}
 .por-foto svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

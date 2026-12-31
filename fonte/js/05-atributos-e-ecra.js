@@ -57,8 +57,9 @@ const etiquetas=()=>[];
 function retrato(j,foto,classe=''){
   // o círculo de um jogador do clube abre a ficha, como o nome
   const abre=x=>{if(j.id&&pessoa(j.id))x.dataset.j=j.id;return x};
-  if(foto){const feito=vestidas.get(chaveVestida(foto.dados)),img=el('img',{className:'retrato '+classe,src:typeof feito==='string'?feito:foto.dados,alt:''});
-    vestir(foto.dados).then(l=>l!==foto.dados&&(img.src=l));return abre(img)}
+  // o emblema do clube é uma fotografia como as outras, mas não leva camisola
+  if(foto){const feito=foto.id!==idEmblema&&vestidas.get(chaveVestida(foto.dados)),img=el('img',{className:'retrato '+classe,src:typeof feito==='string'?feito:foto.dados,alt:''});
+    if(foto.id!==idEmblema)vestir(foto.dados).then(l=>l!==foto.dados&&(img.src=l));return abre(img)}
   const iniciais=separarNome(nomeFM(j)).nome.split(/[\s.\-]+/).filter(p=>/^\p{L}/u.test(p)).slice(0,2).map(p=>p[0]).join('').toUpperCase();
   return abre(el('span',{className:'retrato '+classe+(j.id?' sem-foto':''),textContent:iniciais||'?',ariaHidden:'true'}));
 }
