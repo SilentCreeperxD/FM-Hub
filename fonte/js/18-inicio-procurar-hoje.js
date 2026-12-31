@@ -290,7 +290,7 @@ function lugarAgora(){
   const pos=ultimaClassificacao(divisaoActual()),viva=ligaAtual?.tabela.jogos>0&&(!pos||ligaAtual.epoca>pos.epoca)?ligaAtual:null;
   return viva||(pos&&pos.epoca===epocaDe(ultimaData)?pos:null);
 }
-// O estatuto do clube, ao lado do nome. O save não traz a reputação: sai da divisão e do que se ganhou
+// O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai da divisão e do que se ganhou
 const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
 function nivelDoClube(){
   const ganhos=historia.filter(x=>x.tipo==='trofeu'&&!x.apagado).map(x=>simples(x.nome)).filter(n=>!/sub-?\d|u-?\d\d|junior|juvenil|youth/.test(n));
@@ -316,7 +316,7 @@ function capaTopo(destaques){
   const semFeitos=!pos&&!trofeus.length&&!destaques;
   // no telemóvel a classificação e o total de troféus andam na faixa; no computador, que não a tem, ficam no rodapé
   const factos=resumo([pos&&['Classificação',`${pos.lugar}.º na ${liga(pos.nome||'Liga')}`,'#epocas',pos.tabela?.jogos>0&&`${pos.tabela.pontos} pts · ${pos.tabela.jogos} jogos`],trofeus.length>0&&['Troféus',String(trofeus.length),'#museu']].filter(Boolean));
-  return el('section',{className:'topo-hoje capa-clube'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{},clubeBase||'O teu clube',estatutoClube()),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
+  return el('section',{className:'topo-hoje capa-clube'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),estatutoClube(),erro,
     tacas.length>0&&el('a',{className:'capa-tacas',href:'#museu'},...tacas.map(([n,k])=>el('span',{},desenhoTaca(n),el('b',{textContent:'×'+k}),el('small',{textContent:n.replace(' Portuguesa','').replace(' de Portugal','')})))),
     (pos||trofeus.length>0)&&el('div',{className:'capa-feitos'},
       pos?el('a',{href:'#epocas'},el('b',{textContent:pos.lugar+'.º'}),` na ${liga(pos.nome||'Liga')}`,pos.tabela?.jogos>0&&el('small',{textContent:`${pos.tabela.pontos} pts · ${pos.tabela.jogos} jogos`})):el('span'),

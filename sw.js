@@ -4,9 +4,9 @@ const VERSAO='0.300',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
 const NOVIDADES={versao:'0.300',obrigatoria:true,
-  adicionado:['Os emblemas das equipas na classificação.','Ao lado do nome do clube, um ícone com o estatuto dele (toca para ver).'],
-  alterado:['A Formação, o Onze e a Profundidade têm menos texto: as explicações estão no "?".','Na Formação, "Jogam pouco" passa a ser um filtro das listas.'],
-  removido:[],
+  adicionado:['Os emblemas das equipas na classificação.','No cartão do clube, um ícone com o estatuto dele (toca para ver).'],
+  alterado:['A Formação e o Onze têm menos texto: as explicações estão no "?".','Na Formação, "Jogam pouco" passa a ser um filtro das listas.'],
+  removido:['A lista "Profundidade" do Onze: os suplentes e os jovens veem-se no campo.'],
   corrigido:[]};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app

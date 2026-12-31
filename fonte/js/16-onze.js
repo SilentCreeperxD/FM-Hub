@@ -130,8 +130,6 @@ function paginaOnze(){
   const doJogo=!taticaDoSave(t)&&noSave.find(x=>simples(x.nome)===simples(t.nome)),usar=doJogo&&el('button',{type:'button',className:'sec',textContent:'Usar a do save'});
   if(usar)usar.onclick=async()=>{if(await perguntar(`Usar a tática "${t.nome}" como está no save?\nA tua versão, com as escolhas feitas nela, é apagada. A do save atualiza-se em cada importação.`,'Usar a do save')){oz.tactica=doJogo.id;await guardarTactica({...t,apagado:true})}};
   const avisos=[...new Set(t.onze.map(x=>x.pos))].map(p=>({p,...cobertura(t,p)}));
-  // uma linha por lugar: titular, suplente e jovem lado a lado
-  const nomeLig=a=>el('div',{},a?ligacao(a.j):el('span',{className:'ninguem',textContent:'—',ariaLabel:'ninguém'}),a&&(a.g!=='Equipa A'||a.repetido)?el('small',{textContent:[a.g!=='Equipa A'&&nomeGrupo(a.g),a.repetido&&'cobre 2 lugares'].filter(Boolean).join(' · ')}):'');
   const ajudaTactica=[taticaDoSave(t)&&'Lida do save, com os jogadores que lá estão escolhidos.',textos[oz.camada],'Toca numa carta para trocar ou ver a carta.','Como a app sugere: Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota e minutos. Os lesionados aparecem com ✚, mas não perdem o lugar por isso.'].filter(Boolean).join(' ');
   v.replaceChildren(...[
     el('section',{},tituloComDica(t.nome,ajudaTactica,{painel:'Tática'}),epocasDoOnze(''),
@@ -143,11 +141,6 @@ function paginaOnze(){
       el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar)),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
-    el('section',{},tituloComDica('Profundidade','Posição a vermelho: falta quem a cubra na Equipa A.'),
-      el('div',{className:'fundo-l cab','aria-hidden':'true'},el('span'),...['Titular','Suplente','Jovem'].map(x=>el('small',{textContent:x}))),
-      el('ul',{className:'fundo'},...t.onze.map((l,i)=>{
-        const c=avisos.find(x=>x.p===l.pos),mau=c.aviso&&c.aviso!=='a mais';
-        return el('li',{className:'fundo-l'},el('strong',{className:mau?'mau':'',textContent:chaves[l.pos][0],title:nomePapel(l)+(c.aviso?' · '+c.aviso:'')}),...['titular','suplente','jovem'].map(k=>nomeLig(o[k][i])))}))),
     el('section',{},tituloComDica('Cobertura na Equipa A','Quantos fazem a posição, para quantos lugares tem na tática. Conta quem a faz muito à vontade, natural ou segundo a exportação; o mesmo jogador pode contar em várias.'),
       el('ul',{className:'cobertura'},...avisos.map(c=>el('li',{className:c.aviso&&c.aviso!=='a mais'?'mau':'',title:`${c.q} para ${c.n} ${c.n===1?'lugar':'lugares'}${c.aviso?' · '+c.aviso:''}`},el('span',{textContent:chaves[c.p][0]}),el('b',{textContent:`${c.q}/${c.n}`})))))].filter(Boolean));
 }
