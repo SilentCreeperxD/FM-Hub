@@ -686,7 +686,7 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
         true => linha("Lesões atuais", false, format!("{} lesionados", com(&|j| j.lesao.is_some()))),
         false => nao("Lesões atuais", "Não as consegui ler"),
     });
-    l.push(if fm27 { nao("Táticas", ainda_nao) } else { linha("Táticas", false, format!("{} lidas", e.tacticas.len())) });
+    l.push(linha("Táticas", false, format!("{} lidas", e.tacticas.len())));
     let por_identificar = e.diagnostico.observados_por_identificar;
     l.push(match &e.observados {
         Some(o) if fm27 && o.is_empty() => nao("Listas preferenciais e olheiros", ainda_nao),
