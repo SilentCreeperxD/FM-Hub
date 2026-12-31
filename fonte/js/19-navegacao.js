@@ -9,6 +9,11 @@ const menus=[
   ['dados','Dados',[['dados','Atualizar'],['copias','Cópias']]],
   ['definicoes','Definições',[['definicoes','Definições']]]
 ];
+// Um aviso leva até onde se resolve: cada sítio que lá conduz diz o destino (data-destino) e mostra o mesmo número, "!" ou ponto
+const avisosMenu={};
+function pintarAvisos(){for(const e of document.querySelectorAll('[data-destino]')){const t=avisosMenu[e.dataset.destino];if(t===undefined)delete e.dataset.aviso;else e.dataset.aviso=t}}
+function porAviso(destino,t){if(t===undefined)delete avisosMenu[destino];else avisosMenu[destino]=String(t);pintarAvisos()}
+const filaDe=(m,aberto)=>{const f=botoes(m[2],aberto,x=>{location.hash='#'+x},'Submenu de '+m[1]);f.className='filtros camadas vistas-p';[...f.children].forEach((b,i)=>b.dataset.destino=m[2][i][0]);return f};
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
 // ("Jogos" sozinho já quer dizer jogos feitos por um jogador, e em inglês é outra palavra)
@@ -48,10 +53,11 @@ function arrumarSubmenu(){
   for(const m of menus){
     const seta=barra.querySelector(`.seta-menu[data-menu="${m[0]}"]`);if(!seta)continue;
     const aberto=estaAberto(m[0]);seta.ariaExpanded=String(aberto);
-    if(deLado.matches&&aberto&&m[0]!==menuAtual&&m[0]!=='hoje')seta.after(el('div',{className:'sub-aberto'},Object.assign(botoes(m[2],'',x=>{location.hash='#'+x},'Submenu de '+m[1]),{className:'filtros camadas vistas-p'})));
+    if(deLado.matches&&aberto&&m[0]!==menuAtual&&m[0]!=='hoje')seta.after(el('div',{className:'sub-aberto'},filaDe(m,'')));
   }
   if(deLado.matches&&a){const depois=a.nextElementSibling?.classList.contains('seta-menu')?a.nextElementSibling:a;if(s.previousElementSibling!==depois)depois.after(s)}else if(s.parentElement===barra)barra.after(s);
   s.hidden=!menuPintado||(deLado.matches&&menuAtual==='hoje')||menus.find(m=>m[0]===menuAtual)?.[2].length<2||!!(deLado.matches&&a&&!estaAberto(menuAtual));
+  pintarAvisos();
 }
 deLado.addEventListener('change',arrumarSubmenu);
 function pintarMenus(vista){
@@ -65,7 +71,7 @@ function pintarMenus(vista){
   // entrar num menu volta a mostrar o submenu, mesmo que se tivesse fechado
   if(menu&&menu[0]!==menuAtual&&abertos[menu[0]]===false)delete abertos[menu[0]];
   menuAtual=menu?.[0];menuPintado=!!menu&&vista!=='perfil';
-  if(menu)$('submenu').replaceChildren(Object.assign(botoes(menu[2],aberto,x=>{location.hash='#'+x},'Submenu de '+menu[1]),{className:'filtros camadas vistas-p'}));
+  if(menu)$('submenu').replaceChildren(filaDe(menu,aberto));
   arrumarSubmenu();
   // no telemóvel o separador escolhido pode ficar fora do ecrã: vai para o meio da fila
   if(menu)requestAnimationFrame(()=>{const b=$('submenu').querySelector('[aria-pressed=true]'),f=b?.parentElement;if(f){const r=b.getBoundingClientRect(),c=f.getBoundingClientRect();f.scrollLeft+=r.left+r.width/2-c.left-c.width/2}});
@@ -93,6 +99,7 @@ function navegar(){
   document.querySelector('dialog.escolha')?.close();if(vista!==atual||j&&j.id!==idPerfil)document.querySelector('dialog.mostra')?.close();
   if(j)perfil(j);else $('vPerfil').replaceChildren();
   pintores[vista]?.(vista);
+  pintarAvisos();
   esconderBalao();
   if(vista!==atual||j&&j.id!==idPerfil)$('lateral').togglePopover(false); // voltar a pintar o mesmo ecrã não fecha o menu
   if(vista!==atual||j&&j.id!==idPerfil)scrollTo(0,vista==='plantel'?rolagem:0);

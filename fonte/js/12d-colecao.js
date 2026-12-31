@@ -176,8 +176,8 @@ function paginaEstante(){
   const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
   const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
   const niveis=new Set([...jogadores.values()].map(j=>conquistas(j).nivel[0])).size,donos=donosDasEdicoes(),ganhas=[...donos.values()].filter(l=>l.length).length;
-  const capa=(destino,classe,titulo,conta,...dentro)=>el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
-    el('span',{className:'capa-c '+classe},...dentro,el('strong',{textContent:titulo})),el('small',{textContent:conta}));
+  const capa=(destino,classe,titulo,conta,...dentro)=>{const b=el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
+    el('span',{className:'capa-c '+classe},...dentro,el('strong',{textContent:titulo})),el('small',{textContent:conta}));b.dataset.destino=destino;return b};
   const selo=tipo=>el('span',{className:'selo-fecho',ariaHidden:'true'},desenhoLivro(tipo));
   // o arquivo das edições: os separadores de cor saem pelo lado
   const arquivo=capa('edicoes','livro-t fancy','Edições',`${ganhas} de ${donos.size} edições`,selo('temas'));
@@ -335,5 +335,5 @@ duasPaginas.addEventListener('change',()=>{if(atual==='stamps')desenharLivro()})
 function contarStamps(){
   stampsCalculados=totyCalculado=null;
   const b=$('navColecao').querySelector('b'),n=defs.stamps?stampsNovos().length:0;
-  b.hidden=!n;b.textContent=n>99?'99+':String(n);
+  b.hidden=!n;b.textContent=n>99?'99+':String(n);porAviso('stamps',n?b.textContent:undefined);
 }
