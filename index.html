@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SxFd25tTILqlFrXYYFY27qdV1hPc67lOd+LC4dnrVYI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oUrzNFo0POamDUUNf8RouXMksPosyZGhvNtJS5iu4rk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2887,7 +2887,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.308</small>
+<small class="versao">FM HUB, versão 0.309</small>
 </div>
 
 <script>
@@ -16946,11 +16946,13 @@ function marcarTutorial(){tutorialMarcado||=setTimeout(()=>{tutorialMarcado=0;ve
 new MutationObserver(marcarTutorial).observe(document.body,{childList:true,subtree:true});
 addEventListener('hashchange',marcarTutorial);
 /* ---------- Modo de programador ----------
-   Escondido: mantém-se o dedo na versão, na janela "Sobre a app", e escreve-se a palavra.
+   A palavra não está no código: só o seu resumo. Escondido: mantém-se o dedo na versão, na janela "Sobre a app", e escreve-se a palavra.
    Só se edita numa carreira de teste, numa base de dados à parte: as carreiras verdadeiras nunca são escritas daqui. */
-const chaveDev='fmhub.programador',palavraDev='bancada';
-const devLigado=()=>{try{return localStorage.getItem(chaveDev)==='1'}catch{return false}};
-const ligarDev=v=>{try{v?localStorage.setItem(chaveDev,'1'):localStorage.removeItem(chaveDev)}catch{}pintarDev()};
+const chaveDev='fmhub.programador';
+let resumoDev='f258aa60973de25a8d5beb6073bb94a7332f3a02a3964acb8ce32068d51e2e9b';
+const resumir=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fmhub|'+t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const devLigado=()=>{try{return localStorage.getItem(chaveDev)===resumoDev}catch{return false}};
+const ligarDev=v=>{try{v?localStorage.setItem(chaveDev,resumoDev):localStorage.removeItem(chaveDev)}catch{}pintarDev()};
 const lojasDev=['registos','fotos','notas','historia','prints'];
 const idDev=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const bt=(texto,onclick,classe='sec')=>el('button',{type:'button',className:classe,textContent:texto,onclick});
@@ -16969,7 +16971,7 @@ async function pedirProgramador(){
   if(devLigado())return abrirProgramador();
   const campo=el('input',{type:'password',autocomplete:'off',ariaLabel:'Palavra-passe'});
   if(!await perguntar('Modo de programador','Entrar',campo))return;
-  if(campo.value.trim().toLowerCase()!==palavraDev)return;
+  if(await resumir(campo.value.trim().toLowerCase())!==resumoDev)return;
   ligarDev(true);abrirProgramador();
 }
 
