@@ -224,10 +224,10 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 
 /* Tema personalizado */
 .cores-linha{display:grid;gap:8px;margin-top:14px;font-size:13px;font-weight:600}
-.cores-bolas{display:flex;flex-wrap:wrap;gap:10px}
-.cores-bolas button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--bola);border:1px solid #8886;cursor:pointer}
+.cores-bolas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:330px}
+.cores-bolas button{width:100%;height:auto;aspect-ratio:1;min-height:0;padding:0;border-radius:8px;background:var(--bola);border:1px solid #8886;cursor:pointer}
 .cores-bolas button[aria-pressed=true]{outline:3px solid var(--texto);outline-offset:2px}
-.cores-bolas button:disabled{opacity:.18;cursor:not-allowed}
+.cores-bolas button:disabled{opacity:1;cursor:not-allowed;border-color:#8a8f96;background:linear-gradient(45deg,transparent calc(50% - 1.5px),#3d4248 0 calc(50% + 1.5px),transparent 0),linear-gradient(-45deg,transparent calc(50% - 1.5px),#3d4248 0 calc(50% + 1.5px),transparent 0),#a9aeb4}
 :root[data-pessoal][data-tema=claro] #lateral{background:var(--pri);color:#fff;border-left-color:var(--detalhe)}
 :root[data-pessoal][data-tema=claro] #lateral :is(a,.lateral-linha,#fecharMenu){color:#fff}
 :root[data-pessoal][data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:#ffffff2b;color:#fff}

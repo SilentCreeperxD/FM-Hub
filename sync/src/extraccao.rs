@@ -1092,9 +1092,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     }
     jogadores.sort_by_key(|j| j.idu.parse::<u32>().unwrap_or(0));
     let equipa = clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)?.teams.first().copied());
-    let tactics_man = s.interno("tactics_man.dat").ok().filter(|_| !fm27);
+    let tactics_man = s.interno("tactics_man.dat").ok();
     let quem: HashMap<u32, u32> = escolhidos.iter().filter_map(|(p, u)| Some((numero(&db, p)?, *u))).collect();
-    let capitaes: Vec<Option<String>> = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::capitaes(b, e)).unwrap_or_default().iter().map(|p| quem.get(p).map(u32::to_string)).collect();
+    let capitaes: Vec<Option<String>> = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::capitaes(b, e, fm27)).unwrap_or_default().iter().map(|p| quem.get(p).map(u32::to_string)).collect();
     for (lugar, idu) in capitaes.iter().enumerate() {
         if let Some(j) = jogadores.iter_mut().find(|j| Some(&j.idu) == idu.as_ref()) {
             j.capitao = Some(lugar as u8 + 1);
@@ -1123,8 +1123,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
     // no FM20 não se lê o historial: o primeiro ano vem dos pódios
-    let desde = if contexto.fm20 { 1 } else { contexto.primeiro_ano };
-    let palmares = equipa.filter(|_| desde > 0 && !fm27).and_then(|e| palmares::ler(s, e, &clube_de, desde));
+    // no FM27 o jogo começa sempre em 2026
+    let desde = if contexto.fm20 { 1 } else if fm27 { 2026 } else { contexto.primeiro_ano };
+    let palmares = equipa.filter(|_| desde > 0).and_then(|e| palmares::ler(s, e, &clube_de, desde, fm27));
     let liga = equipa.and_then(|e| {
         let (ano, mes) = (contexto.hoje.get(..4)?.parse::<u16>().ok()?, contexto.hoje.get(5..7)?.parse::<u8>().ok()?);
         let cruzado = contexto.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro);

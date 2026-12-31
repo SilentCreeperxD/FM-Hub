@@ -150,8 +150,9 @@ function plantel(){
         el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+(emLista?' anos':'')].filter(Boolean).join(' · ')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
       el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
-        numero?el('b',{className:'destaque',textContent:numero}):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
-      (lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
+        numero?pintaNota(el('b',{className:'destaque',textContent:numero}),m?.k==='nota'?m.f(c):null):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
+      (veioEmprestado(j)||lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
+        veioEmprestado(j)&&el('small',{className:'veio',textContent:'⇄ Emprestado'}),
         lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
         e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
         eq.duvida&&el('small',{className:'duvida',textContent:nomeGrupo(eq.g)+'?'}),
@@ -168,6 +169,7 @@ const icones={
   linhas:'M4 6h16M4 12h16M4 18h16',grelha:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   trofeu:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z',lapis:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   selo:'M18.1 13.5Q19.82 16.53 16.65 17.97M16.65 17.97Q16.26 21.43 12.85 20.73M12.85 20.73Q10.5 23.3 8.15 20.73M8.15 20.73Q4.74 21.43 4.35 17.97M4.35 17.97Q1.18 16.53 2.9 13.5M2.9 13.5Q1.18 10.47 4.35 9.03M4.35 9.03Q4.74 5.57 8.15 6.27M8.15 6.27Q10.5 3.7 12.85 6.27M16.65 9.03Q19.82 10.47 18.1 13.5M6.5 13.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0M19 1.8v6.4M15.8 5h6.4',
+  vercarta:'M5 2.500h14a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1zM11 7.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 1 0 0-7M13.500 13.500l3 3',
   partilhar:'M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1',
   afinar:'M4 7h9M19 7h1M13 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M4 17h1M11 17h9M5 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   ordenar:'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4',
@@ -248,7 +250,7 @@ function cabecalho(j,pr,foto,eq,msg){
       el('h2',{textContent:curtoNome(j),title:nomeFM(j)}),
       naturais.length>0&&el('div',{className:'posicoes-c'},...naturais.map(([t,a])=>el('b',{textContent:t,style:`--area:var(--area${a})`}))),
       (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
-      el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
+      el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),veioEmprestado(j)&&rotulo('Veio emprestado'+(valorOrd(c['Fim do empréstimo'])?' · até '+dataCurta(c['Fim do empréstimo']):''),'veio'),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
     [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade','capAtual'),estrela('Potencial','capPotencial'),estrela('Reputação','reputacao')),
     el('div',{className:'kpis'},...[
       kpi('Valor estimado',valorCurto(c['Valor Estimado']),c['Valor Estimado']),
@@ -260,7 +262,7 @@ function cabecalho(j,pr,foto,eq,msg){
       el('div',{className:'kpi medidas'},...[['altura',c.Altura||d.Altura,'Altura'],['peso',c.Peso||d.Peso,'Peso']].map(([ic,v,n])=>el('span',{title:n},icone(ic),el('b',{textContent:v||'–',ariaLabel:n+' '+(v||'por saber')})))),
       el('div',{className:'kpi pes-c'},el('small',{textContent:'Pés'}),pes(j)||el('b',{textContent:pe||'–'})),
       ...[kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
-        nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
+        nota?pintaNota(kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`),nota):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
     // a data só aparece quando há dados de outra altura ou estrelas estimadas
     (j.ultima!==ultimaData||/ de \d| a \d/.test(textoPt(linhaDatas(j)).split(' · ').slice(1).join()))&&linhaDatas(j),msg);
 }
@@ -451,7 +453,7 @@ function perfil(j){
     pr?.funcoes?.length&&['Funções','Funções',()=>folha(funcoesPrint(pr))]].filter(Boolean);
   const botoesDe=l=>l.length>0&&el('div',{className:'abres'},...l.map(x=>abre(...x)));
   const posicoes=(sc||sg)&&ecra('Posições',botoesDe(deFolha),
-    el('div',{className:'pos-par'},sc&&sc.querySelector('svg.campo'),sg&&sg.querySelector('svg.hexa')));
+    el('div',{className:'pos-par'},sc&&sc.querySelector('svg.campo'),sc&&sc.querySelector('.posicoes-n'),sg&&sg.querySelector('svg.hexa')));
 
   let atrEcra=null;
   if(temAtributos){
@@ -613,7 +615,7 @@ function encher(alto){
   const col=pista.querySelector('.atr-col');
   if(col){
     const linhas=Math.max(...[...col.children].map(d=>d.querySelectorAll('p').length+(d.querySelectorAll('h3').length-1)*1.6));
-    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-(grande?60:52))/linhas,13,grande?40:29);
+    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-60)/linhas,13,grande?40:29);
     col.style.setProperty('--la',l.toFixed(2)+'px');
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber

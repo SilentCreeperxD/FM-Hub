@@ -46,14 +46,18 @@ function coresDosPixeis(pixeis,lado){
     const chave=C<.05?(L>.85?'branco':L<.35?'preto':'cinza'):Math.floor(((Math.atan2(B,A)*180/Math.PI+360)%360)/20);
     const k=caixas.get(chave)||{n:0,L:0,A:0,B:0};k.n++;k.L+=L;k.A+=A;k.B+=B;caixas.set(chave,k);
   }
-  return[...caixas.values()].filter(k=>k.n>total*.04).sort((a,b)=>b.n-a.n)
+  // uma cor viva conta mesmo quando ocupa pouco (o vermelho de um emblema quase todo branco e preto)
+  return[...caixas.values()].filter(k=>k.n>total*(Math.hypot(k.A,k.B)/k.n<.08?.04:.02)).sort((a,b)=>b.n-a.n)
     .map(k=>({l:k.L/k.n,c:Math.hypot(k.A,k.B)/k.n,h:Math.round((Math.atan2(k.B,k.A)*180/Math.PI+360)%360)}));
 }
 function papeisDe(cores){
   const um=cores[0]||{l:.25,c:.03,h:260},claro=um.l>.72;
-  const dois=cores[1]||(claro?{l:.45,c:.14,h:um.c>.05?(um.h+180)%360:260}:{l:.95,c:0,h:0});
+  let resto=cores.slice(1);
+  // com a principal branca, preta ou cinzenta, a secundária é a primeira cor viva: senão o clube ficava sem cor
+  const viva=um.c<.05&&resto.find(x=>x.c>=.08);if(viva)resto=[viva,...resto.filter(x=>x!==viva)];
+  const dois=resto[0]||(claro?{l:.45,c:.14,h:um.c>.05?(um.h+180)%360:260}:{l:.95,c:0,h:0});
   // sem terceira cor: ouro, ou cinzento quando a secundária já é amarela
-  const tres=cores[2]||(dois.c>.05&&dois.h>60&&dois.h<110?{l:.6,c:.02,h:260}:{l:.78,c:.13,h:85});
+  const tres=resto[1]||(dois.c>.05&&dois.h>60&&dois.h<110?{l:.6,c:.02,h:260}:{l:.78,c:.13,h:85});
   return{um,dois,tres,claro};
 }
 function temaDe({um,dois,tres,claro}){
@@ -132,8 +136,15 @@ function aplicarTema(tema,meu){
 const chaveCores='fmhub.cores';
 // nome, amostra, {l,c,h} em OKLab
 const corPessoal=(id,nome,hex)=>{const[l,a,b]=oklabDe(...rgbDe(hex));return{id,nome,hex,l,c:Math.hypot(a,b),h:(Math.atan2(b,a)*180/Math.PI+360)%360,lab:[l,a,b]}};
-const principais=[['marinho','Azul-marinho','#14284b'],['azul','Azul-real','#1450b4'],['vermelho','Vermelho','#c8102e'],['bordo','Bordô','#7a1f3d'],['verde','Verde','#067a46'],['roxo','Roxo','#4b2a85'],['preto','Preto','#111214'],['branco','Branco','#ffffff'],['cinza','Cinza claro','#c9ced6']].map(x=>corPessoal(...x));
-const vivas=[['branco','Branco','#ffffff'],['dourado','Dourado','#d4a92c'],['amarelo','Amarelo','#ffd400'],['turquesa','Turquesa','#35c2a8'],['ceu','Azul-céu','#6cabdd'],['vermelho','Vermelho','#e0303f'],['laranja','Laranja','#f07818']].map(x=>corPessoal(...x));
+const principais=[['marinho','Azul-marinho','#14284b'],['azul','Azul-real','#1450b4'],['vermelho','Vermelho','#c8102e'],['bordo','Bordô','#7a1f3d'],['verde','Verde','#067a46'],['roxo','Roxo','#4b2a85'],['preto','Preto','#111214'],['branco','Branco','#ffffff'],['cinza','Cinza claro','#c9ced6'],
+  ['anil','Anil','#2a2f8f'],['ceu','Azul-céu','#6cabdd'],['petroleo','Azul-petróleo','#0d5c75'],['turquesa','Turquesa','#00857c'],['garrafa','Verde-garrafa','#0f4d2e'],['grena','Grená','#5e0f1f'],['rosa','Rosa','#c2185b'],['violeta','Violeta','#7b4fc9'],
+  ['laranja','Laranja','#d9580d'],['amarelo','Amarelo','#ffd400'],['dourado','Dourado','#b38b1d'],['castanho','Castanho','#5a3a22'],['antracite','Antracite','#2b2f36'],['chumbo','Chumbo','#5c6470'],['creme','Creme','#f3ead2']].map(x=>corPessoal(...x));
+const vivas=[['branco','Branco','#ffffff'],['dourado','Dourado','#d4a92c'],['amarelo','Amarelo','#ffd400'],['turquesa','Turquesa','#35c2a8'],['ceu','Azul-céu','#6cabdd'],['vermelho','Vermelho','#e0303f'],['laranja','Laranja','#f07818'],
+  ['creme','Creme','#f3e2b3'],['prata','Prata','#c9ced6'],['lima','Lima','#a8d928'],['verde','Verde','#2fbf5a'],['esmeralda','Esmeralda','#0f9d6e'],['menta','Menta','#8fe3c4'],['ciano','Ciano','#19c3e6'],['azul','Azul','#3b7ef0'],
+  ['anil','Anil','#6a6ff0'],['roxo','Roxo','#9b5de5'],['magenta','Magenta','#d63ac4'],['rosa','Rosa','#ff6fa8'],['coral','Coral','#ff7a66'],['carmim','Carmim','#c8102e'],['bordo','Bordô','#8e2545'],['bronze','Bronze','#b57a45'],['preto','Preto','#111214']].map(x=>corPessoal(...x));
+const porFamilia=(lista,ids)=>lista.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
+porFamilia(principais,'marinho anil azul ceu petroleo turquesa verde garrafa bordo grena vermelho rosa roxo violeta laranja castanho amarelo dourado preto antracite chumbo cinza creme branco'.split(' '));
+porFamilia(vivas,'branco prata creme dourado bronze amarelo laranja coral vermelho carmim bordo rosa magenta roxo anil azul ceu ciano turquesa menta esmeralda verde lima preto'.split(' '));
 const distancia=(a,b)=>Math.hypot(...a.lab.map((v,i)=>v-b.lab[i]));
 // com principal branca ou cinza só o branco se confunde
 const parecidas=(a,b)=>a.id==='branco'||a.id==='cinza'?b.id==='branco':distancia(a,b)<.2;
@@ -148,7 +159,7 @@ function coresDaqui(){
   const{um,dois,tres}=papeisDe(emblemaLido.cores),p=maisProxima(principais,um),s=maisProxima(vivas,dois);
   return{p:p.id,s:(parecidas(p,s)?vivas.find(x=>!parecidas(p,x)):s).id,t:maisProxima(vivas,tres).id};
 }
-const escolhida=(lista,id)=>lista.find(x=>x.id===id)||lista[0];
+const escolhida=(lista,id)=>lista.find(x=>x.id===id)||lista.find(x=>x.id===(lista===principais?'marinho':'turquesa'));
 function temaPessoal(claro){
   const cores=coresDaqui(),p=escolhida(principais,cores.p),s=escolhida(vivas,cores.s),t=escolhida(vivas,cores.t);
   // no escuro, o branco e o cinza dão um fundo neutro e fundo

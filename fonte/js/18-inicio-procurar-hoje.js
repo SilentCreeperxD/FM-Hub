@@ -10,7 +10,7 @@ function passosSync(){
   return el('div',{className:'passos-sync'},el('strong',{textContent:'Ainda não tens o FM HUB Sync?'}),el('ol',{className:'passos'},
     el('li',{},'No PC, ',el('a',{href:pacoteSync,download:pacoteSync,textContent:'descarrega o FM HUB Sync (Windows)'}),'.',el('small',{className:'so-telemovel',textContent:`Estás no telemóvel? Abre ${morada} no PC.`})),
     el('li',{textContent:'Extrai o .zip e abre o fmhub-sync. O programa ainda não é assinado: o Windows pode avisar que não o conhece.'}),
-    el('li',{textContent:'No PC, carrega em «Abrir o FM HUB neste PC». No telemóvel, no mesmo Wi-Fi, aponta a câmara ao código que aparece no PC.'})));
+    el('li',{textContent:'No PC, carrega em «Abrir o FM HUB neste PC». No telemóvel, no mesmo Wi-Fi, aponta a câmara ao código QR que aparece no PC.'})));
 }
 // Sem dados há três caminhos: o FM HUB Sync no PC, a exportação do FM ou uma cópia já feita
 function comecar(){
@@ -36,7 +36,12 @@ function trocaEmblema(){
     const f=escolher.files[0];if(!f)return;
     try{await gravar([],[{id:idEmblema,dados:await reduzir(f,192,'image/png'),quando:Date.now()}]);await mostrar()}catch(e){erro.textContent=dizer(e,'Não consegui ler ou guardar essa imagem.')}
   };
-  const troca=el('label',{title:'Escolher o emblema',tabIndex:0},emblema(),escolher);troca.setAttribute('aria-label','Escolher o emblema');troca.onkeydown=e=>{if(e.key==='Enter')escolher.click()};
+  const troca=el('label',{className:'troca-emblema',title:'Escolher o emblema',tabIndex:0},emblema(),escolher);
+  // sem emblema, o ícone de galeria mostra que é ali que se põe a imagem
+  if(!fotos.has(idEmblema)){
+    const g=el('span',{className:'por-foto',ariaHidden:'true'});
+    g.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>';troca.append(g);
+  }troca.setAttribute('aria-label','Escolher o emblema');troca.onkeydown=e=>{if(e.key==='Enter')escolher.click()};
   return[troca,erro];
 }
 // Os factos do clube que a capa não mostra já, numa barra que anda sozinha
@@ -317,9 +322,9 @@ function atalhosCapa(){
   }));
 }
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
-function cartaPequena(j,valor,rotulo){
+function cartaPequena(j,valor,rotulo,nota){
   const c=cartaoColecao(j);for(const x of c.querySelectorAll('.topo-c,.fila-c,.meta-c,.quem-c small,.quem-c .bandeira'))x.remove();
-  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},el('b',{textContent:valor}),el('small',{textContent:rotulo})));
+  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{textContent:rotulo})));
   return el('a',{className:'carta-p',href:'#j/'+encodeURIComponent(j.id)},c);
 }
 function emDestaque(){
@@ -331,7 +336,7 @@ function emDestaque(){
   });
   // a terceira é de quem tem mais jogos pelo clube, com a classificação média desta época
   const v=l.filter(x=>!vistos.has(x.id)&&valorRank(metrica.nota,x.campos)>0).map(x=>({x,j:jogadores.get(x.id)})).sort((a,b)=>conquistas(b.j).jogos-conquistas(a.j).jogos)[0];
-  if(v)cartas.push(cartaPequena(v.j,mostrarMetrica(metrica.nota,v.x.campos),'cl. média'));
+  if(v)cartas.push(cartaPequena(v.j,mostrarMetrica(metrica.nota,v.x.campos),'cl. média',metrica.nota.f(v.x.campos)));
   const feitas=cartas.filter(Boolean);
   return feitas.length>0&&el('section',{className:'destaques-h'},el('div',{className:'capa-titulo'},el('h2',{textContent:'Em destaque'}),
     epocasDoClube().some(x=>epocaDoAno(x[0])===ep)?el('button',{type:'button',className:'icone partilhar',title:'Resumo da época',ariaLabel:'Resumo da época',onclick:()=>abrirResumo(+ep.slice(0,4))},icone('partilhar')):el('small',{textContent:`Época ${ep}`})),
