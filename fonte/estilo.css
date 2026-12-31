@@ -983,7 +983,7 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .bola-c{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--claro);border:3px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;flex:none}
 .bola-c::after{content:'';position:absolute;inset:-7px;border-radius:50%}
 .estrada-c .bola-c{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--fundo);z-index:2}.bola-c.fora{opacity:.6}
-.espera-c{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:4px 4px 0}.espera-c h3{margin:0;font-size:13px;color:var(--suave)}.espera-c .bola-c{position:relative}
+.espera-c{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:8px 12px;border:1px solid var(--linha);border-radius:999px;background:var(--fundo)}@media(min-width:1000px){.espera-c{bottom:12px}}.espera-c h3{margin:0;font-size:13px;color:var(--suave)}.espera-c .bola-c{position:relative}
 .ficha-c .topo-g{margin:0 0 12px;text-align:left}
 .agora-c ul{list-style:none;margin:0;padding:0}.agora-c li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--linha);text-align:left}.agora-c li:first-child{border-top:0}.agora-c li.feito b{color:var(--teal)}
 .mapa-c{list-style:none;margin:0;padding:0}.mapa-c>li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;position:relative;padding:0 0 16px;border:0}.mapa-d{margin:0 0 12px;font-size:13px;color:var(--suave);text-align:left}
@@ -2003,6 +2003,11 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .carta-vazia{display:grid;place-items:center;width:100%;aspect-ratio:5/7;box-sizing:border-box;border:2px dashed #8a7040;border-radius:8px;background:#c9ac6f55;font:700 36px Georgia,serif;color:#6e5830}
 .quatro{flex:1;min-height:0;align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .bolsa-ed{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+/* três cartas ficam com a última ao meio; cinco são três em cima e duas em baixo */
+.quatro>.bolsa-ed:nth-child(3):last-child{grid-column:1/-1}
+.quatro.cinco{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:4px}.cinco>.bolsa-ed{grid-column:span 2}.cinco>.bolsa-ed:nth-child(4){grid-column:2/span 2}
+/* no telemóvel as filas têm a altura da carta: o nome e o cronómetro ficam junto dela */
+@media (max-width:999px){.quatro.cinco{grid-template-rows:repeat(2,minmax(0,calc((100vw - 60px)*.467 + 40px)));align-content:center}}
 .nome-ed{display:flex;flex-direction:column;width:100%;min-height:34px;margin:2px 0 0;padding:0;background:none;border:0;color:#2b2a26;font-family:Georgia,serif;line-height:1.2}
 .nome-ed strong{font-size:13px}.nome-ed small{font-size:11px;color:#4a4030;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tema-ed{margin:0;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}

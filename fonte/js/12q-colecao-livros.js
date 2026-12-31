@@ -89,10 +89,10 @@ function abrirEdicao(nome,como,donos){
 /* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página.
    As cores são as das abas da capa na estante, pela mesma ordem */
 const sepsEdicoes=[
-  ['equipa','Equipa','#d9b362',['toty','lenda','capitao','veterano']],
+  ['equipa','Equipa','#d9b362',['lenda','capitao','veterano']],
   ['titulos','Títulos','#a8323f',['triplete','threepeat']],
   ['individual','Individual','#c98a5c',['goat','bola','internacional']],
-  ['epoca','Época','#7a4a2a',['marcador','garcom','revelacao','reforco']],
+  ['epoca','Época','#7a4a2a',['toty','marcador','garcom','revelacao','reforco']],
   ['temas','Temas','#53131d']
 ];
 let separadorAberto='equipa',paginaDosTemas=0;
@@ -106,7 +106,7 @@ function bolsaDaEdicao(k,donos){
 function folhaDoSeparador([k,nome,,edicoes]){
   if(edicoes){
     const donos=donosDasEdicoes();
-    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
+    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'+(edicoes.length>4?' cinco':'')},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
   }
   const agora=temaDeAgora();
   return el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'quatro'},...temasDaApp().slice(paginaDosTemas*4,paginaDosTemas*4+4).map(t=>{

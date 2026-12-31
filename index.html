@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0f9S0tU1kD9WghuymjmHDbAkzXZmHdb9OIkl0/lg0Jc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AWG6fwRpfUG0dEKxYJhmADhyWWvO4z52r9Vs3jHt3Og='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -997,7 +997,7 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .bola-c{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--claro);border:3px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;flex:none}
 .bola-c::after{content:'';position:absolute;inset:-7px;border-radius:50%}
 .estrada-c .bola-c{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--fundo);z-index:2}.bola-c.fora{opacity:.6}
-.espera-c{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:4px 4px 0}.espera-c h3{margin:0;font-size:13px;color:var(--suave)}.espera-c .bola-c{position:relative}
+.espera-c{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:8px 12px;border:1px solid var(--linha);border-radius:999px;background:var(--fundo)}@media(min-width:1000px){.espera-c{bottom:12px}}.espera-c h3{margin:0;font-size:13px;color:var(--suave)}.espera-c .bola-c{position:relative}
 .ficha-c .topo-g{margin:0 0 12px;text-align:left}
 .agora-c ul{list-style:none;margin:0;padding:0}.agora-c li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--linha);text-align:left}.agora-c li:first-child{border-top:0}.agora-c li.feito b{color:var(--teal)}
 .mapa-c{list-style:none;margin:0;padding:0}.mapa-c>li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;position:relative;padding:0 0 16px;border:0}.mapa-d{margin:0 0 12px;font-size:13px;color:var(--suave);text-align:left}
@@ -2017,6 +2017,11 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .carta-vazia{display:grid;place-items:center;width:100%;aspect-ratio:5/7;box-sizing:border-box;border:2px dashed #8a7040;border-radius:8px;background:#c9ac6f55;font:700 36px Georgia,serif;color:#6e5830}
 .quatro{flex:1;min-height:0;align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .bolsa-ed{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+/* três cartas ficam com a última ao meio; cinco são três em cima e duas em baixo */
+.quatro>.bolsa-ed:nth-child(3):last-child{grid-column:1/-1}
+.quatro.cinco{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:4px}.cinco>.bolsa-ed{grid-column:span 2}.cinco>.bolsa-ed:nth-child(4){grid-column:2/span 2}
+/* no telemóvel as filas têm a altura da carta: o nome e o cronómetro ficam junto dela */
+@media (max-width:999px){.quatro.cinco{grid-template-rows:repeat(2,minmax(0,calc((100vw - 60px)*.467 + 40px)));align-content:center}}
 .nome-ed{display:flex;flex-direction:column;width:100%;min-height:34px;margin:2px 0 0;padding:0;background:none;border:0;color:#2b2a26;font-family:Georgia,serif;line-height:1.2}
 .nome-ed strong{font-size:13px}.nome-ed small{font-size:11px;color:#4a4030;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tema-ed{margin:0;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
@@ -2887,7 +2892,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.309</small>
+<small class="versao">FM HUB, versão 0.312</small>
 </div>
 
 <script>
@@ -5991,7 +5996,9 @@ const INGLES={
 "Na lista GOAT, o top 25 vem em 2 colunas, o top 50 em 3 e o top 100 em 4.":"In the GOAT list, the top 25 comes in 2 columns, the top 50 in 3 and the top 100 in 4.",
 "As molduras da lista GOAT ganham mais dourado a cada patamar.":"The GOAT list frames get more gold with each tier.",
 "Os avisos do menu e das barras seguem até ao sítio onde se resolvem.":"The notices on the menu and the bars now lead to where you deal with them.",
-"Uma ferramenta de testes escondida. Para quem usa a app, nada muda.":"A hidden testing tool. For people using the app, nothing changes."
+"Uma ferramenta de testes escondida. Para quem usa a app, nada muda.":"A hidden testing tool. For people using the app, nothing changes.",
+"A Revelação e o Reforço passam a ser um só de cada por época, para a melhor média de quem chega ao clube.":"Breakthrough and New Signing now go to just one player each per season: the best average among those who join the club.",
+"O sazonal da carta segue o tema que está no ecrã, incluindo os temas fora de época.":"The seasonal look on a card follows the theme on screen, including out-of-season themes."
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -9852,9 +9859,9 @@ function estradaC(lista){
   // nas peças, "ao" conta do topo (em pé) ou da esquerda (deitada)
   const livre=a=>deitada?atravesEm(a)*ALTO/100:(atravesEm(C-a)>50?'left':'right');
   const caixa=el('div',{className:'estrada-c'+(deitada?' deitada':''),style:deitada?`min-width:${Math.round(C)}px`:`height:${C}px`},...paisagem(C,deitada,livre,tema),fundo,...marcos,...gente);
-  // quem ainda não se estreou fica antes da estrada, à vista sem descer
-  return el('div',{className:'caminhada-c'},espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'',
-    deitada?el('div',{className:'rolo-c'},caixa):caixa);
+  // quem ainda não se estreou fica por baixo da estrada, preso ao fundo do ecrã para se ver sem descer
+  return el('div',{className:'caminhada-c'},deitada?el('div',{className:'rolo-c'},caixa):caixa,
+    espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'');
 }
 // mudar de tema, ou passar de telemóvel a computador, pede outra estrada
 const repintarEstrada=()=>{if(document.querySelector('#vLegado .estrada-c')&&!location.hash.startsWith('#gloria/'))paginaGloria()};
@@ -12473,10 +12480,10 @@ function abrirEdicao(nome,como,donos){
 /* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página.
    As cores são as das abas da capa na estante, pela mesma ordem */
 const sepsEdicoes=[
-  ['equipa','Equipa','#d9b362',['toty','lenda','capitao','veterano']],
+  ['equipa','Equipa','#d9b362',['lenda','capitao','veterano']],
   ['titulos','Títulos','#a8323f',['triplete','threepeat']],
   ['individual','Individual','#c98a5c',['goat','bola','internacional']],
-  ['epoca','Época','#7a4a2a',['marcador','garcom','revelacao','reforco']],
+  ['epoca','Época','#7a4a2a',['toty','marcador','garcom','revelacao','reforco']],
   ['temas','Temas','#53131d']
 ];
 let separadorAberto='equipa',paginaDosTemas=0;
@@ -12490,7 +12497,7 @@ function bolsaDaEdicao(k,donos){
 function folhaDoSeparador([k,nome,,edicoes]){
   if(edicoes){
     const donos=donosDasEdicoes();
-    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
+    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'+(edicoes.length>4?' cinco':'')},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
   }
   const agora=temaDeAgora();
   return el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'quatro'},...temasDaApp().slice(paginaDosTemas*4,paginaDosTemas*4+4).map(t=>{
