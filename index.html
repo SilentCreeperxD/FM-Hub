@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n/hLccyJp6KC6IymHRapxXH+B6PuFYZxA+LqsUU7K/c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0Hg238c+VURp826YBPVl6v0/ahV9uXYL+aIN3AxS4Ik='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1488,11 +1488,11 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .carta-p .quem-c{min-height:22px;display:flex;justify-content:center;align-items:center}.carta-p .quem-c strong{font-size:14.5px;line-height:1.15;text-align:center}
 .destaques-h .carta-p .quem-c strong{-webkit-line-clamp:1}
 .um-numero{position:relative;display:flex;flex-direction:column}.um-numero b{font-size:26px;line-height:1.15;font-weight:800}.um-numero small{font-size:12px;color:#c3cfdc}
-.capa-blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
-.capa-bloco{--c:var(--atencao);display:flex;height:64px;box-sizing:border-box;border-radius:14px;background:var(--painel);border:1px solid var(--c);border-left-width:5px;overflow:hidden;min-width:0}.capa-bloco.b-lesao{--c:var(--negativo)}
+.capa-blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.capa-bloco{--c:var(--atencao);display:flex;height:56px;box-sizing:border-box;border-radius:14px;background:var(--painel);border:1px solid var(--c);border-left-width:5px;overflow:hidden;min-width:0}.capa-bloco.b-lesao{--c:var(--negativo)}
 .bloco-fila{flex:1;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.bloco-fila::-webkit-scrollbar{display:none}
 .bloco-j{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding-left:8px;min-width:0;color:inherit;text-decoration:none}.bloco-j .retrato{width:40px;height:40px;margin:0;flex:none;font-size:14px}.bloco-j span:not(.retrato){flex:1;display:flex;flex-direction:column;min-width:0}.bloco-j strong{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bloco-j small{font-size:12px;color:var(--c);white-space:nowrap}
-button.bloco-j{width:auto;margin:0;padding-top:0;padding-bottom:0;border:0;border-radius:0;background:none;font:inherit;text-align:left;color:inherit}.bloco-j.aviso{padding-left:10px}.bloco-j.aviso small{overflow:hidden;text-overflow:ellipsis}
+.bloco-j.aviso{padding-left:10px}.bloco-j.aviso small{overflow:hidden;text-overflow:ellipsis}
 .bloco-vazio{align-self:center;padding-left:10px;font-size:13px;color:var(--suave)}
 .bloco-lado{flex:none;width:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--c);text-decoration:none}.bloco-lado svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-linejoin:round}.bloco-lado .ponto{fill:none;stroke:var(--painel);stroke-width:2.6;stroke-linecap:round}.bloco-lado b{font-size:15px}
 #vHoje .factos{margin:10px 4px 0;gap:28px}
@@ -1555,9 +1555,9 @@ body[data-vista=hoje]:not(.inicio){padding-bottom:0}
 @media (max-width:999px){.atalhos-h a{aspect-ratio:5/4;flex-direction:column;justify-content:center;gap:6px;padding:8px;border-radius:16px}.atalhos-h b{position:absolute;top:4px;right:11px;z-index:1;margin:0;font-size:30px;line-height:1}
 .atalhos-h .a-gloria{justify-content:flex-end}.atalhos-h .a-gloria .icone-a{display:none}.atalhos-h .a-gloria .estrada-a{display:block;width:100%;height:0;flex:1;min-height:0;stroke-width:0}.atalhos-h .a-goat svg{width:68%;height:55%;stroke-width:1.4}.atalhos-h span{font-size:17px}.atalhos-h .a-goat span{font-size:22px;font-weight:800;letter-spacing:.02em}}
 #vHoje .cartas-p{max-width:400px;margin-inline:auto}
-#vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:56cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
+#vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:56cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:10px}#vHoje.justa>.factos{margin-top:6px}
 body:not(.inicio) /* os dois botões com o relevo dos pop-ups: luz em cima, espessura em baixo e afundam ao carregar */
-.atalhos-h{gap:10px;margin-bottom:9px}
+.atalhos-h{gap:10px;margin-bottom:12px}
 .atalhos-h a{--lado:#2a1c4a;border-width:2px;border-color:#a98be0;background-image:linear-gradient(180deg,#ffffff29,transparent 34%,transparent 62%,#00000045),linear-gradient(120deg,#2b2346,#4a3470);box-shadow:inset 0 1px 0 #ffffff55,inset 0 -3px 6px #00000040,0 7px 0 var(--lado),0 9px 2px #0008,0 16px 20px #0009;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
 .atalhos-h a.a-goat{--lado:#5c4314;border-color:#d8ab54;background-image:linear-gradient(180deg,#ffffff24,transparent 34%,transparent 62%,#00000055),linear-gradient(120deg,#17150f,#2d2716)}
 .atalhos-h a:active{transform:translateY(5px);box-shadow:inset 0 1px 0 #ffffff33,inset 0 -2px 4px #00000040,0 2px 0 var(--lado),0 3px 2px #0008,0 6px 10px #0007}
@@ -13507,6 +13507,7 @@ function paginaAlertas(){
   const gente=porJogador(l),deFora=porJogador(fora),notas_=Object.keys(tiposAlerta).filter(k=>l.some(a=>a.k===k)&&tiposAlerta[k][3]).map(k=>tiposAlerta[k]);
   const semEst=!plantelAtual().some(j=>j.campos.Jogos!==undefined);
   v.replaceChildren(...[seccaoDecisoes(),erro,
+    ['05','06'].includes(ultimaData.slice(5,7))&&el('section',{},el('h2',{textContent:'Fim de época'}),el('button',{type:'button',className:'sec',textContent:'Ver o fecho',onclick:()=>abrirFecho(anoEpoca())})),
     semEst&&el('section',{},vazio('Faltam estatísticas: os alertas de minutos, salários e notas só aparecem com uma exportação que traga Jogos, Mins e Cl Med.')),
     !l.length&&el('section',{},vazio('Nada a assinalar com os limites atuais.')),
     ...[['Urgente','al-urgente',g=>g.some(a=>a.urg>1),cartaoAlerta],['A acompanhar','al-acompanhar',g=>!g.some(a=>a.urg>1)&&!soMinutos(g),cartaoAlerta],['Só poucos minutos','al-minutos',soMinutos,linhaMinutos]].map(([nome,cor,entra,mostra])=>{
@@ -13975,7 +13976,7 @@ function agora(){
   const acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')});
   const c=continuidade(),desde=c&&resumoContinuidade(c),fecho=['05','06'].includes(ultimaData.slice(5,7));
   return[saldo<0&&{href:'#financas',t:'Saldo negativo',d:milhoes(saldo)},
-    fecho&&{t:'Fim de época',d:'Ver o fecho',abrir:()=>abrirFecho(anoEpoca())},
+    fecho&&{t:'Fim de época',d:'Ver o fecho'},
     acabam.length>0&&{href:'#salarios',t:'Contratos',d:acabam.length+' a acabar'},
     abertas>0&&{href:'#alertas',t:'Tarefas',d:abertas+' em aberto'},
     desde&&{href:'#mudancas',t:'Desde a importação',d:desde}].filter(Boolean);
@@ -14039,16 +14040,13 @@ function emDestaque(){
     el('div',{className:'cartas-p'},...feitas));
 }
 const desenhoBloco={lesao:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',alerta:'<path d="M12 2.5 23 21.5H1z"/><path class="ponto" d="M12 9v6M12 18.400v.200"/>'};
-// Um bloco: cada jogador ou aviso é uma página que se puxa para o lado; o ícone leva à lista toda
+// Um bloco: cada jogador ou aviso é uma página que se puxa para o lado; tocar em qualquer sítio leva sempre à lista do bloco
 function bloco(tipo,href,nome,vazio_,itens){
   const i=el('a',{className:'bloco-lado',href});i.setAttribute('aria-label',`${nome}: ${itens.length}`);
   i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoBloco[tipo]}</svg>`;i.append(el('b',{textContent:String(itens.length)}));
-  const pagina=x=>{
-    if(x.j)return el('a',{className:'bloco-j',href:'#j/'+encodeURIComponent(x.j.id)},retrato({...x.j,id:''},fotos.get(x.j.id)),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:x.d})));
-    const e=el(x.abrir?'button':'a',x.abrir?{type:'button',className:'bloco-j aviso',onclick:x.abrir}:{className:'bloco-j aviso',href:x.href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));
-    return e;
-  };
-  return el('div',{className:'capa-bloco b-'+tipo},el('div',{className:'bloco-fila'},...itens.length?itens.map(pagina):[el('span',{className:'bloco-vazio',textContent:vazio_})]),i);
+  const pagina=x=>x.j?el('a',{className:'bloco-j',href},retrato({...x.j,id:''},fotos.get(x.j.id)),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:x.d})))
+    :el('a',{className:'bloco-j aviso',href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));
+  return el('div',{className:'capa-bloco b-'+tipo},el('div',{className:'bloco-fila'},...itens.length?itens.map(pagina):[el('a',{className:'bloco-vazio',href,textContent:vazio_})]),i);
 }
 function quantoFalta(j){
   const v=lesaoDe(j)?.volta;if(!v)return'lesionado';
