@@ -10,7 +10,7 @@ function passosSync(){
   return el('div',{className:'passos-sync'},el('strong',{textContent:'Ainda não tens o FM HUB Sync?'}),el('ol',{className:'passos'},
     el('li',{},'No PC, ',el('a',{href:pacoteSync,download:pacoteSync,textContent:'descarrega o FM HUB Sync (Windows)'}),'.',el('small',{className:'so-telemovel',textContent:`Estás no telemóvel? Abre ${morada} no PC.`})),
     el('li',{textContent:'Extrai o .zip e abre o fmhub-sync. O programa ainda não é assinado: o Windows pode avisar que não o conhece.'}),
-    el('li',{textContent:'No PC, carrega em «Abrir o FM HUB neste PC». No telemóvel, no mesmo Wi-Fi, aponta a câmara ao código que aparece no PC.'})));
+    el('li',{textContent:'No PC, carrega em «Abrir o FM HUB neste PC». No telemóvel, no mesmo Wi-Fi, aponta a câmara ao código QR que aparece no PC.'})));
 }
 // Sem dados há três caminhos: o FM HUB Sync no PC, a exportação do FM ou uma cópia já feita
 function comecar(){

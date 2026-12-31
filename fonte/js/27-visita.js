@@ -18,8 +18,8 @@ function visitar(){
   const foco=el('div',{className:'foco',ariaHidden:'true'}),conta=el('small'),titulo=el('h2',{id:'visitaTitulo'}),texto=el('p'),
     sync=el('div',{},el('ol',{className:'passos'},
       el('li',{textContent:'No PC, abre o FM HUB Sync.'}),
-      el('li',{className:'so-toque',textContent:'Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código do PC. Depois da primeira vez, basta "Ir buscar ao PC".'}),
-      el('li',{className:'so-rato',textContent:'Carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'}),
+      el('li',{className:'so-toque',textContent:'Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código QR do PC. Depois da primeira vez, basta "Ir buscar ao PC".'}),
+      el('li',{className:'so-rato',textContent:'Carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código QR.'}),
       el('li',{textContent:'Vê o que muda antes de gravar.'})),
       el('small',{textContent:'Encontras isto no menu, em Atualizar.'})),
     // os temas que existem, com uma amostra de cada época e o interruptor ali mesmo

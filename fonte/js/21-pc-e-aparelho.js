@@ -15,15 +15,15 @@ function mostrarPC(){
   const pc=lerPC();
   $('paraPC').hidden=!pc;
   const duvida=(nome,id)=>{const b=el('button',{type:'button',className:'duvida',textContent:'?',ariaLabel:'Ajuda: '+nome});b.setAttribute('aria-controls',id);b.setAttribute('aria-expanded','false');return b};
-  const ler=classe=>navigator.mediaDevices?.getUserMedia&&el('button',{type:'button',className:'so-toque ler-codigo'+classe,textContent:'Ler o código do PC',onclick:lerCodigoPC});
+  const ler=classe=>navigator.mediaDevices?.getUserMedia&&el('button',{type:'button',className:'so-toque ler-codigo'+classe,textContent:'Ler o código QR do PC',onclick:lerCodigoPC});
   $('doPC').replaceChildren(...(pc?[
     el('button',{type:'button',textContent:'Ir buscar ao PC',id:'buscarPC',onclick:()=>buscarAoPC(pc)}),
     el('div',{className:'def'},el('span',{textContent:'PC ligado'}),duvida('PC ligado','ajPC'),el('button',{type:'button',className:'sec',textContent:'Esquecer',ariaLabel:'Esquecer este PC',onclick:()=>guardarPC(null)})),
-    el('p',{className:'nota ajuda',id:'ajPC',hidden:true,textContent:'O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código do PC: o endereço pode ter mudado.'}),
+    el('p',{className:'nota ajuda',id:'ajPC',hidden:true,textContent:'O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código QR do PC: o endereço pode ter mudado.'}),
     ler(' sec'),
-  ]:[Object.assign(vazio('Abre o FM HUB Sync no PC e lê aqui o código que ele mostra. Depois da primeira vez, basta um botão.'),{className:'so-toque'}),
+  ]:[Object.assign(vazio('Abre o FM HUB Sync no PC e lê aqui o código QR que ele mostra. Depois da primeira vez, basta um botão.'),{className:'so-toque'}),
     ler(''),
-    Object.assign(vazio('Estás no computador: abre o FM HUB Sync e carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'),{className:'so-rato'}),
+    Object.assign(vazio('Estás no computador: abre o FM HUB Sync e carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código QR.'),{className:'so-rato'}),
     el('details',{id:'ajudaSync',className:'def-mais'},el('summary',{textContent:'Ainda não tens o FM HUB Sync?'}),passosSync())]).filter(Boolean));
 }
 async function descomprimir(t){
@@ -67,17 +67,17 @@ async function buscarAoPC(pc){
     if(e?.claro)return diz(e.message,' mau');
     // sem autorização, ou com um Sync antigo, resta o outro caminho. Com ela, o mais certo é o PC não estar lá
     if(await autorizacaoPC()!=='granted')return peloEndereco();
-    diz('Não consegui falar com o PC. Vê se o FM HUB Sync está aberto e no mesmo Wi-Fi. Se o endereço do PC mudou, lê outra vez o código. ',' mau');
+    diz('Não consegui falar com o PC. Vê se o FM HUB Sync está aberto e no mesmo Wi-Fi. Se o endereço do PC mudou, lê outra vez o código QR. ',' mau');
     return msg.append(el('button',{type:'button',className:'sec',textContent:'Abrir a página do PC',onclick:peloEndereco}));
   }
   b.disabled=false;
   await importarCopia(f,()=>guardarPC(pc));
 }
-/* ---------- Ler o código do PC com a câmara, sem sair da app (jsQR, em 00d-jsqr.js) ---------- */
+/* ---------- Ler o código QR do PC com a câmara, sem sair da app (jsQR, em 00d-jsqr.js) ---------- */
 const pcDoCodigo=t=>enderecoPC(/^http:\/\/([^#?]+?)\/?$/.exec((t||'').trim())?.[1]);
 async function lerCodigoPC(){
-  const video=el('video',{muted:true,playsInline:true,ariaLabel:'Imagem da câmara'}),diz=el('p',{role:'status',textContent:'Aponta a câmara ao código que o PC mostra.'});
-  const d=el('dialog',{className:'pergunta mostra leitor-qr',ariaLabel:'Ler o código do PC'});
+  const video=el('video',{muted:true,playsInline:true,ariaLabel:'Imagem da câmara'}),diz=el('p',{role:'status',textContent:'Aponta a câmara ao código QR que o PC mostra.'});
+  const d=el('dialog',{className:'pergunta mostra leitor-qr',ariaLabel:'Ler o código QR do PC'});
   d.append(el('section',{},video,diz),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
   let camara,aberto=true;const desligar=()=>camara?.getTracks().forEach(t=>t.stop());
   d.onclose=()=>{aberto=false;desligar();d.remove()};document.body.append(d);d.showModal();
@@ -96,7 +96,7 @@ async function lerCodigoPC(){
       if(lido){
         const pc=pcDoCodigo(lido);
         if(pc){navigator.vibrate?.(60);desligar();d.close();return buscarAoPC(pc)}
-        diz.textContent='Esse código não é o do FM HUB Sync.';
+        diz.textContent='Esse código QR não é o do FM HUB Sync.';
       }
     }
     setTimeout(procurar,150);

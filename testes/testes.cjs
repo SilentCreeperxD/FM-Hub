@@ -2445,7 +2445,7 @@ teste('leitor do código do PC: lê pela câmara, recusa outros códigos e desli
     window.buscarAoPC=pc=>{window.qrLido=pc};lerCodigoPC();
   },codigo);
   await mostrar(qrOutro);const d=p.locator('dialog.leitor-qr');
-  await p.waitForFunction(()=>/não é o do FM HUB Sync/.test(document.querySelector('dialog.leitor-qr p')?.textContent));
+  await p.waitForFunction(()=>/código QR não é o do FM HUB Sync/.test(document.querySelector('dialog.leitor-qr p')?.textContent));
   await d.getByRole('button',{name:'Fechar'}).click();
   await p.waitForFunction(()=>camara.getTracks()[0].readyState==='ended');
   assert.equal(await p.evaluate(()=>camara.getTracks()[0].readyState),'ended');
