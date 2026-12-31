@@ -204,35 +204,11 @@ function rosca(itens,cor,total){
     }),svg('text',{x:50,y:53.5},milhoes(total))),legenda);
 }
 const comBarra=(ul,modos)=>ul.children.length>1?[barraOrdem([ul],modos),ul]:[ul];
-// Só os primeiros cinco à vista, seja qual for a ordem escolhida
-const primeiros=5,abertas_=new Set();
-function verTodos(ul,chave){
-  const n=ul.children.length;if(n<=primeiros+1||abertas_.has(chave))return'';
-  ul.classList.add('curta');
-  return el('button',{type:'button',className:'sec ver-todos',textContent:`Ver os ${n}`,onclick:e=>{abertas_.add(chave);ul.classList.remove('curta');e.target.remove()}});
-}
-function movimentosDe(sentido,titulo,cor,itens){
-  const l=itens.filter(x=>x.sentido===sentido);
-  if(!l.length)return null;
-  const total=l.reduce((a,x)=>a+pago(x),0),comValor=l.filter(x=>pago(x)>0).length;
-  const sec=el('section',{},el('h2',{className:'entre'},el('span',{textContent:titulo,style:'color:'+cor}),el('small',{textContent:l.length===1?'1 jogador':l.length+' jogadores'})),
-    comValor>1&&rosca(l,cor,total),
-    ...comBarra(el('ul',{className:'mov'},...l.map(x=>{
-      const j=donoDe(x);
-      return comChaves(el('li',{},comEmblemaDe(retrato(j||{campos:{Jogador:x.nome},id:x.nome},fotos.get(j?j.id:x.idJogador)),x.clube),
-        el('span',{className:'quem'},j?ligacao(j):el('span',{textContent:defs.nomesFM?x.nome:separarNome(x.nome).nome}),
-          el('small',{textContent:`${sentido==='entrada'?'De':'Para'} ${x.clube} · ${dataCurta(dataPt(x.data))}`})),
-        el('b',{},etiqueta(comUnidade(x.valor)))),simples(x.nome),x.data,pago(x));
-    })),[['Valor',2,true],['Data',1,true],['Nome',0]]));
-  sec.append(verTodos(sec.querySelector('ul.mov'),sentido+epocaDe(l[0].data)));
-  return sec;
-}
 // Montante curto para títulos; o completo aparece ao tocar
 // Acima de mil milhões, em milhões inteiros: "2 151 M€" lê-se melhor do que "2,15 mil M€"
 const valorTotal=t=>t>=1e9?Math.round(t/1e6).toLocaleString('pt-PT',{useGrouping:'always'})+' M'+simbolo:curto(t);
 const milhoes=n=>n==null?'':Math.abs(n)>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:2}).replace('-','−')+' M'+simbolo:euros(n).replace('-','−');
 const inteiro=n=>euros(n).replace('-','−');
-const kpiConta=(rotulo,n,extra)=>{const k=n!=null&&kpi(rotulo,milhoes(n),inteiro(n),extra);if(k&&n)k.querySelector('b').classList.add(n<0?'mau':'ok');return k};
 const diaCurto=d=>dataCurta(dataPt(d));
 let epocaMercado,metricaConta='saldo';
 const metricasConta=[['saldo','Saldo global'],['lucroMes','Resultado do mês'],['lucroEpoca','Resultado da época'],['receitaMes','Receita do mês'],['despesaMes','Despesa do mês'],['orcTransf','Orçamento de transferências']];

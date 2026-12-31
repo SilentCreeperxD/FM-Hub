@@ -157,7 +157,6 @@ function aplicarTema(tema,meu){
   postas=Object.keys(vars);document.querySelector('meta[name=theme-color]').content=tema.topo;
 }
 /* ---------- Tema personalizado: três cores escolhidas à mão ---------- */
-const chaveCores='fmhub.cores';
 // nome, amostra, {l,c,h} em OKLab
 const corPessoal=(id,nome,hex)=>{const[l,a,b]=oklabDe(...rgbDe(hex));return{id,nome,hex,l,c:Math.hypot(a,b),h:(Math.atan2(b,a)*180/Math.PI+360)%360,lab:[l,a,b]}};
 const principais=[['marinho','Azul-marinho','#14284b'],['azul','Azul-real','#1450b4'],['vermelho','Vermelho','#c8102e'],['bordo','Bordô','#7a1f3d'],['verde','Verde','#067a46'],['roxo','Roxo','#4b2a85'],['preto','Preto','#111214'],['branco','Branco','#ffffff'],['cinza','Cinza claro','#c9ced6'],

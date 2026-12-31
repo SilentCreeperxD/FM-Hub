@@ -9,7 +9,6 @@ addEventListener('click',e=>{
   if(j.antigo)return abrirCartao(id);
   e.target.closest('dialog')?.close();location.hash='#j/'+encodeURIComponent(id);
 });
-const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
 // Num ecrã sem dados, o caminho para os trazer fica ali mesmo
 const irAtualizar=()=>el('button',{type:'button',className:'sec ir-dados',textContent:'Atualizar dados',onclick:()=>{location.hash='#dados'}});

@@ -681,7 +681,7 @@ const INGLES={
 "O meu jogo mostra tudo":"My game shows everything",
 "Nomes dos jogadores":"Player names",
 "Tirar as alcunhas dos nomes":"Remove suffixes from names",
-"Mostra \"Tom Moro\" em vez de \"Tom Moro-2\" ou \"Tom Moro-SUB-9\". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.":"Shows \"Tom Moro\" instead of \"Tom Moro-2\" or \"Tom Moro-SUB-9\". If two players would end up with the same name, both keep it in full.",
+"Mostra \"Rui Valadas\" em vez de \"Rui Valadas-2\" ou \"Rui Valadas-SUB-9\". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.":"Shows \"Rui Valadas\" instead of \"Rui Valadas-2\" or \"Rui Valadas-SUB-9\". If two players would end up with the same name, both keep it in full.",
 "Estrelas estimadas":"Estimated stars",
 "O Sync pode estimar as estrelas de capacidade, potencial e reputação. A conta usa a capacidade e o potencial escondidos no save, por isso pode revelar o que os teus olheiros e treinadores ainda não sabem. É aproximada, sobretudo no potencial, e aparece sempre com ≈. As estrelas que puseste à mão ficam sempre à vista.":"Sync can estimate ability, potential and reputation stars. It uses the hidden ability and potential in the save, so it may reveal what your scouts and coaches don't know yet. It is approximate, especially for potential, and is always shown with ≈. Stars you set by hand are always visible.",
 "Esconder as estrelas estimadas":"Hide estimated stars",
