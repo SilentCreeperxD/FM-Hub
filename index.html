@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b65f4iLkwbnTrNuaR92unKtfePk1FXVgfq7t2o4USxg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jc58gndJ69drM8p6UHGPH7iaVfk3ydQJamncGP2mNig='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -686,6 +686,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .selos-c{position:relative;display:flex;flex-wrap:wrap;gap:1.6cqi;margin-top:2cqi}.selos-c span{padding:.7cqi 3cqi;border-radius:2.4cqi;font-size:max(10.5px,4.6cqi);line-height:1.35;font-weight:650;color:color-mix(in srgb,var(--m) 45%,#fff);background:color-mix(in srgb,var(--m) 18%,transparent);border:1px solid color-mix(in srgb,var(--m) 55%,transparent)}.selos-c i{font-style:normal}@container(max-width:240px){.selos-c{flex-wrap:nowrap}.selos-c span{white-space:nowrap;padding:1px 5px}.selos-c i{display:none}}@container(max-width:150px){.selos-c{gap:2px}.selos-c span{padding:1px 3px;font-size:10px;letter-spacing:-.02em}}.selos-c .de-bola{color:#ffe08a;background:#ffc93c26;border-color:#ffc93c8c}
 .dados-c{position:relative;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:1.5cqi;align-items:end;margin-top:2.6cqi}.dados-c b{display:block;font-size:max(13px,7.4cqi);line-height:1.15;font-variant-numeric:tabular-nums}.dados-c small{display:block;font-size:max(11px,4.2cqi);line-height:1.3;color:var(--a-b9c6d6,#b9c6d6);white-space:nowrap}
 :is(.ouro,.prata,.bronze,.lenda) .anos-c :is(b,small){color:color-mix(in srgb,var(--m) 72%,#fff)}.dados-c .anos-c b{font-size:max(19px,12cqi);line-height:1;font-weight:800;letter-spacing:-.03em}
+.dados-c small{display:flex;align-items:center;justify-content:center;gap:1cqi;margin-top:.8cqi}.dados-c .v-ic{width:max(13px,5.8cqi);height:max(13px,5.8cqi)}
 .meta-c{position:relative;display:flex;align-items:center;gap:2.4cqi;margin-top:2.6cqi;font-size:max(10.5px,4.2cqi);line-height:1.2;font-weight:650;color:color-mix(in srgb,var(--m) 45%,#fff)}.meta-c>i{flex:1;height:max(3px,1.5cqi);border-radius:2cqi;overflow:hidden;background:#ffffff26}.meta-c>i>i{display:block;height:100%;border-radius:2cqi;background:var(--liga)}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin-top:12px}.album button{padding:0;margin:0;background:none;border-radius:14px;min-width:0}
 .mostra{width:min(400px,calc(100vw - 24px));box-sizing:border-box;max-height:94dvh;padding:16px}.mostra .colecao{max-width:300px;margin:0 auto 10px}.mostra[open] .colecao{animation:surge .28s ease-out}@keyframes surge{from{transform:scale(.93);opacity:0}}
@@ -1623,7 +1624,7 @@ body:not(.inicio) /* os dois botões com o relevo dos pop-ups: luz em cima, espe
 .a-seguir .brilho-c{opacity:1}
 .verso-carta{position:absolute;inset:0;box-sizing:border-box;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:10px;text-align:center;color:#eef2f7;border:3px solid transparent;border-radius:7%/5%;scrollbar-width:none;
   background:linear-gradient(180deg,color-mix(in srgb,var(--base) 80%,var(--m)),var(--base) 45%) padding-box,var(--liga) border-box}
-.verso-carta>strong{font-size:19px}.verso-carta .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.verso-carta>strong{font-size:19px}:is(.verso-carta,.dados-c) .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .v-dado,.v-medalha{position:relative}
 .v-explica{cursor:help}.v-dica{position:absolute;z-index:3;width:max-content;max-width:min(190px,calc(100% - 8px));box-sizing:border-box;padding:6px 9px;border-radius:9px;background:#f4f7fa;color:#141d2b;font-size:12px;font-weight:600;line-height:1.3;text-align:center;box-shadow:0 4px 14px #0008;pointer-events:none}
 .v-medalhas{display:flex;justify-content:center;align-items:flex-start;gap:22px}
@@ -8748,8 +8749,11 @@ function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDeAgora();return 
 // A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
 function statsFrente(x,gr,mais='',rotulo='Class. Ger.'){
   const num=v=>v==null?'—':milhar(v)+mais;
-  return[[num(gr?x.semSofrer:x.golos),gr?'Sem sofrer':'Golos'],[num(x.assist),'Ast'],[x.nota?dec(x.nota):'—',rotulo]]
-    .map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r})));
+  // os mesmos ícones do verso e da vitrine; o nome fica para quem usa leitor de ecrã e ao passar o rato
+  return[[num(gr?x.semSofrer:x.golos),gr?'semSofrer':'golos',gr?'Sem sofrer':'Golos'],[num(x.assist),'assist','Ast'],[x.nota?dec(x.nota):'—','nota',rotulo]]
+    .map(([v,k,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{title:r},iconeVerso(k),
+      // "Melhor época" diz mais do que a estrela: fica escrito
+      el('span',{className:r==='Melhor época'?'':'so-leitor',textContent:r}))));
 }
 // Quem já saiu: está nos registos de saída e não veio na última importação
 const jaSaiu=j=>sairam.has(j.id)&&(!!j.antigo||j.ultima!==ultimaData);
@@ -8846,7 +8850,8 @@ function pintarTexto(c,no,s,e,limite){
   c.shadowColor='transparent';c.shadowBlur=0;
 }
 async function pintarElemento(c,o,e,limite=1e6){
-  const s=getComputedStyle(o),q=o.getBoundingClientRect();if(s.display==='none'||!q.width)return;
+  const s=getComputedStyle(o),q=o.getBoundingClientRect();// o texto só para leitor de ecrã não se desenha
+  if(s.display==='none'||!q.width||s.clipPath==='inset(50%)')return;
   const recorte=/^polygon\((?:evenodd,\s*)?(.*)\)$/.exec(s.clipPath);
   if(recorte){c.save();c.beginPath();for(const p of recorte[1].split(',')){const[x,y]=p.trim().split(' ').map(px);c.lineTo(q.left+q.width*x/100,q.top+q.height*y/100)}c.clip(s.clipPath.includes('evenodd')?'evenodd':'nonzero')}
   const forma=await pintarCaixa(c,s,q.left,q.top,q.width,q.height,e),b=px(s.borderTopWidth);
@@ -8857,7 +8862,13 @@ async function pintarElemento(c,o,e,limite=1e6){
     const traco=/ d='([^']+)'/.exec(z.maskImage)?.[1];c.save();
     if(traco){const t=Math.min(w,h)/100,p=new Path2D();p.addPath(new Path2D(traco),new DOMMatrix([t,0,0,t,x+(w-100*t)/2,y+(h-100*t)/2]));c.clip(p)}
     await pintarCaixa(c,z,x,y,w,h,e);c.restore()}
-  if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}c.filter=s.filter;encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition);c.filter='none'}}
+  if(o.tagName==='svg'){
+    // um ícone desenhado na própria página: passa a imagem, já com as cores que tem no ecrã
+    const x=o.cloneNode(true);x.setAttribute('width',q.width*e);x.setAttribute('height',q.height*e);
+    for(const n of['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin'])x.style.setProperty(n,n==='stroke'||n==='fill'?s.getPropertyValue(n).replace('currentcolor',s.color):s.getPropertyValue(n));
+    c.drawImage(await carregar('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(x))),q.left,q.top,q.width,q.height);
+  }
+  else if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}c.filter=s.filter;encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition);c.filter='none'}}
   else for(const f of o.childNodes)if(f.nodeType===3)pintarTexto(c,f,s,e,limite);else await pintarElemento(c,f,e,limite);
   c.restore();
   if(recorte)c.restore();

@@ -109,8 +109,11 @@ function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDeAgora();return 
 // A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
 function statsFrente(x,gr,mais='',rotulo='Class. Ger.'){
   const num=v=>v==null?'—':milhar(v)+mais;
-  return[[num(gr?x.semSofrer:x.golos),gr?'Sem sofrer':'Golos'],[num(x.assist),'Ast'],[x.nota?dec(x.nota):'—',rotulo]]
-    .map(([v,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{textContent:r})));
+  // os mesmos ícones do verso e da vitrine; o nome fica para quem usa leitor de ecrã e ao passar o rato
+  return[[num(gr?x.semSofrer:x.golos),gr?'semSofrer':'golos',gr?'Sem sofrer':'Golos'],[num(x.assist),'assist','Ast'],[x.nota?dec(x.nota):'—','nota',rotulo]]
+    .map(([v,k,r],i)=>el('span',i?{}:{className:'anos-c'},el('b',{textContent:v}),el('small',{title:r},iconeVerso(k),
+      // "Melhor época" diz mais do que a estrela: fica escrito
+      el('span',{className:r==='Melhor época'?'':'so-leitor',textContent:r}))));
 }
 // Quem já saiu: está nos registos de saída e não veio na última importação
 const jaSaiu=j=>sairam.has(j.id)&&(!!j.antigo||j.ultima!==ultimaData);
@@ -207,7 +210,8 @@ function pintarTexto(c,no,s,e,limite){
   c.shadowColor='transparent';c.shadowBlur=0;
 }
 async function pintarElemento(c,o,e,limite=1e6){
-  const s=getComputedStyle(o),q=o.getBoundingClientRect();if(s.display==='none'||!q.width)return;
+  const s=getComputedStyle(o),q=o.getBoundingClientRect();// o texto só para leitor de ecrã não se desenha
+  if(s.display==='none'||!q.width||s.clipPath==='inset(50%)')return;
   const recorte=/^polygon\((?:evenodd,\s*)?(.*)\)$/.exec(s.clipPath);
   if(recorte){c.save();c.beginPath();for(const p of recorte[1].split(',')){const[x,y]=p.trim().split(' ').map(px);c.lineTo(q.left+q.width*x/100,q.top+q.height*y/100)}c.clip(s.clipPath.includes('evenodd')?'evenodd':'nonzero')}
   const forma=await pintarCaixa(c,s,q.left,q.top,q.width,q.height,e),b=px(s.borderTopWidth);
@@ -218,7 +222,13 @@ async function pintarElemento(c,o,e,limite=1e6){
     const traco=/ d='([^']+)'/.exec(z.maskImage)?.[1];c.save();
     if(traco){const t=Math.min(w,h)/100,p=new Path2D();p.addPath(new Path2D(traco),new DOMMatrix([t,0,0,t,x+(w-100*t)/2,y+(h-100*t)/2]));c.clip(p)}
     await pintarCaixa(c,z,x,y,w,h,e);c.restore()}
-  if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}c.filter=s.filter;encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition);c.filter='none'}}
+  if(o.tagName==='svg'){
+    // um ícone desenhado na própria página: passa a imagem, já com as cores que tem no ecrã
+    const x=o.cloneNode(true);x.setAttribute('width',q.width*e);x.setAttribute('height',q.height*e);
+    for(const n of['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin'])x.style.setProperty(n,n==='stroke'||n==='fill'?s.getPropertyValue(n).replace('currentcolor',s.color):s.getPropertyValue(n));
+    c.drawImage(await carregar('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(x))),q.left,q.top,q.width,q.height);
+  }
+  else if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}c.filter=s.filter;encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition);c.filter='none'}}
   else for(const f of o.childNodes)if(f.nodeType===3)pintarTexto(c,f,s,e,limite);else await pintarElemento(c,f,e,limite);
   c.restore();
   if(recorte)c.restore();
