@@ -62,9 +62,10 @@ const livroEdicoes=[
   ['triplete'],['threepeat'],['capitao'],['lenda'],
   ['internacional','Jogou um grande torneio pela seleção.'],
   ['goat','Entrou na lista GOAT.'],
-  ['revelacao','Até aos 21 anos, uma época com 20 jogos e média de 7,00.'],
-  ['reforco','Primeira época no clube, vindo de fora, com 20 jogos e média de 7,20.'],
-  ['garcom','Mais assistências do clube numa época.'],
+  ['marcador','Mais golos do clube na última época. Dura uma época.'],
+  ['garcom','Mais assistências do clube na última época. Dura uma época.'],
+  ['revelacao','Até aos 21 anos, 20 jogos e média de 7,00 na última época. Dura uma época.'],
+  ['reforco','Primeira época no clube, vindo de fora, com 20 jogos e média de 7,20. Dura uma época.'],
   ['veterano','Uma época com 20 jogos aos 33 anos ou mais.'],
   ['bola','O melhor do mundo nesse ano.']
 ];
@@ -88,9 +89,10 @@ function abrirEdicao(nome,como,donos){
 /* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página.
    As cores são as das abas da capa na estante, pela mesma ordem */
 const sepsEdicoes=[
-  ['equipa','Equipa','#d9b362',['toty','revelacao','reforco','veterano']],
-  ['titulos','Títulos','#a8323f',['triplete','threepeat','capitao','lenda']],
-  ['individual','Individual','#c98a5c',['goat','bola','garcom','internacional']],
+  ['equipa','Equipa','#d9b362',['toty','lenda','capitao','veterano']],
+  ['titulos','Títulos','#a8323f',['triplete','threepeat']],
+  ['individual','Individual','#c98a5c',['goat','bola','internacional']],
+  ['epoca','Época','#7a4a2a',['marcador','garcom','revelacao','reforco']],
   ['temas','Temas','#53131d']
 ];
 let separadorAberto='equipa',paginaDosTemas=0;

@@ -59,7 +59,7 @@ function medalhaEdicao(j,q){
   else if(k==='bola'){desenho=iconeVerso('golos');chips=q.bolas.map(curto);nome+=' '+q.bolas.join(', ')}
   else if(k==='aniversario'){const m=nascimentoDe(j);desenho=iconeVerso(k);chips=[m[1]+'/'+m[2]];nome+=': faz anos hoje'}
   else if(k==='toty'){const a=Math.max(...totys().get(id).keys());desenho=iconeVerso('nota');chips=[epocaDoAno(a)];nome+=`: Equipa do Ano em ${epocaDoAno(a)}`}
-  else if(edicoesDeEpoca.includes(k)){const a=edicoesDe(id).get(k)-1;desenho=iconeVerso(k==='garcom'?'assist':k==='veterano'?'epocas':'nota');chips=[epocaDoAno(a)];nome+=`: ${livroEdicoes.find(e=>e[0]===k)[1]}`}
+  else if(edicoesDeEpoca.includes(k)){const a=edicoesDe(id).get(k)-1;desenho=iconeVerso(k==='garcom'?'assist':k==='marcador'?'golos':k==='veterano'?'epocas':'nota');chips=[epocaDoAno(a)];nome+=`: ${livroEdicoes.find(e=>e[0]===k)[1]}`}
   else{desenho=imagemStamp(k,ano,'');chips=[ano?epocaDoAno(ano-1):''];nome+=`: ${stampDe(k)[3]}`}
   return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-selo v-'+k,ariaHidden:'true'},desenho),
     el('span',{className:'v-chips',ariaHidden:'true'},...chips.filter(Boolean).map(c=>el('small',{className:'v-chip',textContent:c}))),el('small',{className:'so-leitor',textContent:nome})),nome);

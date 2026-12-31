@@ -2282,7 +2282,7 @@ teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Ediç
     for(let i=0;i<7;i++)await p.locator('#vMolduras').getByRole('button',{name:'Página seguinte'}).click();await p.locator('#vMolduras .contra-capa').waitFor();
     await p.evaluate(()=>{location.hash='#edicoes'});await p.locator('#vEdicoes .f-edicoes').waitFor();await semRolar();
     // um separador por categoria, todos dentro da capa; só os temas têm páginas
-    assert.equal(await p.locator('#vEdicoes [role=tab]').count(),4);assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),4);assert.equal(await p.locator('#vEdicoes .virar').count(),0);
+    assert.equal(await p.locator('#vEdicoes [role=tab]').count(),5);assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),4);assert.equal(await p.locator('#vEdicoes .virar').count(),0);
     assert.equal(await p.evaluate(()=>{const c=document.querySelector('#vEdicoes .capa').getBoundingClientRect(),f=document.querySelector('#vEdicoes .seps-ed').getBoundingClientRect();return f.left>=c.left&&f.right<=c.right&&f.top>=c.top}),true);
     await p.locator('#vEdicoes').getByRole('tab',{name:'Títulos'}).click();await p.locator('#vEdicoes .nome-ed').first().click();await p.locator('dialog[open]').getByText('Ainda ninguém o ganhou.').waitFor();await p.keyboard.press('Escape');
     await p.locator('#vEdicoes').getByRole('tab',{name:'Temas'}).click();assert.equal(await p.locator('#vEdicoes .tema-ed').count(),4);await semRolar();
@@ -2407,9 +2407,9 @@ teste('cartas especiais: só com o feito, escolhidas na carta, aniversário pela
   await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},[t('a','2032/33','Liga dos Campeões'),t('b','2033/34','Liga dos Campeões'),t('c','2033/34','Liga Nacional'),t('d','2033/34','Taça do País')]);
   const de=id=>p.evaluate(id=>especiaisDe(pessoa(id)),id);
   // a TOTY não sai dos números: só da equipa do ano da liga lida do save, e dura uma época
-  assert.deepEqual(await de('1'),['triplete','garcom']);
+  assert.deepEqual(await de('1'),['triplete','marcador','garcom']);
   const onze=(id,ano)=>p.evaluate(async([id,ano])=>{await gravar([],[],[],[],[{...prints.get(id),premios:[[ano,'Equipa do Ano da Primeira Liga',1]]}]);await mostrar()},[id,ano]);
-  await onze('1',2034);assert.deepEqual(await de('1'),['toty','triplete','garcom']);
+  await onze('1',2034);assert.deepEqual(await de('1'),['toty','triplete','marcador','garcom']);
   await onze('2',2033);assert.ok(!(await de('2')).includes('toty'));
   const classe=id=>p.evaluate(id=>cartaoColecao(pessoa(id)).className,id);
   assert.ok(!(await classe('1')).includes('especial'));assert.ok((await classe('4')).includes('esp-aniversario'));
