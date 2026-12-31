@@ -36,7 +36,12 @@ function trocaEmblema(){
     const f=escolher.files[0];if(!f)return;
     try{await gravar([],[{id:idEmblema,dados:await reduzir(f,192,'image/png'),quando:Date.now()}]);await mostrar()}catch(e){erro.textContent=dizer(e,'Não consegui ler ou guardar essa imagem.')}
   };
-  const troca=el('label',{title:'Escolher o emblema',tabIndex:0},emblema(),escolher);troca.setAttribute('aria-label','Escolher o emblema');troca.onkeydown=e=>{if(e.key==='Enter')escolher.click()};
+  const troca=el('label',{className:'troca-emblema',title:'Escolher o emblema',tabIndex:0},emblema(),escolher);
+  // sem emblema, o ícone de galeria mostra que é ali que se põe a imagem
+  if(!fotos.has(idEmblema)){
+    const g=el('span',{className:'por-foto',ariaHidden:'true'});
+    g.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>';troca.append(g);
+  }troca.setAttribute('aria-label','Escolher o emblema');troca.onkeydown=e=>{if(e.key==='Enter')escolher.click()};
   return[troca,erro];
 }
 // Os factos do clube que a capa não mostra já, numa barra que anda sozinha

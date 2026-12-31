@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HWoDsqMp56RNXvXCXOn1LRx3Oy3mdXtV7CP6frBwV7c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-06ITSwkoOgP/uk+ytjPyxYGD2KtyH4WV554fvToBBZI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -508,7 +508,9 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .feito .veu{background:linear-gradient(#fff0 56px,#ffffff12 70px,#ffffff38 84px,#ffffff70 97px,#ffffffab 108px,#ffffffdb 119px,#fffffff5 129px,#fff 138px)}
 :root[data-tema=claro] .feito b{color:var(--teal)}:root[data-tema=claro] .feito small{color:var(--suave)}:root[data-tema=claro] .feito .iniciais{color:var(--d-1d6f60,#1d6f60)}
 /* Estrelas mais cheias; as estimadas quase não se apagam */
-:root[data-tema=claro] .estrelas{letter-spacing:1.5px;-webkit-text-stroke:.35px currentColor}
+:root[data-tema=claro] .estrelas{letter-spacing:1.5px;-webkit-text-stroke:.6px #a86f00;color:#f0a800}
+:root[data-tema=claro] .estrelas i:is(.m,.mb)::before{color:#f0a800}:root[data-tema=claro] .estrelas i.mb::before{color:var(--branca)}
+:root[data-tema=claro] .estrelas i.b{-webkit-text-stroke-color:#6b7b90}
 :root[data-tema=claro] .estrelas.estimadas{opacity:.92}
 :root[data-tema=claro] .quanto .estrelas{font-size:14px}:root[data-tema=claro] .lista .quanto .estrelas{font-size:12px}
 :root[data-tema=claro] .retrato:not([class*=aro-]){border-color:var(--d-bfded6,#bfded6)}
@@ -1287,7 +1289,9 @@ dialog.folha-stamp{text-align:center}
 #vPerfil .carrossel.pronto>*{height:var(--alto);overflow:hidden auto}
 #vPerfil .carrossel .ecra{padding:12px;background:var(--painel);border-radius:var(--r-cartao)}
 .ecra-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-bottom:6px}#vPerfil .ecra h2{font-size:15px;margin:0}
-.pontos-c{display:flex;justify-content:center;gap:4px;margin-top:8px}.pontos-c button{width:22px;min-height:22px;height:22px;padding:0;background:none;display:grid;place-items:center}.pontos-c button::after{content:"";width:7px;height:7px;border-radius:9px;background:var(--linha)}.pontos-c button.on::after{background:var(--teal);width:16px}
+/* os nomes dos quadrados, por cima deles: diz-se o que há e o que se arrasta */
+.pontos-c{display:flex;gap:4px;margin:0 -12px 8px;padding:0 12px;overflow-x:auto;scrollbar-width:none;position:relative}.pontos-c::-webkit-scrollbar{display:none}
+.pontos-c button{flex:1 0 auto;width:auto;min-height:32px;height:32px;margin:0;padding:0 9px;border-radius:9px;background:var(--painel);color:var(--suave);font-size:12px;font-weight:600;white-space:nowrap}
 .mais-sinal{font-size:24px;font-weight:500;line-height:1}
 .pos-par{display:flex;flex-direction:column;gap:14px;align-items:center}.pos-par svg.campo{width:230px;max-width:100%;margin:0}.pos-par svg.hexa{width:170px;margin:4px 0 0}.pos-par svg.hexa text{font-size:19px}.pos-par svg.hexa text.marcas{display:none}.pos-par svg.campo text{font-size:8px}
 .pos-traits{margin-top:14px}.pos-traits *{font-size:12px}
@@ -1321,7 +1325,7 @@ dialog.folha-stamp{text-align:center}
 .vitrine-v li{display:grid;grid-template-columns:18px 1fr;column-gap:8px;align-items:center}.vitrine-v svg{grid-row:span 2;width:18px;height:18px;fill:none;stroke:var(--ouro,#ffc93c);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}.vitrine-v b{font-size:14px;line-height:1.15}.vitrine-v small{font-size:9.5px;line-height:1.15;color:var(--suave)}
 #vPerfil .vitrine-v li{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:8px;min-height:0;padding:2px 0;border:0}#vPerfil .vitrine-v li>:is(b,small){grid-column:2;text-align:left;margin:0;justify-self:start}#vPerfil .vitrine-v svg{grid-column:1;grid-row:1/span 2;align-self:center}
 #vPerfil .vitrine-v li{row-gap:0;column-gap:6px}#vPerfil .vitrine-v svg{grid-row:1;width:16px;height:16px;align-self:center}#vPerfil .vitrine-v b{grid-row:1;line-height:18px}#vPerfil .vitrine-v small{grid-row:2;line-height:1.15;margin-top:-1px}
-.pontos-c button::after{background:color-mix(in srgb,var(--suave) 45%,transparent)}.pontos-c button.on::after{background:var(--teal)}
+.pontos-c button.on{background:var(--botao);color:var(--sobre,#fff)}
 .pos-par svg.hexa{overflow:visible}.pos-par{padding-right:14px}
 @media(min-width:700px){#vPerfil .carrossel,#vPerfil .pontos-c,#vPerfil .fixo-p{width:430px;max-width:100%;margin-inline:auto;box-sizing:border-box}#vPerfil .carrossel{padding:0 12px}}
 .fixo-p .mini-carta{position:relative}.mini-carta>.ponto-novo{position:absolute;width:12px;height:12px;zoom:1;margin:0;top:-3px;right:-3px;border-radius:9px;background:#ff5247}
@@ -2027,6 +2031,9 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .cromos .cartao strong{font-size:13px;line-height:1.2;margin:0;color:#3a2a14}
 .cromos .cartao small{display:block;font-size:11px;color:#6b5330;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cromos .quanto{width:100%;min-width:0}.cromos .quanto b{display:block;font-size:13.5px;line-height:1.3;color:#3a2a14}
+.troca-emblema{position:relative;display:inline-block;flex:none;cursor:pointer}
+.por-foto{position:absolute;right:-4px;bottom:-2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--botao);color:var(--sobre,#fff);border:2px solid var(--painel);pointer-events:none}
+.por-foto svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2253,10 +2260,10 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 
 /* Tema personalizado */
 .cores-linha{display:grid;gap:8px;margin-top:14px;font-size:13px;font-weight:600}
-.cores-bolas{display:flex;flex-wrap:wrap;gap:10px}
-.cores-bolas button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--bola);border:1px solid #8886;cursor:pointer}
+.cores-bolas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:330px}
+.cores-bolas button{width:100%;height:auto;aspect-ratio:1;min-height:0;padding:0;border-radius:8px;background:var(--bola);border:1px solid #8886;cursor:pointer}
 .cores-bolas button[aria-pressed=true]{outline:3px solid var(--texto);outline-offset:2px}
-.cores-bolas button:disabled{opacity:.18;cursor:not-allowed}
+.cores-bolas button:disabled{opacity:1;cursor:not-allowed;background:linear-gradient(45deg,transparent calc(50% - 1px),currentColor 0 calc(50% + 1px),transparent 0),linear-gradient(-45deg,transparent calc(50% - 1px),currentColor 0 calc(50% + 1px),transparent 0),color-mix(in srgb,var(--bola) 22%,transparent)}
 :root[data-pessoal][data-tema=claro] #lateral{background:var(--pri);color:#fff;border-left-color:var(--detalhe)}
 :root[data-pessoal][data-tema=claro] #lateral :is(a,.lateral-linha,#fecharMenu){color:#fff}
 :root[data-pessoal][data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:#ffffff2b;color:#fff}
@@ -2401,17 +2408,18 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto 
 }
 /* ----- Perfil: aberto como um livro, dois quadrados de cada vez, com a carta e a vitrine ao lado ----- */
 @media screen and (min-width:1000px){
-#vPerfil:not([hidden]){display:grid;grid-template-columns:240px minmax(0,1fr) 0;grid-template-rows:auto auto auto;column-gap:48px;padding-right:0;max-width:1260px;margin-inline:auto;width:100%}
+#vPerfil:not([hidden]){display:grid;grid-template-columns:240px minmax(0,1fr) 0;grid-template-rows:auto auto auto auto;column-gap:48px;padding-right:0;max-width:1260px;margin-inline:auto;width:100%}
 #vPerfil>.barra-perfil{grid-column:1/-1;margin-bottom:var(--folga,0px)}
-#vPerfil>.carrossel{grid-column:2;grid-row:2;width:auto;margin:0;padding:0;scroll-padding:0}
+#vPerfil>.carrossel{grid-column:2;grid-row:3;width:auto;margin:0;padding:0;scroll-padding:0}
 #vPerfil>.carrossel>*{flex:0 0 calc(50% - 6px)}
 #vPerfil>.carrossel>:nth-child(even){scroll-snap-align:none}
 #vPerfil>.carrossel.impar::after{content:"";flex:0 0 calc(50% - 6px)}
-#vPerfil>.pontos-c{grid-column:2;grid-row:3;width:auto}
-#vPerfil>.seta-roda{grid-column:2;grid-row:2;align-self:center;z-index:3;box-shadow:0 3px 10px #0008}
+#vPerfil>.pontos-c{grid-column:2;grid-row:2;width:auto;margin:0 0 8px;justify-content:center}#vPerfil>.pontos-c button{flex:0 0 auto}
+#vPerfil>.seta-roda{grid-column:2;grid-row:3;align-self:center;z-index:3;box-shadow:0 3px 10px #0008}
 #vPerfil>.seta-roda.antes{justify-self:start;translate:-44px 0}#vPerfil>.seta-roda.depois{grid-column:3;justify-self:start;translate:-44px 0}
-#vPerfil>.pontos-c button:nth-child(even){display:none}
-#vPerfil>.fixo-p{grid-column:1;grid-row:2;width:auto;height:var(--alto);flex-direction:column;align-items:center;margin:0;overflow:hidden}
+/* o livro mostra dois de cada vez: acendem-se os dois nomes */
+#vPerfil>.pontos-c button.on+button{background:var(--botao);color:var(--sobre,#fff)}
+#vPerfil>.fixo-p{grid-column:1;grid-row:3;width:auto;height:var(--alto);flex-direction:column;align-items:center;margin:0;overflow:hidden}
 #vPerfil>.fixo-p .mini-carta{height:var(--alto-f);flex:none}
 #vPerfil>.fixo-p section{width:100%;flex:1;min-height:0;overflow:hidden}
 #vPerfil>.carrossel.pronto .pos-par svg.campo{flex:none;width:100%;height:calc(var(--alto)*.4);max-height:none}#vPerfil>.carrossel.pronto .pos-par svg.hexa{flex:none;width:100%;height:calc(var(--alto)*.43);max-height:none}
@@ -6901,11 +6909,11 @@ function perfil(j){
   if(abaPerfil.id!==id)Object.assign(abaPerfil,{id,nome:'Geral'});
   const aberto=Math.max(0,nomeados.findIndex(x=>x[0]===abaPerfil.nome));
   const pista=el('div',{className:'carrossel'},...ecras);
-  const pontos=el('div',{className:'pontos-c',role:'tablist',ariaLabel:'Ecrãs do perfil'},...ecras.map((_,i)=>el('button',{type:'button',role:'tab',ariaLabel:nomeados[i][0],onclick:e=>pista.scrollTo({left:[...pontos.children].indexOf(e.currentTarget)*(cabeca.offsetWidth+12),behavior:'smooth'})})));
-  const marcar=()=>{const i=Math.round(pista.scrollLeft/(ecras[0].offsetWidth+12||1));if(ecras[0].offsetWidth&&nomeados[i]&&nomeados[i][0]!==abaPerfil.nome&&pista.classList.contains('pronto')){abaPerfil.nome=nomeados[i][0];history.replaceState(history.state,'','#j/'+encodeURIComponent(id)+(i?'/'+simples(abaPerfil.nome):''))}[...pontos.children].forEach((p,k)=>{p.classList.toggle('on',k===i);p.ariaSelected=String(k===i)})};
+  const pontos=el('div',{className:'pontos-c',role:'tablist',ariaLabel:'Ecrãs do perfil'},...ecras.map((_,i)=>el('button',{type:'button',role:'tab',textContent:nomeados[i][0],ariaLabel:nomeados[i][0],onclick:e=>pista.scrollTo({left:[...pontos.children].indexOf(e.currentTarget)*(cabeca.offsetWidth+12),behavior:'smooth'})})));
+  const marcar=()=>{const i=Math.round(pista.scrollLeft/(ecras[0].offsetWidth+12||1));if(ecras[0].offsetWidth&&nomeados[i]&&nomeados[i][0]!==abaPerfil.nome&&pista.classList.contains('pronto')){abaPerfil.nome=nomeados[i][0];history.replaceState(history.state,'','#j/'+encodeURIComponent(id)+(i?'/'+simples(abaPerfil.nome):''))}[...pontos.children].forEach((p,k)=>{p.classList.toggle('on',k===i);p.ariaSelected=String(k===i)});const a=pontos.children[i];if(a)pontos.scrollTo({left:a.offsetLeft-(pontos.clientWidth-a.offsetWidth)/2,behavior:'smooth'})};
   pista.onscroll=marcar;
   // Por baixo do carrossel, igual em todos os ecrãs: a carta e a vitrine
-  $('vPerfil').replaceChildren(barra,pista,pontos,blocoFixo(j));
+  $('vPerfil').replaceChildren(barra,pontos,pista,blocoFixo(j));
   const fixo=$('vPerfil').querySelector('.fixo-p');
   // a vitrine abre os prémios, com os nomes inteiros e as épocas
   if(prem){
@@ -6933,7 +6941,7 @@ function ajustarPerfil(){
   for(const g of pista.querySelectorAll('.epocas-p')){g.style.removeProperty('height');for(const x of g.querySelectorAll('i[data-alt]'))x.style.height=x.dataset.alt+'px'}
   // no computador abre-se como um livro: dois quadrados de cada vez, com a carta e a vitrine ao lado
   if(matchMedia('screen and (min-width:1000px)').matches){
-    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-pontos.offsetHeight-28),alto=Math.min(livre,590);
+    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-28),alto=Math.min(livre,590);
     v.style.setProperty('--folga',Math.floor((livre-alto)/2)+'px');
     const altoF=Math.max(200,Math.min(330,alto*.52));
     fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
@@ -6945,7 +6953,7 @@ function ajustarPerfil(){
   for(const x of v.querySelectorAll(':scope>.seta-roda'))x.remove();
   v.style.removeProperty('--alto');pista.classList.remove('impar');
   const nav=document.querySelector('nav').getBoundingClientRect(),baixo=nav.top>innerHeight/2?innerHeight-nav.top:0;
-  const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-baixo-pontos.offsetHeight-pontos.offsetTop+pista.offsetTop+pista.offsetHeight-6-8);
+  const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-baixo-6-8);
   const natural=()=>cabeca.offsetHeight;
   let h=natural(),modo='inteiro';
   if(livre-h<190){cabeca.classList.add('justo');h=natural();if(livre-h<170)modo=livre-h>=80?'tira':'ecra'}
@@ -6956,7 +6964,7 @@ function ajustarPerfil(){
     alto=livre+4;
     // ecrã pequeno: a carta e a vitrine passam a ser o 2.º ecrã do carrossel, logo a seguir ao cartão
     fixo.classList.add('ecra');cabeca.after(fixo);ecras.splice(1,0,fixo);ajuste.nomeados.splice(1,0,['Vitrine',fixo]);
-    const b=el('button',{type:'button',role:'tab',ariaLabel:'Vitrine',onclick:()=>pista.scrollTo({left:cabeca.offsetWidth+12,behavior:'smooth'})});pontos.children[0].after(b);
+    const b=el('button',{type:'button',role:'tab',textContent:'Vitrine',ariaLabel:'Vitrine',onclick:()=>pista.scrollTo({left:cabeca.offsetWidth+12,behavior:'smooth'})});pontos.children[0].after(b);
     altoF=limitar(alto-200,160,308);
   }
   fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
@@ -6974,7 +6982,7 @@ function encher(alto){
   const col=pista.querySelector('.atr-col');
   if(col){
     const linhas=Math.max(...[...col.children].map(d=>d.querySelectorAll('p').length+(d.querySelectorAll('h3').length-1)*1.6));
-    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-(grande?60:52))/linhas,13,grande?40:29);
+    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-(grande?60:55))/linhas,13,grande?40:29);
     col.style.setProperty('--la',l.toFixed(2)+'px');
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber
@@ -13257,7 +13265,12 @@ function trocaEmblema(){
     const f=escolher.files[0];if(!f)return;
     try{await gravar([],[{id:idEmblema,dados:await reduzir(f,192,'image/png'),quando:Date.now()}]);await mostrar()}catch(e){erro.textContent=dizer(e,'Não consegui ler ou guardar essa imagem.')}
   };
-  const troca=el('label',{title:'Escolher o emblema',tabIndex:0},emblema(),escolher);troca.setAttribute('aria-label','Escolher o emblema');troca.onkeydown=e=>{if(e.key==='Enter')escolher.click()};
+  const troca=el('label',{className:'troca-emblema',title:'Escolher o emblema',tabIndex:0},emblema(),escolher);
+  // sem emblema, o ícone de galeria mostra que é ali que se põe a imagem
+  if(!fotos.has(idEmblema)){
+    const g=el('span',{className:'por-foto',ariaHidden:'true'});
+    g.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>';troca.append(g);
+  }troca.setAttribute('aria-label','Escolher o emblema');troca.onkeydown=e=>{if(e.key==='Enter')escolher.click()};
   return[troca,erro];
 }
 // Os factos do clube que a capa não mostra já, numa barra que anda sozinha
@@ -14609,14 +14622,18 @@ function coresDosPixeis(pixeis,lado){
     const chave=C<.05?(L>.85?'branco':L<.35?'preto':'cinza'):Math.floor(((Math.atan2(B,A)*180/Math.PI+360)%360)/20);
     const k=caixas.get(chave)||{n:0,L:0,A:0,B:0};k.n++;k.L+=L;k.A+=A;k.B+=B;caixas.set(chave,k);
   }
-  return[...caixas.values()].filter(k=>k.n>total*.04).sort((a,b)=>b.n-a.n)
+  // uma cor viva conta mesmo quando ocupa pouco (o vermelho de um emblema quase todo branco e preto)
+  return[...caixas.values()].filter(k=>k.n>total*(Math.hypot(k.A,k.B)/k.n<.08?.04:.02)).sort((a,b)=>b.n-a.n)
     .map(k=>({l:k.L/k.n,c:Math.hypot(k.A,k.B)/k.n,h:Math.round((Math.atan2(k.B,k.A)*180/Math.PI+360)%360)}));
 }
 function papeisDe(cores){
   const um=cores[0]||{l:.25,c:.03,h:260},claro=um.l>.72;
-  const dois=cores[1]||(claro?{l:.45,c:.14,h:um.c>.05?(um.h+180)%360:260}:{l:.95,c:0,h:0});
+  let resto=cores.slice(1);
+  // com a principal branca, preta ou cinzenta, a secundária é a primeira cor viva: senão o clube ficava sem cor
+  const viva=um.c<.05&&resto.find(x=>x.c>=.08);if(viva)resto=[viva,...resto.filter(x=>x!==viva)];
+  const dois=resto[0]||(claro?{l:.45,c:.14,h:um.c>.05?(um.h+180)%360:260}:{l:.95,c:0,h:0});
   // sem terceira cor: ouro, ou cinzento quando a secundária já é amarela
-  const tres=cores[2]||(dois.c>.05&&dois.h>60&&dois.h<110?{l:.6,c:.02,h:260}:{l:.78,c:.13,h:85});
+  const tres=resto[1]||(dois.c>.05&&dois.h>60&&dois.h<110?{l:.6,c:.02,h:260}:{l:.78,c:.13,h:85});
   return{um,dois,tres,claro};
 }
 function temaDe({um,dois,tres,claro}){
@@ -14695,8 +14712,15 @@ function aplicarTema(tema,meu){
 const chaveCores='fmhub.cores';
 // nome, amostra, {l,c,h} em OKLab
 const corPessoal=(id,nome,hex)=>{const[l,a,b]=oklabDe(...rgbDe(hex));return{id,nome,hex,l,c:Math.hypot(a,b),h:(Math.atan2(b,a)*180/Math.PI+360)%360,lab:[l,a,b]}};
-const principais=[['marinho','Azul-marinho','#14284b'],['azul','Azul-real','#1450b4'],['vermelho','Vermelho','#c8102e'],['bordo','Bordô','#7a1f3d'],['verde','Verde','#067a46'],['roxo','Roxo','#4b2a85'],['preto','Preto','#111214'],['branco','Branco','#ffffff'],['cinza','Cinza claro','#c9ced6']].map(x=>corPessoal(...x));
-const vivas=[['branco','Branco','#ffffff'],['dourado','Dourado','#d4a92c'],['amarelo','Amarelo','#ffd400'],['turquesa','Turquesa','#35c2a8'],['ceu','Azul-céu','#6cabdd'],['vermelho','Vermelho','#e0303f'],['laranja','Laranja','#f07818']].map(x=>corPessoal(...x));
+const principais=[['marinho','Azul-marinho','#14284b'],['azul','Azul-real','#1450b4'],['vermelho','Vermelho','#c8102e'],['bordo','Bordô','#7a1f3d'],['verde','Verde','#067a46'],['roxo','Roxo','#4b2a85'],['preto','Preto','#111214'],['branco','Branco','#ffffff'],['cinza','Cinza claro','#c9ced6'],
+  ['anil','Anil','#2a2f8f'],['ceu','Azul-céu','#6cabdd'],['petroleo','Azul-petróleo','#0d5c75'],['turquesa','Turquesa','#00857c'],['garrafa','Verde-garrafa','#0f4d2e'],['grena','Grená','#5e0f1f'],['rosa','Rosa','#c2185b'],['violeta','Violeta','#7b4fc9'],
+  ['laranja','Laranja','#d9580d'],['amarelo','Amarelo','#ffd400'],['dourado','Dourado','#b38b1d'],['castanho','Castanho','#5a3a22'],['antracite','Antracite','#2b2f36'],['chumbo','Chumbo','#5c6470'],['creme','Creme','#f3ead2']].map(x=>corPessoal(...x));
+const vivas=[['branco','Branco','#ffffff'],['dourado','Dourado','#d4a92c'],['amarelo','Amarelo','#ffd400'],['turquesa','Turquesa','#35c2a8'],['ceu','Azul-céu','#6cabdd'],['vermelho','Vermelho','#e0303f'],['laranja','Laranja','#f07818'],
+  ['creme','Creme','#f3e2b3'],['prata','Prata','#c9ced6'],['lima','Lima','#a8d928'],['verde','Verde','#2fbf5a'],['esmeralda','Esmeralda','#0f9d6e'],['menta','Menta','#8fe3c4'],['ciano','Ciano','#19c3e6'],['azul','Azul','#3b7ef0'],
+  ['anil','Anil','#6a6ff0'],['roxo','Roxo','#9b5de5'],['magenta','Magenta','#d63ac4'],['rosa','Rosa','#ff6fa8'],['coral','Coral','#ff7a66'],['carmim','Carmim','#c8102e'],['bordo','Bordô','#8e2545'],['bronze','Bronze','#b57a45'],['preto','Preto','#111214']].map(x=>corPessoal(...x));
+const porFamilia=(lista,ids)=>lista.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
+porFamilia(principais,'marinho anil azul ceu petroleo turquesa verde garrafa bordo grena vermelho rosa roxo violeta laranja castanho amarelo dourado preto antracite chumbo cinza creme branco'.split(' '));
+porFamilia(vivas,'branco prata creme dourado bronze amarelo laranja coral vermelho carmim bordo rosa magenta roxo anil azul ceu ciano turquesa menta esmeralda verde lima preto'.split(' '));
 const distancia=(a,b)=>Math.hypot(...a.lab.map((v,i)=>v-b.lab[i]));
 // com principal branca ou cinza só o branco se confunde
 const parecidas=(a,b)=>a.id==='branco'||a.id==='cinza'?b.id==='branco':distancia(a,b)<.2;
@@ -14711,7 +14735,7 @@ function coresDaqui(){
   const{um,dois,tres}=papeisDe(emblemaLido.cores),p=maisProxima(principais,um),s=maisProxima(vivas,dois);
   return{p:p.id,s:(parecidas(p,s)?vivas.find(x=>!parecidas(p,x)):s).id,t:maisProxima(vivas,tres).id};
 }
-const escolhida=(lista,id)=>lista.find(x=>x.id===id)||lista[0];
+const escolhida=(lista,id)=>lista.find(x=>x.id===id)||lista.find(x=>x.id===(lista===principais?'marinho':'turquesa'));
 function temaPessoal(claro){
   const cores=coresDaqui(),p=escolhida(principais,cores.p),s=escolhida(vivas,cores.s),t=escolhida(vivas,cores.t);
   // no escuro, o branco e o cinza dão um fundo neutro e fundo
