@@ -44,7 +44,7 @@ const FM20: Formato = Formato { bloco: &[6, 2], tactica: &[0x22, 0x21, 0, 0xf8, 
 
 const FM27: Formato = Formato { tactica: &[0x22, 0x44, 0, 0x1b, 2, 0, 1], mentalidade: 14, lugar: &[0x44, 0, 2], capitaes: ([0x44, 0], 2, 5), ..FM24 };
 
-/// Papéis com bola no FM27, os que se viram no ecrã. Já não há tarefas.
+/// Papéis com bola no FM27, os que se viram no ecrã. Já não há tarefas. Onde não vi o nome por extenso fica a sigla.
 const PAPEIS_FM27: [(u8, &str, &str); 11] = [
     (1, "DC", "Defesa Central"),
     (2, "DL", "Defesa Lateral"),
@@ -55,6 +55,7 @@ const PAPEIS_FM27: [(u8, &str, &str); 11] = [
     (15, "CJR", "Construtor de Jogo Recuado"),
     (24, "CC", "Central de Construção"),
     (27, "AI", "Avançado Interior"),
+    (41, "SA", "SA"),
     (49, "EAI", "Extremo de Apoio Interior"),
 ];
 
