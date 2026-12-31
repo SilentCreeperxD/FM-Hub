@@ -11,7 +11,7 @@ const limitesDe=[['contrato','Contrato: avisar a',12,'meses do fim'],['contratoU
 const limite=k=>defs.limites?.[k]??limitesDe.find(x=>x[0]===k)[2];
 const guardarDefs=async m=>{await gravar([],[],[],[{...defs,id:'definicoes',tipo:'definicoes',...m,quando:Date.now()}]);await mostrar()};
 // [nome, ícone, motivo no cartão do jogador, como ler]
-const tiposAlerta={lesao:['Titulares lesionados','cruz','Titular lesionado','Titulares das tuas táticas com "Les" na exportação ou lesionados no save.'],contrato:['Contratos a acabar','epoca','Contrato a acabar',''],
+const tiposAlerta={lesao:['Titulares lesionados','cruz','Titular lesionado','Titulares das tuas táticas com "Les" na exportação ou lesionados no save.'],contrato:['Contratos a acabar','epoca','Contrato a acabar','Só os da Equipa A contam como urgentes.'],
   promessa:['Tempo de jogo abaixo do prometido','relogio','Tempo de jogo abaixo do prometido','Compara o tempo de jogo atual com o acordado.'],salario:['Salário alto para o que joga','carteira','Salário alto para o que joga','Só Equipa A. Não conta o motivo: pode ser lesão ou chegada recente.'],destaque:['Emprestados e VIZ (B) em destaque','estrela','Em destaque','Notas de divisões diferentes não valem o mesmo.'],
   minutos:['Poucos minutos','relogio','Poucos minutos','Só Equipa A e emprestados. A percentagem é face aos minutos do mais utilizado da equipa. Quem saiu ou voltou há pouco também aparece.']};
 const temposJogo=['estrela','jogador importante','titular regular','jogador do plantel','suplente de impacto','suplente'];
@@ -26,7 +26,7 @@ function alertas(){
   for(const x of gente){
     if(lesionado(x.j)&&titulares.has(x.j.id))por('lesao',x,[textoLesao(x.j),'Titular em '+[...new Set(titulares.get(x.j.id))].join(' e ')].filter(Boolean).join('. '),2);
     const m=mesesContrato(x.j);
-    if(m!==null&&m<=limite('contrato'))por('contrato',x,`${m<0?'Terminou':'Termina'} em ${expiraDe(x.j)}${m>0?` (${m} ${m===1?'mês':'meses'})`:''}`,m<=limite('contratoUrgente')?2:1);
+    if(m!==null&&m<=limite('contrato'))por('contrato',x,`${m<0?'Terminou':'Termina'} em ${expiraDe(x.j)}${m>0?` (${m} ${m===1?'mês':'meses'})`:''}`,x.g!=='Equipa A'?0:m<=limite('contratoUrgente')?2:1); // fora da equipa A fica a acompanhar, para não encher a chegada de urgentes
     const d=prints.get(x.j.id)?.dados||{},a=temposJogo.indexOf(simples(d['Tempo de jogo actual']||'')),b=temposJogo.indexOf(simples(d['Tempo de jogo acordado']||''));
     if(a>=0&&b>=0&&a>b)por('promessa',x,`É ${d['Tempo de jogo actual']}; o acordado é ${d['Tempo de jogo acordado']}`,1);
   }
@@ -75,7 +75,7 @@ function contarAlertas(){
   a.title=n?`Clube: ${n} ${n===1?'jogador pede':'jogadores pedem'} atenção`:'Clube';a.setAttribute('aria-label',a.title);
 }
 // contratos a acabar: o aviso das Finanças
-const aExpirar=()=>plantelAtual().filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&equipaDe(j).g!=='VIZ (B)'}).length;
+const aExpirar=()=>plantelAtual().filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&equipaDe(j).g==='Equipa A'}).length;
 function contarContratos(){
   const a=$('navFinancas'),n=jogadores.size?aExpirar():0,b=a.lastChild;
   b.hidden=!n;b.textContent=n>99?'99+':n;porAviso('salarios',n?b.textContent:undefined);

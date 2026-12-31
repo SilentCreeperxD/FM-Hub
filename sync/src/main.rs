@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 const AJUDA: &str = "\
-FM HUB Sync: lê um save do Football Manager 2024 ou 27. Nunca altera o save e não usa a internet: só a rede de casa.
+FM HUB Sync: lê um save do Football Manager 2020, 2024 ou 27. Nunca altera o save e não usa a internet: só a rede de casa.
 
   fmhub-sync                       usa o save mais recente, cria o ficheiro para o FM HUB na pasta do programa
                                    e fica à espera de saves novos e do telemóvel

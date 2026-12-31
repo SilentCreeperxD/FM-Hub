@@ -95,7 +95,7 @@ const camisolasPais={POR:'#c8102e',ESP:'#c8102e',ENG:'#f4f5f7',FRA:'#1f3a93',ITA
   NOR:'#c8102e',POL:'#f4f5f7',CZE:'#c8102e',TUR:'#c8102e',GRE:'#1f5fbf',SCO:'#14213d',WAL:'#c8102e',IRL:'#169b62',UKR:'#f7d117',MAR:'#c1272d',SEN:'#f4f5f7',
   NGA:'#008751',CIV:'#f77f00',GHA:'#f4f5f7',CMR:'#007a5e',ALG:'#f4f5f7',EGY:'#c8102e',JPN:'#1b2a6b',KOR:'#c8102e',AUS:'#f7d117',CAN:'#c8102e',CPV:'#003893',ANG:'#c8102e',MOZ:'#c8102e',GNB:'#c8102e'};
 let corDoEmblema={};
-// a cor do emblema que ocupa mais sem ser branco (no Caldas, o preto)
+// a cor do emblema que ocupa mais sem ser branco (num emblema preto e branco, o preto)
 async function corCamisolaClube(){
   const url=fotos.get(idEmblema)?.dados;if(!url)return '#3a4a63';
   if(corDoEmblema.url!==url)corDoEmblema={url,cor:pixeisDe(url).then(p=>{const l=coresDosPixeis(p,96),x=l.find(k=>k.l<.85)||l[0];return x?corDe(x.l,x.c,x.h):'#3a4a63'}).catch(()=>'#3a4a63')};

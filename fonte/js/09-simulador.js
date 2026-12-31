@@ -203,7 +203,7 @@ function plantelTodo(l,carta){
 }
 function mercadoFinancas(){
   const simular=el('section',{},el('h2',{textContent:'Simulador'}),vazio('Experimenta vendas, compras e renovações sem mexer nos dados.'),el('a',{className:'botao sec bloco-fin',href:'#simulador',textContent:'Abrir o Simulador'}));
-  if(!mercado.length)return[el('section',{},el('h2',{textContent:'Transferências'}),vazio('Ainda não há transferências registadas. Vêm com o FM HUB Sync ou num ficheiro de perfis.')),simular];
+  if(!mercado.length)return[el('section',{},el('h2',{textContent:'Transferências'}),vazio('Ainda não há transferências registadas. O FM HUB Sync traz as do FM20 e do FM24, mas ainda não as do FM27. Também podem vir num ficheiro de perfis.')),simular];
   const epocas=[...new Set(mercado.map(x=>epocaDe(x.data)))].sort().reverse();
   if(!epocas.includes(epocaMercado))epocaMercado=epocas[0];
   const sel=el('select',{ariaLabel:'Transferências da época'},...epocas.map(e=>new Option(e,e,e===epocaMercado,e===epocaMercado)));
