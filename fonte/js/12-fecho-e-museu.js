@@ -61,13 +61,13 @@ const finalPerdida=x=>x.tipo==='epoca'&&x.lugar===2&&!x.tabela&&['super','europa
 function abrirConquista(x){
   const perdida=x.tipo==='epoca',a=anoDe(x.epoca),l=(epocasDoClube().find(e=>e[0]===a)?.[1]||[]),d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:`${x.nome}, ${x.epoca}`});
   const tabela=historia.find(y=>y.tipo==='epoca'&&y.tabela&&y.epoca===x.epoca&&simples(y.nome)===simples(x.nome))?.tabela,outros=historia.filter(y=>y.tipo==='trofeu'&&y.epoca===x.epoca&&y.id!==x.id).map(y=>y.nome);
-  const cx=(m,v,t)=>m&&el('div',{},el('b',{textContent:v}),el('small',{textContent:t}),el('strong',{textContent:curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'')}));
+  const cx=(m,v,t,n)=>m&&el('div',{},pintaNota(el('b',{textContent:v}),n),el('small',{textContent:t}),el('strong',{textContent:curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'')}));
   const golos=melhorDa(l,'golos'),assist=melhorDa(l,'assist'),nota=melhorDa(l.filter(y=>y.x.jogos>=minimoNota),'nota');
   const mais=[...l].sort((y,z)=>z.x.jogos-y.x.jogos||nomeDe(y.j).localeCompare(nomeDe(z.j),'pt')).slice(0,11);
   d.append(...[el('div',{className:'nicho'},desenhoTaca(x.nome,perdida),el('h2',{textContent:x.nome}),el('small',{textContent:(perdida?'Final perdida em ':'Conquistada em ')+x.epoca})),
     tabela&&el('p',{className:'centro',textContent:textoTabela(tabela)}),!perdida&&x.notas&&el('p',{className:'centro',textContent:x.notas}),
     outros.length>0&&el('p',{className:'centro'},el('small',{textContent:`${perdida?'Ganhou nessa época':'Na mesma época'}: ${outros.join(', ')}`})),
-    (golos||assist||nota)&&el('div',{className:'lideres-a'},...[cx(golos,golos?.v,golos?.v===1?'golo':'golos'),cx(assist,assist?.v,assist?.v===1?'assistência':'assistências'),cx(nota,nota&&dec(nota.v),'cl. média')].filter(Boolean)),
+    (golos||assist||nota)&&el('div',{className:'lideres-a'},...[cx(golos,golos?.v,golos?.v===1?'golo':'golos'),cx(assist,assist?.v,assist?.v===1?'assistência':'assistências'),cx(nota,nota&&dec(nota.v),'cl. média',nota?.v)].filter(Boolean)),
     mais.length>0&&el('div',{className:'sub',textContent:'Quem mais jogou nessa época'}),
     mais.length>0&&el('ul',{className:'mov'},...mais.map(y=>el('li',{},retrato(y.j,fotos.get(y.j.id)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(y.j)})),el('b',{textContent:y.x.jogos===1?'1 jogo':y.x.jogos+' jogos'})))),
     l.length?vazio('Jogos e números da época inteira, em todas as provas, de quem ainda está nos dados.'):vazio('Sem jogadores dessa época nos dados.'),

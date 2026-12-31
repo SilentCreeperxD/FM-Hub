@@ -3,6 +3,7 @@ const reforcos={epoca:1};
 let alvosSeg='meus',alvosFiltrar=false;
 // O que falta num lugar numa época: [gravidade (2 falta mesmo, 1 a vigiar, 0 coberto), frase curta]
 function faltaNo(l,n){
+  if(l.perdido)return[2,'titular a sair'];
   const[a,b]=l.lista;if(!a)return[2,'sem ninguém'];
   const acaba=a.j&&!emprestimoDe(a.j).paraNos&&valorOrd(expiraDe(a.j)),ultimo=acaba&&acaba<inicioDaEpoca(n+1),idade=idadeNo(a,n);
   if(a.alvo)return[b?0:1,'no plano'];
@@ -18,7 +19,7 @@ const quedaGrande=1.5;
 // Porque é que o lugar está assim: a qualidade do titular e da reserva, e quantos fazem a posição
 function porqueDe(p,l){
   const pos=l.v.pos,dos=p.lugares.filter(x=>x.v.pos===pos).length,fazem=p.gente.filter(j=>avaliar(j,{pos})?.grau===2).length;
-  const titulares=p.lugares.map(x=>x.lista[0]?.j&&indice(x.lista[0].j,x.v.pos)?.v).filter(v=>v!=null).sort((a,b)=>a-b),meio=titulares.length>2?(titulares[(titulares.length-1)>>1]+titulares[titulares.length>>1])/2:null;
+  const titulares=p.lugares.map(x=>titularDe(x)?.j&&indice(titularDe(x).j,x.v.pos)?.v).filter(v=>v!=null).sort((a,b)=>a-b),meio=titulares.length>2?(titulares[(titulares.length-1)>>1]+titulares[titulares.length>>1])/2:null;
   const linha=(rotulo,a)=>{
     if(!a)return el('li',{},el('strong',{textContent:rotulo+': ninguém'}));
     if(a.alvo)return el('li',{className:'coluna'},el('strong',{textContent:`${rotulo}: ${a.alvo.nome}`}),el('small',{textContent:'Está no plano, ainda não no clube: qualidade por saber.'}));
@@ -26,7 +27,7 @@ function porqueDe(p,l){
     return el('li',{className:'coluna'},el('strong',{textContent:`${rotulo}: ${curtoNome(a.j)}`}),el('small',{textContent:[a.nivel!=null?niveis[a.nivel][2]:'posição por confirmar',a.estr!=null&&dec1(a.estr)+'★'].filter(Boolean).join(' · ')}),
       el('small',{textContent:i?`Índice ${virgula(i.v)}${i.parcial?` (incompleto, sabe-se ${i.sabe}%)`:''}${compara?', '+compara:''}`:'Sem índice: falta o perfil ou a nota.'}));
   };
-  return[el('ul',{},linha('Titular',l.lista[0]),linha('Reserva',l.lista[1])),
+  return[el('ul',{},linha('Titular',titularDe(l)),linha('Reserva',reservaDe(l))),
     el('small',{style:'display:block',textContent:`${fazem} ${fazem===1?'jogador faz':'jogadores fazem'} bem esta posição, para ${dos} ${dos===1?'lugar':'lugares'} na tática.`})];
 }
 const coresFalta=['#4bbf73','#e8a53c','#ef6b62'];
@@ -34,9 +35,9 @@ function paginaReforcos(){
   const v=$('corpoReforcos');if(!plantelAtual().length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),vazio('Traz primeiro o plantel, em Dados.')));
   const p=planoDaEpoca(reforcos.epoca),{t,n}=p,faltas=p.lugares.map(l=>faltaNo(l,n));
   const relvado=el('div',{className:'relvado obs-campo'},...p.lugares.map((l,i)=>{
-    const a=l.lista[0],[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):'ninguém',sigla=l.v.sigla||chaves[l.v.pos][0];
+    const a=titularDe(l),[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):l.perdido?'vago':'ninguém',sigla=l.v.sigla||chaves[l.v.pos][0];
     return el('button',{type:'button',className:'peca mc',ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`left:${x}%;top:${y}%;--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
-      miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{textContent:nome}),el('small',{textContent:sigla}),el('span',{className:'falta g'+g,textContent:texto}));
+      l.perdido?el('i',{className:'vazia perdido',textContent:'!'}):miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{textContent:nome}),el('small',{textContent:sigla}),el('span',{className:'falta g'+g,textContent:texto}));
   }));
   const conta=g=>faltas.filter(f=>f[0]===g).length,urgentes=conta(2),vigiar=conta(1);
   v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),
@@ -94,9 +95,10 @@ function abrirReforco(i){
     const b=r.x?botaoS('Simular','Simular '+r.nome,()=>{d.close();alvoNoSimulador(r.x)}):botaoS('Seguir','Seguir '+r.nome,()=>depois(()=>seguir(r.o,v.pos)));
     return linhaObs(caraDe(r.nome,r.x||r.o),r.nome,[[r.dados],[r.porque.filter(Boolean).join(' · '),'novo'],r.cabe],b,r.x&&(()=>fichaAlvo(r.x.id)));
   };
-  const rec=recomendados(v.pos,n,l.lista[0]);
+  const rec=recomendados(v.pos,n,l.perdido?{j:l.perdido.j}:l.lista[0]);
   const d=folha(`${chaves[v.pos][0]}${v.papel?' · '+nomePapel(v):''}`,`${epocaDoAno(anoEpoca()+n)} · ${texto}`,erro,
     el('h3',{textContent:g?'Porquê':'Porque está coberta'}),...porqueDe(p,l),
+    l.perdido?el('p',{className:'mau',textContent:`Perdes o titular: ${curtoNome(l.perdido.j)} (${l.perdido.motivo}).`}):'',
     el('h3',{textContent:'Quem tens'}),l.lista.length?el('ul',{},...l.lista.map(meu)):el('p',{className:g?'mau':'',textContent:'Ninguém do clube para esta posição.'}),
     el('h3',{textContent:'Quem podes contratar'}),rec.length?el('ul',{},...rec.map(linha)):vazio('Ainda não há alvos nem jogadores das tuas listas para esta posição. Junta jogadores a uma lista no FM ou escreve um alvo.'),
     el('div',{className:'accoes'},botaoS('Ver todos nos Alvos',null,()=>{d.close();alvosPos=v.pos;alvosFiltrar=true;alvosSeg=alvos.some(x=>x.pos===v.pos)?'meus':'listas';verAlvos()}),

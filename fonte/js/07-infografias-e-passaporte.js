@@ -14,6 +14,10 @@ const lista=l=>l.split('|');
 // Escala de cores (1 a 20), pelo valor arredondado que se vê no ecrã.
 const escalaCores=[[18,'e6','18-20'],[15,'e5','15-17,9'],[13,'e4','13-14,9'],[10,'e3','10-12,9'],[6,'e2','6-9,9'],[0,'e1','abaixo de 6']];
 const cor=v=>v===null||Number.isNaN(v)?'':escalaCores.find(([min])=>Math.round(v*10)/10>=min)[1];
+// Classificação média: vermelho, laranja, amarelo e três verdes, pelos limites pedidos (7,5 fica no 2.º verde)
+const coresNota=['#ff5f5f','#ff9a3d','#ffd93d','#b5dc4a','#6fd156','#33bd5c'],limitesNota=[63,66,69,72,76];
+const corNota=v=>coresNota[limitesNota.filter(l=>Math.round(v*10)>=l).length];
+function pintaNota(e,v){if(v!=null&&v>0){e.classList.add('cm');e.style.setProperty('--cm',corNota(v))}return e}
 const escala=()=>el('div',{className:'escala',role:'img',ariaLabel:'Escala de cores de 1 a 20'},...escalaCores.map(([,classe,t])=>el('span',{className:classe,textContent:t.replace('-','–').replace('abaixo de ','< ')})));
 const eixosCampo=[['Ataque','Fnl|Rem Lo|SB|Cmp'],['Técnica','Téc|Pri|Fnt|Cruz'],['Criação','Pas|Vis|Decis|Tr Eq'],
   ['Defesa','Des|Mar|Pos|Cab'],['Físico','Acl|Vel|Agi|For|Res|Imp#2|Eql'],['Mental','Det|Cnc|Ant|Bra|In Tr']];
@@ -48,7 +52,7 @@ function campo(j,pr){
   if(!joga.size&&!pr)return null;
   const risco=(tag,a)=>svg(tag,{...a,class:'risco'});
   const bola=(k,[x,y])=>{
-    const n=niveis[pr?.posicoes[k]],aro=(pr?.destaque||melhor)===k,faz=!pr&&joga.has(k),r=n?.[1]||(faz||aro?5:2);
+    const n=pr?.posicoes[k]>=4?niveis[pr.posicoes[k]]:undefined,aro=(pr?.destaque||melhor)===k,faz=!pr&&joga.has(k),r=n?.[1]||(faz||aro?5:2);
     const g=svg('g',n||faz||aro?{'data-dica':`${chaves[k][0]}: ${n?.[2]||(faz?'joga aqui':'sem nível conhecido')}${aro?' · posição preferida':''}`}:{},
       svg('circle',{class:n?'':faz?'joga':'vazio',cx:x,cy:y,r,...n&&{style:'fill:'+n[0]}}),
       aro&&svg('circle',{class:'aro',cx:x,cy:y,r:r+2.2}));
@@ -61,9 +65,11 @@ function campo(j,pr){
       risco('rect',{x:2,y:2,width:146,height:96}),risco('line',{x1:75,y1:2,x2:75,y2:98}),
       risco('circle',{cx:75,cy:50,r:12}),risco('rect',{x:2,y:25,width:22,height:50}),risco('rect',{x:126,y:25,width:22,height:50}),
       ...Object.entries(lugares).flatMap(([k,xy])=>bola(k,xy)).filter(Boolean)),
-    pr&&el('small',{className:'legenda pontos'},...Object.values(niveis).reverse().map(([cor,,nome])=>
-      el('span',{style:'--cor:'+cor,textContent:nome}))),
-    el('small',{className:'pe-grupo',textContent:'Ataque para a direita. O aro marca a posição preferida.'+(pr?' Os pontos pequenos não têm avaliação visível.':' O nível em cada posição vem no ficheiro de perfis e no ficheiro do FM HUB Sync.')}));
+    pr&&el('small',{className:'legenda posicoes-n'},...[[5,'Natural'],[4,'Muito à vontade']].map(([v,palavra])=>{
+      const l=Object.keys(lugares).filter(k=>pr.posicoes[k]===v).map(k=>chaves[k][0]);
+      return l.length>0&&el('span',{style:'--cor:'+niveis[v][0]},el('b',{textContent:palavra}),' '+l.join(', '));
+    }).filter(Boolean)),
+    el('small',{className:'pe-grupo',textContent:'Ataque para a direita. O aro marca a posição preferida.'+(pr?' Só aparecem as posições naturais e as muito à vontade.':' O nível em cada posição vem no ficheiro de perfis e no ficheiro do FM HUB Sync.')}));
 }
 
 function funcoesPrint(pr){
@@ -159,7 +165,7 @@ function carreira(j,pr){
   if(!t.length&&!suas.length)return null;
   const fila=(ano,equipa,info,x,classe='')=>el('tr',{className:classe},el('td',{textContent:ano}),
     el('th',{scope:'row'},equipa,info&&el('small',{textContent:' '+info})),
-    ...['jogos','golos','assist','mec'].map(k=>el('td',{textContent:x[k]??'-'})),el('td',{textContent:dec(x.nota)}));
+    ...['jogos','golos','assist','mec'].map(k=>el('td',{textContent:x[k]??'-'})),pintaNota(el('td',{textContent:dec(x.nota)}),x.nota));
   return el('section',{},el('h2',{textContent:'Carreira e transferências'}),
     suas.length&&listaValores(suas.map(x=>[`${dataPt(x.data)} · ${x.sentido==='entrada'?'Chegou de':'Saiu para'} ${x.clube}`,comUnidade(x.valor),pago(x)]),['Data','Valor']),
     t.length&&pr.oficiais?.length&&el('small',{className:'pe-grupo so-liga',textContent:'Esta tabela conta só os jogos de liga. Com taças e provas continentais, vê "Época a época".'}),
