@@ -1,6 +1,8 @@
 /* ---------- Carreiras ---------- */
 // ids: a identificação que o Sync lê do save. Uma exportação do FM não a traz.
 const juntarCarreira=(a,b)=>a||b?{...a,...b,ids:[...new Set([...a?.ids||[],...b?.ids||[]])]}:null;
+// carreira de teste, criada no modo de programador: não conta, não se exporta e não recebe ficheiros das outras
+const emTeste=()=>!!(carreiras.lista[carreiras.aberta]?.teste||defs.teste);
 const idsDaqui=()=>defs.carreira?.ids||[],idsDe=c=>[...new Set([c.carreira?.id,...(c.historia||[]).find(x=>x.id==='definicoes')?.carreira?.ids||[]].filter(Boolean))];
 const comuns=(a,b)=>a.some(x=>b.includes(x));
 const nomeCarreira=base=>{const c=carreiras.lista[base];return c?.nome||c?.clube||(c?.data?'Carreira sem clube':'Carreira sem dados')};
@@ -21,7 +23,7 @@ async function acharCarreiras(){
     if(!rs.length&&!h.length){if(base!==carreiras.aberta)await pedido(indexedDB.deleteDatabase(base)).catch(()=>{});continue}
     const clubes={},data=rs.map(x=>x.data).sort().at(-1)||'';
     for(const x of rs)if(x.data===data&&x.campos.Clube&&x.campos.Clube!=='VIZ')clubes[x.campos.Clube]=(clubes[x.campos.Clube]||0)+1;
-    carreiras.lista[base]={nome:d?.carreira?.nome||'',clube:Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'',data,ids:d?.carreira?.ids||[]};
+    carreiras.lista[base]={nome:d?.carreira?.nome||'',clube:Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'',data,ids:d?.carreira?.ids||[],...d?.teste?{teste:true}:{}};
   }
   if(!carreiras.lista[carreiras.aberta]&&carreiras.aberta!==basePrincipal&&!nomes.includes(carreiras.aberta))carreiras.aberta=Object.keys(carreiras.lista)[0]||basePrincipal;
 }
@@ -67,18 +69,19 @@ function mostrarCarreiras(){
 async function escolherCarreira(ids,registos){
   const antes=carreiras.aberta,aqui=idsDaqui(),ficar={mudou:false,desistir:async()=>{},acabar:async()=>{}};
   if(comuns(ids,aqui))return ficar;
+  if(emTeste())return await perguntar('Esta é uma carreira de teste.\nO ficheiro fica só nela: a tua carreira não é atualizada.','Juntar ao teste')?ficar:null;
   const experimentar=async base=>{
     const nova=!base;base||=baseNova();
     carreiras.aExperimentar=true;await ligarBase(base);await mostrar();
     return{mudou:true,desistir:async()=>{await ligarBase(antes);if(nova)await apagarBase(base);await mostrar();delete carreiras.aExperimentar},acabar:recado=>{anotarCarreira();mudarCarreira(base,recado,'#dados')}};
   };
-  const dona=outrasCarreiras().find(b=>comuns(ids,carreiras.lista[b].ids||[]));
+  const dona=outrasCarreiras().find(b=>!carreiras.lista[b].teste&&comuns(ids,carreiras.lista[b].ids||[]));
   if(dona)return await perguntar(`Este ficheiro é da carreira ${descreverCarreira(dona)}.\nAbro essa carreira e junto-o lá. A que está aberta não muda.`,'Abrir e continuar')?experimentar(dona):null;
   if(nadaGuardado())return ficar;
   const porque=avisoSave(registos),outroSave=ids.length>0&&aqui.length>0;
   if(!porque&&!outroSave&&!ids.length)return ficar;
   // o save diz que é outra e os jogadores também: juntar aqui nem se propõe
-  const l=[...porque&&outroSave?[]:[[antes,'Juntar à carreira aberta: '+descreverCarreira(antes)]],['','Guardar numa carreira nova'],...ids.length?[]:outrasCarreiras().map(b=>[b,'Juntar a '+descreverCarreira(b)])];
+  const l=[...porque&&outroSave?[]:[[antes,'Juntar à carreira aberta: '+descreverCarreira(antes)]],['','Guardar numa carreira nova'],...ids.length?[]:outrasCarreiras().filter(b=>!carreiras.lista[b].teste).map(b=>[b,'Juntar a '+descreverCarreira(b)])];
   let escolha=porque||outroSave?'':antes;
   const opcoes=el('div',{role:'radiogroup',ariaLabel:'Onde fica'},...l.map(([v,t])=>el('label',{className:'marca-opcao'},el('input',{type:'radio',name:'destino',checked:v===escolha,onchange:()=>{escolha=v}}),el('span',{textContent:t}))));
   const texto=[outroSave?'O FM diz que este save é de outra carreira.':'',porque].filter(Boolean).join(' ');

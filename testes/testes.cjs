@@ -2583,6 +2583,46 @@ teste('conquistas: Forreta pede 10 a custo zero na mesma época, sem empréstimo
   assert.deepEqual(r,[{n:9},{ano:2034},false]);
 });
 
+teste('programador: escondido, edita só a carreira de teste e não toca na verdadeira',async p=>{
+  await gravar(p,[['1','2035-03-12',{'Posição':'D (C)',Idade:'20',Clube:'Meu',...atributos('10')}]]);
+  await comPrints(p,[print('1',{carreira:[{ano:'34/35',equipa:'Meu',jogos:12,golos:1}],carreiraTotal:{jogos:12,golos:1}})]);
+  assert.equal(await p.locator('#navProgramador,#chipTeste').count(),0);
+  const tudo=()=>p.evaluate(async()=>JSON.stringify(await Promise.all(['registos','notas','historia','prints'].map(todos))));
+  const antes=await tudo();
+  // manter o dedo na versão e escrever a palavra
+  await p.evaluate(()=>{location.hash='#inicio'});await p.click('.simbolo >> visible=true').catch(()=>p.click('#vInicio .logo'));
+  await p.locator('.sobre-versao').click({delay:1700});
+  await p.getByLabel('Palavra-passe').fill('errada');await p.getByRole('button',{name:'Entrar'}).click();
+  assert.equal(await p.locator('dialog.prog').count(),0);
+  await p.click('.simbolo >> visible=true').catch(()=>p.click('#vInicio .logo'));await p.locator('.sobre-versao').click({delay:1700});
+  await p.getByLabel('Palavra-passe').fill('bancada');await p.getByRole('button',{name:'Entrar'}).click();
+  await p.getByRole('button',{name:'Criar cópia da carreira aberta'}).click();
+  await p.waitForSelector('#chipTeste');await p.waitForFunction(()=>jogadores.size===1);
+  await p.click('#chipTeste');const d=p.locator('dialog.prog');
+  await d.getByText('Atributos',{exact:true}).click();await d.getByRole('button',{name:'Tudo a 20'}).click();await d.getByRole('button',{name:'Guardar atributos'}).click();
+  await p.waitForFunction(()=>jogadores.get('1').campos.Pas==='20');
+  await d.getByText('Épocas (jogos, golos, Caminhada)').click();await d.getByLabel('Jogos').fill('5');await d.getByRole('button',{name:'Juntar época'}).click();
+  await d.getByRole('button',{name:'Guardar épocas'}).click();await p.waitForFunction(()=>conquistas(jogadores.get('1')).jogos===35);
+  await d.getByText('GOAT: prémios, troféus e pontos').click();await d.getByLabel(/Pontos a somar/).fill('5000');await d.getByRole('button',{name:'Guardar pontos'}).click();
+  await p.waitForFunction(()=>goatDe(jogadores.get('1')).pontos>5000);
+  await d.getByRole('button',{name:'Dar prémio'}).click();await p.waitForFunction(()=>premiosDe(jogadores.get('1')).length===1);
+  await d.getByRole('button',{name:'Dar troféu'}).click();await p.waitForFunction(()=>historia.some(x=>x.tipo==='trofeu'));
+  await d.getByRole('button',{name:'Dar título'}).click();await p.waitForFunction(()=>notas.get('1')?.selecao?.length===1);
+  await d.getByText('A Caminhada',{exact:true}).click();await d.getByRole('button',{name:'Seguir',exact:true}).click();await p.waitForFunction(()=>seguidos.get('1')==='segue');
+  // não se exporta, não conta para o perfil e não é dona de ficheiros
+  assert.match(await p.evaluate(()=>copiaTexto().catch(e=>e.message)),/não se exporta/);
+  assert.deepEqual(await p.evaluate(()=>{const c=carreiras.lista[carreiras.aberta];return[c.teste,c.conquistas,c.curriculo,c.ids]}),[true,undefined,undefined,[]]);
+  await d.getByRole('button',{name:'Voltar à minha carreira'}).click();
+  await p.waitForFunction(()=>!document.getElementById('chipTeste')&&jogadores.size===1);
+  assert.equal(await tudo(),antes);
+  // jogadores inventados
+  await p.locator('#navProgramador').evaluate(a=>a.click());await p.getByRole('button',{name:'Criar carreira com jogadores inventados'}).click();
+  await p.waitForFunction(()=>document.getElementById('chipTeste')&&jogadores.size===22);
+  await p.click('#chipTeste');await p.locator('dialog.prog').getByRole('button',{name:'Apagar esta carreira de teste'}).click();
+  await p.waitForFunction(()=>!document.getElementById('chipTeste')&&jogadores.size===1);
+  assert.equal(await tudo(),antes);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

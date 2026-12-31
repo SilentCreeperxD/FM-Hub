@@ -46,6 +46,7 @@ function contarGoat(j){
   const area=areaDe(j),porJogo=area==='GR'?4:area==='Defesas'?3:2,porGolo=goatPorGolo[area]??4;
   const linhas=[...Object.entries(n).map(([k,c])=>[`${c}× ${goatNomes[k]}`,c*goatValor[k]]).sort((a,b)=>b[1]-a[1]),
     ...jogos?[[`${jogos} ${jogos===1?'jogo':'jogos'}`,jogos*porJogo]]:[],...golos&&porGolo?[[`${golos} ${golos===1?'golo':'golos'}`,golos*porGolo]]:[]];
+  const teste=emTeste()&&notas.get(j.id)?.goatTeste;if(teste)linhas.push(['Ajuste de teste',teste]);
   return{pontos:linhas.reduce((a,x)=>a+x[1],0),linhas};
 }
 // Os reais e os da carreira juntos, por pontos. Em caso de empate, o real fica à frente
