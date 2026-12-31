@@ -660,7 +660,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .losangos{font-style:normal;font-size:4cqi;line-height:1;letter-spacing:.06em;color:color-mix(in srgb,var(--m) 80%,#fff);text-align:right}
 /* a Lenda troca os quatro losangos por uma estrela */
 .lenda .losangos{font-size:7.5cqi;letter-spacing:0}
-.figura{position:absolute;inset:0 0 auto;height:var(--fim);display:grid;place-items:center}.figura.solta{inset:8cqi 8cqi auto;height:calc(var(--fim) - 5.5cqi)}.figura.solta img{object-fit:contain;object-position:50% 100%}
+.figura{position:absolute;inset:0 0 auto;height:var(--fim);display:grid;place-items:center}.figura.solta{inset:8cqi 8cqi auto;height:calc(var(--fim) - 8.5cqi)}.figura.solta img{object-fit:contain;object-position:50% 100%}
 .veu{position:absolute;inset:0;background:linear-gradient(transparent calc(var(--fim) - 9cqi),var(--base) var(--fim))}
 /* --fim: onde acaba o retrato e começa o texto. Só a orla de baixo se desvanece, para o queixo ficar à vista */
 .dentro{--fim:85cqi}

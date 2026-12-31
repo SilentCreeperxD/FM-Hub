@@ -2531,6 +2531,21 @@ teste('conquistas: Forreta pede 10 a custo zero na mesma época, sem empréstimo
   assert.deepEqual(r,[{n:9},{ano:2034},false]);
 });
 
+teste('retratos com ombros: o pescoço nunca sai da gola para os lados, mesmo que a foto o traga largo ou cortado na boca',async p=>{
+  const r=await p.evaluate(async()=>{
+    // cara inventada: 100 de largura, olhos em y=110, pescoço tão largo como a cara
+    const foto=corte=>{const t=el('canvas',{width:200,height:corte}),c=t.getContext('2d');c.fillStyle='#c89678';c.beginPath();c.ellipse(100,110,50,75,0,0,7);c.fill();c.fillRect(50,120,100,200);
+      for(const x of[78,122]){c.fillStyle='#fff';c.fillRect(x-9,106,18,8);c.fillStyle='#222';c.fillRect(x-3,106,6,8)}return t.toDataURL('image/png')};
+    const ver=async corte=>{const f=foto(corte),l=await comOmbros(f,'#102a83'),i=await carregar(l),S=i.naturalWidth,t=el('canvas',{width:S,height:i.naturalHeight}),c=t.getContext('2d');c.drawImage(i,0,0);
+      const d=c.getImageData(0,0,S,S).data,pele=(x,y)=>{const p=(y*S+x)*4;return d[p+3]>128&&d[p]>d[p+2]+25};
+      let fora=0,dentro=0;for(let y=Math.round(S*.82);y<S*.88;y++)for(let x=0;x<S;x++)if(pele(x,y))Math.abs(x+.5-S/2)>S*.45*.4?fora++:dentro++;
+      const ombro=x=>{const p=((S-6)*S+Math.round(S*x))*4;return d[p+3]>200&&d[p+2]>d[p]};
+      return[l!==f,S,fora,dentro>200,ombro(.1),ombro(.9)]};
+    return[await ver(200),await ver(162)];
+  });
+  assert.deepEqual(r,[[true,300,0,true,true,true],[true,300,0,true,true,true]]);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;
