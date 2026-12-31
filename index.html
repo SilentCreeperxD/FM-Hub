@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GKPlIutCPeZR4zSEStf6n7YfBNfKZATw1KkY+Sf29XE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZXaSWd/7l4ED/wK58LsJt+w5/sTZyLMVTRGUQ+fr/SQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -489,18 +489,18 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .disp line{stroke:#0000000f}:root[data-tema=claro] .disp .eixo{stroke:#00000040}
 :root[data-tema=claro] td.s1{background:#cdebd6}:root[data-tema=claro] td.s2{background:#a9e0bb}:root[data-tema=claro] td.d1{background:#f6d5d1}:root[data-tema=claro] td.d2{background:#f0b9b2}
 /* o que fica escuro volta às cores escuras */
-:root[data-tema=claro] :is(.topo-g.mundo-3,.topo-g.mundo-4,.colecao,.cabeca.com-bola,.capa-clube,.meta-c,.relvado,.ficha-img,.resumo-img,dialog.conquista){color-scheme:dark;--painel:var(--a-1e293a,#1e293a);--claro:var(--a-27344a,#27344a);--linha:var(--a-33435c,#33435c);--texto:#eef2f7;--suave:var(--a-9dabc0,#9dabc0);--teal:#35c2a8;--botao:#1a8573;--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--fundo:var(--a-141d2b,#141d2b);color:var(--texto)}
+:root[data-tema=claro] :is(.topo-g.mundo-3,.topo-g.mundo-4,.colecao,.cabeca.com-bola,.cabeca.ed,.capa-clube,.meta-c,.relvado,.ficha-img,.resumo-img,dialog.conquista){color-scheme:dark;--painel:var(--a-1e293a,#1e293a);--claro:var(--a-27344a,#27344a);--linha:var(--a-33435c,#33435c);--texto:#eef2f7;--suave:var(--a-9dabc0,#9dabc0);--teal:#35c2a8;--botao:#1a8573;--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--fundo:var(--a-141d2b,#141d2b);color:var(--texto)}
 :root[data-tema=claro] .relvado{--ret:var(--a-35455f,#35455f)}
-:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.relvado,.ficha-img,.resumo-img) .retrato{background:var(--a-35455f,#35455f);color:var(--a-c5d6e5,#c5d6e5)}
+:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.cabeca.ed,.relvado,.ficha-img,.resumo-img) .retrato{background:var(--a-35455f,#35455f);color:var(--a-c5d6e5,#c5d6e5)}
 :root[data-tema=claro][data-tema] .cabeca.moldura-cartao{border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--painel),inset 0 0 0 4px color-mix(in srgb,var(--m) 50%,transparent),0 2px 14px color-mix(in srgb,var(--m) 18%,transparent)}
 :root[data-tema=claro] .cabeca.moldura-cartao.prata{--m:#8e9db0}
-:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola){color-scheme:light;--fundo:#f6f8f7;--painel:#ffffff;--claro:#f4f7f6;--activa:#e4f1ed;--linha:#e2e9e7;--divide:#172b3012;
+:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola,.ed){color-scheme:light;--fundo:#f6f8f7;--painel:#ffffff;--claro:#f4f7f6;--activa:#e4f1ed;--linha:#e2e9e7;--divide:#172b3012;
 --texto:#172b30;--suave:#53625f;--teal:#06705c;--botao:#087f69;--desejavel:var(--d-3f7d77,#3f7d77);--positivo:#15703c;--atencao:#a85f00;--negativo:#c4342c;--ouro:#c98f00;
 --v18:#00874a;--v15:#1b7a1b;--v13:#726d00;--v10:#a25600;--v6:#cc3d28;--v0:#b3322a;--sobe:#1f8a00;--desce:#b85c00;--cai:#c4342c;
 --area0:#e86c00;--area1:#2f72c4;--area2:#3f9419;--area3:#d0534b;color:var(--texto);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--m) 22%,transparent),var(--sombra);background:radial-gradient(circle at calc(100% - 6px) 6px,transparent 73px,color-mix(in srgb,var(--m) 34%,transparent) 74px 75px,transparent 76px 111px,color-mix(in srgb,var(--m) 18%,transparent) 112px 113px,transparent 114px) padding-box,radial-gradient(circle at 12% 0,var(--d-d6eee8,#d6eee8),transparent 62%) padding-box,linear-gradient(var(--painel),var(--painel)) padding-box,var(--liga) border-box}
 :root[data-tema=claro] .moldura-cartao #kpiTrofeus small{color:var(--suave)}:root[data-tema=claro] .moldura-cartao #kpiTrofeus b{color:var(--texto)}
-:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola) .retrato{background:#eef2f1;color:#2c4247}
-:root[data-tema=claro] #vPerfil .cabeca .identidade :is(.retrato.grande,.figura:not(.solta) img,label .retrato){background:linear-gradient(#eef2f1,#eef2f1) padding-box,conic-gradient(from 210deg,color-mix(in srgb,var(--a) 35%,#fff),var(--a) 14%,color-mix(in srgb,var(--a) 70%,#000) 30%,var(--a) 44%,color-mix(in srgb,var(--a) 45%,#fff) 57%,var(--a) 70%,color-mix(in srgb,var(--a) 70%,#000) 84%,color-mix(in srgb,var(--a) 35%,#fff)) border-box;box-shadow:0 4px 14px #172b3026}
+:root[data-tema=claro] :is(#vLegado,#vPerfil) .cabeca.moldura-cartao:not(.com-bola,.ed) .retrato{background:#eef2f1;color:#2c4247}
+:root[data-tema=claro] #vPerfil .cabeca:not(.ed) .identidade :is(.retrato.grande,.figura:not(.solta) img,label .retrato){background:linear-gradient(#eef2f1,#eef2f1) padding-box,conic-gradient(from 210deg,color-mix(in srgb,var(--a) 35%,#fff),var(--a) 14%,color-mix(in srgb,var(--a) 70%,#000) 30%,var(--a) 44%,color-mix(in srgb,var(--a) 45%,#fff) 57%,var(--a) 70%,color-mix(in srgb,var(--a) 70%,#000) 84%,color-mix(in srgb,var(--a) 35%,#fff)) border-box;box-shadow:0 4px 14px #172b3026}
 :root[data-tema=claro] .moldura-cartao .avaliacao small{color:var(--suave)}
 /* Destaques da época: a fotografia dissolve-se em branco */
 :root[data-tema=claro] .feito{--base:#fff;background:radial-gradient(circle at 50% 30%,var(--d-d9efe9,#d9efe9),var(--d-f3f8f7,#f3f8f7) 55%,#fff 75%)}
@@ -517,7 +517,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 /* Atributos: o fundo fica suave e o algarismo escuro, para se ler primeiro o número */
 :root[data-tema=claro] .atributos b[class]:not([class=""]){background:color-mix(in srgb,var(--cor) 20%,var(--base-j,#15161b));color:color-mix(in srgb,var(--cor) 48%,var(--d-06130f,#06130f));font-weight:800}
 :root[data-tema=claro] .atributos li.chave .m3{color:#7a3d0c}
-:root[data-tema=claro] .cabeca:not(.com-bola) .descricao{color:#3d5451;font-weight:550}
+:root[data-tema=claro] .cabeca:not(.com-bola,.ed) .descricao{color:#3d5451;font-weight:550}
 .tema-alt{display:block;position:relative;width:84px;height:40px;min-height:0;margin:0;padding:0;border-radius:999px;background:#fff;border:1.25px solid var(--d-35c2a8,#35c2a8);cursor:pointer}
 .tema-alt span{position:absolute;top:3px;left:3px;width:31px;height:31px;box-sizing:border-box;border-radius:50%;background:#fff;border:1.25px solid var(--d-35c2a8,#35c2a8);display:grid;place-items:center;transition:translate .2s}
 .tema-alt svg{width:23px;height:23px;fill:none;stroke:var(--d-35c2a8,#35c2a8);stroke-width:2;stroke-linecap:round}.tema-alt[aria-checked=false],.tema-alt[aria-checked=false] span{background:var(--a-141d2b,#141d2b)}.tema-alt[aria-checked=false] span{translate:44px 0}
@@ -658,12 +658,12 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :is(.colecao,.atalho-cartao){--m:var(--a-5b7089,#5b7089);--liga:linear-gradient(var(--m),var(--m))}:is(.colecao,.atalho-cartao).lenda{--m:var(--lenda);--liga:var(--liga-lenda)}
 :is(.colecao,.atalho-cartao).ouro{--m:#d9b362;--liga:var(--liga-ouro)}:is(.colecao,.atalho-cartao).prata{--m:#c6ced9;--liga:var(--liga-prata)}:is(.colecao,.atalho-cartao).bronze{--m:#d08a5a;--liga:var(--liga-bronze)}
 /* Cor do fundo de cada patamar e, por cima, o seu desenho */
-.colecao:is(.lenda,.ouro,.prata,.bronze)>.dentro{border-width:max(2.5px,1.5cqi);box-shadow:0 0 6cqi color-mix(in srgb,var(--m) 24%,transparent),0 4px 14px #0004}
+.colecao:is(.lenda,.ouro,.prata,.bronze,.mx)>.dentro{border-width:max(2.5px,1.5cqi);box-shadow:0 0 6cqi color-mix(in srgb,var(--m) 24%,transparent),0 4px 14px #0004}
 .bronze>.dentro::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'%3E%3Cg opacity='.55' fill='none' stroke='%23d08a5a'%3E%3Ccircle cx='50' cy='50' r='37' stroke-opacity='0.5' stroke-width='0.5'/%3E%3Ccircle cx='50' cy='50' r='43' stroke-opacity='0.38' stroke-width='2.2'/%3E%3Ccircle cx='50' cy='50' r='50' stroke-opacity='0.3' stroke-width='0.5'/%3E%3Ccircle cx='50' cy='50' r='57' stroke-opacity='0.22' stroke-width='2.2'/%3E%3Ccircle cx='50' cy='50' r='65' stroke-opacity='0.18' stroke-width='0.5'/%3E%3Ccircle cx='50' cy='50' r='73' stroke-opacity='0.12' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E") 50%/cover no-repeat}
 .prata>.dentro::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23dfe6ee' opacity='.55' stroke-opacity='.35' stroke-width='.7'%3E%3Cpath d='M58 0L-2 140M82 0L22 140M86 0L26 140M91 0L31 140M100 60L66 140M44 0L-16 140'/%3E%3C/g%3E%3C/svg%3E") 50%/cover no-repeat}
 .ouro>.dentro::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'%3E%3Cg opacity='.55' fill='none' stroke='%23f0d28c' stroke-linejoin='round'%3E%3Cpath d='M50 -4.5L92 48L50 100.5L8 48z' stroke-opacity='0.6' stroke-width='0.6'/%3E%3Cpath d='M50 -10.8L97 48L50 106.8L3 48z' stroke-opacity='0.3' stroke-width='2.4'/%3E%3Cpath d='M50 -20.8L105 48L50 116.8L-5 48z' stroke-opacity='0.45' stroke-width='0.5'/%3E%3Cpath d='M50 -29.5L112 48L50 125.5L-12 48z' stroke-opacity='0.22' stroke-width='2.4'/%3E%3Cpath d='M50 -40.8L121 48L50 136.8L-21 48z' stroke-opacity='0.32' stroke-width='0.5'/%3E%3Cpath d='M50 -50.8L129 48L50 146.8L-29 48z' stroke-opacity='0.16' stroke-width='2.4'/%3E%3Cpath d='M50 -63.2L139 48L50 159.2L-39 48z' stroke-opacity='0.22' stroke-width='0.5'/%3E%3C/g%3E%3C/svg%3E") 50%/cover no-repeat}
 .lenda>.dentro::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='xMidYMid slice'%3E%3Cg opacity='.55' fill='none' stroke='%23d9bbff'%3E%3Ccircle cx='50' cy='50' r='38' stroke-opacity='0.75' stroke-width='0.8'/%3E%3Ccircle cx='50' cy='50' r='41.5' stroke-opacity='0.35' stroke-width='0.35'/%3E%3Ccircle cx='50' cy='50' r='52' stroke-opacity='0.3' stroke-width='0.5'/%3E%3Ccircle cx='50' cy='50' r='55' stroke-opacity='0.14' stroke-width='2.6'/%3E%3Ccircle cx='50' cy='50' r='68' stroke-opacity='0.2' stroke-width='0.5'/%3E%3Ccircle cx='50' cy='50' r='71' stroke-opacity='0.1' stroke-width='2.6'/%3E%3C/g%3E%3C/svg%3E") 50%/cover no-repeat}
-.colecao:is(.lenda,.ouro,.prata,.bronze)>.dentro::after{content:"";position:absolute;inset:max(2px,1.4cqi);z-index:-1;border:1px solid color-mix(in srgb,var(--m) 55%,transparent);border-radius:4.6cqi}
+.colecao:is(.lenda,.ouro,.prata,.bronze,.mx)>.dentro::after{content:"";position:absolute;inset:max(2px,1.4cqi);z-index:-1;border:1px solid color-mix(in srgb,var(--m) 55%,transparent);border-radius:4.6cqi}
 /* Bola de Ouro: desenho próprio (bola, louros e luz); a moldura continua a ser a dos jogos */
 .colecao.bola{--base:#0c0b0c;--fundo-c:linear-gradient(#0c0b0c,#0c0b0c)}.bola :is(.quem-c strong,.dados-c b,.iniciais){color:#ffe5a0}.bola .nivel{text-shadow:0 0 4px #000}
 .dentro{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;aspect-ratio:4/5.6;padding:4.6cqi 5.4cqi 4.4cqi;border:max(1.5px,1cqi) solid transparent;border-radius:7cqi;background:linear-gradient(transparent 34%,var(--base) 62%) padding-box,var(--fundo-c) padding-box,var(--liga) border-box;box-shadow:0 4px 14px #0004}
@@ -799,7 +799,7 @@ ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;marg
 .retrato.sem-foto{position:relative;isolation:isolate}
 .retrato.sem-foto::before{content:'';position:absolute;inset:6%;z-index:-1;border-radius:0;background:var(--d-35c2a86b,#35c2a86b);-webkit-mask:var(--camisola) center/contain no-repeat;mask:var(--camisola) center/contain no-repeat}
 :root[data-tema=claro] .retrato.sem-foto::before{background:var(--d-087f6938,#087f6938)}
-:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.relvado,.ficha-img,.resumo-img) .retrato.sem-foto::before{background:var(--d-35c2a86b,#35c2a86b)}
+:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.cabeca.ed,.relvado,.ficha-img,.resumo-img) .retrato.sem-foto::before{background:var(--d-35c2a86b,#35c2a86b)}
 .li-alerta{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0}.li-alerta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* Menu lateral: abre à mão, à direita */
 #abrirMenu{width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:none;display:grid;place-items:center;color:var(--suave);cursor:pointer}
@@ -872,7 +872,7 @@ ul>.obs-linha:first-child{border-top:0}
 #procurarVersao{width:100%;margin:12px 0 0;min-height:44px}#msgVersao{display:block;padding:6px 14px 0;text-align:left}:root[data-tema=claro] #msgVersao{color:var(--d-a9cfc8,#a9cfc8)}
 /* Leitura: o texto pequeno ou de cor tem de se distinguir do fundo, nos dois modos */
 input::placeholder,textarea::placeholder{color:var(--suave);opacity:1}
-:root:not([data-tema=claro]) .retrato.sem-foto::before,:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.relvado,.ficha-img,.resumo-img) .retrato.sem-foto::before{opacity:.5}
+:root:not([data-tema=claro]) .retrato.sem-foto::before,:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.cabeca.ed,.relvado,.ficha-img,.resumo-img) .retrato.sem-foto::before{opacity:.5}
 .nivel{color:color-mix(in srgb,var(--m) 45%,#fff)}.normal .nivel{color:var(--a-c3cfdc,#c3cfdc)}
 td.fraco{color:var(--a-8494ab,#8494ab)}:root[data-tema=claro] td.fraco{color:var(--a-5c6a7e,#5c6a7e)}
 :root:not([data-tema=claro]) .filtros button[data-area="2"][aria-pressed=true]{background:color-mix(in srgb,var(--area2) 55%,transparent)}
@@ -1649,8 +1649,8 @@ body:not(.inicio) /* os dois botões com o relevo dos pop-ups: luz em cima, espe
 .todos-r>div>span:not(.figura){flex:1;min-width:0}.todos-r strong{display:block;font-size:19px;overflow-wrap:anywhere}
 .todos-r>div>b{font-size:34px;font-weight:800;line-height:1}
 @media (prefers-reduced-motion:reduce){.carta-3d .inclina{transform:none}.carta-3d .gira{transition:none}}
-.escolha-carta>div{flex-wrap:nowrap;gap:3px}
-.escolha-carta button.chip-q{flex:1 1 0;min-width:0;max-width:34px;width:auto}
+.escolha-carta>div{flex-wrap:wrap;gap:4px}
+.escolha-carta button.chip-q{flex:0 0 34px;min-width:0;width:34px}
 .escolha-carta .quadrado.cor-m,.escolha-carta .quadrado.sem-tema{width:20px;height:28px}
 /* selos na carta grande: tocar abre a descrição; o rato mostra-a ao passar */
 .carta-grande .stamps-c img{cursor:pointer}
@@ -2161,6 +2161,26 @@ a.carta-p[role=button]{cursor:pointer}
 .bloco-lado[data-aviso] b{min-width:17px;padding:0 4px;border-radius:999px;background:#c93a3a;color:#fff;line-height:17px;text-align:center}
 /* Fecho da época: a linha do jogador abre a carta */
 .mov .abre-carta{display:flex;align-items:center;gap:inherit;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}
+
+/* ---------- Molduras de feito ---------- */
+:is(.colecao,.atalho-cartao).mx-casa,.cabeca.moldura-cartao.mx-casa,.m-mx-casa,.o-mx-casa{--m:#4fbf7a;--liga:linear-gradient(135deg,#1f7a48,#4fbf7a 18%,#c8f5d6 30%,#4fbf7a 46%,#1f7a48 62%,#4fbf7a 78%,#c8f5d6 88%,#1f7a48)}
+:is(.colecao,.atalho-cartao).mx-goleador,.cabeca.moldura-cartao.mx-goleador,.m-mx-goleador,.o-mx-goleador{--m:#ff7a45;--liga:linear-gradient(135deg,#b3261e,#ff7a45 18%,#ffd2a8 30%,#ff7a45 46%,#b3261e 62%,#ff7a45 78%,#ffd2a8 88%,#b3261e)}
+:is(.colecao,.atalho-cartao).mx-muralha,.cabeca.moldura-cartao.mx-muralha,.m-mx-muralha,.o-mx-muralha{--m:#9fd0e8;--liga:linear-gradient(135deg,#47708a,#9fd0e8 18%,#eefaff 30%,#9fd0e8 46%,#47708a 62%,#9fd0e8 78%,#eefaff 88%,#47708a)}
+:is(.colecao,.atalho-cartao).mx-europa,.cabeca.moldura-cartao.mx-europa,.m-mx-europa,.o-mx-europa{--m:#7b8cff;--liga:linear-gradient(135deg,#2a2f9e,#7b8cff 18%,#d7dcff 30%,#7b8cff 46%,#2a2f9e 62%,#7b8cff 78%,#d7dcff 88%,#2a2f9e)}
+:is(.colecao,.atalho-cartao).mx-decada,.cabeca.moldura-cartao.mx-decada,.m-mx-decada,.o-mx-decada{--m:#d59a63;--liga:linear-gradient(135deg,#6b3d1f,#d59a63 18%,#f4d9b4 30%,#d59a63 46%,#6b3d1f 62%,#d59a63 78%,#f4d9b4 88%,#6b3d1f)}
+:is(.colecao,.atalho-cartao).mx-diamante,.cabeca.moldura-cartao.mx-diamante,.m-mx-diamante,.o-mx-diamante{--m:#bff4f4;--liga:linear-gradient(135deg,#4aa9c4,#bff4f4 18%,#ffffff 30%,#bff4f4 46%,#4aa9c4 62%,#bff4f4 78%,#ffffff 88%,#4aa9c4)}
+/* ---------- A ficha veste a edição da carta ---------- */
+.cabeca.moldura-cartao.ed{--fundo-m:linear-gradient(var(--base),var(--base));background:var(--fundo-m) padding-box,var(--liga) border-box;overflow:hidden}
+.ed-arte{position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:.42;pointer-events:none;-webkit-mask-image:linear-gradient(#000 40%,#0006);mask-image:linear-gradient(#000 40%,#0006)}
+.cabeca.ed :is(h2,.descricao,.origem){text-shadow:0 1px 3px #000c}
+/* ---------- Carta grande: setas fora do retângulo, e as bloqueadas ---------- */
+.mostra.carta-grande{width:min(400px,calc(100vw - 80px))}
+.carta-grande>.seta-roda{position:fixed;z-index:6;top:calc(50% - 20px);width:34px;height:34px}
+.carta-grande>.seta-roda.antes{left:calc(50% - min(200px,50vw - 40px) - 37px)}
+.carta-grande>.seta-roda.depois{right:calc(50% - min(200px,50vw - 40px) - 37px)}
+.ver-bloqueadas{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px auto 0;font-size:13px}
+.ver-bloqueadas svg{width:16px;height:16px}
+:root[data-tema=claro] .cabeca.ed .kpi.cm b{filter:brightness(1.45)}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2832,7 +2852,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.299</small>
+<small class="versao">FM HUB, versão 0.300</small>
 </div>
 
 <script>
@@ -6944,8 +6964,10 @@ function cabecalho(j,pr,foto,eq,msg){
   // só as naturais, na cor da área do campo (a mesma dos filtros de posição); sem perfil com níveis, as da exportação
   const comNivel=Object.keys(lugares).filter(k=>niveis[pr?.posicoes?.[k]]?.[2]==='natural'),naturais=(comNivel.length?comNivel:[...posicoesDe(c['Posição'])].filter(k=>chaves[k])).map(k=>[chaves[k][0],areas.indexOf(setores[k.split('-')[0]])]);
   const rotulo=(t,classe='')=>el('span',{className:'tag '+classe,textContent:t});
-  const q=conquistas(j),comBola=q.bolas.length>0;
-  return el('section',{className:'cabeca'+(q.nivel[2]||comBola?' moldura-cartao '+q.nivel[0]:'')+(comBola?' com-bola':'')},
+  // o retângulo veste o que a carta veste: a moldura escolhida, a edição (cores e desenho) ou a Bola de Ouro
+  const q=conquistas(j),edicao=especialDaCarta(j),comBola=!edicao&&q.bolas.length>0&&notas.get(j.id)?.carta!=='nenhuma',moldura=molduraDaCarta(j,q),
+    classe=moldura&&extraDaCarta(moldura)?'mx-'+moldura:moldura||q.nivel[0];
+  const caixa=el('section',{className:'cabeca'+(q.nivel[2]||comBola||edicao||extraDaCarta(moldura)?' moldura-cartao '+classe:'')+(comBola?' com-bola':'')+(edicao?' ed ed-'+edicao:'')},
     el('div',{className:'identidade'+(foto?' com-busto':'')},foto?figuraDe(j):retrato(j,foto,'grande'),el('div',{},
       el('small',{className:'origem'},bandeira(cod)||'',[pais,c.Idade&&c.Idade+' anos',pr?.camisola&&'N.º '+pr.camisola].filter(Boolean).join(' · ')),
       el('h2',{textContent:curtoNome(j),title:nomeFM(j)}),
@@ -6966,6 +6988,12 @@ function cabecalho(j,pr,foto,eq,msg){
         nota?pintaNota(kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`),nota):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
     // a data só aparece quando há dados de outra altura ou estrelas estimadas
     (j.ultima!==ultimaData||/ de \d| a \d/.test(textoPt(linhaDatas(j)).split(' · ').slice(1).join()))&&linhaDatas(j),msg);
+  if(edicao){
+    const carta=cartaoColecao(j,q),arte=carta.querySelector('.esp-fundo,.esp-bandeira,.goat-fundo');
+    for(const v of['--m','--base','--liga'])caixa.style.setProperty(v,carta.style.getPropertyValue(v));
+    if(arte)caixa.prepend(el('img',{src:arte.getAttribute('src'),alt:'',className:'ed-arte'}));
+  }
+  return caixa;
 }
 // Voltar ao ecrã de onde se veio. Cada entrada do histórico guarda a quantos passos ele está.
 function barraPerfil(j,foto,escolher,remover,comparar){
@@ -8689,7 +8717,18 @@ function figuraDe(j){
   return figura;
 }
 // A moldura escolhida só vale enquanto for uma das já ganhas; sem escolha, manda o número de jogos
-function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)?k:''}
+// Molduras de feito: não são um nível, escolhem-se por cima do nível quando os dados as provam. [id, nome, como se ganha, prova]
+const moldurasExtra=[
+  ['casa','Prata da casa','Saiu da academia e chegou à equipa principal.',(q,g)=>g.has('casa')],
+  ['goleador','Goleador','100 golos pelo clube.',(q,g)=>g.has('golos100')],
+  ['muralha','Muralha','100 jogos sem sofrer golos.',(q,g)=>g.has('limpo100')],
+  ['europa','Europeia','Ganhou a Liga dos Campeões.',(q,g)=>g.has('champions')],
+  ['decada','Uma década','10 épocas no clube.',(q,g)=>g.has('dez')],
+  ['diamante','Diamante','800 jogos pelo clube.',q=>q.jogos>=800]
+];
+const extrasDe=(j,q=conquistas(j))=>{const g=stampsDe(j.id);return moldurasExtra.filter(x=>x[3](q,g))};
+function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)||extrasDe(j,q).some(x=>x[0]===k)?k:''}
+const extraDaCarta=k=>moldurasExtra.some(x=>x[0]===k);
 // O sazonal só existe na sua época: '' segue o interruptor do menu, escolhido aparece mesmo com ele desligado
 function temaDaCarta(j){const k=notas.get(j.id)?.tema,hoje=temaDeAgora();return k==='nenhum'?'':k===hoje||!escondidos.has('temas')?hoje:''}
 // A frente mostra sempre o mesmo: golos (ao guarda-redes, jogos sem sofrer), assistências e classificação
@@ -8705,8 +8744,8 @@ const anosDeCromo=q=>q.anos.length?`${q.anos[0]} – ${q.anos.at(-1)+1}`:'Antigo
 // A melhor média de uma época pelo clube; com poucos jogos não conta, para um jogo bom não a inflar
 const melhorEpoca=(q,epoca)=>q.casa.filter(y=>y.nota>0&&y.jogos>=minimoNota&&(!epoca||anoDe(y.ano)===epoca)).sort((a,b)=>b.nota-a.nota)[0];
 // forcar: nos livros da Coleção; '' é só a moldura, sem edição nem sazonal, ou o nome da edição a mostrar
-function cartaoColecao(j,q=conquistas(j),forcar){
-  const gr=areaDe(j)==='GR',escolhida=forcar==null&&molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
+function cartaoColecao(j,q=conquistas(j),forcar,moldura){
+  const gr=areaDe(j)==='GR',escolhida=moldura||forcar==null&&molduraDaCarta(j,q),extra=escolhida&&extraDaCarta(escolhida),classe=extra?'mx mx-'+escolhida:escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const dado=(v,rot)=>el('span',{},el('b',{textContent:v}),el('small',{textContent:rot}));
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
@@ -8722,7 +8761,7 @@ function cartaoColecao(j,q=conquistas(j),forcar){
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
     el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:melhor?melhor.nota:q.nota},gr,q.falta?'+':'',melhor?'Melhor época':'Class. Ger.')),!cromo&&meta||''));
-  return darForma(especial?vestirEspecial(carta,j,q,especial):carta,especial);
+  return darForma(especial?vestirEspecial(carta,j,q,especial):carta,especial||(extra&&q.nivel[0]==='lenda'?'lenda':''));
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
 const minimo=q=>q.falta&&!q.estadias.length;
@@ -8941,8 +8980,15 @@ function botaoPartilhar(id){
 }
 // Cartão grande: partilhar, selos, moldura e tema
 function abrirCartao(id,comPerfil){
-  const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
+  const d=el('dialog',{className:'pergunta mostra carta-grande'});
+  // as setas andam pelos jogadores na ordem do álbum
+  const quais=jogadores.has(id)?[...jogadores.values()]:deSempre();
+  const ordem=ordenarCartas(quais.map(j=>({j,q:conquistas(j),selos:stampsDe(j.id),area:areaDe(j)}))).map(x=>x.j.id);
+  const passar=s=>{const i=ordem.indexOf(id);if(i<0||ordem.length<2)return;id=ordem[(i+s+ordem.length)%ordem.length];d.dataset.virada='';pintar();d.focus();d.scrollTop=0;verCarta(id)};
+  d.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s&&!e.target.closest('input,select,textarea')){e.preventDefault();passar(s)}};
   const pintar=()=>{
+    const saiu=!!pessoa(id).antigo,setas=ordem.length>1&&ordem.includes(id)?[setaRoda(-1,'Jogador anterior',passar),setaRoda(1,'Jogador seguinte',passar)]:[];
+    d.ariaLabel='Carta de '+nomeDe(pessoa(id));
     const partilha=botaoPartilhar(id),[b,pdf,msg]=partilha.children,y=d.scrollTop;
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
@@ -8950,7 +8996,7 @@ function abrirCartao(id,comPerfil){
     d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},bv,b,pdf,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
-        ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));
+        ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)),...setas);
     d.scrollTop=y;
   };
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};
@@ -10094,6 +10140,10 @@ const desenhos={
  taca:(c,e,m)=>`<path d="M72 52h56v22c0 22-12 34-28 34S72 96 72 74z" fill="${m}"/><path d="M72 60H56c0 18 9 27 22 28M128 60h16c0 18-9 27-22 28" fill="none" stroke="${m}" stroke-width="7" stroke-linecap="round"/><path d="M93 106h14v18H93z" fill="${m}"/><path d="M80 124h40l6 14H74z" fill="${m}"/><rect x="68" y="138" width="64" height="9" rx="3" fill="${m}"/>`,
  campeao:(c,e,m)=>`<path d="M54 76l24 20 22-42 22 42 24-20-9 48H63z" fill="${m}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><rect x="63" y="128" width="74" height="13" rx="4" fill="${m}"/><circle cx="54" cy="72" r="6" fill="${c}"/><circle cx="100" cy="50" r="7" fill="${c}"/><circle cx="146" cy="72" r="6" fill="${c}"/><circle cx="100" cy="108" r="7" fill="${e}"/><circle cx="80" cy="114" r="4.500" fill="${e}"/><circle cx="120" cy="114" r="4.500" fill="${e}"/>`,
  champions:(c,e,m)=>`${estrela(100,46,13,c)}${estrela(74,55,6,c)}${estrela(126,55,6,c)}<path d="M80 64h40c0 34-5 56-13 62v10l12 7v6H81v-6l12-7v-10c-8-6-13-28-13-62z" fill="${m}"/><path d="M81 72C52 56 44 100 88 116M119 72c29-16 37 28-7 44" fill="none" stroke="${m}" stroke-width="7" stroke-linecap="round"/><rect x="76" y="62" width="48" height="6" rx="3" fill="${c}"/>`,
+ jogos300:(c,e,m)=>desenhos.jogos(c,e,m).replace('>100<','>300<'), assist100:(c,f)=>desenhos.assist(c,f).replace('>25<','>100<'), hdj50:(c,f)=>desenhos.hdj(c,f).replace('>15×<','>50×<'),
+ penta:(c,e,m)=>desenhos.campeao(c,e,m)+`<text x="100" y="155" text-anchor="middle" font-size="15" font-weight="900" fill="${c}">×5</text>`,
+ selecao:(c,f)=>`<path d="M72 46v100" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M76 54c20-12 34 12 60 0v46c-26 12-40-12-60 0z" fill="${c}"/>${estrela(106,77,13,f)}`,
+ bola3:(c,f)=>`${bola(100,74,22,c,f)}${bola(70,112,22,c,f)}${bola(130,112,22,c,f)}`,
  boladeouro:(c,e,m)=>`${bola(100,86,37,m,e)}<path d="M84 121h32l-5 12H89z" fill="${m}"/><path d="M78 133h44l5 12H73z" fill="${m}"/>`};
 const stamp=(k,d,ano)=>{const[a,f]=cor[k],c=creme;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 208" font-family="Arial,sans-serif">${moldura(k)}${d?desenhos[d](c,f,c):''}${ano?`<rect x="66" y="164" width="68" height="28" rx="6" fill="${creme}" stroke="${f}" stroke-width="3"/><text x="100" y="185" text-anchor="middle" font-size="18" font-weight="800" fill="${f}">${ano}</text>`:''}</svg>`};
 return stamp;
@@ -10122,6 +10172,12 @@ const stamps=[
   ['golos200','epica','Máquina de golos','200 golos pelo clube.'],
   ['dez','epica','Já é mobília','10 épocas no clube.','Sabe onde se guarda cada chave.'],
   ['champions','lendaria','Rei da Europa','Ganhou a Liga dos Campeões.'],
+  ['jogos300','rara','Meio caminho','300 jogos pelo clube.'],
+  ['selecao','rara','Hino ao peito','Jogou um grande torneio pela seleção.'],
+  ['assist100','epica','Maestro','100 assistências pelo clube.'],
+  ['hdj50','lendaria','Noites dele','50 vezes homem do jogo.'],
+  ['penta','lendaria','Penta','5 campeonatos ganhos.'],
+  ['bola3','lendaria','Trono','3 Bolas de Ouro ao serviço do clube.','Há quem ganhe uma e há quem faça disto hábito.'],
   ['boladeouro','lendaria','Bola de Ouro','O melhor do mundo nesse ano.'],
   ['golos300','lendaria','Fora de série','300 golos pelo clube.'],
   ['maior','lendaria','O Maior','1.º de sempre em jogos ou golos do clube.','Nos recordes, só há um nome no topo.'],
@@ -10175,6 +10231,8 @@ function ganhosDe(j,q,c){
   const jogou=new Set(q.casa.filter(x=>x.jogos>0).map(x=>anoDe(x.ano))),ganhou=(a,t)=>jogou.has(a)&&c.titulos.get(a)?.has(t);
   dar('jogos',q.jogos>=100);dar('lenda',q.jogos>=molduras[0][2]);
   for(const[id,n]of[['golos',50],['golos100',100],['golos200',200],['golos300',300]])dar(id,q.golosClube>=n);
+  dar('jogos300',q.jogos>=300);dar('selecao',torneiosDe(j.id).length>0);dar('assist100',q.assistClube>=100);dar('hdj50',q.casa.reduce((s,x)=>s+(x.mec||0),0)>=50);
+  dar('penta',[...jogou].filter(a=>c.titulos.get(a)?.has('liga')).length>=5);
   dar('assist',q.assistClube>=25);dar('casa',q.jogos>0&&daAcademia(q));
   if(areaDe(j)==='GR'){dar('limpo25',q.semSofrer>=25);dar('limpo100',q.semSofrer>=100)}
   dar('hdj',q.casa.reduce((s,x)=>s+(x.mec||0),0)>=15);dar('dez',q.anos.length>=10);
@@ -10192,6 +10250,7 @@ function ganhosDe(j,q,c){
   const aoServico=a=>jogou.has(a)||jogou.has(a-1);
   for(const x of premiosDe(j))if(x[2]===1&&x[1]!=='Bola de Ouro')dar('premio',aoServico(x[0]),x[0]);
   for(const a of q.bolas)dar('boladeouro',aoServico(+a),+a);
+  dar('bola3',q.bolas.filter(a=>aoServico(+a)).length>=3);
   dar('maior',q.jogos>=100&&q.jogos===c.maxJogos||q.golosClube>=50&&q.golosClube===c.maxGolos);
   return g;
 }
@@ -11081,10 +11140,23 @@ threepeat:comumUltimate+"<circle cx='13' cy='66' r='10' fill='#1d1b26' stroke='#
 capitao:comumUltimate+"<circle cx='13' cy='64' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><path d='M17 60A5.6 5.6 0 1 0 17 68' fill='none' stroke='#f6efdf' stroke-width='2.8'/><circle cx='87' cy='64' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(87 63) scale(0.65)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g><path transform='translate(87 20) scale(1.4)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/><path transform='translate(13 22) scale(1.4)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/>",
 lenda:comumUltimate+"<path d='M3 40L6 27L10 34L13 25L16 34L20 27L23 40Z' fill='#f6efdf' opacity='1'/><rect x='3' y='41' width='20' height='2.4' fill='#f6efdf' opacity='1'/><ellipse cx='6' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-60 6 51)'/><ellipse cx='94' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(60 94 51)'/><ellipse cx='6.55' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-51 6.55 56.6)'/><ellipse cx='93.45' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(51 93.45 56.6)'/><ellipse cx='8.2' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-42 8.2 62.2)'/><ellipse cx='91.8' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(42 91.8 62.2)'/><ellipse cx='10.95' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-33 10.95 67.8)'/><ellipse cx='89.05' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(33 89.05 67.8)'/><ellipse cx='14.8' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-24 14.8 73.4)'/><ellipse cx='85.2' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(24 85.2 73.4)'/><ellipse cx='19.75' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-15 19.75 79)'/><ellipse cx='80.25' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(15 80.25 79)'/><circle cx='87' cy='20' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><text x='87' y='23' font-family='Arial,sans-serif' font-weight='bold' font-size='8' fill='#f6efdf' text-anchor='middle'>700</text>",
 };
+// Os desenhos das edições de selo: [cor da moldura e dos números, fundo]
+const coresDeSelo={champions:['#cfe0ff','#0b1650'],campeao:['#f2d27a','#0f3d2e'],artilheiro:['#ffd9c2','#5a0f16'],epoca:['#f4d9ff','#2b1250']};
+{
+  const fundo=c=>`<rect x='0' y='0' width='100' height='140' fill='${c}'/>`;
+  const estrela=(x,y,z,c,o=1)=>`<path transform='translate(${x} ${y}) scale(${z})' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='${c}' opacity='${o}'/>`;
+  const raios=(c,o)=>Array.from({length:12},(_,i)=>{const p=a=>`${(50+130*Math.cos(a)).toFixed(1)} ${(40+130*Math.sin(a)).toFixed(1)}`,a=i*Math.PI/6;return`<path d='M50 40L${p(a)}L${p(a+.22)}Z' fill='${c}' opacity='${o}'/>`}).join('');
+  desenhosEspeciais.champions=fundo('#0b1650')+raios('#3a5bd0',.25)+[[12,20,1.3],[88,20,1.3],[7,40,.8],[93,40,.8],[13,58,1],[87,58,1],[8,75,.6],[92,75,.6],[27,9,.7],[73,9,.7],[50,5,1.1]].map(([x,y,z])=>estrela(x,y,z,'#cfe0ff')).join('')+"<circle cx='50' cy='42' r='36' fill='none' stroke='#cfe0ff' stroke-width='.6' opacity='.6'/><circle cx='50' cy='42' r='42' fill='none' stroke='#cfe0ff' stroke-width='.4' stroke-dasharray='2 4' opacity='.6'/>";
+  desenhosEspeciais.campeao=fundo('#0f3d2e')+[0,1,2,3,4].map(i=>`<path d='M${-10+i*26} 140L${20+i*26} 0h12L${2+i*26} 140Z' fill='#17563f' opacity='.7'/>`).join('')+[-1,1].map(s=>Array.from({length:8},(_,i)=>{const x=50+s*(42-i*i*.45),y=30+i*7;return`<ellipse cx='${x.toFixed(1)}' cy='${y}' rx='4.2' ry='1.9' fill='#f2d27a' transform='rotate(${s*(60-i*9)} ${x.toFixed(1)} ${y})'/>`}).join('')).join('')+estrela(50,9,1.6,'#f2d27a');
+  desenhosEspeciais.artilheiro=fundo('#5a0f16')+[14,24,34,44].map(r=>`<circle cx='50' cy='42' r='${r}' fill='none' stroke='#e2555f' stroke-width='${r>30?.6:1}' opacity='.55'/>`).join('')+"<path d='M50 -6V14M50 70V90M2 42H18M82 42H98' stroke='#ffd9c2' stroke-width='1.2' fill='none'/><path d='M-10 112L60 62M-10 126L40 90' stroke='#ff8a5c' stroke-width='2.4' opacity='.5'/>";
+  desenhosEspeciais.epoca=fundo('#2b1250')+raios('#9a5ad0',.3)+[[10,18,1],[90,26,1.5],[14,50,1.4],[86,56,.9],[9,76,.8],[92,80,1],[30,8,.6],[70,10,.9]].map(([x,y,z])=>estrela(x,y,z,'#f4d9ff',.9)).join('')+"<path d='M-5 70Q30 40 55 52T108 24' fill='none' stroke='#f4d9ff' stroke-width='.8' opacity='.6'/>";
+}
 const bandeirasCarta={"POR":["#ff0000","#006600"],"ITA":["#009244","#ffffff","#d22935"],"ESP":["#ad131b","#f2bf00"],"MEX":["#d10f25","#006846","#ffffff"],"BRA":["#1e9f42","#f8e600","#2949a6"],"ARG":["#72abe1","#ffffff"],"GER":["#000000","#e30000","#ffcd00"],"BEL":["#000000","#ffd805","#f8162e"],"URU":["#ffffff","#0039ac"],"TUR":["#e80816"],"ENG":["#ffffff","#d10f23"],"SRB":["#ffffff","#c9353b","#0a4077"],"CIV":["#ff8200","#ffffff","#009a43"],"POL":["#ffffff","#e0123c"],"NOR":["#be0a2f","#00205e","#ffffff"],"NED":["#b31a28","#ffffff","#1f458e"],"AUT":["#cc0e2e","#ffffff"],"FRA":["#ffffff","#d10f25","#002655"],"COL":["#ffcc00","#002f8a","#cc0e2e"],"CRO":["#ff0000","#15159a","#ffffff"],"DEN":["#cc0e2e","#ffffff"],"SWE":["#005295","#fecb00"],"SUI":["#ff0000","#ffffff"],"SCO":["#0064bf","#ffffff"],"WAL":["#ffffff","#00ac35","#d60e34"],"NIR":["#ffffff","#d10000"],"IRL":["#129c5f","#ffffff","#ff873b"],"CZE":["#ffffff","#db1218","#0f4480"],"SVK":["#f31923","#ffffff","#084da5"],"SVN":["#0000c5","#da0000","#ffffff"],"HUN":["#d12838","#ffffff","#44704e"],"ROU":["#002b80","#fdd00f","#d10f25"],"BUL":["#ffffff","#00976e","#db240e"],"GRE":["#095eb1","#ffffff"],"UKR":["#0057bc","#ffd700"],"RUS":["#ffffff","#0039aa","#da291b"],"FIN":["#ffffff","#002e6e"],"ISL":["#003899","#db2626","#ffffff"],"BIH":["#00009e","#ffcc00"],"MNE":["#c70107","#d4ae37"],"MKD":["#d70000","#ffe600"],"ALB":["#ff0000","#020000"],"KOS":["#2349a8","#d1a64c"],"GEO":["#ffffff","#ff0000"],"ARM":["#de0010","#0033a2","#f4a600"],"ISR":["#ffffff","#0038bb"],"LUX":["#f22638","#ffffff","#00a1e1"],"CHI":["#da291b","#ffffff","#0039aa"],"PAR":["#da291b","#0039ac","#ffffff"],"PER":["#dc0e22","#ffffff"],"ECU":["#ffe800","#df000e","#001491"],"VEN":["#ffcc00","#d3132a","#002480"],"BOL":["#da291b","#007934","#ffdf00"],"USA":["#ffffff","#bf3c42","#182e5d"],"CAN":["#da291b","#ffffff"],"CRC":["#00148b","#ffffff","#de281a"],"PAN":["#ffffff","#de1017","#062258"],"HON":["#0b3a9c","#ffffff"],"JAM":["#ffb716","#000000","#007749"],"JPN":["#ffffff","#c0002b"],"KOR":["#ffffff","#010101","#0047a3"],"AUS":["#001f6b","#ffffff","#ea0029"],"CHN":["#f31923"],"IRN":["#ffffff","#df0000","#1e9f3e"],"KSA":["#145d30","#fdfffd"],"MAR":["#c4252b"],"ALG":["#ffffff","#006232"],"TUN":["#ed0013","#ffffff"],"EGY":["#d10f25","#000000","#ffffff"],"SEN":["#00853d","#e71921","#fcee3c"],"NGA":["#008851","#ffffff"],"GHA":["#d10f25","#006b3d","#fdd00f"],"CMR":["#fdd00f","#007a5c","#d10f25"],"MLI":["#10b635","#fdd00f","#d10f25"],"GUI":["#d10f25","#fdd00f","#00955e"],"GNB":["#fdd00f","#009f46","#d10f25"],"CPV":["#061875","#ffffff","#e23727"],"ANG":["#d1072e","#000000"],"MOZ":["#fce100","#007268","#d60e34"],"STP":["#0fad26","#ffcd00","#d60e34"],"COD":["#007eff","#d20e20","#f7d511"],"CGO":["#009836","#e0221e","#ffd000"],"GAB":["#009f5f","#fdd00f","#3874c5"],"BFA":["#009f46","#f3292b"],"TOG":["#006b4d","#ffcd00","#d60e34"],"BEN":["#00884f","#fdd00f","#ed0f2c"],"GAM":["#d10f25","#387824","#0a1c8f"],"RSA":["#007847","#e5372b","#000a8f"],"ZAM":["#168b00","#f07d00","#000000"],"EQG":["#3b9a00","#e71f17","#ffffff"],"CUW":["#002b80","#f8e80c"],"SUR":["#357e3d","#b8092b","#ffffff"]};
 const iris8=['#e0525c','#ee8a3a','#e9c23f','#57b368','#35a9b5','#4a7fd6','#7a5fd0','#c455a8'];
 const riscas=l=>`linear-gradient(135deg,${l.map((c,i)=>`${c} ${i*100/l.length}% ${(i+1)*100/l.length}%`).join(',')})`;
-const nomesEspeciais={toty:'Equipa do Ano',aniversario:'Aniversário',triplete:'Triplete',threepeat:'Three-Peat',capitao:'Capitão Eterno',lenda:'Lenda do Clube',internacional:'Internacional',goat:'GOAT'};
+const nomesEspeciais={toty:'Equipa do Ano',aniversario:'Aniversário',triplete:'Triplete',threepeat:'Three-Peat',capitao:'Capitão Eterno',lenda:'Lenda do Clube',internacional:'Internacional',goat:'GOAT',champions:'Rei da Europa',campeao:'Campeão',artilheiro:'Artilheiro',epoca:'Época de Sonho'};
+// as que vêm de um selo e mostram os números da época em que se ganharam
+const edicoesDeSelo=['champions','campeao','artilheiro','epoca'];
 const grandesTorneios=['Mundial','Europeu','Copa América','CAN','Taça Asiática','Gold Cup'];
 // Onde está o emblema na bandeira (fração da largura): o jogador encosta à direita para ele ficar à vista
 const comEmblema={POR:.4,ESP:.33,BRA:.5,MEX:.5,WAL:.5,CRO:.5,SRB:.4,SVK:.33,SVN:.3,MNE:.5,ALB:.5,JPN:.5,CAN:.5,KOR:.5,MKD:.5,BIH:.55,KOS:.5,ANG:.5,MOZ:.2,ARG:.5,ECU:.5,BOL:.5,PAR:.5};
@@ -11113,7 +11185,7 @@ const torneiosDe=id=>[...new Map([...(prints.get(id)?.torneios||[]).filter(t=>t.
   ...(notas.get(id)?.selecao||[]).filter(x=>x.t!=='sel').map(x=>({n:x.t==='mundial'?'Mundial':'Continental',a:x.a}))].map(t=>[t.n+t.a,t])).values()].sort((a,b)=>a.a.localeCompare(b.a));
 function especiaisDe(j){
   const g=stampsDe(j.id);
-  return[totys().has(j.id)&&'toty',...['triplete','threepeat','capitao','lenda'].filter(k=>g.has(k)),torneiosDe(j.id).length>0&&'internacional',lugarGoat(j)&&'goat'].filter(Boolean);
+  return[totys().has(j.id)&&'toty',...['triplete','threepeat','capitao','lenda',...edicoesDeSelo].filter(k=>g.has(k)),torneiosDe(j.id).length>0&&'internacional',lugarGoat(j)&&'goat'].filter(Boolean);
 }
 // A de aniversário entra sozinha no dia; as outras são as que escolheres
 function especialDaCarta(j){
@@ -11152,6 +11224,9 @@ function vestirEspecial(carta,j,q,k){
       fundo.style.cssText=`width:${w}cqi;height:${w*3/4}cqi;left:${cx-w/2}cqi;top:${42.5-w*3/8}cqi`;
       if(f!=null)carta.classList.add('esp-lado');
     }
+  }else if(coresDeSelo[k]){
+    [m,base]=coresDeSelo[k];
+    epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1);
   }else{
     m='#f6efdf';base='#1d1b26';liga=riscas(iris8);
     if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1);
@@ -11180,7 +11255,8 @@ function amostraEspecial(j,k){
   return quadrado('amostra',e);
 }
 // As edições, pela ordem da fila (a de Bola de Ouro entra à parte, porque não se escolhe como as outras)
-const edicoes=['toty','triplete','threepeat','capitao','lenda','internacional','goat'];
+let verBloqueadas=false;
+const edicoes=['toty','triplete','threepeat','capitao','lenda','internacional','goat',...edicoesDeSelo];
 function escolhasNoCartao(id,depois){
   const j=pessoa(id),q=conquistas(j),hoje=fazAnos(j),especial=especialDaCarta(j),temBola=q.bolas.length>0,bola=temBola&&!especial&&notas.get(id)?.carta!=='nenhuma',edicao=!!especial||bola;
   const quadradoEscolha=(nome,cont,marcado,parado,escolher)=>el('button',{type:'button',className:'chip-q',title:nome,ariaLabel:nome,ariaPressed:String(!!marcado),disabled:!!parado&&!marcado,onclick:escolher},cont);
@@ -11197,12 +11273,21 @@ function escolhasNoCartao(id,depois){
     quadradoEscolha('Sem edição',quadrado('sem-tema'),!edicao,hoje,()=>guardarNaCarta(id,{carta:semEdicao},depois)),
     ...edicoes.map(k=>quadradoEscolha(nomesEspeciais[k],amostraEspecial(j,k),especial===k,hoje||!ganhas.includes(k),()=>guardarNaCarta(id,{carta:k},depois))),
     quadradoEscolha('Bola de Ouro',quadrado('amostra de-ouro','★'),bola,hoje||!temBola,()=>guardarNaCarta(id,{carta:''},depois))].filter(Boolean);
+  const feitos=extrasDe(j,q);
+  const deFeito=moldurasExtra.map(([k,nome,como])=>quadradoEscolha(`${nome}: ${como}`,quadrado('cor-m m-mx-'+k),!edicao&&molduraDaCarta(j,q)===k,hoje||!feitos.some(x=>x[0]===k),
+    ()=>guardarNaCarta(id,{carta:semEdicao,moldura:k},depois)));
   // uma edição tem desenho próprio: não leva sazonal
   const epoca=temaDeAgora(),tema=edicao?'':temaDaCarta(j)||'nenhum';
   const sazonais=Object.entries(nomesTema).filter(([k])=>k!=='santos'||emPortugal()).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
     ()=>guardarNaCarta(id,{tema:k==='nenhum'?k:escondidos.has('temas')?k:''},depois)));
   // quem já saiu fica como está: não há nada para escolher na carta
-  return jaSaiu(j)?[]:[grupo('Moldura',...metais),grupo('Edição',...fila),grupo('Sazonal',...sazonais)];
+  if(jaSaiu(j))return[];
+  // as que ainda não são dele ficam escondidas até se pedir para as ver (no aniversário ficam todas paradas: não se esconde nada)
+  const tem=b=>hoje||!b.disabled,todas=[...metais,...deFeito,...fila,...sazonais],faltam=todas.filter(b=>!tem(b)).length;
+  const ver=faltam>0&&el('button',{type:'button',className:'sec ver-bloqueadas',ariaPressed:String(verBloqueadas),onclick:()=>{verBloqueadas=!verBloqueadas;depois?.()}},
+    icone(verBloqueadas?'aberto':'fechado'),verBloqueadas?'Esconder bloqueadas':`Ver bloqueadas (${faltam})`);
+  const so=l=>verBloqueadas?l:l.filter(tem);
+  return[grupo('Moldura',...so([...metais,...deFeito])),grupo('Edição',...so(fila)),so(sazonais).length>0&&grupo('Sazonal',...so(sazonais)),ver].filter(Boolean);
 }
 // Os torneios de seleção juntam-se nos registos do jogador
 function torneiosNoRegisto(id,depois){
@@ -12042,7 +12127,9 @@ function iconeVerso(k){
 const dadoVerso=(k,nome,v,clube=true)=>explicar(el('span',{className:'v-dado'},iconeVerso(k),el('b',{textContent:v}),el('small',{className:'so-leitor',textContent:nome})),nome+(clube?' no clube':''));
 // A moldura em vigor: os jogos que pede e a época em que lá chegou
 function medalhaMoldura(j,q){
-  const atual=molduraDaCarta(j,q)||q.nivel[0],n=molduras.find(x=>x[0]===atual)[2],quando=patamaresDe(q).find(x=>x.n===n);
+  const atual=molduraDaCarta(j,q)||q.nivel[0],feito=moldurasExtra.find(x=>x[0]===atual);
+  if(feito){const t=`Moldura ${feito[1]}: ${feito[2]}`;return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-moldura',ariaHidden:'true',textContent:'★'}),el('small',{className:'so-leitor',textContent:t})),t)}
+  const n=molduras.find(x=>x[0]===atual)[2],quando=patamaresDe(q).find(x=>x.n===n);
   const nome=(n?`Moldura dos ${n} jogos`:'Moldura normal')+(quando?`, ganha em ${epocaDoAno(quando.ano)}`:'');
   return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-moldura'+(n?'':' sem'),ariaHidden:'true',textContent:n||''}),
     quando&&el('small',{className:'v-chip',textContent:epocaDoAno(quando.ano),ariaHidden:'true'}),el('small',{className:'so-leitor',textContent:nome})),nome);
@@ -12156,7 +12243,7 @@ function miniCarta(j,antigo){
 }
 /* ---------- Coleção: os livros das Molduras e das Edições ---------- */
 const nomesAte=l=>l.length<3?l.map(curtoNome).join(', '):`${curtoNome(l[0])} e mais ${l.length-1}`;
-const botaoCarta=(j,q,forcar)=>el('button',{type:'button',className:'carta-livro',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q,forcar));
+const botaoCarta=(j,q,forcar,extra)=>el('button',{type:'button',className:'carta-livro',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q,forcar,extra));
 const lugarVazio=()=>el('span',{className:'carta-vazia',ariaHidden:'true'},'?');
 const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.'));
 /* As Molduras são um livro como o dos Selos: capa, folhas que se viram e contracapa. A altura é a que sobra no ecrã: nunca se rola */
@@ -12190,7 +12277,15 @@ function abrirPasta(vista,titulo,pintar){
 function paginaMolduras(repintar){
   const v=$('vMolduras');if(!jogadores.size)return semJogadores(v,'Molduras');
   const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)})),presentes=new Set(plantelAtual().map(j=>j.id));
-  const folhas=()=>molduras.map(([k,nome,n])=>{
+  // as de feito vêm depois dos níveis, na mesma forma
+  const deFeito=()=>moldurasExtra.map(([k,nome,como,prova])=>{
+    const tem=todos.filter(x=>prova(x.q,stampsDe(x.j.id))).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0));
+    return el('div',{className:'folha f-moldura o-mx-'+k},el('h2',{textContent:nome}),el('p',{textContent:como}),
+      el('div',{className:'lugar'},tem.length?botaoCarta(tem[0].j,tem[0].q,'',k):lugarVazio()),
+      el('strong',{textContent:tem.length?tem.length===1?'1 jogador':tem.length+' jogadores':'Ninguém ainda'}),
+      el('small',{textContent:tem.length?nomesAte(tem.map(x=>x.j)):' '}),el('small',{textContent:' '}));
+  });
+  const niveis=()=>molduras.map(([k,nome,n])=>{
     const tem=todos.filter(x=>x.q.nivel[0]===k).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0));
     // o mais perto de lá chegar, entre os que ainda estão no plantel
     const perto=n&&todos.filter(x=>presentes.has(x.j.id)&&x.q.jogos!=null&&x.q.jogos<n).sort((a,b)=>b.q.jogos-a.q.jogos)[0];
@@ -12200,6 +12295,7 @@ function paginaMolduras(repintar){
       el('small',{textContent:tem.length?nomesAte(tem.map(x=>x.j)):' '}),
       el('small',{textContent:perto?`Mais perto: ${curtoNome(perto.j)}, ${n-perto.q.jogos===1?'falta 1':'faltam '+(n-perto.q.jogos)}`:' '}));
   });
+  const folhas=()=>[...niveis(),...deFeito()];
   const pintar=()=>desenharPasta('molduras','Molduras',folhas());
   if(repintar===true)pintar();else abrirPasta('molduras','Molduras',pintar);
 }
@@ -12209,6 +12305,7 @@ const livroEdicoes=[
   ['triplete'],['threepeat'],['capitao'],['lenda'],
   ['internacional','Jogou um grande torneio pela seleção.'],
   ['goat','Entrou na lista GOAT.'],
+  ['champions'],['campeao'],['artilheiro'],['epoca'],
   ['bola','O melhor do mundo nesse ano.']
 ];
 const datasTema={natal:'1 a 29 dez',anonovo:'30 dez a 2 jan',carnaval:'sábado gordo a terça',pascoa:'à volta da Páscoa',santos:'1 a 29 jun',verao:'21 jun a 31 ago',halloween:'20 out a 2 nov'};
@@ -12231,9 +12328,9 @@ function abrirEdicao(nome,como,donos){
 /* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página.
    As cores são as das abas da capa na estante, pela mesma ordem */
 const sepsEdicoes=[
-  ['equipa','Equipa','#d9b362',['toty','lenda','internacional']],
-  ['titulos','Títulos','#a8323f',['triplete','threepeat','capitao']],
-  ['individual','Individual','#c98a5c',['goat','bola']],
+  ['equipa','Equipa','#d9b362',['toty','lenda','capitao','internacional']],
+  ['titulos','Títulos','#a8323f',['triplete','threepeat','champions','campeao']],
+  ['individual','Individual','#c98a5c',['goat','bola','artilheiro','epoca']],
   ['temas','Temas','#53131d']
 ];
 let separadorAberto='equipa',paginaDosTemas=0;
