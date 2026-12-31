@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-88iFASoLXLOx/T1YE4gpZNZWFE4wME9G76r9is+BSDA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B+Gj4vMicnFcz9ryknksxMt6BkRZ6bLz5cBfnakk/aM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -8697,7 +8697,7 @@ function vestir(dados,cor,ja){
 /* As proporções vêm de um retrato verdadeiro que já traz ombros, com a largura da cara por unidade: o queixo fica 0,84
    abaixo dos olhos, o pescoço tem 0,76 de largura e vê-se abaixo do queixo, a gola encosta-lhe dos dois lados e desce
    à frente até 0,4 abaixo do queixo, e os ombros passam o dobro da cara. No retrato de 1 por 1 a cara ocupa 0,4 */
-const caraS=.45,queixoNoRetrato=.8,queixoNaCara=.7,meioPescoco=.355;
+const caraS=.45,queixoNoRetrato=.8,queixoNaCara=.7,meioPescoco=.375;
 async function comOmbros(dados,cor){
   const i=await carregar(dados),L=i.naturalWidth,A=i.naturalHeight,t=el('canvas',{width:L,height:A}),c=t.getContext('2d',{willReadFrequently:true});
   c.drawImage(i,0,0);const im=c.getImageData(0,0,L,A),d=im.data,linhas=[];if(limparSoltos(d,L,A))c.putImageData(im,0,0);let x0=L,x1=-1,y0=A,y1=-1,vazios=0;
@@ -8720,7 +8720,7 @@ async function comOmbros(dados,cor){
   const ate=(y1-r.olhos)/r.w,D=P&&Math.min(P.D,r.w*.415);
   let alturaQ=P?D*.98+Math.max(1,Math.min(1.2,P.boca/D))*D*.86:r.w*(ate<.55?.66:Math.min(queixoNaCara,ate+.05));
   // se a foto acaba quase onde devia estar o queixo, é porque acaba mesmo no queixo
-  const resto=(y1-(P?P.ey:r.olhos))/alturaQ;if(resto>(printsFM.has(dados)?.97:.88)&&resto<1)alturaQ*=resto;
+  const resto=(y1-(P?P.ey:r.olhos))/alturaQ;if(resto>(printsFM.has(dados)?.97:.76)&&resto<1)alturaQ*=resto;
   const U=P?D*1.35+r.w*.25+alturaQ*.36:r.w;
   if(P){r.olhos=P.ey;r.eixo=P.ex*.6+r.eixo*.4}
   const cx=S/2,queixo=S*queixoNoRetrato,e=Math.max(.78*S*caraS/U,Math.min(S*caraS/U,(queixo-S*.015)/(r.olhos+alturaQ-y0))),F=U*e, // cabelo muito alto: encolhe um pouco para caber
@@ -8748,22 +8748,25 @@ async function comOmbros(dados,cor){
   // o pescoço, por trás de tudo: a gola encosta-lhe dos lados
   const luz=v=>.299*v[0]+.587*v[1]+.114*v[2],media=(a,b,q)=>a.map((v,i)=>v*q+b[i]*(1-q)),cara=r.cara||r.pele||[150,115,95],
     // com o pescoço à vista, a cor é a que ele tem no fim da foto; com barba ou lábios lá, é a da cara
-    pele=falta||!r.base?media(cara,cara,1).map(v=>v*.95):luz(r.base)<luz(cara)*.6?media(r.base,cara,.35):media(r.base,cara,.65),tom=q=>`rgb(${pele.map(v=>Math.min(255,Math.round(v*q))).join()})`;
-  const colo=k.createLinearGradient(0,queixo-F*.22,0,queixo+F*.3);colo.addColorStop(0,tom(falta||rente?.6:.95));colo.addColorStop(.55,tom(falta||rente?.82:.95));colo.addColorStop(1,tom(.95));
+    pele=falta||!r.base?media(cara,cara,1).map(v=>v*.95):luz(r.base)<luz(cara)*.6?media(r.base,cara,.35):media(r.base,cara,.65);
   // em cima tem a largura que o pescoço traz na foto, para continuar sem degrau
-  k.fillStyle=colo;const cima=queixo-F*.02,cimo=falta||rente?queixo-F*.3:Math.min(fim-F*.2,queixo-F*.16);
-  const baixo=queixo+F*.02;k.beginPath();k.moveTo(cx-ladoE*.7,cimo);k.quadraticCurveTo(cx-ladoE,cimo+F*.04,cx-ladoE,queixo-F*.1);k.quadraticCurveTo(cx-ladoE,cima,cx-n,baixo);k.lineTo(cx-n,S);k.lineTo(cx+n,S);k.lineTo(cx+n,baixo);k.quadraticCurveTo(cx+ladoD,cima,cx+ladoD,queixo-F*.1);k.quadraticCurveTo(cx+ladoD,cimo+F*.04,cx+ladoD*.7,cimo);k.closePath();k.fill();
-  const lados=k.createLinearGradient(cx-n,0,cx+n,0);lados.addColorStop(0,'rgba(0,0,0,.28)');lados.addColorStop(.28,'rgba(0,0,0,0)');lados.addColorStop(.72,'rgba(0,0,0,0)');lados.addColorStop(1,'rgba(0,0,0,.28)');
-  k.fillStyle=lados;k.fill();
-  if(falta){completarQueixo(k,c2,r,S,cx,olhos,F,fim,tom,queixo,meiaCara,bocaY,n)}
+  const cima=queixo-F*.02,cimo=falta||rente?queixo-F*.3:Math.min(fim-F*.2,queixo-F*.16);
+  const baixo=queixo+F*.02,forma=[ladoE,ladoD].map(l=>y=>y>=baixo?n:y>=queixo-F*.1?l+(n-l)*Math.pow((y-queixo+F*.1)/(baixo-queixo+F*.1),2):l*(.7+.3*Math.min(1,(y-cimo)/(F*.05))));
+  pintarPescoco(k,c2,S,cx,olhos,queixo,F,Math.round(cimo),forma,falta||rente?cara:pele,falta||rente);
+  if(falta){completarQueixo(k,c2,r,S,cx,olhos,F,fim,queixo,meiaCara,bocaY,n)}
   else if(rente){
     // a foto acaba no queixo: corta-se pela linha do maxilar, com a sombra dele no pescoço
     const cimoM=queixo-F*.34,lobulo=queixo-F*.24,meia=meiaCara,
       // de cada lado sai da largura que a cara lá tem, para não ficar um bico; mais do que isto já é a orelha
       [mE,mD]=ladosDe(f.getContext('2d'),S,cx,Math.round(cimoM)).map(v=>v>meia&&v<F*.57?v:meia),
-      maxilar=()=>{k.beginPath();if(printsFM.has(dados)){for(let q=-20;q<=20;q++){const t=1-Math.abs(q)/20,o=meiaDoMaxilar(t)*F+F*.012;k.lineTo(cx+Math.sign(q)*(t<.999?Math.min(meia,o*(1+.1*(1-t))):0),cimoM+(queixo+F*.01-cimoM)*t)}return}k.moveTo(cx-mE,cimoM);k.bezierCurveTo(cx-(mE+meia)*.48,queixo-F*.12,cx-meia*.62,queixo+F*.01,cx,queixo+F*.01);k.bezierCurveTo(cx+meia*.62,queixo+F*.01,cx+(mD+meia)*.48,queixo-F*.12,cx+mD,cimoM)};
-    k.save();k.shadowColor='rgba(0,0,0,.5)';k.shadowBlur=S*.025;k.shadowOffsetY=S*.012;k.fillStyle=tom(.85);k.beginPath();k.moveTo(cx-meia*.86,cimoM+F*.1);k.bezierCurveTo(cx-meia*.84,queixo-F*.12,cx-meia*.55,queixo,cx,queixo);k.bezierCurveTo(cx+meia*.55,queixo,cx+meia*.84,queixo-F*.12,cx+meia*.86,cimoM+F*.1);k.closePath();k.fill();k.restore();
-    k.save();maxilar();k.lineTo(cx+mD+F*.03,cimoM);k.lineTo(cx+mD+F*.06,lobulo-F*.05);k.lineTo(S,lobulo);k.lineTo(S,0);k.lineTo(0,0);k.lineTo(0,lobulo);k.lineTo(cx-mE-F*.06,lobulo-F*.05);k.lineTo(cx-mE-F*.03,cimoM);k.closePath();k.clip();k.drawImage(f,0,0);k.restore();
+      maxilar=k=>{k.beginPath();if(printsFM.has(dados)){for(let q=-20;q<=20;q++){const t=1-Math.abs(q)/20,o=meiaDoMaxilar(t)*F+F*.012;k.lineTo(cx+Math.sign(q)*(t<.999?Math.min(meia,o*(1+.1*(1-t))):0),cimoM+(queixo+F*.01-cimoM)*t)}return}k.moveTo(cx-mE,cimoM);k.bezierCurveTo(cx-(mE+meia)*.48,queixo-F*.12,cx-meia*.62,queixo+F*.01,cx,queixo+F*.01);k.bezierCurveTo(cx+meia*.62,queixo+F*.01,cx+(mD+meia)*.48,queixo-F*.12,cx+mD,cimoM)};
+    k.save();maxilar(k);k.lineTo(cx+mD+F*.03,cimoM);k.lineTo(cx+mD+F*.06,lobulo-F*.05);k.lineTo(S,lobulo);k.lineTo(S,0);k.lineTo(0,0);k.lineTo(0,lobulo);k.lineTo(cx-mE-F*.06,lobulo-F*.05);k.lineTo(cx-mE-F*.03,cimoM);k.closePath();k.clip();
+    // o rebordo do queixo arredonda para a sombra, em vez de acabar a direito
+    const m=el('canvas',{width:S,height:S}),z=m.getContext('2d'),some=z.createLinearGradient(0,cimoM,0,queixo-F*.1);some.addColorStop(0,'#000');some.addColorStop(1,'rgba(0,0,0,0)');
+    z.strokeStyle='rgba(30,8,0,.028)';for(let q=1;q<=12;q++){maxilar(z);z.lineWidth=F*.2*q/12;z.stroke()}
+    z.globalCompositeOperation='destination-out';z.fillStyle=some;z.fillRect(0,0,S,queixo-F*.1);
+    c2.globalCompositeOperation='source-atop';c2.drawImage(m,0,0);c2.globalCompositeOperation='source-over';
+    k.drawImage(f,0,0);k.restore();
   }else{
     // o que o print tem abaixo do queixo desvanece no pescoço desenhado, sem emenda
     const dura=F*(fim<queixo+F*.08?.09:.12),de=Math.min(fim-1,queixo+F*.26)-dura,g=c2.createLinearGradient(0,de,0,de+dura);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');
@@ -8772,6 +8775,33 @@ async function comOmbros(dados,cor){
   }
   desenharCamisola(k,S,cx,queixo,F,n,cor);
   return tela.toDataURL('image/webp',.92);
+}
+/* O relevo de um pescoço visto de frente, em partes da largura da cara: x a partir do meio, y a partir do queixo.
+   Os dois músculos descem de trás do maxilar até ao meio da gola, com a sombra do lado de dentro, a maçã de Adão e a cova */
+function relevoDoPescoco(x,y){
+  const g=(v,s)=>Math.exp(-v*v/(2*s*s)),o=Math.abs(x),q=Math.max(0,Math.min(1,(y+.1)/.52)),m=.33-.25*Math.pow(q,1.15),forca=Math.max(0,Math.min(1,(y+.02)/.16));
+  return 1+forca*(.11*g(o-m,.028)-.24*g(o-m+.06,.032)-.1*g(o-m-.065,.03)+.09*g(x,.045)*g(y-.17,.05)-.12*g(x,.06)*g(y-.25,.028)-.2*g(x,.055)*g(y-.41,.05));
+}
+// O pescoço ponto a ponto, na cor da cara: a sombra do queixo, a luz do lado de onde ela vem na foto, o relevo e o grão da pele
+function pintarPescoco(k,c2,S,cx,olhos,queixo,F,de,forma,cor,sombra){
+  const ate=Math.min(S,Math.round(queixo+F*.5)),g=el('canvas',{width:S,height:ate-de}),c=g.getContext('2d'),im=c.createImageData(S,ate-de),e=im.data,luz=v=>.299*v[0]+.587*v[1]+.114*v[2];
+  // as duas faces, para saber de que lado vem a luz
+  const y0=Math.round(olhos+F*.16),d=c2.getImageData(0,y0,S,Math.max(1,Math.round(F*.16))).data,[le,ld]=[-1,1].map(l=>{const v=[];for(let i=0;i<d.length;i+=4){const o=((i>>2)%S-cx)*l/F;if(o>.16&&o<.36&&d[i+3]>250)v.push(luz([d[i],d[i+1],d[i+2]]))}return v.length>20?v.sort((a,b)=>a-b)[v.length>>1]:0}),
+    lado=le&&ld?Math.max(-.3,Math.min(.3,(ld-le)/(ld+le)*1.1)):0;
+  // grão fino mais manchas largas, sempre iguais para a mesma foto
+  let semente=7;const acaso=()=>(semente=semente*16807%2147483647)/2147483647-.5,M=Math.max(3,Math.round(F*.05)),lm=Math.ceil(S/M)+2,malha=Array.from({length:lm*(Math.ceil((ate-de)/M)+2)},acaso),
+    mancha=(x,y)=>{const a=x/M,b=y/M,i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,p=j*lm+i;return(malha[p]*(1-u)+malha[p+1]*u)*(1-v)+(malha[p+lm]*(1-u)+malha[p+lm+1]*u)*v};
+  for(let y=de;y<ate;y++){const v=(y-queixo)/F;
+    for(let x=0;x<S;x++){const u=(x+.5-cx)/F,o=Math.abs(u),w=forma[u<0?0:1](y),borda=w-o*F;if(borda<-.5)continue;
+      // distância à linha do maxilar, que sobe para os lados
+      const jaw=-.62*o*o-1.1*o*o*o*o*6,dist=Math.max(0,v-jaw),r=o*F/w;
+      let l=(1-.34*Math.pow(r,3.2))*(1+lado*u/.38)*relevoDoPescoco(u,v);
+      if(sombra)l*=1-.52*Math.exp(-Math.pow(dist/.1,1.25))-.1*Math.exp(-dist/.22);
+      l*=.97+.035*mancha(x,y-de)+.03*acaso();
+      const p=((y-de)*S+x)*4,b=Math.min(1.12,Math.max(.05,l));
+      // na sombra a pele fica mais quente, não cinzenta
+      e[p]=cor[0]*Math.pow(b,.86);e[p+1]=cor[1]*Math.pow(b,1.06);e[p+2]=cor[2]*Math.pow(b,1.14);e[p+3]=255*Math.min(1,borda+.5)}}
+  c.putImageData(im,0,0);k.drawImage(g,0,de);
 }
 const ladosDe=(c,S,cx,y)=>{const p=c.getImageData(0,y,S,1).data;let a=Math.round(cx),b=a;while(a>0&&p[a*4-1]>128)a--;while(b<S-1&&p[b*4+7]>128)b++;return[cx-a,b-cx]};
 const meiaLargura=(...v)=>{const[a,b]=ladosDe(...v);return(a+b)/2};
@@ -8824,7 +8854,7 @@ const maxilarFM=[[0,.385],[.2,.36],[.45,.285],[.65,.215],[.8,.155],[.9,.1],[.96,
   luzQueixo=[[.5,.7,.9,.84,.9,.96,1.02,1,.72],[.52,.71,.88,.9,.98,1.01,1.03,.97,.79],[.52,.7,.85,.93,1.05,1.05,1.02,.95,.79],[.53,.71,.83,.93,1.06,1.03,1.01,.95,.79],[.54,.72,.84,.97,1.1,1.07,1.01,.95,.8],[.56,.73,.85,.97,1.07,1.07,1.01,.96,.82],[.58,.7,.82,.92,1,1.01,.97,.92,.81],[.58,.65,.74,.8,.84,.87,.86,.82,.77],[.58,.62,.66,.68,.7,.71,.71,.7,.7]],
   luzBarba=[[.35,.5,.84,.91,.95,1,.92,.67,.5],[.37,.5,.84,.9,.82,1,.9,.64,.51],[.4,.48,.8,.9,.68,.95,.94,.6,.51],[.38,.48,.76,.8,.6,.85,.88,.54,.5],[.36,.52,.68,.73,.59,.74,.74,.54,.46],[.34,.5,.64,.68,.6,.66,.6,.5,.42],[.32,.44,.55,.57,.55,.5,.48,.46,.38],[.31,.38,.43,.44,.43,.39,.38,.36,.35],[.3,.32,.34,.35,.35,.34,.33,.32,.32]];
 const meiaDoMaxilar=t=>{for(let q=1;q<maxilarFM.length;q++)if(t<=maxilarFM[q][0]){const[a,b]=maxilarFM[q-1],[x,y]=maxilarFM[q];return b+(y-b)*(t-a)/(x-a)}return 0};
-function completarQueixo(k,c2,r,S,cx,olhos,F,fim,tom,queixo,meiaCara,bocaY,n){
+function completarQueixo(k,c2,r,S,cx,olhos,F,fim,queixo,meiaCara,bocaY,n){
   const corte=Math.floor(Math.min(fim-2,queixo-F*.04)),cara=r.cara||r.pele||[150,115,95],antes=Math.round(F*.17),cima=corte-antes,
     im=c2.getImageData(0,cima,S,antes),d=im.data,faixa=Math.max(3,Math.round(F*.03)),naBoca=(corte-bocaY)<F*.1,
     misto=(t,m)=>{const q=Math.min(m.length-1.001,Math.max(0,t)),i=Math.floor(q);return[i,q-i]};
@@ -8840,7 +8870,7 @@ function completarQueixo(k,c2,r,S,cx,olhos,F,fim,tom,queixo,meiaCara,bocaY,n){
       gx=Math.round(cx+(x<cx?-1:1)*(F*.2+dobra(Math.round(o+Math.floor((y-corte)/A)*5),L))),gy=antes-3-dobra(Math.round(y-corte),A),p=(gy*S+gx)*4;
     let t=0,q=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const v=((gy+b)*S+gx+a)*4;if(d[v+3]>200){t+=d[v+1];q++}}
     return q>12&&d[p+3]>200?Math.max(.62,Math.min(1.35,d[p+1]/(t/q))):1};
-  const pescoco=(x,y,dist)=>{const q=Math.min(1,dist/(F*.16));return(.56+.3*q)*(1-.22*Math.pow(Math.abs(x-cx)/n,4))};
+  const pescoco=(x,y,dist)=>{const q=Math.min(1,dist/(F*.16));return(.56+.34*q)*(1-.24*Math.pow(Math.abs(x-cx)/n,4))*relevoDoPescoco((x-cx)/F,(y-queixo)/F)};
   const modelo=(x,y)=>{const t=(y-bocaY)/(queixo-bocaY),m=meia(t),o=Math.abs(x-cx);
     return o<m?[luz(tabela,t,(x-cx)/Math.max(1,m)),1]:[pescoco(x,y,t>=1?Math.hypot(o,y-queixo):o-m),0]};
   // quanto a foto difere do modelo no corte; por baixo dos lábios vale o que está aos lados deles
@@ -8856,7 +8886,7 @@ function completarQueixo(k,c2,r,S,cx,olhos,F,fim,tom,queixo,meiaCara,bocaY,n){
   c2.save();c2.globalCompositeOperation='destination-out';for(const q of[0,1]){const v=q?1:-1,x=cx+v*(lado[q]+1);c2.beginPath();c2.moveTo(x,corte+2);c2.quadraticCurveTo(x,corte-F*.07,x+v*F*.07,corte-F*.13);c2.lineTo(x+v*S,corte-F*.05);c2.lineTo(x+v*S,corte+2);c2.closePath();c2.fill()}c2.restore();
   const de=corte-sobe,ate=Math.min(S,Math.round(queixo+F*.34)),g=el('canvas',{width:S,height:ate-de}),c3=g.getContext('2d'),novo=c3.createImageData(S,ate-de),e=novo.data;
   for(let y=de;y<ate;y++){const some=Math.exp(-Math.pow(Math.max(0,y-corte)/(F*.13),1.3)),t=(y-bocaY)/(queixo-bocaY),m=meia(t);
-    for(let x=0;x<S;x++){const o=Math.abs(x+.5-cx),atras=real[x<cx?0:1]<n*.95&&o>real[x<cx?0:1]-1;if(y<corte-F*.05&&!atras)continue;const u=Math.min(1,Math.max(0,(y-corte)/Math.max(1,queixo-F*.04-corte))),larg=Math.max(y<queixo&&!atras?m:0,n*.97+(lado[x<cx?0:1]-n*.97)*(1-u*u*(3-2*u)));if(o>larg+1)continue;
+    for(let x=0;x<S;x++){const o=Math.abs(x+.5-cx),atras=real[x<cx?0:1]<n*.95&&o>real[x<cx?0:1]-1;if(y<corte-F*.05&&!atras)continue;const u=Math.min(1,Math.max(0,(y-corte)/Math.max(1,queixo-F*.04-corte))),larg=Math.max(y<queixo&&!atras?m:0,n*.97+(lado[x<cx?0:1]-n*.97)*(1-u*u*(3-2*u)))*(atras?.78+.22*Math.sin(Math.min(1,(y-de)/(sobe*.75))*Math.PI/2):1);if(o>larg+1)continue;
       const[l,dentro]=atras?[pescoco(x,y,(y-de)*.5),0]:modelo(x,y),borda=atras?0:Math.max(0,Math.min(1,(m-o)/2.2+.5)),lp=!atras&&t<1&&borda<1?pescoco(x,y,Math.max(0,o-m)):l,valor=t<1?(dentro?l:luz(tabela,t,x<cx?-1:1))*borda+lp*(1-borda):l,h=barba&&t<1&&borda>0?1+(grao(x,y)-1)*borda:1,p=((y-de)*S+x)*4;
       for(let z=0;z<3;z++)e[p+z]=cara[z]*valor*h*(1+(acerto[x][z]-1)*some);
       e[p+3]=255*Math.max(0,Math.min(1,larg+.5-o))}}
