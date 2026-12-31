@@ -302,7 +302,6 @@ function capaTopo(destaques){
     semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
 }
 const ouroAtalho=(id,a,b,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
-const desenhoCoroa='<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>';
 // A Caminhada: a estrada com espessura, as paragens como marcos e a estrela dourada no fim
 const miniEstrada=(()=>{
   const via='M30 72C30 56 90 62 88 46S34 40 38 26s26-7 38-12',traco=(c,w,x='')=>`<path d="${via}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
@@ -310,12 +309,20 @@ const miniEstrada=(()=>{
     [[30,72],[72,52],[39,31]].map(([x,y])=>`<ellipse cx="${x}" cy="${y+3}" rx="7" ry="4" fill="#1b1430"/><circle cx="${x}" cy="${y}" r="6.500" fill="#f4eefc" stroke="#6f4fa6" stroke-width="2"/><circle cx="${x}" cy="${y}" r="2.500" fill="#6f4fa6"/>`).join('')+
     '<path transform="translate(83 11) scale(1.25)" fill="url(#estrelaOuro)" stroke="#6b4409" stroke-width=".8" d="M0-11l3 7.500 8 .500-6 5 2 8-7-4.500-7 4.500 2-8-6-5 8-.500z"/>';
 })();
+// A coroa do GOAT no mesmo estilo da estrada, em preto e dourado
+const miniCoroa=(()=>{
+  const forma='M30 58 25 22 46 38 62 10 78 38 99 22 94 58Z',base='M32 72H92',traco=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+  const camadas=d=>traco(d,'#000',11,'transform="translate(0 3)"')+traco(d,'#a8741d',10)+traco(d,'#f2bd45',7)+traco(d,'#17120a',1.4,'stroke-dasharray="3 6"');
+  return `<path d="${forma}" fill="#0d0a05"/>`+camadas(forma)+camadas(base)+
+    [[25,22],[62,10],[99,22]].map(([x,y])=>`<ellipse cx="${x}" cy="${y+3}" rx="7" ry="4" fill="#000"/><circle cx="${x}" cy="${y}" r="6.500" fill="#17120a" stroke="#f2bd45" stroke-width="2.500"/><circle cx="${x}" cy="${y}" r="2.500" fill="#fff0b8"/>`).join('')+
+    '<path d="M62 37l7 10-7 10-7-10z" fill="#f2bd45" stroke="#fff0b8" stroke-width="1" stroke-linejoin="round"/>';
+})();
 // Os dois modos com lugar próprio no ecrã inicial
 function atalhosCapa(){
   const desenho=(classe,caixa,d)=>`<svg class="${classe}" viewBox="${caixa}" aria-hidden="true">${d}</svg>`;
   return el('div',{className:'atalhos-h'},...[['gloria','A Caminhada'],['goat','G.O.A.T']].map(([v,t])=>{
     const a=el('a',{className:'a-'+v,href:'#'+v,ariaLabel:t});
-    a.innerHTML=v==='goat'?desenho('icone-a','0 0 24 24',desenhoCoroa):desenho('estrada-a','16 -6 92 86',miniEstrada);
+    a.innerHTML=v==='goat'?desenho('estrada-a','16 -6 92 86',miniCoroa):desenho('estrada-a','16 -6 92 86',miniEstrada);
     a.append(el('span',{textContent:t}),el('b',{textContent:'›',ariaHidden:'true'}));return a;
   }));
 }
