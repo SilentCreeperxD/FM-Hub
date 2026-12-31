@@ -1,7 +1,7 @@
 /* ---------- Recordes em ícones e Hall of Fame de camisolas retiradas ---------- */
 const iconesRecorde={
   jogos:()=>iconesVerso.jogos,golos:()=>iconesVerso.golos,
-  assist:()=>'<path d="M3 7c3 0 4 3 7 4l8 2c2 .5 3 1.5 3 3v1H3zM6 17v3M11 17v3M17 17v3M10 11l2-2M13 12l2-2"/>',
+  assist:()=>'<path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 17l4-10 4 10M9.500 13.500h5"/>',
   semSofrer:()=>iconesVerso.golos+'<path d="M4.9 4.9l14.2 14.2" stroke-width="3"/>', // a bola dos golos, cortada
   titulos:()=>iconesVerso.taca,nota:()=>iconesVerso.nota,mec:()=>iconesVerso.liga
 };
