@@ -279,7 +279,7 @@ function agora(){
   const acabam=a.filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')});
   const c=continuidade(),desde=c&&resumoContinuidade(c),fecho=['05','06'].includes(ultimaData.slice(5,7));
   return[saldo<0&&{href:'#financas',t:'Saldo negativo',d:milhoes(saldo)},
-    fecho&&{t:'Fim de época',d:'Ver o fecho',abrir:()=>abrirFecho(anoEpoca())},
+    fecho&&{t:'Fim de época',d:'Ver o fecho'},
     acabam.length>0&&{href:'#salarios',t:'Contratos',d:acabam.length+' a acabar'},
     abertas>0&&{href:'#alertas',t:'Tarefas',d:abertas+' em aberto'},
     desde&&{href:'#mudancas',t:'Desde a importação',d:desde}].filter(Boolean);
@@ -324,7 +324,7 @@ function atalhosCapa(){
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
 function cartaPequena(j,valor,rotulo,nota){
   const c=cartaoColecao(j);for(const x of c.querySelectorAll('.topo-c,.fila-c,.meta-c,.quem-c small,.quem-c .bandeira'))x.remove();
-  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{textContent:rotulo})));
+  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{title:rotulo},icone({golos:'bola','assistências':'chuteira'}[rotulo]||'estrela'),el('span',{textContent:rotulo}))));
   return el('a',{className:'carta-p',href:'#j/'+encodeURIComponent(j.id)},c);
 }
 function emDestaque(){
@@ -343,16 +343,13 @@ function emDestaque(){
     el('div',{className:'cartas-p'},...feitas));
 }
 const desenhoBloco={lesao:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',alerta:'<path d="M12 2.5 23 21.5H1z"/><path class="ponto" d="M12 9v6M12 18.400v.200"/>'};
-// Um bloco: cada jogador ou aviso é uma página que se puxa para o lado; o ícone leva à lista toda
+// Um bloco: cada jogador ou aviso é uma página que se puxa para o lado; tocar em qualquer sítio leva sempre à lista do bloco
 function bloco(tipo,href,nome,vazio_,itens){
   const i=el('a',{className:'bloco-lado',href});i.setAttribute('aria-label',`${nome}: ${itens.length}`);if(href==='#alertas')i.dataset.destino='alertas';
   i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoBloco[tipo]}</svg>`;i.append(el('b',{textContent:String(itens.length)}));
-  const pagina=x=>{
-    if(x.j)return el('a',{className:'bloco-j',href:'#j/'+encodeURIComponent(x.j.id)},retrato({...x.j,id:''},fotos.get(x.j.id)),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:x.d})));
-    const e=el(x.abrir?'button':'a',x.abrir?{type:'button',className:'bloco-j aviso',onclick:x.abrir}:{className:'bloco-j aviso',href:x.href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));
-    return e;
-  };
-  return el('div',{className:'capa-bloco b-'+tipo},el('div',{className:'bloco-fila'},...itens.length?itens.map(pagina):[el('span',{className:'bloco-vazio',textContent:vazio_})]),i);
+  const pagina=x=>x.j?el('a',{className:'bloco-j',href},retrato({...x.j,id:''},fotos.get(x.j.id)),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:x.d})))
+    :el('a',{className:'bloco-j aviso',href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));
+  return el('div',{className:'capa-bloco b-'+tipo},el('div',{className:'bloco-fila'},...itens.length?itens.map(pagina):[el('a',{className:'bloco-vazio',href,textContent:vazio_})]),i);
 }
 function quantoFalta(j){
   const v=lesaoDe(j)?.volta;if(!v)return'lesionado';
