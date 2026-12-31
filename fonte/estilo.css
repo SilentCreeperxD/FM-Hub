@@ -911,7 +911,21 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .goat-grelha li{min-width:0;background:var(--f);border-radius:6px}
 .goat-grelha button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-width:0;min-height:42px;padding:4px 7px;background:none;color:#fff;text-align:left;line-height:1.25}
 .goat-grelha b{font-size:12px;color:#ffd34d}.goat-grelha span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
-.goat li.meu{outline:2px solid var(--ouro);outline-offset:-2px}
+.goat-grelha.c4{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.goat-grelha.c3 button,.goat-grelha.c4 button{height:100%;padding:4px 5px}.goat-grelha.c3 span,.goat-grelha.c4 span{white-space:normal;overflow-wrap:anywhere;font-size:11.5px;line-height:1.2}
+/* o dourado cresce com o patamar: nada no top 100, um canto no 50, moldura no 25 e os quatro cantos no 10 */
+.goat-grelha li{position:relative}.goat-grelha li::after,.goat-grelha li[data-p='25']::before,.goat-lista li:is([data-p='1'],[data-p='2'],[data-p='3'],[data-p='10'])::before{content:'';position:absolute;pointer-events:none}
+.goat-grelha li[data-p='50']{box-shadow:inset 0 0 0 1px #f2c14e99}
+.goat-grelha li[data-p='50']::after{top:0;right:0;width:15px;height:15px;border-radius:0 6px 0 0;background:linear-gradient(225deg,#ffe08a,#c9962f);clip-path:polygon(0 0,100% 0,100% 100%)}
+.goat-grelha li[data-p='25']{box-shadow:inset 0 0 0 2px var(--ouro),0 0 8px #f2c14e40}
+.goat-grelha li[data-p='25']::before{inset:4px;border:1px solid #f2c14e80;border-radius:3px}
+.goat-grelha li[data-p='25']::after{inset:0;border-radius:6px;background:linear-gradient(225deg,#ffe08a 25%,#c9962f 50%,transparent 50%) top right/18px 18px no-repeat,linear-gradient(315deg,#ffe08a 25%,#c9962f 50%,transparent 50%) bottom right/18px 18px no-repeat}
+.goat-grelha.c2 button{padding:6px 12px}
+.goat-lista li:is([data-p='1'],[data-p='2'],[data-p='3'],[data-p='10']){margin-bottom:8px;box-shadow:inset 0 0 0 2px var(--ouro),0 0 10px #f2c14e66}
+.goat-lista li:is([data-p='1'],[data-p='2'],[data-p='3'],[data-p='10'])::before{inset:4px;border:1px solid #f2c14e99;border-radius:3px}
+.goat-lista li:is([data-p='1'],[data-p='2'],[data-p='3'],[data-p='10'])::after{clip-path:none;border-radius:6px;background:linear-gradient(135deg,#ffe08a 25%,#c9962f 50%,transparent 50%) top left/20px 20px no-repeat,linear-gradient(225deg,#ffe08a 25%,#c9962f 50%,transparent 50%) top right/20px 20px no-repeat,linear-gradient(45deg,#ffe08a 25%,#c9962f 50%,transparent 50%) bottom left/20px 20px no-repeat,linear-gradient(315deg,#ffe08a 25%,#c9962f 50%,transparent 50%) bottom right/20px 20px no-repeat}
+.goat-lista li:is([data-p='1'],[data-p='2'],[data-p='3'],[data-p='10']) button{padding-inline:16px}
+/* os teus: moldura branca, para não se confundir com o dourado */
+.goat li.meu{outline:2px solid #fff;outline-offset:-2px}
 .goat .goat-meu{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:clamp(34px,calc(16dvh - 90px),46px);margin:0;padding:4px 12px;background:var(--painel);border:1px solid var(--ouro);border-radius:6px;color:var(--texto);text-align:left;line-height:1.2}
 .goat-meu>strong{text-transform:uppercase;letter-spacing:1px;font-size:12px;white-space:nowrap}.goat-meu>span{display:flex;flex-direction:column;margin-left:auto;text-align:right;min-width:0}.goat-meu small{font-size:11px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.goat-meu b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.goat-meu i{font-style:normal;color:var(--ouro);font-size:18px}
 .goat-cab{position:relative;aspect-ratio:100/58;margin-top:40px;border:2px solid var(--ouro);border-radius:16px;overflow:hidden;color:#fff;text-align:center}
@@ -1474,7 +1488,7 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .carta-p .quem-c{min-height:22px;display:flex;justify-content:center;align-items:center}.carta-p .quem-c strong{font-size:14.5px;line-height:1.15;text-align:center}
 .destaques-h .carta-p .quem-c strong{-webkit-line-clamp:1}
 /* o ícone de cada número só aparece nos destaques do Clube no computador */
-.um-numero small :is(svg,.letra-a){display:none}
+.um-numero small svg{display:none}
 .um-numero{position:relative;display:flex;flex-direction:column}.um-numero b{font-size:26px;line-height:1.15;font-weight:800}.um-numero small{font-size:12px;color:#c3cfdc}
 .capa-blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .capa-bloco{--c:var(--atencao);display:flex;height:56px;box-sizing:border-box;border-radius:14px;background:var(--painel);border:1px solid var(--c);border-left-width:5px;overflow:hidden;min-width:0}.capa-bloco.b-lesao{--c:var(--negativo)}
@@ -2093,3 +2107,9 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .onze-img .topo-o{display:flex;gap:10px;align-items:center;margin-bottom:10px}.onze-img .topo-o img,.onze-img .topo-o>svg{width:36px;height:36px;object-fit:contain;flex:none}
 .onze-img .topo-o b,.onze-img .topo-o small{display:block}.onze-img .relvado{height:640px}
 .onze-img .pe-f{display:flex;justify-content:space-between;margin-top:8px;font-size:11px}
+/* o mesmo aviso do menu, no sítio onde se carrega a seguir */
+:is(#submenu button,.sub-aberto button,#navDados,.na-estante)[data-aviso]::after{content:attr(data-aviso);content:attr(data-aviso)/"";display:inline-block;box-sizing:border-box;min-width:17px;height:17px;margin-left:7px;padding:0 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center;vertical-align:middle}
+:is(#submenu button,.sub-aberto button,#navDados,.na-estante)[data-aviso=""]::after{min-width:9px;width:9px;height:9px;padding:0}
+#navDados[data-aviso]::after{margin-left:auto}
+.na-estante{position:relative}.na-estante[data-aviso]::after{position:absolute;top:-6px;right:2px;margin:0;z-index:5;box-shadow:0 0 0 2px var(--fundo)}
+.bloco-lado[data-aviso] b{min-width:17px;padding:0 4px;border-radius:999px;background:#c93a3a;color:#fff;line-height:17px;text-align:center}

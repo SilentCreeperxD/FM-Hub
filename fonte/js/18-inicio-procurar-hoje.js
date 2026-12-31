@@ -324,7 +324,7 @@ function atalhosCapa(){
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
 function cartaPequena(j,valor,rotulo,nota){
   const c=cartaoColecao(j);for(const x of c.querySelectorAll('.topo-c,.fila-c,.meta-c,.quem-c small,.quem-c .bandeira'))x.remove();
-  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{title:rotulo},rotulo==='assistências'?el('i',{className:'letra-a',ariaHidden:'true'}):icone(rotulo==='golos'?'bola':'estrela'),el('span',{textContent:rotulo}))));
+  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{title:rotulo},icone({golos:'bola','assistências':'chuteira'}[rotulo]||'estrela'),el('span',{textContent:rotulo}))));
   return el('a',{className:'carta-p',href:'#j/'+encodeURIComponent(j.id)},c);
 }
 function emDestaque(){
@@ -345,7 +345,7 @@ function emDestaque(){
 const desenhoBloco={lesao:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',alerta:'<path d="M12 2.5 23 21.5H1z"/><path class="ponto" d="M12 9v6M12 18.400v.200"/>'};
 // Um bloco: cada jogador ou aviso é uma página que se puxa para o lado; tocar em qualquer sítio leva sempre à lista do bloco
 function bloco(tipo,href,nome,vazio_,itens){
-  const i=el('a',{className:'bloco-lado',href});i.setAttribute('aria-label',`${nome}: ${itens.length}`);
+  const i=el('a',{className:'bloco-lado',href});i.setAttribute('aria-label',`${nome}: ${itens.length}`);if(href==='#alertas')i.dataset.destino='alertas';
   i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoBloco[tipo]}</svg>`;i.append(el('b',{textContent:String(itens.length)}));
   const pagina=x=>x.j?el('a',{className:'bloco-j',href},retrato({...x.j,id:''},fotos.get(x.j.id)),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:x.d})))
     :el('a',{className:'bloco-j aviso',href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));

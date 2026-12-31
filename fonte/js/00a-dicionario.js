@@ -3060,5 +3060,8 @@ const INGLES={
 "Clube, depois Por tratar nos separadores do topo.":"Club, then To do in the tabs at the top.",
 "Na visita guiada, pré-visualiza os temas sazonais.":"In the guided tour, preview the seasonal themes.",
 "A visita guiada percorre os quatro livros da Coleção, diz onde fica cada ecrã e, ao tocar numa linha, leva-te lá.":"The guided tour goes through the four Collection books, says where each screen is and, when you tap a line, takes you there.",
-"O menu ☰ já não tapa a visita guiada.":"The ☰ menu no longer covers the guided tour."
+"O menu ☰ já não tapa a visita guiada.":"The ☰ menu no longer covers the guided tour.",
+"Na lista GOAT, o top 25 vem em 2 colunas, o top 50 em 3 e o top 100 em 4.":"In the GOAT list, the top 25 comes in 2 columns, the top 50 in 3 and the top 100 in 4.",
+"As molduras da lista GOAT ganham mais dourado a cada patamar.":"The GOAT list frames get more gold with each tier.",
+"Os avisos do menu e das barras seguem até ao sítio onde se resolvem.":"The notices on the menu and the bars now lead to where you deal with them."
 };
