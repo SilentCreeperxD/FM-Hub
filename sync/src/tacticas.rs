@@ -45,11 +45,12 @@ const FM20: Formato = Formato { bloco: &[6, 2], tactica: &[0x22, 0x21, 0, 0xf8, 
 const FM27: Formato = Formato { tactica: &[0x22, 0x44, 0, 0x1b, 2, 0, 1], mentalidade: 14, lugar: &[0x44, 0, 2], capitaes: ([0x44, 0], 2, 5), ..FM24 };
 
 /// Papéis com bola no FM27, os que se viram no ecrã. Já não há tarefas. Onde não vi o nome por extenso fica a sigla.
-const PAPEIS_FM27: [(u8, &str, &str); 11] = [
+const PAPEIS_FM27: [(u8, &str, &str); 12] = [
     (1, "DC", "Defesa Central"),
     (2, "DL", "Defesa Lateral"),
     (3, "AI", "Ala Invertido"),
     (4, "MD", "MD"),
+    (10, "AvR", "Avançado Recuado"),
     (11, "AC", "AC"),
     (12, "GRC", "GRC"),
     (15, "CJR", "Construtor de Jogo Recuado"),
@@ -173,9 +174,6 @@ fn tactica(b: &[u8], escolhidos: &[u32], f: &Formato) -> Option<Tactica> {
     let nome = std::str::from_utf8(b.get(de..de + n)?).ok()?.trim().to_string();
     let fm27 = f.lugar == FM27.lugar;
     let mentalidade = match b.get(de + n + f.mentalidade)? {
-        // no FM27 só se viu a equilibrada, e há dois bytes iguais: têm de concordar
-        4 if fm27 && b.get(de + n + 12) != Some(&4) => None,
-        5 if fm27 => None,
         4 => Some("Equilibrada"),
         5 => Some("Positiva"),
         _ => None, // as outras ainda não se viram no jogo
@@ -285,7 +283,7 @@ mod testes {
         let mut b = [&[3, 1][..], b"tad.", &[27, 0, 2, 0, 12], &[0; 8]].concat();
         b.extend([&55u32.to_le_bytes()[..], FM27.bloco, &0u32.to_le_bytes()].concat());
         b.extend((101u32..127).flat_map(u32::to_le_bytes));
-        b.extend([FM27.tactica, &[0], &(nome.len() as u32).to_le_bytes(), nome.as_bytes(), &[0; 12], &[4, 1, 4], &[0; 20]].concat());
+        b.extend([FM27.tactica, &[0], &(nome.len() as u32).to_le_bytes(), nome.as_bytes(), &[0; 12], &[4, 1, 5], &[0; 20]].concat());
         let posicoes = [1u16, 4, 16, 16, 8, 8192, 128, 128, 2048, 4096, 16384];
         let papeis = [12u8, 3, 24, 1, 2, 60, 4, 15, 49, 27, 11];
         for (p, r) in posicoes.into_iter().zip(papeis) {
@@ -294,7 +292,7 @@ mod testes {
             }
         }
         let t = ler(&b, 55, true).remove(0);
-        assert_eq!((t.nome.as_str(), t.mentalidade), (nome, Some("Equilibrada")));
+        assert_eq!((t.nome.as_str(), t.mentalidade), (nome, Some("Positiva")));
         assert_eq!(t.onze.iter().find(|l| l.pessoa == Some(102)).and_then(|l| l.sigla), Some("AI"));
         assert_eq!(t.onze.iter().find(|l| l.pessoa == Some(103)).and_then(|l| l.papel), Some("Central de Construção"));
         assert_eq!(t.onze.iter().find(|l| l.pessoa == Some(106)).map(|l| (l.pos, l.sigla)), Some(("MO-C", None)));

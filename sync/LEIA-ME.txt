@@ -32,9 +32,11 @@ FM (20, 24, 26 ou 27) e, no FM24 do Steam, as que o próprio jogo traz. Vão as 
 plantel, dos observados, dos antigos jogadores e de quem foi transferido, e os
 emblemas dos clubes deles (precisa da app 0.255). O programa não traz imagens.
 
-NO FM27 ainda não vêm as transferências, os prémios individuais,
-os antigos jogadores nem os olheiros. Os capitães e a tática (com os papéis
-com bola) vêm, e os troféus da tua carreira aparecem à medida que os ganhares. O historial só tem as épocas
+NO FM27 vêm também as transferências feitas durante a carreira (as que o jogo
+já traz feitas no primeiro dia não), as listas preferenciais, os relatórios dos
+olheiros, os capitães, a tática (com os papéis com bola) e os troféus que fores
+ganhando. Ainda não vêm os prémios individuais, os castigos nem os papéis sem
+bola. O historial só tem as épocas
 desta carreira. O jogo mostra o valor como um intervalo: aqui vem um só valor,
 dentro dele ou muito perto.
 

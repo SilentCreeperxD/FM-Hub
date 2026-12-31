@@ -729,8 +729,8 @@ fn atributos(p: &Player) -> BTreeMap<&'static str, u8> {
 fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Contexto, dg: &mut Diagnostico) -> Vec<Observado> {
     let mut l: Vec<Observado> = vec![];
     let mut onde: HashMap<u32, usize> = HashMap::new();
-    let olheiros = observacao::olheiros(d, dono).into_iter().map(|l| observacao::Lista { nome: format!("Olheiros{}{}", if l.nome.is_empty() { "" } else { ": " }, l.nome), ..l });
-    for lista in observacao::listas(d, dono).into_iter().chain(olheiros) {
+    let olheiros = observacao::olheiros(d, x.fm27, dono).into_iter().map(|l| observacao::Lista { nome: format!("Olheiros{}{}", if l.nome.is_empty() { "" } else { ": " }, l.nome), ..l });
+    for lista in observacao::listas(d, x.fm27, dono).into_iter().chain(olheiros) {
         for (pessoa, entrou) in lista.pessoas {
             if let Some(&i) = onde.get(&pessoa) {
                 if !l[i].listas.iter().any(|x| x.0 == lista.nome) {
@@ -768,7 +768,7 @@ fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Cont
 fn transferencias(s: &Save, todos: &[Player], ids: &[Identidade], x: &Contexto, dg: &mut Diagnostico) -> Vec<Transferencia> {
     let (Some(clubes), Some(clube), Some(taxa), Ok(d)) = (x.clubes, x.clube, x.euros_por_libra, s.interno("transfer_man.dat")) else { return vec![] };
     let nossa = |e: u32| clubes.team(e).is_some_and(|c| c.0.uid == clube);
-    let l = transferencias::do_clube(&d, nossa);
+    let l = transferencias::do_clube(&d, x.fm27, nossa);
     // cada pessoa tem o número a seguir ao da identificação que está antes dela
     let precisos: BTreeSet<u32> = l.iter().map(|m| m.pessoa).collect();
     let pessoas: HashMap<u32, (&Player, u32)> = todos
@@ -795,7 +795,8 @@ fn transferencias(s: &Save, todos: &[Player], ids: &[Identidade], x: &Contexto, 
         let euros = |v| contratos::valor_no_ecra(v, taxa);
         let valor = match m.tipo {
             Tipo::Livre => "Livre".into(),
-            Tipo::Emprestimo if m.libras == 0 => "Empréstimo".into(),
+            // no FM27 o ecrã não mostra valor nos empréstimos
+            Tipo::Emprestimo if m.libras == 0 || x.fm27 => "Empréstimo".into(),
             Tipo::Emprestimo => format!("Empréstimo - {}", euros(m.libras)),
             Tipo::Compra if m.libras == m.libras_com_objectivos => euros(m.libras),
             Tipo::Compra => format!("{} ({})", euros(m.libras), euros(m.libras_com_objectivos)),
@@ -1114,7 +1115,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         let quem = todos.iter().zip(&ids).filter_map(|(p, i)| Some((numero(&db, p)?, (p, i.ok()?)))).collect();
         observados(&d, t.numero, &quem, &contexto, &mut dg)
     });
-    let transferencias = if fm27 { vec![] } else { transferencias(s, &todos, &ids, &contexto, &mut dg) };
+    let transferencias = transferencias(s, &todos, &ids, &contexto, &mut dg);
     let financas = clubes
         .as_ref()
         .and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube))

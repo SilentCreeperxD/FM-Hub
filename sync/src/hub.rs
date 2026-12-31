@@ -647,7 +647,6 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     let linha = |nome, falhas: bool, nota: String| Linha { nome, estado: if falhas { "falhas" } else { "lido" }, nota };
     let nao = |nome, nota: &str| Linha { nome, estado: "nao", nota: nota.into() };
     let fm27 = e.origem.versao_gravacao.as_deref().is_some_and(|v| v.starts_with("27."));
-    let ainda_nao = "Ainda não sei ler isto no FM27";
     let mut l = vec![linha("Plantel e atributos", n == 0, format!("{n} jogadores"))];
     let fm20 = e.origem.versao_gravacao.as_deref().is_some_and(|v| v.starts_with("20."));
     let mut faltas: BTreeMap<&str, usize> = BTreeMap::new();
@@ -672,7 +671,9 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
         format!("{com_historial} em {n} jogadores, {inteiro} com a carreira toda")
     }));
     let fora = e.diagnostico.transferencias_incompletas;
-    l.push(if fm27 { nao("Transferências", ainda_nao) } else { linha("Transferências", fora > 0, format!("{} lidas{}", e.transferencias.len(), if fora > 0 { format!(". De fora: {fora}, por não saber o nome ou o outro clube") } else { String::new() })) });
+    let de_fora = if fora > 0 { format!(". De fora: {fora}, por não saber o nome ou o outro clube") } else { String::new() };
+    let do_inicio = if fm27 { ". As do arranque da carreira não vêm" } else { "" };
+    l.push(linha("Transferências", fora > 0, format!("{} lidas{de_fora}{do_inicio}", e.transferencias.len())));
     l.push(match &e.palmares {
         Some(p) => linha("Classificações e troféus", !p.sem_nome.is_empty(), format!("{} classificações e {} troféus{}", p.classificacoes.len(), p.trofeus.len(), if p.sem_nome.is_empty() { String::new() } else { if p.sem_nome.len() == 1 { ". 1 época numa liga que ainda não reconheço".to_string() } else { format!(". {} épocas numa liga que ainda não reconheço", p.sem_nome.len()) } })),
         None if fm27 && e.liga.is_some() => linha("Classificações e troféus", true, "A classificação atual da liga vem. Os troféus não os consegui confirmar".into()),
@@ -689,7 +690,6 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     l.push(linha("Táticas", false, format!("{} lidas", e.tacticas.len())));
     let por_identificar = e.diagnostico.observados_por_identificar;
     l.push(match &e.observados {
-        Some(o) if fm27 && o.is_empty() => nao("Listas preferenciais e olheiros", ainda_nao),
         Some(o) => linha("Listas preferenciais e olheiros", por_identificar > 0, format!("{} jogadores{}", o.len(), if por_identificar > 0 { format!(". {por_identificar} por identificar") } else { String::new() })),
         None => nao("Listas preferenciais e olheiros", "Não as consegui ler"),
     });

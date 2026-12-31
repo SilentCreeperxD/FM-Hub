@@ -307,6 +307,18 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 - **Táticas:** o bloco da equipa vem sem escolhidos e sem táticas. Em `tactics_man.dat` há 19 táticas com marca `22 44 00 1b 02 00 01` (nome em +8, mentalidade 14 bytes depois do nome; lugares `44 00 02`, papel em +18, uma entrada por fase), e nenhuma tem os papéis do ecrã.
 - **Transferências:** voltaram a não se achar (datas, verbas e número de pessoa).
 
+### 0.32.0 (31/12/2026): transferências, listas e olheiros no FM27
+
+Dois saves da mesma carreira (29/12/2026 e 14/1/2027), com prints.
+
+- **O que faltava era um byte.** O registo de `transfer_man.dat` começa por `07` (FM24: `06`) e o bloco de `scout_man.dat` também (FM24: `04`). O resto é igual. Vale a pena tentar o mesmo nos ficheiros que ainda não se leem (prémios).
+- Conferido: uma venda (valor e valor com objetivos) e um empréstimo, com datas; a lista preferencial (3 em 3); a mentalidade «Positiva» e o onze com «AvR».
+- As transferências que o jogo mostra no dia 6/7/2026 (arranque) não estão em `transfer_man.dat`.
+- A fila do ecrã «Observação» (quem está para ser observado) não se lê: só vêm os relatórios feitos.
+- Mentalidade: o byte 14 depois do nome (4 equilibrada, 5 positiva). O byte 12 não muda.
+- Papéis sem bola: os últimos 9 bytes antes do fim da segunda entrada têm a mesma máscara (GRL 1, DL 9, DC 3, MC 20, MAE 36, MOT 32). Não saem: a app só tem um papel por lugar.
+- Castigos: o fmsave lê-os, mas no único caso continua listado a 14/1; falta saber se já tinha sido cumprido.
+
 ### 0.31.0 (31/12/2026): táticas no FM27
 
 Um segundo save do mesmo dia já traz o onze (26 escolhidos no bloco da equipa) e a tática; no primeiro o bloco vinha vazio. Formato no topo de `src/tacticas.rs`. Onze, posições, lados, mentalidade equilibrada e os onze papéis com bola batem com o ecrã. Sem bola não sai: a app só tem um papel por lugar. Outras mentalidades e outros papéis ficam vazios até se verem.
