@@ -108,51 +108,77 @@ function vestir(dados,cor,ja){
   if(!vestidas.has(chave))vestidas.set(chave,(ja?recortarJa:recortar)(dados).then(async l=>comOmbros(l,cor||await corCamisolaClube())).then(l=>(vestidas.set(chave,l),l),()=>(vestidas.set(chave,dados),dados)));
   return Promise.resolve(vestidas.get(chave));
 }
-// no retrato de 1 por 1: a largura da cara e a altura dos olhos
-const caraS=.37,olhosNoRetrato=.43;
+/* As medidas vêm de um retrato verdadeiro que já traz ombros, com a largura da cara por unidade: o queixo fica 0,74
+   abaixo dos olhos, o pescoço tem 0,72 de largura, a gola começa à altura do queixo, mesmo encostada ao pescoço,
+   e os ombros descem até aos 0,96 abaixo dos olhos. No retrato de 1 por 1 a cara ocupa 0,45 da largura */
+const caraS=.45,olhosNoRetrato=.52,queixoNaCara=.74,meioPescoco=.355;
 async function comOmbros(dados,cor){
   const i=await carregar(dados),L=i.naturalWidth,A=i.naturalHeight,t=el('canvas',{width:L,height:A}),c=t.getContext('2d',{willReadFrequently:true});
   c.drawImage(i,0,0);const d=c.getImageData(0,0,L,A).data,linhas=[];let x0=L,x1=-1,y0=A,y1=-1,vazios=0;
   for(let y=0;y<A;y++){let a=L,b=-1;for(let x=0;x<L;x++)if(d[(y*L+x)*4+3]>128){if(x<a)a=x;b=x}else vazios++;linhas[y]=[a,b];if(b>=0){x0=Math.min(x0,a);x1=Math.max(x1,b);y0=Math.min(y0,y);y1=y}}
   if(y1<0||vazios<L*A*.15)return dados; // com fundo: não se sabe onde acaba a cara
   const h=y1-y0+1,larg=y=>Math.max(0,linhas[y][1]-linhas[y][0]+1),maior=(de,ate)=>{let m=0;for(let y=de;y<ate;y++)m=Math.max(m,larg(y));return m};
-  const cabeca=maior(y0,y0+Math.round(h*.6)),fundo=y1-Math.round(h*.06),pescoco=larg(fundo);
-  if(maior(y0+Math.round(h*.75),y1+1)>cabeca*1.15||!pescoco)return dados; // já tem ombros
+  const cabeca=maior(y0,y0+Math.round(h*.6)),pescoco=larg(y1-Math.round(h*.06)),comRoupa=maior(y0+Math.round(h*.75),y1+1)>cabeca*1.15;
   const S=250,r=medirCara(d,L,x0,x1,y0,y1),tela=el('canvas',{width:S,height:S}),k=tela.getContext('2d');
-  // Com a cara medida, todas ficam do mesmo tamanho e com os olhos à mesma altura, seja qual for o cabelo ou o recorte.
-  // Sem olhos à vista (foto de lado, óculos escuros), enquadra-se pela silhueta
-  const e=r?S*caraS/r.w:Math.min(S*.66/h,S*.6/(x1-x0+1)),eixo=r?r.eixo:(linhas[fundo][0]+linhas[fundo][1])/2,cx=S/2,
-    olhosS=S*olhosNoRetrato,topo=r?olhosS-(r.olhos-y0)*e:S*.08,fim=topo+h*e,n=r?S*caraS*.74:Math.min(pescoco*e,S*.3),gola=r?S*.745:fim-S*.03,
-    esq=cx-(eixo-x0)*e,larga=(x1-x0+1)*e;
-  const falta=r&&fim<gola+S*.07;
-  if(falta)completarQueixo(k,r,cx,fim,e,S);
-  k.save();
+  // sem olhos à vista (foto de lado, óculos escuros) não se sabe o tamanho da cara: a foto fica como está
+  if(!r||!comRoupa&&!pescoco)return dados;
+  const F=S*caraS,e=F/r.w,cx=S/2,olhos=S*olhosNoRetrato,topo=olhos-(r.olhos-y0)*e,fim=topo+h*e,esq=cx-(r.eixo-x0)*e,larga=(x1-x0+1)*e,
+    queixo=olhos+F*queixoNaCara,n=F*meioPescoco;
+  if(comRoupa){
+    // já tem ombros: fica com os olhos e a cara do tamanho das outras, se a roupa chegar ao fundo do retrato
+    if(fim<S-6)return dados;
+    const a=Math.max(0,esq),z=Math.min(S,esq+larga),canto=S*.07;
+    k.beginPath();k.moveTo(a,0);k.lineTo(z,0);k.lineTo(z,S*.93);k.quadraticCurveTo(z,S,z-canto,S);k.lineTo(a+canto,S);k.quadraticCurveTo(a,S,a,S*.93);k.closePath();k.clip();
+    k.drawImage(t,x0,y0,x1-x0+1,h,esq,topo,larga,h*e);
+    return tela.toDataURL('image/webp',.92);
+  }
+  // a cabeça desenha-se à parte, para se aparar o que passasse do pescoço para os lados
+  const f=el('canvas',{width:S,height:S}),c2=f.getContext('2d',{willReadFrequently:true});
+  c2.save();
   // um print que cortou o cabelo deixava-o a direito: arredonda-se por cima
   const encosta=(n,passo,de)=>{let c=0;for(let i=0;i<n;i++)if(d[(de+i*passo)*4+3]>128)c++;return c>n*.12};
-  if(r&&(encosta(L,1,0)||encosta(Math.round(A*.6),L,0)||encosta(Math.round(A*.6),L,L-1))){
-    const rx=Math.min(cx-esq,esq+larga-cx),ry=olhosS-Math.max(topo,0);
-    k.beginPath();k.moveTo(cx-rx,S);k.lineTo(cx-rx,olhosS);k.bezierCurveTo(cx-rx,olhosS-ry*.75,cx-rx*.6,olhosS-ry,cx,olhosS-ry);k.bezierCurveTo(cx+rx*.6,olhosS-ry,cx+rx,olhosS-ry*.75,cx+rx,olhosS);k.lineTo(cx+rx,S);k.clip();
+  if(encosta(L,1,0)||encosta(Math.round(A*.6),L,0)||encosta(Math.round(A*.6),L,L-1)){
+    const rx=Math.min(cx-esq,esq+larga-cx),ry=olhos-Math.max(topo,0);
+    c2.beginPath();c2.moveTo(cx-rx,S);c2.lineTo(cx-rx,olhos);c2.bezierCurveTo(cx-rx,olhos-ry*.75,cx-rx*.6,olhos-ry,cx,olhos-ry);c2.bezierCurveTo(cx+rx*.6,olhos-ry,cx+rx,olhos-ry*.75,cx+rx,olhos);c2.lineTo(cx+rx,S);c2.clip();
   }
-  // onde o que falta foi desenhado, o fim da foto desvanece para não se ver a emenda
-  if(falta){const f=el('canvas',{width:S,height:S}),c2=f.getContext('2d'),g=c2.createLinearGradient(0,fim-S*.065,0,fim-3);
-    c2.drawImage(t,x0,y0,x1-x0+1,h,esq,topo,larga,h*e);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');
-    c2.globalCompositeOperation='destination-out';c2.fillStyle=g;c2.fillRect(0,fim-S*.065,S,S);k.drawImage(f,0,0)}
-  else k.drawImage(t,x0,y0,x1-x0+1,h,esq,topo,larga,h*e);
-  k.restore();
+  c2.drawImage(t,x0,y0,x1-x0+1,h,esq,topo,larga,h*e);c2.restore();
+  const falta=fim<queixo+F*.25; // até ao fundo do decote
+  // onde o que falta vai ser desenhado, o fim da foto desvanece para não se ver a emenda
+  if(falta){const g=c2.createLinearGradient(0,fim-S*.065,0,fim-3);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');
+    c2.globalCompositeOperation='destination-out';c2.fillStyle=g;c2.fillRect(0,fim-S*.065,S,S);c2.globalCompositeOperation='source-over'}
+  else if(fim<S)c2.clearRect(0,fim-3,S,S);
+  apararPescoco(c2,r,S,cx,olhos,F);
+  completarQueixo(k,r,cx,fim,e,S,falta);
+  k.drawImage(f,0,0);
   // cortado acima da boca: um traço discreto, para a cara não ficar sem ela
-  const boca=S*(olhosNoRetrato+caraS*.43);
-  if(falta&&r.pele&&fim<boca+S*.045){const m=S*caraS*.17;k.beginPath();k.moveTo(cx-m,boca);k.quadraticCurveTo(cx,boca+S*.008,cx+m,boca);
+  const boca=olhos+F*.43;
+  if(falta&&r.pele&&fim<boca+S*.045){const m=F*.17;k.beginPath();k.moveTo(cx-m,boca);k.quadraticCurveTo(cx,boca+S*.008,cx+m,boca);
     k.lineWidth=S*.011;k.lineCap='round';k.strokeStyle=`rgba(${r.pele.map(v=>Math.round(v*.5)).join()},.8)`;k.stroke()}
   const claro=contraste(cor,'#ffffff')<1.6,debrum=claro?'#1d2430':'#ffffff';
-  // o trapézio desce do pescoço e os ombros enchem a largura, mais largos que a cabeça como num retrato a sério
-  const decote=()=>k.quadraticCurveTo(cx,gola+S*.11,cx+n*.56,gola);
-  const camisola=()=>{k.beginPath();k.moveTo(0,S);k.bezierCurveTo(S*.01,S*.86,S*.07,S*.82,S*.19,S*.795);k.quadraticCurveTo(cx-n*.95,S*.77,cx-n*.56,gola);
-    decote();k.quadraticCurveTo(cx+n*.95,S*.77,S*.81,S*.795);k.bezierCurveTo(S*.93,S*.82,S*.99,S*.86,S,S);k.closePath()};
+  const gola=queixo+S*.004,decote=()=>k.quadraticCurveTo(cx,gola+F*.4,cx+n+2,gola);
+  const camisola=()=>{k.beginPath();k.moveTo(S*.04,S);k.bezierCurveTo(S*.05,S*.92,S*.11,S*.885,S*.21,S*.872);k.quadraticCurveTo(cx-n*1.35,S*.86,cx-n-2,gola);
+    decote();k.quadraticCurveTo(cx+n*1.35,S*.86,S*.79,S*.872);k.bezierCurveTo(S*.89,S*.885,S*.95,S*.92,S*.96,S);k.closePath()};
   camisola();k.fillStyle=cor;k.fill();
   const sombra=k.createLinearGradient(0,0,S,0);sombra.addColorStop(0,'rgba(0,0,0,.28)');sombra.addColorStop(.35,'rgba(0,0,0,0)');sombra.addColorStop(.65,'rgba(255,255,255,.07)');sombra.addColorStop(1,'rgba(0,0,0,.28)');
   k.fillStyle=sombra;k.fill();k.lineWidth=2;k.strokeStyle='rgba(255,255,255,.22)';k.stroke();
-  k.beginPath();k.moveTo(cx-n*.56,gola);decote();k.lineWidth=S*.028;k.lineCap='round';k.strokeStyle=debrum;k.stroke();
+  k.beginPath();k.moveTo(cx-n-2,gola);decote();k.lineWidth=S*.028;k.lineCap='round';k.strokeStyle=debrum;k.stroke();
   return tela.toDataURL('image/webp',.92);
+}
+// Abaixo da boca nada passa da linha do maxilar e do pescoço. Só o cabelo comprido fica: nesse caso sai apenas o que é pele
+function apararPescoco(c,r,S,cx,olhos,F){
+  if(!r.pele)return;
+  const de=Math.round(olhos+F*.45),queixo=olhos+F*queixoNaCara,im=c.getImageData(0,de,S,S-de),p=im.data,
+    ycc=(a,g,b)=>[.299*a+.587*g+.114*b,128-.169*a-.331*g+.5*b,128+.5*a-.419*g-.081*b],[Yp,U,V]=ycc(...r.pele),
+    meioEm=y=>{const q=Math.min(1,y/(queixo-de));return F*(.5-(.5-meioPescoco+.005)*q*q)};
+  // cabelo comprido: há muito para os lados da cara, à altura da boca, que não é pele
+  const pele=(i,escuro=.6)=>{const[Y,u,v]=ycc(p[i],p[i+1],p[i+2]);return Y>Yp*escuro&&Math.abs(u-U)<13&&Math.abs(v-V)<13};
+  let soltos=0;for(let y=0;y<F*.25;y++)for(let x=0;x<S;x++){const i=(y*S+x)*4;if(Math.abs(x+.5-cx)>F*.53&&p[i+3]>128&&!pele(i))soltos++}
+  const comprido=soltos>F*F*.025;
+  for(let y=0;y<S-de;y++){const meio=meioEm(y);
+    for(let x=0;x<S;x++){const fora=Math.abs(x+.5-cx)-meio,i=(y*S+x)*4;
+      if(fora>0&&p[i+3]&&(!comprido||de+y>=queixo&&fora<F*.18||pele(i,de+y<queixo?.6:.25)))p[i+3]=Math.round(p[i+3]*Math.max(0,1-fora/1.5))}
+  }
+  c.putImageData(im,0,de);
 }
 /* Onde estão os olhos e que largura tem a cara, pela cor da pele. O branco dos olhos é a única zona clara
    e sem o vermelho da pele, dos dois lados do nariz. Devolve null quando não dá para ter a certeza */
@@ -175,17 +201,19 @@ function medirCara(d,L,x0,x1,y0,y1){
   // o que há no fundo do recorte (pele ou barba) e a largura que lá tem, para o que faltar por baixo
   const fim=[[],[],[]],abas=[];for(let y=y1-Math.max(5,Math.round(h*.05));y<y1;y++){let a=-1,b=-1;for(let x=x0;x<=x1;x++){const p=(y*L+x)*4;if(d[p+3]<=128)continue;if(a<0)a=x;b=x;
     if(Math.abs(x-eixo)<w*.3&&cor(p)[0]>Y*.35)[0,1,2].forEach(n=>fim[n].push(d[p+n]))}if(a>=0)abas.push(b-a+1)}
-  return{w,eixo,olhos:y0+onde,pele:fim[0].length?fim.map(mediana):null,fundo:abas.length?mediana(abas):0};
+  const face=[[],[],[]];for(let q=Math.round(h*.5);q<h*.72;q++)for(let x=Math.round(eixo-w*.3);x<eixo+w*.3;x++){const p=((y0+q)*L+x)*4;if(x>=0&&x<L&&pele(p))[0,1,2].forEach(n=>face[n].push(d[p+n]))}
+  return{w,eixo,olhos:y0+onde,pele:fim[0].length&&face[0].length?fim.map((v,n)=>Math.round((mediana(v)+mediana(face[n]))/2)):null,fundo:abas.length?mediana(abas):0};
 }
-// Um print cortado rente ao queixo (ou à boca) deixava a gola por cima da cara: desenha-se o que falta, por trás da foto,
-// na cor que o recorte tem em baixo (pele ou barba). A foto desvanece-se por cima, sem emenda à vista
-function completarQueixo(k,r,cx,fim,e,S){
-  if(!r.pele)return;
-  const tom=f=>`rgb(${r.pele.map(v=>Math.round(v*f)).join()})`,queixo=S*(olhosNoRetrato+caraS*.66),cimo=fim-S*.075,m=Math.min(S*caraS,r.fundo*e*.96)/2,pescoco=Math.min(S*caraS*.7,m*2);
-  const colo=k.createLinearGradient(0,Math.max(queixo,fim),0,S*.8);colo.addColorStop(0,tom(.84));colo.addColorStop(1,tom(.66));
-  k.fillStyle=colo;k.fillRect(cx-pescoco/2,cimo,pescoco,S*.84-cimo);
+// Um print cortado rente ao queixo (ou à boca) deixava a gola por cima da cara ou um buraco no pescoço: desenha-se,
+// por trás da foto, o pescoço (nunca mais largo que o dela) e o queixo que falta, na cor que o recorte tem em baixo
+function completarQueixo(k,r,cx,fim,e,S,falta){
+  if(!r.pele||!falta)return;
+  const F=S*caraS,tom=f=>`rgb(${r.pele.map(v=>Math.round(v*f)).join()})`,queixo=S*olhosNoRetrato+F*queixoNaCara,cimo=Math.min(fim-S*.075,queixo-F*.25),
+    n=Math.min(F*.29,r.fundo*e*.46); // mais estreito que o da foto, para nunca aparecer aos lados
+  const colo=k.createLinearGradient(0,queixo-F*.1,0,queixo+F*.2);colo.addColorStop(0,tom(.7));colo.addColorStop(1,tom(.86));
+  k.fillStyle=colo;k.fillRect(cx-n,cimo,n*2,queixo+F*.25-cimo);
   if(fim>=queixo)return;
-  const baixo=cimo+(queixo-cimo)*.6,g=k.createLinearGradient(0,fim,0,queixo);g.addColorStop(0,tom(1));g.addColorStop(1,tom(.88));
+  const m=Math.min(F*.4,Math.max(F*meioPescoco,r.fundo*e*.48)),baixo=cimo+(queixo-cimo)*.62,g=k.createLinearGradient(0,fim,0,queixo);g.addColorStop(0,tom(1));g.addColorStop(1,tom(.88));
   k.save();k.shadowColor='rgba(0,0,0,.4)';k.shadowBlur=S*.022;k.shadowOffsetY=S*.012;
   k.beginPath();k.moveTo(cx-m,cimo);k.bezierCurveTo(cx-m*.95,baixo,cx-m*.55,queixo,cx,queixo);k.bezierCurveTo(cx+m*.55,queixo,cx+m*.95,baixo,cx+m,cimo);k.closePath();
   k.fillStyle=g;k.fill();k.restore();
