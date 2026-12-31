@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SxFd25tTILqlFrXYYFY27qdV1hPc67lOd+LC4dnrVYI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aKym69AgJo3+TBDyuH9WLLI52yx0wdMuD6uCRpQIRY0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2017,6 +2017,11 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .carta-vazia{display:grid;place-items:center;width:100%;aspect-ratio:5/7;box-sizing:border-box;border:2px dashed #8a7040;border-radius:8px;background:#c9ac6f55;font:700 36px Georgia,serif;color:#6e5830}
 .quatro{flex:1;min-height:0;align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .bolsa-ed{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+/* três cartas ficam com a última ao meio; cinco são três em cima e duas em baixo */
+.quatro>.bolsa-ed:nth-child(3):last-child{grid-column:1/-1}
+.quatro.cinco{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:4px}.cinco>.bolsa-ed{grid-column:span 2}.cinco>.bolsa-ed:nth-child(4){grid-column:2/span 2}
+/* no telemóvel as filas têm a altura da carta: o nome e o cronómetro ficam junto dela */
+@media (max-width:999px){.quatro.cinco{grid-template-rows:repeat(2,minmax(0,calc((100vw - 60px)*.467 + 40px)));align-content:center}}
 .nome-ed{display:flex;flex-direction:column;width:100%;min-height:34px;margin:2px 0 0;padding:0;background:none;border:0;color:#2b2a26;font-family:Georgia,serif;line-height:1.2}
 .nome-ed strong{font-size:13px}.nome-ed small{font-size:11px;color:#4a4030;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tema-ed{margin:0;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
@@ -2887,7 +2892,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.308</small>
+<small class="versao">FM HUB, versão 0.309</small>
 </div>
 
 <script>
@@ -12464,10 +12469,10 @@ function abrirEdicao(nome,como,donos){
 /* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página.
    As cores são as das abas da capa na estante, pela mesma ordem */
 const sepsEdicoes=[
-  ['equipa','Equipa','#d9b362',['toty','lenda','capitao','veterano']],
+  ['equipa','Equipa','#d9b362',['lenda','capitao','veterano']],
   ['titulos','Títulos','#a8323f',['triplete','threepeat']],
   ['individual','Individual','#c98a5c',['goat','bola','internacional']],
-  ['epoca','Época','#7a4a2a',['marcador','garcom','revelacao','reforco']],
+  ['epoca','Época','#7a4a2a',['toty','marcador','garcom','revelacao','reforco']],
   ['temas','Temas','#53131d']
 ];
 let separadorAberto='equipa',paginaDosTemas=0;
@@ -12481,7 +12486,7 @@ function bolsaDaEdicao(k,donos){
 function folhaDoSeparador([k,nome,,edicoes]){
   if(edicoes){
     const donos=donosDasEdicoes();
-    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
+    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'+(edicoes.length>4?' cinco':'')},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
   }
   const agora=temaDeAgora();
   return el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'quatro'},...temasDaApp().slice(paginaDosTemas*4,paginaDosTemas*4+4).map(t=>{
