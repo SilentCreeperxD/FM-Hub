@@ -374,6 +374,15 @@ function quantoFalta(j){
   const d=Math.round((Date.parse(v)-Date.parse(ultimaData))/864e5),s=Math.round(d/7);
   return d<=0?'a voltar':d<7?d===1?'1 dia':d+' dias':s===1?'1 semana':s+' semanas';
 }
+// o menu das lesões: todos os lesionados do plantel, primeiro a Equipa A, e cada um abre a sua carta
+function abrirLesoes(){
+  const d=janela('Lesionados','folha-lesoes'),l=plantelAtual().filter(lesionado).sort((a,b)=>(lesaoDe(a)?.volta||'9').localeCompare(lesaoDe(b)?.volta||'9'));
+  const grupo=(t,js)=>js.length>0&&[el('h3',{textContent:t}),el('ul',{},...js.map(j=>el('li',{},el('a',{className:'lesao-l',href:'#j/'+j.id,onclick:()=>d.close()},retrato({...j,id:''},fotos.get(j.id)),
+    el('span',{},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:textoLesao(j)||'Lesionado'}))))))];
+  const a=l.filter(j=>equipaDe(j).g==='Equipa A'),resto=l.filter(j=>equipaDe(j).g!=='Equipa A');
+  d.append(el('h2',{textContent:'Lesionados'}),...[l.length===0&&vazio('Sem lesionados'),grupo('Equipa A',a),grupo('Outras equipas',resto)].flat().filter(Boolean),el('div',{className:'accoes'},fechar(d)));
+  abrirJanela(d);
+}
 const motivoCurto={lesao:'Lesionado',contrato:'Contrato',promessa:'Prometido',salario:'Salário',minutos:'Minutos'};
 function blocos(gente){
   const volta=j=>lesaoDe(j)?.volta||'';
@@ -382,7 +391,9 @@ function blocos(gente){
   const ordem=[...gente].sort((a,b)=>peso(b)-peso(a)||soMinutos(a)-soMinutos(b));
   const de=g=>({j:g[0].j,d:motivoCurto[g[0].k]||tiposAlerta[g[0].k][2]});
   // primeiro os urgentes, depois os avisos do clube, depois o resto
-  return el('div',{className:'capa-blocos'},bloco('lesao','#onze','Lesionados','Sem lesionados',feridos.map(j=>({j,d:quantoFalta(j)}))),
+  const lesoes=bloco('lesao','#hoje','Lesionados','Sem lesionados',feridos.map(j=>({j,d:quantoFalta(j)})));
+  lesoes.onclick=e=>{if(e.target.closest('a')){e.preventDefault();abrirLesoes()}};
+  return el('div',{className:'capa-blocos'},lesoes,
     bloco('alerta','#alertas','Alertas','Sem alertas',[...ordem.filter(g=>peso(g)>1).map(de),...agora(),...ordem.filter(g=>peso(g)<=1).map(de)]));
 }
 function paginaHoje(){
