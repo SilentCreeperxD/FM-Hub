@@ -227,7 +227,10 @@ for(const x of['fundo','vivos','topos','luzes','cabecas','marcas'])Object.assign
 return antigos;
 })();
 const coresDaEpoca={natal:['#8a1f38','#e8b84a','#f4f7fb'],halloween:['#4b2a85','#f47f1f','#f5e6b8'],pascoa:['#6d4a8c','#f2a0c0','#f6d877'],verao:['#0f7c72','#ffd23f','#ff8a4c'],...temasNovos.cores};
+// um tema a ser pré-visualizado (na visita guiada) passa à frente de tudo, sem mudar a escolha
+let temaPrevia='';
 function epocaUI(){
+  if(temaPrevia)return temaPrevia;
   let claro=temaClaro();
   return claro||escondidos.has('temas')?'':temaDeAgora();
 }
