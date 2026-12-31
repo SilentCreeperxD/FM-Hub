@@ -1473,6 +1473,8 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .carta-p .dentro{aspect-ratio:4/6.1;--fim:70cqi;padding:5cqi 5cqi 6cqi;text-align:center;border-radius:9cqi}
 .carta-p .quem-c{min-height:22px;display:flex;justify-content:center;align-items:center}.carta-p .quem-c strong{font-size:14.5px;line-height:1.15;text-align:center}
 .destaques-h .carta-p .quem-c strong{-webkit-line-clamp:1}
+/* o ícone de cada número só aparece nos destaques do Clube no computador */
+.um-numero small :is(svg,.letra-a){display:none}
 .um-numero{position:relative;display:flex;flex-direction:column}.um-numero b{font-size:26px;line-height:1.15;font-weight:800}.um-numero small{font-size:12px;color:#c3cfdc}
 .capa-blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .capa-bloco{--c:var(--atencao);display:flex;height:56px;box-sizing:border-box;border-radius:14px;background:var(--painel);border:1px solid var(--c);border-left-width:5px;overflow:hidden;min-width:0}.capa-bloco.b-lesao{--c:var(--negativo)}

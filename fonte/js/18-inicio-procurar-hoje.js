@@ -324,7 +324,7 @@ function atalhosCapa(){
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
 function cartaPequena(j,valor,rotulo,nota){
   const c=cartaoColecao(j);for(const x of c.querySelectorAll('.topo-c,.fila-c,.meta-c,.quem-c small,.quem-c .bandeira'))x.remove();
-  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{textContent:rotulo})));
+  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{title:rotulo},rotulo==='assistências'?el('i',{className:'letra-a',ariaHidden:'true'}):icone(rotulo==='golos'?'bola':'estrela'),el('span',{textContent:rotulo}))));
   return el('a',{className:'carta-p',href:'#j/'+encodeURIComponent(j.id)},c);
 }
 function emDestaque(){

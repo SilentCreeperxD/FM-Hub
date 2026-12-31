@@ -475,10 +475,19 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 #vHoje>.topo-hoje .capa-tacas .taca-m{height:clamp(70px,17vh,220px)}
 #vHoje>.topo-hoje .capa-tacas b{font-size:clamp(22px,3.8vh,40px)}#vHoje>.topo-hoje .capa-tacas small{font-size:clamp(14px,2.2vh,21px)}
 }
+/* destaques: um ícone ao lado do número em vez da palavra, que era pequena */
+@media screen and (min-width:1000px){
+#vHoje .destaques-h .um-numero{flex-direction:row;justify-content:center;align-items:center;gap:7px}
+#vHoje .destaques-h .um-numero small{order:-1;display:flex}
+#vHoje .destaques-h .um-numero small .letra-a{display:grid;place-items:center;box-sizing:border-box;width:clamp(19px,3vh,28px);height:clamp(19px,3vh,28px);border:1.8px solid currentColor;border-radius:5px;font-weight:800;font-size:clamp(12px,1.9vh,17px);line-height:1;font-style:normal}
+#vHoje .destaques-h .um-numero small .letra-a::before{content:'A'}
+#vHoje .destaques-h .um-numero small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#vHoje .destaques-h .um-numero small svg{display:block;width:clamp(19px,3vh,28px);height:clamp(19px,3vh,28px);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+}
 /* em ecrãs baixos as cartas ficam curtas: o nome e o número encolhem um pouco e ficam por baixo da fotografia */
 @media screen and (min-width:1000px) and (max-height:820px){
 #vHoje>.destaques-h{padding-top:6px;padding-bottom:6px}#vHoje .destaques-h .capa-titulo{margin-bottom:2px}#vHoje .destaques-h .capa-titulo button{min-height:0;height:26px}
-#vHoje .destaques-h .carta-p .dentro{--fim:calc(100cqh - 62px);padding-bottom:2px}
+#vHoje .destaques-h .carta-p .dentro{--fim:calc(100cqh - 52px);padding-bottom:2px}
 #vHoje .destaques-h .carta-p .quem-c{min-height:0}#vHoje .destaques-h .carta-p .quem-c strong{font-size:12.5px}
-#vHoje .destaques-h .um-numero b{font-size:19px;line-height:1.05}#vHoje .destaques-h .um-numero small{font-size:10.5px;line-height:1.1}
+#vHoje .destaques-h .um-numero b{font-size:22px;line-height:1.05}
 }

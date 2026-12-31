@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0Hg238c+VURp826YBPVl6v0/ahV9uXYL+aIN3AxS4Ik='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wm8RwuJ3LeNdDpJaVVbvs1Sln9TAsgY6GDU7ngwqmDY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1487,6 +1487,8 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .carta-p .dentro{aspect-ratio:4/6.1;--fim:70cqi;padding:5cqi 5cqi 6cqi;text-align:center;border-radius:9cqi}
 .carta-p .quem-c{min-height:22px;display:flex;justify-content:center;align-items:center}.carta-p .quem-c strong{font-size:14.5px;line-height:1.15;text-align:center}
 .destaques-h .carta-p .quem-c strong{-webkit-line-clamp:1}
+/* o ícone de cada número só aparece nos destaques do Clube no computador */
+.um-numero small :is(svg,.letra-a){display:none}
 .um-numero{position:relative;display:flex;flex-direction:column}.um-numero b{font-size:26px;line-height:1.15;font-weight:800}.um-numero small{font-size:12px;color:#c3cfdc}
 .capa-blocos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .capa-bloco{--c:var(--atencao);display:flex;height:56px;box-sizing:border-box;border-radius:14px;background:var(--painel);border:1px solid var(--c);border-left-width:5px;overflow:hidden;min-width:0}.capa-bloco.b-lesao{--c:var(--negativo)}
@@ -2582,12 +2584,21 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 #vHoje>.topo-hoje .capa-tacas .taca-m{height:clamp(70px,17vh,220px)}
 #vHoje>.topo-hoje .capa-tacas b{font-size:clamp(22px,3.8vh,40px)}#vHoje>.topo-hoje .capa-tacas small{font-size:clamp(14px,2.2vh,21px)}
 }
+/* destaques: um ícone ao lado do número em vez da palavra, que era pequena */
+@media screen and (min-width:1000px){
+#vHoje .destaques-h .um-numero{flex-direction:row;justify-content:center;align-items:center;gap:7px}
+#vHoje .destaques-h .um-numero small{order:-1;display:flex}
+#vHoje .destaques-h .um-numero small .letra-a{display:grid;place-items:center;box-sizing:border-box;width:clamp(19px,3vh,28px);height:clamp(19px,3vh,28px);border:1.8px solid currentColor;border-radius:5px;font-weight:800;font-size:clamp(12px,1.9vh,17px);line-height:1;font-style:normal}
+#vHoje .destaques-h .um-numero small .letra-a::before{content:'A'}
+#vHoje .destaques-h .um-numero small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#vHoje .destaques-h .um-numero small svg{display:block;width:clamp(19px,3vh,28px);height:clamp(19px,3vh,28px);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+}
 /* em ecrãs baixos as cartas ficam curtas: o nome e o número encolhem um pouco e ficam por baixo da fotografia */
 @media screen and (min-width:1000px) and (max-height:820px){
 #vHoje>.destaques-h{padding-top:6px;padding-bottom:6px}#vHoje .destaques-h .capa-titulo{margin-bottom:2px}#vHoje .destaques-h .capa-titulo button{min-height:0;height:26px}
-#vHoje .destaques-h .carta-p .dentro{--fim:calc(100cqh - 62px);padding-bottom:2px}
+#vHoje .destaques-h .carta-p .dentro{--fim:calc(100cqh - 52px);padding-bottom:2px}
 #vHoje .destaques-h .carta-p .quem-c{min-height:0}#vHoje .destaques-h .carta-p .quem-c strong{font-size:12.5px}
-#vHoje .destaques-h .um-numero b{font-size:19px;line-height:1.05}#vHoje .destaques-h .um-numero small{font-size:10.5px;line-height:1.1}
+#vHoje .destaques-h .um-numero b{font-size:22px;line-height:1.05}
 }
 </style>
 </head>
@@ -14048,7 +14059,7 @@ function atalhosCapa(){
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
 function cartaPequena(j,valor,rotulo,nota){
   const c=cartaoColecao(j);for(const x of c.querySelectorAll('.topo-c,.fila-c,.meta-c,.quem-c small,.quem-c .bandeira'))x.remove();
-  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{textContent:rotulo})));
+  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{title:rotulo},rotulo==='assistências'?el('i',{className:'letra-a',ariaHidden:'true'}):icone(rotulo==='golos'?'bola':'estrela'),el('span',{textContent:rotulo}))));
   return el('a',{className:'carta-p',href:'#j/'+encodeURIComponent(j.id)},c);
 }
 function emDestaque(){
