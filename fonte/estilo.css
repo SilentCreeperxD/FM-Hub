@@ -2147,3 +2147,14 @@ a.carta-p[role=button]{cursor:pointer}
 .bloco-lado[data-aviso] b{min-width:17px;padding:0 4px;border-radius:999px;background:#c93a3a;color:#fff;line-height:17px;text-align:center}
 /* Fecho da época: a linha do jogador abre a carta */
 .mov .abre-carta{display:flex;align-items:center;gap:inherit;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}
+/* Modo de programador */
+#chipTeste{position:fixed;left:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;width:auto;min-height:32px;padding:4px 12px;border-radius:999px;background:#ffb020;color:#17120a;font-size:12px;font-weight:700;letter-spacing:.08em}
+.sobre-versao{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pergunta.prog{width:min(520px,calc(100vw - 20px));max-height:88vh}
+.prog-corpo{display:flex;flex-direction:column;gap:8px;margin-top:10px}.prog-corpo p{margin:0}
+.prog details{border:1px solid var(--linha);border-radius:var(--r-controlo);padding:8px 10px}.prog summary{font-weight:600;cursor:pointer}
+.prog details>*:not(summary){margin-top:8px}
+.prog fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;border:1px solid var(--linha);border-radius:var(--r-controlo);padding:8px;min-width:0}
+.prog label{display:flex;flex-direction:column;justify-content:space-between;font-size:12px;min-width:0}.prog input{margin:2px 0 0;min-width:0}
+.prog ul{list-style:none;padding:0;margin:0}.prog li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0}
+.prog-ver,.prog-rodape{display:flex;flex-wrap:wrap;gap:8px}.prog-ver>*,.prog-rodape>*{flex:1}

@@ -204,7 +204,7 @@ async function contarConquistas(guardadas){
   conqGuardadas=guardadas?.ganhas||{};conqCalculadas=null;
   if(carreiras.aExperimentar||!jogadores.size)return;
   const ganhas=ganhasConq(),obr=ganhas.filter(c=>c[1]!=='extras'&&c[0]!=='platina').length;
-  Object.assign(carreiras.lista[carreiras.aberta]||{},{curriculo:resumoCurriculo(),conquistas:{n:obr,pts:pontosConq(ganhas),platina:ganhas.includes(platinaConq)}});escreverCarreiras();
+  if(!emTeste())Object.assign(carreiras.lista[carreiras.aberta]||{},{curriculo:resumoCurriculo(),conquistas:{n:obr,pts:pontosConq(ganhas),platina:ganhas.includes(platinaConq)}});escreverCarreiras();
   const novas=ganhas.filter(c=>conqGuardadas[c[0]]==null);
   if(!novas.length)return;
   conqGuardadas={...conqGuardadas,...Object.fromEntries(novas.map(c=>[c[0],estadoConq().get(c[0]).ano]))};
