@@ -3057,5 +3057,8 @@ const INGLES={
 "Experimenta um tema no menu":"Try a theme in the menu",
 "Pré-visualiza um tema sazonal, aqui no cartão":"Preview a seasonal theme, here on the card",
 "Toca numa imagem para veres como fica. Não muda a tua escolha.":"Tap a picture to see how it looks. Your choice does not change.",
-"Clube, depois Por tratar nos separadores do topo.":"Club, then To do in the tabs at the top."
+"Clube, depois Por tratar nos separadores do topo.":"Club, then To do in the tabs at the top.",
+"Na visita guiada, pré-visualiza os temas sazonais.":"In the guided tour, preview the seasonal themes.",
+"A visita guiada percorre os quatro livros da Coleção, diz onde fica cada ecrã e, ao tocar numa linha, leva-te lá.":"The guided tour goes through the four Collection books, says where each screen is and, when you tap a line, takes you there.",
+"O menu ☰ já não tapa a visita guiada.":"The ☰ menu no longer covers the guided tour."
 };
