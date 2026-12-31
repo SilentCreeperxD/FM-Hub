@@ -1522,7 +1522,7 @@ body[data-vista=hoje]:not(.inicio){padding-bottom:0}
 .atalhos-h span{white-space:nowrap}.atalhos-h b{margin-left:auto;font-size:20px;opacity:.7}
 .atalhos-h .estrada-a{display:none}.atalhos-h a{position:relative;overflow:hidden}.atalhos-h .a-gloria b{color:#c7a6f0;opacity:1}.atalhos-h .a-goat b{color:#f0d28a;opacity:1}
 @media (max-width:999px){.atalhos-h a{aspect-ratio:5/4;flex-direction:column;justify-content:center;gap:6px;padding:8px;border-radius:16px}.atalhos-h b{position:absolute;top:4px;right:11px;z-index:1;margin:0;font-size:30px;line-height:1}
-.atalhos-h .a-gloria{justify-content:flex-end}.atalhos-h .a-gloria .icone-a{display:none}.atalhos-h .a-gloria .estrada-a{display:block;width:100%;height:0;flex:1;min-height:0;stroke-width:0}.atalhos-h .a-goat svg{width:56%;height:46%;stroke-width:1.4}.atalhos-h span{font-size:17px}.atalhos-h .a-goat span{font-size:22px;font-weight:800;letter-spacing:.02em}}
+.atalhos-h .a-gloria{justify-content:flex-end}.atalhos-h .a-gloria .icone-a{display:none}.atalhos-h .a-gloria .estrada-a{display:block;width:100%;height:0;flex:1;min-height:0;stroke-width:0}.atalhos-h .a-goat svg{width:68%;height:55%;stroke-width:1.4}.atalhos-h span{font-size:17px}.atalhos-h .a-goat span{font-size:22px;font-weight:800;letter-spacing:.02em}}
 #vHoje .cartas-p{max-width:400px;margin-inline:auto}
 #vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:56cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:6px}#vHoje.justa>.factos{margin-top:6px}
 body:not(.inicio) /* os dois botões com o relevo dos pop-ups: luz em cima, espessura em baixo e afundam ao carregar */
