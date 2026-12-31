@@ -1,6 +1,6 @@
 /* ---------- Coleção: os livros das Molduras e das Edições ---------- */
 const nomesAte=l=>l.length<3?l.map(curtoNome).join(', '):`${curtoNome(l[0])} e mais ${l.length-1}`;
-const botaoCarta=(j,q,forcar)=>el('button',{type:'button',className:'carta-livro',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q,forcar));
+const botaoCarta=(j,q,forcar,extra)=>el('button',{type:'button',className:'carta-livro',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q,forcar,extra));
 const lugarVazio=()=>el('span',{className:'carta-vazia',ariaHidden:'true'},'?');
 const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.'));
 /* As Molduras são um livro como o dos Selos: capa, folhas que se viram e contracapa. A altura é a que sobra no ecrã: nunca se rola */
@@ -34,7 +34,15 @@ function abrirPasta(vista,titulo,pintar){
 function paginaMolduras(repintar){
   const v=$('vMolduras');if(!jogadores.size)return semJogadores(v,'Molduras');
   const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)})),presentes=new Set(plantelAtual().map(j=>j.id));
-  const folhas=()=>molduras.map(([k,nome,n])=>{
+  // as de feito vêm depois dos níveis, na mesma forma
+  const deFeito=()=>moldurasExtra.map(([k,nome,como,prova])=>{
+    const tem=todos.filter(x=>prova(x.q,stampsDe(x.j.id))).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0));
+    return el('div',{className:'folha f-moldura o-mx-'+k},el('h2',{textContent:nome}),el('p',{textContent:como}),
+      el('div',{className:'lugar'},tem.length?botaoCarta(tem[0].j,tem[0].q,'',k):lugarVazio()),
+      el('strong',{textContent:tem.length?tem.length===1?'1 jogador':tem.length+' jogadores':'Ninguém ainda'}),
+      el('small',{textContent:tem.length?nomesAte(tem.map(x=>x.j)):' '}),el('small',{textContent:' '}));
+  });
+  const niveis=()=>molduras.map(([k,nome,n])=>{
     const tem=todos.filter(x=>x.q.nivel[0]===k).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0));
     // o mais perto de lá chegar, entre os que ainda estão no plantel
     const perto=n&&todos.filter(x=>presentes.has(x.j.id)&&x.q.jogos!=null&&x.q.jogos<n).sort((a,b)=>b.q.jogos-a.q.jogos)[0];
@@ -44,6 +52,7 @@ function paginaMolduras(repintar){
       el('small',{textContent:tem.length?nomesAte(tem.map(x=>x.j)):' '}),
       el('small',{textContent:perto?`Mais perto: ${curtoNome(perto.j)}, ${n-perto.q.jogos===1?'falta 1':'faltam '+(n-perto.q.jogos)}`:' '}));
   });
+  const folhas=()=>[...niveis(),...deFeito()];
   const pintar=()=>desenharPasta('molduras','Molduras',folhas());
   if(repintar===true)pintar();else abrirPasta('molduras','Molduras',pintar);
 }
@@ -53,6 +62,11 @@ const livroEdicoes=[
   ['triplete'],['threepeat'],['capitao'],['lenda'],
   ['internacional','Jogou um grande torneio pela seleção.'],
   ['goat','Entrou na lista GOAT.'],
+  ['marcador','Mais golos do clube na última época. Dura uma época.'],
+  ['garcom','Mais assistências do clube na última época. Dura uma época.'],
+  ['revelacao','Até aos 21 anos, 20 jogos e média de 7,00 na última época. Dura uma época.'],
+  ['reforco','Primeira época no clube, vindo de fora, com 20 jogos e média de 7,20. Dura uma época.'],
+  ['veterano','Uma época com 20 jogos aos 33 anos ou mais.'],
   ['bola','O melhor do mundo nesse ano.']
 ];
 const datasTema={natal:'1 a 29 dez',anonovo:'30 dez a 2 jan',carnaval:'sábado gordo a terça',pascoa:'à volta da Páscoa',santos:'1 a 29 jun',verao:'21 jun a 31 ago',halloween:'20 out a 2 nov'};
@@ -75,9 +89,10 @@ function abrirEdicao(nome,como,donos){
 /* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página.
    As cores são as das abas da capa na estante, pela mesma ordem */
 const sepsEdicoes=[
-  ['equipa','Equipa','#d9b362',['toty','lenda','internacional']],
-  ['titulos','Títulos','#a8323f',['triplete','threepeat','capitao']],
-  ['individual','Individual','#c98a5c',['goat','bola']],
+  ['equipa','Equipa','#d9b362',['toty','lenda','capitao','veterano']],
+  ['titulos','Títulos','#a8323f',['triplete','threepeat']],
+  ['individual','Individual','#c98a5c',['goat','bola','internacional']],
+  ['epoca','Época','#7a4a2a',['marcador','garcom','revelacao','reforco']],
   ['temas','Temas','#53131d']
 ];
 let separadorAberto='equipa',paginaDosTemas=0;
@@ -86,7 +101,7 @@ const paginasDeTemas=()=>Math.ceil(temasDaApp().length/4);
 function bolsaDaEdicao(k,donos){
   const l=donos.get(k),j=l[0],nome=k==='bola'?'Bola de Ouro':nomesEspeciais[k],como=livroEdicoes.find(e=>e[0]===k)[1]||stamps.find(x=>x[0]===k)[3],ver=()=>abrirEdicao(nome,como,l);
   return el('div',{className:'bolsa-ed'},el('div',{className:'lugar'},j?botaoCarta(j,conquistas(j),k):el('button',{type:'button',className:'carta-livro',ariaLabel:nome+', por ganhar',onclick:ver},lugarVazio())),
-    el('button',{type:'button',className:'nome-ed',onclick:ver},el('strong',{textContent:nome}),el('small',{textContent:j?nomesAte(l):'Por ganhar'})));
+    el('button',{type:'button',className:'nome-ed',onclick:ver},el('strong',{textContent:nome}),el('small',{textContent:j?nomesAte(l):'Por ganhar'})),botaoValidade(k,'na-bolsa')||'');
 }
 function folhaDoSeparador([k,nome,,edicoes]){
   if(edicoes){
