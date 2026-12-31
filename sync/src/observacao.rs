@@ -1,6 +1,6 @@
 //! As listas preferenciais do treinador e o que os olheiros observaram (`scout_man.dat`).
 //!
-//! Cada bloco começa por `04 · u32 pessoa do dono · 01 · u32 tipo`. O tipo 0 é uma lista preferencial; o 3, o que uma
+//! Cada bloco começa por `04 · u32 pessoa do dono · 01 · u32 tipo` (no FM27, `07` em vez de `04`). O tipo 0 é uma lista preferencial; o 3, o que uma
 //! pessoa da equipa técnica observou, e a seguir vêm as tarefas dela, com o nome do foco de recrutamento. O nome vem 33 bytes depois do `04`, com o tamanho antes. Seguem-se os filtros da
 //! lista, de tamanho variável, e a contagem dos jogadores, cada um com 22 bytes:
 //! `02 · u32 pessoa · data em que entrou · u32 · data · u32 · u8`.
@@ -44,8 +44,8 @@ fn texto(d: &[u8], o: usize) -> Option<(String, usize)> {
 }
 
 /// Os blocos de um tipo com jogadores: posição, nome, jogadores e onde eles acabam.
-fn blocos(d: &[u8], dono: u32, tipo: u32) -> Vec<(usize, Lista, usize)> {
-    let cabeca = [&[4u8][..], &dono.to_le_bytes(), &[1]].concat();
+fn blocos(d: &[u8], fm27: bool, dono: u32, tipo: u32) -> Vec<(usize, Lista, usize)> {
+    let cabeca = [&[if fm27 { 7u8 } else { 4 }][..], &dono.to_le_bytes(), &[1]].concat();
     let inicios: Vec<usize> = memchr::memmem::find_iter(d, &cabeca).collect();
     let bloco = |i: usize| {
         let o = inicios[i];
@@ -62,15 +62,15 @@ fn blocos(d: &[u8], dono: u32, tipo: u32) -> Vec<(usize, Lista, usize)> {
 }
 
 /// As listas preferenciais de uma pessoa que têm jogadores, pela ordem do save.
-pub fn listas(d: &[u8], dono: u32) -> Vec<Lista> {
-    blocos(d, dono, LISTA).into_iter().map(|b| b.1).collect()
+pub fn listas(d: &[u8], fm27: bool, dono: u32) -> Vec<Lista> {
+    blocos(d, fm27, dono, LISTA).into_iter().map(|b| b.1).collect()
 }
 
 /// Quem cada olheiro observou, com o nome do foco em que ele está agora. Os jogadores são os do olheiro, e não os do
 /// foco: há quem já lá estivesse antes, com outra idade ou posição. Um foco com vários olheiros sai uma só vez.
-pub fn olheiros(d: &[u8], dono: u32) -> Vec<Lista> {
+pub fn olheiros(d: &[u8], fm27: bool, dono: u32) -> Vec<Lista> {
     let mut l: Vec<Lista> = vec![];
-    for (o, lista, fim) in blocos(d, dono, OLHEIRO) {
+    for (o, lista, fim) in blocos(d, fm27, dono, OLHEIRO) {
         // 1: é um olheiro com uma tarefa dada; os outros são relatórios da equipa técnica
         if d.get(o + 23) != Some(&1) {
             continue;
@@ -114,10 +114,18 @@ mod testes {
     #[test]
     fn so_as_listas_do_dono_e_com_jogadores() {
         let d = [uma(0, "Miúdos", &[7, 9]), uma(0, "Vazia", &[]), uma(3, "", &[5]), uma(0, "", &[8])].concat();
-        let l = listas(&d, DONO);
+        let l = listas(&d, false, DONO);
         assert_eq!(l.iter().map(|l| (l.nome.as_str(), l.pessoas.iter().map(|p| p.0).collect::<Vec<_>>())).collect::<Vec<_>>(), [("Miúdos", vec![7, 9]), ("", vec![8])]);
         assert_eq!(l[0].pessoas[0].1, "2030-01-01");
-        assert!(listas(&d, 44).is_empty());
+        assert!(listas(&d, false, 44).is_empty());
+    }
+
+    #[test]
+    fn no_fm27_o_bloco_comeca_por_7() {
+        let mut d = uma(0, "Alvos", &[7]);
+        d[0] = 7;
+        assert_eq!(listas(&d, true, DONO)[0].pessoas[0].0, 7);
+        assert!(listas(&d, false, DONO).is_empty());
     }
 
     #[test]
@@ -135,9 +143,9 @@ mod testes {
         let mut tecnico = com("", 0, &[1]);
         tecnico[23] = 0;
         let d = [com("Sub-19", 1, &[7]), com("Pontas", 1, &[8]), com("Sub-19", 1, &[9]), com("", 0, &[4]), tecnico].concat();
-        let l = olheiros(&d, DONO);
+        let l = olheiros(&d, false, DONO);
         assert_eq!(l.iter().map(|l| (l.nome.as_str(), l.pessoas.iter().map(|p| p.0).collect::<Vec<_>>())).collect::<Vec<_>>(), [("Sub-19", vec![7, 9]), ("Pontas", vec![8]), ("", vec![4])]);
-        assert!(listas(&d, DONO).is_empty());
+        assert!(listas(&d, false, DONO).is_empty());
     }
 
     #[test]
@@ -145,10 +153,10 @@ mod testes {
         let mut d = uma(0, "Alvos", &[7, 9]);
         let fim = d.len() - 40;
         d[fim - LINHA] = 9;
-        assert!(listas(&d, DONO).is_empty());
+        assert!(listas(&d, false, DONO).is_empty());
         for n in 0..d.len() {
-            listas(&d[..n], DONO);
-            olheiros(&d[..n], DONO);
+            listas(&d[..n], false, DONO);
+            olheiros(&d[..n], false, DONO);
         }
     }
 }
