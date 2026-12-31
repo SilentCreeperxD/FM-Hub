@@ -1232,7 +1232,7 @@ const INGLES={
 "O teu melhor":"Your best",
 "Faltam {} para o top 100":"{} short of the top 100",
 "Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.":"This player's data has no appearances, goals, awards or titles yet.",
-"Só soma o que a app sabe: títulos ganhos no teu clube, prémios lidos do save e o que registares.":"Only counts what the app knows: titles won at your club, awards read from the save and what you record.",
+"Só soma o que a app sabe: jogos e golos oficiais no teu clube (nos outros, só os da liga), títulos ganhos no teu clube, prémios lidos do save e o que registares.":"Only counts what the app knows: competitive games and goals at your club (league only elsewhere), titles won at your club, awards read from the save and what you record.",
 "Registar título de seleção":"Record national team title",
 "Só o meu clube":"My club only",
 "Que jogadores mostrar":"Which players to show",
