@@ -441,6 +441,9 @@ fn print(j: &Jogador, data: &str, euros: bool, lesoes: bool) -> Option<Value> {
     if !j.premios.is_empty() {
         r["premios"] = premios(&j.premios);
     }
+    if let Some((n, ano)) = j.seguidos {
+        r["seguidos"] = json!({"n": n, "ano": ano});
+    }
     if !j.torneios.is_empty() {
         r["torneios"] = json!(j.torneios);
     }
