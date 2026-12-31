@@ -136,19 +136,23 @@ const abrirJanela=d=>{document.body.append(d);d.showModal();d.scrollTop=0};
 const fechar=(d,texto='Fechar')=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>d.close()});
 // A janela salta sozinha uma vez por cada leva de stamps novos
 const avisados=new Set();
-function abrirNovos(sozinha){
+function abrirNovos(sozinha,aberto){
   const l=stampsNovos();if(!l.length||document.querySelector('dialog.folha-stamp[open]'))return;
   const chaves=l.map(x=>x.j.id+':'+x.id);
   if(sozinha===true&&chaves.every(k=>avisados.has(k)))return;
   for(const k of chaves)avisados.add(k);
-  const d=janela('Selos desbloqueados','folha-stamp'),ordem=[...l].sort((a,b)=>ordemStamp(b.id)-ordemStamp(a.id));
-  d.append(el('h2',{textContent:l.length===1?'Selo desbloqueado':`${l.length} selos desbloqueados`}),
-    el('ul',{className:'novos-s'},...ordem.slice(0,30).map(({j,id,ano})=>{
-      const fora=!postosDe(j.id).includes(id);
-      return el('li',{},imagemStamp(id,ano),el('span',{},el('strong',{textContent:stampDe(id)[2]}),el('small',{textContent:curtoNome(j)+(fora?' · carta cheia':'')})),
-        fora&&el('button',{type:'button',className:'sec',textContent:'Trocar',onclick:()=>{d.close();escolherStamps(j.id,()=>abrirNovos())}}));
-    })),
-    ...[l.length>30&&vazio(`E mais ${l.length-30}. Estão todos no livro.`)].filter(Boolean),
+  // cada selo aparece uma só vez, com quem o ganhou lá dentro
+  const porSelo=new Map();
+  for(const x of l)porSelo.set(x.id,[...porSelo.get(x.id)||[],x]);
+  const d=janela('Selos desbloqueados','folha-stamp'),grupos=[...porSelo].sort((a,b)=>ordemStamp(b[0])-ordemStamp(a[0]));
+  const trocar=(j,id)=>!postosDe(j.id).includes(id)&&el('button',{type:'button',className:'sec',textContent:'Trocar',onclick:()=>{d.close();escolherStamps(j.id,()=>abrirNovos(false,id))}});
+  const quem=({j,id})=>curtoNome(j)+(postosDe(j.id).includes(id)?'':' · carta cheia');
+  const linha=(id,quantos,texto)=>[imagemStamp(id,Math.max(...quantos.map(x=>x.ano))),el('span',{},el('strong',{textContent:stampDe(id)[2]}),el('small',{textContent:texto}))];
+  d.append(el('h2',{tabIndex:-1,autofocus:true,textContent:porSelo.size===1?'Selo desbloqueado':`${porSelo.size} selos desbloqueados`}),
+    el('ul',{className:'novos-s'},...grupos.map(([id,x])=>x.length===1
+      ?el('li',{},...linha(id,x,quem(x[0])),trocar(x[0].j,id))
+      :el('li',{className:'varios'},el('details',{open:id===aberto},el('summary',{},...linha(id,x,`${x.length} jogadores`)),
+        el('ul',{},...x.map(y=>el('li',{},el('span',{textContent:quem(y)}),trocar(y.j,id)))))))),
     el('div',{className:'accoes'},fechar(d,'Mais tarde'),el('button',{type:'button',textContent:'Visto',onclick:async()=>{d.close();await marcarVistos()}})));
   abrirJanela(d);
 }
