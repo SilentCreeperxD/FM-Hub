@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nvmMYEv8GM90zs2Kk9qn6r04IwRAtHIIMvDqtI29wPU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fv9xTb6R0WvnIdeziWCvKuaEZinSwk5EVIp8bgomRMI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2103,7 +2103,8 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .avatar-g .coroa-m{position:absolute;left:50%;bottom:100%;translate:-50% 2px;width:50px;height:34px;z-index:2}
 :is(.e-ouro,.e-lenda) .avatar-g .estrelas-m{translate:-50% -16px}:is(.e-ouro,.e-lenda) .avatar-g .coroa-m{translate:-50% -12px}
 .topo-g.mundo:is(.e-ouro,.e-lenda) .jogador-g{padding-top:38px}
-.trilho-m{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}.trilho-m b{font-size:24px;line-height:1;color:color-mix(in srgb,var(--texto) 18%,transparent)}.trilho-m b.ok{color:#f3d27a;text-shadow:0 1px 4px #0009}
+.caminho-g .estrela-g{display:block;width:56px;font-size:36px;line-height:44px;text-align:center;color:color-mix(in srgb,var(--texto) 22%,var(--painel))}.caminho-g li.ok .estrela-g{color:#f3d27a;text-shadow:0 1px 4px #0009}
+.caminho-g li.premio-g{display:flex;justify-content:flex-start;min-height:0;padding:4px 0 2px;border:0}.caminho-g li.premio-g .selo-m{margin:0;padding:6px 18px;font-size:14px}
 .topo-g.mundo:is(.mundo-3,.mundo-4){overflow:hidden}
 .topo-g.mundo:is(.mundo-3,.mundo-4)>.cantos-g{display:none}
 .globo-m{position:absolute;right:-22px;top:24px;width:150px;height:150px;z-index:-1;opacity:.16;pointer-events:none}.globo-m,.globo-m *{fill:none;stroke:#fff;stroke-width:1.5}
@@ -2112,6 +2113,7 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .selo-m{display:inline-block;margin-left:4px;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:800;color:#141726;background:linear-gradient(100deg,#7ef0d8,#b7c6ff,#e3b6ff,#ffd9a0)}.selo-m.antes{opacity:.35}
 .bola-c.mundial::before{content:'★';position:absolute;left:50%;bottom:100%;translate:-50% 2px;font-size:18px;line-height:1;color:#f3d27a;text-shadow:0 0 5px #000}
 .espera-c .bola-c.mundial{margin-top:12px}
+.caminho-g li:nth-last-child(2)::before{display:none}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -9392,8 +9394,6 @@ const estatutos={'':'Novato',bronze:'Regular',prata:'Veterano',ouro:'Símbolo',l
 const cantos=()=>el('span',{className:'cantos-g',ariaHidden:'true'},el('i'),el('i'),el('i'),el('i'));
 const classeEstatuto=metal=>'cartao-g '+(metal?'e-'+metal+' m-'+metal:'e-novato');
 const corGloria=m=>m==='ouro'?'var(--rg-ouro)':`var(--${m})`;
-// um passo do caminho; o metal só entra nos que já foram alcançados
-const passo=(feito,titulo,detalhe,{metal='',agora=false,seg='',extra}={})=>{const li=el('li',{className:[feito?'ok':agora?'ag':'pf',metal&&'m-'+metal].filter(Boolean).join(' ')},el('span',{className:'marca-g'},metal?insigniaGloria(metal):'',el('i',{ariaHidden:'true'},feito?icone('certo'):'')),el('div',{},el('strong',{textContent:titulo}),el('small',{textContent:detalhe}),extra||''));if(metal)li.dataset.metal=metal;if(seg){li.dataset.seg=seg;li.style.setProperty('--seg',corGloria(seg))}return li};
 const marcosEstrada=[[0,'Estreia',''],...[...molduras].reverse().filter(m=>m[2]).map(([classe,nome,n])=>[n,estatutos[classe],classe])];
 const irAoMapa=(j,classe,...filhos)=>el('a',{className:classe,href:'#gloria/'+encodeURIComponent(j.id),ariaLabel:nomeDe(j)},...filhos);
 const faceG=j=>retrato({...j,id:''},fotos.get(j.id));
@@ -9590,9 +9590,7 @@ function cartaoC(j,...extra){
   const objetivos=objetivosMundo(j,q),nivel=objetivos.filter(o=>o.feito).length;
   let globo='';if(nivel>2){globo=svg('svg',{class:'globo-m',viewBox:'0 0 100 100','aria-hidden':'true'});globo.innerHTML=globoMundo}
   return el('section',{className:'topo-g '+classeEstatuto(c.metal)+(nivel?' mundo mundo-'+nivel:'')},globo,el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):'',marcaMundo(nivel)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
-    numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),
-    // três estrelas que se vão acendendo e, no fim, a etiqueta do título, apagada até lá
-    el('div',{className:'trilho-m',role:'img',ariaLabel:`${nivel} de 4 objetivos de Lenda mundial`},...[1,2,3].map(k=>el('b',{className:nivel>=k?'ok':'',textContent:'★',ariaHidden:'true'})),el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial',ariaHidden:'true'})),...extra,cantos());
+    numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),...extra,cantos());
 }
 /* As pistas: uma barra por jogador, até aos 600 */
 function pistasC(lista){
@@ -9702,8 +9700,10 @@ function marcaMundo(n){
 function percursoGloria(j){
   const{q}=caminho(j);
   // o resto do save: só o que os dados dizem
-  const save=objetivosMundo(j,q).map(o=>passo(o.feito,o.titulo,o.detalhe));
+  // cada objetivo é uma estrela que se acende; no fim da lista, a etiqueta do título, apagada até ter as quatro
+  const save=objetivosMundo(j,q).map(o=>el('li',{className:o.feito?'ok':'pf'},el('span',{className:'marca-g'},el('b',{className:'estrela-g',textContent:'★',ariaHidden:'true'})),el('div',{},el('strong',{textContent:o.titulo}),el('small',{textContent:o.detalhe})))),nivel=save.filter(li=>li.classList.contains('ok')).length;
   save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
+  save.push(el('li',{className:'premio-g'},el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial'})));
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
   const opcao=(ic,t,f)=>el('button',{type:'button',onclick:()=>{janela.hidePopover();f()}},icone(ic),el('span',{textContent:t}));
   janela.append(opcao('livro','A história dele',()=>j.antigo?abrirCartao(j.id):location.hash='#j/'+encodeURIComponent(j.id)+'/carreira'),opcao('carta','Carta dele',()=>abrirCartao(j.id)));

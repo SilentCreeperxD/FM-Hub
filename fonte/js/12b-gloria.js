@@ -85,8 +85,6 @@ const estatutos={'':'Novato',bronze:'Regular',prata:'Veterano',ouro:'Símbolo',l
 const cantos=()=>el('span',{className:'cantos-g',ariaHidden:'true'},el('i'),el('i'),el('i'),el('i'));
 const classeEstatuto=metal=>'cartao-g '+(metal?'e-'+metal+' m-'+metal:'e-novato');
 const corGloria=m=>m==='ouro'?'var(--rg-ouro)':`var(--${m})`;
-// um passo do caminho; o metal só entra nos que já foram alcançados
-const passo=(feito,titulo,detalhe,{metal='',agora=false,seg='',extra}={})=>{const li=el('li',{className:[feito?'ok':agora?'ag':'pf',metal&&'m-'+metal].filter(Boolean).join(' ')},el('span',{className:'marca-g'},metal?insigniaGloria(metal):'',el('i',{ariaHidden:'true'},feito?icone('certo'):'')),el('div',{},el('strong',{textContent:titulo}),el('small',{textContent:detalhe}),extra||''));if(metal)li.dataset.metal=metal;if(seg){li.dataset.seg=seg;li.style.setProperty('--seg',corGloria(seg))}return li};
 const marcosEstrada=[[0,'Estreia',''],...[...molduras].reverse().filter(m=>m[2]).map(([classe,nome,n])=>[n,estatutos[classe],classe])];
 const irAoMapa=(j,classe,...filhos)=>el('a',{className:classe,href:'#gloria/'+encodeURIComponent(j.id),ariaLabel:nomeDe(j)},...filhos);
 const faceG=j=>retrato({...j,id:''},fotos.get(j.id));
@@ -283,9 +281,7 @@ function cartaoC(j,...extra){
   const objetivos=objetivosMundo(j,q),nivel=objetivos.filter(o=>o.feito).length;
   let globo='';if(nivel>2){globo=svg('svg',{class:'globo-m',viewBox:'0 0 100 100','aria-hidden':'true'});globo.innerHTML=globoMundo}
   return el('section',{className:'topo-g '+classeEstatuto(c.metal)+(nivel?' mundo mundo-'+nivel:'')},globo,el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):'',marcaMundo(nivel)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
-    numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),
-    // três estrelas que se vão acendendo e, no fim, a etiqueta do título, apagada até lá
-    el('div',{className:'trilho-m',role:'img',ariaLabel:`${nivel} de 4 objetivos de Lenda mundial`},...[1,2,3].map(k=>el('b',{className:nivel>=k?'ok':'',textContent:'★',ariaHidden:'true'})),el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial',ariaHidden:'true'})),...extra,cantos());
+    numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),...extra,cantos());
 }
 /* As pistas: uma barra por jogador, até aos 600 */
 function pistasC(lista){
@@ -395,8 +391,10 @@ function marcaMundo(n){
 function percursoGloria(j){
   const{q}=caminho(j);
   // o resto do save: só o que os dados dizem
-  const save=objetivosMundo(j,q).map(o=>passo(o.feito,o.titulo,o.detalhe));
+  // cada objetivo é uma estrela que se acende; no fim da lista, a etiqueta do título, apagada até ter as quatro
+  const save=objetivosMundo(j,q).map(o=>el('li',{className:o.feito?'ok':'pf'},el('span',{className:'marca-g'},el('b',{className:'estrela-g',textContent:'★',ariaHidden:'true'})),el('div',{},el('strong',{textContent:o.titulo}),el('small',{textContent:o.detalhe})))),nivel=save.filter(li=>li.classList.contains('ok')).length;
   save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
+  save.push(el('li',{className:'premio-g'},el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial'})));
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
   const opcao=(ic,t,f)=>el('button',{type:'button',onclick:()=>{janela.hidePopover();f()}},icone(ic),el('span',{textContent:t}));
   janela.append(opcao('livro','A história dele',()=>j.antigo?abrirCartao(j.id):location.hash='#j/'+encodeURIComponent(j.id)+'/carreira'),opcao('carta','Carta dele',()=>abrirCartao(j.id)));
