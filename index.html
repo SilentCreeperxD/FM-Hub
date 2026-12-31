@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DekSiKWKdMDGaExFI+PM8E5mrHii9+hitTNIKQwSox8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nvmMYEv8GM90zs2Kk9qn6r04IwRAtHIIMvDqtI29wPU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -489,7 +489,7 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 :root[data-tema=claro] .disp line{stroke:#0000000f}:root[data-tema=claro] .disp .eixo{stroke:#00000040}
 :root[data-tema=claro] td.s1{background:#cdebd6}:root[data-tema=claro] td.s2{background:#a9e0bb}:root[data-tema=claro] td.d1{background:#f6d5d1}:root[data-tema=claro] td.d2{background:#f0b9b2}
 /* o que fica escuro volta às cores escuras */
-:root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.capa-clube,.meta-c,.relvado,.ficha-img,.resumo-img,dialog.conquista){color-scheme:dark;--painel:var(--a-1e293a,#1e293a);--claro:var(--a-27344a,#27344a);--linha:var(--a-33435c,#33435c);--texto:#eef2f7;--suave:var(--a-9dabc0,#9dabc0);--teal:#35c2a8;--botao:#1a8573;--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--fundo:var(--a-141d2b,#141d2b);color:var(--texto)}
+:root[data-tema=claro] :is(.topo-g.mundo-3,.topo-g.mundo-4,.colecao,.cabeca.com-bola,.capa-clube,.meta-c,.relvado,.ficha-img,.resumo-img,dialog.conquista){color-scheme:dark;--painel:var(--a-1e293a,#1e293a);--claro:var(--a-27344a,#27344a);--linha:var(--a-33435c,#33435c);--texto:#eef2f7;--suave:var(--a-9dabc0,#9dabc0);--teal:#35c2a8;--botao:#1a8573;--positivo:#5fd08a;--atencao:#ffb648;--negativo:#ff8a80;--ouro:#ffc93c;--fundo:var(--a-141d2b,#141d2b);color:var(--texto)}
 :root[data-tema=claro] .relvado{--ret:var(--a-35455f,#35455f)}
 :root[data-tema=claro] :is(.colecao,.cabeca.com-bola,.relvado,.ficha-img,.resumo-img) .retrato{background:var(--a-35455f,#35455f);color:var(--a-c5d6e5,#c5d6e5)}
 :root[data-tema=claro][data-tema] .cabeca.moldura-cartao{border:3px solid transparent;box-shadow:inset 0 0 0 3px var(--painel),inset 0 0 0 4px color-mix(in srgb,var(--m) 50%,transparent),0 2px 14px color-mix(in srgb,var(--m) 18%,transparent)}
@@ -2094,6 +2094,24 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .onze-img .topo-o{display:flex;gap:10px;align-items:center;margin-bottom:10px}.onze-img .topo-o img,.onze-img .topo-o>svg{width:36px;height:36px;object-fit:contain;flex:none}
 .onze-img .topo-o b,.onze-img .topo-o small{display:block}.onze-img .relvado{height:640px}
 .onze-img .pe-f{display:flex;justify-content:space-between;margin-top:8px;font-size:11px}
+
+/* Lenda mundial: o anel e a etiqueta contam o clube; as estrelas, o fundo e a coroa contam o mundo */
+.topo-g.mundo{position:relative;isolation:isolate}
+.topo-g.mundo .jogador-g{padding-top:26px}
+.avatar-g .estrelas-m{position:absolute;left:50%;bottom:100%;translate:-50% -2px;display:flex;gap:2px;font-size:18px;line-height:1;color:#f3d27a;text-shadow:0 1px 4px #000;z-index:2}
+.avatar-g .estrelas-m b:nth-child(2):not(:last-child){translate:0 -6px}
+.avatar-g .coroa-m{position:absolute;left:50%;bottom:100%;translate:-50% 2px;width:50px;height:34px;z-index:2}
+:is(.e-ouro,.e-lenda) .avatar-g .estrelas-m{translate:-50% -16px}:is(.e-ouro,.e-lenda) .avatar-g .coroa-m{translate:-50% -12px}
+.topo-g.mundo:is(.e-ouro,.e-lenda) .jogador-g{padding-top:38px}
+.trilho-m{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}.trilho-m b{font-size:24px;line-height:1;color:color-mix(in srgb,var(--texto) 18%,transparent)}.trilho-m b.ok{color:#f3d27a;text-shadow:0 1px 4px #0009}
+.topo-g.mundo:is(.mundo-3,.mundo-4){overflow:hidden}
+.topo-g.mundo:is(.mundo-3,.mundo-4)>.cantos-g{display:none}
+.globo-m{position:absolute;right:-22px;top:24px;width:150px;height:150px;z-index:-1;opacity:.16;pointer-events:none}.globo-m,.globo-m *{fill:none;stroke:#fff;stroke-width:1.5}
+.topo-g.mundo.mundo-3,:root[data-tema=claro] .topo-g.mundo.mundo-3{border:2px solid #f3d27a;outline:1px solid #a9802f;outline-offset:-6px;background:radial-gradient(120% 90% at 50% 0,#2b3562,#0d1024 70%);box-shadow:0 0 20px #f3d27a44}
+.topo-g.mundo.mundo-4,:root[data-tema=claro] .topo-g.mundo.mundo-4{border:5px solid transparent;outline:0;background:linear-gradient(#151a2e,#151a2e) padding-box,conic-gradient(from 210deg,#7ef0d8,#8fb4ff,#d59bff,#ffb1c8,#ffe08a,#7ef0d8) border-box;box-shadow:0 0 22px #a99bff66}
+.selo-m{display:inline-block;margin-left:4px;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:800;color:#141726;background:linear-gradient(100deg,#7ef0d8,#b7c6ff,#e3b6ff,#ffd9a0)}.selo-m.antes{opacity:.35}
+.bola-c.mundial::before{content:'★';position:absolute;left:50%;bottom:100%;translate:-50% 2px;font-size:18px;line-height:1;color:#f3d27a;text-shadow:0 0 5px #000}
+.espera-c .bola-c.mundial{margin-top:12px}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2801,11 +2819,12 @@ const INGLES={
 "Jogar pela seleção A":"Play for the senior national team",
 "Ser capitão numa final":"Captain the side in a final",
 "por fazer":"to do",
-"Época a época":"Season by season",
 "com {} anos":"aged {}",
 "1 troféu da equipa":"1 team trophy",
 "{} troféus da equipa":"{} team trophies",
 "O que fez pelo {} em cada época.":"What he did for {} each season.",
+"Lenda Mundial":"World Legend",
+"{} de 4 objetivos de Lenda mundial":"{} of 4 World Legend goals",
 "Ainda não há épocas com jogos nos dados.":"No seasons with games in the data yet.",
 "No Hall of Fame":"In the Hall of Fame",
 "‹ Voltar à estrada":"‹ Back to the road",
@@ -9557,7 +9576,7 @@ const repintarEstrada=()=>{if(document.querySelector('#vLegado .estrada-c')&&!lo
 ecraLargo.addEventListener('change',repintarEstrada);
 new MutationObserver(repintarEstrada).observe(document.documentElement,{attributes:true,attributeFilter:['data-epoca','data-tema']});
 const iniciaisC=j=>{const p=nomeDe(j).split(/[\s.]+/).filter(Boolean);return((p[0]?.[0]||'')+(p.length>1?p.at(-1)[0]:'')).toUpperCase()};
-const bolaC=(j,metal,fora)=>el('button',{type:'button',className:['bola-c',fora?'fora':'',metal?'m-'+metal:''].filter(Boolean).join(' '),ariaLabel:nomeDe(j),title:nomeDe(j),onclick:()=>abrirBola(j.id)},el('span',{textContent:iniciaisC(j)}));
+const bolaC=(j,metal,fora)=>el('button',{type:'button',className:['bola-c',fora?'fora':'',metal?'m-'+metal:'',nivelMundo(j,conquistas(j))===4?'mundial':''].filter(Boolean).join(' '),ariaLabel:nomeDe(j),title:nomeDe(j),onclick:()=>abrirBola(j.id)},el('span',{textContent:iniciaisC(j)}));
 function abrirBola(id){
   const j=pessoa(id),d=el('dialog',{className:'pergunta mostra ficha-c',ariaLabel:nomeDe(j)});
   d.append(cartaoC(j),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
@@ -9568,8 +9587,12 @@ function abrirBola(id){
 function cartaoC(j,...extra){
   const c=caminho(j),{q,jogos:n}=c,gr=areaDe(j)==='GR',onde=ondeEsta(j);
   const numeros=[[n,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Ast.'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
-  return el('section',{className:'topo-g '+classeEstatuto(c.metal)},el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):''),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
-    numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),...extra,cantos());
+  const objetivos=objetivosMundo(j,q),nivel=objetivos.filter(o=>o.feito).length;
+  let globo='';if(nivel>2){globo=svg('svg',{class:'globo-m',viewBox:'0 0 100 100','aria-hidden':'true'});globo.innerHTML=globoMundo}
+  return el('section',{className:'topo-g '+classeEstatuto(c.metal)+(nivel?' mundo mundo-'+nivel:'')},globo,el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):'',marcaMundo(nivel)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
+    numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),
+    // três estrelas que se vão acendendo e, no fim, a etiqueta do título, apagada até lá
+    el('div',{className:'trilho-m',role:'img',ariaLabel:`${nivel} de 4 objetivos de Lenda mundial`},...[1,2,3].map(k=>el('b',{className:nivel>=k?'ok':'',textContent:'★',ariaHidden:'true'})),el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial',ariaHidden:'true'})),...extra,cantos());
 }
 /* As pistas: uma barra por jogador, até aos 600 */
 function pistasC(lista){
@@ -9657,17 +9680,29 @@ function objetivoDaPosicao(j,q){
   // o trinco mede-se como os defesas, em jogos
   const pos=melhorPos(j),area=areaDe(j)==='Avançados'&&pos?.startsWith('MO')?'Médios':areaDe(j)==='Médios'&&(pos||j.campos['Posição'])?.startsWith('MD')?'Defesas':areaDe(j);
   const[meta,nome,ler]=objetivosPosicao[Math.max(0,areas.indexOf(area))],n=ler(q,prints.get(j.id)?.carreiraTotal||{});
-  return passo(n>=meta,`${meta} ${nome}`,n==null?'Sem dados':n>=meta?`${milhar(n)} até agora`:`faltam ${milhar(meta-n)}`);
+  return{feito:n>=meta,titulo:`${meta} ${nome}`,detalhe:n==null?'Sem dados':n>=meta?`${milhar(n)} até agora`:`faltam ${milhar(meta-n)}`};
+}
+// Os quatro objetivos de Lenda mundial: cada um cumprido dá uma estrela, o terceiro muda o fundo do cartão e o quarto traz a coroa
+function objetivosMundo(j,q){
+  const campos=j.campos,texto=selecao(campos['Internacionalizações'],campos.Golos)||prints.get(j.id)?.dados['Selecção']||'',caps=parseInt(campos['Internacionalizações'])||parseInt(texto)||0,semCaps=!caps&&!campos['Internacionalizações'];
+  return[{feito:caps>0,titulo:'Seleção A',detalhe:caps?`${caps} ${caps===1?'internacionalização':'internacionalizações'}`:semCaps?'Sem dados da seleção':'Ainda por estrear'},
+    {feito:caps>=100,titulo:'100 internacionalizações',detalhe:caps&&caps<100?'faltam '+(100-caps):''},
+    objetivoDaPosicao(j,q),
+    {feito:q.bolas.length>0,titulo:'Bola de Ouro',detalhe:q.bolas.length?q.bolas.join(', '):'Ainda por ganhar'}];
+}
+const nivelMundo=(j,q)=>objetivosMundo(j,q).filter(o=>o.feito).length;
+const coroaMundo='<path d="M6 34L3 10l15 11L30 3l12 18 15-11-3 24z" fill="#ffd45e" stroke="#fff3c4" stroke-width="2" stroke-linejoin="round"/><path d="M8 38h44" stroke="#ffd45e" stroke-width="3"/><circle cx="30" cy="26" r="4" fill="#8fb4ff"/>';
+const globoMundo='<circle cx="50" cy="50" r="46"/><ellipse cx="50" cy="50" rx="22" ry="46"/><path d="M50 4v92M4 50h92M11 26h78M11 74h78"/>';
+const coroaG=()=>svg('svg',{class:'coroa-m',viewBox:'0 0 60 40','aria-hidden':'true'});
+function marcaMundo(n){
+  if(!n)return'';
+  if(n<4)return el('span',{className:'estrelas-m',role:'img',ariaLabel:`${n} de 4 objetivos de Lenda mundial`},...Array.from({length:n},()=>el('b',{textContent:'★'})));
+  const c=coroaG();c.innerHTML=coroaMundo;return c;
 }
 function percursoGloria(j){
-  const{q}=caminho(j),gr=areaDe(j)==='GR',campos=j.campos;
+  const{q}=caminho(j);
   // o resto do save: só o que os dados dizem
-  const texto=selecao(campos['Internacionalizações'],campos.Golos)||prints.get(j.id)?.dados['Selecção']||'',caps=parseInt(campos['Internacionalizações'])||parseInt(texto)||0,semCaps=!caps&&!campos['Internacionalizações'];
-  const bolas=q.bolas;
-  const save=[passo(caps>0,'Seleção A',caps?`${caps} ${caps===1?'internacionalização':'internacionalizações'}`:semCaps?'Sem dados da seleção':'Ainda por estrear'),
-    passo(caps>=100,'100 internacionalizações',caps&&caps<100?'faltam '+(100-caps):''),
-    objetivoDaPosicao(j,q),
-    passo(bolas.length>0,'Bola de Ouro',bolas.length?bolas.join(', '):'Ainda por ganhar')].filter(Boolean);
+  const save=objetivosMundo(j,q).map(o=>passo(o.feito,o.titulo,o.detalhe));
   save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
   const opcao=(ic,t,f)=>el('button',{type:'button',onclick:()=>{janela.hidePopover();f()}},icone(ic),el('span',{textContent:t}));
