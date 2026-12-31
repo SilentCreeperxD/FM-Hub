@@ -395,7 +395,7 @@ section.recolhe{position:relative}section.recolhe>:first-child{cursor:pointer;pa
 .composicao+.composicao{margin-top:14px;padding-top:14px;border-top:1px solid var(--divide)}.composicao summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-size:13.5px;font-weight:600}
 .partes li{display:block}.partes li small{text-align:left}.partes .trilho{margin:4px 0 2px}
 .tempo{margin:4px 0 8px}.tempo text{font-size:11px}.tempo .traco{fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.tempo .no{fill:var(--teal);stroke:var(--painel);stroke-width:2;pointer-events:none}.tempo .ultimo{fill:var(--texto);font-size:12.5px;font-weight:700;paint-order:stroke;stroke:var(--painel);stroke-width:4px;stroke-linejoin:round}
-.tempo .limite{stroke:var(--a-b9c4d4,#b9c4d4);stroke-width:1.5;stroke-dasharray:4 4}.tempo rect.no{stroke:none}.tempo rect.ok{fill:var(--positivo)}.tempo rect.mau{fill:var(--negativo)}
+.tempo .limite{stroke:var(--a-b9c4d4,#b9c4d4);stroke-width:1.5;stroke-dasharray:4 4}.tempo rect.no{stroke:none}.tempo rect.ok{fill:var(--positivo)}.tempo rect.mau{fill:var(--negativo)}.tempo circle.no.ok{fill:var(--positivo)}.tempo circle.no.mau{fill:var(--negativo)}
 .tempo .alvo{cursor:pointer;outline:none}.tempo .alvo rect{fill:transparent}.tempo .alvo :is(line,circle){opacity:0;pointer-events:none}.tempo .alvo line{stroke:#ffffff59}.tempo .alvo circle{fill:var(--teal);stroke:var(--painel);stroke-width:2}.tempo .alvo:is(:hover,:focus) :is(line,circle){opacity:1}
 .legenda-l{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px}.legenda-l span{display:inline-flex;align-items:center;gap:7px}.legenda-l i{width:18px;border-top:2px solid var(--teal)}.legenda-l .limite{border-top:2px dashed var(--a-b9c4d4,#b9c4d4)}
 .por-epoca li+li{margin-top:4px}.por-epoca .entre small{margin-left:8px}.trilho.dois{position:relative}.trilho.dois>div{border-radius:4px}.trilho.dois>i{position:absolute;top:0;bottom:0;width:1px;background:#ffffff66}
@@ -1437,6 +1437,8 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .epoca-peca{pointer-events:none}
 #cenarioEpoca{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;background-repeat:no-repeat}
 #enfeiteEpoca{position:absolute;left:0;top:0;width:100%;z-index:6;background-repeat:no-repeat}
+/* a barra de topo do perfil fica por cima do enfeite, para os ícones não ficarem tapados */
+:root[data-epoca] .barra-perfil{z-index:7}
 .marca-app h1{position:relative}
 .epoca-marca{position:absolute;width:19px;height:18px;right:-17px;top:-9px;transform:rotate(14deg)}
 #navPlantel svg{overflow:visible}
@@ -2147,3 +2149,6 @@ a.carta-p[role=button]{cursor:pointer}
 .bloco-lado[data-aviso] b{min-width:17px;padding:0 4px;border-radius:999px;background:#c93a3a;color:#fff;line-height:17px;text-align:center}
 /* Fecho da época: a linha do jogador abre a carta */
 .mov .abre-carta{display:flex;align-items:center;gap:inherit;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}
+/* ----- Menu das lesões (abre no retângulo do Clube) ----- */
+.folha-lesoes ul{list-style:none;margin:0 0 8px;padding:0}.folha-lesoes .lesao-l{display:flex;align-items:center;gap:12px;min-height:52px;color:var(--texto);text-decoration:none}
+.folha-lesoes .lesao-l .retrato{width:40px;height:40px;margin:0;font-size:13px;flex:none}.folha-lesoes .lesao-l span{display:flex;flex-direction:column;min-width:0}.folha-lesoes .lesao-l small{color:var(--suave)}

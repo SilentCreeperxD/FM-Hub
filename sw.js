@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.299',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.300',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.299',obrigatoria:true,
-  adicionado:[],
-  alterado:['Nas cartas dos antigos lê-se melhor o nome e os números.','Nos destaques das épocas e no fecho da época, tocar num jogador abre a carta dele, mesmo que já tenha saído.','O brilho fica só para as cartas TOTY, Bola de Ouro e GOAT.'],
-  removido:['Os ombros e a camisola desenhados nas fotos: voltam as fotos originais, sem o fundo.'],
-  corrigido:['O emblema do clube já não aparece com camisola.']};
+const NOVIDADES={versao:'0.300',obrigatoria:true,
+  adicionado:['O retângulo das lesões no Clube abre a lista de todos os lesionados.'],
+  alterado:['No computador, o campo é um retângulo ao alto e o topo e os separadores ficam sempre no sítio.','No computador, a lista GOAT abre os Top para baixo, sem a barra mudar de lugar.','Nos gráficos das contas, verde é positivo e vermelho é negativo.'],
+  removido:[],
+  corrigido:['Os enfeites da época já não tapam os botões no topo da ficha do jogador.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

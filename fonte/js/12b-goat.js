@@ -134,7 +134,11 @@ function paginaGoat(){
     const quadro=x=>corGoat(el('li',{className:x.j?'meu':''},el('button',{type:'button',title:pts(x.pontos),onclick:()=>abrirGoat(x)},el('b',{textContent:'#'+x.lugar}),el('span',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}))),x.lugar);
     const faixa=([k,de,ate])=>{
       const aberta=goatAberto===k,b=corGoat(el('button',{type:'button',className:'goat-faixa',ariaExpanded:String(aberta)},el('span',{},'Top ',el('b',{textContent:k})),el('i',{textContent:aberta?'▴':'▾',ariaHidden:'true'})),ate);
-      b.onclick=()=>{goatAberto=aberta?'':k;pintar();const n=s.querySelector(`.goat-faixa.t${k}`);n.focus({preventScroll:true});if(!aberta)n.scrollIntoView({block:'start'})};
+      b.onclick=()=>{
+        const antes=b.getBoundingClientRect().top;goatAberto=aberta?'':k;pintar();const n=s.querySelector(`.goat-faixa.t${k}`);n.focus({preventScroll:true});
+        // no computador a barra carregada não sai do sítio e o que abre desce por baixo dela
+        if(matchMedia('(min-width:1000px)').matches)scrollBy(0,n.getBoundingClientRect().top-antes);else if(!aberta)n.scrollIntoView({block:'start'});
+      };
       b.classList.add('t'+k);
       return[b,aberta&&el('ul',{className:ate>10?'goat-grelha c'+(ate>50?4:ate>25?3:2):'goat-lista'},...top.slice(de,ate).map(ate>10?quadro:linha))];
     };
