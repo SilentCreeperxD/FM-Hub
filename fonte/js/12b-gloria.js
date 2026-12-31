@@ -308,7 +308,7 @@ async function imagemMomento(j,m){
   texto('A Caminhada',150,40,'#9aa8bd');
   const g=c.createLinearGradient(250,200,830,520);tons.forEach((t,i)=>g.addColorStop(i/2,t));
   texto(String(m.n),500,360,g,900);texto(`jogos pelo ${clubeBase}`,590,52,'#fff');
-  const foto=fotos.get(j.id)?.dados,img=foto&&await carregar(await vestir(foto)).catch(()=>null);
+  const foto=fotos.get(j.id)?.dados,img=foto&&await carregar(await recortar(foto)).catch(()=>null);
   c.save();c.beginPath();c.arc(L/2,830,170,0,7);c.fillStyle='#35455f';c.fill();c.clip();
   if(img){const e=Math.max(340/img.naturalWidth,340/img.naturalHeight);c.drawImage(img,L/2-img.naturalWidth*e/2,660,img.naturalWidth*e,img.naturalHeight*e)}
   else texto(nomeDe(j).split(' ').map(x=>x[0]).slice(0,2).join(''),870,120,'#fff');
