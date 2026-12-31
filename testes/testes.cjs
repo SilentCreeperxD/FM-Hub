@@ -1823,8 +1823,9 @@ teste('Formação: grupos, quem joga pouco, decisão guardada e jovens lançados
   const x=(id,nome,idade,min,c)=>est(id,{Jogador:nome,Idade:String(idade),Mins:min,'Data Nasc.':`1/1/${2035-idade} (${idade} anos)`,...c}),of=(id,...anos)=>print(id,{oficiais:anos.map(([ano,jogos])=>({ano,equipa:'Meu',jogos,golos:0,assist:0}))});
   await p.evaluate(async([l,pr])=>{await gravar(l.map(([id,data,campos])=>({id,data,campos:{IDU:id,...campos}})),[],[],[],pr);await mostrar()},[[x('1','Velho',30,'2.500'),x('2','Novo Um',19,'100'),x('3','Novo Dois',20,'1.800',{Clube:'Outro'}),x('4','Novo Tres',18,'-'),x('5','Resto',28,'2.000')],[of('1',['2030/31',30]),of('2',['2034/35',3],['2033/34',4]),of('4',['2030/31',2])]]);
   await p.evaluate(()=>{location.hash='#formacao'});const v=p.locator('#vFormacao');await v.locator('section').first().waitFor();
-  let t=await v.innerText();assert.match(t,/Jovens \(3\)/);assert.match(t,/Jogam pouco \(2\)/);assert.match(t,/Emprestados \(1\)/);assert.match(t,/Lançados por ti \(1\)/);assert.match(t,/17 anos no início de 2033\/34/);assert.match(t,/7 jogos/);assert.doesNotMatch(t,/Velho|Resto/);
+  let t=await v.innerText();assert.match(t,/Jovens \(3\)/);assert.match(t,/2\s+Jogam pouco/);assert.match(t,/Emprestados \(1\)/);assert.match(t,/Lançados por ti \(1\)/);assert.match(t,/17 anos no início de 2033\/34/);assert.match(t,/7 jogos/);assert.doesNotMatch(t,/Velho|Resto/);
   assert.equal(await v.locator('select').count(),0);
+  await v.locator('.bloco-f').click();assert.doesNotMatch(await v.locator('section:not(:has(.bloco-f)) h2').first().innerText(),/Lançados/);await v.locator('.bloco-f').click();
   await v.getByRole('button',{name:'Até 18'}).click();assert.match(await v.innerText(),/Jovens \(1\)/);
 });
 teste('alvos: comparar com os meus da mesma posição e com os outros alvos do lugar',async p=>{

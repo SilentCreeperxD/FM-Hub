@@ -290,6 +290,24 @@ function lugarAgora(){
   const pos=ultimaClassificacao(divisaoActual()),viva=ligaAtual?.tabela.jogos>0&&(!pos||ligaAtual.epoca>pos.epoca)?ligaAtual:null;
   return viva||(pos&&pos.epoca===epocaDe(ultimaData)?pos:null);
 }
+// O estatuto do clube, ao lado do nome. O save não traz a reputação: sai da divisão e do que se ganhou
+const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
+function nivelDoClube(){
+  const ganhos=historia.filter(x=>x.tipo==='trofeu'&&!x.apagado).map(x=>simples(x.nome)).filter(n=>!/sub-?\d|u-?\d\d|junior|juvenil|youth/.test(n));
+  if(ganhos.some(n=>/campeoes|champions(?!hip)|mundial|intercontinental|libertadores/.test(n)))return 4;
+  if(ganhos.some(internacional))return 3;
+  const liga_=divisaoActual()||lugarAgora()?.nome,d=liga_&&simples(liga_);
+  const degrau=!d?0:/campeonato de portugal/.test(d)?4:/^2\.|serie b|ligue 2|la ?liga 2|segunda|eerste/.test(d)?2:degrauDe(liga_);
+  // ganhar a taça do país ou a primeira divisão chega para ser um nome nacional
+  if(degrau===1||ganhos.some(n=>['taca','liga'].includes(formaTaca(n))&&degrauDe(n)===1&&!/campeonato de portugal/.test(n)))return 2;
+  return !d?null:degrau<=3?1:0;
+}
+function estatutoClube(){
+  const n=nivelDoClube();if(n===null)return'';
+  const b=el('button',{type:'button',className:'estatuto-c e'+n,ariaLabel:'Estatuto do clube: '+estatutosClube[n]});
+  const s=svg('svg',{viewBox:'0 0 100 100','aria-hidden':'true'});s.innerHTML=globoMundo;
+  b.dataset.dica=`Estatuto do clube: ${estatutosClube[n]}. Sai da divisão e dos troféus.`;b.append(s);return b;
+}
 function capaTopo(destaques){
   const[troca,erro]=trocaEmblema(),trofeus=historia.filter(x=>x.tipo==='trofeu'),por=new Map(),pos=lugarAgora();
   for(const x of trofeus)por.set(x.nome,(por.get(x.nome)||0)+1);
@@ -298,7 +316,7 @@ function capaTopo(destaques){
   const semFeitos=!pos&&!trofeus.length&&!destaques;
   // no telemóvel a classificação e o total de troféus andam na faixa; no computador, que não a tem, ficam no rodapé
   const factos=resumo([pos&&['Classificação',`${pos.lugar}.º na ${liga(pos.nome||'Liga')}`,'#epocas',pos.tabela?.jogos>0&&`${pos.tabela.pontos} pts · ${pos.tabela.jogos} jogos`],trofeus.length>0&&['Troféus',String(trofeus.length),'#museu']].filter(Boolean));
-  return el('section',{className:'topo-hoje capa-clube'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{textContent:clubeBase||'O teu clube'}),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
+  return el('section',{className:'topo-hoje capa-clube'},el('div',{className:'clube-h'},troca,el('div',{},el('strong',{},clubeBase||'O teu clube',estatutoClube()),el('small',{textContent:`Época ${epocaDe(ultimaData)} · ${diaCurto(ultimaData)}`}))),erro,
     tacas.length>0&&el('a',{className:'capa-tacas',href:'#museu'},...tacas.map(([n,k])=>el('span',{},desenhoTaca(n),el('b',{textContent:'×'+k}),el('small',{textContent:n.replace(' Portuguesa','').replace(' de Portugal','')})))),
     (pos||trofeus.length>0)&&el('div',{className:'capa-feitos'},
       pos?el('a',{href:'#epocas'},el('b',{textContent:pos.lugar+'.º'}),` na ${liga(pos.nome||'Liga')}`,pos.tabela?.jogos>0&&el('small',{textContent:`${pos.tabela.pontos} pts · ${pos.tabela.jogos} jogos`})):el('span'),
