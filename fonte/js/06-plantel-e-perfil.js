@@ -374,7 +374,7 @@ function perfil(j){
           n&&!neutro&&selo(lugar(j,colegas,x=>x[abr]?Number(x[abr]):null),eq.g)||el('i')),simples(nome),v?n:null,tipo==='chave'?2:tipo?1:0);
       }));
       uls.push(ul);
-      const m=media(c,l.map(x=>x[0]));
+      const m=media(c,l.map(x=>x[0]),pesoAtributo(ch,de));
       const g=el('details',{className:'grupo',open:!gruposFechados.has(titulo)},el('summary',{},el('h3',{textContent:titulo}),m!==null&&el('small',{textContent:'média '+virgula(m)})),ul,
         l.some(x=>comportamentos.has(x[0]))&&el('small',{className:'pe-grupo',textContent:'A cinzento, comportamentos: o número diz quanto o faz, não se é bom ou mau.'}));
       g.ontoggle=()=>gruposFechados[g.open?'delete':'add'](titulo);
@@ -462,7 +462,7 @@ function perfil(j){
     new ResizeObserver(()=>{for(const s of lst.querySelectorAll('p span')){s.textContent=s.title;if(s.scrollWidth>s.clientWidth&&nomesCurtosAtr[s.title])s.textContent=nomesCurtosAtr[s.title]}}).observe(lst);
     const pintar=()=>{
       const[,ch='',de='']=listaDe(posA);
-      const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]));return el('div',{},
+      const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]),pesoAtributo(ch,de));return el('div',{},
         el('h3',{},titulo,m!==null&&el('small',{textContent:virgula(m)})),
         ...l.map(([abr,nome])=>{const v=c[abr],neutro=comportamentos.has(abr);return el('p',{className:lista(ch).includes(abr)?'chave':lista(de).includes(abr)?'desejavel':''},
           el('span',{textContent:nome,title:nome}),el('b',{textContent:v||'–',className:v&&!neutro?cor(Number(v)):''}))}))});
