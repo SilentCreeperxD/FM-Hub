@@ -449,3 +449,17 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 @media(min-width:1000px){#vJogos:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}#vResultados:empty{display:none}#vJogos>:is(#vCalendario,#vResultados){width:100%;margin:0;max-width:none}#vJogos>#vCalendario:has(+:empty){grid-column:1/-1;max-width:760px}}
 /* Reforços: o campo à esquerda, à vista, e os alvos ao lado */
 @media(min-width:1000px){#vReforcos:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}#corpoReforcos{position:sticky;top:12px}#vReforcos>#vAlvos{display:block}#vReforcos>#vAlvos>section:only-child{max-width:none}}
+
+/* A Caminhada no computador: o jogador em duas colunas (o que falta à esquerda, as épocas à direita) e a entrada a toda a largura */
+@media screen and (min-width:1000px){
+#vLegado:has(>.mapa-s){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto) 1fr;max-width:1100px}
+#vLegado:has(>.mapa-s)>:not(.troca-g,.topo-g,.mapa-s){grid-column:1}
+#vLegado>.mapa-s{grid-column:2;grid-row:3/-1}
+#vLegado>.troca-g{width:auto;justify-self:center;min-width:360px}
+#vLegado>.topo-g{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:32px;padding-right:48px}
+#vLegado>.topo-g .sub{margin-top:0;text-align:center}
+#vLegado>.momento-c{max-width:none}
+#vLegado:has(>.entrada-c)>section{grid-column:1/-1}
+#vLegado:has(>.entrada-c)>section .lista-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;align-items:end}
+#vLegado:has(>.entrada-c)>section .lista-g>li{border:0}
+}
