@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-caip2srEnbww5kcUdIu3SK+MTDdgN1jz5sjp+FUevfI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BhjGt0hLTo7DcnZ41W6/6dAObWki3M/TOKS2C6OeZSc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2187,6 +2187,10 @@ a.carta-p[role=button]{cursor:pointer}
 /* ----- Menu das lesões (abre no retângulo do Clube) ----- */
 .folha-lesoes ul{list-style:none;margin:0 0 8px;padding:0}.folha-lesoes .lesao-l{display:flex;align-items:center;gap:12px;min-height:52px;color:var(--texto);text-decoration:none}
 .folha-lesoes .lesao-l .retrato{width:40px;height:40px;margin:0;font-size:13px;flex:none}.folha-lesoes .lesao-l span{display:flex;flex-direction:column;min-width:0}.folha-lesoes .lesao-l small{color:var(--suave)}
+.validade svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.bolsa-ed{position:relative}
+.validade.na-bolsa{position:absolute;z-index:6;right:-4px;top:-6px;display:grid;place-items:center;width:30px;height:30px;min-height:0;margin:0;padding:0;border-radius:50%;background:#0b0f18;border:1.5px solid #f2d27a;color:#f2d27a}
+.validade.na-bolsa svg{width:18px;height:18px}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -9042,7 +9046,7 @@ function abrirCartao(id,comPerfil){
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
     bv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
-    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},bv,b,pdf,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
+    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},...[bv,b,pdf,botaoSelos(id,pintar),botaoValidade(especialDaCarta(pessoa(id)),'na-carta')].filter(Boolean)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
         ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)),...setas);
@@ -11204,6 +11208,20 @@ const nomesEspeciais={toty:'Equipa do Ano',aniversario:'Aniversário',triplete:'
 const edicoesDeEpoca=['marcador','garcom','revelacao','reforco','veterano'];
 // como a Equipa do Ano, estas valem só na época a seguir e passam para quem ganhar depois; a de Veterano fica
 const edicoesQueRodam=['marcador','garcom','revelacao','reforco'];
+// o cronómetro das que só duram uma época (a Equipa do Ano também): explica ao tocar
+const relogio='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M12 14V10M9.500 3h5M12 3v3.500M18 8l1.500-1.500"/></svg>';
+function botaoValidade(k,classe){
+  if(k!=='toty'&&!edicoesQueRodam.includes(k))return false;
+  const b=el('button',{type:'button',className:'sec validade '+classe,title:'Dura só esta época',ariaLabel:'Dura só esta época: '+nomesEspeciais[k]});
+  b.innerHTML=relogio;
+  b.onclick=e=>{e.stopPropagation();
+    const d=janela('Dura só esta época','folha-stamp');
+    d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),el('h2',{textContent:nomesEspeciais[k]}),
+      el('p',{textContent:`Esta edição dura só a época de ${epocaDoAno(anoEpoca())}. No fim é renovada e passa para quem a ganhar.`}));
+    abrirJanela(d);
+  };
+  return b;
+}
 let epocasCalculadas=null;
 // Map id -> Map edição -> ano em que acaba a época mais recente que a valeu
 function edicoesGanhas(){
@@ -12416,7 +12434,7 @@ const paginasDeTemas=()=>Math.ceil(temasDaApp().length/4);
 function bolsaDaEdicao(k,donos){
   const l=donos.get(k),j=l[0],nome=k==='bola'?'Bola de Ouro':nomesEspeciais[k],como=livroEdicoes.find(e=>e[0]===k)[1]||stamps.find(x=>x[0]===k)[3],ver=()=>abrirEdicao(nome,como,l);
   return el('div',{className:'bolsa-ed'},el('div',{className:'lugar'},j?botaoCarta(j,conquistas(j),k):el('button',{type:'button',className:'carta-livro',ariaLabel:nome+', por ganhar',onclick:ver},lugarVazio())),
-    el('button',{type:'button',className:'nome-ed',onclick:ver},el('strong',{textContent:nome}),el('small',{textContent:j?nomesAte(l):'Por ganhar'})));
+    el('button',{type:'button',className:'nome-ed',onclick:ver},el('strong',{textContent:nome}),el('small',{textContent:j?nomesAte(l):'Por ganhar'})),botaoValidade(k,'na-bolsa')||'');
 }
 function folhaDoSeparador([k,nome,,edicoes]){
   if(edicoes){

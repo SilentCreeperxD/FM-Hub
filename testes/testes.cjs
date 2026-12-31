@@ -2485,6 +2485,17 @@ teste('carta grande: setas entre jogadores; a ficha veste a edição e a moldura
   await p.locator('#vPerfil .cabeca.ed-internacional .ed-arte').waitFor({state:'attached'});
 });
 
+teste('edições de uma época: valem só na época seguinte e o cronómetro explica-o',async p=>{
+  await gravar(p,['1','2','3'].map(i=>est(i,{Jogador:'J'+i,'Posição':'PL (C)'})));
+  const e=(ano,golos)=>({ano,equipa:'Meu',jogos:30,golos,assist:1,nota:6.5});
+  await comPrints(p,[print('1',{carreira:[e('33/34',20),e('32/33',1)]}),print('2',{carreira:[e('33/34',2),e('32/33',30)]}),print('3',{carreira:[e('33/34',1),e('32/33',1)]})]);
+  // o melhor marcador é só o da última época terminada
+  assert.deepEqual(await p.evaluate(()=>['1','2'].map(i=>especiaisDe(pessoa(i)).includes('marcador'))),[true,false]);
+  await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',carta:'marcador',quando:Date.now()}]);await mostrar();abrirCartao('1')});
+  await p.locator('dialog.carta-grande').getByRole('button',{name:'Dura só esta época: Melhor Marcador'}).click();
+  assert.match(await p.locator('dialog.folha-stamp').innerText(),/renovada/);
+});
+
 teste('carta grande: vira e o verso diz porque tem a moldura e a edição',async p=>{
   await gravar(p,[est('1',{Jogador:'J1',Nac:'POR','Internacionalizações':'12'})]);
   await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',carta:'internacional',torneios:[{n:'Mundial',a:'2034'}],quando:1}]);await mostrar();abrirCartao('1')});

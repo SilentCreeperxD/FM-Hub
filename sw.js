@@ -4,7 +4,7 @@ const VERSAO='0.304',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
 const NOVIDADES={versao:'0.304',obrigatoria:true,
-  adicionado:['Molduras de feito: Prata da casa, Goleador, Muralha, Europeia, Uma década e Diamante.','Edições Melhor Marcador, Melhor Assistente, Revelação e Reforço do Ano (duram uma época) e Veterano.','Seis selos novos.','Setas na carta grande para passar de jogador.'],
+  adicionado:['Molduras de feito: Prata da casa, Goleador, Muralha, Europeia, Uma década e Diamante.','Edições Melhor Marcador, Melhor Assistente, Revelação e Reforço do Ano (duram uma época, com um cronómetro que o explica) e Veterano.','Seis selos novos.','Setas na carta grande para passar de jogador.'],
   alterado:['O retângulo principal da ficha veste a moldura e a edição da carta.','Na carta grande, as opções bloqueadas ficam escondidas até tocares no cadeado.'],
   removido:[],
   corrigido:[]};

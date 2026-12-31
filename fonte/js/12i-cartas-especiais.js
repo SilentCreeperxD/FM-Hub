@@ -30,6 +30,20 @@ const nomesEspeciais={toty:'Equipa do Ano',aniversario:'Aniversário',triplete:'
 const edicoesDeEpoca=['marcador','garcom','revelacao','reforco','veterano'];
 // como a Equipa do Ano, estas valem só na época a seguir e passam para quem ganhar depois; a de Veterano fica
 const edicoesQueRodam=['marcador','garcom','revelacao','reforco'];
+// o cronómetro das que só duram uma época (a Equipa do Ano também): explica ao tocar
+const relogio='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M12 14V10M9.500 3h5M12 3v3.500M18 8l1.500-1.500"/></svg>';
+function botaoValidade(k,classe){
+  if(k!=='toty'&&!edicoesQueRodam.includes(k))return false;
+  const b=el('button',{type:'button',className:'sec validade '+classe,title:'Dura só esta época',ariaLabel:'Dura só esta época: '+nomesEspeciais[k]});
+  b.innerHTML=relogio;
+  b.onclick=e=>{e.stopPropagation();
+    const d=janela('Dura só esta época','folha-stamp');
+    d.append(el('button',{type:'button',className:'icone fechar-s',ariaLabel:'Fechar',textContent:'✕',onclick:()=>d.close()}),el('h2',{textContent:nomesEspeciais[k]}),
+      el('p',{textContent:`Esta edição dura só a época de ${epocaDoAno(anoEpoca())}. No fim é renovada e passa para quem a ganhar.`}));
+    abrirJanela(d);
+  };
+  return b;
+}
 let epocasCalculadas=null;
 // Map id -> Map edição -> ano em que acaba a época mais recente que a valeu
 function edicoesGanhas(){
