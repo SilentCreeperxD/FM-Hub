@@ -1904,7 +1904,7 @@ const INGLES={
 "Estatuto do clube":"Club status",
 "Chegar ao segundo ou ao terceiro escalão":"Reach the second or third tier",
 "Chegar à primeira divisão ou ganhar a taça":"Reach the top flight or win the cup",
-"Ganhar uma prova continental":"Win a continental competition",
+"Chegar a uma final continental":"Reach a continental final",
 "Ganhar a Champions ou o Mundial de Clubes":"Win the Champions League or the Club World Cup",
 "Ganhaste: {}":"Won: {}",
 "Nível atual":"Current level",

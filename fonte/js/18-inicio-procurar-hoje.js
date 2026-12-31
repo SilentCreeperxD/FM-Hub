@@ -293,7 +293,7 @@ function lugarAgora(){
 // O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai das divisões e do que se ganhou.
 // É uma conquista: fica no nível mais alto alcançado, mesmo que o clube desça
 const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
-const comoChegar=['','Chegar ao segundo ou ao terceiro escalão','Chegar à primeira divisão ou ganhar a taça','Ganhar uma prova continental','Ganhar a Champions ou o Mundial de Clubes'];
+const comoChegar=['','Chegar ao segundo ou ao terceiro escalão','Chegar à primeira divisão ou ganhar a taça','Chegar a uma final continental','Ganhar a Champions ou o Mundial de Clubes'];
 // um símbolo por nível: alfinete, mapa, bandeira, globo e globo com coroa
 const desenhosEstatuto=['<path d="M50 90C30 66 22 54 22 40a28 28 0 0 1 56 0c0 14-8 26-28 50z"/><circle cx="50" cy="40" r="10"/>',
   '<path d="M10 24l27-10 26 10 27-10v62l-27 10-26-10-27 10zM37 14v62M63 24v62"/>',
@@ -313,6 +313,8 @@ function feitosDoEstatuto(){
     if(x.apagado||!['trofeu','epoca'].includes(x.tipo)||equipaJovem(simples(x.nome)))continue;
     const n=simples(x.nome),ganho=x.tipo==='trofeu';
     if(daDivisao(x.nome))l.push({epoca:x.epoca,n:nivelDivisao(x.nome),texto:liga(x.nome)});
+    // chegar à final já vale o nível continental, mesmo perdida
+    if(finalPerdida(x)&&internacional(x.nome))l.push({epoca:x.epoca,n:3,texto:'Final: '+x.nome});
     if(!ganho)continue;
     const nivel=/campeoes|champions(?!hip)|mundial|intercontinental|libertadores/.test(n)?4:internacional(x.nome)?3
       :['taca','liga'].includes(formaTaca(x.nome))&&degrauDe(x.nome)===1&&!/campeonato de portugal/.test(n)?2:0;
