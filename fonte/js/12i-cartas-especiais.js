@@ -70,17 +70,9 @@ function vestirEspecial(carta,j,q,k){
     m='#ffd34d';base='#7a1f5c';
   }else if(k==='internacional'){
     const pais=codigoPais(j),cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'];
-    // a cor mais viva faz o fundo; a mais clara, a moldura e os números
-    const viva=cores.filter(c=>viveza(c)>40).sort((a,b)=>brilho(a)-brilho(b))[0]||cores[0];
-    m=[...cores].sort((a,b)=>brilho(b)-brilho(a))[0];if(brilho(m)<120)m='#d6d6d6';base=escurecer(viva,.42);liga=riscas(cores);
-    if(bandeirasCarta[pais]){
-      const f=comEmblema[pais],w=f==null?114:142,cx=f==null?50:Math.max(29,Math.min(71,26+w*(.5-f)));
-      fundo=el('img',{src:'bandeiras/'+pais+'.webp',alt:'',className:'esp-bandeira'});
-      // sem rede e sem a bandeira guardada, fica só o fundo da cor do país
-      fundo.onerror=e=>e.target.remove();
-      fundo.style.cssText=`width:${w}cqi;height:${w*3/4}cqi;left:${cx-w/2}cqi;top:${42.5-w*3/8}cqi`;
-      if(f!=null)carta.classList.add('esp-lado');
-    }
+    // a cor mais clara fica nos números
+    m=[...cores].sort((a,b)=>brilho(b)-brilho(a))[0];if(brilho(m)<120)m='#d6d6d6';
+    ({camadas:fundo,fundo:base,liga}=vestirBandeira(carta,pais));
   }else{
     m='#f6efdf';base='#1d1b26';liga=riscas(iris8);
     if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1);
@@ -91,7 +83,7 @@ function vestirEspecial(carta,j,q,k){
   }
   if(k!=='internacional')fundo??=fundoEspecial(k,()=>desenhosEspeciais[k]);
   for(const[p,v]of[['--m',m],['--base',base],['--liga',liga||`linear-gradient(${m},${m})`]])carta.style.setProperty(p,v);
-  if(fundo)dentro.prepend(fundo);
+  if(fundo)dentro.prepend(...[fundo].flat());
   carta.querySelector('.nivel').textContent=nomesEspeciais[k];
   carta.querySelector('.losangos').textContent='';
   if(epoca)carta.querySelector('.dados-c').replaceChildren(...statsFrente(epoca,gr));

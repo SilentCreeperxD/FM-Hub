@@ -1876,6 +1876,10 @@ dialog.aviso-wrapped .accoes{background:none}
 .colecao.forma-coroa .dentro,.colecao.forma-brasao .dentro{padding-top:10cqi}
 .colecao.forma-brasao .dentro{padding-bottom:18cqi;--fim:72cqi}
 .colecao.forma-brasao .dados-c{padding-inline:6cqi}
+/* Internacional: a linha mais abaixo, como nas outras cartas, e um painel escuro que ainda deixa ver o pano */
+.colecao.forma-brasao.esp-internacional .dentro{padding-bottom:14cqi;--fim:81cqi}.colecao.forma-brasao.esp-internacional .dados-c{padding-inline:8cqi;margin-top:1cqi}
+.colecao.esp-internacional .veu{background:linear-gradient(transparent calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) + .3cqi),color-mix(in srgb,var(--painel-int) 82%,transparent) calc(var(--fim) + .3cqi),color-mix(in srgb,var(--painel-int) 88%,transparent))}
+.colecao.esp-internacional :is(.quem-c,.fila-c,.dados-c){text-shadow:0 1px 3px #000d}
 .colecao.forma-coroa .goat-frente{transform:translateY(5cqi)}
 .carta-p .colecao.forma .dentro{padding-bottom:18cqi;--fim:56cqi}
 /* mini-carta: faixa fina, sem bola quando o nível não se sabe, e a edição num selo ao canto */

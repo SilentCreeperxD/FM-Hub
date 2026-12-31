@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-71JM8bAXsh/FUgQDpFAgnSkJvtr2Gs44FPcdzruV22M='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b65f4iLkwbnTrNuaR92unKtfePk1FXVgfq7t2o4USxg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1890,6 +1890,10 @@ dialog.aviso-wrapped .accoes{background:none}
 .colecao.forma-coroa .dentro,.colecao.forma-brasao .dentro{padding-top:10cqi}
 .colecao.forma-brasao .dentro{padding-bottom:18cqi;--fim:72cqi}
 .colecao.forma-brasao .dados-c{padding-inline:6cqi}
+/* Internacional: a linha mais abaixo, como nas outras cartas, e um painel escuro que ainda deixa ver o pano */
+.colecao.forma-brasao.esp-internacional .dentro{padding-bottom:14cqi;--fim:81cqi}.colecao.forma-brasao.esp-internacional .dados-c{padding-inline:8cqi;margin-top:1cqi}
+.colecao.esp-internacional .veu{background:linear-gradient(transparent calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) + .3cqi),color-mix(in srgb,var(--painel-int) 82%,transparent) calc(var(--fim) + .3cqi),color-mix(in srgb,var(--painel-int) 88%,transparent))}
+.colecao.esp-internacional :is(.quem-c,.fila-c,.dados-c){text-shadow:0 1px 3px #000d}
 .colecao.forma-coroa .goat-frente{transform:translateY(5cqi)}
 .carta-p .colecao.forma .dentro{padding-bottom:18cqi;--fim:56cqi}
 /* mini-carta: faixa fina, sem bola quando o nível não se sabe, e a edição num selo ao canto */
@@ -11185,17 +11189,9 @@ function vestirEspecial(carta,j,q,k){
     m='#ffd34d';base='#7a1f5c';
   }else if(k==='internacional'){
     const pais=codigoPais(j),cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'];
-    // a cor mais viva faz o fundo; a mais clara, a moldura e os números
-    const viva=cores.filter(c=>viveza(c)>40).sort((a,b)=>brilho(a)-brilho(b))[0]||cores[0];
-    m=[...cores].sort((a,b)=>brilho(b)-brilho(a))[0];if(brilho(m)<120)m='#d6d6d6';base=escurecer(viva,.42);liga=riscas(cores);
-    if(bandeirasCarta[pais]){
-      const f=comEmblema[pais],w=f==null?114:142,cx=f==null?50:Math.max(29,Math.min(71,26+w*(.5-f)));
-      fundo=el('img',{src:'bandeiras/'+pais+'.webp',alt:'',className:'esp-bandeira'});
-      // sem rede e sem a bandeira guardada, fica só o fundo da cor do país
-      fundo.onerror=e=>e.target.remove();
-      fundo.style.cssText=`width:${w}cqi;height:${w*3/4}cqi;left:${cx-w/2}cqi;top:${42.5-w*3/8}cqi`;
-      if(f!=null)carta.classList.add('esp-lado');
-    }
+    // a cor mais clara fica nos números
+    m=[...cores].sort((a,b)=>brilho(b)-brilho(a))[0];if(brilho(m)<120)m='#d6d6d6';
+    ({camadas:fundo,fundo:base,liga}=vestirBandeira(carta,pais));
   }else{
     m='#f6efdf';base='#1d1b26';liga=riscas(iris8);
     if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1);
@@ -11206,7 +11202,7 @@ function vestirEspecial(carta,j,q,k){
   }
   if(k!=='internacional')fundo??=fundoEspecial(k,()=>desenhosEspeciais[k]);
   for(const[p,v]of[['--m',m],['--base',base],['--liga',liga||`linear-gradient(${m},${m})`]])carta.style.setProperty(p,v);
-  if(fundo)dentro.prepend(fundo);
+  if(fundo)dentro.prepend(...[fundo].flat());
   carta.querySelector('.nivel').textContent=nomesEspeciais[k];
   carta.querySelector('.losangos').textContent='';
   if(epoca)carta.querySelector('.dados-c').replaceChildren(...statsFrente(epoca,gr));
@@ -12499,6 +12495,34 @@ function hallOfFame(){
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'+ Candidato',onclick:()=>escolherCandidato(new Set(todos.map(x=>x.j.id)))})));
   lerCoresDoEmblema().then(mudou=>mudou&&s.isConnected&&repintarHof());
   return s;
+}
+/* ---------- Internacional: a bandeira ao vento ----------
+   Três camadas atrás do jogador: o fundo com duas ondas, a bandeira e as dobras do pano (luz e sombra).
+   Por baixo da linha fica o painel das informações, pintado pelo .veu (estilo.css). */
+const desenhoBandeira=(classe,miolo)=>el('img',{alt:'',className:'esp-fundo '+classe,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1400' viewBox='0 0 100 140'>${miolo}</svg>`)});
+const dobrasDoPano=`<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='.28'>${[[0,'#000',.45],[.14,'#fff',.35],[.3,'#000',.4],[.46,'#fff',.4],[.63,'#000',.45],[.8,'#fff',.3],[1,'#000',.45]]
+  .map(([o,c,a])=>`<stop offset='${o}' stop-color='${c}' stop-opacity='${a}'/>`).join('')}</linearGradient></defs><rect width='100' height='140' fill='url(#g)' opacity='.85'/>`;
+function vestirBandeira(carta,pais){
+  const cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'],vivas=cores.filter(c=>viveza(c)>40);
+  const v1=vivas[0]||cores[0],v2=vivas[1]||cores.find(c=>c!==v1)||v1,v3=cores.find(c=>c!==v1&&c!==v2)||v1;
+  // a segunda cor faz a linha e as luzes da moldura; se for escura demais para se ver, entra o branco
+  const faixa=brilho(v2)<60?'#ffffff':v2,fundo=escurecer(v1,.5);
+  const camadas=[desenhoBandeira('int-ondas',`<rect width='100' height='140' fill='${fundo}'/><path d='M0 96C25 82 45 112 100 84V140H0Z' fill='${v1}' opacity='.75'/><path d='M0 112C30 96 60 128 100 102V140H0Z' fill='${v2}' opacity='.9'/>`)];
+  if(bandeirasCarta[pais]){
+    // o emblema fica à vista: a bandeira encosta à esquerda e o jogador à direita
+    const f=comEmblema[pais],w=150,cx=f==null?50:Math.max(29,Math.min(71,26+114*(.5-f)));
+    const b=el('img',{src:'bandeiras/'+pais+'.webp',alt:'',className:'esp-bandeira'});
+    // sem rede e sem a bandeira guardada, fica só o fundo da cor do país
+    b.onerror=e=>e.target.remove();
+    b.style.cssText=`width:${w}cqi;height:${w*3/4}cqi;left:${cx-w/2-(f==null?0:6)}cqi;top:-8cqi`;
+    if(f!=null)carta.classList.add('esp-lado');
+    camadas.push(b);
+  }
+  camadas.push(desenhoBandeira('int-dobras',dobrasDoPano));
+  carta.style.setProperty('--faixa',faixa);
+  carta.style.setProperty('--painel-int',escurecer(v1,.28));
+  // a moldura passa de cor em cor sem cortes, com dois reflexos
+  return{camadas,fundo,liga:`linear-gradient(165deg,${v1} 0 18%,#fff8 30%,${faixa} 48%,#fff8 66%,${v3} 82% 100%)`};
 }
 /* ---------- Comparar ---------- */
 // Por posição: [nome, chave, desejáveis]. MD vem do destaque do FM num print; as outras são listas nossas.
