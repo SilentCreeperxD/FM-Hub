@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-acql/9i8v8gNdi/N8gQd1P7+lm2uy+um9x0Cifo5emA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U6a4x0FHfZUXSE6LvPTEZg9FTcyWVN86uIfjOpOZ3kE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -963,6 +963,8 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .goat-selecao{display:grid;grid-template-columns:1fr 90px auto;gap:6px;margin-top:8px}.goat-selecao>*{margin:0}
 /* A Caminhada */
 .titulo-c,.entrada-c{grid-column:1/-1;min-width:0}.titulo-c h2{margin:0;font-size:24px;text-align:left}.titulo-c small{display:block;margin-bottom:10px;text-align:left}
+.sub-c{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.lado-c{flex:none;display:flex;gap:6px;align-items:center;padding:4px 0 8px 12px;color:var(--ouro);font-size:13px;font-weight:800;text-decoration:none}.lado-c b{font-size:20px;line-height:1}
+@media(prefers-reduced-motion:no-preference){.lado-c b{animation:acena-c 1.4s ease-in-out 3}}@keyframes acena-c{50%{translate:5px 0}}
 .proximo-c{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--mt,var(--teal)) 60%,transparent);border-radius:14px;color:inherit;text-decoration:none;text-align:left}
 .proximo-c strong,.proximo-c small{display:block;text-align:left}.proximo-c.ultimo{margin-top:12px}
 .estrada-c{position:relative;margin:8px auto;max-width:520px;overflow:hidden;border-radius:18px;--ceu:#3a3566;--horizonte:#3d6a8f;--chao:#2b5a50;--fim:#23473c;--piso:#c9b48a;--traco:#8d7b58;
@@ -991,12 +993,8 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .bola-c{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--claro);border:3px solid var(--mt,var(--teal));color:var(--texto);font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;flex:none}
 .bola-c::after{content:'';position:absolute;inset:-7px;border-radius:50%}
 .estrada-c .bola-c{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--fundo);z-index:2}.bola-c.fora{opacity:.6}
-.espera-c{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px}.espera-c h3{width:100%;text-align:center;margin:0}.espera-c .bola-c{position:relative}
+.espera-c{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:4px 4px 0}.espera-c h3{margin:0;font-size:13px;color:var(--suave)}.espera-c .bola-c{position:relative}
 .ficha-c .topo-g{margin:0 0 12px;text-align:left}
-.pistas-c{list-style:none;margin:10px 0 0;padding:0}.pistas-c li{display:block;margin-bottom:8px;padding:0;border:0}.pistas-c a{width:100%;box-sizing:border-box}.pistas-c a{display:block;padding:10px 12px 14px;border:1px solid var(--linha);border-radius:14px;color:inherit;text-decoration:none}
-.pistas-c .linha{display:flex;gap:10px;align-items:center}.pistas-c .retrato{width:40px;height:40px;flex:none;border:2px solid var(--mt,var(--teal))}.pistas-c .quem{flex:1;min-width:0;text-align:left}.pistas-c .quem strong,.pistas-c .quem small{display:block;text-align:left}.pistas-c .linha>b{font-size:22px;color:var(--mt,var(--teal))}
-.barra-c{display:block;position:relative;height:8px;border-radius:4px;background:var(--linha);margin:12px 4px 0}.barra-c>i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--metal,var(--teal))}
-.barra-c>s{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:3px;transform:rotate(45deg) scale(.85);background:var(--fundo);border:2px solid var(--mt)}.barra-c>s.feito{background:var(--mt)}
 .agora-c ul{list-style:none;margin:0;padding:0}.agora-c li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--linha);text-align:left}.agora-c li:first-child{border-top:0}.agora-c li.feito b{color:var(--teal)}
 .mapa-c{list-style:none;margin:0;padding:0}.mapa-c>li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;position:relative;padding:0 0 16px;border:0}.mapa-d{margin:0 0 12px;font-size:13px;color:var(--suave);text-align:left}
 .mapa-c>li:not(:last-child)::before{content:'';position:absolute;left:8px;top:22px;bottom:-2px;width:4px;border-radius:2px;background:var(--teal)}
@@ -2142,7 +2140,7 @@ a.carta-p[role=button]{cursor:pointer}
 :is(.e-ouro,.e-lenda) .avatar-g .estrelas-m{translate:-50% -16px}:is(.e-ouro,.e-lenda) .avatar-g .coroa-m{translate:-50% -12px}
 .topo-g.mundo:is(.e-ouro,.e-lenda) .jogador-g{padding-top:38px}
 .caminho-g .estrela-g{display:block;width:56px;font-size:36px;line-height:44px;text-align:center;color:color-mix(in srgb,var(--texto) 22%,var(--painel))}.caminho-g li.ok .estrela-g{color:#f3d27a;text-shadow:0 1px 4px #0009}
-.caminho-g li.premio-g{display:block;min-height:0;padding:2px 0;border:0}.caminho-g li.premio-g .selo-m{margin:0;padding:6px 18px;font-size:14px}.caminho-g li.premio-g>div{padding:6px 0 0 66px;text-align:left}.caminho-g li.premio-g strong,.caminho-g li.premio-g small{text-align:left}
+.caminho-g li.premio-g{display:flex;justify-content:flex-start;align-items:center;gap:12px;min-height:0;padding:2px 0;border:0}.caminho-g li.premio-g .selo-m{margin:0;padding:6px 18px;font-size:14px}.caminho-g li.premio-g .selo-m{flex:none}.caminho-g li.premio-g>div{padding:0;text-align:left}.caminho-g li.premio-g strong,.caminho-g li.premio-g small{text-align:left}
 .caminho-g li.premio-g.pf{opacity:1}.caminho-g li.premio-g.pf>div{opacity:.6}
 .topo-g.mundo:is(.mundo-3,.mundo-4){overflow:hidden}
 .topo-g.mundo:is(.mundo-3,.mundo-4)>.cantos-g{display:none}
@@ -2152,7 +2150,7 @@ a.carta-p[role=button]{cursor:pointer}
 .selo-m{display:inline-block;margin-left:4px;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:800;color:#141726;background:linear-gradient(100deg,#7ef0d8,#b7c6ff,#e3b6ff,#ffd9a0)}.selo-m.antes{opacity:.35}
 .bola-c.mundial::before{content:'★';position:absolute;left:50%;bottom:100%;translate:-50% 2px;font-size:18px;line-height:1;color:#f3d27a;text-shadow:0 0 5px #000}
 .espera-c .bola-c.mundial{margin-top:12px}
-.caminho-g li:nth-last-child(2)::before{bottom:2px}
+.caminho-g li:nth-last-child(2)::before{bottom:-6px}
 /* o mesmo aviso do menu, no sítio onde se carrega a seguir */
 :is(#submenu button,.sub-aberto button,#navDados,.na-estante)[data-aviso]::after{content:attr(data-aviso);content:attr(data-aviso)/"";display:inline-block;box-sizing:border-box;min-width:17px;height:17px;margin-left:7px;padding:0 4px;border-radius:999px;background:#c93a3a;color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center;vertical-align:middle}
 :is(#submenu button,.sub-aberto button,#navDados,.na-estante)[data-aviso=""]::after{min-width:9px;width:9px;height:9px;padding:0}
@@ -2832,7 +2830,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.300</small>
+<small class="versao">FM HUB, versão 0.301</small>
 </div>
 
 <script>
@@ -2888,9 +2886,6 @@ const INGLES={
 "Ver a caminhada":"See the journey",
 "Último momento":"Latest moment",
 "Momento":"Moment",
-"Estrada":"Road",
-"Pistas":"Lanes",
-"Como ver a caminhada":"How to view the journey",
 "{} que segues":"{} you follow",
 "Faltam {} jogos a {}":"{2} needs {1} more games",
 "para chegar a {} ({})":"to reach {} ({})",
@@ -6069,6 +6064,10 @@ const melodias={
   aceitar:a=>{nota(a,587,0,.09,'triangle',.11);nota(a,880,.055,.16,'sine',.11);nota(a,1760,.055,.08,'sine',.025)},
   fechar:a=>nota(a,440,0,.13,'sine',.09,247),
   pagina:papel,
+  // abrir a Caminhada: passos que sobem a estrada e chegam ao alto
+  gloria:a=>{[392,494,587,740].forEach((f,i)=>nota(a,f,i*.085,.14,'triangle',.09));nota(a,988,.34,.6,'sine',.09);nota(a,1976,.34,.35,'sine',.015)},
+  // abrir o GOAT: um baque fundo e um acorde dourado por cima
+  goat:a=>{nota(a,110,0,.3,'sine',.14,65);[523,659,784].forEach(f=>nota(a,f,.05,.55,'triangle',.05));nota(a,1047,.19,.75,'triangle',.07);nota(a,2093,.19,.45,'sine',.015)},
   importado:a=>{nota(a,659,0,.12,'sine',.08);nota(a,988,.1,.22,'sine',.08)},
   wrapped:a=>{nota(a,392,0,.3,'sine',.06,523);nota(a,784,.04,.22,'sine',.02)},
   wrappedFim:a=>[523,659,784,1047].forEach((f,i)=>nota(a,f,i*.09,i<3?.25:.7,'triangle',.07)),
@@ -9715,8 +9714,9 @@ function estradaC(lista){
   // nas peças, "ao" conta do topo (em pé) ou da esquerda (deitada)
   const livre=a=>deitada?atravesEm(a)*ALTO/100:(atravesEm(C-a)>50?'left':'right');
   const caixa=el('div',{className:'estrada-c'+(deitada?' deitada':''),style:deitada?`min-width:${Math.round(C)}px`:`height:${C}px`},...paisagem(C,deitada,livre,tema),fundo,...marcos,...gente);
-  return el('div',{className:'caminhada-c'},deitada?el('div',{className:'rolo-c'},caixa):caixa,
-    espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'');
+  // quem ainda não se estreou fica antes da estrada, à vista sem descer
+  return el('div',{className:'caminhada-c'},espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'',
+    deitada?el('div',{className:'rolo-c'},caixa):caixa);
 }
 // mudar de tema, ou passar de telemóvel a computador, pede outra estrada
 const repintarEstrada=()=>{if(document.querySelector('#vLegado .estrada-c')&&!location.hash.startsWith('#gloria/'))paginaGloria()};
@@ -9738,16 +9738,6 @@ function cartaoC(j,...extra){
   let globo='';if(nivel>2){globo=svg('svg',{class:'globo-m',viewBox:'0 0 100 100','aria-hidden':'true'});globo.innerHTML=globoMundo}
   return el('section',{className:'topo-g '+classeEstatuto(c.metal)+(nivel?' mundo mundo-'+nivel:'')},globo,el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):'',marcaMundo(nivel)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
     numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),...extra,cantos());
-}
-/* As pistas: uma barra por jogador, até aos 600 */
-function pistasC(lista){
-  const meta=molduras[0][2],l=lista.map(({j})=>({j,c:caminho(j)})).sort((a,b)=>(b.c.jogos||0)-(a.c.jogos||0));
-  return el('ul',{className:'pistas-c'},...l.map(({j,c})=>{
-    const n=c.jogos,onde=ondeEsta(j),falta=c.seguinte&&!onde.saiu&&n!==null&&`faltam ${c.seguinte[2]-n} para ${estatutos[c.seguinte[0]]}`;
-    return el('li',{},irAoMapa(j,c.metal?'m-'+c.metal:'',el('span',{className:'linha'},faceG(j),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[onde.texto,falta].filter(Boolean).join(' · ')})),el('b',{textContent:n===null?'–':milhar(n)+(c.q.falta?'+':'')})),
-      el('span',{className:'barra-c',role:'progressbar',ariaValueNow:String(n||0),ariaValueMin:'0',ariaValueMax:String(meta),ariaLabel:`${n||0} de ${meta} jogos pelo clube`},el('i',{style:`width:${Math.min(100,(n||0)/meta*100)}%`}),
-        ...molduras.filter(m=>m[2]).map(([classe,,v])=>el('s',{className:'m-'+classe+((n||0)>=v?' feito':''),style:`left:${Math.min(98,v/meta*100)}%`})))));
-  }));
 }
 /* ---------- Momentos ---------- */
 const momentosDe=j=>patamaresDe(conquistas(j));
@@ -9863,13 +9853,12 @@ function percursoGloria(j){
     el('a',{className:'voltar-g',href:'#gloria',textContent:'‹ Voltar à estrada'}),
     el('button',{type:'button',className:'sec deixar-g',textContent:'Deixar de seguir',onclick:async()=>{await marcarGloria(j.id,'nao');location.replace('#gloria')}})];
 }
-let modoCaminhada='estrada';
 function entradaC(){
   const lista=ordemGloria(),corpo=el('div',{className:'entrada-c'});
-  const pintar=()=>corpo.replaceChildren(...[botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
-    modoCaminhada==='pistas'?pistasC(lista):estradaC(lista),ultimoMomento(lista)].filter(Boolean));
-  if(lista.length)pintar();else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
-  return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),
+  if(lista.length)corpo.append(...[estradaC(lista),ultimoMomento(lista)].filter(Boolean));
+  else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
+  return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('div',{className:'sub-c'},el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')}),
+      el('a',{className:'lado-c',href:'#goat'},el('span',{textContent:'G.O.A.T'}),el('b',{textContent:'›',ariaHidden:'true'})))),
     corpo,sugestoesGloria()];
 }
 // Quem nunca escolheu ninguém não começa numa estrada vazia: seguem-se as três primeiras sugestões, que pode tirar
@@ -14357,6 +14346,8 @@ function navegar(){
   }
   if(atual==='hoje'&&vista!=='hoje')fimChegada();
   if(vista!==atual&&['dados','copias','definicoes'].includes(vista)&&$('msgCopia').classList.contains('ok'))$('msgCopia').textContent='';
+  // a Caminhada e o GOAT anunciam-se ao abrir
+  if(vista!==atual&&(vista==='gloria'||vista==='goat'))tocarSom(vista);
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
   const fila=abasDe(vista);$('abasPlano').hidden=!fila;$('abasPlano').className=fila?'separadores':'';
   if(fila)$('abasPlano').replaceChildren(...fila.map(([v,nome])=>el('button',{type:'button',role:'tab',textContent:nome,ariaSelected:String(v===abaDe(vista)),onclick:()=>{location.hash='#'+v}})));
@@ -14404,7 +14395,12 @@ function comSetas(fila){
 new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSetas(f)}).observe(document.body,{childList:true,subtree:true});
 function deslizar(passo){
   // na Glória o dedo percorre os jogadores que segues
-  if(atual==='gloria')return trocarGloria(passo);
+  if(atual==='gloria'){
+    if(location.hash.startsWith('#gloria/'))return trocarGloria(passo);
+    // na estrada, o GOAT está ao lado
+    if(passo<0)return;
+    addEventListener('hashchange',()=>entrar($('vLegado'),passo),{once:true});location.hash='#goat';return;
+  }
   // as abas de um submenu contam como ecrãs seguidos
   const subs=menuDe(atual)?.[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])||[],i=subs.indexOf(abaDe(atual));
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);

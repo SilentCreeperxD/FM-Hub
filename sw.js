@@ -1,9 +1,9 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.300',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.301',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.300',obrigatoria:true,
+const NOVIDADES={versao:'0.301',obrigatoria:true,
   adicionado:[],
   alterado:['A lista GOAT conta os jogos e golos oficiais no teu clube (taças e provas europeias incluídas), e não só os da liga.','Na lista GOAT, cada jogo de um defesa vale 3 pontos em vez de 2.','Nas médias dos atributos, os essenciais da posição pesam 3 vezes e os desejáveis 2.'],
   removido:[],

@@ -2237,17 +2237,19 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   await v.locator('.bola-c').first().click();await p.locator('dialog.ficha-c .topo-g').waitFor();await p.locator('dialog.ficha-c').getByRole('button',{name:'Fechar'}).click();
   await p.evaluate(()=>{location.hash='#gloria/2'});await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.getByText('Deixados de fora (1)').waitFor();
   await v.getByRole('combobox',{name:'Juntar outro jovem'}).selectOption('4');await v.locator('.estrada-c .bola-c').nth(1).waitFor();
-  await v.getByRole('button',{name:'Pistas'}).click();assert.equal(await v.locator('.pistas-c li').count(),2);await v.locator('.pistas-c a.m-bronze').waitFor();
+  assert.equal(await v.locator('.estrada-c .bola-c').count(),2);await v.locator('.estrada-c .bola-c.m-bronze, .estrada-c .bola-c').first().waitFor();
+  assert.equal(await v.getByRole('button',{name:'Pistas'}).count(),0);
+  assert.equal(await v.locator('.lado-c').getAttribute('href'),'#goat');
   assert.match(await v.locator('.ultimo').innerText(),/chegou aos 100 jogos/);
   // tocar num jogador abre o mapa dele, com o momento dos 100 jogos
-  await v.locator('.pistas-c a').first().click();await v.locator('.mapa-c').waitFor();
+  await v.locator('.ultimo').click();await v.locator('.mapa-c').waitFor();
   assert.equal(await v.locator('.momento-c.m-bronze').count(),1);
   const nome=v.locator('.troca-g strong'),primeiro=await nome.textContent();
   await v.getByRole('button',{name:'Jogador seguinte'}).click();await v.getByText('2 de 2').waitFor();
   assert.notEqual(await nome.textContent(),primeiro);
   await p.evaluate(()=>deslizar(-1));await v.getByText('1 de 2').waitFor();
-  await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.locator('.pistas-c li').waitFor();
-  assert.equal(await v.locator('.pistas-c li').count(),1);
+  await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.locator('.estrada-c').waitFor();
+  assert.equal(await v.locator('.estrada-c .bola-c').count(),1);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
   assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','nao'],['2','nao'],['4','segue']]);
 });
