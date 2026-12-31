@@ -39,9 +39,11 @@ function posicoesDe(p){
 }
 const estrelas=(n,est,max)=>n==null?null:el('span',{className:'estrelas'+(est?' estimadas':''),role:'img',ariaLabel:n+(max?' a '+max:'')+' estrelas'+(est?', estimativa':''),title:est?'Estimativa do Sync':''},
   ...[0,1,2,3,4].map(i=>el('i',{textContent:Math.max(n,max||0)>=i+1?'★':'☆',className:n>=i+1?'c':n>i?max>n?'m b':'m':max>=i+1?'b':max>i?'mb':''})));
-// Campo ao alto, ataque para cima; a esquerda do jogador fica à esquerda.
-const lugares={'GR-C':[50,136],'D-E':[17,113],'D-C':[50,113],'D-D':[83,113],'DA-E':[17,93],'DA-D':[83,93],
-  'MD-C':[50,93],'M-E':[17,70],'M-C':[50,70],'M-D':[83,70],'MO-E':[17,45],'MO-C':[50,45],'MO-D':[83,45],'PL-C':[50,18]};
+// Posições num campo na horizontal, ataque para a direita (a esquerda do jogador em cima).
+// Abaixo dos 1000px o campo desenha-se ao alto, rodando estes pontos.
+const aoAlto=matchMedia('screen and (max-width:999px)');
+const lugares={'GR-C':[12,50],'D-E':[35,17],'D-C':[35,50],'D-D':[35,83],'DA-E':[55,17],'DA-D':[55,83],
+  'MD-C':[55,50],'M-E':[78,17],'M-C':[78,50],'M-D':[78,83],'MO-E':[103,17],'MO-C':[103,50],'MO-D':[103,83],'PL-C':[130,50]};
 // à-vontade, como nos prints: [cor, raio, nome]
 const niveis={5:['var(--v18)',5.5,'natural'],4:['var(--v15)',5,'muito à vontade'],3:['var(--v13)',4.5,'à vontade'],
   2:['var(--v10)',4,'pouco à vontade'],1:['var(--v0)',3.5,'desajeitado']};
@@ -59,17 +61,19 @@ function campo(j,pr){
     if(n||faz||aro)g.append(svg('circle',{class:'toque',cx:x,cy:y,r:11}),svg('text',{x,y:y+(aro?13:11.5),'text-anchor':'middle'},chaves[k][0].replace(/ \((.)\)/,(_,l)=>l==='C'?'C':l)));
     return[g];
   };
+  const alto=aoAlto.matches,pontos=Object.entries(lugares).map(([k,[x,y]])=>[k,alto?[y,148-x]:[x,y]]);
+  const riscos=alto?[['rect',{x:2,y:2,width:96,height:146}],['line',{x1:2,y1:75,x2:98,y2:75}],['circle',{cx:50,cy:75,r:12}],['rect',{x:25,y:2,width:50,height:22}],['rect',{x:25,y:126,width:50,height:22}]]
+    :[['rect',{x:2,y:2,width:146,height:96}],['line',{x1:75,y1:2,x2:75,y2:98}],['circle',{cx:75,cy:50,r:12}],['rect',{x:2,y:25,width:22,height:50}],['rect',{x:126,y:25,width:22,height:50}]];
   return el('section',{},el('h2',{textContent:'Posições'}),
-    svg('svg',{class:'campo',viewBox:'0 0 100 150',role:'img','aria-label':'Posições no campo: '+(c['Posição']||'')},
-      svg('rect',{class:'relva',width:100,height:150,rx:5}),
-      risco('rect',{x:2,y:2,width:96,height:146}),risco('line',{x1:2,y1:75,x2:98,y2:75}),
-      risco('circle',{cx:50,cy:75,r:12}),risco('rect',{x:25,y:2,width:50,height:22}),risco('rect',{x:25,y:126,width:50,height:22}),
-      ...Object.entries(lugares).flatMap(([k,xy])=>bola(k,xy)).filter(Boolean)),
+    svg('svg',{class:'campo',viewBox:alto?'0 0 100 150':'0 0 150 100',role:'img','aria-label':'Posições no campo: '+(c['Posição']||'')},
+      svg('rect',{class:'relva',width:alto?100:150,height:alto?150:100,rx:5}),
+      ...riscos.map(x=>risco(...x)),
+      ...pontos.flatMap(([k,xy])=>bola(k,xy)).filter(Boolean)),
     pr&&el('small',{className:'legenda posicoes-n'},...[[5,'Natural'],[4,'Muito à vontade']].map(([v,palavra])=>{
       const l=Object.keys(lugares).filter(k=>pr.posicoes[k]===v).map(k=>chaves[k][0]);
       return l.length>0&&el('span',{style:'--cor:'+niveis[v][0]},el('b',{textContent:palavra}),' '+l.join(', '));
     }).filter(Boolean)),
-    el('small',{className:'pe-grupo',textContent:'Ataque para cima. O aro marca a posição preferida.'+(pr?' Só aparecem as posições naturais e as muito à vontade.':' O nível em cada posição vem no ficheiro de perfis e no ficheiro do FM HUB Sync.')}));
+    el('small',{className:'pe-grupo',textContent:(alto?'Ataque para cima.':'Ataque para a direita.')+' O aro marca a posição preferida.'+(pr?' Só aparecem as posições naturais e as muito à vontade.':' O nível em cada posição vem no ficheiro de perfis e no ficheiro do FM HUB Sync.')}));
 }
 
 function funcoesPrint(pr){
