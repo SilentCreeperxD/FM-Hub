@@ -255,6 +255,8 @@ fn candidatas(b: &[u8], equipa: u32, ligas: usize, tacas: usize) -> BTreeSet<(u3
 
 /// O que se leu do save, antes de saber de quem é cada lista.
 struct Tabelas<'a> {
+    /// No FM27 as taças saem só dos pódios e a lista das ligas acha-se pelos resultados reais.
+    fm27: bool,
     podios: Podios,
     provas: BTreeMap<u32, &'static Prova>,
     finais: BTreeMap<u32, u32>,
@@ -278,6 +280,14 @@ impl Tabelas<'_> {
             }
         }
         certos >= 2 && certos > errados
+    }
+
+    /// No FM27 o `tc_record_man.dat` não diz de quem é cada lista, mas só uma lista das ligas pode ter os resultados
+    /// reais da equipa. A das taças não se sabe achar, e não é precisa: o pódio diz quem ganhou e quem perdeu.
+    fn lista_pelo_passado(&self, equipa: u32) -> Option<(u32, u32)> {
+        let mut ligas = (0..self.ligas.len()).filter(|&i| self.do_passado(equipa, &self.ligas[i]));
+        let liga = ligas.next().filter(|_| ligas.next().is_none())?;
+        Some((liga as u32, NENHUMA))
     }
 
     /// O palmarés de duas listas, se elas disserem o mesmo que os pódios da equipa: tudo o que lá está, e nada ao contrário.
@@ -340,6 +350,17 @@ impl Tabelas<'_> {
             if j.ganho { &mut p.trofeus } else { &mut p.finais_perdidas }.push(final_);
         }
         for (id, prova) in &self.provas {
+            if prova.tipo == Tipo::Taca && self.fm27 {
+                for (fim, podio) in self.podios[id].iter().filter(|x| x.1.inicio >= desde) {
+                    let trofeu = |adversario: u32| Trofeu { prova: prova.nome, ano: fim - 1, adversario: Some(adversario) };
+                    if podio.equipas[0] == equipa {
+                        p.trofeus.push(trofeu(podio.equipas[1]));
+                    } else if podio.equipas[1] == equipa {
+                        p.finais_perdidas.push(trofeu(podio.equipas[0]));
+                    }
+                }
+                continue;
+            }
             if prova.tipo == Tipo::Taca && !self.finais.values().any(|x| x == id) {
                 p.tacas_por_ler.push(prova.nome);
                 continue; // não sei qual é a final: não se pode comparar
@@ -372,7 +393,7 @@ impl Tabelas<'_> {
 
 /// `equipa` é a principal do clube, `clube` diz o número do clube de uma equipa e `desde` é o ano em que a carreira começou.
 /// `None` se não houver exactamente uma leitura que bata certo.
-pub fn ler(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, desde: u16) -> Option<Palmares> {
+pub fn ler(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, desde: u16, fm27: bool) -> Option<Palmares> {
     let f = |nome: &str| s.interno(nome).ok();
     let historia = f("comp_history_dt.cmt")?;
     let podios = podios(&historia)?;
@@ -383,8 +404,12 @@ pub fn ler(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, desde: u16
     let (it, dt) = (f("tc_cup_history_ls.dat")?, f("tc_cup_history_dt.cmt")?);
     let (ligas, tacas) = (apontadas(&il, &dl, LIGA)?, apontadas(&it, &dt, TACA)?);
     let finais = finais(&tacas, &podios, &provas);
-    let t = Tabelas { podios, provas, finais, ligas, tacas };
-    let mut l = candidatas(&f("tc_record_man.dat")?, equipa, t.ligas.len(), t.tacas.len()).into_iter().filter_map(|x| t.confirmar(equipa, x, desde));
+    let t = Tabelas { fm27, podios, provas, finais, ligas, tacas };
+    let listas = match fm27 {
+        true => t.lista_pelo_passado(equipa).into_iter().collect(),
+        false => candidatas(&f("tc_record_man.dat")?, equipa, t.ligas.len(), t.tacas.len()),
+    };
+    let mut l = listas.into_iter().filter_map(|x| t.confirmar(equipa, x, desde));
     let p = l.next()?;
     l.next().is_none().then_some(p)
 }
@@ -504,7 +529,7 @@ mod testes {
         let provas = reconhecer(&podios, &clube);
         let (ligas, tacas) = (apontadas(&il, &dl, LIGA).unwrap(), apontadas(&it, &dt, TACA).unwrap());
         let finais = finais(&tacas, &podios, &provas);
-        f(&Tabelas { podios, provas, finais, ligas, tacas })
+        f(&Tabelas { fm27: false, podios, provas, finais, ligas, tacas })
     }
 
     #[test]
@@ -517,6 +542,22 @@ mod testes {
         assert_eq!(p.classificacoes.iter().map(|c| (c.ano, c.lugar, c.pontos)).collect::<Vec<_>>(), [(2030, 2, 70), (2031, 1, 70), (2032, 1, 70)]);
         // as de 2032 ainda não têm pódio no save
         assert_eq!(p.trofeus.iter().map(|t| (t.ano, t.prova)).collect::<Vec<_>>(), [(2030, "Taça de Portugal"), (2031, PROVAS[0].nome), (2032, PROVAS[0].nome), (2032, "Taça de Portugal")]);
+    }
+
+    #[test]
+    fn no_fm27_as_tacas_saem_dos_podios_e_a_lista_da_liga_dos_resultados_reais() {
+        let esperado = com(&ligas(), &tacas(), |t| t.confirmar(NOSSA, (1, 1), DESDE)).unwrap();
+        let p = com(&ligas(), &tacas(), |t| {
+            let t = Tabelas { fm27: true, podios: podios(&passado()).unwrap(), provas: t.provas.clone(), finais: BTreeMap::new(), ligas: t.ligas.clone(), tacas: vec![] };
+            // sem resultados reais que cheguem, nenhuma lista é escolhida
+            assert_eq!(t.lista_pelo_passado(RIVAL + 1000), None);
+            t.confirmar(NOSSA, (1, NENHUMA), DESDE)
+        })
+        .unwrap();
+        assert_eq!(p.classificacoes, esperado.classificacoes);
+        // a taça de 2032 ainda não tem pódio: no FM27 só sai quando o tiver
+        assert_eq!(p.trofeus.len(), esperado.trofeus.len() - 1);
+        assert!(p.tacas_por_ler.is_empty());
     }
 
     #[test]
@@ -577,7 +618,7 @@ mod testes {
             let podios = podios(&b).unwrap();
             let provas = if com_nome { BTreeMap::from([(TABELA as u32, &PROVAS[0])]) } else { BTreeMap::new() };
             let lista: Vec<&[u8]> = lista.iter().map(|r| &r[..]).collect();
-            Tabelas { podios, provas, finais: BTreeMap::new(), ligas: vec![lista], tacas: vec![] }.confirmar(NOSSA, (0, NENHUMA), DESDE)
+            Tabelas { fm27: false, podios, provas, finais: BTreeMap::new(), ligas: vec![lista], tacas: vec![] }.confirmar(NOSSA, (0, NENHUMA), DESDE)
         };
         let nossa = vec![real(2010, 0), real(2012, 1), real(2030, 0), liga(2031, 6)];
         let p = ler(nossa.clone(), true).unwrap();
