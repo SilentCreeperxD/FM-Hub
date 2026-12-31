@@ -97,8 +97,9 @@ body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinan
 /* Onze: o campo fica à vista enquanto se lê o resto */
 #vOnze{grid-template-columns:minmax(0,600px) minmax(300px,1fr);grid-template-rows:repeat(5,auto) 1fr}
 #vOnze>*{grid-column:2}#vOnze>section:first-child{grid-column:1;grid-row:1/-1;position:sticky;top:12px}
-#vOnze .relvado,#vPlaneamento .relvado,#vReforcos .relvado,#vLegado .relvado{height:clamp(480px,calc(100vh - 250px),720px)}
-:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca{width:108px}:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca :is(b,small){max-width:106px}
+/* o campo é sempre um retângulo ao alto: a largura manda e a altura vem dela */
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .relvado,#vReforcos .relvado.obs-campo{width:min(100%,clamp(480px,calc(75vh - 150px),560px));height:auto;aspect-ratio:3/4;margin-inline:auto}
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca{width:100px}:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado) .peca :is(b,small){max-width:98px}
 
 /* Estatísticas */
 .filtros-est .barra-p input{max-width:360px}
@@ -117,8 +118,8 @@ body[data-vista=copias] #vDados{max-width:760px}
 /* sozinhos no ecrã, os Alvos e a GOAT usam a largura toda */
 #vAlvos>section:only-child{max-width:none}
 body[data-vista=goat] #vLegado>section.goat:only-child{max-width:none;padding:18px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start;min-height:calc(100dvh - 210px)}
-body[data-vista=goat] .goat-esq{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,3dvh,32px);position:sticky;top:126px;height:calc(100dvh - 248px);min-height:480px}
-body[data-vista=goat] .goat-dir{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:calc(100dvh - 248px)}
+body[data-vista=goat] .goat-esq{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,3dvh,32px);position:sticky;top:140px;height:calc(100dvh - 248px);min-height:480px}
+body[data-vista=goat] .goat-dir{display:flex;flex-direction:column;justify-content:flex-start;min-width:0;min-height:calc(100dvh - 248px);padding-top:max(0px,calc((100dvh - 560px) / 2))}
 body[data-vista=goat] .goat-marca{height:clamp(48px,7.5dvh,84px);margin:0 auto}
 body[data-vista=goat] .goat .goat-podio{width:min(100%,calc(145dvh - 360px));margin:0 auto;gap:10px 16px;grid-template-columns:1fr 1.35fr 1fr;grid-template-rows:auto auto}
 body[data-vista=goat] .goat-degrau{display:grid;place-items:center;grid-row:2;align-self:end;font-style:normal;font-weight:900;font-size:28px;line-height:1;border-radius:8px 8px 0 0;border:1.5px solid var(--ouro);border-bottom-width:3px}
@@ -163,6 +164,11 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 /* Perfil: resumo fixo à esquerda, detalhe à direita */
 #vPerfil:not([hidden]){display:grid;grid-template-columns:minmax(300px,30%) minmax(0,1fr);gap:0 20px;align-items:start}
 .barra-perfil{grid-column:1/-1;margin:0;padding:12px 0}.cabeca{position:sticky;top:72px}.separadores{top:68px;background:var(--a-1c283c,#1c283c);margin:0;padding:0 4px;gap:28px}
+/* os separadores ficam onde estão: o topo prende-se e a fila prende-se logo por baixo dele */
+body:has(#abasPlano:not([hidden]))>.topo{position:sticky;top:0;z-index:5}
+body.rolado:has(#abasPlano:not([hidden]))>.topo{background:var(--a-1c283c,#1c283c)}
+.fila-caixa:has(>#abasPlano){top:var(--alto-topo,72px)!important}#abasPlano.separadores{top:var(--alto-topo,72px)}
+:root[data-tema=claro] body.rolado:has(#abasPlano:not([hidden]))>.topo{background:#eef2f1}
 :is(#vFinancas,#vLegado,#vEstatisticas) .separadores{top:0}
 .aba>.resumo-indice{max-width:none}
 .lideres{flex-wrap:wrap}
