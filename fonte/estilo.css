@@ -892,6 +892,8 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .goat-col>img{position:absolute;inset:0;width:100%;height:100%}
 .goat-busto{position:absolute;left:20%;right:20%;bottom:29%;height:43%;display:grid;place-items:end center}.goat-busto svg{width:100%;height:100%;display:block}
 .goat-busto .retrato{width:100%;height:auto;aspect-ratio:1;margin:0}
+.goat-busto:has(.goat-costas){left:11%;right:11%;bottom:31%;height:44%}.goat-busto .goat-costas{width:100%;height:100%;min-height:0;object-fit:contain;object-position:bottom}
+.goat-lista .goat-mini{width:40px;height:37px;flex:none;object-fit:contain}
 .goat-nome{position:absolute;left:0;right:0;bottom:0;height:29%;border-top:2px solid var(--ouro);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqi}
 .goat-nome strong{max-width:100%;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5cqi;font-weight:900}.goat-nome small{font-size:11cqi;font-weight:800;white-space:nowrap;color:#ffd34d}
 .goat-col.meu .goat-nome strong{text-decoration:underline}
@@ -932,6 +934,9 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .goat-cab>img{position:absolute;inset:0;width:100%;height:100%}
 .goat-cab>div{position:absolute;left:0;right:0;top:53%;transform:translateY(-50%);text-shadow:0 2px 6px #000a}.goat-cab.p1>div{top:62%}
 .goat-ficha .goat-cab h2{margin:0;padding:0;color:#fff;font-size:25px;line-height:1.1;white-space:pre-line}
+.goat-cab.lenda>div{top:17%;bottom:4%;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.goat-cab.lenda h2{flex:1;min-height:0;width:100%}.goat-cab.lenda .goat-costas{display:block;width:100%;height:100%;object-fit:contain}
+.goat-cab.lenda.p1>div{top:39%}
 .goat-cab small{font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#ffffffc0}
 .goat-placas{display:flex;justify-content:center;gap:14px;margin:10px 0}
 .goat-placas>span{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;min-width:118px;padding:6px 8px 14px;line-height:1.15;background:var(--ouro);clip-path:polygon(0 0,100% 0,100% 76%,50% 100%,0 76%)}
