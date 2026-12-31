@@ -101,6 +101,7 @@ function juntarPrint(a,b){
   }
   // `null` quer dizer que não está lesionado; sem o campo, não se sabe
   if('lesao' in b){r.lesao=b.lesao;r.dataLesao=b.dataLesao||b.data}
+  if('castigo' in b){r.castigo=b.castigo;r.dataCastigo=b.dataCastigo||b.data}
   r.posicoes=Object.keys(b.posicoes||{}).length?b.posicoes:a.posicoes||{};
   r.dados={...a.dados,...b.dados};
   // o save dá características por identificar: se o print as tem todas e são as mesmas, fica o print

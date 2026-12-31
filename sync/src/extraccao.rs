@@ -3,6 +3,7 @@
 use crate::anteriores::{self, Anterior};
 use crate::calendario;
 use crate::carreira::{self, Treinador};
+use crate::castigos;
 use crate::clinica::{self, Lesao};
 use crate::contratos;
 use crate::equipas;
@@ -174,6 +175,8 @@ pub struct Jogador {
     pub caracteristicas_por_ler: u32,
     /// Estimativa das que o jogo mostra. Só quem é do plantel.
     pub estrelas: Option<Estrelas>,
+    /// Só o plantel no FM27: `Some(None)` é sem castigo; com castigo, o dia em que foi aplicado.
+    pub castigo: Option<Option<String>>,
     pub lesao: Option<Lesao>,
     pub premios: Vec<Premio>,
     /// As fases finais de selecções dos últimos jogos. Só quem é do plantel.
@@ -729,8 +732,8 @@ fn atributos(p: &Player) -> BTreeMap<&'static str, u8> {
 fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Contexto, dg: &mut Diagnostico) -> Vec<Observado> {
     let mut l: Vec<Observado> = vec![];
     let mut onde: HashMap<u32, usize> = HashMap::new();
-    let olheiros = observacao::olheiros(d, dono).into_iter().map(|l| observacao::Lista { nome: format!("Olheiros{}{}", if l.nome.is_empty() { "" } else { ": " }, l.nome), ..l });
-    for lista in observacao::listas(d, dono).into_iter().chain(olheiros) {
+    let olheiros = observacao::olheiros(d, x.fm27, dono).into_iter().map(|l| observacao::Lista { nome: format!("Olheiros{}{}", if l.nome.is_empty() { "" } else { ": " }, l.nome), ..l });
+    for lista in observacao::listas(d, x.fm27, dono).into_iter().chain(olheiros) {
         for (pessoa, entrou) in lista.pessoas {
             if let Some(&i) = onde.get(&pessoa) {
                 if !l[i].listas.iter().any(|x| x.0 == lista.nome) {
@@ -768,7 +771,7 @@ fn observados(d: &[u8], dono: u32, quem: &HashMap<u32, (&Player, u32)>, x: &Cont
 fn transferencias(s: &Save, todos: &[Player], ids: &[Identidade], x: &Contexto, dg: &mut Diagnostico) -> Vec<Transferencia> {
     let (Some(clubes), Some(clube), Some(taxa), Ok(d)) = (x.clubes, x.clube, x.euros_por_libra, s.interno("transfer_man.dat")) else { return vec![] };
     let nossa = |e: u32| clubes.team(e).is_some_and(|c| c.0.uid == clube);
-    let l = transferencias::do_clube(&d, nossa);
+    let l = transferencias::do_clube(&d, x.fm27, nossa);
     // cada pessoa tem o número a seguir ao da identificação que está antes dela
     let precisos: BTreeSet<u32> = l.iter().map(|m| m.pessoa).collect();
     let pessoas: HashMap<u32, (&Player, u32)> = todos
@@ -795,7 +798,8 @@ fn transferencias(s: &Save, todos: &[Player], ids: &[Identidade], x: &Contexto, 
         let euros = |v| contratos::valor_no_ecra(v, taxa);
         let valor = match m.tipo {
             Tipo::Livre => "Livre".into(),
-            Tipo::Emprestimo if m.libras == 0 => "Empréstimo".into(),
+            // no FM27 o ecrã não mostra valor nos empréstimos
+            Tipo::Emprestimo if m.libras == 0 || x.fm27 => "Empréstimo".into(),
             Tipo::Emprestimo => format!("Empréstimo - {}", euros(m.libras)),
             Tipo::Compra if m.libras == m.libras_com_objectivos => euros(m.libras),
             Tipo::Compra => format!("{} ({})", euros(m.libras), euros(m.libras_com_objectivos)),
@@ -868,6 +872,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
         estrelas: None,
+        castigo: None,
         lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27, x.fm20))),
         premios: premios_de(p, x),
         torneios: vec![],
@@ -1050,7 +1055,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         clubes_por_id: clubes.as_ref().map(clubes_por_id).unwrap_or_default(),
         lesionados: s.interno("injury_manager.dat").ok().and_then(|b| clinica::lesionados(&b)),
         lesoes: nomes_das_lesoes(s),
-        premios: premios::ler(s).filter(|_| !fm27).unwrap_or_default(),
+        premios: premios::ler(s).unwrap_or_default(),
     };
 
     let mut dg = Diagnostico { jogadores_no_save: todos.len(), ..Default::default() };
@@ -1114,7 +1119,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         let quem = todos.iter().zip(&ids).filter_map(|(p, i)| Some((numero(&db, p)?, (p, i.ok()?)))).collect();
         observados(&d, t.numero, &quem, &contexto, &mut dg)
     });
-    let transferencias = if fm27 { vec![] } else { transferencias(s, &todos, &ids, &contexto, &mut dg) };
+    let transferencias = transferencias(s, &todos, &ids, &contexto, &mut dg);
     let financas = clubes
         .as_ref()
         .and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube))
@@ -1168,6 +1173,14 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         let mut series = jogos::sem_sofrer(&db, &nossos, &plantel, &registos);
         for j in jogadores.iter_mut().filter(|j| j.posicao == "GR") {
             j.seguidos = j.idu.parse().ok().and_then(|i| series.remove(&i)).filter(|n| *n > 1).map(|n| (n, l.ano));
+        }
+    }
+    // no FM24 o formato ainda não foi conferido
+    if fm27 {
+        let mut castigos = castigos::ler(&db, &blocos);
+        let por_idu: HashMap<u32, String> = ids.iter().enumerate().filter_map(|(k, i)| Some((i.ok()?, castigos.remove(&k)?))).collect();
+        for j in jogadores.iter_mut().filter(|j| j.do_plantel) {
+            j.castigo = Some(j.idu.parse().ok().and_then(|i| por_idu.get(&i).cloned()));
         }
     }
     let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));
