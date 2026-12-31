@@ -120,6 +120,9 @@ lateral.addEventListener('click',e=>{if(e.target.closest('#fecharMenu,a'))latera
 /* ---------- Deslizar para o lado: o separador seguinte ou o anterior ---------- */
 const entrar=(e,passo)=>{e.classList.remove('entra-d','entra-e');void e.offsetWidth;e.classList.add(passo>0?'entra-d':'entra-e')};
 // Todas as filas que andam para o lado ganham setas; a barra de informações não, porque já anda sozinha
+// a altura do topo muda com o tema sazonal; os separadores do computador prendem-se por baixo dele
+new ResizeObserver(([e])=>document.documentElement.style.setProperty('--alto-topo',e.target.offsetHeight+'px')).observe(document.querySelector('body>.topo'));
+addEventListener('scroll',()=>document.body.classList.toggle('rolado',scrollY>8),{passive:true});
 const filas='.feitos,.fama,.mini-lista,.separadores,.filtros.fila,#quem .filtros,#submenu .vistas-p,.rolar';
 // o esbatido das setas tem a cor do fundo da fila, que muda com o tema
 function corDoEsbatido(caixa,fila){const cor=getComputedStyle(fila).backgroundColor;caixa.style.setProperty('--fade',cor==='rgba(0, 0, 0, 0)'?'var(--painel)':cor)}
