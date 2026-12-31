@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2Jn8cIvrdgEBp7ss7Wp1SUG3obbGfYueMsH/gIZzzrg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-88iFASoLXLOx/T1YE4gpZNZWFE4wME9G76r9is+BSDA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -8709,7 +8709,15 @@ async function comOmbros(dados,cor){
   // sem olhos à vista (foto de lado, óculos escuros) não se sabe o tamanho da cara: a foto fica como está
   if(!r||!comRoupa&&!pescoco)return dados;
   // o tamanho e o queixo saem da distância entre os olhos e da boca; sem eles à vista, da largura da cara
-  const P=pontosDaCara(d,L,A,r),ate=(y1-r.olhos)/r.w,D=P&&Math.min(P.D,r.w*.415);
+  let P=pontosDaCara(d,L,A,r);
+  // uma cara muito escura mede-se estreita de mais e os olhos saem noutro sítio. Nota-se porque sobraria pescoço a mais por
+  // baixo: procura-se outra vez com a cara mais larga e, se nada bater certo, a foto fica como está
+  const sobra=P=>(y1-P.ey)/(P.D*.98+Math.max(1,Math.min(1.2,P.boca/P.D))*P.D*.86);
+  if(P&&sobra(P)>1.42){let melhor=null;
+    for(const q of[1.2,1.4,1.6])for(const z of[0,-.12,.12]){const t={...r,w:r.w*q,eixo:r.eixo+r.w*q*z},v=pontosDaCara(d,L,A,t);if(v&&sobra(v)<1.38&&sobra(v)>.85&&!(melhor?.[0].certeza>=v.certeza))melhor=[v,t]}
+    if(!melhor)return dados;
+    P=melhor[0];r.w=P.D/.382;r.eixo=P.ex}
+  const ate=(y1-r.olhos)/r.w,D=P&&Math.min(P.D,r.w*.415);
   let alturaQ=P?D*.98+Math.max(1,Math.min(1.2,P.boca/D))*D*.86:r.w*(ate<.55?.66:Math.min(queixoNaCara,ate+.05));
   // se a foto acaba quase onde devia estar o queixo, é porque acaba mesmo no queixo
   const resto=(y1-(P?P.ey:r.olhos))/alturaQ;if(resto>(printsFM.has(dados)?.97:.88)&&resto<1)alturaQ*=resto;
@@ -8751,9 +8759,11 @@ async function comOmbros(dados,cor){
   else if(rente){
     // a foto acaba no queixo: corta-se pela linha do maxilar, com a sombra dele no pescoço
     const cimoM=queixo-F*.34,lobulo=queixo-F*.24,meia=meiaCara,
-      maxilar=()=>{k.beginPath();if(printsFM.has(dados)){for(let q=-20;q<=20;q++){const t=1-Math.abs(q)/20,o=meiaDoMaxilar(t)*F+F*.012;k.lineTo(cx+Math.sign(q)*(t<.999?Math.min(meia,o*(1+.1*(1-t))):0),cimoM+(queixo+F*.01-cimoM)*t)}return}k.moveTo(cx-meia,cimoM);k.bezierCurveTo(cx-meia*.96,queixo-F*.12,cx-meia*.62,queixo+F*.01,cx,queixo+F*.01);k.bezierCurveTo(cx+meia*.62,queixo+F*.01,cx+meia*.96,queixo-F*.12,cx+meia,cimoM)};
+      // de cada lado sai da largura que a cara lá tem, para não ficar um bico; mais do que isto já é a orelha
+      [mE,mD]=ladosDe(f.getContext('2d'),S,cx,Math.round(cimoM)).map(v=>v>meia&&v<F*.57?v:meia),
+      maxilar=()=>{k.beginPath();if(printsFM.has(dados)){for(let q=-20;q<=20;q++){const t=1-Math.abs(q)/20,o=meiaDoMaxilar(t)*F+F*.012;k.lineTo(cx+Math.sign(q)*(t<.999?Math.min(meia,o*(1+.1*(1-t))):0),cimoM+(queixo+F*.01-cimoM)*t)}return}k.moveTo(cx-mE,cimoM);k.bezierCurveTo(cx-(mE+meia)*.48,queixo-F*.12,cx-meia*.62,queixo+F*.01,cx,queixo+F*.01);k.bezierCurveTo(cx+meia*.62,queixo+F*.01,cx+(mD+meia)*.48,queixo-F*.12,cx+mD,cimoM)};
     k.save();k.shadowColor='rgba(0,0,0,.5)';k.shadowBlur=S*.025;k.shadowOffsetY=S*.012;k.fillStyle=tom(.85);k.beginPath();k.moveTo(cx-meia*.86,cimoM+F*.1);k.bezierCurveTo(cx-meia*.84,queixo-F*.12,cx-meia*.55,queixo,cx,queixo);k.bezierCurveTo(cx+meia*.55,queixo,cx+meia*.84,queixo-F*.12,cx+meia*.86,cimoM+F*.1);k.closePath();k.fill();k.restore();
-    k.save();maxilar();k.lineTo(cx+meia+F*.06,lobulo-F*.05);k.lineTo(S,lobulo);k.lineTo(S,0);k.lineTo(0,0);k.lineTo(0,lobulo);k.lineTo(cx-meia-F*.06,lobulo-F*.05);k.closePath();k.clip();k.drawImage(f,0,0);k.restore();
+    k.save();maxilar();k.lineTo(cx+mD+F*.03,cimoM);k.lineTo(cx+mD+F*.06,lobulo-F*.05);k.lineTo(S,lobulo);k.lineTo(S,0);k.lineTo(0,0);k.lineTo(0,lobulo);k.lineTo(cx-mE-F*.06,lobulo-F*.05);k.lineTo(cx-mE-F*.03,cimoM);k.closePath();k.clip();k.drawImage(f,0,0);k.restore();
   }else{
     // o que o print tem abaixo do queixo desvanece no pescoço desenhado, sem emenda
     const dura=F*(fim<queixo+F*.08?.09:.12),de=Math.min(fim-1,queixo+F*.26)-dura,g=c2.createLinearGradient(0,de,0,de+dura);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');
@@ -8872,22 +8882,30 @@ function apararPescoco(c,r,S,cx,olhos,F,queixo){
   if(!r.cara)return false;
   const de=Math.round(queixo-F*.25),im=c.getImageData(0,de,S,S-de),p=im.data,
     ycc=(a,g,b)=>[.299*a+.587*g+.114*b,128-.169*a-.331*g+.5*b,128+.5*a-.419*g-.081*b],[Yp,U,V]=ycc(...r.cara),
-    meioEm=y=>{const q=Math.min(1,y/(queixo-F*.07-de));return F*(.5-(.5-meioPescoco+.005)*q*(2-q))};
+    // de cada lado começa na largura que a cara lá tem, para não ficar um bico no maxilar
+    largo=[-1,1].map(l=>{let x=Math.round(cx);while(x>0&&x<S-1&&p[(x+l)*4+3]>128)x+=l;const v=Math.abs(x+.5-cx)/F;return v>.5&&v<.64?v:.5}),
+    meioEm=(y,x)=>{const q=Math.min(1,y/(queixo-F*.07-de)),m=largo[x<cx?0:1];return F*(m-(m-meioPescoco+.005)*q*(2-q))},
+    // numa cara muito escura o cabelo tem o tom da pele à sombra: só sai o que é claramente pele
+    volume=[-1,1].map(l=>{const x=Math.round(cx+l*F*.58);if(x<0||x>=S)return false;for(let y=0;y<F*.1;y++)if(p[(y*S+x)*4+3]>128)return true;return false}),escura=Yp<75&&volume.some(Boolean);
   // cabelo comprido: há muito para os lados da cara, à altura da boca, que não é pele
-  const pele=(i,escuro=.6)=>{const[Y,u,v]=ycc(p[i],p[i+1],p[i+2]);return Y>Yp*escuro&&Math.abs(u-U)<13&&Math.abs(v-V)<13};
+  const pele=(i,escuro=escura?.75:.6)=>{const[Y,u,v]=ycc(p[i],p[i+1],p[i+2]);return Y>Yp*escuro&&Math.abs(u-U)<13&&Math.abs(v-V)<13};
+  // cabelo quase preto encostado ao pescoço e que continua para fora: não se lhe abre uma risca
+  const negro=(i,x)=>volume[x<cx?0:1]&&ycc(p[i],p[i+1],p[i+2])[0]<Yp*(escura?.5:.2)&&p[i+(x<cx?-1:1)*Math.round(F*.06)*4+3]>200;
   // uma madeixa também se conhece por estar separada da cara por um espaço vazio, mesmo quando tem a cor da pele
   const solta=new Uint8Array(S*(S-de)),meioX=Math.round(cx);
   for(let y=0;y<S-de;y++)for(const lado of[-1,1]){let vazio=false;for(let x=meioX;x>=0&&x<S;x+=lado){const q=y*S+x;if(p[q*4+3]<60)vazio=true;else if(vazio)solta[q]=1}}
-  let soltos=0;for(let y=0;y<F*.14;y++)for(let x=0;x<S;x++){const q=y*S+x,i=q*4;if(p[i+3]>128&&(solta[q]||Math.abs(x+.5-cx)>meioEm(y)+F*.03&&!pele(i)))soltos++}
+  let soltos=0;for(let y=0;y<F*.14;y++)for(let x=0;x<S;x++){const q=y*S+x,i=q*4;if(p[i+3]>128&&(solta[q]||Math.abs(x+.5-cx)>meioEm(y,x)+F*.03&&!pele(i)))soltos++}
   const comprido=soltos>F*F*.0025;
-  for(let y=0;y<S-de;y++){const meio=meioEm(y);
-    for(let x=0;x<S;x++){const fora=Math.abs(x+.5-cx)-meio,q=y*S+x,i=q*4;
-      if(fora>0&&p[i+3]&&(!comprido||!solta[q]&&(fora<F*.035||pele(i,.35)||fora<F*.14&&y>F*.08&&ycc(p[i],p[i+1],p[i+2])[0]>Yp*.33)))p[i+3]=Math.round(p[i+3]*Math.max(0,1-fora/1.5))}
+  for(let y=0;y<S-de;y++){
+    for(let x=0;x<S;x++){const fora=Math.abs(x+.5-cx)-meioEm(y,x),q=y*S+x,i=q*4;
+      if(fora>0&&p[i+3]&&(!comprido||!solta[q]&&(fora<F*.035&&!negro(i,x)||pele(i,escura?.75:.35)||fora<F*.14&&y>F*.08&&ycc(p[i],p[i+1],p[i+2])[0]>Yp*(escura?.75:.33))))p[i+3]=Math.round(p[i+3]*Math.max(0,1-fora/1.5))}
   }
   if(comprido){for(let i=3;i<p.length;i+=4)if(p[i]<90)p[i]=0;c.putImageData(im,0,de);const tudo=c.getImageData(0,0,S,S);if(limparSoltos(tudo.data,S,S))c.putImageData(tudo,0,0)}else c.putImageData(im,0,de);
   // de cabelo curto, do maxilar para baixo a cara só estreita: uma ponta que volte a alargar é cabelo cortado pela foto
   const alto=Math.round(F*.09),z=c.getImageData(0,de-alto,S,S-de+alto),v=z.data;
-  for(const lado of[-1,1]){let madeixa=0;for(let y=0;y<F*.2;y++)for(let x=meioX;x>=0&&x<S;x+=lado)madeixa+=solta[y*S+x]&&p[(y*S+x)*4+3]>128?1:0;if(madeixa>F*F*.0015)continue;let max=S;for(let y=0;y<S-de+alto;y++){let x=meioX;while(x>0&&x<S-1&&v[(y*S+x+lado)*4+3]>128)x+=lado;const o=Math.abs(x-meioX);if(!o)break;max=Math.min(max,o+(y<2?1:0));
+  for(const lado of[-1,1]){let madeixa=0;for(let y=0;y<F*.2;y++)for(let x=meioX;x>=0&&x<S;x+=lado)madeixa+=solta[y*S+x]&&p[(y*S+x)*4+3]>128?1:0;if(madeixa>F*F*.0015)continue;
+    // uma massa de cabelo ao lado da cara fica: só saem pontas pequenas
+    let massa=0;for(let y=0;y<alto*2;y++)for(let x=Math.round(cx+lado*F*.5);x>=0&&x<S;x+=lado)massa+=v[(y*S+x)*4+3]>128?1:0;if(comprido&&massa>alto*F*.16)continue;let max=S;for(let y=0;y<S-de+alto;y++){let x=meioX;while(x>0&&x<S-1&&v[(y*S+x+lado)*4+3]>128)x+=lado;const o=Math.abs(x-meioX);if(!o)break;max=Math.min(max,o+(y<2?1:0));
     for(let q=max+1;meioX+q*lado>=0&&meioX+q*lado<S;q++){const i=(y*S+meioX+q*lado)*4+3;v[i]=q>max+1?0:Math.min(v[i],110)}}}
   c.putImageData(z,0,de-alto);return comprido;
 }
@@ -8946,7 +8964,7 @@ function pontosDaCara(d,L,A,r){
       l.push([(Math.min(a,b)-c+.35*Math.min(baixo-c,Yp*.6)+1.2*Math.max(-6,Math.min(20,vm-(va+vb)/2)))/Yp-(rosto<tomV*.45?1:0),x,y])}
     return l.sort((a,b)=>b[0]-a[0]).slice(0,140)};
   const es=olho(-1),di=olho(1);let par=null,m=-9;
-  for(const a of es)for(const b of di){const dx=b[1]-a[1],dy=Math.abs(b[2]-a[2]);if(dx<w*.27||dx>w*.5||dy>dx*.22)continue;
+  for(const a of es)for(const b of di){const dx=b[1]-a[1],dy=Math.abs(b[2]-a[2]);if(dx<w*.31||dx>w*.5||dy>dx*.22)continue;
     const v=a[0]+b[0]-Math.abs((a[1]+b[1])/2-r.eixo)/w*1.2-dy/w*2.5-(media(lum,(a[1]+b[1])/2,(a[2]+b[2])/2,w*.04,w*.03)<Yp*.55?.5:0)-Math.abs(dx/w-.38)*2.2-Math.abs((a[2]+b[2])/2-r.olhos)/w*.25;if(v>m){m=v;par=[a,b]}}
   if(!par||m<.25)return null;
   const[a,b]=par,D=Math.hypot(b[1]-a[1],b[2]-a[2]),ang=Math.atan2(b[2]-a[2],b[1]-a[1]),ex=(a[1]+b[1])/2,ey=(a[2]+b[2])/2;
