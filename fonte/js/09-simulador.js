@@ -135,7 +135,7 @@ function resumoFinancas(){
     const tipos={receitaMes:['Receita','positivo',f.receitas],despesaMes:['Despesa','negativo',f.despesas]}[k];
     detalhe.replaceChildren(...[el('h3',{textContent:nome}),
       k==='lucroEpoca'&&epocas.length>1&&largE>0?porEpoca():
-      pts.length>1?linhaTempo(pts,nome,{barras:barrasConta[k]}):vazio('Só há uma data com este valor. A linha aparece quando trouxeres dados de outra data.'),
+      pts.length>1?linhaTempo(pts,nome,{barras:barrasConta[k],sinal:true}):vazio('Só há uma data com este valor. A linha aparece quando trouxeres dados de outra data.'),
       tipos&&tipos[2]?.length>0&&composicao(tipos[0],f[k],tipos[1],tipos[2],f[k]),
       pts.length>1&&!(k==='lucroEpoca'&&epocas.length>1)&&gaveta(`Ver os ${pts.length} valores`,listaValores([...pts].reverse().map(x=>[diaCurto(x.d),inteiro(x.v),x.v]),['','Valor']))].flat().filter(Boolean));
   };

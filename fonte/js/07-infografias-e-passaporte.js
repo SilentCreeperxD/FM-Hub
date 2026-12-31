@@ -263,7 +263,8 @@ function composicao(titulo,total,cor,det,maior){
 
 // Uma medida no tempo, em linha ou em barras: a distância entre pontos é a do calendário.
 // Com "nomes", cada ponto traz também o limite "w", a tracejado, na mesma escala
-function linhaTempo(pontos,rotulo,{barras,nomes}={}){
+let nGradiente=0;
+function linhaTempo(pontos,rotulo,{barras,nomes,sinal}={}){
   const W=350,H=200,e=46,d=14,a=24,b=36,ts=pontos.map(p=>Date.parse(p.d)),vs=pontos.map(p=>p.v),todos=nomes?[...vs,...pontos.map(p=>p.w)]:vs;
   let lo=Math.min(...todos,...barras?[0]:[]),hi=Math.max(...todos,...barras?[0]:[]);if(lo===hi){lo-=Math.abs(lo)*.1||1;hi+=Math.abs(hi)*.1||1}
   if(lo>0&&lo<(hi-lo)*.6)lo=0;if(hi<0&&-hi<(hi-lo)*.6)hi=0;
@@ -274,6 +275,9 @@ function linhaTempo(pontos,rotulo,{barras,nomes}={}){
   const p10=10**Math.floor(Math.log10((hi-lo)/3)),passo=[1,2,5,10].map(k=>k*p10).find(k=>(hi-lo)/k<=4.500),marcas=[],muitos=fim>24,desce=vs[fim]<vs[fim-1];
   for(let v=Math.ceil(lo/passo)*passo;v<=hi;v+=passo)marcas.push(Math.round(v/passo)*passo);
   const eixo=v=>!v?'0':(Math.abs(v)>=1e6||passo>=1e6?(v/1e6).toLocaleString('pt-PT',{maximumFractionDigits:2})+' M':Math.abs(v)>=1e3?(v/1e3).toLocaleString('pt-PT',{maximumFractionDigits:1})+' mil':String(+v.toFixed(2))).replace('-','−');
+  // nas contas a cor diz o sinal (verde acima de zero, vermelho abaixo) e não muda com as cores do clube
+  const cor=v=>v<0?' mau':' ok',zero=Math.min(H,Math.max(0,Y(0))),grad='sinal'+(++nGradiente);
+  const degrade=()=>svg('linearGradient',{id:grad,gradientUnits:'userSpaceOnUse',x1:0,y1:0,x2:0,y2:H},...[[0,'positivo'],[zero/H,'positivo'],[zero/H,'negativo'],[1,'negativo']].map(([o,c])=>svg('stop',{offset:o,style:`stop-color:var(--${c})`})));
   const caminho=k=>pontos.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[k]).toFixed(1)).join('');
   // mais de um ano: a época por baixo, ao meio, e uma linha em cada viragem. Senão, a primeira e a última data
   const porEpoca=ts[fim]-ts[0]>400*864e5,epocas=porEpoca?[...new Set(pontos.map(p=>epocaDe(p.d)))].map(x=>{const de=Math.max(e,naData(Date.UTC(+x.slice(0,4),6,1))),ate=Math.min(W-d,naData(Date.UTC(+x.slice(0,4)+1,6,1)));return{x,de,meio:(de+ate)/2,cabe:ate-de>=32}}):[];
@@ -284,7 +288,7 @@ function linhaTempo(pontos,rotulo,{barras,nomes}={}){
   return svg('svg',{class:'disp tempo',viewBox:`0 0 ${W} ${H}`,role:'group','aria-label':rotulo+' por data'},
     ...epocas.slice(1).map(x=>svg('line',{x1:x.de,x2:x.de,y1:a,y2:H-b})),
     ...marcas.map(v=>svg('line',{class:v?'':'eixo',x1:e,x2:W-d,y1:Y(v),y2:Y(v)})),...marcas.map(v=>svg('text',{x:e-6,y:Y(v)+4,'text-anchor':'end'},eixo(v))),...datas,
-    ...barras?pontos.map(barra):[nomes&&svg('path',{class:'traco limite',d:caminho('w')}),svg('path',{class:'traco',d:caminho('v')}),...pontos.map((p,i)=>svg('circle',{class:'no',cx:X(i),cy:Y(p.v),r:i===fim?5:muitos?0:4}))],
+    ...barras?pontos.map(barra):[nomes&&svg('path',{class:'traco limite',d:caminho('w')}),sinal&&degrade(),svg('path',{class:'traco',d:caminho('v'),...sinal&&{style:`stroke:url(#${grad})`}}),...pontos.map((p,i)=>svg('circle',{class:'no'+(sinal?cor(p.v):''),cx:X(i),cy:Y(p.v),r:i===fim?5:muitos?0:4}))],
     !barras&&!nomes&&svg('text',{class:'ultimo',x:W-d,y:Y(vs[fim])+(desce?18:-11),'text-anchor':'end'},milhoes(vs[fim])),
     // toca-se em qualquer altura do gráfico: cada data apanha até meio caminho das vizinhas
     ...pontos.map((p,i)=>{const t=diaCurto(p.d)+': '+(nomes?`${nomes[0]} ${inteiro(p.v)}\n${nomes[1]} ${inteiro(p.w)}`:inteiro(p.v)),de=i?(X(i-1)+X(i))/2:e-6,ate=i<fim?(X(i)+X(i+1))/2:W;
