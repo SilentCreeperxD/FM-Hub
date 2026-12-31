@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N57+fXOzmYd8YiI9vLhKrWIfz6Xz9xQXwIz67rXS7rA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7HGW3sHLqGLSlyso0oZL7ZNnGrlICCaMsGdjmzLlxzY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2100,6 +2100,8 @@ a.carta-p[role=button]{cursor:pointer}
 .onze-img .topo-o{display:flex;gap:10px;align-items:center;margin-bottom:10px}.onze-img .topo-o img,.onze-img .topo-o>svg{width:36px;height:36px;object-fit:contain;flex:none}
 .onze-img .topo-o b,.onze-img .topo-o small{display:block}.onze-img .relvado{height:640px}
 .onze-img .pe-f{display:flex;justify-content:space-between;margin-top:8px;font-size:11px}
+/* Fecho da época: a linha do jogador abre a carta */
+.mov .abre-carta{display:flex;align-items:center;gap:inherit;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -9042,7 +9044,8 @@ function dadosFecho(a){
 }
 function abrirFecho(a){
   const f=dadosFecho(a),d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:'Fecho da época '+f.ep}),bloco=(t,l,pe)=>l.length>0&&[el('div',{className:'sub',textContent:t}),el('ul',{className:'mov'},...l),pe&&el('small',{textContent:pe})];
-  const li=(j,de,v)=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),de&&el('small',{textContent:de})),v),b=(v,c='')=>el('b',{className:c,textContent:v}),jg=n=>n===1?'1 jogo':n+' jogos';
+  // cada jogador abre a sua carta, mesmo quem já saiu
+  const li=(j,de,v)=>el('li',{},el('button',{type:'button',className:'abre-carta',title:'Ver carta',onclick:()=>abrirCartao(j.id,true)},retrato({...j,id:''},fotos.get(j.id)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),de&&el('small',{textContent:de})),v)),b=(v,c='')=>el('b',{className:c,textContent:v}),jg=n=>n===1?'1 jogo':n+' jogos';
   const m=(k,um,varios,l=f.l,ver=x=>x)=>{const x=melhorDa(l,k);return x&&li(x.j,x.iguais?`com mais ${x.iguais}`:'',b(`${ver(x.v)} ${x.v===1?um:varios}`))};
   const periodo=f.datas.length>1?`De ${diaCurto(f.datas[0])} a ${diaCurto(f.datas.at(-1))}, o que os teus dados mostram.`:'';
   d.append(...[el('h2',{textContent:'Época '+f.ep}),el('small',{textContent:f.decorre?`Provisório, com dados até ${diaCurto(ultimaData)}`:f.falta.length?'Época terminada, com dados por completar':'Época terminada'}),

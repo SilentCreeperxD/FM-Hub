@@ -2086,3 +2086,5 @@ a.carta-p[role=button]{cursor:pointer}
 .onze-img .topo-o{display:flex;gap:10px;align-items:center;margin-bottom:10px}.onze-img .topo-o img,.onze-img .topo-o>svg{width:36px;height:36px;object-fit:contain;flex:none}
 .onze-img .topo-o b,.onze-img .topo-o small{display:block}.onze-img .relvado{height:640px}
 .onze-img .pe-f{display:flex;justify-content:space-between;margin-top:8px;font-size:11px}
+/* Fecho da época: a linha do jogador abre a carta */
+.mov .abre-carta{display:flex;align-items:center;gap:inherit;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}
