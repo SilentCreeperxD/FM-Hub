@@ -615,7 +615,7 @@ function encher(alto){
   const col=pista.querySelector('.atr-col');
   if(col){
     const linhas=Math.max(...[...col.children].map(d=>d.querySelectorAll('p').length+(d.querySelectorAll('h3').length-1)*1.6));
-    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-(grande?60:52))/linhas,13,grande?40:29);
+    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-60)/linhas,13,grande?40:29);
     col.style.setProperty('--la',l.toFixed(2)+'px');
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber

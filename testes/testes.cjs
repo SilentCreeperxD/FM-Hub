@@ -71,12 +71,20 @@ teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avanç
     assert.ok((await d.boundingBox()).y+(await d.boundingBox()).height<=(await p.locator('nav').boundingBox()).y);
     if(t==='Plantel'){
       await p.locator('#vPlantel a.cartao').click();await p.waitForFunction(()=>document.body.dataset.vista==='perfil');
-      await feitos.first().waitFor({state:'attached'});assert.ok(await d.locator('.voltar').isHidden());
+      await feitos.first().waitFor({state:'attached'});await d.locator('.menor').click().catch(()=>{});assert.ok(await d.locator('.voltar').isHidden());
       await p.evaluate(()=>{location.hash='#financas'});await d.locator('.voltar').click();await p.waitForFunction(()=>location.hash==='#plantel');
     }
     if(t==='Temas'){const l=d.getByRole('switch',{name:'Ligar o sazonal'});assert.equal(await l.getAttribute('aria-checked'),'false');await l.click();assert.equal(await p.evaluate(()=>escondidos.has('temas')),false);await l.click()}
     if(t==='Atualizar')assert.match(await d.innerText(),/Megapack/);
-    assert.equal(await seguinte.textContent(),i<passos.length-1?'Seguinte':'Concluir');await seguinte.click();
+    // "Seguinte" percorre as linhas do passo, cada uma no seu ecrã, antes de passar ao passo a seguir
+    const linhas=await d.locator('.fazer li').count();
+    for(let l=0;l<linhas;l++){
+      if(t==='Coleção'&&l){const v=['cartas','stamps','molduras','edicoes'][l-1];await p.waitForFunction(v=>location.hash==='#'+v,v)}
+      if(t==='Temas'&&l===1){await p.waitForFunction(()=>document.querySelector('#lateral:popover-open aside.visita'));}
+      if(t==='Temas'&&l===2){const b=d.locator('.epocas-v button').first();await b.click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.epoca),'natal');assert.equal(await p.evaluate(()=>escondidos.has('temas')),true)}
+      assert.equal(await seguinte.textContent(),i<passos.length-1||l<linhas-1?'Seguinte':'Concluir');await seguinte.click();
+    }
+    if(t==='Temas')assert.equal(await p.evaluate(()=>document.documentElement.dataset.epoca),undefined);
   }
   await d.waitFor({state:'detached'});await p.waitForFunction(()=>location.hash==='#hoje');assert.equal(await p.locator('.chegada').count(),0);
   await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:'Ver a visita à app'}).click();
@@ -84,9 +92,8 @@ teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avanç
   // em inglês, a visita sai toda traduzida
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');await p.waitForFunction(()=>document.documentElement.lang==='en-GB');
   await p.waitForFunction(()=>jogadores.size>0);await p.evaluate(()=>visitar());
-  for(let i=0;i<13;i++){
-    await p.waitForFunction(i=>document.querySelector('aside.visita small')?.textContent.startsWith(i+1+' of'),i);await p.waitForTimeout(150);
-    assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Concluir/);await seguinte.click();
+  while(await d.count()){
+    await p.waitForTimeout(150);assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Concluir/);await seguinte.click();
   }
 });
 
@@ -615,10 +622,10 @@ teste('clube: melhores de sempre só com o que está nos prints, clube e carreir
   const c=(ano,equipa,jogos,golos)=>({ano,equipa,jogos,golos});
   await comPrints(p,[print('1',{carreira:[c('34/35','Meu',20,5),c('33/34','Outro',30,40)],carreiraTotal:{jogos:50,golos:45}}),print('2',{carreira:[c('34/35','Meu',25,8)],carreiraTotal:{jogos:200,golos:60}})]);
   await p.evaluate(()=>{location.hash='#recordes'});const golos=p.getByRole('button',{name:/^Mais golos/});
-  await golos.click();let l=await p.locator('.top5 li').allInnerTexts();
+  await golos.click();let l=await p.locator('.top5 ol li').allInnerTexts();
   assert.equal(l.length,2);assert.match(l[0],/1\.º[^]*Dois[^]*faltam linhas[^]*\+8/);assert.match(l[1],/2\.º[^]*Um[^]*só liga[^]*5$/);
   await p.getByRole('button',{name:'Fechar'}).click();await p.getByRole('button',{name:'Carreira toda'}).click();await golos.click();
-  l=await p.locator('.top5 li').allInnerTexts();assert.match(l[0],/Dois[^]*60/);assert.match(l[1],/Um[^]*45/);
+  l=await p.locator('.top5 ol li').allInnerTexts();assert.match(l[0],/Dois[^]*60/);assert.match(l[1],/Um[^]*45/);
 });
 teste('perfil: cabe no telemóvel sem scroll vertical, em vários tamanhos',async p=>{
   await gravar(p,[est('1',atributos('12'))]);
@@ -2290,11 +2297,29 @@ teste('álbum: filtros, ordem, capa que abre, canto dobrado e temas no menu late
   // depois da última folha vem a contracapa, e dela volta-se ao livro
   await canto.click();await p.locator('.contra-capa').waitFor();assert.equal(await canto.count(),0);
   await p.getByRole('button',{name:'Voltar a abrir'}).click();await p.waitForSelector('.contra-capa',{state:'detached'});assert.equal(await titulo(),'Ultimate');
-  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 23 selos'}).click();
+  await p.getByRole('button',{name:'Filtros'}).click();await p.getByRole('button',{name:'Limpar'}).click();await p.getByRole('button',{name:'Ver 25 selos'}).click();
   await p.locator('.menus-album').getByRole('button',{name:'Raridade'}).click();await p.locator('.ordens').getByRole('button',{name:'Nome'}).click();assert.equal(await titulo(),'Nome');
   assert.equal(await p.locator('#vStamps .casas button').count(),9);assert.doesNotMatch(await p.innerText('#vStamps'),/Three-Peat|Capitão Eterno/);
   await p.click('#abrirMenu');const t=p.getByRole('switch',{name:'Temas sazonais'});assert.equal(await t.getAttribute('aria-checked'),'true');await t.click();
   assert.ok(await p.evaluate(()=>document.body.classList.contains('sem-temas')));await p.reload();await p.waitForFunction(()=>document.body.classList.contains('sem-temas'));
+});
+
+teste('selos De ferro e Cadeado, troféus sem desenhos repetidos e recordes contra marcas reais',async p=>{
+  await gravar(p,[['1','2035-03-12',{Idade:'25',Clube:'Teste'}]]);
+  const r=await p.evaluate(()=>{
+    const imp=(data,lesao)=>({id:'1',data,lesao,dataLesao:data});
+    printsTodos.length=0;printsTodos.push(imp('2033-09-01',null),imp('2033-12-01',null),imp('2034-03-01',null));
+    const limpa=semParagens('1',2033);
+    printsTodos.push(imp('2034-04-01',{desde:'2034-03-20',volta:'2034-05-01'}));
+    const lesionado=semParagens('1',2033),poucas=semParagens('1',2032);
+    printsTodos.push({id:'1',data:'2034-05-01',seguidos:{n:6,ano:2033}},{id:'1',data:'2035-01-01',seguidos:{n:2,ano:2034}});
+    const nomes=['Primeira Liga Portuguesa','Segunda Liga Portuguesa','Liga 3','Taça de Portugal','Mundial de Clubes','Taça Intercontinental','Serie A','Coppa Italia'];
+    historia.push(...nomes.map((n,i)=>({id:'t'+i,tipo:'trofeu',nome:n,epoca:'2030/31'})));
+    return{limpa,lesionado,poucas,serie:seguidosDe('1').n,formas:new Set(nomes.map(silhuetaDe)).size,total:nomes.length,
+      reais:comparacaoReal('e','golos',{j:jogadores.get('1'),q:{anos:[]},c:{ano:'2033/34'},n:70}).textContent};
+  });
+  assert.deepEqual([r.limpa,r.lesionado,r.poucas,r.serie,r.formas],[true,false,false,6,r.total]);
+  assert.match(r.reais,/Messi.*73.*70.*Gerd Müller.*67/);
 });
 
 /* ---------- Coleção: stamps ---------- */
@@ -2462,6 +2487,48 @@ teste('Histórico em telemóvel pequeno continua legível',async p=>{
   await p.evaluate(()=>gravar([],[],[],[{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1},{id:'l',tipo:'epoca',nome:'Liga A',epoca:'2033/34',lugar:1,notas:'',quando:1}]).then(mostrar));
   await p.setViewportSize({width:360,height:640});await p.evaluate(()=>{location.hash='#epocas'});await p.locator('#vLegado .linha-epocas').waitFor();await p.waitForTimeout(300);
   const z=await p.evaluate(()=>+document.getElementById('vLegado').style.zoom||1);assert.ok(z>.55,'encolheu para '+z);
+});
+
+// o código QR de "http://192.168.1.9:47124/abcdefghijkmnpqr", uma linha por número
+const qrDoPC='hpmk5b,det83l,fch9wd,fci8nx,fc9opp,dehlc1,hpm2yn,8wii9s,f8kvuz,apixgx,hr2e2u,cysao9,9i4ino,fg6qlz,aoibcb,cdy9na,gs99ea,alt1p2,f7p90s,auq72w,cajegs,8wb5zv,hq047u,df7b4l,fcgpoc,fcqll0,fckk31,dej4n6,hpv612';
+const qrOutro='13synz,u5kqp,yjo0t,ykacd,yk21p,u6ukh,13umpr,k162o,yu1do,wviqq,zutd7,mkz8h,o082f,u0ch6,vpddn,w6ne9,u5xbo,k1nvc,13tqaf,u728o,ykdmd,yjaov,yjwnh,u4ji1,13umm7';
+teste('leitor do código do PC: lê pela câmara, recusa outros códigos e desliga a câmara',async p=>{
+  const mostrar=codigo=>p.evaluate(codigo=>{
+    const linhas=codigo.split(',').map(x=>[...x].reduce((n,d)=>n*36n+BigInt(parseInt(d,36)),0n).toString(2).slice(1));
+    const tela=document.createElement('canvas'),c=tela.getContext('2d');tela.width=tela.height=(linhas.length+8)*8;
+    const pintar=()=>{c.fillStyle='#fff';c.fillRect(0,0,tela.width,tela.height);c.fillStyle='#000';linhas.forEach((l,y)=>[...l].forEach((v,x)=>+v&&c.fillRect((x+4)*8,(y+4)*8,8,8)))};
+    pintar();setInterval(pintar,50);
+    navigator.mediaDevices.getUserMedia=async()=>window.camara=tela.captureStream(20);
+    window.buscarAoPC=pc=>{window.qrLido=pc};lerCodigoPC();
+  },codigo);
+  await mostrar(qrOutro);const d=p.locator('dialog.leitor-qr');
+  await p.waitForFunction(()=>/código QR não é o do FM HUB Sync/.test(document.querySelector('dialog.leitor-qr p')?.textContent));
+  await d.getByRole('button',{name:'Fechar'}).click();
+  await p.waitForFunction(()=>camara.getTracks()[0].readyState==='ended');
+  assert.equal(await p.evaluate(()=>camara.getTracks()[0].readyState),'ended');
+  await mostrar(qrDoPC);await p.waitForFunction(()=>window.qrLido);
+  assert.equal(await p.evaluate(()=>qrLido),'192.168.1.9:47124/abcdefghijkmnpqr');assert.equal(await d.count(),0);
+  assert.equal(await p.evaluate(()=>camara.getTracks()[0].readyState),'ended');
+});
+teste('Wrapped: quem mais melhorou e quem mais piorou nos atributos',async p=>{
+  const at=(x,y)=>({'Cab':x,'Fnl':y,'Pas':'10','Téc':'10','Mar':'10','Des':'10'});
+  await p.evaluate(async l=>{await gravar(l,[],[],[],['1','2','3'].map(id=>({id,data:'2035-05-20',quando:1,carreira:[{ano:'34/35',equipa:'Meu',jogos:10,golos:1,assist:0,nota:7}],posicoes:{},dados:{}})));await mostrar()},[['2034-08-01','10','10','10','10'],['2035-05-20','13','14','8','7']].flatMap(([data,a,b,c,d])=>
+    [['1','Sobe Muito',a,b],['2','Desce Muito',c,d],['3','Igual','10','10']].map(([id,n,x,y])=>({id,data,campos:{IDU:id,Jogador:n,Idade:'24',Clube:'Meu',Equipa:'A','Posição':'M (C)',Jogos:'10',...at(x,y)}}))));
+  const t=await p.evaluate(()=>ecrasWrapped(2034).find(e=>e.nome==='atributos').c.map(x=>x.textContent).join('|'));
+  assert.match(t,/Quem mais melhorouSMSobe Muito\+7Finalização\+4Cabeceamento\+3/);assert.match(t,/Quem mais piorouDMDesce Muito−5Finalização−3Cabeceamento−2/);
+});
+teste('conquistas: Forreta pede 10 a custo zero na mesma época, sem empréstimos',async p=>{
+  const r=await p.evaluate(async()=>{
+    await gravar([{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Ana',Idade:'24',Clube:'Meu','Posição':'M (C)'}}]);
+    const t=(n,data,valor)=>({id:`t|${data}|J${n}|entrada`,tipo:'transferencia',sentido:'entrada',data,nome:'J'+n,clube:'Outro',valor,quando:1});
+    // 9 a zero em 2034/35 (verão e janeiro), mais um empréstimo e um pago
+    const nove=[1,2,3,4,5,6,7,8,9].map(n=>t(n,n<5?'2034-07-05':'2035-01-10',n===9?'0 €':'Livre'));
+    await gravar([],[],[],[...nove,t(10,'2035-01-12','Empréstimo'),t(11,'2035-01-13','500.000 €'),t(12,'2035-07-02','Livre')]);await mostrar();
+    const antes=calcularConquistas().get('forreta');
+    await gravar([],[],[],[t(13,'2035-01-20','Livre')]);await mostrar();
+    return[antes,calcularConquistas().get('forreta'),obrigatoriasConq.some(c=>c[0]==='forreta')];
+  });
+  assert.deepEqual(r,[{n:9},{ano:2034},false]);
 });
 
 (async()=>{

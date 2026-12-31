@@ -16,6 +16,8 @@ const stamps=[
   ['premio','rara','Para a vitrina','Ganhou um prémio individual.'],
   ['epoca','rara','Época de sonho','Fechou uma época com média de 7,50 em pelo menos 25 jogos.','Nem o treinador se atreveu a mexer.'],
   ['campeao','epica','Campeão','Ganhou o campeonato.'],
+  ['ferro','epica','De ferro','Uma época com 30 ou mais jogos e sem lesões de 3 semanas ou mais.'],
+  ['cadeado','epica','Cadeado','5 jogos seguidos sem sofrer golos.'],
   ['artilheiro','epica','Artilheiro','Melhor marcador do clube numa época.'],
   ['golos200','epica','Máquina de golos','200 golos pelo clube.'],
   ['dez','epica','Já é mobília','10 épocas no clube.','Sabe onde se guarda cada chave.'],
@@ -43,6 +45,19 @@ function titulosDasEpocas(){
 }
 // da academia: a primeira época conhecida da carreira é no nosso clube
 const daAcademia=q=>{const l=q.linhas.filter(x=>anoDe(x.ano));if(!clubeBase||q.falta||!l.length)return false;const p=Math.min(...l.map(x=>anoDe(x.ano)));return l.some(x=>anoDe(x.ano)===p&&simples(x.equipa)===simples(clubeBase))};
+// A melhor série sem sofrer golos que o Sync já viu (só lê os últimos jogos: fica a maior de todas as importações)
+const seguidosDe=id=>printsTodos.reduce((m,p)=>p.id===id&&p.seguidos?.n>(m?.n||0)?p.seguidos:m,null);
+// O save só tem as lesões atuais: a época conta se houve pelo menos 3 importações nela e nenhuma apanhou uma paragem de 3 semanas ou mais
+const lesaoLonga=l=>!!l?.volta&&!!l.desde&&Date.parse(l.volta)-Date.parse(l.desde)>=21*864e5;
+function semParagens(id,a){
+  const vistos=new Set();
+  for(const p of printsTodos){
+    if(p.id!==id||!('lesao' in p))continue;
+    if(lesaoLonga(p.lesao)&&[p.lesao.desde,p.lesao.volta].some(d=>anoDe(epocaDe(d))===a))return false;
+    const d=p.dataLesao||p.data;if(anoDe(epocaDe(d))===a)vistos.add(d);
+  }
+  return vistos.size>=3;
+}
 // O que se calcula uma vez para todos; refaz-se quando os dados mudam
 let stampsCalculados=null,finais=[];
 function todosOsStamps(){
@@ -71,6 +86,8 @@ function ganhosDe(j,q,c){
     dar('artilheiro',c.marcadores.get(a)?.has(j.id),a+1);
     if(ganhou(a,'cl')&&daAcademia(q))dar('capitao',notas.get(j.id)?.capitao?.includes(String(a))||c.finais.some(f=>anoDe(f.epoca)===a&&f.capitao===j.id&&f.jogaram?.includes(j.id)),a+1);
   }
+  const s=seguidosDe(j.id);dar('cadeado',areaDe(j)==='GR'&&s?.n>=5,s?.ano+1||0);
+  for(const x of q.casa){const a=anoDe(x.ano);dar('ferro',a<anoEpoca()&&x.jogos>=30&&semParagens(j.id,a),a+1)}
   // prémios e Bolas de Ouro só contam ganhos ao serviço do clube
   const aoServico=a=>jogou.has(a)||jogou.has(a-1);
   for(const x of premiosDe(j))if(x[2]===1&&x[1]!=='Bola de Ouro')dar('premio',aoServico(x[0]),x[0]);

@@ -5,14 +5,15 @@ function dadosFecho(a){
   const ep=epocaDoAno(a),l=epocasDoClube().find(x=>x[0]===a)?.[1]||[],meus=historia.filter(x=>x.epoca===ep),decorre=epocaDe(ultimaData)===ep;
   // primeira e última observação dentro da época
   const pares=tem=>[...historias].map(([id,h])=>{const o=h.filter(r=>epocaDe(r.data)===ep&&tem(r));return o.length>1&&{j:pessoa(id),a:o[0],b:o.at(-1)}}).filter(x=>x&&x.j);
-  const evolucao=pares(temAtrib).map(x=>{const e=diferencas(x.a.campos,x.b.campos);return{...x,e,n:e.sobe-e.desce}}).filter(x=>x.n>0).sort((x,y)=>y.n-x.n||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
+  const mudancas=pares(temAtrib).map(x=>{const e=diferencas(x.a.campos,x.b.campos);return{...x,e,n:e.sobe-e.desce}}).sort((x,y)=>y.n-x.n||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
+  const evolucao=mudancas.filter(x=>x.n>0),queda=mudancas.filter(x=>x.n<0).reverse();
   const valor=pares(r=>valorNum(r.campos['Valor Estimado'])>0).map(x=>({...x,n:valorNum(x.b.campos['Valor Estimado'])-valorNum(x.a.campos['Valor Estimado'])})).filter(x=>x.n>0&&valorMudou(x.a.campos['Valor Estimado'],x.b.campos['Valor Estimado'])).sort((x,y)=>y.n-x.n);
   // revelação: até aos 21 no início da época, com mais jogos, e sem uma época anterior com muitos jogos no clube
   const novos=l.filter(y=>{const i=idadeNaEpoca(y.j,a);return i&&i<=jovemAte&&y.x.jogos>=minimoNota&&!y.q.casa.some(c=>anoDe(c.ano)<a&&c.jogos>=minimoNota)}).sort((x,y)=>y.x.jogos-x.x.jogos||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt'));
   const entradas=mercado.filter(x=>x.sentido==='entrada'&&epocaDe(x.data)===ep).map(x=>({...x,y:l.find(y=>simples(separarNome(nomeDe(y.j)).nome)===simples(separarNome(x.nome).nome))})).sort((x,y)=>(y.y?.x.jogos||0)-(x.y?.x.jogos||0)||pago(y)-pago(x));
   const datas=[...new Set([...historias.values()].flat().map(r=>r.data).filter(d=>epocaDe(d)===ep))].sort(),lugares=meus.filter(x=>x.tipo==='epoca'&&x.lugar),trofeus=meus.filter(x=>x.tipo==='trofeu'),contasEp=resultadoPorEpoca().find(x=>x.ep===ep);
   const falta=[!l.length&&'jogos e golos dos jogadores',!lugares.length&&'a classificação',datas.length<2&&'duas importações dessa época, para ver quem evoluiu',!contasEp&&'as contas',!decorre&&datas.length>0&&datas.at(-1).slice(5)<'05-01'&&datas.at(-1).slice(0,4)===String(a+1)&&`uma importação do fim da época (a última é de ${diaCurto(datas.at(-1))})`].filter(Boolean);
-  return{ep,l,decorre,evolucao,valor,novos,entradas,datas,lugares,trofeus,contasEp,falta};
+  return{ep,l,decorre,evolucao,queda,valor,novos,entradas,datas,lugares,trofeus,contasEp,falta};
 }
 function abrirFecho(a){
   const f=dadosFecho(a),d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:'Fecho da época '+f.ep}),bloco=(t,l,pe)=>l.length>0&&[el('div',{className:'sub',textContent:t}),el('ul',{className:'mov'},...l),pe&&el('small',{textContent:pe})];

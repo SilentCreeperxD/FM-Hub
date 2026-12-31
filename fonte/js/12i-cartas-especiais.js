@@ -65,7 +65,7 @@ function vestirEspecial(carta,j,q,k){
   let epoca,m,base,liga,fundo;
   carta.classList.add('especial','esp-'+k);
   if(k==='toty'){
-    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];epoca=x;m='#e8c56a';base='#0a1238';carta.title='Equipa do Ano '+epocaDoAno(a);
+    const[a,x]=[...totys().get(id)].sort((p,q)=>q[0]-p[0])[0];if(x.jogos!=null)epoca=x;m='#e8c56a';base='#0a1238';carta.title='Equipa do Ano '+epocaDoAno(a);
   }else if(k==='aniversario'){
     m='#ffd34d';base='#7a1f5c';
   }else if(k==='internacional'){
@@ -83,7 +83,7 @@ function vestirEspecial(carta,j,q,k){
     }
   }else{
     m='#f6efdf';base='#1d1b26';liga=riscas(iris8);
-    if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1)||{};
+    if(k==='triplete')epoca=q.casa.find(x=>anoDe(x.ano)===g.get(k)-1);
     if(k==='threepeat'){
       const fim=g.get(k);
       fundo=fundoEspecial(k+fim,()=>desenhosEspeciais[k].replace('{a}',String(fim-2).slice(2)).replace('{b}',String(fim-1).slice(2)).replace('{c}',String(fim).slice(2)));

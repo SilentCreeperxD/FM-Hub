@@ -171,7 +171,7 @@ function lerCopia(texto,escolhas={}){
     &&Array.isArray(p.stats)&&p.stats.every(x=>linhaOk(x)&&typeof x.comp==='string')&&(p.total==null||linhaOk(p.total))
     &&(p.carreira==null||Array.isArray(p.carreira)&&p.carreira.every(x=>linhaOk(x)&&typeof x.ano==='string'&&typeof x.equipa==='string'))
     &&(p.oficiais==null||Array.isArray(p.oficiais)&&p.oficiais.every(x=>linhaOk(x)&&texto_(x.ano)&&texto_(x.equipa)))
-    &&(p.carreiraTotal==null||linhaOk(p.carreiraTotal))&&premiosOk(p.premios)&&(p.torneios==null||Array.isArray(p.torneios)&&p.torneios.every(x=>objeto(x)&&Number.isInteger(x.ano)&&texto_(x.nome)&&Number.isInteger(x.jogos)))&&(p.camisola==null||Number.isInteger(p.camisola))
+    &&(p.carreiraTotal==null||linhaOk(p.carreiraTotal))&&premiosOk(p.premios)&&(p.seguidos==null||objeto(p.seguidos)&&Number.isInteger(p.seguidos.n)&&Number.isInteger(p.seguidos.ano))&&(p.torneios==null||Array.isArray(p.torneios)&&p.torneios.every(x=>objeto(x)&&Number.isInteger(x.ano)&&texto_(x.nome)&&Number.isInteger(x.jogos)))&&(p.camisola==null||Number.isInteger(p.camisola))
     &&(p.lesao==null||objeto(p.lesao)&&(p.lesao.nome==null||texto_(p.lesao.nome))&&[p.lesao.desde,p.lesao.treino,p.lesao.volta].every(d=>d==null||dia(d)))&&(p.dataLesao==null||dia(p.dataLesao))
     &&(p.contrato==null||objeto(p.contrato)&&dia(p.contrato.data)&&dia(p.contrato.inicio)&&[p.contrato.premios,p.contrato.clausulas].every(l=>Array.isArray(l)&&l.every(x=>Array.isArray(x)&&x.length===2&&x.every(texto_))))
     &&(p.atributosChave==null||objeto(p.atributosChave)&&typeof p.atributosChave.papel==='string'&&[p.atributosChave.chave,p.atributosChave.desejavel].every(l=>Array.isArray(l)&&l.every(k=>typeof k==='string')));

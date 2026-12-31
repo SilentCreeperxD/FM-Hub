@@ -441,6 +441,9 @@ fn print(j: &Jogador, data: &str, euros: bool, lesoes: bool) -> Option<Value> {
     if !j.premios.is_empty() {
         r["premios"] = premios(&j.premios);
     }
+    if let Some((n, ano)) = j.seguidos {
+        r["seguidos"] = json!({"n": n, "ano": ano});
+    }
     if !j.torneios.is_empty() {
         r["torneios"] = json!(j.torneios);
     }
@@ -672,7 +675,7 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     l.push(if fm27 { nao("Transferências", ainda_nao) } else { linha("Transferências", fora > 0, format!("{} lidas{}", e.transferencias.len(), if fora > 0 { format!(". De fora: {fora}, por não saber o nome ou o outro clube") } else { String::new() })) });
     l.push(match &e.palmares {
         Some(p) => linha("Classificações e troféus", !p.sem_nome.is_empty(), format!("{} classificações e {} troféus{}", p.classificacoes.len(), p.trofeus.len(), if p.sem_nome.is_empty() { String::new() } else { if p.sem_nome.len() == 1 { ". 1 época numa liga que ainda não reconheço".to_string() } else { format!(". {} épocas numa liga que ainda não reconheço", p.sem_nome.len()) } })),
-        None if fm27 && e.liga.is_some() => linha("Classificações e troféus", true, "A classificação atual da liga vem. Os troféus ainda não os sei ler no FM27".into()),
+        None if fm27 && e.liga.is_some() => linha("Classificações e troféus", true, "A classificação atual da liga vem. Os troféus não os consegui confirmar".into()),
         None => nao("Classificações e troféus", "Não os consegui confirmar, por isso ficam de fora"),
     });
     l.push(match &e.financas {

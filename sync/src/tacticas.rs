@@ -38,6 +38,9 @@ struct Formato {
 const FM24: Formato = Formato { bloco: &[9, 3], tactica: &[0x22, 0x3a, 0, 0x18, 2, 0, 0], nome: 8, mentalidade: 15, lugar: &[0x3a, 0, 2], no_bloco: 26, capitaes: ([0x3a, 0], 2, 5), papeis: &[] };
 const FM20: Formato = Formato { bloco: &[6, 2], tactica: &[0x22, 0x21, 0, 0xf8, 7, 0], nome: 6, mentalidade: 18, lugar: &[0x21, 0, 2], no_bloco: 23, capitaes: ([0x21, 0], 1, 9), papeis: &[(20, "AC", "Avançado Completo")] };
 
+/// Os capitães no FM27: a marca da lista mudou. As táticas desta versão ainda não se leem.
+const FM27: Formato = Formato { capitaes: ([0x44, 0], 2, 5), ..FM24 };
+
 fn formato(b: &[u8]) -> &'static Formato {
     if b.starts_with(&[2, 1]) { &FM20 } else { &FM24 }
 }
@@ -156,8 +159,8 @@ fn tactica(b: &[u8], escolhidos: &[u32], f: &Formato) -> Option<Tactica> {
 
 /// O número de pessoa do capitão e do subcapitão desta equipa, por esta ordem. A seguir aos escolhidos vem a lista:
 /// `3a 00 · u32 n · n × (02 · u32 pessoa)`.
-pub fn capitaes(b: &[u8], equipa: u32) -> Vec<u32> {
-    let f = formato(b);
+pub fn capitaes(b: &[u8], equipa: u32, fm27: bool) -> Vec<u32> {
+    let f = if fm27 { &FM27 } else { formato(b) };
     let Some(bloco) = bloco(b, equipa) else { return vec![] };
     let Some(o) = u32_at(bloco, 2).map(|t| 6 + t as usize + 4 * f.no_bloco) else { return vec![] };
     let (marca, primeiro, tamanho) = f.capitaes;
@@ -230,16 +233,27 @@ mod testes {
     }
 
     #[test]
+    fn no_fm27_a_marca_dos_capitaes_e_outra() {
+        let mut b = [&[3, 1][..], b"tad.", &[26, 0, 2, 0, 12], &[0; 8]].concat();
+        b.extend([&55u32.to_le_bytes()[..], FM24.bloco, &0u32.to_le_bytes()].concat());
+        b.extend([u32::MAX; 26].iter().flat_map(|n| n.to_le_bytes()));
+        b.extend([0x44, 0, 2, 0, 0, 0]);
+        b.extend([205u32, 209].iter().flat_map(|n| [&[2][..], &n.to_le_bytes()].concat()));
+        assert_eq!(capitaes(&b, 55, true), [205, 209]);
+        assert!(capitaes(&b, 55, false).is_empty());
+    }
+
+    #[test]
     fn o_capitao_e_o_sub_sao_os_dois_primeiros_da_lista() {
         let mut b = [&[3, 1][..], b"tad.", &[26, 0, 2, 0, 12], &[0; 8]].concat();
         b.extend([&55u32.to_le_bytes()[..], FM24.bloco, &0u32.to_le_bytes()].concat());
         b.extend((101u32..127).flat_map(u32::to_le_bytes));
         b.extend([0x3a, 0, 3, 0, 0, 0]);
         b.extend([205u32, 209, 201].iter().flat_map(|n| [&[2][..], &n.to_le_bytes()].concat()));
-        assert_eq!(capitaes(&b, 55), [205, 209]);
-        assert!(capitaes(&b, 56).is_empty());
+        assert_eq!(capitaes(&b, 55, false), [205, 209]);
+        assert!(capitaes(&b, 56, false).is_empty());
         b.truncate(b.len() - 3);
-        assert!(capitaes(&b, 55).is_empty());
+        assert!(capitaes(&b, 55, false).is_empty());
     }
 
     #[test]

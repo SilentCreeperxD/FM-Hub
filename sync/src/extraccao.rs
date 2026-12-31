@@ -178,6 +178,8 @@ pub struct Jogador {
     pub premios: Vec<Premio>,
     /// As fases finais de selecções dos últimos jogos. Só quem é do plantel.
     pub torneios: Vec<jogos::Torneio>,
+    /// Só guarda-redes do plantel: a maior série recente sem sofrer golos, e o ano em que essa época começa.
+    pub seguidos: Option<(u32, u16)>,
     pub atributos: BTreeMap<&'static str, u8>,
     /// Da época actual.
     pub estatisticas: Option<Estatisticas>,
@@ -869,6 +871,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27, x.fm20))),
         premios: premios_de(p, x),
         torneios: vec![],
+        seguidos: None,
         camisola: nosso.or(cedido_a_nos).zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa, x.fm27, x.fm20)),
         atributos: atributos(p),
         estatisticas: epoca.map(percurso::estatisticas),
@@ -1089,9 +1092,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     }
     jogadores.sort_by_key(|j| j.idu.parse::<u32>().unwrap_or(0));
     let equipa = clubes.as_ref().and_then(|t| t.clubs.iter().find(|c| Some(c.uid) == clube)?.teams.first().copied());
-    let tactics_man = s.interno("tactics_man.dat").ok().filter(|_| !fm27);
+    let tactics_man = s.interno("tactics_man.dat").ok();
     let quem: HashMap<u32, u32> = escolhidos.iter().filter_map(|(p, u)| Some((numero(&db, p)?, *u))).collect();
-    let capitaes: Vec<Option<String>> = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::capitaes(b, e)).unwrap_or_default().iter().map(|p| quem.get(p).map(u32::to_string)).collect();
+    let capitaes: Vec<Option<String>> = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::capitaes(b, e, fm27)).unwrap_or_default().iter().map(|p| quem.get(p).map(u32::to_string)).collect();
     for (lugar, idu) in capitaes.iter().enumerate() {
         if let Some(j) = jogadores.iter_mut().find(|j| Some(&j.idu) == idu.as_ref()) {
             j.capitao = Some(lugar as u8 + 1);
@@ -1120,8 +1123,9 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         .map(|(f, t)| em_euros(&f, t, contexto.hoje));
     let clube_de = |e: u32| clubes.as_ref()?.team(e).map(|c| c.0.uid);
     // no FM20 não se lê o historial: o primeiro ano vem dos pódios
-    let desde = if contexto.fm20 { 1 } else { contexto.primeiro_ano };
-    let palmares = equipa.filter(|_| desde > 0 && !fm27).and_then(|e| palmares::ler(s, e, &clube_de, desde));
+    // no FM27 o jogo começa sempre em 2026
+    let desde = if contexto.fm20 { 1 } else if fm27 { 2026 } else { contexto.primeiro_ano };
+    let palmares = equipa.filter(|_| desde > 0).and_then(|e| palmares::ler(s, e, &clube_de, desde, fm27));
     let liga = equipa.and_then(|e| {
         let (ano, mes) = (contexto.hoje.get(..4)?.parse::<u16>().ok()?, contexto.hoje.get(5..7)?.parse::<u8>().ok()?);
         let cruzado = contexto.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro);
@@ -1159,6 +1163,13 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     }
     let lesoes_lidas = contexto.lesionados.is_some();
     let em_falta: Vec<String> = pedido.ids.iter().filter(|i| !ha.contains(i.as_str())).cloned().collect();
+    if let Some(l) = liga.as_ref() {
+        let nossos: BTreeMap<String, u8> = calendario.iter().filter(|j| !j.prova.is_empty()).filter_map(|j| Some((j.data.clone(), j.golos?.1))).collect();
+        let mut series = jogos::sem_sofrer(&db, &nossos, &plantel, &registos);
+        for j in jogadores.iter_mut().filter(|j| j.posicao == "GR") {
+            j.seguidos = j.idu.parse().ok().and_then(|i| series.remove(&i)).filter(|n| *n > 1).map(|n| (n, l.ano));
+        }
+    }
     let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));
     let nome_clube = todos.iter().filter_map(|p| p.club.as_ref()).find(|c| Some(c.uid) == clube).and_then(|c| c.short_name.clone().or_else(|| c.name.clone()));
     let lista = clubes.as_ref().map(|t| t.clubs.as_slice()).unwrap_or_default();
