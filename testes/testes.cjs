@@ -2142,6 +2142,7 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   await gravar(p,[est('1',{Jogador:'Um-1','Posição':'PL (C)'}),est('2',{Jogador:'Dois-2','Posição':'GR'}),est('3',{Jogador:'Tres-3'})]);
   const c=(ano,equipa,jogos,golos)=>({ano,equipa,jogos,golos});
   await comPrints(p,[print('1',{carreira:[c('34/35','Meu',100,50)],carreiraTotal:{jogos:100,golos:50},premios:[[2034,'Bola de Ouro',1],[2033,'Bola de Ouro',3],[2035,'Jogador do Ano da UEFA',1]]})]);
+  assert.ok(await p.evaluate(()=>goatReais.every(r=>goatCamisolas[r[0]]&&goatKits[goatCamisolas[r[0]][1]])&&Object.keys(goatCamisolas).length===100),'cada lenda tem camisola');
   assert.ok(await p.evaluate(()=>goatReais.length===100&&goatReais.every((r,i)=>!i||r[1]<=goatReais[i-1][1])));
   assert.equal(await p.evaluate(()=>goatDe(jogadores.get('1')).pontos),2000+500+700+100*2+50*4);
   assert.deepEqual(await p.evaluate(()=>['Liga dos Campeões','Taça da Liga','Supertaça Europeia','Liga Europa','Premier League','Primeira Liga Portuguesa','League Two'].map(goatTitulo)),['cl','taca','super','le','lf','lp','lm']);
@@ -2157,7 +2158,7 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.equal(await cabe(),true,'a GOAT fechada não devia rolar com letra larga');await larga.evaluate(e=>e.remove());
   // abre um patamar de cada vez, e juntos vão do 4.º ao 100.º
   let n=0;for(const k of['10','25','50','100']){await v.locator(`.goat-faixa.t${k}`).click();n+=await v.locator('.goat-lista li,.goat-grelha li').count();assert.equal(await v.locator('.goat-faixa[aria-expanded=true]').count(),1)}
-  assert.equal(n,97);await v.locator('.goat-faixa.t10').click();assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+M\s+Maradona/);
+  assert.equal(n,97);await v.locator('.goat-faixa.t10').click();assert.match(await v.locator('.goat-lista li').first().innerText(),/#4\s+Maradona/);
   await v.locator('.goat-faixa.t10').click();assert.equal(await v.locator('.goat-lista li').count(),0);
   await v.getByRole('button',{name:'Só o meu clube'}).click();
   const lugar=await p.evaluate(()=>goatLista().find(x=>x.j?.id==='1').lugar);assert.match(await v.locator('.goat-lista li').first().innerText(),new RegExp(lugar>100?'—':'#'+lugar));

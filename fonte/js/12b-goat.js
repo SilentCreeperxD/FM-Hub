@@ -59,11 +59,12 @@ function contarGoatLista(){
 }
 const goatNome=x=>x.real?x.real[0]:curtoNome(x.j);
 const goatNomeInteiro=goatNome;
-const goatRetrato=x=>x.real?el('span',{className:'retrato',textContent:x.real[0].split(' ').slice(0,2).map(p=>p[0]).join('')}):retrato({...x.j,id:''},fotos.get(x.j.id));
+const goatRetrato=x=>x.real?imgCamisola(x.real[0],'goat-mini'):retrato({...x.j,id:''},fotos.get(x.j.id));
 const lugarMundial=l=>l<=100?`#${l} no mundo`:'fora do top 100';
 function cabecaGoat(x){
   const a=molduraGoat(x.lugar||Infinity),nome=goatNomeInteiro(x),caixa=el('div',{className:'goat-cab p'+a.chave},el('img',{src:a.img,alt:''}),
-    el('div',{},el('h2',{textContent:nome.length>14?nome.replace(' ','\n'):nome}),el('small',{textContent:goatQuem(x)})));
+    el('div',{},el('h2',{},x.real?el('img',{src:camisolaGoat(x.real[0]),alt:x.real[0],className:'goat-costas'}):nome.length>14?nome.replace(' ','\n'):nome),el('small',{textContent:goatQuem(x)})));
+  if(x.real)caixa.classList.add('lenda');
   const placa=(v,r)=>{const s=el('span',{},el('b',{textContent:v}),el('small',{textContent:r}));s.style.setProperty('--f',a.chave==='1'?'#17120a':a.cor);return s};
   return[caixa,el('div',{className:'goat-placas'},placa(x.lugar?x.lugar<=100?'#'+x.lugar:'+100':'—','Lugar'),placa(pts(x.pontos).replace(' pts',''),'Pontos'))];
 }
@@ -117,7 +118,8 @@ function corGoat(e,lugar){
 function cartaPodio(x){
   const p=patamaresGoat.find(y=>x.lugar<=y[0]),[,k,,b]=p,nome=goatNome(x).replace(/^Cristiano /,'C. '),foto=x.j&&fotos.get(x.j.id);
   const busto=el('span',{className:'goat-busto',ariaHidden:'true'});
-  if(foto)busto.append(retrato({...x.j,id:''},foto));
+  if(x.real)busto.append(imgCamisola(x.real[0],'goat-costas'));
+  else if(foto)busto.append(retrato({...x.j,id:''},foto));
   else{const cor=k==='1'?'#c9a24a':'#ffffffd0';busto.innerHTML=`<svg viewBox="0 0 60 64" preserveAspectRatio="xMidYMax meet"><path d="M6 64C7 48 16 44 24 42V36H36V42C44 44 53 48 54 64Z" fill="${cor}"/><ellipse cx="30" cy="23" rx="13" ry="17" fill="${cor}"/></svg>`}
   const faixa=el('span',{className:'goat-nome'},el('strong',{textContent:nome}),el('small',{textContent:pts(x.pontos)}));faixa.style.background=b;
   return el('button',{type:'button',className:'goat-col p'+k+(x.j?' meu':''),onclick:()=>abrirGoat(x)},
