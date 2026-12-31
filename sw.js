@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.294',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.295',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.294',obrigatoria:true,
-  adicionado:[],
-  alterado:['Na lista GOAT, o top 25 vem em 2 colunas, o top 50 em 3 e o top 100 em 4.','As molduras da lista GOAT ganham mais dourado a cada patamar.'],
+const NOVIDADES={versao:'0.295',obrigatoria:true,
+  adicionado:['No computador, ícones nos destaques do Clube.'],
+  alterado:['Clube no computador: troféus à esquerda, destaques por cima da Caminhada e do GOAT, e avisos maiores logo a seguir.','As assistências passam a ter como ícone um A num quadradinho.','Na ficha no telemóvel, o campo está ao alto, ao lado do gráfico.','Lesões e alertas: tocar em qualquer sítio abre a lista.'],
   removido:[],
-  corrigido:['Os avisos do menu e das barras seguem até ao sítio onde se resolvem.']};
+  corrigido:['Letras e valores legíveis em telemóveis pequenos.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
