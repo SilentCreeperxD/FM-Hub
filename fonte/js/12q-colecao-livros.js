@@ -64,8 +64,8 @@ const livroEdicoes=[
   ['goat','Entrou na lista GOAT.'],
   ['marcador','Mais golos do clube na última época. Dura uma época.'],
   ['garcom','Mais assistências do clube na última época. Dura uma época.'],
-  ['revelacao','Até aos 21 anos, 20 jogos e média de 7,00 na última época. Dura uma época.'],
-  ['reforco','Primeira época no clube, vindo de fora, com 20 jogos e média de 7,20. Dura uma época.'],
+  ['revelacao','O jovem até 21 anos que chegou na última época com a melhor média, com 20 jogos. Só um. Dura uma época.'],
+  ['reforco','Quem veio de fora na última época com a melhor média, com 20 jogos. Só um. Dura uma época.'],
   ['veterano','Uma época com 20 jogos aos 33 anos ou mais.'],
   ['bola','O melhor do mundo nesse ano.']
 ];

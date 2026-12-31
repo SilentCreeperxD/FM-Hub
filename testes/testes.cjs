@@ -1735,9 +1735,9 @@ teste('fecho da época: junta o que há, diz o que falta e avisa em Maio',async 
   const at=v=>Object.fromEntries('Fnl|Rem Lo|SB|Cmp|Téc|Pri'.split('|').map(k=>[k,String(v)])),r=(i,data,x)=>[i,data,{Jogador:'J'+i,Clube:'Meu',Equipa:'A','Posição':'PL (C)',Idade:'25',...x}];
   await gravar(p,[r('1','2034-09-01',{...at(10),'Valor Estimado':'5M €'}),r('1','2035-05-20',{...at(11),'Valor Estimado':'9M €'}),r('2','2035-05-20',{'Data Nasc.':'1/3/2015 (20 anos)'}),r('3','2035-05-20',{'Data Nasc.':'1/3/2015 (20 anos)'}),r('4','2035-05-20',{})]);
   const e=(ano,jogos,golos)=>({ano,equipa:'Meu',jogos,golos,assist:0,nota:7}),o=(id,...l)=>({id,data:'2035-05-20',quando:1,dados:{},oficiais:l});
-  await p.evaluate(async l=>{await gravar([],[],[],[{id:'t1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'J4',clube:'Y',valor:'3M €',quando:1},{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1}],l);location.hash='#hoje';await mostrar()},[o('1',e('34/35',30,20)),o('2',e('33/34',20,1),e('34/35',35,2)),o('3',e('34/35',15,1)),o('4',e('34/35',12,0))]);
+  await p.evaluate(async l=>{await gravar([],[],[],[{id:'t1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'J4',clube:'Y',valor:'3M €',quando:1},{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1}],l);location.hash='#hoje';await mostrar()},[o('1',e('34/35',30,20)),o('2',e('33/34',20,1),e('34/35',35,2)),o('3',e('34/35',25,1)),o('4',e('34/35',12,0))]);
   await p.getByRole('link',{name:/Fim de época/}).click();await p.getByRole('button',{name:'Ver o fecho'}).click();const d=p.locator('dialog'),t=await d.innerText();
-  assert.match(t,/Época 2034\/35\s*Provisório, com dados até 20 maio 2035/);assert.match(t,/Taça A\s*Troféu/);assert.match(t,/J1\s*20 golos/);assert.match(t,/Revelação\s*J\s*J3\s*19 anos no início da época\s*15 jogos/);
+  assert.match(t,/Época 2034\/35\s*Provisório, com dados até 20 maio 2035/);assert.match(t,/Taça A\s*Troféu/);assert.match(t,/J1\s*20 golos/);assert.match(t,/Revelação\s*J\s*J3\s*Média de 7,00 na primeira época no clube\s*25 jogos/);
   assert.match(t,/Quem mais evoluiu\s*J\s*J1\s*▲6/);assert.match(t,/5 M€ → 9 M€\s*\+4 M€/);assert.match(t,/J4\s*Y · 3 M€\s*12 jogos/);assert.match(t,/Ainda falta nos dados: a classificação; as contas\./);assert.doesNotMatch(t,/undefined|null|NaN|false/);
   await d.getByRole('button',{name:'Fechar'}).click();await gravar(p,[r('1','2035-08-20',{})]);await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});assert.equal(await p.getByRole('link',{name:/Fim de época/}).count(),0);
   assert.equal(await p.evaluate(()=>dadosFecho(2034).decorre),false);
@@ -2458,11 +2458,15 @@ teste('carta grande: moldura e tema em quadrados, só as ganhas, e vão na cópi
   // o sazonal só se escolhe na sua época (o relógio do teste fica no Halloween); edições por ganhar ficam apagadas
   await p.evaluate(()=>{temaDoDia=()=>'halloween';document.querySelector('dialog.mostra').remove();abrirCartao('1')});await d.locator('.colecao.tema-halloween').waitFor();
   assert.ok(await q('Natal').isDisabled());assert.ok(await q('Equipa do Ano').isDisabled());assert.ok(await q('Bola de Ouro').isDisabled());
-  // escolhido com os temas da época desligados, aparece na mesma
-  await p.evaluate(()=>{escondidos.add('temas');document.body.classList.add('sem-temas')});await q('Halloween').click();await p.waitForFunction(()=>notas.get('1').tema==='halloween');
-  await d.locator('.colecao.tema-halloween').waitFor();assert.notEqual(await d.locator('.tema-fundo').evaluate(x=>getComputedStyle(x).display),'none');
+  // a carta segue o tema do ecrã: com o sazonal desligado não leva nenhum, mesmo escolhido
+  await q('Halloween').click();await p.waitForFunction(()=>notas.get('1').tema==='');
+  await p.evaluate(()=>{porSazonal(false);document.querySelector('dialog.mostra').remove();abrirCartao('1')});await d.locator('.colecao:not(.tema)').waitFor();
+  assert.ok(await q('Halloween').isDisabled());
+  // fora de época, o tema que o ecrã mostra é o que a carta oferece
+  await p.evaluate(()=>{porTemaFora('natal');porSazonal(true);document.querySelector('dialog.mostra').remove();abrirCartao('1')});await d.locator('.colecao.tema-natal').waitFor();
+  assert.ok(await q('Halloween').isDisabled());await p.evaluate(()=>porTemaFora(null));
   assert.ok(await p.evaluate(async()=>(await imagemCartao(pessoa('1'))).size>1000));
-  const b=await copia(p),r=await novo();await repor(r,b);assert.deepEqual(await r.evaluate(()=>[notas.get('1').moldura,notas.get('1').tema]),['bronze','halloween']);
+  const b=await copia(p),r=await novo();await repor(r,b);assert.deepEqual(await r.evaluate(()=>[notas.get('1').moldura,notas.get('1').tema]),['bronze','']);
   await p.evaluate(()=>{document.querySelectorAll('dialog').forEach(x=>x.remove());abrirCartao('1')});await q('Moldura dos 250 jogos').click();await d.locator('.colecao.prata').waitFor();await q('Sem sazonal').click();await d.locator('.colecao:not(.tema)').waitFor();
   assert.equal(await p.evaluate(()=>notas.get('1').moldura),'');
 });

@@ -42,7 +42,7 @@ function ecrasWrapped(a){
     jogos&&jogos.j!==assist?.j&&jogos.j!==nota?.j&&linha(jogos,curtoNome(jogos.j),'Mais jogos',jogos.x.jogos),marc&&linha(marc,curtoNome(marc.j),'2.º melhor marcador',marc.x.golos)].filter(Boolean);
   if(tops.length>1)ecras.push({nome:'melhores',c:[t('h2','Os melhores'),lista(...tops)]});
   const novo=f.novos.find(y=>y.j!==figura?.j)||f.novos[0];
-  if(novo)ecras.push({nome:'revelacao',c:[t('h2','A revelação'),carta(novo),caixa('wr-frase',t('p',`${idadeNaEpoca(novo.j,a)} anos no início da época`)),
+  if(novo)ecras.push({nome:'revelacao',c:[t('h2','A revelação'),carta(novo),caixa('wr-frase',t('p',`Média de ${dec(novo.x.nota)} na primeira época no clube`)),
     numeros([novo.x.jogos,'jogos'],[novo.x.golos||0,'golos'],[novo.x.assist||0,'assistências'])]});
   const mudou=[[f.evolucao[0],'Quem mais melhorou','ok',1],[f.queda[0],'Quem mais piorou','mau',-1]].filter(x=>x[0]);
   if(mudou.length)ecras.push({nome:'atributos',c:[t('h2','Nos atributos'),...mudou.map(([x,titulo,classe,lado])=>{

@@ -1088,7 +1088,8 @@ const INGLES={
 "de média":"average",
 "Revelação":"Breakthrough",
 "{} anos no início da época":"{} years old at the start of the season",
-"Até {} anos, com mais jogos, na primeira época a sério no clube.":"Up to {} years old, with the most appearances, in their first real season at the club.",
+"Média de {} na primeira época no clube":"Average of {} in their first season at the club",
+"Uma por época: o jovem até 21 anos que chegou ao clube com a melhor média, com 20 jogos ou mais.":"One per season: the newcomer aged 21 or under with the best average rating, with 20 appearances or more.",
 "Abre o FM HUB Sync no PC e lê aqui o código QR que ele mostra. Depois da primeira vez, basta um botão.":"Open FM HUB Sync on your PC and scan the QR code it shows right here. After the first time, one button is enough.",
 "Ler o código QR do PC":"Scan the PC QR code",
 "Imagem da câmara":"Camera view",
@@ -3096,5 +3097,7 @@ const INGLES={
 "Na lista GOAT, o top 25 vem em 2 colunas, o top 50 em 3 e o top 100 em 4.":"In the GOAT list, the top 25 comes in 2 columns, the top 50 in 3 and the top 100 in 4.",
 "As molduras da lista GOAT ganham mais dourado a cada patamar.":"The GOAT list frames get more gold with each tier.",
 "Os avisos do menu e das barras seguem até ao sítio onde se resolvem.":"The notices on the menu and the bars now lead to where you deal with them.",
-"Uma ferramenta de testes escondida. Para quem usa a app, nada muda.":"A hidden testing tool. For people using the app, nothing changes."
+"Uma ferramenta de testes escondida. Para quem usa a app, nada muda.":"A hidden testing tool. For people using the app, nothing changes.",
+"A Revelação e o Reforço passam a ser um só de cada por época, para a melhor média de quem chega ao clube.":"Breakthrough and New Signing now go to just one player each per season: the best average among those who join the club.",
+"O sazonal da carta segue o tema que está no ecrã, incluindo os temas fora de época.":"The seasonal look on a card follows the theme on screen, including out-of-season themes."
 };
