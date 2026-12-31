@@ -112,7 +112,7 @@ const goatQuem=x=>!x.real?'Do teu clube':goatNoAtivo.has(x.real[0])?'No ativo':'
 const goatFaixas=[['10',3,10],['25',10,25],['50',25,50],['100',50,100]];
 function corGoat(e,lugar){
   const p=patamaresGoat.find(x=>lugar<=x[0]);
-  e.style.setProperty('--f',p?.[3]||'#2b2619');e.style.setProperty('--s',p?.[4]||'#221e13');e.style.setProperty('--m',p?.[2]||goatOuro);return e;
+  e.dataset.p=p?.[1]||'';e.style.setProperty('--f',p?.[3]||'#2b2619');e.style.setProperty('--s',p?.[4]||'#221e13');e.style.setProperty('--m',p?.[2]||goatOuro);return e;
 }
 function cartaPodio(x){
   const p=patamaresGoat.find(y=>x.lugar<=y[0]),[,k,,b]=p,nome=goatNome(x).replace(/^Cristiano /,'C. '),foto=x.j&&fotos.get(x.j.id);
@@ -128,13 +128,13 @@ function paginaGoat(){
   const pintar=()=>{
     const todos=goatLista(),top=todos.slice(0,100),aqui=new Set(plantelAtual().map(j=>j.id)),meus=todos.filter(x=>x.j&&aqui.has(x.j.id));
     const linha=x=>corGoat(el('li',{className:x.j?'meu':''},el('button',{type:'button',onclick:()=>abrirGoat(x)},el('b',{textContent:x.lugar<=100?'#'+x.lugar:'—'}),goatRetrato(x),el('span',{textContent:goatNome(x)}),el('small',{textContent:pts(x.pontos)}))),x.lugar);
-    // do 26 para baixo só o lugar e o nome, para caber em pouco espaço
+    // do 11 para baixo só o lugar e o nome, em 2, 3 e 4 colunas, para caber em pouco espaço
     const quadro=x=>corGoat(el('li',{className:x.j?'meu':''},el('button',{type:'button',title:pts(x.pontos),onclick:()=>abrirGoat(x)},el('b',{textContent:'#'+x.lugar}),el('span',{textContent:goatNome(x).replace(/^Cristiano /,'C. ')}))),x.lugar);
     const faixa=([k,de,ate])=>{
       const aberta=goatAberto===k,b=corGoat(el('button',{type:'button',className:'goat-faixa',ariaExpanded:String(aberta)},el('span',{},'Top ',el('b',{textContent:k})),el('i',{textContent:aberta?'▴':'▾',ariaHidden:'true'})),ate);
       b.onclick=()=>{goatAberto=aberta?'':k;pintar();const n=s.querySelector(`.goat-faixa.t${k}`);n.focus({preventScroll:true});if(!aberta)n.scrollIntoView({block:'start'})};
       b.classList.add('t'+k);
-      return[b,aberta&&el('ul',{className:ate>25?'goat-grelha c'+(ate>50?3:2):'goat-lista'},...top.slice(de,ate).map(ate>25?quadro:linha))];
+      return[b,aberta&&el('ul',{className:ate>10?'goat-grelha c'+(ate>50?4:ate>25?3:2):'goat-lista'},...top.slice(de,ate).map(ate>10?quadro:linha))];
     };
     const clube=()=>{
       const ver=goatTudo?meus:meus.slice(0,20);
