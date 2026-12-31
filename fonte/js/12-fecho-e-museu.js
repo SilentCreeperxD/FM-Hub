@@ -17,7 +17,8 @@ function dadosFecho(a){
 }
 function abrirFecho(a){
   const f=dadosFecho(a),d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:'Fecho da época '+f.ep}),bloco=(t,l,pe)=>l.length>0&&[el('div',{className:'sub',textContent:t}),el('ul',{className:'mov'},...l),pe&&el('small',{textContent:pe})];
-  const li=(j,de,v)=>el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),de&&el('small',{textContent:de})),v),b=(v,c='')=>el('b',{className:c,textContent:v}),jg=n=>n===1?'1 jogo':n+' jogos';
+  // cada jogador abre a sua carta, mesmo quem já saiu
+  const li=(j,de,v)=>el('li',{},el('button',{type:'button',className:'abre-carta',title:'Ver carta',onclick:()=>abrirCartao(j.id,true)},retrato({...j,id:''},fotos.get(j.id)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),de&&el('small',{textContent:de})),v)),b=(v,c='')=>el('b',{className:c,textContent:v}),jg=n=>n===1?'1 jogo':n+' jogos';
   const m=(k,um,varios,l=f.l,ver=x=>x)=>{const x=melhorDa(l,k);return x&&li(x.j,x.iguais?`com mais ${x.iguais}`:'',b(`${ver(x.v)} ${x.v===1?um:varios}`))};
   const periodo=f.datas.length>1?`De ${diaCurto(f.datas[0])} a ${diaCurto(f.datas.at(-1))}, o que os teus dados mostram.`:'';
   d.append(...[el('h2',{textContent:'Época '+f.ep}),el('small',{textContent:f.decorre?`Provisório, com dados até ${diaCurto(ultimaData)}`:f.falta.length?'Época terminada, com dados por completar':'Época terminada'}),

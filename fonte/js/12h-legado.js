@@ -106,7 +106,9 @@ function palcoEpocas(){
     const lugar=el('section',{className:'lugar-g'},el('h2',{textContent:'Na liga'}),...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('strong',{textContent:liga(x.nome)}),
       x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos · ${x.tabela.v}V ${x.tabela.e}E ${x.tabela.d}D · ${x.tabela.gm}-${x.tabela.gs}`+(agora?' · em curso':'')})].filter(Boolean):[vazio('Sem classificação registada.')]);
     const cartas=[['golos',['golo','golos']],['assist',['assistência','assistências']],['jogos',['jogo','jogos']]].map(([k,[um,varios]])=>{const m=melhorDa(gente,k);if(!m)return null;
-      const c=cartaPequena(m.j,String(m.v),m.v===1?um:varios);if(!jogadores.has(m.j.id))c.removeAttribute('href');return c}).filter(Boolean);
+      const c=cartaPequena(m.j,String(m.v),m.v===1?um:varios);
+      // quem já saiu não tem perfil: abre-se a carta
+      if(!jogadores.has(m.j.id)){c.href='#epocas';c.ariaLabel='Carta de '+nomeDe(m.j);c.onclick=e=>{e.preventDefault();abrirCartao(m.j.id,true)}}return c}).filter(Boolean);
     const ver=gente.length>0&&el('button',{type:'button',className:'sec',textContent:'Ver a época',onclick:()=>abrirFecho(a)}),
       wr=wrappedAberto(a)&&el('button',{type:'button',className:'botao-wrapped',textContent:'Ver o Wrapped de '+epocaDoAno(a),onclick:()=>abrirWrapped(a)});
     const destaques=el('section',{className:'destaques-e'},el('div',{className:'entre'},el('h2',{textContent:'Destaques'}),el('span',{},wr||'',ver||'')),
