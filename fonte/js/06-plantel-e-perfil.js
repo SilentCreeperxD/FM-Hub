@@ -270,7 +270,7 @@ function cabecalho(j,pr,foto,eq,msg){
     // a data só aparece quando há dados de outra altura ou estrelas estimadas
     (j.ultima!==ultimaData||/ de \d| a \d/.test(textoPt(linhaDatas(j)).split(' · ').slice(1).join()))&&linhaDatas(j),msg);
   if(edicao){
-    const carta=cartaoColecao(j,q),arte=carta.querySelector('.esp-fundo,.esp-bandeira,.goat-fundo');
+    const carta=cartaoColecao(j,q),arte=carta.querySelector('.esp-bandeira')||carta.querySelector('.esp-fundo,.goat-fundo'); // na Internacional, a bandeira
     for(const v of['--m','--base','--liga'])caixa.style.setProperty(v,carta.style.getPropertyValue(v));
     if(arte)caixa.prepend(el('img',{src:arte.getAttribute('src'),alt:'',className:'ed-arte'}));
   }

@@ -670,8 +670,9 @@ section:is(.al-urgente,.al-acompanhar,.al-minutos){border-left:4px solid var(--a
 .figura img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}.iniciais{font-size:40cqi;line-height:1;font-weight:800;letter-spacing:-.05em;color:color-mix(in srgb,var(--m) 40%,#fff)}
 .quem-c{position:relative;margin-top:auto}.quem-c strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:max(14px,10.4cqi);line-height:1.08;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}.quem-c small{display:block;font-size:max(11px,4.8cqi);line-height:1.35;margin-top:1.2cqi;color:var(--a-d0d9e4,#d0d9e4)}.quem-c .bandeira{width:1.5em;height:1.1em;vertical-align:-.15em;margin-right:.45em}
 .selos-c{position:relative;display:flex;flex-wrap:wrap;gap:1.6cqi;margin-top:2cqi}.selos-c span{padding:.7cqi 3cqi;border-radius:2.4cqi;font-size:max(10.5px,4.6cqi);line-height:1.35;font-weight:650;color:color-mix(in srgb,var(--m) 45%,#fff);background:color-mix(in srgb,var(--m) 18%,transparent);border:1px solid color-mix(in srgb,var(--m) 55%,transparent)}.selos-c i{font-style:normal}@container(max-width:240px){.selos-c{flex-wrap:nowrap}.selos-c span{white-space:nowrap;padding:1px 5px}.selos-c i{display:none}}@container(max-width:150px){.selos-c{gap:2px}.selos-c span{padding:1px 3px;font-size:10px;letter-spacing:-.02em}}.selos-c .de-bola{color:#ffe08a;background:#ffc93c26;border-color:#ffc93c8c}
-.dados-c{position:relative;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:1.5cqi;align-items:end;margin-top:2.6cqi}.dados-c b{display:block;font-size:max(13px,7.4cqi);line-height:1.15;font-variant-numeric:tabular-nums}.dados-c small{display:block;font-size:max(11px,4.2cqi);line-height:1.3;color:var(--a-b9c6d6,#b9c6d6);white-space:nowrap}
-:is(.ouro,.prata,.bronze,.lenda) .anos-c :is(b,small){color:color-mix(in srgb,var(--m) 72%,#fff)}.dados-c .anos-c b{font-size:max(19px,12cqi);line-height:1;font-weight:800;letter-spacing:-.03em}
+.dados-c{position:relative;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:1.5cqi;align-items:end;margin-top:2.6cqi}.dados-c b{display:block;font-size:max(13px,9.4cqi);line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.dados-c small{display:block;font-size:max(11px,4.2cqi);line-height:1.3;color:var(--a-b9c6d6,#b9c6d6);white-space:nowrap}
+:is(.ouro,.prata,.bronze,.lenda) .anos-c :is(b,small){color:color-mix(in srgb,var(--m) 72%,#fff)}
+.dados-c small{display:flex;align-items:center;justify-content:center;gap:1cqi;margin-top:.8cqi}.dados-c .v-ic{width:max(13px,5.8cqi);height:max(13px,5.8cqi)}
 .meta-c{position:relative;display:flex;align-items:center;gap:2.4cqi;margin-top:2.6cqi;font-size:max(10.5px,4.2cqi);line-height:1.2;font-weight:650;color:color-mix(in srgb,var(--m) 45%,#fff)}.meta-c>i{flex:1;height:max(3px,1.5cqi);border-radius:2cqi;overflow:hidden;background:#ffffff26}.meta-c>i>i{display:block;height:100%;border-radius:2cqi;background:var(--liga)}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin-top:12px}.album button{padding:0;margin:0;background:none;border-radius:14px;min-width:0}
 .mostra{width:min(400px,calc(100vw - 24px));box-sizing:border-box;max-height:94dvh;padding:16px}.mostra .colecao{max-width:300px;margin:0 auto 10px}.mostra[open] .colecao{animation:surge .28s ease-out}@keyframes surge{from{transform:scale(.93);opacity:0}}
@@ -1170,7 +1171,7 @@ dialog.folha-stamp{text-align:center}
 .colecao.tema:not(.sem-temas .auto) :is(.nivel,.losangos){background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start}.colecao.tema:not(.sem-temas .auto) .losangos{justify-self:end;color:color-mix(in srgb,var(--m) 80%,#fff)}
 .sem-temas .auto :is(.tema-fundo,.tema-frente){display:none}
 /* na carta pequena as letras têm um tamanho mínimo: o desenho acaba mais acima */
-@container(max-width:240px){.dentro{--fim:81cqi}}
+@container(max-width:240px){.dentro{--fim:76.5cqi}}
 .colecao.tema:not(.sem-temas .auto) .losangos:empty{visibility:hidden}
 @container(max-width:240px){.fila-c .stamps-c{gap:1.6cqi}.fila-c .stamps-c img{width:12.4cqi;height:13cqi}.quem-c small{font-size:max(11px,5cqi)}}
 /* a mesma distância entre o traço, o nome, os selos, os números e a barra */
@@ -1609,7 +1610,7 @@ body:not(.inicio) /* os dois botões com o relevo dos pop-ups: luz em cima, espe
 .a-seguir .brilho-c{opacity:1}
 .verso-carta{position:absolute;inset:0;box-sizing:border-box;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:10px;text-align:center;color:#eef2f7;border:3px solid transparent;border-radius:7%/5%;scrollbar-width:none;
   background:linear-gradient(180deg,color-mix(in srgb,var(--base) 80%,var(--m)),var(--base) 45%) padding-box,var(--liga) border-box}
-.verso-carta>strong{font-size:19px}.verso-carta .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.verso-carta>strong{font-size:19px}:is(.verso-carta,.dados-c) .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .v-dado,.v-medalha{position:relative}
 .v-explica{cursor:help}.v-dica{position:absolute;z-index:3;width:max-content;max-width:min(190px,calc(100% - 8px));box-sizing:border-box;padding:6px 9px;border-radius:9px;background:#f4f7fa;color:#141d2b;font-size:12px;font-weight:600;line-height:1.3;text-align:center;box-shadow:0 4px 14px #0008;pointer-events:none}
 .v-medalhas{display:flex;justify-content:center;align-items:flex-start;gap:22px}
@@ -1876,6 +1877,10 @@ dialog.aviso-wrapped .accoes{background:none}
 .colecao.forma-coroa .dentro,.colecao.forma-brasao .dentro{padding-top:10cqi}
 .colecao.forma-brasao .dentro{padding-bottom:18cqi;--fim:72cqi}
 .colecao.forma-brasao .dados-c{padding-inline:6cqi}
+/* Internacional: a linha abaixo do jogador e com folga sobre o nome, e um painel escuro que ainda deixa ver o pano */
+.colecao.forma-brasao.esp-internacional .dentro{padding-bottom:14cqi;--fim:76.5cqi}.colecao.forma-brasao.esp-internacional .dados-c{padding-inline:8cqi;margin-top:1cqi}
+.colecao.esp-internacional .veu{background:linear-gradient(transparent calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) - .9cqi),var(--faixa) calc(var(--fim) + .3cqi),color-mix(in srgb,var(--painel-int) 82%,transparent) calc(var(--fim) + .3cqi),color-mix(in srgb,var(--painel-int) 88%,transparent))}
+.colecao.esp-internacional :is(.quem-c,.fila-c,.dados-c){text-shadow:0 1px 3px #000d}
 .colecao.forma-coroa .goat-frente{transform:translateY(5cqi)}
 .carta-p .colecao.forma .dentro{padding-bottom:18cqi;--fim:56cqi}
 /* mini-carta: faixa fina, sem bola quando o nível não se sabe, e a edição num selo ao canto */
