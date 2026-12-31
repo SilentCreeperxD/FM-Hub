@@ -1051,7 +1051,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         clubes_por_id: clubes.as_ref().map(clubes_por_id).unwrap_or_default(),
         lesionados: s.interno("injury_manager.dat").ok().and_then(|b| clinica::lesionados(&b)),
         lesoes: nomes_das_lesoes(s),
-        premios: premios::ler(s).filter(|_| !fm27).unwrap_or_default(),
+        premios: premios::ler(s).unwrap_or_default(),
     };
 
     let mut dg = Diagnostico { jogadores_no_save: todos.len(), ..Default::default() };

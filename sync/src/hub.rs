@@ -347,6 +347,9 @@ fn tacticas(e: &Extraccao) -> impl Iterator<Item = Value> + '_ {
             .iter()
             .map(|l| {
                 let mut v = json!({"pos": l.pos, "sigla": l.sigla, "papel": l.papel, "tarefa": l.tarefa, "titular": l.titular});
+                if let Some(x) = l.sem_bola {
+                    v["semBola"] = json!(x);
+                }
                 if let Some(x) = l.lado {
                     v["x"] = json!(if x == Lado::Esquerda { 37 } else { 63 });
                 }
