@@ -42,11 +42,13 @@ function contarConquistasDe(j){
   }
   const todas=[...linhas.values()],soLiga=todas.filter(x=>nosso(x)&&!oficiais.has(anoDe(x.ano))),casa=[...oficiais.values(),...soLiga];
   const soma=(l,k)=>l.some(x=>x[k]!=null)?l.reduce((a,x)=>a+(x[k]||0),0):null;
+  // o que as taças e as provas continentais juntam, no clube, ao historial (que só traz a liga)
+  const alem=k=>[...oficiais].reduce((a,[ano,x])=>a+Math.max(0,(x[k]||0)-soma(todas.filter(y=>nosso(y)&&anoDe(y.ano)===ano),k)),0);
   const estadias=estadiasDe(j),anos=[...new Set([...casa.map(x=>anoDe(x.ano)).filter(Boolean),...estadias.flatMap(epocasDe)])].sort((a,b)=>a-b),n=anos.length,jogos=soma(casa,'jogos'),i=molduras.findIndex(x=>(jogos||0)>=x[2]);
   // um total só se mostra com todas as parcelas; a classificação pesa os jogos de cada época
   const jogou=casa.filter(x=>x.jogos>0),certo=(...ks)=>jogou.length&&jogou.every(x=>ks.every(k=>x[k]!=null))?jogou.reduce((a,x)=>a+ks.reduce((b,k)=>b+x[k],0),0):null;
   const comNota=jogou.filter(x=>x.nota>0),nota=comNota.length?comNota.reduce((a,x)=>a+x.nota*x.jogos,0)/soma(comNota,'jogos'):null;
-  return{nivel:molduras[i],seguinte:molduras[i-1],linhas:todas,estadias,anos,epocas:todas.length||estadias.length||n?n:null,jogos,participa:certo('golos','assist'),semSofrer:certo('semSofrer'),nota,golos,total,
+  return{nivel:molduras[i],seguinte:molduras[i-1],linhas:todas,estadias,anos,epocas:todas.length||estadias.length||n?n:null,jogos,participa:certo('golos','assist'),semSofrer:certo('semSofrer'),nota,golos,total,alemJogos:alem('jogos'),alemGolos:alem('golos'),
     golosClube:soma(casa,'golos'),assistClube:soma(casa,'assist'),soLiga:soLiga.some(x=>x.jogos>0),
     falta:jogosTotal>(soma(todas,'jogos')||0),casa,bolas:[...new Set([...notas.get(j.id)?.bolas||[],...bolasDoSave(j)])].sort(),print:meus.at(-1)?.data};
 }

@@ -41,8 +41,9 @@ function contarGoat(j){
   }
   (notas.get(j.id)?.selecao||[]).forEach(x=>mais(x.t));
   const soma=k=>q.linhas.reduce((a,x)=>a+(x[k]||0),0);
-  const jogos=Math.max(soma('jogos'),...printsTodos.filter(p=>p.id===j.id).map(p=>p.carreiraTotal?.jogos||0),sairam.get(j.id)?.carreiraTotal?.jogos||0),golos=Math.max(soma('golos'),q.total||0);
-  const area=areaDe(j),porJogo=area==='GR'?4:2,porGolo=goatPorGolo[area]??4;
+  // no clube contam todos os jogos oficiais; nos outros, o save só tem os da liga
+  const jogos=Math.max(soma('jogos'),...printsTodos.filter(p=>p.id===j.id).map(p=>p.carreiraTotal?.jogos||0),sairam.get(j.id)?.carreiraTotal?.jogos||0)+q.alemJogos,golos=Math.max(soma('golos'),q.total||0)+q.alemGolos;
+  const area=areaDe(j),porJogo=area==='GR'?4:area==='Defesas'?3:2,porGolo=goatPorGolo[area]??4;
   const linhas=[...Object.entries(n).map(([k,c])=>[`${c}× ${goatNomes[k]}`,c*goatValor[k]]).sort((a,b)=>b[1]-a[1]),
     ...jogos?[[`${jogos} ${jogos===1?'jogo':'jogos'}`,jogos*porJogo]]:[],...golos&&porGolo?[[`${golos} ${golos===1?'golo':'golos'}`,golos*porGolo]]:[]];
   return{pontos:linhas.reduce((a,x)=>a+x[1],0),linhas};
@@ -91,7 +92,7 @@ function abrirGoat(x){
     const tirar=y=>{const nome=selecoes.find(s=>s[0]===y.t)[1],b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${nome} ${y.a}`},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar ${nome} ${y.a}?`,'Apagar'))guardar(minhas.filter(z=>z!==y))};return el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${nome} ${y.a}`})),b)};
     const aberto=!!d.querySelector('details')?.open||!!erro;
     d.replaceChildren(...[...topo,...conquistasG(agora.linhas.length?linhas(agora.linhas):vazio('Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.')),
-      vazio('Só soma o que a app sabe: títulos ganhos no teu clube, prémios lidos do save e o que registares.'),
+      vazio('Só soma o que a app sabe: jogos e golos oficiais no teu clube (nos outros, só os da liga), títulos ganhos no teu clube, prémios lidos do save e o que registares.'),
       el('details',{open:aberto},el('summary',{textContent:'Registar título de seleção'}),minhas.length>0&&el('ul',{className:'mov'},...minhas.map(tirar)),juntar,erro&&el('small',{className:'mau',role:'alert',textContent:erro})),
       el('div',{className:'accoes'},fechar,!j.antigo&&document.body.dataset.vista!=='perfil'&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(j.id)}}))].filter(Boolean));
   };

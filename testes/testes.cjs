@@ -2174,6 +2174,16 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   assert.equal(await q.evaluate(()=>goatDe(jogadores.get('1')).pontos),4100);
 });
 
+teste('GOAT: no clube contam taças e provas continentais, e o jogo de um defesa vale 3 pontos',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um-1','Posição':'D (C)'})]);
+  await comPrints(p,[print('1',{carreira:[{ano:'33/34',equipa:'Outro',jogos:10,golos:1},{ano:'34/35',equipa:'Meu',jogos:30,golos:2}],carreiraTotal:{jogos:40,golos:3},oficiais:[{ano:'34/35',equipa:'Meu',jogos:45,golos:5}]})]);
+  assert.equal(await p.evaluate(()=>{clubeBase='Meu';esquecerContas();return goatDe(jogadores.get('1')).pontos}),55*3+6*10);
+});
+
+teste('médias: o essencial da posição pesa 3, o desejável 2 e os outros 1',async p=>{
+  assert.equal(await p.evaluate(()=>media({a:'20',b:'10',c:'5'},['a','b','c'],pesoAtributo('a','b'))),(60+20+5)/6);
+});
+
 teste('temas sazonais da interface: cenário e cores na época, e o interruptor e o modo claro tiram-nos',async p=>{
   assert.equal(await p.evaluate(()=>temaDoDia()&&document.documentElement.dataset.epoca||''),'','de origem estão desligados');await comEpoca(p);
   const estado=()=>p.evaluate(()=>({epoca:document.documentElement.dataset.epoca||'',cenario:!!document.getElementById('cenarioEpoca'),pecas:document.querySelectorAll('.epoca-peca').length,botao:getComputedStyle(document.documentElement).getPropertyValue('--botao').trim()}));
@@ -2227,17 +2237,19 @@ teste('road to glory: sugere da formação, segue, pinta o metal alcançado e a 
   await v.locator('.bola-c').first().click();await p.locator('dialog.ficha-c .topo-g').waitFor();await p.locator('dialog.ficha-c').getByRole('button',{name:'Fechar'}).click();
   await p.evaluate(()=>{location.hash='#gloria/2'});await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.getByText('Deixados de fora (1)').waitFor();
   await v.getByRole('combobox',{name:'Juntar outro jovem'}).selectOption('4');await v.locator('.estrada-c .bola-c').nth(1).waitFor();
-  await v.getByRole('button',{name:'Pistas'}).click();assert.equal(await v.locator('.pistas-c li').count(),2);await v.locator('.pistas-c a.m-bronze').waitFor();
+  assert.equal(await v.locator('.estrada-c .bola-c').count(),2);await v.locator('.estrada-c .bola-c.m-bronze, .estrada-c .bola-c').first().waitFor();
+  assert.equal(await v.getByRole('button',{name:'Pistas'}).count(),0);
+  assert.equal(await v.locator('.lado-c').getAttribute('href'),'#goat');
   assert.match(await v.locator('.ultimo').innerText(),/chegou aos 100 jogos/);
   // tocar num jogador abre o mapa dele, com o momento dos 100 jogos
-  await v.locator('.pistas-c a').first().click();await v.locator('.mapa-c').waitFor();
+  await v.locator('.ultimo').click();await v.locator('.mapa-c').waitFor();
   assert.equal(await v.locator('.momento-c.m-bronze').count(),1);
   const nome=v.locator('.troca-g strong'),primeiro=await nome.textContent();
   await v.getByRole('button',{name:'Jogador seguinte'}).click();await v.getByText('2 de 2').waitFor();
   assert.notEqual(await nome.textContent(),primeiro);
   await p.evaluate(()=>deslizar(-1));await v.getByText('1 de 2').waitFor();
-  await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.locator('.pistas-c li').waitFor();
-  assert.equal(await v.locator('.pistas-c li').count(),1);
+  await v.getByRole('button',{name:'Deixar de seguir'}).click();await v.locator('.estrada-c').waitFor();
+  assert.equal(await v.locator('.estrada-c .bola-c').count(),1);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
   assert.deepEqual(await q.evaluate(()=>[...seguidos].sort()),[['1','nao'],['2','nao'],['4','segue']]);
 });

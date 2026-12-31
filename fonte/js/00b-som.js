@@ -26,6 +26,10 @@ const melodias={
   aceitar:a=>{nota(a,587,0,.09,'triangle',.11);nota(a,880,.055,.16,'sine',.11);nota(a,1760,.055,.08,'sine',.025)},
   fechar:a=>nota(a,440,0,.13,'sine',.09,247),
   pagina:papel,
+  // abrir a Caminhada: passos que sobem a estrada e chegam ao alto
+  gloria:a=>{[392,494,587,740].forEach((f,i)=>nota(a,f,i*.085,.14,'triangle',.09));nota(a,988,.34,.6,'sine',.09);nota(a,1976,.34,.35,'sine',.015)},
+  // abrir o GOAT: um baque fundo e um acorde dourado por cima
+  goat:a=>{nota(a,110,0,.3,'sine',.14,65);[523,659,784].forEach(f=>nota(a,f,.05,.55,'triangle',.05));nota(a,1047,.19,.75,'triangle',.07);nota(a,2093,.19,.45,'sine',.015)},
   importado:a=>{nota(a,659,0,.12,'sine',.08);nota(a,988,.1,.22,'sine',.08)},
   wrapped:a=>{nota(a,392,0,.3,'sine',.06,523);nota(a,784,.04,.22,'sine',.02)},
   wrappedFim:a=>[523,659,784,1047].forEach((f,i)=>nota(a,f,i*.09,i<3?.25:.7,'triangle',.07)),
