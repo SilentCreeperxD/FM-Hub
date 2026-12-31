@@ -1148,7 +1148,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         _ if contexto.fm20 => calendario::FM20,
         _ => calendario::FM24,
     }, e, contexto.hoje, liga.as_ref(), &nome_da_equipa, &clube_de)).unwrap_or_default();
-    let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e)).unwrap_or_default();
+    let mut tacticas = equipa.zip(tactics_man.as_deref()).map(|(e, b)| tacticas::ler(b, e, fm27)).unwrap_or_default();
     let finais = equipa.zip(palmares.as_ref()).map(|(e, p)| {
         p.trofeus.iter().filter(|t| t.prova == "Liga dos Campeões").filter_map(|t| {
             let f = jogos::final_de(&db, e, t.adversario?, t.ano + 1, &registos)?;

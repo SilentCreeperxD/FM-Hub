@@ -13,6 +13,10 @@
 //! `22 21 00 f8 07 00 · u32 n · nome · 13 bytes · instruções (o 6.º é a mentalidade)`; o lugar começa por `21 00 02`; e a
 //! lista dos capitães é `21 00 · u32 n · n × (01 · u32 pessoa · u32)`.
 //!
+//! No FM27 (conferido no ecrã) a táctica é `22 44 00 1b 02 00 01`, a mentalidade está 14 bytes depois do nome e cada
+//! lugar tem duas entradas seguidas, com e sem posse de bola: `44 00 02 · u16 posição · u16 lado · 00 01 01 · …`,
+//! de tamanho variável. O papel com bola são os últimos 8 bytes da primeira, com outra numeração.
+//!
 //! Os escolhidos estão pela ordem dos lugares e valem para todas as tácticas da equipa.
 
 use fm_save_parser::bytes::{u16_at, u32_at};
@@ -38,8 +42,21 @@ struct Formato {
 const FM24: Formato = Formato { bloco: &[9, 3], tactica: &[0x22, 0x3a, 0, 0x18, 2, 0, 0], nome: 8, mentalidade: 15, lugar: &[0x3a, 0, 2], no_bloco: 26, capitaes: ([0x3a, 0], 2, 5), papeis: &[] };
 const FM20: Formato = Formato { bloco: &[6, 2], tactica: &[0x22, 0x21, 0, 0xf8, 7, 0], nome: 6, mentalidade: 18, lugar: &[0x21, 0, 2], no_bloco: 23, capitaes: ([0x21, 0], 1, 9), papeis: &[(20, "AC", "Avançado Completo")] };
 
-/// Os capitães no FM27: a marca da lista mudou. As táticas desta versão ainda não se leem.
-const FM27: Formato = Formato { capitaes: ([0x44, 0], 2, 5), ..FM24 };
+const FM27: Formato = Formato { tactica: &[0x22, 0x44, 0, 0x1b, 2, 0, 1], mentalidade: 14, lugar: &[0x44, 0, 2], capitaes: ([0x44, 0], 2, 5), ..FM24 };
+
+/// Papéis com bola no FM27, os que se viram no ecrã. Já não há tarefas.
+const PAPEIS_FM27: [(u8, &str, &str); 11] = [
+    (1, "DC", "Defesa Central"),
+    (2, "DL", "Defesa Lateral"),
+    (3, "AI", "Ala Invertido"),
+    (4, "MD", "MD"),
+    (11, "AC", "AC"),
+    (12, "GRC", "GRC"),
+    (15, "CJR", "Construtor de Jogo Recuado"),
+    (24, "CC", "Central de Construção"),
+    (27, "AI", "Avançado Interior"),
+    (49, "EAI", "Extremo de Apoio Interior"),
+];
 
 fn formato(b: &[u8]) -> &'static Formato {
     if b.starts_with(&[2, 1]) { &FM20 } else { &FM24 }
@@ -105,19 +122,15 @@ fn unico<T: Copy>(bits: u64, l: impl Iterator<Item = (u8, T)>) -> Option<T> {
     v.next().filter(|_| v.next().is_none())
 }
 
-fn lugar(b: &[u8], o: usize, pessoa: u32, f: &Formato) -> Option<Lugar> {
-    let (posicao, lado) = (u16_at(b, o + 3)?, u16_at(b, o + 5)?);
-    if posicao.count_ones() != 1 || b.get(o + 15..o + 17)? != [1, 1] {
+fn montar(posicao: u16, lado: u16, nome: Option<&(u8, &'static str, &'static str)>, tarefa: Option<&'static str>, pessoa: u32) -> Option<Lugar> {
+    if posicao.count_ones() != 1 {
         return None;
     }
-    let papel = u64::from_le_bytes(b.get(o + 7..o + 15)?.try_into().ok()?);
-    let comuns = PAPEIS.iter().filter(|p| f.papeis.iter().all(|x| x.0 != p.0));
-    let nome = unico(papel, f.papeis.iter().chain(comuns).map(|p| (p.0, p)));
     Some(Lugar {
         pos: (*POSICOES.get(posicao.trailing_zeros() as usize)?)?,
         sigla: nome.map(|p| p.1),
         papel: nome.map(|p| p.2),
-        tarefa: unico(papel, TAREFAS.into_iter()),
+        tarefa,
         lado: match lado {
             0x10 => Some(Lado::Esquerda),
             0x20 => Some(Lado::Direita),
@@ -128,16 +141,49 @@ fn lugar(b: &[u8], o: usize, pessoa: u32, f: &Formato) -> Option<Lugar> {
     })
 }
 
+fn lugar(b: &[u8], o: usize, pessoa: u32, f: &Formato) -> Option<Lugar> {
+    if b.get(o + 15..o + 17)? != [1, 1] {
+        return None;
+    }
+    let papel = u64::from_le_bytes(b.get(o + 7..o + 15)?.try_into().ok()?);
+    let comuns = PAPEIS.iter().filter(|p| f.papeis.iter().all(|x| x.0 != p.0));
+    let nome = unico(papel, f.papeis.iter().chain(comuns).map(|p| (p.0, p)));
+    montar(u16_at(b, o + 3)?, u16_at(b, o + 5)?, nome, unico(papel, TAREFAS.into_iter()), pessoa)
+}
+
+/// Os onze lugares do FM27: a entrada com bola e, a seguir, a sem bola.
+fn lugares_fm27(b: &[u8], escolhidos: &[u32], f: &Formato) -> Option<Vec<Lugar>> {
+    let entradas: Vec<usize> = memchr::memmem::find_iter(b, f.lugar).filter(|&o| b.get(o + 8..o + 10) == Some(&[1, 1][..])).collect();
+    entradas
+        .chunks_exact(2)
+        .take(LUGARES)
+        .zip(escolhidos)
+        .map(|(e, p)| {
+            let papel = u64::from_le_bytes(b.get(e[1].checked_sub(8)?..e[1])?.try_into().ok()?);
+            let nome = unico(papel, PAPEIS_FM27.iter().map(|p| (p.0, p)));
+            montar(u16_at(b, e[0] + 3)?, u16_at(b, e[0] + 5)?, nome, None, *p)
+        })
+        .collect()
+}
+
 fn tactica(b: &[u8], escolhidos: &[u32], f: &Formato) -> Option<Tactica> {
     let n = u32_at(b, f.nome).filter(|n| (1..=60).contains(n))? as usize;
     let de = f.nome + 4;
     let nome = std::str::from_utf8(b.get(de..de + n)?).ok()?.trim().to_string();
+    let fm27 = f.lugar == FM27.lugar;
     let mentalidade = match b.get(de + n + f.mentalidade)? {
+        // no FM27 só se viu a equilibrada, e há dois bytes iguais: têm de concordar
+        4 if fm27 && b.get(de + n + 12) != Some(&4) => None,
+        5 if fm27 => None,
         4 => Some("Equilibrada"),
         5 => Some("Positiva"),
         _ => None, // as outras ainda não se viram no jogo
     };
-    let mut onze: Vec<Lugar> = memchr::memmem::find_iter(b, f.lugar).filter_map(|o| Some((b.get(o + 15..o + 17)? == [1, 1]).then_some(o)?)).zip(escolhidos).map(|(o, p)| lugar(b, o, *p, f)).collect::<Option<_>>()?;
+    let mut onze: Vec<Lugar> = if fm27 {
+        lugares_fm27(b, escolhidos, f)?
+    } else {
+        memchr::memmem::find_iter(b, f.lugar).filter_map(|o| Some((b.get(o + 15..o + 17)? == [1, 1]).then_some(o)?)).zip(escolhidos).map(|(o, p)| lugar(b, o, *p, f)).collect::<Option<_>>()?
+    };
     if onze.len() != LUGARES || onze[0].pos != "GR-C" || nome.is_empty() {
         return None;
     }
@@ -187,8 +233,8 @@ fn bloco(b: &[u8], equipa: u32) -> Option<&[u8]> {
 }
 
 /// As tácticas guardadas para esta equipa, pela ordem do jogo. Vazio se o ficheiro não for o que conheço.
-pub fn ler(b: &[u8], equipa: u32) -> Vec<Tactica> {
-    let f = formato(b);
+pub fn ler(b: &[u8], equipa: u32, fm27: bool) -> Vec<Tactica> {
+    let f = if fm27 { &FM27 } else { formato(b) };
     let Some(bloco) = bloco(b, equipa) else { return vec![] };
     let texto = u32_at(bloco, 2).unwrap_or(0) as usize;
     let Some(escolhidos) = (0..LUGARES).map(|k| u32_at(bloco, 6 + texto + 4 * k)).collect::<Option<Vec<_>>>() else { return vec![] };
@@ -224,12 +270,34 @@ mod testes {
 
     #[test]
     fn le_o_onze_pela_ordem_da_app() {
-        let t = ler(&ficheiro(1), 55).remove(0);
+        let t = ler(&ficheiro(1), 55, false).remove(0);
         assert_eq!((t.nome.as_str(), t.mentalidade), ("4-3-3 inventada", Some("Positiva")));
         let l: Vec<_> = t.onze.iter().map(|l| (l.pos, l.sigla.unwrap_or("?"), l.tarefa.unwrap_or("?"), l.pessoa.unwrap())).collect();
         assert_eq!(l[..5], [("GR-C", "GRL", "De", 101), ("D-E", "DL", "At", 105), ("D-C", "DC", "De", 104), ("D-C", "DBI", "De", 103), ("D-D", "DL", "Ap", 102)]);
         assert_eq!(l[5..8], [("MD-C", "Tri", "De", 107), ("M-C", "MC", "Au", 108), ("M-C", "?", "Ap", 106)]);
         assert_eq!((t.onze[5].lado, t.onze[2].lado), (Some(Lado::Esquerda), None), "o lado só interessa a quem está sozinho");
+    }
+
+    #[test]
+    fn no_fm27_o_papel_com_bola_fecha_a_primeira_de_duas_entradas() {
+        let nome = "4-3-3 inventada";
+        let mut b = [&[3, 1][..], b"tad.", &[27, 0, 2, 0, 12], &[0; 8]].concat();
+        b.extend([&55u32.to_le_bytes()[..], FM27.bloco, &0u32.to_le_bytes()].concat());
+        b.extend((101u32..127).flat_map(u32::to_le_bytes));
+        b.extend([FM27.tactica, &[0], &(nome.len() as u32).to_le_bytes(), nome.as_bytes(), &[0; 12], &[4, 1, 4], &[0; 20]].concat());
+        let posicoes = [1u16, 4, 16, 16, 8, 8192, 128, 128, 2048, 4096, 16384];
+        let papeis = [12u8, 3, 24, 1, 2, 60, 4, 15, 49, 27, 11];
+        for (p, r) in posicoes.into_iter().zip(papeis) {
+            for (bit, extra) in [(r, 3usize), (9, 30)] {
+                b.extend([FM27.lugar, &p.to_le_bytes(), &[0, 0, 0, 1, 1], &vec![0; extra], &(1u64 << bit | 1 << 22).to_le_bytes()].concat());
+            }
+        }
+        let t = ler(&b, 55, true).remove(0);
+        assert_eq!((t.nome.as_str(), t.mentalidade), (nome, Some("Equilibrada")));
+        assert_eq!(t.onze.iter().find(|l| l.pessoa == Some(102)).and_then(|l| l.sigla), Some("AI"));
+        assert_eq!(t.onze.iter().find(|l| l.pessoa == Some(103)).and_then(|l| l.papel), Some("Central de Construção"));
+        assert_eq!(t.onze.iter().find(|l| l.pessoa == Some(106)).map(|l| (l.pos, l.sigla)), Some(("MO-C", None)));
+        assert!(ler(&b, 55, false).is_empty());
     }
 
     #[test]
@@ -258,8 +326,8 @@ mod testes {
 
     #[test]
     fn outra_equipa_ou_onze_incompleto_nao_dao_nada() {
-        assert!(ler(&ficheiro(1), 56).is_empty());
-        assert!(ler(&ficheiro(9), 55).is_empty());
-        assert!(ler(b"nada", 55).is_empty());
+        assert!(ler(&ficheiro(1), 56, false).is_empty());
+        assert!(ler(&ficheiro(9), 55, false).is_empty());
+        assert!(ler(b"nada", 55, false).is_empty());
     }
 }
