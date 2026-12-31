@@ -2014,6 +2014,15 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .lugar>*,.lugar>.carta-vazia{width:min(100cqw,71cqh)}
 .carta-livro{display:block;min-height:0;margin:0;padding:0;background:none;border:0;color:inherit}
 .carta-livro>*{display:block;width:100%}
+/* nas Edições a carta é a de coleção: nome, país, posição e selos, ao centro; os números ficam na carta grande */
+.f-edicoes .colecao:not(.goat) :is(.dados-c,.nivel){display:none}
+.f-edicoes .colecao:not(.goat) .dentro{--fim:81cqi;padding-bottom:12cqi}
+.f-edicoes .colecao:not(.goat) .quem-c{flex-wrap:wrap;justify-content:center;row-gap:2.5cqi}
+.f-edicoes .colecao:not(.goat) .quem-c strong{flex:0 0 100%;text-align:center;-webkit-line-clamp:1;font-size:max(13px,11cqi);line-height:1.15}
+.f-edicoes .colecao:not(.goat) .quem-c>.bandeira{margin:0;font-size:7cqi}
+.f-edicoes .colecao:not(.goat) .quem-c small{position:static;margin:0;font-size:6.6cqi;opacity:.85}
+.f-edicoes .colecao:not(.goat) .fila-c{justify-content:center;margin-top:3cqi;min-height:17cqi}
+.f-edicoes .colecao:not(.goat) .stamps-c img{width:16.5cqi;height:17cqi}
 .carta-vazia{display:grid;place-items:center;width:100%;aspect-ratio:5/7;box-sizing:border-box;border:2px dashed #8a7040;border-radius:8px;background:#c9ac6f55;font:700 36px Georgia,serif;color:#6e5830}
 .quatro{flex:1;min-height:0;align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .bolsa-ed{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
