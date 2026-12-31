@@ -307,7 +307,7 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 - **Táticas:** o bloco da equipa vem sem escolhidos e sem táticas. Em `tactics_man.dat` há 19 táticas com marca `22 44 00 1b 02 00 01` (nome em +8, mentalidade 14 bytes depois do nome; lugares `44 00 02`, papel em +18, uma entrada por fase), e nenhuma tem os papéis do ecrã.
 - **Transferências:** voltaram a não se achar (datas, verbas e número de pessoa).
 
-### 0.30.0 (31/12/2026): táticas no FM27
+### 0.31.0 (31/12/2026): táticas no FM27
 
 Um segundo save do mesmo dia já traz o onze (26 escolhidos no bloco da equipa) e a tática; no primeiro o bloco vinha vazio. Formato no topo de `src/tacticas.rs`. Onze, posições, lados, mentalidade equilibrada e os onze papéis com bola batem com o ecrã. Sem bola não sai: a app só tem um papel por lugar. Outras mentalidades e outros papéis ficam vazios até se verem.
 
