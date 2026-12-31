@@ -80,7 +80,8 @@ function versoDaCarta(j){
 // A frente e o verso, com a inclinação e o brilho que seguem o dedo ou o rato
 function virarCarta(carta,j,d){
   const verso=versoDaCarta(j),frente=el('div',{className:'face frente'},carta),costas=el('div',{className:'face costas'},verso);
-  const brilha=carta.matches('.especial,.bola,:not(.normal)');
+  // o foil é só das edições mais raras
+  const brilha=carta.matches('.esp-toty,.esp-goat,.bola');
   if(brilha)for(const f of[frente,costas])f.append(el('i',{className:'brilho-c',ariaHidden:'true'}));
   // o verso e o brilho têm a forma da frente
   const forma=Object.keys(formasCarta).find(k=>carta.classList.contains('forma-'+k));

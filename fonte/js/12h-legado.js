@@ -44,7 +44,10 @@ function quadrosDaEpoca(a){
   const l=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
   // uma linha por número: valor, o quê e quem
   const marca=(valor,que,quem)=>el('li',{},el('b',{textContent:valor}),el('small',{textContent:que}),el('strong',{textContent:quem}));
-  const destaques=[['golos','golo','golos'],['assist','ast','ast'],['jogos','jogo','jogos']].map(([k,um,varios])=>{const m=melhorDa(l,k);return m&&marca(m.v,m.v===1?um:varios,curtoNome(m.j))}).filter(Boolean);
+  // nos destaques o nome abre a carta do jogador, também a de quem já saiu; o resto do quadro abre a época
+  const comCarta=(li,j)=>{const b=li.lastChild;tocavel(b,'Carta de '+curtoNome(j),()=>abrirCartao(j.id,true));b.onclick=e=>{e.stopPropagation();abrirCartao(j.id,true)};
+    b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();abrirCartao(j.id,true)}};b.className='abre-carta';return li};
+  const destaques=[['golos','golo','golos'],['assist','ast','ast'],['jogos','jogo','jogos']].map(([k,um,varios])=>{const m=melhorDa(l,k);return m&&comCarta(marca(m.v,m.v===1?um:varios,curtoNome(m.j)),m.j)}).filter(Boolean);
   const dest=quadro('q-destaques','Destaques',destaques.length?el('ul',{},...destaques):vazio('Sem dados dos jogadores.'));
   // tocar nos destaques abre a época completa
   if(l.length)tocavel(dest,'Ver a época '+epocaDoAno(a),()=>abrirFecho(a));
@@ -106,7 +109,9 @@ function palcoEpocas(){
     const lugar=el('section',{className:'lugar-g'},el('h2',{textContent:'Na liga'}),...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('strong',{textContent:liga(x.nome)}),
       x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos · ${x.tabela.v}V ${x.tabela.e}E ${x.tabela.d}D · ${x.tabela.gm}-${x.tabela.gs}`+(agora?' · em curso':'')})].filter(Boolean):[vazio('Sem classificação registada.')]);
     const cartas=[['golos',['golo','golos']],['assist',['assistência','assistências']],['jogos',['jogo','jogos']]].map(([k,[um,varios]])=>{const m=melhorDa(gente,k);if(!m)return null;
-      const c=cartaPequena(m.j,String(m.v),m.v===1?um:varios);if(!jogadores.has(m.j.id))c.removeAttribute('href');return c}).filter(Boolean);
+      const c=cartaPequena(m.j,String(m.v),m.v===1?um:varios);
+      // quem já saiu não tem perfil: a carta abre-se ali mesmo
+      if(!jogadores.has(m.j.id)){c.removeAttribute('href');tocavel(c,'Carta de '+curtoNome(m.j),()=>abrirCartao(m.j.id))}return c}).filter(Boolean);
     const ver=gente.length>0&&el('button',{type:'button',className:'sec',textContent:'Ver a época',onclick:()=>abrirFecho(a)}),
       wr=wrappedAberto(a)&&el('button',{type:'button',className:'botao-wrapped',textContent:'Ver o Wrapped de '+epocaDoAno(a),onclick:()=>abrirWrapped(a)});
     const destaques=el('section',{className:'destaques-e'},el('div',{className:'entre'},el('h2',{textContent:'Destaques'}),el('span',{},wr||'',ver||'')),
