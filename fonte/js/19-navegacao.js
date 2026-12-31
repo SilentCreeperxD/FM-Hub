@@ -89,6 +89,8 @@ function navegar(){
   }
   if(atual==='hoje'&&vista!=='hoje')fimChegada();
   if(vista!==atual&&['dados','copias','definicoes'].includes(vista)&&$('msgCopia').classList.contains('ok'))$('msgCopia').textContent='';
+  // a Caminhada e o GOAT anunciam-se ao abrir
+  if(vista!==atual&&(vista==='gloria'||vista==='goat'))tocarSom(vista);
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
   const fila=abasDe(vista);$('abasPlano').hidden=!fila;$('abasPlano').className=fila?'separadores':'';
   if(fila)$('abasPlano').replaceChildren(...fila.map(([v,nome])=>el('button',{type:'button',role:'tab',textContent:nome,ariaSelected:String(v===abaDe(vista)),onclick:()=>{location.hash='#'+v}})));
@@ -139,7 +141,12 @@ function comSetas(fila){
 new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSetas(f)}).observe(document.body,{childList:true,subtree:true});
 function deslizar(passo){
   // na Glória o dedo percorre os jogadores que segues
-  if(atual==='gloria')return trocarGloria(passo);
+  if(atual==='gloria'){
+    if(location.hash.startsWith('#gloria/'))return trocarGloria(passo);
+    // na estrada, o GOAT está ao lado
+    if(passo<0)return;
+    addEventListener('hashchange',()=>entrar($('vLegado'),passo),{once:true});location.hash='#goat';return;
+  }
   // as abas de um submenu contam como ecrãs seguidos
   const subs=menuDe(atual)?.[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])||[],i=subs.indexOf(abaDe(atual));
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);

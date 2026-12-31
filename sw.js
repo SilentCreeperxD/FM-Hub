@@ -1,9 +1,9 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.300',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.301',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.300',obrigatoria:true,
+const NOVIDADES={versao:'0.301',obrigatoria:true,
   adicionado:['O retângulo das lesões no Clube abre a lista de todos os lesionados.'],
   alterado:['No computador, o campo é um retângulo ao alto e o topo e os separadores ficam sempre no sítio.','No computador, a lista GOAT abre os Top para baixo, sem a barra mudar de lugar.','Nos gráficos das contas, verde é positivo e vermelho é negativo.'],
   removido:[],
