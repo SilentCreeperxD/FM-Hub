@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.284',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.285',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.284',obrigatoria:false,
-  adicionado:['A Caminhada: objetivos por posição mais equilibrados.'],
-  alterado:['Guarda-redes: 150 jogos sem sofrer golos. Defesas e trincos: 400 jogos. Médios e extremos: 150 golos e assistências. Avançados: 200 golos.'],
+const NOVIDADES={versao:'0.285',obrigatoria:false,
+  adicionado:['Site de apresentação do FM HUB, com o download do Sync e as instruções, em /site/.'],
+  alterado:[],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
@@ -18,7 +18,7 @@ self.addEventListener('message',e=>{
   else e.waitUntil(e.source.navigate(e.source.url).catch(()=>{})); // até à 10.4 a página ficava à espera e não recarregava
 });
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin||e.request.url.endsWith('.zip'))return;
+  if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin||e.request.url.endsWith('.zip')||new URL(e.request.url).pathname.includes('/site/'))return; // o site de apresentação não é a app
   e.respondWith(caches.open(CACHE).then(c=>c.match(e.request.mode==='navigate'&&!e.request.url.includes('/privacidade.html')?'./':e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(f=>{
     // as bandeiras das cartas guardam-se à medida que aparecem, para funcionarem sem rede
     if(f.ok&&e.request.url.includes('/bandeiras/'))e.waitUntil(c.put(e.request,f.clone()));

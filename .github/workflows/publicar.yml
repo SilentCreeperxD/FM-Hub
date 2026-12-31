@@ -56,6 +56,7 @@ jobs:
           # uma versão reposta pode ser anterior à política de privacidade ou às bandeiras
           [ ! -f privacidade.html ] || cp privacidade.html _site/
           [ ! -d bandeiras ] || cp -r bandeiras _site/
+          [ ! -d site ] || cp -r site _site/
           printf '{"commit":"%s","app":"%s","sync":"%s"}\n' "$commit" "$app" "$sync" > _site/versao.json
           cat _site/versao.json >> "$GITHUB_STEP_SUMMARY"
           echo "etiqueta=publicada/app-$app-sync-$sync-${commit:0:7}" >> "$GITHUB_OUTPUT"
