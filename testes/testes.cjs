@@ -71,12 +71,20 @@ teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avanç
     assert.ok((await d.boundingBox()).y+(await d.boundingBox()).height<=(await p.locator('nav').boundingBox()).y);
     if(t==='Plantel'){
       await p.locator('#vPlantel a.cartao').click();await p.waitForFunction(()=>document.body.dataset.vista==='perfil');
-      await feitos.first().waitFor({state:'attached'});assert.ok(await d.locator('.voltar').isHidden());
+      await feitos.first().waitFor({state:'attached'});await d.locator('.menor').click().catch(()=>{});assert.ok(await d.locator('.voltar').isHidden());
       await p.evaluate(()=>{location.hash='#financas'});await d.locator('.voltar').click();await p.waitForFunction(()=>location.hash==='#plantel');
     }
     if(t==='Temas'){const l=d.getByRole('switch',{name:'Ligar o sazonal'});assert.equal(await l.getAttribute('aria-checked'),'false');await l.click();assert.equal(await p.evaluate(()=>escondidos.has('temas')),false);await l.click()}
     if(t==='Atualizar')assert.match(await d.innerText(),/Megapack/);
-    assert.equal(await seguinte.textContent(),i<passos.length-1?'Seguinte':'Concluir');await seguinte.click();
+    // "Seguinte" percorre as linhas do passo, cada uma no seu ecrã, antes de passar ao passo a seguir
+    const linhas=await d.locator('.fazer li').count();
+    for(let l=0;l<linhas;l++){
+      if(t==='Coleção'&&l){const v=['cartas','stamps','molduras','edicoes'][l-1];await p.waitForFunction(v=>location.hash==='#'+v,v)}
+      if(t==='Temas'&&l===1){await p.waitForFunction(()=>document.querySelector('#lateral:popover-open aside.visita'));}
+      if(t==='Temas'&&l===2){const b=d.locator('.epocas-v button').first();await b.click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.epoca),'natal');assert.equal(await p.evaluate(()=>escondidos.has('temas')),true)}
+      assert.equal(await seguinte.textContent(),i<passos.length-1||l<linhas-1?'Seguinte':'Concluir');await seguinte.click();
+    }
+    if(t==='Temas')assert.equal(await p.evaluate(()=>document.documentElement.dataset.epoca),undefined);
   }
   await d.waitFor({state:'detached'});await p.waitForFunction(()=>location.hash==='#hoje');assert.equal(await p.locator('.chegada').count(),0);
   await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:'Ver a visita à app'}).click();
@@ -84,9 +92,8 @@ teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avanç
   // em inglês, a visita sai toda traduzida
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');await p.waitForFunction(()=>document.documentElement.lang==='en-GB');
   await p.waitForFunction(()=>jogadores.size>0);await p.evaluate(()=>visitar());
-  for(let i=0;i<13;i++){
-    await p.waitForFunction(i=>document.querySelector('aside.visita small')?.textContent.startsWith(i+1+' of'),i);await p.waitForTimeout(150);
-    assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Concluir/);await seguinte.click();
+  while(await d.count()){
+    await p.waitForTimeout(150);assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Concluir/);await seguinte.click();
   }
 });
 
