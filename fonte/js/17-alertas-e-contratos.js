@@ -95,7 +95,6 @@ function paginaAlertas(){
   const gente=porJogador(l),deFora=porJogador(fora),notas_=Object.keys(tiposAlerta).filter(k=>l.some(a=>a.k===k)&&tiposAlerta[k][3]).map(k=>tiposAlerta[k]);
   const semEst=!plantelAtual().some(j=>j.campos.Jogos!==undefined);
   v.replaceChildren(...[seccaoDecisoes(),erro,
-    ['05','06'].includes(ultimaData.slice(5,7))&&el('section',{},el('h2',{textContent:'Fim de época'}),el('button',{type:'button',className:'sec',textContent:'Ver o fecho',onclick:()=>abrirFecho(anoEpoca())})),
     semEst&&el('section',{},vazio('Faltam estatísticas: os alertas de minutos, salários e notas só aparecem com uma exportação que traga Jogos, Mins e Cl Med.')),
     !l.length&&el('section',{},vazio('Nada a assinalar com os limites atuais.')),
     ...[['Urgente','al-urgente',g=>g.some(a=>a.urg>1),cartaoAlerta],['A acompanhar','al-acompanhar',g=>!g.some(a=>a.urg>1)&&!soMinutos(g),cartaoAlerta],['Só poucos minutos','al-minutos',soMinutos,linhaMinutos]].map(([nome,cor,entra,mostra])=>{

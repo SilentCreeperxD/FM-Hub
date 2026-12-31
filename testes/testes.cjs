@@ -1725,10 +1725,10 @@ teste('fecho da época: junta o que há, diz o que falta e avisa em Maio',async 
   await gravar(p,[r('1','2034-09-01',{...at(10),'Valor Estimado':'5M €'}),r('1','2035-05-20',{...at(11),'Valor Estimado':'9M €'}),r('2','2035-05-20',{'Data Nasc.':'1/3/2015 (20 anos)'}),r('3','2035-05-20',{'Data Nasc.':'1/3/2015 (20 anos)'}),r('4','2035-05-20',{})]);
   const e=(ano,jogos,golos)=>({ano,equipa:'Meu',jogos,golos,assist:0,nota:7}),o=(id,...l)=>({id,data:'2035-05-20',quando:1,dados:{},oficiais:l});
   await p.evaluate(async l=>{await gravar([],[],[],[{id:'t1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'J4',clube:'Y',valor:'3M €',quando:1},{id:'c',tipo:'trofeu',nome:'Taça A',epoca:'2034/35',notas:'',quando:1}],l);location.hash='#hoje';await mostrar()},[o('1',e('34/35',30,20)),o('2',e('33/34',20,1),e('34/35',35,2)),o('3',e('34/35',15,1)),o('4',e('34/35',12,0))]);
-  await p.getByRole('link',{name:/Fim de época/}).click();await p.getByRole('button',{name:'Ver o fecho'}).click();const d=p.locator('dialog'),t=await d.innerText();
+  await p.getByRole('button',{name:/Fim de época/}).click();const d=p.locator('dialog'),t=await d.innerText();
   assert.match(t,/Época 2034\/35\s*Provisório, com dados até 20 maio 2035/);assert.match(t,/Taça A\s*Troféu/);assert.match(t,/J1\s*20 golos/);assert.match(t,/Revelação\s*J\s*J3\s*19 anos no início da época\s*15 jogos/);
   assert.match(t,/Quem mais evoluiu\s*J\s*J1\s*▲6/);assert.match(t,/5 M€ → 9 M€\s*\+4 M€/);assert.match(t,/J4\s*Y · 3 M€\s*12 jogos/);assert.match(t,/Ainda falta nos dados: a classificação; as contas\./);assert.doesNotMatch(t,/undefined|null|NaN|false/);
-  await d.getByRole('button',{name:'Fechar'}).click();await gravar(p,[r('1','2035-08-20',{})]);await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});assert.equal(await p.getByRole('link',{name:/Fim de época/}).count(),0);
+  await d.getByRole('button',{name:'Fechar'}).click();await gravar(p,[r('1','2035-08-20',{})]);await p.evaluate(()=>{location.hash='#plantel';location.hash='#hoje'});assert.equal(await p.getByRole('button',{name:/Fim de época/}).count(),0);
   assert.equal(await p.evaluate(()=>dadosFecho(2034).decorre),false);
   // a meio da época não há Wrapped em Épocas
   await p.evaluate(()=>{location.hash='#epocas'});await p.locator('#vLegado .linha-epocas').waitFor();assert.ok(await p.locator('.botao-wrapped').isHidden());
