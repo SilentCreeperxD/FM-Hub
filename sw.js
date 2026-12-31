@@ -1,12 +1,12 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.303',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.304',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.303',obrigatoria:true,
-  adicionado:['Os emblemas das equipas na classificação.','No cartão do clube, um ícone com o estatuto dele (toca para ver).'],
-  alterado:['A Formação e o Onze têm menos texto: as explicações estão no "?".','Na Formação, "Jogam pouco" passa a ser um filtro das listas.'],
-  removido:['A lista "Profundidade" do Onze: os suplentes e os jovens veem-se no campo.'],
+const NOVIDADES={versao:'0.304',obrigatoria:true,
+  adicionado:[],
+  alterado:['A carta Internacional tem a bandeira ao vento, com uma linha a separar o desenho do nome.','Nas cartas, golos, assistências e classificação mostram-se com ícones e os três números têm o mesmo tamanho.'],
+  removido:[],
   corrigido:[]};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
