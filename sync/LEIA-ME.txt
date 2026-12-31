@@ -34,9 +34,9 @@ emblemas dos clubes deles (precisa da app 0.255). O programa não traz imagens.
 
 NO FM27 vêm também as transferências feitas durante a carreira (as que o jogo
 já traz feitas no primeiro dia não), as listas preferenciais, os relatórios dos
-olheiros, os capitães, a tática (com os papéis com bola) e os troféus que fores
-ganhando. Ainda não vêm os prémios individuais, os castigos nem os papéis sem
-bola. O historial só tem as épocas
+olheiros, os prémios individuais, os castigos do plantel, os capitães, a tática
+(com os papéis com e sem bola) e os troféus que fores ganhando. O historial só
+tem as épocas
 desta carreira. O jogo mostra o valor como um intervalo: aqui vem um só valor,
 dentro dele ou muito perto.
 

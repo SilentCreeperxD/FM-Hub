@@ -3,6 +3,7 @@
 use crate::anteriores::{self, Anterior};
 use crate::calendario;
 use crate::carreira::{self, Treinador};
+use crate::castigos;
 use crate::clinica::{self, Lesao};
 use crate::contratos;
 use crate::equipas;
@@ -174,6 +175,8 @@ pub struct Jogador {
     pub caracteristicas_por_ler: u32,
     /// Estimativa das que o jogo mostra. Só quem é do plantel.
     pub estrelas: Option<Estrelas>,
+    /// Só o plantel no FM27: `Some(None)` é sem castigo; com castigo, o dia em que foi aplicado.
+    pub castigo: Option<Option<String>>,
     pub lesao: Option<Lesao>,
     pub premios: Vec<Premio>,
     /// As fases finais de selecções dos últimos jogos. Só quem é do plantel.
@@ -869,6 +872,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         caracteristicas: caracteristicas.as_ref().map(|c| c.0.clone()),
         caracteristicas_por_ler: caracteristicas.map_or(0, |c| c.1),
         estrelas: None,
+        castigo: None,
         lesao: numero.and_then(|n| Some(clinica::lesao(&x.db[p.db_offset..fim], x.lesionados.as_ref()?.get(&n)?, &x.lesoes, x.fm27, x.fm20))),
         premios: premios_de(p, x),
         torneios: vec![],
@@ -1169,6 +1173,14 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         let mut series = jogos::sem_sofrer(&db, &nossos, &plantel, &registos);
         for j in jogadores.iter_mut().filter(|j| j.posicao == "GR") {
             j.seguidos = j.idu.parse().ok().and_then(|i| series.remove(&i)).filter(|n| *n > 1).map(|n| (n, l.ano));
+        }
+    }
+    // no FM24 o formato ainda não foi conferido
+    if fm27 {
+        let mut castigos = castigos::ler(&db, &blocos);
+        let por_idu: HashMap<u32, String> = ids.iter().enumerate().filter_map(|(k, i)| Some((i.ok()?, castigos.remove(&k)?))).collect();
+        for j in jogadores.iter_mut().filter(|j| j.do_plantel) {
+            j.castigo = Some(j.idu.parse().ok().and_then(|i| por_idu.get(&i).cloned()));
         }
     }
     let investigacao = pedido.investigar.then(|| investigar(s, &db, &todos, &ids, &pedido.ids, &em_falta));

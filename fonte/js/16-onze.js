@@ -7,6 +7,9 @@ const semTarefa=t=>simples(t).replace(/\s*\([^)]*\)$/,'');
 // A lesão lida do save, se não houver uma exportação mais recente. `undefined`: não se sabe
 const lesaoDe=j=>{const p=prints.get(j.id);return p?.dataLesao>=j.ultima?p.lesao:undefined};
 const lesionado=j=>{const l=lesaoDe(j);return l===undefined?j.campos.Inf==='Les':!!l}; // "Les" confirmado num print; os outros códigos da coluna não se usam
+// O castigo lido do save, com a mesma regra da lesão
+const castigado=j=>{const p=prints.get(j.id);return!!(p?.dataCastigo>=j.ultima&&p.castigo)};
+const semBola=v=>v.semBola?` · sem bola: ${v.semBola}`:'';
 const maiuscula=t=>t&&t[0].toUpperCase()+t.slice(1);
 function textoLesao(j){
   const l=lesaoDe(j);if(!l)return'';
@@ -111,8 +114,8 @@ function paginaOnze(){
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
     const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
-      ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
-      miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
+      ariaLabel:`${nomePapel(l)}${semBola(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
+      miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a&&castigado(a.j)&&el('span',{className:'mau',textContent:'⊘ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
     b.onclick=()=>a?menuPeca(b,[['Trocar','comparar',()=>escolherLugar(t,i,o)],['Ver carta','vercarta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
   }));
@@ -144,13 +147,13 @@ function paginaOnze(){
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
     el('section',{},el('h2',{textContent:'Profundidade'}),el('ul',{className:'fundo'},...t.onze.map((l,i)=>{
       const c=avisos.find(x=>x.p===l.pos);
-      return el('li',{},el('div',{className:'entre'},el('strong',{textContent:`${chaves[l.pos][0]} · ${nomePapel(l)}`}),c.aviso&&el('small',{className:c.aviso==='a mais'?'':'mau',textContent:c.aviso})),
+      return el('li',{},el('div',{className:'entre'},el('strong',{textContent:`${chaves[l.pos][0]} · ${nomePapel(l)}${semBola(l)}`}),c.aviso&&el('small',{className:c.aviso==='a mais'?'':'mau',textContent:c.aviso})),
         el('div',{className:'tres-c'},...['titular','suplente','jovem'].map(k=>el('div',{},el('small',{textContent:k}),...nomeLig(o[k][i])))))}))),
     el('section',{},el('h2',{textContent:'Cobertura na Equipa A'}),el('ul',{},...avisos.map(c=>el('li',{},el('span',{textContent:chaves[c.p][0]}),
       el('small',{className:c.aviso&&c.aviso!=='a mais'?'mau':'',textContent:`${c.q} para ${c.n} ${c.n===1?'lugar':'lugares'}${c.aviso?' · '+c.aviso:''}`})))),
       vazio('Conta quem faz a posição muito à vontade, natural ou segundo a exportação. O mesmo jogador pode contar em várias.')),
     el('section',{},el('h2',{textContent:'Como a app sugere'}),
-      vazio('Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem perfil fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigos não vêm na exportação.'),
+      vazio('Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem perfil fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigados aparecem com ⊘, quando o save os traz.'),
       el('div',{className:'accoes'},editar,tacticas.length<3&&nova,usar))].filter(Boolean));
 }
 
@@ -213,7 +216,7 @@ function escolherLugar(t,i,o){
   const soltar=agora?.tua&&el('button',{type:'button',className:'sec',textContent:'Voltar à sugestão'});
   if(soltar)soltar.onclick=()=>gravarEscolha(t.onze.map((x,n)=>{if(n!==i)return x;const y={...x};delete y[k];return y}));
   d.onclick=e=>{if(e.target===d)d.close()};
-  d.append(el('h2',{textContent:`${rotulo}: ${chaves[l.pos][0]} · ${nomePapel(l)}`}),erro,lista.length?el('div',{className:'escolha-cartas'},...lista.slice(0,15).map(cand)):vazio('Ninguém faz esta posição.'),
+  d.append(el('h2',{textContent:`${rotulo}: ${chaves[l.pos][0]} · ${nomePapel(l)}${semBola(l)}`}),erro,lista.length?el('div',{className:'escolha-cartas'},...lista.slice(0,15).map(cand)):vazio('Ninguém faz esta posição.'),
     el('div',{className:'accoes',style:'margin-top:12px'},soltar,fechar));
   document.body.append(d);d.showModal();
 }

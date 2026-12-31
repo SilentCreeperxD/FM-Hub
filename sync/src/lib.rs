@@ -13,6 +13,7 @@ pub mod anteriores;
 pub mod calendario;
 pub mod caras;
 pub mod carreira;
+pub mod castigos;
 pub mod clinica;
 pub mod contratos;
 pub mod equipas;

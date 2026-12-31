@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GKPlIutCPeZR4zSEStf6n7YfBNfKZATw1KkY+Sf29XE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-06A4IQX0XK5GO9C9cl23M4TeQrnlJd6irPOovGNHX4M='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2832,7 +2832,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.299</small>
+<small class="versao">FM HUB, versão 0.300</small>
 </div>
 
 <script>
@@ -3207,6 +3207,8 @@ const INGLES={
 "por capacidade":"by ability",
 "por valor":"by value",
 "✚ lesionado":"✚ injured",
+"⊘ castigado":"⊘ suspended",
+"⊘ Castigado":"⊘ Suspended",
 "visto em":"seen on",
 "Nascimento":"Born",
 "Altura":"Height",
@@ -4720,7 +4722,7 @@ const INGLES={
 "Cobertura na Equipa A":"First Team cover",
 "Conta quem faz a posição muito à vontade, natural ou segundo a exportação. O mesmo jogador pode contar em várias.":"Counts who plays the position as accomplished, natural or according to the export. The same player can count in several.",
 "Como a app sugere":"How the app suggests",
-"Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem perfil fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigos não vêm na exportação.":"First Team first; then familiarity in the position, stars in the role, rating (with 270 minutes) and minutes. Without stars for the role, it counts half a star below ability. Those without a profile come after those with one, because there is less to compare. Injured players appear with ✚ but don't lose their place for it; suspensions don't come in the export.",
+"Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem perfil fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigados aparecem com ⊘, quando o save os traz.":"First Team first; then familiarity in the position, stars in the role, rating (with 270 minutes) and minutes. Without stars for the role, it counts half a star below ability. Those without a profile come after those with one, because there is less to compare. Injured players appear with ✚ but don't lose their place for it; suspended players show ⊘ when the save includes them.",
 "Suplente":"Substitute",
 "Jovem":"Youngster",
 "Escolher":"Choose",
@@ -6506,6 +6508,7 @@ function juntarPrint(a,b){
   }
   // `null` quer dizer que não está lesionado; sem o campo, não se sabe
   if('lesao' in b){r.lesao=b.lesao;r.dataLesao=b.dataLesao||b.data}
+  if('castigo' in b){r.castigo=b.castigo;r.dataCastigo=b.dataCastigo||b.data}
   r.posicoes=Object.keys(b.posicoes||{}).length?b.posicoes:a.posicoes||{};
   r.dados={...a.dados,...b.dados};
   // o save dá características por identificar: se o print as tem todas e são as mesmas, fica o print
@@ -6855,6 +6858,7 @@ function plantel(){
       (veioEmprestado(j)||lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
         veioEmprestado(j)&&el('small',{className:'veio',textContent:'⇄ Emprestado'}),
         lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
+        castigado(j)&&el('small',{className:'mau',textContent:'⊘ castigado'}),
         e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
         eq.duvida&&el('small',{className:'duvida',textContent:nomeGrupo(eq.g)+'?'}),
         j.ultima!==ultimaData&&el('small',{textContent:'visto em '+dataPt(j.ultima)})));
@@ -6958,6 +6962,7 @@ function cabecalho(j,pr,foto,eq,msg){
       kpi(/p\/?s|seman/i.test(salario)?'Salário semanal':'Salário',salarioCurto(salario),salario),
       ].filter(Boolean)),
     textoLesao(j)&&el('p',{className:'fisico mau',textContent:'✚ '+textoLesao(j)}),
+    castigado(j)&&el('p',{className:'fisico mau',textContent:'⊘ Castigado'}),
     // em baixo, quatro retângulos pequenos: altura e peso, pés; contrato e nota
     el('div',{className:'kpis pequenos'},
       el('div',{className:'kpi medidas'},...[['altura',c.Altura||d.Altura,'Altura'],['peso',c.Peso||d.Peso,'Peso']].map(([ic,v,n])=>el('span',{title:n},icone(ic),el('b',{textContent:v||'–',ariaLabel:n+' '+(v||'por saber')})))),
@@ -13307,6 +13312,9 @@ const semTarefa=t=>simples(t).replace(/\s*\([^)]*\)$/,'');
 // A lesão lida do save, se não houver uma exportação mais recente. `undefined`: não se sabe
 const lesaoDe=j=>{const p=prints.get(j.id);return p?.dataLesao>=j.ultima?p.lesao:undefined};
 const lesionado=j=>{const l=lesaoDe(j);return l===undefined?j.campos.Inf==='Les':!!l}; // "Les" confirmado num print; os outros códigos da coluna não se usam
+// O castigo lido do save, com a mesma regra da lesão
+const castigado=j=>{const p=prints.get(j.id);return!!(p?.dataCastigo>=j.ultima&&p.castigo)};
+const semBola=v=>v.semBola?` · sem bola: ${v.semBola}`:'';
 const maiuscula=t=>t&&t[0].toUpperCase()+t.slice(1);
 function textoLesao(j){
   const l=lesaoDe(j);if(!l)return'';
@@ -13411,8 +13419,8 @@ function paginaOnze(){
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
     const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
-      ariaLabel:`${nomePapel(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
-      miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a?curtoNome(a.j):'ninguém'),
+      ariaLabel:`${nomePapel(l)}${semBola(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
+      miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a&&castigado(a.j)&&el('span',{className:'mau',textContent:'⊘ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
     b.onclick=()=>a?menuPeca(b,[['Trocar','comparar',()=>escolherLugar(t,i,o)],['Ver carta','vercarta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
   }));
@@ -13444,13 +13452,13 @@ function paginaOnze(){
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
     el('section',{},el('h2',{textContent:'Profundidade'}),el('ul',{className:'fundo'},...t.onze.map((l,i)=>{
       const c=avisos.find(x=>x.p===l.pos);
-      return el('li',{},el('div',{className:'entre'},el('strong',{textContent:`${chaves[l.pos][0]} · ${nomePapel(l)}`}),c.aviso&&el('small',{className:c.aviso==='a mais'?'':'mau',textContent:c.aviso})),
+      return el('li',{},el('div',{className:'entre'},el('strong',{textContent:`${chaves[l.pos][0]} · ${nomePapel(l)}${semBola(l)}`}),c.aviso&&el('small',{className:c.aviso==='a mais'?'':'mau',textContent:c.aviso})),
         el('div',{className:'tres-c'},...['titular','suplente','jovem'].map(k=>el('div',{},el('small',{textContent:k}),...nomeLig(o[k][i])))))}))),
     el('section',{},el('h2',{textContent:'Cobertura na Equipa A'}),el('ul',{},...avisos.map(c=>el('li',{},el('span',{textContent:chaves[c.p][0]}),
       el('small',{className:c.aviso&&c.aviso!=='a mais'?'mau':'',textContent:`${c.q} para ${c.n} ${c.n===1?'lugar':'lugares'}${c.aviso?' · '+c.aviso:''}`})))),
       vazio('Conta quem faz a posição muito à vontade, natural ou segundo a exportação. O mesmo jogador pode contar em várias.')),
     el('section',{},el('h2',{textContent:'Como a app sugere'}),
-      vazio('Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem perfil fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigos não vêm na exportação.'),
+      vazio('Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota (com 270 minutos) e minutos. Sem estrelas para o papel, conta meia estrela abaixo da capacidade. Quem não tem perfil fica atrás de quem tem, porque falta o que comparar. Os lesionados aparecem com ✚, mas não perdem o lugar por isso; os castigados aparecem com ⊘, quando o save os traz.'),
       el('div',{className:'accoes'},editar,tacticas.length<3&&nova,usar))].filter(Boolean));
 }
 
@@ -13513,7 +13521,7 @@ function escolherLugar(t,i,o){
   const soltar=agora?.tua&&el('button',{type:'button',className:'sec',textContent:'Voltar à sugestão'});
   if(soltar)soltar.onclick=()=>gravarEscolha(t.onze.map((x,n)=>{if(n!==i)return x;const y={...x};delete y[k];return y}));
   d.onclick=e=>{if(e.target===d)d.close()};
-  d.append(el('h2',{textContent:`${rotulo}: ${chaves[l.pos][0]} · ${nomePapel(l)}`}),erro,lista.length?el('div',{className:'escolha-cartas'},...lista.slice(0,15).map(cand)):vazio('Ninguém faz esta posição.'),
+  d.append(el('h2',{textContent:`${rotulo}: ${chaves[l.pos][0]} · ${nomePapel(l)}${semBola(l)}`}),erro,lista.length?el('div',{className:'escolha-cartas'},...lista.slice(0,15).map(cand)):vazio('Ninguém faz esta posição.'),
     el('div',{className:'accoes',style:'margin-top:12px'},soltar,fechar));
   document.body.append(d);d.showModal();
 }

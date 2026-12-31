@@ -316,8 +316,10 @@ Dois saves da mesma carreira (29/12/2026 e 14/1/2027), com prints.
 - As transferências que o jogo mostra no dia 6/7/2026 (arranque) não estão em `transfer_man.dat`.
 - A fila do ecrã «Observação» (quem está para ser observado) não se lê: só vêm os relatórios feitos.
 - Mentalidade: o byte 14 depois do nome (4 equilibrada, 5 positiva). O byte 12 não muda.
-- Papéis sem bola: os últimos 9 bytes antes do fim da segunda entrada têm a mesma máscara (GRL 1, DL 9, DC 3, MC 20, MAE 36, MOT 32). Não saem: a app só tem um papel por lugar.
-- Castigos: o fmsave lê-os, mas no único caso continua listado a 14/1; falta saber se já tinha sido cumprido.
+- Papéis sem bola: na segunda entrada, 8 bytes depois do último `02 02 02 · 8 zeros · ff` (GRL 1, DC 3, DL 9, MC 20, MOT 32, MAE 36, AE 43). Os 11 batem com o ecrã.
+- Prémios: os ficheiros e os números dos prémios são os do FM24 (os vencedores de 2025 são os reais).
+- Castigos (`src/castigos.rs`): formato do fmsave. O único caso do clube nestes saves é da equipa B, que não entra na exportação.
+- Historial de antes da carreira: `pl_hist_dt.cmt` quase vazio (3 listas). Não há de onde o tirar.
 
 ### 0.31.0 (31/12/2026): táticas no FM27
 
