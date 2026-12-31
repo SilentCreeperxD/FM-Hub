@@ -1,9 +1,9 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.285',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.286',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.285',obrigatoria:false,
-  adicionado:['Site de apresentação do FM HUB, com o download do Sync e as instruções, em /site/.'],
+const NOVIDADES={versao:'0.286',obrigatoria:false,
+  adicionado:['A visita guiada deixa explorar cada ecrã antes de avançar, com coisas para experimentar em 13 passos.','Pacotes de caras e emblemas recomendados, na visita.'],
   alterado:[],
   removido:[],
   corrigido:[]};

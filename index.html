@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HWoDsqMp56RNXvXCXOn1LRx3Oy3mdXtV7CP6frBwV7c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BMLICg/SSNPwOzKohpJ8ahEbr9lAtBSYglwS25QoPq4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -752,10 +752,17 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 .capa-vazia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:14px;text-align:center}.capa-vazia small{max-width:36ch}
 .chegada small{display:block;text-align:left}.chegada button{margin-top:12px}.chegada .accoes{display:flex;gap:8px}
 /* Visita guiada: o ecrã fica à vista, escurecido, com um botão iluminado */
-dialog.visita{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:inherit}
-dialog.visita::backdrop{background:transparent}
-.visita .foco{position:fixed;border-radius:12px;box-shadow:0 0 0 2px var(--teal),0 0 0 200vmax rgba(0,0,0,.6);pointer-events:none}
-.visita .balao{position:fixed;left:12px;top:12px;box-sizing:border-box;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:16px;border-radius:16px;background:var(--painel);border:1px solid var(--linha);box-shadow:0 12px 32px rgba(0,0,0,.35);text-align:left}
+aside.visita{position:fixed;z-index:6;left:8px;right:8px;bottom:80px;display:flex;flex-direction:column;box-sizing:border-box;max-width:460px;max-height:min(46dvh,460px);margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--painel);border:1px solid var(--teal);box-shadow:0 12px 32px rgba(0,0,0,.5);text-align:left}
+@media(min-width:1000px){aside.visita{left:auto;right:20px;bottom:20px;width:360px;max-height:min(70dvh,560px);margin:0}}
+body.em-visita{padding-bottom:calc(var(--visita,0px) + 96px)}
+.visita .topo{display:flex;align-items:center;gap:6px}.visita .topo>div{flex:1;min-width:0}.visita .topo small{color:var(--suave)}.visita .topo button{flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:none;color:var(--suave);font-size:17px}
+.visita .corpo{overflow:auto;overscroll-behavior:contain;min-height:0}.visita.pequeno .corpo{display:none}
+aside.visita.pequeno{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px;padding:8px 10px}.visita.pequeno .topo{flex:1;min-width:0}.visita.pequeno h2{margin:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.visita.pequeno .accoes{margin:0}.visita.pequeno .accoes .sec{display:none}.visita.pequeno .accoes button{flex:none;width:auto;min-height:44px;padding:0 14px}.visita.pequeno .voltar{order:1;margin:6px 0 0}
+.visita .fazer{list-style:none;margin:10px 0 0;padding:0}.visita .fazer li{display:flex;justify-content:flex-start;gap:10px;margin:0;padding:4px 0;border:0;font-size:14px;line-height:1.4;text-align:left}.visita .fazer li::before{content:'';flex:none;box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid var(--teal)}.visita .fazer li.feito{opacity:.65}.visita .fazer li.feito::before{content:'✓';display:grid;place-items:center;background:var(--teal);color:#06231c;font-size:12px;font-weight:800}
+.visita .voltar{width:100%;margin:8px 0 0}
+.visita .pacotes-v{margin-top:12px;padding-top:10px;border-top:1px solid var(--linha);font-size:13.5px;line-height:1.4}.visita .pacotes-v ul{margin:6px 0;padding-left:18px}.visita .pacotes-v li{display:list-item;padding:0;border:0}.visita .pacotes-v a{color:var(--teal);font-weight:650}
+.visita-aqui{outline:3px solid var(--teal)!important;outline-offset:2px;animation:visita-aqui 1.4s ease-in-out infinite}.visita .accoes button.pronto{animation:visita-aqui 1.4s ease-in-out infinite;outline:2px solid var(--teal)}
+@keyframes visita-aqui{50%{outline-color:transparent}}@media(prefers-reduced-motion:reduce){.visita-aqui,.visita .accoes button.pronto{animation:none!important}}
 .visita h2{margin:2px 0 6px}.visita p{margin:0;line-height:1.45}.visita .passos{margin:12px 0 4px}.visita .passos li{font-size:14px;line-height:1.4;padding-bottom:10px}.visita small{display:block;text-align:left}.visita .passos li:last-child::before{top:-2px}
 .visita .accoes{display:flex;gap:8px;margin-top:14px}.visita .accoes button{flex:1;width:auto;margin:0}
 .visita .passos li.so-rato{display:none}@media(pointer:fine){.visita .passos li.so-rato{display:block}.visita .passos li.so-toque{display:none}}
@@ -1982,7 +1989,7 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .accoes:not(:has(>:not(.x-velho))){display:none}
 .x-topo{position:sticky;top:0;z-index:30;display:flex;justify-content:flex-end;flex:none;height:0;margin:0;padding:0}
 .x-topo>button.x-fechar{flex:none;width:40px;height:40px;min-height:40px;margin:-6px -6px 0 0;padding:0;border:1px solid color-mix(in srgb,var(--teal) 45%,transparent);border-radius:50%;background:var(--claro);color:var(--teal);font-size:16px;line-height:1;box-shadow:0 2px 8px #0005}
-dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca),.balao.com-x>.x-topo+small{padding-right:44px}
+dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca){padding-right:44px}
 /* no pergaminho dos selos, o X é da tinta e do metal do selo */
 .selo-um>.x-topo>button.x-fechar{background:var(--papel-antigo);border-color:var(--cor-s);color:#6e5830}
 /* Definições → Aspeto: temas fora de época */
@@ -2641,7 +2648,7 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.285</small>
+<small class="versao">FM HUB, versão 0.286</small>
 </div>
 
 <script>
@@ -5571,7 +5578,55 @@ const INGLES={
 "Tirar dos candidatos":"Remove from candidates",
 "Ver carta":"See card",
 "Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.":"There are no appearances for the club to count yet. Everyone's cards are in the Collection.",
-"À espera de candidatos...":"Waiting for candidates..."
+"À espera de candidatos...":"Waiting for candidates...",
+"Toca num jogador em destaque":"Tap a featured player",
+"Abre os alertas, por baixo dos destaques":"Open the alerts, below the highlights",
+"Contratos a acabar e outros avisos, do mais urgente para o menos.":"Expiring contracts and other alerts, most urgent first.",
+"Toca no nome de um aviso para ver o jogador":"Tap the name on an alert to see the player",
+"Marca um aviso como lido no ✓":"Mark an alert as read with the ✓",
+"Cria uma tarefa para fazeres no jogo":"Create a task to do in the game",
+"Os teus jogadores.":"Your players.",
+"Filtra por posição":"Filter by position",
+"Toca num jogador para abrir o perfil":"Tap a player to open their profile",
+"No perfil, desliza e vê o menu +":"On the profile, swipe and check the + menu",
+"O teu onze de hoje e das próximas épocas.":"Your eleven today and in the coming seasons.",
+"Escolhe outra época":"Pick another season",
+"Toca numa posição do campo":"Tap a position on the pitch",
+"Os números da época e quem lidera.":"The season's numbers and who leads.",
+"Muda entre Individuais, Posições e Equipa":"Switch between Individual, Positions and Team",
+"Vê a Classificação, por cima":"See the Standings, at the top",
+"Abre o Álbum de cartas":"Open the card album",
+"Toca numa carta para a ver em grande":"Tap a card to see it large",
+"No Livro de Selos, toca num selo para saber como se ganha":"In the Stamp Book, tap a stamp to see how to earn it",
+"Abre Plantel e contratos":"Open Squad and contracts",
+"Abre o Mercado":"Open the Market",
+"Experimenta vendas e contratações antes de as fazeres no jogo. Os teus dados não mudam.":"Try sales and signings before making them in the game. Your data does not change.",
+"Carrega em «Criar um plano»":"Press “Create a plan”",
+"Junta quem sai ou quem entra e vê o que muda":"Add who leaves or who arrives and see what changes",
+"Regista uma classificação ou um troféu":"Record a league finish or a trophy",
+"Abre o Museu, por cima":"Open the Museum, at the top",
+"Os miúdos da formação, a caminho de lendas. A estrada conta os jogos pelo clube.":"Your academy kids, on the way to becoming legends. The road counts appearances for the club.",
+"Escolhe quem queres seguir":"Choose who you want to follow",
+"Toca num jogador para ver o percurso dele":"Tap a player to see their journey",
+"Toca num nome para ver de onde vêm os pontos":"Tap a name to see where the points come from",
+"Abre um dos Top":"Open one of the Top lists",
+"Experimenta «Só o meu clube»":"Try “My club only”",
+"No menu ☰ escolhes o aspeto da app. Só um destes três fica ligado de cada vez:":"In the ☰ menu you choose how the app looks. Only one of these three can be on at a time:",
+"Abre o menu ☰":"Open the ☰ menu",
+"Experimenta um tema":"Try a theme",
+"Vê como arranjar o FM HUB Sync":"See how to get FM HUB Sync",
+"Caras e emblemas":"Faces and badges",
+"O Sync leva para a app as imagens dos pacotes que tiveres na pasta graphics do FM. Recomendamos:":"The Sync brings into the app the images from the packs in your FM graphics folder. We recommend:",
+"Caras: Cut-Out Player Faces Megapack":"Faces: Cut-Out Player Faces Megapack",
+"Emblemas: TCM Logos Megapack":"Badges: TCM Logos Megapack",
+"Ver no sortitoutsi.net":"See on sortitoutsi.net",
+"São feitos pela comunidade, sem ligação ao FM HUB. Os kits não são precisos: a app ainda não os mostra.":"They are made by the community, with no link to FM HUB. Kits are not needed: the app does not show them yet.",
+"Sair da visita":"Leave the tour",
+"Mostrar as indicações":"Show the instructions",
+"Esconder as indicações":"Hide the instructions",
+"Voltar a {}":"Back to {}",
+"A visita guiada deixa explorar cada ecrã antes de avançar, com coisas para experimentar em 13 passos.":"The guided tour lets you explore each screen before moving on, with things to try in 13 steps.",
+"Pacotes de caras e emblemas recomendados, na visita.":"Recommended face and badge packs, in the tour."
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -15730,66 +15785,131 @@ if(epocaPosta)enfeitarInicio(epocaPosta,!temaParado.matches&&!poupanca);
   }
 }
 /* ---------- Visita guiada ----------
-   Sete passos por cima dos ecrãs verdadeiros: ilumina o botão do menu de cada um e diz para que serve.
+   Um cartão que não tapa o ecrã: em cada passo diz o que experimentar ali e só avança quando se quiser.
    Começa no cartão de boas-vindas e pode rever-se nas Definições. */
+// cada coisa a experimentar: [texto, o que se toca (fica a piscar), endereço que também a dá por feita]
 const passosVisita=[
-  ['hoje','#navHoje','Clube','Como está a época e o que pede a tua atenção. É aqui que começas.'],
-  ['plantel','#navPlantel','Plantel','Os teus jogadores. Toca num deles para abrir o perfil.'],
-  ['cartas','#navColecao','Coleção','As cartas e os livros do teu clube, que se vão completando com as épocas.'],
-  ['financas','#navFinancas','Finanças','O saldo, os salários e os contratos.'],
-  ['epocas','#navLegado','Legado','A história que vais fazendo: épocas, troféus e outras surpresas.'],
-  ['hoje','#abrirMenu','Temas','No menu escolhes o aspeto da app. Só um destes três fica ligado de cada vez:'],
-  ['dados','#abrirMenu','Atualizar','Jogaste mais uns meses? O FM HUB Sync, um programa para o PC, lê o teu save sem o alterar e traz as novidades.']
+  {v:'hoje',t:'Clube',p:'Como está a época e o que pede a tua atenção. É aqui que começas.',
+    fazer:[['Toca num jogador em destaque','#vHoje a[href^="#j/"]',/^#j\//],['Abre os alertas, por baixo dos destaques','#vHoje a[href="#alertas"]',/^#alertas/]]},
+  {v:'alertas',t:'Por tratar',p:'Contratos a acabar e outros avisos, do mais urgente para o menos.',
+    fazer:[['Toca no nome de um aviso para ver o jogador','#vAlertas a[href^="#j/"]',/^#j\//],['Marca um aviso como lido no ✓','#vAlertas .li-alerta'],['Cria uma tarefa para fazeres no jogo','#vAlertas button.sec:not(.li-alerta)']]},
+  {v:'plantel',t:'Plantel',p:'Os teus jogadores.',
+    fazer:[['Filtra por posição','#filtros button'],['Toca num jogador para abrir o perfil','#vPlantel a.cartao',/^#j\//],['No perfil, desliza e vê o menu +','button:has(>.mais-sinal)']]},
+  {v:'planeamento',t:'Planeamento',p:'O teu onze de hoje e das próximas épocas.',
+    fazer:[['Escolhe outra época','#vPlaneamento .pl-escolha button'],['Toca numa posição do campo','#vPlaneamento .peca']]},
+  {v:'estatisticas',t:'Época',p:'Os números da época e quem lidera.',
+    fazer:[['Muda entre Individuais, Posições e Equipa','#vEstatisticas button'],['Vê a Classificação, por cima','#abasPlano button:nth-child(2)',/^#classificacao/]]},
+  {v:'estante',t:'Coleção',p:'As cartas e os livros do teu clube, que se vão completando com as épocas.',
+    fazer:[['Abre o Álbum de cartas','#vEstante .na-estante',/^#cartas/],['Toca numa carta para a ver em grande','#colecao button:has(.colecao)'],['No Livro de Selos, toca num selo para saber como se ganha','#vStamps button:has(.casa-s)']]},
+  {v:'financas',t:'Finanças',p:'O saldo, os salários e os contratos.',
+    fazer:[['Abre Plantel e contratos','#submenu button:nth-child(2)',/^#salarios/],['Abre o Mercado','#submenu button:nth-child(3)',/^#transferencias/]]},
+  {v:'simulador',t:'Simulador',p:'Experimenta vendas e contratações antes de as fazeres no jogo. Os teus dados não mudam.',
+    fazer:[['Carrega em «Criar um plano»','#vSimulador button:not(.seta-painel):not(.tut-q)'],['Junta quem sai ou quem entra e vê o que muda','#vSimulador select, #vSimulador input']]},
+  {v:'epocas',t:'Legado',p:'A história que vais fazendo: épocas, troféus e outras surpresas.',
+    fazer:[['Regista uma classificação ou um troféu','#vLegado button.sec, #vLegado summary'],['Abre o Museu, por cima','#abasPlano button:nth-child(2)',/^#museu/]]},
+  {v:'gloria',t:'A Caminhada',p:'Os miúdos da formação, a caminho de lendas. A estrada conta os jogos pelo clube.',
+    fazer:[['Escolhe quem queres seguir','#vLegado select, #vLegado button:not(.seta-painel):not(.tut-q)'],['Toca num jogador para ver o percurso dele','#vLegado .bola-c']]},
+  {v:'goat',t:'GOAT',p:'Os teus jogadores no meio dos maiores de sempre.',
+    fazer:[['Toca num nome para ver de onde vêm os pontos','#vLegado .goat-col'],['Abre um dos Top','#vLegado .goat-faixa'],['Experimenta «Só o meu clube»','#vLegado section.goat .filtros button:nth-child(2)']]},
+  {v:'hoje',t:'Temas',p:'No menu ☰ escolhes o aspeto da app. Só um destes três fica ligado de cada vez:',
+    fazer:[['Abre o menu ☰','#abrirMenu'],['Experimenta um tema','#temasCaixa button']]},
+  {v:'dados',t:'Atualizar',p:'Jogaste mais uns meses? O FM HUB Sync, um programa para o PC, lê o teu save sem o alterar e traz as novidades.',
+    fazer:[['Vê como arranjar o FM HUB Sync','#ajudaSync summary']]}
 ];
+// o que conta como estar no ecrã de um passo (abrir um jogador ou um submenu não é sair)
+const doPasso={plantel:['perfil','onze'],estante:['cartas','stamps','molduras','edicoes','conquistas'],financas:['salarios','transferencias'],epocas:['museu'],goat:['lendas','onzeh','antigos'],hoje:['mudancas'],planeamento:['onze','reforcos'],estatisticas:['classificacao','jogos'],dados:['copias']};
 function visitar(){
-  if(!jogadores.size||document.querySelector('dialog.visita'))return;
+  if(!jogadores.size||document.querySelector('.visita'))return;
   // o aviso das conquistas espera pelo fim da visita
   calarConquista();chegada=false;document.querySelector('.chegada')?.remove();
-  let n=0,alvo;
-  const foco=el('div',{className:'foco',ariaHidden:'true'}),conta=el('small'),titulo=el('h2',{id:'visitaTitulo'}),texto=el('p'),
+  let n=0,pequeno=false,marca=0;
+  const feitas=new Set,
+    conta=el('small'),titulo=el('h2',{id:'visitaTitulo'}),texto=el('p'),lista=el('ul',{className:'fazer'}),
     sync=el('div',{},el('ol',{className:'passos'},
       el('li',{textContent:'No PC, abre o FM HUB Sync.'}),
       el('li',{className:'so-toque',textContent:'Com o telemóvel no mesmo Wi-Fi, aponta a câmara ao código do PC. Depois da primeira vez, basta "Ir buscar ao PC".'}),
       el('li',{className:'so-rato',textContent:'Carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'}),
       el('li',{textContent:'Vê o que muda antes de gravar.'})),
-      el('small',{textContent:'Encontras isto no menu, em Atualizar.'})),
+      el('small',{textContent:'Encontras isto no menu, em Atualizar.'}),
+      el('div',{className:'pacotes-v'},el('b',{textContent:'Caras e emblemas'}),
+        el('p',{textContent:'O Sync leva para a app as imagens dos pacotes que tiveres na pasta graphics do FM. Recomendamos:'}),
+        el('ul',{},el('li',{textContent:'Caras: Cut-Out Player Faces Megapack'}),el('li',{textContent:'Emblemas: TCM Logos Megapack'})),
+        el('p',{},el('a',{href:'https://sortitoutsi.net/graphics/style/13/tcm-logos-megapack',target:'_blank',rel:'noopener',textContent:'Ver no sortitoutsi.net'})),
+        el('small',{textContent:'São feitos pela comunidade, sem ligação ao FM HUB. Os kits não são precisos: a app ainda não os mostra.'}))),
     // os temas que existem, com uma amostra de cada época e o interruptor ali mesmo
-    ligar=el('button',{type:'button',className:'interruptor',role:'switch',ariaLabel:'Ligar o sazonal',ariaChecked:String(!escondidos.has('temas')),onclick:()=>{ligarSazonal(escondidos.has('temas'));ligar.ariaChecked=String(!escondidos.has('temas'));setTimeout(arrumar,60)}}),
+    ligar=el('button',{type:'button',className:'interruptor',role:'switch',ariaLabel:'Ligar o sazonal',ariaChecked:String(!escondidos.has('temas')),onclick:()=>{ligarSazonal(escondidos.has('temas'));ligar.ariaChecked=String(!escondidos.has('temas'));setTimeout(medir,60)}}),
     aspetos=el('div',{},el('ul',{className:'temas-v'},...[['Dinâmico','as cores do emblema do teu clube.'],['Personalizado','as cores que tu escolheres.'],['Sazonal','a app veste-se nestas alturas do ano.']].map(([n,t])=>el('li',{},el('b',{textContent:n}),el('span',{textContent:t})))),
       el('div',{className:'epocas-v'},...Object.entries(nomesTema).filter(([k])=>desenhosTema[k]&&(k!=='santos'||emPortugal())).map(([k,n])=>el('span',{},el('i',{},imagemTema(k,0),desenhosTema[k][1]&&imagemTema(k,1)),n))),
       el('div',{className:'liga-v'},el('span',{textContent:'Ligar o sazonal'}),ligar)),
-    sair=el('button',{type:'button',className:'sec',textContent:'Sair',onclick:()=>d.close()}),
+    sair=el('button',{type:'button',className:'x-fechar',textContent:'✕',ariaLabel:'Sair da visita',onclick:()=>fechar()}),
+    menor=el('button',{type:'button',className:'menor',onclick:()=>{pequeno=!pequeno;pintar()}}),
+    voltar=el('button',{type:'button',className:'sec voltar',onclick:()=>{location.hash='#'+passosVisita[n].v}}),
     antes=el('button',{type:'button',className:'sec',textContent:'Anterior',onclick:()=>ir(n-1)}),
-    depois=el('button',{type:'button',onclick:()=>n<passosVisita.length-1?ir(n+1):d.close()}),
-    balao=el('div',{className:'balao'},conta,titulo,texto,aspetos,sync,el('div',{className:'accoes'},sair,antes,depois)),
-    d=el('dialog',{className:'visita'},foco,balao);
+    depois=el('button',{type:'button',onclick:()=>n<passosVisita.length-1?ir(n+1):fechar()}),
+    corpo=el('div',{className:'corpo'},texto,aspetos,lista,sync),
+    d=el('aside',{className:'visita'},el('div',{className:'topo'},el('div',{},conta,titulo),menor,sair),corpo,voltar,el('div',{className:'accoes'},antes,depois));
   d.setAttribute('aria-labelledby','visitaTitulo');
-  // o balão fica ao lado do botão iluminado: à direita no menu do computador, senão por cima ou por baixo
-  function arrumar(){
-    const r=alvo?.getBoundingClientRect(),ha=!!r&&r.width>0,m=12;
-    foco.hidden=!ha;balao.style.cssText='';
-    if(!ha)return;
-    foco.style.cssText=`left:${r.left-4}px;top:${r.top-4}px;width:${r.width+8}px;height:${r.height+8}px`;
-    const L=innerWidth,A=innerHeight,w=balao.offsetWidth,h=balao.offsetHeight,entre=(v,max)=>Math.max(m,Math.min(v,max-m));
-    const ladoDir=r.right<L/3&&r.right+w+2*m<=L,ladoEsq=!ladoDir&&A<500&&r.left-w-2*m>=0;
-    const x=ladoDir?r.right+m:ladoEsq?r.left-w-m:entre(r.left+r.width/2-w/2,L-w);
-    const y=ladoDir||ladoEsq?entre(r.top,A-h):r.top>A/2?entre(r.top-h-m,A-h):entre(r.bottom+m,A-h);
-    balao.style.cssText=`left:${x}px;top:${y}px`;
+  const passo=()=>passosVisita[n],chave=i=>n+':'+i;
+  const noPasso=()=>{const v=document.body.dataset.vista,p=passo().v;return v===p||!!doPasso[p]?.includes(v)};
+  // o que falta experimentar fica a piscar no ecrã
+  function apontar(){
+    marca=0;
+    for(const x of document.querySelectorAll('.visita-aqui'))x.classList.remove('visita-aqui');
+    for(const[i,[,sel]]of passo().fazer.entries()){
+      if(feitas.has(chave(i)))continue;
+      const x=[...document.querySelectorAll(sel)].find(e=>e.offsetParent&&!d.contains(e));
+      if(x){x.classList.add('visita-aqui');break}
+    }
+  }
+  function medir(){
+    // no telemóvel o cartão assenta por cima da barra de menus, e a página ganha espaço para rolar até ao fim
+    d.style.bottom=deLado.matches?'':document.querySelector('nav').offsetHeight+8+'px';
+    document.body.style.setProperty('--visita',d.offsetHeight+'px');
+  }
+  function pintar(){
+    const{t,p,fazer}=passo();
+    const ja=fazer.filter((_,i)=>feitas.has(chave(i))).length;
+    conta.textContent=`${n+1} de ${passosVisita.length}`+(pequeno&&ja?` · ✓ ${ja}/${fazer.length}`:'');titulo.textContent=t;texto.textContent=p;
+    lista.replaceChildren(...fazer.map(([x],i)=>el('li',{className:feitas.has(chave(i))?'feito':''},el('span',{textContent:x}))));
+    sync.hidden=passo().v!=='dados';aspetos.hidden=t!=='Temas';
+    antes.hidden=!n;depois.textContent=n<passosVisita.length-1?'Seguinte':'Concluir';
+    depois.classList.toggle('pronto',fazer.every((_,i)=>feitas.has(chave(i))));
+    voltar.hidden=noPasso();voltar.textContent=`Voltar a ${t}`;
+    d.classList.toggle('pequeno',pequeno);
+    menor.textContent=pequeno?'▴':'▾';menor.ariaLabel=pequeno?'Mostrar as indicações':'Esconder as indicações';menor.ariaExpanded=String(!pequeno);
+    medir();apontar();
   }
   function ir(i){
-    n=i;const[vista,sel,t,dica]=passosVisita[n];alvo=document.querySelector(sel);
-    conta.textContent=`${n+1} de ${passosVisita.length}`;titulo.textContent=t;texto.textContent=dica;sync.hidden=vista!=='dados';aspetos.hidden=t!=='Temas';
-    antes.hidden=!n;depois.textContent=n<passosVisita.length-1?'Seguinte':'Concluir';
-    if(location.hash!=='#'+vista)location.replace('#'+vista);
+    n=i;pequeno=false;corpo.scrollTop=0;
+    const v=passo().v;
+    // a visita já explica estes ecrãs: o pop-up de cada um fica para o "?"
+    if(tutoriais[v])try{localStorage.setItem('fmhub.tutoriais',JSON.stringify([...new Set([...tutoriaisVistos(),v])]))}catch{}
+    if(location.hash!=='#'+v)location.replace('#'+v);
+    scrollTo(0,0);pintar();
     // o ecrã só se pinta depois de o endereço mudar
-    setTimeout(()=>{arrumar();depois.focus({preventScroll:true})},60);
+    setTimeout(pintar,80);
   }
-  const outraMedida=()=>arrumar();
-  d.addEventListener('close',()=>{removeEventListener('resize',outraMedida);d.remove();soltarConquista();
+  const feito=i=>{if(!feitas.has(chave(i))){feitas.add(chave(i));pintar()}};
+  const toque=e=>{if(!d.contains(e.target)&&noPasso())passo().fazer.forEach(([,sel],i)=>{if(e.target.closest?.(sel))feito(i)})};
+  const mudou=()=>setTimeout(()=>{if(!d.isConnected)return;passo().fazer.forEach(([,,h],i)=>{if(h?.test(location.hash))feito(i)});pintar()},60);
+  // no telemóvel, assim que se mexe na página o cartão encolhe e deixa ver tudo
+  const afastar=e=>{if(!pequeno&&!deLado.matches&&!d.contains(e.target)){pequeno=true;pintar()}};
+  const tecla=e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open],[popover]:popover-open'))fechar()};
+  const vigia=new MutationObserver(()=>{marca||=setTimeout(apontar,200)});
+  function fechar(){
+    removeEventListener('resize',medir);removeEventListener('hashchange',mudou);
+    document.removeEventListener('click',toque,true);document.removeEventListener('click',afastar);document.removeEventListener('touchmove',afastar);document.removeEventListener('wheel',afastar);document.removeEventListener('change',toque,true);document.removeEventListener('keydown',tecla);
+    vigia.disconnect();clearTimeout(marca);d.remove();document.body.classList.remove('em-visita');
+    for(const x of document.querySelectorAll('.visita-aqui'))x.classList.remove('visita-aqui');
+    tocarSom('fechar');soltarConquista();
     // já no Clube não há mudança de endereço: pinta-se outra vez, para voltar a faixa
-    if(location.hash==='#hoje')navegar();else location.replace('#hoje')});
-  addEventListener('resize',outraMedida);
-  document.body.append(d);d.showModal();ir(0);
+    if(location.hash==='#hoje')navegar();else location.replace('#hoje');
+  }
+  addEventListener('resize',medir);addEventListener('hashchange',mudou);
+  document.addEventListener('click',toque,true);document.addEventListener('click',afastar);document.addEventListener('touchmove',afastar,{passive:true});document.addEventListener('wheel',afastar,{passive:true});document.addEventListener('change',toque,true);document.addEventListener('keydown',tecla);
+  document.body.classList.add('em-visita');document.body.append(d);
+  vigia.observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+  ir(0);
 }
 /* ---------- Dar opinião ----------
    O botão só aparece quando há um formulário (ver lojas/LEIA.md). Nada é enviado pela app. */
@@ -15847,7 +15967,7 @@ function verTutorial(){
     onde.classList.add('com-tut');
     onde.append(el('button',{type:'button',className:'tut-q',textContent:'?',title:'Como funciona',ariaLabel:'Como funciona: '+t.titulo,onclick:e=>{e.stopPropagation();abrirTutorial(v)}}));
   }
-  if(tutoriaisVistos().includes(v)||chegada)return;
+  if(tutoriaisVistos().includes(v)||chegada||document.querySelector('.visita'))return;
   // nunca por cima de outra janela: fica para quando ela fechar
   const outra=document.querySelector('dialog[open]');
   if(outra){if(!outra.esperaTutorial){outra.esperaTutorial=true;outra.addEventListener('close',marcarTutorial,{once:true})}return}

@@ -59,15 +59,24 @@ teste('tutoriais: o pop-up salta uma vez em cada funcionalidade e o ? repete-o',
     await p.getByRole('button',{name:'Como funciona: '+t}).click();await d.waitFor();await d.locator('.tut-txt>button').click();await d.waitFor({state:'detached'});
   }
 });
-teste('visita à app: sete passos a partir da chegada e outra vez nas Definições',async p=>{
-  await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{}]]);await p.evaluate(()=>abrirNoHoje());
-  const d=p.locator('dialog.visita'),seguinte=d.locator('.accoes button:not(.sec)');
+teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avança a pedido',async p=>{
+  await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)'}]]);await p.evaluate(()=>abrirNoHoje());
+  const d=p.locator('aside.visita'),seguinte=d.locator('.accoes button:not(.sec)'),feitos=d.locator('.fazer li.feito');
   await p.getByRole('button',{name:'Ver a app',exact:true}).click();
-  for(const[h,t]of[['hoje','Clube'],['plantel','Plantel'],['cartas','Coleção'],['financas','Finanças'],['epocas','Legado'],['hoje','Temas'],['dados','Atualizar']]){
-    await p.waitForFunction(h=>location.hash==='#'+h,h);assert.equal(await d.locator('h2').textContent(),t);
-    // os sazonais vêm desligados e podem ligar-se ali mesmo
+  const passos=['Clube','Por tratar','Plantel','Planeamento','Época','Coleção','Finanças','Simulador','Legado','A Caminhada','GOAT','Temas','Atualizar'];
+  for(const[i,t]of passos.entries()){
+    await p.waitForFunction(t=>document.querySelector('aside.visita h2')?.textContent===t,t);
+    // o cartão fica por cima da barra de menus e nenhuma janela abre sozinha
+    assert.equal(await p.locator('dialog[open]').count(),0);
+    assert.ok((await d.boundingBox()).y+(await d.boundingBox()).height<=(await p.locator('nav').boundingBox()).y);
+    if(t==='Plantel'){
+      await p.locator('#vPlantel a.cartao').click();await p.waitForFunction(()=>document.body.dataset.vista==='perfil');
+      await feitos.first().waitFor({state:'attached'});assert.ok(await d.locator('.voltar').isHidden());
+      await p.evaluate(()=>{location.hash='#financas'});await d.locator('.voltar').click();await p.waitForFunction(()=>location.hash==='#plantel');
+    }
     if(t==='Temas'){const l=d.getByRole('switch',{name:'Ligar o sazonal'});assert.equal(await l.getAttribute('aria-checked'),'false');await l.click();assert.equal(await p.evaluate(()=>escondidos.has('temas')),false);await l.click()}
-    await seguinte.click();
+    if(t==='Atualizar')assert.match(await d.innerText(),/Megapack/);
+    assert.equal(await seguinte.textContent(),i<passos.length-1?'Seguinte':'Concluir');await seguinte.click();
   }
   await d.waitFor({state:'detached'});await p.waitForFunction(()=>location.hash==='#hoje');assert.equal(await p.locator('.chegada').count(),0);
   await p.evaluate(()=>{location.hash='#definicoes'});await p.getByRole('button',{name:'Ver a visita à app'}).click();
@@ -75,9 +84,9 @@ teste('visita à app: sete passos a partir da chegada e outra vez nas Definiçõ
   // em inglês, a visita sai toda traduzida
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');await p.waitForFunction(()=>document.documentElement.lang==='en-GB');
   await p.waitForFunction(()=>jogadores.size>0);await p.evaluate(()=>visitar());
-  for(const t of['Club','Squad','Collection','Finances','Legacy','Themes','Update']){
-    await p.waitForFunction(t=>document.querySelector('dialog.visita h2')?.textContent===t,t);
-    assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Sair|Concluir/);await seguinte.click();
+  for(let i=0;i<13;i++){
+    await p.waitForFunction(i=>document.querySelector('aside.visita small')?.textContent.startsWith(i+1+' of'),i);await p.waitForTimeout(150);
+    assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Concluir/);await seguinte.click();
   }
 });
 
@@ -1526,7 +1535,7 @@ teste('janelas: fecham por um X preso ao topo, mesmo depois de rolar',async p=>{
   await p.evaluate(()=>{window.ouvidos=[];tocarSom=q=>ouvidos.push(q)});await x.click();await p.waitForFunction(()=>ouvidos.length);
   assert.deepEqual(await p.evaluate(()=>ouvidos),['fechar']);assert.equal(await p.locator('dialog.pergunta[open]').count(),0);
   // o "Sair" da visita também passou a X e soa a fechar
-  await p.evaluate(()=>{ouvidos.length=0;visitar()});await p.locator('dialog.visita .x-fechar').click();await p.waitForFunction(()=>ouvidos.length);
+  await p.evaluate(()=>{ouvidos.length=0;visitar()});await p.locator('aside.visita .x-fechar').click();await p.waitForFunction(()=>ouvidos.length);
   assert.deepEqual(await p.evaluate(()=>ouvidos),['fechar']);
 });
 
