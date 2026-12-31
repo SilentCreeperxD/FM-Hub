@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oovtE4Cy+KO7VYExtD98dF8iKGNEQdFYtOpn9H3ueA4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SxFd25tTILqlFrXYYFY27qdV1hPc67lOd+LC4dnrVYI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1137,6 +1137,9 @@ dialog.folha-stamp{text-align:center}
 .folha-stamp .fechar-s{position:absolute;right:8px;top:8px;width:40px;margin:0}
 .folha-stamp .grande{width:150px;height:156px;margin:8px auto}.folha-stamp .casa-s.grande{display:grid;height:140px;width:140px;font-size:54px;margin:8px auto}.folha-stamp .por-ganhar{filter:grayscale(1);opacity:.45}
 .novos-s{list-style:none;margin:10px 0;padding:0;text-align:left}.novos-s li{display:flex;align-items:center;gap:10px;padding:6px 0}.novos-s img{width:52px;height:54px;flex:none}.novos-s li>span{flex:1;min-width:0}.novos-s strong,.novos-s small{display:block}.novos-s button{width:auto;margin:0}
+.novos-s li.varios{display:block;padding:0}.novos-s small{text-align:left}.folha-stamp h2:focus{outline:none}.novos-s summary{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;list-style:none;color:inherit;font-size:inherit;font-weight:400}.novos-s summary::-webkit-details-marker{display:none}.novos-s summary>span{flex:1;min-width:0}
+.novos-s summary::after{content:'';flex:none;width:8px;height:8px;margin-right:6px;border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg)}.novos-s details[open]>summary::after{transform:rotate(-135deg)}
+.novos-s ul{list-style:none;margin:2px 0 0;padding:0 0 0 62px}.novos-s ul li{min-height:44px;padding:2px 0}
 .escolher-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.escolher-s button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 4px;background:none;border:2px solid var(--linha);color:var(--texto);font-size:11.5px}.escolher-s button[aria-pressed=true]{border-color:var(--teal);background:var(--activa)}.escolher-s img{width:64px;height:66px}
 .final-s{display:block;width:100%;margin-top:8px}
 @media(max-width:999px){body[data-menu=colecao]>#submenu{display:none}}
@@ -2884,7 +2887,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.307</small>
+<small class="versao">FM HUB, versão 0.308</small>
 </div>
 
 <script>
@@ -4199,6 +4202,7 @@ const INGLES={
 "{} selos desbloqueados":"{} stamps unlocked",
 "· carta cheia":"· card full",
 "Trocar":"Swap",
+"No aviso de selos desbloqueados, cada selo aparece uma só vez e abre para ver os jogadores.":"In the unlocked stamps notice, each stamp appears only once and opens to show the players.",
 "E mais {}. Estão todos no livro.":"And {} more. They're all in the book.",
 "Mais tarde":"Later",
 "Visto":"Seen",
@@ -10371,19 +10375,23 @@ const abrirJanela=d=>{document.body.append(d);d.showModal();d.scrollTop=0};
 const fechar=(d,texto='Fechar')=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>d.close()});
 // A janela salta sozinha uma vez por cada leva de stamps novos
 const avisados=new Set();
-function abrirNovos(sozinha){
+function abrirNovos(sozinha,aberto){
   const l=stampsNovos();if(!l.length||document.querySelector('dialog.folha-stamp[open]'))return;
   const chaves=l.map(x=>x.j.id+':'+x.id);
   if(sozinha===true&&chaves.every(k=>avisados.has(k)))return;
   for(const k of chaves)avisados.add(k);
-  const d=janela('Selos desbloqueados','folha-stamp'),ordem=[...l].sort((a,b)=>ordemStamp(b.id)-ordemStamp(a.id));
-  d.append(el('h2',{textContent:l.length===1?'Selo desbloqueado':`${l.length} selos desbloqueados`}),
-    el('ul',{className:'novos-s'},...ordem.slice(0,30).map(({j,id,ano})=>{
-      const fora=!postosDe(j.id).includes(id);
-      return el('li',{},imagemStamp(id,ano),el('span',{},el('strong',{textContent:stampDe(id)[2]}),el('small',{textContent:curtoNome(j)+(fora?' · carta cheia':'')})),
-        fora&&el('button',{type:'button',className:'sec',textContent:'Trocar',onclick:()=>{d.close();escolherStamps(j.id,()=>abrirNovos())}}));
-    })),
-    ...[l.length>30&&vazio(`E mais ${l.length-30}. Estão todos no livro.`)].filter(Boolean),
+  // cada selo aparece uma só vez, com quem o ganhou lá dentro
+  const porSelo=new Map();
+  for(const x of l)porSelo.set(x.id,[...porSelo.get(x.id)||[],x]);
+  const d=janela('Selos desbloqueados','folha-stamp'),grupos=[...porSelo].sort((a,b)=>ordemStamp(b[0])-ordemStamp(a[0]));
+  const trocar=(j,id)=>!postosDe(j.id).includes(id)&&el('button',{type:'button',className:'sec',textContent:'Trocar',onclick:()=>{d.close();escolherStamps(j.id,()=>abrirNovos(false,id))}});
+  const quem=({j,id})=>curtoNome(j)+(postosDe(j.id).includes(id)?'':' · carta cheia');
+  const linha=(id,quantos,texto)=>[imagemStamp(id,Math.max(...quantos.map(x=>x.ano))),el('span',{},el('strong',{textContent:stampDe(id)[2]}),el('small',{textContent:texto}))];
+  d.append(el('h2',{tabIndex:-1,autofocus:true,textContent:porSelo.size===1?'Selo desbloqueado':`${porSelo.size} selos desbloqueados`}),
+    el('ul',{className:'novos-s'},...grupos.map(([id,x])=>x.length===1
+      ?el('li',{},...linha(id,x,quem(x[0])),trocar(x[0].j,id))
+      :el('li',{className:'varios'},el('details',{open:id===aberto},el('summary',{},...linha(id,x,`${x.length} jogadores`)),
+        el('ul',{},...x.map(y=>el('li',{},el('span',{textContent:quem(y)}),trocar(y.j,id)))))))),
     el('div',{className:'accoes'},fechar(d,'Mais tarde'),el('button',{type:'button',textContent:'Visto',onclick:async()=>{d.close();await marcarVistos()}})));
   abrirJanela(d);
 }
