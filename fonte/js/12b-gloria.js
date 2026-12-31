@@ -352,7 +352,7 @@ function mapaC(j){
   const itens=l.flatMap(x=>{
     const idade=idadeNaCaminhada(j,x.ano),marco=x.passou.at(-1);
     const feitos=[conta(x.jogos,'jogo','jogos'),gr?x.casa?.semSofrer>0&&`${x.casa.semSofrer} sem sofrer`:x.casa?.golos>0&&conta(x.casa.golos,'golo','golos'),x.trofeus.length&&conta(x.trofeus.length,'troféu da equipa','troféus da equipa')].filter(Boolean).join(' · ');
-    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{ariaHidden:'true'}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('small',{textContent:[epocaDoAno(x.ano),idade!=null&&`com ${idade} anos`].filter(Boolean).join(' · ')})),el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
+    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{ariaHidden:'true'}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('b',{textContent:epocaDoAno(x.ano)})),idade!=null&&el('small',{textContent:`com ${idade} anos`})||'',el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
       ...x.passou.map(m=>el('li',{className:'com-momento m-'+m.classe},el('i',{textContent:'★'}),momentoC(j,m)))];
   });
   const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'No Hall of Fame'})));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-53/sHiDLsESiE9vTzHrtGbnKePzRFslcuaKy/U9ldrs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KrTvvt7cuvsN29+mlwAsygMqnFkK+sKukcU/s71VkwA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -979,7 +979,7 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .mapa-c{list-style:none;margin:0;padding:0}.mapa-c>li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;position:relative;padding:0 0 16px;border:0}.mapa-d{margin:0 0 12px;font-size:13px;color:var(--suave);text-align:left}
 .mapa-c>li:not(:last-child)::before{content:'';position:absolute;left:8px;top:22px;bottom:-2px;width:4px;border-radius:2px;background:var(--teal)}
 .mapa-c>li>i{width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:4px solid var(--mt,var(--teal));font-style:normal;display:grid;place-items:center;font-size:10px;line-height:1;color:#10151f}.mapa-c>li.com-momento>i{background:var(--mt)}
-.mapa-c h3{margin:0;font-size:15px;line-height:1.35;text-align:left}.mapa-c h3 span,.mapa-c h3 small{display:block;text-align:left}.mapa-c h3 small{font-weight:500;color:var(--suave)}.mapa-c p{margin:2px 0 0;font-size:13px;text-align:left}
+.mapa-c h3{margin:0;font-size:15px;line-height:1.35;text-align:left}.mapa-c h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.mapa-c h3 b{flex:none;white-space:nowrap;color:var(--mt,var(--teal))}.mapa-c li small{display:block;font-size:12px;color:var(--suave);text-align:left}.mapa-c p{margin:2px 0 0;font-size:13px;text-align:left}
 .momento-c{display:flex;flex-direction:column;align-items:center;padding:14px;border-radius:14px;border:2px solid var(--mt);background:var(--fundo);color:var(--texto);text-align:center}.momento-c>b{font-size:46px;line-height:1.05;color:var(--mt)}.momento-c>strong{color:var(--mt)}.momento-c button{margin-top:10px;width:100%}
 .fim-c>div{display:flex;flex-direction:column;align-items:center;gap:6px}
 .lista-g{list-style:none;margin:0;padding:0}.lista-g li{display:block;padding:12px 0;border-top:1px solid var(--linha)}.lista-g li:first-child{border-top:0;padding-top:2px}
@@ -9627,7 +9627,7 @@ function mapaC(j){
   const itens=l.flatMap(x=>{
     const idade=idadeNaCaminhada(j,x.ano),marco=x.passou.at(-1);
     const feitos=[conta(x.jogos,'jogo','jogos'),gr?x.casa?.semSofrer>0&&`${x.casa.semSofrer} sem sofrer`:x.casa?.golos>0&&conta(x.casa.golos,'golo','golos'),x.trofeus.length&&conta(x.trofeus.length,'troféu da equipa','troféus da equipa')].filter(Boolean).join(' · ');
-    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{ariaHidden:'true'}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('small',{textContent:[epocaDoAno(x.ano),idade!=null&&`com ${idade} anos`].filter(Boolean).join(' · ')})),el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
+    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{ariaHidden:'true'}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('b',{textContent:epocaDoAno(x.ano)})),idade!=null&&el('small',{textContent:`com ${idade} anos`})||'',el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
       ...x.passou.map(m=>el('li',{className:'com-momento m-'+m.classe},el('i',{textContent:'★'}),momentoC(j,m)))];
   });
   const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'No Hall of Fame'})));
