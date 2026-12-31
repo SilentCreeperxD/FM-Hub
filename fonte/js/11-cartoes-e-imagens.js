@@ -228,9 +228,12 @@ function completarQueixo(k,c2,r,S,cx,olhos,F,fim,tom,queixo,meiaCara){
   const colunas=[];for(let x=a;x<=b;x++){const s=[0,0,0];let q=0;for(let y=0;y<faixa;y++){const p=(y*S+x)*4;if(im[p+3]>128){q++;for(let z=0;z<3;z++)s[z]+=im[p+z]}}colunas.push(q?s.map(v=>v/q):null)}
   // a cor dos lábios, se o print acabar em cima deles
   const meioL=colunas.filter((v,q)=>v&&Math.abs(a+q-cx)<F*.09),labios=meioL.length?[0,1,2].map(z=>meioL.reduce((t,v)=>t+v[z],0)/meioL.length):null,ate=(fim-olhos)/F,naBoca=labios&&ate>(queixo-olhos)/F*.56&&ate<(queixo-olhos)/F*.73;
+  // a barba curta tem grão; um queixo liso à sombra também é mais escuro, mas não o tem
+  let ruido=0,claro=1;for(let y=0;y<faixa-1;y++)for(let x=a;x<b;x++){const p=(y*S+x)*4,o=Math.abs(x-cx);if(o<F*.2||o>F*.34||im[p+3]<250)continue;ruido+=Math.abs(im[p+1]-im[p+5]);claro+=im[p+1]}
+  const grao=ruido/claro;
   // ao meio ficam os lábios e a sombra deles: a cor vem dos lados da boca
   const lados=colunas.filter((v,q)=>{const o=Math.abs(a+q-cx);return v&&o>F*.2&&o<F*.34}),cara=r.cara||r.pele||[150,115,95],
-    lado=lados.length?[0,1,2].map(z=>lados.reduce((t,v)=>t+v[z],0)/lados.length):cara,curto=queixo-corte<F*.09,barba=lado[0]+lado[1]+lado[2]<(cara[0]+cara[1]+cara[2])*.9,
+    lado=lados.length?[0,1,2].map(z=>lados.reduce((t,v)=>t+v[z],0)/lados.length):cara,curto=queixo-corte<F*.09,barba=lado[0]+lado[1]+lado[2]<(cara[0]+cara[1]+cara[2])*.9&&grao>.055,
     q0=curto?.95:barba?.6:.25,ponta=lado.map((v,z)=>v*q0+cara[z]*(1-q0));
   colunas.forEach((v,q)=>{const o=Math.min(1,Math.max(0,(Math.abs(a+q-cx)/F-.16)/.08));if(v)colunas[q]=v.map((x,z)=>x*o+lado[z]*(1-o))});
   const alt=queixo-corte,g=el('canvas',{width:S,height:S}),c3=g.getContext('2d'),m=Math.round(F*.05);

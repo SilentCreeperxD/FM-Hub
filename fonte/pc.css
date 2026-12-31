@@ -300,6 +300,10 @@ body[data-vista=epocas] #vLegado:not([hidden]){display:block}
 :is(#vHoje .destaques-h,.cartas-e) .carta-p .dentro{--fim:max(50cqi,calc(100cqh - 52cqi))}
   /* no cromo a risca é opaca: acaba mais acima, para não cortar o nome */
   :is(#vHoje .destaques-h,.cartas-e) .carta-p .antiga>.dentro{--fim:max(46cqi,calc(100cqh - 70cqi))}
+/* nas cartas baixas das Épocas, o nome e o número têm sempre lugar por baixo da fotografia */
+#vLegado .cartas-e .carta-p .dentro{--fim:min(max(50cqi,calc(100cqh - 52cqi)),calc(100cqh - 92px))}
+#vLegado .cartas-e .carta-p .antiga>.dentro{--fim:min(max(46cqi,calc(100cqh - 70cqi)),calc(100cqh - 92px))}
+body[data-vista=lendas] #vLegado>section.hof{justify-self:center}
 }
 @media screen and (min-width:1000px) and (max-width:1099px){.tempo-e{--n:5}}
 /* ----- Perfil: cada quadrado usa a altura toda (--u é 1 num quadrado de 590 px) ----- */
@@ -387,7 +391,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto 
 #vPerfil>.fixo-p{grid-column:1;grid-row:2;width:auto;height:var(--alto);flex-direction:column;align-items:center;margin:0;overflow:hidden}
 #vPerfil>.fixo-p .mini-carta{height:var(--alto-f);flex:none}
 #vPerfil>.fixo-p section{width:100%;flex:1;min-height:0;overflow:hidden}
-#vPerfil>.carrossel.pronto .pos-par svg.campo{flex:none;width:100%;height:calc(var(--alto)*.4);max-height:none}#vPerfil>.carrossel.pronto .pos-par svg.hexa{flex:none;width:100%;height:calc(var(--alto)*.43);max-height:none}
+#vPerfil>.carrossel.pronto .pos-par svg.campo{flex:none;width:100%;height:calc(var(--alto)*.4);max-height:none}#vPerfil>.carrossel.pronto .pos-par svg.hexa{flex:none;width:100%;height:calc(var(--alto)*.39);max-height:none}
 }
 /* Perfil: licença e carreiras à esquerda, passaporte à direita */
 @media screen and (min-width:1000px){
@@ -451,3 +455,54 @@ body[data-vista=treinador]{max-width:1000px!important;padding:0 24px 32px!import
 @media(min-width:1000px){#vJogos:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}#vResultados:empty{display:none}#vJogos>:is(#vCalendario,#vResultados){width:100%;margin:0;max-width:none}#vJogos>#vCalendario:has(+:empty){grid-column:1/-1;max-width:760px}}
 /* Reforços: o campo à esquerda, à vista, e os alvos ao lado */
 @media(min-width:1000px){#vReforcos:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}#corpoReforcos{position:sticky;top:12px}#vReforcos>#vAlvos{display:block}#vReforcos>#vAlvos>section:only-child{max-width:none}}
+
+/* A Caminhada no computador: o jogador em duas colunas (o que falta à esquerda, as épocas à direita) e a entrada a toda a largura */
+@media screen and (min-width:1000px){
+#vLegado:has(>.mapa-s){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto) 1fr;max-width:1100px}
+#vLegado:has(>.mapa-s)>:not(.troca-g,.topo-g,.mapa-s){grid-column:1}
+#vLegado>.mapa-s{grid-column:2;grid-row:3/-1}
+#vLegado>.troca-g{width:auto;justify-self:center;min-width:360px}
+#vLegado>.topo-g{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:32px;padding-right:48px}
+#vLegado>.topo-g .sub{margin-top:0;text-align:center}
+#vLegado>.momento-c{max-width:none}
+#vLegado:has(>.entrada-c)>section{grid-column:1/-1}
+#vLegado:has(>.entrada-c)>section .lista-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;align-items:end}
+#vLegado:has(>.entrada-c)>section .lista-g>li{border:0}
+}
+/* ----- Clube (folha de 31-12): troféus à esquerda; ao lado, em cima os destaques e por baixo A Caminhada e o GOAT;
+   lesões e alertas logo a seguir ----- */
+@media screen and (min-width:1000px){
+body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,11fr) minmax(0,9fr) auto;gap:12px 16px}
+#vHoje>.topo-hoje{grid-column:1;grid-row:2/4}
+#vHoje>.atalhos-h{grid-column:2;grid-row:3;min-height:0;margin-bottom:7px!important}
+#vHoje>.destaques-h{grid-column:2;grid-row:2}
+#vHoje:not(:has(>.destaques-h))>.atalhos-h{grid-row:2/4}
+#vHoje>.capa-blocos{grid-column:1/-1;grid-row:4}
+#vHoje>.capa-blocos>.capa-bloco{min-height:0;height:clamp(76px,13vh,128px)}
+#vHoje .bloco-j{gap:12px;padding-left:14px}#vHoje .bloco-j .retrato{width:clamp(46px,8vh,76px);height:clamp(46px,8vh,76px)}
+#vHoje .bloco-j strong{font-size:clamp(16px,2.4vh,22px)}#vHoje .bloco-j small,#vHoje .bloco-vazio{font-size:clamp(14px,2vh,18px)}
+#vHoje .bloco-lado{width:56px}#vHoje .bloco-lado svg{width:clamp(24px,3.6vh,34px);height:clamp(24px,3.6vh,34px)}#vHoje .bloco-lado b{font-size:clamp(18px,2.6vh,24px)}
+#vHoje>.atalhos-h a{flex-direction:column;justify-content:center;gap:6px;min-height:0;padding:8px;border-radius:16px}
+#vHoje>.atalhos-h b{position:absolute;top:4px;right:11px;z-index:1;margin:0;font-size:30px;line-height:1}
+#vHoje>.atalhos-h .a-gloria{justify-content:flex-end}#vHoje>.atalhos-h .a-gloria .icone-a{display:none}
+#vHoje>.atalhos-h .a-gloria .estrada-a{display:block;width:100%;height:0;flex:1;min-height:0;stroke-width:0}
+#vHoje>.atalhos-h .a-goat svg{width:68%;height:0;flex:1;min-height:0;stroke-width:1.4}
+#vHoje>.atalhos-h span{font-size:clamp(19px,3vh,28px)}#vHoje>.atalhos-h .a-goat span{font-size:clamp(24px,3.8vh,36px);font-weight:800;letter-spacing:.02em}
+#vHoje .destaques-h .carta-p{max-width:clamp(150px,30vh,300px)}
+#vHoje>.topo-hoje .capa-tacas .taca-m{height:clamp(70px,17vh,220px)}
+#vHoje>.topo-hoje .capa-tacas b{font-size:clamp(22px,3.8vh,40px)}#vHoje>.topo-hoje .capa-tacas small{font-size:clamp(14px,2.2vh,21px)}
+}
+/* destaques: um ícone ao lado do número em vez da palavra, que era pequena */
+@media screen and (min-width:1000px){
+#vHoje .destaques-h .um-numero{flex-direction:row;justify-content:center;align-items:center;gap:7px}
+#vHoje .destaques-h .um-numero small{order:-1;display:flex}
+#vHoje .destaques-h .um-numero small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#vHoje .destaques-h .um-numero small svg{display:block;width:clamp(19px,3vh,28px);height:clamp(19px,3vh,28px);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+}
+/* em ecrãs baixos as cartas ficam curtas: o nome e o número encolhem um pouco e ficam por baixo da fotografia */
+@media screen and (min-width:1000px) and (max-height:820px){
+#vHoje>.destaques-h{padding-top:6px;padding-bottom:6px}#vHoje .destaques-h .capa-titulo{margin-bottom:2px}#vHoje .destaques-h .capa-titulo button{min-height:0;height:26px}
+#vHoje .destaques-h .carta-p .dentro{--fim:calc(100cqh - 52px);padding-bottom:2px}
+#vHoje .destaques-h .carta-p .quem-c{min-height:0}#vHoje .destaques-h .carta-p .quem-c strong{font-size:12.5px}
+#vHoje .destaques-h .um-numero b{font-size:22px;line-height:1.05}
+}

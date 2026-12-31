@@ -85,8 +85,6 @@ const estatutos={'':'Novato',bronze:'Regular',prata:'Veterano',ouro:'Símbolo',l
 const cantos=()=>el('span',{className:'cantos-g',ariaHidden:'true'},el('i'),el('i'),el('i'),el('i'));
 const classeEstatuto=metal=>'cartao-g '+(metal?'e-'+metal+' m-'+metal:'e-novato');
 const corGloria=m=>m==='ouro'?'var(--rg-ouro)':`var(--${m})`;
-// um passo do caminho; o metal só entra nos que já foram alcançados
-const passo=(feito,titulo,detalhe,{metal='',agora=false,seg='',extra}={})=>{const li=el('li',{className:[feito?'ok':agora?'ag':'pf',metal&&'m-'+metal].filter(Boolean).join(' ')},el('span',{className:'marca-g'},metal?insigniaGloria(metal):'',el('i',{ariaHidden:'true'},feito?icone('certo'):'')),el('div',{},el('strong',{textContent:titulo}),el('small',{textContent:detalhe}),extra||''));if(metal)li.dataset.metal=metal;if(seg){li.dataset.seg=seg;li.style.setProperty('--seg',corGloria(seg))}return li};
 const marcosEstrada=[[0,'Estreia',''],...[...molduras].reverse().filter(m=>m[2]).map(([classe,nome,n])=>[n,estatutos[classe],classe])];
 const irAoMapa=(j,classe,...filhos)=>el('a',{className:classe,href:'#gloria/'+encodeURIComponent(j.id),ariaLabel:nomeDe(j)},...filhos);
 const faceG=j=>retrato({...j,id:''},fotos.get(j.id));
@@ -269,7 +267,7 @@ const repintarEstrada=()=>{if(document.querySelector('#vLegado .estrada-c')&&!lo
 ecraLargo.addEventListener('change',repintarEstrada);
 new MutationObserver(repintarEstrada).observe(document.documentElement,{attributes:true,attributeFilter:['data-epoca','data-tema']});
 const iniciaisC=j=>{const p=nomeDe(j).split(/[\s.]+/).filter(Boolean);return((p[0]?.[0]||'')+(p.length>1?p.at(-1)[0]:'')).toUpperCase()};
-const bolaC=(j,metal,fora)=>el('button',{type:'button',className:['bola-c',fora?'fora':'',metal?'m-'+metal:''].filter(Boolean).join(' '),ariaLabel:nomeDe(j),title:nomeDe(j),onclick:()=>abrirBola(j.id)},el('span',{textContent:iniciaisC(j)}));
+const bolaC=(j,metal,fora)=>el('button',{type:'button',className:['bola-c',fora?'fora':'',metal?'m-'+metal:'',nivelMundo(j,conquistas(j))===4?'mundial':''].filter(Boolean).join(' '),ariaLabel:nomeDe(j),title:nomeDe(j),onclick:()=>abrirBola(j.id)},el('span',{textContent:iniciaisC(j)}));
 function abrirBola(id){
   const j=pessoa(id),d=el('dialog',{className:'pergunta mostra ficha-c',ariaLabel:nomeDe(j)});
   d.append(cartaoC(j),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
@@ -280,7 +278,9 @@ function abrirBola(id){
 function cartaoC(j,...extra){
   const c=caminho(j),{q,jogos:n}=c,gr=areaDe(j)==='GR',onde=ondeEsta(j);
   const numeros=[[n,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Ast.'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
-  return el('section',{className:'topo-g '+classeEstatuto(c.metal)},el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):''),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
+  const objetivos=objetivosMundo(j,q),nivel=objetivos.filter(o=>o.feito).length;
+  let globo='';if(nivel>2){globo=svg('svg',{class:'globo-m',viewBox:'0 0 100 100','aria-hidden':'true'});globo.innerHTML=globoMundo}
+  return el('section',{className:'topo-g '+classeEstatuto(c.metal)+(nivel?' mundo mundo-'+nivel:'')},globo,el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):'',marcaMundo(nivel)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
     numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),...extra,cantos());
 }
 /* As pistas: uma barra por jogador, até aos 600 */
@@ -348,15 +348,15 @@ function agoraC(j){
 }
 function mapaC(j){
   const gr=areaDe(j)==='GR',l=epocasCaminhada(j),conta=(n,um,muitos)=>n===1?'1 '+um:`${n} ${muitos}`;
-  if(!l.length)return el('section',{},el('h2',{textContent:'O caminho'}),vazio('Ainda não há épocas com jogos nos dados.'));
+  if(!l.length)return el('section',{className:'mapa-s'},el('h2',{textContent:'Época a época'}),vazio('Ainda não há épocas com jogos nos dados.'));
   const itens=l.flatMap(x=>{
     const idade=idadeNaCaminhada(j,x.ano),marco=x.passou.at(-1);
-    const feitos=[conta(x.jogos,'jogo','jogos'),gr?x.casa?.semSofrer>0&&`${x.casa.semSofrer} sem sofrer`:x.casa?.golos>0&&conta(x.casa.golos,'golo','golos'),x.trofeus.length&&conta(x.trofeus.length,'troféu','troféus')].filter(Boolean).join(' · ');
-    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{textContent:idade??''}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('small',{textContent:epocaDoAno(x.ano)})),el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
+    const feitos=[conta(x.jogos,'jogo','jogos'),gr?x.casa?.semSofrer>0&&`${x.casa.semSofrer} sem sofrer`:x.casa?.golos>0&&conta(x.casa.golos,'golo','golos'),x.trofeus.length&&conta(x.trofeus.length,'troféu da equipa','troféus da equipa')].filter(Boolean).join(' · ');
+    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{ariaHidden:'true'}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('b',{textContent:epocaDoAno(x.ano)})),idade!=null&&el('small',{textContent:`com ${idade} anos`})||'',el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
       ...x.passou.map(m=>el('li',{className:'com-momento m-'+m.classe},el('i',{textContent:'★'}),momentoC(j,m)))];
   });
   const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'No Hall of Fame'})));
-  return el('section',{},el('h2',{textContent:'O caminho'}),el('ol',{className:'mapa-c'},...itens,...fim?[fim]:[]));
+  return el('section',{className:'mapa-s'},el('h2',{textContent:'Época a época'}),el('p',{className:'mapa-d',textContent:`O que fez pelo ${clubeBase} em cada época.`}),el('ol',{className:'mapa-c'},...itens,...fim?[fim]:[]));
 }
 // O grande objetivo depende de onde joga: um defesa não se mede em golos
 // a carreira nunca pode ter menos do que o que já fez no clube
@@ -369,17 +369,31 @@ function objetivoDaPosicao(j,q){
   // o trinco mede-se como os defesas, em jogos
   const pos=melhorPos(j),area=areaDe(j)==='Avançados'&&pos?.startsWith('MO')?'Médios':areaDe(j)==='Médios'&&(pos||j.campos['Posição'])?.startsWith('MD')?'Defesas':areaDe(j);
   const[meta,nome,ler]=objetivosPosicao[Math.max(0,areas.indexOf(area))],n=ler(q,prints.get(j.id)?.carreiraTotal||{});
-  return passo(n>=meta,`${meta} ${nome}`,n==null?'Sem dados':n>=meta?`${milhar(n)} até agora`:`faltam ${milhar(meta-n)}`);
+  return{feito:n>=meta,titulo:`${meta} ${nome}`,detalhe:n==null?'Sem dados':n>=meta?`${milhar(n)} até agora`:`faltam ${milhar(meta-n)}`};
+}
+// Os quatro objetivos de Lenda mundial: cada um cumprido dá uma estrela, o terceiro muda o fundo do cartão e o quarto traz a coroa
+function objetivosMundo(j,q){
+  const campos=j.campos,texto=selecao(campos['Internacionalizações'],campos.Golos)||prints.get(j.id)?.dados['Selecção']||'',caps=parseInt(campos['Internacionalizações'])||parseInt(texto)||0,semCaps=!caps&&!campos['Internacionalizações'];
+  return[{feito:caps>0,titulo:'Seleção A',detalhe:caps?`${caps} ${caps===1?'internacionalização':'internacionalizações'}`:semCaps?'Sem dados da seleção':'Ainda por estrear'},
+    {feito:caps>=100,titulo:'100 internacionalizações',detalhe:caps&&caps<100?'faltam '+(100-caps):''},
+    objetivoDaPosicao(j,q),
+    {feito:q.bolas.length>0,titulo:'Bola de Ouro',detalhe:q.bolas.length?q.bolas.join(', '):'Ainda por ganhar'}];
+}
+const nivelMundo=(j,q)=>objetivosMundo(j,q).filter(o=>o.feito).length;
+const coroaMundo='<path d="M6 34L3 10l15 11L30 3l12 18 15-11-3 24z" fill="#ffd45e" stroke="#fff3c4" stroke-width="2" stroke-linejoin="round"/><path d="M8 38h44" stroke="#ffd45e" stroke-width="3"/><circle cx="30" cy="26" r="4" fill="#8fb4ff"/>';
+const globoMundo='<circle cx="50" cy="50" r="46"/><ellipse cx="50" cy="50" rx="22" ry="46"/><path d="M50 4v92M4 50h92M11 26h78M11 74h78"/>';
+const coroaG=()=>svg('svg',{class:'coroa-m',viewBox:'0 0 60 40','aria-hidden':'true'});
+function marcaMundo(n){
+  if(!n)return'';
+  if(n<4)return el('span',{className:'estrelas-m',role:'img',ariaLabel:`${n} de 4 objetivos de Lenda mundial`},...Array.from({length:n},()=>el('b',{textContent:'★'})));
+  const c=coroaG();c.innerHTML=coroaMundo;return c;
 }
 function percursoGloria(j){
-  const{q}=caminho(j),gr=areaDe(j)==='GR',campos=j.campos;
+  const{q}=caminho(j);
   // o resto do save: só o que os dados dizem
-  const texto=selecao(campos['Internacionalizações'],campos.Golos)||prints.get(j.id)?.dados['Selecção']||'',caps=parseInt(campos['Internacionalizações'])||parseInt(texto)||0,semCaps=!caps&&!campos['Internacionalizações'];
-  const bolas=q.bolas;
-  const save=[passo(caps>0,'Seleção A',caps?`${caps} ${caps===1?'internacionalização':'internacionalizações'}`:semCaps?'Sem dados da seleção':'Ainda por estrear'),
-    passo(caps>=100,'100 internacionalizações',caps&&caps<100?'faltam '+(100-caps):''),
-    objetivoDaPosicao(j,q),
-    passo(bolas.length>0,'Bola de Ouro',bolas.length?bolas.join(', '):'Ainda por ganhar')].filter(Boolean);
+  // três estrelas que se acendem; o quarto não tem estrela, tem a etiqueta do título, apagada até ter os quatro
+  const objetivos=objetivosMundo(j,q),nivel=objetivos.filter(o=>o.feito).length;
+  const save=objetivos.map((o,i)=>{const texto=el('div',{},el('strong',{textContent:o.titulo}),el('small',{textContent:o.detalhe}));return el('li',{className:(o.feito?'ok':'pf')+(i===3?' premio-g':'')},i===3?el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial'}):el('span',{className:'marca-g'},el('b',{className:'estrela-g',textContent:'★',ariaHidden:'true'})),texto)});
   save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
   const opcao=(ic,t,f)=>el('button',{type:'button',onclick:()=>{janela.hidePopover();f()}},icone(ic),el('span',{textContent:t}));
