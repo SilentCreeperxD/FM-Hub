@@ -259,8 +259,9 @@ function estradaC(lista){
   // nas peças, "ao" conta do topo (em pé) ou da esquerda (deitada)
   const livre=a=>deitada?atravesEm(a)*ALTO/100:(atravesEm(C-a)>50?'left':'right');
   const caixa=el('div',{className:'estrada-c'+(deitada?' deitada':''),style:deitada?`min-width:${Math.round(C)}px`:`height:${C}px`},...paisagem(C,deitada,livre,tema),fundo,...marcos,...gente);
-  return el('div',{className:'caminhada-c'},deitada?el('div',{className:'rolo-c'},caixa):caixa,
-    espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'');
+  // quem ainda não se estreou fica antes da estrada, à vista sem descer
+  return el('div',{className:'caminhada-c'},espera.length>0&&el('div',{className:'espera-c'},el('h3',{textContent:'Por estrear'}),...espera.map(x=>bolaC(x.j,'',false)))||'',
+    deitada?el('div',{className:'rolo-c'},caixa):caixa);
 }
 // mudar de tema, ou passar de telemóvel a computador, pede outra estrada
 const repintarEstrada=()=>{if(document.querySelector('#vLegado .estrada-c')&&!location.hash.startsWith('#gloria/'))paginaGloria()};
@@ -282,16 +283,6 @@ function cartaoC(j,...extra){
   let globo='';if(nivel>2){globo=svg('svg',{class:'globo-m',viewBox:'0 0 100 100','aria-hidden':'true'});globo.innerHTML=globoMundo}
   return el('section',{className:'topo-g '+classeEstatuto(c.metal)+(nivel?' mundo mundo-'+nivel:'')},globo,el('div',{className:'jogador-g'},el('span',{className:'avatar-g'},faceG(j),c.metal?insigniaGloria(c.metal,21,c.metal==='ouro'?23:21):'',marcaMundo(nivel)),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[sobre(j),onde.texto].join(' · ')}),el('span',{className:'selo-g',textContent:estatutos[c.metal]}))),
     numeros.length>0&&el('div',{},el('div',{className:'sub',textContent:'Pelo clube'}),el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t}))))),...extra,cantos());
-}
-/* As pistas: uma barra por jogador, até aos 600 */
-function pistasC(lista){
-  const meta=molduras[0][2],l=lista.map(({j})=>({j,c:caminho(j)})).sort((a,b)=>(b.c.jogos||0)-(a.c.jogos||0));
-  return el('ul',{className:'pistas-c'},...l.map(({j,c})=>{
-    const n=c.jogos,onde=ondeEsta(j),falta=c.seguinte&&!onde.saiu&&n!==null&&`faltam ${c.seguinte[2]-n} para ${estatutos[c.seguinte[0]]}`;
-    return el('li',{},irAoMapa(j,c.metal?'m-'+c.metal:'',el('span',{className:'linha'},faceG(j),el('span',{className:'quem'},el('strong',{textContent:curtoNome(j)}),el('small',{textContent:[onde.texto,falta].filter(Boolean).join(' · ')})),el('b',{textContent:n===null?'–':milhar(n)+(c.q.falta?'+':'')})),
-      el('span',{className:'barra-c',role:'progressbar',ariaValueNow:String(n||0),ariaValueMin:'0',ariaValueMax:String(meta),ariaLabel:`${n||0} de ${meta} jogos pelo clube`},el('i',{style:`width:${Math.min(100,(n||0)/meta*100)}%`}),
-        ...molduras.filter(m=>m[2]).map(([classe,,v])=>el('s',{className:'m-'+classe+((n||0)>=v?' feito':''),style:`left:${Math.min(98,v/meta*100)}%`})))));
-  }));
 }
 /* ---------- Momentos ---------- */
 const momentosDe=j=>patamaresDe(conquistas(j));
@@ -407,13 +398,12 @@ function percursoGloria(j){
     el('a',{className:'voltar-g',href:'#gloria',textContent:'‹ Voltar à estrada'}),
     el('button',{type:'button',className:'sec deixar-g',textContent:'Deixar de seguir',onclick:async()=>{await marcarGloria(j.id,'nao');location.replace('#gloria')}})];
 }
-let modoCaminhada='estrada';
 function entradaC(){
   const lista=ordemGloria(),corpo=el('div',{className:'entrada-c'});
-  const pintar=()=>corpo.replaceChildren(...[botoes([['estrada','Estrada'],['pistas','Pistas']],modoCaminhada,v=>{modoCaminhada=v;pintar()},'Como ver a caminhada'),
-    modoCaminhada==='pistas'?pistasC(lista):estradaC(lista),ultimoMomento(lista)].filter(Boolean));
-  if(lista.length)pintar();else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
-  return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')})),
+  if(lista.length)corpo.append(...[estradaC(lista),ultimoMomento(lista)].filter(Boolean));
+  else corpo.append(vazio('Ainda não segues ninguém. Escolhe nas sugestões.'));
+  return[el('header',{className:'titulo-c'},el('h2',{textContent:'A Caminhada'}),el('div',{className:'sub-c'},el('small',{textContent:[clubeBase,lista.length&&`${lista.length} que segues`].filter(Boolean).join(' · ')}),
+      el('a',{className:'lado-c',href:'#goat'},el('span',{textContent:'G.O.A.T'}),el('b',{textContent:'›',ariaHidden:'true'})))),
     corpo,sugestoesGloria()];
 }
 // Quem nunca escolheu ninguém não começa numa estrada vazia: seguem-se as três primeiras sugestões, que pode tirar

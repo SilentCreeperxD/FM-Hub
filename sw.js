@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.299',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.300',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.299',obrigatoria:true,
-  adicionado:[],
-  alterado:['Nas cartas dos antigos lê-se melhor o nome e os números.','Nos destaques das épocas e no fecho da época, tocar num jogador abre a carta dele, mesmo que já tenha saído.','O brilho fica só para as cartas TOTY, Bola de Ouro e GOAT.'],
-  removido:['Os ombros e a camisola desenhados nas fotos: voltam as fotos originais, sem o fundo.'],
-  corrigido:['O emblema do clube já não aparece com camisola.']};
+const NOVIDADES={versao:'0.300',obrigatoria:true,
+  adicionado:['Um som ao abrir A Caminhada e o GOAT.','Na Caminhada, um atalho para o GOAT ao lado (também se chega lá a deslizar para o lado).'],
+  alterado:['Quem está por estrear aparece antes da estrada, à vista.','Na Lenda Mundial, a Bola de Ouro aparece ao lado da etiqueta.'],
+  removido:['A vista das pistas: a Caminhada é só a estrada.'],
+  corrigido:[]};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
