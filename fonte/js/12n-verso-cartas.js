@@ -38,7 +38,9 @@ function iconeVerso(k){
 const dadoVerso=(k,nome,v,clube=true)=>explicar(el('span',{className:'v-dado'},iconeVerso(k),el('b',{textContent:v}),el('small',{className:'so-leitor',textContent:nome})),nome+(clube?' no clube':''));
 // A moldura em vigor: os jogos que pede e a época em que lá chegou
 function medalhaMoldura(j,q){
-  const atual=molduraDaCarta(j,q)||q.nivel[0],n=molduras.find(x=>x[0]===atual)[2],quando=patamaresDe(q).find(x=>x.n===n);
+  const atual=molduraDaCarta(j,q)||q.nivel[0],feito=moldurasExtra.find(x=>x[0]===atual);
+  if(feito){const t=`Moldura ${feito[1]}: ${feito[2]}`;return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-moldura',ariaHidden:'true',textContent:'★'}),el('small',{className:'so-leitor',textContent:t})),t)}
+  const n=molduras.find(x=>x[0]===atual)[2],quando=patamaresDe(q).find(x=>x.n===n);
   const nome=(n?`Moldura dos ${n} jogos`:'Moldura normal')+(quando?`, ganha em ${epocaDoAno(quando.ano)}`:'');
   return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-moldura'+(n?'':' sem'),ariaHidden:'true',textContent:n||''}),
     quando&&el('small',{className:'v-chip',textContent:epocaDoAno(quando.ano),ariaHidden:'true'}),el('small',{className:'so-leitor',textContent:nome})),nome);
@@ -57,6 +59,7 @@ function medalhaEdicao(j,q){
   else if(k==='bola'){desenho=iconeVerso('golos');chips=q.bolas.map(curto);nome+=' '+q.bolas.join(', ')}
   else if(k==='aniversario'){const m=nascimentoDe(j);desenho=iconeVerso(k);chips=[m[1]+'/'+m[2]];nome+=': faz anos hoje'}
   else if(k==='toty'){const a=Math.max(...totys().get(id).keys());desenho=iconeVerso('nota');chips=[epocaDoAno(a)];nome+=`: Equipa do Ano em ${epocaDoAno(a)}`}
+  else if(edicoesDeEpoca.includes(k)){const a=edicoesDe(id).get(k)-1;desenho=iconeVerso(k==='garcom'?'assist':k==='marcador'?'golos':k==='veterano'?'epocas':'nota');chips=[epocaDoAno(a)];nome+=`: ${livroEdicoes.find(e=>e[0]===k)[1]}`}
   else{desenho=imagemStamp(k,ano,'');chips=[ano?epocaDoAno(ano-1):''];nome+=`: ${stampDe(k)[3]}`}
   return explicar(el('span',{className:'v-medalha'},el('span',{className:'v-selo v-'+k,ariaHidden:'true'},desenho),
     el('span',{className:'v-chips',ariaHidden:'true'},...chips.filter(Boolean).map(c=>el('small',{className:'v-chip',textContent:c}))),el('small',{className:'so-leitor',textContent:nome})),nome);
