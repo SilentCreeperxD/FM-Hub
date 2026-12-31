@@ -88,13 +88,55 @@ function recortarJa(dados){
   const feito=recortes.get(dados);if(typeof feito==='string')return Promise.resolve(feito);
   const l=fazerRecorte(dados).catch(()=>dados).then(l=>(recortes.set(dados,l),l));recortes.set(dados,l);return l;
 }
+/* Ombros e camisola: os retratos do FM são só cabeça e pescoço. Desenha-se a camisola por baixo do queixo,
+   na cor do clube (ou da seleção, na carta Internacional). Uma foto com ombros ou com fundo fica como está */
+const camisolasPais={POR:'#c8102e',ESP:'#c8102e',ENG:'#f4f5f7',FRA:'#1f3a93',ITA:'#0066b3',GER:'#f4f5f7',NED:'#f36c21',BEL:'#c8102e',BRA:'#f7d117',ARG:'#75aadb',
+  URU:'#6cace4',COL:'#f7d117',CHI:'#c8102e',MEX:'#006847',USA:'#f4f5f7',CRO:'#d7141a',SRB:'#c8102e',SUI:'#c8102e',AUT:'#c8102e',DEN:'#c8102e',SWE:'#f7d117',
+  NOR:'#c8102e',POL:'#f4f5f7',CZE:'#c8102e',TUR:'#c8102e',GRE:'#1f5fbf',SCO:'#14213d',WAL:'#c8102e',IRL:'#169b62',UKR:'#f7d117',MAR:'#c1272d',SEN:'#f4f5f7',
+  NGA:'#008751',CIV:'#f77f00',GHA:'#f4f5f7',CMR:'#007a5e',ALG:'#f4f5f7',EGY:'#c8102e',JPN:'#1b2a6b',KOR:'#c8102e',AUS:'#f7d117',CAN:'#c8102e',CPV:'#003893',ANG:'#c8102e',MOZ:'#c8102e',GNB:'#c8102e'};
+let corDoEmblema={};
+// a cor do emblema que ocupa mais sem ser branco (no Caldas, o preto)
+async function corCamisolaClube(){
+  const url=fotos.get(idEmblema)?.dados;if(!url)return '#3a4a63';
+  if(corDoEmblema.url!==url)corDoEmblema={url,cor:pixeisDe(url).then(p=>{const l=coresDosPixeis(p,96),x=l.find(k=>k.l<.85)||l[0];return x?corDe(x.l,x.c,x.h):'#3a4a63'}).catch(()=>'#3a4a63')};
+  return corDoEmblema.cor;
+}
+const vestidas=new Map();
+const chaveVestida=(dados,cor)=>(cor||'')+'|'+(fotos.get(idEmblema)?.dados.length||0)+'|'+dados;
+function vestir(dados,cor,ja){
+  const chave=chaveVestida(dados,cor);
+  if(!vestidas.has(chave))vestidas.set(chave,(ja?recortarJa:recortar)(dados).then(async l=>comOmbros(l,cor||await corCamisolaClube())).then(l=>(vestidas.set(chave,l),l),()=>(vestidas.set(chave,dados),dados)));
+  return Promise.resolve(vestidas.get(chave));
+}
+async function comOmbros(dados,cor){
+  const i=await carregar(dados),L=i.naturalWidth,A=i.naturalHeight,t=el('canvas',{width:L,height:A}),c=t.getContext('2d',{willReadFrequently:true});
+  c.drawImage(i,0,0);const d=c.getImageData(0,0,L,A).data,linhas=[];let x0=L,x1=-1,y0=A,y1=-1,vazios=0;
+  for(let y=0;y<A;y++){let a=L,b=-1;for(let x=0;x<L;x++)if(d[(y*L+x)*4+3]>128){if(x<a)a=x;b=x}else vazios++;linhas[y]=[a,b];if(b>=0){x0=Math.min(x0,a);x1=Math.max(x1,b);y0=Math.min(y0,y);y1=y}}
+  if(y1<0||vazios<L*A*.15)return dados; // com fundo: não se sabe onde acaba a cara
+  const h=y1-y0+1,larg=y=>Math.max(0,linhas[y][1]-linhas[y][0]+1),maior=(de,ate)=>{let m=0;for(let y=de;y<ate;y++)m=Math.max(m,larg(y));return m};
+  const cabeca=maior(y0,y0+Math.round(h*.6)),fundo=y1-Math.round(h*.06),pescoco=larg(fundo);
+  if(maior(y0+Math.round(h*.75),y1+1)>cabeca*1.15||!pescoco)return dados; // já tem ombros
+  const S=250,e=Math.min(S*.8/h,S*.72/(x1-x0+1)),eixo=(linhas[fundo][0]+linhas[fundo][1])/2,
+    base=S*.05+h*e,n=Math.min(pescoco*e,S*.34),cx=S/2,tela=el('canvas',{width:S,height:S}),k=tela.getContext('2d');
+  k.drawImage(t,x0,y0,x1-x0+1,h,cx-(eixo-x0)*e,S*.05,(x1-x0+1)*e,h*e);
+  const gola=base-S*.07,ombro=Math.min(base+S*.03,S*.86),claro=contraste(cor,'#ffffff')<1.6,debrum=claro?'#1d2430':'#ffffff';
+  const camisola=()=>{k.beginPath();k.moveTo(S*.03,S);k.bezierCurveTo(S*.05,ombro+S*.02,cx-n/2-S*.2,ombro,cx-n*.56,gola);
+    k.quadraticCurveTo(cx,base+S*.07,cx+n*.56,gola);k.bezierCurveTo(cx+n/2+S*.2,ombro,S*.95,ombro+S*.02,S*.97,S);k.closePath()};
+  camisola();k.fillStyle=cor;k.fill();
+  const sombra=k.createLinearGradient(0,0,S,0);sombra.addColorStop(0,'rgba(0,0,0,.28)');sombra.addColorStop(.35,'rgba(0,0,0,0)');sombra.addColorStop(.65,'rgba(255,255,255,.07)');sombra.addColorStop(1,'rgba(0,0,0,.28)');
+  k.fillStyle=sombra;k.fill();k.lineWidth=2;k.strokeStyle='rgba(255,255,255,.22)';k.stroke();
+  k.beginPath();k.moveTo(cx-n*.56,gola);k.quadraticCurveTo(cx,base+S*.07,cx+n*.56,gola);k.lineWidth=S*.028;k.lineCap='round';k.strokeStyle=debrum;k.stroke();
+  return tela.toDataURL('image/webp',.92);
+}
 // Retrato grande dos cartões e dos destaques; sem foto, as iniciais
-function figuraDe(j){
+function figuraDe(j,cor){
   const foto=fotos.get(j.id);
   const figura=el('span',{className:'figura'},foto?el('img',{alt:''}):el('span',{className:'iniciais',textContent:retrato(j).textContent,ariaHidden:'true'}));
   if(foto){
-    const por=l=>{figura.classList.toggle('solta',l!==foto.dados);figura.firstChild.src=l},feito=recortes.get(foto.dados);
-    if(typeof feito==='string')por(feito);else{por(foto.dados);recortar(foto.dados).then(l=>l!==foto.dados&&por(l))}
+    const por=l=>{figura.classList.toggle('solta',l!==foto.dados);figura.firstChild.src=l};
+    // o que já está feito vai logo, sem piscar
+    const feito=[vestidas.get(chaveVestida(foto.dados,cor)),recortes.get(foto.dados)].find(x=>typeof x==='string');
+    por(feito||foto.dados);vestir(foto.dados,cor).then(l=>l!==foto.dados&&por(l));
   }
   return figura;
 }
@@ -118,10 +160,10 @@ const melhorEpoca=(q,epoca)=>q.casa.filter(y=>y.nota>0&&y.jogos>=minimoNota&&(!e
 function cartaoColecao(j,q=conquistas(j),forcar){
   const gr=areaDe(j)==='GR',escolhida=forcar==null&&molduraDaCarta(j,q),classe=escolhida||q.nivel[0],num=v=>v==null?'—':milhar(v)+(q.falta?'+':'');
   const dado=(v,rot)=>el('span',{},el('b',{textContent:v}),el('small',{textContent:rot}));
-  const figura=figuraDe(j);
   // quanto falta para a moldura seguinte, desde zero
   const meta=q.jogos!=null&&el('span',{className:'meta-c'},el('i',{},el('i',{style:`width:${q.seguinte?Math.floor(q.jogos/q.seguinte[2]*100):100}%`})),q.seguinte?String(q.seguinte[2]):'');
   const especial=forcar==null?especialDaCarta(j):forcar==='bola'?'':forcar,bola=forcar==null?q.bolas.length>0&&!especial&&notas.get(j.id)?.carta!=='nenhuma':forcar==='bola',tema=bola||especial||forcar!=null||jaSaiu(j)?'':temaDaCarta(j),meu=notas.get(j.id)?.tema===tema,pos=melhorPos(j)||[...posicoesDe(j.campos['Posição'])][0],numero=printDe(j)?.camisola;
+  const figura=figuraDe(j,especial==='internacional'?camisolasPais[codigoPais(j)]:undefined);
   const posNumero=[pos&&(pos==='GR-C'?'GR':pos==='PL-C'?'PL':pos.replace('-','')),numero&&'#'+numero].filter(Boolean).join(' ');
   // o cromo de caderneta é a carta de quem saiu; edições e Bola de Ouro mantêm o seu desenho
   const cromo=forcar==null&&!especial&&!bola&&jaSaiu(j);
@@ -221,7 +263,7 @@ async function pintarElemento(c,o,e,limite=1e6){
 }
 // Só a carta, como para imprimir: cortada pela moldura, que enche também os cantos, e sem nada à volta
 async function imagemCartao(j){
-  if(fotos.has(j.id))await recortarJa(fotos.get(j.id).dados);
+  if(fotos.has(j.id))await vestir(fotos.get(j.id).dados,especialDaCarta(j)==='internacional'?camisolasPais[codigoPais(j)]:undefined,true);
   const L=1500,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
   document.body.append(fora);
   try{
@@ -490,7 +532,7 @@ function desenharResumo(a,l,foco=''){
     linhas.length>0&&el('div',{className:'linhas-r'},...linhas),pe);
 }
 async function imagemResumo(a,l,foco=''){
-  await Promise.all(destaquesDe(l).filter(x=>!foco||x.k===foco).map(x=>fotos.get(x.m.j.id)).filter(Boolean).map(f=>recortarJa(f.dados)));
+  await Promise.all(destaquesDe(l).filter(x=>!foco||x.k===foco).map(x=>fotos.get(x.m.j.id)).filter(Boolean).map(f=>vestir(f.dados,undefined,true)));
   return imagemDe(desenharResumo(a,l,foco));
 }
 function abrirResumo(a){

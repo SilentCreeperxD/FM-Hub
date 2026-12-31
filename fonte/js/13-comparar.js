@@ -146,7 +146,8 @@ function comparacao(){
     [fila('Idade',campo('Idade'),campo('Idade').map(v=>Number(v||NaN)),{vence:false}),fila('Posição',campo('Posição'))].map(x=>fixa(x,'topo')),
     ...bloco(pos?'Função: '+chaves[pos][0]:'Função',pos&&fila('À vontade',aval.map(a=>!a?'não joga aqui':a.nivel===null?'sem perfil':niveis[a.nivel][2])),
       pos&&filaMedia('Média dos essenciais',chave),pos&&filaMedia('Média dos desejáveis',desejavel),filaEstrelas('Capacidade','capAtual'),filaEstrelas('Potencial','capPotencial')),
-    ...bloco('Desempenho',js.length<3&&temEst&&divisoes.size>0&&fila('Divisão',campo('Divisão')),...metricasComp.map(m=>fila(m.k==='ga90'?'Golos e assist. por 90':m.n,js.map(j=>mostrarMetrica(m,j.campos)),js.map(j=>valorRank(m,j.campos)??NaN),{vence:m.k!=='min'&&divisoes.size<2}))),
+    ...bloco('Desempenho',js.length<3&&temEst&&divisoes.size>0&&fila('Divisão',campo('Divisão')),...metricasComp.map(m=>{const tr=fila(m.k==='ga90'?'Golos e assist. por 90':m.n,js.map(j=>mostrarMetrica(m,j.campos)),js.map(j=>valorRank(m,j.campos)??NaN),{vence:m.k!=='min'&&divisoes.size<2});
+      if(m.k==='nota')js.forEach((j,i)=>pintaNota(tr.cells[i+1],m.f(j.campos)));return tr})),
     ...bloco('Custo',fila('Valor estimado',campo('Valor Estimado').map(valorCurto),campo('Valor Estimado').map(v=>valorNum(v)??NaN),{vence:false}),
       salarios.some(x=>x!==null)&&fila('Salário por semana',js.map((j,i)=>salarios[i]===null?'–':euros(salarios[i])),salarios.map(x=>x??NaN),{vence:false}),
       fins.some(Boolean)&&fila('Contrato até',fins.map(x=>x?dataCurta(x):'–'))),

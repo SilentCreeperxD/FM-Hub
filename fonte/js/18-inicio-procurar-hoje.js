@@ -317,9 +317,9 @@ function atalhosCapa(){
   }));
 }
 // A carta da coleção em pequeno: moldura, foto, nome e um só número
-function cartaPequena(j,valor,rotulo){
+function cartaPequena(j,valor,rotulo,nota){
   const c=cartaoColecao(j);for(const x of c.querySelectorAll('.topo-c,.fila-c,.meta-c,.quem-c small,.quem-c .bandeira'))x.remove();
-  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},el('b',{textContent:valor}),el('small',{textContent:rotulo})));
+  c.querySelector('.dados-c').replaceWith(el('span',{className:'um-numero'},pintaNota(el('b',{textContent:valor}),nota),el('small',{textContent:rotulo})));
   return el('a',{className:'carta-p',href:'#j/'+encodeURIComponent(j.id)},c);
 }
 function emDestaque(){
@@ -331,7 +331,7 @@ function emDestaque(){
   });
   // a terceira é de quem tem mais jogos pelo clube, com a classificação média desta época
   const v=l.filter(x=>!vistos.has(x.id)&&valorRank(metrica.nota,x.campos)>0).map(x=>({x,j:jogadores.get(x.id)})).sort((a,b)=>conquistas(b.j).jogos-conquistas(a.j).jogos)[0];
-  if(v)cartas.push(cartaPequena(v.j,mostrarMetrica(metrica.nota,v.x.campos),'cl. média'));
+  if(v)cartas.push(cartaPequena(v.j,mostrarMetrica(metrica.nota,v.x.campos),'cl. média',metrica.nota.f(v.x.campos)));
   const feitas=cartas.filter(Boolean);
   return feitas.length>0&&el('section',{className:'destaques-h'},el('div',{className:'capa-titulo'},el('h2',{textContent:'Em destaque'}),
     epocasDoClube().some(x=>epocaDoAno(x[0])===ep)?el('button',{type:'button',className:'icone partilhar',title:'Resumo da época',ariaLabel:'Resumo da época',onclick:()=>abrirResumo(+ep.slice(0,4))},icone('partilhar')):el('small',{textContent:`Época ${ep}`})),

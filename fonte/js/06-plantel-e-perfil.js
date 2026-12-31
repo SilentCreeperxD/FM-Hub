@@ -150,8 +150,9 @@ function plantel(){
         el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+(emLista?' anos':'')].filter(Boolean).join(' · ')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
       el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
-        numero?el('b',{className:'destaque',textContent:numero}):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
-      (lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
+        numero?pintaNota(el('b',{className:'destaque',textContent:numero}),m?.k==='nota'?m.f(c):null):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
+      (veioEmprestado(j)||lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
+        veioEmprestado(j)&&el('small',{className:'veio',textContent:'⇄ Emprestado'}),
         lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
         e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
         eq.duvida&&el('small',{className:'duvida',textContent:nomeGrupo(eq.g)+'?'}),
@@ -249,7 +250,7 @@ function cabecalho(j,pr,foto,eq,msg){
       el('h2',{textContent:curtoNome(j),title:nomeFM(j)}),
       naturais.length>0&&el('div',{className:'posicoes-c'},...naturais.map(([t,a])=>el('b',{textContent:t,style:`--area:var(--area${a})`}))),
       (c['Descrição da Imprensa']||d['Descrição da imprensa'])&&el('p',{className:'descricao',textContent:c['Descrição da Imprensa']||d['Descrição da imprensa']}),
-      el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
+      el('div',{className:'tags'},rotulo(eq.g==='Loans'?'Emprestado'+(c.Clube?' · '+c.Clube:''):eq.g+(eq.duvida?' (por confirmar)':''),eq.duvida?'duvida':''),veioEmprestado(j)&&rotulo('Veio emprestado'+(valorOrd(c['Fim do empréstimo'])?' · até '+dataCurta(c['Fim do empréstimo']):''),'veio'),...etiquetas(j),lesionado(j)&&rotulo('Lesionado','mau')))),
     [pr?.capAtual,pr?.reputacao,pr?.capPotencial].some(x=>x!=null)&&el('div',{className:'avaliacao'},estrela('Capacidade','capAtual'),estrela('Potencial','capPotencial'),estrela('Reputação','reputacao')),
     el('div',{className:'kpis'},...[
       kpi('Valor estimado',valorCurto(c['Valor Estimado']),c['Valor Estimado']),
@@ -261,7 +262,7 @@ function cabecalho(j,pr,foto,eq,msg){
       el('div',{className:'kpi medidas'},...[['altura',c.Altura||d.Altura,'Altura'],['peso',c.Peso||d.Peso,'Peso']].map(([ic,v,n])=>el('span',{title:n},icone(ic),el('b',{textContent:v||'–',ariaLabel:n+' '+(v||'por saber')})))),
       el('div',{className:'kpi pes-c'},el('small',{textContent:'Pés'}),pes(j)||el('b',{textContent:pe||'–'})),
       ...[kpi('Contrato até',dataCurta(fim),'',faltaContrato(j)),
-        nota?kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
+        nota?pintaNota(kpi(`Nota média ${ep}`,dec(nota),'',`${jogos} ${jogos===1?'jogo':'jogos'}`),nota):sel?kpi('Seleção A',sel.split(',')[0],'',sel.split(', ')[1]):jogos!=null&&kpi(`Jogos ${ep}`,String(jogos))].filter(Boolean)),
     // a data só aparece quando há dados de outra altura ou estrelas estimadas
     (j.ultima!==ultimaData||/ de \d| a \d/.test(textoPt(linhaDatas(j)).split(' · ').slice(1).join()))&&linhaDatas(j),msg);
 }
@@ -452,7 +453,7 @@ function perfil(j){
     pr?.funcoes?.length&&['Funções','Funções',()=>folha(funcoesPrint(pr))]].filter(Boolean);
   const botoesDe=l=>l.length>0&&el('div',{className:'abres'},...l.map(x=>abre(...x)));
   const posicoes=(sc||sg)&&ecra('Posições',botoesDe(deFolha),
-    el('div',{className:'pos-par'},sc&&sc.querySelector('svg.campo'),sg&&sg.querySelector('svg.hexa')));
+    el('div',{className:'pos-par'},sc&&sc.querySelector('svg.campo'),sc&&sc.querySelector('.posicoes-n'),sg&&sg.querySelector('svg.hexa')));
 
   let atrEcra=null;
   if(temAtributos){

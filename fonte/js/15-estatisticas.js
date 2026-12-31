@@ -76,7 +76,7 @@ function estatisticasPerfil(j){
   const nomesCurtos={jogos:'Jogos',min:'Minutos',golos:'Golos',assist:'Assistências',ga:'Golos + assist.',nota:'Nota média',ga90:'G+A por 90',mec:'Homem do jogo',remates:'% Remates',passe:'% Passe',fnt:'Fintas por 90',des:'Desarmes ganhos',pens:'Pens',am:'Amarelos',verm:'Vermelhos'};
   const bloco=m=>{
     const v=m.f(c),l=m.neutro||!(v>0)?null:lugar(eu,todas,x=>valorRank(m,x));
-    return el('div',{},el('b',{textContent:mostrarMetrica(m,c)}),el('small',{textContent:nomesCurtos[m.k]}),selo(l,g));
+    return el('div',{},pintaNota(el('b',{textContent:mostrarMetrica(m,c)}),m.k==='nota'?v:null),el('small',{textContent:nomesCurtos[m.k]}),selo(l,g));
   };
   const contas_=[['Titular',`${jg-sup} de ${jg} jogos`],['Minutos por jogo',min&&jg?Math.round(min/jg):''],
     ['Um golo a cada',gls&&min?Math.round(min/gls)+' minutos':''],['Um golo ou assistência a cada',ga&&min?Math.round(min/ga)+' minutos':'']].filter(x=>x[1]);
@@ -175,7 +175,7 @@ function lideres(l){
     const v=x=>valorRank(m,x.campos)||0,x=l.filter(x=>v(x)>0).sort((a,b)=>v(b)-v(a)||nomeDe(a).localeCompare(nomeDe(b),'pt'))[0];
     if(!x)return null;
     const j=jogadores.get(x.id);
-    return el('a',{className:'mini',href:'#j/'+encodeURIComponent(j.id)},retrato(j,fotos.get(j.id)),el('span',{},el('small',{textContent:m.n}),el('strong',{textContent:curtoNome(j)})),el('b',{textContent:mostrarMetrica(m,x.campos)}));
+    return el('a',{className:'mini',href:'#j/'+encodeURIComponent(j.id)},retrato(j,fotos.get(j.id)),el('span',{},el('small',{textContent:m.n}),el('strong',{textContent:curtoNome(j)})),pintaNota(el('b',{textContent:mostrarMetrica(m,x.campos)}),m.k==='nota'?m.f(x.campos):null));
   }).filter(Boolean);
   return m.length>0&&el('section',{},el('h2',{textContent:'Líderes'}),el('div',{className:'mini-lista lideres'},...m));
 }
@@ -197,7 +197,7 @@ function vistaIndividual(l){
       nome.dataset.v=nomeDe(j);
       return el('tr',{},(()=>{const p=el('td',{className:'pos'});p.dataset.medalha=1;return p})(),nome,...metricas.map(m=>{
         const r=valorRank(m,x.campos),bruto=m.f(x.campos);
-        return cel(mostrarMetrica(m,x.campos),r,r>0&&r===maximos[eq][m.k]?'verde':r===null&&bruto!==null?'fraco':'');
+        return pintaNota(cel(mostrarMetrica(m,x.campos),r,r>0&&r===maximos[eq][m.k]?'verde':r===null&&bruto!==null?'fraco':''),m.k==='nota'?r:null);
       }));
     })]));
   const diz=k=>explica.textContent='Ordenado por: '+(k==='nome'?'nome':metrica[k].n);
@@ -217,7 +217,7 @@ function vistaPosicoes(l){
   const valores=linhas.map(([,g])=>agregadas.map(([k,f])=>f(g,metrica[k])));
   const t=ordenavel(tabela('stats grande-tab',el('tr',{},el('th',{textContent:'Posição'}),Object.assign(el('th',{textContent:'N.º',title:'Jogadores com minutos'})),...agregadas.map(([k])=>cabMetrica(metrica[k]))),
     linhas.map(([a,g],i)=>{const h=el('th',{scope:'row',textContent:siglas[a]});h.dataset.v=siglas[a];return el('tr',{},h,cel(g.length,g.length),...agregadas.map(([k],n)=>{
-      const v=valores[i][n];return cel(textoAgregado(k,v),v,!metrica[k].neutro&&v>0&&v===Math.max(...valores.map(x=>x[n]??0))?'verde':'')}))})));
+      const v=valores[i][n];return pintaNota(cel(textoAgregado(k,v),v,!metrica[k].neutro&&v>0&&v===Math.max(...valores.map(x=>x[n]??0))?'verde':''),k==='nota'?v:null)}))})));
   const lideres=linhas.map(([a,g])=>{
     const r=[['golos',1],['assist',1],['nota',1]].map(([k])=>[k,g.filter(x=>valorRank(metrica[k],x.campos)>0).sort((x,y)=>valorRank(metrica[k],y.campos)-valorRank(metrica[k],x.campos))[0]]).filter(x=>x[1]);
     return r.length&&el('section',{},el('h2',{textContent:'Melhores: '+siglas[a]}),el('ul',{className:'mov'},...r.map(([k,x])=>lider(metrica[k],x))));
@@ -226,11 +226,11 @@ function vistaPosicoes(l){
     vazio('Nota e percentagem de passe são médias pesadas pelos minutos. Verde: o grupo com o valor mais alto.')),...lideres];
 }
 const lider=(m,x)=>{const j=jogadores.get(x.id);
-  return el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:m.n})),el('b',{className:'verde',textContent:mostrarMetrica(m,x.campos)}))};
+  return el('li',{},retrato(j,fotos.get(j.id)),el('span',{className:'quem'},ligacao(j),el('small',{textContent:m.n})),pintaNota(el('b',{className:'verde',textContent:mostrarMetrica(m,x.campos)}),m.k==='nota'?m.f(x.campos):null))};
 function vistaEquipa(l){
   const jogou=l.filter(x=>nEst(x.campos.Mins));
   if(!jogou.length)return el('section',{},vazio('Ninguém com minutos neste filtro.'));
-  const caixa=(t,v)=>el('div',{},el('b',{textContent:v}),el('small',{textContent:t}));
+  const caixa=(t,v,nota)=>el('div',{},pintaNota(el('b',{textContent:v}),nota),el('small',{textContent:t}));
   const nums=el('div',{className:'blocos'},caixa('Jogadores',jogou.length),
     ...agregadas.filter(([k])=>!['jogos','min'].includes(k)).map(([k,f])=>caixa({golos:'Golos',assist:'Assistências',ga:'Golos + assist.',nota:'Nota média',passe:'% Passe',mec:'Homem do jogo',des:'Desarmes ganhos',am:'Amarelos',verm:'Vermelhos'}[k],textoAgregado(k,f(jogou,metrica[k])))));
   const top=['golos','assist','ga','nota','mec','min','passe','des'].map(k=>metrica[k]).map(m=>{
