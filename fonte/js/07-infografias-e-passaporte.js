@@ -4,11 +4,13 @@ function svg(tag,attrs={},...filhos){
   for(const k in attrs)e.setAttribute(k,attrs[k]);
   e.append(...filhos.filter(Boolean));return e;
 }
-// Média (1 a 20) dos atributos com valor; null se houver menos de metade.
-function media(c,abrs){
-  const v=abrs.map(k=>Number(c[k]||NaN)).filter(Number.isFinite);
-  return v.length&&v.length>=abrs.length/2?v.reduce((a,b)=>a+b)/v.length:null;
+// Média (1 a 20) dos atributos com valor; null se houver menos de metade. Sem pesos, todos contam igual.
+function media(c,abrs,peso=()=>1){
+  const v=abrs.map(k=>[Number(c[k]||NaN),peso(k)]).filter(x=>Number.isFinite(x[0]));
+  return v.length&&v.length>=abrs.length/2?v.reduce((a,[n,p])=>a+n*p,0)/v.reduce((a,[,p])=>a+p,0):null;
 }
+// Nas categorias de um jogador, o atributo essencial da posição conta 3 vezes, o desejável 2 e os outros 1
+const pesoAtributo=(ch,de)=>k=>lista(ch).includes(k)?3:lista(de).includes(k)?2:1;
 const virgula=v=>v===null?'-':v.toFixed(1).replace('.',',');
 const lista=l=>l.split('|');
 // Escala de cores (1 a 20), pelo valor arredondado que se vê no ecrã.
