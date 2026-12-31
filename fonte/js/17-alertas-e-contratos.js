@@ -242,9 +242,3 @@ function premios(j){
     pertos&&(ganhos.length?el('details',{},el('summary',{textContent:'Segundos e terceiros lugares'}),pertos):pertos),
     el('small',{textContent:'Lidos do save. Só os prémios que a app sabe nomear.'}));
 }
-function resumoPessoal(j,pr){
-  const c=j.campos,d=pr?.dados||{},v=(a,b)=>c[a]&&c[a]!=='-'?c[a]:d[b]||'',p=pes(j);
-  const l=[['Personalidade',v('Personalidade','Personalidade')],['Relação com a imprensa',v('Relação com Imprensa','Relação com a imprensa')],
-    ['Seleção A',selecao(c['Internacionalizações'],c.Golos)||d['Selecção']],['Seleção jovem',selecao(c['Presenças For'],c['Gol For'])||d['Selecção sub-21']]].filter(x=>x[1]);
-  return(l.length||p)&&el('section',{},el('h2',{textContent:'Informação rápida'}),el('ul',{className:'factos-lista'},...l.map(x=>linha(...x)),p&&el('li',{},el('span',{textContent:'Pés, de 1 a 5'}),p)));
-}

@@ -765,7 +765,6 @@ body.em-visita #lateral{padding-bottom:calc(var(--visita,0px) + 96px)}
 .accoes-registos{display:flex;gap:8px}.accoes-registos button{width:auto;margin:0}
 .aceitar{margin-top:8px}
 /* Listas longas: os primeiros à vista, o resto a um toque */
-ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;margin-top:10px;grid-column:1/-1}.album .ver-todos{padding:8px}
 /* Onde ainda não há nada: um exemplo esbatido do que lá vai aparecer */
 .exemplo{margin-top:14px;padding:8px 12px;border:1px dashed var(--linha);border-radius:12px;opacity:.88}.etiqueta-ex{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
 .sugestoes-c{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;width:100%}.sugestoes-c button{display:flex;gap:10px;justify-content:flex-start;width:100%;margin:0;text-align:left}.sugestoes-c b{min-width:34px}

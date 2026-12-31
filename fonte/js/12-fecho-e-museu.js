@@ -1,6 +1,5 @@
 /* ---------- Fecho da época: tudo o que se sabe dela, e o que ainda falta. Não grava nada: refaz-se a partir dos dados ---------- */
 const idadeNaEpoca=(j,a)=>{const m=(j.campos['Data Nasc.']||prints.get(j.id)?.dados?.Nascimento||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?a-m[3]-(+m[2]>7||+m[2]===7&&+m[1]>1?1:0):a===anoEpoca()&&nEst(j.campos.Idade)||null};
-const jovemAte=21;
 function dadosFecho(a){
   const ep=epocaDoAno(a),l=epocasDoClube().find(x=>x[0]===a)?.[1]||[],meus=historia.filter(x=>x.epoca===ep),decorre=epocaDe(ultimaData)===ep;
   // primeira e última observação dentro da época

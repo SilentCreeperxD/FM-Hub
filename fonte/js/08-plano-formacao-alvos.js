@@ -126,7 +126,7 @@ function definirAtributos(){
 }
 function definirNomes(){
   opcaoDef('defNomes','Tirar as alcunhas dos nomes',!defs.nomesFM,v=>guardarDefs({nomesFM:!v}),
-    'Mostra "Tom Moro" em vez de "Tom Moro-2" ou "Tom Moro-SUB-9". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.');
+    'Mostra "Rui Valadas" em vez de "Rui Valadas-2" ou "Rui Valadas-SUB-9". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.');
 }
 // As estrelas estimadas vêm de números escondidos do save: aparecem com ≈ e podem esconder-se
 function definirEstrelas(){

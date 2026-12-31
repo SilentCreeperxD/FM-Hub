@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-St/gnSGhdnS0/Yyn4KfZQrRRd47LnkaH+l+A98yVRdY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HBssHd77pNcfHSWJyLXDo931d/sr4MhQdbsRwgnJ+Ic='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -779,7 +779,6 @@ body.em-visita #lateral{padding-bottom:calc(var(--visita,0px) + 96px)}
 .accoes-registos{display:flex;gap:8px}.accoes-registos button{width:auto;margin:0}
 .aceitar{margin-top:8px}
 /* Listas longas: os primeiros à vista, o resto a um toque */
-ul.curta>li:nth-child(n+6){display:none}.ver-todos{display:block;width:100%;margin-top:10px;grid-column:1/-1}.album .ver-todos{padding:8px}
 /* Onde ainda não há nada: um exemplo esbatido do que lá vai aparecer */
 .exemplo{margin-top:14px;padding:8px 12px;border:1px dashed var(--linha);border-radius:12px;opacity:.88}.etiqueta-ex{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
 .sugestoes-c{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;width:100%}.sugestoes-c button{display:flex;gap:10px;justify-content:flex-start;width:100%;margin:0;text-align:left}.sugestoes-c b{min-width:34px}
@@ -3600,7 +3599,7 @@ const INGLES={
 "O meu jogo mostra tudo":"My game shows everything",
 "Nomes dos jogadores":"Player names",
 "Tirar as alcunhas dos nomes":"Remove suffixes from names",
-"Mostra \"Tom Moro\" em vez de \"Tom Moro-2\" ou \"Tom Moro-SUB-9\". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.":"Shows \"Tom Moro\" instead of \"Tom Moro-2\" or \"Tom Moro-SUB-9\". If two players would end up with the same name, both keep it in full.",
+"Mostra \"Rui Valadas\" em vez de \"Rui Valadas-2\" ou \"Rui Valadas-SUB-9\". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.":"Shows \"Rui Valadas\" instead of \"Rui Valadas-2\" or \"Rui Valadas-SUB-9\". If two players would end up with the same name, both keep it in full.",
 "Estrelas estimadas":"Estimated stars",
 "O Sync pode estimar as estrelas de capacidade, potencial e reputação. A conta usa a capacidade e o potencial escondidos no save, por isso pode revelar o que os teus olheiros e treinadores ainda não sabem. É aproximada, sobretudo no potencial, e aparece sempre com ≈. As estrelas que puseste à mão ficam sempre à vista.":"Sync can estimate ability, potential and reputation stars. It uses the hidden ability and potential in the save, so it may reveal what your scouts and coaches don't know yet. It is approximate, especially for potential, and is always shown with ≈. Stars you set by hand are always visible.",
 "Esconder as estrelas estimadas":"Hide estimated stars",
@@ -7770,35 +7769,11 @@ function rosca(itens,cor,total){
     }),svg('text',{x:50,y:53.5},milhoes(total))),legenda);
 }
 const comBarra=(ul,modos)=>ul.children.length>1?[barraOrdem([ul],modos),ul]:[ul];
-// Só os primeiros cinco à vista, seja qual for a ordem escolhida
-const primeiros=5,abertas_=new Set();
-function verTodos(ul,chave){
-  const n=ul.children.length;if(n<=primeiros+1||abertas_.has(chave))return'';
-  ul.classList.add('curta');
-  return el('button',{type:'button',className:'sec ver-todos',textContent:`Ver os ${n}`,onclick:e=>{abertas_.add(chave);ul.classList.remove('curta');e.target.remove()}});
-}
-function movimentosDe(sentido,titulo,cor,itens){
-  const l=itens.filter(x=>x.sentido===sentido);
-  if(!l.length)return null;
-  const total=l.reduce((a,x)=>a+pago(x),0),comValor=l.filter(x=>pago(x)>0).length;
-  const sec=el('section',{},el('h2',{className:'entre'},el('span',{textContent:titulo,style:'color:'+cor}),el('small',{textContent:l.length===1?'1 jogador':l.length+' jogadores'})),
-    comValor>1&&rosca(l,cor,total),
-    ...comBarra(el('ul',{className:'mov'},...l.map(x=>{
-      const j=donoDe(x);
-      return comChaves(el('li',{},comEmblemaDe(retrato(j||{campos:{Jogador:x.nome},id:x.nome},fotos.get(j?j.id:x.idJogador)),x.clube),
-        el('span',{className:'quem'},j?ligacao(j):el('span',{textContent:defs.nomesFM?x.nome:separarNome(x.nome).nome}),
-          el('small',{textContent:`${sentido==='entrada'?'De':'Para'} ${x.clube} · ${dataCurta(dataPt(x.data))}`})),
-        el('b',{},etiqueta(comUnidade(x.valor)))),simples(x.nome),x.data,pago(x));
-    })),[['Valor',2,true],['Data',1,true],['Nome',0]]));
-  sec.append(verTodos(sec.querySelector('ul.mov'),sentido+epocaDe(l[0].data)));
-  return sec;
-}
 // Montante curto para títulos; o completo aparece ao tocar
 // Acima de mil milhões, em milhões inteiros: "2 151 M€" lê-se melhor do que "2,15 mil M€"
 const valorTotal=t=>t>=1e9?Math.round(t/1e6).toLocaleString('pt-PT',{useGrouping:'always'})+' M'+simbolo:curto(t);
 const milhoes=n=>n==null?'':Math.abs(n)>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:2}).replace('-','−')+' M'+simbolo:euros(n).replace('-','−');
 const inteiro=n=>euros(n).replace('-','−');
-const kpiConta=(rotulo,n,extra)=>{const k=n!=null&&kpi(rotulo,milhoes(n),inteiro(n),extra);if(k&&n)k.querySelector('b').classList.add(n<0?'mau':'ok');return k};
 const diaCurto=d=>dataCurta(dataPt(d));
 let epocaMercado,metricaConta='saldo';
 const metricasConta=[['saldo','Saldo global'],['lucroMes','Resultado do mês'],['lucroEpoca','Resultado da época'],['receitaMes','Receita do mês'],['despesaMes','Despesa do mês'],['orcTransf','Orçamento de transferências']];
@@ -8019,7 +7994,7 @@ function definirAtributos(){
 }
 function definirNomes(){
   opcaoDef('defNomes','Tirar as alcunhas dos nomes',!defs.nomesFM,v=>guardarDefs({nomesFM:!v}),
-    'Mostra "Tom Moro" em vez de "Tom Moro-2" ou "Tom Moro-SUB-9". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.');
+    'Mostra "Rui Valadas" em vez de "Rui Valadas-2" ou "Rui Valadas-SUB-9". Se dois jogadores ficassem com o mesmo nome, ficam os dois completos.');
 }
 // As estrelas estimadas vêm de números escondidos do save: aparecem com ≈ e podem esconder-se
 function definirEstrelas(){
@@ -8666,7 +8641,6 @@ addEventListener('click',e=>{
   if(j.antigo)return abrirCartao(id);
   e.target.closest('dialog')?.close();location.hash='#j/'+encodeURIComponent(id);
 });
-const seccao=(id,titulo,...filhos)=>$(id).replaceChildren(el('h2',{textContent:titulo}),...filhos.filter(Boolean));
 const vazio=t=>el('small',{textContent:t});
 // Num ecrã sem dados, o caminho para os trazer fica ali mesmo
 const irAtualizar=()=>el('button',{type:'button',className:'sec ir-dados',textContent:'Atualizar dados',onclick:()=>{location.hash='#dados'}});
@@ -9183,11 +9157,6 @@ function abrirRegistos(id,depois){
   d.onclose=()=>{d.remove();depois?.()};d.onclick=e=>{if(e.target===d)d.close()};
   pintar();document.body.append(d);d.showModal();d.scrollTop=0;
 }
-function atalhoCartao(j){
-  const q=conquistas(j),b=el('button',{type:'button',className:'resumo-indice atalho-cartao '+q.nivel[0]},el('span',{className:'icone-carta',ariaHidden:'true'},el('span',{className:'mini-moldura'}),cartaPorVer(j.id)?el('b',{className:'ponto-novo'}):''),
-    el('span',{},el('strong',{textContent:'Carta'+(nomeNivel(q)&&' '+nomeNivel(q))}),el('small',{textContent:resumoCartao(q)})),el('i',{textContent:'›',ariaHidden:'true'}),cartaPorVer(j.id)?el('span',{className:'so-leitor',textContent:'Por ver'}):'');
-  b.onclick=()=>abrirCartao(j.id);return b;
-}
 const divisaoActual=()=>{const m={};for(const j of plantelAtual())if(j.campos.Clube===clubeBase&&j.campos['Divisão'])m[j.campos['Divisão']]=(m[j.campos['Divisão']]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])[0]?.[0]||''};
 // Classificação: a da liga na época mais recente que tiver sido registada
 // "Primeira Liga" não cabe bem nos destaques
@@ -9290,7 +9259,6 @@ function abrirResumo(a){
 }
 /* ---------- Fecho da época: tudo o que se sabe dela, e o que ainda falta. Não grava nada: refaz-se a partir dos dados ---------- */
 const idadeNaEpoca=(j,a)=>{const m=(j.campos['Data Nasc.']||prints.get(j.id)?.dados?.Nascimento||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?a-m[3]-(+m[2]>7||+m[2]===7&&+m[1]>1?1:0):a===anoEpoca()&&nEst(j.campos.Idade)||null};
-const jovemAte=21;
 function dadosFecho(a){
   const ep=epocaDoAno(a),l=epocasDoClube().find(x=>x[0]===a)?.[1]||[],meus=historia.filter(x=>x.epoca===ep),decorre=epocaDe(ultimaData)===ep;
   // primeira e última observação dentro da época
@@ -9719,11 +9687,9 @@ function insigniaGloria(metal,aro=19,raio=21){
 const estatutos={'':'Novato',bronze:'Regular',prata:'Veterano',ouro:'Símbolo',lenda:'Lenda do Clube'};
 const cantos=()=>el('span',{className:'cantos-g',ariaHidden:'true'},el('i'),el('i'),el('i'),el('i'));
 const classeEstatuto=metal=>'cartao-g '+(metal?'e-'+metal+' m-'+metal:'e-novato');
-const corGloria=m=>m==='ouro'?'var(--rg-ouro)':`var(--${m})`;
 const marcosEstrada=[[0,'Estreia',''],...[...molduras].reverse().filter(m=>m[2]).map(([classe,nome,n])=>[n,estatutos[classe],classe])];
 const irAoMapa=(j,classe,...filhos)=>el('a',{className:classe,href:'#gloria/'+encodeURIComponent(j.id),ariaLabel:nomeDe(j)},...filhos);
 const faceG=j=>retrato({...j,id:''},fotos.get(j.id));
-const jogosG=n=>n===null?'Sem jogos nos dados':n===1?'1 jogo':`${milhar(n)} jogos`;
 /* A paisagem da estrada: peças desenhadas, sempre do lado contrário ao caminho. Na época de um tema, mudam as peças e o céu */
 const tronco=(x,y,h)=>`<rect x="${x}" y="${y}" width="4" height="${h}" fill="#6b4a32"/>`;
 const copa=(c,luz,extra='')=>tronco(13,28,12)+`<circle cx="15" cy="17" r="13" fill="${c}"/><circle cx="11" cy="13" r="5" fill="${luz}"/>`+extra;
@@ -14112,12 +14078,6 @@ function premios(j){
     pertos&&(ganhos.length?el('details',{},el('summary',{textContent:'Segundos e terceiros lugares'}),pertos):pertos),
     el('small',{textContent:'Lidos do save. Só os prémios que a app sabe nomear.'}));
 }
-function resumoPessoal(j,pr){
-  const c=j.campos,d=pr?.dados||{},v=(a,b)=>c[a]&&c[a]!=='-'?c[a]:d[b]||'',p=pes(j);
-  const l=[['Personalidade',v('Personalidade','Personalidade')],['Relação com a imprensa',v('Relação com Imprensa','Relação com a imprensa')],
-    ['Seleção A',selecao(c['Internacionalizações'],c.Golos)||d['Selecção']],['Seleção jovem',selecao(c['Presenças For'],c['Gol For'])||d['Selecção sub-21']]].filter(x=>x[1]);
-  return(l.length||p)&&el('section',{},el('h2',{textContent:'Informação rápida'}),el('ul',{className:'factos-lista'},...l.map(x=>linha(...x)),p&&el('li',{},el('span',{textContent:'Pés, de 1 a 5'}),p)));
-}
 /* ---------- O que mudou desde a importação anterior ---------- */
 // Um alerta que desaparece só conta como resolvido se os dados de agora permitiam que ele aparecesse
 function daParaConfirmar(k,id){
@@ -15776,7 +15736,6 @@ function aplicarTema(tema,meu){
   postas=Object.keys(vars);document.querySelector('meta[name=theme-color]').content=tema.topo;
 }
 /* ---------- Tema personalizado: três cores escolhidas à mão ---------- */
-const chaveCores='fmhub.cores';
 // nome, amostra, {l,c,h} em OKLab
 const corPessoal=(id,nome,hex)=>{const[l,a,b]=oklabDe(...rgbDe(hex));return{id,nome,hex,l,c:Math.hypot(a,b),h:(Math.atan2(b,a)*180/Math.PI+360)%360,lab:[l,a,b]}};
 const principais=[['marinho','Azul-marinho','#14284b'],['azul','Azul-real','#1450b4'],['vermelho','Vermelho','#c8102e'],['bordo','Bordô','#7a1f3d'],['verde','Verde','#067a46'],['roxo','Roxo','#4b2a85'],['preto','Preto','#111214'],['branco','Branco','#ffffff'],['cinza','Cinza claro','#c9ced6'],
@@ -16445,7 +16404,6 @@ let s=1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 const svg=(w,h,c)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${c}</svg>`;
 const agulhas=(x,y,ang,len)=>{let o='';const cs=['#1f6b43','#2c8555','#15503a'];for(let i=0;i<len;i+=4){o+=`<path d="M${i} 0l7 -6M${i} 0l7 6" stroke="${cs[(i/4)%3]}" stroke-width="1.6" stroke-linecap="round"/>`}return `<g transform="translate(${R(x)} ${R(y)}) rotate(${ang})">${o}</g>`};
 const bola=(x,y,r,c)=>`<path d="M${x} ${y-r-7}v7" stroke="#e8b84a" stroke-width="1"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.22}" fill="#fff"/>`;
-const floco=(x,y,r,o=.5)=>{let d='';for(let a=0;a<3;a++){const t=a*Math.PI/3,dx=R(Math.cos(t)*r),dy=R(Math.sin(t)*r);d+=`M${x-dx} ${y-dy}L${x+dx} ${y+dy}`}return `<path d="${d}" stroke="#fff" stroke-width="${R(r/5)}" stroke-linecap="round" opacity="${o}"/>`};
 const morcego=(x,y,e,c='#9a7fd6')=>`<g transform="translate(${x} ${y}) scale(${e})"><path d="M0 0L1-2 1.6-.6 2.6-2 3 0C5-3 8-3 11-1C9-1 8.6 1 8.6 2C7 .6 6 1.2 5.6 2.8C4.5 1.5 3 2 1.8 4C.8 2-.8 2-1.8 4C-3 2-4.5 1.5-5.6 2.8C-6 1.2-7 .6-8.6 2C-8.6 1-9-1-11-1C-8-3-5-3-3 0L-2.6-2-1.6-.6-1-2Z" fill="${c}"/></g>`;
 const abobora=(x,y,e,cara)=>`<g transform="translate(${x} ${y}) scale(${e})"><path d="M-1-8q0-4 3.5-5l1.5 2q-2.5 1-2 3z" fill="#4f7a2a"/><ellipse cx="-6" rx="5.5" ry="9" fill="#c95f12"/><ellipse cx="6" rx="5.5" ry="9" fill="#c95f12"/><ellipse cx="-3" rx="6" ry="9" fill="#e8761a"/><ellipse cx="3" rx="6" ry="9" fill="#e8761a"/><ellipse rx="5" ry="9" fill="#f68a28"/>${cara?'<path d="M-6-2.5l2.5-3 2 3.5zM6-2.5l-2.5-3-2 3.5zM-7 2.5l3 1.5 1.5-1.5 2.5 2 2.5-2 1.5 1.5 3-1.5q-2 5.5-7 5.5t-7-5.5z" fill="#2a1206"/>':''}</g>`;
 const ovo=(x,y,e,rot,c,k)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${e})"><path d="M0-10C5-10 8-2 8 3C8 8.5 4.5 11 0 11C-4.5 11-8 8.5-8 3C-8-2-5-10 0-10Z" fill="${c}"/>${k?'<path d="M-7.5 0L-4.5-2.5-1.5 0 1.5-2.5 4.5 0 7.5-2" fill="none" stroke="#fff" stroke-width="1.4"/>':'<path d="M-7.3-1Q0 2 7.3-1M-8 4Q0 7 8 4" fill="none" stroke="#fff" stroke-width="1.4"/>'}</g>`;
