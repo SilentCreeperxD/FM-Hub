@@ -212,7 +212,7 @@ p.ok,p.mau,#estado.mau{white-space:normal}
 section.recolhe>.tit-aj{padding-right:40px}.tit-aj{align-items:center}.accoes:has(>.partilhar-onze){flex-wrap:wrap}.accoes>.partilhar-onze{flex:1 0 100%}.tit-aj h2{margin-bottom:0}.tit-aj .dica{background:none;width:30px;height:30px;min-height:30px;padding:5px;margin:0}
 .bloco-f{display:flex;flex-direction:column;align-items:center;margin:0;padding:10px 4px 8px;background:var(--claro);color:var(--texto);border:1px solid transparent;border-radius:var(--r-cartao);box-shadow:none;line-height:1.3;font-weight:400}.bloco-f:disabled{opacity:1;cursor:default}.bloco-f[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
 .liga-tab :is(th,td){padding-left:3px;padding-right:3px}.equipa-c{display:flex;align-items:center;gap:5px}.emb-l{width:18px;height:18px;flex:none;object-fit:contain}span.emb-l{border-radius:50%;background:var(--claro);display:grid;place-items:center;font-size:11px}span.emb-l::before{content:attr(data-i)}
-.capa-clube{position:relative}.capa-clube .clube-h{padding-right:52px}.estatuto-c{position:absolute;top:16px;right:18px;display:grid;place-items:center;width:42px;height:42px;min-height:42px;margin:0;padding:4px;background:none;border:0;box-shadow:none;color:#9aa7b4;cursor:help}.estatuto-c svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:6}.estatuto-c.e2{color:#cd8a52}.estatuto-c.e3{color:#dfe7ee}.estatuto-c.e4{color:#f0c24a}.cand a{color:inherit}.camadas{gap:6px}.camadas button{flex:1 1 auto;padding:4px 6px}
+.capa-clube{position:relative}.capa-clube .clube-h{padding-right:52px}.estatuto-c{position:absolute;top:16px;right:18px;display:grid;place-items:center;width:42px;height:42px;min-height:42px;margin:0;padding:4px;background:none;border:0;box-shadow:none;color:#9aa7b4;cursor:help}.estatuto-c svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.estatuto-c.e1{color:var(--v15)}.estatuto-c.e2{color:#cd8a52}.estatuto-c.e3{color:#dfe7ee}.estatuto-c.e4{color:#f0c24a}.cand a{color:inherit}.camadas{gap:6px}.camadas button{flex:1 1 auto;padding:4px 6px}
 .cand{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linha)}
 .cand .retrato{width:40px;height:40px;font-size:13px;margin:0;flex:none}.cand>div{flex:1;min-width:0}.cand small{display:block}
 .cand button{width:auto;flex:none;min-height:40px;font-size:12.5px;padding:4px 10px}
@@ -1570,6 +1570,17 @@ body[data-vista=hoje]:not(.inicio){padding-bottom:0}
 .atalhos-h .a-gloria{justify-content:flex-end}.atalhos-h .a-gloria .icone-a{display:none}.atalhos-h .a-gloria .estrada-a{display:block;width:100%;height:0;flex:1;min-height:0;stroke-width:0}.atalhos-h .a-goat svg{width:68%;height:55%;stroke-width:1.4}.atalhos-h span{font-size:17px}.atalhos-h .a-goat span{font-size:22px;font-weight:800;letter-spacing:.02em}}
 #vHoje .cartas-p{max-width:400px;margin-inline:auto}
 #vHoje.justa>section{margin-top:6px;padding-top:8px;padding-bottom:8px}#vHoje.justa .capa-tacas .taca-m{width:38px;height:44px}#vHoje.justa .carta-p .dentro{aspect-ratio:4/5.2;--fim:56cqi}#vHoje.justa .capa-titulo{margin-bottom:4px}#vHoje.justa .capa-blocos{margin-top:10px}#vHoje.justa>.factos{margin-top:6px}
+/* destaques: um ícone ao lado do número em vez da palavra */
+#vHoje .destaques-h .um-numero{flex-direction:row;justify-content:center;align-items:center;gap:5px}
+#vHoje .destaques-h .um-numero small{order:-1;display:flex}
+#vHoje .destaques-h .um-numero small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#vHoje .destaques-h .um-numero small svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* no telemóvel, as três cartas por dentro iguais (com ou sem contorno especial) e a linha mais abaixo */
+@media not screen and (min-width:1000px){
+#vHoje .destaques-h .carta-p .colecao .dentro{padding-bottom:13cqi;--fim:88cqi}
+#vHoje.justa .destaques-h .carta-p .colecao .dentro{--fim:70cqi}
+#vHoje .destaques-h .um-numero b{font-size:24px}
+}
 body:not(.inicio) /* os dois botões com o relevo dos pop-ups: luz em cima, espessura em baixo e afundam ao carregar */
 .atalhos-h{gap:10px;margin-bottom:12px}
 .atalhos-h a{--lado:#2a1c4a;border-width:2px;border-color:#a98be0;background-image:linear-gradient(180deg,#ffffff29,transparent 34%,transparent 62%,#00000045),linear-gradient(120deg,#2b2346,#4a3470);box-shadow:inset 0 1px 0 #ffffff55,inset 0 -3px 6px #00000040,0 7px 0 var(--lado),0 9px 2px #0008,0 16px 20px #0009;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}

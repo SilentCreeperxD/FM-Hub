@@ -292,6 +292,12 @@ function lugarAgora(){
 }
 // O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai da divisão e do que se ganhou
 const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
+// um símbolo por nível: alfinete, mapa, bandeira, globo e globo com coroa
+const desenhosEstatuto=['<path d="M50 90C30 66 22 54 22 40a28 28 0 0 1 56 0c0 14-8 26-28 50z"/><circle cx="50" cy="40" r="10"/>',
+  '<path d="M10 24l27-10 26 10 27-10v62l-27 10-26-10-27 10zM37 14v62M63 24v62"/>',
+  '<path d="M20 94V8M20 14c22-10 38 12 62 2v42c-24 10-40-12-62-2"/>',
+  globoMundo,
+  `<g transform="translate(12 24) scale(.76)">${globoMundo}</g><path d="M26 24 20 4l17 9L50 3l13 10 17-9-6 20z"/>`];
 function nivelDoClube(){
   const ganhos=historia.filter(x=>x.tipo==='trofeu'&&!x.apagado).map(x=>simples(x.nome)).filter(n=>!/sub-?\d|u-?\d\d|junior|juvenil|youth/.test(n));
   if(ganhos.some(n=>/campeoes|champions(?!hip)|mundial|intercontinental|libertadores/.test(n)))return 4;
@@ -305,7 +311,7 @@ function nivelDoClube(){
 function estatutoClube(){
   const n=nivelDoClube();if(n===null)return'';
   const b=el('button',{type:'button',className:'estatuto-c e'+n,ariaLabel:'Estatuto do clube: '+estatutosClube[n]});
-  const s=svg('svg',{viewBox:'0 0 100 100','aria-hidden':'true'});s.innerHTML=globoMundo;
+  const s=svg('svg',{viewBox:'0 0 100 100','aria-hidden':'true'});s.innerHTML=desenhosEstatuto[n];
   b.dataset.dica=`Estatuto do clube: ${estatutosClube[n]}. Sai da divisão e dos troféus.`;b.append(s);return b;
 }
 function capaTopo(destaques){

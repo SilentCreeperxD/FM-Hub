@@ -500,10 +500,10 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 }
 /* destaques: um ícone ao lado do número em vez da palavra, que era pequena */
 @media screen and (min-width:1000px){
-#vHoje .destaques-h .um-numero{flex-direction:row;justify-content:center;align-items:center;gap:7px}
-#vHoje .destaques-h .um-numero small{order:-1;display:flex}
-#vHoje .destaques-h .um-numero small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#vHoje .destaques-h .um-numero small svg{display:block;width:clamp(19px,3vh,28px);height:clamp(19px,3vh,28px);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* o número fica acima do bico dos escudos, igual nas três */
+#vHoje .destaques-h .carta-p .colecao .dentro{padding-bottom:13cqi;--fim:calc(100cqh - 50px - 13cqi)}
+#vHoje .destaques-h .um-numero{gap:7px}
+#vHoje .destaques-h .um-numero small svg{width:clamp(19px,3vh,28px);height:clamp(19px,3vh,28px)}
 }
 /* em ecrãs baixos as cartas ficam curtas: o nome e o número encolhem um pouco e ficam por baixo da fotografia */
 @media screen and (min-width:1000px) and (max-height:820px){
