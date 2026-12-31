@@ -391,10 +391,10 @@ function marcaMundo(n){
 function percursoGloria(j){
   const{q}=caminho(j);
   // o resto do save: só o que os dados dizem
-  // cada objetivo é uma estrela que se acende; no fim da lista, a etiqueta do título, apagada até ter as quatro
-  const save=objetivosMundo(j,q).map(o=>el('li',{className:o.feito?'ok':'pf'},el('span',{className:'marca-g'},el('b',{className:'estrela-g',textContent:'★',ariaHidden:'true'})),el('div',{},el('strong',{textContent:o.titulo}),el('small',{textContent:o.detalhe})))),nivel=save.filter(li=>li.classList.contains('ok')).length;
+  // três estrelas que se acendem; o quarto não tem estrela, tem a etiqueta do título, apagada até ter os quatro
+  const objetivos=objetivosMundo(j,q),nivel=objetivos.filter(o=>o.feito).length;
+  const save=objetivos.map((o,i)=>{const texto=el('div',{},el('strong',{textContent:o.titulo}),el('small',{textContent:o.detalhe}));return el('li',{className:(o.feito?'ok':'pf')+(i===3?' premio-g':'')},i===3?el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial'}):el('span',{className:'marca-g'},el('b',{className:'estrela-g',textContent:'★',ariaHidden:'true'})),texto)});
   save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
-  save.push(el('li',{className:'premio-g'},el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial'})));
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
   const opcao=(ic,t,f)=>el('button',{type:'button',onclick:()=>{janela.hidePopover();f()}},icone(ic),el('span',{textContent:t}));
   janela.append(opcao('livro','A história dele',()=>j.antigo?abrirCartao(j.id):location.hash='#j/'+encodeURIComponent(j.id)+'/carreira'),opcao('carta','Carta dele',()=>abrirCartao(j.id)));
