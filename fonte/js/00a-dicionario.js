@@ -3104,6 +3104,11 @@ const INGLES={
 "As molduras da lista GOAT ganham mais dourado a cada patamar.":"The GOAT list frames get more gold with each tier.",
 "Os avisos do menu e das barras seguem até ao sítio onde se resolvem.":"The notices on the menu and the bars now lead to where you deal with them.",
 "Uma ferramenta de testes escondida. Para quem usa a app, nada muda.":"A hidden testing tool. For people using the app, nothing changes.",
+"O estatuto do clube tem um símbolo por nível e, ao tocar, mostra o trajeto do clube.":"Club status has one symbol per level and, when tapped, shows the club's journey.",
+"O estatuto nunca baixa, e chegar a uma final continental já dá o nível Continental.":"Status never drops, and reaching a continental final now earns the Continental level.",
+"Os destaques do Clube ficam alinhados, com ícones em vez de palavras.":"The featured cards on the Club screen are aligned, with icons instead of words.",
+"A carta Internacional tem o fundo de baixo numa cor sólida.":"The International card has a solid colour on its lower half.",
+"No computador, o número das cartas especiais em destaque já não fica cortado.":"On a computer, the number on featured special cards is no longer cut off.",
 "A Revelação e o Reforço passam a ser um só de cada por época, para a melhor média de quem chega ao clube.":"Breakthrough and New Signing now go to just one player each per season: the best average among those who join the club.",
 "O sazonal da carta segue o tema que está no ecrã, incluindo os temas fora de época.":"The seasonal look on a card follows the theme on screen, including out-of-season themes."
 };
