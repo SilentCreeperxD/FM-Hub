@@ -2013,3 +2013,11 @@ dialog.tutorial::backdrop{background:rgba(3,8,16,.72)}
 .cromos .cartao strong{font-size:13px;line-height:1.2;margin:0;color:#3a2a14}
 .cromos .cartao small{display:block;font-size:11px;color:#6b5330;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cromos .quanto{width:100%;min-width:0}.cromos .quanto b{display:block;font-size:13.5px;line-height:1.3;color:#3a2a14}
+
+/* leitor do código do PC */
+.leitor-qr video{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#000}.leitor-qr p{text-align:center;margin:10px 0 0}
+#doPC button.ler-codigo{width:100%}@media(pointer:fine){#doPC button.ler-codigo{display:none}}
+/* Wrapped: quem mais melhorou e piorou */
+.wr-dentro section.wr-mudou{gap:6px}.wr-mudou .wr-quem{display:flex;align-items:center;gap:12px;width:100%;text-align:left}.wr-mudou .wr-quem .retrato{width:48px;height:48px;margin:0;flex:none}
+.wr-quem strong{flex:1;min-width:0}.wr-quem>b{font-size:24px}.wr-mudou ul{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:13px}
+.wr-mudou li{display:flex;justify-content:space-between;gap:6px;text-align:left}.wr-mudou .ok{color:var(--positivo)}.wr-mudou .mau{color:var(--negativo)}

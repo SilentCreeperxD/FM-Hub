@@ -44,6 +44,14 @@ function ecrasWrapped(a){
   const novo=f.novos.find(y=>y.j!==figura?.j)||f.novos[0];
   if(novo)ecras.push({nome:'revelacao',c:[t('h2','A revelação'),carta(novo),caixa('wr-frase',t('p',`${idadeNaEpoca(novo.j,a)} anos no início da época`)),
     numeros([novo.x.jogos,'jogos'],[novo.x.golos||0,'golos'],[novo.x.assist||0,'assistências'])]});
+  const mudou=[[f.evolucao[0],'Quem mais melhorou','ok',1],[f.queda[0],'Quem mais piorou','mau',-1]].filter(x=>x[0]);
+  if(mudou.length)ecras.push({nome:'atributos',c:[t('h2','Nos atributos'),...mudou.map(([x,titulo,classe,lado])=>{
+    // os atributos que mais mexeram nesse sentido
+    const quais=Object.entries(x.e.d).filter(([,v])=>v*lado>0).sort((a,b)=>(b[1]-a[1])*lado).slice(0,4);
+    return caixa('wr-mudou',t('p',titulo),el('div',{className:'wr-quem'},retrato({...x.j,id:''},fotos.get(x.j.id)),t('strong',curtoNome(x.j)),
+        t('b',(lado>0?'+':'−')+Math.abs(x.n),classe)),
+      el('ul',{},...quais.map(([k,v])=>el('li',{},t('span',nomes[k]),t('b',(v>0?'+':'−')+Math.abs(v),classe)))));
+  })]});
   const marcos=l.flatMap(y=>patamaresDe(y.q).filter(x=>x.ano===a).map(x=>({y,n:x.n}))).sort((x,y)=>y.n-x.n);
   if(marcos.length){
     const n=marcos[0].n,topo=marcos.filter(x=>x.n===n);

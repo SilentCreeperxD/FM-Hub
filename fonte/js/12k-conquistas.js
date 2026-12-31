@@ -44,7 +44,10 @@ const listaConq=[
   ['goat','extras','Entre os deuses','Um jogador teu entra no top 100 da GOAT.',3],
   ['espinhas','extras','Sem Espinhas','Época de liga sem uma derrota.',3],
   ['familia','extras','Negócios de família','Dois jogadores com o mesmo apelido no plantel.',2,0,'Há um nome repetido na folha.'],
-  ['reforma','extras','A reforma pode esperar','Um jogador de 40 anos ou mais joga.',2,0,'O bilhete de identidade não joga.']];
+  ['reforma','extras','A reforma pode esperar','Um jogador de 40 anos ou mais joga.',2,0,'O bilhete de identidade não joga.'],
+  ['forreta','extras','Forreta','Contratar 10 jogadores a custo zero na mesma época (verão e janeiro). Empréstimos não contam.',2,10]];
+// o Sync escreve "Livre"; à mão pode vir "0 €"
+const custoZero=v=>/^\s*(livre|a custo zero|custo zero|free|[€£]?\s*0\s*([€£(]|$))/i.test(v||'');
 const platinaConq=['platina','platina','Isto é o teu clube','Todas as conquistas desta carreira, secretas incluídas.',4];
 const obrigatoriasConq=listaConq.filter(c=>c[1]!=='extras');
 // estas só se veem no plantel ou na lista de hoje
@@ -157,6 +160,10 @@ function calcularConquistas(){
     if(formacao.has(s.id))ganha('venda',a);
     if(negocios.some(e=>e.x.sentido==='entrada'&&e.id===s.id&&e.v>0&&e.x.data<s.x.data&&s.v>=10*e.v))ganha('china',a);
   }
+  // a época vai de julho a junho: apanha o verão e janeiro. Cada jogador conta uma vez
+  const aZero=new Map();
+  for(const x of mercado)if(x.sentido==='entrada'&&custoZero(x.valor)){const a=+epocaDe(x.data).slice(0,4);(aZero.get(a)||aZero.set(a,new Set()).get(a)).add(x.idJogador||simples(x.nome))}
+  for(const[a,quem]of[...aZero].sort((x,y)=>x[0]-y[0]))if(a>=ini){if(quem.size>=10)ganha('forreta',a);vai('forreta',quem.size)}
   // tempo: contam as épocas já acabadas
   for(const n of[5,10,15]){if(agora-ini>=n)ganha('epocas'+n,ini+n-1);vai('epocas'+n,Math.max(0,agora-ini))}
   // o plantel de hoje
@@ -209,6 +216,7 @@ async function contarConquistas(guardadas){
 /* ---- o ecrã: lista, árvore e perfil ---- */
 // um desenho por conquista, a traço, numa grelha de 24
 const desenhosConq={
+  forreta:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7.5c-1.8 0-2.7 1.8-2.7 4.5s.9 4.5 2.7 4.5 2.7-1.8 2.7-4.5-.9-4.5-2.7-4.5z',
   trofeu:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5c0 3 1.5 4.5 3.3 4.8M16 6h3c0 3-1.5 4.5-3.3 4.8M12 13v4M8.5 20h7M10 20l.5-3h3l.5 3',
   degrau:'M3 20h5v-5h5v-5h5V5h3M5 10l6-6M11 4v4M11 4H7',
   campeao:'M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5zM5 21h14',

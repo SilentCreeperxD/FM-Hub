@@ -2432,6 +2432,48 @@ teste('Histórico em telemóvel pequeno continua legível',async p=>{
   const z=await p.evaluate(()=>+document.getElementById('vLegado').style.zoom||1);assert.ok(z>.55,'encolheu para '+z);
 });
 
+// o código QR de "http://192.168.1.9:47124/abcdefghijkmnpqr", uma linha por número
+const qrDoPC='hpmk5b,det83l,fch9wd,fci8nx,fc9opp,dehlc1,hpm2yn,8wii9s,f8kvuz,apixgx,hr2e2u,cysao9,9i4ino,fg6qlz,aoibcb,cdy9na,gs99ea,alt1p2,f7p90s,auq72w,cajegs,8wb5zv,hq047u,df7b4l,fcgpoc,fcqll0,fckk31,dej4n6,hpv612';
+const qrOutro='13synz,u5kqp,yjo0t,ykacd,yk21p,u6ukh,13umpr,k162o,yu1do,wviqq,zutd7,mkz8h,o082f,u0ch6,vpddn,w6ne9,u5xbo,k1nvc,13tqaf,u728o,ykdmd,yjaov,yjwnh,u4ji1,13umm7';
+teste('leitor do código do PC: lê pela câmara, recusa outros códigos e desliga a câmara',async p=>{
+  const mostrar=codigo=>p.evaluate(codigo=>{
+    const linhas=codigo.split(',').map(x=>[...x].reduce((n,d)=>n*36n+BigInt(parseInt(d,36)),0n).toString(2).slice(1));
+    const tela=document.createElement('canvas'),c=tela.getContext('2d');tela.width=tela.height=(linhas.length+8)*8;
+    const pintar=()=>{c.fillStyle='#fff';c.fillRect(0,0,tela.width,tela.height);c.fillStyle='#000';linhas.forEach((l,y)=>[...l].forEach((v,x)=>+v&&c.fillRect((x+4)*8,(y+4)*8,8,8)))};
+    pintar();setInterval(pintar,50);
+    navigator.mediaDevices.getUserMedia=async()=>window.camara=tela.captureStream(20);
+    window.buscarAoPC=pc=>{window.qrLido=pc};lerCodigoPC();
+  },codigo);
+  await mostrar(qrOutro);const d=p.locator('dialog.leitor-qr');
+  await p.waitForFunction(()=>/não é o do FM HUB Sync/.test(document.querySelector('dialog.leitor-qr p')?.textContent));
+  await d.getByRole('button',{name:'Fechar'}).click();
+  await p.waitForFunction(()=>camara.getTracks()[0].readyState==='ended');
+  assert.equal(await p.evaluate(()=>camara.getTracks()[0].readyState),'ended');
+  await mostrar(qrDoPC);await p.waitForFunction(()=>window.qrLido);
+  assert.equal(await p.evaluate(()=>qrLido),'192.168.1.9:47124/abcdefghijkmnpqr');assert.equal(await d.count(),0);
+  assert.equal(await p.evaluate(()=>camara.getTracks()[0].readyState),'ended');
+});
+teste('Wrapped: quem mais melhorou e quem mais piorou nos atributos',async p=>{
+  const at=(x,y)=>({'Cab':x,'Fnl':y,'Pas':'10','Téc':'10','Mar':'10','Des':'10'});
+  await p.evaluate(async l=>{await gravar(l,[],[],[],['1','2','3'].map(id=>({id,data:'2035-05-20',quando:1,carreira:[{ano:'34/35',equipa:'Meu',jogos:10,golos:1,assist:0,nota:7}],posicoes:{},dados:{}})));await mostrar()},[['2034-08-01','10','10','10','10'],['2035-05-20','13','14','8','7']].flatMap(([data,a,b,c,d])=>
+    [['1','Sobe Muito',a,b],['2','Desce Muito',c,d],['3','Igual','10','10']].map(([id,n,x,y])=>({id,data,campos:{IDU:id,Jogador:n,Idade:'24',Clube:'Meu',Equipa:'A','Posição':'M (C)',Jogos:'10',...at(x,y)}}))));
+  const t=await p.evaluate(()=>ecrasWrapped(2034).find(e=>e.nome==='atributos').c.map(x=>x.textContent).join('|'));
+  assert.match(t,/Quem mais melhorouSMSobe Muito\+7Finalização\+4Cabeceamento\+3/);assert.match(t,/Quem mais piorouDMDesce Muito−5Finalização−3Cabeceamento−2/);
+});
+teste('conquistas: Forreta pede 10 a custo zero na mesma época, sem empréstimos',async p=>{
+  const r=await p.evaluate(async()=>{
+    await gravar([{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Ana',Idade:'24',Clube:'Meu','Posição':'M (C)'}}]);
+    const t=(n,data,valor)=>({id:`t|${data}|J${n}|entrada`,tipo:'transferencia',sentido:'entrada',data,nome:'J'+n,clube:'Outro',valor,quando:1});
+    // 9 a zero em 2034/35 (verão e janeiro), mais um empréstimo e um pago
+    const nove=[1,2,3,4,5,6,7,8,9].map(n=>t(n,n<5?'2034-07-05':'2035-01-10',n===9?'0 €':'Livre'));
+    await gravar([],[],[],[...nove,t(10,'2035-01-12','Empréstimo'),t(11,'2035-01-13','500.000 €'),t(12,'2035-07-02','Livre')]);await mostrar();
+    const antes=calcularConquistas().get('forreta');
+    await gravar([],[],[],[t(13,'2035-01-20','Livre')]);await mostrar();
+    return[antes,calcularConquistas().get('forreta'),obrigatoriasConq.some(c=>c[0]==='forreta')];
+  });
+  assert.deepEqual(r,[{n:9},{ano:2034},false]);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

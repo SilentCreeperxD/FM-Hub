@@ -15,13 +15,16 @@ function mostrarPC(){
   const pc=lerPC();
   $('paraPC').hidden=!pc;
   const duvida=(nome,id)=>{const b=el('button',{type:'button',className:'duvida',textContent:'?',ariaLabel:'Ajuda: '+nome});b.setAttribute('aria-controls',id);b.setAttribute('aria-expanded','false');return b};
-  $('doPC').replaceChildren(...pc?[
+  const ler=classe=>navigator.mediaDevices?.getUserMedia&&el('button',{type:'button',className:'so-toque ler-codigo'+classe,textContent:'Ler o código do PC',onclick:lerCodigoPC});
+  $('doPC').replaceChildren(...(pc?[
     el('button',{type:'button',textContent:'Ir buscar ao PC',id:'buscarPC',onclick:()=>buscarAoPC(pc)}),
     el('div',{className:'def'},el('span',{textContent:'PC ligado'}),duvida('PC ligado','ajPC'),el('button',{type:'button',className:'sec',textContent:'Esquecer',ariaLabel:'Esquecer este PC',onclick:()=>guardarPC(null)})),
-    el('p',{className:'nota ajuda',id:'ajPC',hidden:true,textContent:'O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código do PC: o endereço pode ter mudado.'})
-  ]:[Object.assign(vazio('Abre o FM HUB Sync no PC e aponta a câmara do telemóvel ao código que ele mostra. Depois da primeira vez, basta um botão aqui.'),{className:'so-toque'}),
+    el('p',{className:'nota ajuda',id:'ajPC',hidden:true,textContent:'O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código do PC: o endereço pode ter mudado.'}),
+    ler(' sec'),
+  ]:[Object.assign(vazio('Abre o FM HUB Sync no PC e lê aqui o código que ele mostra. Depois da primeira vez, basta um botão.'),{className:'so-toque'}),
+    ler(''),
     Object.assign(vazio('Estás no computador: abre o FM HUB Sync e carrega em "Abrir o FM HUB neste PC". Para o telemóvel, aponta-lhe a câmara ao código.'),{className:'so-rato'}),
-    el('details',{id:'ajudaSync',className:'def-mais'},el('summary',{textContent:'Ainda não tens o FM HUB Sync?'}),passosSync())]);
+    el('details',{id:'ajudaSync',className:'def-mais'},el('summary',{textContent:'Ainda não tens o FM HUB Sync?'}),passosSync())]).filter(Boolean));
 }
 async function descomprimir(t){
   const b=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),partes=[];let n=0;
@@ -45,7 +48,8 @@ async function pedirAoPC(pc,que,corpo){
 // As imagens do PC que não estão cá, ou que mudaram. As que puseste à mão não se tocam
 const faltamImagens=l=>(Array.isArray(l)?l:[]).filter(([id,v])=>{const f=fotos.get(id);return!f||(f.quando||0)<=1&&f.v!==v}).map(x=>x[0]);
 async function buscarAoPC(pc){
-  const msg=$('msgCopia'),b=$('buscarPC'),peloEndereco=()=>{location.href='http://'+pc},estado=await autorizacaoPC();
+  // sem PC ligado (primeira vez, pelo leitor de código) ainda não há botão
+  const msg=$('msgCopia'),b=$('buscarPC')||{},peloEndereco=()=>{location.href='http://'+pc},estado=await autorizacaoPC();
   if(!estado||estado==='denied')return peloEndereco();
   const diz=(t,c='')=>{msg.className='resultado'+c;msg.textContent=t};
   b.disabled=true;diz('A falar com o PC…');msg.scrollIntoView({block:'nearest'});
@@ -68,6 +72,36 @@ async function buscarAoPC(pc){
   }
   b.disabled=false;
   await importarCopia(f,()=>guardarPC(pc));
+}
+/* ---------- Ler o código do PC com a câmara, sem sair da app (jsQR, em 00d-jsqr.js) ---------- */
+const pcDoCodigo=t=>enderecoPC(/^http:\/\/([^#?]+?)\/?$/.exec((t||'').trim())?.[1]);
+async function lerCodigoPC(){
+  const video=el('video',{muted:true,playsInline:true,ariaLabel:'Imagem da câmara'}),diz=el('p',{role:'status',textContent:'Aponta a câmara ao código que o PC mostra.'});
+  const d=el('dialog',{className:'pergunta mostra leitor-qr',ariaLabel:'Ler o código do PC'});
+  d.append(el('section',{},video,diz),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
+  let camara,aberto=true;const desligar=()=>camara?.getTracks().forEach(t=>t.stop());
+  d.onclose=()=>{aberto=false;desligar();d.remove()};document.body.append(d);d.showModal();
+  try{camara=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
+  catch(e){return diz.textContent=e?.name==='NotAllowedError'?'Sem autorização para a câmara. Dá-a nas definições do navegador, ou usa a câmara do telemóvel.':'Não consegui abrir a câmara. Usa a câmara do telemóvel.'}
+  // fechada enquanto se esperava pela autorização
+  if(!aberto)return desligar();
+  video.srcObject=camara;video.play().catch(()=>{});
+  const tela=document.createElement('canvas'),c=tela.getContext('2d',{willReadFrequently:true});
+  const procurar=()=>{
+    if(!aberto)return;
+    if(video.videoWidth){
+      const k=Math.min(1,800/video.videoWidth),w=tela.width=Math.round(video.videoWidth*k),h=tela.height=Math.round(video.videoHeight*k);
+      c.drawImage(video,0,0,w,h);
+      const lido=jsQR(c.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'})?.data;
+      if(lido){
+        const pc=pcDoCodigo(lido);
+        if(pc){navigator.vibrate?.(60);desligar();d.close();return buscarAoPC(pc)}
+        diz.textContent='Esse código não é o do FM HUB Sync.';
+      }
+    }
+    setTimeout(procurar,150);
+  };
+  procurar();
 }
 async function receber(){
   const k=chegou.lastIndexOf('.'),pc=enderecoPC(chegou.slice(0,k)),msg=$('msgCopia');let f;
