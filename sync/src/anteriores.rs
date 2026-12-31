@@ -5,11 +5,12 @@
 //!
 //! ```text
 //! tabela   u32 n · n × (u32 IDU · u32 lista), com os IDU a subir
-//! linha    u16 época · u16 ano em que acabou · u8 tipo (0 principal, 1 empréstimo, 2 formação) · u8 jogos · u8 golos
+//! linha    u16 época · u16 ano em que acabou · u8 tipo (0 principal, 1 empréstimo, 2 formação; no FM27 mais 0x40) · u8 jogos · u8 golos
 //!          i32 libras por que saiu (-1 não saiu, -2 valor desconhecido) · u32 ID do clube · … (40 bytes)
 //! ```
 //!
 //! Há outra tabela igual a seguir, para o historial de quem não é jogador. Quem foi criado pelo jogo não está em nenhuma.
+//! Nos primeiros meses da carreira o ficheiro está vazio (FM24) ou quase (FM27): o jogo vai buscar o resto à base de dados.
 //! 255 jogos ou golos quer dizer que não se sabe. Uma lista que o índice dá como livre já não é de quem lá aponta.
 
 use crate::estatisticas::{listas, posicoes};
@@ -49,7 +50,7 @@ fn linha(r: &[u8]) -> Option<Anterior> {
     Some(Anterior {
         ano: u16_at(r, 0)?,
         clube: u32_at(r, 11)?,
-        emprestado: tipo == 1,
+        emprestado: tipo & 0x3f == 1,
         numeros: (jogos < 255 && golos < 255).then_some((jogos.into(), golos.into())),
         saida: match i32_at(r, 7)? {
             -2 => Saida::Desconhecida,
@@ -135,7 +136,7 @@ mod testes {
         i.extend(u32s(&[0, 5, 3, 0, 40, 40, 0, 1, 120, 1, 160, 1, 200, 1, 3, 40]));
         i.extend([3, 0]);
         let mut d = LINHAS.to_vec();
-        for r in [registo(2019, 2, 0, 0, 70, -2), registo(2020, 1, 12, 3, 71, -1), registo(2021, 0, 255, 255, 70, 5000), registo(2022, 0, 30, 9, 70, -1), registo(2015, 0, 8, 8, 72, -1), registo(2022, 0, 5, 1, 73, -1)] {
+        for r in [registo(2019, 2, 0, 0, 70, -2), registo(2020, 0x41, 12, 3, 71, -1), registo(2021, 0, 255, 255, 70, 5000), registo(2022, 0, 30, 9, 70, -1), registo(2015, 0, 8, 8, 72, -1), registo(2022, 0, 5, 1, 73, -1)] {
             d.extend(r);
         }
         (i, d)

@@ -319,7 +319,22 @@ Dois saves da mesma carreira (29/12/2026 e 14/1/2027), com prints.
 - Papéis sem bola: na segunda entrada, 8 bytes depois do último `02 02 02 · 8 zeros · ff` (GRL 1, DC 3, DL 9, MC 20, MOT 32, MAE 36, AE 43). Os 11 batem com o ecrã.
 - Prémios: os ficheiros e os números dos prémios são os do FM24 (os vencedores de 2025 são os reais).
 - Castigos (`src/castigos.rs`): formato do fmsave. O único caso do clube nestes saves é da equipa B, que não entra na exportação.
-- Historial de antes da carreira: `pl_hist_dt.cmt` quase vazio (3 listas). Não há de onde o tirar.
+- Historial de antes da carreira: ver a secção seguinte.
+
+### 0.33.0 (31/12/2026): historial de antes da carreira no FM27
+
+- **O formato é o do FM24** (`pl_hist_dt.cmt`, `pl_hist_ls.dat` e a tabela IDU → lista em `game_db.dat`); só muda o tipo, que traz mais 0x40. Já se lê.
+- **A meio da primeira época só lá estão três jogadores**, nenhum do clube. Num deles as épocas batem com a carreira real, ano a ano, valores incluídos.
+- **O resto não está no save.** Num save do FM24 do primeiro dia o ficheiro também está vazio, e no de 2035 tem 10 761 listas: o jogo mostra o que está na base de dados instalada e só mais tarde o escreve no save. Não se sabe quando; o mais provável é na passagem de época. Por confirmar com um save do FM27 da segunda época.
+- **Procurado e não achado,** com três jogadores de carreira conhecida: jogos por época a passo fixo (até 640 bits, para a frente e para trás, em 7 e 8 bits, nas duas ordens de bits; testado com valores plantados), e jogos com golos a distância fixa do número de pessoa ou do ID, uma ocorrência por época.
+- `match_stats_cfg.dat`, o segundo bloco sem nome, `award_man.dat` e `transfer_man.dat` têm blocos zstd lá dentro. Também foram abertos: nada de épocas antigas. A procura por bits não correu em `news.dat`, `tc_record*`, `press*` e `weather*`.
+
+### Cores dos equipamentos (31/12/2026): não achadas no save do FM27
+
+- Os registos do clube e da equipa em `game_db.dat` não mostram campo de cor: nos clubes pequenos o registo é curto (150 a 260 bytes) e tem só nomes, reputações, prémios e rivais.
+- Procurado em todos os ficheiros e nos blocos zstd, com 22 clubes vermelhos e 20 azuis: cor (RGB e BGR de 24 bits, 555, 565) ou código de 1 byte até 300 bytes de cada referência ao clube ou à equipa. O melhor resultado foi 0,87 em 2, espalhado por blocos sem relação; com cores plantadas o teste dá 2,0. Também uma tabela por ordem de clube ou de equipa, com passo de 2 a 48 bytes: no máximo 30 em 42.
+
+**A saída foi o kitpack.** `caras.rs` lê `team/<ID>/kits/home` (ou `club/<ID>/kits/home`) e manda a imagem 2D do nosso clube em `#k|<nome>`. A app não a mostra: só lhe tira as cores para o modo dinâmico. Ensaiado com um pacote inventado; falta um verdadeiro.
 
 ### 0.31.0 (31/12/2026): táticas no FM27
 

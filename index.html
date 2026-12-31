@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5ojwgHBPQbdROItvGOUQmq7JeUFdh5jZDnGnAR6+QlM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-St/gnSGhdnS0/Yyn4KfZQrRRd47LnkaH+l+A98yVRdY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2912,7 +2912,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.314</small>
+<small class="versao">FM HUB, versão 0.315</small>
 </div>
 
 <script>
@@ -5270,6 +5270,7 @@ const INGLES={
 "Modo dinâmico":"Dynamic mode",
 "Personalizado":"Custom",
 "O modo dinâmico pinta a app com as cores do emblema do teu clube.":"Dynamic mode paints the app with your club badge's colours.",
+"As cores vêm do equipamento principal do teu clube, incluindo o fundo claro ou escuro.":"The colours come from your club's home kit, including the light or dark background.",
 "As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.":"The colours come from your club badge, including the light or dark background.",
 "Falta o emblema do clube: toca no círculo para o escolher.":"The club badge is missing: tap the circle to choose it.",
 "Faltam {} toques…":"{} taps to go…",
@@ -6030,7 +6031,9 @@ const INGLES={
 "No computador, o número das cartas especiais em destaque já não fica cortado.":"On a computer, the number on featured special cards is no longer cut off.",
 "A Revelação e o Reforço passam a ser um só de cada por época, para a melhor média de quem chega ao clube.":"Breakthrough and New Signing now go to just one player each per season: the best average among those who join the club.",
 "O sazonal da carta segue o tema que está no ecrã, incluindo os temas fora de época.":"The seasonal look on a card follows the theme on screen, including out-of-season themes.",
-"No livro das Edições, cada carta mostra só o nome, o país, a posição e os selos.":"In the Editions book, each card shows only the name, country, position and badges."
+"No livro das Edições, cada carta mostra só o nome, o país, a posição e os selos.":"In the Editions book, each card shows only the name, country, position and badges.",
+"O modo dinâmico pode usar as cores do equipamento principal do teu clube: basta teres um kitpack na pasta graphics do FM.":"Dynamic mode can use the colours of your club's home kit: just have a kit pack in your FM graphics folder.",
+"O FM HUB Sync já sabe ler no FM27 as épocas de antes da carreira, quando o jogo as guardar no save.":"FM HUB Sync can now read the seasons before your career in FM27, once the game stores them in the save."
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -15614,8 +15617,9 @@ if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
     document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&r.update().catch(()=>{}));
   }).catch(()=>{});
 }
-/* ---------- Modo dinâmico: a app com as cores do emblema do clube ----------
-   A cor com mais área no emblema é a principal (o lugar do azul-escuro), a segunda é a secundária
+/* ---------- Modo dinâmico: a app com as cores do clube ----------
+   Vêm do equipamento principal, se o FM HUB Sync o encontrar num kitpack, ou então do emblema.
+   A cor com mais área é a principal (o lugar do azul-escuro), a segunda é a secundária
    (o lugar do turquesa) e a terceira fica nos detalhes. Só mexe em variáveis CSS; verde, coral, âmbar,
    ouro e prata continuam a querer dizer o mesmo em qualquer clube. */
 const chaveDinamico='fmhub.dinamico';
@@ -15664,7 +15668,20 @@ function coresDosPixeis(pixeis,lado){
   }
   // uma cor viva conta mesmo quando ocupa pouco (o vermelho de um emblema quase todo branco e preto)
   return[...caixas.values()].filter(k=>k.n>total*(Math.hypot(k.A,k.B)/k.n<.08?.04:.02)).sort((a,b)=>b.n-a.n)
-    .map(k=>({l:k.L/k.n,c:Math.hypot(k.A,k.B)/k.n,h:Math.round((Math.atan2(k.B,k.A)*180/Math.PI+360)%360)}));
+    .map(k=>({l:k.L/k.n,c:Math.hypot(k.A,k.B)/k.n,h:Math.round((Math.atan2(k.B,k.A)*180/Math.PI+360)%360),n:k.n}));
+}
+const labDe=k=>[k.l,k.c*Math.cos(k.h*Math.PI/180),k.c*Math.sin(k.h*Math.PI/180)];
+/* As cores da camisola. As dobras e as sombras dão tons a mais, que contam para a cor de que são sombra;
+   se sobrarem menos de três, o emblema completa */
+function coresDoEquipamento(cores,emblema=[]){
+  const l=[];
+  for(const k of cores){
+    const viva=k.c>=.05,igual=l.find(x=>viva&&x.c>=.05?Math.abs((x.h-k.h+540)%360-180)<=25:!viva&&x.c<.05&&Math.abs(x.l-k.l)<.4);
+    if(igual)igual.n+=k.n;else l.push({...k});
+  }
+  l.sort((a,b)=>b.n-a.n);
+  for(const k of emblema)if(l.length<3&&l.every(x=>Math.hypot(...labDe(x).map((v,i)=>v-labDe(k)[i]))>.2))l.push(k);
+  return l;
 }
 function papeisDe(cores){
   const um=cores[0]||{l:.25,c:.03,h:260},claro=um.l>.72;
@@ -15726,17 +15743,27 @@ async function pixeisDe(url){
   c.drawImage(i,0,0,96,96);return c.getImageData(0,0,96,96).data;
 }
 let emblemaLido={},vez=0;
+const equipamento=()=>clubeBase&&fotos.get('#k|'+clubeBase),haCores=()=>!!equipamento()||fotos.has(idEmblema);
+async function lerCores(){
+  const [kit,url]=[equipamento()?.dados,fotos.get(idEmblema)?.dados];
+  if(emblemaLido.kit===kit&&emblemaLido.url===url)return;
+  const ler=async u=>u?coresDosPixeis(await pixeisDe(u),96):[];
+  // uma imagem que não se consiga abrir não estraga a outra
+  const [k,e]=await Promise.all([ler(kit).catch(()=>[]),ler(url).catch(()=>[])]);
+  if(!k.length&&!e.length)throw Error('sem cores');
+  emblemaLido={kit,url,cores:k.length?coresDoEquipamento(k,e):e};
+}
 async function modoDinamico(){
-  const url=(dinamico||pessoal&&!defs.cores)&&fotos.get(idEmblema)?.dados,minha=++vez;pintarEscolhaDinamico();
+  const ha=(dinamico||pessoal&&!defs.cores)&&haCores(),minha=++vez;pintarEscolhaDinamico();
   if(vestirEpoca())return; // na época, as cores são as do tema sazonal
-  if(url&&emblemaLido.url!==url)try{emblemaLido={url,cores:coresDosPixeis(await pixeisDe(url),96)}}catch{if(!pessoal)return tirarTemaDoClube()}
+  if(ha)try{await lerCores()}catch{if(!pessoal)return tirarTemaDoClube()}
   if(minha!==vez)return;
   if(pessoal){
     const claro=temaClaro();
     pintarEscolhaDinamico(); // o emblema acabado de ler pode mudar a escolha de partida
     return aplicarTema(temaPessoal(claro),true);
   }
-  if(!url)return tirarTemaDoClube();
+  if(!ha)return tirarTemaDoClube();
   aplicarTema(temaDe(papeisDe(emblemaLido.cores)),false);
 }
 function aplicarTema(tema,meu){
@@ -15771,7 +15798,7 @@ let rascunho=null;
 function coresDaqui(){
   if(rascunho)return rascunho;
   if(defs.cores)return defs.cores;
-  if(!emblemaLido.cores||!fotos.has(idEmblema))return{p:'marinho',s:'turquesa',t:'dourado'};
+  if(!emblemaLido.cores||!haCores())return{p:'marinho',s:'turquesa',t:'dourado'};
   const{um,dois,tres}=papeisDe(emblemaLido.cores),p=maisProxima(principais,um),s=maisProxima(vivas,dois);
   return{p:p.id,s:(parecidas(p,s)?vivas.find(x=>!parecidas(p,x)):s).id,t:maisProxima(vivas,tres).id};
 }
@@ -15826,7 +15853,7 @@ for(const b of document.querySelectorAll('.tema-alt'))b.addEventListener('click'
   if(dinamico)ligarModo('0');else if(pessoal)modoDinamico(); // no dinâmico é o emblema que manda no claro e no escuro
 });
 // o interruptor do menu lateral; sem emblema, leva a Definições para o escolher
-$('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!fotos.has(idEmblema)){$('lateral').hidePopover();location.hash='#definicoes'}};
+$('dinamicoMenu').onclick=()=>{ligarDinamico(!dinamico);if(dinamico&&!haCores()){$('lateral').hidePopover();location.hash='#definicoes'}};
 // o sazonal, ao ligar, desliga o dinâmico e o personalizado
 function ligarSazonal(v){
   if(v&&(dinamico||pessoal))ligarModo('0');
@@ -15880,11 +15907,11 @@ function pintarEscolhaDinamico(){
     el('button',{type:'button',id:'guardarCores',textContent:'Guardar',onclick:guardarCores})]);
   const actual=pessoal?'p':dinamico?'1':escondidos.has('temas')?'0':'s';
   const opcao=(t,v)=>el('button',{type:'button',textContent:t,ariaPressed:String(actual===v),onclick:()=>escolherTema(v)});
-  const tem=fotos.has(idEmblema);
+  const tem=haCores();
   $('dinamico').replaceChildren(
     el('div',{className:'filtros',role:'group',ariaLabel:'Cores da app'},opcao('Cores da app','0'),opcao('Modo dinâmico','1'),opcao('Sazonal','s'),opcao('Personalizado','p')),
     el('small',{textContent:pessoal?'Escolhe as cores. O modo claro e o escuro continuam a funcionar.':actual==='s'?'Enfeita a app nas épocas festivas, como o Natal ou o Verão.':actual==='0'?'As cores de origem do FM HUB.'
-      :tem?'As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.':'Falta o emblema do clube: toca no círculo para o escolher.'}),
+      :equipamento()?'As cores vêm do equipamento principal do teu clube, incluindo o fundo claro ou escuro.':tem?'As cores vêm do emblema do teu clube, incluindo o fundo claro ou escuro.':'Falta o emblema do clube: toca no círculo para o escolher.'}),
     foraDeEpoca(),
     ...pessoal?[linhaDeCores('Principal','p',principais),linhaDeCores('Secundária','s',vivas),linhaDeCores('Detalhes','t',vivas)]:[],
     ...dinamico?[el('div',{className:'emblema-dinamico'},...trocaEmblema())]:[]);

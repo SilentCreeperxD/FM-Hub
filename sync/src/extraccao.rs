@@ -684,8 +684,12 @@ fn com_anteriores(mut h: Historico, idu: u32, x: &Contexto) -> Historico {
         let pais = c.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?));
         Some((c.short_name.clone().or_else(|| c.name.clone())?, pais.is_some_and(pessoa::de_um_ano_ao_outro)))
     };
-    let escrita = Escrita { equipa: &clube, euros_por_libra: x.euros_por_libra, primeiro_ano: x.primeiro_ano };
-    h.epocas.extend(x.anteriores.get(&idu).into_iter().flat_map(|l| percurso::anteriores(l, &escrita)));
+    // no FM27 o historial do save pode trazer linhas de 2025, mas as carreiras começam em 2026
+    let primeiro_ano = if x.fm27 { 2026 } else { x.primeiro_ano };
+    let escrita = Escrita { equipa: &clube, euros_por_libra: x.euros_por_libra, primeiro_ano };
+    let mut l: Vec<_> = x.anteriores.get(&idu).into_iter().flat_map(|l| percurso::anteriores(l, &escrita)).collect();
+    l.retain(|a| !h.epocas.iter().any(|e| (&e.ano, &e.equipa) == (&a.ano, &a.equipa)));
+    h.epocas.extend(l);
     h
 }
 
@@ -1051,7 +1055,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         epocas: None,
         historial: None,
         primeiro_ano: 0,
-        anteriores: anteriores::ler(s, &db).filter(|_| !fm27).unwrap_or_default(),
+        anteriores: anteriores::ler(s, &db).unwrap_or_default(),
         clubes_por_id: clubes.as_ref().map(clubes_por_id).unwrap_or_default(),
         lesionados: s.interno("injury_manager.dat").ok().and_then(|b| clinica::lesionados(&b)),
         lesoes: nomes_das_lesoes(s),

@@ -9,6 +9,8 @@ Lê um save do Football Manager 2024 ou 27 (no 27 ainda sem transferências, tá
 1. Pôr `fmhub-sync.exe` numa pasta e abrir com duplo clique. Abre-se uma página no navegador com o estado, o código para o telemóvel e a lista de saves. Usa o mais recente da pasta do jogo, ou um `.fm` que esteja na mesma pasta.
 2. Fica um `importar-no-FM-HUB.json` com o plantel inteiro do clube do treinador. Na app, em Dados, carrega-se como uma cópia: junta-se ao que já existe.
 
+**Equipamento principal:** se houver um kitpack na mesma pasta `graphics`, vai a imagem 2D do teu clube, só para a app lhe tirar as cores do modo dinâmico.
+
 **Caras e emblemas:** vão com os dados, tirados, por ordem, de `%USERPROFILE%\Cfm_caras`, da pasta `graphics` do FM do save, das dos outros FM (menos para jogadores criados pelo jogo, que não são os mesmos) e do ficheiro de imagens do FM24 instalado pelo Steam. `FMHUB_CARAS` indica outra pasta ou ficheiro.
 
 Não precisa de uma cópia da app. Se houver uma na pasta (`fmhub-....json`), serve só para conferir e para recusar um save de outra carreira.
