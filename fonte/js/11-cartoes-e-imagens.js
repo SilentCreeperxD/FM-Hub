@@ -83,6 +83,11 @@ async function fazerRecorte(dados){
   while(fila.length){const p=fila.pop(),x=p%L;d[p*4+3]=0;for(const v of[x>0?p-1:-1,x<L-1?p+1:-1,p-L,p+L])if(v>=0&&v<n&&!visto[v]){visto[v]=1;const l=longe(v);if(l<14)fila.push(v);else d[v*4+3]=Math.min(255,l*6)}}
   c.putImageData(im,0,0);return tela.toDataURL('image/webp',.92);
 }
+// Para uma imagem que se está à espera de ver: passa à frente da fila, que pode ter o plantel inteiro por recortar
+function recortarJa(dados){
+  const feito=recortes.get(dados);if(typeof feito==='string')return Promise.resolve(feito);
+  const l=fazerRecorte(dados).catch(()=>dados).then(l=>(recortes.set(dados,l),l));recortes.set(dados,l);return l;
+}
 // Retrato grande dos cartões e dos destaques; sem foto, as iniciais
 function figuraDe(j){
   const foto=fotos.get(j.id);
@@ -202,7 +207,12 @@ async function pintarElemento(c,o,e,limite=1e6){
   if(recorte){c.save();c.beginPath();for(const p of recorte[1].split(',')){const[x,y]=p.trim().split(' ').map(px);c.lineTo(q.left+q.width*x/100,q.top+q.height*y/100)}c.clip(s.clipPath.includes('evenodd')?'evenodd':'nonzero')}
   const forma=await pintarCaixa(c,s,q.left,q.top,q.width,q.height,e),b=px(s.borderTopWidth);
   c.save();if(s.overflow==='hidden'){if(px(s.borderTopLeftRadius)){forma(b);c.clip()}limite=Math.min(limite,q.bottom)}
-  for(const n of['::before','::after']){const z=getComputedStyle(o,n);if(z.content!=='none'&&z.position==='absolute')await pintarCaixa(c,z,q.left+b+px(z.left),q.top+b+px(z.top),o.clientWidth-px(z.left)-px(z.right),o.clientHeight-px(z.top)-px(z.bottom),e)}
+  for(const n of['::before','::after']){const z=getComputedStyle(o,n);if(z.content==='none'||z.position!=='absolute')continue;
+    const x=q.left+b+px(z.left),y=q.top+b+px(z.top),w=o.clientWidth-px(z.left)-px(z.right),h=o.clientHeight-px(z.top)-px(z.bottom);
+    // a camisola de quem não tem fotografia é uma máscara: recorta-se pelo mesmo traço, centrado como na app
+    const traco=/ d='([^']+)'/.exec(z.maskImage)?.[1];c.save();
+    if(traco){const t=Math.min(w,h)/100,p=new Path2D();p.addPath(new Path2D(traco),new DOMMatrix([t,0,0,t,x+(w-100*t)/2,y+(h-100*t)/2]));c.clip(p)}
+    await pintarCaixa(c,z,x,y,w,h,e);c.restore()}
   if(o.tagName==='IMG'){if(o.naturalWidth){if(px(s.borderTopLeftRadius)){forma(0);c.clip()}c.filter=s.filter;encaixar(c,o,q.left,q.top,q.width,q.height,s.objectFit,s.objectPosition);c.filter='none'}}
   else for(const f of o.childNodes)if(f.nodeType===3)pintarTexto(c,f,s,e,limite);else await pintarElemento(c,f,e,limite);
   c.restore();
@@ -210,7 +220,7 @@ async function pintarElemento(c,o,e,limite=1e6){
 }
 // Só a carta, como para imprimir: cortada pela moldura, que enche também os cantos, e sem nada à volta
 async function imagemCartao(j){
-  if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
+  if(fotos.has(j.id))await recortarJa(fotos.get(j.id).dados);
   const L=1500,cartao=cartaoColecao(j),fora=el('div',{className:'fora-ecra',ariaHidden:'true'},cartao);
   document.body.append(fora);
   try{
@@ -227,6 +237,24 @@ async function imagemCartao(j){
     await pintarElemento(c,cartao,e);
     return await new Promise((ok,mau)=>tela.toBlob(b=>b?ok(b):mau(Error('imagem')),'image/png'));
   }finally{fora.remove()}
+}
+// PDF de uma página com a imagem, sem bibliotecas. A página mede 63,5 mm de largura, a de um cromo:
+// impressa a 100% sai nesse tamanho; "ajustar à página" enche a folha, e os 1500 píxeis aguentam
+async function pdfDaImagem(png){
+  const i=await createImageBitmap(png),L=i.width,A=i.height,tela=el('canvas',{width:L,height:A});tela.getContext('2d').drawImage(i,0,0);i.close();
+  const jpg=new Uint8Array(await(await new Promise((ok,mau)=>tela.toBlob(b=>b?ok(b):mau(Error('imagem')),'image/jpeg',.95))).arrayBuffer());
+  const w=180,h=+(w*A/L).toFixed(2),t=new TextEncoder(),desenho=`q ${w} 0 0 ${h} 0 0 cm /I Do Q`,partes=[],sitios=[];let tamanho=0;
+  const juntar=x=>{const b=typeof x==='string'?t.encode(x):x;partes.push(b);tamanho+=b.length};
+  const objecto=(...x)=>{sitios.push(tamanho);juntar(sitios.length+' 0 obj\n');x.forEach(juntar);juntar('\nendobj\n')};
+  juntar('%PDF-1.4\n');
+  objecto('<</Type/Catalog/Pages 2 0 R>>');
+  objecto('<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  objecto(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+  objecto(`<</Type/XObject/Subtype/Image/Width ${L}/Height ${A}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`,jpg,'\nendstream');
+  objecto(`<</Length ${desenho.length}>>\nstream\n${desenho}\nendstream`);
+  const indice=tamanho;
+  juntar(`xref\n0 ${sitios.length+1}\n0000000000 65535 f \n${sitios.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${sitios.length+1}/Root 1 0 R>>\nstartxref\n${indice}\n%%EOF\n`);
+  return new Blob(partes,{type:'application/pdf'});
 }
 // Folha de partilha do aparelho; onde não existir, o ficheiro vai para as transferências
 async function entregarImagem(blob,nome){
@@ -310,24 +338,25 @@ function abrirFicha(id){
   document.body.append(d);d.showModal();return pintar();
 }
 function botaoPartilhar(id){
-  const b=el('button',{type:'button',className:'sec partilhar',title:'Partilhar imagem',ariaLabel:'Partilhar imagem'},icone('partilhar')),msg=el('small',{role:'status'});
-  b.onclick=async()=>{
-    const j=jogadores.get(id);b.disabled=true;msg.className='';msg.textContent='A criar a imagem…';
-    try{msg.textContent=await entregarImagem(await imagemCartao(j),`fmhub-cartao-${simples(curtoNome(j)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'jogador'}.png`)}
-    catch{msg.className='mau';msg.textContent='Não consegui criar a imagem.'}
-    b.disabled=false;
+  const b=el('button',{type:'button',className:'sec partilhar',title:'Partilhar imagem',ariaLabel:'Partilhar imagem'},icone('partilhar')),pdf=el('button',{type:'button',className:'sec carta-pdf',textContent:'PDF',title:'Exportar em PDF',ariaLabel:'Exportar em PDF'}),msg=el('small',{role:'status'});
+  const exportar=(tipo,criar,aviso)=>async()=>{
+    const j=jogadores.get(id);b.disabled=pdf.disabled=true;msg.className='';msg.textContent=aviso;
+    try{msg.textContent=await entregarImagem(await criar(j),`fmhub-cartao-${simples(curtoNome(j)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'jogador'}.${tipo}`)}
+    catch{msg.className='mau';msg.textContent='Não consegui criar o ficheiro.'}
+    b.disabled=pdf.disabled=false;
   };
-  return el('div',{className:'partilha'},b,msg);
+  b.onclick=exportar('png',imagemCartao,'A criar a imagem…');pdf.onclick=exportar('pdf',async j=>pdfDaImagem(await imagemCartao(j)),'A criar o PDF…');
+  return el('div',{className:'partilha'},b,pdf,msg);
 }
 // Cartão grande: partilhar, selos, moldura e tema
 function abrirCartao(id,comPerfil){
   const d=el('dialog',{className:'pergunta mostra carta-grande',ariaLabel:'Carta de '+nomeDe(pessoa(id))}),saiu=!!pessoa(id).antigo;
   const pintar=()=>{
-    const partilha=botaoPartilhar(id),[b,msg]=partilha.children,y=d.scrollTop;
+    const partilha=botaoPartilhar(id),[b,pdf,msg]=partilha.children,y=d.scrollTop;
     const{caixa,virar}=virarCarta(selosTocaveis(cartaoColecao(pessoa(id)),pessoa(id),d),pessoa(id),d);
     const bv=el('button',{type:'button',className:'sec virar-carta',title:'Virar a carta',ariaLabel:'Virar a carta',onclick:virar});
     bv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9M3 4v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
-    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},bv,b,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
+    d.replaceChildren(caixa,el('div',{className:'partilha'},el('div',{className:'accoes-carta'},bv,b,pdf,botaoSelos(id,pintar)),msg),...escolhasNoCartao(id,pintar),
       // quem saiu não tem perfil: os registos abrem-se daqui
       el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
         ...[saiu?el('button',{type:'button',className:'sec',textContent:'Registos',onclick:()=>abrirRegistos(id,pintar)}):comPerfil&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(id)}})].filter(Boolean)));
@@ -429,37 +458,59 @@ function epocasDoClube(){
 const melhorDa=(l,k)=>{const m=l.filter(y=>y.x[k]>0).sort((a,b)=>b.x[k]-a.x[k]||nomeDe(a.j).localeCompare(nomeDe(b.j),'pt'))[0];return m&&{...m,v:m.x[k],iguais:l.filter(y=>y.x[k]===m.x[k]).length-1}};
 /* ---------- Resumo da época em imagem ---------- */
 const minimoNota=10; // jogos para entrar na melhor classificação
-function desenharResumo(a,l){
-  const ep=epocaDoAno(a),decorre=epocaDe(ultimaData)===ep,golos=melhorDa(l,'golos'),assist=melhorDa(l,'assist'),nota=melhorDa(l.filter(y=>y.x.jogos>=minimoNota),'nota'),jogos=melhorDa(l,'jogos');
-  const heroi=golos||jogos,quem=m=>curtoNome(m.j)+(m.iguais?` +${m.iguais}`:''),cx=(m,v,t)=>m&&el('div',{},el('b',{textContent:v}),el('small',{textContent:t}),el('strong',{textContent:quem(m)}));
+// Os destaques que há nessa época; a média só conta com jogos suficientes
+function destaquesDe(l){
+  return[['golos','Golos','golo','golos',melhorDa(l,'golos')],['assist','Assistências','assistência','assistências',melhorDa(l,'assist')],
+    ['nota','Cl. média','cl. média','cl. média',melhorDa(l.filter(y=>y.x.jogos>=minimoNota),'nota')],['jogos','Jogos','jogo','jogos',melhorDa(l,'jogos')]]
+    .filter(x=>x[4]).map(([k,nome,um,varios,m])=>({k,nome,m,v:k==='nota'?dec(m.v):m.v,rot:m.v===1?um:varios}));
+}
+// foco: '' são todos com o mesmo peso; 'golos', 'assist', 'nota' ou 'jogos' é só esse
+function desenharResumo(a,l,foco=''){
+  const ep=epocaDoAno(a),decorre=epocaDe(ultimaData)===ep,todos=destaquesDe(l),um=todos.find(x=>x.k===foco),quem=m=>curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'');
+  const linha=(t,v)=>v&&el('div',{},el('span',{textContent:t}),el('b',{textContent:v}));
+  const topo=el('div',{className:'topo-r'},fotos.has(idEmblema)?emblema():'',el('div',{},el('b',{textContent:clubeBase||'O meu clube'}),el('small',{textContent:`Época ${ep}`+(decorre?` · até ${diaCurto(ultimaData)}`:'')})));
+  const pe=el('div',{className:'pe-f'},el('span',{textContent:decorre?'Jogos oficiais':sairam.size?'Jogos oficiais, entre os jogadores que o jogo ainda guarda':'Jogos oficiais, entre os jogadores que ainda tenho nos dados'}),el('b',{textContent:'FM HUB'}));
+  if(um){
+    // os três seguintes, só se não houver empate a deixar alguém de fora
+    const k=um.k,outros=um.m.iguais?[]:l.filter(y=>y.x[k]>0&&y.j!==um.m.j&&(k!=='nota'||y.x.jogos>=minimoNota)).sort((x,y)=>y.x[k]-x.x[k]||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt')),mais=outros.slice(0,3);
+    if(outros[3])while(mais.length&&mais.at(-1).x[k]===outros[3].x[k])mais.pop();
+    const valor=y=>k==='nota'?dec(y.x[k]):y.x[k]===1?'1 '+(k==='assist'?'assistência':k==='golos'?'golo':'jogo'):y.x[k]+' '+(k==='assist'?'assistências':k);
+    return el('div',{className:'resumo-img'},figuraDe(um.m.j),el('i',{className:'veu'}),topo,
+      el('div',{className:'heroi'},el('b',{textContent:um.v}),el('small',{textContent:um.rot}),el('strong',{textContent:quem(um.m)})),
+      mais.length>0&&el('div',{className:'linhas-r'},...mais.map(y=>linha(curtoNome(y.j),valor(y)))),pe);
+  }
   const tr=mercado.filter(x=>epocaDe(x.data)===ep&&x.data<=ultimaData),lado=s=>{const t=tr.filter(x=>x.sentido===s),v=t.reduce((n,x)=>n+pago(x),0);return t.length>0&&`${t.length}${v>0?' · '+curto(v):''}`};
   const chegou=l.flatMap(({j,q})=>patamaresDe(q).filter(x=>x.ano===a).map(x=>({...x,j}))).sort((x,y)=>y.n-x.n),maior=chegou[0]&&chegou.filter(x=>x.n===chegou[0].n);
   const meus=historia.filter(x=>x.epoca===ep),tacas=meus.filter(x=>x.tipo==='trofeu').map(x=>x.nome),lugar=meus.find(x=>x.tipo==='epoca'&&x.lugar);
-  // os marcadores seguintes, só se não houver empate a deixar alguém de fora
-  const outros=golos?l.filter(y=>y.x.golos>0&&y.j!==golos.j).sort((x,y)=>y.x.golos-x.x.golos||nomeDe(x.j).localeCompare(nomeDe(y.j),'pt')):[],mais=outros.slice(0,outros[3]&&outros[3].x.golos===outros[2].x.golos?2:3);if(outros[2]&&mais.length===2&&outros[2].x.golos===outros[1].x.golos)mais.length=0;
-  const linha=(t,v)=>v&&el('div',{},el('span',{textContent:t}),el('b',{textContent:v}));
   const linhas=[linha(tacas.length===1?'Troféu':'Troféus',tacas.length>2?`${tacas[0]} e mais ${tacas.length-1}`:tacas.join(' e ')),linha(lugar?.nome,lugar&&lugar.lugar+'.º lugar'),
     maior&&linha(`${maior[0].n} jogos no clube`,maior.length>2?`${curtoNome(maior[0].j)} e mais ${maior.length-1}`:maior.map(x=>curtoNome(x.j)).join(' e ')),linha('Entradas',lado('entrada')),linha('Saídas',lado('saida'))].filter(Boolean).slice(0,5);
-  return el('div',{className:'resumo-img'},figuraDe(heroi.j),el('i',{className:'veu'}),
-    el('div',{className:'topo-r'},fotos.has(idEmblema)?emblema():'',el('div',{},el('b',{textContent:clubeBase||'O meu clube'}),el('small',{textContent:`Época ${ep}`+(decorre?` · até ${diaCurto(ultimaData)}`:'')}))),
-    el('div',{className:'heroi'},el('b',{textContent:heroi.v}),el('small',{textContent:golos?golos.v===1?'golo':'golos':'jogos'}),el('strong',{textContent:quem(heroi)})),
-    el('div',{className:'outros-r'},cx(assist,assist?.v,assist?.v===1?'assistência':'assistências'),cx(nota,nota&&dec(nota.v),'cl. média'),golos&&cx(jogos,jogos.v,'jogos')),
-    mais.length>0&&!golos.iguais&&el('div',{className:'linhas-r'},...mais.map(y=>linha(curtoNome(y.j),y.x.golos===1?'1 golo':y.x.golos+' golos'))),
-    linhas.length>0&&el('div',{className:'linhas-r'},...linhas),
-    el('div',{className:'pe-f'},el('span',{textContent:decorre?'Jogos oficiais':sairam.size?'Jogos oficiais, entre os jogadores que o jogo ainda guarda':'Jogos oficiais, entre os jogadores que ainda tenho nos dados'}),el('b',{textContent:'FM HUB'})));
+  return el('div',{className:'resumo-img todos'},topo,
+    el('div',{className:'todos-r'},...todos.map(x=>el('div',{},figuraDe(x.m.j),el('span',{},el('small',{textContent:x.nome}),el('strong',{textContent:quem(x.m)})),el('b',{textContent:x.v})))),
+    linhas.length>0&&el('div',{className:'linhas-r'},...linhas),pe);
 }
-async function imagemResumo(a,l){
-  for(const{j}of[melhorDa(l,'golos')||melhorDa(l,'jogos')])if(fotos.has(j.id))await recortar(fotos.get(j.id).dados);
-  return imagemDe(desenharResumo(a,l));
+async function imagemResumo(a,l,foco=''){
+  await Promise.all(destaquesDe(l).filter(x=>!foco||x.k===foco).map(x=>fotos.get(x.m.j.id)).filter(Boolean).map(f=>recortarJa(f.dados)));
+  return imagemDe(desenharResumo(a,l,foco));
 }
 function abrirResumo(a){
   const l=epocasDoClube().find(x=>x[0]===a)?.[1];if(!l)return;
-  const ep=epocaDoAno(a),d=el('dialog',{className:'pergunta mostra',ariaLabel:'Resumo da época '+ep}),ver=el('img',{className:'ver-ficha',alt:'Resumo da época '+ep}),msg=el('small',{role:'status'});let f,endereco='';
+  const ep=epocaDoAno(a),d=el('dialog',{className:'pergunta mostra',ariaLabel:'Resumo da época '+ep}),ver=el('img',{className:'ver-ficha',alt:'Resumo da época '+ep,hidden:true}),msg=el('small',{role:'status'});let f,endereco='',vez=0;
   const botao=(t,classe,x)=>el('button',{type:'button',className:classe,textContent:t,onclick:x,disabled:t!=='Fechar'});
   const partilhar=botao('Partilhar','',async()=>{msg.textContent=await entregarImagem(f,f.name)}),guardar=botao('Guardar','sec',()=>{msg.textContent=descarregar(f)});
-  d.append(ver,msg,el('div',{className:'accoes'},botao('Fechar','sec',()=>d.close()),guardar,partilhar));d.onclose=()=>{URL.revokeObjectURL(endereco);d.remove()};document.body.append(d);d.showModal();
-  return imagemResumo(a,l).then(b=>{
-    if(!d.isConnected)return;f=new File([b],`fmhub-epoca-${ep.replace('/','-')}.png`,{type:'image/png'});ver.src=endereco=URL.createObjectURL(f);
-    partilhar.hidden=!navigator.canShare?.({files:[f]});if(partilhar.hidden)guardar.className='';partilhar.disabled=guardar.disabled=false;
-  }).catch(()=>{msg.className='mau';msg.textContent='Não consegui criar a imagem.'});
+  // cada imagem faz-se uma vez: voltar a uma já vista é imediato
+  const feitas=new Map();
+  const pintar=async foco=>{
+    const eu=++vez;partilhar.disabled=guardar.disabled=true;msg.className='';msg.textContent=feitas.has(foco)?'':'A criar a imagem…';ver.style.opacity=.4;
+    try{
+      const b=feitas.get(foco)||await imagemResumo(a,l,foco);feitas.set(foco,b);if(eu!==vez||!d.isConnected)return;
+      f=new File([b],`fmhub-epoca-${ep.replace('/','-')}${foco&&'-'+foco}.png`,{type:'image/png'});URL.revokeObjectURL(endereco);ver.src=endereco=URL.createObjectURL(f);ver.hidden=false;ver.style.opacity='';msg.textContent='';
+      partilhar.hidden=!navigator.canShare?.({files:[f]});guardar.className=partilhar.hidden?'':'sec';partilhar.disabled=guardar.disabled=false;
+    }catch{if(eu===vez){msg.className='mau';msg.textContent='Não consegui criar a imagem.'}}
+  };
+  const escolhas=[{k:'',nome:'Todos'},...destaquesDe(l)].map(({k,nome})=>{
+    const b=el('button',{type:'button',textContent:nome,onclick:()=>{for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);pintar(k)}});
+    b.setAttribute('aria-pressed',k==='');return b;
+  });
+  d.append(ver,el('div',{className:'filtros campos-ficha',role:'group',ariaLabel:'O que partilhar'},...escolhas),msg,el('div',{className:'accoes'},botao('Fechar','sec',()=>d.close()),guardar,partilhar));
+  d.onclose=()=>{vez++;URL.revokeObjectURL(endereco);d.remove()};document.body.append(d);d.showModal();return pintar('');
 }
