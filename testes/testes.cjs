@@ -427,6 +427,10 @@ teste('alertas: contratos, minutos, salário, destaque, lesão e promessa',async
   await p.evaluate(async()=>{await gravar([],[],[],[],[{id:'1',data:'2035-02-12',quando:1,posicoes:{},dados:{'Tempo de jogo actual':'Titular Regular','Tempo de jogo acordado':'Estrela'},funcoes:[],stats:[]}]);await mostrar()});
   assert.deepEqual(await dosTipos(p),{lesao:['12'],contrato:['8','9'],promessa:['1'],salario:['7'],destaque:['10'],minutos:['7']});
   assert.deepEqual(await p.evaluate(()=>alertas().filter(a=>a.k==='contrato').map(a=>a.urg)),[2,1]);
+  // o mesmo contrato fora da equipa A só fica a acompanhar e não conta na barra
+  await p.evaluate(async()=>{await gravar([],[],[{id:'8',grupos:[{de:'',em:'',g:'U-23'}]}]);await mostrar()});
+  assert.equal(await p.evaluate(()=>alertas().find(a=>a.k==='contrato'&&a.j.id==='8').urg),0);
+  assert.equal(await p.evaluate(()=>aExpirar()),1);
   assert.match(await p.evaluate(()=>alertas().find(a=>a.k==='destaque').texto),/Liga X.*Titular em M \(C\)/);
 });
 teste('alertas: limites mudam a lista, o que se marca como lido não volta até mudar e tudo vai na cópia',async(p,novo)=>{
@@ -1649,7 +1653,7 @@ teste('planeamento: campo por época, sucessor do perfil, contratos nas Finança
   assert.deepEqual((await nomes(1)).sort(),['2','4']);
   const v=p.locator('#vPlaneamento');assert.equal(await v.locator('.relvado .peca').count(),11);
   assert.match(await v.innerText(),/Acabam contrato esta época \(2\)/);
-  assert.match(await p.getAttribute('#navFinancas','aria-label'),/2 contratos a expirar/);
+  assert.match(await p.getAttribute('#navFinancas','aria-label'),/1 contrato a expirar/); // o do júnior não conta na barra
   await v.getByRole('button',{name:'2035/36'}).click();assert.match(await v.innerText(),/Saem \(2\)[^]*fim de contrato/);
   await v.getByRole('button',{name:'2034/35'}).click();await v.locator('.relvado .peca').nth(10).click();
   const d=p.locator('dialog.pl-folha');await d.getByRole('button',{name:'Subir J3'}).click();await p.waitForFunction(()=>defs.planeamento);

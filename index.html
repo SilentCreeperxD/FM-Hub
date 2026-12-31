@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WVhEWzl1YJNVL36CfflXCm9FK2uGN0wRTmrWBck8Ato='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9+l+ve+RpjvD7Nw8zrKSVi2zVa2ksFi2c4iXnHWu+Is='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2816,7 +2816,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.296</small>
+<small class="versao">FM HUB, versão 0.297</small>
 </div>
 
 <script>
@@ -3762,7 +3762,8 @@ const INGLES={
 "Ver todos ({})":"See all ({})",
 "Experimenta vendas, compras e renovações sem mexer nos dados.":"Try out sales, signings and renewals without touching the data.",
 "Abrir o Simulador":"Open Simulator",
-"Ainda não há transferências registadas. Vêm com o FM HUB Sync ou num ficheiro de perfis.":"No transfers recorded yet. They come with FM HUB Sync or a profiles file.",
+"Ainda não há transferências registadas. O FM HUB Sync traz as do FM20 e do FM24, mas ainda não as do FM27. Também podem vir num ficheiro de perfis.":"No transfers recorded yet. FM HUB Sync brings them for FM20 and FM24, but not yet for FM27. They can also come from a profiles file.",
+"Só os da Equipa A contam como urgentes.":"Only First Team ones count as urgent.",
 "Transferências da época":"Season's transfers",
 "Ninguém.":"Nobody.",
 "Entradas":"Arrivals",
@@ -8428,7 +8429,7 @@ function plantelTodo(l,carta){
 }
 function mercadoFinancas(){
   const simular=el('section',{},el('h2',{textContent:'Simulador'}),vazio('Experimenta vendas, compras e renovações sem mexer nos dados.'),el('a',{className:'botao sec bloco-fin',href:'#simulador',textContent:'Abrir o Simulador'}));
-  if(!mercado.length)return[el('section',{},el('h2',{textContent:'Transferências'}),vazio('Ainda não há transferências registadas. Vêm com o FM HUB Sync ou num ficheiro de perfis.')),simular];
+  if(!mercado.length)return[el('section',{},el('h2',{textContent:'Transferências'}),vazio('Ainda não há transferências registadas. O FM HUB Sync traz as do FM20 e do FM24, mas ainda não as do FM27. Também podem vir num ficheiro de perfis.')),simular];
   const epocas=[...new Set(mercado.map(x=>epocaDe(x.data)))].sort().reverse();
   if(!epocas.includes(epocaMercado))epocaMercado=epocas[0];
   const sel=el('select',{ariaLabel:'Transferências da época'},...epocas.map(e=>new Option(e,e,e===epocaMercado,e===epocaMercado)));
@@ -8667,7 +8668,7 @@ const camisolasPais={POR:'#c8102e',ESP:'#c8102e',ENG:'#f4f5f7',FRA:'#1f3a93',ITA
   NOR:'#c8102e',POL:'#f4f5f7',CZE:'#c8102e',TUR:'#c8102e',GRE:'#1f5fbf',SCO:'#14213d',WAL:'#c8102e',IRL:'#169b62',UKR:'#f7d117',MAR:'#c1272d',SEN:'#f4f5f7',
   NGA:'#008751',CIV:'#f77f00',GHA:'#f4f5f7',CMR:'#007a5e',ALG:'#f4f5f7',EGY:'#c8102e',JPN:'#1b2a6b',KOR:'#c8102e',AUS:'#f7d117',CAN:'#c8102e',CPV:'#003893',ANG:'#c8102e',MOZ:'#c8102e',GNB:'#c8102e'};
 let corDoEmblema={};
-// a cor do emblema que ocupa mais sem ser branco (no Caldas, o preto)
+// a cor do emblema que ocupa mais sem ser branco (num emblema preto e branco, o preto)
 async function corCamisolaClube(){
   const url=fotos.get(idEmblema)?.dados;if(!url)return '#3a4a63';
   if(corDoEmblema.url!==url)corDoEmblema={url,cor:pixeisDe(url).then(p=>{const l=coresDosPixeis(p,96),x=l.find(k=>k.l<.85)||l[0];return x?corDe(x.l,x.c,x.h):'#3a4a63'}).catch(()=>'#3a4a63')};
@@ -13536,7 +13537,7 @@ const limitesDe=[['contrato','Contrato: avisar a',12,'meses do fim'],['contratoU
 const limite=k=>defs.limites?.[k]??limitesDe.find(x=>x[0]===k)[2];
 const guardarDefs=async m=>{await gravar([],[],[],[{...defs,id:'definicoes',tipo:'definicoes',...m,quando:Date.now()}]);await mostrar()};
 // [nome, ícone, motivo no cartão do jogador, como ler]
-const tiposAlerta={lesao:['Titulares lesionados','cruz','Titular lesionado','Titulares das tuas táticas com "Les" na exportação ou lesionados no save.'],contrato:['Contratos a acabar','epoca','Contrato a acabar',''],
+const tiposAlerta={lesao:['Titulares lesionados','cruz','Titular lesionado','Titulares das tuas táticas com "Les" na exportação ou lesionados no save.'],contrato:['Contratos a acabar','epoca','Contrato a acabar','Só os da Equipa A contam como urgentes.'],
   promessa:['Tempo de jogo abaixo do prometido','relogio','Tempo de jogo abaixo do prometido','Compara o tempo de jogo atual com o acordado.'],salario:['Salário alto para o que joga','carteira','Salário alto para o que joga','Só Equipa A. Não conta o motivo: pode ser lesão ou chegada recente.'],destaque:['Emprestados e VIZ (B) em destaque','estrela','Em destaque','Notas de divisões diferentes não valem o mesmo.'],
   minutos:['Poucos minutos','relogio','Poucos minutos','Só Equipa A e emprestados. A percentagem é face aos minutos do mais utilizado da equipa. Quem saiu ou voltou há pouco também aparece.']};
 const temposJogo=['estrela','jogador importante','titular regular','jogador do plantel','suplente de impacto','suplente'];
@@ -13551,7 +13552,7 @@ function alertas(){
   for(const x of gente){
     if(lesionado(x.j)&&titulares.has(x.j.id))por('lesao',x,[textoLesao(x.j),'Titular em '+[...new Set(titulares.get(x.j.id))].join(' e ')].filter(Boolean).join('. '),2);
     const m=mesesContrato(x.j);
-    if(m!==null&&m<=limite('contrato'))por('contrato',x,`${m<0?'Terminou':'Termina'} em ${expiraDe(x.j)}${m>0?` (${m} ${m===1?'mês':'meses'})`:''}`,m<=limite('contratoUrgente')?2:1);
+    if(m!==null&&m<=limite('contrato'))por('contrato',x,`${m<0?'Terminou':'Termina'} em ${expiraDe(x.j)}${m>0?` (${m} ${m===1?'mês':'meses'})`:''}`,x.g!=='Equipa A'?0:m<=limite('contratoUrgente')?2:1); // fora da equipa A fica a acompanhar, para não encher a chegada de urgentes
     const d=prints.get(x.j.id)?.dados||{},a=temposJogo.indexOf(simples(d['Tempo de jogo actual']||'')),b=temposJogo.indexOf(simples(d['Tempo de jogo acordado']||''));
     if(a>=0&&b>=0&&a>b)por('promessa',x,`É ${d['Tempo de jogo actual']}; o acordado é ${d['Tempo de jogo acordado']}`,1);
   }
@@ -13600,7 +13601,7 @@ function contarAlertas(){
   a.title=n?`Clube: ${n} ${n===1?'jogador pede':'jogadores pedem'} atenção`:'Clube';a.setAttribute('aria-label',a.title);
 }
 // contratos a acabar: o aviso das Finanças
-const aExpirar=()=>plantelAtual().filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&equipaDe(j).g!=='VIZ (B)'}).length;
+const aExpirar=()=>plantelAtual().filter(j=>{const m=mesesContrato(j);return m!==null&&m>=0&&m<=limite('contrato')&&equipaDe(j).g==='Equipa A'}).length;
 function contarContratos(){
   const a=$('navFinancas'),n=jogadores.size?aExpirar():0,b=a.lastChild;
   b.hidden=!n;b.textContent=n>99?'99+':n;porAviso('salarios',n?b.textContent:undefined);

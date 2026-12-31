@@ -1,6 +1,6 @@
 ﻿FM HUB SYNC (experimental)
 
-O que faz: lê o save mais recente do Football Manager 2024 ou 27 e cria um ficheiro
+O que faz: lê o save mais recente do Football Manager 2020, 2024 ou 27 e cria um ficheiro
 com o plantel inteiro do teu clube, as estatísticas da época, o historial de cada
 jogador, os prémios e cláusulas dos contratos, as transferências das duas
 últimas épocas, os últimos 60 meses das finanças, as classificações, os
@@ -116,7 +116,7 @@ O ficheiro criado tem os dados da tua carreira: não o publiques.
 ----------------------------------------------------------------------
 ENGLISH
 
-FM HUB Sync (experimental) reads your latest Football Manager 2024 or 27 save
+FM HUB Sync (experimental) reads your latest Football Manager 2020, 2024 or 27 save
 and creates the data for FM HUB. The save is only read, never changed, and your
 data stays at home.
 

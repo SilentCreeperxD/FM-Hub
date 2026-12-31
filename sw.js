@@ -1,12 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.296',CACHE='fmhub-'+VERSAO;
-// O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número)
-const NOVIDADES={versao:'0.296',obrigatoria:true,
-  adicionado:['Lenda mundial: uma estrela por objetivo, cartão novo aos três e coroa aos quatro.'],
-  alterado:['A Caminhada no computador fica arrumada em duas colunas.','“O caminho” passa a “Época a época”, com a época e a idade escritas.'],
+const VERSAO='0.297',CACHE='fmhub-'+VERSAO;
+// O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
+// obrigatoria fica a false: só passa a true se a versão anterior estragar ou não ler os dados (Gonçalo, 31/12/2026)
+const NOVIDADES={versao:'0.297',obrigatoria:false,
+  adicionado:[],
+  alterado:['Contratos fora da Equipa A ficam a acompanhar e não contam como urgentes.','As atualizações passam a esperar por ti: aparece um sinal no menu e atualizas quando quiseres.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['O Mercado explica que as transferências do FM27 ainda não vêm do Sync.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
