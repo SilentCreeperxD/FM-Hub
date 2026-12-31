@@ -298,6 +298,15 @@ A meio da época (29/12/2026 no jogo): estatísticas da época, finanças, class
 - Caras e moeda diferente de euro não estão tratadas.
 - Calendário (0.24.0): o mesmo `fix_man.dat`, com marcador 0x1f, 16 bytes por golo na lista e o resultado a poder começar 54 bytes depois do registo anterior. O lugar dos adversários sai dos blocos por equipa do `comp_N.dat`. Conferido contra o fmsave 0.26.2 (51 jogos iguais, 31 com resultado) e, nos jogos da liga, o lugar contra a tabela (34 em 34). Falta conferir contra o jogo.
 
+### 0.29.0 (31/12/2026), conferido contra ecrãs do jogo
+
+- **Capitães:** a lista é a do FM24 com a marca `44 00` (`tacticas::capitaes`). Os dois conferidos.
+- **Pódios:** o formato do FM24. Os vencedores e vencidos reais da liga, taça, supertaça e taça da liga batem com o ecrã do historial do clube.
+- **Troféus:** o `tc_record_man.dat` já não diz de quem é cada lista. A das ligas é a única que acerta nos resultados reais (92 épocas); a das taças não se achou e não é precisa: troféus e finais perdidas saem dos pódios desde 2026. Ainda não visto com uma época acabada.
+- **Conferido no ecrã:** tabela da liga (18 equipas), calendário e resultados, finanças do mês, lesões, jogos, golos, assistências e nota de sete jogadores.
+- **Táticas:** o bloco da equipa vem sem escolhidos e sem táticas. Em `tactics_man.dat` há 19 táticas com marca `22 44 00 1b 02 00 01` (nome em +8, mentalidade 14 bytes depois do nome; lugares `44 00 02`, papel em +18, uma entrada por fase), e nenhuma tem os papéis do ecrã.
+- **Transferências:** voltaram a não se achar (datas, verbas e número de pessoa).
+
 ## Emblemas trocados (0.22.1)
 
 O mapa de nome para ID dos clubes usava o `uid` do leitor de origem, que é o do clube anterior. Cada clube levava o emblema de outro, o nosso incluído. Agora usa o da entrada seguinte, e os emblemas dos outros passaram de `#c|nome` para `#e|nome`, para a app largar os errados que já estavam guardados.
