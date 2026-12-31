@@ -66,8 +66,3 @@
 !sync/vendor/fm_save_parser/src/*.rs
 !site/
 !site/index.html
-!site/clube.jpg
-!site/plantel.jpg
-!site/perfil.jpg
-!site/planeamento.jpg
-!site/cartas.jpg

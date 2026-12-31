@@ -13,7 +13,7 @@ O `index.html` é **montado**: não se edita à mão. O código está em `fonte/
 
 Depois de mexer em `fonte/`, correr `node testes/montar.cjs`.
 
-O site de apresentação está em `site/` e é publicado em `/site/`; não faz parte da app. As imagens usam um clube inventado.
+O site de apresentação está no repositório [fm-hub-site](https://github.com/SilentCreeperxD/fm-hub-site); `/site/` só encaminha para lá.
 
 ## Publicar uma versão
 1. Mudar o número da versão em `fonte/pagina.html` e em `sw.js` (têm de ser iguais) e reescrever `NOVIDADES` em `sw.js`: é o que a app mostra antes de atualizar.
