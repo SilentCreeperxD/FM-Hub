@@ -540,11 +540,11 @@ function perfil(j){
   if(abaPerfil.id!==id)Object.assign(abaPerfil,{id,nome:'Geral'});
   const aberto=Math.max(0,nomeados.findIndex(x=>x[0]===abaPerfil.nome));
   const pista=el('div',{className:'carrossel'},...ecras);
-  const pontos=el('div',{className:'pontos-c',role:'tablist',ariaLabel:'Ecrãs do perfil'},...ecras.map((_,i)=>el('button',{type:'button',role:'tab',textContent:nomeados[i][0],ariaLabel:nomeados[i][0],onclick:e=>pista.scrollTo({left:[...pontos.children].indexOf(e.currentTarget)*(cabeca.offsetWidth+12),behavior:'smooth'})})));
-  const marcar=()=>{const i=Math.round(pista.scrollLeft/(ecras[0].offsetWidth+12||1));if(ecras[0].offsetWidth&&nomeados[i]&&nomeados[i][0]!==abaPerfil.nome&&pista.classList.contains('pronto')){abaPerfil.nome=nomeados[i][0];history.replaceState(history.state,'','#j/'+encodeURIComponent(id)+(i?'/'+simples(abaPerfil.nome):''))}[...pontos.children].forEach((p,k)=>{p.classList.toggle('on',k===i);p.ariaSelected=String(k===i)});const a=pontos.children[i];if(a)pontos.scrollTo({left:a.offsetLeft-(pontos.clientWidth-a.offsetWidth)/2,behavior:'smooth'})};
+  const pontos=el('div',{className:'pontos-c',role:'tablist',ariaLabel:'Ecrãs do perfil'},...ecras.map((_,i)=>el('button',{type:'button',role:'tab',ariaLabel:nomeados[i][0],onclick:e=>pista.scrollTo({left:[...pontos.children].indexOf(e.currentTarget)*(cabeca.offsetWidth+12),behavior:'smooth'})})));
+  const marcar=()=>{const i=Math.round(pista.scrollLeft/(ecras[0].offsetWidth+12||1));if(ecras[0].offsetWidth&&nomeados[i]&&nomeados[i][0]!==abaPerfil.nome&&pista.classList.contains('pronto')){abaPerfil.nome=nomeados[i][0];history.replaceState(history.state,'','#j/'+encodeURIComponent(id)+(i?'/'+simples(abaPerfil.nome):''))}[...pontos.children].forEach((p,k)=>{p.classList.toggle('on',k===i);p.ariaSelected=String(k===i)})};
   pista.onscroll=marcar;
   // Por baixo do carrossel, igual em todos os ecrãs: a carta e a vitrine
-  $('vPerfil').replaceChildren(barra,pontos,pista,blocoFixo(j));
+  $('vPerfil').replaceChildren(barra,pista,pontos,blocoFixo(j));
   const fixo=$('vPerfil').querySelector('.fixo-p');
   // a vitrine abre os prémios, com os nomes inteiros e as épocas
   if(prem){
@@ -572,7 +572,7 @@ function ajustarPerfil(){
   for(const g of pista.querySelectorAll('.epocas-p')){g.style.removeProperty('height');for(const x of g.querySelectorAll('i[data-alt]'))x.style.height=x.dataset.alt+'px'}
   // no computador abre-se como um livro: dois quadrados de cada vez, com a carta e a vitrine ao lado
   if(matchMedia('screen and (min-width:1000px)').matches){
-    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-28),alto=Math.min(livre,590);
+    const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-pontos.offsetHeight-28),alto=Math.min(livre,590);
     v.style.setProperty('--folga',Math.floor((livre-alto)/2)+'px');
     const altoF=Math.max(200,Math.min(330,alto*.52));
     fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
@@ -584,7 +584,7 @@ function ajustarPerfil(){
   for(const x of v.querySelectorAll(':scope>.seta-roda'))x.remove();
   v.style.removeProperty('--alto');pista.classList.remove('impar');
   const nav=document.querySelector('nav').getBoundingClientRect(),baixo=nav.top>innerHeight/2?innerHeight-nav.top:0;
-  const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-baixo-6-8);
+  const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-baixo-pontos.offsetHeight-pontos.offsetTop+pista.offsetTop+pista.offsetHeight-6-8);
   const natural=()=>cabeca.offsetHeight;
   let h=natural(),modo='inteiro';
   if(livre-h<190){cabeca.classList.add('justo');h=natural();if(livre-h<170)modo=livre-h>=80?'tira':'ecra'}
@@ -595,7 +595,7 @@ function ajustarPerfil(){
     alto=livre+4;
     // ecrã pequeno: a carta e a vitrine passam a ser o 2.º ecrã do carrossel, logo a seguir ao cartão
     fixo.classList.add('ecra');cabeca.after(fixo);ecras.splice(1,0,fixo);ajuste.nomeados.splice(1,0,['Vitrine',fixo]);
-    const b=el('button',{type:'button',role:'tab',textContent:'Vitrine',ariaLabel:'Vitrine',onclick:()=>pista.scrollTo({left:cabeca.offsetWidth+12,behavior:'smooth'})});pontos.children[0].after(b);
+    const b=el('button',{type:'button',role:'tab',ariaLabel:'Vitrine',onclick:()=>pista.scrollTo({left:cabeca.offsetWidth+12,behavior:'smooth'})});pontos.children[0].after(b);
     altoF=limitar(alto-200,160,308);
   }
   fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
@@ -613,7 +613,7 @@ function encher(alto){
   const col=pista.querySelector('.atr-col');
   if(col){
     const linhas=Math.max(...[...col.children].map(d=>d.querySelectorAll('p').length+(d.querySelectorAll('h3').length-1)*1.6));
-    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-(grande?60:55))/linhas,13,grande?40:29);
+    const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-60)/linhas,13,grande?40:29);
     col.style.setProperty('--la',l.toFixed(2)+'px');
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber

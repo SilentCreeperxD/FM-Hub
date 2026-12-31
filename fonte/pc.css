@@ -227,7 +227,7 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 .cores-bolas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:330px}
 .cores-bolas button{width:100%;height:auto;aspect-ratio:1;min-height:0;padding:0;border-radius:8px;background:var(--bola);border:1px solid #8886;cursor:pointer}
 .cores-bolas button[aria-pressed=true]{outline:3px solid var(--texto);outline-offset:2px}
-.cores-bolas button:disabled{opacity:1;cursor:not-allowed;background:linear-gradient(45deg,transparent calc(50% - 1px),currentColor 0 calc(50% + 1px),transparent 0),linear-gradient(-45deg,transparent calc(50% - 1px),currentColor 0 calc(50% + 1px),transparent 0),color-mix(in srgb,var(--bola) 22%,transparent)}
+.cores-bolas button:disabled{opacity:1;cursor:not-allowed;border-color:#8a8f96;background:linear-gradient(45deg,transparent calc(50% - 1.5px),#3d4248 0 calc(50% + 1.5px),transparent 0),linear-gradient(-45deg,transparent calc(50% - 1.5px),#3d4248 0 calc(50% + 1.5px),transparent 0),#a9aeb4}
 :root[data-pessoal][data-tema=claro] #lateral{background:var(--pri);color:#fff;border-left-color:var(--detalhe)}
 :root[data-pessoal][data-tema=claro] #lateral :is(a,.lateral-linha,#fecharMenu){color:#fff}
 :root[data-pessoal][data-tema=claro] #lateral>a:is(:hover,[aria-current]){background:#ffffff2b;color:#fff}
@@ -372,18 +372,17 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-rows:auto 
 }
 /* ----- Perfil: aberto como um livro, dois quadrados de cada vez, com a carta e a vitrine ao lado ----- */
 @media screen and (min-width:1000px){
-#vPerfil:not([hidden]){display:grid;grid-template-columns:240px minmax(0,1fr) 0;grid-template-rows:auto auto auto auto;column-gap:48px;padding-right:0;max-width:1260px;margin-inline:auto;width:100%}
+#vPerfil:not([hidden]){display:grid;grid-template-columns:240px minmax(0,1fr) 0;grid-template-rows:auto auto auto;column-gap:48px;padding-right:0;max-width:1260px;margin-inline:auto;width:100%}
 #vPerfil>.barra-perfil{grid-column:1/-1;margin-bottom:var(--folga,0px)}
-#vPerfil>.carrossel{grid-column:2;grid-row:3;width:auto;margin:0;padding:0;scroll-padding:0}
+#vPerfil>.carrossel{grid-column:2;grid-row:2;width:auto;margin:0;padding:0;scroll-padding:0}
 #vPerfil>.carrossel>*{flex:0 0 calc(50% - 6px)}
 #vPerfil>.carrossel>:nth-child(even){scroll-snap-align:none}
 #vPerfil>.carrossel.impar::after{content:"";flex:0 0 calc(50% - 6px)}
-#vPerfil>.pontos-c{grid-column:2;grid-row:2;width:auto;margin:0 0 8px;justify-content:center}#vPerfil>.pontos-c button{flex:0 0 auto}
-#vPerfil>.seta-roda{grid-column:2;grid-row:3;align-self:center;z-index:3;box-shadow:0 3px 10px #0008}
+#vPerfil>.pontos-c{grid-column:2;grid-row:3;width:auto}
+#vPerfil>.seta-roda{grid-column:2;grid-row:2;align-self:center;z-index:3;box-shadow:0 3px 10px #0008}
 #vPerfil>.seta-roda.antes{justify-self:start;translate:-44px 0}#vPerfil>.seta-roda.depois{grid-column:3;justify-self:start;translate:-44px 0}
-/* o livro mostra dois de cada vez: acendem-se os dois nomes */
-#vPerfil>.pontos-c button.on+button{background:var(--botao);color:var(--sobre,#fff)}
-#vPerfil>.fixo-p{grid-column:1;grid-row:3;width:auto;height:var(--alto);flex-direction:column;align-items:center;margin:0;overflow:hidden}
+#vPerfil>.pontos-c button:nth-child(even){display:none}
+#vPerfil>.fixo-p{grid-column:1;grid-row:2;width:auto;height:var(--alto);flex-direction:column;align-items:center;margin:0;overflow:hidden}
 #vPerfil>.fixo-p .mini-carta{height:var(--alto-f);flex:none}
 #vPerfil>.fixo-p section{width:100%;flex:1;min-height:0;overflow:hidden}
 #vPerfil>.carrossel.pronto .pos-par svg.campo{flex:none;width:100%;height:calc(var(--alto)*.4);max-height:none}#vPerfil>.carrossel.pronto .pos-par svg.hexa{flex:none;width:100%;height:calc(var(--alto)*.43);max-height:none}
