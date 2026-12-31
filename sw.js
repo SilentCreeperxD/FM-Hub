@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.301',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.302',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.301',obrigatoria:true,
-  adicionado:[],
-  alterado:['A lista GOAT conta os jogos e golos oficiais no teu clube (taças e provas europeias incluídas), e não só os da liga.','Na lista GOAT, cada jogo de um defesa vale 3 pontos em vez de 2.','Nas médias dos atributos, os essenciais da posição pesam 3 vezes e os desejáveis 2.'],
+const NOVIDADES={versao:'0.302',obrigatoria:true,
+  adicionado:['O retângulo das lesões no Clube abre a lista de todos os lesionados.'],
+  alterado:['No computador, o campo é um retângulo ao alto e o topo e os separadores ficam sempre no sítio.','No computador, a lista GOAT abre os Top para baixo, sem a barra mudar de lugar.','Nos gráficos das contas, verde é positivo e vermelho é negativo.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['Os enfeites da época já não tapam os botões no topo da ficha do jogador.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
