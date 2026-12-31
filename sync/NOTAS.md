@@ -329,6 +329,11 @@ Dois saves da mesma carreira (29/12/2026 e 14/1/2027), com prints.
 - **Procurado e não achado,** com três jogadores de carreira conhecida: jogos por época a passo fixo (até 640 bits, para a frente e para trás, em 7 e 8 bits, nas duas ordens de bits; testado com valores plantados), e jogos com golos a distância fixa do número de pessoa ou do ID, uma ocorrência por época.
 - `match_stats_cfg.dat`, o segundo bloco sem nome, `award_man.dat` e `transfer_man.dat` têm blocos zstd lá dentro. Também foram abertos: nada de épocas antigas. A procura por bits não correu em `news.dat`, `tc_record*`, `press*` e `weather*`.
 
+### Cores dos equipamentos (31/12/2026): não achadas no save do FM27
+
+- Os registos do clube e da equipa em `game_db.dat` não mostram campo de cor: nos clubes pequenos o registo é curto (150 a 260 bytes) e tem só nomes, reputações, prémios e rivais.
+- Procurado em todos os ficheiros e nos blocos zstd, com 22 clubes vermelhos e 20 azuis: cor (RGB e BGR de 24 bits, 555, 565) ou código de 1 byte até 300 bytes de cada referência ao clube ou à equipa. O melhor resultado foi 0,87 em 2, espalhado por blocos sem relação; com cores plantadas o teste dá 2,0. Também uma tabela por ordem de clube ou de equipa, com passo de 2 a 48 bytes: no máximo 30 em 42.
+
 ### 0.31.0 (31/12/2026): táticas no FM27
 
 Um segundo save do mesmo dia já traz o onze (26 escolhidos no bloco da equipa) e a tática; no primeiro o bloco vinha vazio. Formato no topo de `src/tacticas.rs`. Onze, posições, lados, mentalidade equilibrada e os onze papéis com bola batem com o ecrã. Sem bola não sai: a app só tem um papel por lugar. Outras mentalidades e outros papéis ficam vazios até se verem.
