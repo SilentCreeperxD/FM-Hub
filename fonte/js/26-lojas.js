@@ -2,19 +2,19 @@
    Saco no canto do menu inicial, só no aparelho onde se abriu o endereço com #dono (outra vez desliga). A cada avaliação
    de 10 em 10 versões mudam-se as notas e o 3.º valor de cada requisito (0, 0.5 ou 1); os pesos ficam. */
 {
-  const CHAVE='fmhub.dono',notas=[9,8.5,8.5,8.5,9,8.5],avaliada='0.241';
+  const CHAVE='fmhub.dono',notas=[9,9,9,8.5,9,8.5],avaliada='0.316';
   const blocos=[
 {nome:'App pronta e legal',curto:'App pronta',itens:[
 ['Qualidade (avaliação de 10 em 10)',25,'q'],
 ['Instalável no telemóvel, com ícones e cache para abrir sem rede',4,1],
-['Os dados do Sync chegam à app instalada pela loja',5,0,'Hoje o PC devolve o telemóvel ao site, no browser. É o ponto técnico mais importante.'],
+['Os dados do Sync chegam à app instalada pela loja',5,0.5,'A app já lê o código QR e vai buscar os dados ao PC. Falta testar na app instalada pela loja.'],
 ['Carreira de exemplo para experimentar sem PC nem save',4,0,'Quem analisa a app na loja não tem um save.'],
 ['Sem secções "Em breve"',1,1],
 ['FM HUB Sync instala sem aviso do Windows (assinado)',3,0,'As lojas não o exigem, os utilizadores sim.'],
 ['Testada num Android real',1,1],
 ['Testada num iPhone real',1,0,'Sem registo de teste.'],
-['Política de privacidade publicada e ligada na app',5,0],
-['Aviso de app não oficial dentro da app',2,0.5,'Está no README, não na app.'],
+['Política de privacidade publicada e ligada na app',5,1],
+['Aviso de app não oficial dentro da app',2,1],
 ['Nome, ícone e textos da loja sem marcas de terceiros',4,0,'"FM" é a abreviatura de Football Manager. A Apple e a Google podem recusar.'],
 ['Nomes de jogadores reais e imagens: autorizados ou retirados',3,0,'A lista GOAT usa jogadores reais.'],
 ['Licenças do código usado à vista',2,0.5,'Só o Sync traz a licença do fmsave.']]},

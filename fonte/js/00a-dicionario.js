@@ -2393,6 +2393,7 @@ const INGLES={
 "Sem registo de teste.":"No test record.",
 "Política de privacidade publicada e ligada na app":"Privacy policy published and linked in the app",
 "Aviso de app não oficial dentro da app":"Unofficial app notice inside the app",
+"A app já lê o código QR e vai buscar os dados ao PC. Falta testar na app instalada pela loja.":"The app already reads the QR code and gets the data from the PC. It still has to be tested in the app installed from the store.",
 "Está no README, não na app.":"It's in the README, not in the app.",
 "Nome, ícone e textos da loja sem marcas de terceiros":"Store name, icon and text without third-party trademarks",
 "\"FM\" é a abreviatura de Football Manager. A Apple e a Google podem recusar.":"\"FM\" is short for Football Manager. Apple and Google may refuse.",

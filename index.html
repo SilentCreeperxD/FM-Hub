@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HBssHd77pNcfHSWJyLXDo931d/sr4MhQdbsRwgnJ+Ic='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jVHgc9BjyWGaBDf4poIkfADLscmpDMQGkkwXUm1lwLc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -5311,6 +5311,7 @@ const INGLES={
 "Sem registo de teste.":"No test record.",
 "Política de privacidade publicada e ligada na app":"Privacy policy published and linked in the app",
 "Aviso de app não oficial dentro da app":"Unofficial app notice inside the app",
+"A app já lê o código QR e vai buscar os dados ao PC. Falta testar na app instalada pela loja.":"The app already reads the QR code and gets the data from the PC. It still has to be tested in the app installed from the store.",
 "Está no README, não na app.":"It's in the README, not in the app.",
 "Nome, ícone e textos da loja sem marcas de terceiros":"Store name, icon and text without third-party trademarks",
 "\"FM\" é a abreviatura de Football Manager. A Apple e a Google podem recusar.":"\"FM\" is short for Football Manager. Apple and Google may refuse.",
@@ -16720,19 +16721,19 @@ if(epocaPosta)enfeitarInicio(epocaPosta,!temaParado.matches&&!poupanca);
    Saco no canto do menu inicial, só no aparelho onde se abriu o endereço com #dono (outra vez desliga). A cada avaliação
    de 10 em 10 versões mudam-se as notas e o 3.º valor de cada requisito (0, 0.5 ou 1); os pesos ficam. */
 {
-  const CHAVE='fmhub.dono',notas=[9,8.5,8.5,8.5,9,8.5],avaliada='0.241';
+  const CHAVE='fmhub.dono',notas=[9,9,9,8.5,9,8.5],avaliada='0.316';
   const blocos=[
 {nome:'App pronta e legal',curto:'App pronta',itens:[
 ['Qualidade (avaliação de 10 em 10)',25,'q'],
 ['Instalável no telemóvel, com ícones e cache para abrir sem rede',4,1],
-['Os dados do Sync chegam à app instalada pela loja',5,0,'Hoje o PC devolve o telemóvel ao site, no browser. É o ponto técnico mais importante.'],
+['Os dados do Sync chegam à app instalada pela loja',5,0.5,'A app já lê o código QR e vai buscar os dados ao PC. Falta testar na app instalada pela loja.'],
 ['Carreira de exemplo para experimentar sem PC nem save',4,0,'Quem analisa a app na loja não tem um save.'],
 ['Sem secções "Em breve"',1,1],
 ['FM HUB Sync instala sem aviso do Windows (assinado)',3,0,'As lojas não o exigem, os utilizadores sim.'],
 ['Testada num Android real',1,1],
 ['Testada num iPhone real',1,0,'Sem registo de teste.'],
-['Política de privacidade publicada e ligada na app',5,0],
-['Aviso de app não oficial dentro da app',2,0.5,'Está no README, não na app.'],
+['Política de privacidade publicada e ligada na app',5,1],
+['Aviso de app não oficial dentro da app',2,1],
 ['Nome, ícone e textos da loja sem marcas de terceiros',4,0,'"FM" é a abreviatura de Football Manager. A Apple e a Google podem recusar.'],
 ['Nomes de jogadores reais e imagens: autorizados ou retirados',3,0,'A lista GOAT usa jogadores reais.'],
 ['Licenças do código usado à vista',2,0.5,'Só o Sync traz a licença do fmsave.']]},
