@@ -10,7 +10,7 @@
 //! O endereço só responde a quem está numa rede privada e sabe a chave, que vai no código QR.
 
 use crate::painel::Painel;
-use crate::{actualizar, caras, Erro, Resultado};
+use crate::{actualizar, caras, leituras, Erro, Resultado};
 use qrcodegen::{QrCode, QrCodeEcc};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -28,6 +28,8 @@ const LETRAS: &[u8; 32] = b"abcdefghijkmnpqrstuvwxyz23456789";
 const TAMANHO_DA_CHAVE: usize = 16;
 /// Uma parte do envio do telemóvel cabe num endereço do navegador.
 const MAIOR_PARTE: usize = 2_000_000;
+/// O que vai num endereço, com folga para o resto: o Chrome corta aos 2 MB.
+const MAIOR_ENDERECO: usize = 1_950_000;
 /// Uma lista de IDs de imagens.
 const MAIOR_LISTA: usize = 200_000;
 const PACIENCIA: Duration = Duration::from_secs(5);
@@ -52,7 +54,10 @@ impl Pacote {
         v["imagens"] = fotos.iter().map(|f| json!([f["id"], f["v"]])).collect();
         let dados = empacotar(v.to_string().as_bytes());
         v["fotos"] = caras::leves(&fotos).into();
-        let leve = empacotar(v.to_string().as_bytes());
+        let mut leve = empacotar(v.to_string().as_bytes());
+        while leve.len() > MAIOR_ENDERECO && leituras::sem_a_mais_antiga(&mut v) {
+            leve = empacotar(v.to_string().as_bytes());
+        }
         Some(Pacote { leve, dados, imagens: fotos.iter().filter_map(|f| Some((f["id"].as_str()?.to_string(), f.to_string()))).collect() })
     }
 

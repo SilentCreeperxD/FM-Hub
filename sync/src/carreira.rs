@@ -24,11 +24,14 @@ pub struct Treinador {
 /// e com o número do treinador distingue duas carreiras começadas da mesma maneira. Vai em bruto: além do dia
 /// e do ano traz 7 bits por decifrar, que devem ser a hora.
 ///
-/// No FM20 o cabeçalho tem um byte a mais e a data está 47 bytes depois da versão.
+/// No FM20 o cabeçalho tem um byte a mais e a data está 47 bytes depois da versão. No FM27 está 30 bytes depois:
+/// igual em quatro saves de uma carreira, com duas datas de jogo. Falta vê-la mudar noutra carreira.
 pub fn criacao(info: &[u8]) -> Option<u32> {
     let fm20 = fm20(info);
     let (versao, depois, primeiro) = if fm20 { (9, 47, 2019) } else { (8, 50, 2023) };
-    let o = versao + 4 + u32_at(info, versao).filter(|n| (1..=32).contains(n))? as usize + depois;
+    let fim = versao + 4 + u32_at(info, versao).filter(|n| (1..=32).contains(n))? as usize;
+    let (depois, primeiro) = if info.get(versao + 4..fim)?.starts_with(b"27.") { (30, 2026) } else { (depois, primeiro) };
+    let o = fim + depois;
     fm_save_parser::bytes::FmDate::read(info, o).filter(|d| (primeiro..2100).contains(&d.year))?;
     u32_at(info, o)
 }
@@ -60,4 +63,28 @@ pub fn treinador(humanos: &[u8], d: &[u8], clubes: &ClubTable) -> Option<Treinad
     }
     achados.dedup();
     (achados.len() == 1).then(|| achados[0])
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn a_criacao_esta_noutro_sitio_no_fm27() {
+        let info = |versao: &str, depois: usize, ano: u16| {
+            let mut b = b"\x03\x01tad.\x2e\x00".to_vec();
+            b.extend((versao.len() as u32).to_le_bytes());
+            b.extend(versao.as_bytes());
+            b.resize(b.len() + depois, 0);
+            b.extend(363u16.to_le_bytes());
+            b.extend(ano.to_le_bytes());
+            b.resize(b.len() + 80, 0);
+            b
+        };
+        let data = |ano: u32| Some(363 | ano << 16);
+        assert_eq!(criacao(&info("27.2.1+0", 30, 2026)), data(2026));
+        assert_eq!(criacao(&info("24.3.0+0", 50, 2024)), data(2024));
+        assert_eq!(criacao(&info("27.2.1+0", 50, 2026)), None);
+        assert_eq!(criacao(&info("27.2.1+0", 30, 1900)), None);
+    }
 }

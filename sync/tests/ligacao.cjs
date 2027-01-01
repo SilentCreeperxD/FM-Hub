@@ -105,6 +105,16 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     await ligarPC('192.168.1.20');await botao().click().catch(()=>{});await ate(()=>!p.url().startsWith(APP),'o endereço antigo falhar',10);
     await p.goto(endereco());await confirmar();assert.equal('http://'+await guardado(),url.replace('192.168.1.9','192.168.1.20'));await abrirApp();await botao().click();await confirmar();assert.deepEqual(await meus(),antes);assert.equal(await p.evaluate(()=>jogadores.size),n);
     etapa('endereço novo: ler o código uma vez chega');
+    // 6. o jogo avançou e gravou-se mais do que uma vez antes de o telemóvel ir buscar: as leituras anteriores vêm também, uma só vez
+    await desligarPC();const ficheiro=path.join(pasta,'importar-no-FM-HUB.json'),velho=JSON.parse(fs.readFileSync(ficheiro)),hoje=velho.registos[0].data,velha='2029-01-01';assert.ok(velha<hoje);
+    for(const r of[...velho.registos,...velho.prints])r.data=velha;fs.writeFileSync(ficheiro,JSON.stringify(velho));
+    await ligarPC('192.168.1.20');await ate(()=>/Pronto\./.test(pc.janela),'ler e juntar a leitura anterior');
+    await botao().click();await confirmar();const datas=()=>p.evaluate(()=>[...new Set([...historias.values()].flat().map(r=>r.data))].sort());
+    assert.deepEqual(await datas(),[velha,hoje]);assert.equal(await p.evaluate(()=>jogadores.size),n);assert.deepEqual(await meus(),antes);
+    await p.evaluate(async d=>{const l=(await todos('registos')).filter(r=>r.data===d),t=db.transaction('registos','readwrite');for(const r of l)t.objectStore('registos').delete([r.id,d]);await feito(t)},velha);
+    await p.evaluate(async d=>{await guardarDefs({apagadas:{...defs.apagadas,[d]:Date.now()}});await mostrar()},velha);
+    await abrirApp();await botao().click();await confirmar();assert.deepEqual(await datas(),[hoje],'uma importação apagada não volta');
+    etapa('leituras por entregar chegam juntas, e uma apagada não volta');
     assert.deepEqual(erros,[]);console.log('Certo: ligação entre o PC e o telemóvel.');
   }finally{await desligarPC();await c?.close();for(const d of[casa,pasta,perfil])fs.rmSync(d,{recursive:true,force:true})}
 })().catch(e=>{console.error('FALHA',e.message);process.exitCode=1});

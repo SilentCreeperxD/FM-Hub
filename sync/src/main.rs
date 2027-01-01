@@ -2,7 +2,7 @@ use fmhub_sync::extraccao::{self, Extraccao, Pedido};
 use fmhub_sync::hub::{self, Copia};
 use fmhub_sync::painel::{self, Painel};
 use fmhub_sync::vigia::{Vigia, Visto, INTERVALO};
-use fmhub_sync::{actualizar, caras, erro, leitura, protegido, rede, Erro, Resultado};
+use fmhub_sync::{actualizar, caras, erro, leitura, leituras, protegido, rede, Erro, Resultado};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -76,6 +76,8 @@ struct Opcoes {
     saida: Option<PathBuf>,
     app: Option<PathBuf>,
     investigar: bool,
+    /// Levar também as leituras que já estavam no ficheiro que se vai substituir.
+    juntar_anteriores: bool,
 }
 
 fn opcoes(l: &[&str]) -> Resultado<Opcoes> {
@@ -174,6 +176,7 @@ impl Ligacao {
         let dados = rede::Dados::default();
         let painel = Painel::novo(env!("CARGO_PKG_VERSION"));
         painel.moeda_em(dados_do_programa.join(MOEDA));
+        painel.pasta_em(dados_do_programa.join(PASTA));
         let ficheiro = dados_do_programa.join(CHAVE);
         let inicio = Instant::now();
         let porta = loop {
@@ -259,6 +262,9 @@ impl Ligacao {
 /// Onde fica a escolha da moeda.
 const MOEDA: &str = "moeda.txt";
 
+/// Onde fica a pasta dos saves indicada na página.
+const PASTA: &str = "pasta-dos-saves.txt";
+
 /// Onde fica escrito de que carreira se está a tratar.
 const CARREIRA: &str = "carreira.json";
 
@@ -294,9 +300,13 @@ impl Carreira {
         let _ = std::fs::write(pasta.join(CARREIRA), json!({"id": self.id, "clube": self.clube, "ignorar": self.ignorar}).to_string());
     }
 
-    /// Só com o ID e o clube diferentes é que se diz que é outra: quem muda de clube continua na mesma carreira.
+    /// Com os dois IDs, eles é que mandam: quem muda de clube continua na mesma carreira, e duas carreiras podem ser no
+    /// mesmo clube. Se faltar um, vale o clube.
     fn outra(&self, o: &Carreira) -> bool {
-        self.id != o.id && self.clube != o.clube
+        match (&self.id, &o.id) {
+            (Some(a), Some(b)) => a != b,
+            _ => self.clube != o.clube,
+        }
     }
 }
 
@@ -331,6 +341,11 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
             let n = caras::juntar(&mut dados, &clubes, &fontes);
             println!("Fotografias encontradas: {}. Emblemas: {}. Equipamento do clube: {}.", n.plantel + n.outros, n.emblemas, if n.equipamentos > 0 { "sim" } else { "não" });
             imagens = Some(n);
+        }
+        if o.juntar_anteriores {
+            if let Some(antes) = std::fs::read(p).ok().and_then(|b| serde_json::from_slice(&b).ok()) {
+                leituras::juntar(&mut dados, antes);
+            }
         }
         escrever(p, &dados)?;
     }
@@ -441,7 +456,7 @@ fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>, painel: &Pai
         Some(c) => println!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
         None => println!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
     }
-    let o = Opcoes { copia, app: Some(pasta.join(FICHEIRO)), libras: painel.libras(), ..Default::default() };
+    let o = Opcoes { copia, app: Some(pasta.join(FICHEIRO)), libras: painel.libras(), juntar_anteriores: true, ..Default::default() };
     let c = protegido(|| extrair(save, &o, so_desta, Some(painel)))?;
     if c.is_some() {
         println!("\nPronto. Junta-se ao que já tens no FM HUB: nada é apagado.\nSe não usares o Wi-Fi, passa o ficheiro {FICHEIRO} para o telemóvel e carrega-o em Dados, como uma cópia.");
@@ -504,5 +519,20 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
             }
         }
         aviso();
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn duas_carreiras_no_mesmo_clube_nao_se_confundem() {
+        let c = |id: Option<&str>, clube: &str| Carreira { id: id.map(Into::into), clube: Some(clube.into()), ignorar: None };
+        assert!(c(Some("1"), "A").outra(&c(Some("2"), "A")));
+        assert!(!c(Some("1"), "A").outra(&c(Some("1"), "B")), "mudou de clube");
+        // uma carreira do FM27 lembrada por um Sync que ainda não lhe sabia o ID
+        assert!(!c(None, "A").outra(&c(Some("1"), "A")));
+        assert!(c(None, "A").outra(&c(None, "B")) && c(None, "A").outra(&c(Some("1"), "B")));
     }
 }

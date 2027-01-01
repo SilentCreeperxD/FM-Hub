@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.322',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.323',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.322',obrigatoria:true,
-  adicionado:['No Plantel, o plantel aparece separado por setores, com um botão para veres só os favoritos.'],
-  alterado:['Os menus do Plantel estão numa só linha e a Classificação chama-se agora Liga.','No Onze e nas Estatísticas, o que mudas mais fica à vista e o resto abre em botões. O campo e as tabelas aparecem logo no topo.','Nas cartas, a cor da posição passou para a barra de baixo. A pesquisa por nome está no botão dos filtros.'],
-  removido:['A faixa de Favoritos, que passou a ser o botão da estrela.'],
-  corrigido:['As posições dos jogadores já não aparecem cortadas.']};
+const NOVIDADES={versao:'0.323',obrigatoria:true,
+  adicionado:['Se gravares o jogo várias vezes antes de abrires a app, o FM HUB Sync guarda até 12 leituras anteriores e traz as que faltam.','Na página do FM HUB Sync, podes indicar a pasta onde tens os saves.'],
+  alterado:['O FM HUB Sync procura os saves também no OneDrive de empresa ou escola e nos Documentos que mudaste de sítio.'],
+  removido:[],
+  corrigido:['No FM27, o FM HUB Sync passa a distinguir as carreiras. Na primeira vez, a app pode perguntar em que carreira ficam os dados.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

@@ -371,6 +371,13 @@ Falta ler ou provar no FM24: 4 tipos de cláusula (1, 4, 12, 17; faltam prints d
 - O ficheiro leva `carreira.moeda = {simbolo, euros_por_libra}`. A app usa o símbolo nos seus totais e converte pela taxa os valores antigos guardados na outra moeda.
 
 
+## Carreiras, pastas e leituras por entregar (0.34.0, 01/01/2027)
+
+- **Identificação da carreira no FM27.** Até à 0.33.0 saía vazia. A data de criação está em `game_info.dat` 30 bytes depois da versão (FM24: 50). É igual em quatro saves de uma carreira, com duas datas de jogo. Falta um save de outra carreira do FM27 para a ver mudar.
+- **Outra carreira.** Com os dois IDs, só eles contam: duas carreiras no mesmo clube já não se confundem. Sem um deles, vale o clube.
+- **Pastas.** `OneDrive*`, os Documentos que o Windows indica (`SHGetKnownFolderPath`) e uma pasta posta à mão na página (`pasta-dos-saves.txt`, ao lado da chave).
+- **Leituras por entregar** (`src/leituras.rs`). O ficheiro novo leva os registos e perfis das datas anteriores que estavam no que substitui, até 12, só com o mesmo ID e a mesma moeda. Datas à frente da nova saem, porque a pessoa voltou atrás no jogo. Da `historia`, só as finais, que o save esquece. Cada data ocupa cerca de 40 KB. Pelo endereço, as mais antigas saem até caber. A app descarta as datas que já tem ou que a pessoa apagou.
+
 ## FM20 (Sync 0.26.0 e 0.27.0)
 
 Um save 20.4.4, conferido contra ecrãs da mesma data: lista do plantel, três perfis (um guarda-redes), um contrato e as finanças.
