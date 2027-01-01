@@ -238,6 +238,11 @@ async function recortarCaras(fotos,diz){
     }catch{} // sem recorte, fica a fotografia como veio
   }
 }
+// O PC manda também as leituras anteriores, que podem não ter cá chegado. As que já cá estão, ou que apagaste, não voltam a entrar
+function soLeiturasNovas(c){
+  const ca=new Set([...historias.values()].flat().map(r=>r.data)),ultima=c.registos.map(r=>r.data).sort().at(-1),nova=r=>r.data===ultima||!ca.has(r.data)&&defs.apagadas?.[r.data]==null;
+  c.registos=c.registos.filter(nova);c.prints=(c.prints||[]).filter(nova);
+}
 // aoGravar corre só depois de confirmar e gravar
 async function importarCopia(f,aoGravar){
   const msg=$('msgCopia');
@@ -259,6 +264,7 @@ async function importarCopia(f,aoGravar){
     onde=await escolherCarreira(idsDe(c),c.registos);
     if(!onde){$('copia').value='';msg.textContent='Nada foi alterado.';return}
     const vazia=nadaGuardado();
+    if(aoGravar)soLeiturasNovas(c);
     const escolhas=escolhasCopia(c);
     if(!await perguntar(resumoCopia(f.name,c),aoGravar?'Guardar':c.registos.length?'Repor':'Juntar',escolhas.extra)){
       await onde.desistir();$('copia').value='';msg.className='resultado';msg.textContent='Nada foi alterado.';return;

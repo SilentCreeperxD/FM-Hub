@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Oq4rYKbh1If+rVwkwjRJDZteVp+X24Tg4r8+Tjy3Yok='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-13kwDNq06Q64Y0oyaSnEBFu+g7UZQ40oZVjgbN73oCk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -3074,7 +3074,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.323</small>
+<small class="versao">FM HUB, versão 0.324</small>
 </div>
 
 <script>
@@ -15939,6 +15939,11 @@ async function recortarCaras(fotos,diz){
     }catch{} // sem recorte, fica a fotografia como veio
   }
 }
+// O PC manda também as leituras anteriores, que podem não ter cá chegado. As que já cá estão, ou que apagaste, não voltam a entrar
+function soLeiturasNovas(c){
+  const ca=new Set([...historias.values()].flat().map(r=>r.data)),ultima=c.registos.map(r=>r.data).sort().at(-1),nova=r=>r.data===ultima||!ca.has(r.data)&&defs.apagadas?.[r.data]==null;
+  c.registos=c.registos.filter(nova);c.prints=(c.prints||[]).filter(nova);
+}
 // aoGravar corre só depois de confirmar e gravar
 async function importarCopia(f,aoGravar){
   const msg=$('msgCopia');
@@ -15960,6 +15965,7 @@ async function importarCopia(f,aoGravar){
     onde=await escolherCarreira(idsDe(c),c.registos);
     if(!onde){$('copia').value='';msg.textContent='Nada foi alterado.';return}
     const vazia=nadaGuardado();
+    if(aoGravar)soLeiturasNovas(c);
     const escolhas=escolhasCopia(c);
     if(!await perguntar(resumoCopia(f.name,c),aoGravar?'Guardar':c.registos.length?'Repor':'Juntar',escolhas.extra)){
       await onde.desistir();$('copia').value='';msg.className='resultado';msg.textContent='Nada foi alterado.';return;

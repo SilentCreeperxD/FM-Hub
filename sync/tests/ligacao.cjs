@@ -11,7 +11,7 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
   const casa=nova('casa'),pasta=nova('pc'),perfil=nova('telemovel');
   cargo('run','--example','save_inventado','--',casa);cargo('build');
   const exe='fmhub-sync'+(process.platform==='win32'?'.exe':'');fs.copyFileSync(path.join(sync,'target','debug',exe),path.join(pasta,exe));fs.chmodSync(path.join(pasta,exe),0o755);
-  const ligarPC=async ip=>{pc.ip=ip;pc.janela='';pc.processo=spawn(path.join(pasta,exe),[],{env:{...process.env,HOME:casa,USERPROFILE:casa,FMHUB_IP:ip}});for(const s of['stdout','stderr'])pc.processo[s].on('data',b=>pc.janela+=b);await ate(()=>/Fico à espera/.test(pc.janela),'o programa abrir')};
+  const ligarPC=async ip=>{pc.ip=ip;pc.janela='';pc.processo=spawn(path.join(pasta,exe),[],{env:{...process.env,LC_ALL:'pt_PT.UTF-8',HOME:casa,USERPROFILE:casa,FMHUB_IP:ip}});for(const s of['stdout','stderr'])pc.processo[s].on('data',b=>pc.janela+=b);await ate(()=>/Fico à espera/.test(pc.janela),'o programa abrir')};
   const desligarPC=()=>new Promise(r=>{if(!pc.processo)return r();pc.processo.once('exit',r);pc.processo.kill();pc.processo=null});
   const endereco=()=>pc.janela.match(/http:\/\/[\d.]+:\d+\/[a-z0-9]{16}/)?.[0];
   let c,p;const erros=[];
@@ -105,6 +105,16 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     await ligarPC('192.168.1.20');await botao().click().catch(()=>{});await ate(()=>!p.url().startsWith(APP),'o endereço antigo falhar',10);
     await p.goto(endereco());await confirmar();assert.equal('http://'+await guardado(),url.replace('192.168.1.9','192.168.1.20'));await abrirApp();await botao().click();await confirmar();assert.deepEqual(await meus(),antes);assert.equal(await p.evaluate(()=>jogadores.size),n);
     etapa('endereço novo: ler o código uma vez chega');
+    // 6. o jogo avançou e gravou-se mais do que uma vez antes de o telemóvel ir buscar: as leituras anteriores vêm também, uma só vez
+    await desligarPC();const ficheiro=path.join(pasta,'importar-no-FM-HUB.json'),velho=JSON.parse(fs.readFileSync(ficheiro)),hoje=velho.registos[0].data,velha='2029-01-01';assert.ok(velha<hoje);
+    for(const r of[...velho.registos,...velho.prints])r.data=velha;fs.writeFileSync(ficheiro,JSON.stringify(velho));
+    await ligarPC('192.168.1.20');await ate(()=>/Pronto\./.test(pc.janela),'ler e juntar a leitura anterior');
+    await botao().click();await confirmar();const datas=()=>p.evaluate(()=>[...new Set([...historias.values()].flat().map(r=>r.data))].sort());
+    assert.deepEqual(await datas(),[velha,hoje]);assert.equal(await p.evaluate(()=>jogadores.size),n);assert.deepEqual(await meus(),antes);
+    await p.evaluate(async d=>{const l=(await todos('registos')).filter(r=>r.data===d),t=db.transaction('registos','readwrite');for(const r of l)t.objectStore('registos').delete([r.id,d]);await feito(t)},velha);
+    await p.evaluate(async d=>{await guardarDefs({apagadas:{...defs.apagadas,[d]:Date.now()}});await mostrar()},velha);
+    await abrirApp();await botao().click();await confirmar();assert.deepEqual(await datas(),[hoje],'uma importação apagada não volta');
+    etapa('leituras por entregar chegam juntas, e uma apagada não volta');
     assert.deepEqual(erros,[]);console.log('Certo: ligação entre o PC e o telemóvel.');
   }finally{await desligarPC();await c?.close();for(const d of[casa,pasta,perfil])fs.rmSync(d,{recursive:true,force:true})}
 })().catch(e=>{console.error('FALHA',e.message);process.exitCode=1});

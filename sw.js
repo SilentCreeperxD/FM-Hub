@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.323',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.324',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.323',obrigatoria:true,
-  adicionado:['Na estante da Coleção, as Molduras voltaram a ser um livro.'],
-  alterado:['O livro abre para o provador, como antes.'],
+const NOVIDADES={versao:'0.324',obrigatoria:true,
+  adicionado:['Se gravares o jogo várias vezes antes de abrires a app, o FM HUB Sync guarda até 12 leituras anteriores e traz as que faltam.','Na página do FM HUB Sync, podes indicar a pasta onde tens os saves.'],
+  alterado:['O FM HUB Sync procura os saves também no OneDrive de empresa ou escola e nos Documentos que mudaste de sítio.'],
   removido:[],
-  corrigido:[]};
+  corrigido:['No FM27, o FM HUB Sync passa a distinguir as carreiras. Na primeira vez, a app pode perguntar em que carreira ficam os dados.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
