@@ -150,6 +150,7 @@ function deslizar(passo){
   // as abas de um submenu contam como ecrãs seguidos
   const subs=menuDe(atual)?.[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])||[],i=subs.indexOf(abaDe(atual));
   if(i<0)return[...document.querySelectorAll('.separadores')].find(b=>b.offsetParent)?.deslizar?.(passo);
+  if(atual==='molduras'&&trocarProva(passo))return;
   if(atual==='stamps'&&virarPagina(passo))return;
   if(atual==='edicoes'&&trocarEdicao(passo))return;
   if(atual==='cartas'&&virarAlbum(passo))return;

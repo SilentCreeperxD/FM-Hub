@@ -230,6 +230,8 @@ addEventListener('resize',()=>{ajustarAoEcra();caberSemRolar()});
 /* A estante e os livros das Molduras e Edições cabem sempre no ecrã, sem rolar */
 function caberSemRolar(){
   const barra=document.querySelector('nav'),baixo=noComputador.matches?innerHeight:barra.getBoundingClientRect().top;
+  const prova=document.querySelector('#vMolduras .prova');
+  if(prova?.offsetParent)prova.style.height=Math.max(430,baixo-prova.getBoundingClientRect().top-scrollY-8)+'px';
   const estante=document.querySelector('#vEstante .estante');
   if(estante?.offsetParent){
     // o mesmo espaço entre a pesquisa e os livros de cima e entre as legendas de baixo e a barra

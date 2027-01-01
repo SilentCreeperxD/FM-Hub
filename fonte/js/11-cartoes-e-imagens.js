@@ -106,7 +106,7 @@ function figuraDe(j){
 // Molduras de feito: não são um nível, escolhem-se por cima do nível quando os dados as provam. [id, nome, como se ganha, prova]
 const eUltimate=k=>stamps.some(x=>x[0]===k&&x[1]==='mitica');
 const moldurasExtra=[
-  ['iris','Arco-íris','Um selo Ultimate.',(q,g)=>[...g.keys()].some(eUltimate)]
+  ['iris','Ultimate','Um selo Ultimate.',(q,g)=>[...g.keys()].some(eUltimate)]
 ];
 const extrasDe=(j,q=conquistas(j))=>{const g=stampsDe(j.id);return moldurasExtra.filter(x=>x[3](q,g))};
 function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)||extrasDe(j,q).some(x=>x[0]===k)?k:''}

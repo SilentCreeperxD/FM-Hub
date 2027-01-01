@@ -3,30 +3,73 @@ const nomesAte=l=>l.length<3?l.map(curtoNome).join(', '):`${curtoNome(l[0])} e m
 const botaoCarta=(j,q,forcar,extra)=>el('button',{type:'button',className:'carta-livro',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q,forcar,extra));
 const lugarVazio=()=>el('span',{className:'carta-vazia',ariaHidden:'true'},'?');
 const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.'));
-/* As Molduras são uma só página, na mesma forma das Edições: um lugar por moldura. Sem moldura não conta */
-function bolsaDaMoldura([k,nome,pede,como,prova],todos,presentes){
-  const tem=todos.filter(x=>prova(x)).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0)),j=tem[0];
-  // o mais perto de lá chegar, entre os que ainda estão no plantel
-  const perto=!j&&pede&&todos.filter(x=>presentes.has(x.j.id)&&x.q.jogos!=null&&x.q.jogos<pede).sort((a,b)=>b.q.jogos-a.q.jogos)[0];
-  const ver=()=>abrirEdicao(nome,como,tem.map(x=>x.j));
-  return el('div',{className:'bolsa-ed o-'+(pede?k:'mx-'+k)},el('div',{className:'lugar'},j?botaoCarta(j.j,j.q,'',k):el('button',{type:'button',className:'carta-livro',ariaLabel:nome+', por ganhar',onclick:ver},lugarVazio())),
-    el('button',{type:'button',className:'nome-ed',onclick:ver},el('strong',{textContent:nome}),el('small',{textContent:j?tem.length===1?curtoNome(j.j):tem.length+' jogadores':perto?`Faltam ${pede-perto.q.jogos} a ${curtoNome(perto.j)}`:'Por ganhar'})));
+/* As Molduras são um provador: o jogador no palco, as cinco molduras no guarda-roupa.
+   Tocar experimenta, Confirmar guarda. As setas passam por jogadores com edições diferentes */
+const tonsProva={bronze:['#f3c79a','#a8602c','#e0a06a','#7c421c'],prata:['#ffffff','#8d9aab','#dfe6ee','#6b7686'],ouro:['#fff0b8','#b8892a','#f5d676','#86601a'],
+  lenda:['#d9c2ff','#6a39b8','#b384f0','#3a2068'],iris:['#e0525c','#f08a3c','#f2cf4a','#62c46a','#47c6d2','#5a86e6','#9a63e6','#e264b0']};
+let provaVez=0,provaMoldura=null;
+const listaDeProva=()=>[...molduras.filter(m=>m[2]).reverse().map(([k,nome,n])=>({k,nome,pede:n,como:n+' jogos pelo clube'})),...moldurasExtra.map(([k,nome,como])=>({k,nome,como:como.replace(/\.$/,'')}))];
+const temMoldura=(j,q,k)=>extraDaCarta(k)?extrasDe(j,q).some(x=>x[0]===k):molduras.indexOf(q.nivel)<=molduras.findIndex(m=>m[0]===k);
+// uma de cada desenho de carta (sem edição, e cada edição que alguém tenha), com quem tem mais jogos
+function elencoDeProva(){
+  const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)})).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0)),donos=donosDasEdicoes(),usados=new Set(),elenco=[];
+  for(const ed of['',...livroEdicoes.map(e=>e[0])]){
+    const l=ed?todos.filter(x=>donos.get(ed).some(d=>d.id===x.j.id)):todos,x=l.find(x=>!usados.has(x.j.id))||l[0];
+    if(x){usados.add(x.j.id);elenco.push({...x,ed})}
+  }
+  return elenco;
+}
+function molduraSozinha(k,tem){
+  const coroada=k==='lenda'||k==='iris',fora=coroada?'M9 2H91L98 9V126L50 139 2 126V9Z':'M8 2H92Q98 2 98 8V132Q98 138 92 138H8Q2 138 2 132V8Q2 2 8 2Z';
+  const dentro=coroada?'M13 11H87L89 13V119L50 130 11 119V13Z':'M12 11H88Q89 11 89 12V128Q89 129 88 129H12Q11 129 11 128V12Q11 11 12 11Z';
+  const t=tonsProva[k],grad=`<defs><linearGradient id='pm-${k}' x1='0' y1='0' x2='1' y2='1'>${t.map((c,i)=>`<stop offset='${i/(t.length-1)}' stop-color='${c}'/>`).join('')}</linearGradient></defs>`;
+  const cima=coroada?`<path d='M9 -4.5H91L104.5 9V129L50 145 -4.5 129V9Z' fill='none' stroke='${k==='iris'?'url(#pm-iris)':'#b384f0'}' stroke-width='1.8'/><path transform='translate(50 -1) scale(.6)' d='M-17 9L-19 -11-9 -3 0 -15 9 -3 19 -11 17 9Z' fill='${k==='iris'?'#f2cf4a':'#d3b6ff'}' stroke='#2a1c40' stroke-width='1.6'/>`:'';
+  return`<svg viewBox='-8 -12 116 162' aria-hidden='true'>${grad}${tem?`<path d='${fora}${dentro}' fill='url(#pm-${k})' fill-rule='evenodd'/>${cima}`:`<path d='${fora}' fill='none' stroke='#8a744a' stroke-width='2.4' stroke-dasharray='8 7'/><text x='50' y='82' text-anchor='middle' font-family='Georgia' font-size='34' font-weight='700' fill='#a58c6a'>?</text>`}</svg>`;
+}
+// quem tem a moldura ou, se ninguém, o mais perto dela
+function abrirDaMoldura(m){
+  const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)}));
+  abrirEdicao(m.nome,m.como+'.',todos.filter(x=>temMoldura(x.j,x.q,m.k)).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0)).map(x=>x.j));
+}
+function desenharProva(){
+  const v=$('vMolduras'),elenco=elencoDeProva();provaVez=(provaVez%elenco.length+elenco.length)%elenco.length;
+  const{j,q,ed}=elenco[provaVez],lista=listaDeProva(),atualDele=molduraDaCarta(j,q)||q.nivel[0],k=provaMoldura||atualDele,m=lista.find(x=>x.k===k),tem=!!m&&temMoldura(j,q,k);
+  const carta=cartaoColecao(j,q,ed,m?k:undefined);
+  const falta=m&&!tem?m.pede?q.jogos==null?'Por ganhar':`Faltam ${m.pede-q.jogos} jogos`:'Precisa de um selo Ultimate':'';
+  const seta=(s,t,nome)=>elenco.length>1?el('button',{type:'button',className:'prova-seta '+(s<0?'antes':'depois'),textContent:t,ariaLabel:nome,onclick:()=>trocarProva(s)}):'';
+  const palco=v.querySelector('.prova'),novo=el('div',{className:'prova'+(palco?.classList.contains('fechada')?' fechada':'')},
+    el('i',{className:'prova-chao',ariaHidden:'true'}),el('i',{className:'prova-luz',ariaHidden:'true'}),
+    el('button',{type:'button',className:'prova-nome',onclick:()=>abrirDaMoldura(m||lista[0])},el('strong',{textContent:m?m.nome:'Sem moldura'}),el('small',{textContent:m?m.como:'Ainda não chegou aos '+lista[0].pede+' jogos'})),
+    el('div',{className:'prova-palco'},el('i',{className:'prova-pedestal',ariaHidden:'true'}),el('button',{type:'button',className:'carta-livro prova-carta',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},carta),seta(-1,'‹','Jogador anterior'),seta(1,'›','Jogador seguinte')),
+    el('i',{className:'prova-pano e',ariaHidden:'true'}),el('i',{className:'prova-pano d',ariaHidden:'true'}),el('i',{className:'prova-sanefa',ariaHidden:'true'}),
+    el('button',{type:'button',className:'prova-confirmar',disabled:!tem||k===atualDele,textContent:falta||(k===atualDele?'É a moldura dele':'Confirmar'),onclick:()=>{provaMoldura=null;guardarNaCarta(j.id,{moldura:k===q.nivel[0]?'':k},desenharProva)}}),
+    el('div',{className:'prova-roupa',role:'group',ariaLabel:'Molduras'},...lista.map(x=>{
+      const ganha=temMoldura(j,q,x.k),b=el('button',{type:'button',className:'prova-peca m-'+x.k+(ganha?'':' fechada-p'),ariaPressed:String(x.k===k),ariaLabel:x.nome+(ganha?'':', por ganhar'),onclick:()=>x.k!==k&&mudarProva(()=>{provaMoldura=x.k})});
+      b.innerHTML=molduraSozinha(x.k,ganha);b.append(el('span',{textContent:x.k==='lenda'?'Lenda':x.nome}));return b;
+    })));
+  if(palco)palco.replaceWith(novo);else v.replaceChildren(voltarColecao('Molduras'),novo);
+  caberNoEcra();
+}
+// a cortina fecha, troca e abre
+function mudarProva(muda){
+  const p=$('vMolduras').querySelector('.prova');muda();
+  if(!p||semMovimento.matches)return desenharProva();
+  p.classList.add('fechada');tocarSom('pagina');
+  setTimeout(()=>{desenharProva();requestAnimationFrame(()=>requestAnimationFrame(()=>$('vMolduras').querySelector('.prova')?.classList.remove('fechada')))},260);
+}
+function trocarProva(s){
+  if(elencoDeProva().length<2)return false;
+  mudarProva(()=>{provaVez+=s;provaMoldura=null});return true;
 }
 function paginaMolduras(){
   const v=$('vMolduras');if(!jogadores.size)return semJogadores(v,'Molduras');
-  const desenhar=()=>{
-    const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)})),presentes=new Set(plantelAtual().map(j=>j.id));
-    const lista=[...molduras.filter(m=>m[2]).reverse().map(([k,nome,n])=>[k,nome,n,n+' jogos pelo clube.',x=>molduras.indexOf(x.q.nivel)<=molduras.findIndex(m=>m[0]===k)]),
-      ...moldurasExtra.map(([k,nome,como,prova])=>[k,nome,0,como,x=>prova(x.q,stampsDe(x.j.id))])];
-    v.replaceChildren(voltarColecao('Molduras'),el('div',{className:'livro livro-molduras'},el('div',{className:'capa'},
-      el('div',{className:'paginas'},el('div',{className:'folhas'},el('div',{className:'folha f-edicoes f-moldura'},el('h2',{textContent:'Molduras'}),el('div',{className:'quatro cinco'},...lista.map(x=>bolsaDaMoldura(x,todos,presentes)))))),
-      ...capaDe('#vMolduras .livro>.capa'))));
-    caberNoEcra();
-  };
-  // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
+  // só ao entrar a cortina abre; voltar de um perfil ou chegarem dados novos não a mexe
   const entra=atual!=='molduras'&&atual!=='perfil';
-  desenhar();
-  if(entra)abrirCapa('#vMolduras .livro>.capa','Molduras',desenhar);
+  if(entra){provaVez=0;provaMoldura=null;v.replaceChildren()}
+  desenharProva();
+  if(!entra||semMovimento.matches)return;
+  const p=v.querySelector('.prova');p.classList.add('fechada','sem-pressa');p.offsetWidth;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.remove('fechada')));
 }
 // [edição, como se ganha]; sem texto, é o do selo com o mesmo nome
 const livroEdicoes=[

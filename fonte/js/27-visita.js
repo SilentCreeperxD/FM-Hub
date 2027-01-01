@@ -17,7 +17,7 @@ const passosVisita=[
     fazer:[['Muda entre Individuais, Posições e Equipa','#vEstatisticas button'],['Vê a Classificação, por cima','#abasPlano button:nth-child(2)',/^#classificacao/]]},
   {v:'estante',t:'Coleção',p:'As cartas e os livros do teu clube, que se vão completando com as épocas.',onde:['Coleção, na barra de baixo. Cada livro abre-se na estante.','Coleção, na barra da esquerda. Cada livro abre-se na estante.'],
     fazer:[['A estante: toca num livro para o abrir','#vEstante .na-estante',/^#(cartas|stamps|molduras|edicoes)/],['Álbum de cartas: toca numa carta para a ver em grande','#colecao button:has(.colecao)',null,'cartas'],
-      ['Livro de Selos: toca num selo para saber como se ganha','#vStamps button:has(.casa-s)',null,'stamps'],['Molduras: mudam com os jogos pelo clube','#vMolduras .folha, #vMolduras .livro',null,'molduras'],
+      ['Livro de Selos: toca num selo para saber como se ganha','#vStamps button:has(.casa-s)',null,'stamps'],['Molduras: mudam com os jogos pelo clube','#vMolduras .prova-roupa, #vMolduras .livro',null,'molduras'],
       ['Edições: as cartas especiais','#vEdicoes .folha, #vEdicoes .livro',null,'edicoes']]},
   {v:'financas',t:'Finanças',p:'O saldo, os salários e os contratos.',onde:['Finanças, na barra de baixo. Os separadores estão no topo.','Finanças, na barra da esquerda. Os separadores abrem por baixo.'],
     fazer:[['Abre Plantel e contratos','#submenu button:nth-child(2)',/^#salarios/],['Abre o Mercado','#submenu button:nth-child(3)',/^#transferencias/]]},

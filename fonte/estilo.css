@@ -2274,3 +2274,42 @@ a.carta-p[role=button]{cursor:pointer}
 /* na carta grande a coroada encolhe um pouco, para a coroa e a linha caberem na janela */
 dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 @media (min-width:1000px){.f-moldura .bolsa-ed:nth-child(n+4) .nome-ed{position:relative;top:10px}}
+/* Lenda do Clube e Ultimate coroadas: a coroa diz o estatuto, por isso sai o texto; o emblema e a estrela fogem dos cantos cortados */
+.colecao.forma-escudo .topo-c{top:3.5cqi;padding-inline:5cqi}
+.colecao:has(>.coroa-linha):not(.especial) .topo-c .nivel{visibility:hidden}
+/* ---------- Molduras: o provador ---------- */
+.prova{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;isolation:isolate;background:radial-gradient(ellipse at 50% 40%,#6a2a52,#2c1030 50%,#0d0613 85%);color:#fbefd2;font-family:Georgia,serif}
+.prova button{font-family:inherit}
+.prova-chao{position:absolute;left:0;right:0;top:64%;bottom:0;z-index:-2;background:repeating-linear-gradient(90deg,transparent 0 46px,#0004 46px 48px),linear-gradient(#2a1420,#5c3322)}
+.prova-luz{position:absolute;left:12%;right:12%;top:0;height:76%;z-index:-1;background:linear-gradient(#fff3cf3d,#fff3cf08);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.prova-nome{position:relative;z-index:3;align-self:center;margin-top:44px;padding:2px 12px;background:none;border:0;color:inherit;display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 8px #000}
+.prova-nome strong{font-size:20px}.prova-nome small{font-size:12px;color:#e3c98f}
+.prova-palco{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;container-type:size}
+.prova-carta{position:relative;z-index:1;width:min(60cqw,53cqh);padding:0;background:none;border:0;filter:drop-shadow(0 14px 16px #000a)}
+.prova-carta>.colecao{width:100%}
+.prova-pedestal{position:absolute;left:12%;right:12%;bottom:0;height:46px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#5a3a4c,#2b1424 70%);box-shadow:0 6px 0 #c8992f,0 14px 16px #0008}
+.prova-seta{position:absolute;top:calc(50% - 21px);z-index:4;width:42px;height:42px;padding:0;border-radius:50%;border:2px solid #f5d676;background:#170a1ccc;color:#fbefd2;font-size:24px;line-height:1}
+.prova-seta.antes{left:8px}.prova-seta.depois{right:8px}
+.prova-pano{position:absolute;top:0;bottom:178px;width:32%;z-index:2;pointer-events:none;background:repeating-linear-gradient(90deg,#3a0a1e 0,#7a1c41 9px,#b03a68 13px,#6d1a3b 19px,#3a0a1e 26px);clip-path:polygon(0 0,100% 0,88% 28%,58% 48%,26% 62%,46% 74%,56% 100%,0 100%);transition:clip-path .28s ease-in,width .28s ease-in}
+.prova-pano.e{left:0}.prova-pano.d{right:0;transform:scaleX(-1)}
+.prova.fechada>.prova-pano{width:51%;clip-path:polygon(0 0,100% 0,100% 28%,100% 48%,100% 62%,100% 74%,100% 100%,0 100%)}
+.prova.sem-pressa>.prova-pano{transition-duration:.7s;transition-timing-function:ease-in-out}
+.prova-sanefa{position:absolute;left:0;right:0;top:0;height:34px;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 0,#7c1d42 70%,#d9a93e 71% 76%,transparent 77%) 0 0/60px 100% repeat-x}
+.prova-confirmar{position:relative;z-index:3;align-self:center;min-width:170px;margin:12px 0 10px;padding:9px 22px;border-radius:999px;border:0;background:linear-gradient(#ffe89a,#d99f2b);color:#2b1d02;font-weight:700;font-size:14px;box-shadow:0 4px 0 #7c5716}
+.prova-confirmar:disabled{opacity:1;background:#2b1a2e;color:#cbb6c4;box-shadow:inset 0 0 0 1px #fff2}
+.prova-roupa{position:relative;z-index:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px 6px 12px;background:#150a18f2;border-top:1px solid #f5d67655}
+.prova-peca{--c:#f5d676;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;height:104px;padding:7px 2px 6px;border-radius:12px;border:2px solid transparent;background:#ffffff10;color:#fbefd2}
+.prova-peca svg{width:100%;max-width:46px;height:68px;min-height:0}
+.prova-peca span{font-size:11px;font-weight:700;white-space:nowrap}
+.prova-peca.fechada-p span{color:#a58c9c}
+.prova-peca.m-bronze{--c:#e0a06a}.prova-peca.m-prata{--c:#dfe6ee}.prova-peca.m-ouro{--c:#f5d676}.prova-peca.m-lenda{--c:#b384f0}
+.prova-peca[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,#1c0f20);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.prova-peca.m-iris[aria-pressed=true]{border-color:transparent;background:linear-gradient(#2a1830,#2a1830) padding-box,linear-gradient(135deg,#e0525c,#f08a3c,#f2cf4a,#62c46a,#47c6d2,#5a86e6,#9a63e6,#e264b0) border-box;box-shadow:0 0 14px #ffffff55}
+@media (prefers-reduced-motion:reduce){.prova-pano{transition:none}}
+
+/* a carta fica à frente da cortina aberta; ao fechar, a cortina passa para a frente */
+.prova-palco{z-index:1}.prova-pano{z-index:0;transition:clip-path .28s ease-in,width .28s ease-in,z-index 0s linear .28s}
+.prova.sem-pressa>.prova-pano{transition:clip-path .7s ease-in-out,width .7s ease-in-out,z-index 0s linear .7s}
+.prova.fechada>.prova-pano{z-index:5;transition:clip-path .28s ease-in,width .28s ease-in}
+.prova .topo-c .nivel{visibility:hidden}
+.prova .prova-confirmar{width:auto}
