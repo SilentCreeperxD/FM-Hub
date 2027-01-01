@@ -246,7 +246,7 @@ function caberSemRolar(){
 }
 let ultimaRoda=0,ultimaViragem=0;
 addEventListener('wheel',x=>{
-  if(!noComputador.matches||(atual!=='cartas'&&atual!=='stamps'&&!(atual in paginaAberta))||x.ctrlKey||document.querySelector('dialog[open]')||x.target.closest?.('nav,#achados'))return;
+  if(!noComputador.matches||(atual!=='cartas'&&atual!=='stamps')||x.ctrlKey||document.querySelector('dialog[open]')||x.target.closest?.('nav,#achados'))return;
   const agora=performance.now(),seguido=agora-ultimaRoda<120;ultimaRoda=agora;
   // a capa fechada e a contracapa já trataram deste gesto
   if(x.defaultPrevented){ultimaViragem=agora;return}
@@ -256,5 +256,5 @@ addEventListener('wheel',x=>{
   if(Math.abs(d)<4||seguido||agora-ultimaViragem<600)return;
   ultimaViragem=agora;
   if(capaViva?.isConnected){if(d>0)capaViva.click();return}
-  const s=d>0?1:-1;if(atual in paginaAberta)virarPasta(atual,s);else(atual==='cartas'?virarAlbum:virarPagina)(s);
+  const s=d>0?1:-1;(atual==='cartas'?virarAlbum:virarPagina)(s);
 },{passive:false});

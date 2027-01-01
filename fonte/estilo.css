@@ -1912,12 +1912,8 @@ dialog.aviso-wrapped .accoes{background:none}
 .peca.mc small{font-size:8.5px;line-height:1.1;padding-bottom:1px;background:#000b}
 .peca.mc.desconhecido small::before{display:none}
 .peca.mc .figura,.peca.mc .figura.solta{inset:10px 4px auto;height:64px}
-.peca.mc>.colecao:is(.esp-toty,.esp-triplete,.esp-threepeat,.esp-capitao,.esp-lenda)::after{position:absolute;left:-4px;top:-4px;z-index:5;display:grid;place-items:center;min-width:20px;height:20px;box-sizing:border-box;padding:0 3px;border-radius:999px;border:1.5px solid #f6efdf;background:#15131d;color:#f6efdf;font-size:10px;font-weight:900;line-height:1;box-shadow:0 1px 4px #000a}
+.peca.mc>.colecao:is(.esp-toty)::after{position:absolute;left:-4px;top:-4px;z-index:5;display:grid;place-items:center;min-width:20px;height:20px;box-sizing:border-box;padding:0 3px;border-radius:999px;border:1.5px solid #f6efdf;background:#15131d;color:#f6efdf;font-size:10px;font-weight:900;line-height:1;box-shadow:0 1px 4px #000a}
 .peca.mc>.colecao.esp-toty::after{content:"★";color:#e8c56a;border-color:#e8c56a;font-size:12px}
-.peca.mc>.colecao.esp-triplete::after{content:"TRI";font-size:8.5px}
-.peca.mc>.colecao.esp-threepeat::after{content:"3×"}
-.peca.mc>.colecao.esp-capitao::after{content:"C";font-size:12px}
-.peca.mc>.colecao.esp-lenda::after{content:"♛";font-size:13px}
 /* a posição sai da faixa e assenta no bordo de baixo, para o nome ficar numa linha só */
 .peca.mc b{padding-block:2px}
 .peca.mc small{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:max-content;padding:1px 6px;border-radius:999px;background:#0b0f18;border:1px solid #ffffff40}
@@ -1994,7 +1990,7 @@ section>.repor{margin-top:0;padding-top:0;border-top:0}
 .arquivo .capa-c.livro-t{z-index:1;width:100%;box-sizing:border-box;border-left-width:0}
 .arquivo .seps{position:absolute;top:0;left:0;width:100%;aspect-ratio:3/4}
 .seps i{position:absolute;right:-9px;width:18px;height:17%;border-radius:0 7px 7px 0;background:#d9b362}
-.seps i:nth-child(1){top:8%}.seps i:nth-child(2){top:29%;background:#a8323f}.seps i:nth-child(3){top:50%;background:#c98a5c}.seps i:nth-child(4){top:71%;background:#53131d}
+.seps i:nth-child(1){top:16%}.seps i:nth-child(2){top:41%;background:#a8323f}.seps i:nth-child(3){top:66%;background:#53131d}
 /* por dentro */
 .carta-livro{display:block;width:100%;min-height:0;margin:0;padding:0;background:none;border:0}
 .carta-livro>*{display:block;width:100%}
@@ -2198,8 +2194,7 @@ a.carta-p[role=button]{cursor:pointer}
 .mov .abre-carta{display:flex;align-items:center;gap:inherit;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}
 
 /* ---------- Molduras de feito ---------- */
-:is(.colecao,.atalho-cartao).mx-europa,.cabeca.moldura-cartao.mx-europa,.m-mx-europa,.o-mx-europa{--m:#7b8cff;--liga:linear-gradient(135deg,#2a2f9e,#7b8cff 18%,#d7dcff 30%,#7b8cff 46%,#2a2f9e 62%,#7b8cff 78%,#d7dcff 88%,#2a2f9e)}
-:is(.colecao,.atalho-cartao).mx-decada,.cabeca.moldura-cartao.mx-decada,.m-mx-decada,.o-mx-decada{--m:#d59a63;--liga:linear-gradient(135deg,#6b3d1f,#d59a63 18%,#f4d9b4 30%,#d59a63 46%,#6b3d1f 62%,#d59a63 78%,#f4d9b4 88%,#6b3d1f)}
+:is(.colecao,.atalho-cartao).mx-iris,.cabeca.moldura-cartao.mx-iris,.m-mx-iris,.o-mx-iris{--m:#f6efdf;--liga:linear-gradient(135deg,#e0525c 0%,#e0525c 12.5%,#f08a3c 12.5%,#f08a3c 25%,#f2cf4a 25%,#f2cf4a 37.5%,#62c46a 37.5%,#62c46a 50%,#47c6d2 50%,#47c6d2 62.5%,#5a86e6 62.5%,#5a86e6 75%,#9a63e6 75%,#9a63e6 87.5%,#e264b0 87.5%,#e264b0 100%)}
 /* ---------- A ficha veste a edição da carta ---------- */
 .cabeca.moldura-cartao.ed{--fundo-m:linear-gradient(var(--base),var(--base));background:var(--fundo-m) padding-box,var(--liga) border-box;overflow:hidden}
 .ed-arte{position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:.26;pointer-events:none;-webkit-mask-image:linear-gradient(#000 18%,transparent 48%);mask-image:linear-gradient(#000 18%,transparent 48%)}
@@ -2269,3 +2264,13 @@ a.carta-p[role=button]{cursor:pointer}
 .uso>small{display:block}.uso>small+small{margin-top:4px}
 /* as cartas são escuras também no modo claro: a nota fica na cor viva */
 :root[data-tema=claro] .carta-p .um-numero b.cm{color:var(--cm)}
+/* Lenda do Clube e Arco-íris: a segunda linha e a coroa ficam por fora da carta */
+.colecao:has(>.coroa-linha){position:relative}
+.colecao>img.coroa-linha{position:absolute;left:-20%;top:-14.2857%;width:140%;height:128.5714%;max-width:none;z-index:4;pointer-events:none}
+.quatro.seis{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:4px}
+/* as duas coroadas afastam-se para a segunda linha não tocar na vizinha */
+.f-moldura .cinco>.bolsa-ed:nth-child(4){transform:translateX(-14px)}.f-moldura .cinco>.bolsa-ed:nth-child(5){transform:translateX(14px)}
+.f-moldura .nome-ed small{white-space:normal;line-height:1.15}
+/* na carta grande a coroada encolhe um pouco, para a coroa e a linha caberem na janela */
+dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
+@media (min-width:1000px){.f-moldura .bolsa-ed:nth-child(n+4) .nome-ed{position:relative;top:10px}}
