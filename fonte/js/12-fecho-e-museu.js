@@ -93,7 +93,7 @@ function legado(vista){
   const lugares=historia.filter(x=>x.tipo==='epoca').sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt')),melhor=new Map();
   for(const x of lugares)if(x.lugar){const k=simples(x.nome),m=melhor.get(k);if(!m||x.lugar<m.lugar||x.lugar===m.lugar&&(x.tabela?.pontos||0)>=(m.tabela?.pontos||0))melhor.set(k,x)}
   const ro=recordes();
-  const abaRecordes=[seccaoRecordes(),el('section',{},el('h2',{textContent:'Outros recordes'}),ro.length?el('ul',{className:'mov'},...ro):vazio('Ainda não há dados.'),ro.length>0&&vazio('Calculados só com as importações guardadas aqui.'))];
+  const abaRecordes=[seccaoRecordes(),epocasContraHistoria(),el('section',{},el('h2',{textContent:'Outros recordes'}),ro.length?el('ul',{className:'mov'},...ro):vazio('Ainda não há dados.'),ro.length>0&&vazio('Calculados só com as importações guardadas aqui.'))];
 
   // cronologia: do mais recente para o mais antigo
   const epocas=new Map();

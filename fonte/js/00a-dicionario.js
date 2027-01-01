@@ -3157,5 +3157,12 @@ const INGLES={
 "Cada prova tem o mesmo nome em toda a app.":"Each competition has the same name throughout the app.",
 "A faixa e o bloco do Clube contam os mesmos avisos.":"The ticker and the Club block count the same notices.",
 "No modo claro, a nota em destaque volta a ler-se.":"In light mode, the featured rating is readable again.",
-"Na visita, o cartão já não tapa o que se toca no Legado.":"In the tour, the card no longer covers what you tap in Legacy."
+"Na visita, o cartão já não tapa o que se toca no Legado.":"In the tour, the card no longer covers what you tap in Legacy.",
+"Contra a história":"Against history",
+"Épocas contra a história":"Seasons against history",
+"{} por jogo":"{} per game",
+"Sem derrotas":"Unbeaten",
+"Campeonatos reais até 2025/26, ordenados pela média por jogo.":"Real league seasons up to 2025/26, ranked by average per game.",
+"até 12/2026":"up to 12/2026",
+"2019/20, só liga":"2019/20, league only"
 };
