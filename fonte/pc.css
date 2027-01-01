@@ -519,3 +519,12 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 #vHoje .destaques-h .carta-p .quem-c{min-height:0}#vHoje .destaques-h .carta-p .quem-c strong{font-size:12.5px}
 #vHoje .destaques-h .um-numero b{font-size:22px;line-height:1.05}
 }
+@media screen and (min-width:1000px){
+nav :is(#submenu,.sub-aberto){margin-left:18px}
+nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button[data-aviso]{display:flex;align-items:center;justify-content:space-between;padding-inline:10px 6px;font-size:13px;white-space:nowrap}
+nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4px}
+#vPerfil#vPerfil .atr-col h3{font-size:min(13px,.9vw)}#vPerfil#vPerfil .atr-col h3.longo{font-size:min(13px,.7vw)}
+#vPerfil>.fixo-p{overflow:clip;overflow-clip-margin:6px}#vPerfil>.fixo-p .mini-carta>.ponto-novo{top:3px;right:-4px}
+#vPerfil#vPerfil .kpis>.medidas{container-type:inline-size}
+#vPerfil#vPerfil .carrossel.pronto>.cabeca .medidas b{white-space:nowrap;font-size:min(calc(24px*var(--u)),12.5cqi)}
+}

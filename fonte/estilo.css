@@ -2382,3 +2382,26 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .resumo-liga b{color:var(--texto);font-size:15px}
 .liga-agora small{display:block;margin-top:8px}
 
+.cx-botao[data-cx=nome] svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* Revisão da interface: espaços, alinhamentos e cortes */
+@media(max-width:999px){#vReforcos .obs-campo{--alto-peca:74px}}
+/* no campo a carta encolhe com as filas da tática, para nunca tapar a de trás */
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado,.onze-img) .relvado>.peca.mc{height:min(var(--alto-peca,100px),calc((100% - 24px)/var(--filas,5) - 8px))}
+.relvado>.peca.mc :is(.figura,.figura.solta){height:min(64px,calc(100% - 34px))}
+.bolsa .quem-c strong{-webkit-line-clamp:1}
+.peca.mc b:has(>.mau),.obs-campo .peca.mc b{letter-spacing:-.03em}
+.liga-tab tr:first-child>th:nth-child(2){text-align:left}
+#vDados small.so-toque+button,#vSimulador small+button,#vFinancas section>small+.bloco-fin{margin-top:10px}
+#soDesta{display:block;margin-bottom:10px}
+.def>.duas-visitas{margin:0}
+#aparelho li,#estadoDados li{align-items:center}#aparelho li small{margin:0}
+.avaliacao{align-items:flex-start}
+#vPerfil#vPerfil .atr-col h3.longo{font-size:9px;letter-spacing:0}
+#vFinancas .fila-caixa+button,#vFinancas .fita-fin+button{margin-top:12px}
+.fita-fin .um-numero small{white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.sem-jogos-p{display:block;color:var(--suave)}
+.data-j{text-wrap:balance}
+:root[data-tema=claro] .estrelas{-webkit-text-stroke-width:.35px}
+:root[data-tema=claro]:not([data-clube]) .seguintes-j>li{--sobre-cor:#fff}
+@media(max-width:999px){#vPerfil .vitrine-v.duas small{display:block}#vPerfil .fixo-p:not(.tira) .vitrine-v.duas{display:flex}#vPerfil .fixo-p:not(.tira) .vitrine-v.duas li{flex:none}.data-j{font-size:11px}}
+@media(max-width:380px){.goat-meu small{letter-spacing:-.02em}.cartao .quem-e strong{font-size:12px}}

@@ -271,7 +271,7 @@ teste('print posterior não muda a posição numa época antiga',async p=>{
 teste('ficheiro só com estatísticas não esconde a evolução',async p=>{
   await gravar(p,[['1','2035-02-12',atributos('10')],['1','2035-03-12',atributos('12')],['1','2035-04-12',{Jogos:'20',Mins:'1800'}]]);
   const r=await p.evaluate(()=>{location.hash='#plantel';destaques();return[evolucao('1').sobe,document.getElementById('destaques').textContent]});
-  assert.equal(r[0],2);assert.match(r[1],/Teste 1/);assert.match(r[1],/12\/03\/2035/);
+  assert.equal(r[0],2);assert.match(r[1],/Teste 1/);assert.match(r[1],/12 mar\. 2035/);
   await p.evaluate(()=>{location.hash='#j/1'});await noTempo(p);await p.waitForSelector('#vPerfil h2:text("Mapa de calor")');
   assert.match(await p.textContent('#vPerfil'),/10 → 12/);
 });
@@ -1956,9 +1956,29 @@ teste('capa do clube: um nome que não cabe passa a inicial, e volta inteiro qua
     const caixa=(id,n)=>el('div',{id,style:'width:110px;font:14px sans-serif;white-space:nowrap;overflow:hidden'},n);
     document.getElementById('vHoje').prepend(caixa('a','Cristiano Ronaldo'),caixa('b','Maximiliano Bartolomeu Vasconcelos'))});
   await p.waitForFunction(()=>document.getElementById('a').textContent==='C. Ronaldo');
-  assert.equal(await p.textContent('#b'),'Maximiliano Bartolomeu Vasconcelos'); // nem com a inicial cabe: fica como estava
+  assert.equal(await p.textContent('#b'),'M. Vasconcelos'); // com a inicial ainda não cabe: fica só o último apelido
+  await p.evaluate(()=>{document.getElementById('b').style.width='40px';dispatchEvent(new Event('resize'))});
+  await p.waitForFunction(()=>document.getElementById('b').textContent==='Maximiliano Bartolomeu Vasconcelos'); // nem assim cabe: fica como estava
   await p.evaluate(()=>{document.getElementById('a').style.width='300px';dispatchEvent(new Event('resize'))});
   await p.waitForFunction(()=>document.getElementById('a').textContent==='Cristiano Ronaldo');
+});
+
+teste('campo: em nenhuma tática uma carta tapa o nome de outra, do telemóvel pequeno ao computador',async p=>{
+  await p.evaluate(()=>abrirExemplo());await p.waitForFunction(()=>jogadores.size>20&&tacticas.length);
+  const taticas={'4-2-3-1':['GR','D-E','D-C','D-C','D-D','M-C','M-C','MO-E','MO-C','MO-D','PL-C'],'4-4-2':['GR','D-E','D-C','D-C','D-D','M-E','M-C','M-C','M-D','PL-C','PL-C'],
+    '4-1-2-1-2':['GR','D-E','D-C','D-C','D-D','MD-C','M-C','M-C','MO-C','PL-C','PL-C'],'3-4-3':['GR','D-C','D-C','D-C','DA-E','MD-C','MD-C','DA-D','MO-E','PL-C','MO-D']};
+  for(const[width,height]of[[360,640],[390,844],[1280,720]]){
+    await p.setViewportSize({width,height});
+    for(const[nome,pos]of Object.entries(taticas)){
+      const mau=await p.evaluate(async pos=>{
+        const t=tacticas[0];t.onze=pos.map(pos=>({pos:pos==='GR'?'GR-C':pos}));oz.tactica=t.id;location.hash='#onze';paginaOnze();await new Promise(r=>setTimeout(r,60));
+        const l=[...document.querySelectorAll('#vOnze .peca')].map(e=>[e.querySelector('b').getBoundingClientRect(),e.getBoundingClientRect()]),campo=document.querySelector('#vOnze .relvado').getBoundingClientRect();
+        const toca=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+        return l.length!==11||l.some(([b,c],i)=>c.top<campo.top||c.bottom>campo.bottom||l.some(([,d],k)=>k!==i&&toca(b,d)));
+      },pos);
+      assert.equal(mau,false,`${nome} a ${width}x${height}`);
+    }
+  }
 });
 
 /* ---------- 0.182: menus novos ---------- */
