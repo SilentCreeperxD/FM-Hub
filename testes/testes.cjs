@@ -2319,11 +2319,11 @@ teste('coleção: os quatro livros na estante; as Molduras cabem numa página, a
     const[a,b]=await p.evaluate(()=>{const r=document.querySelector('#vEstante .estante').getBoundingClientRect();return[r.top-document.querySelector('.topo').getBoundingClientRect().bottom,document.querySelector('nav').getBoundingClientRect().top-r.bottom]});
     assert.ok(Math.abs(a-b)<3,a+' / '+b);
     await p.getByRole('button',{name:/^Molduras/}).click();await p.locator('#vMolduras .prova').waitFor();await semRolar();
-    // o provador: as cinco molduras no guarda-roupa; tocar experimenta, e só o Confirmar guarda
+    // o provador: as cinco molduras no guarda-roupa; é só para ver, escolher é no álbum
     assert.deepEqual(await p.locator('#vMolduras .prova-peca span').allTextContents(),['Bronze','Prata','Ouro','Lenda','Ultimate']);
-    const confirmar=p.locator('#vMolduras .prova-confirmar');await confirmar.waitFor();assert.ok(await confirmar.isDisabled());
+    assert.equal(await p.locator('#vMolduras .prova-confirmar').count(),0);
     await p.locator('#vMolduras .prova-peca.m-iris').click();await p.locator('#vMolduras .prova-nome strong',{hasText:'Ultimate'}).waitFor();
-    assert.equal(await confirmar.innerText(),'Precisa de um selo Ultimate');assert.ok(await confirmar.isDisabled());
+    assert.equal(await p.locator('#vMolduras .prova-falta').innerText(),'Precisa de um selo Ultimate');
     await p.locator('#vMolduras .prova-nome').click();await p.locator('dialog[open]').getByText('Um selo Ultimate.').waitFor();await p.keyboard.press('Escape');
     await p.evaluate(()=>{location.hash='#edicoes'});await p.locator('#vEdicoes .f-edicoes').waitFor();await semRolar();
     // um separador por categoria, todos dentro da capa; só os temas têm páginas
@@ -2777,7 +2777,7 @@ teste('provador: a primeira de cada moldura no clube tem cerimónia, uma só vez
   await p.waitForFunction(()=>moldurasNovas().length===1);
   await p.evaluate(()=>{location.hash='#molduras'});const palco=p.locator('#vMolduras .prova.festa.fechada');await palco.waitFor();
   await p.locator('#vMolduras').getByRole('button',{name:'Abrir a cortina'}).click();await p.locator('#vMolduras .prova.festa.aberta .prova-carta .colecao.prata').waitFor();
-  await p.locator('#vMolduras .festa-botoes').getByRole('button',{name:'Confirmar'}).click();
+  await p.locator('#vMolduras .festa-botoes').getByRole('button',{name:'Continuar'}).click();
   await p.locator('#vMolduras .prova:not(.festa) .prova-peca').first().waitFor();
   assert.equal(await p.evaluate(()=>moldurasNovas().length),0);
   // outro jogador a chegar à mesma moldura já não é novidade
@@ -2792,12 +2792,10 @@ teste('livros: as Edições abrem no primeiro separador com algo ganho; quem che
   await p.evaluate(()=>{location.hash='#molduras'});const palco=p.locator('#vMolduras .prova-carta');
   // a Lenda do Clube e a Ultimate levam a coroa; as outras não
   await palco.locator('.coroa-linha').waitFor({state:'attached'});
-  const confirmar=p.locator('#vMolduras .prova-confirmar');
   await p.locator('#vMolduras .prova-peca.m-ouro').click();await palco.locator('.colecao.ouro').waitFor();assert.equal(await palco.locator('.coroa-linha').count(),0);
-  await confirmar.click();await p.waitForFunction(()=>notas.get('1')?.moldura==='ouro');
-  await p.locator('#vMolduras .prova-confirmar:disabled').waitFor();
   await p.locator('#vMolduras .prova-peca.m-iris').click();await palco.locator('.colecao.mx-iris>.coroa-linha').waitFor({state:'attached'});
-  await confirmar.click();await p.waitForFunction(()=>notas.get('1')?.moldura==='iris');
+  // experimentar não muda a carta de ninguém
+  assert.equal(await p.evaluate(()=>notas.get('1')?.moldura),undefined);
 });
 
 teste('Por tratar mostra os mesmos avisos do clube que o bloco conta',async p=>{

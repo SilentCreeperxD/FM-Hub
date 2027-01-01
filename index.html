@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gCY5396mR+3yii+xpH2eTKETevppGQK+8kbtz3T8q7E='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zpQxSpA2ywdw/F5fqu5+vMtoaNy7TBnzbPUiP+pecqU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2303,7 +2303,6 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .prova.sem-pressa>.prova-pano{transition-duration:.7s;transition-timing-function:ease-in-out}
 .prova-sanefa{position:absolute;left:0;right:0;top:0;height:34px;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 0,#7c1d42 70%,#d9a93e 71% 76%,transparent 77%) 0 0/60px 100% repeat-x}
 .prova-confirmar{position:relative;z-index:3;align-self:center;min-width:170px;margin:12px 0 10px;padding:9px 22px;border-radius:999px;border:0;background:linear-gradient(#ffe89a,#d99f2b);color:#2b1d02;font-weight:700;font-size:14px;box-shadow:0 4px 0 #7c5716}
-.prova-confirmar:disabled{opacity:1;background:#2b1a2e;color:#cbb6c4;box-shadow:inset 0 0 0 1px #fff2}
 .prova-roupa{position:relative;z-index:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px 6px 12px;background:#150a18f2;border-top:1px solid #f5d67655}
 .prova-peca{--c:#f5d676;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;height:104px;padding:7px 2px 6px;border-radius:12px;border:2px solid transparent;background:#ffffff10;color:#fbefd2}
 .prova-peca svg{width:100%;max-width:46px;height:68px;min-height:0}
@@ -2335,8 +2334,7 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .festa-anuncio{position:absolute;left:0;right:0;top:34%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;text-shadow:0 2px 8px #000;transition:opacity .25s,visibility 0s}
 .festa-anuncio small{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f5d676}.festa-anuncio strong{font-size:28px}
 .festa.aberta>.festa-anuncio{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
-.festa-botoes{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;min-height:128px}
-.festa-botoes .festa-depois{width:auto;min-height:38px;margin:0;padding:4px 16px;background:none;border:0;color:#cbb6c4;text-decoration:underline}
+.festa-botoes{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;min-height:78px}
 .festa.fechada>.festa-botoes{visibility:hidden}
 .festa .prova-carta{display:block}
 .festa.fechada .prova-carta{scale:.7;opacity:0}
@@ -2347,7 +2345,8 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .confetes i{position:absolute;top:-16px;width:7px;height:13px;border-radius:2px;opacity:0;animation:cair linear both}
 @keyframes cair{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(640px) rotate(680deg)}}
 @media (prefers-reduced-motion:reduce){.festa.aberta .prova-carta{animation:none}.festa.aberta>.confetes{display:none}}
-
+.prova-falta{position:relative;z-index:3;align-self:center;min-height:34px;margin:8px 0;padding:0 14px;display:flex;align-items:center;border-radius:999px;background:#170a1ccc;color:#e3c98f;font-size:13px;font-weight:700}
+.prova-falta:empty{background:none}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -12597,7 +12596,7 @@ const botaoCarta=(j,q,forcar,extra)=>el('button',{type:'button',className:'carta
 const lugarVazio=()=>el('span',{className:'carta-vazia',ariaHidden:'true'},'?');
 const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.'));
 /* As Molduras são um provador: o jogador no palco, as cinco molduras no guarda-roupa.
-   Tocar experimenta, Confirmar guarda. As setas passam por jogadores com edições diferentes */
+   É só para ver: a moldura de cada carta escolhe-se no álbum. As setas passam por jogadores com edições diferentes */
 const tonsProva={bronze:['#f3c79a','#a8602c','#e0a06a','#7c421c'],prata:['#ffffff','#8d9aab','#dfe6ee','#6b7686'],ouro:['#fff0b8','#b8892a','#f5d676','#86601a'],
   lenda:['#d9c2ff','#6a39b8','#b384f0','#3a2068'],iris:['#e0525c','#f08a3c','#f2cf4a','#62c46a','#47c6d2','#5a86e6','#9a63e6','#e264b0']};
 let provaVez=0,provaMoldura=null;
@@ -12646,9 +12645,8 @@ function partidaDasMolduras(){
 // a festa em curso: de quem, que moldura e se a cortina já abriu
 let festa=null;
 const proximaFesta=()=>{const x=moldurasNovas()[0];return x?{id:x.j.id,k:x.k,aberta:false}:null};
-async function acabarFesta(confirma){
-  const{id,k}=festa,j=jogadores.get(id),q=conquistas(j);
-  if(confirma)await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',moldura:k===q.nivel[0]?'':k,quando:Date.now()}]);
+async function acabarFesta(){
+  const{id,k}=festa;
   provaVez=Math.max(0,elencoDeProva().findIndex(x=>x.j.id===id));
   await guardarDefs({molduras:[...new Set([...defs.molduras||[],k])]});
   festa=proximaFesta();contarStamps();desenharProva();
@@ -12667,7 +12665,7 @@ function desenharFesta(v){
     el('div',{className:'prova-palco'},el('i',{className:'prova-pedestal',ariaHidden:'true'}),el('span',{className:'prova-carta m-'+k},cartaoColecao(j,q,'',k))),
     el('i',{className:'prova-pano e',ariaHidden:'true'}),el('i',{className:'prova-pano d',ariaHidden:'true'}),el('i',{className:'prova-sanefa',ariaHidden:'true'}),
     el('div',{className:'festa-anuncio'},el('small',{textContent:resto>1?`1 de ${resto} novas`:'Moldura nova'}),el('strong',{textContent:curtoNome(j)}),botao('Abrir a cortina','prova-confirmar',abrirFesta)),
-    el('div',{className:'festa-botoes'},botao('Confirmar','prova-confirmar',()=>acabarFesta(true)),botao('Agora não','festa-depois',()=>acabarFesta(false))),
+    el('div',{className:'festa-botoes'},botao('Continuar','prova-confirmar',acabarFesta)),
     confetes());
   const palco=v.querySelector('.prova');
   if(palco)palco.replaceWith(novo);else v.replaceChildren(voltarColecao('Molduras'),novo);
@@ -12685,7 +12683,7 @@ function desenharProva(){
     el('button',{type:'button',className:'prova-nome',onclick:()=>abrirDaMoldura(m||lista[0])},el('strong',{textContent:m?m.nome:'Sem moldura'}),el('small',{textContent:m?m.como:'Ainda não chegou aos '+lista[0].pede+' jogos'})),
     el('div',{className:'prova-palco'},el('i',{className:'prova-pedestal',ariaHidden:'true'}),el('button',{type:'button',className:'carta-livro prova-carta',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},carta),seta(-1,'‹','Jogador anterior'),seta(1,'›','Jogador seguinte')),
     el('i',{className:'prova-pano e',ariaHidden:'true'}),el('i',{className:'prova-pano d',ariaHidden:'true'}),el('i',{className:'prova-sanefa',ariaHidden:'true'}),
-    el('button',{type:'button',className:'prova-confirmar',disabled:!tem||k===atualDele,textContent:falta||(k===atualDele?'É a moldura dele':'Confirmar'),onclick:()=>{provaMoldura=null;guardarNaCarta(j.id,{moldura:k===q.nivel[0]?'':k},desenharProva)}}),
+    el('p',{className:'prova-falta',textContent:falta}),
     el('div',{className:'prova-roupa',role:'group',ariaLabel:'Molduras'},...lista.map(x=>{
       const ganha=temMoldura(j,q,x.k),b=el('button',{type:'button',className:'prova-peca m-'+x.k+(ganha?'':' fechada-p'),ariaPressed:String(x.k===k),ariaLabel:x.nome+(ganha?'':', por ganhar'),onclick:()=>x.k!==k&&mudarProva(()=>{provaMoldura=x.k})});
       b.innerHTML=molduraSozinha(x.k,ganha);b.append(el('span',{textContent:x.k==='lenda'?'Lenda':x.nome}));return b;

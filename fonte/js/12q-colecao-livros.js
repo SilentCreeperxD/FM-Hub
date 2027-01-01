@@ -4,7 +4,7 @@ const botaoCarta=(j,q,forcar,extra)=>el('button',{type:'button',className:'carta
 const lugarVazio=()=>el('span',{className:'carta-vazia',ariaHidden:'true'},'?');
 const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.'));
 /* As Molduras são um provador: o jogador no palco, as cinco molduras no guarda-roupa.
-   Tocar experimenta, Confirmar guarda. As setas passam por jogadores com edições diferentes */
+   É só para ver: a moldura de cada carta escolhe-se no álbum. As setas passam por jogadores com edições diferentes */
 const tonsProva={bronze:['#f3c79a','#a8602c','#e0a06a','#7c421c'],prata:['#ffffff','#8d9aab','#dfe6ee','#6b7686'],ouro:['#fff0b8','#b8892a','#f5d676','#86601a'],
   lenda:['#d9c2ff','#6a39b8','#b384f0','#3a2068'],iris:['#e0525c','#f08a3c','#f2cf4a','#62c46a','#47c6d2','#5a86e6','#9a63e6','#e264b0']};
 let provaVez=0,provaMoldura=null;
@@ -53,9 +53,8 @@ function partidaDasMolduras(){
 // a festa em curso: de quem, que moldura e se a cortina já abriu
 let festa=null;
 const proximaFesta=()=>{const x=moldurasNovas()[0];return x?{id:x.j.id,k:x.k,aberta:false}:null};
-async function acabarFesta(confirma){
-  const{id,k}=festa,j=jogadores.get(id),q=conquistas(j);
-  if(confirma)await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',moldura:k===q.nivel[0]?'':k,quando:Date.now()}]);
+async function acabarFesta(){
+  const{id,k}=festa;
   provaVez=Math.max(0,elencoDeProva().findIndex(x=>x.j.id===id));
   await guardarDefs({molduras:[...new Set([...defs.molduras||[],k])]});
   festa=proximaFesta();contarStamps();desenharProva();
@@ -74,7 +73,7 @@ function desenharFesta(v){
     el('div',{className:'prova-palco'},el('i',{className:'prova-pedestal',ariaHidden:'true'}),el('span',{className:'prova-carta m-'+k},cartaoColecao(j,q,'',k))),
     el('i',{className:'prova-pano e',ariaHidden:'true'}),el('i',{className:'prova-pano d',ariaHidden:'true'}),el('i',{className:'prova-sanefa',ariaHidden:'true'}),
     el('div',{className:'festa-anuncio'},el('small',{textContent:resto>1?`1 de ${resto} novas`:'Moldura nova'}),el('strong',{textContent:curtoNome(j)}),botao('Abrir a cortina','prova-confirmar',abrirFesta)),
-    el('div',{className:'festa-botoes'},botao('Confirmar','prova-confirmar',()=>acabarFesta(true)),botao('Agora não','festa-depois',()=>acabarFesta(false))),
+    el('div',{className:'festa-botoes'},botao('Continuar','prova-confirmar',acabarFesta)),
     confetes());
   const palco=v.querySelector('.prova');
   if(palco)palco.replaceWith(novo);else v.replaceChildren(voltarColecao('Molduras'),novo);
@@ -92,7 +91,7 @@ function desenharProva(){
     el('button',{type:'button',className:'prova-nome',onclick:()=>abrirDaMoldura(m||lista[0])},el('strong',{textContent:m?m.nome:'Sem moldura'}),el('small',{textContent:m?m.como:'Ainda não chegou aos '+lista[0].pede+' jogos'})),
     el('div',{className:'prova-palco'},el('i',{className:'prova-pedestal',ariaHidden:'true'}),el('button',{type:'button',className:'carta-livro prova-carta',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},carta),seta(-1,'‹','Jogador anterior'),seta(1,'›','Jogador seguinte')),
     el('i',{className:'prova-pano e',ariaHidden:'true'}),el('i',{className:'prova-pano d',ariaHidden:'true'}),el('i',{className:'prova-sanefa',ariaHidden:'true'}),
-    el('button',{type:'button',className:'prova-confirmar',disabled:!tem||k===atualDele,textContent:falta||(k===atualDele?'É a moldura dele':'Confirmar'),onclick:()=>{provaMoldura=null;guardarNaCarta(j.id,{moldura:k===q.nivel[0]?'':k},desenharProva)}}),
+    el('p',{className:'prova-falta',textContent:falta}),
     el('div',{className:'prova-roupa',role:'group',ariaLabel:'Molduras'},...lista.map(x=>{
       const ganha=temMoldura(j,q,x.k),b=el('button',{type:'button',className:'prova-peca m-'+x.k+(ganha?'':' fechada-p'),ariaPressed:String(x.k===k),ariaLabel:x.nome+(ganha?'':', por ganhar'),onclick:()=>x.k!==k&&mudarProva(()=>{provaMoldura=x.k})});
       b.innerHTML=molduraSozinha(x.k,ganha);b.append(el('span',{textContent:x.k==='lenda'?'Lenda':x.nome}));return b;
