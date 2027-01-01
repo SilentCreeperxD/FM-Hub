@@ -49,6 +49,13 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     await linha('Ana - Velho').waitFor();await p.selectOption('#edicao','FM20');assert.equal(await linha('Ana - Nosso').count(),0);assert.equal(await linha('Ana - Velho').count(),1);
     await p.reload();await linha('Ana - Velho').waitFor();assert.equal(await p.inputValue('#edicao'),'FM20');assert.equal(await linha('Ana - Nosso').count(),0);
     await p.selectOption('#edicao','');assert.equal(await linha('Ana - Nosso').count(),1);certo('escolher a edição do FM');
+    // os saves antigos da mesma carreira preenchem as datas que faltam; os da outra ficam de fora
+    await linha('Ana - Nosso').getByRole('button').click();await estado('Pronto: Nosso Clube');por('Antiga.fm',path.join(jogos,'Ana - Antes.fm'),hora-97000);await linha('Ana - Antes').waitFor();
+    const datas=()=>{const d=JSON.parse(fs.readFileSync(path.join(pasta,'importar-no-FM-HUB.json'),'utf8'));return[[...new Set(d.registos.map(r=>r.data))].sort(),d.carreira.clube,d.registos.length]},comoVai=t=>p.waitForFunction(t=>document.getElementById('comoVao').textContent.startsWith(t),t,{timeout:30000});
+    assert.equal(datas()[0].length,1);await p.click('#lerAntigos');await comoVai('Juntei 1 data antiga.');assert.deepEqual(datas(),[['2030-01-12','2030-02-12'],'Nosso Clube',8]);assert.match(await p.textContent('#comoVao'),/não consegui ler: 1/);
+    await p.click('#lerAntigos');await comoVai('Não encontrei mais datas');assert.equal(datas()[2],8);
+    if(imagens)await p.screenshot({path:path.join(imagens,'antigos.png'),fullPage:true});
+    fs.rmSync(path.join(jogos,'Ana - Antes.fm'));await linha('Ana - Terra').getByRole('button').click();await estado('Pronto: Terra Clube');certo('ler os saves antigos da carreira');
     // saves noutra pasta: a que não tem nenhum não se aceita, e a escolha fica depois de reabrir
     const longe=path.join(origem,'Jogos do Zé'),la=path.join(longe,'Football Manager 27','games');fs.mkdirSync(la,{recursive:true});por('Outra.fm',path.join(la,'Ana - Longe.fm'),hora-98000);
     const procurar=async(t,r)=>{await p.fill('#pasta',t);await p.click('#usarPasta');await p.waitForFunction(r=>document.getElementById('aPasta').textContent.startsWith(r),r)};

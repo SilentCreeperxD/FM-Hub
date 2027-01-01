@@ -7,9 +7,9 @@ use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
 /// Quantas datas de jogo anteriores se guardam.
-const ANTERIORES: usize = 12;
+pub const ANTERIORES: usize = 24;
 
-fn datas(v: &Value) -> BTreeSet<String> {
+pub fn datas(v: &Value) -> BTreeSet<String> {
     v["registos"].as_array().into_iter().flatten().filter_map(|r| r["data"].as_str()).map(str::to_string).collect()
 }
 
@@ -21,17 +21,21 @@ fn so(v: &mut Value, fica: impl Fn(&str) -> bool) {
     }
 }
 
-/// Junta a `novo` o que `antes` tem de datas anteriores. Só com a certeza de que é a mesma carreira e a mesma moeda.
+/// Junta a `novo` o que `antes` tem de datas anteriores e `novo` não tem. Só com a certeza de que é a mesma carreira e a mesma moeda.
 /// As datas que ficaram à frente da nova saem: a pessoa voltou a um save mais antigo.
 pub fn juntar(novo: &mut Value, mut antes: Value) {
     let iguais = ["/carreira/id", "/carreira/moeda/simbolo"].iter().all(|k| novo.pointer(k).is_some_and(|v| v.is_string() && antes.pointer(k) == Some(v)));
     let Some(hoje) = datas(novo).pop_last().filter(|_| iguais) else { return };
-    let ficam: BTreeSet<String> = datas(&antes).into_iter().filter(|d| *d < hoje).rev().take(ANTERIORES).collect();
+    let tem = datas(novo);
+    let ficam: BTreeSet<String> = datas(&antes).into_iter().filter(|d| *d < hoje && !tem.contains(d)).collect();
     so(&mut antes, |d| ficam.contains(d));
     for k in ["registos", "prints"] {
         if let (Some(l), Some(a)) = (novo[k].as_array_mut(), antes[k].as_array_mut()) {
             l.append(a);
         }
+    }
+    while datas(novo).len() > ANTERIORES + 1 {
+        sem_a_mais_antiga(novo);
     }
     // uma final ganha só se lê nas semanas a seguir
     let Some(l) = novo["historia"].as_array_mut() else { return };
@@ -74,6 +78,8 @@ mod testes {
         juntar(&mut outra_vez, c.clone());
         assert_eq!(lista(&outra_vez), ["2030-01-01", "2030-02-01"]);
         assert_eq!(outra_vez["registos"].as_array().unwrap().len(), 2);
+        juntar(&mut outra_vez, leitura(Some("x"), "2030-01-01"));
+        assert_eq!(outra_vez["registos"].as_array().unwrap().len(), 2, "uma data que já lá está não se repete");
         assert!(sem_a_mais_antiga(&mut c) && sem_a_mais_antiga(&mut c) && !sem_a_mais_antiga(&mut c));
         assert_eq!(lista(&c), ["2030-03-01"]);
     }
@@ -91,11 +97,12 @@ mod testes {
         juntar(&mut n, libras);
         juntar(&mut n, Value::Null);
         assert_eq!(lista(&n).len(), 1);
-        for m in 1..=20 {
+        for m in 1..=30 {
             let mut x = leitura(Some("x"), &format!("2031-01-{m:02}"));
             juntar(&mut x, n);
             n = x;
         }
         assert_eq!(lista(&n).len(), ANTERIORES + 1);
+        assert_eq!(lista(&n).first().map(String::as_str), Some("2031-01-06"), "caem as mais antigas");
     }
 }

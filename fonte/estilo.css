@@ -229,7 +229,7 @@ h1 a{color:inherit;text-decoration:none}
 .atalhos{display:flex;flex:none;margin-left:auto;margin-right:-11px}
 #vInicio{display:none}
 body.inicio{padding-bottom:0}
-body.inicio>:not(#vInicio,#versaoNova,#estado,#balao,dialog){display:none!important}
+body.inicio>:not(#vInicio,#versaoNova,#dadosNovos,#estado,#balao,dialog){display:none!important}
 body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100dvh;padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
 #vInicio .idioma{align-self:flex-end}
 #vInicio .meio{flex:1;width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
@@ -712,7 +712,7 @@ input[type=file]{padding:10px 12px;border-style:dashed}
 body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
 @media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}
 /* Os avisos da app vivem em Dados; no símbolo fica um ponto */
-body:not(.inicio,[data-menu=dados],[data-menu=definicoes])>#versaoNova,body:not([data-menu=dados])>#lembrete,body[data-vista=copias]>#lembrete{display:none}
+body:not(.inicio,[data-menu=dados],[data-menu=definicoes])>#versaoNova,body:not(.inicio,[data-menu=hoje])>#dadosNovos,body:not([data-menu=dados])>#lembrete,body[data-vista=copias]>#lembrete{display:none}
 #abrirMenu{position:relative}
 #pontoDados{position:absolute;left:calc(50% + 4px);top:9px;width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 2px var(--fundo);pointer-events:none}
 #pontoDados:not(:empty){left:calc(50% + 2px);top:5px;width:16px;height:16px;color:var(--fundo);font-size:12px;font-weight:800;line-height:16px;text-align:center}
