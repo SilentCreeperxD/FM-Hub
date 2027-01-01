@@ -2314,4 +2314,23 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .coroa-cabine{position:relative;z-index:3;display:grid;place-items:center;width:62%;aspect-ratio:1;margin-block:auto;border-radius:50%;background:#170a1ce6;border:2px solid #f5d676;max-width:86px}
 .coroa-cabine svg{width:70%;height:auto}
 .capa-c.cabine strong{position:relative;z-index:3;margin-bottom:4px;padding:3px 10px;border-radius:5px;background:#170a1ce6;border:1px solid #f5d676;color:#fbefd2}
+/* ---- a cerimónia: cortina fechada, um toque, e abre devagar ---- */
+.prova.festa>.prova-pano{bottom:0}
+.prova.festa.aberta>.prova-pano{transition:clip-path 1.6s cubic-bezier(.6,0,.3,1),width 1.6s cubic-bezier(.6,0,.3,1),z-index 0s linear 1.6s}
+.prova.festa.fechada>.prova-pano{width:51%}
+.festa-anuncio{position:absolute;left:0;right:0;top:34%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;text-shadow:0 2px 8px #000;transition:opacity .25s,visibility 0s}
+.festa-anuncio small{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f5d676}.festa-anuncio strong{font-size:28px}
+.festa.aberta>.festa-anuncio{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.festa-botoes{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;min-height:128px}
+.festa-botoes .festa-depois{width:auto;min-height:38px;margin:0;padding:4px 16px;background:none;border:0;color:#cbb6c4;text-decoration:underline}
+.festa.fechada>.festa-botoes{visibility:hidden}
+.festa .prova-carta{display:block}
+.festa.fechada .prova-carta{scale:.7;opacity:0}
+.festa.aberta .prova-carta{animation:revelar 1.4s .5s both cubic-bezier(.2,1.3,.4,1)}
+@keyframes revelar{from{scale:.7;opacity:0}to{scale:1;opacity:1}}
+.confetes{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;display:none}
+.festa.aberta>.confetes{display:block}
+.confetes i{position:absolute;top:-16px;width:7px;height:13px;border-radius:2px;opacity:0;animation:cair linear both}
+@keyframes cair{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(640px) rotate(680deg)}}
+@media (prefers-reduced-motion:reduce){.festa.aberta .prova-carta{animation:none}.festa.aberta>.confetes{display:none}}
 

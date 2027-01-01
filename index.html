@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iTRGJJ7QFCEPN0vvF0MuUj9Ef8oRwupMbcbiXBExkAA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/6lrQ92aqzba94OaEfx93QsmXUdiwXnynlgIdKYzGC4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2328,6 +2328,25 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .coroa-cabine{position:relative;z-index:3;display:grid;place-items:center;width:62%;aspect-ratio:1;margin-block:auto;border-radius:50%;background:#170a1ce6;border:2px solid #f5d676;max-width:86px}
 .coroa-cabine svg{width:70%;height:auto}
 .capa-c.cabine strong{position:relative;z-index:3;margin-bottom:4px;padding:3px 10px;border-radius:5px;background:#170a1ce6;border:1px solid #f5d676;color:#fbefd2}
+/* ---- a cerimónia: cortina fechada, um toque, e abre devagar ---- */
+.prova.festa>.prova-pano{bottom:0}
+.prova.festa.aberta>.prova-pano{transition:clip-path 1.6s cubic-bezier(.6,0,.3,1),width 1.6s cubic-bezier(.6,0,.3,1),z-index 0s linear 1.6s}
+.prova.festa.fechada>.prova-pano{width:51%}
+.festa-anuncio{position:absolute;left:0;right:0;top:34%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;text-shadow:0 2px 8px #000;transition:opacity .25s,visibility 0s}
+.festa-anuncio small{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f5d676}.festa-anuncio strong{font-size:28px}
+.festa.aberta>.festa-anuncio{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.festa-botoes{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;min-height:128px}
+.festa-botoes .festa-depois{width:auto;min-height:38px;margin:0;padding:4px 16px;background:none;border:0;color:#cbb6c4;text-decoration:underline}
+.festa.fechada>.festa-botoes{visibility:hidden}
+.festa .prova-carta{display:block}
+.festa.fechada .prova-carta{scale:.7;opacity:0}
+.festa.aberta .prova-carta{animation:revelar 1.4s .5s both cubic-bezier(.2,1.3,.4,1)}
+@keyframes revelar{from{scale:.7;opacity:0}to{scale:1;opacity:1}}
+.confetes{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;display:none}
+.festa.aberta>.confetes{display:block}
+.confetes i{position:absolute;top:-16px;width:7px;height:13px;border-radius:2px;opacity:0;animation:cair linear both}
+@keyframes cair{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(640px) rotate(680deg)}}
+@media (prefers-reduced-motion:reduce){.festa.aberta .prova-carta{animation:none}.festa.aberta>.confetes{display:none}}
 
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
@@ -10612,6 +10631,7 @@ const voltarColecao=titulo=>el('div',{className:'volta-c'},el('button',{type:'bu
 // A entrada da Coleção: o álbum das cartas e o livro dos desbloqueáveis, fechados
 const argolas=()=>el('span',{className:'argolas',ariaHidden:'true'},...[0,1,2,3].map(()=>el('i')));
 function paginaEstante(){
+  partidaDasMolduras();
   const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
   const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
   const niveis=new Set([...jogadores.values()].flatMap(j=>{const q=conquistas(j);return[q.nivel[2]?q.nivel[0]:'',...extrasDe(j,q).map(x=>x[0])].filter(Boolean)})).size,donos=donosDasEdicoes(),ganhas=[...donos.values()].filter(l=>l.length).length;
@@ -10779,6 +10799,8 @@ function contarStamps(){
   stampsCalculados=totyCalculado=epocasCalculadas=null;
   const b=$('navColecao').querySelector('b'),n=defs.stamps?stampsNovos().length:0;
   b.hidden=!n;b.textContent=n>99?'99+':String(n);porAviso('stamps',n?b.textContent:undefined);
+  const m=moldurasNovas().length;porAviso('molduras',m?String(m):undefined);
+  if(m){b.hidden=false;b.textContent=n+m>99?'99+':String(n+m)}
 }
 /* ---------- Temas sazonais das cartas ----------
    Aparecem sozinhos na época (pelo relógio do aparelho) e desligam-se no menu lateral. A moldura continua a ser a dos jogos;
@@ -12605,7 +12627,50 @@ function abrirDaMoldura(m){
   const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)}));
   abrirEdicao(m.nome,m.como+'.',todos.filter(x=>temMoldura(x.j,x.q,m.k)).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0)).map(x=>x.j));
 }
+/* ---- a cerimónia de uma moldura nova ---- */
+// o que cada um já ganhou: o nível dos jogos em que está e a Ultimate
+const ganhasPor=()=>[...jogadores.values()].map(j=>{const q=conquistas(j);return{j,q,l:[...q.nivel[2]?[q.nivel[0]]:[],...extrasDe(j,q).map(x=>x[0])]}});
+const ordemFesta=['iris','lenda','ouro','prata','bronze'];
+const moldurasNovas=()=>!defs.molduras?[]:ganhasPor().flatMap(({j,q,l})=>l.filter(k=>!defs.molduras[j.id]?.includes(k)).map(k=>({j,q,k}))).sort((a,b)=>ordemFesta.indexOf(a.k)-ordemFesta.indexOf(b.k));
+// à primeira, o que já se ganhou é o ponto de partida: só se festeja o que vier depois
+let aPartir=false;
+function partidaDasMolduras(){
+  if(defs.molduras||aPartir||!jogadores.size)return;aPartir=true;
+  guardarDefs({molduras:Object.fromEntries(ganhasPor().filter(x=>x.l.length).map(x=>[x.j.id,x.l]))}).finally(()=>{aPartir=false});
+}
+// a festa em curso: de quem, que moldura e se a cortina já abriu
+let festa=null;
+const proximaFesta=()=>{const x=moldurasNovas()[0];return x?{id:x.j.id,k:x.k,aberta:false}:null};
+async function acabarFesta(confirma){
+  const{id,k}=festa,j=jogadores.get(id),q=conquistas(j),vistas=[...new Set([...defs.molduras?.[id]||[],k])];
+  // o que está abaixo na mesma escada fica visto também
+  if(confirma)await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',moldura:k===q.nivel[0]?'':k,quando:Date.now()}]);
+  provaVez=Math.max(0,elencoDeProva().findIndex(x=>x.j.id===id));
+  await guardarDefs({molduras:{...defs.molduras,[id]:vistas}});
+  festa=proximaFesta();contarStamps();desenharProva();
+}
+function abrirFesta(){
+  festa.aberta=true;const p=$('vMolduras').querySelector('.prova');
+  p.classList.remove('fechada');p.classList.add('aberta');tocarSom('aceitar');
+}
+const confetes=()=>el('span',{className:'confetes',ariaHidden:'true'},...Array.from({length:36},(_,n)=>el('i',{style:`left:${(n*29+7)%100}%;background:${tonsProva.iris[n%8]};animation-delay:${(n%12)*.11+.5}s;animation-duration:${2+(n%5)*.35}s`})));
+function desenharFesta(v){
+  const{id,k,aberta}=festa,j=jogadores.get(id),q=conquistas(j),m=listaDeProva().find(x=>x.k===k),resto=moldurasNovas().length;
+  const botao=(texto,classe,faz)=>el('button',{type:'button',className:classe,textContent:texto,onclick:faz});
+  const novo=el('div',{className:'prova festa '+(aberta?'aberta':'fechada')},
+    el('i',{className:'prova-chao',ariaHidden:'true'}),el('i',{className:'prova-luz',ariaHidden:'true'}),
+    el('div',{className:'prova-nome'},el('strong',{textContent:m.nome}),el('small',{textContent:curtoNome(j)+' · '+(m.pede?m.pede+' jogos pelo clube':'um selo Ultimate')})),
+    el('div',{className:'prova-palco'},el('i',{className:'prova-pedestal',ariaHidden:'true'}),el('span',{className:'prova-carta m-'+k},cartaoColecao(j,q,'',k))),
+    el('i',{className:'prova-pano e',ariaHidden:'true'}),el('i',{className:'prova-pano d',ariaHidden:'true'}),el('i',{className:'prova-sanefa',ariaHidden:'true'}),
+    el('div',{className:'festa-anuncio'},el('small',{textContent:resto>1?`1 de ${resto} novas`:'Moldura nova'}),el('strong',{textContent:curtoNome(j)}),botao('Abrir a cortina','prova-confirmar',abrirFesta)),
+    el('div',{className:'festa-botoes'},botao('Confirmar','prova-confirmar',()=>acabarFesta(true)),botao('Agora não','festa-depois',()=>acabarFesta(false))),
+    confetes());
+  const palco=v.querySelector('.prova');
+  if(palco)palco.replaceWith(novo);else v.replaceChildren(voltarColecao('Molduras'),novo);
+  caberNoEcra();
+}
 function desenharProva(){
+  if(festa&&jogadores.has(festa.id))return desenharFesta($('vMolduras'));
   const v=$('vMolduras'),elenco=elencoDeProva();provaVez=(provaVez%elenco.length+elenco.length)%elenco.length;
   const{j,q,ed}=elenco[provaVez],lista=listaDeProva(),atualDele=molduraDaCarta(j,q)||q.nivel[0],k=provaMoldura||atualDele,m=lista.find(x=>x.k===k),tem=!!m&&temMoldura(j,q,k);
   const carta=cartaoColecao(j,q,ed,m?k:undefined);
@@ -12632,16 +12697,17 @@ function mudarProva(muda){
   setTimeout(()=>{desenharProva();requestAnimationFrame(()=>requestAnimationFrame(()=>$('vMolduras').querySelector('.prova')?.classList.remove('fechada')))},260);
 }
 function trocarProva(s){
-  if(elencoDeProva().length<2)return false;
+  if(festa||elencoDeProva().length<2)return false;
   mudarProva(()=>{provaVez+=s;provaMoldura=null});return true;
 }
 function paginaMolduras(){
   const v=$('vMolduras');if(!jogadores.size)return semJogadores(v,'Molduras');
   // só ao entrar a cortina abre; voltar de um perfil ou chegarem dados novos não a mexe
   const entra=atual!=='molduras'&&atual!=='perfil';
-  if(entra){provaVez=0;provaMoldura=null;v.replaceChildren()}
+  partidaDasMolduras();
+  if(entra){provaVez=0;provaMoldura=null;festa=proximaFesta();v.replaceChildren()}
   desenharProva();
-  if(!entra||semMovimento.matches)return;
+  if(!entra||festa||semMovimento.matches)return;
   const p=v.querySelector('.prova');p.classList.add('fechada','sem-pressa');p.offsetWidth;
   requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.remove('fechada')));
 }

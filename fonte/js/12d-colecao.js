@@ -204,6 +204,7 @@ const voltarColecao=titulo=>el('div',{className:'volta-c'},el('button',{type:'bu
 // A entrada da Coleção: o álbum das cartas e o livro dos desbloqueáveis, fechados
 const argolas=()=>el('span',{className:'argolas',ariaHidden:'true'},...[0,1,2,3].map(()=>el('i')));
 function paginaEstante(){
+  partidaDasMolduras();
   const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
   const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
   const niveis=new Set([...jogadores.values()].flatMap(j=>{const q=conquistas(j);return[q.nivel[2]?q.nivel[0]:'',...extrasDe(j,q).map(x=>x[0])].filter(Boolean)})).size,donos=donosDasEdicoes(),ganhas=[...donos.values()].filter(l=>l.length).length;
@@ -371,4 +372,6 @@ function contarStamps(){
   stampsCalculados=totyCalculado=epocasCalculadas=null;
   const b=$('navColecao').querySelector('b'),n=defs.stamps?stampsNovos().length:0;
   b.hidden=!n;b.textContent=n>99?'99+':String(n);porAviso('stamps',n?b.textContent:undefined);
+  const m=moldurasNovas().length;porAviso('molduras',m?String(m):undefined);
+  if(m){b.hidden=false;b.textContent=n+m>99?'99+':String(n+m)}
 }

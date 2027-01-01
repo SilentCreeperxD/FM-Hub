@@ -34,7 +34,50 @@ function abrirDaMoldura(m){
   const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)}));
   abrirEdicao(m.nome,m.como+'.',todos.filter(x=>temMoldura(x.j,x.q,m.k)).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0)).map(x=>x.j));
 }
+/* ---- a cerimónia de uma moldura nova ---- */
+// o que cada um já ganhou: o nível dos jogos em que está e a Ultimate
+const ganhasPor=()=>[...jogadores.values()].map(j=>{const q=conquistas(j);return{j,q,l:[...q.nivel[2]?[q.nivel[0]]:[],...extrasDe(j,q).map(x=>x[0])]}});
+const ordemFesta=['iris','lenda','ouro','prata','bronze'];
+const moldurasNovas=()=>!defs.molduras?[]:ganhasPor().flatMap(({j,q,l})=>l.filter(k=>!defs.molduras[j.id]?.includes(k)).map(k=>({j,q,k}))).sort((a,b)=>ordemFesta.indexOf(a.k)-ordemFesta.indexOf(b.k));
+// à primeira, o que já se ganhou é o ponto de partida: só se festeja o que vier depois
+let aPartir=false;
+function partidaDasMolduras(){
+  if(defs.molduras||aPartir||!jogadores.size)return;aPartir=true;
+  guardarDefs({molduras:Object.fromEntries(ganhasPor().filter(x=>x.l.length).map(x=>[x.j.id,x.l]))}).finally(()=>{aPartir=false});
+}
+// a festa em curso: de quem, que moldura e se a cortina já abriu
+let festa=null;
+const proximaFesta=()=>{const x=moldurasNovas()[0];return x?{id:x.j.id,k:x.k,aberta:false}:null};
+async function acabarFesta(confirma){
+  const{id,k}=festa,j=jogadores.get(id),q=conquistas(j),vistas=[...new Set([...defs.molduras?.[id]||[],k])];
+  // o que está abaixo na mesma escada fica visto também
+  if(confirma)await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',moldura:k===q.nivel[0]?'':k,quando:Date.now()}]);
+  provaVez=Math.max(0,elencoDeProva().findIndex(x=>x.j.id===id));
+  await guardarDefs({molduras:{...defs.molduras,[id]:vistas}});
+  festa=proximaFesta();contarStamps();desenharProva();
+}
+function abrirFesta(){
+  festa.aberta=true;const p=$('vMolduras').querySelector('.prova');
+  p.classList.remove('fechada');p.classList.add('aberta');tocarSom('aceitar');
+}
+const confetes=()=>el('span',{className:'confetes',ariaHidden:'true'},...Array.from({length:36},(_,n)=>el('i',{style:`left:${(n*29+7)%100}%;background:${tonsProva.iris[n%8]};animation-delay:${(n%12)*.11+.5}s;animation-duration:${2+(n%5)*.35}s`})));
+function desenharFesta(v){
+  const{id,k,aberta}=festa,j=jogadores.get(id),q=conquistas(j),m=listaDeProva().find(x=>x.k===k),resto=moldurasNovas().length;
+  const botao=(texto,classe,faz)=>el('button',{type:'button',className:classe,textContent:texto,onclick:faz});
+  const novo=el('div',{className:'prova festa '+(aberta?'aberta':'fechada')},
+    el('i',{className:'prova-chao',ariaHidden:'true'}),el('i',{className:'prova-luz',ariaHidden:'true'}),
+    el('div',{className:'prova-nome'},el('strong',{textContent:m.nome}),el('small',{textContent:curtoNome(j)+' · '+(m.pede?m.pede+' jogos pelo clube':'um selo Ultimate')})),
+    el('div',{className:'prova-palco'},el('i',{className:'prova-pedestal',ariaHidden:'true'}),el('span',{className:'prova-carta m-'+k},cartaoColecao(j,q,'',k))),
+    el('i',{className:'prova-pano e',ariaHidden:'true'}),el('i',{className:'prova-pano d',ariaHidden:'true'}),el('i',{className:'prova-sanefa',ariaHidden:'true'}),
+    el('div',{className:'festa-anuncio'},el('small',{textContent:resto>1?`1 de ${resto} novas`:'Moldura nova'}),el('strong',{textContent:curtoNome(j)}),botao('Abrir a cortina','prova-confirmar',abrirFesta)),
+    el('div',{className:'festa-botoes'},botao('Confirmar','prova-confirmar',()=>acabarFesta(true)),botao('Agora não','festa-depois',()=>acabarFesta(false))),
+    confetes());
+  const palco=v.querySelector('.prova');
+  if(palco)palco.replaceWith(novo);else v.replaceChildren(voltarColecao('Molduras'),novo);
+  caberNoEcra();
+}
 function desenharProva(){
+  if(festa&&jogadores.has(festa.id))return desenharFesta($('vMolduras'));
   const v=$('vMolduras'),elenco=elencoDeProva();provaVez=(provaVez%elenco.length+elenco.length)%elenco.length;
   const{j,q,ed}=elenco[provaVez],lista=listaDeProva(),atualDele=molduraDaCarta(j,q)||q.nivel[0],k=provaMoldura||atualDele,m=lista.find(x=>x.k===k),tem=!!m&&temMoldura(j,q,k);
   const carta=cartaoColecao(j,q,ed,m?k:undefined);
@@ -61,16 +104,17 @@ function mudarProva(muda){
   setTimeout(()=>{desenharProva();requestAnimationFrame(()=>requestAnimationFrame(()=>$('vMolduras').querySelector('.prova')?.classList.remove('fechada')))},260);
 }
 function trocarProva(s){
-  if(elencoDeProva().length<2)return false;
+  if(festa||elencoDeProva().length<2)return false;
   mudarProva(()=>{provaVez+=s;provaMoldura=null});return true;
 }
 function paginaMolduras(){
   const v=$('vMolduras');if(!jogadores.size)return semJogadores(v,'Molduras');
   // só ao entrar a cortina abre; voltar de um perfil ou chegarem dados novos não a mexe
   const entra=atual!=='molduras'&&atual!=='perfil';
-  if(entra){provaVez=0;provaMoldura=null;v.replaceChildren()}
+  partidaDasMolduras();
+  if(entra){provaVez=0;provaMoldura=null;festa=proximaFesta();v.replaceChildren()}
   desenharProva();
-  if(!entra||semMovimento.matches)return;
+  if(!entra||festa||semMovimento.matches)return;
   const p=v.querySelector('.prova');p.classList.add('fechada','sem-pressa');p.offsetWidth;
   requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.remove('fechada')));
 }
