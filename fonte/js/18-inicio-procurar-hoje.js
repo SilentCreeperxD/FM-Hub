@@ -257,11 +257,6 @@ function seccaoDecisoes(){
     el('button',{type:'button',className:'sec',textContent:'Nova tarefa',onclick:()=>novaDecisao()}),
     feitas.length>0&&el('details',{className:'mais-h'},el('summary',{textContent:`Feitas (${feitas.length})`}),el('ul',{className:'mov'},...feitas.map(linhaD))));
 }
-// Os favoritos estão no Plantel, numa faixa por cima da lista
-function faixaFavoritos(){
-  const l=[...jogadores.values()].filter(j=>ehFavorito(j.id)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt'));
-  return l.length>0&&el('div',{className:'favoritos-p'},el('h2',{textContent:'Favoritos'}),el('div',{},...l.map(j=>el('a',{href:'#j/'+encodeURIComponent(j.id)},retrato({...j,id:''},fotos.get(j.id)),el('small',{textContent:curtoNome(j)})))));
-}
 const classeMoldura=j=>{const n=conquistas(j).nivel[0];return n?' m-'+n:''};
 // Primeira vez que os dados entram: o Hoje abre a dizer que o clube chegou
 let chegada=false;

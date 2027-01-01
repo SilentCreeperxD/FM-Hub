@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HvGQSva30SOzWu1R6bYUs10G9boldrVTJ+JEiwu+Ry8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eRILKnQZ5Bbz11X+lbKCrlv6Iu+HKWX2CoDwJeLs3IQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2338,13 +2338,34 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .prova-falta{position:relative;z-index:3;align-self:center;min-height:34px;margin:8px 0;padding:0 14px;display:flex;align-items:center;border-radius:999px;background:#170a1ccc;color:#e3c98f;font-size:13px;font-weight:700}
 .prova-falta:empty{background:none}
 /* Cartões do Plantel em 3D "mole", como os atalhos do GOAT e da Caminhada: têm espessura e afundam ao carregar */
-#cartoes .cartao.cartao{--lado:color-mix(in srgb,var(--mc,#5b7089) 55%,#000);box-shadow:inset 0 1px 0 #ffffff33,inset 0 -3px 0 var(--setor,transparent),0 6px 0 var(--lado),0 8px 2px #0007,0 13px 16px #0006;margin-bottom:6px;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
-#cartoes .cartao.cartao:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ffffff26,inset 0 -3px 0 var(--setor,transparent),0 2px 0 var(--lado),0 3px 2px #0007,0 5px 8px #0005}
-:root[data-tema=claro] #cartoes .cartao.cartao{--lado:color-mix(in srgb,var(--mc,#9db3b6) 55%,#dfe7e5);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 var(--setor,transparent),0 5px 0 var(--lado),0 6px 1px #172b3026,0 12px 16px #172b3022}
-:root[data-tema=claro] #cartoes .cartao.cartao:active{box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 var(--setor,transparent),0 2px 0 var(--lado),0 3px 1px #172b3026}
+#cartoes .cartao.cartao{--lado:color-mix(in srgb,var(--setor,#5b7089) 88%,#000);box-shadow:inset 0 1px 0 #ffffff33,0 6px 0 var(--lado),0 8px 2px #0007,0 13px 16px #0006;margin-bottom:6px;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
+#cartoes .cartao.cartao:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ffffff26,0 2px 0 var(--lado),0 3px 2px #0007,0 5px 8px #0005}
+:root[data-tema=claro] #cartoes .cartao.cartao{box-shadow:inset 0 1px 0 #fff,0 6px 0 var(--lado),0 7px 1px #172b3026,0 12px 16px #172b3022}
+:root[data-tema=claro] #cartoes .cartao.cartao:active{box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--lado),0 3px 1px #172b3026}
 .mais-bolas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:12px 0}
 /* ecrãs estreitos: o marco final encolhe para caberem os dois de cada lado */
 @media (max-width:359px){.estrada-c:not(.deitada) .marco-c.m-lenda{padding:5px 7px;gap:4px;max-width:132px;white-space:normal;text-align:center;flex-wrap:wrap;justify-content:center;row-gap:0}.estrada-c:not(.deitada) .marco-c.m-lenda span{font-size:11px}}
+
+/* Plantel: topo curto, setores e cartas todas com a mesma forma */
+#vPlantel>section:first-child{background:none;border:0;box-shadow:none;padding:0;margin-bottom:0;backdrop-filter:none}
+#vPlantel #filtros{margin-bottom:4px;gap:6px}
+.barra-pl{display:flex;align-items:center;gap:8px}
+.barra-pl .contagem{flex:1;min-width:0;justify-content:flex-start;gap:4px}
+.barra-pl .procura-p{display:flex;gap:6px;margin:0}
+.barra-pl .procura-p button{width:40px;height:40px;min-height:0}
+#soFavoritos[aria-pressed=true]{background:var(--botao);color:#f7c948}#soFavoritos[aria-pressed=true] svg{fill:currentColor}
+#maisFiltros>input{margin:8px 0}
+#cartoes .area{margin:8px 2px -2px;justify-content:flex-start;align-items:center;gap:8px}
+#cartoes .area[class*=s-]::before{content:'';width:4px;height:16px;border-radius:2px;background:var(--setor)}
+.area.s-0{--setor:var(--area0)}.area.s-1{--setor:var(--area1)}.area.s-2{--setor:var(--area2)}.area.s-3{--setor:var(--area3)}
+#cartoes:not(.lista) .cartao .sep{display:none}
+#cartoes:not(.lista) .quem-e small:has(>.pos-e){display:block;white-space:normal}
+#cartoes:not(.lista) .quem-e .pos-e{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3}
+#cartoes:not(.lista) .quanto{margin-top:auto}
+#cartoes:not(.lista) .quem-e .idade{display:block}
+#cartoes:not(.lista) .sinais{position:absolute;top:7px;right:6px;flex-direction:column;align-items:flex-end;gap:3px;width:auto;margin:0}
+#cartoes:not(.lista) .sinais .txt{display:none}
+#cartoes:not(.lista) .sinais small{padding:1px 5px;border-radius:999px;background:var(--fundo);line-height:1.4;font-size:11px}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2435,10 +2456,10 @@ body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinan
 
 /* Plantel */
 #vPlantel #filtros button{min-width:0;padding-left:12px;padding-right:12px;flex:1 0 auto;max-width:130px}
-#vPlantel>section:first-child{display:grid;grid-template-columns:minmax(240px,360px) minmax(0,1fr);gap:0 16px;align-items:center}
+#vPlantel>section:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center}
 #vPlantel>section:first-child>*{margin-top:0;margin-bottom:8px}
-#vPlantel>section:first-child>#maisFiltros{grid-column:1/-1;grid-row:2}
-#vPlantel>section:first-child>.atalhos-p{grid-column:1}#vPlantel>section:first-child>.contagem{grid-column:2;margin-bottom:0}
+#vPlantel>section:first-child>#filtros{margin-bottom:8px}
+#vPlantel>section:first-child>#maisFiltros,#vPlantel>section:first-child>.atalhos-p{grid-column:1/-1}
 .cartoes:not(.lista){grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
 .cartoes.lista{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
 
@@ -2906,17 +2927,17 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <div id="vPlantel">
 <section>
-<div class="procura-p"><input id="pesquisa" type="search" placeholder="Pesquisar por nome" aria-label="Pesquisar por nome"><button type="button" class="sec" id="abrirFiltros" aria-expanded="false" aria-controls="maisFiltros" aria-label="Equipas e ordem" title="Equipas e ordem"></button><button type="button" class="sec" id="disposicao"></button></div>
+<div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
+<div class="barra-pl"><div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
+<div class="procura-p"><button type="button" class="sec" id="soFavoritos" aria-pressed="false" aria-label="Só favoritos" title="Só favoritos" hidden></button><button type="button" class="sec" id="abrirFiltros" aria-expanded="false" aria-controls="maisFiltros" aria-label="Pesquisar, equipas e ordem" title="Pesquisar, equipas e ordem"></button><button type="button" class="sec" id="disposicao"></button></div></div>
 <div id="maisFiltros" hidden>
+<input id="pesquisa" type="search" placeholder="Pesquisar por nome" aria-label="Pesquisar por nome">
 <div id="quem"></div>
 <div class="com-sentido"><label>Ordenar<select id="ordem" aria-label="Ordenar por"></select></label><button type="button" class="sec" id="sentido" aria-label="Inverter a ordem" title="Inverter a ordem">↓</button></div>
 <div class="accoes ferramentas-p"><a class="botao sec" href="#criterios">Critérios</a><a class="botao sec" href="#comparar">Comparar</a></div>
 </div>
-<div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
 <div class="accoes atalhos-p"><a class="botao sec" id="verFormacao" href="#formacao" hidden>Formação: minutos e lançados</a></div>
-<div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
 </section>
-<div id="favoritos"></div>
 <div class="cartoes" id="cartoes"></div>
 </div>
 
@@ -5154,6 +5175,9 @@ const INGLES={
 "Nenhuma tarefa. Escreve aqui o que queres fazer no FM quando voltares ao computador.":"No tasks. Write here what you want to do in FM when you're back at the computer.",
 "Feitas ({})":"Done ({})",
 "Favoritos":"Favourites",
+"Só favoritos":"Favourites only",
+"Pesquisar, equipas e ordem":"Search, teams and order",
+"Meio-campo":"Midfield",
 "No máximo, falta":"At most, you need",
 "Falta":"Needs",
 "ser Lenda do Clube":"to be a Club Legend",
@@ -7101,8 +7125,13 @@ function filtroEquipa(){
   $('quem').replaceChildren(escolheEquipas(equipasSel,n,x=>{equipasSel=x;plantel()},...actuais<l.length?[[`Última importação (${actuais})`,'ultima']]:[]));
   $('quem').firstChild.scrollLeft=x0;
 }
+const titulosArea={GR:'Guarda-redes',Defesas:'Defesa',Médios:'Meio-campo',Avançados:'Ataque'};
+const sinal=(classe,s,t)=>el('small',{className:classe,title:t[0].toUpperCase()+t.slice(1)},s,el('span',{className:'txt',textContent:' '+t}));
 function plantel(){
   filtroEquipa();
+  const haFavoritos=[...jogadores.keys()].some(ehFavorito);
+  if(!haFavoritos)soFavoritos=false;
+  $('soFavoritos').hidden=!haFavoritos;$('soFavoritos').ariaPressed=String(soFavoritos);
   const q=simples($('pesquisa').value.trim()),ordem=$('ordem').value,m=metrica[ordem.slice(2)];
   const valor=j=>valorNum(j.campos['Valor Estimado']);
   const chave=j=>{
@@ -7119,7 +7148,8 @@ function plantel(){
   };
   // a pesquisa procura em todas as equipas
   const lista=[...jogadores.values()].filter(j=>
-      (q?simples(nomeDe(j)).includes(q):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
+      (q?simples(nomeDe(j)).includes(q):soFavoritos?ehFavorito(j.id):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
+      &&(!soFavoritos||ehFavorito(j.id))
       &&(!setor||setoresDe(j.campos['Posição']).has(setor))
       &&(!soJovens||nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao));
   $('verFormacao').hidden=!soJovens;
@@ -7135,32 +7165,34 @@ function plantel(){
   lista.sort((a,b)=>ordemEquipa(a)-ordemEquipa(b)||(porArea?idx(a)-idx(b)
     ||(comEstrelas(bloco(a))?cmp(prints.get(a.id).capAtual,prints.get(b.id).capAtual,desce):0)||cmp(valor(a),valor(b),desce)
     :cmp(chave(a),chave(b),desce))||nomeDe(a).localeCompare(nomeDe(b),'pt'));
-  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.map(nomeGrupo).join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
+  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${soFavoritos&&!q?'Favoritos':q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.map(nomeGrupo).join(', ')}${porArea?'':' · '+$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
   const ajuda=[lista.some(j=>equipaDe(j).g==='VIZ (B)')&&'VIZ (B): jogadores no Vizela, a equipa B do clube.',lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Ficha.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
   $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
-  $('favoritos').replaceChildren((!q&&faixaFavoritos())||'');
   $('cartoes').classList.toggle('lista',emLista);
   let antes;
   const varias=new Set(lista.map(j=>equipaDe(j).g)).size>1;
   $('cartoes').replaceChildren(...lista.flatMap(j=>{
     const c=j.campos,a=ordem.startsWith('a:')&&ordem.slice(2),e=evolucao(j.id),eq=equipaDe(j),b=bloco(j);
-    // em cartas não se corta a fila por área: a risca de baixo já diz o setor
-    const nova=(emLista?b!==antes&&(porArea||varias):varias&&eq.g!==antes);antes=emLista?b:eq.g;
-    const titulo=nova&&el('h2',{className:'area'},[varias&&nomeGrupo(eq.g),emLista&&porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
-      emLista&&porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
+    // um título por setor (e por equipa, quando há várias à vista)
+    const nova=b!==antes&&(porArea||varias);antes=b;
+    const titulo=nova&&el('h2',{className:'area'+(porArea?' s-'+idx(j):'')},
+      el('span',{textContent:[varias&&nomeGrupo(eq.g),porArea&&(titulosArea[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · ')}),
+      el('small',{textContent:grupos_.get(b).length}));
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
     const cartao=el('a',{className:'cartao'+classeMoldura(j)+' s-'+idx(j),href:'#j/'+encodeURIComponent(j.id)},
       retrato(j,fotos.get(j.id),'aro-'+conquistas(j).nivel[0]),
       el('div',{className:'quem-e'},el('strong',{title:nomeFM(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
-        el('small',{},bandeira(codigoPais(j))||'',el('span',{className:'pos-e',textContent:c['Posição']||''}),c.Idade&&(c['Posição']?' · ':'')+c.Idade+(emLista?' anos':'')),
+        el('small',{},bandeira(codigoPais(j))||'',el('span',{className:'pos-e',textContent:c['Posição']||''}),c.Idade&&el('span',{className:'sep',textContent:c['Posição']?' · ':''}),c.Idade&&el('span',{className:'idade',textContent:c.Idade+' anos'})),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
       el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
         numero?pintaNota(el('b',{className:'destaque',textContent:numero}),m?.k==='nota'?m.f(c):null):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
-      (veioEmprestado(j)||lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
-        veioEmprestado(j)&&el('small',{className:'veio',textContent:'⇄ Emprestado'}),
-        lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
-        castigado(j)&&el('small',{className:'mau',textContent:'⊘ castigado'}),
-        e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
+      // estado: nas cartas vai ao canto, só com o sinal; na lista leva a palavra
+      (veioEmprestado(j)||lesionado(j)||castigado(j)||e&&(e.sobe||e.desce))&&el('div',{className:'sinais'},
+        veioEmprestado(j)&&sinal('veio','⇄','Emprestado'),
+        lesionado(j)&&sinal('mau','✚','lesionado'),
+        castigado(j)&&sinal('mau','⊘','castigado'),
+        e&&(e.sobe||e.desce)&&el('small',{},...setas(e))),
+      (eq.duvida||j.ultima!==ultimaData)&&el('div',{className:'notas-c'},
         eq.duvida&&el('small',{className:'duvida',textContent:nomeGrupo(eq.g)+'?'}),
         j.ultima!==ultimaData&&el('small',{textContent:'visto em '+dataPt(j.ultima)})));
     return titulo?[titulo,cartao]:[cartao];
@@ -14664,11 +14696,6 @@ function seccaoDecisoes(){
     el('button',{type:'button',className:'sec',textContent:'Nova tarefa',onclick:()=>novaDecisao()}),
     feitas.length>0&&el('details',{className:'mais-h'},el('summary',{textContent:`Feitas (${feitas.length})`}),el('ul',{className:'mov'},...feitas.map(linhaD))));
 }
-// Os favoritos estão no Plantel, numa faixa por cima da lista
-function faixaFavoritos(){
-  const l=[...jogadores.values()].filter(j=>ehFavorito(j.id)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt'));
-  return l.length>0&&el('div',{className:'favoritos-p'},el('h2',{textContent:'Favoritos'}),el('div',{},...l.map(j=>el('a',{href:'#j/'+encodeURIComponent(j.id)},retrato({...j,id:''},fotos.get(j.id)),el('small',{textContent:curtoNome(j)})))));
-}
 const classeMoldura=j=>{const n=conquistas(j).nivel[0];return n?' m-'+n:''};
 // Primeira vez que os dados entram: o Hoje abre a dizer que o clube chegou
 let chegada=false;
@@ -15095,6 +15122,7 @@ $('poupanca').setAttribute('aria-checked',String(poupanca));
 $('poupanca').onclick=()=>{porPoupanca(!poupanca);pintarTema(temaClaro()?'claro':'escuro');modoDinamico()};
 pintarTema(temaClaro()?'claro':'escuro');
 for(const b of document.querySelectorAll('.tema-alt'))b.onclick=()=>{const t=b.getAttribute('aria-checked')==='true'?'escuro':'claro';if(poupanca)porPoupanca(false);pintarTema(t);try{localStorage.setItem('fmhub.tema',t)}catch{}};
+let soFavoritos=false;
 const chipJovens=el('button',{type:'button',textContent:'Jovens',ariaPressed:'false'});
 chipJovens.onclick=()=>{soJovens=!soJovens;chipJovens.ariaPressed=String(soJovens);plantel()};
 $('filtros').append(...['','GR','Defesas','Médios','Avançados'].map(s=>{
@@ -15112,6 +15140,8 @@ $('ordem').append(
   el('optgroup',{label:'Estatísticas'},...metricas.map(m=>new Option(m.n,'s:'+m.k))),
   ...grupos.map(([titulo,l])=>el('optgroup',{label:titulo},...l.map(([abr,nome])=>new Option(nome,'a:'+abr)))));
 $('pesquisa').oninput=plantel;
+$('soFavoritos').append(icone('estrela'));
+$('soFavoritos').onclick=()=>{soFavoritos=!soFavoritos;plantel()};
 function procurarTopo(){
   const q=simples($('buscaTopo').value.trim()),caixa=$('achados');caixa.hidden=!q;if(!q)return;
   // quem começa pelo que se escreveu aparece primeiro
@@ -15129,7 +15159,9 @@ let emLista=false;try{emLista=localStorage.getItem('fmhub.lista')==='1'}catch{}
 const pintarDisposicao=()=>{const b=$('disposicao');b.replaceChildren(icone(emLista?'grelha':'linhas'));b.title=b.ariaLabel=emLista?'Ver em cartas':'Ver em lista'};
 pintarDisposicao();
 $('abrirFiltros').append(icone('afinar'));
-$('abrirFiltros').onclick=()=>{const f=$('maisFiltros');f.hidden=!f.hidden;$('abrirFiltros').ariaExpanded=String(!f.hidden)};
+$('abrirFiltros').onclick=()=>{const f=$('maisFiltros');f.hidden=!f.hidden;$('abrirFiltros').ariaExpanded=String(!f.hidden);
+  // fechar o painel apaga a pesquisa, para não ficar um filtro escondido
+  if(f.hidden&&$('pesquisa').value){$('pesquisa').value='';plantel()}};
 $('disposicao').onclick=()=>{emLista=!emLista;try{localStorage.setItem('fmhub.lista',emLista?'1':'0')}catch{}pintarDisposicao();plantel()};
 $('sentido').onclick=()=>{inverter=!inverter;plantel()};
 

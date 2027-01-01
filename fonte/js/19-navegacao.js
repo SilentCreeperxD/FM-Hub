@@ -205,6 +205,7 @@ $('poupanca').setAttribute('aria-checked',String(poupanca));
 $('poupanca').onclick=()=>{porPoupanca(!poupanca);pintarTema(temaClaro()?'claro':'escuro');modoDinamico()};
 pintarTema(temaClaro()?'claro':'escuro');
 for(const b of document.querySelectorAll('.tema-alt'))b.onclick=()=>{const t=b.getAttribute('aria-checked')==='true'?'escuro':'claro';if(poupanca)porPoupanca(false);pintarTema(t);try{localStorage.setItem('fmhub.tema',t)}catch{}};
+let soFavoritos=false;
 const chipJovens=el('button',{type:'button',textContent:'Jovens',ariaPressed:'false'});
 chipJovens.onclick=()=>{soJovens=!soJovens;chipJovens.ariaPressed=String(soJovens);plantel()};
 $('filtros').append(...['','GR','Defesas','Médios','Avançados'].map(s=>{
@@ -222,6 +223,8 @@ $('ordem').append(
   el('optgroup',{label:'Estatísticas'},...metricas.map(m=>new Option(m.n,'s:'+m.k))),
   ...grupos.map(([titulo,l])=>el('optgroup',{label:titulo},...l.map(([abr,nome])=>new Option(nome,'a:'+abr)))));
 $('pesquisa').oninput=plantel;
+$('soFavoritos').append(icone('estrela'));
+$('soFavoritos').onclick=()=>{soFavoritos=!soFavoritos;plantel()};
 function procurarTopo(){
   const q=simples($('buscaTopo').value.trim()),caixa=$('achados');caixa.hidden=!q;if(!q)return;
   // quem começa pelo que se escreveu aparece primeiro
@@ -239,7 +242,9 @@ let emLista=false;try{emLista=localStorage.getItem('fmhub.lista')==='1'}catch{}
 const pintarDisposicao=()=>{const b=$('disposicao');b.replaceChildren(icone(emLista?'grelha':'linhas'));b.title=b.ariaLabel=emLista?'Ver em cartas':'Ver em lista'};
 pintarDisposicao();
 $('abrirFiltros').append(icone('afinar'));
-$('abrirFiltros').onclick=()=>{const f=$('maisFiltros');f.hidden=!f.hidden;$('abrirFiltros').ariaExpanded=String(!f.hidden)};
+$('abrirFiltros').onclick=()=>{const f=$('maisFiltros');f.hidden=!f.hidden;$('abrirFiltros').ariaExpanded=String(!f.hidden);
+  // fechar o painel apaga a pesquisa, para não ficar um filtro escondido
+  if(f.hidden&&$('pesquisa').value){$('pesquisa').value='';plantel()}};
 $('disposicao').onclick=()=>{emLista=!emLista;try{localStorage.setItem('fmhub.lista',emLista?'1':'0')}catch{}pintarDisposicao();plantel()};
 $('sentido').onclick=()=>{inverter=!inverter;plantel()};
 

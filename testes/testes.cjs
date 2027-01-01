@@ -524,7 +524,7 @@ teste('índice: papel da táctica com menos estrelas desconta na adequação',as
 teste('várias equipas ao mesmo tempo em Plantel, Estatísticas, Procurar e gráfico',async p=>{
   const x=(id,Idade,Jogador)=>est(id,{Idade,Jogador});
   await gravar(p,[x('1','28','Um-1'),x('2','27','Dois-2'),x('3','27','Tres-3'),x('4','21','Quatro 23'),x('5','18','Cinco u19')]);
-  const f=p.getByRole('button',{name:'Equipas e ordem'});assert.equal(await p.locator('#ordem').isVisible(),false);assert.match(await p.innerText('#contagem'),/^3 de 5 · Equipa A · Área do campo$/);
+  const f=p.getByRole('button',{name:'Equipas e ordem'});assert.equal(await p.locator('#ordem').isVisible(),false);assert.match(await p.innerText('#contagem'),/^3 de 5 · Equipa A$/);
   await f.click();assert.equal(await f.getAttribute('aria-expanded'),'true');
   await p.locator('#quem').getByRole('button',{name:/^U-23/}).click();assert.equal(await p.locator('.cartao').count(),4);
   await p.locator('#quem').getByRole('button',{name:/^Todas/}).click();assert.equal(await p.locator('.cartao').count(),5);
@@ -1079,7 +1079,7 @@ teste('nomes: o sufixo sai do ecrã, com opção de o manter; o nome importado, 
   await gravar(p,[est('1',{Jogador:'Rui Sá-7'}),est('2',{Jogador:'Dê 23',Idade:'22'}),est('3',{Jogador:'Igual-3'}),est('4',{Jogador:'Igual-SUB-4'}),est('5',{Jogador:'Gê Loan',Clube:'Outro'})]);
   await p.evaluate(()=>{equipasSel=[];location.hash='#plantel';plantel()});const nomes=()=>p.locator('.cartao strong').allTextContents();
   assert.deepEqual((await nomes()).map(x=>x.trim()).sort(),['Dê','Gê','Igual-3','Igual-SUB-4','Rui Sá']);
-  assert.equal(await p.locator('.cartao strong[title="Rui Sá-7"]').count(),1);await p.getByPlaceholder('Pesquisar por nome').fill('sub-4');assert.deepEqual(await nomes(),['Igual-SUB-4']);
+  assert.equal(await p.locator('.cartao strong[title="Rui Sá-7"]').count(),1);await p.click('#abrirFiltros');await p.getByPlaceholder('Pesquisar por nome').fill('sub-4');assert.deepEqual(await nomes(),['Igual-SUB-4']);
   await p.evaluate(()=>{location.hash='#j/1'});await p.waitForSelector('#vPerfil .cabeca');assert.equal(await p.textContent('#vPerfil .cabeca h2'),'Rui Sá');
   // em Definições pode-se voltar aos nomes tal como estão no FM
   await p.evaluate(()=>{location.hash='#definicoes'});await p.getByLabel('Tirar as alcunhas dos nomes',{exact:true}).uncheck();await p.waitForFunction(()=>defs.nomesFM===true);
@@ -1129,7 +1129,7 @@ teste('hoje: decisões e favoritos guardam-se, editam-se, vão na cópia; Contin
   await d.getByLabel('O que tens').fill('Renovar <b>já</b>');await d.getByLabel('Prazo').fill('2035-02-20');await d.getByRole('button',{name:'Guardar'}).click();await d.waitFor({state:'detached'});
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#save');await p.waitForSelector('#vHoje:not([hidden]) .topo-hoje');const s=p.locator('#vAlertas .decisoes');
   assert.doesNotMatch(await p.locator('#vHoje').innerText(),/Favoritos|atenção|Alertas urgentes/);assert.match(await p.locator('#vHoje .b-alerta .bloco-fila').textContent(),/Um[^]*Tarefas1 em aberto/);
-  await p.evaluate(()=>{location.hash='#plantel'});assert.match(await p.locator('.favoritos-p').textContent(),/Favoritos[^]*Um/);await p.evaluate(()=>{location.hash='#hoje'});await p.click('#vHoje .b-alerta .bloco-lado');assert.match(await s.innerText(),/Tarefas \(1\)\s*Renovar <b>já<\/b>\s*Um · Até 20 fev\. 2035 · faltam 8 dias/);
+  await p.evaluate(()=>{location.hash='#plantel'});await p.click('#soFavoritos');assert.match(await p.locator('#cartoes').textContent(),/Um/);assert.match(await p.locator('#contagem').textContent(),/Favoritos/);await p.click('#soFavoritos');await p.evaluate(()=>{location.hash='#hoje'});await p.click('#vHoje .b-alerta .bloco-lado');assert.match(await s.innerText(),/Tarefas \(1\)\s*Renovar <b>já<\/b>\s*Um · Até 20 fev\. 2035 · faltam 8 dias/);
   await s.getByRole('button',{name:'Nova tarefa'}).click();await d.getByRole('button',{name:'Guardar'}).click();await d.waitFor({state:'detached'});assert.equal(await s.locator('li').count(),1);
   await s.getByRole('button',{name:/^Editar/}).click();await d.getByLabel('Prazo').fill('2035-02-01');await d.getByRole('button',{name:'Guardar'}).click();await p.waitForFunction(()=>/Prazo passou a 1 fev/.test(document.querySelector('.decisoes').innerText));
   const b=await copia(p);await p.locator('.pergunta .sec').click();const q=await novo();await repor(q,b);assert.deepEqual(await q.evaluate(()=>[decisoes.length,decisoes[0].texto,ehFavorito('1'),ehFavorito('2')]),[1,'Renovar <b>já</b>',true,false]);

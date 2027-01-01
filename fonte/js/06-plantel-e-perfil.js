@@ -96,8 +96,13 @@ function filtroEquipa(){
   $('quem').replaceChildren(escolheEquipas(equipasSel,n,x=>{equipasSel=x;plantel()},...actuais<l.length?[[`Última importação (${actuais})`,'ultima']]:[]));
   $('quem').firstChild.scrollLeft=x0;
 }
+const titulosArea={GR:'Guarda-redes',Defesas:'Defesa',Médios:'Meio-campo',Avançados:'Ataque'};
+const sinal=(classe,s,t)=>el('small',{className:classe,title:t[0].toUpperCase()+t.slice(1)},s,el('span',{className:'txt',textContent:' '+t}));
 function plantel(){
   filtroEquipa();
+  const haFavoritos=[...jogadores.keys()].some(ehFavorito);
+  if(!haFavoritos)soFavoritos=false;
+  $('soFavoritos').hidden=!haFavoritos;$('soFavoritos').ariaPressed=String(soFavoritos);
   const q=simples($('pesquisa').value.trim()),ordem=$('ordem').value,m=metrica[ordem.slice(2)];
   const valor=j=>valorNum(j.campos['Valor Estimado']);
   const chave=j=>{
@@ -114,7 +119,8 @@ function plantel(){
   };
   // a pesquisa procura em todas as equipas
   const lista=[...jogadores.values()].filter(j=>
-      (q?simples(nomeDe(j)).includes(q):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
+      (q?simples(nomeDe(j)).includes(q):soFavoritos?ehFavorito(j.id):equipasSel[0]==='ultima'?j.ultima===ultimaData:naEquipa(equipasSel,j))
+      &&(!soFavoritos||ehFavorito(j.id))
       &&(!setor||setoresDe(j.campos['Posição']).has(setor))
       &&(!soJovens||nEst(j.campos.Idade)&&nEst(j.campos.Idade)<=idadeFormacao));
   $('verFormacao').hidden=!soJovens;
@@ -130,32 +136,34 @@ function plantel(){
   lista.sort((a,b)=>ordemEquipa(a)-ordemEquipa(b)||(porArea?idx(a)-idx(b)
     ||(comEstrelas(bloco(a))?cmp(prints.get(a.id).capAtual,prints.get(b.id).capAtual,desce):0)||cmp(valor(a),valor(b),desce)
     :cmp(chave(a),chave(b),desce))||nomeDe(a).localeCompare(nomeDe(b),'pt'));
-  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.map(nomeGrupo).join(', ')} · ${$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
+  $('contagem').textContent=!jogadores.size?'Ainda não há jogadores. Importa uma exportação em Dados (símbolo em cima à direita).':lista.length?`${lista.length} de ${jogadores.size} · ${soFavoritos&&!q?'Favoritos':q||!equipasSel.length?'Todas as equipas':equipasSel[0]==='ultima'?'Última importação':equipasSel.map(nomeGrupo).join(', ')}${porArea?'':' · '+$('ordem').selectedOptions[0].text}`:'Nenhum jogador com estes filtros.';
   const ajuda=[lista.some(j=>equipaDe(j).g==='VIZ (B)')&&'VIZ (B): jogadores no Vizela, a equipa B do clube.',lista.some(j=>equipaDe(j).duvida)&&'"?" depois da equipa: por confirmar, no perfil, em Ficha.',lista.some(j=>evolucao(j.id))&&'▲ e ▼: pontos de atributos ganhos e perdidos desde a data anterior.'].filter(Boolean).join('\n');
   $('ajudaPlantel').replaceChildren(...ajuda?[dica('ajuda',ajuda)]:[]);
-  $('favoritos').replaceChildren((!q&&faixaFavoritos())||'');
   $('cartoes').classList.toggle('lista',emLista);
   let antes;
   const varias=new Set(lista.map(j=>equipaDe(j).g)).size>1;
   $('cartoes').replaceChildren(...lista.flatMap(j=>{
     const c=j.campos,a=ordem.startsWith('a:')&&ordem.slice(2),e=evolucao(j.id),eq=equipaDe(j),b=bloco(j);
-    // em cartas não se corta a fila por área: a risca de baixo já diz o setor
-    const nova=(emLista?b!==antes&&(porArea||varias):varias&&eq.g!==antes);antes=emLista?b:eq.g;
-    const titulo=nova&&el('h2',{className:'area'},[varias&&nomeGrupo(eq.g),emLista&&porArea&&(siglas[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · '),
-      emLista&&porArea&&el('small',{textContent:comEstrelas(b)?'por capacidade':'por valor'}));
+    // um título por setor (e por equipa, quando há várias à vista)
+    const nova=b!==antes&&(porArea||varias);antes=b;
+    const titulo=nova&&el('h2',{className:'area'+(porArea?' s-'+idx(j):'')},
+      el('span',{textContent:[varias&&nomeGrupo(eq.g),porArea&&(titulosArea[areaDe(j)]||areaDe(j))].filter(Boolean).join(' · ')}),
+      el('small',{textContent:grupos_.get(b).length}));
     const numero=ordem==='salario'?c['Salário']:ordem==='expira'?expiraDe(j):m?`${mostrarMetrica(m,c)} ${m.t}`:a?c[a]||'-':'';
     const cartao=el('a',{className:'cartao'+classeMoldura(j)+' s-'+idx(j),href:'#j/'+encodeURIComponent(j.id)},
       retrato(j,fotos.get(j.id),'aro-'+conquistas(j).nivel[0]),
       el('div',{className:'quem-e'},el('strong',{title:nomeFM(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
-        el('small',{},bandeira(codigoPais(j))||'',el('span',{className:'pos-e',textContent:c['Posição']||''}),c.Idade&&(c['Posição']?' · ':'')+c.Idade+(emLista?' anos':'')),
+        el('small',{},bandeira(codigoPais(j))||'',el('span',{className:'pos-e',textContent:c['Posição']||''}),c.Idade&&el('span',{className:'sep',textContent:c['Posição']?' · ':''}),c.Idade&&el('span',{className:'idade',textContent:c.Idade+' anos'})),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
       el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
         numero?pintaNota(el('b',{className:'destaque',textContent:numero}),m?.k==='nota'?m.f(c):null):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
-      (veioEmprestado(j)||lesionado(j)||eq.duvida||e&&(e.sobe||e.desce)||j.ultima!==ultimaData)&&el('div',{className:'sinais'},
-        veioEmprestado(j)&&el('small',{className:'veio',textContent:'⇄ Emprestado'}),
-        lesionado(j)&&el('small',{className:'mau',textContent:'✚ lesionado'}),
-        castigado(j)&&el('small',{className:'mau',textContent:'⊘ castigado'}),
-        e&&(e.sobe||e.desce)&&el('small',{},...setas(e)),
+      // estado: nas cartas vai ao canto, só com o sinal; na lista leva a palavra
+      (veioEmprestado(j)||lesionado(j)||castigado(j)||e&&(e.sobe||e.desce))&&el('div',{className:'sinais'},
+        veioEmprestado(j)&&sinal('veio','⇄','Emprestado'),
+        lesionado(j)&&sinal('mau','✚','lesionado'),
+        castigado(j)&&sinal('mau','⊘','castigado'),
+        e&&(e.sobe||e.desce)&&el('small',{},...setas(e))),
+      (eq.duvida||j.ultima!==ultimaData)&&el('div',{className:'notas-c'},
         eq.duvida&&el('small',{className:'duvida',textContent:nomeGrupo(eq.g)+'?'}),
         j.ultima!==ultimaData&&el('small',{textContent:'visto em '+dataPt(j.ultima)})));
     return titulo?[titulo,cartao]:[cartao];
