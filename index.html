@@ -2267,7 +2267,7 @@ a.carta-p[role=button]{cursor:pointer}
 .lado-g strong{font-size:13.5px}.lado-g .logo-j{width:72px;height:72px}#vPlantel input[type=search]::placeholder{font-size:13.5px}
 }
 /* telemóvel deitado: os quatro livros lado a lado */
-@media(max-width:999px) and (orientation:landscape) and (max-height:599px){#vEstante .estante{grid-template-columns:repeat(4,minmax(0,150px));gap:0 20px}#vEstante .na-estante small::before{border-radius:0!important}}
+@media(max-width:999px) and (orientation:landscape) and (max-height:599px){#vEstante .estante{grid-template-columns:repeat(4,minmax(0,150px));gap:0 20px;padding-inline:40px;box-sizing:border-box}#vEstante .capa-c strong{font-size:13px}#vEstante .capa-c.pasta strong{font-size:12px}#vEstante .na-estante small::before{border-radius:0!important}}
 /* com o telemóvel deitado, ou muito baixo, o Perfil e as Épocas rolam: senão o que não cabia ficava fora do alcance */
 @media(max-width:999px) and (orientation:landscape) and (max-height:599px){html:has(body:is([data-vista=perfil],[data-vista=epocas]):not(.inicio)){overflow:auto}body:is([data-vista=perfil],[data-vista=epocas]):not(.inicio){padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(max-width:999px) and (max-height:640px){html:has(body[data-vista=epocas]:not(.inicio)){overflow:auto}body[data-vista=epocas]:not(.inicio){padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
