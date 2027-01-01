@@ -274,7 +274,7 @@ async function importarCopia(f,aoGravar){
     await recortarCaras(c.fotos,t=>{msg.className='resultado';msg.textContent=t});
     const antesDe=await fotografar();
     await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
-    aoGravar?.();
+    aoGravar?.(c);
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
     if(novosIds.length){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:novosIds}}])}
     // a moeda em que se joga, que o Sync manda em cada ficheiro

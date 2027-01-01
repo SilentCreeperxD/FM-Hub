@@ -82,8 +82,15 @@ teu PC. Nos outros navegadores vai até à página do PC e volta, e só leva as
 imagens que couberem.
 
 SE GRAVARES VÁRIAS VEZES ANTES DE IRES BUSCAR
-O programa guarda até 12 leituras anteriores da mesma carreira, uma por data do
+O programa guarda até 24 leituras anteriores da mesma carreira, uma por data do
 jogo, e a app recebe as que lhe faltam (precisa da app 0.324).
+
+A app avisa ao abrir quando há dados novos no PC, e a página mostra quando o
+telemóvel os recebeu (Chrome, Edge e Samsung Internet, com a app 0.325).
+
+SAVES ANTIGOS
+"Ler os saves antigos", na página, junta as datas dos teus saves mais antigos da
+mesma carreira, até 24, para a app mostrar a evolução dos jogadores.
 
 SEM WI-FI
 O programa cria também o ficheiro importar-no-FM-HUB.json. Passa-o para o

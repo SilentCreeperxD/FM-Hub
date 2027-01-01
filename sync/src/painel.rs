@@ -79,15 +79,28 @@ pub struct Vista {
     pub telemovel: Option<u64>,
     /// A carreira joga em libras; sem escolha, euros.
     pub libras: bool,
+    /// Quando a app disse que guardou a leitura atual, no telemóvel e neste PC, em milissegundos desde 1970.
+    pub recebeu_telemovel: Option<u64>,
+    pub recebeu_pc: Option<u64>,
+    /// Como vai, ou como acabou, a procura de saves antigos.
+    pub anteriores: String,
     /// A pasta dos saves que a pessoa indicou. Só a página, no próprio PC, a vê.
     pub pasta: Option<String>,
+}
+
+/// O que se pediu na página.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Pedido {
+    Usar(PathBuf),
+    /// Ler os saves antigos da carreira em uso.
+    Anteriores,
 }
 
 #[derive(Default)]
 struct Interior {
     vista: Vista,
     em_uso: Option<PathBuf>,
-    pedido: Option<PathBuf>,
+    pedido: Option<Pedido>,
     moeda: Option<PathBuf>,
     pasta: Option<PathBuf>,
     /// O que o telemóvel está a enviar e o último envio completo. Fica só na memória.
@@ -172,7 +185,7 @@ impl Painel {
             // se não der para gravar, vale até fechar o programa
             let _ = std::fs::write(f, moeda);
         }
-        i.pedido = i.em_uso.clone();
+        i.pedido = i.em_uso.clone().map(Pedido::Usar);
         self.0 .1.notify_all();
         true
     }
@@ -208,6 +221,8 @@ impl Painel {
             i.vista.saves.iter_mut().for_each(|s| s.em_uso = s.caminho == save);
             (i.vista.fase, i.vista.mensagem, i.vista.leitura) = (Fase::Pronto, String::new(), Some(l));
             i.vista.motivo.clear();
+            (i.vista.recebeu_telemovel, i.vista.recebeu_pc) = (None, None);
+            i.vista.anteriores.clear();
         }
     }
 
@@ -239,13 +254,31 @@ impl Painel {
     fn escolher(&self, id: &str) -> bool {
         let Ok(mut i) = self.0 .0.lock() else { return false };
         let Some(p) = i.vista.saves.iter().find(|s| s.id == id).map(|s| s.caminho.clone()) else { return false };
-        i.pedido = Some(p);
+        i.pedido = Some(Pedido::Usar(p));
         self.0 .1.notify_all();
         true
     }
 
-    /// Espera até `tempo`, ou menos se alguém escolher um save na página.
-    pub fn esperar(&self, tempo: Duration) -> Option<PathBuf> {
+    /// A app guardou a leitura atual.
+    pub fn recebeu(&self, neste_pc: bool) {
+        let agora = std::time::SystemTime::now().duration_since(UNIX_EPOCH).ok().map(|d| d.as_millis() as u64);
+        self.mudar(|v| if neste_pc { v.recebeu_pc = agora } else { v.recebeu_telemovel = agora });
+    }
+
+    /// Só faz sentido com uma carreira já lida.
+    fn pedir_anteriores(&self) -> bool {
+        let Ok(mut i) = self.0 .0.lock() else { return false };
+        if i.vista.fase != Fase::Pronto || i.pedido.is_some() {
+            return false;
+        }
+        i.pedido = Some(Pedido::Anteriores);
+        i.vista.anteriores = "À procura de saves antigos…".into();
+        self.0 .1.notify_all();
+        true
+    }
+
+    /// Espera até `tempo`, ou menos se alguém pedir alguma coisa na página.
+    pub fn esperar(&self, tempo: Duration) -> Option<Pedido> {
         let i = self.0 .0.lock().ok()?;
         self.0 .1.wait_timeout_while(i, tempo, |i| i.pedido.is_none()).ok()?.0.pedido.take()
     }
@@ -266,6 +299,7 @@ impl Painel {
             }
             ("POST", c) if c.starts_with("/moeda/") => self.mudar_moeda(&c["/moeda/".len()..]).then(|| ("application/json", "{}".into())),
             ("POST", c) if c.starts_with("/pasta/") => Some(("application/json", format!("{{\"saves\":{}}}", self.mudar_pasta(&sem_percentagens(&c["/pasta/".len()..])?)?))),
+            ("POST", "/anteriores") => self.pedir_anteriores().then(|| ("application/json", "{}".into())),
             ("POST", c) => self.escolher(c.strip_prefix("/usar/")?).then(|| ("application/json", "{}".into())),
             _ => None,
         }
@@ -365,7 +399,7 @@ mod testes {
         assert!(p.responder("POST", "/usar/../../x").is_none() && p.responder("GET", "/usar/x").is_none());
         assert_eq!(p.esperar(Duration::ZERO), None);
         assert!(p.responder("POST", &format!("/usar/{}", v["saves"][1]["id"].as_str().unwrap())).is_some());
-        assert_eq!(p.esperar(Duration::from_secs(9)), Some(b));
+        assert_eq!(p.esperar(Duration::from_secs(9)), Some(Pedido::Usar(b)));
         assert_eq!(p.esperar(Duration::ZERO), None, "um pedido só conta uma vez");
         // um erro depois de uma leitura boa não a esconde
         p.aviso("O save «Ana - Um» ficou de fora.");

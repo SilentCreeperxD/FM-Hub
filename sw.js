@@ -1,9 +1,9 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.325',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.326',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.325',obrigatoria:true,
+const NOVIDADES={versao:'0.326',obrigatoria:true,
   adicionado:[],
   alterado:['No campo, as cartas ficam distribuídas pelas filas da tática.','Datas e valores escrevem-se da mesma maneira em mais ecrãs.'],
   removido:['O separador Reforços do Plantel. Agora abre-se no Onze, em "Onde reforçar".'],
