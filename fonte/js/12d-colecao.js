@@ -214,14 +214,10 @@ function paginaEstante(){
   // o arquivo das edições: os separadores de cor saem pelo lado
   const arquivo=capa('edicoes','livro-t fancy','Edições',`${ganhas} de ${donos.size} edições`,selo('temas'));
   arquivo.classList.add('arquivo');arquivo.prepend(el('span',{className:'seps',ariaHidden:'true'},...[0,1,2].map(()=>el('i'))));
-  // as Molduras não são um livro: são a cabine do provador, com a cortina fechada
-  const coroa=el('span',{className:'coroa-cabine',ariaHidden:'true'});
-  coroa.innerHTML="<svg viewBox='-24 -20 48 34'><path d='M-19 8L-21 -12-10 -3 0 -17 10 -3 21 -12 19 8Z' fill='#f5d676' stroke='#7c5716' stroke-width='1.6' stroke-linejoin='round'/><rect x='-19' y='8' width='38' height='5' rx='1.5' fill='#d9a93e' stroke='#7c5716'/></svg>";
-  const cabine=capa('molduras','cabine','Molduras',`${niveis} de ${molduras.filter(m=>m[2]).length+moldurasExtra.length} molduras`,el('i',{className:'pano-cabine',ariaHidden:'true'}),el('i',{className:'pano-cabine d',ariaHidden:'true'}),coroa);
   v.replaceChildren(...[el('div',{className:'estante'},
     capa('cartas','pasta fancy','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d fancy','Livro de Selos',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))),
-    cabine,arquivo)].filter(Boolean));
+    capa('molduras','livro-m fancy','Molduras',`${niveis} de ${molduras.filter(m=>m[2]).length+moldurasExtra.length} molduras`,selo('molduras')),arquivo)].filter(Boolean));
   caberNoEcra();
   if(defs.stamps)abrirNovos(true);
 }
