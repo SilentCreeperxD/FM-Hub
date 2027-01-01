@@ -43,10 +43,13 @@ function paginaReforcos(){
   v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),
     Object.assign(botoes(nomesEpoca.map((x,i)=>[i,epocaDoAno(anoEpoca()+i)]),n,x=>{reforcos.epoca=x;paginaReforcos()},'Época'),{className:'filtros camadas'}),
     el('small',{className:urgentes?'mau':'',style:'display:block;margin-bottom:8px',textContent:[urgentes&&`${urgentes} ${urgentes===1?'posição urgente':'posições urgentes'}`,vigiar&&`${vigiar} a vigiar`].filter(Boolean).join(' · ')||'Todas as posições cobertas.'}),
-    // no telemóvel os alvos ficam por baixo do campo
-    el('button',{type:'button',className:'sec ir-alvos',style:'margin:0 0 10px',textContent:'Ver os alvos',onclick:()=>$('vAlvos').scrollIntoView({behavior:'smooth'})}),relvado,
+    relvado,
     el('small',{className:'legenda pontos',style:'margin-top:8px'},...[[2,'urgente'],[1,'a vigiar'],[0,'coberto']].map(([g,t])=>el('span',{style:'--cor:'+coresFalta[g],textContent:t}))),
-    el('small',{style:'display:block',textContent:'Toca numa posição para ver quem tens e quem podes contratar.'+(t.modelo?' Sem tática do save ou criada no Onze, mostra-se um 4-2-3-1.':'')})));
+    el('small',{className:'so-rato',style:'display:block',textContent:'Toca numa posição para ver quem tens e quem podes contratar.'+(t.modelo?' Sem tática do save ou criada no Onze, mostra-se um 4-2-3-1.':'')}),
+    // no telemóvel os alvos só aparecem quando se pedem, por baixo do campo
+    el('button',{type:'button',className:'sec ir-alvos',style:'margin:10px 0 0',textContent:'Ver os alvos',onclick:()=>{$('vReforcos').classList.add('com-alvos');$('vAlvos').scrollIntoView({behavior:'smooth'})}})));
+  // pelo endereço dos alvos chega-se com eles à vista
+  if(ancoras[location.hash.slice(1)]==='vAlvos')$('vReforcos').classList.add('com-alvos');
 }
 // Uma linha de jogador: o círculo, o nome com o que se sabe por baixo, e à direita um valor ou um botão
 function linhaObs(cara,nome,textos,fim,abrir,rotulo){

@@ -757,7 +757,9 @@ body.em-visita #lateral{padding-bottom:calc(var(--visita,0px) + 96px)}
 .visita .voltar{width:100%;margin:8px 0 0}
 .visita .pacotes-v{margin-top:12px;padding-top:10px;border-top:1px solid var(--linha);font-size:13.5px;line-height:1.4}.visita .pacotes-v ul{margin:6px 0;padding-left:18px}.visita .pacotes-v li{display:list-item;padding:0;border:0}.visita .pacotes-v a{color:var(--teal);font-weight:650}
 .visita-aqui{outline:3px solid var(--teal)!important;outline-offset:2px;animation:visita-aqui 1.4s ease-in-out infinite}.visita .accoes button.pronto{animation:visita-aqui 1.4s ease-in-out infinite;outline:2px solid var(--teal)}
-@keyframes visita-aqui{50%{outline-color:transparent}}@media(prefers-reduced-motion:reduce){.visita-aqui,.visita .accoes button.pronto{animation:none!important}}
+@keyframes visita-aqui{50%{outline-color:transparent}}
+.visita .ajuda-v{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px dashed var(--teal)}.visita .ajuda-v[hidden]{display:none}.visita .ajuda-v p{flex:1;margin:0;font-size:13px}.visita .ajuda-v button{flex:none;width:auto;margin:0;min-height:36px}.visita .ajuda-v button[hidden]{display:none}
+.visita-aqui.visita-ajuda{outline-width:5px!important;box-shadow:0 0 0 10px color-mix(in srgb,var(--teal) 30%,transparent)!important;animation-duration:.8s}@media(prefers-reduced-motion:reduce){.visita-aqui,.visita .accoes button.pronto{animation:none!important}}
 .visita h2{margin:2px 0 6px}.visita p{margin:0;line-height:1.45}.visita .passos{margin:12px 0 4px}.visita .passos li{font-size:14px;line-height:1.4;padding-bottom:10px}.visita small{display:block;text-align:left}.visita .passos li:last-child::before{top:-2px}
 .visita .accoes{display:flex;gap:8px;margin-top:14px}.visita .accoes button{flex:1;width:auto;margin:0}
 .visita .passos li.so-rato{display:none}@media(pointer:fine){.visita .passos li.so-rato{display:block}.visita .passos li.so-toque{display:none}}
@@ -1425,6 +1427,11 @@ dialog.jogo[open]{display:flex;align-items:center;justify-content:center}
 .colecao.especial>.dentro::before,.colecao.especial>.dentro::after{display:none}
 .colecao.especial>.dentro{--fundo-c:linear-gradient(var(--base),var(--base));border-width:max(2.5px,1.8cqi)}
 .esp-fundo,.esp-bandeira{position:absolute;pointer-events:none}.esp-fundo{left:0;top:0;width:100cqi;height:140cqi}.esp-bandeira{max-width:none}
+.colecao.com-moldura.normal{--liga:linear-gradient(#7b8798,#7b8798)}
+.colecao.especial.com-moldura:not(.forma)>.dentro{border-width:max(3.5px,2.6cqi)}
+/* os lugares de selos por ganhar */
+.stamps-c .vaga{box-sizing:border-box;width:14cqi;height:14cqi;margin-block:.3cqi;border-radius:50%;border:max(1px,.6cqi) dashed color-mix(in srgb,currentColor 45%,transparent)}
+@container(max-width:240px){.fila-c .stamps-c .vaga{width:12.4cqi;height:12.4cqi}}
 .colecao.esp-lado .figura{transform:translateX(17cqi)}
 .colecao.especial .nivel{background:#0b0f18cc;border-radius:2cqi;padding:.6cqi 2.4cqi;color:#fff;justify-self:start;text-shadow:none}
 .colecao.especial .losangos:empty{visibility:hidden}.colecao.especial .anos-c :is(b,small){color:var(--m)}
@@ -1510,7 +1517,7 @@ body:has(#vHoje:not([hidden])) #vHoje{margin-top:10px}
 .bloco-lado{flex:none;width:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--c);text-decoration:none}.bloco-lado svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-linejoin:round}.bloco-lado .ponto{fill:none;stroke:var(--painel);stroke-width:2.6;stroke-linecap:round}.bloco-lado b{font-size:15px}
 #vHoje .factos{margin:10px 4px 0;gap:28px}
 /* a barra lê-se por cima de qualquer cenário: a mesma faixa do computador */
-#vHoje .capa-clube .factos{margin:8px -12px -10px;padding:6px 12px;min-width:0;border-top:2px solid var(--teal);border-radius:0 0 15px 15px;background:color-mix(in srgb,var(--painel) 88%,transparent)!important}:root[data-clube] #vHoje .capa-clube .factos{border-color:var(--detalhe)}@media (max-width:999px){#vHoje .capa-feitos{display:none}#vHoje.justa .capa-clube .factos{margin-bottom:-8px}}
+#vHoje .capa-clube .factos{margin:26px -12px -10px;padding:6px 12px;min-width:0;border-top:2px solid var(--teal);border-radius:0 0 15px 15px;background:color-mix(in srgb,var(--a-1a8573,#1a8573) 42%,var(--painel))!important}:root[data-clube] #vHoje .capa-clube .factos{border-color:var(--detalhe)}@media (max-width:999px){#vHoje .capa-feitos{display:none}#vHoje.justa .capa-clube .factos{margin-bottom:-8px}}
 @media (max-width:999px){body:has(#vHoje:not([hidden])) #submenu{display:none}}
 #vHoje .factos small{display:block}#vHoje .factos small::first-letter{text-transform:uppercase}
 /* conquistas do treinador */
@@ -2042,6 +2049,7 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .seps-ed button:first-child{margin-left:0}
 /* no dourado e no cobre as letras são escuras */
 .seps-ed button:nth-child(odd){color:#2b1a05}
+.seps-ed button:last-child{color:#f4efe0}
 .seps-ed button[aria-selected=true]{z-index:1;height:45px;font-size:14px;box-shadow:inset 0 2px 0 #ffffff55}
 /* a folha do separador aberto leva a mesma cartolina no cimo */
 .livro-edicoes .folhas>.folha{border-top:7px solid var(--sep)}
@@ -2049,6 +2057,10 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 .frase-conq{margin:2px 0 12px;color:var(--suave);font-size:14px}.ver-conq{display:block;margin:4px 0 18px;text-align:center}
 .capa-frase{display:block;margin-top:8px}
 @media(min-width:1000px){.ir-alvos{display:none}}
+/* no telemóvel o campo cabe no ecrã e os alvos só aparecem quando se pedem */
+@media(max-width:999px){#vReforcos .relvado.obs-campo{height:clamp(540px,calc(100dvh - 300px),680px)}#vReforcos .obs-campo .peca.mc{width:58px;height:74px;padding-bottom:8px}#vReforcos:not(.com-alvos) #vAlvos{display:none}
+#vEstante>.tut-q{top:-40px}}
+@media(min-width:1000px){#vEstante>.tut-q{top:8px}}
 .visita .temas-v{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px;line-height:1.4}.visita .temas-v li{display:block;padding:3px 0;border:0}.visita .temas-v b{margin-right:6px}
 .visita .epocas-v{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 0}.visita .epocas-v>button{min-width:0;min-height:0;width:auto;margin:0;padding:2px;border:2px solid transparent;border-radius:12px;background:none;font-size:10.5px;font-weight:500;line-height:1.2;text-align:center;color:var(--suave)}.visita .epocas-v>button[aria-pressed=true]{border-color:var(--teal);color:var(--texto)}.visita .epocas-v>small{grid-column:1/-1}.visita .epocas-v i{display:block;position:relative;height:58px;margin-bottom:4px;border-radius:9px;overflow:hidden;border:1px solid var(--linha)}.visita .epocas-v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .visita .liga-v{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px;font-weight:600}
@@ -2184,12 +2196,8 @@ a.carta-p[role=button]{cursor:pointer}
 .mov .abre-carta{display:flex;align-items:center;gap:inherit;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left}
 
 /* ---------- Molduras de feito ---------- */
-:is(.colecao,.atalho-cartao).mx-casa,.cabeca.moldura-cartao.mx-casa,.m-mx-casa,.o-mx-casa{--m:#4fbf7a;--liga:linear-gradient(135deg,#1f7a48,#4fbf7a 18%,#c8f5d6 30%,#4fbf7a 46%,#1f7a48 62%,#4fbf7a 78%,#c8f5d6 88%,#1f7a48)}
-:is(.colecao,.atalho-cartao).mx-goleador,.cabeca.moldura-cartao.mx-goleador,.m-mx-goleador,.o-mx-goleador{--m:#ff7a45;--liga:linear-gradient(135deg,#b3261e,#ff7a45 18%,#ffd2a8 30%,#ff7a45 46%,#b3261e 62%,#ff7a45 78%,#ffd2a8 88%,#b3261e)}
-:is(.colecao,.atalho-cartao).mx-muralha,.cabeca.moldura-cartao.mx-muralha,.m-mx-muralha,.o-mx-muralha{--m:#9fd0e8;--liga:linear-gradient(135deg,#47708a,#9fd0e8 18%,#eefaff 30%,#9fd0e8 46%,#47708a 62%,#9fd0e8 78%,#eefaff 88%,#47708a)}
 :is(.colecao,.atalho-cartao).mx-europa,.cabeca.moldura-cartao.mx-europa,.m-mx-europa,.o-mx-europa{--m:#7b8cff;--liga:linear-gradient(135deg,#2a2f9e,#7b8cff 18%,#d7dcff 30%,#7b8cff 46%,#2a2f9e 62%,#7b8cff 78%,#d7dcff 88%,#2a2f9e)}
 :is(.colecao,.atalho-cartao).mx-decada,.cabeca.moldura-cartao.mx-decada,.m-mx-decada,.o-mx-decada{--m:#d59a63;--liga:linear-gradient(135deg,#6b3d1f,#d59a63 18%,#f4d9b4 30%,#d59a63 46%,#6b3d1f 62%,#d59a63 78%,#f4d9b4 88%,#6b3d1f)}
-:is(.colecao,.atalho-cartao).mx-diamante,.cabeca.moldura-cartao.mx-diamante,.m-mx-diamante,.o-mx-diamante{--m:#bff4f4;--liga:linear-gradient(135deg,#4aa9c4,#bff4f4 18%,#ffffff 30%,#bff4f4 46%,#4aa9c4 62%,#bff4f4 78%,#ffffff 88%,#4aa9c4)}
 /* ---------- A ficha veste a edição da carta ---------- */
 .cabeca.moldura-cartao.ed{--fundo-m:linear-gradient(var(--base),var(--base));background:var(--fundo-m) padding-box,var(--liga) border-box;overflow:hidden}
 .ed-arte{position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:.26;pointer-events:none;-webkit-mask-image:linear-gradient(#000 18%,transparent 48%);mask-image:linear-gradient(#000 18%,transparent 48%)}

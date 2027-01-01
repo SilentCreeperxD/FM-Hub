@@ -63,16 +63,41 @@ function visitar(){
     sair=el('button',{type:'button',className:'x-fechar',textContent:'✕',ariaLabel:'Sair da visita',onclick:()=>fechar()}),
     menor=el('button',{type:'button',className:'menor',onclick:()=>{pequeno=!pequeno;pintar()}}),
     agora=el('p',{className:'agora'}),onde=el('p',{className:'onde'}),
+    mostraMe=el('button',{type:'button',className:'sec',textContent:'Mostra-me',onclick:()=>{pequeno=false;mostrar(k,true);ajudar()}}),
+    dica=el('p',{}),ajuda=el('div',{className:'ajuda-v',role:'status',hidden:true},dica,mostraMe),
     voltar=el('button',{type:'button',className:'sec voltar',onclick:()=>mostrar(k)}),
     antes=el('button',{type:'button',className:'sec',textContent:'Anterior',onclick:()=>k?mostrar(k-1):ir(n-1,passosVisita[n-1].fazer.length-1)}),
-    depois=el('button',{type:'button',onclick:()=>k<passo().fazer.length-1?mostrar(k+1):n<passosVisita.length-1?ir(n+1):fechar()}),
+    // só se avança depois de experimentar; no fim de um passo volta ao que tenha ficado por fazer
+    depois=el('button',{type:'button',onclick:()=>{if(semAlvo())sem.add(chave(k));const j=seguinte();if(j>=0)mostrar(j);else if(n<passosVisita.length-1)ir(n+1);else fechar()}}),
     corpo=el('div',{className:'corpo'},texto,onde,aspetos,lista,sync),
-    d=el('aside',{className:'visita'},el('div',{className:'topo'},el('div',{},conta,titulo,agora),menor,sair),corpo,voltar,el('div',{className:'accoes'},antes,depois));
+    d=el('aside',{className:'visita'},el('div',{className:'topo'},el('div',{},conta,titulo,agora),menor,sair),corpo,ajuda,voltar,el('div',{className:'accoes'},antes,depois));
   d.setAttribute('aria-labelledby','visitaTitulo');
   const passo=()=>passosVisita[n],chave=i=>n+':'+i,lateral=$('lateral');
   const noPasso=()=>{const v=document.body.dataset.vista,p=passo().v;return v===p||!!doPasso[p]?.includes(v)};
   // o ecrã de cada linha
   const destino=i=>{const x=passo().fazer[i][3];return typeof x==='function'?x():x&&x!=='menu'?x:passo().v};
+  const alvo=i=>[...document.querySelectorAll(passo().fazer[i][1])].find(e=>e.offsetParent&&(!d.contains(e)||e.closest('.epocas-v')));
+  // se, já no ecrã certo, não há nada em que tocar (sem alertas, por exemplo), não se fica preso
+  let assente=false,relogios=[];
+  const semAlvo=()=>assente&&passo().fazer[k][3]!=='menu'&&(noPasso()||document.body.dataset.vista===destino(k))&&!alvo(k);
+  const pronto=()=>feitas.has(chave(k))||semAlvo();
+  const sem=new Set; // linhas sem nada em que tocar, já passadas à frente
+  const seguinte=()=>passo().fazer.findIndex((_,i)=>i!==k&&!feitas.has(chave(i))&&!sem.has(chave(i)));
+  // a quem está a demorar, diz-se onde é e leva-se lá
+  function ajudar(){
+    if(!d.isConnected||feitas.has(chave(k)))return;
+    ajuda.hidden=false;apontar(true);
+    const x=alvo(k);x?.classList.add('visita-ajuda');
+    pintarAjuda();medir();
+  }
+  function pintarAjuda(){
+    const ha=alvo(k);
+    dica.textContent=ha?`Procura o que está a piscar: «${passo().fazer[k][0]}».`:noPasso()?'Não encontras? Carrega em «Mostra-me» para voltar ao sítio certo.':`Estás noutro ecrã. ${passo().onde[deLado.matches?1:0]}`;
+  }
+  function esperar(){
+    relogios.forEach(clearTimeout);assente=false;ajuda.hidden=true;
+    relogios=[setTimeout(()=>{assente=true;pintar()},1500),setTimeout(()=>{if(!pronto())ajudar()},12000)];
+  }
   // a amostra de um tema veste a app só enquanto se está neste passo
   function prever(t,b){
     const liga=temaPrevia!==t;temaPrevia=liga?t:'';
@@ -83,10 +108,10 @@ function visitar(){
   // o que se está a experimentar fica a piscar no ecrã
   function apontar(rolar){
     marca=0;
-    for(const x of document.querySelectorAll('.visita-aqui'))x.classList.remove('visita-aqui');
-    const x=[...document.querySelectorAll(passo().fazer[k][1])].find(e=>e.offsetParent&&(!d.contains(e)||e.closest('.epocas-v')));
+    for(const x of document.querySelectorAll('.visita-aqui'))x.classList.remove('visita-aqui','visita-ajuda');
+    const x=alvo(k);
     if(!x)return;
-    x.classList.add('visita-aqui');
+    x.classList.add('visita-aqui');if(!ajuda.hidden)x.classList.add('visita-ajuda');
     if(!rolar||d.contains(x))return;
     x.scrollIntoView({block:'center',inline:'nearest'});
     // se mesmo assim o cartão o tapa, encolhe (a primeira linha de cada passo fica aberta, para se ler o que é)
@@ -109,8 +134,10 @@ function visitar(){
     lista.replaceChildren(...fazer.map(([x],i)=>el('li',{className:[feitas.has(chave(i))&&'feito',i===k&&'atual'].filter(Boolean).join(' ')},
       el('button',{type:'button',ariaCurrent:i===k?'step':'false',onclick:()=>mostrar(i,true)},el('span',{textContent:x})))));
     sync.hidden=passo().v!=='dados';aspetos.hidden=t!=='Temas';
-    antes.hidden=!n&&!k;depois.textContent=n<passosVisita.length-1||k<fazer.length-1?'Seguinte':'Concluir';
-    depois.classList.toggle('pronto',feitas.has(chave(k)));
+    antes.hidden=!n&&!k;depois.textContent=n<passosVisita.length-1||seguinte()>=0?'Seguinte':'Concluir';
+    depois.classList.toggle('pronto',feitas.has(chave(k)));depois.disabled=!pronto();
+    if(semAlvo()){ajuda.hidden=false;dica.textContent='Aqui ainda não há nada para experimentar. Podes seguir.';mostraMe.hidden=true}
+    else{mostraMe.hidden=false;if(feitas.has(chave(k)))ajuda.hidden=true;else if(!ajuda.hidden)pintarAjuda()}
     voltar.hidden=noPasso()||lateral.matches(':popover-open');voltar.textContent=`Voltar a ${t}`;
     d.classList.toggle('pequeno',pequeno);
     menor.textContent=pequeno?'▴':'▾';menor.ariaLabel=pequeno?'Mostrar as indicações':'Esconder as indicações';menor.ariaExpanded=String(!pequeno);
@@ -118,7 +145,7 @@ function visitar(){
   }
   // mostra a linha i: vai ao ecrã dela, abre o menu se for lá, e aponta o que se toca
   function mostrar(i,tocada){
-    k=i;
+    k=i;esperar();
     // no telemóvel, fora da primeira linha, o cartão encolhe para se ver o ecrã (menos quando o que se toca está nele)
     pequeno=!deLado.matches&&(k>0||!!tocada)&&!passo().fazer[k][1].startsWith('aside.visita');
     const menu=passo().fazer[k][3]==='menu',v=destino(k);
@@ -151,8 +178,8 @@ function visitar(){
     semPrevia();lateral.removeEventListener('toggle',noMenu);if(lateral.matches(':popover-open'))lateral.hidePopover();
     removeEventListener('resize',medir);removeEventListener('hashchange',mudou);
     document.removeEventListener('click',toque,true);document.removeEventListener('click',afastar);document.removeEventListener('touchmove',afastar);document.removeEventListener('wheel',afastar);document.removeEventListener('change',toque,true);document.removeEventListener('keydown',tecla);
-    vigia.disconnect();clearTimeout(marca);d.remove();document.body.classList.remove('em-visita');
-    for(const x of document.querySelectorAll('.visita-aqui'))x.classList.remove('visita-aqui');
+    vigia.disconnect();clearTimeout(marca);relogios.forEach(clearTimeout);d.remove();document.body.classList.remove('em-visita');
+    for(const x of document.querySelectorAll('.visita-aqui'))x.classList.remove('visita-aqui','visita-ajuda');
     tocarSom('fechar');soltarConquista();
     // já no Clube não há mudança de endereço: pinta-se outra vez, para voltar a faixa
     if(location.hash==='#hoje')navegar();else location.replace('#hoje');

@@ -116,7 +116,8 @@ function postosDe(id){
 }
 function stampsDaCarta(id){
   const g=stampsDe(id),l=postosDe(id);
-  return l.length>0&&el('span',{className:'stamps-c'},...l.map(x=>imagemStamp(x,g.get(x))));
+  // os lugares por preencher ficam a tracejado, para se ver o máximo e as cartas ficarem iguais
+  return el('span',{className:'stamps-c'},...l.map(x=>imagemStamp(x,g.get(x))),...Array.from({length:lugaresStamp-l.length},()=>el('i',{className:'vaga',ariaHidden:'true'})));
 }
 /* ---- o que é novo ---- */
 const stampsNovos=()=>[...todosOsStamps().values()].flatMap(({j,g})=>[...g].filter(([id])=>!defs.stamps?.[j.id]?.includes(id)).map(([id,ano])=>({j,id,ano})));

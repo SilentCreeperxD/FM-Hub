@@ -7,8 +7,12 @@ const dobrasDoPano=`<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='.28'>$
 function vestirBandeira(carta,pais){
   const cores=bandeirasCarta[pais]||['#2d3d6c','#d6d6d6'],vivas=cores.filter(c=>viveza(c)>40);
   const v1=vivas[0]||cores[0],v2=vivas[1]||cores.find(c=>c!==v1)||v1,v3=cores.find(c=>c!==v1&&c!==v2)||v1;
-  // a segunda cor faz a linha e as luzes da moldura; se for escura demais para se ver, entra o branco
-  const faixa=brilho(v2)<60?'#ffffff':v2,fundo=escurecer(v1,.5);
+  // o painel de baixo leva a cor mais escura da bandeira (escurecida se ainda for clara, para o texto se ler)
+  // (como o olho a vê: em Portugal é o verde e não o vermelho)
+  const aoOlho=h=>canais(h).reduce((s,v,n)=>s+v*[.3,.59,.11][n],0),escura=[...cores].sort((a,b)=>aoOlho(a)-aoOlho(b))[0],painel=escurecer(escura,Math.min(1,40/(brilho(escura)||1)));
+  // a linha e as luzes da moldura: a outra cor que mais se vê sobre ele; se nenhuma se vir, o branco
+  const clara=cores.filter(c=>c!==escura&&viveza(c)>40).sort((a,b)=>brilho(b)-brilho(a))[0];
+  const faixa=clara&&brilho(clara)>=50?clara:'#ffffff',fundo=escurecer(v1,.5);
   const camadas=[desenhoBandeira('int-ondas',`<rect width='100' height='140' fill='${fundo}'/><path d='M0 96C25 82 45 112 100 84V140H0Z' fill='${v1}' opacity='.75'/><path d='M0 112C30 96 60 128 100 102V140H0Z' fill='${v2}' opacity='.9'/>`)];
   if(bandeirasCarta[pais]){
     // o emblema fica à vista: a bandeira encosta à esquerda e o jogador à direita
@@ -22,7 +26,7 @@ function vestirBandeira(carta,pais){
   }
   camadas.push(desenhoBandeira('int-dobras',dobrasDoPano));
   carta.style.setProperty('--faixa',faixa);
-  carta.style.setProperty('--painel-int',escurecer(v1,.28));
+  carta.style.setProperty('--painel-int',painel);
   // a moldura passa de cor em cor sem cortes, com dois reflexos
   return{camadas,fundo,liga:`linear-gradient(165deg,${v1} 0 18%,#fff8 30%,${faixa} 48%,#fff8 66%,${v3} 82% 100%)`};
 }

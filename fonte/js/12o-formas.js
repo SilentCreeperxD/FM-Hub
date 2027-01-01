@@ -18,7 +18,7 @@ function darForma(carta,k){
   const dentro=carta.querySelector('.dentro'),aro=el('i',{className:'aro'});
   carta.classList.add('forma','forma-'+forma);
   dentro.style.clipPath=recorteForma(formasCarta[forma]);
-  aro.style.clipPath=recorteForma(formasCarta[forma],2);
+  aro.style.clipPath=recorteForma(formasCarta[forma],carta.classList.contains('com-moldura')?3.4:2);
   dentro.append(aro);
   return carta;
 }

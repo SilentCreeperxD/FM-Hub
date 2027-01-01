@@ -8,7 +8,7 @@ aniversario:"<rect x='0' y='0' width='100' height='140' fill='#e0457b' opacity='
 triplete:comumUltimate+"<circle cx='13' cy='66' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(13 65) scale(0.65)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g><circle cx='87' cy='66' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(87 65) scale(0.65)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g><circle cx='87' cy='20' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(87 19) scale(0.65)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g>",
 threepeat:comumUltimate+"<circle cx='13' cy='66' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(13 66) scale(0.6)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g><text x='13' y='66.2' font-family='Arial,sans-serif' font-weight='bold' font-size='3.4' fill='#1d1b26' text-anchor='middle'>{a}</text><circle cx='87' cy='66' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(87 66) scale(0.6)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g><text x='87' y='66.2' font-family='Arial,sans-serif' font-weight='bold' font-size='3.4' fill='#1d1b26' text-anchor='middle'>{c}</text><circle cx='87' cy='20' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(87 20) scale(0.6)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g><text x='87' y='20.2' font-family='Arial,sans-serif' font-weight='bold' font-size='3.4' fill='#1d1b26' text-anchor='middle'>{b}</text><path transform='translate(9 50) scale(0.8)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/><path transform='translate(91 50) scale(0.8)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/>",
 capitao:comumUltimate+"<circle cx='13' cy='64' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><path d='M17 60A5.6 5.6 0 1 0 17 68' fill='none' stroke='#f6efdf' stroke-width='2.8'/><circle cx='87' cy='64' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><g transform='translate(87 63) scale(0.65)' fill='#f6efdf'><path d='M-6-8H6V-4C6 1 3 4 1 4.6V7H4V10H-4V7H-1V4.6C-3 4-6 1-6-4Z'/><path d='M-6-6H-9C-9-1-7 1-4 1.5M6-6H9C9-1 7 1 4 1.5' fill='none' stroke='#f6efdf' stroke-width='1.6'/></g><path transform='translate(87 20) scale(1.4)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/><path transform='translate(13 22) scale(1.4)' d='M0-5L1.5-1.6 5-1.5 2.3 1 3.2 4.6 0 2.6-3.2 4.6-2.3 1-5-1.5-1.5-1.6Z' fill='#f6efdf' opacity='1'/>",
-lenda:comumUltimate+"<path d='M3 40L6 27L10 34L13 25L16 34L20 27L23 40Z' fill='#f6efdf' opacity='1'/><rect x='3' y='41' width='20' height='2.4' fill='#f6efdf' opacity='1'/><ellipse cx='6' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-60 6 51)'/><ellipse cx='94' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(60 94 51)'/><ellipse cx='6.55' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-51 6.55 56.6)'/><ellipse cx='93.45' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(51 93.45 56.6)'/><ellipse cx='8.2' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-42 8.2 62.2)'/><ellipse cx='91.8' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(42 91.8 62.2)'/><ellipse cx='10.95' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-33 10.95 67.8)'/><ellipse cx='89.05' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(33 89.05 67.8)'/><ellipse cx='14.8' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-24 14.8 73.4)'/><ellipse cx='85.2' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(24 85.2 73.4)'/><ellipse cx='19.75' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-15 19.75 79)'/><ellipse cx='80.25' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(15 80.25 79)'/><circle cx='87' cy='20' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><text x='87' y='23' font-family='Arial,sans-serif' font-weight='bold' font-size='8' fill='#f6efdf' text-anchor='middle'>700</text>",
+lenda:comumUltimate+"<path d='M3 40L6 27L10 34L13 25L16 34L20 27L23 40Z' fill='#f6efdf' opacity='1'/><rect x='3' y='41' width='20' height='2.4' fill='#f6efdf' opacity='1'/><ellipse cx='6' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-60 6 51)'/><ellipse cx='94' cy='51' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(60 94 51)'/><ellipse cx='6.55' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-51 6.55 56.6)'/><ellipse cx='93.45' cy='56.6' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(51 93.45 56.6)'/><ellipse cx='8.2' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-42 8.2 62.2)'/><ellipse cx='91.8' cy='62.2' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(42 91.8 62.2)'/><ellipse cx='10.95' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-33 10.95 67.8)'/><ellipse cx='89.05' cy='67.8' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(33 89.05 67.8)'/><ellipse cx='14.8' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-24 14.8 73.4)'/><ellipse cx='85.2' cy='73.4' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(24 85.2 73.4)'/><ellipse cx='19.75' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(-15 19.75 79)'/><ellipse cx='80.25' cy='79' rx='4' ry='1.9' fill='#f6efdf' transform='rotate(15 80.25 79)'/><circle cx='87' cy='20' r='10' fill='#1d1b26' stroke='#f6efdf' stroke-width='1.2'/><text x='87' y='23' font-family='Arial,sans-serif' font-weight='bold' font-size='8' fill='#f6efdf' text-anchor='middle'>600</text>",
 };
 // Os desenhos das edições de época: [cor da moldura e dos números, fundo]
 const coresDeEpoca={revelacao:['#e2ff7a','#0c4a2a'],reforco:['#ffe08a','#8a2e06'],garcom:['#8ffff0','#06486b'],veterano:['#e8c9a0','#2e2018'],marcador:['#ffe27a','#8c0f2c']};
@@ -124,8 +124,10 @@ function fundoEspecial(chave,svg){
   if(!fundosEspeciais.has(chave))fundosEspeciais.set(chave,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='1400' viewBox='0 0 100 140'>${svg()}</svg>`));
   return el('img',{src:fundosEspeciais.get(chave),alt:'',className:'esp-fundo'});
 }
-function vestirEspecial(carta,j,q,k){
-  if(k==='goat')return vestirGoat(carta,j,lugarGoat(j));
+// A moldura escolhida fica por cima de qualquer edição: a edição dá o fundo, a moldura dá o contorno
+function vestirEspecial(carta,j,q,k,moldura){
+  if(moldura)carta.classList.add('com-moldura');
+  if(k==='goat'){vestirGoat(carta,j,lugarGoat(j));if(moldura)carta.style.removeProperty('--liga');return carta}
   const dentro=carta.querySelector('.dentro'),gr=areaDe(j)==='GR',id=j.id,g=stampsDe(id);
   // só as edições de uma época trocam os números: os dessa época
   let epoca,m,base,liga,fundo;
@@ -151,7 +153,7 @@ function vestirEspecial(carta,j,q,k){
     }
   }
   if(k!=='internacional')fundo??=fundoEspecial(k,()=>desenhosEspeciais[k]);
-  for(const[p,v]of[['--m',m],['--base',base],['--liga',liga||`linear-gradient(${m},${m})`]])carta.style.setProperty(p,v);
+  for(const[p,v]of[['--m',m],['--base',base],!moldura&&['--liga',liga||`linear-gradient(${m},${m})`]].filter(Boolean))carta.style.setProperty(p,v);
   if(fundo)dentro.prepend(...[fundo].flat());
   carta.querySelector('.nivel').textContent=nomesEspeciais[k];
   carta.querySelector('.losangos').textContent='';
@@ -178,10 +180,14 @@ function escolhasNoCartao(id,depois){
   const grupo=(nome,...l)=>el('fieldset',{className:'escolha-carta'},el('legend',{textContent:nome}),el('div',{},...l));
   // a quem tem Bola de Ouro, ficar sem edição é uma escolha; aos outros é o normal
   const semEdicao=temBola?'nenhuma':'';
+  // a moldura junta-se a qualquer edição; com uma edição, a escolha repetida (ou "da edição") volta ao contorno dela
+  const propria=!!especial,escolhida=molduraDaCarta(j,q);
+  const porMoldura=k=>guardarNaCarta(id,{moldura:propria?(k===escolhida?'':k):k===q.nivel[0]?'':k},depois);
+  const daEdicao=propria&&quadradoEscolha('Moldura da edição',quadrado('sem-tema'),!escolhida,false,()=>guardarNaCarta(id,{moldura:''},depois));
   const metais=[...molduras].reverse().map(n=>{
     const[classe,,jogos]=n,ganha=molduras.indexOf(n)>=molduras.indexOf(q.nivel);
-    return quadradoEscolha(jogos?`Moldura dos ${jogos} jogos`:'Moldura normal',quadrado('cor-m m-'+classe),!edicao&&(molduraDaCarta(j,q)||q.nivel[0])===classe,hoje||!ganha,
-      ()=>guardarNaCarta(id,{carta:semEdicao,moldura:classe===q.nivel[0]?'':classe},depois));
+    return quadradoEscolha(jogos?`Moldura dos ${jogos} jogos`:'Moldura normal',quadrado('cor-m m-'+classe),(propria?escolhida:escolhida||q.nivel[0])===classe,!ganha,
+      ()=>porMoldura(classe));
   });
   const ganhas=especiaisDe(j);
   const fila=[hoje&&quadradoEscolha(nomesEspeciais.aniversario,amostraEspecial(j,'aniversario'),true),
@@ -189,8 +195,8 @@ function escolhasNoCartao(id,depois){
     ...edicoes.map(k=>quadradoEscolha(nomesEspeciais[k],amostraEspecial(j,k),especial===k,hoje||!ganhas.includes(k),()=>guardarNaCarta(id,{carta:k},depois))),
     quadradoEscolha('Bola de Ouro',quadrado('amostra de-ouro','★'),bola,hoje||!temBola,()=>guardarNaCarta(id,{carta:''},depois))].filter(Boolean);
   const feitos=extrasDe(j,q);
-  const deFeito=moldurasExtra.map(([k,nome,como])=>quadradoEscolha(`${nome}: ${como}`,quadrado('cor-m m-mx-'+k),!edicao&&molduraDaCarta(j,q)===k,hoje||!feitos.some(x=>x[0]===k),
-    ()=>guardarNaCarta(id,{carta:semEdicao,moldura:k},depois)));
+  const deFeito=moldurasExtra.map(([k,nome,como])=>quadradoEscolha(`${nome}: ${como}`,quadrado('cor-m m-mx-'+k),escolhida===k,!feitos.some(x=>x[0]===k),
+    ()=>porMoldura(k)));
   // uma edição tem desenho próprio: não leva sazonal
   const epoca=epocaUI(),tema=edicao?'':temaDaCarta(j)||'nenhum';
   const sazonais=Object.entries(nomesTema).filter(([k])=>k!=='santos'||emPortugal()).map(([k,nome])=>quadradoEscolha(nome,k==='nenhum'?quadrado('sem-tema'):quadrado('amostra',Object.assign(imagemTema(k,0),{className:''})),tema===k,edicao||k!=='nenhum'&&k!==epoca,
@@ -202,7 +208,7 @@ function escolhasNoCartao(id,depois){
   const ver=faltam>0&&el('button',{type:'button',className:'sec ver-bloqueadas',ariaPressed:String(verBloqueadas),onclick:()=>{verBloqueadas=!verBloqueadas;depois?.()}},
     icone(verBloqueadas?'aberto':'fechado'),verBloqueadas?'Esconder bloqueadas':`Ver bloqueadas (${faltam})`);
   const so=l=>verBloqueadas?l:l.filter(tem);
-  return[grupo('Moldura',...so([...metais,...deFeito])),grupo('Edição',...so(fila)),so(sazonais).length>0&&grupo('Sazonal',...so(sazonais)),ver].filter(Boolean);
+  return[grupo('Moldura',...so([daEdicao,...metais,...deFeito].filter(Boolean))),grupo('Edição',...so(fila)),so(sazonais).length>0&&grupo('Sazonal',...so(sazonais)),ver].filter(Boolean);
 }
 // Os torneios de seleção juntam-se nos registos do jogador
 function torneiosNoRegisto(id,depois){

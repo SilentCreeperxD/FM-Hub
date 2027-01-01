@@ -105,12 +105,8 @@ function figuraDe(j){
 // A moldura escolhida só vale enquanto for uma das já ganhas; sem escolha, manda o número de jogos
 // Molduras de feito: não são um nível, escolhem-se por cima do nível quando os dados as provam. [id, nome, como se ganha, prova]
 const moldurasExtra=[
-  ['casa','Prata da casa','Saiu da academia e chegou à equipa principal.',(q,g)=>g.has('casa')],
-  ['goleador','Goleador','100 golos pelo clube.',(q,g)=>g.has('golos100')],
-  ['muralha','Muralha','100 jogos sem sofrer golos.',(q,g)=>g.has('limpo100')],
   ['europa','Europeia','Ganhou a Liga dos Campeões.',(q,g)=>g.has('champions')],
-  ['decada','Uma década','10 épocas no clube.',(q,g)=>g.has('dez')],
-  ['diamante','Diamante','800 jogos pelo clube.',q=>q.jogos>=800]
+  ['decada','Uma década','10 épocas no clube.',(q,g)=>g.has('dez')]
 ];
 const extrasDe=(j,q=conquistas(j))=>{const g=stampsDe(j.id);return moldurasExtra.filter(x=>x[3](q,g))};
 function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)||extrasDe(j,q).some(x=>x[0]===k)?k:''}
@@ -151,7 +147,7 @@ function cartaoColecao(j,q=conquistas(j),forcar,moldura){
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
     el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:melhor?melhor.nota:q.nota},gr,q.falta?'+':'',melhor?'Melhor época':'Class. Ger.')),!cromo&&meta||''));
-  return darForma(especial?vestirEspecial(carta,j,q,especial):carta,especial||(extra&&q.nivel[0]==='lenda'?'lenda':''));
+  return darForma(especial?vestirEspecial(carta,j,q,especial,escolhida):carta,especial||(extra&&q.nivel[0]==='lenda'?'lenda':''));
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
 const minimo=q=>q.falta&&!q.estadias.length;

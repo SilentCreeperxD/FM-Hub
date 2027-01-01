@@ -59,6 +59,28 @@ teste('tutoriais: o pop-up salta uma vez em cada funcionalidade e o ? repete-o',
     await p.getByRole('button',{name:'Como funciona: '+t}).click();await d.waitFor();await d.locator('.tut-txt>button').click();await d.waitFor({state:'detached'});
   }
 });
+// marca como experimentada a linha atual da visita, tocando no que está a piscar
+const feito=async(p,d)=>{
+  const b=d.locator('.accoes button:not(.sec)');
+  for(let i=0;i<40&&await b.isDisabled();i++){
+    await p.evaluate(()=>{const x=document.querySelector('.visita-aqui');if(x&&!x.closest('aside.visita .accoes')){x.click();x.dispatchEvent(new Event('change',{bubbles:true}))}});
+    await p.waitForTimeout(150);
+    // o que se abriu por cima fecha-se, como faria quem está a ver
+    await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(x=>x.close()));
+  }
+  assert.ok(await b.isEnabled(),'a visita deixa avançar depois de experimentar: '+await d.innerText());
+};
+teste('visita à app: sem experimentar não avança, e quem demora recebe ajuda',async p=>{
+  await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)'}]]);await p.evaluate(()=>abrirNoHoje());
+  await p.getByRole('button',{name:'Ver a app',exact:true}).click();
+  const d=p.locator('aside.visita'),b=d.locator('.accoes button:not(.sec)'),ajuda=d.locator('.ajuda-v');
+  // até ao Plantel, onde há sempre em que tocar
+  while(await d.locator('h2').textContent()!=='Plantel'){await feito(p,d);await b.click()}
+  await p.waitForTimeout(1800);assert.ok(await b.isDisabled());assert.ok(await ajuda.isHidden());
+  await ajuda.waitFor({timeout:14000});await d.getByRole('button',{name:'Mostra-me'}).click();
+  assert.equal(await p.locator('.visita-ajuda').count(),1);
+});
+
 teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avança a pedido',async p=>{
   await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)'}]]);await p.evaluate(()=>abrirNoHoje());
   const d=p.locator('aside.visita'),seguinte=d.locator('.accoes button:not(.sec)'),feitos=d.locator('.fazer li.feito');
@@ -76,13 +98,15 @@ teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avanç
     }
     if(t==='Temas'){const l=d.getByRole('switch',{name:'Ligar o sazonal'});assert.equal(await l.getAttribute('aria-checked'),'false');await l.click();assert.equal(await p.evaluate(()=>escondidos.has('temas')),false);await l.click()}
     if(t==='Atualizar')assert.match(await d.innerText(),/Megapack/);
-    // "Seguinte" percorre as linhas do passo, cada uma no seu ecrã, antes de passar ao passo a seguir
+    // "Seguinte" percorre as linhas por experimentar, cada uma no seu ecrã, antes de passar ao passo a seguir
     const linhas=await d.locator('.fazer li').count();
-    for(let l=0;l<linhas;l++){
+    for(let volta=0;volta<=linhas&&await d.count()&&await d.locator('h2').textContent()===t;volta++){
+      const l=await d.locator('.fazer li').evaluateAll(x=>x.findIndex(y=>y.classList.contains('atual')));
       if(t==='Coleção'&&l){const v=['cartas','stamps','molduras','edicoes'][l-1];await p.waitForFunction(v=>location.hash==='#'+v,v)}
       if(t==='Temas'&&l===1){await p.waitForFunction(()=>document.querySelector('#lateral:popover-open aside.visita'));}
       if(t==='Temas'&&l===2){const b=d.locator('.epocas-v button').first();await b.click();assert.equal(await p.evaluate(()=>document.documentElement.dataset.epoca),'natal');assert.equal(await p.evaluate(()=>escondidos.has('temas')),true)}
-      assert.equal(await seguinte.textContent(),i<passos.length-1||l<linhas-1?'Seguinte':'Concluir');await seguinte.click();
+      // sem experimentar não se avança (a não ser que não haja ali nada em que tocar)
+      await feito(p,d);await seguinte.click();
     }
     if(t==='Temas')assert.equal(await p.evaluate(()=>document.documentElement.dataset.epoca),undefined);
   }
@@ -93,7 +117,7 @@ teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avanç
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');await p.waitForFunction(()=>document.documentElement.lang==='en-GB');
   await p.waitForFunction(()=>jogadores.size>0);await p.evaluate(()=>visitar());
   while(await d.count()){
-    await p.waitForTimeout(150);assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Concluir/);await seguinte.click();
+    await p.waitForTimeout(150);assert.doesNotMatch(await d.innerText(),/ã|ç|õ|Seguinte|Anterior|Concluir/);await feito(p,d,0,true);await seguinte.click();
   }
 });
 
@@ -1908,7 +1932,7 @@ teste('Hoje: mostra a classificação da época em curso lida do save, até a é
   const agora=x=>({id:'liga',tipo:'liga',epoca:'2026/27',nome:'National League',lugar:1,data:'2026-09-26',quando:5,tabela:t,...x});
   const c=h=>Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2026-09-26',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:h}));
   const ver=async()=>{await p.evaluate(async()=>{location.hash='#hoje';await mostrar()});return p.evaluate(()=>document.getElementById('vHoje').textContent)};
-  await repor(p,c([epoca,agora()]));let x=await ver();assert.match(x,/1\.º na National League26 pts · 10 jogos/);assert.equal(await p.evaluate(()=>historia.length),1);
+  await repor(p,c([epoca,agora()]));let x=await ver();assert.match(x,/1\.º na National League/);assert.doesNotMatch(x,/pts ·/);assert.equal(await p.evaluate(()=>historia.length),1);
   await repor(p,c([agora({quando:6,tabela:{...t,jogos:0,pontos:0}})]));x=await ver();assert.doesNotMatch(x,/4\.º na|pts ·/); // o lugar da época passada não se mostra
   await repor(p,c([agora({quando:7,epoca:'2025/26'})]));x=await ver();assert.doesNotMatch(x,/pts ·/);
 });
@@ -2299,7 +2323,7 @@ teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Ediç
     assert.equal(await p.locator('#vMolduras .f-moldura>strong').innerText(),'2 jogadores');
     await p.locator('#vMolduras .carta-livro').click();await p.locator('dialog[open] .colecao').first().waitFor();await p.keyboard.press('Escape');
     // depois dos cinco níveis vêm as seis molduras de feito
-    for(let i=0;i<7;i++)await p.locator('#vMolduras').getByRole('button',{name:'Página seguinte'}).click();await p.locator('#vMolduras .contra-capa').waitFor();
+    for(let i=0;i<3;i++)await p.locator('#vMolduras').getByRole('button',{name:'Página seguinte'}).click();await p.locator('#vMolduras .contra-capa').waitFor();
     await p.evaluate(()=>{location.hash='#edicoes'});await p.locator('#vEdicoes .f-edicoes').waitFor();await semRolar();
     // um separador por categoria, todos dentro da capa; só os temas têm páginas
     assert.equal(await p.locator('#vEdicoes [role=tab]').count(),5);assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),3);assert.equal(await p.locator('#vEdicoes .virar').count(),0);
@@ -2493,7 +2517,7 @@ teste('carta grande: moldura e tema em quadrados, só as ganhas, e vão na cópi
 teste('carta grande: setas entre jogadores; a ficha veste a edição e a moldura de feito',async p=>{
   await p.setViewportSize({width:390,height:844});
   await gravar(p,[est('1',{Jogador:'Um-1','Posição':'PL (C)',Nac:'POR'}),est('2',{Jogador:'Dois-2','Posição':'PL (C)'})]);
-  await comPrints(p,[print('1',{carreira:[{ano:'34/35',equipa:'Meu',jogos:260,golos:120}]}),print('2',{carreira:[{ano:'34/35',equipa:'Meu',jogos:20,golos:1}]})]);
+  await comPrints(p,[print('1',{carreira:Array.from({length:10},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:26,golos:12}))}),print('2',{carreira:[{ano:'34/35',equipa:'Meu',jogos:20,golos:1}]})]);
   await p.evaluate(()=>abrirCartao('1'));const d=p.locator('dialog.carta-grande');
   // as setas ficam fora do retângulo da janela e dentro do ecrã
   const janela=await d.boundingBox();await p.waitForTimeout(400);
@@ -2502,9 +2526,9 @@ teste('carta grande: setas entre jogadores; a ficha veste a edição e a moldura
   await d.getByRole('button',{name:'Jogador seguinte'}).click();assert.match(await d.getAttribute('aria-label'),/Dois/);
   await d.getByRole('button',{name:'Jogador seguinte'}).click();assert.match(await d.getAttribute('aria-label'),/Um/);
   await p.keyboard.press('ArrowLeft');assert.match(await d.getAttribute('aria-label'),/Dois/);await p.keyboard.press('ArrowRight');
-  await d.getByRole('button',{name:/^Goleador/}).click();await d.locator('.colecao.mx-goleador').waitFor();
+  await d.getByRole('button',{name:/^Uma década/}).click();await d.locator('.colecao.mx-decada').waitFor();
   await p.evaluate(()=>{document.querySelectorAll('dialog').forEach(x=>x.remove());location.hash='#j/1'});
-  await p.locator('#vPerfil .cabeca.mx-goleador').waitFor();
+  await p.locator('#vPerfil .cabeca.mx-decada').waitFor();
   await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',carta:'internacional',torneios:[{n:'Mundial',a:'2034'}],quando:Date.now()}]);await mostrar()});
   await p.locator('#vPerfil .cabeca.ed-internacional .ed-arte').waitFor({state:'attached'});
 });
@@ -2536,7 +2560,7 @@ teste('carta grande: a quem tem Bola de Ouro a edição é dela, mas pode tirar-
   await gravar(p,[est('1',{Jogador:'Um-1'})]);await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',bolas:['2034'],quando:1}]);await mostrar();abrirCartao('1')});
   const d=p.locator('dialog.mostra'),q=n=>d.getByRole('button',{name:n,exact:true});
   await d.locator('.colecao.bola').waitFor();await q('Sem edição').click();await d.locator('.colecao:not(.bola)').waitFor();
-  await q('Bola de Ouro').click();await d.locator('.colecao.bola').waitFor();await q('Moldura normal').click();await d.locator('.colecao:not(.bola)').waitFor();
+  await q('Bola de Ouro').click();await d.locator('.colecao.bola').waitFor();await q('Moldura normal').click();assert.equal(await q('Moldura normal').getAttribute('aria-pressed'),'true');assert.equal(await d.locator('.colecao.bola').count(),1,'a moldura não tira a edição');
 });
 
 teste('aviso de selos: cada selo aparece uma vez e abre os jogadores que o ganharam',async p=>{

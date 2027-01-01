@@ -67,6 +67,42 @@ function inventados(){
   return{registos,prints,fotos:[],notas:[],historia:[]};
 }
 
+// Uma carreira cheia de craques, para ver os selos Ultimate, a lista GOAT, a Caminhada nos níveis de cima e todas as edições
+function craques(){
+  const data='2035-03-12',quando=Date.now(),clube='Clube dos Craques',registos=[],prints=[],notas=[],historia=[];
+  // [nome, posição, épocas no clube, golos por época, jogos sem sofrer por época, Bolas de Ouro, edição na carta]
+  const gente=[['Ayrton Ensaio','PL (C)',16,48,0,[2027,2028,2029,2031],''],['Gaspar Modelo','MO (D)',15,30,0,[2032,2033,2034],'threepeat'],
+    ['Baltazar Amostra','GR',16,0,24,[],'capitao'],['Salvador Exemplo','D (C)',15,6,0,[],'lenda'],['Lourenço Maqueta','M (C)',14,12,0,[],'triplete'],
+    ['Vicente Esboço','MO (E)',11,22,0,[2030],'internacional'],['Matias Treino','PL (C)',9,34,0,[],'toty'],['Xavier Rascunho','D (D)',13,2,0,[],'goat'],
+    ['Afonso Fictício','D (C)',10,4,0,[],''],['Rodrigo Simulado','MD',9,3,0,[],''],['Dinis Protótipo','M (C)',8,9,0,[],''],['Tomé Ensaio','D (E)',7,2,0,[],''],
+    ['Caio Modelo','PL (C)',6,21,0,[],''],['Noé Amostra','GR',5,0,16,[],''],['Igor Exemplo','MO (D)',4,14,0,[],''],['Enzo Maqueta','M (C)',3,8,0,[],''],
+    ['Leandro Esboço','D (C)',3,1,0,[],''],['Santiago Treino','MO (E)',2,11,0,[],''],['Valentim Rascunho','MD',2,2,0,[],''],['Benjamim Fictício','PL (C)',1,16,0,[],'']];
+  gente.forEach(([nome,pos,epocas,golosE,limpos,bolas,carta],i)=>{
+    const id=String(9910001+i),nascido=2035-epocas-18;
+    const campos={IDU:id,Jogador:nome,'Posição':pos,Idade:String(2035-nascido),'Data Nasc.':`${i%27+2}/${i%12+1}/${nascido}`,Clube:clube,'Equipa do Clube':'Equipa A',Nac:['POR','BRA','ARG','FRA','ESP'][i%5],'Internacionalizações':String(epocas*6)};
+    for(const[,l]of pos==='GR'?gruposGR:grupos.slice(0,3))for(const[k]of l)campos[k]=String(14+(i+k.length)%6);
+    registos.push({id,data,quando,campos});
+    const linhas=[],premios=[];
+    for(let a=2035-epocas;a<2035;a++){
+      const jogos=44+(i+a)%9,f=.85+((i+a)%4)/10;
+      linhas.push({ano:epocaDoAno(a),equipa:clube,jogos,golos:Math.round(golosE*f),assist:pos==='GR'?0:Math.round((6+i%7)*f),nota:(74+(i*3+a)%8)/10,mec:i<8?6:2,...pos==='GR'?{semSofrer:Math.round(limpos*f)}:{}});
+    }
+    for(const a of bolas){premios.push([a,'Bola de Ouro',1]);premios.push([a,'Bota de Ouro',1])}
+    if(i<11)premios.push([2034,'Equipa do Ano da Primeira Liga',1]);
+    if(i<6)for(let a=2028;a<2035;a+=2)premios.push([a,'Melhor Jogador da Primeira Liga',1]);
+    const soma=k=>linhas.reduce((x,l)=>x+(l[k]||0),0);
+    prints.push({id,data,quando,posicoes:{},dados:{},funcoes:[],stats:[],carreira:linhas,oficiais:linhas,carreiraTotal:{jogos:soma('jogos'),golos:soma('golos')},premios});
+    if(i<9||carta)notas.push({id,texto:'',quando,...carta&&{carta},...i<9&&{selecao:[{t:'mundial',a:'2030'},{t:'cont',a:'2032'}].slice(0,i<4?2:1)},...i===2&&{capitao:['2033']},...i===6&&{carta:'toty'}});
+    if(i<12)historia.push({id:'g|'+id,tipo:'gloria',idJogador:id,estado:'segue',quando});
+  });
+  historia.push({id:'craque-liga',tipo:'liga',epoca:epocaDoAno(2034),nome:'Primeira Liga',lugar:1,data,quando,tabela:{jogos:26,vitorias:22,empates:3,derrotas:1,golos:71,sofridos:14,pontos:69}});
+  let t=0;
+  for(let a=2022;a<2034;a++){
+    for(const nome of['Primeira Liga','Taça de Portugal',a>=2025&&'Liga dos Campeões',a%2?'Supertaça':'Taça da Liga'].filter(Boolean))historia.push({id:'craque'+t++,tipo:'trofeu',nome,epoca:epocaDoAno(a),notas:'',quando});
+  }
+  return{registos,prints,fotos:[],notas,historia};
+}
+
 /* ---- escrever na carreira de teste ---- */
 async function escreverTeste(f){
   if(!emTeste())return; // a última barreira: nada se escreve numa carreira verdadeira
@@ -117,6 +153,7 @@ function entradaDev(){
   const testes=outrasCarreiras().filter(b=>carreiras.lista[b].teste);
   return[el('p',{textContent:'Só se edita numa carreira de teste, à parte. A tua carreira não muda.'}),
     !nadaGuardado()&&bt('Criar cópia da carreira aberta',copiarParaTeste,''),
+    bt('Criar carreira com craques',()=>criarTeste(craques())),
     bt('Criar carreira com jogadores inventados',()=>criarTeste(inventados())),
     ...testes.map(b=>bt('Abrir '+descreverCarreira(b),()=>mudarCarreira(b,null,'#plantel'))),
     bt('Desligar o modo de programador',()=>{ligarDev(false);document.querySelector('dialog.prog').close()})];
@@ -133,7 +170,8 @@ function editorDev(pintar){
       const volta=carreiras.lista[sair]?sair:outrasCarreiras().find(b=>!carreiras.lista[b].teste)||basePrincipal;
       await apagarBase(carreiras.aberta);mudarCarreira(volta);
     }),
-    bt('Criar outra com jogadores inventados',()=>criarTeste(inventados())));
+    bt('Criar outra com jogadores inventados',()=>criarTeste(inventados())),
+    bt('Criar outra com craques',()=>criarTeste(craques())));
   if(!j)return[el('p',{textContent:'Esta carreira não tem jogadores.'}),rodape];
   const ver=(t,hash)=>bt(t,()=>{document.querySelector('dialog.prog').close();location.hash=hash});
   return[escolha,

@@ -108,7 +108,7 @@ function navegar(){
   atual=vista;idPerfil=j?.id;
   setTimeout(avisarWrapped);
 }
-addEventListener('hashchange',()=>{navegar();const p=ancoras[location.hash.slice(1)];if(p)requestAnimationFrame(()=>$(p).scrollIntoView())});
+addEventListener('hashchange',()=>{navegar();const p=ancoras[location.hash.slice(1)];if(p==='vAlvos')$('vReforcos').classList.add('com-alvos');if(p)requestAnimationFrame(()=>$(p).scrollIntoView())});
 // abre os Alvos já com os filtros escolhidos, mesmo que o endereço seja o mesmo
 const verAlvos=()=>{if(location.hash==='#alvos')dispatchEvent(new HashChangeEvent('hashchange'));else location.hash='#alvos'};
 /* ---------- Menu lateral: perfil, dados, definições e modo claro ---------- */
