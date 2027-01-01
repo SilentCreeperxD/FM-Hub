@@ -50,7 +50,7 @@ const marcasReais={
     jogos:[['Rogério Ceni','São Paulo',1197],['Giggs','Manchester United',963],['Maldini','Milan',902]],
     semSofrer:[['Buffon','Juventus',300]],
     titulos:[['Messi','Barcelona',35]]},
-  t:{golos:[['Cristiano Ronaldo','até 12/2026',992],['Messi','até 12/2026',937],['Pelé','1956–1977',762]],
+  t:{golos:[['Cristiano Ronaldo','até 12/2026',992],['Messi','até 12/2026',937],['Pelé','1956–1977',775]],
     jogos:[['Fábio','até 12/2026',1461],['Shilton','1966–1997',1387],['Cristiano Ronaldo','até 12/2026',1354]]}
 };
 // O teu melhor no meio das marcas reais, pela ordem dos números

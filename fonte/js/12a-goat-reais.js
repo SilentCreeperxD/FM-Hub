@@ -103,3 +103,7 @@ const goatReais=[
   ["Lahm",5170,448,17,{"lf":8,"taca":6,"lm":1,"super":5,"cl":1,"mundial":1}],
   ["Puyol",5170,482,18,{"pliga":1,"lf":6,"taca":2,"super":7,"cl":3,"mundial":1,"cont":1}]
 ];
+/* Jogos e golos oficiais na carreira, clubes e seleção, em todas as competições. Quem não está aqui mostra só o campeonato
+   (ainda por procurar, ou sem um total de confiança: Cruyff e Garrincha). Wikipédia e outras, a 1/1/2027; as fontes divergem nos antigos. */
+const goatTotais={'Messi':[1224,937],'Cristiano Ronaldo':[1354,992],'Pelé':[840,775],'Maradona':[680,345],'Beckenbauer':[857,112],
+  'Ronaldo Nazário':[616,414],'Zidane':[803,156],'Di Stéfano':[706,509]};

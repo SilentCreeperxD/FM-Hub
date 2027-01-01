@@ -3164,5 +3164,6 @@ const INGLES={
 "Sem derrotas":"Unbeaten",
 "Campeonatos reais até 2025/26, ordenados pela média por jogo.":"Real league seasons up to 2025/26, ranked by average per game.",
 "até 12/2026":"up to 12/2026",
+"{} jogos e {} golos na carreira":"{} matches and {} career goals",
 "2019/20, só liga":"2019/20, league only"
 };

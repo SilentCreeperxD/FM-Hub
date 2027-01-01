@@ -2405,6 +2405,13 @@ teste('épocas contra a história: só na liga certa, pela média por jogo, e a 
   assert.match(r.carreira,/só liga.*995.*Cristiano Ronaldo.*992/);
 });
 
+teste('lista GOAT: a lenda com total mostra a carreira toda; sem ele, o campeonato',async p=>{
+  await gravar(p,[['1','2035-03-12',{Idade:'25',Clube:'Teste'}]]);
+  const ver=nome=>p.evaluate(nome=>{abrirGoat({real:goatReais.find(r=>r[0]===nome),pontos:1});const d=[...document.querySelectorAll('dialog.goat-ficha')].at(-1),t=d.textContent;d.close();return t},nome);
+  assert.match(await ver('Messi'),/1[\s.]?224 jogos e 937 golos na carreira/);
+  assert.match(await ver('Cruyff'),/518 jogos e 294 golos de campeonato/);
+});
+
 /* ---------- Coleção: stamps ---------- */
 teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha até 4, aviso dos novos e cópia',async(p,novo)=>{
   await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu','Posição':i==='4'?'GR':'PL (C)'})));

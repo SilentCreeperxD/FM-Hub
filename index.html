@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wRCEIkr5eB6Q1xgHPifUzjM4vjRM5CY0IEuZmfFTtZs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZSP7AVYFs2/IrSx5yJuFvD+TKAJkwqZyrBiX65MUlow='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -6251,6 +6251,7 @@ const INGLES={
 "Sem derrotas":"Unbeaten",
 "Campeonatos reais até 2025/26, ordenados pela média por jogo.":"Real league seasons up to 2025/26, ranked by average per game.",
 "até 12/2026":"up to 12/2026",
+"{} jogos e {} golos na carreira":"{} matches and {} career goals",
 "2019/20, só liga":"2019/20, league only"
 };
 /* ---------- Idioma ---------- */
@@ -9845,6 +9846,10 @@ const goatReais=[
   ["Lahm",5170,448,17,{"lf":8,"taca":6,"lm":1,"super":5,"cl":1,"mundial":1}],
   ["Puyol",5170,482,18,{"pliga":1,"lf":6,"taca":2,"super":7,"cl":3,"mundial":1,"cont":1}]
 ];
+/* Jogos e golos oficiais na carreira, clubes e seleção, em todas as competições. Quem não está aqui mostra só o campeonato
+   (ainda por procurar, ou sem um total de confiança: Cruyff e Garrincha). Wikipédia e outras, a 1/1/2027; as fontes divergem nos antigos. */
+const goatTotais={'Messi':[1224,937],'Cristiano Ronaldo':[1354,992],'Pelé':[840,775],'Maradona':[680,345],'Beckenbauer':[857,112],
+  'Ronaldo Nazário':[616,414],'Zidane':[803,156],'Di Stéfano':[706,509]};
 /* ---------- A Caminhada: os miúdos da formação a caminho de lendas ---------- */
 const escaloesJovens=['U-23','U-21','U-19','U-18'],idadeFormacao=21;
 let gloria={recusados:false,todas:false,semeados:[]},gloriaAberto='',gloriaVista='';
@@ -10374,8 +10379,8 @@ function abrirGoat(x){
     const j=x.real?null:pessoa(x.j.id),lista=goatLista(),eu=x.real?lista.find(y=>y.real===x.real):lista.find(y=>y.j?.id===j.id),agora=x.real?eu:{j,...goatDe(j),lugar:eu?.lugar};
     const topo=cabecaGoat(agora),conquistasG=(...c)=>[el('h3',{textContent:'Conquistas'}),el('div',{className:'goat-conq'},...c)];
     if(x.real){
-      const[,,jogos,golos,c]=x.real;
-      return d.replaceChildren(...topo,...conquistasG(linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[`${jogos} jogos e ${golos} golos de campeonato`]])),
+      const[nome,,jogos,golos,c]=x.real,total=goatTotais[nome];
+      return d.replaceChildren(...topo,...conquistasG(linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[total?`${milhar(total[0])} jogos e ${milhar(total[1])} golos na carreira`:`${jogos} jogos e ${golos} golos de campeonato`]])),
         el('div',{className:'accoes'},fechar));
     }
     const minhas=notas.get(j.id)?.selecao||[];
@@ -12943,7 +12948,7 @@ const marcasReais={
     jogos:[['Rogério Ceni','São Paulo',1197],['Giggs','Manchester United',963],['Maldini','Milan',902]],
     semSofrer:[['Buffon','Juventus',300]],
     titulos:[['Messi','Barcelona',35]]},
-  t:{golos:[['Cristiano Ronaldo','até 12/2026',992],['Messi','até 12/2026',937],['Pelé','1956–1977',762]],
+  t:{golos:[['Cristiano Ronaldo','até 12/2026',992],['Messi','até 12/2026',937],['Pelé','1956–1977',775]],
     jogos:[['Fábio','até 12/2026',1461],['Shilton','1966–1997',1387],['Cristiano Ronaldo','até 12/2026',1354]]}
 };
 // O teu melhor no meio das marcas reais, pela ordem dos números
