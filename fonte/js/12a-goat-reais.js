@@ -103,7 +103,21 @@ const goatReais=[
   ["Lahm",5170,448,17,{"lf":8,"taca":6,"lm":1,"super":5,"cl":1,"mundial":1}],
   ["Puyol",5170,482,18,{"pliga":1,"lf":6,"taca":2,"super":7,"cl":3,"mundial":1,"cont":1}]
 ];
-/* Jogos e golos oficiais na carreira, clubes e seleção, em todas as competições. Quem não está aqui mostra só o campeonato
-   (ainda por procurar, ou sem um total de confiança: Cruyff e Garrincha). Wikipédia e outras, a 1/1/2027; as fontes divergem nos antigos. */
-const goatTotais={'Messi':[1224,937],'Cristiano Ronaldo':[1354,992],'Pelé':[840,775],'Maradona':[680,345],'Beckenbauer':[857,112],
-  'Ronaldo Nazário':[616,414],'Zidane':[803,156],'Di Stéfano':[706,509]};
+/* Jogos e golos na carreira, clubes e seleção, em todas as competições. Quem não está aqui mostra só o campeonato (ainda por procurar).
+   Wikipédia, RSSSF e StrikerDuel, a 1/1/2027. Onde as fontes divergem (sobretudo nos antigos) fica a média, a pedido do Gonçalo. */
+const goatTotais={
+  'Messi':[1224,937],'Cristiano Ronaldo':[1354,992],'Pelé':[840,775],'Maradona':[680,345],'Cruyff':[761,433],
+  'Beckenbauer':[857,112],'Ronaldo Nazário':[616,414],'Zidane':[803,156],'Di Stéfano':[706,509],'Garrincha':[395,114],
+  'Platini':[655,354],'Puskás':[756,772],'Gerd Müller':[787,730],'Maldini':[1028,40],'Eusébio':[652,628],
+  'Van Basten':[437,307],'George Best':[742,260],'Zico':[798,546],'Bobby Charlton':[918,312],'Ronaldinho':[797,299],
+  'Iniesta':[1019,106],'Matthäus':[932,227],'Franco Baresi':[800,34],'Gullit':[641,236],'Yashin':[432,0],
+  'Henry':[936,417],'Romário':[1003,785],'Bobby Moore':[903,30],'Neymar':[780,463],'Weah':[553,211],
+  'Kaká':[746,237],'Sócrates':[573,258],'Lewandowski':[1136,759],'Matthews':[857,91],'Kopa':[688,165],
+  'Cafu':[866,59],'Mbappé':[615,465],'Neuer':[964,0],'Meazza':[564,347],'Rivaldo':[912,419],
+  'Stoichkov':[700,335],'Bergkamp':[815,301],'Luis Suárez':[1064,617],'Sindelar':[415,264],'Denis Law':[657,333],
+  'Nordahl':[575,508],'Ibrahimović':[995,578],'Hugo Sánchez':[956,562],"Eto'o":[882,427],'Gerrard':[863,211],
+  'Fritz Walter':[583,586],'Roy Keane':[743,96],'Kocsis':[504,504],'Sergio Ramos':[1059,150],'Pirlo':[872,86],
+  'Ronald Koeman':[763,252],'Benzema':[1032,548],'Salah':[842,418],'Haaland':[486,407],'Scirea':[513,27],
+  'Zoff':[956,0],'Passarella':[608,175],'Scholes':[787,169],'Giggs':[1029,180],'Greaves':[803,551],
+  'Dani Alves':[1049,75],'Lahm':[765,27],'Puyol':[783,27],
+  'Buffon':[1155,0],'Casillas':[1085,0]};
