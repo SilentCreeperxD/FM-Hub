@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.317',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.318',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.317',obrigatoria:true,
-  adicionado:['As molduras juntam-se a qualquer edição da carta.','Lugares a tracejado para os selos que faltam.','A visita guiada ajuda quem demora.'],
-  alterado:['Ficam sete molduras: Normal, Bronze, Prata, Ouro, Lenda do Clube, Uma década e Europeia.','A visita só avança depois de experimentar.','Carta Internacional e cartão do Clube com novas cores, sem pontos nem jogos na classificação.','Reforços mais curto no telemóvel.'],
-  removido:['Molduras Prata da casa, Goleador, Muralha e Diamante.'],
-  corrigido:['Os Top da lista GOAT abrem sem saltar.','O selo Lenda do Clube diz 600.','Contraste do separador Temas.','O "?" da Coleção já não tapa o menu no computador.']};
+const NOVIDADES={versao:'0.318',obrigatoria:true,
+  adicionado:['Com o telemóvel deitado, os quatro livros da Coleção ficam lado a lado e a ficha do jogador lê-se bem.','As conquistas dizem quantos extras não contam para a percentagem.'],
+  alterado:['A ficha Internacional usa o tom mais escuro da bandeira.','O que mudou e Épocas mais arrumados no computador.','Letras pequenas maiores e espaços acertados em telemóveis pequenos e tablets.'],
+  removido:[],
+  corrigido:['Textos que não se liam no modo claro, como o menu da ficha e o filtro da GOAT.','O "?" já não tapa a data do Simulador nem o menu.','Repor uma cópia já não mostra um aviso vermelho falso.','A lista de Tarefas mostra também as que nasceram de alertas.','A Nota média já não aparece cortada em computadores com ecrã baixo.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
