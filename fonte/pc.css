@@ -88,10 +88,10 @@ body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinan
 
 /* Plantel */
 #vPlantel #filtros button{min-width:0;padding-left:12px;padding-right:12px;flex:1 0 auto;max-width:130px}
-#vPlantel>section:first-child{display:grid;grid-template-columns:minmax(240px,360px) minmax(0,1fr);gap:0 16px;align-items:center}
+#vPlantel>section:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center}
 #vPlantel>section:first-child>*{margin-top:0;margin-bottom:8px}
-#vPlantel>section:first-child>#maisFiltros{grid-column:1/-1;grid-row:2}
-#vPlantel>section:first-child>.atalhos-p{grid-column:1}#vPlantel>section:first-child>.contagem{grid-column:2;margin-bottom:0}
+#vPlantel>section:first-child>#filtros{margin-bottom:8px}
+#vPlantel>section:first-child>#maisFiltros,#vPlantel>section:first-child>.atalhos-p{grid-column:1/-1}
 .cartoes:not(.lista){grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
 .cartoes.lista{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
 

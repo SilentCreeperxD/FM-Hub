@@ -53,17 +53,17 @@
 
 <div id="vPlantel">
 <section>
-<div class="procura-p"><input id="pesquisa" type="search" placeholder="Pesquisar por nome" aria-label="Pesquisar por nome"><button type="button" class="sec" id="abrirFiltros" aria-expanded="false" aria-controls="maisFiltros" aria-label="Equipas e ordem" title="Equipas e ordem"></button><button type="button" class="sec" id="disposicao"></button></div>
+<div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
+<div class="barra-pl"><div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
+<div class="procura-p"><button type="button" class="sec" id="soFavoritos" aria-pressed="false" aria-label="Só favoritos" title="Só favoritos" hidden></button><button type="button" class="sec" id="abrirFiltros" aria-expanded="false" aria-controls="maisFiltros" aria-label="Pesquisar, equipas e ordem" title="Pesquisar, equipas e ordem"></button><button type="button" class="sec" id="disposicao"></button></div></div>
 <div id="maisFiltros" hidden>
+<input id="pesquisa" type="search" placeholder="Pesquisar por nome" aria-label="Pesquisar por nome">
 <div id="quem"></div>
 <div class="com-sentido"><label>Ordenar<select id="ordem" aria-label="Ordenar por"></select></label><button type="button" class="sec" id="sentido" aria-label="Inverter a ordem" title="Inverter a ordem">↓</button></div>
 <div class="accoes ferramentas-p"><a class="botao sec" href="#criterios">Critérios</a><a class="botao sec" href="#comparar">Comparar</a></div>
 </div>
-<div class="filtros" id="filtros" role="group" aria-label="Filtrar por posição"></div>
 <div class="accoes atalhos-p"><a class="botao sec" id="verFormacao" href="#formacao" hidden>Formação: minutos e lançados</a></div>
-<div class="contagem"><small id="contagem" role="status"></small><span id="ajudaPlantel"></span></div>
 </section>
-<div id="favoritos"></div>
 <div class="cartoes" id="cartoes"></div>
 </div>
 
@@ -176,7 +176,7 @@
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.321</small>
+<small class="versao">FM HUB, versão 0.323</small>
 </div>
 
 <script>

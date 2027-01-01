@@ -1976,6 +1976,8 @@ section>.repor{margin-top:0;padding-top:0;border-top:0}
 #vEstante .capa-c strong{font-size:15px;white-space:nowrap}
 #vEstante .capa-c.pasta{padding-left:30px;padding-right:12px}
 .na-estante.arquivo{position:relative}
+.capa-c.livro-m.fancy{border:14px solid;border-color:#6d2143 #5f1a39 #4d152e #5f1a39;border-radius:4px}
+.capa-c.livro-m.fancy::after{inset:5px;border-radius:2px}
 .arquivo .capa-c.livro-t{z-index:1;width:100%;box-sizing:border-box;border-left-width:0}
 .arquivo .seps{position:absolute;top:0;left:0;width:100%;aspect-ratio:3/4}
 .seps i{position:absolute;right:-9px;width:18px;height:17%;border-radius:0 7px 7px 0;background:#d9b362}
@@ -2295,14 +2297,6 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .prova.fechada>.prova-pano{z-index:5;transition:clip-path .28s ease-in,width .28s ease-in}
 .prova .topo-c .nivel{visibility:hidden}
 .prova .prova-confirmar{width:auto}
-/* a cabine do provador na estante, do tamanho dos livros */
-.capa-c.cabine{justify-content:flex-end;overflow:hidden;border:6px solid #7c5716;border-radius:44% 44% 6px 6px / 18% 18% 6px 6px;background:#170a1c;box-shadow:inset 0 0 0 2px #f5d676,0 10px 24px #0007}
-.capa-c.cabine::after{content:'';position:absolute;inset:0 0 auto;width:auto;height:17%;z-index:2;border:0;border-radius:0;background:radial-gradient(circle at 50% 0,#7c1d42 70%,#d9a93e 71% 78%,transparent 79%) 0 0/25% 100% repeat-x}
-.pano-cabine{position:absolute;top:0;bottom:0;left:0;width:50.5%;background:repeating-linear-gradient(90deg,#3a0a1e 0,#7a1c41 7px,#b03a68 10px,#6d1a3b 15px,#3a0a1e 20px);box-shadow:3px 0 8px #0008}
-.pano-cabine.d{left:auto;right:0;transform:scaleX(-1)}
-.coroa-cabine{position:relative;z-index:3;display:grid;place-items:center;width:62%;aspect-ratio:1;margin-block:auto;border-radius:50%;background:#170a1ce6;border:2px solid #f5d676;max-width:86px}
-.coroa-cabine svg{width:70%;height:auto}
-.capa-c.cabine strong{position:relative;z-index:3;margin-bottom:4px;padding:3px 10px;border-radius:5px;background:#170a1ce6;border:1px solid #f5d676;color:#fbefd2}
 /* ---- a cerimónia: cortina fechada, um toque, e abre devagar ---- */
 .prova.festa>.prova-pano{bottom:0}
 .prova.festa.aberta>.prova-pano{transition:clip-path 1.6s cubic-bezier(.6,0,.3,1),width 1.6s cubic-bezier(.6,0,.3,1),z-index 0s linear 1.6s}
@@ -2324,10 +2318,61 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .prova-falta{position:relative;z-index:3;align-self:center;min-height:34px;margin:8px 0;padding:0 14px;display:flex;align-items:center;border-radius:999px;background:#170a1ccc;color:#e3c98f;font-size:13px;font-weight:700}
 .prova-falta:empty{background:none}
 /* Cartões do Plantel em 3D "mole", como os atalhos do GOAT e da Caminhada: têm espessura e afundam ao carregar */
-#cartoes .cartao.cartao{--lado:color-mix(in srgb,var(--mc,#5b7089) 55%,#000);box-shadow:inset 0 1px 0 #ffffff33,inset 0 -3px 0 var(--setor,transparent),0 6px 0 var(--lado),0 8px 2px #0007,0 13px 16px #0006;margin-bottom:6px;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
-#cartoes .cartao.cartao:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ffffff26,inset 0 -3px 0 var(--setor,transparent),0 2px 0 var(--lado),0 3px 2px #0007,0 5px 8px #0005}
-:root[data-tema=claro] #cartoes .cartao.cartao{--lado:color-mix(in srgb,var(--mc,#9db3b6) 55%,#dfe7e5);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 var(--setor,transparent),0 5px 0 var(--lado),0 6px 1px #172b3026,0 12px 16px #172b3022}
-:root[data-tema=claro] #cartoes .cartao.cartao:active{box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 var(--setor,transparent),0 2px 0 var(--lado),0 3px 1px #172b3026}
+#cartoes .cartao.cartao{--lado:color-mix(in srgb,var(--setor,#5b7089) 88%,#000);box-shadow:inset 0 1px 0 #ffffff33,0 6px 0 var(--lado),0 8px 2px #0007,0 13px 16px #0006;margin-bottom:6px;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
+#cartoes .cartao.cartao:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ffffff26,0 2px 0 var(--lado),0 3px 2px #0007,0 5px 8px #0005}
+:root[data-tema=claro] #cartoes .cartao.cartao{box-shadow:inset 0 1px 0 #fff,0 6px 0 var(--lado),0 7px 1px #172b3026,0 12px 16px #172b3022}
+:root[data-tema=claro] #cartoes .cartao.cartao:active{box-shadow:inset 0 1px 0 #fff,0 2px 0 var(--lado),0 3px 1px #172b3026}
 .mais-bolas{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:12px 0}
 /* ecrãs estreitos: o marco final encolhe para caberem os dois de cada lado */
 @media (max-width:359px){.estrada-c:not(.deitada) .marco-c.m-lenda{padding:5px 7px;gap:4px;max-width:132px;white-space:normal;text-align:center;flex-wrap:wrap;justify-content:center;row-gap:0}.estrada-c:not(.deitada) .marco-c.m-lenda span{font-size:11px}}
+
+/* Plantel: topo curto, setores e cartas todas com a mesma forma */
+#vPlantel>section:first-child{background:none;border:0;box-shadow:none;padding:0;margin-bottom:0;backdrop-filter:none}
+#vPlantel #filtros{margin-bottom:4px;gap:6px}
+.barra-pl{display:flex;align-items:center;gap:8px}
+.barra-pl .contagem{flex:1;min-width:0;justify-content:flex-start;gap:4px}
+.barra-pl .procura-p{display:flex;gap:6px;margin:0}
+.barra-pl .procura-p button{width:40px;height:40px;min-height:0}
+#soFavoritos[aria-pressed=true]{background:var(--botao);color:#f7c948}#soFavoritos[aria-pressed=true] svg{fill:currentColor}
+#maisFiltros>input{margin:8px 0}
+#cartoes .area{margin:8px 2px -2px;justify-content:flex-start;align-items:center;gap:8px}
+#cartoes .area[class*=s-]::before{content:'';width:4px;height:16px;border-radius:2px;background:var(--setor)}
+.area.s-0{--setor:var(--area0)}.area.s-1{--setor:var(--area1)}.area.s-2{--setor:var(--area2)}.area.s-3{--setor:var(--area3)}
+#cartoes:not(.lista) .cartao .sep{display:none}
+#cartoes:not(.lista) .quem-e small:has(>.pos-e){display:block;white-space:normal}
+#cartoes:not(.lista) .quem-e .pos-e{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3}
+#cartoes:not(.lista) .quanto{margin-top:auto}
+#cartoes:not(.lista) .quem-e .idade{display:block}
+#cartoes:not(.lista) .sinais{position:absolute;top:7px;right:6px;flex-direction:column;align-items:flex-end;gap:3px;width:auto;margin:0}
+#cartoes:not(.lista) .sinais .txt{display:none}
+#cartoes:not(.lista) .sinais small{padding:1px 5px;border-radius:999px;background:var(--fundo);line-height:1.4;font-size:11px}
+
+/* Plantel: menus numa linha, trocas frequentes à vista e o resto em caixinhas */
+@media(max-width:999px){
+  #submenu .vistas-p.seis{gap:0;justify-content:space-between;flex-wrap:nowrap;margin:0 -8px;border-bottom:1px solid var(--linha);overflow-x:auto;scrollbar-width:none}
+  #submenu .vistas-p.seis button{flex:0 0 auto;width:auto;min-width:0;min-height:40px;padding:4px 3px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--suave);font-size:13px;font-weight:550}
+  #submenu .vistas-p.seis button[aria-pressed=true]{background:none;color:var(--texto);font-weight:700;border-bottom-color:var(--teal)}
+  body[data-menu=plantel]>#submenu{margin-top:4px}
+  #vOnze .relvado{aspect-ratio:auto;min-height:0;height:clamp(520px,calc(100dvh - 280px),700px)}
+}
+.seg{margin:8px 0}
+.seg>.filtros{display:flex;flex-wrap:nowrap;gap:2px;margin:0;padding:3px;background:var(--painel);border:1px solid var(--linha);border-radius:12px}
+.seg>.filtros button{flex:1 1 0;width:auto;min-width:0;min-height:38px;padding:4px 2px;border:0;border-radius:9px;background:none;font-size:13px;color:var(--suave)}
+.seg>.filtros button[aria-pressed=true]{background:var(--botao);color:var(--sobre,#fff)}
+.linha-cx{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.cx-botao,.linha-cx>select{width:auto;min-height:36px;margin:0;padding:4px 10px;border:1px solid transparent;border-radius:10px;background:var(--claro);color:var(--texto);font-size:13px;font-weight:550}
+.cx-botao:not([data-cx=nome])::after{content:' ▾';opacity:.6}
+.cx-botao[aria-expanded=true]{background:var(--botao);color:var(--sobre,#fff)}
+.cx-folha{position:absolute;left:0;top:calc(100% + 6px);z-index:20;box-sizing:border-box;width:max-content;min-width:230px;max-width:100%;padding:10px;background:var(--painel);border:1px solid var(--linha);border-radius:14px;box-shadow:0 14px 34px #000a}
+.cx-folha[hidden]{display:none}
+.cx-folha .filtros{flex-wrap:wrap;margin:0;gap:6px}
+.cx-folha small{display:block;margin-top:8px;color:var(--suave)}
+.cx-folha input[type=search]{margin:0}
+.linha-cx>.dica{margin-left:auto}
+.onze-topo.onze-topo{background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+.filtros-est.linha-cx{margin-bottom:8px}
+section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;color:var(--suave)}
+.resumo-liga{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 8px;color:var(--suave);font-size:13px}
+.resumo-liga b{color:var(--texto);font-size:15px}
+.liga-agora small{display:block;margin-top:8px}
+
