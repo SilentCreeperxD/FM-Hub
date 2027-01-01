@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.321',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.322',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.321',obrigatoria:true,
-  adicionado:['As Molduras são agora um provador: experimenta cada uma no jogador.','A primeira vez que o clube ganha uma moldura, há uma pequena cerimónia.'],
-  alterado:['Na estante, as Molduras passam a ser uma cabine com cortina. A moldura Arco-íris chama-se Ultimate.','Na Caminhada, as lendas ficam ao lado do marco dos 600 e o quarto passo é uma coroa.','As cartas do Plantel perderam as riscas e ganharam toque 3D.'],
-  removido:[],
-  corrigido:['O emblema e a estrela já não ficam cortados nas cartas com forma de escudo.','O bloco verde em "Agora", na Caminhada.']};
+const NOVIDADES={versao:'0.322',obrigatoria:true,
+  adicionado:['No Plantel, o plantel aparece separado por setores, com um botão para veres só os favoritos.'],
+  alterado:['Os menus do Plantel estão numa só linha e a Classificação chama-se agora Liga.','No Onze e nas Estatísticas, o que mudas mais fica à vista e o resto abre em botões. O campo e as tabelas aparecem logo no topo.','Nas cartas, a cor da posição passou para a barra de baixo. A pesquisa por nome está no botão dos filtros.'],
+  removido:['A faixa de Favoritos, que passou a ser o botão da estrela.'],
+  corrigido:['As posições dos jogadores já não aparecem cortadas.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

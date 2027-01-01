@@ -530,7 +530,7 @@ teste('várias equipas ao mesmo tempo em Plantel, Estatísticas, Procurar e grá
   await p.locator('#quem').getByRole('button',{name:/^Todas/}).click();assert.equal(await p.locator('.cartao').count(),5);
   for(const[h,sel,q]of [['#estatisticas','#vEstatisticas','tbody th[scope=row]'],['#financas','#vFinancas','.disp .alvo']]){
     await p.evaluate(h=>{location.hash=h},h);if(h==='#financas'){await sub(p,'Plantel e contratos');await gavetas(p)}assert.equal(await p.locator(`${sel} ${q}`).count()>=3,true);
-    const antes=await p.locator(`${sel} ${q}`).count();await p.locator(h==='#financas'?sel+' .gaveta-fin section':sel).getByRole('button',{name:/^U-19/}).click();assert.equal(await p.locator(`${sel} ${q}`).count(),antes+1);
+    const antes=await p.locator(`${sel} ${q}`).count();if(h==='#estatisticas')await p.click('[data-cx=equipa]');await p.locator(h==='#financas'?sel+' .gaveta-fin section':sel).getByRole('button',{name:/^U-19/}).click();assert.equal(await p.locator(`${sel} ${q}`).count(),antes+1);
   }
   await p.evaluate(()=>{location.hash='#criterios';proc={pos:'',equipas:['U-23','U-19'],criterios:[]};paginaCriterios()});assert.equal(await p.locator('#vCriterios .cand').count(),2);
   assert.deepEqual(await p.evaluate(()=>[equipasDe({equipa:'U-23'}),equipasDe({equipa:''}),equipasDe({equipas:['U-19','Loans']})]),[['U-23'],[],['U-19','Loans']]);
@@ -674,8 +674,8 @@ teste('perfil: ao voltar, o carrossel fica no ecrã em que estava',async p=>{
 });
 teste('estatísticas: só o separador aberto tem conteúdo e os filtros mantêm-se; dados: estado da cópia',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1',Gls:'9'}),est('2',{Jogador:'Dois 23',Gls:'12'})]);await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('#vEstatisticas table');
-  assert.match(await p.textContent('.lideres'),/Um.*9/);await p.locator('#vEstatisticas').getByRole('button',{name:/^U-23/}).click();assert.match(await p.textContent('.lideres'),/Dois12/);
-  for(const n of ['Equipa','Posições','Individuais']){const b=p.locator('.tipo-est').getByRole('button',{name:n});await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#vEstatisticas .fila [aria-pressed=true]').count(),2)}
+  assert.match(await p.textContent('.lideres'),/Um.*9/);await p.click('[data-cx=equipa]');await p.locator('#vEstatisticas').getByRole('button',{name:/^U-23/}).click();assert.match(await p.textContent('.lideres'),/Dois12/);
+  for(const n of ['Equipa','Posições','Individuais']){const b=p.locator('.tipo-est').getByRole('button',{name:n});await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#vEstatisticas .cx-folha .filtros:not([aria-label="Posição"]) [aria-pressed=true]').count(),2)}
   await p.evaluate(()=>{location.hash='#copias'});assert.match(await p.textContent('#estadoCopia'),/Sem cópia guardada/);
   await copia(p);await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>/Cópia em dia/.test(document.getElementById('estadoCopia').textContent));
   await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'x',quando:Date.now()}]);await mostrar()});assert.match(await p.textContent('#estadoCopia'),/por atualizar.*1 alteração/);
@@ -1534,7 +1534,7 @@ teste('tácticas do save: a feita na app com o mesmo nome vale mais, mexer faz u
   assert.deepEqual(await por([t('s|Uma','Uma',10,true),t('s|Velha','Velha',5,false)]),[['s|Uma',true]]);
   assert.deepEqual(await por([t('m','uma',1,true),t('s|Uma','Uma',20,true),t('s|Outra','Outra',20,false)]),[['m',true],['s|Outra',false]]);
   await p.evaluate(()=>{oz.tactica='m';paginaOnze()});await p.getByRole('button',{name:'Usar a do save'}).click();await p.locator('dialog button',{hasText:'Usar a do save'}).click();
-  await p.waitForFunction(()=>tacticas[0].id==='s|Uma');assert.match(await p.innerText('#vOnze'),/Lida do save/);
+  await p.waitForFunction(()=>tacticas[0].id==='s|Uma');assert.match(await p.textContent('#vOnze'),/Lida do save/);
   await p.evaluate(()=>guardarTactica({...tacticas[0],mentalidade:'Minha'}));
   assert.deepEqual(await p.evaluate(()=>[tacticas.length,tacticas.find(x=>x.nome==='Uma').id.startsWith('tactica-'),oz.tactica===tacticas.find(x=>x.nome==='Uma').id]),[2,true,true]);
 });
@@ -1711,7 +1711,7 @@ teste('planeamento: empréstimos regressam ou acabam, e um alvo junta-se ao plan
 
 teste('onze: nas épocas seguintes o titular que sai deixa o lugar vago, até haver sucessor, e o onze partilha-se',async p=>{
   await gravar(p,plantel.map(([id,d,c])=>[id,d,{...c,Expira:id==='11'?'30/6/2035':'30/6/2040'}]));await comTactica(p,{10:{titular:'11'}});
-  await p.getByRole('button',{name:'2035/36'}).click();const v=p.locator('#vPlaneamento');await v.locator('.relvado').waitFor();
+  await p.click('#vOnze [data-cx=epoca]');await p.getByRole('button',{name:'2035/36'}).click();const v=p.locator('#vPlaneamento');await v.locator('.relvado').waitFor();
   assert.match(await v.innerText(),/Vais perder 1 titular: .*fim de contrato/);assert.equal(await v.locator('.peca.vaga').count(),1);
   assert.ok(await p.evaluate(()=>{const l=planoDaEpoca(1).lugares[10];return l.perdido.j.id==='11'&&l.lista.length>0}));
   await v.locator('.peca.vaga').click();await p.locator('dialog.pl-folha').getByRole('button',{name:/^Pôr .* como primeira escolha$/}).first().click();
@@ -1836,7 +1836,7 @@ teste('Análise: campeonato, golos, idades e nota da época anterior',async p=>{
   const x=(id,c)=>est(id,{Posição:'PL (C)',Idade:'24',Mins:'1.000',...c}),of=(id,agora,antes)=>print(id,{oficiais:[{ano:'2034/35',equipa:'Meu',jogos:20,golos:0,assist:0,nota:agora},{ano:'2033/34',equipa:'Meu',jogos:20,golos:0,assist:0,nota:antes}]});
   const tab=(epoca,gm,gs,o)=>({id:'e|'+epoca,tipo:'epoca',epoca,nome:'Liga',lugar:1,quando:1,tabela:{equipas:18,jogos:10,v:8,e:1,d:1,gm,gs,pontos:25,...o}});
   await p.evaluate(async([l,h,pr])=>{await gravar(l.map(([id,data,campos])=>({id,data,campos:{IDU:id,...campos}})),[],[],h,pr);await mostrar()},[[x('1',{Jogador:'Um',Gls:'6'}),x('2',{Jogador:'Dois',Gls:'2'}),x('3',{Jogador:'Tres',Gls:'1',Idade:'19'}),x('4',{Jogador:'Quatro',Gls:'1'})],[tab('2033/34',25,5),tab('2032/33',20,8)],[of('1',7.5,7),of('2',6.8,7.1)]]);
-  await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('#vEstatisticas section');await p.locator('.tipo-est').getByRole('button',{name:'Análise'}).click();await p.locator('#vEstatisticas').getByRole('button',{name:/^Todas/}).first().click();
+  await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('#vEstatisticas section');await p.locator('.tipo-est').getByRole('button',{name:'Análise'}).click();await p.click('[data-cx=equipa]');await p.locator('#vEstatisticas').getByRole('button',{name:/^Todas/}).first().click();
   const t=await p.innerText('#vEstatisticas .conclusoes');
   assert.match(t,/Ataque em 2033\/34: 2,50 golos por jogo, mais 0,50 do que em 2032\/33/);assert.match(t,/Defesa em 2033\/34: 0,50 golos sofridos por jogo, menos 0,30/);
   assert.match(t,/três melhores marcadores fizeram 90% dos 10 golos/);assert.match(t,/até 21 anos fizeram 25% dos minutos/);assert.match(t,/1 subiu e 1 desceu em relação a 2033\/34/);
@@ -2001,7 +2001,8 @@ teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; o
   const l=await p.evaluate(()=>menus.flatMap(m=>m[2].map(([v,nome])=>[m[1],v,nome]))),ir=async v=>{await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)};
   assert.equal(l.length,20);assert.equal(await p.locator('nav a:visible').count(),5);
   for(const[menu,v,nome]of l){await ir(v);
-    assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome,v);if(!['Dados','Definições'].includes(menu))assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
+    // no telemóvel o Plantel tem uma linha própria
+    assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),menu==='Plantel'?{plantel:'Jogadores',onze:'Onze',estatisticas:'Estatísticas'}[v]:nome,v);if(!['Dados','Definições'].includes(menu))assert.match(await p.locator('nav [aria-current]').innerText(),new RegExp('^'+menu),v);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('body>div[id^=v]')].filter(e=>e.offsetParent&&e.id!=='vInicio').length),1,v)}
   for(const[v,novo]of[['clube','epocas'],['procurar','reforcos'],['alvos','reforcos'],['calendario','jogos'],['resultados','jogos']]){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,novo)}
   // a Coleção só tem um ecrã: a barra do submenu não aparece
@@ -2010,12 +2011,12 @@ teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; o
   // A Caminhada entra pelo Clube
   await ir('hoje');await p.click('#vHoje .atalhos-h .a-gloria');await p.waitForFunction(()=>document.body.dataset.vista==='gloria');
   // o Onze (com o Plano) e os Reforços (com os Alvos) são abas do Campo; o Museu é do Histórico e a GOAT das Lendas; o Simulador está nas Finanças
-  for(const[v,nome]of[['reforcos','Reforços'],['planeamento','Onze']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Campo');
-    assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);assert.equal(await p.locator('#v'+v[0].toUpperCase()+v.slice(1)).isVisible(),true,v)}
+  for(const[v,nome]of[['reforcos','Reforços'],['planeamento','Onze']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome);
+    assert.ok(await p.locator('#abasPlano').isHidden());assert.equal(await p.locator('#v'+v[0].toUpperCase()+v.slice(1)).isVisible(),true,v)}
   for(const[v,s,nome]of[['museu','Histórico','Museu'],['goat','Lendas','GOAT']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),s);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome)}
   await ir('gloria');assert.ok(await p.locator('#submenu').isHidden());assert.equal(await p.locator('nav [aria-current]').count(),0);assert.ok(await p.locator('#vLegado').isVisible());
   await ir('onze');await ir('simulador');assert.ok(await p.locator('#vSimulador').isVisible());assert.ok(await p.locator('#abasPlano').isHidden());assert.match(await p.locator('nav [aria-current]').innerText(),/^Finanças/);
-  for(const[v,nome]of[['onze','Onze'],['classificacao','Classificação']]){await ir(v);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);
+  for(const[v,nome]of[['museu','Museu'],['goat','GOAT']]){await ir(v);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome);
     assert.equal(await p.evaluate(()=>[$('abasPlano'),$('abasPlano').parentElement].some(e=>getComputedStyle(e).position==='sticky')),false,'as abas não acompanham o scroll')}
   await ir('formacao');assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),'Jogadores')
   // comparar e critérios abrem-se nos Jogadores e não acrescentam submenus

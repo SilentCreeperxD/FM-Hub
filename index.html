@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eRILKnQZ5Bbz11X+lbKCrlv6Iu+HKWX2CoDwJeLs3IQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d8nFY8q75C5QP3FoxuW0DEBK+1uZKeu9fZhUkcxEWEQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2366,6 +2366,36 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 #cartoes:not(.lista) .sinais{position:absolute;top:7px;right:6px;flex-direction:column;align-items:flex-end;gap:3px;width:auto;margin:0}
 #cartoes:not(.lista) .sinais .txt{display:none}
 #cartoes:not(.lista) .sinais small{padding:1px 5px;border-radius:999px;background:var(--fundo);line-height:1.4;font-size:11px}
+
+/* Plantel: menus numa linha, trocas frequentes à vista e o resto em caixinhas */
+@media(max-width:999px){
+  #submenu .vistas-p.seis{gap:0;justify-content:space-between;flex-wrap:nowrap;margin:0 -8px;border-bottom:1px solid var(--linha);overflow-x:auto;scrollbar-width:none}
+  #submenu .vistas-p.seis button{flex:0 0 auto;width:auto;min-width:0;min-height:40px;padding:4px 3px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--suave);font-size:13px;font-weight:550}
+  #submenu .vistas-p.seis button[aria-pressed=true]{background:none;color:var(--texto);font-weight:700;border-bottom-color:var(--teal)}
+  body[data-menu=plantel]>#submenu{margin-top:4px}
+  #vOnze .relvado{aspect-ratio:auto;min-height:0;height:clamp(520px,calc(100dvh - 280px),700px)}
+}
+.seg{margin:8px 0}
+.seg>.filtros{display:flex;flex-wrap:nowrap;gap:2px;margin:0;padding:3px;background:var(--painel);border:1px solid var(--linha);border-radius:12px}
+.seg>.filtros button{flex:1 1 0;width:auto;min-width:0;min-height:38px;padding:4px 2px;border:0;border-radius:9px;background:none;font-size:13px;color:var(--suave)}
+.seg>.filtros button[aria-pressed=true]{background:var(--botao);color:var(--sobre,#fff)}
+.linha-cx{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.cx-botao,.linha-cx>select{width:auto;min-height:36px;margin:0;padding:4px 10px;border:1px solid transparent;border-radius:10px;background:var(--claro);color:var(--texto);font-size:13px;font-weight:550}
+.cx-botao:not([data-cx=nome])::after{content:' ▾';opacity:.6}
+.cx-botao[aria-expanded=true]{background:var(--botao);color:var(--sobre,#fff)}
+.cx-folha{position:absolute;left:0;top:calc(100% + 6px);z-index:20;box-sizing:border-box;width:max-content;min-width:230px;max-width:100%;padding:10px;background:var(--painel);border:1px solid var(--linha);border-radius:14px;box-shadow:0 14px 34px #000a}
+.cx-folha[hidden]{display:none}
+.cx-folha .filtros{flex-wrap:wrap;margin:0;gap:6px}
+.cx-folha small{display:block;margin-top:8px;color:var(--suave)}
+.cx-folha input[type=search]{margin:0}
+.linha-cx>.dica{margin-left:auto}
+.onze-topo.onze-topo{background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+.filtros-est.linha-cx{margin-bottom:8px}
+section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;color:var(--suave)}
+.resumo-liga{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 8px;color:var(--suave);font-size:13px}
+.resumo-liga b{color:var(--texto);font-size:15px}
+.liga-agora small{display:block;margin-top:8px}
+
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -3050,7 +3080,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.321</small>
+<small class="versao">FM HUB, versão 0.322</small>
 </div>
 
 <script>
@@ -13569,6 +13599,20 @@ const botoes=(itens,actual,aoEscolher,rotulo)=>el('div',{className:'filtros',rol
   if(areas.includes(v))b.dataset.area=areas.indexOf(v);
   b.onclick=()=>aoEscolher(v);return b;
 }));
+// Caixinha: o que quase não se muda fica num botão, e a escolha abre por baixo. fica: continua aberta depois de um toque
+let caixaAberta='';
+function caixinha(chave,rotulo,fica,...dentro){
+  const folha=el('div',{className:'cx-folha',hidden:caixaAberta!==chave},...dentro),
+    b=el('button',{type:'button',className:'cx-botao',textContent:rotulo,ariaExpanded:String(caixaAberta===chave)});
+  b.dataset.cx=chave;
+  b.onclick=()=>{const abre=folha.hidden;fecharCaixas();if(abre){caixaAberta=chave;folha.hidden=false;b.ariaExpanded='true'}};
+  // antes de o botão de dentro repintar o ecrã, decide-se se a caixa volta aberta
+  folha.addEventListener('click',e=>{if(!fica&&e.target.closest('button'))caixaAberta=''},true);
+  return el('div',{className:'cx'},b,folha);
+}
+function fecharCaixas(){caixaAberta='';for(const f of document.querySelectorAll('.cx-folha'))f.hidden=true;for(const b of document.querySelectorAll('.cx-botao'))b.ariaExpanded='false'}
+document.addEventListener('pointerdown',e=>{if(caixaAberta&&!e.target.closest('.cx'))fecharCaixas()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&caixaAberta)fecharCaixas()});
 const siglas={GR:'GR',Defesas:'DEF',Médios:'MED',Avançados:'ATQ'};
 const media90=(l,m)=>{ // média pesada pelos minutos
   let s=0,p=0;for(const x of l){const v=m.f(x.campos),t=nEst(x.campos.Mins);if(v!==null&&t){s+=v*t;p+=t}}
@@ -13596,17 +13640,20 @@ function paginaEstatisticas(){
     const conta=g=>todas.filter(x=>!g||equipaDe(x).g===g).length;
     const juntar=el('input',{type:'checkbox',checked:est.juntar});
     juntar.onchange=()=>muda('juntar')(juntar.checked);
-    const topo=el('section',{className:'filtros-est'},el('div',{className:'entre'},el('div',{},el('h2',{textContent:fim?'Fim de época':'Época em curso'}),el('small',{textContent:'Dados até '+diaCurto(ate)})),sel),
-      Object.assign(escolheEquipas(est.equipas,conta,muda('equipas')),{className:'filtros fila'}),
-      vista==='ind'&&el('div',{className:'barra-p'},el('input',{type:'search',value:est.nome||'',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar no ranking',oninput:e=>{est.nome=e.target.value;filtrarRanking(painel)}})),
-      vista==='ind'&&chipsArea(est.setor,muda('setor'),'Posição'),
-      vista==='ind'&&est.equipas.length!==1&&el('label',{className:'visto'},juntar,'Juntar as equipas num só ranking'));
+    const equipasF=Object.assign(escolheEquipas(est.equipas,conta,muda('equipas')),{className:'filtros'});
+    const procura=el('input',{type:'search',value:est.nome||'',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar no ranking',oninput:e=>{est.nome=e.target.value;filtrarRanking(painel)}});
+    const nomeEq=!est.equipas.length?'Todas':est.equipas.length>1?est.equipas.length+' equipas':nomeGrupo(est.equipas[0]);
+    const topo=el('div',{className:'filtros-est linha-cx'},sel,
+      caixinha('equipa',nomeEq,true,equipasF,vista==='ind'&&est.equipas.length!==1&&el('label',{className:'visto'},juntar,'Juntar as equipas num só ranking'),el('small',{textContent:'Dados até '+diaCurto(ate)})),
+      vista==='ind'&&caixinha('posicao',est.setor?siglas[est.setor]:'Posição',false,chipsArea(est.setor,muda('setor'),'Posição')),
+      vista==='ind'&&caixinha('nome','⌕',true,procura));
     const f=vista==='an'?vistaAnalise(l):vista==='eq'?vistaEquipa(l):vista==='pos'?vistaPosicoes(l):vistaIndividual(l);
     painel.replaceChildren(topo,...[f].flat().filter(Boolean));
+    const lid=painel.querySelector('.lideres')?.closest('section');if(lid)painel.append(lid);
     filtrarRanking(painel);
     painel.querySelectorAll('.fila').forEach((x,i)=>{x.scrollLeft=rolagens[i]||0});
   };
-  const escolha=el('div',{className:'tipo-est'}),painel=el('div'),abrir=nome=>{vistaEst=nome;escolha.replaceChildren(botoes(Object.keys(vistas).map(n=>[n,n]),nome,abrir,'Tipo de estatísticas'));painel.replaceChildren();pintar(nome,painel)};
+  const escolha=el('div',{className:'tipo-est seg'}),painel=el('div'),abrir=nome=>{vistaEst=nome;escolha.replaceChildren(botoes(Object.keys(vistas).map(n=>[n,n]),nome,abrir,'Tipo de estatísticas'));painel.replaceChildren();pintar(nome,painel)};
   abrir(vistaEst);v.replaceChildren(escolha,painel);
 }
 
@@ -13650,7 +13697,7 @@ function vistaIndividual(l){
   const i0=est.ordem[0]==='nome'?1:metricas.findIndex(m=>m.k===est.ordem[0])+2;
   ordenavel(t,{ini:[i0,est.ordem[1]],aoMudar:(i,d)=>{est.ordem=[i===1?'nome':metricas[i-2].k,d];diz(est.ordem[0])}});
   diz(est.ordem[0]);
-  return[lideres(l),el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Ranking'}),explica),acertarLinhas(el('div',{className:'rolar alta'},t)),
+  return[lideres(l),el('section',{className:'ranking'},explica,acertarLinhas(el('div',{className:'rolar alta'},t)),
     vazio(`Toca num cabeçalho para ordenar. Verde: o melhor da sua equipa. A cinzento: menos de ${minimoMin} minutos, fora do ranking.`))];
 }
 
@@ -13786,15 +13833,20 @@ const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga
     tr.append(el('td',{className:'pos',textContent:i+1}),el('th',{scope:'row'},el('span',{className:'equipa-c'},logo,nome)),...[x.jogos,x.v,x.e,x.d,x.gm+'-'+x.gs,x.pontos].map(v=>el('td',{textContent:v})));
     return tr;
   })));
+let parteLiga='atual';
 function paginaClassificacao(){
   const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela,toda=l?.classificacao;
   const antes=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!x.apagado).sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'));
-  const agora=el('section',{},el('h2',{textContent:'Liga atual'}),t?el('div',{},
+  const agora=el('section',{className:'liga-agora'},t?el('div',{},
+    el('p',{className:'resumo-liga'},...[[l.lugar+'.º',''],[t.pontos,' pts'],[t.jogos,' jogos'],[`${t.v}-${t.e}-${t.d}`,''],[`${t.gm}-${t.gs}`,'']].map(([n,r],i)=>el('span',{title:['Lugar','Pontos','Jogos','V-E-D','Golos'][i]},el('b',{textContent:n}),r))),
+    toda?.length?el('div',{},tabelaDaLiga(toda)):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'),
     el('small',{textContent:[liga(l.nome),l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
-    el('div',{className:'blocos'},...[['Lugar',l.lugar+'.º'],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))),
-    toda?.length?el('div',{},calendarioAtual?.outros?.length&&el('small',{textContent:'Toca numa equipa para veres os jogos dela.'}),tabelaDaLiga(toda)):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'))
+    toda?.length&&calendarioAtual?.outros?.length&&el('small',{textContent:'Toca numa equipa para veres os jogos dela.'}))
     :vazio('Vem do FM HUB Sync, em Dados.'));
-  v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
+  const velhas=el('section',{},antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.'));
+  const mostrar_=()=>{agora.hidden=parteLiga!=='atual';velhas.hidden=!agora.hidden;
+    escolha.replaceChildren(botoes([['atual','Liga atual'],['antes','Épocas anteriores']],parteLiga,x=>{parteLiga=x;mostrar_()},'Classificação'))};
+  const escolha=el('div',{className:'seg'});mostrar_();v.replaceChildren(escolha,agora,velhas);
 }
 
 /* ---------- Calendário: os jogos da época, lidos do save ---------- */
@@ -14016,7 +14068,7 @@ function paginaOnze(){
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
     const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
-      ariaLabel:`${nomePapel(l)}${semBola(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
+      ariaLabel:`${nomePapel(l)}${semBola(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:clamp(70px,${y}%,100% - 70px);--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
       miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a&&castigado(a.j)&&el('span',{className:'mau',textContent:'⊘ '}),a?curtoNome(a.j):'ninguém'),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
     b.onclick=()=>a?menuPeca(b,[['Trocar','comparar',()=>escolherLugar(t,i,o)],['Ver carta','vercarta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
@@ -14037,10 +14089,14 @@ function paginaOnze(){
   const avisos=[...new Set(t.onze.map(x=>x.pos))].map(p=>({p,...cobertura(t,p)}));
   const ajudaTactica=[taticaDoSave(t)&&'Lida do save, com os jogadores que lá estão escolhidos.',textos[oz.camada],'Toca numa carta para trocar ou ver a carta.','Como a app sugere: Equipa A primeiro; depois à-vontade na posição, estrelas no papel, nota e minutos. Os lesionados aparecem com ✚, mas não perdem o lugar por isso.','Os castigados aparecem com ⊘, quando o save os traz.'].filter(Boolean).join(' ');
   v.replaceChildren(...[
-    el('section',{},tituloComDica(t.nome,ajudaTactica,{painel:'Tática'}),epocasDoOnze(''),
-      tacticas.length>1&&botoes(tacticas.map(x=>[x.id,x.nome+(x.principal?' ★':'')]),t.id,x=>{oz.tactica=x;paginaOnze()},'Tática'),
-      (t.mentalidade||taticaDoSave(t))&&el('small',{style:'display:block;margin-bottom:8px',textContent:[t.mentalidade&&'Mentalidade: '+t.mentalidade,taticaDoSave(t)&&'Lida do save'].filter(Boolean).join(' · ')}),
-      Object.assign(botoes(camadas,oz.camada,x=>{oz.camada=x;paginaOnze()},'O que mostrar'),{className:'filtros camadas'}),relvado,
+    el('section',{className:'onze-topo'},
+      el('div',{className:'seg'},botoes(camadas,oz.camada,x=>{oz.camada=x;paginaOnze()},'O que mostrar')),
+      el('div',{className:'linha-cx'},caixinha('epoca','Agora',false,epocasDoOnze('')),
+        caixinha('tactica',t.nome+(t.principal?' ★':''),false,
+          tacticas.length>1&&botoes(tacticas.map(x=>[x.id,x.nome+(x.principal?' ★':'')]),t.id,x=>{oz.tactica=x;paginaOnze()},'Tática'),
+          (t.mentalidade||taticaDoSave(t))&&el('small',{textContent:[t.mentalidade&&'Mentalidade: '+t.mentalidade,taticaDoSave(t)&&'Lida do save'].filter(Boolean).join(' · ')})),
+        (()=>{const q=dica('ajuda',ajudaTactica);q.ariaLabel='Ajuda: Tática';return q})()),
+      relvado,
       el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]}))),
       oz.camada==='titular'&&tuas>0&&el('small',{style:'display:block',textContent:textos.titular}),
       el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar)),
@@ -14931,6 +14987,17 @@ const avisosMenu={};
 function pintarAvisos(){for(const e of document.querySelectorAll('[data-destino]')){const t=avisosMenu[e.dataset.destino];if(t===undefined)delete e.dataset.aviso;else e.dataset.aviso=t}}
 function porAviso(destino,t){if(t===undefined)delete avisosMenu[destino];else avisosMenu[destino]=String(t);pintarAvisos()}
 const filaDe=(m,aberto)=>{const f=botoes(m[2],aberto,x=>{location.hash='#'+x},'Submenu de '+m[1]);f.className='filtros camadas vistas-p';[...f.children].forEach((b,i)=>b.dataset.destino=m[2][i][0]);return f};
+// no telemóvel o Plantel não tem dois níveis: uma linha só com os seis ecrãs
+const seisPlantel=[['plantel','Jogadores'],['onze','Onze'],['reforcos',EM_INGLES?'Signings':'Reforços'],['estatisticas',EM_INGLES?'Stats':'Estatísticas'],['classificacao','Liga'],['jogos',EM_INGLES?'Matches':'Jogos']];
+function filaPlantel(vista){
+  const aqui=abaDe(vista),actual=seisPlantel.some(s=>s[0]===aqui)?aqui:'plantel';
+  const f=botoes(seisPlantel,actual,x=>{location.hash='#'+x},'Submenu de Plantel');
+  f.className='filtros camadas vistas-p seis';[...f.children].forEach((b,i)=>b.dataset.destino=seisPlantel[i][0]);return f;
+}
+function pintarAbas(vista){
+  const fila=!(menuDe(vista)?.[0]==='plantel'&&!deLado.matches)&&abasDe(vista);$('abasPlano').hidden=!fila;$('abasPlano').className=fila?'separadores':'';
+  if(fila)$('abasPlano').replaceChildren(...fila.map(([v,nome])=>el('button',{type:'button',role:'tab',textContent:nome,ariaSelected:String(v===abaDe(vista)),onclick:()=>{location.hash='#'+v}})));
+}
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
 // ("Jogos" sozinho já quer dizer jogos feitos por um jogador, e em inglês é outra palavra)
@@ -14976,7 +15043,7 @@ function arrumarSubmenu(){
   s.hidden=!menuPintado||(deLado.matches&&menuAtual==='hoje')||menus.find(m=>m[0]===menuAtual)?.[2].length<2||!!(deLado.matches&&a&&!estaAberto(menuAtual));
   pintarAvisos();
 }
-deLado.addEventListener('change',arrumarSubmenu);
+deLado.addEventListener('change',()=>{if(atual!=='perfil'){pintarMenus(atual);pintarAbas(atual)}else arrumarSubmenu()});
 function pintarMenus(vista){
   const menu=vista==='perfil'?menus[1]:menuDe(vista),aberto=filhos[vista]?.[0]||vista;
   if(menu)document.body.dataset.menu=menu[0];else delete document.body.dataset.menu;
@@ -14988,7 +15055,7 @@ function pintarMenus(vista){
   // entrar num menu volta a mostrar o submenu, mesmo que se tivesse fechado
   if(menu&&menu[0]!==menuAtual&&abertos[menu[0]]===false)delete abertos[menu[0]];
   menuAtual=menu?.[0];menuPintado=!!menu&&vista!=='perfil';
-  if(menu)$('submenu').replaceChildren(filaDe(menu,aberto));
+  if(menu)$('submenu').replaceChildren(menu[0]==='plantel'&&!deLado.matches?filaPlantel(vista):filaDe(menu,aberto));
   arrumarSubmenu();
   // no telemóvel o separador escolhido pode ficar fora do ecrã: vai para o meio da fila
   if(menu)requestAnimationFrame(()=>{const b=$('submenu').querySelector('[aria-pressed=true]'),f=b?.parentElement;if(f){const r=b.getBoundingClientRect(),c=f.getBoundingClientRect();f.scrollLeft+=r.left+r.width/2-c.left-c.width/2}});
@@ -15009,8 +15076,7 @@ function navegar(){
   // a Caminhada e o GOAT anunciam-se ao abrir
   if(vista!==atual&&(vista==='gloria'||vista==='goat'))tocarSom(vista);
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
-  const fila=abasDe(vista);$('abasPlano').hidden=!fila;$('abasPlano').className=fila?'separadores':'';
-  if(fila)$('abasPlano').replaceChildren(...fila.map(([v,nome])=>el('button',{type:'button',role:'tab',textContent:nome,ariaSelected:String(v===abaDe(vista)),onclick:()=>{location.hash='#'+v}})));
+  pintarAbas(vista);fecharCaixas();
   $('vPerfil').hidden=vista!=='perfil';
   const caixa=vista in pintores&&caixaDe(vista);
   for(const v of Object.keys(pintores))$(caixaDe(v)).hidden=caixaDe(v)!==caixa;
@@ -17119,10 +17185,10 @@ const passosVisita=[
     fazer:[['Toca no nome de um aviso para ver o jogador','#vAlertas a[href^="#j/"]',/^#j\//],['Marca um aviso como lido no ✓','#vAlertas .li-alerta'],['Cria uma tarefa para fazeres no jogo','#vAlertas button.sec:not(.li-alerta)']]},
   {v:'plantel',t:'Plantel',p:'Os teus jogadores.',onde:['Plantel, na barra de baixo.','Plantel, na barra da esquerda.'],
     fazer:[['Filtra por posição','#filtros button'],['Toca num jogador para abrir o perfil','#vPlantel a.cartao',/^#j\//],['No perfil, desliza e vê o menu +','button:has(>.mais-sinal)',null,fichaDeExemplo]]},
-  {v:'planeamento',t:'Planeamento',p:'O teu onze de hoje e das próximas épocas.',onde:['Plantel, depois Campo nos separadores do topo.','Plantel, depois Campo por baixo, na barra da esquerda.'],
+  {v:'planeamento',t:'Planeamento',p:'O teu onze de hoje e das próximas épocas.',onde:['Plantel, depois Onze no topo.','Plantel, depois Campo por baixo, na barra da esquerda.'],
     fazer:[['Escolhe outra época','#vPlaneamento .pl-escolha button'],['Toca numa posição do campo','#vPlaneamento .peca']]},
-  {v:'estatisticas',t:'Época',p:'Os números da época e quem lidera.',onde:['Plantel, depois Época nos separadores do topo.','Plantel, depois Época por baixo, na barra da esquerda.'],
-    fazer:[['Muda entre Individuais, Posições e Equipa','#vEstatisticas button'],['Vê a Classificação, por cima','#abasPlano button:nth-child(2)',/^#classificacao/]]},
+  {v:'estatisticas',t:'Época',p:'Os números da época e quem lidera.',onde:['Plantel, depois Estatísticas no topo.','Plantel, depois Época por baixo, na barra da esquerda.'],
+    fazer:[['Muda entre Individuais, Posições e Equipa','#vEstatisticas button'],['Vê a Classificação, por cima','#abasPlano button:nth-child(2),#submenu button:nth-child(5)',/^#classificacao/]]},
   {v:'estante',t:'Coleção',p:'As cartas e os livros do teu clube, que se vão completando com as épocas.',onde:['Coleção, na barra de baixo. Cada livro abre-se na estante.','Coleção, na barra da esquerda. Cada livro abre-se na estante.'],
     fazer:[['A estante: toca num livro para o abrir','#vEstante .na-estante',/^#(cartas|stamps|molduras|edicoes)/],['Álbum de cartas: toca numa carta para a ver em grande','#colecao button:has(.colecao)',null,'cartas'],
       ['Livro de Selos: toca num selo para saber como se ganha','#vStamps button:has(.casa-s)',null,'stamps'],['Molduras: mudam com os jogos pelo clube','#vMolduras .prova-roupa, #vMolduras .livro',null,'molduras'],

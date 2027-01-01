@@ -123,6 +123,20 @@ const botoes=(itens,actual,aoEscolher,rotulo)=>el('div',{className:'filtros',rol
   if(areas.includes(v))b.dataset.area=areas.indexOf(v);
   b.onclick=()=>aoEscolher(v);return b;
 }));
+// Caixinha: o que quase não se muda fica num botão, e a escolha abre por baixo. fica: continua aberta depois de um toque
+let caixaAberta='';
+function caixinha(chave,rotulo,fica,...dentro){
+  const folha=el('div',{className:'cx-folha',hidden:caixaAberta!==chave},...dentro),
+    b=el('button',{type:'button',className:'cx-botao',textContent:rotulo,ariaExpanded:String(caixaAberta===chave)});
+  b.dataset.cx=chave;
+  b.onclick=()=>{const abre=folha.hidden;fecharCaixas();if(abre){caixaAberta=chave;folha.hidden=false;b.ariaExpanded='true'}};
+  // antes de o botão de dentro repintar o ecrã, decide-se se a caixa volta aberta
+  folha.addEventListener('click',e=>{if(!fica&&e.target.closest('button'))caixaAberta=''},true);
+  return el('div',{className:'cx'},b,folha);
+}
+function fecharCaixas(){caixaAberta='';for(const f of document.querySelectorAll('.cx-folha'))f.hidden=true;for(const b of document.querySelectorAll('.cx-botao'))b.ariaExpanded='false'}
+document.addEventListener('pointerdown',e=>{if(caixaAberta&&!e.target.closest('.cx'))fecharCaixas()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&caixaAberta)fecharCaixas()});
 const siglas={GR:'GR',Defesas:'DEF',Médios:'MED',Avançados:'ATQ'};
 const media90=(l,m)=>{ // média pesada pelos minutos
   let s=0,p=0;for(const x of l){const v=m.f(x.campos),t=nEst(x.campos.Mins);if(v!==null&&t){s+=v*t;p+=t}}
@@ -150,17 +164,20 @@ function paginaEstatisticas(){
     const conta=g=>todas.filter(x=>!g||equipaDe(x).g===g).length;
     const juntar=el('input',{type:'checkbox',checked:est.juntar});
     juntar.onchange=()=>muda('juntar')(juntar.checked);
-    const topo=el('section',{className:'filtros-est'},el('div',{className:'entre'},el('div',{},el('h2',{textContent:fim?'Fim de época':'Época em curso'}),el('small',{textContent:'Dados até '+diaCurto(ate)})),sel),
-      Object.assign(escolheEquipas(est.equipas,conta,muda('equipas')),{className:'filtros fila'}),
-      vista==='ind'&&el('div',{className:'barra-p'},el('input',{type:'search',value:est.nome||'',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar no ranking',oninput:e=>{est.nome=e.target.value;filtrarRanking(painel)}})),
-      vista==='ind'&&chipsArea(est.setor,muda('setor'),'Posição'),
-      vista==='ind'&&est.equipas.length!==1&&el('label',{className:'visto'},juntar,'Juntar as equipas num só ranking'));
+    const equipasF=Object.assign(escolheEquipas(est.equipas,conta,muda('equipas')),{className:'filtros'});
+    const procura=el('input',{type:'search',value:est.nome||'',placeholder:'Pesquisar por nome',ariaLabel:'Pesquisar no ranking',oninput:e=>{est.nome=e.target.value;filtrarRanking(painel)}});
+    const nomeEq=!est.equipas.length?'Todas':est.equipas.length>1?est.equipas.length+' equipas':nomeGrupo(est.equipas[0]);
+    const topo=el('div',{className:'filtros-est linha-cx'},sel,
+      caixinha('equipa',nomeEq,true,equipasF,vista==='ind'&&est.equipas.length!==1&&el('label',{className:'visto'},juntar,'Juntar as equipas num só ranking'),el('small',{textContent:'Dados até '+diaCurto(ate)})),
+      vista==='ind'&&caixinha('posicao',est.setor?siglas[est.setor]:'Posição',false,chipsArea(est.setor,muda('setor'),'Posição')),
+      vista==='ind'&&caixinha('nome','⌕',true,procura));
     const f=vista==='an'?vistaAnalise(l):vista==='eq'?vistaEquipa(l):vista==='pos'?vistaPosicoes(l):vistaIndividual(l);
     painel.replaceChildren(topo,...[f].flat().filter(Boolean));
+    const lid=painel.querySelector('.lideres')?.closest('section');if(lid)painel.append(lid);
     filtrarRanking(painel);
     painel.querySelectorAll('.fila').forEach((x,i)=>{x.scrollLeft=rolagens[i]||0});
   };
-  const escolha=el('div',{className:'tipo-est'}),painel=el('div'),abrir=nome=>{vistaEst=nome;escolha.replaceChildren(botoes(Object.keys(vistas).map(n=>[n,n]),nome,abrir,'Tipo de estatísticas'));painel.replaceChildren();pintar(nome,painel)};
+  const escolha=el('div',{className:'tipo-est seg'}),painel=el('div'),abrir=nome=>{vistaEst=nome;escolha.replaceChildren(botoes(Object.keys(vistas).map(n=>[n,n]),nome,abrir,'Tipo de estatísticas'));painel.replaceChildren();pintar(nome,painel)};
   abrir(vistaEst);v.replaceChildren(escolha,painel);
 }
 
@@ -204,7 +221,7 @@ function vistaIndividual(l){
   const i0=est.ordem[0]==='nome'?1:metricas.findIndex(m=>m.k===est.ordem[0])+2;
   ordenavel(t,{ini:[i0,est.ordem[1]],aoMudar:(i,d)=>{est.ordem=[i===1?'nome':metricas[i-2].k,d];diz(est.ordem[0])}});
   diz(est.ordem[0]);
-  return[lideres(l),el('section',{},el('div',{className:'entre'},el('h2',{textContent:'Ranking'}),explica),acertarLinhas(el('div',{className:'rolar alta'},t)),
+  return[lideres(l),el('section',{className:'ranking'},explica,acertarLinhas(el('div',{className:'rolar alta'},t)),
     vazio(`Toca num cabeçalho para ordenar. Verde: o melhor da sua equipa. A cinzento: menos de ${minimoMin} minutos, fora do ranking.`))];
 }
 
@@ -340,15 +357,20 @@ const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga
     tr.append(el('td',{className:'pos',textContent:i+1}),el('th',{scope:'row'},el('span',{className:'equipa-c'},logo,nome)),...[x.jogos,x.v,x.e,x.d,x.gm+'-'+x.gs,x.pontos].map(v=>el('td',{textContent:v})));
     return tr;
   })));
+let parteLiga='atual';
 function paginaClassificacao(){
   const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela,toda=l?.classificacao;
   const antes=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!x.apagado).sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'));
-  const agora=el('section',{},el('h2',{textContent:'Liga atual'}),t?el('div',{},
+  const agora=el('section',{className:'liga-agora'},t?el('div',{},
+    el('p',{className:'resumo-liga'},...[[l.lugar+'.º',''],[t.pontos,' pts'],[t.jogos,' jogos'],[`${t.v}-${t.e}-${t.d}`,''],[`${t.gm}-${t.gs}`,'']].map(([n,r],i)=>el('span',{title:['Lugar','Pontos','Jogos','V-E-D','Golos'][i]},el('b',{textContent:n}),r))),
+    toda?.length?el('div',{},tabelaDaLiga(toda)):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'),
     el('small',{textContent:[liga(l.nome),l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
-    el('div',{className:'blocos'},...[['Lugar',l.lugar+'.º'],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))),
-    toda?.length?el('div',{},calendarioAtual?.outros?.length&&el('small',{textContent:'Toca numa equipa para veres os jogos dela.'}),tabelaDaLiga(toda)):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'))
+    toda?.length&&calendarioAtual?.outros?.length&&el('small',{textContent:'Toca numa equipa para veres os jogos dela.'}))
     :vazio('Vem do FM HUB Sync, em Dados.'));
-  v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
+  const velhas=el('section',{},antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.'));
+  const mostrar_=()=>{agora.hidden=parteLiga!=='atual';velhas.hidden=!agora.hidden;
+    escolha.replaceChildren(botoes([['atual','Liga atual'],['antes','Épocas anteriores']],parteLiga,x=>{parteLiga=x;mostrar_()},'Classificação'))};
+  const escolha=el('div',{className:'seg'});mostrar_();v.replaceChildren(escolha,agora,velhas);
 }
 
 /* ---------- Calendário: os jogos da época, lidos do save ---------- */
