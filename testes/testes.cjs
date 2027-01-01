@@ -2769,16 +2769,20 @@ teste('idioma: um aparelho novo começa no idioma dele; quem já usava a app fic
   assert.deepEqual(await abrir('en-GB'),[true,'en']);assert.deepEqual(await abrir('pt-BR'),[false,'pt']);assert.deepEqual(await abrir('en-GB',true),[false,null]);
 });
 
-teste('provador: uma moldura nova tem cerimónia, uma só vez',async p=>{
+teste('provador: a primeira de cada moldura no clube tem cerimónia, uma só vez',async p=>{
   const epocas=n=>[print('1',{carreira:Array.from({length:n},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:60,golos:1}))})];
-  await gravar(p,[est('1',{Jogador:'Um-1','Posição':'PL (C)'})]);await comPrints(p,epocas(2));
-  await p.evaluate(()=>{location.hash='#estante'});await p.waitForFunction(()=>defs.molduras?.['1']?.includes('bronze'));
+  await gravar(p,[est('1',{Jogador:'Um-1','Posição':'PL (C)'}),est('2',{Jogador:'Dois-2','Posição':'MC'})]);await comPrints(p,epocas(2));
+  await p.evaluate(()=>{location.hash='#estante'});await p.waitForFunction(()=>defs.molduras?.includes('bronze'));
   await comPrints(p,epocas(5));
   await p.waitForFunction(()=>moldurasNovas().length===1);
   await p.evaluate(()=>{location.hash='#molduras'});const palco=p.locator('#vMolduras .prova.festa.fechada');await palco.waitFor();
   await p.locator('#vMolduras').getByRole('button',{name:'Abrir a cortina'}).click();await p.locator('#vMolduras .prova.festa.aberta .prova-carta .colecao.prata').waitFor();
   await p.locator('#vMolduras .festa-botoes').getByRole('button',{name:'Confirmar'}).click();
   await p.locator('#vMolduras .prova:not(.festa) .prova-peca').first().waitFor();
+  assert.equal(await p.evaluate(()=>moldurasNovas().length),0);
+  // outro jogador a chegar à mesma moldura já não é novidade
+  await comPrints(p,[print('2',{carreira:Array.from({length:5},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:60,golos:1}))})]);
+  await p.waitForFunction(()=>conquistas(pessoa('2')).nivel[0]==='prata');
   assert.equal(await p.evaluate(()=>moldurasNovas().length),0);
 });
 

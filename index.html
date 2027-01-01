@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/6lrQ92aqzba94OaEfx93QsmXUdiwXnynlgIdKYzGC4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gCY5396mR+3yii+xpH2eTKETevppGQK+8kbtz3T8q7E='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -12631,22 +12631,26 @@ function abrirDaMoldura(m){
 // o que cada um já ganhou: o nível dos jogos em que está e a Ultimate
 const ganhasPor=()=>[...jogadores.values()].map(j=>{const q=conquistas(j);return{j,q,l:[...q.nivel[2]?[q.nivel[0]]:[],...extrasDe(j,q).map(x=>x[0])]}});
 const ordemFesta=['iris','lenda','ouro','prata','bronze'];
-const moldurasNovas=()=>!defs.molduras?[]:ganhasPor().flatMap(({j,q,l})=>l.filter(k=>!defs.molduras[j.id]?.includes(k)).map(k=>({j,q,k}))).sort((a,b)=>ordemFesta.indexOf(a.k)-ordemFesta.indexOf(b.k));
+// as que o clube já tem, e de quem: primeiro quem acabou de lá chegar
+const moldurasDoClube=()=>{const l=ganhasPor();return ordemFesta.flatMap(k=>{const x=l.filter(x=>x.l.includes(k)).sort((a,b)=>(a.q.jogos||0)-(b.q.jogos||0))[0];return x?[{j:x.j,q:x.q,k}]:[]})};
+// festeja-se cada moldura uma só vez, na primeira do clube, e não uma por jogador
+const moldurasNovas=()=>!defs.molduras?[]:moldurasDoClube().filter(x=>!defs.molduras.includes(x.k));
 // à primeira, o que já se ganhou é o ponto de partida: só se festeja o que vier depois
 let aPartir=false;
 function partidaDasMolduras(){
   if(defs.molduras||aPartir||!jogadores.size)return;aPartir=true;
-  guardarDefs({molduras:Object.fromEntries(ganhasPor().filter(x=>x.l.length).map(x=>[x.j.id,x.l]))}).finally(()=>{aPartir=false});
+  // quem tem um nível dos jogos já deixou os de baixo para trás
+  const tem=ganhasPor().flatMap(x=>[...x.l,...x.q.nivel[2]?molduras.slice(molduras.indexOf(x.q.nivel)).filter(m=>m[2]).map(m=>m[0]):[]]);
+  guardarDefs({molduras:[...new Set(tem)]}).finally(()=>{aPartir=false});
 }
 // a festa em curso: de quem, que moldura e se a cortina já abriu
 let festa=null;
 const proximaFesta=()=>{const x=moldurasNovas()[0];return x?{id:x.j.id,k:x.k,aberta:false}:null};
 async function acabarFesta(confirma){
-  const{id,k}=festa,j=jogadores.get(id),q=conquistas(j),vistas=[...new Set([...defs.molduras?.[id]||[],k])];
-  // o que está abaixo na mesma escada fica visto também
+  const{id,k}=festa,j=jogadores.get(id),q=conquistas(j);
   if(confirma)await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',moldura:k===q.nivel[0]?'':k,quando:Date.now()}]);
   provaVez=Math.max(0,elencoDeProva().findIndex(x=>x.j.id===id));
-  await guardarDefs({molduras:{...defs.molduras,[id]:vistas}});
+  await guardarDefs({molduras:[...new Set([...defs.molduras||[],k])]});
   festa=proximaFesta();contarStamps();desenharProva();
 }
 function abrirFesta(){
