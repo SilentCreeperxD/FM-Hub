@@ -83,7 +83,7 @@ imagens que couberem.
 
 SE GRAVARES VÁRIAS VEZES ANTES DE IRES BUSCAR
 O programa guarda até 12 leituras anteriores da mesma carreira, uma por data do
-jogo, e a app recebe as que lhe faltam (precisa da app 0.323).
+jogo, e a app recebe as que lhe faltam (precisa da app 0.324).
 
 SEM WI-FI
 O programa cria também o ficheiro importar-no-FM-HUB.json. Passa-o para o

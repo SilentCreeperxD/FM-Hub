@@ -1,9 +1,9 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.323',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.324',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.323',obrigatoria:true,
+const NOVIDADES={versao:'0.324',obrigatoria:true,
   adicionado:['Se gravares o jogo várias vezes antes de abrires a app, o FM HUB Sync guarda até 12 leituras anteriores e traz as que faltam.','Na página do FM HUB Sync, podes indicar a pasta onde tens os saves.'],
   alterado:['O FM HUB Sync procura os saves também no OneDrive de empresa ou escola e nos Documentos que mudaste de sítio.'],
   removido:[],
