@@ -2,13 +2,13 @@
    Saco no canto do menu inicial, só no aparelho onde se abriu o endereço com #dono (outra vez desliga). A cada avaliação
    de 10 em 10 versões mudam-se as notas e o 3.º valor de cada requisito (0, 0.5 ou 1); os pesos ficam. */
 {
-  const CHAVE='fmhub.dono',notas=[9,9,9,8.5,9,8.5],avaliada='0.316';
+  const CHAVE='fmhub.dono',notas=[9,9,9,9,9,8.5],avaliada='0.321';
   const blocos=[
 {nome:'App pronta e legal',curto:'App pronta',itens:[
 ['Qualidade (avaliação de 10 em 10)',25,'q'],
 ['Instalável no telemóvel, com ícones e cache para abrir sem rede',4,1],
 ['Os dados do Sync chegam à app instalada pela loja',5,0.5,'A app já lê o código QR e vai buscar os dados ao PC. Falta testar na app instalada pela loja.'],
-['Carreira de exemplo para experimentar sem PC nem save',4,0,'Quem analisa a app na loja não tem um save.'],
+['Carreira de exemplo para experimentar sem PC nem save',4,1,'Quem analisa a app na loja não tem um save.'],
 ['Sem secções "Em breve"',1,1],
 ['FM HUB Sync instala sem aviso do Windows (assinado)',3,0,'As lojas não o exigem, os utilizadores sim.'],
 ['Testada num Android real',1,1],
