@@ -218,6 +218,8 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
         return enviar(&mut l, estado, "text/plain; charset=utf-8", "");
     }
     if let Some((metodo, que)) = pedido_direto(&pedido, chave) {
+        // lê-se sempre o que foi enviado: fechar com ele por ler corta a ligação antes de a resposta chegar
+        let enviado = if metodo == "POST" { corpo(&mut l, &pedido, MAIOR_LISTA) } else { None };
         // só a app pode ler a resposta, e só ela a recebe
         if cabecalho(&pedido, "origin") != Some(origem_da_app()) {
             return enviar(&mut l, "403 Forbidden", "text/plain; charset=utf-8", "");
@@ -230,13 +232,13 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
             (Estado::Pronto(p), "GET", "novo") => ("200 OK", p.novo.clone()),
             (Estado::Pronto(p), "POST", "recebido") => {
                 // uma resposta a uma leitura que entretanto já foi substituída não conta
-                if corpo(&mut l, &pedido, 200).is_some_and(|b| b == p.marca.as_bytes()) {
+                if enviado.is_some_and(|b| b == p.marca.as_bytes()) {
                     let de = l.peer_addr()?.ip();
                     painel.recebeu(de.is_loopback() || de == aqui.ip());
                 }
                 ("200 OK", String::new())
             }
-            (Estado::Pronto(p), "POST", "imagens") => match corpo(&mut l, &pedido, MAIOR_LISTA).and_then(|b| serde_json::from_slice::<Vec<String>>(&b).ok()) {
+            (Estado::Pronto(p), "POST", "imagens") => match enviado.and_then(|b| serde_json::from_slice::<Vec<String>>(&b).ok()) {
                 Some(ids) => ("200 OK", p.escolher(&ids)),
                 None => ("400 Bad Request", String::new()),
             },
