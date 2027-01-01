@@ -240,7 +240,8 @@ function estradaC(lista){
   const lugares=[];
   troços.forEach((l,i)=>{
     if(!l.length)return;
-    if(i===4){l.forEach((x,k)=>lugares.push({...x,ao:inicio[4]+passoJ*(k+1)-8,at:xs[4]}));return}
+    // quem chegou ao último marco: no telemóvel fica aos lados da estrada, dois a dois, para não a tapar
+    if(i===4){l.forEach((x,k)=>lugares.push(deitada?{...x,ao:inicio[4]+passoJ*(k+1)-8,at:xs[4]}:{...x,ao:inicio[4]+passoJ*(Math.floor(k/2)+1),at:xs[4]+(k%2?15:-15)}));return}
     const de=marcosEstrada[i][0],ate=marcosEstrada[i+1][0],alto=altos[i];
     // à medida dos jogos, mas sem tapar os marcos nem uns aos outros
     const d=l.map(x=>Math.min(alto-margem,Math.max(margem,alto*(x.n-de)/(ate-de))));
@@ -327,7 +328,7 @@ function epocasCaminhada(j){
 const idadeNaCaminhada=(j,a)=>idadeNaEpoca(j,a)??(nEst(j.campos.Idade)&&ultimaData?nEst(j.campos.Idade)-(anoEpoca()-a):null);
 function agoraC(j){
   const c=caminho(j),onde=ondeEsta(j),l=[],n=c.jogos;
-  const linha=(t,v,feito)=>l.push(el('li',{className:feito?'feito':''},el('span',{textContent:t}),el('b',{textContent:v})));
+  const linha=(t,v,feito)=>l.push(el('li',{className:feito?'cumprido':''},el('span',{textContent:t}),el('b',{textContent:v})));
   if(c.seguinte)linha(`Chegar aos ${c.seguinte[2]} jogos`,onde.saiu?'só se voltar':n===null?'sem dados':`${n} de ${c.seguinte[2]}`);
   const caps=parseInt(j.campos['Internacionalizações'])||0;
   linha('Jogar pela seleção A',caps?'feito':'por fazer',caps>0);
@@ -377,12 +378,16 @@ function marcaMundo(n){
   if(n<4)return el('span',{className:'estrelas-m',role:'img',ariaLabel:`${n} de 4 objetivos de Lenda mundial`},...Array.from({length:n},()=>el('b',{textContent:'★'})));
   const c=coroaG();c.innerHTML=coroaMundo;return c;
 }
+function marcaFinal(ganha){
+  const c=coroaG();c.innerHTML=coroaMundo;
+  return el('span',{className:'coroa-g'+(ganha?'':' antes'),role:'img',ariaLabel:ganha?'Lenda Mundial':'Lenda Mundial, por ganhar'},c);
+}
 function percursoGloria(j){
   const{q}=caminho(j);
   // o resto do save: só o que os dados dizem
-  // três estrelas que se acendem; o quarto não tem estrela, tem a etiqueta do título, apagada até ter os quatro
+  // três estrelas que se acendem; o quarto é a coroa, o símbolo de Lenda mundial, apagada até ter os quatro
   const objetivos=objetivosMundo(j,q),nivel=objetivos.filter(o=>o.feito).length;
-  const save=objetivos.map((o,i)=>{const texto=el('div',{},el('strong',{textContent:o.titulo}),el('small',{textContent:o.detalhe}));return el('li',{className:(o.feito?'ok':'pf')+(i===3?' premio-g':'')},i===3?el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial'}):el('span',{className:'marca-g'},el('b',{className:'estrela-g',textContent:'★',ariaHidden:'true'})),texto)});
+  const save=objetivos.map((o,i)=>{const texto=el('div',{},el('strong',{textContent:o.titulo}),el('small',{textContent:o.detalhe}));return el('li',{className:(o.feito?'ok':'pf')+(i===3?' premio-g':'')},i===3?marcaFinal(nivel===4):el('span',{className:'marca-g'},el('b',{className:'estrela-g',textContent:'★',ariaHidden:'true'})),texto)});
   save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
   const opcao=(ic,t,f)=>el('button',{type:'button',onclick:()=>{janela.hidePopover();f()}},icone(ic),el('span',{textContent:t}));
