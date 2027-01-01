@@ -1,6 +1,6 @@
 use fmhub_sync::extraccao::{self, Extraccao, Pedido};
 use fmhub_sync::hub::{self, Copia};
-use fmhub_sync::painel::{self, Painel};
+use fmhub_sync::painel::{self, Painel, Pedido as NaPagina};
 use fmhub_sync::vigia::{Vigia, Visto, INTERVALO};
 use fmhub_sync::{actualizar, caras, erro, leitura, leituras, protegido, rede, Erro, Resultado};
 use serde_json::{json, Value};
@@ -464,6 +464,56 @@ fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>, painel: &Pai
     Ok(c)
 }
 
+/// Quantos saves se abrem à procura de leituras antigas. Para saber de que carreira e data são basta abri-los.
+const ABRIR: usize = 80;
+
+/// Lê os saves mais antigos da carreira em uso e junta as datas que faltam ao ficheiro para a app. Devolve o que dizer.
+fn anteriores(saves: Vec<PathBuf>, pasta: &Path, painel: &Painel) -> Resultado<String> {
+    let ficheiro = pasta.join(FICHEIRO);
+    let mut tudo: Value = std::fs::read(&ficheiro).ok().and_then(|b| serde_json::from_slice(&b).ok()).ok_or_else(|| Erro("Ainda não há uma leitura desta carreira.".into()))?;
+    let Some(id) = tudo["carreira"]["id"].as_str().map(str::to_string) else { return erro("Não consigo confirmar de que carreira são os saves.") };
+    let (mut novas, mut por_ler) = (0, 0);
+    let n = saves.len().min(ABRIR);
+    for (i, save) in saves.iter().take(ABRIR).enumerate() {
+        let datas = leituras::datas(&tudo);
+        if datas.len() > leituras::ANTERIORES {
+            break;
+        }
+        painel.mudar(|v| v.anteriores = format!("A ver os saves: {} de {n}. Datas encontradas: {novas}.", i + 1));
+        let ler = || -> Resultado<Option<Value>> {
+            let s = leitura::abrir(save)?;
+            // só se lê por inteiro o que for da carreira e de uma data que falta
+            let criada = s.interno("game_info.dat").ok().and_then(|b| fmhub_sync::carreira::criacao(&b)).map(|c| format!("-{c:08x}"));
+            let data = extraccao::versao(&s)?.current_date;
+            if !criada.is_some_and(|c| id.ends_with(&c)) || !data.is_some_and(|d| datas.last().is_some_and(|hoje| d < *hoje) && !datas.contains(&d)) {
+                return Ok(None);
+            }
+            let e = extraccao::extrair(&s, &Pedido { libras: painel.libras(), ..Default::default() })?;
+            if e.carreira.as_ref() != Some(&id) { Ok(None) } else { hub::para_a_app(&e, None).map(Some) }
+        };
+        match protegido(ler) {
+            Ok(Some(v)) => {
+                leituras::juntar(&mut tudo, v);
+                novas += leituras::datas(&tudo).len() - datas.len();
+            }
+            Ok(None) => {}
+            Err(_) => por_ler += 1,
+        }
+    }
+    if novas > 0 {
+        escrever(&ficheiro, &tudo)?;
+    }
+    let mut t = match novas {
+        0 => "Não encontrei mais datas desta carreira nos saves deste PC.".to_string(),
+        1 => "Juntei 1 data antiga. No FM HUB, vai buscar os dados ao PC.".to_string(),
+        n => format!("Juntei {n} datas antigas. No FM HUB, vai buscar os dados ao PC."),
+    };
+    if por_ler > 0 {
+        t += &format!(" Saves que não consegui ler: {por_ler}.");
+    }
+    Ok(t)
+}
+
 /// Só acaba quando se fecha a janela. Um save que não se consegue ler nunca estraga o ficheiro já criado.
 fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados: &Path, saves: &dyn Fn() -> Vec<PathBuf>, mut ligacao: Ligacao) -> ! {
     ligacao.mostrar();
@@ -476,7 +526,17 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
         let l = saves();
         let recente = l.first().and_then(|p| Visto::de(p));
         ligacao.painel.saves(l);
-        if let Some(save) = escolhido {
+        if escolhido == Some(NaPagina::Anteriores) {
+            let r = protegido(|| anteriores(saves(), pasta, &ligacao.painel));
+            if r.is_ok() {
+                ligacao.actualizar(pasta);
+            }
+            let t = r.unwrap_or_else(|e| e.to_string());
+            println!("\n{t}");
+            ligacao.painel.mudar(|v| v.anteriores = t);
+            continue;
+        }
+        if let Some(NaPagina::Usar(save)) = escolhido {
             println!("\n----------\nEscolheste outro save na página.");
             match preparar(&save, pasta, None, &ligacao.painel) {
                 Ok(Some(c)) => {
