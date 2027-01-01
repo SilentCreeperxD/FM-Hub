@@ -83,7 +83,7 @@ teste('visita à app: sem experimentar não avança, e quem demora recebe ajuda'
 
 teste('visita à app: não tapa o ecrã, marca o que se experimenta e só avança a pedido',async p=>{
   await p.setViewportSize({width:390,height:844});await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)'}]]);await p.evaluate(()=>abrirNoHoje());
-  const d=p.locator('aside.visita'),seguinte=d.locator('.accoes button:not(.sec)'),feitos=d.locator('.fazer li.feito');
+  const d=p.locator('aside.visita'),seguinte=d.locator('.accoes button:not(.sec)'),feitos=d.locator('.fazer li.visto');
   await p.evaluate(()=>visitar());
   const passos=['Clube','Por tratar','Plantel','Planeamento','Época','Coleção','Finanças','Simulador','Legado','A Caminhada','GOAT','Temas','Atualizar'];
   for(const[i,t]of passos.entries()){

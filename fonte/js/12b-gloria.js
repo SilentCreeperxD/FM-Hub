@@ -227,7 +227,8 @@ function estradaC(lista){
   const xs=deitada?[50,70,34,70,50]:[50,76,24,76,50];
   const troços=marcosEstrada.map(([de],i)=>{const ate=marcosEstrada[i+1]?.[0]??Infinity;return andam.filter(x=>x.n>=de&&x.n<ate)});
   const altos=troços.slice(0,4).map(l=>Math.max(minimo,margem*2+(l.length-1)*passoJ));
-  const acima=troços[4].length*passoJ,antes=deitada?60:32,depois=deitada?80:32,inicio=[antes];
+  // no telemóvel as lendas ficam ao lado do último marco e não esticam a estrada
+  const acima=deitada?troços[4].length*passoJ:0,antes=deitada?60:32,depois=deitada?80:32,inicio=[antes];
   for(const h of altos)inicio.push(inicio.at(-1)+h);
   const C=inicio[4]+acima+depois;
   // a curva entre dois marcos: a posição ao longo (ao) e a través (at)
@@ -237,10 +238,15 @@ function estradaC(lista){
     const i=altos.findIndex((h,k)=>ao<=inicio[k+1]);if(i<0)return xs[4];
     let a=0,b=1;for(let k=0;k<20;k++){const m=(a+b)/2;curva(i,m,'ao')<ao?a=m:b=m}return curva(i,a,'at');
   };
-  const lugares=[];
+  const lugares=[];let junto=[];
   troços.forEach((l,i)=>{
     if(!l.length)return;
-    if(i===4){l.forEach((x,k)=>lugares.push({...x,ao:inicio[4]+passoJ*(k+1)-8,at:xs[4]}));return}
+    // quem chegou ao último marco: no telemóvel fica ao lado dele, dois de cada lado; se forem mais de quatro, o último lugar abre os restantes
+    if(i===4){
+      if(deitada)l.forEach((x,k)=>lugares.push({...x,ao:inicio[4]+passoJ*(k+1)-8,at:xs[4]}));
+      else junto=[...l].reverse();
+      return;
+    }
     const de=marcosEstrada[i][0],ate=marcosEstrada[i+1][0],alto=altos[i];
     // à medida dos jogos, mas sem tapar os marcos nem uns aos outros
     const d=l.map(x=>Math.min(alto-margem,Math.max(margem,alto*(x.n-de)/(ate-de))));
@@ -254,6 +260,11 @@ function estradaC(lista){
   const fundo=svg('svg',{class:'via',viewBox:deitada?`0 0 ${C} 100`:`0 0 100 ${C}`,preserveAspectRatio:'none','aria-hidden':'true'},svg('path',{d,class:'piso'}),svg('path',{d,class:'tracos'}));
   const marcos=marcosEstrada.map(([n,nome,classe],i)=>el('div',{className:'marco-c'+(classe?' m-'+classe:''),style:onde(inicio[i],xs[i])},n?el('b',{textContent:String(n)}):'',el('span',{textContent:nome})));
   const gente=lugares.map(x=>{const b=bolaC(x.j,x.metal,ondeEsta(x.j).saiu);b.style.cssText=onde(x.ao,x.at);return b});
+  // de dentro para fora, alternando os lados; as distâncias encolhem nos ecrãs estreitos
+  const lados=[['-',102,62],['+',102,62],['-',150,22],['+',150,22]],cabem=junto.length>lados.length?lados.length-1:junto.length;
+  const aoLado=(b,k)=>{const[sinal,longe,margemL]=lados[k];b.style.cssText=`left:calc(50% ${sinal} min(${longe}px, 50% - ${margemL}px));top:${C-inicio[4]}px`;return b};
+  junto.slice(0,cabem).forEach((x,k)=>gente.push(aoLado(bolaC(x.j,x.metal,ondeEsta(x.j).saiu),k)));
+  if(junto.length>cabem)gente.push(aoLado(el('button',{type:'button',className:'bola-c m-lenda mais-lendas',ariaLabel:`Mais ${junto.length-cabem} lendas`,onclick:()=>abrirLendas(junto.slice(cabem))},el('span',{textContent:'+'+(junto.length-cabem)})),cabem));
   // nas peças, "ao" conta do topo (em pé) ou da esquerda (deitada)
   const livre=a=>deitada?atravesEm(a)*ALTO/100:(atravesEm(C-a)>50?'left':'right');
   const caixa=el('div',{className:'estrada-c'+(deitada?' deitada':''),style:deitada?`min-width:${Math.round(C)}px`:`height:${C}px`},...paisagem(C,deitada,livre,tema),fundo,...marcos,...gente);
@@ -267,6 +278,12 @@ ecraLargo.addEventListener('change',repintarEstrada);
 new MutationObserver(repintarEstrada).observe(document.documentElement,{attributes:true,attributeFilter:['data-epoca','data-tema']});
 const iniciaisC=j=>{const p=nomeDe(j).split(/[\s.]+/).filter(Boolean);return((p[0]?.[0]||'')+(p.length>1?p.at(-1)[0]:'')).toUpperCase()};
 const bolaC=(j,metal,fora)=>el('button',{type:'button',className:['bola-c',fora?'fora':'',metal?'m-'+metal:'',nivelMundo(j,conquistas(j))===4?'mundial':''].filter(Boolean).join(' '),ariaLabel:nomeDe(j),title:nomeDe(j),onclick:()=>abrirBola(j.id)},el('span',{textContent:iniciaisC(j)}));
+function abrirLendas(l){
+  const d=el('dialog',{className:'pergunta mostra',ariaLabel:'Mais lendas do clube'});
+  d.append(el('h2',{textContent:'Lendas do Clube'}),el('div',{className:'mais-bolas'},...l.map(x=>bolaC(x.j,x.metal,ondeEsta(x.j).saiu))),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();
+}
 function abrirBola(id){
   const j=pessoa(id),d=el('dialog',{className:'pergunta mostra ficha-c',ariaLabel:nomeDe(j)});
   d.append(cartaoC(j),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),
@@ -327,7 +344,7 @@ function epocasCaminhada(j){
 const idadeNaCaminhada=(j,a)=>idadeNaEpoca(j,a)??(nEst(j.campos.Idade)&&ultimaData?nEst(j.campos.Idade)-(anoEpoca()-a):null);
 function agoraC(j){
   const c=caminho(j),onde=ondeEsta(j),l=[],n=c.jogos;
-  const linha=(t,v,feito)=>l.push(el('li',{className:feito?'feito':''},el('span',{textContent:t}),el('b',{textContent:v})));
+  const linha=(t,v,feito)=>l.push(el('li',{className:feito?'cumprido':''},el('span',{textContent:t}),el('b',{textContent:v})));
   if(c.seguinte)linha(`Chegar aos ${c.seguinte[2]} jogos`,onde.saiu?'só se voltar':n===null?'sem dados':`${n} de ${c.seguinte[2]}`);
   const caps=parseInt(j.campos['Internacionalizações'])||0;
   linha('Jogar pela seleção A',caps?'feito':'por fazer',caps>0);
@@ -377,12 +394,16 @@ function marcaMundo(n){
   if(n<4)return el('span',{className:'estrelas-m',role:'img',ariaLabel:`${n} de 4 objetivos de Lenda mundial`},...Array.from({length:n},()=>el('b',{textContent:'★'})));
   const c=coroaG();c.innerHTML=coroaMundo;return c;
 }
+function marcaFinal(ganha){
+  const c=coroaG();c.innerHTML=coroaMundo;
+  return el('span',{className:'coroa-g'+(ganha?'':' antes'),role:'img',ariaLabel:ganha?'Lenda Mundial':'Lenda Mundial, por ganhar'},c);
+}
 function percursoGloria(j){
   const{q}=caminho(j);
   // o resto do save: só o que os dados dizem
-  // três estrelas que se acendem; o quarto não tem estrela, tem a etiqueta do título, apagada até ter os quatro
+  // três estrelas que se acendem; o quarto é a coroa, o símbolo de Lenda mundial, apagada até ter os quatro
   const objetivos=objetivosMundo(j,q),nivel=objetivos.filter(o=>o.feito).length;
-  const save=objetivos.map((o,i)=>{const texto=el('div',{},el('strong',{textContent:o.titulo}),el('small',{textContent:o.detalhe}));return el('li',{className:(o.feito?'ok':'pf')+(i===3?' premio-g':'')},i===3?el('span',{className:'selo-m'+(nivel===4?'':' antes'),textContent:'Lenda Mundial'}):el('span',{className:'marca-g'},el('b',{className:'estrela-g',textContent:'★',ariaHidden:'true'})),texto)});
+  const save=objetivos.map((o,i)=>{const texto=el('div',{},el('strong',{textContent:o.titulo}),el('small',{textContent:o.detalhe}));return el('li',{className:(o.feito?'ok':'pf')+(i===3?' premio-g':'')},i===3?marcaFinal(nivel===4):el('span',{className:'marca-g'},el('b',{className:'estrela-g',textContent:'★',ariaHidden:'true'})),texto)});
   save.forEach((li,i)=>{const p=save[i+1];if(p)li.style.setProperty('--prox',p.classList.contains('ok')?'var(--teal)':'var(--linha)')});
   const janela=el('div',{className:'janela-g',id:'maisJogador',popover:'auto'}),mais=el('button',{type:'button',className:'mais-g',ariaLabel:'Mais opções'});
   const opcao=(ic,t,f)=>el('button',{type:'button',onclick:()=>{janela.hidePopover();f()}},icone(ic),el('span',{textContent:t}));
