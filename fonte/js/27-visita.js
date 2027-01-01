@@ -6,7 +6,7 @@
 const fichaDeExemplo=()=>'j/'+encodeURIComponent(plantelAtual()[0]?.id??'');
 const passosVisita=[
   {v:'hoje',t:'Clube',p:'Como está a época e o que pede a tua atenção. É aqui que começas.',onde:['Clube, na barra de baixo.','Clube, na barra da esquerda.'],
-    fazer:[['Toca num jogador em destaque','#vHoje a[href^="#j/"]',/^#j\//],['Abre os alertas, por baixo dos destaques','#vHoje a[href="#alertas"]',/^#alertas/]]},
+    fazer:[['Toca num jogador em destaque','#vHoje .destaques-h a[href^="#j/"]',/^#j\//],['Abre os alertas, por baixo dos destaques','#vHoje a[href="#alertas"]',/^#alertas/]]},
   {v:'alertas',t:'Por tratar',p:'Contratos a acabar e outros avisos, do mais urgente para o menos.',onde:['Clube, depois Por tratar nos separadores do topo.','Clube, nos alertas por baixo dos destaques.'],
     fazer:[['Toca no nome de um aviso para ver o jogador','#vAlertas a[href^="#j/"]',/^#j\//],['Marca um aviso como lido no ✓','#vAlertas .li-alerta'],['Cria uma tarefa para fazeres no jogo','#vAlertas button.sec:not(.li-alerta)']]},
   {v:'plantel',t:'Plantel',p:'Os teus jogadores.',onde:['Plantel, na barra de baixo.','Plantel, na barra da esquerda.'],
@@ -22,7 +22,7 @@ const passosVisita=[
   {v:'financas',t:'Finanças',p:'O saldo, os salários e os contratos.',onde:['Finanças, na barra de baixo. Os separadores estão no topo.','Finanças, na barra da esquerda. Os separadores abrem por baixo.'],
     fazer:[['Abre Plantel e contratos','#submenu button:nth-child(2)',/^#salarios/],['Abre o Mercado','#submenu button:nth-child(3)',/^#transferencias/]]},
   {v:'simulador',t:'Simulador',p:'Experimenta vendas e contratações antes de as fazeres no jogo. Os teus dados não mudam.',onde:['Finanças, depois Mercado nos separadores do topo.','Finanças, depois Mercado por baixo, na barra da esquerda.'],
-    fazer:[['Carrega em «Criar um plano»','#vSimulador button:not(.seta-painel):not(.tut-q)'],['Junta quem sai ou quem entra e vê o que muda','#vSimulador select, #vSimulador input']]},
+    fazer:[['Carrega em «Criar um plano»','#vSimulador button.criar-plano'],['Junta quem sai ou quem entra e vê o que muda','#vSimulador select, #vSimulador input']]},
   {v:'epocas',t:'Legado',p:'A história que vais fazendo: épocas, troféus e outras surpresas.',onde:['Legado, na barra de baixo. Épocas e Museu estão por cima do conteúdo.','Legado, na barra da esquerda. Épocas e Museu estão por cima do conteúdo.'],
     fazer:[['Regista uma classificação ou um troféu','#vLegado button.sec, #vLegado summary'],['Abre o Museu, por cima','#abasPlano button:nth-child(2)',/^#museu/]]},
   {v:'gloria',t:'A Caminhada',p:'Os miúdos da formação, a caminho de lendas. A estrada conta os jogos pelo clube.',onde:['Clube, no botão A Caminhada.','Clube, no botão A Caminhada.'],

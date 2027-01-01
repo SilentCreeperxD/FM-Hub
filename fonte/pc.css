@@ -43,7 +43,7 @@ nav .sub-aberto{display:block}
 :root[data-tema=claro] nav a:hover,:root[data-tema=claro] nav .seta-menu:hover,:root[data-tema=claro] nav :is(#submenu,.sub-aberto) button:hover{background:#ffffff14;color:#fff}
 :root[data-tema=claro] nav :is(#submenu,.sub-aberto){border-left-color:#ffffff33}
 :root[data-tema=claro] nav :is(#submenu,.sub-aberto) .vistas-p.vistas-p button[aria-pressed=true]{background:#ffffff1f;color:#fff}
-:root[data-tema=claro] .topo>.marca-app,:root[data-tema=claro] .topo>.marca-app *{color:#fff}
+:root[data-tema=claro] body:not([data-vista=treinador]) .topo>.marca-app,:root[data-tema=claro] body:not([data-vista=treinador]) .topo>.marca-app *{color:#fff}
 :root[data-tema=claro] .marca-app .simbolo{border-color:#ffffff40}
 @media(prefers-reduced-motion:no-preference){nav #submenu{animation:abre-submenu .2s ease-out}}
 body .topo .busca.busca{position:relative;flex:none;left:auto;right:auto;top:auto;width:520px}
@@ -80,9 +80,10 @@ body:is([data-menu=financas],[data-menu=legado],[data-vista=gloria]) :is(#vFinan
 #vAlertas>*{grid-column:1}#vAlertas>.decisoes{grid-column:2;grid-row:1/-1}
 
 /* O que mudou */
-#corpoMudancas{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
-#corpoMudancas>section:first-child:not(.recolhido){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-content:start;align-items:start}
-#corpoMudancas>section:first-child>:is(h2,.campos-plano,details,p,small){grid-column:1/-1}
+#corpoMudancas{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto 1fr}
+#corpoMudancas>*{grid-column:2}#corpoMudancas>.o-que-mudou{grid-column:1;grid-row:1/-1}
+#corpoMudancas>.o-que-mudou:not(.recolhido){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-content:start;align-items:start}
+#corpoMudancas>.o-que-mudou>:is(h2,.campos-plano,details,p,small){grid-column:1/-1}
 #corpoMudancas .mudou+.mudou{margin-top:0}#corpoMudancas .mudou{margin-bottom:14px}
 
 /* Plantel */
@@ -165,7 +166,9 @@ body[data-vista=recordes] #vLegado>*{grid-column:2}body[data-vista=recordes] #vL
 #vPerfil:not([hidden]){display:grid;grid-template-columns:minmax(300px,30%) minmax(0,1fr);gap:0 20px;align-items:start}
 .barra-perfil{grid-column:1/-1;margin:0;padding:12px 0}.cabeca{position:sticky;top:72px}.separadores{top:68px;background:var(--a-1c283c,#1c283c);margin:0;padding:0 4px;gap:28px}
 /* os separadores ficam onde estão: o topo prende-se e a fila prende-se logo por baixo dele */
-body:has(#abasPlano:not([hidden]))>.topo{position:sticky;top:0;z-index:5}
+/* por cima da barra dos menus, senão ela tapava o FM HUB */
+body:has(#abasPlano:not([hidden]))>.topo{position:sticky;top:0;z-index:6}
+body:not(.rolado) #abasPlano.separadores{background:none}
 body.rolado:has(#abasPlano:not([hidden]))>.topo{background:var(--a-1c283c,#1c283c)}
 .fila-caixa:has(>#abasPlano){top:var(--alto-topo,72px)!important}#abasPlano.separadores{top:var(--alto-topo,72px)}
 :root[data-tema=claro] body.rolado:has(#abasPlano:not([hidden]))>.topo{background:#eef2f1}
@@ -246,7 +249,7 @@ body:is([data-vista=estante],[data-vista=cartas],[data-vista=stamps]) :is(#vEsta
 :is(#colecao,#vStamps)>*{grid-column:1/-1}
 :is(#colecao,#vStamps)>.volta-c{grid-column:2;margin:0 12px 8px 0}
 :is(#colecao,#vStamps)>.menus-album{grid-column:3;margin-bottom:8px}
-#colecao>p{margin:6px 0 0;font-size:11.5px;text-align:center}
+#colecao>p{margin:16px 0 0;font-size:11.5px;text-align:center}
 /* folhas todas da mesma altura, para o livro não mudar de tamanho ao passar */
 #vStamps .folhas>.folha{height:580px;min-height:0}
 .livro>.capa{max-width:none;padding:10px}
@@ -309,7 +312,10 @@ body[data-vista=epocas] #vLegado:not([hidden]){display:block}
 /* nas cartas baixas das Épocas, o nome e o número têm sempre lugar por baixo da fotografia */
 #vLegado .cartas-e .carta-p .dentro{--fim:min(max(50cqi,calc(100cqh - 52cqi)),calc(100cqh - 92px))}
 #vLegado .cartas-e .carta-p .antiga>.dentro{--fim:min(max(46cqi,calc(100cqh - 70cqi)),calc(100cqh - 92px))}
-body[data-vista=lendas] #vLegado>section.hof{justify-self:center}
+body[data-vista=lendas] #vLegado>section.hof,body[data-vista=onzeh] #vLegado>section{justify-self:center}
+body[data-vista=antigos] #vLegado>section:only-child{max-width:none}
+#vLegado .cartas-e .carta-p .colecao.forma .dentro{--fim:min(max(50cqi,calc(100cqh - 52cqi)),calc(100cqh - 84px - 18cqi))}
+@media (max-height:820px){.lugar-g>.lugar-e{font-size:min(9vh,60px)!important}.lugar-g h2{margin-bottom:0}}
 }
 @media screen and (min-width:1000px) and (max-width:1099px){.tempo-e{--n:5}}
 /* ----- Perfil: cada quadrado usa a altura toda (--u é 1 num quadrado de 590 px) ----- */
@@ -324,6 +330,7 @@ body[data-vista=lendas] #vLegado>section.hof{justify-self:center}
 #vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis small{font-size:calc(14px*var(--u))}
 #vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis b{font-size:calc(30px*var(--u));line-height:1.2}
 #vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis>.medidas{flex-direction:row;justify-content:space-evenly}
+@media (max-height:820px){#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#vPerfil#vPerfil .carrossel.pronto>.cabeca .kpis b{font-size:calc(24px*var(--u))}}
 #vPerfil#vPerfil .carrossel.pronto>.cabeca .medidas b{font-size:calc(24px*var(--u))}
 #vPerfil#vPerfil .carrossel.pronto>.cabeca .pes-c .pes,#vPerfil#vPerfil .carrossel.pronto>.cabeca .pes-c .pes svg{width:calc(84px*var(--u))}
 /* atributos: três colunas com as linhas espalhadas pela altura */

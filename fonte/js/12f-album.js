@@ -219,7 +219,7 @@ function ajustarAoEcra(){
     const base=largura(),disponivel=e.parentElement.clientWidth;
     e.style.width=base+'px';e.style.marginInline='auto';
     // o que vem por baixo (a nota do álbum) também tem de caber
-    let depois=16;for(let x=e.nextElementSibling;x;x=x.nextElementSibling)depois+=x.offsetHeight+8;
+    let depois=16;for(let x=e.nextElementSibling;x;x=x.nextElementSibling)depois+=x.offsetHeight+18;
     const alto=innerHeight-(e.getBoundingClientRect().top+scrollY)-depois;
     e.style.zoom=String(Math.max(.5,Math.min(1.7,alto/e.offsetHeight,disponivel/base)));
   }
@@ -236,9 +236,10 @@ function caberSemRolar(){
     Object.assign(estante.style,{zoom:'1',marginTop:'0px',width:'',marginInline:''});
     // a largura fica presa: senão, ao encolher, os livros alargavam e voltavam a crescer
     estante.style.width=estante.clientWidth+'px';estante.style.marginInline='auto';
-    const cima=document.querySelector('.topo').getBoundingClientRect().bottom,r=estante.getBoundingClientRect();
-    const z=Math.min(noComputador.matches?1.2:1,(baixo-cima-24)/r.height),folga=(baixo-cima-r.height*z)/2;
-    estante.style.zoom=String(z);estante.style.marginTop=(folga-(r.top-cima))/z+'px';
+    // num telemóvel ao alto a folga chega para o "?", que fica por cima dos livros
+    const cima=document.querySelector('.topo').getBoundingClientRect().bottom,linha=innerWidth<600?31:12,r=estante.getBoundingClientRect();
+    const z=Math.min(noComputador.matches?1.2:1,(baixo-cima-2*linha)/r.height),folga=(baixo-cima-r.height*z)/2;
+    estante.style.zoom=String(z);if(z>1)estante.style.width=estante.parentElement.clientWidth/z+'px';estante.style.marginTop=(folga-(r.top-cima))/z+'px';
   }
   for(const capa of document.querySelectorAll(':is(#vMolduras,#vEdicoes) .livro>.capa'))if(capa.offsetParent)
     capa.style.height=Math.max(300,Math.min(760,baixo-capa.getBoundingClientRect().top-scrollY-10))+'px';

@@ -147,7 +147,7 @@ function plantel(){
     const cartao=el('a',{className:'cartao'+classeMoldura(j)+' s-'+idx(j),href:'#j/'+encodeURIComponent(j.id)},
       retrato(j,fotos.get(j.id),'aro-'+conquistas(j).nivel[0]),
       el('div',{className:'quem-e'},el('strong',{title:nomeFM(j)},curtoNome(j),...etiquetas(j).flatMap(t=>[' ',t])),
-        el('small',{},bandeira(codigoPais(j))||'',[c['Posição'],c.Idade&&c.Idade+(emLista?' anos':'')].filter(Boolean).join(' · ')),
+        el('small',{},bandeira(codigoPais(j))||'',el('span',{className:'pos-e',textContent:c['Posição']||''}),c.Idade&&(c['Posição']?' · ':'')+c.Idade+(emLista?' anos':'')),
         eq.g==='Loans'&&c.Clube&&el('small',{textContent:c.Clube})),
       el('div',{className:'quanto'},estrelas(prints.get(j.id)?.capAtual,estimada(prints.get(j.id),'capAtual')),
         numero?pintaNota(el('b',{className:'destaque',textContent:numero}),m?.k==='nota'?m.f(c):null):c['Valor Estimado']&&el('b',{textContent:valorCurto(c['Valor Estimado'])})),
@@ -272,6 +272,8 @@ function cabecalho(j,pr,foto,eq,msg){
   if(edicao){
     const carta=cartaoColecao(j,q),arte=carta.querySelector('.esp-bandeira')||carta.querySelector('.esp-fundo,.goat-fundo'); // na Internacional, a bandeira
     for(const v of['--m','--base','--liga'])caixa.style.setProperty(v,carta.style.getPropertyValue(v));
+    // na Internacional, o fundo é o mesmo do painel da carta: a cor mais escura da bandeira
+    if(carta.style.getPropertyValue('--painel-int'))caixa.style.setProperty('--base',carta.style.getPropertyValue('--painel-int'));
     if(arte)caixa.prepend(el('img',{src:arte.getAttribute('src'),alt:'',className:'ed-arte'}));
   }
   return caixa;
@@ -596,7 +598,8 @@ function ajustarPerfil(){
   for(const x of v.querySelectorAll(':scope>.seta-roda'))x.remove();
   v.style.removeProperty('--alto');pista.classList.remove('impar');
   const nav=document.querySelector('nav').getBoundingClientRect(),baixo=nav.top>innerHeight/2?innerHeight-nav.top:0;
-  const livre=Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-baixo-pontos.offsetHeight-pontos.offsetTop+pista.offsetTop+pista.offsetHeight-6-8);
+  // com o telemóvel deitado não cabe nada que se leia: a ficha fica de tamanho normal e a página rola
+  const livre=Math.max(innerWidth>innerHeight&&innerHeight<600?480:0,Math.floor(innerHeight-(pista.getBoundingClientRect().top+scrollY)-baixo-pontos.offsetHeight-pontos.offsetTop+pista.offsetTop+pista.offsetHeight-6-8));
   const natural=()=>cabeca.offsetHeight;
   let h=natural(),modo='inteiro';
   if(livre-h<190){cabeca.classList.add('justo');h=natural();if(livre-h<170)modo=livre-h>=80?'tira':'ecra'}

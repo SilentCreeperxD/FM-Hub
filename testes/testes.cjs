@@ -2697,6 +2697,26 @@ teste('programador: escondido, edita só a carreira de teste e não toca na verd
   assert.equal(await tudo(),antes);
 });
 
+teste('cópia com conquistas de perfil: repõe-se sem aviso de registos desconhecidos',async p=>{
+  await gravar(p,[['1','2035-03-12',{Idade:'18',Clube:'Teste'}]]);
+  await p.evaluate(()=>gravar([],[],[],[{id:'conquistas',tipo:'conquistas',ganhas:{a:1,b:null},quando:1}]));
+  const b=JSON.parse(await p.evaluate(()=>copiaTexto()));assert.ok(b.historia.some(x=>x.tipo==='conquistas'));
+  await repor(p,Buffer.from(JSON.stringify(b)));
+  assert.doesNotMatch(await p.textContent('#msgCopia'),/por ler|ficaram de fora|não conhec/i);
+  assert.equal(await p.evaluate(()=>document.querySelector('#msgCopia').classList.contains('mau')),false);
+});
+
+teste('ecrãs: nada passa da largura, do telemóvel pequeno ao deitado, ao tablet e ao computador',async p=>{
+  await gravar(p,[['1','2035-03-12',{Idade:'18',Clube:'Teste',Jogador:'Nome Muito Comprido Inventado','Posição':'D (E), DA (E), M (C)'}],['2','2035-03-12',{Idade:'30',Clube:'Teste','Posição':'GR'}]]);
+  for(const[width,height]of[[320,568],[844,390],[820,1180],[1280,720],[1440,900]]){
+    await p.setViewportSize({width,height});
+    for(const h of['hoje','plantel','j/1','estante','epocas','planeamento','financas']){
+      await p.evaluate(h=>{location.hash='#'+h},h);await p.waitForTimeout(120);
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),h+' '+width+'x'+height);
+    }
+  }
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

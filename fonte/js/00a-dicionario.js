@@ -2113,6 +2113,8 @@ const INGLES={
 "Pesquisar":"Search",
 "Pesquisar tarefas":"Search tasks",
 "Tarefas ({})":"Tasks ({})",
+"Inclui 1 extra, que não conta para a percentagem.":"Includes 1 extra, which doesn't count towards the percentage.",
+"Inclui {} extras, que não contam para a percentagem.":"Includes {} extras, which don't count towards the percentage.",
 "Nenhuma tarefa. Escreve aqui o que queres fazer no FM quando voltares ao computador.":"No tasks. Write here what you want to do in FM when you're back at the computer.",
 "Feitas ({})":"Done ({})",
 "Favoritos":"Favourites",

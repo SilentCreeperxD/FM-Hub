@@ -277,7 +277,7 @@ function linhaConq(c){
 function resumoConq(){
   const feitas=obrigatoriasConq.filter(c=>ganhaConq(c[0])),p=Math.round(feitas.length/obrigatoriasConq.length*100),todas=ganhasConq();
   return el('section',{},el('h2',{textContent:`${feitas.length} de ${obrigatoriasConq.length} (${p}%)`}),barraConq(p,100),
-    el('div',{className:'chips-q'},...[1,2,3,4].map(m=>el('span',{},iconeConq(m,m===4?'platina':'trofeu'),el('b',{textContent:`${todas.filter(c=>c[4]===m).length} ${metaisConq[m][0]}`})))));
+    el('div',{className:'chips-q'},...[1,2,3,4].map(m=>el('span',{},iconeConq(m,m===4?'platina':'trofeu'),el('b',{textContent:`${todas.filter(c=>c[4]===m).length} ${metaisConq[m][0]}`})))),todas.length>feitas.length&&el('small',{className:'extras-q',textContent:`Inclui ${todas.length-feitas.length===1?'1 extra, que não conta':`${todas.length-feitas.length} extras, que não contam`} para a percentagem.`}));
 }
 // um nó da árvore: toca-se para ver o que é
 function noConq(c){

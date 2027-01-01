@@ -31,5 +31,5 @@ function seccaoContinuidade(){
   const c=continuidade();if(!c)return'';
   const grupo=(t,l,texto)=>l.length>0&&el('div',{},el('div',{className:'sub',textContent:`${t} (${l.length})`}),...ateN(l.map(a=>cadaUm(a.j,`${tiposAlerta[a.k][2]}. ${texto?texto+' ':''}${a.texto}`)),3));
   const corpo=[grupo('Passou a exigir atenção',[...c.piores,...c.novos]),grupo('Deixou de ser problema',c.resolvidos,'Antes:')].filter(Boolean);
-  return el('section',{className:'continuidade'},el('h2',{textContent:'Desde a última importação'}),el('small',{textContent:'Comparado com '+diaCurto(c.de)}),...corpo.length?corpo:[vazio('Os alertas são os mesmos.')]);
+  return el('section',{className:'continuidade'},el('h2',{textContent:'Desde a última importação'}),el('small',{className:'comparado',textContent:'Comparado com '+diaCurto(c.de)}),...corpo.length?corpo:[vazio('Os alertas são os mesmos.')]);
 }

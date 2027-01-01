@@ -364,9 +364,9 @@ async function coresDaPasta(url){
     const amarelo=x=>x.c>=.05&&x.h>=75&&x.h<=115,viver=x=>{return corDe(entre(x.l,amarelo(x)?.84:.6,amarelo(x)?.9:.78),x.c<.05?0:entre(x.c*1.25,.12,.2),x.h)},cor=um.c<.05?'#e9edf2':viver(um),outra=viva[1]?viver(viva[1]):cor;
     // o fundo leva a segunda cor, para dois clubes amarelos não saírem iguais. O branco e o amarelo, escurecidos, ficam sujos
     const dois=cores.find(x=>x!==um&&!amarelo(x)&&(x.c<.05?x.l<.35:Math.abs((x.h-um.h+540)%360-180)>40));
-    const segunda=dois?dois.c<.05?'#000000':corDe(entre(dois.l,.45,.6),entre(dois.c,.1,.19),dois.h):amarelo(um)||!viva.length?'#000000':cor;
+    const segunda=dois?dois.c<.05?'var(--preto-j,#000000)':corDe(entre(dois.l,.45,.6),entre(dois.c,.1,.19),dois.h):amarelo(um)||!viva.length?'var(--preto-j,#000000)':cor;
     // um clube sem cor (preto e branco) fica com o fundo preto, e não desbotado a cinzento
-    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff',viva.length?`color-mix(in srgb,${segunda} 46%,transparent)`:'#0b0b0dd9',viva.length?'transparent':'#0b0b0dd9',segunda];
+    return[cor,outra,contraste(cor,'#14161c')>contraste(cor,'#ffffff')?'#14161c':'#ffffff',viva.length?`color-mix(in srgb,${segunda} 46%,transparent)`:'var(--sem-cor-j,#0b0b0dd9)',viva.length?'transparent':'var(--sem-cor-j,#0b0b0dd9)',segunda];
   }).catch(()=>null));
   return coresDeEmblema.get(url);
 }

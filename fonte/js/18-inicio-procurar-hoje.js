@@ -218,7 +218,7 @@ function oQueMudou(){
     const tr=mercado.filter(x=>x.data>antes&&x.data<=ultimaData);
     if(tr.length)bloco('Transferências','desde '+diaCurto(antes),tr.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:`${x.sentido==='entrada'?'De':'Para'} ${x.clube} · ${diaCurto(x.data)}`})),el('b',{textContent:comUnidade(x.valor)}))));
   }
-  return el('section',{},el('h2',{textContent:'O que mudou'}),filtros||'',...blocos.length?blocos:[vazio(datas.length<2?'Só há uma importação. As mudanças aparecem quando trouxeres outra data.':mudouDesde||mudouEquipa?'Nada mudou com esta escolha.':'Nada mudou entre as duas últimas datas.')],
+  return el('section',{className:'o-que-mudou'},el('h2',{textContent:'O que mudou'}),filtros||'',...blocos.length?blocos:[vazio(datas.length<2?'Só há uma importação. As mudanças aparecem quando trouxeres outra data.':mudouDesde||mudouEquipa?'Nada mudou com esta escolha.':'Nada mudou entre as duas últimas datas.')],
     datas.length<2&&exemplo([['J. Silva','Valor estimado · 4 M€ → 6 M€','+2 M€','ok'],['R. Costa','Lesões','lesionou-se','mau'],['M. Santos','Minutos jogados · mais 2 golos','+270 min']]),
     datas.length>1&&sem.length>0&&el('details',{className:'mais-h'},el('summary',{textContent:'O que ficou igual ou não dá para comparar'}),el('ul',{},...sem.map(t=>el('li',{},el('small',{textContent:t}))))));
 }
@@ -247,8 +247,7 @@ function seccaoDecisoes(){
     editar.onclick=()=>novaDecisao('',x);tirar.onclick=async()=>{if(await perguntar(`Apagar "${x.texto}"?`,'Apagar'))guardarDecisao({...x,apagado:true})};
     return el('li',{className:x.feita?'feita':''},el('label',{className:'marca'},marca),el('span',{className:'quem'},el('strong',{textContent:x.texto}),el('small',{},x.prioridade&&!x.feita&&'Prioritária · ',est_&&est_+' · ',j&&ligacao(j),alvo&&'Alvo: '+alvo.nome,(j||alvo)&&' · ',passou?el('span',{className:'mau',textContent:quando}):quando)),x.feita?tirar:editar,!x.feita&&tirar);
   };
-  // as que nasceram de um alerta têm a sua lista, com a situação lida dos dados
-  const abertas=decisoes.filter(x=>!x.feita&&!x.alerta).sort((a,b)=>!!b.prioridade-!!a.prioridade),feitas=decisoes.filter(x=>x.feita).sort((a,b)=>b.feita.localeCompare(a.feita));
+  const abertas=decisoes.filter(x=>!x.feita).sort((a,b)=>!!b.prioridade-!!a.prioridade),feitas=decisoes.filter(x=>x.feita).sort((a,b)=>b.feita.localeCompare(a.feita));
   const listaD=el('div'),pintar=()=>{const l=abertas.filter(x=>(!filtroDecisao||(filtroDecisao==='prioridade'?x.prioridade:x.estado===filtroDecisao))&&simples([x.texto,jogadores.has(x.jogador)?nomeDe(jogadores.get(x.jogador)):alvos.find(y=>y.id===x.jogador)?.nome].join(' ')).includes(simples(procuraDecisao)));listaD.replaceChildren(l.length?el('ul',{className:'mov'},...l.map(linhaD)):vazio('Nada com esta escolha.'))};
   if(abertas.length<5)filtroDecisao=procuraDecisao='';
   const mostra=el('select',{ariaLabel:'Mostrar tarefas'},...[['','Todas'],['prioridade','Prioritárias'],...estadosDecisao].map(([k,t])=>new Option(t,k,k===filtroDecisao,k===filtroDecisao))),procura=el('input',{type:'search',placeholder:'Pesquisar',ariaLabel:'Pesquisar tarefas',value:procuraDecisao}),filtrosD=el('div',{className:'campos-plano'},procura,mostra);

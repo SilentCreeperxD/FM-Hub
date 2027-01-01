@@ -37,7 +37,7 @@ function simulador(){
   const novo=()=>{let n=1;while(cenarios.some(x=>simples(x.nome)===`plano ${n}`))n++;return{id:'cenario-'+Date.now().toString(36)+Math.random().toString(36).slice(2),tipo:'cenario',nome:'Plano '+n,volta:100,saidas:[],entradas:[],renovacoes:[]}};
   const intro=vazio('Experimenta vendas, compras e renovações. São só hipóteses tuas: não mexem nos dados do clube. Cada mudança guarda-se sozinha, neste aparelho.');
   if(!gente.length)return[el('section',{},el('h2',{textContent:'Simulador'}),vazio('Traz primeiro o plantel, em Dados.'))];
-  if(!c)return[el('section',{},el('h2',{textContent:'Simulador'}),intro,el('button',{type:'button',textContent:'Criar um plano',onclick:()=>guardar(novo())}),erro,exemplo([['Salários por semana','Vendes um jogador e renovas com outro','−40 mil €','ok'],['Orçamento de transferências','Depois da venda','+8 M€','ok'],['Equipa A','Posições sem suplente','1','mau']]))];
+  if(!c)return[el('section',{},el('h2',{textContent:'Simulador'}),intro,el('button',{type:'button',className:'criar-plano',textContent:'Criar um plano',onclick:()=>guardar(novo())}),erro,exemplo([['Salários por semana','Vendes um jogador e renovas com outro','−40 mil €','ok'],['Orçamento de transferências','Depois da venda','+8 M€','ok'],['Equipa A','Posições sem suplente','1','mau']]))];
   planoAberto=c.id;
   const r=contasDoPlano(c),botaoP=(t,x,classe='sec')=>el('button',{type:'button',className:classe,textContent:t,onclick:x});
   const mudarNome=async()=>{const i=el('input',{value:c.nome,maxLength:30,ariaLabel:'Nome do plano'});if(await perguntar('Nome do plano','Guardar',i)&&i.value.trim())guardar({...c,nome:i.value.trim()})};
