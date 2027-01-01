@@ -2271,3 +2271,4 @@ a.carta-p[role=button]{cursor:pointer}
 .f-moldura .nome-ed small{white-space:normal;line-height:1.15}
 /* na carta grande a coroada encolhe um pouco, para a coroa e a linha caberem na janela */
 dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
+@media (min-width:1000px){.f-moldura .bolsa-ed:nth-child(n+4) .nome-ed{position:relative;top:10px}}
