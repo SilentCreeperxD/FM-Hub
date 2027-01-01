@@ -129,8 +129,8 @@ teste('idioma: o globo passa a app para inglês britânico sem mexer nos dados, 
   await p.evaluate(()=>{location.hash='#plantel'});await p.waitForFunction(()=>document.body.textContent.includes('Teste 1'));
   assert.deepEqual(await p.evaluate(()=>['Plantel','1 contrato a acabar','Faltam 3 imagens','1,5 M €','12 jogos'].map(traduzir)),['Squad','1 contract ending','3 images missing','€1.5M','12 appearances']);
   // termos do FM em inglês: papéis, à-vontade, lugares, características, prémios e listas
-  assert.deepEqual(await p.evaluate(()=>['Valor estimado','Ponta de Lança (At): Ana','DBI-De 3,5★','muito à vontade','À vontade','DA-E','MOC','Jogador do Plantel','Extrovertida, Volátil','Tenta Chutar de Primeira; Dita o Ritmo','Gere o Ritmo de Jogo','Cláusula de rescisão','3.º na Liga 3','10× Prémio de liga','Jul. 2030'].map(traduzir)),
-    ['Transfer value','Advanced Forward (At): Ana','BPD-De 3.5★','accomplished','Familiarity','WB (L)','AMC','Squad Player','Outspoken, Volatile','Tries First Time Shots; Dita o Ritmo','Dictates Tempo','Minimum fee release clause','3rd in Liga 3','10× League award','Jul 2030']);
+  assert.deepEqual(await p.evaluate(()=>['Valor estimado','Ponta de Lança (At): Ana','DBI-De 3,5★','muito à vontade','À vontade','DA-E','MOC','Jogador do Plantel','Extrovertida, Volátil','Tenta Chutar de Primeira; Gere o Ritmo de Jogo','Gere o Ritmo de Jogo','Cláusula de rescisão','3.º na Liga 3','10× Prémio de liga','Jul. 2030','Académico de Viseu','Vitória de Guimarães','Nacional'].map(traduzir)),
+    ['Transfer value','Advanced Forward (At): Ana','BPD-De 3.5★','accomplished','Familiarity','WB (L)','AMC','Squad Player','Outspoken, Volatile','Tries First Time Shots; Dictates Tempo','Dictates Tempo','Minimum fee release clause','3rd in Liga 3','10× League award','Jul 2030','Académico de Viseu','Vitória de Guimarães','Nacional']);
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');
   await p.waitForFunction(()=>document.documentElement.lang!=='en-GB'&&document.querySelector('#lateral').textContent.includes('Definições'));
 });

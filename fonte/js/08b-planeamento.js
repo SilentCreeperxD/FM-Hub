@@ -80,7 +80,7 @@ function pecaDoPlano(p,l){
   const{t,n}=p,[x,y]=sitio(t,l.i),a=plano_.modo==='jovem'?p.jovens[l.i]:plano_.modo==='suplente'?reservaDe(l):titularDe(l),sai=plano_.modo==='titular'&&l.perdido,nome=a?nomeNo(a):sai?'vago':'ninguém';
   const b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:sai?`${nomePapel(l.v)}: lugar vago, perdes ${curtoNome(sai.j)}`:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
     sai?el('i',{className:'vazia perdido',textContent:'!'}):miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{},!n&&a?.j&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),nome),
-    el('small',{textContent:(l.v.sigla||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
+    el('small',{textContent:(l.v.sigla&&(l.v.tarefa?l.v.sigla:papelCurto(l.v.sigla))||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
   b.onclick=()=>abrirLugar(l.i);if(sai)b.classList.add('vaga');return b;
 }
 function resumoDoPlano(p){

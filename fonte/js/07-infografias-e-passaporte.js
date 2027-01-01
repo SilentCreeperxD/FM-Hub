@@ -88,7 +88,7 @@ function funcoesPrint(pr){
 function estatisticas(pr){
   if(!pr?.stats.length)return null;
   const gr=pr.stats.some(x=>x.sofridos!=null);
-  const cols=[['J','jogos'],...(gr?[['GS','sofridos'],['SG','semSofrer']]:[['G','golos'],['A','assist']]),['MJ','mec'],['AM','am'],['V','verm'],['Nota','nota']];
+  const cols=[[emIngles('J','Apps'),'jogos'],...(gr?[[emIngles('GS','Conc'),'sofridos'],[emIngles('SG','CS'),'semSofrer']]:[[emIngles('G','Gls'),'golos'],[emIngles('A','Ast'),'assist']]),[emIngles('MJ','PoM'),'mec'],[emIngles('AM','Yel'),'am'],[emIngles('V','Red'),'verm'],['Nota','nota']];
   const fila=(nome,x)=>el('tr',{},el('th',{scope:'row',textContent:nome}),...cols.map(([,k])=>el('td',{
     textContent:k==='jogos'?`${x.jogos??'-'}${x.suplente?` (${x.suplente})`:''}`:k==='nota'?x.nota?.toFixed(2).replace('.',',')??'-':x[k]??'-'})));
   return el('section',{},el('h2',{textContent:'Por competição'}),el('div',{className:'rolar'},ordenavel(tabela('stats',

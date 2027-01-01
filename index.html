@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tITh9HnLsn57uI7P6vznhjwiD4RXurznVEFr5mx1G1A='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Oq4rYKbh1If+rVwkwjRJDZteVp+X24Tg4r8+Tjy3Yok='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -4635,7 +4635,6 @@ const INGLES={
 "Outro país":"Other country",
 "Distrital":"Regional league",
 "Começar uma carreira":"Start a career",
-"Nacional":"National",
 "Uma época completa":"A full season",
 "Um troféu":"A trophy",
 "5 épocas somadas":"5 seasons in total",
@@ -5245,7 +5244,7 @@ const INGLES={
 "Atualizar":"Update",
 "Cópias":"Backups",
 "Definições":"Settings",
-"Reforços":"Recruitment",
+"Reforços":"Signings",
 "Classificação":"League table",
 "Comparar":"Compare",
 "Critérios":"Criteria",
@@ -6241,7 +6240,7 @@ const INGLES={
 "Na visita, o cartão já não tapa o que se toca no Legado.":"In the tour, the card no longer covers what you tap in Legacy.",
 "Fechar":"Close",
 "Reforço do Ano":"Signing of the Season",
-"Melhor Assistente":"Top Assister",
+"Melhor Assistente":"Top assister",
 "Dura só esta época":"Lasts this season only",
 "Dura só esta época: {}":"Lasts this season only: {}",
 "Esta edição dura só a época de {}. No fim é renovada e passa para quem a ganhar.":"This edition only lasts the {} season. At the end it is renewed and goes to whoever earns it.",
@@ -6609,7 +6608,18 @@ const INGLES={
 "Orçamento de transferências por data":"Transfer budget by date",
 "Orçamento salarial por data":"Wage budget by date",
 "Orçamento salarial":"Wage budget",
-"Ganho por: {}":"Earned by: {}"
+"Ganho por: {}":"Earned by: {}",
+"Plantel, depois Estatísticas no topo.":"Squad, then Statistics at the top.",
+"Plantel, depois Estatísticas por baixo, na barra da esquerda.":"Squad, then Statistics below it, in the left bar.",
+"No save de {}: {}":"In the save of {}: {}",
+"Ajuste de teste":"Test adjustment",
+"Precisa de um selo Ultimate":"Needs an Ultimate stamp",
+"Modo de programador":"Developer mode",
+"Desligar o modo de programador":"Turn off developer mode",
+"%Rem":"Shot %",
+"%Pas":"Pas %",
+"V-E-D":"W-D-L",
+"Ast.":"Ast"
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -6620,6 +6630,9 @@ const EM_INGLES=(()=>{try{
     localStorage.setItem('idioma',(navigator.languages?.length?navigator.languages:[navigator.language||'pt']).some(l=>/^pt\b/i.test(l))?'pt':'en');
   return localStorage.getItem('idioma')==='en';
 }catch{return false}})();
+// siglas de uma ou duas letras: no dicionário confundiam-se com as iniciais dos jogadores
+const emIngles=(pt,en)=>EM_INGLES?en:pt;
+const papelCurto=s=>EM_INGLES?traduzir(s+'-De').replace(/-De$/,''):s;
 const ATRIBUTOS_COM_TEXTO=['aria-label','placeholder','title','data-dica','alt'];
 // texto em português de um elemento, mesmo depois de traduzido: é o que a lógica da app deve ler
 const textoPt=e=>!EM_INGLES?e.textContent:e.nodeType===3?(e.__en===e.nodeValue?e.__pt:e.nodeValue):[...e.childNodes].map(textoPt).join('');
@@ -6627,7 +6640,13 @@ const atributoPt=(e,a)=>{const g=e.__atr?.[a];return g&&g[1]===e.getAttribute(a)
 const traduzir=(()=>{
   const limpa=s=>s.replace(/[ \t\r\n]+/g,' ').trim(),escapa=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const exato=new Map,minusculas=new Map,moldes=[],feitos=new Map;
-  for(const[pt,en]of Object.entries(INGLES)){
+  // textos de várias frases valem também frase a frase, quando as duas línguas têm as mesmas
+  const entradas=Object.entries(INGLES),frasesDe=s=>s.split(/(?<=[.?!])\s+(?=[\p{Lu}\d{])/u);
+  for(const[pt,en]of[...entradas]){
+    const a=frasesDe(pt),b=frasesDe(en);if(a.length<2||a.length!==b.length||/\{\d/.test(en))continue;
+    if(a.every((x,i)=>x.split('{}').length===b[i].split('{}').length))a.forEach((x,i)=>{if(!Object.hasOwn(INGLES,x)&&/\p{L}{3}.* /u.test(x))entradas.push([x,b[i]])});
+  }
+  for(const[pt,en]of entradas){
     if(!pt.includes('{}')){exato.set(pt,en);const m=pt.toLowerCase();if(!minusculas.has(m))minusculas.set(m,en);continue}
     const fixo=pt.replaceAll('{}','');
     if(!/\p{L}{2}|\p{L}.*\p{L}| \p{L} /u.test(fixo))continue;
@@ -6669,6 +6688,9 @@ const traduzir=(()=>{
   }
   function corpo(s,fundo){
     if(Object.hasOwn(siglas,s))return siglas[s];
+    // cartas: "PL #9"
+    const comNumero=s.match(/^([A-Z]{1,3}) (#\d+)$/);
+    if(comNumero&&siglas[comNumero[1]])return siglas[comNumero[1]]+' '+comNumero[2];
     const papel=s.match(/^([A-Z][A-Za-z]{1,2})-(De|Ap|At|Au)(?![\p{L}])(.*)$/u);
     if(papel&&papeisEn[papel[1]])return papeisEn[papel[1]]+'-'+tarefasEn[papel[2]]+numeros(papel[3]);
     // "Ponta de Lança (At): Nome"
@@ -6679,7 +6701,7 @@ const traduzir=(()=>{
     // as frases do dicionário estão em euros
     if(s.includes('£')){r=direto(s.replace(/£/g,'€'));if(r!==undefined)return r.replace(/€/g,'£')}
     // listas de coisas conhecidas: "Extrovertida, Volátil", características separadas por ";"
-    for(const sep of ['; ',', ']){const p=s.split(sep);if(p.length>1){const l=p.map(direto);if(l.every(x=>x!==undefined))return l.join(sep)}}
+    for(const sep of ['; ',', ']){const p=s.split(sep);if(p.length>1){const l=p.map(direto);if(l.every(x=>x!==undefined))return l.join(sep);if(sep==='; '&&l.some(x=>x!==undefined))return l.map((x,i)=>x??parte(p[i],fundo+1)).join(sep)}}
     if(fundo>4)return numeros(s);
     // pontuação, setas e números à volta não mudam a frase
     let m=s.match(/^([^\p{L}]+?\s*)(\p{L}.*)$/u);
@@ -6695,6 +6717,8 @@ const traduzir=(()=>{
     for(const x of moldes){
       if(!s.includes(x.chave))continue;
       const c=x.re.exec(s);if(!c)continue;
+      // "3 de 10" traduz-se; "Vitória de Guimarães" é um nome
+      if(x.peso<5&&!/\d/.test(c[1]??'')&&/^\p{Lu}/u.test(s)&&(direto(c[1]??'')===undefined||/^\p{Lu}/u.test(c[2]??'')))continue;
       let i=0;
       // o ordinal só se sabe depois de o número lá estar: "{}.º" -> "3rd"
       return ordinais(x.en.replace(/\{(\d*)\}/g,(_,n)=>parte(c[n?+n:++i]??'',fundo+1)));
@@ -8268,7 +8292,7 @@ function funcoesPrint(pr){
 function estatisticas(pr){
   if(!pr?.stats.length)return null;
   const gr=pr.stats.some(x=>x.sofridos!=null);
-  const cols=[['J','jogos'],...(gr?[['GS','sofridos'],['SG','semSofrer']]:[['G','golos'],['A','assist']]),['MJ','mec'],['AM','am'],['V','verm'],['Nota','nota']];
+  const cols=[[emIngles('J','Apps'),'jogos'],...(gr?[[emIngles('GS','Conc'),'sofridos'],[emIngles('SG','CS'),'semSofrer']]:[[emIngles('G','Gls'),'golos'],[emIngles('A','Ast'),'assist']]),[emIngles('MJ','PoM'),'mec'],[emIngles('AM','Yel'),'am'],[emIngles('V','Red'),'verm'],['Nota','nota']];
   const fila=(nome,x)=>el('tr',{},el('th',{scope:'row',textContent:nome}),...cols.map(([,k])=>el('td',{
     textContent:k==='jogos'?`${x.jogos??'-'}${x.suplente?` (${x.suplente})`:''}`:k==='nota'?x.nota?.toFixed(2).replace('.',',')??'-':x[k]??'-'})));
   return el('section',{},el('h2',{textContent:'Por competição'}),el('div',{className:'rolar'},ordenavel(tabela('stats',
@@ -8698,7 +8722,7 @@ function pecaDoPlano(p,l){
   const{t,n}=p,[x,y]=sitio(t,l.i),a=plano_.modo==='jovem'?p.jovens[l.i]:plano_.modo==='suplente'?reservaDe(l):titularDe(l),sai=plano_.modo==='titular'&&l.perdido,nome=a?nomeNo(a):sai?'vago':'ninguém';
   const b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:sai?`${nomePapel(l.v)}: lugar vago, perdes ${curtoNome(sai.j)}`:`${nomePapel(l.v)}: ${nome}`,style:`left:${x}%;top:${y}%;--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
     sai?el('i',{className:'vazia perdido',textContent:'!'}):miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{},!n&&a?.j&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),nome),
-    el('small',{textContent:(l.v.sigla||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
+    el('small',{textContent:(l.v.sigla&&(l.v.tarefa?l.v.sigla:papelCurto(l.v.sigla))||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
   b.onclick=()=>abrirLugar(l.i);if(sai)b.classList.add('vaga');return b;
 }
 function resumoDoPlano(p){
@@ -8842,7 +8866,7 @@ function paginaReforcos(){
   const v=$('corpoReforcos');if(!plantelAtual().length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),vazio('Traz primeiro o plantel, em Dados.')));
   const p=planoDaEpoca(reforcos.epoca),{t,n}=p,faltas=p.lugares.map(l=>faltaNo(l,n));
   const relvado=el('div',{className:'relvado obs-campo'},...p.lugares.map((l,i)=>{
-    const a=titularDe(l),[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):l.perdido?'vago':'ninguém',sigla=l.v.sigla||chaves[l.v.pos][0];
+    const a=titularDe(l),[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):l.perdido?'vago':'ninguém',sigla=l.v.sigla&&papelCurto(l.v.sigla)||chaves[l.v.pos][0];
     return el('button',{type:'button',className:'peca mc',ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`left:${x}%;top:${y}%;--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
       l.perdido?el('i',{className:'vazia perdido',textContent:'!'}):miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{textContent:nome}),el('small',{textContent:sigla}),el('span',{className:'falta g'+g,textContent:texto}));
   }));
@@ -12590,7 +12614,7 @@ function curriculoTotal(){
 // cada grau pede o seu, e só se sobe com todos os anteriores cumpridos: [texto, quanto há, quanto é preciso]
 const grausTreinador=[
   ['Distrital',['#8a5a34','#3a2416'],r=>[['Começar uma carreira',r.lista.length,1]]],
-  ['Nacional',['#2f6d53','#10271f'],r=>[['Uma época completa',r.epocas,1],['Um troféu',r.todos.length,1]]],
+  [EM_INGLES?'National':'Nacional',['#2f6d53','#10271f'],r=>[['Uma época completa',r.epocas,1],['Um troféu',r.todos.length,1]]],
   ['UEFA B',['#1f6557','#0d1a2c'],r=>[['5 épocas somadas',r.epocas,5],['Subir de divisão ou acabar no pódio',+r.subiu,1]]],
   ['UEFA A',['#2a4f8f','#0d1530'],r=>[['Campeão de uma 1.ª divisão',r.de('liga').length,1],['10 épocas somadas',r.epocas,10],['Títulos em 2 países',r.paisesComTitulo.length,2],['Uma prova europeia',+r.europa,1]]],
   ['Pro',['#3b3f4c','#0b0c10'],r=>[['Ganhar a Liga dos Campeões',r.de('champions').length,1],['Campeão em 2 países',r.paisesCampeao.length,2],['20 épocas somadas',r.epocas,20]]],
@@ -13862,21 +13886,21 @@ const golosAss=c=>{const g=nEst(c.Gls),a=nEst(c.Ast);return g===null&&a===null?n
 const por90=(n,c)=>{const m=nEst(c.Mins);return n===null||!m?null:n/m*90};
 // [chave, sigla, explicação, ícone, valor, tipo] — tipo: 'taxa' exige minutos; 'neutro' não tem "melhor"
 const metricas=[
-  ['jogos','J','Jogos (entre parênteses, como suplente)','camisola',jogosDe],
+  ['jogos',emIngles('J','Apps'),'Jogos (entre parênteses, como suplente)','camisola',jogosDe],
   ['min','Min','Minutos jogados','relogio',c=>nEst(c.Mins)],
-  ['golos','G','Golos no clube','bola',c=>nEst(c.Gls)],
-  ['assist','A','Assistências','passe',c=>nEst(c.Ast)],
+  ['golos',emIngles('G','Gls'),'Golos no clube','bola',c=>nEst(c.Gls)],
+  ['assist',emIngles('A','Ast'),'Assistências','passe',c=>nEst(c.Ast)],
   ['ga','G+A','Golos e assistências somados','epoca',golosAss],
   ['nota','Nota','Nota média','estrela',c=>nEst(c['Cl Med']),'taxa'],
   ['ga90','GA/90','Golos e assistências por 90 minutos','epoca',c=>por90(golosAss(c),c),'taxa'],
-  ['mec','MJ','Vezes homem do jogo','taca',c=>nEst(c.HdJ)],
+  ['mec',emIngles('MJ','PoM'),'Vezes homem do jogo','taca',c=>nEst(c.HdJ)],
   ['remates','%Rem','Percentagem de remates (coluna "% Remates")','alvo',c=>nEst(c['% Remates']),'taxa'],
   ['passe','%Pas','Percentagem de passe (coluna "% Passe")','passe',c=>nEst(c['% Passe']),'taxa'],
   ['fnt','Fnt','Fintas por 90 minutos','transf',c=>nEst(c['Fnt/90']),'taxa'],
   ['des','Des','Desarmes ganhos','camisola',c=>nEst(c['Des G'])],
   ['pens','Pen','Penáltis (coluna "Pens")','alvo',c=>nEst(c.Pens),'neutro'],
   ['am','Am','Cartões amarelos','amarelo',c=>nEst(c.Amr),'neutro'],
-  ['verm','V','Cartões vermelhos','amarelo',c=>nEst(c.Vermelhos),'neutro']
+  ['verm',emIngles('V','Red'),'Cartões vermelhos','amarelo',c=>nEst(c.Vermelhos),'neutro']
 ].map(([k,t,n,i,f,tipo])=>({k,t,n,i,f,taxa:tipo==='taxa',neutro:tipo==='neutro'}));
 const metrica=Object.fromEntries(metricas.map(m=>[m.k,m]));
 const mostrarMetrica=(m,c)=>{
@@ -14194,7 +14218,7 @@ const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
 /* ---------- Classificação: a liga de agora e onde o clube acabou antes ---------- */
 // a tabela toda, com o clube assinalado. Só vem em importações do FM HUB Sync 0.22 ou mais recente
 const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga-tab',
-  el('tr',{},...[['','Lugar'],['Equipa'],['J','Jogos'],['V','Vitórias'],['E','Empates'],['D','Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
+  el('tr',{},...[['','Lugar'],['Equipa'],[emIngles('J','P'),emIngles('Jogos','Played')],[emIngles('V','W'),'Vitórias'],[emIngles('E','D'),'Empates'],[emIngles('D','L'),'Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
   l.map((x,i)=>{
     const tr=el('tr',{className:x.nossa?'nossa':''}),jogos=jogosDaEquipa(x.nome);
     // tocar numa equipa abre os jogos dela por baixo; fechar tira a linha
@@ -14445,7 +14469,7 @@ function paginaOnze(){
     const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
       ariaLabel:`${nomePapel(l)}${semBola(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:clamp(70px,${y}%,100% - 70px);--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
       miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a&&castigado(a.j)&&el('span',{className:'mau',textContent:'⊘ '}),a?curtoNome(a.j):'ninguém'),
-      el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
+      el('small',{textContent:(l.sigla&&(l.tarefa?l.sigla:papelCurto(l.sigla))||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
     b.onclick=()=>a?menuPeca(b,[['Trocar','comparar',()=>escolherLugar(t,i,o)],['Ver carta','vercarta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
   }));
   const textos={titular:tuas?`${tuas} escolhidos por ti (ponto verde)${tuas<11?`, ${11-tuas} sugeridos`:''}.`:'Todos sugeridos.',
@@ -14515,7 +14539,7 @@ const botaoPartilharOnze=(campo_,legenda)=>el('button',{type:'button',className:
 function escolherLugar(t,i,o){
   const l=t.onze[i],k=oz.camada==='sugestao'?'titular':oz.camada,rotulo={titular:'Titular',suplente:'Suplente',jovem:'Jovem'}[k];
   const agora=o[k][i],sugerido=oz.camada==='sugestao'?o.sugestao[i]:null;
-  const onde=j=>['titular','suplente','jovem'].flatMap(c=>o[c].map((a,n)=>a?.j===j&&`${c} em ${t.onze[n].sigla||chaves[t.onze[n].pos][0]}`)).filter(Boolean)[0];
+  const onde=j=>['titular','suplente','jovem'].flatMap(c=>o[c].map((a,n)=>a?.j===j&&`${c} em ${t.onze[n].sigla&&papelCurto(t.onze[n].sigla)||chaves[t.onze[n].pos][0]}`)).filter(Boolean)[0];
   const lista=plantelAtual().filter(j=>k!=='jovem'||Number(j.campos.Idade)<=idadeJovem).map(j=>avaliar(j,l)).filter(Boolean).sort((a,b)=>pesoDe(b,k==='jovem')-pesoDe(a,k==='jovem'));
   if(agora&&!lista.some(a=>a.j===agora.j))lista.unshift(agora);
   const d=el('dialog',{className:'pergunta escolha trocar'}),fechar=el('button',{type:'button',className:'sec',textContent:'Fechar'});
@@ -15156,7 +15180,7 @@ function lugarAgora(){
 }
 // O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai das divisões e do que se ganhou.
 // É uma conquista: fica no nível mais alto alcançado, mesmo que o clube desça
-const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
+const estatutosClube=['Local','Regional',EM_INGLES?'National':'Nacional','Continental','Mundial'];
 const comoChegar=['','Chegar ao segundo ou ao terceiro escalão','Chegar à primeira divisão ou ganhar a taça','Chegar a uma final continental','Ganhar a Champions ou o Mundial de Clubes'];
 // um símbolo por nível: alfinete, mapa, bandeira, globo e globo com coroa
 const desenhosEstatuto=['<path d="M50 90C30 66 22 54 22 40a28 28 0 0 1 56 0c0 14-8 26-28 50z"/><circle cx="50" cy="40" r="10"/>',

@@ -7,6 +7,9 @@ const EM_INGLES=(()=>{try{
     localStorage.setItem('idioma',(navigator.languages?.length?navigator.languages:[navigator.language||'pt']).some(l=>/^pt\b/i.test(l))?'pt':'en');
   return localStorage.getItem('idioma')==='en';
 }catch{return false}})();
+// siglas de uma ou duas letras: no dicionário confundiam-se com as iniciais dos jogadores
+const emIngles=(pt,en)=>EM_INGLES?en:pt;
+const papelCurto=s=>EM_INGLES?traduzir(s+'-De').replace(/-De$/,''):s;
 const ATRIBUTOS_COM_TEXTO=['aria-label','placeholder','title','data-dica','alt'];
 // texto em português de um elemento, mesmo depois de traduzido: é o que a lógica da app deve ler
 const textoPt=e=>!EM_INGLES?e.textContent:e.nodeType===3?(e.__en===e.nodeValue?e.__pt:e.nodeValue):[...e.childNodes].map(textoPt).join('');
@@ -14,7 +17,13 @@ const atributoPt=(e,a)=>{const g=e.__atr?.[a];return g&&g[1]===e.getAttribute(a)
 const traduzir=(()=>{
   const limpa=s=>s.replace(/[ \t\r\n]+/g,' ').trim(),escapa=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const exato=new Map,minusculas=new Map,moldes=[],feitos=new Map;
-  for(const[pt,en]of Object.entries(INGLES)){
+  // textos de várias frases valem também frase a frase, quando as duas línguas têm as mesmas
+  const entradas=Object.entries(INGLES),frasesDe=s=>s.split(/(?<=[.?!])\s+(?=[\p{Lu}\d{])/u);
+  for(const[pt,en]of[...entradas]){
+    const a=frasesDe(pt),b=frasesDe(en);if(a.length<2||a.length!==b.length||/\{\d/.test(en))continue;
+    if(a.every((x,i)=>x.split('{}').length===b[i].split('{}').length))a.forEach((x,i)=>{if(!Object.hasOwn(INGLES,x)&&/\p{L}{3}.* /u.test(x))entradas.push([x,b[i]])});
+  }
+  for(const[pt,en]of entradas){
     if(!pt.includes('{}')){exato.set(pt,en);const m=pt.toLowerCase();if(!minusculas.has(m))minusculas.set(m,en);continue}
     const fixo=pt.replaceAll('{}','');
     if(!/\p{L}{2}|\p{L}.*\p{L}| \p{L} /u.test(fixo))continue;
@@ -56,6 +65,9 @@ const traduzir=(()=>{
   }
   function corpo(s,fundo){
     if(Object.hasOwn(siglas,s))return siglas[s];
+    // cartas: "PL #9"
+    const comNumero=s.match(/^([A-Z]{1,3}) (#\d+)$/);
+    if(comNumero&&siglas[comNumero[1]])return siglas[comNumero[1]]+' '+comNumero[2];
     const papel=s.match(/^([A-Z][A-Za-z]{1,2})-(De|Ap|At|Au)(?![\p{L}])(.*)$/u);
     if(papel&&papeisEn[papel[1]])return papeisEn[papel[1]]+'-'+tarefasEn[papel[2]]+numeros(papel[3]);
     // "Ponta de Lança (At): Nome"
@@ -66,7 +78,7 @@ const traduzir=(()=>{
     // as frases do dicionário estão em euros
     if(s.includes('£')){r=direto(s.replace(/£/g,'€'));if(r!==undefined)return r.replace(/€/g,'£')}
     // listas de coisas conhecidas: "Extrovertida, Volátil", características separadas por ";"
-    for(const sep of ['; ',', ']){const p=s.split(sep);if(p.length>1){const l=p.map(direto);if(l.every(x=>x!==undefined))return l.join(sep)}}
+    for(const sep of ['; ',', ']){const p=s.split(sep);if(p.length>1){const l=p.map(direto);if(l.every(x=>x!==undefined))return l.join(sep);if(sep==='; '&&l.some(x=>x!==undefined))return l.map((x,i)=>x??parte(p[i],fundo+1)).join(sep)}}
     if(fundo>4)return numeros(s);
     // pontuação, setas e números à volta não mudam a frase
     let m=s.match(/^([^\p{L}]+?\s*)(\p{L}.*)$/u);
@@ -82,6 +94,8 @@ const traduzir=(()=>{
     for(const x of moldes){
       if(!s.includes(x.chave))continue;
       const c=x.re.exec(s);if(!c)continue;
+      // "3 de 10" traduz-se; "Vitória de Guimarães" é um nome
+      if(x.peso<5&&!/\d/.test(c[1]??'')&&/^\p{Lu}/u.test(s)&&(direto(c[1]??'')===undefined||/^\p{Lu}/u.test(c[2]??'')))continue;
       let i=0;
       // o ordinal só se sabe depois de o número lá estar: "{}.º" -> "3rd"
       return ordinais(x.en.replace(/\{(\d*)\}/g,(_,n)=>parte(c[n?+n:++i]??'',fundo+1)));
