@@ -94,7 +94,10 @@ function paginaAlertas(){
     b.onclick=()=>{const x={...defs.adiados},y={...defs.lidos};for(const a of as){delete x[a.chave];delete y[a.chave]}mudar({adiados:x,lidos:y})};return b};
   const gente=porJogador(l),deFora=porJogador(fora),notas_=Object.keys(tiposAlerta).filter(k=>l.some(a=>a.k===k)&&tiposAlerta[k][3]).map(k=>tiposAlerta[k]);
   const semEst=!plantelAtual().some(j=>j.campos.Jogos!==undefined);
+  // os mesmos avisos que o bloco do Clube conta; as tarefas e o fecho têm aqui o seu lugar próprio
+  const doClube=agora().filter(x=>x.href&&x.href!=='#alertas');
   v.replaceChildren(...[seccaoDecisoes(),erro,
+    doClube.length>0&&el('section',{},el('h2',{textContent:`Avisos do clube (${doClube.length})`}),el('div',{className:'atalhos-av'},...doClube.map(x=>atalho(`${x.t}: ${x.d}`,x.href)))),
     ['05','06'].includes(ultimaData.slice(5,7))&&el('section',{},el('h2',{textContent:'Fim de época'}),el('button',{type:'button',className:'sec',textContent:'Ver o fecho',onclick:()=>abrirFecho(anoEpoca())})),
     semEst&&el('section',{},vazio('Faltam estatísticas: os alertas de minutos, salários e notas só aparecem com uma exportação que traga Jogos, Mins e Cl Med.')),
     !l.length&&el('section',{},vazio('Nada a assinalar com os limites atuais.')),

@@ -16,7 +16,7 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
   const endereco=()=>pc.janela.match(/http:\/\/[\d.]+:\d+\/[a-z0-9]{16}/)?.[0];
   let c,p;const erros=[];
   const ligarTelemovel=async()=>{
-    c=await chromium.launchPersistentContext(perfil,{serviceWorkers:'block'});p=await c.newPage();p.setDefaultTimeout(20000);p.on('pageerror',e=>erros.push(e.message));
+    c=await chromium.launchPersistentContext(perfil,{locale:'pt-PT',serviceWorkers:'block'});p=await c.newPage();p.setDefaultTimeout(20000);p.on('pageerror',e=>erros.push(e.message));
     await c.route(APP+'**',r=>{const n=new URL(r.request().url()).pathname.replace('/FM-Hub/','')||'index.html';try{r.fulfill({contentType:tipos[n.split('.').pop()],body:fs.readFileSync(path.join(raiz,n))})}catch{r.fulfill({status:404})}});
     // só há resposta no endereço que o PC tem agora
     await c.route(/^http:\/\/192\.168\./,r=>{const u=new URL(r.request().url());if(u.hostname!==pc.ip)return r.abort('addressunreachable');
@@ -80,7 +80,7 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     const vezes=[];p.on('framenavigated',f=>{if(f===p.mainFrame())vezes.push(f.url())});
     await p.evaluate(()=>enviarAoPC());await p.waitForFunction(()=>/Enviado\./.test(document.getElementById('msgCopia')?.textContent),null,{timeout:30000});
     assert.equal(vezes.filter(u=>u.includes('/receber#')).length,2,'uma viagem por parte');
-    const chave=url.split('/').pop(),pcBrowser=await chromium.launch(),pcContexto=await pcBrowser.newContext({serviceWorkers:'block'});
+    const chave=url.split('/').pop(),pcBrowser=await chromium.launch(),pcContexto=await pcBrowser.newContext({locale:'pt-PT',serviceWorkers:'block'});
     await pcContexto.route(APP+'**',r=>{const n=new URL(r.request().url()).pathname.replace('/FM-Hub/','')||'index.html';try{r.fulfill({contentType:tipos[n.split('.').pop()],body:fs.readFileSync(path.join(raiz,n))})}catch{r.fulfill({status:404})}});
     const pagina=await pcContexto.newPage();pagina.on('pageerror',e=>erros.push(e.message));await pagina.goto(`http://127.0.0.1:${PORTA}/pc/${chave}`);
     await pagina.waitForSelector('#telemovel:not([hidden])');

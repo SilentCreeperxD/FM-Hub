@@ -166,6 +166,7 @@ mostrarPC();
     db.onversionchange=()=>db.close();
     navigator.storage?.persist?.().catch(()=>{});
     await mostrar();
+    try{if(sessionStorage.getItem(chaveChegada)&&jogadores.size){sessionStorage.removeItem(chaveChegada);abrirNoHoje();navegar()}}catch{}
     try{const r=JSON.parse(sessionStorage.getItem('fmhub.recado'));sessionStorage.removeItem('fmhub.recado');if(r){$(r.onde).className=r.classe;$(r.onde).textContent=r.texto;$(r.onde).scrollIntoView({block:'nearest'})}}catch{}
     if(chegou)await receber();
     if(voltaEnvio)await enviado();
@@ -214,7 +215,7 @@ async function mostrarAparelho(){
   const fixo=await navigator.storage?.persisted?.().catch(()=>false),uso=(await navigator.storage?.estimate?.().catch(()=>null))?.usage;
   $('aparelho').hidden=false;
   $('aparelho').replaceChildren(...[el('h2',{textContent:'Este aparelho'}),
-    jogadores.size>0&&el('div',{className:'def'},el('span',{textContent:'Visita à app'}),el('button',{type:'button',className:'sec',textContent:'Ver',ariaLabel:'Ver a visita à app',onclick:()=>visitar()})),el('ul',{},...[linha('Abrir sem internet',pronta?'Pronta':'Ainda não'),linha('Dados protegidos',fixo?'Sim':'Não garantido'),uso>0&&linha('Espaço usado',uso<1048576?'menos de 1 MB':milhar(Math.round(uso/1048576))+' MB')].filter(Boolean)),
+    jogadores.size>0&&el('div',{className:'def'},el('span',{textContent:'Visita à app'}),el('span',{className:'duas-visitas'},el('button',{type:'button',className:'sec',textContent:'Curta',ariaLabel:'Ver a visita curta à app',onclick:()=>visitar(true)}),el('button',{type:'button',className:'sec',textContent:'Completa',ariaLabel:'Ver a visita completa à app',onclick:()=>visitar()}))),el('ul',{},...[linha('Abrir sem internet',pronta?'Pronta':'Ainda não'),linha('Dados protegidos',fixo?'Sim':'Não garantido'),uso>0&&linha('Espaço usado',uso<1048576?'menos de 1 MB':milhar(Math.round(uso/1048576))+' MB')].filter(Boolean)),
     !pronta&&el('small',{textContent:'Abre a app uma vez com internet e volta a este ecrã.'}),
     !fixo&&el('small',{textContent:'Se faltar espaço, o navegador pode apagar os dados. Instala a app no ecrã inicial e guarda cópias.'})].filter(Boolean));
 }

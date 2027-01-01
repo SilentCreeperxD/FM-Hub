@@ -110,7 +110,7 @@ teste('fechar a app a meio de uma gravação: ao voltar, ou está tudo ou nada',
     const abertos=[],erros=[],trocar=x=>{trocas['t'+i]=x};
     const abrirEm=async p=>{await p.goto('about:blank');await p.goto(`${base}t${i}/#plantel`);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
     // sem service worker: aqui interessa a base de dados, e o index.html servido tem de ser o pedido
-    const novo=async()=>{const c=await b.newContext({viewport:{width:390,height:840},acceptDownloads:true,serviceWorkers:'block'}),p=await c.newPage();abertos.push(c);
+    const novo=async()=>{const c=await b.newContext({locale:'pt-PT',viewport:{width:390,height:840},acceptDownloads:true,serviceWorkers:'block'}),p=await c.newPage();abertos.push(c);
       p.setDefaultTimeout(8000);p.on('pageerror',e=>erros.push(e.message));await abrirEm(p);return p};
     try{const p=await novo();await f(p,novo,trocar,abrirEm);assert.deepEqual(erros.filter(e=>!/falha/.test(e)),[]);console.log('ok   ',n)}
     catch(e){maus++;console.log('FALHA',n,'\n     ',e.message)}

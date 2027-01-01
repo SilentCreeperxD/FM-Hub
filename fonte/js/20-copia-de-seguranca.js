@@ -32,7 +32,7 @@ $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('expo
 
 // A cópia completa, como texto: é a que se guarda em ficheiro e a que se envia para o PC
 async function copiaTexto(){
-  if(emTeste())throw claro('A carreira de teste não se exporta.');
+  if(emTeste())throw claro(emExemplo()?'O clube de exemplo não se exporta.':'A carreira de teste não se exporta.');
   const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
   return !registos.length&&!historia.length&&!prints.length?null
     :JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints});

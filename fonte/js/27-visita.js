@@ -7,7 +7,7 @@ const fichaDeExemplo=()=>'j/'+encodeURIComponent(plantelAtual()[0]?.id??'');
 const passosVisita=[
   {v:'hoje',t:'Clube',p:'Como está a época e o que pede a tua atenção. É aqui que começas.',onde:['Clube, na barra de baixo.','Clube, na barra da esquerda.'],
     fazer:[['Toca num jogador em destaque','#vHoje .destaques-h a[href^="#j/"]',/^#j\//],['Abre os alertas, por baixo dos destaques','#vHoje a[href="#alertas"]',/^#alertas/]]},
-  {v:'alertas',t:'Por tratar',p:'Contratos a acabar e outros avisos, do mais urgente para o menos.',onde:['Clube, depois Por tratar nos separadores do topo.','Clube, nos alertas por baixo dos destaques.'],
+  {v:'alertas',t:'Por tratar',p:'Contratos a acabar e outros avisos, do mais urgente para o menos.',onde:['Clube, no bloco dos alertas.','Clube, nos alertas por baixo dos destaques.'],
     fazer:[['Toca no nome de um aviso para ver o jogador','#vAlertas a[href^="#j/"]',/^#j\//],['Marca um aviso como lido no ✓','#vAlertas .li-alerta'],['Cria uma tarefa para fazeres no jogo','#vAlertas button.sec:not(.li-alerta)']]},
   {v:'plantel',t:'Plantel',p:'Os teus jogadores.',onde:['Plantel, na barra de baixo.','Plantel, na barra da esquerda.'],
     fazer:[['Filtra por posição','#filtros button'],['Toca num jogador para abrir o perfil','#vPlantel a.cartao',/^#j\//],['No perfil, desliza e vê o menu +','button:has(>.mais-sinal)',null,fichaDeExemplo]]},
@@ -36,11 +36,19 @@ const passosVisita=[
 ];
 // o que conta como estar no ecrã de um passo (abrir um jogador ou um submenu não é sair)
 const doPasso={plantel:['perfil','onze'],estante:['cartas','stamps','molduras','edicoes','conquistas'],financas:['salarios','transferencias'],epocas:['museu'],goat:['lendas','onzeh','antigos'],hoje:['mudancas'],planeamento:['onze','reforcos'],estatisticas:['classificacao','jogos'],dados:['copias']};
-function visitar(){
+// a visita curta, à chegada: quatro ecrãs, uma coisa em cada um. A completa fica nas Definições
+const passosCurtos=()=>[['hoje',0],['plantel',1],['estante',0],['gloria',[...seguidos.values()].includes('segue')?1:0]].map(([v,i])=>{const x=passosVisita.find(y=>y.v===v);return{...x,fazer:[x.fazer[i]]}});
+function acabouCurta(){
+  const d=janela('Visita à app','fim-visita');
+  d.append(el('h2',{textContent:'Já conheces o essencial'}),el('p',{textContent:`A visita completa passa por ${passosVisita.length} ecrãs: finanças, simulador, legado e outros. Está sempre nas Definições.`}),
+    el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ver a visita completa',onclick:()=>{d.close();visitar()}}),el('button',{type:'button',className:'sec',textContent:'Agora não',onclick:()=>{d.close();soltarConquista()}})));
+  d.addEventListener('cancel',()=>soltarConquista());abrirJanela(d);
+}
+function visitar(curta=false){
   if(!jogadores.size||document.querySelector('.visita'))return;
   // o aviso das conquistas espera pelo fim da visita
   calarConquista();chegada=false;document.querySelector('.chegada')?.remove();
-  let n=0,k=0,pequeno=false,marca=0;
+  const passos=curta?passosCurtos():passosVisita;let n=0,k=0,pequeno=false,marca=0;
   const feitas=new Set,
     conta=el('small'),titulo=el('h2',{id:'visitaTitulo'}),texto=el('p'),lista=el('ul',{className:'fazer'}),
     sync=el('div',{},el('ol',{className:'passos'},
@@ -66,13 +74,13 @@ function visitar(){
     mostraMe=el('button',{type:'button',className:'sec',textContent:'Mostra-me',onclick:()=>{pequeno=false;mostrar(k,true);ajudar()}}),
     dica=el('p',{}),ajuda=el('div',{className:'ajuda-v',role:'status',hidden:true},dica,mostraMe),
     voltar=el('button',{type:'button',className:'sec voltar',onclick:()=>mostrar(k)}),
-    antes=el('button',{type:'button',className:'sec',textContent:'Anterior',onclick:()=>k?mostrar(k-1):ir(n-1,passosVisita[n-1].fazer.length-1)}),
+    antes=el('button',{type:'button',className:'sec',textContent:'Anterior',onclick:()=>k?mostrar(k-1):ir(n-1,passos[n-1].fazer.length-1)}),
     // só se avança depois de experimentar; no fim de um passo volta ao que tenha ficado por fazer
-    depois=el('button',{type:'button',onclick:()=>{if(semAlvo())sem.add(chave(k));const j=seguinte();if(j>=0)mostrar(j);else if(n<passosVisita.length-1)ir(n+1);else fechar()}}),
+    depois=el('button',{type:'button',onclick:()=>{if(semAlvo())sem.add(chave(k));const j=seguinte();if(j>=0)mostrar(j);else if(n<passos.length-1)ir(n+1);else fechar(curta)}}),
     corpo=el('div',{className:'corpo'},texto,onde,aspetos,lista,sync),
     d=el('aside',{className:'visita'},el('div',{className:'topo'},el('div',{},conta,titulo,agora),menor,sair),corpo,ajuda,voltar,el('div',{className:'accoes'},antes,depois));
   d.setAttribute('aria-labelledby','visitaTitulo');
-  const passo=()=>passosVisita[n],chave=i=>n+':'+i,lateral=$('lateral');
+  const passo=()=>passos[n],chave=i=>n+':'+i,lateral=$('lateral');
   const noPasso=()=>{const v=document.body.dataset.vista,p=passo().v;return v===p||!!doPasso[p]?.includes(v)};
   // o ecrã de cada linha
   const destino=i=>{const x=passo().fazer[i][3];return typeof x==='function'?x():x&&x!=='menu'?x:passo().v};
@@ -114,9 +122,11 @@ function visitar(){
     x.classList.add('visita-aqui');if(!ajuda.hidden)x.classList.add('visita-ajuda');
     if(!rolar||d.contains(x))return;
     x.scrollIntoView({block:'center',inline:'nearest'});
-    // se mesmo assim o cartão o tapa, encolhe (a primeira linha de cada passo fica aberta, para se ler o que é)
-    const r=x.getBoundingClientRect(),c=d.getBoundingClientRect();
-    if(k&&!pequeno&&r.bottom>c.top&&r.top<c.bottom&&r.right>c.left&&r.left<c.right){pequeno=true;pintar()}
+    // se o cartão o tapa, sobe-se a página; se mesmo assim tapar, encolhe (a primeira linha de cada passo fica aberta, para se ler o que é)
+    const c=d.getBoundingClientRect(),tapa=r=>r.bottom>c.top&&r.top<c.bottom&&r.right>c.left&&r.left<c.right;
+    const r=x.getBoundingClientRect();
+    if(tapa(r))scrollBy({top:r.bottom-c.top+16,behavior:'instant'});
+    if(k&&!pequeno&&tapa(x.getBoundingClientRect())){pequeno=true;pintar()}
   }
   function medir(){
     // no telemóvel o cartão assenta por cima da barra de menus, e a página ganha espaço para rolar até ao fim
@@ -128,13 +138,13 @@ function visitar(){
   function pintar(){
     const{t,p,fazer}=passo();
     const ja=fazer.filter((_,i)=>feitas.has(chave(i))).length;
-    conta.textContent=`${n+1} de ${passosVisita.length}`+(pequeno&&ja?` · ✓ ${ja}/${fazer.length}`:'');titulo.textContent=t;texto.textContent=p;
+    conta.textContent=`${n+1} de ${passos.length}`+(pequeno&&ja?` · ✓ ${ja}/${fazer.length}`:'');titulo.textContent=t;texto.textContent=p;
     onde.replaceChildren(el('b',{textContent:'Onde:'}),el('span',{textContent:passo().onde[deLado.matches?1:0]}));
     agora.textContent=fazer[k][0];agora.hidden=!pequeno;
     lista.replaceChildren(...fazer.map(([x],i)=>el('li',{className:[feitas.has(chave(i))&&'feito',i===k&&'atual'].filter(Boolean).join(' ')},
       el('button',{type:'button',ariaCurrent:i===k?'step':'false',onclick:()=>mostrar(i,true)},el('span',{textContent:x})))));
     sync.hidden=passo().v!=='dados';aspetos.hidden=t!=='Temas';
-    antes.hidden=!n&&!k;depois.textContent=n<passosVisita.length-1||seguinte()>=0?'Seguinte':'Concluir';
+    antes.hidden=!n&&!k;depois.textContent=n<passos.length-1||seguinte()>=0?'Seguinte':'Concluir';
     depois.classList.toggle('pronto',feitas.has(chave(k)));depois.disabled=!pronto();
     if(semAlvo()){ajuda.hidden=false;dica.textContent='Aqui ainda não há nada para experimentar. Podes seguir.';mostraMe.hidden=true}
     else{mostraMe.hidden=false;if(feitas.has(chave(k)))ajuda.hidden=true;else if(!ajuda.hidden)pintarAjuda()}
@@ -174,15 +184,17 @@ function visitar(){
   const noMenu=e=>{(e.newState==='open'?lateral:document.body).append(d);pintar()};
   const tecla=e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open],[popover]:popover-open'))fechar()};
   const vigia=new MutationObserver(()=>{marca||=setTimeout(apontar,200)});
-  function fechar(){
+  function fechar(acabou=false){
     semPrevia();lateral.removeEventListener('toggle',noMenu);if(lateral.matches(':popover-open'))lateral.hidePopover();
     removeEventListener('resize',medir);removeEventListener('hashchange',mudou);
     document.removeEventListener('click',toque,true);document.removeEventListener('click',afastar);document.removeEventListener('touchmove',afastar);document.removeEventListener('wheel',afastar);document.removeEventListener('change',toque,true);document.removeEventListener('keydown',tecla);
     vigia.disconnect();clearTimeout(marca);relogios.forEach(clearTimeout);d.remove();document.body.classList.remove('em-visita');
     for(const x of document.querySelectorAll('.visita-aqui'))x.classList.remove('visita-aqui','visita-ajuda');
-    tocarSom('fechar');soltarConquista();
+    tocarSom('fechar');if(!acabou)soltarConquista();
     // já no Clube não há mudança de endereço: pinta-se outra vez, para voltar a faixa
-    if(location.hash==='#hoje')navegar();else location.replace('#hoje');
+    // mudar de ecrã fecha as janelas abertas: a do fim só se mostra depois
+    const fim=()=>acabou&&setTimeout(acabouCurta,80);
+    if(location.hash==='#hoje'){navegar();fim()}else{addEventListener('hashchange',fim,{once:true});location.replace('#hoje')}
   }
   lateral.addEventListener('toggle',noMenu);
   addEventListener('resize',medir);addEventListener('hashchange',mudou);

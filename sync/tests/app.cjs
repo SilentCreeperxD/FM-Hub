@@ -19,7 +19,7 @@ function inventar(){
   const s=http.createServer((q,r)=>{const n=q.url.split('?')[0].slice(1)||'index.html';try{const b=fs.readFileSync(path.join(raiz,n));r.setHeader('content-type',tipos[n.split('.').pop()]);r.end(b)}catch{r.statusCode=404;r.end()}});
   await new Promise(r=>s.listen(0,r));const b=await chromium.launch();
   try{
-    const p=await b.newPage(),erros=[];p.on('pageerror',e=>erros.push(e.message));p.setDefaultTimeout(20000);
+    const p=await b.newPage({locale:'pt-PT'}),erros=[];p.on('pageerror',e=>erros.push(e.message));p.setDefaultTimeout(20000);
     const abrir=async q=>{await q.goto(`http://localhost:${s.address().port}/#dados`);await q.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
     await abrir(p);
     const repor=async(f,q=p)=>{const p=q;await p.evaluate(()=>{document.getElementById('msgCopia').textContent=''});await p.setInputFiles('#copia',f);await p.waitForSelector('.pergunta');
@@ -56,7 +56,7 @@ function inventar(){
     assert.equal(semAtributos(outra.registos),semAtributos(depois.registos));
     await p.evaluate(()=>{location.hash='#plantel'});await p.waitForSelector('.cartao');assert.deepEqual(erros,[]);
     // app vazia: só o ficheiro do Sync, feito sem nenhuma cópia, chega para ter o plantel
-    const vazia=await(await b.newContext()).newPage();vazia.on('pageerror',e=>erros.push(e.message));await abrir(vazia);await repor(importar,vazia);
+    const vazia=await(await b.newContext({locale:'pt-PT'})).newPage();vazia.on('pageerror',e=>erros.push(e.message));await abrir(vazia);await repor(importar,vazia);
     await vazia.evaluate(()=>{location.hash='#plantel'});await vazia.waitForSelector('.cartao');assert.equal(await vazia.evaluate(()=>jogadores.size),novos.length);
     const comHistorial=trazPrints.find(x=>x.stats.length&&x.carreira.length);await vazia.evaluate(id=>{location.hash='#j/'+id},comHistorial.id);
     assert.equal(await vazia.evaluate(id=>prints.get(id).carreira.length,comHistorial.id),comHistorial.carreira.length);

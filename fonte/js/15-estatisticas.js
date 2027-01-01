@@ -344,11 +344,11 @@ function paginaClassificacao(){
   const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela,toda=l?.classificacao;
   const antes=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!x.apagado).sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'));
   const agora=el('section',{},el('h2',{textContent:'Liga atual'}),t?el('div',{},
-    el('small',{textContent:[l.nome,l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
+    el('small',{textContent:[liga(l.nome),l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
     el('div',{className:'blocos'},...[['Lugar',l.lugar+'.º'],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))),
     toda?.length?el('div',{},calendarioAtual?.outros?.length&&el('small',{textContent:'Toca numa equipa para veres os jogos dela.'}),tabelaDaLiga(toda)):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'))
     :vazio('Vem do FM HUB Sync, em Dados.'));
-  v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
+  v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
 }
 
 /* ---------- Calendário: os jogos da época, lidos do save ---------- */
@@ -429,7 +429,7 @@ function escolhaDaProva(provas,pintar){
 function jogosDaEpoca(v,titulo,pintar){
   const c=calendarioAtual,jogos=c?.jogos||[];
   if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados. No FM27 o Sync ainda não lê os jogos.')));
-  const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
+  const provaDe=j=>liga(j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos'));
   const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
   // sem painel à volta: uma linha com a época e a caixa, para os jogos começarem mais acima
   const cima=el('div',{className:'cima-j'},el('small',{textContent:`Época ${c.epoca}`,title:'No dia '+dataPt(c.data)}),provas.length>1&&escolhaDaProva(provas,pintar));

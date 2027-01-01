@@ -331,7 +331,7 @@ function arvoreConq(){
 const vistasConq={
   lista:()=>[resumoConq(),el('h3',{textContent:'A platina'}),linhaConq(platinaConq),...ramosConq.flatMap(([k,n])=>[el('h3',{textContent:n}),...listaConq.filter(c=>c[1]===k).map(linhaConq)]),
     el('h3',{textContent:'Extras, fora da platina'}),vazio('Desafios à parte, muito difíceis ou que dependem de sorte. Não contam para a platina.'),...listaConq.filter(c=>c[1]==='extras').map(linhaConq),
-    el('h3',{textContent:'Regras'}),el('ul',{className:'regras-q'},...['Só contam feitos das épocas desta carreira, com a época em que aconteceram.','O que já estava feito quando a carreira começou não conta: os números mostram só quem ainda lá pode chegar.','Na formação contam os jogadores cujo primeiro clube é o teu e os que segues no Road to Glory.','Uma comum vale 15 pontos, uma rara 30, uma épica 90 e a platina 300.'].map(t=>el('li',{textContent:t})))],
+    el('h3',{textContent:'Regras'}),el('ul',{className:'regras-q'},...['Só contam feitos das épocas desta carreira, com a época em que aconteceram.','O que já estava feito quando a carreira começou não conta: os números mostram só quem ainda lá pode chegar.','Na formação contam os jogadores cujo primeiro clube é o teu e os que segues na Caminhada.','Uma comum vale 15 pontos, uma rara 30, uma épica 90 e a platina 300.'].map(t=>el('li',{textContent:t})))],
   arvore:arvoreConq
 };
 function paginaConquistas(){

@@ -16,7 +16,7 @@ function passosSync(){
 function comecar(){
   const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{if(id==='ficheiro')$('exportacaoFM').open=true;const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
   const opcao=(classe,t,de,f)=>el('button',{type:'button',className:'caminho '+classe,onclick:f},el('strong',{textContent:t}),el('small',{textContent:de}));
-  return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),passosSync(),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),el('small',{className:'nao-oficial',textContent:'App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.'}),
+  return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),passosSync(),!emTeste()&&opcao('sec','Ver com um clube de exemplo','Clube e jogadores inventados, para conheceres a app antes de trazeres o teu',e=>abrirExemplo(e.currentTarget)),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),el('small',{className:'nao-oficial',textContent:'App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.'}),
     el('details',{className:'ajuda-importar'},el('summary',{textContent:'Como tiro a exportação do FM?'}),el('ol',{className:'passos'},
       ...['No FM, abre o plantel numa vista com as colunas IDU e Jogador.','Carrega em Ctrl+P, escolhe "Página Web" e guarda o ficheiro.','Passa o ficheiro para este aparelho e importa-o aqui, com a data do jogo.'].map(t=>el('li',{textContent:t})))));
 }
@@ -269,8 +269,8 @@ let chegada=false;
 function abrirNoHoje(){chegada=true;calarConquista();location.hash='#hoje'}
 function fimChegada(){if(!chegada)return false;chegada=false;soltarConquista();return true}
 const noEcraInicial=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
-  vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),!noEcraInicial()&&matchMedia('(pointer: coarse)').matches&&vazio('Para a abrires como as outras apps: no menu do navegador, escolhe «Adicionar ao ecrã principal».'),el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ver a app',onclick:()=>visitar()}),
+const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:emExemplo()?`${clubeExemplo}, um clube de exemplo`:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
+  vazio(emExemplo()?'Clube, jogadores e números são inventados. Para saíres e trazeres o teu, toca em EXEMPLO.':`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),!emExemplo()&&!noEcraInicial()&&matchMedia('(pointer: coarse)').matches&&vazio('Para a abrires como as outras apps: no menu do navegador, escolhe «Adicionar ao ecrã principal».'),el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ver a app',onclick:()=>visitar(true)}),
     el('button',{type:'button',className:'sec',textContent:'Agora não',onclick:e=>{fimChegada();e.target.closest('section').remove();faixaClube(porJogador(alertas().filter(a=>!adiado(a))));caberCapa()}})));
 // O que pede atenção e não é de um jogador: entra no bloco dos alertas
 function agora(){
@@ -403,7 +403,7 @@ function bloco(tipo,href,nome,vazio_,itens){
   const i=el('a',{className:'bloco-lado',href});i.setAttribute('aria-label',`${nome}: ${itens.length}`);if(href==='#alertas')i.dataset.destino='alertas';
   i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoBloco[tipo]}</svg>`;i.append(el('b',{textContent:String(itens.length)}));
   const pagina=x=>x.j?el('a',{className:'bloco-j',href},retrato({...x.j,id:''},fotos.get(x.j.id)),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:x.d})))
-    :el('a',{className:'bloco-j aviso',href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));
+    :el('a',{className:'bloco-j aviso',href:x.href||href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));
   return el('div',{className:'capa-bloco b-'+tipo},el('div',{className:'bloco-fila'},...itens.length?itens.map(pagina):[el('a',{className:'bloco-vazio',href,textContent:vazio_})]),i);
 }
 function quantoFalta(j){
@@ -454,7 +454,7 @@ function faixaClube(gente){
   const cheia=Array.from({length:Math.ceil(10/n.length)},()=>n).flat();
   const fila=copia=>el('ul',{ariaHidden:copia?'true':null},...cheia.map(([href,quem,que],i)=>el('li',{},el('a',{href,tabIndex:copia||i>=n.length?-1:0},el('b',{textContent:quem}),el('small',{textContent:que})))));
   const pista=el('div',{},fila(),fila(true));pista.style.setProperty('--dura',cheia.length*5+'s');
-  f.replaceChildren(el('a',{href:'#alertas',textContent:`Por tratar (${gente.length})`}),pista,el('a',{href:'#mudancas',textContent:'O que mudou ›'}));
+  f.replaceChildren(el('a',{href:'#alertas',textContent:`Por tratar (${gente.length+agora().length})`}),pista,el('a',{href:'#mudancas',textContent:'O que mudou ›'}));
   f.hidden=false;
 }
 // A capa cabe sempre num ecrã e acaba nos blocos (no computador, na margem): aperta-se primeiro e só depois encolhe (ou cresce)

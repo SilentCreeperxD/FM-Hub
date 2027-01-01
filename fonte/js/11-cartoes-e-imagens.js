@@ -441,8 +441,8 @@ function abrirRegistos(id,depois){
 }
 const divisaoActual=()=>{const m={};for(const j of plantelAtual())if(j.campos.Clube===clubeBase&&j.campos['Divisão'])m[j.campos['Divisão']]=(m[j.campos['Divisão']]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])[0]?.[0]||''};
 // Classificação: a da liga na época mais recente que tiver sido registada
-// "Primeira Liga" não cabe bem nos destaques
-const liga=n=>n.replace(/^Primeira\b/,'1.ª');
+// Uma prova tem um só nome em toda a app: o FM escreve "Primeira Liga Portuguesa", os prémios dizem "Primeira Liga"
+const liga=n=>n.replace(/^((Primeira|Segunda) Liga) Portuguesa$/,'$1');
 const ultimaClassificacao=d=>historia.filter(x=>x.tipo==='epoca'&&x.lugar).sort((x,y)=>y.epoca.localeCompare(x.epoca)||(simples(y.nome)===simples(d))-(simples(x.nome)===simples(d)))[0];
 
 // Troféus a partir dos quais o cabeçalho do Clube muda de moldura: as mesmas cores dos cartões

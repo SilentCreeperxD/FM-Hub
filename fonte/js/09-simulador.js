@@ -139,7 +139,7 @@ function resumoFinancas(){
       tipos&&tipos[2]?.length>0&&composicao(tipos[0],f[k],tipos[1],tipos[2],f[k]),
       pts.length>1&&!(k==='lucroEpoca'&&epocas.length>1)&&gaveta(`Ver os ${pts.length} valores`,listaValores([...pts].reverse().map(x=>[diaCurto(x.d),inteiro(x.v),x.v]),['','Valor']))].flat().filter(Boolean));
   };
-  const u=usoSalarial(f);
+  const u=usoSalarial(f),doPlantel=plantelAtual().reduce((x,j)=>x+(salarioDe(j)||0),0);
   const orc=[f.orcTransf!=null&&botaoK('orcTransf','Transferências',f.orcTransf),f.orcObs!=null&&quadro('Observação',valorFin(f.orcObs))].filter(Boolean);
   const acabam=aAcabar(0).length,ultima=[...mercado].sort((a,b)=>b.data.localeCompare(a.data))[0];
   pintar();
@@ -150,7 +150,7 @@ function resumoFinancas(){
       detalhe),
     f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do FM, de '+diaCurto(f.data)}))),
     el('section',{},el('h2',{textContent:'Orçamentos'}),
-      u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários por semana'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota})),
+      u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários por semana'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota}),doPlantel>0&&f.gastoSalarial!=null&&el('small',{textContent:`São as contas do clube, lidas do FM. Os salários dos jogadores do plantel somam ${inteiro(doPlantel)} por semana.`})),
       orc.length>0&&el('div',{className:'quadros'},...orc),
       !u&&!orc.length&&vazio('Ainda não há orçamentos. '+faltaFin),
       acabam>0&&atalho(acabam===1?'1 contrato a acabar':`${acabam} contratos a acabar`,'#salarios'),

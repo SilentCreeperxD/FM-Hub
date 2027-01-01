@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eJ1pjBJHAy/0mDG470zWjlAg1y3CaEd/O+ShWHEpk54='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r4pLoz72d3VZro8Gfy9N917/tXobLqzwCM/Ikc3hKx8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2272,6 +2272,17 @@ a.carta-p[role=button]{cursor:pointer}
 @media(max-width:999px) and (orientation:landscape) and (max-height:599px){html:has(body:is([data-vista=perfil],[data-vista=epocas]):not(.inicio)){overflow:auto}body:is([data-vista=perfil],[data-vista=epocas]):not(.inicio){padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(max-width:999px) and (max-height:640px){html:has(body[data-vista=epocas]:not(.inicio)){overflow:auto}body[data-vista=epocas]:not(.inicio){padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
 .menu button:not(.mau){color:var(--texto)}
+/* visita curta ou completa, nas Definições; fim da visita curta e clube de exemplo */
+.duas-visitas{display:flex;gap:6px;margin:0}.duas-visitas button{margin:0}
+.fim-visita h2{margin:0 0 6px}.fim-visita p{margin:0 0 4px}
+.atalhos-av{display:grid;gap:8px}
+/* o aviso do exemplo fica no lugar da data, para não tapar nada */
+#chipTeste.no-topo{position:relative;left:0;bottom:0;display:block;min-height:0;margin:2px 0 0;padding:3px 10px;font-size:10.5px;line-height:1.3;box-shadow:none}
+#chipTeste.no-topo::after{content:'';position:absolute;inset:-6px -10px -12px}
+#dataJogo:has(+#chipTeste){display:none}
+.uso>small{display:block}.uso>small+small{margin-top:4px}
+/* as cartas são escuras também no modo claro: a nota fica na cor viva */
+:root[data-tema=claro] .carta-p .um-numero b.cm{color:var(--cm)}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2956,7 +2967,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.318</small>
+<small class="versao">FM HUB, versão 0.319</small>
 </div>
 
 <script>
@@ -6080,12 +6091,54 @@ const INGLES={
 "O sazonal da carta segue o tema que está no ecrã, incluindo os temas fora de época.":"The seasonal look on a card follows the theme on screen, including out-of-season themes.",
 "No livro das Edições, cada carta mostra só o nome, o país, a posição e os selos.":"In the Editions book, each card shows only the name, country, position and badges.",
 "O modo dinâmico pode usar as cores do equipamento principal do teu clube: basta teres um kitpack na pasta graphics do FM.":"Dynamic mode can use the colours of your club's home kit: just have a kit pack in your FM graphics folder.",
-"O FM HUB Sync já sabe ler no FM27 as épocas de antes da carreira, quando o jogo as guardar no save.":"FM HUB Sync can now read the seasons before your career in FM27, once the game stores them in the save."
+"O FM HUB Sync já sabe ler no FM27 as épocas de antes da carreira, quando o jogo as guardar no save.":"FM HUB Sync can now read the seasons before your career in FM27, once the game stores them in the save.",
+"Ver com um clube de exemplo":"Try it with an example club",
+"Clube e jogadores inventados, para conheceres a app antes de trazeres o teu":"A made-up club and players, so you can get to know the app before bringing your own",
+"{}, um clube de exemplo":"{}, an example club",
+"Clube, jogadores e números são inventados. Para saíres e trazeres o teu, toca em EXEMPLO.":"The club, players and numbers are made up. To leave and bring your own, tap EXAMPLE.",
+"EXEMPLO":"EXAMPLE",
+"Clube de exemplo":"Example club",
+"Clube de exemplo: saber mais ou sair":"Example club: find out more or leave",
+"O clube, os jogadores e os números são inventados. Mexe à vontade: ao sair, o exemplo apaga-se deste aparelho.":"The club, players and numbers are made up. Change anything you like: when you leave, the example is deleted from this device.",
+"Sair e trazer o meu clube":"Leave and bring my club",
+"Continuar a ver":"Keep looking",
+"Não consegui abrir o clube de exemplo.":"Couldn't open the example club.",
+"O clube de exemplo não se exporta.":"The example club can't be exported.",
+"Tens aberto o clube de exemplo.\nOs teus dados ficam à parte, na tua carreira, e o exemplo apaga-se deste aparelho.":"You have the example club open.\nYour data is kept separately, in your own career, and the example is deleted from this device.",
+"Tens aberto o clube de exemplo.\nOs dados vão para a carreira {}, e o exemplo apaga-se deste aparelho.":"You have the example club open.\nThe data goes to the career {}, and the example is deleted from this device.",
+"Já conheces o essencial":"You know the essentials",
+"A visita completa passa por {} ecrãs: finanças, simulador, legado e outros. Está sempre nas Definições.":"The full tour covers {} screens: finances, simulator, legacy and more. You can always find it in Settings.",
+"Ver a visita completa":"Take the full tour",
+"Curta":"Short",
+"Completa":"Full",
+"Ver a visita curta à app":"Take the short app tour",
+"Ver a visita completa à app":"Take the full app tour",
+"Clube, no bloco dos alertas.":"Club, in the alerts block.",
+"Avisos do clube ({})":"Club notices ({})",
+"São as contas do clube, lidas do FM. Os salários dos jogadores do plantel somam {} por semana.":"These are the club's accounts, read from FM. The wages of the players in the squad add up to {} per week.",
+"{} semanas":"{} weeks",
+"{} dias":"{} days",
+"lesionado, {} semanas":"injured, {} weeks",
+"Na entrada, podes ver a app com um clube de exemplo, com jogadores inventados, antes de trazeres o teu.":"When you first open the app, you can try it with an example club and made-up players before bringing your own.",
+"Uma visita curta de quatro ecrãs à chegada. A completa fica nas Definições.":"A short four-screen tour when you arrive. The full one is in Settings.",
+"Num aparelho novo, a app abre no idioma dele. Quem já a usa fica como está.":"On a new device, the app opens in its language. If you already use it, nothing changes.",
+"As Molduras e as Edições abrem na primeira que já ganhaste.":"Frames and Editions open at the first one you have earned.",
+"Os avisos do clube levam ao sítio certo e aparecem também em Por tratar.":"Club notices take you to the right place and also appear in To deal with.",
+"As Finanças explicam a diferença entre os salários do clube e os do plantel.":"Finances explains the difference between the club's wages and the squad's.",
+"Cada prova tem o mesmo nome em toda a app.":"Each competition has the same name throughout the app.",
+"A faixa e o bloco do Clube contam os mesmos avisos.":"The ticker and the Club block count the same notices.",
+"No modo claro, a nota em destaque volta a ler-se.":"In light mode, the featured rating is readable again.",
+"Na visita, o cartão já não tapa o que se toca no Legado.":"In the tour, the card no longer covers what you tap in Legacy."
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
 // os dados guardados, as chaves e a lógica ficam sempre em português.
-const EM_INGLES=(()=>{try{return localStorage.getItem('idioma')==='en'}catch{return false}})();
+const EM_INGLES=(()=>{try{
+  // num aparelho que nunca abriu a app, começa no idioma dele; depois manda sempre a escolha do globo
+  if(localStorage.getItem('idioma')===null&&!Object.keys(localStorage).some(k=>k.startsWith('fmhub.')))
+    localStorage.setItem('idioma',(navigator.languages?.length?navigator.languages:[navigator.language||'pt']).some(l=>/^pt\b/i.test(l))?'pt':'en');
+  return localStorage.getItem('idioma')==='en';
+}catch{return false}})();
 const ATRIBUTOS_COM_TEXTO=['aria-label','placeholder','title','data-dica','alt'];
 // texto em português de um elemento, mesmo depois de traduzido: é o que a lógica da app deve ler
 const textoPt=e=>!EM_INGLES?e.textContent:e.nodeType===3?(e.__en===e.nodeValue?e.__pt:e.nodeValue):[...e.childNodes].map(textoPt).join('');
@@ -6481,7 +6534,7 @@ async function acharCarreiras(){
     if(!rs.length&&!h.length){if(base!==carreiras.aberta)await pedido(indexedDB.deleteDatabase(base)).catch(()=>{});continue}
     const clubes={},data=rs.map(x=>x.data).sort().at(-1)||'';
     for(const x of rs)if(x.data===data&&x.campos.Clube&&x.campos.Clube!=='VIZ')clubes[x.campos.Clube]=(clubes[x.campos.Clube]||0)+1;
-    carreiras.lista[base]={nome:d?.carreira?.nome||'',clube:Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'',data,ids:d?.carreira?.ids||[],...d?.teste?{teste:true}:{}};
+    carreiras.lista[base]={nome:d?.carreira?.nome||'',clube:Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'',data,ids:d?.carreira?.ids||[],...d?.teste?{teste:true}:{},...d?.exemplo?{exemplo:true}:{}};
   }
   if(!carreiras.lista[carreiras.aberta]&&carreiras.aberta!==basePrincipal&&!nomes.includes(carreiras.aberta))carreiras.aberta=Object.keys(carreiras.lista)[0]||basePrincipal;
 }
@@ -6527,12 +6580,20 @@ function mostrarCarreiras(){
 async function escolherCarreira(ids,registos){
   const antes=carreiras.aberta,aqui=idsDaqui(),ficar={mudou:false,desistir:async()=>{},acabar:async()=>{}};
   if(comuns(ids,aqui))return ficar;
-  if(emTeste())return await perguntar('Esta é uma carreira de teste.\nO ficheiro fica só nela: a tua carreira não é atualizada.','Juntar ao teste')?ficar:null;
+  const doExemplo=emExemplo();
+  if(emTeste()&&!doExemplo)return await perguntar('Esta é uma carreira de teste.\nO ficheiro fica só nela: a tua carreira não é atualizada.','Juntar ao teste')?ficar:null;
   const experimentar=async base=>{
     const nova=!base;base||=baseNova();
     carreiras.aExperimentar=true;await ligarBase(base);await mostrar();
     return{mudou:true,desistir:async()=>{await ligarBase(antes);if(nova)await apagarBase(base);await mostrar();delete carreiras.aExperimentar},acabar:recado=>{anotarCarreira();mudarCarreira(base,recado,'#dados')}};
   };
+  // os dados verdadeiros nunca entram no clube de exemplo: vão para a carreira de quem importa, e o exemplo sai
+  if(doExemplo){
+    const destino=outrasCarreiras().find(b=>!carreiras.lista[b].teste&&comuns(ids,carreiras.lista[b].ids||[]))||origemDoExemplo(),vazia=!carreiras.lista[destino]?.data;
+    if(!await perguntar(vazia?'Tens aberto o clube de exemplo.\nOs teus dados ficam à parte, na tua carreira, e o exemplo apaga-se deste aparelho.':`Tens aberto o clube de exemplo.\nOs dados vão para a carreira ${descreverCarreira(destino)}, e o exemplo apaga-se deste aparelho.`,'Continuar'))return null;
+    const onde=await experimentar(destino),acabar=onde.acabar;
+    return{...onde,acabar:async recado=>{await apagarBase(antes).catch(()=>{});if(vazia)try{sessionStorage.setItem(chaveChegada,'1')}catch{}vazia?(anotarCarreira(),mudarCarreira(destino,null,'#hoje')):acabar(recado)}};
+  }
   const dona=outrasCarreiras().find(b=>!carreiras.lista[b].teste&&comuns(ids,carreiras.lista[b].ids||[]));
   if(dona)return await perguntar(`Este ficheiro é da carreira ${descreverCarreira(dona)}.\nAbro essa carreira e junto-o lá. A que está aberta não muda.`,'Abrir e continuar')?experimentar(dona):null;
   if(nadaGuardado())return ficar;
@@ -8561,7 +8622,7 @@ function resumoFinancas(){
       tipos&&tipos[2]?.length>0&&composicao(tipos[0],f[k],tipos[1],tipos[2],f[k]),
       pts.length>1&&!(k==='lucroEpoca'&&epocas.length>1)&&gaveta(`Ver os ${pts.length} valores`,listaValores([...pts].reverse().map(x=>[diaCurto(x.d),inteiro(x.v),x.v]),['','Valor']))].flat().filter(Boolean));
   };
-  const u=usoSalarial(f);
+  const u=usoSalarial(f),doPlantel=plantelAtual().reduce((x,j)=>x+(salarioDe(j)||0),0);
   const orc=[f.orcTransf!=null&&botaoK('orcTransf','Transferências',f.orcTransf),f.orcObs!=null&&quadro('Observação',valorFin(f.orcObs))].filter(Boolean);
   const acabam=aAcabar(0).length,ultima=[...mercado].sort((a,b)=>b.data.localeCompare(a.data))[0];
   pintar();
@@ -8572,7 +8633,7 @@ function resumoFinancas(){
       detalhe),
     f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do FM, de '+diaCurto(f.data)}))),
     el('section',{},el('h2',{textContent:'Orçamentos'}),
-      u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários por semana'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota})),
+      u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários por semana'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota}),doPlantel>0&&f.gastoSalarial!=null&&el('small',{textContent:`São as contas do clube, lidas do FM. Os salários dos jogadores do plantel somam ${inteiro(doPlantel)} por semana.`})),
       orc.length>0&&el('div',{className:'quadros'},...orc),
       !u&&!orc.length&&vazio('Ainda não há orçamentos. '+faltaFin),
       acabam>0&&atalho(acabam===1?'1 contrato a acabar':`${acabam} contratos a acabar`,'#salarios'),
@@ -8710,7 +8771,7 @@ const textoTabela=t=>t?`${t.pontos} pontos · ${t.v}V ${t.e}E ${t.d}D · ${t.gm}
 
 // Taça para troféus; nas classificações, o lugar (ouro, prata e bronze só nos três primeiros)
 const insignia=x=>x.tipo==='trofeu'?el('span',{className:'insignia m1'},icone('trofeu')):el('span',{className:'insignia'+(x.lugar<=3&&x.lugar?' m'+x.lugar:''),textContent:x.lugar?x.lugar+'.º':'–'});
-const linhaRegisto=(x,...mais)=>el('li',{className:'registo'},insignia(x),el('span',{className:'quem'},el('strong',{textContent:x.nome}),
+const linhaRegisto=(x,...mais)=>el('li',{className:'registo'},insignia(x),el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),
   el('small',{textContent:x.tipo==='trofeu'?'Troféu':x.lugar?x.lugar+'.º lugar':'Sem classificação registada'}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)}),x.notas&&el('small',{className:'nota',textContent:x.notas})),...mais);
 let aArrumar=false;
 function itemRegisto(x,...extra){
@@ -9209,8 +9270,8 @@ function abrirRegistos(id,depois){
 }
 const divisaoActual=()=>{const m={};for(const j of plantelAtual())if(j.campos.Clube===clubeBase&&j.campos['Divisão'])m[j.campos['Divisão']]=(m[j.campos['Divisão']]||0)+1;return Object.entries(m).sort((p,q)=>q[1]-p[1])[0]?.[0]||''};
 // Classificação: a da liga na época mais recente que tiver sido registada
-// "Primeira Liga" não cabe bem nos destaques
-const liga=n=>n.replace(/^Primeira\b/,'1.ª');
+// Uma prova tem um só nome em toda a app: o FM escreve "Primeira Liga Portuguesa", os prémios dizem "Primeira Liga"
+const liga=n=>n.replace(/^((Primeira|Segunda) Liga) Portuguesa$/,'$1');
 const ultimaClassificacao=d=>historia.filter(x=>x.tipo==='epoca'&&x.lugar).sort((x,y)=>y.epoca.localeCompare(x.epoca)||(simples(y.nome)===simples(d))-(simples(x.nome)===simples(d)))[0];
 
 // Troféus a partir dos quais o cabeçalho do Clube muda de moldura: as mesmas cores dos cartões
@@ -9331,7 +9392,7 @@ function abrirFecho(a){
   const periodo=f.datas.length>1?`De ${diaCurto(f.datas[0])} a ${diaCurto(f.datas.at(-1))}, o que os teus dados mostram.`:'';
   d.append(...[el('h2',{textContent:'Época '+f.ep}),el('small',{textContent:f.decorre?`Provisório, com dados até ${diaCurto(ultimaData)}`:f.falta.length?'Época terminada, com dados por completar':'Época terminada'}),
     f.decorre&&['05','06'].includes(ultimaData.slice(5,7))&&el('p',{className:'aviso-data',textContent:'A época está a acabar. Depois do último jogo, grava no FM e importa outra vez antes de a época nova começar: as estatísticas da época recomeçam do zero.'}),
-    ...[bloco('Resultados',[...f.trofeus.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome})),b('Troféu','ok'))),...f.lugares.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)})),b(x.lugar+'.º')))]),
+    ...[bloco('Resultados',[...f.trofeus.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)})),b('Troféu','ok'))),...f.lugares.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),x.tabela&&el('small',{textContent:textoTabela(x.tabela)})),b(x.lugar+'.º')))]),
       bloco('Os melhores',[m('golos','golo','golos'),m('assist','assistência','assistências'),m('nota','de média','de média',f.l.filter(y=>y.x.jogos>=minimoNota),dec),m('jogos','jogo','jogos')].filter(Boolean)),
       bloco('Revelação',f.novos.slice(0,1).map(y=>li(y.j,`Média de ${dec(y.x.nota)} na primeira época no clube`,b(jg(y.x.jogos)))),'Uma por época: o jovem até 21 anos que chegou ao clube com a melhor média, com 20 jogos ou mais.'),
       bloco('Quem mais evoluiu',f.evolucao.slice(0,3).map(x=>li(x.j,'',el('b',{},...setas(x.e)))),periodo),bloco('Quem mais valorizou',f.valor.slice(0,3).map(x=>li(x.j,`${valorCurto(x.a.campos['Valor Estimado'])} → ${valorCurto(x.b.campos['Valor Estimado'])}`,b('+'+curto(x.n),'ok'))),periodo),
@@ -9373,7 +9434,7 @@ function abrirConquista(x){
   const cx=(m,v,t,n)=>m&&el('div',{},pintaNota(el('b',{textContent:v}),n),el('small',{textContent:t}),el('strong',{textContent:curtoNome(m.j)+(m.iguais?` +${m.iguais}`:'')}));
   const golos=melhorDa(l,'golos'),assist=melhorDa(l,'assist'),nota=melhorDa(l.filter(y=>y.x.jogos>=minimoNota),'nota');
   const mais=[...l].sort((y,z)=>z.x.jogos-y.x.jogos||nomeDe(y.j).localeCompare(nomeDe(z.j),'pt')).slice(0,11);
-  d.append(...[el('div',{className:'nicho'},desenhoTaca(x.nome,perdida),el('h2',{textContent:x.nome}),el('small',{textContent:(perdida?'Final perdida em ':'Conquistada em ')+x.epoca})),
+  d.append(...[el('div',{className:'nicho'},desenhoTaca(x.nome,perdida),el('h2',{textContent:liga(x.nome)}),el('small',{textContent:(perdida?'Final perdida em ':'Conquistada em ')+x.epoca})),
     tabela&&el('p',{className:'centro',textContent:textoTabela(tabela)}),!perdida&&x.notas&&el('p',{className:'centro',textContent:x.notas}),
     outros.length>0&&el('p',{className:'centro'},el('small',{textContent:`${perdida?'Ganhou nessa época':'Na mesma época'}: ${outros.join(', ')}`})),
     (golos||assist||nota)&&el('div',{className:'lideres-a'},...[cx(golos,golos?.v,golos?.v===1?'golo':'golos'),cx(assist,assist?.v,assist?.v===1?'assistência':'assistências'),cx(nota,nota&&dec(nota.v),'cl. média',nota?.v)].filter(Boolean)),
@@ -11003,7 +11064,7 @@ function tocavel(q,rotulo,abrir){
 function abrirTacas(a,tacas){
   const d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:'Troféus de '+epocaDoAno(a)});
   d.append(el('h2',{textContent:'Troféus de '+epocaDoAno(a)}),
-    el('div',{className:'todas-tacas'},...tacas.map(t=>el('button',{type:'button',className:'peca-m',ariaLabel:`${t.nome}: ver no museu`,onclick:()=>{d.close();irAoMuseu(t.nome)}},desenhoTaca(t.nome),el('strong',{textContent:t.nome})))),
+    el('div',{className:'todas-tacas'},...tacas.map(t=>el('button',{type:'button',className:'peca-m',ariaLabel:`${liga(t.nome)}: ver no museu`,onclick:()=>{d.close();irAoMuseu(t.nome)}},desenhoTaca(t.nome),el('strong',{textContent:liga(t.nome)})))),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
 }
@@ -11077,7 +11138,7 @@ function palcoEpocas(){
     anterior.disabled=a===ordem[0][0];seguinte.disabled=a===ordem.at(-1)[0];
     const agora=!ligaDaEpoca(a)&&ligaAtual&&anoDe(ligaAtual.epoca)===a,x=agora?ligaAtual:ligaDaEpoca(a),tacas=tacasDe(a),gente=epocasDoClube().find(y=>y[0]===a)?.[1]||[],re=recordesBatidos(a);
     const vitrine=el('section',{className:'vitrine-e'},el('h2',{textContent:'Troféus de '+epocaDoAno(a)}),
-      tacas.length?el('div',{className:'prateleira-e'},...tacas.map(t=>el('button',{type:'button',ariaLabel:t.nome+': ver no museu',onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome),el('strong',{textContent:t.nome})))):vazio('Sem troféus nesta época.'));
+      tacas.length?el('div',{className:'prateleira-e'},...tacas.map(t=>el('button',{type:'button',ariaLabel:liga(t.nome)+': ver no museu',onclick:()=>irAoMuseu(t.nome)},desenhoTaca(t.nome),el('strong',{textContent:liga(t.nome)})))):vazio('Sem troféus nesta época.'));
     const lugar=el('section',{className:'lugar-g'},el('h2',{textContent:'Na liga'}),...x?[el('b',{className:'lugar-e'+(x.lugar<=3?' m'+x.lugar:''),textContent:x.lugar+'.º'}),el('strong',{textContent:liga(x.nome)}),
       x.tabela&&el('small',{textContent:`${x.tabela.pontos} pontos · ${x.tabela.v}V ${x.tabela.e}E ${x.tabela.d}D · ${x.tabela.gm}-${x.tabela.gs}`+(agora?' · em curso':'')})].filter(Boolean):[vazio('Sem classificação registada.')]);
     const cartas=[['golos',['golo','golos']],['assist',['assistência','assistências']],['jogos',['jogo','jogos']]].map(([k,[um,varios]])=>{const m=melhorDa(gente,k);if(!m)return null;
@@ -11242,14 +11303,14 @@ function foguinho(n,abrir){
 function abrirSequencia(l){
   const anos=sequencia(l),nome=l[0].nome,d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:`Sequência atual: ${anos.length}`});
   d.append(el('div',{className:'nicho'},foguinho(anos.length),el('h2',{textContent:`Sequência atual: ${anos.length}`}),el('small',{textContent:nome})),
-    el('div',{className:'anos-t'},...anos.map(a=>{const x=l.find(y=>anoDe(y.epoca)===a);return el('button',{type:'button',className:'sec',textContent:x.epoca,ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)})})),
+    el('div',{className:'anos-t'},...anos.map(a=>{const x=l.find(y=>anoDe(y.epoca)===a);return el('button',{type:'button',className:'sec',textContent:x.epoca,ariaLabel:`${liga(x.nome)}, ${x.epoca}`,onclick:()=>abrirConquista(x)})})),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
 }
 function abrirTrofeu(l){
   const nome=l[0].nome,d=el('dialog',{className:'pergunta mostra conquista',ariaLabel:nome});
   d.append(el('div',{className:'nicho'},desenhoTaca(nome),el('h2',{textContent:nome}),el('small',{textContent:l.length===1?'Ganho 1 vez':`Ganho ${l.length} vezes`}),...sequencia(l).length?[foguinho(sequencia(l).length,()=>abrirSequencia(l))]:[]),
-    el('div',{className:'anos-t'},...[...l].sort((a,b)=>b.epoca.localeCompare(a.epoca)).map(x=>el('button',{type:'button',className:'sec',textContent:x.epoca,ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)}))),
+    el('div',{className:'anos-t'},...[...l].sort((a,b)=>b.epoca.localeCompare(a.epoca)).map(x=>el('button',{type:'button',className:'sec',textContent:x.epoca,ariaLabel:`${liga(x.nome)}, ${x.epoca}`,onclick:()=>abrirConquista(x)}))),
     el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
   d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();d.scrollTop=0;
 }
@@ -11260,10 +11321,10 @@ function museu(){
   for(const x of tr){const k=simples(x.nome);(porNome.get(k)||porNome.set(k,[]).get(k)).push(x);(porEpoca.get(x.epoca)||porEpoca.set(x.epoca,[]).get(x.epoca)).push(x)}
   const peca=l=>{const n=l.length,s=sequencia(l).length;
     const p=el('button',{type:'button',className:'peca-m'+(destacarTaca===simples(l[0].nome)?' destaque':''),ariaLabel:`${l[0].nome}, ${n===1?'ganho 1 vez':`ganho ${n} vezes`}${s?`, ${s} seguidas`:''}`,onclick:()=>abrirTrofeu(l)},
-      el('span',{className:'escudo-n',textContent:n}),desenhoTaca(l[0].nome),el('strong',{textContent:l[0].nome}));
+      el('span',{className:'escudo-n',textContent:n}),desenhoTaca(l[0].nome),el('strong',{textContent:liga(l[0].nome)}));
     // a chama é um botão ao lado da peça (um botão não pode ter outro dentro)
     return s?el('div',{className:'peca-f'},p,foguinho(s,()=>abrirSequencia(l))):p};
-  const porGanhar=nome=>el('div',{className:'peca-m por-ganhar',ariaLabel:nome+', por ganhar',role:'img'},desenhoTaca(nome,true),el('strong',{textContent:nome}));
+  const porGanhar=nome=>el('div',{className:'peca-m por-ganhar',ariaLabel:liga(nome)+', por ganhar',role:'img'},desenhoTaca(nome,true),el('strong',{textContent:liga(nome)}));
   const sala=(titulo,dentro,catalogo)=>{
     const ganhas=[...porNome.values()].filter(l=>internacional(l[0].nome)===dentro).sort((a,b)=>ordemTaca(a[0].nome)-ordemTaca(b[0].nome)||b.length-a.length);
     const falta=catalogo.filter(n=>!porNome.has(simples(n)));
@@ -11278,10 +11339,10 @@ function museu(){
   if(destacarTaca){clearTimeout(limparDestaque);setTimeout(()=>$('vLegado').querySelector('.peca-m.destaque')?.scrollIntoView({block:'center',inline:'center'}),80);limparDestaque=setTimeout(()=>destacarTaca='',1500)}
   return[!tr.length&&el('section',{},el('h2',{textContent:'Museu'}),vazio('Ainda está vazio. Os troféus vêm do ficheiro do FM HUB Sync ou registam-se à mão.')),
     sala('Competições nacionais',false,divisaoClube()?.[1]||[]),sala('Competições internacionais',true,divisaoClube()?.[2]?provasInt:[]),
-    douradas.length>0&&el('section',{},el('h2',{textContent:douradas.length>1?'As melhores épocas':'A melhor época'}),el('ul',{className:'mov'},...douradas.map(([ep,l])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:ep}),el('small',{textContent:l.map(x=>x.nome).sort((a,b)=>a.localeCompare(b,'pt')).join(', ')})),el('b',{textContent:l.length+' troféus'}))))),
+    douradas.length>0&&el('section',{},el('h2',{textContent:douradas.length>1?'As melhores épocas':'A melhor época'}),el('ul',{className:'mov'},...douradas.map(([ep,l])=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:ep}),el('small',{textContent:l.map(x=>liga(x.nome)).sort((a,b)=>a.localeCompare(b,'pt')).join(', ')})),el('b',{textContent:l.length+' troféus'}))))),
     top.length>0&&el('section',{},el('h2',{textContent:'Quem viveu mais conquistas'}),el('ul',{className:'mov'},...top.map(p=>el('li',{},retrato(p.j,fotos.get(p.j.id)),el('span',{className:'quem'},ligacao(p.j),el('small',{textContent:p.epocas===1?'1 época com troféus':p.epocas+' épocas com troféus'})),el('b',{textContent:p.n===1?'1 troféu':p.n+' troféus'})))),
       vazio('Troféus do clube nas épocas em que cada um jogou por ele, mesmo que não tenha entrado nessa prova.')),
-    perdidas.length>0&&el('section',{className:'sala'},el('h2',{textContent:'Finais perdidas'}),el('div',{className:'prateleira'},...perdidas.sort(recente).map(x=>el('button',{type:'button',className:'peca-m',ariaLabel:`${x.nome}, ${x.epoca}`,onclick:()=>abrirConquista(x)},desenhoTaca(x.nome,true),el('strong',{textContent:x.nome}),el('small',{textContent:x.epoca})))))].filter(Boolean);
+    perdidas.length>0&&el('section',{className:'sala'},el('h2',{textContent:'Finais perdidas'}),el('div',{className:'prateleira'},...perdidas.sort(recente).map(x=>el('button',{type:'button',className:'peca-m',ariaLabel:`${liga(x.nome)}, ${x.epoca}`,onclick:()=>abrirConquista(x)},desenhoTaca(x.nome,true),el('strong',{textContent:x.nome}),el('small',{textContent:x.epoca})))))].filter(Boolean);
 }
 /* ---------- Cartas especiais ----------
    TOTY, aniversário, as quatro dos selos Ultimate e a Internacional. Nada se grava ao ganhar: refaz-se dos dados.
@@ -11935,7 +11996,7 @@ function arvoreConq(){
 const vistasConq={
   lista:()=>[resumoConq(),el('h3',{textContent:'A platina'}),linhaConq(platinaConq),...ramosConq.flatMap(([k,n])=>[el('h3',{textContent:n}),...listaConq.filter(c=>c[1]===k).map(linhaConq)]),
     el('h3',{textContent:'Extras, fora da platina'}),vazio('Desafios à parte, muito difíceis ou que dependem de sorte. Não contam para a platina.'),...listaConq.filter(c=>c[1]==='extras').map(linhaConq),
-    el('h3',{textContent:'Regras'}),el('ul',{className:'regras-q'},...['Só contam feitos das épocas desta carreira, com a época em que aconteceram.','O que já estava feito quando a carreira começou não conta: os números mostram só quem ainda lá pode chegar.','Na formação contam os jogadores cujo primeiro clube é o teu e os que segues no Road to Glory.','Uma comum vale 15 pontos, uma rara 30, uma épica 90 e a platina 300.'].map(t=>el('li',{textContent:t})))],
+    el('h3',{textContent:'Regras'}),el('ul',{className:'regras-q'},...['Só contam feitos das épocas desta carreira, com a época em que aconteceram.','O que já estava feito quando a carreira começou não conta: os números mostram só quem ainda lá pode chegar.','Na formação contam os jogadores cujo primeiro clube é o teu e os que segues na Caminhada.','Uma comum vale 15 pontos, uma rara 30, uma épica 90 e a platina 300.'].map(t=>el('li',{textContent:t})))],
   arvore:arvoreConq
 };
 function paginaConquistas(){
@@ -12475,9 +12536,9 @@ function desenharPasta(vista,titulo,folhas){
 const repintarPasta=vista=>({molduras:paginaMolduras})[vista](true);
 const virarPasta=(vista,s)=>virarFolha({s,pagina:paginaAberta[vista],total:folhasEm[vista],passo:duasPaginas.matches?2:1,folhas:'#'+maiusculaId(vista)+' .folhas',onde:'#'+maiusculaId(vista),mudar:p=>{paginaAberta[vista]=p;repintarPasta(vista)}});
 duasPaginas.addEventListener('change',()=>{if(atual in paginaAberta)repintarPasta(atual)});
-function abrirPasta(vista,titulo,pintar){
+function abrirPasta(vista,titulo,pintar,primeira=()=>0){
   // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
-  const entra=atual!==vista&&atual!=='perfil';if(entra)paginaAberta[vista]=0;
+  const entra=atual!==vista&&atual!=='perfil';if(entra)paginaAberta[vista]=primeira();
   pintar();
   if(entra)abrirCapa('#'+maiusculaId(vista)+' .livro>.capa',titulo,pintar);
 }
@@ -12504,7 +12565,11 @@ function paginaMolduras(repintar){
   });
   const folhas=()=>[...niveis(),...deFeito()];
   const pintar=()=>desenharPasta('molduras','Molduras',folhas());
-  if(repintar===true)pintar();else abrirPasta('molduras','Molduras',pintar);
+  if(repintar===true)pintar();else abrirPasta('molduras','Molduras',pintar,()=>{
+    // abre na primeira que alguém já ganhou, não numa vazia
+    const i=[...molduras.map(([k])=>todos.some(x=>x.q.nivel[0]===k)),...moldurasExtra.map(x=>todos.some(y=>x[3](y.q,stampsDe(y.j.id))))].indexOf(true);
+    return Math.max(0,i);
+  });
 }
 // [edição, como se ganha]; sem texto, é o do selo com o mesmo nome
 const livroEdicoes=[
@@ -12591,7 +12656,11 @@ function trocarEdicao(passo){
 function paginaEdicoes(){
   if(!jogadores.size&&!antigos.size)return semJogadores($('vEdicoes'),'Edições');
   // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
-  const entra=atual!=='edicoes'&&atual!=='perfil';if(entra){separadorAberto='equipa';paginaDosTemas=0}
+  const entra=atual!=='edicoes'&&atual!=='perfil';if(entra){
+    // abre no primeiro separador com alguma edição ganha
+    const donos=donosDasEdicoes();paginaDosTemas=0;
+    separadorAberto=(sepsEdicoes.find(x=>x[3]?.some(k=>donos.get(k).length))||sepsEdicoes[0])[0];
+  }
   desenharEdicoes();
   if(entra)abrirCapa('#vEdicoes .livro>.capa','Edições',desenharEdicoes);
 }
@@ -13531,11 +13600,11 @@ function paginaClassificacao(){
   const v=$('vClassificacao'),l=ligaAtual,t=l?.tabela,toda=l?.classificacao;
   const antes=historia.filter(x=>x.tipo==='epoca'&&x.lugar&&!x.apagado).sort((a,b)=>b.epoca.localeCompare(a.epoca)||a.nome.localeCompare(b.nome,'pt'));
   const agora=el('section',{},el('h2',{textContent:'Liga atual'}),t?el('div',{},
-    el('small',{textContent:[l.nome,l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
+    el('small',{textContent:[liga(l.nome),l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
     el('div',{className:'blocos'},...[['Lugar',l.lugar+'.º'],['Pontos',t.pontos],['Jogos',t.jogos],['V-E-D',`${t.v}-${t.e}-${t.d}`],['Golos',`${t.gm}-${t.gs}`]].map(([r,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:r})))),
     toda?.length?el('div',{},calendarioAtual?.outros?.length&&el('small',{textContent:'Toca numa equipa para veres os jogos dela.'}),tabelaDaLiga(toda)):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'))
     :vazio('Vem do FM HUB Sync, em Dados.'));
-  v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:x.nome}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
+  v.replaceChildren(agora,el('section',{},el('h2',{textContent:'Épocas anteriores'}),antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.')));
 }
 
 /* ---------- Calendário: os jogos da época, lidos do save ---------- */
@@ -13616,7 +13685,7 @@ function escolhaDaProva(provas,pintar){
 function jogosDaEpoca(v,titulo,pintar){
   const c=calendarioAtual,jogos=c?.jogos||[];
   if(!jogos.length)return v.replaceChildren(el('section',{},el('h2',{textContent:titulo}),vazio('Vem do FM HUB Sync, em Dados. No FM27 o Sync ainda não lê os jogos.')));
-  const provaDe=j=>j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos');
+  const provaDe=j=>liga(j.prova||(j.liga&&ligaAtual?.nome)||(j.liga?'Liga':'Outros jogos'));
   const provas=[...new Set(jogos.map(provaDe))].sort((a,b)=>(a==='Outros jogos')-(b==='Outros jogos'));if(!provas.includes(provaDoCalendario))provaDoCalendario='';
   // sem painel à volta: uma linha com a época e a caixa, para os jogos começarem mais acima
   const cima=el('div',{className:'cima-j'},el('small',{textContent:`Época ${c.epoca}`,title:'No dia '+dataPt(c.data)}),provas.length>1&&escolhaDaProva(provas,pintar));
@@ -13992,7 +14061,10 @@ function paginaAlertas(){
     b.onclick=()=>{const x={...defs.adiados},y={...defs.lidos};for(const a of as){delete x[a.chave];delete y[a.chave]}mudar({adiados:x,lidos:y})};return b};
   const gente=porJogador(l),deFora=porJogador(fora),notas_=Object.keys(tiposAlerta).filter(k=>l.some(a=>a.k===k)&&tiposAlerta[k][3]).map(k=>tiposAlerta[k]);
   const semEst=!plantelAtual().some(j=>j.campos.Jogos!==undefined);
+  // os mesmos avisos que o bloco do Clube conta; as tarefas e o fecho têm aqui o seu lugar próprio
+  const doClube=agora().filter(x=>x.href&&x.href!=='#alertas');
   v.replaceChildren(...[seccaoDecisoes(),erro,
+    doClube.length>0&&el('section',{},el('h2',{textContent:`Avisos do clube (${doClube.length})`}),el('div',{className:'atalhos-av'},...doClube.map(x=>atalho(`${x.t}: ${x.d}`,x.href)))),
     ['05','06'].includes(ultimaData.slice(5,7))&&el('section',{},el('h2',{textContent:'Fim de época'}),el('button',{type:'button',className:'sec',textContent:'Ver o fecho',onclick:()=>abrirFecho(anoEpoca())})),
     semEst&&el('section',{},vazio('Faltam estatísticas: os alertas de minutos, salários e notas só aparecem com uma exportação que traga Jogos, Mins e Cl Med.')),
     !l.length&&el('section',{},vazio('Nada a assinalar com os limites atuais.')),
@@ -14193,7 +14265,7 @@ function passosSync(){
 function comecar(){
   const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{if(id==='ficheiro')$('exportacaoFM').open=true;const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
   const opcao=(classe,t,de,f)=>el('button',{type:'button',className:'caminho '+classe,onclick:f},el('strong',{textContent:t}),el('small',{textContent:de}));
-  return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),passosSync(),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),el('small',{className:'nao-oficial',textContent:'App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.'}),
+  return el('div',{className:'comecar'},opcao('','Receber do PC','Com o FM HUB Sync aberto no PC: lê o teu save',ir('doPC')),passosSync(),!emTeste()&&opcao('sec','Ver com um clube de exemplo','Clube e jogadores inventados, para conheceres a app antes de trazeres o teu',e=>abrirExemplo(e.currentTarget)),opcao('sec','Importar exportação do FM','Sem o Sync, com um ficheiro HTML do jogo',ir('ficheiro')),opcao('sec','Repor uma cópia','Já usaste a app e guardaste o ficheiro JSON',ir('copia',true)),el('small',{className:'nao-oficial',textContent:'App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.'}),
     el('details',{className:'ajuda-importar'},el('summary',{textContent:'Como tiro a exportação do FM?'}),el('ol',{className:'passos'},
       ...['No FM, abre o plantel numa vista com as colunas IDU e Jogador.','Carrega em Ctrl+P, escolhe "Página Web" e guarda o ficheiro.','Passa o ficheiro para este aparelho e importa-o aqui, com a data do jogo.'].map(t=>el('li',{textContent:t})))));
 }
@@ -14446,8 +14518,8 @@ let chegada=false;
 function abrirNoHoje(){chegada=true;calarConquista();location.hash='#hoje'}
 function fimChegada(){if(!chegada)return false;chegada=false;soltarConquista();return true}
 const noEcraInicial=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
-  vazio(`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),!noEcraInicial()&&matchMedia('(pointer: coarse)').matches&&vazio('Para a abrires como as outras apps: no menu do navegador, escolhe «Adicionar ao ecrã principal».'),el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ver a app',onclick:()=>visitar()}),
+const boasVindas=()=>chegada&&el('section',{className:'chegada'},el('h2',{painel:'Chegada',textContent:emExemplo()?`${clubeExemplo}, um clube de exemplo`:clubeBase?`${clubeBase}: o teu clube está cá dentro`:'O teu clube está cá dentro'}),
+  vazio(emExemplo()?'Clube, jogadores e números são inventados. Para saíres e trazeres o teu, toca em EXEMPLO.':`${nJogadores(jogadores.size)}, com dados de ${dataPt(ultimaData)}. Fica tudo neste aparelho.`),!emExemplo()&&!noEcraInicial()&&matchMedia('(pointer: coarse)').matches&&vazio('Para a abrires como as outras apps: no menu do navegador, escolhe «Adicionar ao ecrã principal».'),el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ver a app',onclick:()=>visitar(true)}),
     el('button',{type:'button',className:'sec',textContent:'Agora não',onclick:e=>{fimChegada();e.target.closest('section').remove();faixaClube(porJogador(alertas().filter(a=>!adiado(a))));caberCapa()}})));
 // O que pede atenção e não é de um jogador: entra no bloco dos alertas
 function agora(){
@@ -14580,7 +14652,7 @@ function bloco(tipo,href,nome,vazio_,itens){
   const i=el('a',{className:'bloco-lado',href});i.setAttribute('aria-label',`${nome}: ${itens.length}`);if(href==='#alertas')i.dataset.destino='alertas';
   i.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${desenhoBloco[tipo]}</svg>`;i.append(el('b',{textContent:String(itens.length)}));
   const pagina=x=>x.j?el('a',{className:'bloco-j',href},retrato({...x.j,id:''},fotos.get(x.j.id)),el('span',{},el('strong',{textContent:curtoNome(x.j)}),el('small',{textContent:x.d})))
-    :el('a',{className:'bloco-j aviso',href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));
+    :el('a',{className:'bloco-j aviso',href:x.href||href},el('span',{},el('strong',{textContent:x.t}),el('small',{textContent:x.d})));
   return el('div',{className:'capa-bloco b-'+tipo},el('div',{className:'bloco-fila'},...itens.length?itens.map(pagina):[el('a',{className:'bloco-vazio',href,textContent:vazio_})]),i);
 }
 function quantoFalta(j){
@@ -14631,7 +14703,7 @@ function faixaClube(gente){
   const cheia=Array.from({length:Math.ceil(10/n.length)},()=>n).flat();
   const fila=copia=>el('ul',{ariaHidden:copia?'true':null},...cheia.map(([href,quem,que],i)=>el('li',{},el('a',{href,tabIndex:copia||i>=n.length?-1:0},el('b',{textContent:quem}),el('small',{textContent:que})))));
   const pista=el('div',{},fila(),fila(true));pista.style.setProperty('--dura',cheia.length*5+'s');
-  f.replaceChildren(el('a',{href:'#alertas',textContent:`Por tratar (${gente.length})`}),pista,el('a',{href:'#mudancas',textContent:'O que mudou ›'}));
+  f.replaceChildren(el('a',{href:'#alertas',textContent:`Por tratar (${gente.length+agora().length})`}),pista,el('a',{href:'#mudancas',textContent:'O que mudou ›'}));
   f.hidden=false;
 }
 // A capa cabe sempre num ecrã e acaba nos blocos (no computador, na margem): aperta-se primeiro e só depois encolhe (ou cresce)
@@ -15006,7 +15078,7 @@ $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('expo
 
 // A cópia completa, como texto: é a que se guarda em ficheiro e a que se envia para o PC
 async function copiaTexto(){
-  if(emTeste())throw claro('A carreira de teste não se exporta.');
+  if(emTeste())throw claro(emExemplo()?'O clube de exemplo não se exporta.':'A carreira de teste não se exporta.');
   const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
   return !registos.length&&!historia.length&&!prints.length?null
     :JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints});
@@ -15533,6 +15605,7 @@ mostrarPC();
     db.onversionchange=()=>db.close();
     navigator.storage?.persist?.().catch(()=>{});
     await mostrar();
+    try{if(sessionStorage.getItem(chaveChegada)&&jogadores.size){sessionStorage.removeItem(chaveChegada);abrirNoHoje();navegar()}}catch{}
     try{const r=JSON.parse(sessionStorage.getItem('fmhub.recado'));sessionStorage.removeItem('fmhub.recado');if(r){$(r.onde).className=r.classe;$(r.onde).textContent=r.texto;$(r.onde).scrollIntoView({block:'nearest'})}}catch{}
     if(chegou)await receber();
     if(voltaEnvio)await enviado();
@@ -15581,7 +15654,7 @@ async function mostrarAparelho(){
   const fixo=await navigator.storage?.persisted?.().catch(()=>false),uso=(await navigator.storage?.estimate?.().catch(()=>null))?.usage;
   $('aparelho').hidden=false;
   $('aparelho').replaceChildren(...[el('h2',{textContent:'Este aparelho'}),
-    jogadores.size>0&&el('div',{className:'def'},el('span',{textContent:'Visita à app'}),el('button',{type:'button',className:'sec',textContent:'Ver',ariaLabel:'Ver a visita à app',onclick:()=>visitar()})),el('ul',{},...[linha('Abrir sem internet',pronta?'Pronta':'Ainda não'),linha('Dados protegidos',fixo?'Sim':'Não garantido'),uso>0&&linha('Espaço usado',uso<1048576?'menos de 1 MB':milhar(Math.round(uso/1048576))+' MB')].filter(Boolean)),
+    jogadores.size>0&&el('div',{className:'def'},el('span',{textContent:'Visita à app'}),el('span',{className:'duas-visitas'},el('button',{type:'button',className:'sec',textContent:'Curta',ariaLabel:'Ver a visita curta à app',onclick:()=>visitar(true)}),el('button',{type:'button',className:'sec',textContent:'Completa',ariaLabel:'Ver a visita completa à app',onclick:()=>visitar()}))),el('ul',{},...[linha('Abrir sem internet',pronta?'Pronta':'Ainda não'),linha('Dados protegidos',fixo?'Sim':'Não garantido'),uso>0&&linha('Espaço usado',uso<1048576?'menos de 1 MB':milhar(Math.round(uso/1048576))+' MB')].filter(Boolean)),
     !pronta&&el('small',{textContent:'Abre a app uma vez com internet e volta a este ecrã.'}),
     !fixo&&el('small',{textContent:'Se faltar espaço, o navegador pode apagar os dados. Instala a app no ecrã inicial e guarda cópias.'})].filter(Boolean));
 }
@@ -16852,7 +16925,7 @@ const fichaDeExemplo=()=>'j/'+encodeURIComponent(plantelAtual()[0]?.id??'');
 const passosVisita=[
   {v:'hoje',t:'Clube',p:'Como está a época e o que pede a tua atenção. É aqui que começas.',onde:['Clube, na barra de baixo.','Clube, na barra da esquerda.'],
     fazer:[['Toca num jogador em destaque','#vHoje .destaques-h a[href^="#j/"]',/^#j\//],['Abre os alertas, por baixo dos destaques','#vHoje a[href="#alertas"]',/^#alertas/]]},
-  {v:'alertas',t:'Por tratar',p:'Contratos a acabar e outros avisos, do mais urgente para o menos.',onde:['Clube, depois Por tratar nos separadores do topo.','Clube, nos alertas por baixo dos destaques.'],
+  {v:'alertas',t:'Por tratar',p:'Contratos a acabar e outros avisos, do mais urgente para o menos.',onde:['Clube, no bloco dos alertas.','Clube, nos alertas por baixo dos destaques.'],
     fazer:[['Toca no nome de um aviso para ver o jogador','#vAlertas a[href^="#j/"]',/^#j\//],['Marca um aviso como lido no ✓','#vAlertas .li-alerta'],['Cria uma tarefa para fazeres no jogo','#vAlertas button.sec:not(.li-alerta)']]},
   {v:'plantel',t:'Plantel',p:'Os teus jogadores.',onde:['Plantel, na barra de baixo.','Plantel, na barra da esquerda.'],
     fazer:[['Filtra por posição','#filtros button'],['Toca num jogador para abrir o perfil','#vPlantel a.cartao',/^#j\//],['No perfil, desliza e vê o menu +','button:has(>.mais-sinal)',null,fichaDeExemplo]]},
@@ -16881,11 +16954,19 @@ const passosVisita=[
 ];
 // o que conta como estar no ecrã de um passo (abrir um jogador ou um submenu não é sair)
 const doPasso={plantel:['perfil','onze'],estante:['cartas','stamps','molduras','edicoes','conquistas'],financas:['salarios','transferencias'],epocas:['museu'],goat:['lendas','onzeh','antigos'],hoje:['mudancas'],planeamento:['onze','reforcos'],estatisticas:['classificacao','jogos'],dados:['copias']};
-function visitar(){
+// a visita curta, à chegada: quatro ecrãs, uma coisa em cada um. A completa fica nas Definições
+const passosCurtos=()=>[['hoje',0],['plantel',1],['estante',0],['gloria',[...seguidos.values()].includes('segue')?1:0]].map(([v,i])=>{const x=passosVisita.find(y=>y.v===v);return{...x,fazer:[x.fazer[i]]}});
+function acabouCurta(){
+  const d=janela('Visita à app','fim-visita');
+  d.append(el('h2',{textContent:'Já conheces o essencial'}),el('p',{textContent:`A visita completa passa por ${passosVisita.length} ecrãs: finanças, simulador, legado e outros. Está sempre nas Definições.`}),
+    el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ver a visita completa',onclick:()=>{d.close();visitar()}}),el('button',{type:'button',className:'sec',textContent:'Agora não',onclick:()=>{d.close();soltarConquista()}})));
+  d.addEventListener('cancel',()=>soltarConquista());abrirJanela(d);
+}
+function visitar(curta=false){
   if(!jogadores.size||document.querySelector('.visita'))return;
   // o aviso das conquistas espera pelo fim da visita
   calarConquista();chegada=false;document.querySelector('.chegada')?.remove();
-  let n=0,k=0,pequeno=false,marca=0;
+  const passos=curta?passosCurtos():passosVisita;let n=0,k=0,pequeno=false,marca=0;
   const feitas=new Set,
     conta=el('small'),titulo=el('h2',{id:'visitaTitulo'}),texto=el('p'),lista=el('ul',{className:'fazer'}),
     sync=el('div',{},el('ol',{className:'passos'},
@@ -16911,13 +16992,13 @@ function visitar(){
     mostraMe=el('button',{type:'button',className:'sec',textContent:'Mostra-me',onclick:()=>{pequeno=false;mostrar(k,true);ajudar()}}),
     dica=el('p',{}),ajuda=el('div',{className:'ajuda-v',role:'status',hidden:true},dica,mostraMe),
     voltar=el('button',{type:'button',className:'sec voltar',onclick:()=>mostrar(k)}),
-    antes=el('button',{type:'button',className:'sec',textContent:'Anterior',onclick:()=>k?mostrar(k-1):ir(n-1,passosVisita[n-1].fazer.length-1)}),
+    antes=el('button',{type:'button',className:'sec',textContent:'Anterior',onclick:()=>k?mostrar(k-1):ir(n-1,passos[n-1].fazer.length-1)}),
     // só se avança depois de experimentar; no fim de um passo volta ao que tenha ficado por fazer
-    depois=el('button',{type:'button',onclick:()=>{if(semAlvo())sem.add(chave(k));const j=seguinte();if(j>=0)mostrar(j);else if(n<passosVisita.length-1)ir(n+1);else fechar()}}),
+    depois=el('button',{type:'button',onclick:()=>{if(semAlvo())sem.add(chave(k));const j=seguinte();if(j>=0)mostrar(j);else if(n<passos.length-1)ir(n+1);else fechar(curta)}}),
     corpo=el('div',{className:'corpo'},texto,onde,aspetos,lista,sync),
     d=el('aside',{className:'visita'},el('div',{className:'topo'},el('div',{},conta,titulo,agora),menor,sair),corpo,ajuda,voltar,el('div',{className:'accoes'},antes,depois));
   d.setAttribute('aria-labelledby','visitaTitulo');
-  const passo=()=>passosVisita[n],chave=i=>n+':'+i,lateral=$('lateral');
+  const passo=()=>passos[n],chave=i=>n+':'+i,lateral=$('lateral');
   const noPasso=()=>{const v=document.body.dataset.vista,p=passo().v;return v===p||!!doPasso[p]?.includes(v)};
   // o ecrã de cada linha
   const destino=i=>{const x=passo().fazer[i][3];return typeof x==='function'?x():x&&x!=='menu'?x:passo().v};
@@ -16959,9 +17040,11 @@ function visitar(){
     x.classList.add('visita-aqui');if(!ajuda.hidden)x.classList.add('visita-ajuda');
     if(!rolar||d.contains(x))return;
     x.scrollIntoView({block:'center',inline:'nearest'});
-    // se mesmo assim o cartão o tapa, encolhe (a primeira linha de cada passo fica aberta, para se ler o que é)
-    const r=x.getBoundingClientRect(),c=d.getBoundingClientRect();
-    if(k&&!pequeno&&r.bottom>c.top&&r.top<c.bottom&&r.right>c.left&&r.left<c.right){pequeno=true;pintar()}
+    // se o cartão o tapa, sobe-se a página; se mesmo assim tapar, encolhe (a primeira linha de cada passo fica aberta, para se ler o que é)
+    const c=d.getBoundingClientRect(),tapa=r=>r.bottom>c.top&&r.top<c.bottom&&r.right>c.left&&r.left<c.right;
+    const r=x.getBoundingClientRect();
+    if(tapa(r))scrollBy({top:r.bottom-c.top+16,behavior:'instant'});
+    if(k&&!pequeno&&tapa(x.getBoundingClientRect())){pequeno=true;pintar()}
   }
   function medir(){
     // no telemóvel o cartão assenta por cima da barra de menus, e a página ganha espaço para rolar até ao fim
@@ -16973,13 +17056,13 @@ function visitar(){
   function pintar(){
     const{t,p,fazer}=passo();
     const ja=fazer.filter((_,i)=>feitas.has(chave(i))).length;
-    conta.textContent=`${n+1} de ${passosVisita.length}`+(pequeno&&ja?` · ✓ ${ja}/${fazer.length}`:'');titulo.textContent=t;texto.textContent=p;
+    conta.textContent=`${n+1} de ${passos.length}`+(pequeno&&ja?` · ✓ ${ja}/${fazer.length}`:'');titulo.textContent=t;texto.textContent=p;
     onde.replaceChildren(el('b',{textContent:'Onde:'}),el('span',{textContent:passo().onde[deLado.matches?1:0]}));
     agora.textContent=fazer[k][0];agora.hidden=!pequeno;
     lista.replaceChildren(...fazer.map(([x],i)=>el('li',{className:[feitas.has(chave(i))&&'feito',i===k&&'atual'].filter(Boolean).join(' ')},
       el('button',{type:'button',ariaCurrent:i===k?'step':'false',onclick:()=>mostrar(i,true)},el('span',{textContent:x})))));
     sync.hidden=passo().v!=='dados';aspetos.hidden=t!=='Temas';
-    antes.hidden=!n&&!k;depois.textContent=n<passosVisita.length-1||seguinte()>=0?'Seguinte':'Concluir';
+    antes.hidden=!n&&!k;depois.textContent=n<passos.length-1||seguinte()>=0?'Seguinte':'Concluir';
     depois.classList.toggle('pronto',feitas.has(chave(k)));depois.disabled=!pronto();
     if(semAlvo()){ajuda.hidden=false;dica.textContent='Aqui ainda não há nada para experimentar. Podes seguir.';mostraMe.hidden=true}
     else{mostraMe.hidden=false;if(feitas.has(chave(k)))ajuda.hidden=true;else if(!ajuda.hidden)pintarAjuda()}
@@ -17019,15 +17102,17 @@ function visitar(){
   const noMenu=e=>{(e.newState==='open'?lateral:document.body).append(d);pintar()};
   const tecla=e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open],[popover]:popover-open'))fechar()};
   const vigia=new MutationObserver(()=>{marca||=setTimeout(apontar,200)});
-  function fechar(){
+  function fechar(acabou=false){
     semPrevia();lateral.removeEventListener('toggle',noMenu);if(lateral.matches(':popover-open'))lateral.hidePopover();
     removeEventListener('resize',medir);removeEventListener('hashchange',mudou);
     document.removeEventListener('click',toque,true);document.removeEventListener('click',afastar);document.removeEventListener('touchmove',afastar);document.removeEventListener('wheel',afastar);document.removeEventListener('change',toque,true);document.removeEventListener('keydown',tecla);
     vigia.disconnect();clearTimeout(marca);relogios.forEach(clearTimeout);d.remove();document.body.classList.remove('em-visita');
     for(const x of document.querySelectorAll('.visita-aqui'))x.classList.remove('visita-aqui','visita-ajuda');
-    tocarSom('fechar');soltarConquista();
+    tocarSom('fechar');if(!acabou)soltarConquista();
     // já no Clube não há mudança de endereço: pinta-se outra vez, para voltar a faixa
-    if(location.hash==='#hoje')navegar();else location.replace('#hoje');
+    // mudar de ecrã fecha as janelas abertas: a do fim só se mostra depois
+    const fim=()=>acabou&&setTimeout(acabouCurta,80);
+    if(location.hash==='#hoje'){navegar();fim()}else{addEventListener('hashchange',fim,{once:true});location.replace('#hoje')}
   }
   lateral.addEventListener('toggle',noMenu);
   addEventListener('resize',medir);addEventListener('hashchange',mudou);
@@ -17105,6 +17190,121 @@ function verTutorial(){
 function marcarTutorial(){tutorialMarcado||=setTimeout(()=>{tutorialMarcado=0;verTutorial()},350)}
 new MutationObserver(marcarTutorial).observe(document.body,{childList:true,subtree:true});
 addEventListener('hashchange',marcarTutorial);
+/* ---------- Clube de exemplo ----------
+   Para quem ainda não tem dados poder ver a app cheia. O clube, os jogadores e os adversários são inventados.
+   Fica numa base à parte, marcada como teste e exemplo: não se exporta, não recebe ficheiros e apaga-se ao sair. */
+const emExemplo=()=>!!(carreiras.lista[carreiras.aberta]?.exemplo||defs.exemplo);
+const chaveChegada='fmhub.chegada';
+const clubeExemplo='Vale Sereno';
+// [nome, posição, idade, nacionalidade, qualidade (6 a 18), épocas no clube, equipa, último ano do contrato, nota]
+const genteExemplo=[
+  ['Rui Salgueiral','GR',34,'POR',14,13,'Equipa A',2032,7.12],['Ivo Carrasqueda','GR',23,'POR',12,2,'Equipa A',2034,6.84],
+  ['Tomé Valadinho','D (D)',28,'POR',14,6,'Equipa A',2033,7.02],['Davor Hrestik','D (C)',30,'CRO',15,7,'Equipa A',2031,7.21],
+  ['Nélio Brancamp','D (C)',25,'POR',14,4,'Equipa A',2034,7.08],['Sandro Vilaverdim','D (C)',21,'POR',13,3,'Equipa A',2035,6.95],
+  ['Yannis Delmarque','D (E)',26,'FRA',14,3,'Equipa A',2033,7.05],['Hélder Pinhosa','D (DE)',22,'POR',12,2,'Equipa A',2031,6.71],
+  ['Caetano Murtal','MD',31,'POR',15,10,'Equipa A',2032,7.18],['Obi Ekwuneme','MD, M (C)',24,'NGA',14,2,'Equipa A',2034,6.98],
+  ['Lourenço Aveledo','M (C)',27,'POR',16,9,'Equipa A',2034,7.44],['Mateo Ferrusola','M (C), MO (C)',23,'ESP',15,2,'Equipa A',2035,7.26],
+  ['Gil Serrabranca','M (C)',19,'POR',13,2,'Equipa A',2034,7.01],['Duarte Olivedo','MO (D), PL (C)',25,'POR',16,7,'Equipa A',2033,7.51],
+  ['Kauê Bentivi','MO (E)',22,'BRA',15,2,'Equipa A',2035,7.33],['Simão Rochedal','MO (DE)',20,'POR',13,2,'Equipa A',2031,6.88],
+  ['Baltasar Quintão','PL (C)',29,'POR',16,8,'Equipa A',2032,7.62],['Emil Vasterholm','PL (C)',24,'SWE',14,1,'Equipa A',2035,7.04],
+  ['Afonso Tremoceira','MO (C)',18,'POR',12,1,'Equipa A',2034,6.92],['Zé Diogo Lampreal','D (C)',33,'POR',13,12,'Equipa A',2031,6.79],
+  ['Martim Cascalheda','GR',18,'POR',10,1,'U-23',2033,6.9],['Vasco Figueirol','D (E)',19,'POR',11,2,'U-23',2033,6.95],
+  ['Nuno Arrudela','PL (C)',18,'POR',12,1,'U-23',2034,7.3],['Jaime Sobredal','M (C)',19,'POR',11,1,'U-23',2032,7.0],
+  ['Kiko Ermidas','MO (E)',17,'POR',11,1,'U-19',2033,7.2],['Rafa Monteverdal','D (C)',17,'POR',10,1,'U-19',2033,7.0]
+];
+function dadosDeExemplo(){
+  let s=11;const acaso=(a,b)=>a+(s=(s*16807)%2147483647)%(b-a+1);
+  const quando=Date.now(),id=i=>String(9930001+i),hoje='2031-03-09',datas=['2030-11-02','2031-01-12',hoje],registos=[],prints=[],historia=[],nb='\u00a0',ponto=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g,'.');let folha=0;
+  const euros=v=>v>=1e6?String(Math.round(v/25e4)*.25).replace('.',',')+'M €':ponto(Math.round(v/5e3)*5e3)+' €';
+  const junta=x=>historia.push({quando,...x});
+  genteExemplo.forEach(([nome,pos,idade,nac,q,epocas,equipa,fim,nota],i)=>{
+    const gr=pos==='GR',avancado=/PL/.test(pos),criativo=/MO|M \(C\)/.test(pos),miudo=equipa!=='Equipa A',nascido=2031-idade-(i%2);
+    const jogosAgora=miudo?acaso(8,16):i===1?6:i===7?7:i===19?12:acaso(24,36),valor=Math.round((q-8)**2.6*5e4*(idade<22?1.7:idade>31?.25:1)),salario=Math.round(((q-7)**2.5*130*(miudo?.15:1))/500)*500;
+    folha+=salario;const base={},grupo=gr?gruposGR:grupos.slice(0,3),fortes=gr?/Ref|Jg M|1x1|Aer|Cmd/:avancado?/Fnl|SB|Cmp|Acl|Pri/:criativo?/Pas|Vis|Téc|Pri|Decis/:/Des|Mar|Pos|Cab|For/;
+    for(const[,l]of grupo)for(const[k]of l)base[k]=Math.max(3,Math.min(19,q-2+acaso(-3,2)+(fortes.test(k)?3:0)));
+    const golos=avancado?Math.round(jogosAgora*(i===16?.78:.45)):criativo?Math.round(jogosAgora*.2):gr?0:acaso(0,3),assist=gr?0:criativo?Math.round(jogosAgora*.28):acaso(0,4);
+    datas.forEach((data,n)=>{
+      const parte=[.35,.7,1][n],jogos=Math.round(jogosAgora*parte),campos={IDU:id(i),Jogador:nome,'Posição':pos,Idade:String(idade),'Data Nasc.':`${acaso(1,27)}/${i%2?acaso(4,12):acaso(1,2)}/${nascido} (${idade} anos)`,Nac:nac,Clube:clubeExemplo,'Equipa do Clube':equipa,
+        'Pé Preferido':/\(E\)/.test(pos)?'Esquerdo':'Direito',Altura:(gr?188:/D \(C\)/.test(pos)?187:176)+i%6+' cm',Peso:(gr?83:/D \(C\)/.test(pos)?82:71)+i%5+' kg',Expira:'30/6/'+fim,'Salário':ponto(salario)+nb+'€ p/s','Valor Estimado':euros(valor*[.85,.95,1][n]),
+        Jogos:String(jogos),Mins:ponto(jogos*acaso(72,88)),Gls:String(Math.round(golos*parte)),Ast:String(Math.round(assist*parte)),'Cl Med':(nota+(n-2)*.04).toFixed(2),HdJ:String(Math.round(jogos*(nota-6.6)/5)),Amr:String(gr?0:Math.round(jogos/9)),Vermelhos:i===8&&n===2?'1':'0','% Passe':acaso(76,92)+'%'};
+      // os mais novos crescem um ponto em dois ou três atributos até hoje
+      const cresce=idade<24?Object.keys(base).filter((_,k)=>(k+i)%9===0):[];
+      for(const k of Object.keys(base))campos[k]=String(base[k]-(cresce.includes(k)&&n<2-(i%2)?1:0));
+      if(n===0&&registos.some(r=>r.id===id(i)))return;
+      registos.push({id:id(i),data,quando,campos});
+    });
+    // as épocas já fechadas, na primeira equipa do clube
+    const carreira=[];
+    for(let a=2030-epocas+(miudo?1:0);a<2030;a++){
+      const perto=a-(2030-epocas),jogos=Math.min(i===0||i===8||i===10||i===16?47:40,18+perto*9+acaso(0,7)),f=.8+acaso(0,5)/10;
+      carreira.push({ano:epocaDoAno(a),equipa:clubeExemplo,jogos,golos:avancado?Math.round(jogos*(i===16?.62:.38)*f):criativo?Math.round(jogos*.17*f):gr?0:acaso(0,3),assist:gr?0:criativo?Math.round(jogos*.22*f):acaso(0,4),mec:acaso(0,4),nota:+(nota-.25+acaso(0,3)/10).toFixed(2),...gr?{semSofrer:Math.round(jogos*.42)}:{}});
+    }
+    const estaEpoca={jogos:jogosAgora,suplente:miudo?4:2,golos,assist,mec:Math.round(jogosAgora*(nota-6.6)/5),am:gr?0:Math.round(jogosAgora/9),verm:0,nota,...gr?{sofridos:Math.round(jogosAgora*.7),semSofrer:Math.round(jogosAgora*.45)}:{}};
+    const liga_=Math.round(jogosAgora*.7),parte=(x,f)=>Object.fromEntries(Object.entries(x).map(([k,v])=>[k,k==='nota'?v:Math.round(v*f)]));
+    const noClube=miudo?carreira:[...carreira,{...estaEpoca,ano:epocaDoAno(2030),equipa:clubeExemplo}],soma=k=>noClube.reduce((x,l)=>x+(l[k]||0),0);
+    const estrelas=Math.min(5,Math.max(1,Math.round((q-8)*1.15)/2));
+    prints.push({id:id(i),data:hoje,quando,posicoes:{},funcoes:[],dados:{},stats:[{...parte(estaEpoca,.7),jogos:liga_,comp:'Liga'},{...parte(estaEpoca,.3),jogos:jogosAgora-liga_,comp:'Taças'}],total:estaEpoca,dataStats:hoje,carreira:noClube,oficiais:noClube,dataCarreira:hoje,
+      carreiraTotal:{jogos:soma('jogos'),golos:soma('golos')},camisola:String([1,13,2,4,5,15,3,22,6,8,10,20,28,7,11,17,9,19,30,14][i]??40+i),capAtual:estrelas,capPotencial:Math.min(5,estrelas+(idade<20?2:idade<23?1:0)),
+      lesao:i===4?{nome:'entorse no tornozelo',desde:'2031-02-28',treino:'2031-03-15',volta:'2031-03-21'}:i===17?{nome:'distensão dos gémeos',desde:'2031-03-06',treino:'2031-04-02',volta:'2031-04-10'}:null,dataLesao:hoje,
+      ...i===16?{premios:[[2029,'Jogador do Ano da Primeira Liga',1],[2030,'Jogador do Ano da Primeira Liga',1],[2030,'Equipa do Ano da Primeira Liga',1]]}:i===10?{premios:[[2030,'Equipa do Ano da Primeira Liga',1]]}:{}});
+    if([12,18,22].includes(i))junta({id:'g|'+id(i),tipo:'gloria',idJogador:id(i),estado:'segue'});
+  });
+  // quem já saiu
+  [['Abílio Carvalhinhas','PL (C)','1996-05-14',8,.5,2028],['Joel Patronilho','D (C)','1993-11-02',11,.05,2027],['Dragan Mirkovač','M (C)','1998-08-21',5,.14,2029],['Nando Peixeira','GR','1991-01-30',9,0,2026]].forEach(([nome,posicao,nascimento,n,g,fim],i)=>{
+    const oficiais=Array.from({length:n},(_,k)=>({ano:epocaDoAno(fim-n+k),equipa:clubeExemplo,jogos:30+(k*7+i)%15,golos:Math.round((30+(k*7+i)%15)*g),assist:posicao==='GR'?0:(k*3+i)%8,mec:2,nota:7+(k%4)/10,...posicao==='GR'?{semSofrer:13+k%4}:{}}));
+    junta({id:'a|'+(9931001+i),tipo:'antigo',idJogador:String(9931001+i),nome,nascimento,nac:i===2?'SRB':'POR',posicao,clube:'',data:hoje,oficiais,premios:[]});
+  });
+  // épocas e troféus
+  const clubes=['União do Farolim','Sporting da Lezíria','Desportivo Monte Alvo','Académico de Ribadouça','Estrela do Cabeço','Marítimo da Enseada','Vitória de Penhasco','Ginásio Serrano','Real Campinense','Operário do Vale','Náutico da Barra','Juventude de Outeiral','Olímpico Ribatejo Novo','Clube da Charneca','Progresso de Almoinhas','Leões da Meseta','Recreio Beira-Ria'];
+  for(const[a,nome,lugar,pontos,v,e]of[[2024,'Liga 3',1,68,21,5],[2025,'Segunda Liga Portuguesa',3,60,18,6],[2026,'Segunda Liga Portuguesa',1,74,23,5],[2027,'Primeira Liga Portuguesa',9,43,12,7],[2028,'Primeira Liga Portuguesa',4,59,17,8],[2029,'Primeira Liga Portuguesa',2,72,22,6]])
+    junta({id:`e|${a}|${nome}`,tipo:'epoca',epoca:epocaDoAno(a),nome,lugar,notas:'',tabela:{equipas:18,jogos:34,v,e,d:34-v-e,gm:30+v*2,gs:62-v,pontos}});
+  junta({id:'e|2029|Supertaça',tipo:'epoca',epoca:epocaDoAno(2029),nome:'Supertaça',lugar:2,notas:'Final perdida'});
+  for(const[a,nome]of[[2024,'Liga 3'],[2026,'Segunda Liga Portuguesa'],[2028,'Taça de Portugal'],[2029,'Taça da Liga'],[2030,'Supertaça']])junta({id:`p|${a}|${nome}`,tipo:'trofeu',epoca:epocaDoAno(a),nome,lugar:null,notas:''});
+  const linhaL=(nome,v,e,d,gm,gs,nossa=false)=>({nome,nossa,jogos:v+e+d,v,e,d,gm,gs,pontos:v*3+e});
+  const classificacao=[linhaL(clubes[0],18,3,3,52,19),linhaL(clubeExemplo,17,4,3,55,21,true),...clubes.slice(1).map((n,i)=>{const v=Math.max(2,15-i),e=4+i%3;return linhaL(n,v,e,24-v-e,18+v*2,44-v)})].sort((a,b)=>b.pontos-a.pontos);
+  const nossa=classificacao.find(x=>x.nossa),{nome:_,nossa:__,...tabela}=nossa;
+  junta({id:'liga',tipo:'liga',epoca:epocaDoAno(2030),nome:'Primeira Liga Portuguesa',lugar:classificacao.indexOf(nossa)+1,data:hoje,classificacao,tabela:{equipas:18,...tabela}});
+  const jogos=[...clubes,...clubes].map((adversario,i)=>{
+    const d=new Date(Date.UTC(2030,7,11)+i*7*864e5+(i>18?14*864e5:0)).toISOString().slice(0,10),passou=d<hoje;
+    return{data:d,casa:i%2===(i<17?0:1),adversario,prova:'Primeira Liga Portuguesa',liga:true,golos:passou?[[3,0],[2,1],[1,1],[2,0],[4,1],[1,2],[1,0],[2,2]][(i*5)%8]:null,lugar:classificacao.findIndex(x=>x.nome===adversario)+1,forma:'vevdv'};
+  });
+  junta({id:'calendario',tipo:'calendario',epoca:epocaDoAno(2030),data:hoje,jogos,outros:[]});
+  // contas do clube, mês a mês
+  let saldo=9.4e6;
+  ['2030-07-31','2030-08-31','2030-09-30','2030-10-31','2030-11-30','2030-12-31','2031-01-31','2031-02-28',hoje].forEach((data,i)=>{
+    const receitas=[['Receitas de Bilheteira',42e4+i*3e4],['Receitas Televisivas',i%3?0:36e5],['Patrocínios',i?25e4:28e5],['Transferências de Jogadores',i===1?68e5:0],['Prémios',i===5?9e5:0]],despesas=[['Salários de Jogadores',Math.round(folha*4.3)+i*1e4],['Salários da Equipa Técnica',31e4],['Transferências de Jogadores',i===0?42e5:i===6?12e5:0],['Manutenção do Estádio',14e4]];
+    const r=receitas.reduce((a,x)=>a+x[1],0),g=despesas.reduce((a,x)=>a+x[1],0);saldo+=r-g;
+    junta({id:'f|'+data,tipo:'financas',data,saldo,receitaMes:r,despesaMes:g,lucroMes:r-g,lucroEpoca:saldo-9.4e6,lucroUltima:31e5,orcTransf:34e5,orcSalarial:Math.ceil(folha*1.15/1e4)*1e4,gastoSalarial:Math.round(folha*1.04),receitas,despesas});
+  });
+  for(const[data,nome,clube,valor,sentido,jogador]of[['2030-07-04','Mateo Ferrusola','Deportivo Almenara','4,2M €','entrada',11],['2030-07-19','Kauê Bentivi','Atlético Paraense do Sul','1,8M €','entrada',14],['2030-08-12','Dragan Mirkovač',clubes[0],'6,75M €','saida'],['2031-01-08','Emil Vasterholm','Norrvik IF','1,2M €','entrada',17],['2031-01-20','Bino Calhandriz',clubes[7],'Empréstimo','saida']])
+    junta({id:`t|${data}|${nome}|${sentido}`,tipo:'transferencia',sentido,data,nome,idJogador:jogador?id(jogador):'',clube,valor});
+  junta({id:'s|4-2-3-1',tipo:'tactica',nome:'4-2-3-1',mentalidade:'Positiva',principal:true,onze:[['GR-C','GR','Guarda-Redes','De',0],['D-E','DL','Defesa Lateral','Ap',6],['D-C','DC','Defesa Central','De',3],['D-C','DBI','Defesa Com Bola','De',4],['D-D','DL','Defesa Lateral','Ap',2],['M-C','MC','Médio Centro','De',8,37],['M-C','MC','Médio Centro','Ap',10,63],['MO-E','Ex','Extremo','At',14],['MO-C','AS','Avançado Sombra','At',11],['MO-D','AI','Avançado Interior','Ap',13],['PL-C','PL','Ponta de Lança','At',16]].map(([pos,sigla,papel,tarefa,i,x])=>({pos,sigla,papel,tarefa,titular:id(i),...x?{x}:{}}))});
+  junta({id:'decisao-exemplo',tipo:'decisao',criada:hoje,feita:'',prazo:'2031-05-31',estado:'analisar',prioridade:true,jogador:id(3),texto:'Renovar até ao fim da época'});
+  junta({id:'alvo-exemplo',tipo:'alvo',idJogador:'9932001',nome:'Ilan Portascale',pos:'D-C',idade:21,clube:'FC Montrivel',valor:3200000,salario:null,estado:'acompanhar',lista:'',nota:'',criado:hoje});
+  return{registos,prints,fotos:[],notas:[],historia};
+}
+async function abrirExemplo(botao){
+  if(botao)botao.disabled=true;
+  try{
+    try{sessionStorage.setItem(chaveChegada,'1')}catch{}
+    await criarTeste(dadosDeExemplo(),{nome:'Clube de exemplo',exemplo:true,onde:'#hoje'});
+  }catch(e){if(botao)botao.disabled=false;try{sessionStorage.removeItem(chaveChegada)}catch{}aviso('Não consegui abrir o clube de exemplo.')}
+}
+// A carreira de onde se abriu o exemplo; se já não existir, a primeira verdadeira que houver
+function origemDoExemplo(){
+  const o=carreiras.lista[carreiras.aberta]?.origem;
+  return carreiras.lista[o]&&!carreiras.lista[o].teste?o:outrasCarreiras().find(b=>!carreiras.lista[b].teste)||basePrincipal;
+}
+async function sairDoExemplo(onde='#inicio'){
+  const volta=origemDoExemplo();
+  await apagarBase(carreiras.aberta).catch(()=>{});mudarCarreira(volta,null,onde);
+}
+function sobreExemplo(){
+  const d=janela('Clube de exemplo','fim-visita');
+  d.append(el('h2',{textContent:'Clube de exemplo'}),el('p',{textContent:'O clube, os jogadores e os números são inventados. Mexe à vontade: ao sair, o exemplo apaga-se deste aparelho.'}),
+    el('div',{className:'accoes'},el('button',{type:'button',textContent:'Sair e trazer o meu clube',onclick:e=>{e.target.disabled=true;sairDoExemplo('#dados')}}),el('button',{type:'button',className:'sec',textContent:'Continuar a ver',onclick:()=>d.close()})));
+  abrirJanela(d);
+}
 /* ---------- Modo de programador ----------
    A palavra não está no código: só o seu resumo. Escondido: mantém-se o dedo na versão, na janela "Sobre a app", e escreve-se a palavra.
    Só se edita numa carreira de teste, numa base de dados à parte: as carreiras verdadeiras nunca são escritas daqui. */
@@ -17119,7 +17319,7 @@ const bt=(texto,onclick,classe='sec')=>el('button',{type:'button',className:clas
 
 function pintarDev(){
   let chip=$('chipTeste');
-  if(emTeste()&&!chip)document.body.append(chip=el('button',{type:'button',id:'chipTeste',textContent:'TESTE',ariaLabel:'Carreira de teste: abrir o modo de programador',onclick:()=>abrirProgramador()}));
+  if(emTeste()&&!chip)(emExemplo()?$('dataJogo').parentElement:document.body).append(chip=el('button',{type:'button',id:'chipTeste',className:emExemplo()?'no-topo':'',textContent:emExemplo()?'EXEMPLO':'TESTE',ariaLabel:emExemplo()?'Clube de exemplo: saber mais ou sair':'Carreira de teste: abrir o modo de programador',onclick:()=>emExemplo()?sobreExemplo():abrirProgramador()}));
   else if(!emTeste())chip?.remove();
   let nav=$('navProgramador');
   if(devLigado()&&!nav)$('navDefinicoes').after(nav=el('a',{id:'navProgramador',href:'#',onclick:e=>{e.preventDefault();$('lateral').togglePopover(false);abrirProgramador()}},icone('afinar'),'Programador'));
@@ -17137,17 +17337,17 @@ async function pedirProgramador(){
 
 /* ---- criar carreiras de teste ---- */
 // Escreve tudo de uma vez numa base nova e muda para ela. A carreira de onde se veio só é lida
-async function criarTeste(dados){
+async function criarTeste(dados,{nome='Teste',exemplo=false,onde='#plantel'}={}){
   const base=baseNova(),origem=emTeste()?carreiras.lista[carreiras.aberta]?.origem:carreiras.aberta;
   const antes=dados.historia.find(x=>x.id==='definicoes');
   // sem a identificação do save: um ficheiro verdadeiro nunca vai parar aqui
-  const d={...antes,id:'definicoes',tipo:'definicoes',teste:true,carreira:{...antes?.carreira,ids:[],nome:'Teste'},quando:Date.now()};
+  const d={...antes,id:'definicoes',tipo:'definicoes',teste:true,...exemplo&&{exemplo:true},carreira:{...antes?.carreira,ids:[],nome},quando:Date.now()};
   dados={...dados,historia:[...dados.historia.filter(x=>x.id!=='definicoes'),d]};
   const nova=await abrir(base),t=nova.transaction(lojasDev,'readwrite'),fim=feito(t);
   for(const loja of lojasDev)for(const x of dados[loja]||[])t.objectStore(loja).put(x);
   await fim;nova.close();
-  carreiras.lista[base]={nome:'Teste',clube:'',data:'',ids:[],teste:true,origem};
-  mudarCarreira(base,null,'#plantel');
+  carreiras.lista[base]={nome,clube:'',data:'',ids:[],teste:true,...exemplo&&{exemplo:true},origem};
+  mudarCarreira(base,null,onde);
 }
 async function copiarParaTeste(){
   const listas=await Promise.all(lojasDev.map(todos));

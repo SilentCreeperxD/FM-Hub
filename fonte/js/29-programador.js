@@ -12,7 +12,7 @@ const bt=(texto,onclick,classe='sec')=>el('button',{type:'button',className:clas
 
 function pintarDev(){
   let chip=$('chipTeste');
-  if(emTeste()&&!chip)document.body.append(chip=el('button',{type:'button',id:'chipTeste',textContent:'TESTE',ariaLabel:'Carreira de teste: abrir o modo de programador',onclick:()=>abrirProgramador()}));
+  if(emTeste()&&!chip)(emExemplo()?$('dataJogo').parentElement:document.body).append(chip=el('button',{type:'button',id:'chipTeste',className:emExemplo()?'no-topo':'',textContent:emExemplo()?'EXEMPLO':'TESTE',ariaLabel:emExemplo()?'Clube de exemplo: saber mais ou sair':'Carreira de teste: abrir o modo de programador',onclick:()=>emExemplo()?sobreExemplo():abrirProgramador()}));
   else if(!emTeste())chip?.remove();
   let nav=$('navProgramador');
   if(devLigado()&&!nav)$('navDefinicoes').after(nav=el('a',{id:'navProgramador',href:'#',onclick:e=>{e.preventDefault();$('lateral').togglePopover(false);abrirProgramador()}},icone('afinar'),'Programador'));
@@ -30,17 +30,17 @@ async function pedirProgramador(){
 
 /* ---- criar carreiras de teste ---- */
 // Escreve tudo de uma vez numa base nova e muda para ela. A carreira de onde se veio só é lida
-async function criarTeste(dados){
+async function criarTeste(dados,{nome='Teste',exemplo=false,onde='#plantel'}={}){
   const base=baseNova(),origem=emTeste()?carreiras.lista[carreiras.aberta]?.origem:carreiras.aberta;
   const antes=dados.historia.find(x=>x.id==='definicoes');
   // sem a identificação do save: um ficheiro verdadeiro nunca vai parar aqui
-  const d={...antes,id:'definicoes',tipo:'definicoes',teste:true,carreira:{...antes?.carreira,ids:[],nome:'Teste'},quando:Date.now()};
+  const d={...antes,id:'definicoes',tipo:'definicoes',teste:true,...exemplo&&{exemplo:true},carreira:{...antes?.carreira,ids:[],nome},quando:Date.now()};
   dados={...dados,historia:[...dados.historia.filter(x=>x.id!=='definicoes'),d]};
   const nova=await abrir(base),t=nova.transaction(lojasDev,'readwrite'),fim=feito(t);
   for(const loja of lojasDev)for(const x of dados[loja]||[])t.objectStore(loja).put(x);
   await fim;nova.close();
-  carreiras.lista[base]={nome:'Teste',clube:'',data:'',ids:[],teste:true,origem};
-  mudarCarreira(base,null,'#plantel');
+  carreiras.lista[base]={nome,clube:'',data:'',ids:[],teste:true,...exemplo&&{exemplo:true},origem};
+  mudarCarreira(base,null,onde);
 }
 async function copiarParaTeste(){
   const listas=await Promise.all(lojasDev.map(todos));

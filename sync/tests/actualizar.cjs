@@ -18,7 +18,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
     fs.copyFileSync(path.join(casa,'Carreira.fm'),path.join(pasta,'Carreira.fm'));
     processo=spawn(exe,[],{env,detached:true});for(const s of['stdout','stderr'])processo[s].on('data',x=>janela+=x);await ate(()=>/Fico à espera/.test(janela),'o programa abrir');
     const url=janela.match(/http:\/\/127\.0\.0\.1:\d+\/pc\/[a-z0-9]{16}/)[0];
-    b=await chromium.launch();const c=await b.newContext(),p=await c.newPage();let versao={sync:'0.0.1',sync_sha256:sha(novo)},ficheiro=novo;
+    b=await chromium.launch();const c=await b.newContext({locale:'pt-PT'}),p=await c.newPage();let versao={sync:'0.0.1',sync_sha256:sha(novo)},ficheiro=novo;
     await c.route(SITE+'**',r=>{const n=new URL(r.request().url()).pathname.replace('/FM-Hub/',''),h={'access-control-allow-origin':'*'};
       n==='versao.json'?r.fulfill({headers:h,contentType:'application/json',body:JSON.stringify(versao)}):n==='fmhub-sync.exe'&&ficheiro?r.fulfill({headers:h,contentType:'application/octet-stream',body:ficheiro}):r.fulfill({headers:h,status:404})});
     const pronto=()=>p.waitForFunction(()=>/^Pronto/.test(document.getElementById('estado').textContent)),aviso=p.locator('#novidade'),botao=p.locator('#atualizar'),diz=t=>p.waitForFunction(t=>document.getElementById('aAtualizar').textContent.includes(t),t).catch(async()=>{throw Error('esperava "'+t+'", diz "'+await p.textContent('#aAtualizar')+'"')});

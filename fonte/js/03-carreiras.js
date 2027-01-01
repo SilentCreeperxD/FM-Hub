@@ -23,7 +23,7 @@ async function acharCarreiras(){
     if(!rs.length&&!h.length){if(base!==carreiras.aberta)await pedido(indexedDB.deleteDatabase(base)).catch(()=>{});continue}
     const clubes={},data=rs.map(x=>x.data).sort().at(-1)||'';
     for(const x of rs)if(x.data===data&&x.campos.Clube&&x.campos.Clube!=='VIZ')clubes[x.campos.Clube]=(clubes[x.campos.Clube]||0)+1;
-    carreiras.lista[base]={nome:d?.carreira?.nome||'',clube:Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'',data,ids:d?.carreira?.ids||[],...d?.teste?{teste:true}:{}};
+    carreiras.lista[base]={nome:d?.carreira?.nome||'',clube:Object.keys(clubes).sort((a,b)=>clubes[b]-clubes[a])[0]||'',data,ids:d?.carreira?.ids||[],...d?.teste?{teste:true}:{},...d?.exemplo?{exemplo:true}:{}};
   }
   if(!carreiras.lista[carreiras.aberta]&&carreiras.aberta!==basePrincipal&&!nomes.includes(carreiras.aberta))carreiras.aberta=Object.keys(carreiras.lista)[0]||basePrincipal;
 }
@@ -69,12 +69,20 @@ function mostrarCarreiras(){
 async function escolherCarreira(ids,registos){
   const antes=carreiras.aberta,aqui=idsDaqui(),ficar={mudou:false,desistir:async()=>{},acabar:async()=>{}};
   if(comuns(ids,aqui))return ficar;
-  if(emTeste())return await perguntar('Esta é uma carreira de teste.\nO ficheiro fica só nela: a tua carreira não é atualizada.','Juntar ao teste')?ficar:null;
+  const doExemplo=emExemplo();
+  if(emTeste()&&!doExemplo)return await perguntar('Esta é uma carreira de teste.\nO ficheiro fica só nela: a tua carreira não é atualizada.','Juntar ao teste')?ficar:null;
   const experimentar=async base=>{
     const nova=!base;base||=baseNova();
     carreiras.aExperimentar=true;await ligarBase(base);await mostrar();
     return{mudou:true,desistir:async()=>{await ligarBase(antes);if(nova)await apagarBase(base);await mostrar();delete carreiras.aExperimentar},acabar:recado=>{anotarCarreira();mudarCarreira(base,recado,'#dados')}};
   };
+  // os dados verdadeiros nunca entram no clube de exemplo: vão para a carreira de quem importa, e o exemplo sai
+  if(doExemplo){
+    const destino=outrasCarreiras().find(b=>!carreiras.lista[b].teste&&comuns(ids,carreiras.lista[b].ids||[]))||origemDoExemplo(),vazia=!carreiras.lista[destino]?.data;
+    if(!await perguntar(vazia?'Tens aberto o clube de exemplo.\nOs teus dados ficam à parte, na tua carreira, e o exemplo apaga-se deste aparelho.':`Tens aberto o clube de exemplo.\nOs dados vão para a carreira ${descreverCarreira(destino)}, e o exemplo apaga-se deste aparelho.`,'Continuar'))return null;
+    const onde=await experimentar(destino),acabar=onde.acabar;
+    return{...onde,acabar:async recado=>{await apagarBase(antes).catch(()=>{});if(vazia)try{sessionStorage.setItem(chaveChegada,'1')}catch{}vazia?(anotarCarreira(),mudarCarreira(destino,null,'#hoje')):acabar(recado)}};
+  }
   const dona=outrasCarreiras().find(b=>!carreiras.lista[b].teste&&comuns(ids,carreiras.lista[b].ids||[]));
   if(dona)return await perguntar(`Este ficheiro é da carreira ${descreverCarreira(dona)}.\nAbro essa carreira e junto-o lá. A que está aberta não muda.`,'Abrir e continuar')?experimentar(dona):null;
   if(nadaGuardado())return ficar;

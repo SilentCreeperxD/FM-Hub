@@ -25,9 +25,9 @@ function desenharPasta(vista,titulo,folhas){
 const repintarPasta=vista=>({molduras:paginaMolduras})[vista](true);
 const virarPasta=(vista,s)=>virarFolha({s,pagina:paginaAberta[vista],total:folhasEm[vista],passo:duasPaginas.matches?2:1,folhas:'#'+maiusculaId(vista)+' .folhas',onde:'#'+maiusculaId(vista),mudar:p=>{paginaAberta[vista]=p;repintarPasta(vista)}});
 duasPaginas.addEventListener('change',()=>{if(atual in paginaAberta)repintarPasta(atual)});
-function abrirPasta(vista,titulo,pintar){
+function abrirPasta(vista,titulo,pintar,primeira=()=>0){
   // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
-  const entra=atual!==vista&&atual!=='perfil';if(entra)paginaAberta[vista]=0;
+  const entra=atual!==vista&&atual!=='perfil';if(entra)paginaAberta[vista]=primeira();
   pintar();
   if(entra)abrirCapa('#'+maiusculaId(vista)+' .livro>.capa',titulo,pintar);
 }
@@ -54,7 +54,11 @@ function paginaMolduras(repintar){
   });
   const folhas=()=>[...niveis(),...deFeito()];
   const pintar=()=>desenharPasta('molduras','Molduras',folhas());
-  if(repintar===true)pintar();else abrirPasta('molduras','Molduras',pintar);
+  if(repintar===true)pintar();else abrirPasta('molduras','Molduras',pintar,()=>{
+    // abre na primeira que alguém já ganhou, não numa vazia
+    const i=[...molduras.map(([k])=>todos.some(x=>x.q.nivel[0]===k)),...moldurasExtra.map(x=>todos.some(y=>x[3](y.q,stampsDe(y.j.id))))].indexOf(true);
+    return Math.max(0,i);
+  });
 }
 // [edição, como se ganha]; sem texto, é o do selo com o mesmo nome
 const livroEdicoes=[
@@ -141,7 +145,11 @@ function trocarEdicao(passo){
 function paginaEdicoes(){
   if(!jogadores.size&&!antigos.size)return semJogadores($('vEdicoes'),'Edições');
   // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
-  const entra=atual!=='edicoes'&&atual!=='perfil';if(entra){separadorAberto='equipa';paginaDosTemas=0}
+  const entra=atual!=='edicoes'&&atual!=='perfil';if(entra){
+    // abre no primeiro separador com alguma edição ganha
+    const donos=donosDasEdicoes();paginaDosTemas=0;
+    separadorAberto=(sepsEdicoes.find(x=>x[3]?.some(k=>donos.get(k).length))||sepsEdicoes[0])[0];
+  }
   desenharEdicoes();
   if(entra)abrirCapa('#vEdicoes .livro>.capa','Edições',desenharEdicoes);
 }

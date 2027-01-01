@@ -1,7 +1,12 @@
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
 // os dados guardados, as chaves e a lógica ficam sempre em português.
-const EM_INGLES=(()=>{try{return localStorage.getItem('idioma')==='en'}catch{return false}})();
+const EM_INGLES=(()=>{try{
+  // num aparelho que nunca abriu a app, começa no idioma dele; depois manda sempre a escolha do globo
+  if(localStorage.getItem('idioma')===null&&!Object.keys(localStorage).some(k=>k.startsWith('fmhub.')))
+    localStorage.setItem('idioma',(navigator.languages?.length?navigator.languages:[navigator.language||'pt']).some(l=>/^pt\b/i.test(l))?'pt':'en');
+  return localStorage.getItem('idioma')==='en';
+}catch{return false}})();
 const ATRIBUTOS_COM_TEXTO=['aria-label','placeholder','title','data-dica','alt'];
 // texto em português de um elemento, mesmo depois de traduzido: é o que a lógica da app deve ler
 const textoPt=e=>!EM_INGLES?e.textContent:e.nodeType===3?(e.__en===e.nodeValue?e.__pt:e.nodeValue):[...e.childNodes].map(textoPt).join('');
