@@ -141,7 +141,7 @@ function visitar(curta=false){
     conta.textContent=`${n+1} de ${passos.length}`+(pequeno&&ja?` · ✓ ${ja}/${fazer.length}`:'');titulo.textContent=t;texto.textContent=p;
     onde.replaceChildren(el('b',{textContent:'Onde:'}),el('span',{textContent:passo().onde[deLado.matches?1:0]}));
     agora.textContent=fazer[k][0];agora.hidden=!pequeno;
-    lista.replaceChildren(...fazer.map(([x],i)=>el('li',{className:[feitas.has(chave(i))&&'feito',i===k&&'atual'].filter(Boolean).join(' ')},
+    lista.replaceChildren(...fazer.map(([x],i)=>el('li',{className:[feitas.has(chave(i))&&'visto',i===k&&'atual'].filter(Boolean).join(' ')},
       el('button',{type:'button',ariaCurrent:i===k?'step':'false',onclick:()=>mostrar(i,true)},el('span',{textContent:x})))));
     sync.hidden=passo().v!=='dados';aspetos.hidden=t!=='Temas';
     antes.hidden=!n&&!k;depois.textContent=n<passos.length-1||seguinte()>=0?'Seguinte':'Concluir';
