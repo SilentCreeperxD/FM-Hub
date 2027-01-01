@@ -1,4 +1,5 @@
 use fmhub_sync::extraccao::{self, Extraccao, Pedido};
+use fmhub_sync::diga;
 use fmhub_sync::hub::{self, Copia};
 use fmhub_sync::painel::{self, Painel};
 use fmhub_sync::vigia::{Vigia, Visto, INTERVALO};
@@ -59,10 +60,10 @@ fn main() {
         }
     };
     if let Err(e) = &r {
-        eprintln!("\nNão deu: {e}");
+        eprintln!("{}", fmhub_sync::idioma::texto(format!("\nNão deu: {e}")));
     }
     if l == ["uma-vez"] {
-        println!("\nCarrega em Enter para fechar.");
+        diga!("\nCarrega em Enter para fechar.");
         let _ = std::io::stdin().read_line(&mut String::new());
     }
     std::process::exit(r.is_err() as i32);
@@ -110,8 +111,8 @@ fn saves() -> Resultado<()> {
         println!("{}", x.display());
     }
     match leitura::mais_recente(&p) {
-        Some(s) => println!("Mais recente: {}", s.display()),
-        None => println!("Não encontrei saves."),
+        Some(s) => diga!("Mais recente: {}", s.display()),
+        None => diga!("Não encontrei saves."),
     }
     Ok(())
 }
@@ -119,8 +120,8 @@ fn saves() -> Resultado<()> {
 fn info(p: &Path) -> Resultado<()> {
     let s = leitura::abrir(p)?;
     let v = extraccao::versao(&s)?;
-    println!("Título: {}\nCriado com: {}\nGravado com: {}", s.conteudo.title, v.game_version.as_deref().unwrap_or("?"), v.saved_with.as_deref().unwrap_or("?"));
-    println!("Data no jogo: {}\nFicheiros internos: {}\nSHA-256: {}", v.current_date.as_deref().unwrap_or("?"), s.conteudo.entries.len(), s.sha256);
+    diga!("Título: {}\nCriado com: {}\nGravado com: {}", s.conteudo.title, v.game_version.as_deref().unwrap_or("?"), v.saved_with.as_deref().unwrap_or("?"));
+    diga!("Data no jogo: {}\nFicheiros internos: {}\nSHA-256: {}", v.current_date.as_deref().unwrap_or("?"), s.conteudo.entries.len(), s.sha256);
     Ok(())
 }
 
@@ -133,7 +134,7 @@ fn escrever(p: &Path, v: &Value) -> Resultado<()> {
     let a_meio = p.with_extension("json.tmp");
     std::fs::write(&a_meio, v.to_string()).map_err(falha)?;
     std::fs::rename(&a_meio, p).map_err(falha)?;
-    println!("Criado: {}", p.display());
+    diga!("Criado: {}", p.display());
     Ok(())
 }
 
@@ -190,7 +191,7 @@ impl Ligacao {
             }),
             Err(e) => {
                 if let Some(chave) = ficheiro.exists().then(|| rede::chave(&ficheiro).ok()).flatten().filter(|c| painel::ja_aberto(c, rede::PORTA)) {
-                    println!("O FM HUB Sync já está aberto. Volto a mostrar a página dele.");
+                    diga!("O FM HUB Sync já está aberto. Volto a mostrar a página dele.");
                     painel::abrir_no_navegador(&painel::endereco(&chave, rede::PORTA));
                     return None;
                 }
@@ -198,13 +199,13 @@ impl Ligacao {
             }
         };
         if let Err(e) = &chave {
-            println!("{e}\n");
+            diga!("{e}\n");
         }
         let chave = chave.ok();
         if let Some(chave) = &chave {
             let url = painel::endereco(chave, rede::PORTA);
-            println!("A página do FM HUB Sync abre no navegador. Se não abrir, copia este endereço:\n{url}\n\nDeixa esta janela aberta enquanto jogas. Podes minimizá-la.\n");
-            println!("O Windows pode perguntar se deixas o programa usar a rede. Serve só para o telemóvel vir buscar os dados\npelo Wi-Fi de casa: chega permitir em redes privadas. Se não quiseres, continuas a poder passar o ficheiro.\n");
+            diga!("A página do FM HUB Sync abre no navegador. Se não abrir, copia este endereço:\n{url}\n\nDeixa esta janela aberta enquanto jogas. Podes minimizá-la.\n");
+            diga!("O Windows pode perguntar se deixas o programa usar a rede. Serve só para o telemóvel vir buscar os dados\npelo Wi-Fi de casa: chega permitir em redes privadas. Se não quiseres, continuas a poder passar o ficheiro.\n");
             // a página que pediu a actualização ainda está aberta e liga-se sozinha
             if !depois_de_actualizar {
                 painel::abrir_no_navegador(&url);
@@ -230,7 +231,7 @@ impl Ligacao {
     /// O código mostra-se outra vez assim que o endereço muda, sem esperar pelo save seguinte.
     fn vigiar(&mut self) {
         if self.chave.is_some() && self.morada.mudou(rede::endereco()) {
-            println!("\n----------\n{}", if self.mostrado.is_some() { "O endereço deste PC na rede mudou. O telemóvel tem de ler o código novo." } else { "Este PC já está na rede." });
+            diga!("\n----------\n{}", if self.mostrado.is_some() { "O endereço deste PC na rede mudou. O telemóvel tem de ler o código novo." } else { "Este PC já está na rede." });
             self.mostrar();
         }
     }
@@ -239,18 +240,18 @@ impl Ligacao {
     fn mostrar(&mut self) {
         let Some(chave) = &self.chave else { return };
         let Some(ip) = rede::endereco() else {
-            println!("\nEste PC não parece estar numa rede de casa. Quando estiver, mostro aqui o código.\nPara já, podes passar o ficheiro à mão.");
+            diga!("\nEste PC não parece estar numa rede de casa. Quando estiver, mostro aqui o código.\nPara já, podes passar o ficheiro à mão.");
             return;
         };
         self.morada.mostrou(ip);
         let url = format!("http://{ip}:{}/{chave}", rede::PORTA);
         self.painel.mudar(|v| v.endereco = Some(url.clone()));
         if self.mostrado.as_ref() == Some(&url) {
-            println!("\nNo telemóvel, em Dados, toca em \"Ir buscar ao PC\".");
+            diga!("\nNo telemóvel, em Dados, toca em \"Ir buscar ao PC\".");
             return;
         }
         if let Some(q) = rede::qr(&url) {
-            println!("\nPARA O TELEMÓVEL, no mesmo Wi-Fi: aponta a câmara a este código e abre o endereço.\nSó é preciso uma vez. Depois, no FM HUB, em Dados, toca em \"Ir buscar ao PC\".\n\n{q}\n\n{url}\nNão partilhes este código: quem estiver na tua rede e o tiver pode ver estes dados.");
+            diga!("\nPARA O TELEMÓVEL, no mesmo Wi-Fi: aponta a câmara a este código e abre o endereço.\nSó é preciso uma vez. Depois, no FM HUB, em Dados, toca em \"Ir buscar ao PC\".\n\n{q}\n\n{url}\nNão partilhes este código: quem estiver na tua rede e o tiver pode ver estes dados.");
         }
         self.mostrado = Some(url);
     }
@@ -306,19 +307,19 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
         return erro("O ficheiro de saída não pode ser a própria cópia.");
     }
     let copia = o.copia.as_ref().map(|p| std::fs::read_to_string(p).map_err(|e| Erro(format!("Não consigo abrir a cópia: {e}"))).and_then(|t| Copia::ler(&t))).transpose()?;
-    println!("A ler {}. Pode demorar um minuto.", save.display());
+    diga!("A ler {}. Pode demorar um minuto.", save.display());
     let pedido = Pedido { ids: copia.as_ref().map(Copia::ids).unwrap_or_default(), clube: o.clube.clone(), investigar: o.investigar, libras: o.libras };
     let e = extraccao::extrair(&leitura::abrir(save)?, &pedido)?;
     let carreira = Carreira::de(&e);
     if so_desta.is_some_and(|c| c.outra(&carreira)) {
-        println!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, escolhe-o na página do programa.", carreira.clube.as_deref().unwrap_or("sem clube"));
+        diga!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, escolhe-o na página do programa.", carreira.clube.as_deref().unwrap_or("sem clube"));
         if let Some(p) = painel {
             p.aviso(format!("O save «{}» é de outra carreira e ficou de fora. Se é essa que queres, escolhe-o na lista.", save.file_stem().unwrap_or_default().to_string_lossy()));
         }
         return Ok(None);
     }
     let c = copia.as_ref().map(|x| hub::comparar(&e, x));
-    println!("\n{}\n", hub::resumo(&e, c.as_ref()));
+    diga!("\n{}\n", hub::resumo(&e, c.as_ref()));
     if let Some(p) = &o.saida {
         escrever(p, &json!({"extraccao": e, "comparacao": c}))?;
     }
@@ -329,7 +330,7 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
         if !fontes.is_empty() {
             let clubes = caras::Clubes { nosso: e.clube_uid, nome: e.clube.as_deref(), outros: e.clubes.iter().filter_map(|(n, u)| Some((n.as_str(), (*u)?))).collect() };
             let n = caras::juntar(&mut dados, &clubes, &fontes);
-            println!("Fotografias encontradas: {}. Emblemas: {}. Equipamento do clube: {}.", n.plantel + n.outros, n.emblemas, if n.equipamentos > 0 { "sim" } else { "não" });
+            diga!("Fotografias encontradas: {}. Emblemas: {}. Equipamento do clube: {}.", n.plantel + n.outros, n.emblemas, if n.equipamentos > 0 { "sim" } else { "não" });
             imagens = Some(n);
         }
         escrever(p, &dados)?;
@@ -346,7 +347,7 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
 
 /// Duplo clique: tudo na pasta do programa, sem perguntas.
 fn automatico(ficar: bool, depois_de_actualizar: bool) -> Resultado<()> {
-    println!("FM HUB Sync {}\nO save só é lido: nada é alterado nem enviado pela internet.\n", env!("CARGO_PKG_VERSION"));
+    diga!("FM HUB Sync {}\nO save só é lido: nada é alterado nem enviado pela internet.\n", env!("CARGO_PKG_VERSION"));
     let pasta = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default();
     let dados = pasta_de_dados(&pasta);
     // instalado pela loja, a pasta do programa não se pode escrever
@@ -367,7 +368,7 @@ fn automatico(ficar: bool, depois_de_actualizar: bool) -> Resultado<()> {
         return r.map(|_| ());
     }
     let carreira = r.unwrap_or_else(|e| {
-        println!("\nNão deu: {e}");
+        diga!("\nNão deu: {e}");
         ligacao.painel.aviso(e.to_string());
         None
     });
@@ -411,14 +412,14 @@ fn ao_abrir(pasta: &Path, dados: &Path, painel: &Painel) -> Resultado<Option<Car
 
 fn da_carreira(saves: &[PathBuf], pasta: &Path, c: &Carreira, painel: &Painel) -> Resultado<Option<Carreira>> {
     let clube = c.clube.as_deref().unwrap_or("da última vez");
-    println!("À procura do save mais recente da tua carreira ({clube}).");
+    diga!("À procura do save mais recente da tua carreira ({clube}).");
     let mut falhou = None;
     for s in saves.iter().take(PROCURAR) {
         match preparar(s, pasta, Some(c), painel) {
             Ok(None) => {}
             // um save estragado não impede de usar o anterior
             Err(e) => {
-                println!("\nNão deu com este: {e}");
+                diga!("\nNão deu com este: {e}");
                 falhou.get_or_insert(e);
             }
             r => return r,
@@ -438,13 +439,13 @@ fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>, painel: &Pai
         .max()
         .map(|x| x.1);
     match &copia {
-        Some(c) => println!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
-        None => println!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
+        Some(c) => diga!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
+        None => diga!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
     }
     let o = Opcoes { copia, app: Some(pasta.join(FICHEIRO)), libras: painel.libras(), ..Default::default() };
     let c = protegido(|| extrair(save, &o, so_desta, Some(painel)))?;
     if c.is_some() {
-        println!("\nPronto. Junta-se ao que já tens no FM HUB: nada é apagado.\nSe não usares o Wi-Fi, passa o ficheiro {FICHEIRO} para o telemóvel e carrega-o em Dados, como uma cópia.");
+        diga!("\nPronto. Junta-se ao que já tens no FM HUB: nada é apagado.\nSe não usares o Wi-Fi, passa o ficheiro {FICHEIRO} para o telemóvel e carrega-o em Dados, como uma cópia.");
     }
     Ok(c)
 }
@@ -452,7 +453,7 @@ fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>, painel: &Pai
 /// Só acaba quando se fecha a janela. Um save que não se consegue ler nunca estraga o ficheiro já criado.
 fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados: &Path, saves: &dyn Fn() -> Vec<PathBuf>, mut ligacao: Ligacao) -> ! {
     ligacao.mostrar();
-    let aviso = || println!("\nFico à espera: quando gravares o jogo, actualizo os dados sozinho. Para parar, fecha esta janela.");
+    let aviso = || diga!("\nFico à espera: quando gravares o jogo, actualizo os dados sozinho. Para parar, fecha esta janela.");
     aviso();
     let inicio = Instant::now();
     loop {
@@ -462,7 +463,7 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
         let recente = l.first().and_then(|p| Visto::de(p));
         ligacao.painel.saves(l);
         if let Some(save) = escolhido {
-            println!("\n----------\nEscolheste outro save na página.");
+            diga!("\n----------\nEscolheste outro save na página.");
             match preparar(&save, pasta, None, &ligacao.painel) {
                 Ok(Some(c)) => {
                     let c = Carreira { ignorar: leitura::mais_recente(&[pasta.to_path_buf()]).as_deref().and_then(marca), ..c };
@@ -472,7 +473,7 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
                 }
                 Ok(None) => {}
                 Err(e) => {
-                    println!("\nNão deu: {e}");
+                    diga!("\nNão deu: {e}");
                     ligacao.painel.aviso(e.to_string());
                 }
             }
@@ -480,7 +481,7 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
             continue;
         }
         let Some(v) = vigia.olhar(recente, inicio.elapsed()) else { continue };
-        println!("\n----------\nHá um save novo.");
+        diga!("\n----------\nHá um save novo.");
         match preparar(&v.caminho, pasta, carreira.as_ref(), &ligacao.painel) {
             Ok(c) => {
                 if c.is_some() {
@@ -494,13 +495,13 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
                 vigia.tratado(v);
             }
             Err(e) => {
-                println!("\nNão deu: {e}");
+                diga!("\nNão deu: {e}");
                 ligacao.painel.aviso(e.to_string());
                 if vigia.falhou(v, inicio.elapsed()) {
-                    println!("Tento outra vez daqui a pouco.");
+                    diga!("Tento outra vez daqui a pouco.");
                     continue;
                 }
-                println!("Não volto a tentar este save. O ficheiro que já estava criado fica como estava.");
+                diga!("Não volto a tentar este save. O ficheiro que já estava criado fica como estava.");
             }
         }
         aviso();

@@ -22,11 +22,12 @@ const traduzir=(()=>{
       chave:pt.split('{}').reduce((a,b)=>b.length>a.length?b:a)});
   }
   moldes.sort((a,b)=>b.peso-a.peso);
+  const ordinais=t=>t.replace(/(\d+)\.º/g,(_,n)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'));
   // números e dinheiro à britânica: 1,5 M € -> €1.5M
   const numeros=s=>{
     let t=s.replace(/(\d),(\d)(?!\d{2}(?!\d))/g,'$1.$2').replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g,'$1,');
     if(/[€£]/.test(t))t=t.replace(/(\d) (?=\d{3}(?!\d))/g,'$1,').replace(/ p\/s\b/g,' p/w').replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1,').replace(/([+\-−]?)(\d[\d.,]*) ?(mM|M|m|mil M|mil)? ?([€£])/g,(_,s,n,u,c)=>s+c+n+({mM:'bn','mil M':'bn',M:'M',m:'k',mil:'k'}[u]||''));
-    return t.replace(/(\d+)\.º/g,(_,n)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'));
+    return ordinais(t);
   };
   const direto=s=>{
     let r=exato.get(s);if(r!==undefined)return r;
@@ -37,12 +38,15 @@ const traduzir=(()=>{
   };
   // posições à maneira do FM em inglês: "D (C)", "DA/MD (E)", "MO (D), PL (C)" e as siglas das cartas
   const funcoesCampo={GR:'GK',D:'D',DA:'WB',MD:'DM',M:'M',MO:'AM',PL:'ST'},lados={D:'R',E:'L',C:'C'};
-  const siglas={'jan.':'Jan','fev.':'Feb','mar.':'Mar','abr.':'Apr',maio:'May','jun.':'Jun','jul.':'Jul','ago.':'Aug','set.':'Sep','out.':'Oct','nov.':'Nov','dez.':'Dec',GR:'GK',PL:'ST',DC:'CB',DD:'RB',DE:'LB',DAE:'LWB',DAD:'RWB',MDC:'CDM',MC:'CM',ME:'LM',MD:'DM',MOC:'CAM',MOE:'LW',MOD:'RW',MED:'MID',ATQ:'ATT'};
+  const siglas={'jan.':'Jan','fev.':'Feb','mar.':'Mar','abr.':'Apr',maio:'May','jun.':'Jun','jul.':'Jul','ago.':'Aug','set.':'Sep','out.':'Oct','nov.':'Nov','dez.':'Dec',GR:'GK',PL:'ST',DC:'DC',DD:'DR',DE:'DL',DAE:'WBL',DAD:'WBR',MDC:'DM',MC:'MC',ME:'ML',MD:'DM',MOC:'AMC',MOE:'AML',MOD:'AMR',AMR:'AMR',MED:'MID',ATQ:'ATT'};
+  // siglas dos papéis da tática com a tarefa: "DBI-De 3.5★" -> "BPD-De 3.5★"
+  const papeisEn={GR:'GK',GRL:'SK',DC:'CD',DL:'FB',Al:'WB',DBI:'BPD',Tri:'A',CJ:'DLP',MC:'CM',Ex:'W',AI:'IF',AS:'SS',PL:'AF',AC:'CF',AvR:'DLF'},tarefasEn={De:'De',Ap:'Su',At:'At',Au:'Au'};
   const posicoes=/^(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?(?:, ?(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?)*$/;
   const posicao=s=>s.replace(/\(([DEC]+)\)|[A-Z]+/g,(x,l)=>l?'('+[...l].map(c=>lados[c]).join('')+')':funcoesCampo[x]??x);
   const mesesEn={jan:'Jan',fev:'Feb',mar:'Mar',abr:'Apr',maio:'May',jun:'Jun',jul:'Jul',ago:'Aug',set:'Sep',out:'Oct',nov:'Nov',dez:'Dec'};
   // "1 set. 2034" -> "1 Sep 2034"; antes de separar frases, para o ponto do mês não contar
-  const datas=s=>s.replace(/(\d{1,2}) (jan|fev|mar|abr|jun|jul|ago|set|out|nov|dez)\./g,(_,d,m)=>d+' '+mesesEn[m]).replace(/(\d{1,2}) maio\b/g,'$1 May');
+  const datas=s=>s.replace(/(\d{1,2}) (jan|fev|mar|abr|jun|jul|ago|set|out|nov|dez)\./g,(_,d,m)=>d+' '+mesesEn[m]).replace(/(\d{1,2}) maio\b/g,'$1 May')
+    .replace(/\b(jan|fev|mar|abr|jun|jul|ago|set|out|nov|dez)\.? (\d{4})\b/gi,(_,m,a)=>mesesEn[m.toLowerCase()]+' '+a).replace(/\bmaio\.? (\d{4})\b/gi,'May $1');
   function parte(s,fundo){
     const corte=datas(s).match(/^(\s*)(.*?)(\s*)$/s),[,antes,meio,depois]=corte;
     if(!meio||!/\p{L}/u.test(meio))return antes+numeros(meio)+depois;
@@ -52,10 +56,17 @@ const traduzir=(()=>{
   }
   function corpo(s,fundo){
     if(Object.hasOwn(siglas,s))return siglas[s];
+    const papel=s.match(/^([A-Z][A-Za-z]{1,2})-(De|Ap|At|Au)(?![\p{L}])(.*)$/u);
+    if(papel&&papeisEn[papel[1]])return papeisEn[papel[1]]+'-'+tarefasEn[papel[2]]+numeros(papel[3]);
+    // "Ponta de Lança (At): Nome"
+    const comTarefa=s.match(/^(.+?) \((De|Ap|At|Au|Co)\)(.*)$/s),nomeDoPapel=comTarefa&&direto(comTarefa[1].replace(/^em /,''));
+    if(nomeDoPapel)return(s.startsWith('em ')?'in ':'')+nomeDoPapel+' ('+(tarefasEn[comTarefa[2]]??comTarefa[2])+')'+(comTarefa[3]&&parte(comTarefa[3],fundo+1));
     if(posicoes.test(s)&&/[ ,\/]|^(DA|MO)$/.test(s))return posicao(s);
     let r=direto(s);if(r!==undefined)return r;
     // as frases do dicionário estão em euros
     if(s.includes('£')){r=direto(s.replace(/£/g,'€'));if(r!==undefined)return r.replace(/€/g,'£')}
+    // listas de coisas conhecidas: "Extrovertida, Volátil", características separadas por ";"
+    for(const sep of ['; ',', ']){const p=s.split(sep);if(p.length>1){const l=p.map(direto);if(l.every(x=>x!==undefined))return l.join(sep)}}
     if(fundo>4)return numeros(s);
     // pontuação, setas e números à volta não mudam a frase
     let m=s.match(/^([^\p{L}]+?\s*)(\p{L}.*)$/u);
@@ -65,12 +76,15 @@ const traduzir=(()=>{
     // frases seguidas traduzem-se uma a uma
     const frases=s.split(/(?<=[.?!])\s+(?=[\p{Lu}\d])/u);
     if(frases.length>1)return frases.map(x=>parte(x,fundo+1)).join(' ');
+    m=s.match(/^(\d+×) (.+)$/s);
+    if(m)return m[1]+' '+parte(m[2],fundo+1);
     if(s.includes(' · '))return s.split(' · ').map(x=>parte(x,fundo+1)).join(' · ');
     for(const x of moldes){
       if(!s.includes(x.chave))continue;
       const c=x.re.exec(s);if(!c)continue;
       let i=0;
-      return x.en.replace(/\{(\d*)\}/g,(_,n)=>parte(c[n?+n:++i]??'',fundo+1));
+      // o ordinal só se sabe depois de o número lá estar: "{}.º" -> "3rd"
+      return ordinais(x.en.replace(/\{(\d*)\}/g,(_,n)=>parte(c[n?+n:++i]??'',fundo+1)));
     }
     for(const sep of [' · ','; ','. ',': ',', ',' — ',' – ',' / ',' + ']){
       const p=s.split(sep);
