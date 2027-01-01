@@ -116,9 +116,10 @@ function paginaOnze(){
   const v=$('vOnze'),t=tacticas.find(x=>x.id===oz.tactica)||tacticas[0];
   const nova=el('button',{type:'button',className:'sec',textContent:'Nova tática'});
   nova.onclick=()=>editarTactica();
+  const reforcar=el('a',{className:'botao sec',href:'#reforcos',textContent:'Onde reforçar'});
   if(!t)nova.classList.add('ir-dados');
   if(!jogadores.size||!t)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onze'}),
-    vazio(jogadores.size?'Ainda não há táticas. Cria uma aqui ou importa em Dados o ficheiro com as tuas.':'Traz primeiro os dados do jogo, em Dados.'),jogadores.size&&nova));
+    vazio(jogadores.size?'Ainda não há táticas. Cria uma aqui ou importa em Dados o ficheiro com as tuas.':'Traz primeiro os dados do jogo, em Dados.'),jogadores.size&&nova,jogadores.size>0&&reforcar));
   oz.tactica=t.id;
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
@@ -154,7 +155,7 @@ function paginaOnze(){
       relvado,
       el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]}))),
       oz.camada==='titular'&&tuas>0&&el('small',{style:'display:block',textContent:textos.titular}),
-      el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar)),
+      el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar,reforcar)),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
     el('section',{},tituloComDica('Cobertura na Equipa A','Quantos fazem a posição, para um titular e um suplente por lugar. Conta quem a faz muito à vontade, natural ou segundo a exportação; o mesmo jogador pode contar em várias. A vermelho: falta suplente.'),

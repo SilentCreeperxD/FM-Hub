@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QTKfME3/0Zi/x4E3HIfVke5N5IE7/AN290RFmzRW3Bs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SP149PkgtZjQy9oh1h8wmaRDvzI8Y/s3GDKH+rSW/Ns='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -3106,7 +3106,7 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.323</small>
+<small class="versao">FM HUB, versão 0.325</small>
 </div>
 
 <script>
@@ -5981,6 +5981,12 @@ const INGLES={
 "Lanç. longos":"Long throws",
 "Com. área":"Command of area",
 "J. de mãos":"Handling",
+"No campo, as cartas ficam distribuídas pelas filas da tática.":"On the pitch, cards are spread across the rows of the tactic.",
+"Datas e valores escrevem-se da mesma maneira em mais ecrãs.":"Dates and values are written the same way on more screens.",
+"O separador Reforços do Plantel. Agora abre-se no Onze, em \"Onde reforçar\".":"The Signings tab in Squad. It now opens from the Line-up, under \"Where to strengthen\".",
+"As cartas do campo já não se tapam, e os nomes compridos passam ao apelido em vez de ficarem cortados.":"Cards on the pitch no longer cover each other, and long names switch to the surname instead of being cut off.",
+"No modo claro, as datas dos próximos jogos já se leem.":"In light mode, the dates of upcoming matches are readable again.",
+"Textos sobrepostos na Vitrine do jogador e vários espaços e alinhamentos.":"Overlapping text in the player's Trophy cabinet, plus several spacing and alignment fixes.",
 "Comunic.":"Communic.",
 "Excentric.":"Eccentric.",
 "Ref|1x1|Jg Mãos":"Ref|1v1|Handling",
@@ -14111,9 +14117,10 @@ function paginaOnze(){
   const v=$('vOnze'),t=tacticas.find(x=>x.id===oz.tactica)||tacticas[0];
   const nova=el('button',{type:'button',className:'sec',textContent:'Nova tática'});
   nova.onclick=()=>editarTactica();
+  const reforcar=el('a',{className:'botao sec',href:'#reforcos',textContent:'Onde reforçar'});
   if(!t)nova.classList.add('ir-dados');
   if(!jogadores.size||!t)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onze'}),
-    vazio(jogadores.size?'Ainda não há táticas. Cria uma aqui ou importa em Dados o ficheiro com as tuas.':'Traz primeiro os dados do jogo, em Dados.'),jogadores.size&&nova));
+    vazio(jogadores.size?'Ainda não há táticas. Cria uma aqui ou importa em Dados o ficheiro com as tuas.':'Traz primeiro os dados do jogo, em Dados.'),jogadores.size&&nova,jogadores.size>0&&reforcar));
   oz.tactica=t.id;
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
@@ -14149,7 +14156,7 @@ function paginaOnze(){
       relvado,
       el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]}))),
       oz.camada==='titular'&&tuas>0&&el('small',{style:'display:block',textContent:textos.titular}),
-      el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar)),
+      el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar,reforcar)),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
     el('section',{},tituloComDica('Cobertura na Equipa A','Quantos fazem a posição, para um titular e um suplente por lugar. Conta quem a faz muito à vontade, natural ou segundo a exportação; o mesmo jogador pode contar em várias. A vermelho: falta suplente.'),
@@ -15037,12 +15044,12 @@ const avisosMenu={};
 function pintarAvisos(){for(const e of document.querySelectorAll('[data-destino]')){const t=avisosMenu[e.dataset.destino];if(t===undefined)delete e.dataset.aviso;else e.dataset.aviso=t}}
 function porAviso(destino,t){if(t===undefined)delete avisosMenu[destino];else avisosMenu[destino]=String(t);pintarAvisos()}
 const filaDe=(m,aberto)=>{const f=botoes(m[2],aberto,x=>{location.hash='#'+x},'Submenu de '+m[1]);f.className='filtros camadas vistas-p';[...f.children].forEach((b,i)=>b.dataset.destino=m[2][i][0]);return f};
-// no telemóvel o Plantel não tem dois níveis: uma linha só com os seis ecrãs
-const seisPlantel=[['plantel','Jogadores'],['onze','Onze'],['reforcos',EM_INGLES?'Signings':'Reforços'],['estatisticas',EM_INGLES?'Stats':'Estatísticas'],['classificacao','Liga'],['jogos',EM_INGLES?'Matches':'Jogos']];
+// no telemóvel o Plantel não tem dois níveis: uma linha só com os cinco ecrãs (os Reforços abrem-se no Onze)
+const ecrasPlantel=[['plantel','Jogadores'],['onze','Onze'],['estatisticas',EM_INGLES?'Stats':'Estatísticas'],['classificacao','Liga'],['jogos',EM_INGLES?'Matches':'Jogos']];
 function filaPlantel(vista){
-  const aqui=abaDe(vista),actual=seisPlantel.some(s=>s[0]===aqui)?aqui:'plantel';
-  const f=botoes(seisPlantel,actual,x=>{location.hash='#'+x},'Submenu de Plantel');
-  f.className='filtros camadas vistas-p seis';[...f.children].forEach((b,i)=>b.dataset.destino=seisPlantel[i][0]);return f;
+  const aqui=abaDe(vista),actual=ecrasPlantel.some(s=>s[0]===aqui)?aqui:'plantel';
+  const f=botoes(ecrasPlantel,actual,x=>{location.hash='#'+x},'Submenu de Plantel');
+  f.className='filtros camadas vistas-p seis';[...f.children].forEach((b,i)=>b.dataset.destino=ecrasPlantel[i][0]);return f;
 }
 function pintarAbas(vista){
   const fila=!(menuDe(vista)?.[0]==='plantel'&&!deLado.matches)&&abasDe(vista);$('abasPlano').hidden=!fila;$('abasPlano').className=fila?'separadores':'';
@@ -15051,9 +15058,9 @@ function pintarAbas(vista){
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
 // ("Jogos" sozinho já quer dizer jogos feitos por um jogador, e em inglês é outra palavra)
-const abas=[[['onze','Onze'],['reforcos','Reforços']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Hall of Fame'],['onzeh','Onze'],['antigos','Antigos'],['goat','GOAT']]];
-// o Plano das próximas épocas abre-se dentro do Onze
-const abaDe=v=>v==='planeamento'?'onze':v;
+const abas=[[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Hall of Fame'],['onzeh','Onze'],['antigos','Antigos'],['goat','GOAT']]];
+// o Plano das próximas épocas e os Reforços abrem-se dentro do Onze
+const abaDe=v=>v==='planeamento'||v==='reforcos'?'onze':v;
 const abasDe=v=>abas.find(g=>g.some(a=>a[0]===abaDe(v)));
 const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],jogos:['estatisticas','Jogos'],museu:['epocas','Museu'],goat:['lendas','GOAT'],onzeh:['lendas','Onze histórico'],antigos:['lendas','Antigos jogadores'],gloria:['gloria','A Caminhada'],simulador:['transferencias','Simulador']},antigosEnderecos={clube:'epocas',contratos:'salarios',evolucao:'financas',procurar:'reforcos',alvos:'reforcos',plano:'planeamento',calendario:'jogos',resultados:'jogos'};
 // um endereço antigo que hoje é uma parte de outro ecrã leva até essa parte
@@ -15590,6 +15597,11 @@ async function recortarCaras(fotos,diz){
     }catch{} // sem recorte, fica a fotografia como veio
   }
 }
+// O PC manda também as leituras anteriores, que podem não ter cá chegado. As que já cá estão, ou que apagaste, não voltam a entrar
+function soLeiturasNovas(c){
+  const ca=new Set([...historias.values()].flat().map(r=>r.data)),ultima=c.registos.map(r=>r.data).sort().at(-1),nova=r=>r.data===ultima||!ca.has(r.data)&&defs.apagadas?.[r.data]==null;
+  c.registos=c.registos.filter(nova);c.prints=(c.prints||[]).filter(nova);
+}
 // aoGravar corre só depois de confirmar e gravar
 async function importarCopia(f,aoGravar){
   const msg=$('msgCopia');
@@ -15611,6 +15623,7 @@ async function importarCopia(f,aoGravar){
     onde=await escolherCarreira(idsDe(c),c.registos);
     if(!onde){$('copia').value='';msg.textContent='Nada foi alterado.';return}
     const vazia=nadaGuardado();
+    if(aoGravar)soLeiturasNovas(c);
     const escolhas=escolhasCopia(c);
     if(!await perguntar(resumoCopia(f.name,c),aoGravar?'Guardar':c.registos.length?'Repor':'Juntar',escolhas.extra)){
       await onde.desistir();$('copia').value='';msg.className='resultado';msg.textContent='Nada foi alterado.';return;

@@ -2030,9 +2030,10 @@ teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; o
   for(const[v,nome]of[['onzeh','Onze'],['antigos','Antigos']]){await ir(v);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome)}
   // A Caminhada entra pelo Clube
   await ir('hoje');await p.click('#vHoje .atalhos-h .a-gloria');await p.waitForFunction(()=>document.body.dataset.vista==='gloria');
-  // o Onze (com o Plano) e os Reforços (com os Alvos) são abas do Campo; o Museu é do Histórico e a GOAT das Lendas; o Simulador está nas Finanças
-  for(const[v,nome]of[['reforcos','Reforços'],['planeamento','Onze']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome);
+  // o Onze (com o Plano) e os Reforços (com os Alvos) abrem-se no Campo, sem separador; o Museu é do Histórico e a GOAT das Lendas; o Simulador está nas Finanças
+  for(const[v,nome]of[['reforcos','Onze'],['planeamento','Onze']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome);
     assert.ok(await p.locator('#abasPlano').isHidden());assert.equal(await p.locator('#v'+v[0].toUpperCase()+v.slice(1)).isVisible(),true,v)}
+  await ir('onze');assert.equal(await p.locator('#submenu .vistas-p button').count(),5);
   for(const[v,s,nome]of[['museu','Histórico','Museu'],['goat','Lendas','GOAT']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),s);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome)}
   await ir('gloria');assert.ok(await p.locator('#submenu').isHidden());assert.equal(await p.locator('nav [aria-current]').count(),0);assert.ok(await p.locator('#vLegado').isVisible());
   await ir('onze');await ir('simulador');assert.ok(await p.locator('#vSimulador').isVisible());assert.ok(await p.locator('#abasPlano').isHidden());assert.match(await p.locator('nav [aria-current]').innerText(),/^Finanças/);
