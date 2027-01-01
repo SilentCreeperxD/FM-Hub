@@ -79,6 +79,8 @@ pub struct Vista {
     pub telemovel: Option<u64>,
     /// A carreira joga em libras; sem escolha, euros.
     pub libras: bool,
+    /// A pasta dos saves que a pessoa indicou. Só a página, no próprio PC, a vê.
+    pub pasta: Option<String>,
 }
 
 #[derive(Default)]
@@ -87,6 +89,7 @@ struct Interior {
     em_uso: Option<PathBuf>,
     pedido: Option<PathBuf>,
     moeda: Option<PathBuf>,
+    pasta: Option<PathBuf>,
     /// O que o telemóvel está a enviar e o último envio completo. Fica só na memória.
     partes: Vec<String>,
     telemovel: String,
@@ -130,6 +133,32 @@ impl Painel {
 
     pub fn libras(&self) -> bool {
         self.0 .0.lock().is_ok_and(|i| i.vista.libras)
+    }
+
+    /// Onde fica guardada a pasta dos saves que a pessoa indicar.
+    pub fn pasta_em(&self, ficheiro: PathBuf) {
+        let p = std::fs::read_to_string(&ficheiro).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+        crate::leitura::indicar_pasta(p.as_ref().map(PathBuf::from));
+        if let Ok(mut i) = self.0 .0.lock() {
+            (i.vista.pasta, i.pasta) = (p, Some(ficheiro));
+        }
+    }
+
+    /// Quantos saves há na pasta. Sem nenhum, fica tudo como estava. Vazia, volta às pastas do costume.
+    fn mudar_pasta(&self, texto: &str) -> Option<usize> {
+        // "Copiar como caminho", no Windows, traz aspas
+        let t = texto.trim().trim_matches('"').trim();
+        let p = Path::new(t);
+        let n = if t.is_empty() { 0 } else if p.is_absolute() { crate::leitura::por_data(&crate::leitura::saves_em(p)).len() } else { return None };
+        if n > 0 || t.is_empty() {
+            let mut i = self.0 .0.lock().ok()?;
+            i.vista.pasta = (n > 0).then(|| t.to_string());
+            crate::leitura::indicar_pasta((n > 0).then(|| p.into()));
+            if let Some(f) = &i.pasta {
+                let _ = std::fs::write(f, t);
+            }
+        }
+        Some(n)
     }
 
     /// Guarda a escolha e volta a ler o save em uso.
@@ -236,10 +265,20 @@ impl Painel {
                 (!t.is_empty()).then_some(("text/plain; charset=utf-8", t))
             }
             ("POST", c) if c.starts_with("/moeda/") => self.mudar_moeda(&c["/moeda/".len()..]).then(|| ("application/json", "{}".into())),
+            ("POST", c) if c.starts_with("/pasta/") => Some(("application/json", format!("{{\"saves\":{}}}", self.mudar_pasta(&sem_percentagens(&c["/pasta/".len()..])?)?))),
             ("POST", c) => self.escolher(c.strip_prefix("/usar/")?).then(|| ("application/json", "{}".into())),
             _ => None,
         }
     }
+}
+
+/// O texto de um `encodeURIComponent`.
+fn sem_percentagens(t: &str) -> Option<String> {
+    let (mut b, mut v) = (t.bytes(), vec![]);
+    while let Some(c) = b.next() {
+        v.push(if c == b'%' { ((b.next()? as char).to_digit(16)? * 16 + (b.next()? as char).to_digit(16)?) as u8 } else { c });
+    }
+    String::from_utf8(v).ok()
 }
 
 /// O desenho do código, com a margem branca de que as câmaras precisam.
@@ -292,6 +331,12 @@ mod testes {
         outro.moeda_em(f.clone());
         assert!(outro.libras());
         std::fs::remove_file(f).unwrap();
+    }
+
+    #[test]
+    fn le_um_caminho_escrito_num_endereco() {
+        assert_eq!(sem_percentagens("D%3A%5CJogos%20do%20Z%C3%A9").as_deref(), Some("D:\\Jogos do Zé"));
+        assert!(sem_percentagens("%4").is_none() && sem_percentagens("%zz").is_none() && sem_percentagens("%ff").is_none());
     }
 
     #[test]

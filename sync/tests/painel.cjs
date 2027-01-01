@@ -49,6 +49,14 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     await linha('Ana - Velho').waitFor();await p.selectOption('#edicao','FM20');assert.equal(await linha('Ana - Nosso').count(),0);assert.equal(await linha('Ana - Velho').count(),1);
     await p.reload();await linha('Ana - Velho').waitFor();assert.equal(await p.inputValue('#edicao'),'FM20');assert.equal(await linha('Ana - Nosso').count(),0);
     await p.selectOption('#edicao','');assert.equal(await linha('Ana - Nosso').count(),1);certo('escolher a edição do FM');
+    // saves noutra pasta: a que não tem nenhum não se aceita, e a escolha fica depois de reabrir
+    const longe=path.join(origem,'Jogos do Zé'),la=path.join(longe,'Football Manager 27','games');fs.mkdirSync(la,{recursive:true});por('Outra.fm',path.join(la,'Ana - Longe.fm'),hora-98000);
+    const procurar=async(t,r)=>{await p.fill('#pasta',t);await p.click('#usarPasta');await p.waitForFunction(r=>document.getElementById('aPasta').textContent.startsWith(r),r)};
+    await p.click('#outraPasta summary');await procurar(path.join(longe,'nada'),'Não encontrei');assert.equal(await linha('Ana - Longe').count(),0);
+    await procurar('"'+longe+'"','Encontrei 1 save.');await linha('Ana - Longe').waitFor();assert.doesNotMatch(await p.inputValue('#relatorio'),/Jogos|Longe/);
+    if(imagens)await p.screenshot({path:path.join(imagens,'pasta.png'),fullPage:true});
+    await desligar();await ligar();await p.reload();await linha('Ana - Longe').waitFor();assert.equal(await p.inputValue('#pasta'),longe);
+    await p.click('#outraPasta summary');await p.click('#semPasta');await linha('Ana - Longe').waitFor({state:'detached'});certo('procurar saves noutra pasta');
     await p.click('#idioma');await estado('Ready: Terra Clube');assert.match(await p.innerText('#cobertura'),/Squad and attributes\s*4 players[^]*Not supported yet/);assert.match(await p.textContent('#saves'),/Saved on/);
     if(imagens)await p.screenshot({path:path.join(imagens,'painel-en.png'),fullPage:true});
     await p.click('#idioma');await estado('Pronto: Terra Clube');certo('a página em inglês britânico, e de volta');
