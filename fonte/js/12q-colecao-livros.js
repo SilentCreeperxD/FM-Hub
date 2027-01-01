@@ -3,67 +3,34 @@ const nomesAte=l=>l.length<3?l.map(curtoNome).join(', '):`${curtoNome(l[0])} e m
 const botaoCarta=(j,q,forcar,extra)=>el('button',{type:'button',className:'carta-livro',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q,forcar,extra));
 const lugarVazio=()=>el('span',{className:'carta-vazia',ariaHidden:'true'},'?');
 const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.'));
-/* As Molduras são um livro como o dos Selos: capa, folhas que se viram e contracapa. A altura é a que sobra no ecrã: nunca se rola */
-const paginaAberta={molduras:0},folhasEm={molduras:0};
-function desenharPasta(vista,titulo,folhas){
-  const v=$(maiusculaId(vista)),passo=duasPaginas.matches?2:1,total=folhasEm[vista]=folhas.length;
-  // uma posição depois da última folha é a contracapa
-  const fim=paginaAberta[vista]>=total,ultima=total-1-(total-1)%passo;
-  paginaAberta[vista]=fim?total:Math.max(0,Math.min(ultima,paginaAberta[vista]-paginaAberta[vista]%passo));
-  const p=paginaAberta[vista],primeira=fim?ultima:p,onde='#'+v.id+' .livro>.capa';
-  const seta=(s,t,nome)=>el('button',{type:'button',textContent:t,ariaLabel:nome,disabled:s<0?p===0:fim,onclick:()=>virarPasta(vista,s)});
-  const vistas=folhas.slice(primeira,primeira+passo).map((f,i)=>{f.append(el('span',{className:'numero-s',textContent:String(primeira+i+1)}));return f});
-  if(vistas.length<passo)vistas.push(el('div',{className:'folha'}));
-  v.replaceChildren(voltarColecao(titulo),
-    el('div',{className:'livro livro-'+vista},el('div',{className:'capa'},
-      el('div',{className:'paginas'},el('div',{className:'folhas'},...vistas),!fim?cantoDobrado(()=>virarPasta(vista,1)):''),
-      el('div',{className:'virar'},seta(-1,'‹','Página anterior'),el('span',{textContent:passo===2&&primeira+1<total?`${primeira+1}–${primeira+2} de ${total}`:`${primeira+1} de ${total}`}),seta(1,'›','Página seguinte')),
-      ...fim?[contracapa(tipoDaCapa(onde),()=>virarPasta(vista,-1))]:[],
-      ...capaDe(onde))));
-  caberNoEcra();
+/* As Molduras são uma só página, na mesma forma das Edições: um lugar por moldura. Sem moldura não conta */
+function bolsaDaMoldura([k,nome,pede,como,prova],todos,presentes){
+  const tem=todos.filter(x=>prova(x)).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0)),j=tem[0];
+  // o mais perto de lá chegar, entre os que ainda estão no plantel
+  const perto=!j&&pede&&todos.filter(x=>presentes.has(x.j.id)&&x.q.jogos!=null&&x.q.jogos<pede).sort((a,b)=>b.q.jogos-a.q.jogos)[0];
+  const ver=()=>abrirEdicao(nome,como,tem.map(x=>x.j));
+  return el('div',{className:'bolsa-ed o-'+(pede?k:'mx-'+k)},el('div',{className:'lugar'},j?botaoCarta(j.j,j.q,'',k):el('button',{type:'button',className:'carta-livro',ariaLabel:nome+', por ganhar',onclick:ver},lugarVazio())),
+    el('button',{type:'button',className:'nome-ed',onclick:ver},el('strong',{textContent:nome}),el('small',{textContent:j?tem.length===1?curtoNome(j.j):tem.length+' jogadores':perto?`Faltam ${pede-perto.q.jogos} a ${curtoNome(perto.j)}`:'Por ganhar'})));
 }
-const repintarPasta=vista=>({molduras:paginaMolduras})[vista](true);
-const virarPasta=(vista,s)=>virarFolha({s,pagina:paginaAberta[vista],total:folhasEm[vista],passo:duasPaginas.matches?2:1,folhas:'#'+maiusculaId(vista)+' .folhas',onde:'#'+maiusculaId(vista),mudar:p=>{paginaAberta[vista]=p;repintarPasta(vista)}});
-duasPaginas.addEventListener('change',()=>{if(atual in paginaAberta)repintarPasta(atual)});
-function abrirPasta(vista,titulo,pintar,primeira=()=>0){
-  // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
-  const entra=atual!==vista&&atual!=='perfil';if(entra)paginaAberta[vista]=primeira();
-  pintar();
-  if(entra)abrirCapa('#'+maiusculaId(vista)+' .livro>.capa',titulo,pintar);
-}
-function paginaMolduras(repintar){
+function paginaMolduras(){
   const v=$('vMolduras');if(!jogadores.size)return semJogadores(v,'Molduras');
-  const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)})),presentes=new Set(plantelAtual().map(j=>j.id));
-  // as de feito vêm depois dos níveis, na mesma forma
-  const deFeito=()=>moldurasExtra.map(([k,nome,como,prova])=>{
-    const tem=todos.filter(x=>prova(x.q,stampsDe(x.j.id))).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0));
-    return el('div',{className:'folha f-moldura o-mx-'+k},el('h2',{textContent:nome}),el('p',{textContent:como}),
-      el('div',{className:'lugar'},tem.length?botaoCarta(tem[0].j,tem[0].q,'',k):lugarVazio()),
-      el('strong',{textContent:tem.length?tem.length===1?'1 jogador':tem.length+' jogadores':'Ninguém ainda'}),
-      el('small',{textContent:tem.length?nomesAte(tem.map(x=>x.j)):' '}),el('small',{textContent:' '}));
-  });
-  const niveis=()=>molduras.map(([k,nome,n])=>{
-    const tem=todos.filter(x=>x.q.nivel[0]===k).sort((a,b)=>(b.q.jogos||0)-(a.q.jogos||0));
-    // o mais perto de lá chegar, entre os que ainda estão no plantel
-    const perto=n&&todos.filter(x=>presentes.has(x.j.id)&&x.q.jogos!=null&&x.q.jogos<n).sort((a,b)=>b.q.jogos-a.q.jogos)[0];
-    return el('div',{className:'folha f-moldura o-'+k},el('h2',{textContent:nome}),el('p',{textContent:n?n+' jogos pelo clube':'Até 99 jogos'}),
-      el('div',{className:'lugar'},tem.length?botaoCarta(tem[0].j,tem[0].q,''):lugarVazio()),
-      el('strong',{textContent:tem.length?tem.length===1?'1 jogador':tem.length+' jogadores':'Ninguém ainda'}),
-      el('small',{textContent:tem.length?nomesAte(tem.map(x=>x.j)):' '}),
-      el('small',{textContent:perto?`Mais perto: ${curtoNome(perto.j)}, ${n-perto.q.jogos===1?'falta 1':'faltam '+(n-perto.q.jogos)}`:' '}));
-  });
-  const folhas=()=>[...niveis(),...deFeito()];
-  const pintar=()=>desenharPasta('molduras','Molduras',folhas());
-  if(repintar===true)pintar();else abrirPasta('molduras','Molduras',pintar,()=>{
-    // abre na primeira que alguém já ganhou, não numa vazia
-    const i=[...molduras.map(([k])=>todos.some(x=>x.q.nivel[0]===k)),...moldurasExtra.map(x=>todos.some(y=>x[3](y.q,stampsDe(y.j.id))))].indexOf(true);
-    return Math.max(0,i);
-  });
+  const desenhar=()=>{
+    const todos=[...jogadores.values()].map(j=>({j,q:conquistas(j)})),presentes=new Set(plantelAtual().map(j=>j.id));
+    const lista=[...molduras.filter(m=>m[2]).reverse().map(([k,nome,n])=>[k,nome,n,n+' jogos pelo clube.',x=>molduras.indexOf(x.q.nivel)<=molduras.findIndex(m=>m[0]===k)]),
+      ...moldurasExtra.map(([k,nome,como,prova])=>[k,nome,0,como,x=>prova(x.q,stampsDe(x.j.id))])];
+    v.replaceChildren(voltarColecao('Molduras'),el('div',{className:'livro livro-molduras'},el('div',{className:'capa'},
+      el('div',{className:'paginas'},el('div',{className:'folhas'},el('div',{className:'folha f-edicoes f-moldura'},el('h2',{textContent:'Molduras'}),el('div',{className:'quatro cinco'},...lista.map(x=>bolsaDaMoldura(x,todos,presentes)))))),
+      ...capaDe('#vMolduras .livro>.capa'))));
+    caberNoEcra();
+  };
+  // só ao entrar; voltar de um perfil ou chegarem dados novos não fecha o livro
+  const entra=atual!=='molduras'&&atual!=='perfil';
+  desenhar();
+  if(entra)abrirCapa('#vMolduras .livro>.capa','Molduras',desenhar);
 }
 // [edição, como se ganha]; sem texto, é o do selo com o mesmo nome
 const livroEdicoes=[
   ['toty','Eleito para a Equipa do Ano da liga na última época.'],
-  ['triplete'],['threepeat'],['capitao'],['lenda'],
   ['internacional','Jogou um grande torneio pela seleção.'],
   ['goat','Entrou na lista GOAT.'],
   ['marcador','Mais golos do clube na última época. Dura uma época.'],
@@ -93,13 +60,11 @@ function abrirEdicao(nome,como,donos){
 /* As Edições são um livro de separadores: cada um abre a sua categoria. Só os temas têm mais do que uma página.
    As cores são as das abas da capa na estante, pela mesma ordem */
 const sepsEdicoes=[
-  ['equipa','Equipa','#d9b362',['lenda','capitao','veterano']],
-  ['titulos','Títulos','#a8323f',['triplete','threepeat']],
-  ['individual','Individual','#c98a5c',['goat','bola','internacional']],
-  ['epoca','Época','#7a4a2a',['toty','marcador','garcom','revelacao','reforco']],
+  ['individual','Individual','#d9b362',['goat','bola','internacional']],
+  ['epoca','Época','#a8323f',['toty','marcador','garcom','revelacao','reforco','veterano']],
   ['temas','Temas','#53131d']
 ];
-let separadorAberto='equipa',paginaDosTemas=0;
+let separadorAberto='individual',paginaDosTemas=0;
 const temasDaApp=()=>Object.keys(nomesTema).filter(k=>k!=='nenhum'&&(k!=='santos'||emPortugal()));
 const paginasDeTemas=()=>Math.ceil(temasDaApp().length/4);
 function bolsaDaEdicao(k,donos){
@@ -110,7 +75,7 @@ function bolsaDaEdicao(k,donos){
 function folhaDoSeparador([k,nome,,edicoes]){
   if(edicoes){
     const donos=donosDasEdicoes();
-    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'+(edicoes.length>4?' cinco':'')},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
+    return el('div',{className:'folha f-edicoes'},el('h2',{textContent:nome}),el('div',{className:'quatro'+(edicoes.length>5?' seis':edicoes.length>4?' cinco':'')},...edicoes.map(e=>bolsaDaEdicao(e,donos))));
   }
   const agora=temaDeAgora();
   return el('div',{className:'folha f-temas'},el('h2',{textContent:'Temas da época'}),el('div',{className:'quatro'},...temasDaApp().slice(paginaDosTemas*4,paginaDosTemas*4+4).map(t=>{

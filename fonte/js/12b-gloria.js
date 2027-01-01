@@ -237,11 +237,15 @@ function estradaC(lista){
     const i=altos.findIndex((h,k)=>ao<=inicio[k+1]);if(i<0)return xs[4];
     let a=0,b=1;for(let k=0;k<20;k++){const m=(a+b)/2;curva(i,m,'ao')<ao?a=m:b=m}return curva(i,a,'at');
   };
-  const lugares=[];
+  const lugares=[];let junto=[];
   troços.forEach((l,i)=>{
     if(!l.length)return;
-    // quem chegou ao último marco: no telemóvel fica aos lados da estrada, dois a dois, para não a tapar
-    if(i===4){l.forEach((x,k)=>lugares.push(deitada?{...x,ao:inicio[4]+passoJ*(k+1)-8,at:xs[4]}:{...x,ao:inicio[4]+passoJ*(Math.floor(k/2)+1),at:xs[4]+(k%2?15:-15)}));return}
+    // quem chegou ao último marco: no telemóvel fica ao lado dele, dois de cada lado; se forem mais de quatro, o último lugar abre os restantes
+    if(i===4){
+      if(deitada)l.forEach((x,k)=>lugares.push({...x,ao:inicio[4]+passoJ*(k+1)-8,at:xs[4]}));
+      else junto=[...l].reverse();
+      return;
+    }
     const de=marcosEstrada[i][0],ate=marcosEstrada[i+1][0],alto=altos[i];
     // à medida dos jogos, mas sem tapar os marcos nem uns aos outros
     const d=l.map(x=>Math.min(alto-margem,Math.max(margem,alto*(x.n-de)/(ate-de))));
@@ -255,6 +259,11 @@ function estradaC(lista){
   const fundo=svg('svg',{class:'via',viewBox:deitada?`0 0 ${C} 100`:`0 0 100 ${C}`,preserveAspectRatio:'none','aria-hidden':'true'},svg('path',{d,class:'piso'}),svg('path',{d,class:'tracos'}));
   const marcos=marcosEstrada.map(([n,nome,classe],i)=>el('div',{className:'marco-c'+(classe?' m-'+classe:''),style:onde(inicio[i],xs[i])},n?el('b',{textContent:String(n)}):'',el('span',{textContent:nome})));
   const gente=lugares.map(x=>{const b=bolaC(x.j,x.metal,ondeEsta(x.j).saiu);b.style.cssText=onde(x.ao,x.at);return b});
+  // de dentro para fora, alternando os lados; as distâncias encolhem nos ecrãs estreitos
+  const lados=[['-',98,64],['+',98,64],['-',146,22],['+',146,22]],cabem=junto.length>lados.length?lados.length-1:junto.length;
+  const aoLado=(b,k)=>{const[sinal,longe,margemL]=lados[k];b.style.cssText=`left:calc(50% ${sinal} min(${longe}px, 50% - ${margemL}px));top:${C-inicio[4]}px`;return b};
+  junto.slice(0,cabem).forEach((x,k)=>gente.push(aoLado(bolaC(x.j,x.metal,ondeEsta(x.j).saiu),k)));
+  if(junto.length>cabem)gente.push(aoLado(el('button',{type:'button',className:'bola-c m-lenda mais-lendas',ariaLabel:`Mais ${junto.length-cabem} lendas`,onclick:()=>abrirLendas(junto.slice(cabem))},el('span',{textContent:'+'+(junto.length-cabem)})),cabem));
   // nas peças, "ao" conta do topo (em pé) ou da esquerda (deitada)
   const livre=a=>deitada?atravesEm(a)*ALTO/100:(atravesEm(C-a)>50?'left':'right');
   const caixa=el('div',{className:'estrada-c'+(deitada?' deitada':''),style:deitada?`min-width:${Math.round(C)}px`:`height:${C}px`},...paisagem(C,deitada,livre,tema),fundo,...marcos,...gente);
@@ -268,6 +277,12 @@ ecraLargo.addEventListener('change',repintarEstrada);
 new MutationObserver(repintarEstrada).observe(document.documentElement,{attributes:true,attributeFilter:['data-epoca','data-tema']});
 const iniciaisC=j=>{const p=nomeDe(j).split(/[\s.]+/).filter(Boolean);return((p[0]?.[0]||'')+(p.length>1?p.at(-1)[0]:'')).toUpperCase()};
 const bolaC=(j,metal,fora)=>el('button',{type:'button',className:['bola-c',fora?'fora':'',metal?'m-'+metal:'',nivelMundo(j,conquistas(j))===4?'mundial':''].filter(Boolean).join(' '),ariaLabel:nomeDe(j),title:nomeDe(j),onclick:()=>abrirBola(j.id)},el('span',{textContent:iniciaisC(j)}));
+function abrirLendas(l){
+  const d=el('dialog',{className:'pergunta mostra',ariaLabel:'Mais lendas do clube'});
+  d.append(el('h2',{textContent:'Lendas do Clube'}),el('div',{className:'mais-bolas'},...l.map(x=>bolaC(x.j,x.metal,ondeEsta(x.j).saiu))),
+    el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()})));
+  d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);d.showModal();
+}
 function abrirBola(id){
   const j=pessoa(id),d=el('dialog',{className:'pergunta mostra ficha-c',ariaLabel:nomeDe(j)});
   d.append(cartaoC(j),el('div',{className:'accoes'},el('button',{type:'button',className:'sec',textContent:'Fechar',onclick:()=>d.close()}),

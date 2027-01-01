@@ -2309,7 +2309,7 @@ teste('GOAT: diz quanto falta ao melhor do plantel para entrar no top 100',async
   await p.locator('.goat-ficha .goat-cab h2').waitFor();assert.equal(await p.locator('.goat-ficha .goat-placas>span').count(),2);await p.locator('.goat-ficha .goat-conq').waitFor();
 });
 
-teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Edições têm separadores, e nada rola',async p=>{
+teste('coleção: os quatro livros na estante; as Molduras cabem numa página, as Edições têm separadores, e nada rola',async p=>{
   await gravar(p,[['1','2035-02-12',{Clube:'Meu',Jogador:'Um','Posição':'PL (C)'}],['2','2035-02-12',{Clube:'Meu',Jogador:'Dois','Posição':'GR'}]]);
   const semRolar=async()=>assert.equal(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth),true,await p.evaluate(()=>location.hash+' '+innerHeight+' '+document.documentElement.scrollHeight));
   for(const altura of[844,667]){
@@ -2319,17 +2319,15 @@ teste('coleção: os quatro livros na estante; as Molduras folheiam-se, as Ediç
     const[a,b]=await p.evaluate(()=>{const r=document.querySelector('#vEstante .estante').getBoundingClientRect();return[r.top-document.querySelector('.topo').getBoundingClientRect().bottom,document.querySelector('nav').getBoundingClientRect().top-r.bottom]});
     assert.ok(Math.abs(a-b)<3,a+' / '+b);
     await p.getByRole('button',{name:/^Molduras/}).click();await p.locator('#vMolduras .f-moldura').waitFor();await semRolar();
-    // abre logo na primeira que alguém já ganhou
-    assert.equal(await p.locator('#vMolduras .f-moldura>strong').innerText(),'2 jogadores');
-    await p.locator('#vMolduras .carta-livro').click();await p.locator('dialog[open] .colecao').first().waitFor();await p.keyboard.press('Escape');
-    // depois dos cinco níveis vêm as seis molduras de feito
-    for(let i=0;i<3;i++)await p.locator('#vMolduras').getByRole('button',{name:'Página seguinte'}).click();await p.locator('#vMolduras .contra-capa').waitFor();
+    // as quatro dos jogos e a Arco-íris; sem moldura não é uma moldura
+    assert.deepEqual(await p.locator('#vMolduras .nome-ed strong').allTextContents(),['Bronze','Prata','Ouro','Lenda do Clube','Arco-íris']);assert.equal(await p.locator('#vMolduras .virar').count(),0);
+    await p.locator('#vMolduras .nome-ed').last().click();await p.locator('dialog[open]').getByText('Um selo Ultimate.').waitFor();await p.keyboard.press('Escape');
     await p.evaluate(()=>{location.hash='#edicoes'});await p.locator('#vEdicoes .f-edicoes').waitFor();await semRolar();
     // um separador por categoria, todos dentro da capa; só os temas têm páginas
-    assert.equal(await p.locator('#vEdicoes [role=tab]').count(),5);assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),3);assert.equal(await p.locator('#vEdicoes .virar').count(),0);
+    assert.equal(await p.locator('#vEdicoes [role=tab]').count(),3);assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),3);assert.equal(await p.locator('#vEdicoes .virar').count(),0);
     assert.equal(await p.evaluate(()=>{const c=document.querySelector('#vEdicoes .capa').getBoundingClientRect(),f=document.querySelector('#vEdicoes .seps-ed').getBoundingClientRect();return f.left>=c.left&&f.right<=c.right&&f.top>=c.top}),true);
-    await p.locator('#vEdicoes').getByRole('tab',{name:'Títulos'}).click();await p.locator('#vEdicoes .nome-ed').first().click();await p.locator('dialog[open]').getByText('Ainda ninguém o ganhou.').waitFor();await p.keyboard.press('Escape');
-    await p.locator('#vEdicoes').getByRole('tab',{name:'Época',exact:true}).click();assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),5);await semRolar();
+    await p.locator('#vEdicoes').getByRole('tab',{name:'Individual'}).click();await p.locator('#vEdicoes .nome-ed').first().click();await p.locator('dialog[open]').getByText('Ainda ninguém o ganhou.').waitFor();await p.keyboard.press('Escape');
+    await p.locator('#vEdicoes').getByRole('tab',{name:'Época',exact:true}).click();assert.equal(await p.locator('#vEdicoes .bolsa-ed').count(),6);await semRolar();
     await p.locator('#vEdicoes').getByRole('tab',{name:'Temas'}).click();assert.equal(await p.locator('#vEdicoes .tema-ed').count(),4);await semRolar();
     await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).click();assert.ok(await p.locator('#vEdicoes .tema-ed').count()>=2);assert.ok(await p.locator('#vEdicoes').getByRole('button',{name:'Página seguinte'}).isDisabled());
   }
@@ -2452,15 +2450,17 @@ teste('cartas especiais: só com o feito, escolhidas na carta, aniversário pela
   await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar()},[t('a','2032/33','Liga dos Campeões'),t('b','2033/34','Liga dos Campeões'),t('c','2033/34','Liga Nacional'),t('d','2033/34','Taça do País')]);
   const de=id=>p.evaluate(id=>especiaisDe(pessoa(id)),id);
   // a TOTY não sai dos números: só da equipa do ano da liga lida do save, e dura uma época
-  assert.deepEqual(await de('1'),['triplete','marcador','garcom']);
+  assert.deepEqual(await de('1'),['marcador','garcom']);
+  // os selos Ultimate não dão edição: abrem a moldura Arco-íris
+  assert.deepEqual(await p.evaluate(()=>extrasDe(pessoa('1')).map(x=>x[0])),['iris']);
   const onze=(id,ano)=>p.evaluate(async([id,ano])=>{await gravar([],[],[],[],[{...prints.get(id),premios:[[ano,'Equipa do Ano da Primeira Liga',1]]}]);await mostrar()},[id,ano]);
-  await onze('1',2034);assert.deepEqual(await de('1'),['toty','triplete','marcador','garcom']);
+  await onze('1',2034);assert.deepEqual(await de('1'),['toty','marcador','garcom']);
   await onze('2',2033);assert.ok(!(await de('2')).includes('toty'));
   const classe=id=>p.evaluate(id=>cartaoColecao(pessoa(id)).className,id);
   assert.ok(!(await classe('1')).includes('especial'));assert.ok((await classe('4')).includes('esp-aniversario'));
   await p.evaluate(()=>abrirCartao('1'));const d=p.locator('dialog.mostra');
-  await d.locator('.escolha-carta').getByRole('button',{name:'Triplete'}).click();await d.locator('.colecao.esp-triplete').waitFor();
-  assert.equal(await d.locator('.colecao .nivel').textContent(),'Triplete');
+  await d.locator('.escolha-carta').getByRole('button',{name:'Equipa do Ano',exact:true}).click();await d.locator('.colecao.esp-toty').waitFor();
+  assert.equal(await d.locator('.colecao .nivel').textContent(),'Equipa do Ano');
   await p.evaluate(()=>abrirRegistos('1'));const r=p.locator('dialog.registos-j');await r.locator('.torneios-c summary').click();await r.getByLabel('Ano do torneio').fill('2034');await r.locator('.torneios-c').getByRole('button',{name:'Juntar'}).click();await p.waitForFunction(()=>torneiosDe('1').length===1);await r.getByRole('button',{name:'Fechar',exact:true}).click();await d.getByRole('button',{name:'Fechar',exact:true}).click();await p.evaluate(()=>abrirCartao('1'));
   await d.getByRole('button',{name:'Internacional',exact:true}).click();await d.locator('.colecao.esp-internacional .esp-bandeira').waitFor();
   await p.waitForFunction(()=>document.querySelector('dialog .esp-bandeira')?.naturalWidth>0);
@@ -2514,10 +2514,10 @@ teste('carta grande: moldura e tema em quadrados, só as ganhas, e vão na cópi
   assert.equal(await p.evaluate(()=>notas.get('1').moldura),'');
 });
 
-teste('carta grande: setas entre jogadores; a ficha veste a edição e a moldura de feito',async p=>{
+teste('carta grande: setas entre jogadores; a ficha veste a edição e a Arco-íris',async p=>{
   await p.setViewportSize({width:390,height:844});
   await gravar(p,[est('1',{Jogador:'Um-1','Posição':'PL (C)',Nac:'POR'}),est('2',{Jogador:'Dois-2','Posição':'PL (C)'})]);
-  await comPrints(p,[print('1',{carreira:Array.from({length:10},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:26,golos:12}))}),print('2',{carreira:[{ano:'34/35',equipa:'Meu',jogos:20,golos:1}]})]);
+  await comPrints(p,[print('1',{carreira:Array.from({length:10},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:62,golos:12}))}),print('2',{carreira:[{ano:'34/35',equipa:'Meu',jogos:20,golos:1}]})]);
   await p.evaluate(()=>abrirCartao('1'));const d=p.locator('dialog.carta-grande');
   // as setas ficam fora do retângulo da janela e dentro do ecrã
   const janela=await d.boundingBox();await p.waitForTimeout(400);
@@ -2526,9 +2526,10 @@ teste('carta grande: setas entre jogadores; a ficha veste a edição e a moldura
   await d.getByRole('button',{name:'Jogador seguinte'}).click();assert.match(await d.getAttribute('aria-label'),/Dois/);
   await d.getByRole('button',{name:'Jogador seguinte'}).click();assert.match(await d.getAttribute('aria-label'),/Um/);
   await p.keyboard.press('ArrowLeft');assert.match(await d.getAttribute('aria-label'),/Dois/);await p.keyboard.press('ArrowRight');
-  await d.getByRole('button',{name:/^Uma década/}).click();await d.locator('.colecao.mx-decada').waitFor();
+  await d.getByRole('button',{name:/^Arco-íris/}).click();await d.locator('.colecao.mx-iris>.coroa-linha').waitFor();
+  assert.ok(await p.evaluate(async()=>(await imagemCartao(pessoa('1'))).size>1000));
   await p.evaluate(()=>{document.querySelectorAll('dialog').forEach(x=>x.remove());location.hash='#j/1'});
-  await p.locator('#vPerfil .cabeca.mx-decada').waitFor();
+  await p.locator('#vPerfil .cabeca.mx-iris').waitFor();
   await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',carta:'internacional',torneios:[{n:'Mundial',a:'2034'}],quando:Date.now()}]);await mostrar()});
   await p.locator('#vPerfil .cabeca.ed-internacional .ed-arte').waitFor({state:'attached'});
 });
@@ -2550,7 +2551,7 @@ teste('carta grande: vira e o verso diz porque tem a moldura e a edição',async
   const d=p.locator('dialog.carta-grande'),gira=d.locator('.gira');
   await d.locator('.carta-3d').click();await d.locator('.gira.virada').waitFor();
   const verso=await d.locator('.verso-carta').textContent();
-  for(const x of['Internacional','12 internacionalizações','Mundial 2034','Mundial ’34','Internacionalizações','Moldura normal'])assert.ok(verso.includes(x),x);
+  for(const x of['Internacional','12 internacionalizações','Mundial 2034','Mundial ’34','Internacionalizações','Sem moldura'])assert.ok(verso.includes(x),x);
   // cada símbolo explica-se sem virar a carta; o toque fora só fecha a caixa
   await d.locator('.v-dado').nth(1).click();assert.equal(await d.locator('.v-dica').textContent(),'Jogos no clube');assert.match(await gira.getAttribute('class'),/virada/);
   await d.getByRole('button',{name:'Virar a carta'}).click();assert.equal(await gira.getAttribute('class'),'gira');
@@ -2560,7 +2561,7 @@ teste('carta grande: a quem tem Bola de Ouro a edição é dela, mas pode tirar-
   await gravar(p,[est('1',{Jogador:'Um-1'})]);await p.evaluate(async()=>{await gravar([],[],[{id:'1',texto:'',bolas:['2034'],quando:1}]);await mostrar();abrirCartao('1')});
   const d=p.locator('dialog.mostra'),q=n=>d.getByRole('button',{name:n,exact:true});
   await d.locator('.colecao.bola').waitFor();await q('Sem edição').click();await d.locator('.colecao:not(.bola)').waitFor();
-  await q('Bola de Ouro').click();await d.locator('.colecao.bola').waitFor();await q('Moldura normal').click();assert.equal(await q('Moldura normal').getAttribute('aria-pressed'),'true');assert.equal(await d.locator('.colecao.bola').count(),1,'a moldura não tira a edição');
+  await q('Bola de Ouro').click();await d.locator('.colecao.bola').waitFor();await q('Sem moldura').click();assert.equal(await q('Sem moldura').getAttribute('aria-pressed'),'true');assert.equal(await d.locator('.colecao.bola').count(),1,'a moldura não tira a edição');
 });
 
 teste('aviso de selos: cada selo aparece uma vez e abre os jogadores que o ganharam',async p=>{
@@ -2765,10 +2766,12 @@ teste('idioma: um aparelho novo começa no idioma dele; quem já usava a app fic
   assert.deepEqual(await abrir('en-GB'),[true,'en']);assert.deepEqual(await abrir('pt-BR'),[false,'pt']);assert.deepEqual(await abrir('en-GB',true),[false,null]);
 });
 
-teste('livros: as Molduras e as Edições abrem na primeira que alguém já ganhou',async p=>{
-  await gravar(p,[['1','2035-03-12',{'Posição':'PL (C)',Idade:'20',Clube:'Teste'}]]);
-  await p.evaluate(()=>{location.hash='#molduras'});await p.waitForFunction(()=>document.querySelector('#vMolduras .f-moldura'));
-  assert.equal(await p.locator('#vMolduras .f-moldura h2').first().textContent(),'Normal');
+teste('livros: as Edições abrem no primeiro separador com algo ganho; quem chega aos 600 jogos tem a Lenda e a Arco-íris',async p=>{
+  await gravar(p,[est('1',{Jogador:'Um-1','Posição':'PL (C)'})]);
+  await comPrints(p,[print('1',{carreira:Array.from({length:10},(_,i)=>({ano:`${34-i}/${35-i}`,equipa:'Meu',jogos:61,golos:1}))})]);
+  await p.evaluate(()=>{location.hash='#molduras'});await p.locator('#vMolduras .coroa-linha').first().waitFor({state:'attached'});
+  // a Lenda do Clube e a Arco-íris levam a coroa; as outras não
+  assert.equal(await p.locator('#vMolduras .coroa-linha').count(),2);
 });
 
 teste('Por tratar mostra os mesmos avisos do clube que o bloco conta',async p=>{

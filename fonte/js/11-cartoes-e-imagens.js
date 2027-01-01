@@ -104,9 +104,9 @@ function figuraDe(j){
 }
 // A moldura escolhida só vale enquanto for uma das já ganhas; sem escolha, manda o número de jogos
 // Molduras de feito: não são um nível, escolhem-se por cima do nível quando os dados as provam. [id, nome, como se ganha, prova]
+const eUltimate=k=>stamps.some(x=>x[0]===k&&x[1]==='mitica');
 const moldurasExtra=[
-  ['europa','Europeia','Ganhou a Liga dos Campeões.',(q,g)=>g.has('champions')],
-  ['decada','Uma década','10 épocas no clube.',(q,g)=>g.has('dez')]
+  ['iris','Arco-íris','Um selo Ultimate.',(q,g)=>[...g.keys()].some(eUltimate)]
 ];
 const extrasDe=(j,q=conquistas(j))=>{const g=stampsDe(j.id);return moldurasExtra.filter(x=>x[3](q,g))};
 function molduraDaCarta(j,q){const k=notas.get(j.id)?.moldura;return molduras.slice(molduras.indexOf(q.nivel)).some(m=>m[0]===k)||extrasDe(j,q).some(x=>x[0]===k)?k:''}
@@ -147,7 +147,7 @@ function cartaoColecao(j,q=conquistas(j),forcar,moldura){
     el('span',{className:'quem-c'},el('strong',{textContent:curtoNome(j)}),bandeira(codigoPais(j))||'',el('small',{textContent:posNumero})),
     el('span',{className:'fila-c'},stampsDaCarta(j.id),(q.golos.length>0||q.bolas.length>0)&&el('span',{className:'selos-c'},q.bolas.length>0&&el('span',{className:'de-bola'},'Bola',el('i',{textContent:' de Ouro'}),q.bolas.length>1?' ×'+q.bolas.length:' '+q.bolas[0]),q.golos.length>0&&el('span',{textContent:q.golos.at(-1).n+' golos'}))),
     el('span',{className:'dados-c'},...statsFrente({golos:q.golosClube,assist:q.assistClube,semSofrer:q.semSofrer,nota:melhor?melhor.nota:q.nota},gr,q.falta?'+':'',melhor?'Melhor época':'Class. Ger.')),!cromo&&meta||''));
-  return darForma(especial?vestirEspecial(carta,j,q,especial,escolhida):carta,especial||(extra&&q.nivel[0]==='lenda'?'lenda':''));
+  return darForma(especial?vestirEspecial(carta,j,q,especial,escolhida):carta,especial||(escolhida==='iris'||classe==='lenda'?'lenda':''));
 }
 // Faltam linhas nos prints e não há datas: pode ter mais épocas do que as contadas
 const minimo=q=>q.falta&&!q.estadias.length;
@@ -248,13 +248,15 @@ async function imagemCartao(j){
   document.body.append(fora);
   try{
     await Promise.all([...fora.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
-    const q=cartao.getBoundingClientRect(),e=L/q.width,A=Math.round(q.height*e),tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d');
-    c.setTransform(e,0,0,e,-q.left*e,-q.top*e);
+    // a coroa e a segunda linha saem da carta: a imagem alarga para as levar
+    const q=cartao.getBoundingClientRect(),r=cartao.querySelector('.coroa-linha')?.getBoundingClientRect()??q,e=L/r.width,A=Math.round(r.height*e),tela=Object.assign(document.createElement('canvas'),{width:L,height:A}),c=tela.getContext('2d');
+    c.setTransform(e,0,0,e,-r.left*e,-r.top*e);
     // a moldura está no interior da carta: por baixo pinta-se só ela, em esquadria, para os cantos não ficarem vazios,
     // e tira-se o brilho de fora, que os escureceria
-    const moldura=cartao.querySelector('.dentro')??cartao,m=getComputedStyle(moldura),zonas=m.backgroundClip.split(', ');
+    const coroada=r!==q,moldura=cartao.querySelector('.dentro')??cartao,m=getComputedStyle(moldura),zonas=m.backgroundClip.split(', ');
     const camadas=partes(m.backgroundImage).filter((f,n)=>f!=='none'&&zonas[n%zonas.length]!=='padding-box');
-    await pintarCaixa(c,{borderTopWidth:'0px',borderLeftWidth:'0px',borderTopLeftRadius:'0px',boxShadow:'none',backgroundClip:'border-box',
+    // nas coroadas não: fora do escudo passa a segunda linha, e a imagem fica transparente
+    if(!coroada)await pintarCaixa(c,{borderTopWidth:'0px',borderLeftWidth:'0px',borderTopLeftRadius:'0px',boxShadow:'none',backgroundClip:'border-box',
       backgroundColor:camadas.length?m.backgroundColor:m.borderTopColor,backgroundImage:camadas.join(', ')||'none'},q.left,q.top,q.width,q.height,e);
     moldura.style.boxShadow=partes(m.boxShadow).filter(s=>s.endsWith('inset')).join(',')||'none';
     await pintarElemento(c,cartao,e);
