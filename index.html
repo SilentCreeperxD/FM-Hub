@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+0Me6/qQ+MRkBLXMZ2XtsNkaQBZGlOBoHKmqcQhzcMo='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iTRGJJ7QFCEPN0vvF0MuUj9Ef8oRwupMbcbiXBExkAA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -1998,8 +1998,6 @@ section>.repor{margin-top:0;padding-top:0;border-top:0}
 #vEstante .na-estante:nth-child(even) small::before{right:-20px;border-radius:0 4px 4px 0}
 #vEstante .capa-c strong{font-size:15px;white-space:nowrap}
 #vEstante .capa-c.pasta{padding-left:30px;padding-right:12px}
-.capa-c.livro-m.fancy{border:14px solid;border-color:#6d2143 #5f1a39 #4d152e #5f1a39;border-radius:4px}
-.capa-c.livro-m.fancy::after{inset:5px;border-radius:2px}
 .na-estante.arquivo{position:relative}
 .arquivo .capa-c.livro-t{z-index:1;width:100%;box-sizing:border-box;border-left-width:0}
 .arquivo .seps{position:absolute;top:0;left:0;width:100%;aspect-ratio:3/4}
@@ -2023,7 +2021,6 @@ body:is([data-vista=estante],[data-vista=molduras],[data-vista=edicoes])>.versao
 :is(.livro-molduras,.livro-edicoes) .virar{color:#f4efe0}
 :is(.livro-molduras,.livro-edicoes) .folhas>.folha{min-height:0;height:auto;align-items:center;text-align:center;padding:14px 12px 30px;overflow:hidden}
 :is(.f-moldura,.f-edicoes,.f-temas)>*{position:relative;z-index:1}
-.f-moldura>p{margin:2px 0 8px;font-size:13px;color:#4a4030}.f-moldura>strong{margin-top:8px;font-size:15px}.f-moldura>small{font-size:12.5px;color:#4a4030}
 .o-lenda h2{color:#5f3f8d}.o-ouro h2{color:#8a6410}.o-prata h2{color:#4d5c6e}.o-bronze h2{color:#8a4a20}
 /* a carta ocupa o que sobra da folha, sem sair dela */
 .lugar{flex:1;min-height:0;align-self:stretch;container-type:size;display:flex;align-items:center;justify-content:center}
@@ -2282,12 +2279,8 @@ a.carta-p[role=button]{cursor:pointer}
 .colecao:has(>.coroa-linha){position:relative}
 .colecao>img.coroa-linha{position:absolute;left:-20%;top:-14.2857%;width:140%;height:128.5714%;max-width:none;z-index:4;pointer-events:none}
 .quatro.seis{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:4px}
-/* as duas coroadas afastam-se para a segunda linha não tocar na vizinha */
-.f-moldura .cinco>.bolsa-ed:nth-child(4){transform:translateX(-14px)}.f-moldura .cinco>.bolsa-ed:nth-child(5){transform:translateX(14px)}
-.f-moldura .nome-ed small{white-space:normal;line-height:1.15}
 /* na carta grande a coroada encolhe um pouco, para a coroa e a linha caberem na janela */
 dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
-@media (min-width:1000px){.f-moldura .bolsa-ed:nth-child(n+4) .nome-ed{position:relative;top:10px}}
 /* Lenda do Clube e Ultimate coroadas: a coroa diz o estatuto, por isso sai o texto; o emblema e a estrela fogem dos cantos cortados */
 .colecao.forma-escudo .topo-c{top:3.5cqi;padding-inline:5cqi}
 .colecao:has(>.coroa-linha):not(.especial) .topo-c .nivel{visibility:hidden}
@@ -2327,6 +2320,15 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .prova.fechada>.prova-pano{z-index:5;transition:clip-path .28s ease-in,width .28s ease-in}
 .prova .topo-c .nivel{visibility:hidden}
 .prova .prova-confirmar{width:auto}
+/* a cabine do provador na estante, do tamanho dos livros */
+.capa-c.cabine{justify-content:flex-end;overflow:hidden;border:6px solid #7c5716;border-radius:44% 44% 6px 6px / 18% 18% 6px 6px;background:#170a1c;box-shadow:inset 0 0 0 2px #f5d676,0 10px 24px #0007}
+.capa-c.cabine::after{content:'';position:absolute;inset:0 0 auto;width:auto;height:17%;z-index:2;border:0;border-radius:0;background:radial-gradient(circle at 50% 0,#7c1d42 70%,#d9a93e 71% 78%,transparent 79%) 0 0/25% 100% repeat-x}
+.pano-cabine{position:absolute;top:0;bottom:0;left:0;width:50.5%;background:repeating-linear-gradient(90deg,#3a0a1e 0,#7a1c41 7px,#b03a68 10px,#6d1a3b 15px,#3a0a1e 20px);box-shadow:3px 0 8px #0008}
+.pano-cabine.d{left:auto;right:0;transform:scaleX(-1)}
+.coroa-cabine{position:relative;z-index:3;display:grid;place-items:center;width:62%;aspect-ratio:1;margin-block:auto;border-radius:50%;background:#170a1ce6;border:2px solid #f5d676;max-width:86px}
+.coroa-cabine svg{width:70%;height:auto}
+.capa-c.cabine strong{position:relative;z-index:3;margin-bottom:4px;padding:3px 10px;border-radius:5px;background:#170a1ce6;border:1px solid #f5d676;color:#fbefd2}
+
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -10619,10 +10621,14 @@ function paginaEstante(){
   // o arquivo das edições: os separadores de cor saem pelo lado
   const arquivo=capa('edicoes','livro-t fancy','Edições',`${ganhas} de ${donos.size} edições`,selo('temas'));
   arquivo.classList.add('arquivo');arquivo.prepend(el('span',{className:'seps',ariaHidden:'true'},...[0,1,2].map(()=>el('i'))));
+  // as Molduras não são um livro: são a cabine do provador, com a cortina fechada
+  const coroa=el('span',{className:'coroa-cabine',ariaHidden:'true'});
+  coroa.innerHTML="<svg viewBox='-24 -20 48 34'><path d='M-19 8L-21 -12-10 -3 0 -17 10 -3 21 -12 19 8Z' fill='#f5d676' stroke='#7c5716' stroke-width='1.6' stroke-linejoin='round'/><rect x='-19' y='8' width='38' height='5' rx='1.5' fill='#d9a93e' stroke='#7c5716'/></svg>";
+  const cabine=capa('molduras','cabine','Molduras',`${niveis} de ${molduras.filter(m=>m[2]).length+moldurasExtra.length} molduras`,el('i',{className:'pano-cabine',ariaHidden:'true'}),el('i',{className:'pano-cabine d',ariaHidden:'true'}),coroa);
   v.replaceChildren(...[el('div',{className:'estante'},
     capa('cartas','pasta fancy','Álbum de cartas',n===1?'1 carta':`${n} cartas`,argolas(),el('span',{className:'leque',ariaHidden:'true'},el('i'),el('i'),el('i',{textContent:'★'}))),
     capa('stamps','livro-d fancy','Livro de Selos',`${tem} de ${stamps.length} selos`,el('span',{className:'monte',ariaHidden:'true'},...['champions','taca','jogos'].map(id=>imagemStamp(id,0,'')))),
-    capa('molduras','livro-m fancy','Molduras',`${niveis} de ${molduras.filter(m=>m[2]).length+moldurasExtra.length} molduras`,selo('molduras')),arquivo)].filter(Boolean));
+    cabine,arquivo)].filter(Boolean));
   caberNoEcra();
   if(defs.stamps)abrirNovos(true);
 }
@@ -12589,7 +12595,10 @@ function molduraSozinha(k,tem){
   const dentro=coroada?'M13 11H87L89 13V119L50 130 11 119V13Z':'M12 11H88Q89 11 89 12V128Q89 129 88 129H12Q11 129 11 128V12Q11 11 12 11Z';
   const t=tonsProva[k],grad=`<defs><linearGradient id='pm-${k}' x1='0' y1='0' x2='1' y2='1'>${t.map((c,i)=>`<stop offset='${i/(t.length-1)}' stop-color='${c}'/>`).join('')}</linearGradient></defs>`;
   const cima=coroada?`<path d='M9 -4.5H91L104.5 9V129L50 145 -4.5 129V9Z' fill='none' stroke='${k==='iris'?'url(#pm-iris)':'#b384f0'}' stroke-width='1.8'/><path transform='translate(50 -1) scale(.6)' d='M-17 9L-19 -11-9 -3 0 -15 9 -3 19 -11 17 9Z' fill='${k==='iris'?'#f2cf4a':'#d3b6ff'}' stroke='#2a1c40' stroke-width='1.6'/>`:'';
-  return`<svg viewBox='-8 -12 116 162' aria-hidden='true'>${grad}${tem?`<path d='${fora}${dentro}' fill='url(#pm-${k})' fill-rule='evenodd'/>${cima}`:`<path d='${fora}' fill='none' stroke='#8a744a' stroke-width='2.4' stroke-dasharray='8 7'/><text x='50' y='82' text-anchor='middle' font-family='Georgia' font-size='34' font-weight='700' fill='#a58c6a'>?</text>`}</svg>`;
+  const moldura=`<path d='${fora}${dentro}' fill='url(#pm-${k})' fill-rule='evenodd'/>${cima}`;
+  // por ganhar: apagada e com cadeado, para se ver o que há
+  const cadeado=`<g transform='translate(50 70)'><circle r='27' fill='#170a1c' stroke='#d9b362' stroke-width='2.5'/><path d='M-8 -2V-8A8 8 0 0 1 8 -8V-2' fill='none' stroke='#fbefd2' stroke-width='4.5'/><rect x='-13' y='-3' width='26' height='19' rx='3' fill='#fbefd2'/><circle cy='5' r='3' fill='#170a1c'/></g>`;
+  return`<svg viewBox='-8 -12 116 162' aria-hidden='true'>${grad}${tem?moldura:`<g opacity='.38'>${moldura}</g>${cadeado}`}</svg>`;
 }
 // quem tem a moldura ou, se ninguém, o mais perto dela
 function abrirDaMoldura(m){

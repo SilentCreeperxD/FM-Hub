@@ -24,7 +24,10 @@ function molduraSozinha(k,tem){
   const dentro=coroada?'M13 11H87L89 13V119L50 130 11 119V13Z':'M12 11H88Q89 11 89 12V128Q89 129 88 129H12Q11 129 11 128V12Q11 11 12 11Z';
   const t=tonsProva[k],grad=`<defs><linearGradient id='pm-${k}' x1='0' y1='0' x2='1' y2='1'>${t.map((c,i)=>`<stop offset='${i/(t.length-1)}' stop-color='${c}'/>`).join('')}</linearGradient></defs>`;
   const cima=coroada?`<path d='M9 -4.5H91L104.5 9V129L50 145 -4.5 129V9Z' fill='none' stroke='${k==='iris'?'url(#pm-iris)':'#b384f0'}' stroke-width='1.8'/><path transform='translate(50 -1) scale(.6)' d='M-17 9L-19 -11-9 -3 0 -15 9 -3 19 -11 17 9Z' fill='${k==='iris'?'#f2cf4a':'#d3b6ff'}' stroke='#2a1c40' stroke-width='1.6'/>`:'';
-  return`<svg viewBox='-8 -12 116 162' aria-hidden='true'>${grad}${tem?`<path d='${fora}${dentro}' fill='url(#pm-${k})' fill-rule='evenodd'/>${cima}`:`<path d='${fora}' fill='none' stroke='#8a744a' stroke-width='2.4' stroke-dasharray='8 7'/><text x='50' y='82' text-anchor='middle' font-family='Georgia' font-size='34' font-weight='700' fill='#a58c6a'>?</text>`}</svg>`;
+  const moldura=`<path d='${fora}${dentro}' fill='url(#pm-${k})' fill-rule='evenodd'/>${cima}`;
+  // por ganhar: apagada e com cadeado, para se ver o que há
+  const cadeado=`<g transform='translate(50 70)'><circle r='27' fill='#170a1c' stroke='#d9b362' stroke-width='2.5'/><path d='M-8 -2V-8A8 8 0 0 1 8 -8V-2' fill='none' stroke='#fbefd2' stroke-width='4.5'/><rect x='-13' y='-3' width='26' height='19' rx='3' fill='#fbefd2'/><circle cy='5' r='3' fill='#170a1c'/></g>`;
+  return`<svg viewBox='-8 -12 116 162' aria-hidden='true'>${grad}${tem?moldura:`<g opacity='.38'>${moldura}</g>${cadeado}`}</svg>`;
 }
 // quem tem a moldura ou, se ninguém, o mais perto dela
 function abrirDaMoldura(m){
