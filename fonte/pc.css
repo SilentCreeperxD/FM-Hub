@@ -528,3 +528,6 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 #vPerfil#vPerfil .kpis>.medidas{container-type:inline-size}
 #vPerfil#vPerfil .carrossel.pronto>.cabeca .medidas b{white-space:nowrap;font-size:min(calc(24px*var(--u)),12.5cqi)}
 }
+/* ecrãs largos: a página aproveita a largura em vez de deixar margens vazias */
+@media screen and (min-width:1600px){body{--pagina:1800px}#vPerfil:not([hidden]){max-width:1480px}}
+@media screen and (min-width:1000px) and (min-height:900px){#vHoje .destaques-h .carta-p .colecao .dentro{--fim:calc(100cqh - 62px - 13cqi)}}
