@@ -2403,10 +2403,9 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .relvado>.peca.mc b{font-size:11px}.relvado>.peca.mc b:has(>.mau){font-size:10px}.relvado>.peca.mc small{font-size:10px;padding-inline:4px;letter-spacing:-.02em}.relvado>.peca.mc>.falta{font-size:10.5px}
 @media(max-width:999px){.relvado.obs-campo>.peca.mc b{font-size:10px}.relvado.obs-campo>.peca.mc>.falta{font-size:10px}}
 /* Alvos de toque: a área cresce sem mudar o desenho */
-.topo-hoje .factos a,.capa-titulo .partilhar,.pontos-c button,.quadro-e li:has(>.abre-carta){position:relative}
+.topo-hoje .factos a,.capa-titulo .partilhar,.pontos-c button{position:relative}
 .topo-hoje .factos a::after,.capa-titulo .partilhar::before{content:'';position:absolute;inset:-9px -4px}
 .capa-titulo .partilhar::before{inset:-10px}
-.quadro-e li>.abre-carta::after{content:'';position:absolute;inset:0}
 .pontos-c button::before{content:'';position:absolute;inset:-9px -2px}
 .relvado>.peca.mc.hist b{font-size:10.5px;letter-spacing:-.03em}
 th>.ord{position:relative}th>.ord::after{content:'';position:absolute;inset:-5px -6px}
