@@ -73,7 +73,7 @@ let retiradas=new Map(),seguidos=new Map(),jogadores=new Map(),historias=new Map
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();
 // Classificações e troféus que o Sync leu do save
-const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,ligaAtual=null,calendarioAtual=null;
+const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,historialClube=null,ligaAtual=null,calendarioAtual=null;
 const pessoa=id=>jogadores.get(id)||antigos.get(id),deSempre=()=>[...jogadores.values(),...antigos.values()];
 const lojas_=['registos','fotos','notas','historia','prints'];
 const lerTudo=async(ler=todos)=>Object.fromEntries(await Promise.all(lojas_.map(async l=>[l,await ler(l)])));
@@ -112,6 +112,7 @@ function pintarTudo({registos,fotos:f,notas:n,historia:ht,prints:pr}){
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
   leituraPalmares=ht.find(x=>x.tipo==='palmares'&&!x.apagado)||null;
+  historialClube=ht.find(x=>x.tipo==='historial'&&!x.apagado)||null;
   ligaAtual=ht.find(x=>x.tipo==='liga'&&!x.apagado)||null;
   calendarioAtual=ht.find(x=>x.tipo==='calendario'&&!x.apagado)||null;
   finais=ht.filter(x=>x.tipo==='final'&&!x.apagado);
