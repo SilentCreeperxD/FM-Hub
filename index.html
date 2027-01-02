@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kQWDUSTFq0RyycEiHOWNlmDWiAtPJGaZ+4R2nntne7g='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v5btqR6IMkEyPPzVI7p7MNDGOJtZhVnhu+eYbkISZkk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -6252,6 +6252,7 @@ const INGLES={
 "Campeonatos reais até 2025/26, ordenados pela média por jogo.":"Real league seasons up to 2025/26, ranked by average per game.",
 "até 12/2026":"up to 12/2026",
 "{} jogos e {} golos na carreira":"{} matches and {} career goals",
+"pelo menos {} jogos e {} golos na carreira":"at least {} matches and {} career goals",
 "2019/20, só liga":"2019/20, league only"
 };
 /* ---------- Idioma ---------- */
@@ -9868,6 +9869,9 @@ const goatTotais={
   'Keegan':[807,275],'Rummenigge':[688,338],'Drogba':[794,368],'Beckham':[834,146],'Lampard':[1021,303],
   'Roberto Carlos':[1124,127],'Neeskens':[602,127],'Gento':[658,190],'Michael Laudrup':[736,202],'Figo':[919,169],
   'Vieira':[757,63],'Seedorf':[977,146],'Rooney':[883,366],'Raúl':[1046,448]};
+// Sem total de confiança: o clube que se conhece (às vezes só o campeonato) mais a seleção. É um mínimo e a ficha diz "pelo menos"
+const goatMinimos={'Modrić':[1192,113],'De Bruyne':[630,161],'Jairzinho':[621,292],'Luis Suárez Miramontes':[511,136],'Didi':[453,153],
+  'Carlos Alberto':[815,72],'Schiaffino':[440,147],'Moreno':[523,243],'Andrade':[157,10],'Valentino Mazzola':[301,167],'Netzer':[445,126]};
 /* ---------- A Caminhada: os miúdos da formação a caminho de lendas ---------- */
 const escaloesJovens=['U-23','U-21','U-19','U-18'],idadeFormacao=21;
 let gloria={recusados:false,todas:false,semeados:[]},gloriaAberto='',gloriaVista='';
@@ -10397,8 +10401,8 @@ function abrirGoat(x){
     const j=x.real?null:pessoa(x.j.id),lista=goatLista(),eu=x.real?lista.find(y=>y.real===x.real):lista.find(y=>y.j?.id===j.id),agora=x.real?eu:{j,...goatDe(j),lugar:eu?.lugar};
     const topo=cabecaGoat(agora),conquistasG=(...c)=>[el('h3',{textContent:'Conquistas'}),el('div',{className:'goat-conq'},...c)];
     if(x.real){
-      const[nome,,jogos,golos,c]=x.real,total=goatTotais[nome];
-      return d.replaceChildren(...topo,...conquistasG(linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[total?`${milhar(total[0])} jogos e ${milhar(total[1])} golos na carreira`:`${jogos} jogos e ${golos} golos de campeonato`]])),
+      const[nome,,jogos,golos,c]=x.real,total=goatTotais[nome],minimo=goatMinimos[nome];
+      return d.replaceChildren(...topo,...conquistasG(linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[total?`${milhar(total[0])} jogos e ${milhar(total[1])} golos na carreira`:minimo?`pelo menos ${milhar(minimo[0])} jogos e ${milhar(minimo[1])} golos na carreira`:`${jogos} jogos e ${golos} golos de campeonato`]])),
         el('div',{className:'accoes'},fechar));
     }
     const minhas=notas.get(j.id)?.selecao||[];

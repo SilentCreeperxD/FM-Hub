@@ -2409,7 +2409,8 @@ teste('lista GOAT: a lenda com total mostra a carreira toda; sem ele, o campeona
   await gravar(p,[['1','2035-03-12',{Idade:'25',Clube:'Teste'}]]);
   const ver=nome=>p.evaluate(nome=>{abrirGoat({real:goatReais.find(r=>r[0]===nome),pontos:1});const d=[...document.querySelectorAll('dialog.goat-ficha')].at(-1),t=d.textContent;d.close();return t},nome);
   assert.match(await ver('Messi'),/1[\s.]?224 jogos e 937 golos na carreira/);
-  assert.match(await ver('Netzer'),/408 jogos e 120 golos de campeonato/);
+  assert.match(await ver('Netzer'),/pelo menos 445 jogos e 126 golos na carreira/);
+  assert.deepEqual(await p.evaluate(()=>goatReais.filter(r=>!goatTotais[r[0]]&&!goatMinimos[r[0]]).map(r=>r[0])),[]);
 });
 
 /* ---------- Coleção: stamps ---------- */

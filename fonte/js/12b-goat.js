@@ -78,8 +78,8 @@ function abrirGoat(x){
     const j=x.real?null:pessoa(x.j.id),lista=goatLista(),eu=x.real?lista.find(y=>y.real===x.real):lista.find(y=>y.j?.id===j.id),agora=x.real?eu:{j,...goatDe(j),lugar:eu?.lugar};
     const topo=cabecaGoat(agora),conquistasG=(...c)=>[el('h3',{textContent:'Conquistas'}),el('div',{className:'goat-conq'},...c)];
     if(x.real){
-      const[nome,,jogos,golos,c]=x.real,total=goatTotais[nome];
-      return d.replaceChildren(...topo,...conquistasG(linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[total?`${milhar(total[0])} jogos e ${milhar(total[1])} golos na carreira`:`${jogos} jogos e ${golos} golos de campeonato`]])),
+      const[nome,,jogos,golos,c]=x.real,total=goatTotais[nome],minimo=goatMinimos[nome];
+      return d.replaceChildren(...topo,...conquistasG(linhas([...Object.entries(c).sort((a,b)=>goatValor[b[0]]*b[1]-goatValor[a[0]]*a[1]).map(([k,n])=>[`${n}× ${goatNomes[k]}`]),[total?`${milhar(total[0])} jogos e ${milhar(total[1])} golos na carreira`:minimo?`pelo menos ${milhar(minimo[0])} jogos e ${milhar(minimo[1])} golos na carreira`:`${jogos} jogos e ${golos} golos de campeonato`]])),
         el('div',{className:'accoes'},fechar));
     }
     const minhas=notas.get(j.id)?.selecao||[];
