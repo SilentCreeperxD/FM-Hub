@@ -30,6 +30,8 @@ jobs:
       - name: Sync
         run: cargo test --locked
         working-directory: sync
+      - name: Reservar a porta do Sync (o Linux pode dá-la ao acaso a outra ligação)
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=47124
       - name: Sync importado na app
         run: node sync/tests/app.cjs
       - name: Ligação entre o PC e o telemóvel
