@@ -95,9 +95,18 @@ function cobertura(t,pos,fora=new Set(),mais=0){
   return{n,q,aviso:q<n?'sem cobertura':q===n?'sem suplente':q>=2*n+2?'a mais':''};
 }
 const alturas={GR:92,D:77,DA:64,MD:61,M:44,MO:27,PL:9};
+// As filas que a tática usa, de cima para baixo, com a distância precisa para uma carta nunca tapar a de trás. De 0 (ataque) a 1 (baliza)
+function filasDe(t){
+  const usadas=[...new Set(t.onze.map(v=>alturas[v.pos.split('-')[0]]))].sort((a,b)=>a-b),n=usadas.length,passo=Math.min(.25,1/Math.max(1,n-1)),y=usadas.map(a=>(a-9)/83);
+  for(let k=n-2;k>=0;k--)y[k]=Math.min(y[k],y[k+1]-passo);
+  for(let k=0;k<n;k++)y[k]=Math.max(y[k],k?y[k-1]+passo:0);
+  return new Map(usadas.map((a,k)=>[a,y[k]]));
+}
+// o lugar de uma peça no campo, já em estilo
 function sitio(t,i){
   const v=t.onze[i],[l,lado]=v.pos.split('-'),mesmos=t.onze.map((x,k)=>x.pos===v.pos?k:-1).filter(k=>k>=0),n=mesmos.length;
-  return[v.x??(lado==='E'?12:lado==='D'?88:n===1?50:50+(mesmos.indexOf(i)-(n-1)/2)*26),alturas[l]];
+  const x=v.x??(lado==='E'?12:lado==='D'?88:n===1?50:50+(mesmos.indexOf(i)-(n-1)/2)*26),filas=filasDe(t);
+  return`left:${x}%;top:calc(58px + (100% - 126px)*${filas.get(alturas[l]).toFixed(3)});--filas:${Math.max(5,filas.size)}`;
 }
 const novaTacticaId=()=>'tactica-'+Date.now().toString(36)+Math.random().toString(36).slice(2);
 // mexer numa táctica do save faz uma cópia tua, que o save seguinte não substitui
@@ -107,15 +116,16 @@ function paginaOnze(){
   const v=$('vOnze'),t=tacticas.find(x=>x.id===oz.tactica)||tacticas[0];
   const nova=el('button',{type:'button',className:'sec',textContent:'Nova tática'});
   nova.onclick=()=>editarTactica();
+  const reforcar=el('a',{className:'botao sec',href:'#reforcos',textContent:'Onde reforçar'});
   if(!t)nova.classList.add('ir-dados');
   if(!jogadores.size||!t)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onze'}),
-    vazio(jogadores.size?'Ainda não há táticas. Cria uma aqui ou importa em Dados o ficheiro com as tuas.':'Traz primeiro os dados do jogo, em Dados.'),jogadores.size&&nova));
+    vazio(jogadores.size?'Ainda não há táticas. Cria uma aqui ou importa em Dados o ficheiro com as tuas.':'Traz primeiro os dados do jogo, em Dados.'),jogadores.size&&nova,jogadores.size>0&&reforcar));
   oz.tactica=t.id;
   const o=onzeDe(t),actual=o[oz.camada],tuas=o.titular.filter(a=>a?.tua).length;
   const relvado=el('div',{className:'relvado'},...t.onze.map((l,i)=>{
-    const a=actual[i],[x,y]=sitio(t,i),b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
-      ariaLabel:`${nomePapel(l)}${semBola(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`left:${x}%;top:clamp(70px,${y}%,100% - 70px);--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
-      miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a&&castigado(a.j)&&el('span',{className:'mau',textContent:'⊘ '}),a?curtoNome(a.j):'ninguém'),
+    const a=actual[i],b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
+      ariaLabel:`${nomePapel(l)}${semBola(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`${sitio(t,i)};--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
+      miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a&&castigado(a.j)&&el('span',{className:'mau',textContent:'⊘ '}),el('span',{textContent:a?curtoNome(a.j):'ninguém'})),
       el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
     b.onclick=()=>a?menuPeca(b,[['Trocar','comparar',()=>escolherLugar(t,i,o)],['Ver carta','vercarta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
   }));
@@ -145,7 +155,7 @@ function paginaOnze(){
       relvado,
       el('small',{className:'legenda pontos',style:'margin-top:8px'},...[3,4,5].map(n=>el('span',{style:'--cor:'+niveis[n][0],textContent:niveis[n][2]}))),
       oz.camada==='titular'&&tuas>0&&el('small',{style:'display:block',textContent:textos.titular}),
-      el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar)),
+      el('div',{className:'accoes'},botaoPartilharOnze(relvado,`${t.nome} · ${camadas.find(c=>c[0]===oz.camada)[1]}`),editar,tacticas.length<3&&nova,usar,reforcar)),
     tuas>0&&el('section',{},el('h2',{textContent:'A app mudaria'}),difer.length?el('ul',{},...difer.map(([a,b,i])=>el('li',{className:'coluna'},el('span',{},ligacao(a.j),' em '+nomePapel(t.onze[i])+(b?passa(b):'')),el('small',{textContent:a.por.join(' · ')})))):vazio(semBase.length?'Nada, com o que se sabe.':'Nada: a sugestão tem os mesmos onze jogadores.'),
       semBase.length&&el('small',{style:'display:block;margin-top:8px',textContent:`Sem comparação, porque faltam as estrelas de: ${semBase.join(', ')}.`})),
     el('section',{},tituloComDica('Cobertura na Equipa A','Quantos fazem a posição, para um titular e um suplente por lugar. Conta quem a faz muito à vontade, natural ou segundo a exportação; o mesmo jogador pode contar em várias. A vermelho: falta suplente.'),

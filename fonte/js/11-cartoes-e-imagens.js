@@ -468,8 +468,8 @@ function seccaoOnzeHistorico(){
   const s=el('section'),escolha=el('select',{ariaLabel:'Época do onze'},new Option('De sempre',0),...epocas.map(a=>new Option(epocaDoAno(a),a,a===onzeDaEpoca,a===onzeDaEpoca)));
   const pintar=()=>{
     const a=onzeDaEpoca,o=onzeHistorico(a),ep=a&&epocaDoAno(a),qual=a?`em ${ep}`:'pelo clube';
-    s.replaceChildren(el('h2',{textContent:'Onze histórico'}),epocas.length>1?escolha:'',...o?[el('div',{className:'relvado'},...o.l.map(({j,q,jogos,melhor},i)=>{const[x,y]=sitio(o.t,i),n=jogos===1?'1 jogo':jogos+' jogos',marca=melhor?dec(melhor.nota)+(a?'':` · ${epocaDoAno(anoDe(melhor.ano)).slice(2)}`):n;
-      return el('button',{type:'button',className:'peca mc hist',style:`left:${x}%;top:${y}%`,ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${melhor?`melhor média ${dec(melhor.nota)} em ${epocaDoAno(anoDe(melhor.ano))}`:a?`${n} em ${ep}`:resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
+    s.replaceChildren(el('h2',{textContent:'Onze histórico'}),epocas.length>1?escolha:'',...o?[el('div',{className:'relvado'},...o.l.map(({j,q,jogos,melhor},i)=>{const n=jogos===1?'1 jogo':jogos+' jogos',marca=melhor?dec(melhor.nota)+(a?'':` · ${epocaDoAno(anoDe(melhor.ano)).slice(2)}`):n;
+      return el('button',{type:'button',className:'peca mc hist',style:sitio(o.t,i),ariaLabel:`${chaves[o.t.onze[i].pos][0]}: ${nomeDe(j)}, ${melhor?`melhor média ${dec(melhor.nota)} em ${epocaDoAno(anoDe(melhor.ano))}`:a?`${n} em ${ep}`:resumoCartao(q)}`,onclick:()=>abrirCartao(j.id,true)},
         miniCarta(j,true),el('b',{textContent:nomePeca(j)}),el('small',{textContent:marca}))})),
       vazio(`Quem tem a melhor média ${a?qual:'numa época pelo clube'} em cada posição que sabe fazer${tacticas.length?`, na tática ${o.t.nome}, que é a de agora`:''}. Contam as épocas com ${minimoNota} ou mais jogos. ${sairam.size?'Conta com quem já saiu':'Só entra quem está nos teus dados'}${a?', menos os que o jogo já apagou. Não é a lista dos titulares de cada jogo.':'.'}`)]
       :[vazio(`Não há jogadores suficientes para um onze ${qual}: faltam posições, ou o jogo já apagou quem as fazia.`)]);

@@ -134,6 +134,11 @@ function caixinha(chave,rotulo,fica,...dentro){
   folha.addEventListener('click',e=>{if(!fica&&e.target.closest('button'))caixaAberta=''},true);
   return el('div',{className:'cx'},b,folha);
 }
+// a da pesquisa por nome só tem a lupa
+function caixaDoNome(procura){
+  const c=caixinha('nome','',true,procura),b=c.firstChild;b.ariaLabel='Procurar por nome';
+  b.append(svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:'M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20'})));return c;
+}
 function fecharCaixas(){caixaAberta='';for(const f of document.querySelectorAll('.cx-folha'))f.hidden=true;for(const b of document.querySelectorAll('.cx-botao'))b.ariaExpanded='false'}
 document.addEventListener('pointerdown',e=>{if(caixaAberta&&!e.target.closest('.cx'))fecharCaixas()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&caixaAberta)fecharCaixas()});
@@ -170,7 +175,7 @@ function paginaEstatisticas(){
     const topo=el('div',{className:'filtros-est linha-cx'},sel,
       caixinha('equipa',nomeEq,true,equipasF,vista==='ind'&&est.equipas.length!==1&&el('label',{className:'visto'},juntar,'Juntar as equipas num só ranking'),el('small',{textContent:'Dados até '+diaCurto(ate)})),
       vista==='ind'&&caixinha('posicao',est.setor?siglas[est.setor]:'Posição',false,chipsArea(est.setor,muda('setor'),'Posição')),
-      vista==='ind'&&caixinha('nome','⌕',true,procura));
+      vista==='ind'&&caixaDoNome(procura));
     const f=vista==='an'?vistaAnalise(l):vista==='eq'?vistaEquipa(l):vista==='pos'?vistaPosicoes(l):vistaIndividual(l);
     painel.replaceChildren(topo,...[f].flat().filter(Boolean));
     const lid=painel.querySelector('.lideres')?.closest('section');if(lid)painel.append(lid);
@@ -371,7 +376,7 @@ function paginaClassificacao(){
   const agora=el('section',{className:'liga-agora'},t?el('div',{},
     el('p',{className:'resumo-liga'},...[[l.lugar+'.º',''],[t.pontos,' pts'],[t.jogos,' jogos'],[`${t.v}-${t.e}-${t.d}`,''],[`${t.gm}-${t.gs}`,'']].map(([n,r],i)=>el('span',{title:['Lugar','Pontos','Jogos','V-E-D','Golos'][i]},el('b',{textContent:n}),r))),
     toda?.length?el('div',{},tabelaDaLiga(toda)):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'),
-    el('small',{textContent:[liga(l.nome),l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
+    el('small',{textContent:[liga(l.nome),l.epoca,l.data&&'no dia '+diaCurto(l.data)].filter(Boolean).join(' · ')}),
     toda?.length&&calendarioAtual?.outros?.length&&el('small',{textContent:'Toca numa equipa para veres os jogos dela.'}))
     :vazio('Vem do FM HUB Sync, em Dados.'));
   const velhas=el('section',{},antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.'));
