@@ -2035,8 +2035,23 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   // o Perfil está fora do save: sem menus nem pesquisa, só a marca
   for(const s of['body>nav','#busca','#abrirMenu'])assert.equal(await p.locator(s).isVisible(),false,s);assert.ok(await p.locator('.marca-app h1').isVisible());
   await t.getByRole('link',{name:'‹ Menu inicial'}).click();await p.locator('#vInicio').waitFor();await p.evaluate(()=>{location.hash='#hoje'});
-  assert.equal(await p.locator('#lateral a').count(),4);
+  assert.equal(await p.locator('#lateral a').count(),5);
   await p.evaluate(()=>{location.hash='#treinador'});await t.getByRole('link',{name:'Ver as conquistas desta carreira'}).click();await v.waitFor();await v.getByRole('link',{name:'‹ Perfil'}).click();await t.waitFor();
+});
+teste('caminhada e GOAT: números do empréstimo, como cresceu, pontos por época e o que falta',async p=>{
+  const at=v=>Object.fromEntries(['Pas','Téc','Des','Mar','Vel','Cab','Dri','Fnl'].map(k=>[k,String(v)]));
+  await gravar(p,[['1','2034-02-12',{Jogador:'Um-1',Idade:'18',Clube:'Meu','Posição':'M (C)','Valor Estimado':'1M €',...at(8)}],['1','2035-02-12',{Jogador:'Um-1',Idade:'19',Clube:'Meu','Posição':'M (C)','Valor Estimado':'5M €',...at(8),Pas:'12'}]]);
+  await comPrints(p,[print('1',{carreira:[{ano:'33/34',equipa:'Meu',jogos:20,golos:2,assist:1,nota:7},{ano:'34/35',equipa:'Emprestador',jogos:17,golos:1,assist:3,nota:6.92,info:'Empréstimo'}],premios:[[2034,'Bola de Ouro',1]]})]);
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'g|1',tipo:'gloria',idJogador:'1',estado:'segue',quando:1}]);await mostrar();location.hash='#gloria/1'});
+  const v=p.locator('#vLegado');await v.locator('.fora-c').waitFor();
+  assert.equal((await v.locator('.fora-c').innerText()).replace(/\n+/g,'\n'),'Emprestador\nEmpréstimo · só liga\n17 jogos · 1 golo · 3 assistências · nota 6,92');
+  assert.match(await v.locator('.cresceu-c').innerText(),/Valor estimado[^]*1[^]*5[^]*O que mais subiu[^]*\+4/);
+  // as épocas somam o total: 20 jogos a 2 e 2 golos a 6 mais a Bola de Ouro na de 2033/34; 17 jogos e 1 golo na seguinte
+  assert.deepEqual(await p.evaluate(()=>[goatPorEpoca(pessoa('1')),goatDe(pessoa('1')).pontos]),[{epocas:[[2034,40],[2033,2052]],resto:0},2092]);
+  const s=await p.evaluate(()=>{const s=goatSubir(pessoa('1')),l=goatLista();return[s.lugar,s.falta===l[99].pontos-2092+1,s.exemplos.length>0&&s.exemplos.every(x=>x[1]>=s.falta)]});
+  assert.deepEqual(s,[100,true,true]);
+  await p.evaluate(()=>abrirGoat(goatLista().find(x=>x.j?.id==='1')));const d=p.locator('.goat-ficha');
+  assert.match(await d.locator('.goat-subir').innerText(),/para o #100/);await d.locator('.goat-epocas summary').click();assert.match(await d.locator('.goat-epocas').innerText(),/2034\/35[^]*40 pts[^]*2033\/34[^]*2 052 pts/);
 });
 teste('app sem dados: todos os ecrãs abrem sem erros',async p=>{
   for(const v of await p.evaluate(()=>menus.flatMap(m=>m[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])))){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)}
@@ -2254,7 +2269,7 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   await v.getByRole('button',{name:'Só o meu clube'}).click();
   const lugar=await p.evaluate(()=>goatLista().find(x=>x.j?.id==='1').lugar);assert.match(await v.locator('.goat-lista li').first().innerText(),new RegExp(lugar>100?'—':'#'+lugar));
   await v.locator('.goat-lista button').first().click();const d=p.locator('.goat-ficha');assert.match(await d.innerText(),/1× Bola de Ouro[^]*2 000 pts/);
-  await d.locator('summary').click();await d.getByLabel('Título de seleção').selectOption('mundial');await d.getByLabel('Ano do título').fill('2030');await d.getByRole('button',{name:'Juntar'}).click();
+  await d.locator('.goat-selecoes summary').click();await d.getByLabel('Título de seleção').selectOption('mundial');await d.getByLabel('Ano do título').fill('2030');await d.getByRole('button',{name:'Juntar'}).click();
   await p.waitForFunction(()=>goatDe(jogadores.get('1')).pontos===4100);assert.match(await d.innerText(),/Mundial de seleções[^]*500 pts/);
   await d.getByRole('button',{name:'Fechar'}).click();
   await p.evaluate(()=>{location.hash='#j/1'});await noMenu(p,'GOAT');await p.locator('.goat-ficha').getByRole('button',{name:'Fechar'}).click();
@@ -2852,6 +2867,8 @@ teste('Por tratar mostra os mesmos avisos do clube que o bloco conta',async p=>{
   await p.evaluate(()=>{location.hash='#alertas'});await p.locator('#vAlertas').getByText('Contratos: 1 a acabar').click();await p.waitForFunction(()=>location.hash==='#salarios');
 });
 
+// só os testes com este texto no nome: node testes/testes.cjs caminhada
+if(process.argv[2])testes.splice(0,testes.length,...testes.filter(([n])=>n.toLowerCase().includes(process.argv[2].toLowerCase())));
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

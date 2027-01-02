@@ -982,6 +982,10 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .estrada-c .bola-c{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--fundo);z-index:2}.bola-c.fora{opacity:.6}
 .espera-c{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:8px 12px;border:1px solid var(--linha);border-radius:999px;background:var(--fundo)}@media(min-width:1000px){.espera-c{bottom:12px}}.espera-c h3{margin:0;font-size:13px;color:var(--suave)}.espera-c .bola-c{position:relative}
 .ficha-c .topo-g{margin:0 0 12px;text-align:left}
+.fora-c{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--linha);text-align:left}.fora-c strong{display:block;font-size:14px;text-align:left}
+.cresceu-c .antes-depois{list-style:none;margin:0;padding:0}.cresceu-c .antes-depois li{padding:8px 0;border-top:1px solid var(--linha);text-align:left}.cresceu-c .antes-depois li:first-child{border-top:0}.cresceu-c .antes-depois small{color:var(--suave)}
+.subiu-c{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;text-align:left}.subiu-c small{flex-basis:100%;color:var(--suave);text-align:left}.subiu-c>span{display:flex;gap:6px;padding:5px 10px;border-radius:999px;background:var(--fundo);font-size:13px}.subiu-c b{color:var(--teal)}
+.goat-subir .vazio,.goat-subir p{margin:0 0 4px}.goat-ficha .goat-subir{margin:0;padding:0;background:none;border:0}
 .agora-c ul{list-style:none;margin:0;padding:0}.agora-c li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--linha);text-align:left}.agora-c li:first-child{border-top:0}.agora-c li.cumprido b{color:var(--teal)}
 .mapa-c{list-style:none;margin:0;padding:0}.mapa-c>li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;position:relative;padding:0 0 16px;border:0}.mapa-d{margin:0 0 12px;font-size:13px;color:var(--suave);text-align:left}
 .mapa-c>li:not(:last-child)::before{content:'';position:absolute;left:8px;top:22px;bottom:-2px;width:4px;border-radius:2px;background:var(--teal)}
