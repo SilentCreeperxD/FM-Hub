@@ -11,21 +11,21 @@ const golosAss=c=>{const g=nEst(c.Gls),a=nEst(c.Ast);return g===null&&a===null?n
 const por90=(n,c)=>{const m=nEst(c.Mins);return n===null||!m?null:n/m*90};
 // [chave, sigla, explicação, ícone, valor, tipo] — tipo: 'taxa' exige minutos; 'neutro' não tem "melhor"
 const metricas=[
-  ['jogos','J','Jogos (entre parênteses, como suplente)','camisola',jogosDe],
+  ['jogos',emIngles('J','Apps'),'Jogos (entre parênteses, como suplente)','camisola',jogosDe],
   ['min','Min','Minutos jogados','relogio',c=>nEst(c.Mins)],
-  ['golos','G','Golos no clube','bola',c=>nEst(c.Gls)],
-  ['assist','A','Assistências','passe',c=>nEst(c.Ast)],
+  ['golos',emIngles('G','Gls'),'Golos no clube','bola',c=>nEst(c.Gls)],
+  ['assist',emIngles('A','Ast'),'Assistências','passe',c=>nEst(c.Ast)],
   ['ga','G+A','Golos e assistências somados','epoca',golosAss],
   ['nota','Nota','Nota média','estrela',c=>nEst(c['Cl Med']),'taxa'],
   ['ga90','GA/90','Golos e assistências por 90 minutos','epoca',c=>por90(golosAss(c),c),'taxa'],
-  ['mec','MJ','Vezes homem do jogo','taca',c=>nEst(c.HdJ)],
+  ['mec',emIngles('MJ','PoM'),'Vezes homem do jogo','taca',c=>nEst(c.HdJ)],
   ['remates','%Rem','Percentagem de remates (coluna "% Remates")','alvo',c=>nEst(c['% Remates']),'taxa'],
   ['passe','%Pas','Percentagem de passe (coluna "% Passe")','passe',c=>nEst(c['% Passe']),'taxa'],
   ['fnt','Fnt','Fintas por 90 minutos','transf',c=>nEst(c['Fnt/90']),'taxa'],
   ['des','Des','Desarmes ganhos','camisola',c=>nEst(c['Des G'])],
   ['pens','Pen','Penáltis (coluna "Pens")','alvo',c=>nEst(c.Pens),'neutro'],
   ['am','Am','Cartões amarelos','amarelo',c=>nEst(c.Amr),'neutro'],
-  ['verm','V','Cartões vermelhos','amarelo',c=>nEst(c.Vermelhos),'neutro']
+  ['verm',emIngles('V','Red'),'Cartões vermelhos','amarelo',c=>nEst(c.Vermelhos),'neutro']
 ].map(([k,t,n,i,f,tipo])=>({k,t,n,i,f,taxa:tipo==='taxa',neutro:tipo==='neutro'}));
 const metrica=Object.fromEntries(metricas.map(m=>[m.k,m]));
 const mostrarMetrica=(m,c)=>{
@@ -348,7 +348,7 @@ const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
 /* ---------- Classificação: a liga de agora e onde o clube acabou antes ---------- */
 // a tabela toda, com o clube assinalado. Só vem em importações do FM HUB Sync 0.22 ou mais recente
 const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga-tab',
-  el('tr',{},...[['','Lugar'],['Equipa'],['J','Jogos'],['V','Vitórias'],['E','Empates'],['D','Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
+  el('tr',{},...[['','Lugar'],['Equipa'],[emIngles('J','P'),emIngles('Jogos','Played')],[emIngles('V','W'),'Vitórias'],[emIngles('E','D'),'Empates'],[emIngles('D','L'),'Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
   l.map((x,i)=>{
     const tr=el('tr',{className:x.nossa?'nossa':''}),jogos=jogosDaEquipa(x.nome);
     // tocar numa equipa abre os jogos dela por baixo; fechar tira a linha
