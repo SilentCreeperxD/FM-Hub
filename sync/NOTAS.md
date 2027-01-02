@@ -321,6 +321,15 @@ Dois saves da mesma carreira (29/12/2026 e 14/1/2027), com prints.
 - Castigos (`src/castigos.rs`): formato do fmsave. O único caso do clube nestes saves é da equipa B, que não entra na exportação.
 - Historial de antes da carreira: ver a secção seguinte.
 
+### 0.36.0 (2/1/2027): o historial de antes da carreira vem da base de dados do jogo
+
+- Está em `shared/data/database/db/2700/2700_fm` (`pl_hist_index.dat`, `pl_hist_id.dat`, `pl_hist_dt.dat`), na instalação do FM27. Formato no topo de `src/base_do_jogo.rs`. As linhas são as do save com mais 4 bytes no fim. São 648 329 pessoas e 5,7 milhões de linhas.
+- **Conferido** com prints do separador Carreira de três jogadores: anos, clubes, jogos, golos e empréstimos iguais. Os valores de compra podem ser mais baixos do que no ecrã (num deles 15,3 contra 16,25 milhões de libras), como já acontecia no FM24.
+- Uma pessoa que já tenha lista no save usa a do save. Linhas a partir de 2026 não saem: são da carreira.
+- Procura-se no Steam (incluindo as outras bibliotecas), na Epic e na Xbox. Só o Steam foi visto num PC verdadeiro; os outros dois caminhos vêm de guias da internet. `FMHUB_JOGO` indica a pasta à mão.
+- Usa-se a pasta com o número mais alto da edição (2700, 2710…). A instalação do FM27 também traz as bases do FM23, FM24 e FM26, sem uso aqui.
+- Os ficheiros do jogo nunca entram no repositório: os testes usam uma base inventada.
+
 ### 0.33.0 (31/12/2026): historial de antes da carreira no FM27
 
 - **O formato é o do FM24** (`pl_hist_dt.cmt`, `pl_hist_ls.dat` e a tabela IDU → lista em `game_db.dat`); só muda o tipo, que traz mais 0x40. Já se lê.

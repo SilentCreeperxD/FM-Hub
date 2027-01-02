@@ -673,7 +673,9 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
     let com_historial = com(&|j| j.historico.is_some());
     let inteiro = com(&|j| j.historico.as_ref().is_some_and(|h| h.total.is_some()));
     l.push(linha("Historial", false, if fm27 {
-        format!("{com_historial} em {n} jogadores. No FM27 só as épocas desta carreira")
+        let antes = com(&|j| j.historico.as_ref().is_some_and(|h| h.epocas.iter().any(|e| e.so_jogos_e_golos)));
+        // no FM27 há sempre gente com passado: se ninguém o tem, é porque a base de dados do jogo não está cá
+        if antes > 0 { format!("{com_historial} em {n} jogadores, {antes} com épocas de antes desta carreira") } else { format!("{com_historial} em {n} jogadores. Só as épocas desta carreira, porque não encontrei o FM27 neste PC") }
     } else {
         format!("{com_historial} em {n} jogadores, {inteiro} com a carreira toda")
     }));

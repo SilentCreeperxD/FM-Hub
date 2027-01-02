@@ -68,7 +68,7 @@ fn mesmo_fm(pasta: &Path, versao: Option<&str>) -> bool {
 }
 
 /// A pasta do Steam e as outras onde a pessoa instala jogos, que o Steam aponta em `libraryfolders.vdf`.
-fn bibliotecas_steam() -> Vec<PathBuf> {
+pub(crate) fn bibliotecas_steam() -> Vec<PathBuf> {
     let mut l: Vec<PathBuf> = ["ProgramFiles(x86)", "ProgramFiles"].iter().filter_map(std::env::var_os).map(|p| PathBuf::from(p).join("Steam")).collect();
     let outras: Vec<PathBuf> = l.iter().filter_map(|p| std::fs::read_to_string(p.join("steamapps").join("libraryfolders.vdf")).ok()).flat_map(|t| caminhos_vdf(&t)).collect();
     for o in outras {
