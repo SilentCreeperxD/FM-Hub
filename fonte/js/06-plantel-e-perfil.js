@@ -360,14 +360,14 @@ function perfil(j){
   };
 
   const pr=prints.get(id);
-  const nota=el('textarea',{id:'nota',value:notas.get(id)?.texto||''});
+  let textoLido=notas.get(id)?.texto||'';const nota=el('textarea',{id:'nota',value:textoLido});
   const estadoNota=el('small',{role:'status'});
   let espera;
   const guardarNota=async()=>{
     clearTimeout(espera);
-    if(nota.value===(notas.get(id)?.texto||''))return;
+    if(nota.value===textoLido)return;
     const n={...notas.get(id),id,texto:nota.value,quando:Date.now()};
-    try{await gravar([],[],[n]);notas.set(id,n);estadoNota.textContent='Nota guardada.'}
+    try{await gravar([],[],[n]);notas.set(id,n);textoLido=n.texto;estadoNota.textContent='Nota guardada.'}
     catch(e){estadoNota.textContent=dizer(e,'Não consegui guardar a nota.')}
   };
   nota.oninput=()=>{estadoNota.textContent='';clearTimeout(espera);espera=setTimeout(guardarNota,600)};
@@ -457,7 +457,7 @@ function perfil(j){
     const s=v===(eq.manual?eq.g:'');return new Option(t,v,s,s)}));
   escolhaEq.onchange=async()=>{
     clearTimeout(espera);
-    try{await gravar([],[],[{...notas.get(id),id,texto:nota.value,...mudarGrupo(notas.get(id),escolhaEq.value,equipaDe({...j,id:'\0'}).duvida),quando:Date.now()}]);await mostrar()}
+    try{await gravar([],[],[{...notas.get(id),id,texto:nota.value===textoLido?notas.get(id)?.texto||'':nota.value,...mudarGrupo(notas.get(id),escolhaEq.value,equipaDe({...j,id:'\0'}).duvida),quando:Date.now()}]);await mostrar()}
     catch{msg.textContent='Não consegui guardar a equipa.'}
   };
   const semNada=(titulo,texto)=>el('section',{className:'sem-dados'},el('h2',{textContent:titulo}),vazio(texto));

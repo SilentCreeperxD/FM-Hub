@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.330',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.331',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.330',obrigatoria:true,
-  adicionado:['Se um registo se estragar, a app abre na mesma, avisa e deixa guardar uma cópia ou retirá-lo.','Um ecrã que falhe já não leva a app toda atrás: diz-se o que aconteceu e os outros continuam.'],
-  alterado:['Com o PC desligado, a app avisa antes de sair para a página dele e explica o que fazer no regresso.','Um ficheiro trocado, como um save .fm, passa a dizer o que é e onde vai.','Sem plantel, os ecrãs têm um botão para trazer os dados do jogo.'],
+const NOVIDADES={versao:'0.331',obrigatoria:true,
+  adicionado:[],
+  alterado:[],
   removido:[],
-  corrigido:['Na visita guiada, no telemóvel, o cartão já não tapa o que se pede para tocar.','O Museu abre com um troféu registado antes de haver plantel.','Voltar atrás com um tutorial aberto já não o deixa por cima de outro ecrã.']};
+  corrigido:['O salário de um alvo já não se estraga ao editar o alvo.','Os Álbuns e as Edições abrem mesmo sem plantel importado.','O que mudas à mão já não se perde quando o PC tem o relógio adiantado.','Duas janelas abertas já não apagam as notas e as definições uma da outra.','Os preços escritos por extenso, como "8 milhões", são bem lidos.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

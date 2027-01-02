@@ -200,10 +200,10 @@ function escolhasNoCartao(id,depois){
 // Os torneios de seleção juntam-se nos registos do jogador
 function torneiosNoRegisto(id,depois){
   const j=pessoa(id);if(!internacionalizacoes(j))return[];
-  const minhas=notas.get(id)?.torneios||[],n=el('select',{ariaLabel:'Grande torneio'},...grandesTorneios.map(t=>new Option(t,t))),a=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano do torneio'}),erro=el('small',{className:'mau',role:'alert'});
+  const minhas=notas.get(id)?.torneios||[],n=el('select',{ariaLabel:'Grande torneio'},...grandesTorneios.map(t=>new Option(t,t))),a=el('input',{type:'number',inputMode:'numeric',placeholder:anoJogo(),ariaLabel:'Ano do torneio'}),erro=el('small',{className:'mau',role:'alert'});
   const f=el('form',{className:'goat-selecao'},n,a,el('button',{className:'sec',textContent:'Juntar'}));
   f.onsubmit=e=>{
-    e.preventDefault();const ano=a.value.trim(),max=String(+ultimaData.slice(0,4)+1);
+    e.preventDefault();const ano=a.value.trim(),max=String(+anoJogo()+1);
     if(!/^\d{4}$/.test(ano)||ano<'1950'||ano>max)return void(erro.textContent=`Escreve um ano com quatro algarismos, até ${max}.`);
     if(minhas.some(x=>x.n===n.value&&x.a===ano))return void(erro.textContent='Esse torneio já está registado.');
     guardarNaCarta(id,{torneios:[...minhas,{n:n.value,a:ano}]},depois);

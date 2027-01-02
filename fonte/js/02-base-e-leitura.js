@@ -29,13 +29,21 @@ const dataPt=d=>d.split('-').reverse().join('/');
 /* Ler os registos e os prints é o que mais demora a actualizar o ecrã: ficam em memória até alguém escrever
    numa dessas lojas, neste separador ou noutro. Quem os recebe não os pode alterar. */
 const emMemoria=['registos','prints'],lidos=new Map(),canal=new BroadcastChannel('fmhub');
-canal.onmessage=()=>lidos.clear();
+// outra janela gravou: as notas e as definições relêem-se, para o que se guardar aqui não repor as antigas. O ecrã fica como está
+canal.onmessage=async e=>{
+  if(e.data)lidos.clear();
+  const base=db;if(!base)return;
+  try{const[n,d]=await Promise.all([todos('notas'),pedido(base.transaction('historia').objectStore('historia').get('definicoes'))]);if(db===base){notas=new Map(n.map(x=>[x.id,x]));defs=d||{}}}catch{}
+};
 // toda a escrita passa por aqui, venha de onde vier
 function vigiar(base){
   const transaccao=base.transaction.bind(base);
   base.transaction=(lojas,modo,...resto)=>{
     const t=transaccao(lojas,modo,...resto);
-    if(modo==='readwrite'&&emMemoria.some(l=>[lojas].flat().includes(l))){lidos.clear();t.addEventListener('complete',()=>canal.postMessage(1))}
+    if(modo==='readwrite'){
+      const pesa=emMemoria.some(l=>[lojas].flat().includes(l));if(pesa)lidos.clear();
+      if(pesa||['notas','historia'].some(l=>[lojas].flat().includes(l)))t.addEventListener('complete',()=>canal.postMessage(pesa?1:0));
+    }
     return t;
   };
   lidos.clear(); // outra base de dados: nada do que estava lido serve
@@ -158,8 +166,10 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
     };
     for(const[nome,itens]of comDados.filter(x=>x[0]!=='registos')){
       const l=t.objectStore(nome);
-      for(const x of itens)l.get(nome==='prints'?[x.id,x.data]:x.id).onsuccess=e=>{
+      for(const y of itens)l.get(nome==='prints'?[y.id,y.data]:y.id).onsuccess=e=>{
         const a=e.target.result;
+        // o que se acaba de mudar à mão ganha sempre, mesmo que o anterior tenha vindo de um aparelho com o relógio adiantado
+        const x=!copia&&nome!=='prints'&&y.quando>=Date.now()-6e4&&a?.quando>y.quando?{...y,quando:a.quando+1}:y;
         if(nome==='prints'&&a)l.put((x.quando||0)>=(a.quando||0)?juntarPrint(a,x):juntarPrint(x,a));
         // a identificação da carreira nunca se perde, venha a cópia de onde vier
         else if(x.id==='definicoes'){const[y,z]=(x.quando||0)>=(a?.quando||0)?[x,a]:[a,x],c=juntarCarreira(z?.carreira,y.carreira);l.put(c?{...y,carreira:c}:y)}
