@@ -126,5 +126,5 @@ const goatTotais={
   'Roberto Carlos':[1124,127],'Neeskens':[602,127],'Gento':[658,190],'Michael Laudrup':[736,202],'Figo':[919,169],
   'Vieira':[757,63],'Seedorf':[977,146],'Rooney':[883,366],'Raúl':[1046,448]};
 // Sem total de confiança: o clube que se conhece (às vezes só o campeonato) mais a seleção. É um mínimo e a ficha diz "pelo menos"
-const goatMinimos={'Modrić':[1192,113],'De Bruyne':[630,161],'Jairzinho':[621,292],'Luis Suárez Miramontes':[511,136],'Didi':[453,153],
+const goatMinimos={'Modrić':[1192,113],'De Bruyne':[696,204],'Jairzinho':[621,292],'Luis Suárez Miramontes':[511,136],'Didi':[453,153],
   'Carlos Alberto':[815,72],'Schiaffino':[440,147],'Moreno':[523,243],'Andrade':[157,10],'Valentino Mazzola':[301,167],'Netzer':[445,126]};
