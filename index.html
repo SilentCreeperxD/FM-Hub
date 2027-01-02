@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kIT0yIyqYCYCKYB+v3hLFSmwVfAG0kcIGrLLftowkI8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wGHRx5HBEt2VZ8io5LGKxts3A7REuN3nmDrlQN1K7gg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -749,6 +749,7 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 @media(pointer:fine){.passos-sync .so-telemovel{display:none}}
 .chegada .accoes .sec{flex:none;white-space:nowrap}
 .ir-dados{display:block;width:auto;margin-top:12px;padding-inline:18px}
+.capa-historia{display:block;margin-top:6px;text-align:center;font-size:13px;color:var(--suave);text-decoration:none}
 .capa-vazia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:14px;text-align:center}.capa-vazia small{max-width:36ch}
 .chegada small{display:block;text-align:left}.chegada button{margin-top:12px}.chegada .accoes{display:flex;gap:8px}
 /* Visita guiada: o ecrã fica à vista, escurecido, com um botão iluminado */
@@ -3145,7 +3146,7 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.336</small>
+<small class="versao">FM HUB, versão 0.337</small>
 </div>
 
 <script>
@@ -4348,6 +4349,8 @@ const INGLES={
 "O Sync ainda não reconhece a liga de {}. Podem faltar troféus e classificações.":"Sync doesn't recognise {}'s league yet. Trophies and league tables may be missing.",
 "O Sync não conseguiu confirmar as classificações neste save.":"Sync couldn't confirm league tables in this save.",
 "O Sync ainda não reconhece a liga de {}. Podem faltar classificações.":"Sync doesn't recognise {}'s league yet. League tables may be missing.",
+"1 título na história do clube":"1 title in the club's history",
+"{} títulos na história do clube":"{} titles in the club's history",
 "Palmarés antes desta carreira ({})":"Honours before this save ({})",
 "Os campeonatos e taças que o save guarda. Não contam para as tuas conquistas.":"The league titles and cups kept in the save. They don't count towards your achievements.",
 "Finais por confirmar no save: {}.":"Finals to be confirmed in the save: {}.",
@@ -6840,6 +6843,7 @@ const INGLES={
 "Se um registo se estragar, a app abre na mesma, avisa e deixa guardar uma cópia ou retirá-lo.":"If a record gets damaged, the app still opens, tells you, and lets you save a backup or remove it.",
 "Um ecrã que falhe já não leva a app toda atrás: diz-se o que aconteceu e os outros continuam.":"A screen that fails no longer takes the whole app down: it says what happened and the others keep working.",
 "Com o PC desligado, a app avisa antes de sair para a página dele e explica o que fazer no regresso.":"With the PC turned off, the app warns you before opening its page and explains what to do when you come back.",
+"No FM27, o campeonato ganho em qualquer país já aparece nos teus troféus, e o ecrã do Clube mostra quantos títulos o clube tem na história. Precisa do FM HUB Sync 0.39.0, no PC onde tens o jogo.":"In FM27, a league title won in any country now shows among your trophies, and the Club screen shows how many titles the club has in its history. Needs FM HUB Sync 0.39.0, on the PC where you have the game.",
 "No FM27, o clube traz o palmarés completo, em qualquer país: os títulos de antes desta carreira estão em Legado, no Histórico. Precisa do FM HUB Sync 0.38.0, no PC onde tens o jogo.":"In FM27, the club comes with its full honours, in any country: titles from before this save are under Legacy, in History. Needs FM HUB Sync 0.38.0, on the PC where you have the game.",
 "No FM27, os jogadores já trazem as épocas de antes da tua carreira: clubes, jogos, golos e empréstimos. Precisa do FM HUB Sync 0.37.0, no PC onde tens o jogo.":"In FM27, players now come with the seasons from before your career: clubs, appearances, goals and loans. Needs FM HUB Sync 0.37.0, on the PC where you have the game.",
 "Um ficheiro trocado, como um save .fm, passa a dizer o que é e onde vai.":"A mixed-up file, such as a .fm save, now says what it is and where it goes.",
@@ -10381,7 +10385,7 @@ function avisoPalmares(){
 // O que o clube ganhou antes desta carreira: vem do save e não conta para as conquistas de quem joga
 function titulosAntigos(){
   const l=historialClube?.provas||[],n=l.reduce((s,p)=>s+p.epocas.length,0);
-  return n>0&&el('details',{className:'mais-h historial-clube'},el('summary',{textContent:`Palmarés antes desta carreira (${n})`}),
+  return n>0&&el('details',{className:'mais-h historial-clube',open:historialAberto,ontoggle:e=>historialAberto=e.target.open},el('summary',{textContent:`Palmarés antes desta carreira (${n})`}),
     el('ul',{className:'mov'},...l.map(p=>el('li',{className:'registo'},insignia({tipo:'trofeu'}),el('span',{className:'quem'},el('strong',{textContent:liga(p.nome)}),el('small',{textContent:p.epocas.join(' · ')})),el('b',{textContent:p.epocas.length+'×'})))),
     vazio('Os campeonatos e taças que o save guarda. Não contam para as tuas conquistas.'));
 }
@@ -12064,7 +12068,7 @@ addEventListener('wheel',x=>{
   const s=d>0?1:-1;(atual==='cartas'?virarAlbum:virarPagina)(s);
 },{passive:false});
 /* ---------- Épocas: a linha do tempo, com quatro quadros da época escolhida ---------- */
-let epocaEscolhida=0,registosAbertos=false,wrappedDaEpoca=null;
+let epocaEscolhida=0,registosAbertos=false,historialAberto=false,wrappedDaEpoca=null;
 // todas as épocas de que se sabe alguma coisa: registos e carreiras dos jogadores
 function epocasConhecidas(){
   const l=new Map();for(const x of historia)if((x.tipo==='epoca'||x.tipo==='trofeu')&&anoDe(x.epoca))l.set(anoDe(x.epoca),x.epoca);
@@ -15813,8 +15817,14 @@ function capaTopo(destaques){
     (pos||trofeus.length>0)&&el('div',{className:'capa-feitos'},
       pos?el('a',{href:'#epocas'},el('b',{textContent:pos.lugar+'.º'}),` na ${liga(pos.nome||'Liga')}`):el('span'),
       trofeus.length>0&&el('a',{href:'#museu'},el('b',{textContent:String(trofeus.length)}),trofeus.length===1?' troféu':' troféus')),
+    linhaHistoria(),
     factos,
     semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
+}
+// Os títulos de antes da carreira: só uma linha, que abre a lista no Legado
+function linhaHistoria(){
+  const n=(historialClube?.provas||[]).reduce((s,p)=>s+p.epocas.length,0);
+  return n>0&&el('a',{className:'capa-historia',href:'#epocas',textContent:n===1?'1 título na história do clube':`${n} títulos na história do clube`,onclick:()=>{historialAberto=true}});
 }
 // Os dois modos com lugar próprio no ecrã inicial
 const desenhoAtalho={gloria:'<path d="M8 21c0-5 9-5 9-9S7 10 7 6.5 11 3 13 3M17 3v5M17 3h4l-1.3 1.7L21 6.5h-4"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};
