@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.326',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.327',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.326',obrigatoria:true,
-  adicionado:[],
-  alterado:['No campo, as cartas ficam distribuídas pelas filas da tática.','Datas e valores escrevem-se da mesma maneira em mais ecrãs.','Nos ecrãs largos do computador, a página aproveita mais espaço.','Letras do campo maiores e botões pequenos mais fáceis de tocar.'],
-  removido:['O separador Reforços do Plantel. Agora abre-se no Onze, em "Onde reforçar".'],
-  corrigido:['As cartas do campo já não se tapam, e os nomes compridos passam ao apelido em vez de ficarem cortados.','No modo claro, as datas dos próximos jogos já se leem.','Textos sobrepostos na Vitrine do jogador e vários espaços e alinhamentos.']};
+const NOVIDADES={versao:'0.327',obrigatoria:true,
+  adicionado:['Finanças: receitas e despesas da época, mês a mês.','Finanças: salários já assinados para cada época, e quem acaba contrato.','Finanças: vendas e compras por época, no Mercado.','As cartas de quem acaba contrato dizem se o clube tem opção de prolongar.'],
+  alterado:['A receita e a despesa do mês passam para o quadro "Receitas e despesas".','"Quando acabam os contratos" passa a fazer parte dos salários já assinados.'],
+  removido:[],
+  corrigido:['O Mercado vazio dizia que o FM HUB Sync não trazia as transferências do FM27. Já as traz.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

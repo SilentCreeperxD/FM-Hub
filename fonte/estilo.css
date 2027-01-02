@@ -2376,6 +2376,11 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .resumo-liga b{color:var(--texto);font-size:15px}
 .liga-agora small{display:block;margin-top:8px}
 
+/* Finanças: meses da época, salários assinados e épocas do mercado */
+.meses-fin select{width:auto;margin:0}.meses-fin svg{margin-top:12px}.meses .no.ok{fill:var(--positivo)}.meses .no.mau{fill:var(--negativo)}.alvo-mes{cursor:pointer;outline:none}.alvo-mes .fundo{fill:transparent}.alvo-mes.aberto .fundo{fill:#ffffff12}.alvo-mes:focus-visible .fundo{stroke:var(--teal)}:root[data-tema=claro] .alvo-mes.aberto .fundo{fill:#0000000d}
+.mes-fin h3{margin:10px 0 0;font-size:14px}
+.assinados-fin details{border-top:1px solid var(--linha);padding:2px 0}.assinados-fin h2+details{border-top:0}.assinados-fin summary{display:block;padding:9px 0;cursor:pointer;list-style:none}.assinados-fin summary::-webkit-details-marker{display:none}.assinados-fin summary .entre{display:flex}.assinados-fin summary .trilho,.assinados-fin summary .trilho>span{display:block}.assinados-fin summary .trilho{margin:5px 0 3px}.assinados-fin summary .trilho>span{height:100%;border-radius:0 4px 4px 0;background:var(--cor)}
+.balanco-fin .epoca-fin{display:block;width:100%;min-height:0;margin:0;padding:6px 0;text-align:left;background:none;border:0;box-shadow:none;color:inherit;font:inherit}.epoca-fin .entre{display:flex}.epoca-fin .trilho{margin:4px 0}.epoca-fin[aria-pressed=true] .entre>span{color:var(--teal);font-weight:600}
 .cx-botao[data-cx=nome] svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* Revisão da interface: espaços, alinhamentos e cortes */
 @media(max-width:999px){#vReforcos .obs-campo{--alto-peca:74px}}
