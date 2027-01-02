@@ -404,3 +404,8 @@ Um save 20.4.4, conferido contra ecrãs da mesma data: lista do plantel, três p
 - **Tabela, calendário e resultados (0.27.0):** `rgman`, como no FM24. O caminho das ligas usa `\`; o marcador dos jogos é 0x14 e há um 0xff a mais depois dos golos da casa; o registo que dá o número da prova é mais curto.
 - **Historial e antigos (0.27.0):** linhas de 96 bytes, com o começo igual ao das do FM24. Conferido com um jogador (sete épocas) e com quatro antigos. As épocas de antes da carreira não vêm.
 - **Por ler:** olheiros e listas preferenciais, prémios, cláusula 27. Da equipa B não saem as estatísticas da época em curso. Antigos sem clube parecem ficar de fora.
+
+## Inglês na janela e no telemóvel (0.36.0, 02/01/2027)
+
+- `src/idioma.rs` traduz a janela preta (`diga!` em vez de `println!`) quando o Windows não está em português, e as páginas do telemóvel pelo `Accept-Language`. Usa também o `EN` de `painel.html`. O relatório fica em português.
+- A página do PC, sem escolha feita, abre na língua do navegador.

@@ -4,7 +4,7 @@ const sync=path.join(__dirname,'..'),imagens=process.argv[2],nova=n=>fs.mkdtempS
 const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(sync,'Cargo.toml'),...a.slice(1)],{stdio:['ignore','pipe','inherit']});
 (async()=>{
   const casa=nova('casa'),pasta=nova('pc'),dados=nova('dados'),origem=nova('origem'),jogos=path.join(casa,'Documents','Sports Interactive','Football Manager 2024','games');
-  const exe=path.join(pasta,'fmhub-sync'+(process.platform==='win32'?'.exe':'')),env={...process.env,HOME:casa,USERPROFILE:casa,LOCALAPPDATA:dados,FMHUB_IP:'192.168.1.9',FMHUB_SEM_NAVEGADOR:'1'};
+  const exe=path.join(pasta,'fmhub-sync'+(process.platform==='win32'?'.exe':'')),env={...process.env,LC_ALL:'pt_PT.UTF-8',HOME:casa,USERPROFILE:casa,LOCALAPPDATA:dados,FMHUB_IP:'192.168.1.9',FMHUB_SEM_NAVEGADOR:'1'};
   let processo,janela='',b;
   const ate=async(f,oque)=>{for(const fim=Date.now()+30000;Date.now()<fim;await new Promise(r=>setTimeout(r,100)))if(await f())return;throw Error('à espera de: '+oque+'\n'+janela.slice(-800))};
   const ligar=async()=>{janela='';processo=spawn(exe,[],{env});for(const s of['stdout','stderr'])processo[s].on('data',x=>janela+=x);await ate(()=>/Fico à espera/.test(janela),'o programa abrir')};
@@ -19,7 +19,7 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     fs.writeFileSync(path.join(pasta,'chave-do-telemovel.txt'),'abcdefghijkmnpqr');
     await ligar();assert.ok(url().endsWith('/abcdefghijkmnpqr'));assert.ok(!fs.existsSync(path.join(pasta,'chave-do-telemovel.txt'))&&fs.existsSync(path.join(dados,'FM HUB Sync','chave-do-telemovel.txt')));
     certo('a chave de uma versão antiga passa para a pasta de dados');
-    b=await chromium.launch();const p=await b.newPage({viewport:{width:1100,height:900}}),erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_CONNECTION_REFUSED/.test(m.text())&&erros.push(m.text()));
+    b=await chromium.launch();const p=await b.newPage({locale:'pt-PT',viewport:{width:1100,height:900}}),erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('console',m=>m.type()==='error'&&!/ERR_CONNECTION_REFUSED/.test(m.text())&&erros.push(m.text()));
     const estado=t=>p.waitForFunction(t=>document.getElementById('estado').textContent===t,t),linha=n=>p.locator('#saves li').filter({hasText:n});
     await p.goto(url());await estado('Pronto: Nosso Clube');assert.equal(await linha('Ana - Nosso').locator('.uso').count(),1);assert.equal(await p.locator('#qr svg').count(),1);
     assert.match(await p.innerText('#cobertura'),/Plantel e atributos\s*4 jogadores[^]*Ainda não suportado/);
@@ -67,6 +67,7 @@ const cargo=(...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(
     await p.click('#idioma');await estado('Ready: Terra Clube');assert.match(await p.innerText('#cobertura'),/Squad and attributes\s*4 players[^]*Not supported yet/);assert.match(await p.textContent('#saves'),/Saved on/);
     if(imagens)await p.screenshot({path:path.join(imagens,'painel-en.png'),fullPage:true});
     await p.click('#idioma');await estado('Pronto: Terra Clube');certo('a página em inglês britânico, e de volta');
+    const q=await b.newPage({locale:'en-GB'});await q.goto(url());await q.waitForFunction(()=>document.getElementById('estado').textContent==='Ready: Terra Clube');await q.close();certo('sem escolha feita, a página abre na língua do navegador');
     await p.setViewportSize({width:390,height:800});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(erros,[]);console.log('Certo: página do Sync no PC.');
   }finally{await desligar();await b?.close();for(const d of[casa,pasta,dados,origem])fs.rmSync(d,{recursive:true,force:true})}
