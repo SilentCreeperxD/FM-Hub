@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-13kwDNq06Q64Y0oyaSnEBFu+g7UZQ40oZVjgbN73oCk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XM+afJVxxGzi5pfy16nz8fc3QLEQuB3S8BHtpCH8Ojg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -3019,7 +3019,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 <li><span><strong>Plantel:</strong> Clube, Posição, Idade, Data Nasc., Valor Estimado, Salário, Expira e Inf.</span></li>
 <li><span><strong>Estatísticas:</strong> Jogos, Mins, Gls, Ast e Cl Med.</span></li>
 <li><span><strong>Atributos:</strong> as colunas de todos os atributos, incluindo as dos guarda-redes.</span></li></ul>
-<small>Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava.</small></details>
+<small>Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava. Com o FM em inglês também dá: UID e Name em vez de IDU e Jogador.</small></details>
 </details>
 <p id="msg" class="resultado" role="status"></p>
 </section>
@@ -3239,9 +3239,9 @@ const INGLES={
 "O ficheiro não tem nenhuma tabela. É a exportação HTML do FM24?":"The file has no table. Is it the FM24 HTML export?",
 "O ficheiro está incompleto: a tabela não chega ao fim. Exporta de novo no FM.":"The file is incomplete: the table does not reach the end. Export it again in FM.",
 "A tabela é grande demais para ser um plantel do FM.":"The table is too big to be an FM squad.",
-"O ficheiro não tem a coluna IDU. Acrescenta-a à vista no FM e exporta de novo.":"The file has no IDU column. Add it to the view in FM and export again.",
+"O ficheiro não tem a coluna IDU. Acrescenta-a à vista no FM e exporta de novo.":"The file has no UID column. Add it to the view in FM and export again.",
 "Jogador":"Player",
-"O ficheiro não tem a coluna Jogador.":"The file has no Player column.",
+"O ficheiro não tem a coluna Jogador.":"The file has no Name column.",
 "A gravação foi interrompida. Nada foi gravado: tenta outra vez.":"Saving was interrupted. Nothing was saved: try again.",
 "importação":"import",
 "história":"history",
@@ -4794,8 +4794,8 @@ const INGLES={
 "Golos e assistências somados":"Goals and assists combined",
 "Golos e assistências por 90 minutos":"Goals and assists per 90 minutes",
 "Vezes homem do jogo":"Times player of the match",
-"Percentagem de remates (coluna \"% Remates\")":"Shot percentage (\"% Remates\" column)",
-"Percentagem de passe (coluna \"% Passe\")":"Pass percentage (\"% Passe\" column)",
+"Percentagem de remates (coluna \"% Remates\")":"Shot percentage (\"Shot %\" column)",
+"Percentagem de passe (coluna \"% Passe\")":"Pass percentage (\"Pas %\" column)",
 "Fintas por 90 minutos":"Dribbles per 90 minutes",
 "Penáltis (coluna \"Pens\")":"Penalties (\"Pens\" column)",
 "Am":"Yel",
@@ -4847,7 +4847,7 @@ const INGLES={
 "Dados e origem":"Data and source",
 "Equipa (por confirmar)":"Team (to be confirmed)",
 "Individuais":"Individual",
-"Ainda não há estatísticas. Importa uma exportação do FM com as colunas Jogos, Mins, Gls, Ast e Cl Med, em Dados.":"No statistics yet. Import an FM export with the Jogos, Mins, Gls, Ast and Cl Med columns, in Data.",
+"Ainda não há estatísticas. Importa uma exportação do FM com as colunas Jogos, Mins, Gls, Ast e Cl Med, em Dados.":"No statistics yet. Import an FM export with the Apps, Mins, Gls, Ast and Av Rat columns, in Data.",
 "Análise":"Analysis",
 "Fim de época":"End of season",
 "Época em curso":"Season in progress",
@@ -5117,7 +5117,7 @@ const INGLES={
 "App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.":"Unofficial app, not affiliated with Sports Interactive or SEGA. Football Manager is a trademark of Sports Interactive.",
 "Já usaste a app e guardaste o ficheiro JSON":"You've used the app and saved the JSON file",
 "Como tiro a exportação do FM?":"How do I get the FM export?",
-"No FM, abre o plantel numa vista com as colunas IDU e Jogador.":"In FM, open the squad in a view with the IDU and Jogador columns.",
+"No FM, abre o plantel numa vista com as colunas IDU e Jogador.":"In FM, open the squad in a view with the UID and Name columns.",
 "Carrega em Ctrl+P, escolhe \"Página Web\" e guarda o ficheiro.":"Press Ctrl+P, choose \"Web Page\" and save the file.",
 "Passa o ficheiro para este aparelho e importa-o aqui, com a data do jogo.":"Move the file to this device and import it here, with the in-game date.",
 "Começar":"Start",
@@ -5540,15 +5540,15 @@ const INGLES={
 "Ficheiros HTML (podes escolher vários)":"HTML files (you can choose several)",
 "Data no jogo":"In-game date",
 "Antes de gravar, mostro o que muda e peço confirmação.":"Before saving, I show what changes and ask for confirmation.",
-"Que colunas deve ter a vista no FM?":"What columns should the FM view have? (with the game in Portuguese)",
+"Que colunas deve ter a vista no FM?":"What columns should the FM view have?",
 "Sempre:":"Always:",
-"IDU e Jogador. Sem IDU, não dá para saber quem é quem.":"IDU and Jogador. Without IDU, there's no telling who is who.",
+"IDU e Jogador. Sem IDU, não dá para saber quem é quem.":"UID and Name. Without the UID, there's no telling who is who.",
 "Plantel:":"Squad:",
-"Clube, Posição, Idade, Data Nasc., Valor Estimado, Salário, Expira e Inf.":"Clube, Posição, Idade, Data Nasc., Valor Estimado, Salário, Expira and Inf.",
+"Clube, Posição, Idade, Data Nasc., Valor Estimado, Salário, Expira e Inf.":"Club, Position, Age, DoB, Transfer Value, Wage, Expires and Inf.",
 "Estatísticas:":"Statistics:",
-"Jogos, Mins, Gls, Ast e Cl Med.":"Jogos, Mins, Gls, Ast and Cl Med.",
+"Jogos, Mins, Gls, Ast e Cl Med.":"Apps, Mins, Gls, Ast and Av Rat.",
 "as colunas de todos os atributos, incluindo as dos guarda-redes.":"the columns of all attributes, including goalkeeper ones.",
-"Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava.":"They can come in separate files, with the same date. What isn't included stays as it was.",
+"Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava. Com o FM em inglês também dá: UID e Name em vez de IDU e Jogador.":"They can come in separate files, with the same date. What isn't included stays as it was. With FM in Portuguese it works too: IDU and Jogador instead of UID and Name.",
 "Cópia de segurança":"Backup",
 "Guardar cópia (JSON)":"Save backup (JSON)",
 "Enviar para o PC":"Send to PC",
@@ -6940,6 +6940,49 @@ function verTamanho(f,tipo){
   if(f.size>limites_[tipo]*1048576)throw claro(`O ficheiro tem ${milhar(Math.ceil(f.size/1048576))} MB e o limite é ${limites_[tipo]} MB.`);
 }
 
+/* ---------- Exportações do FM em inglês ---------- */
+// A app guarda tudo com os nomes das colunas em português: uma tabela em inglês traduz-se ao ler, colunas e valores.
+// Várias siglas existem nas duas línguas com outro sentido (Cnt, Com, Pos): só se traduz um ficheiro que tenha UID e não IDU.
+const colunasIngles=Object.fromEntries(('UID:IDU|Unique ID:IDU|Name:Jogador|Player:Jogador|Position:Posição|Age:Idade|DoB:Data Nasc.|Date of Birth:Data Nasc.|Nat:Nac|Club:Clube|Division:Divisão|Based:Baseado Em|'
+  +'Transfer Value:Valor Estimado|Wage:Salário|Salary:Salário|Expires:Expira|Inf:Inf|Height:Altura|Weight:Peso|Personality:Personalidade|Media Handling:Relação com Imprensa|Media Description:Descrição da Imprensa|'
+  +'Preferred Foot:Pé Preferido|Left Foot:Pé Esquerdo|Right Foot:Pé Direito|Best Pos:Melhor Pos|Best Role:Melhor Papel|Caps:Internacionalizações|Int Apps:Internacionalizações|'
+  +'Apps:Jogos|Mins:Mins|Gls:Gls|Ast:Ast|Av Rat:Cl Med|PoM:HdJ|Shot %:% Remates|Pas %:% Passe|Drb/90:Fnt/90|Tck W:Des G|Pens:Pens|Yel:Amr|Red:Vermelhos|'
+  +'Hea:Cab|Cor:Cnt|Cro:Cruz|Tck:Des|Fin:Fnl|Dri:Fnt|L Th:LnçL|Fre:Liv|Mar:Mar|Pas:Pas|Pen:Pen|Fir:Pri|Lon:Rem Lo|Tec:Téc|'
+  +'Agg:Agr|Ant:Ant|Bra:Bra|Cmp:Cmp|Cnt:Cnc|Dec:Decis|Det:Det|Fla:Imp|Wor:In Tr|Ldr:Lid|Pos:Pos|OtB:SB|Tea:Tr Eq|Vis:Vis|'
+  +'Acc:Acl|Agi:Agi|Bal:Eql|Str:For|Jum:Imp#2|Sta:Res|Pac:Vel|Aer:Aer|Cmd:Cmd|Com:Com|Ecc:Exc|Han:Jg Mãos|Thr:Lan|Kic:Pont|Ref:Ref|Pun:Soc|TRO:TSB|1v1:1x1').split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i).toLowerCase(),x.slice(i+1)]}));
+const posicaoDoIngles=t=>t.replace(/\(([RLC]+)\)|[A-Z]+/g,(x,l)=>l?'('+[...l].map(c=>({R:'D',L:'E',C:'C'})[c]).join('')+')':({GK:'GR',WB:'DA',DM:'MD',AM:'MO',ST:'PL'})[x]||x);
+// "€1.5M - €3.1M" -> "1,5M € - 3,1M €"; "£82,000 p/w" -> "82.000 £ p/s"
+const dinheiroDoIngles=t=>t.replace(/([€£$])\s*([\d.,]+)\s*(bn|[KMB])?(?![a-z])/gi,(_,s,n,u)=>n.replace(/[.,]/g,c=>c==='.'?',':'.')+({k:'m',m:'M',b:'mM',bn:'mM'}[(u||'').toLowerCase()]||'')+' '+s).replace(/p\/w/,'p/s');
+const pesDoIngles={'very strong':'Muito Forte',strong:'Forte','fairly strong':'Bastante Forte',reasonable:'Razoável',weak:'Fraco','very weak':'Muito Fraco',left:'Esquerdo','left only':'Só Esquerdo',right:'Direito','right only':'Só Direito',either:'Qualquer'};
+let frasesDoIngles=null; // o dicionário ao contrário, feito só quando é preciso
+function fraseDoIngles(t){
+  if(!frasesDoIngles){frasesDoIngles=new Map();for(const[pt,en]of Object.entries(INGLES))if(!en.includes('{')&&!frasesDoIngles.has(en.toLowerCase()))frasesDoIngles.set(en.toLowerCase(),pt)}
+  return frasesDoIngles.get(t.toLowerCase())||t;
+}
+// Muda a tabela no sítio: linhas[0] são os cabeçalhos
+function doIngles(linhas){
+  const cab=linhas[0]||[],tem=h=>cab.some(x=>x.toLowerCase()===h);
+  if(cab.includes('IDU')||!tem('uid')&&!tem('unique id'))return;
+  const corpo=linhas.slice(1),usados=new Set(),valores=i=>corpo.map(l=>l[i]).filter(v=>v&&v!=='-');
+  const destino=cab.map((h,i)=>{
+    let d=Object.hasOwn(colunasIngles,h.toLowerCase())?colunasIngles[h.toLowerCase()]:'';
+    // "Nat" é a nacionalidade e a aptidão física ao mesmo tempo: decide o que lá está, ou a ordem se vier vazia
+    if(d==='Nac'){const v=valores(i);if(v.length?v.every(x=>/^\d/.test(x)):usados.has('Nac'))d='AF'}
+    if(!d||usados.has(d))return h;
+    usados.add(d);return d;
+  });
+  // datas à americana (mês primeiro): só quando as do ficheiro não deixam dúvida
+  const datas=destino.flatMap((d,i)=>d==='Expira'||d==='Data Nasc.'?valores(i):[]).map(v=>/^(\d{1,2})\/(\d{1,2})\/\d{4}/.exec(v)).filter(Boolean);
+  const americana=datas.some(m=>+m[2]>12)&&!datas.some(m=>+m[1]>12);
+  const data=v=>(americana?v.replace(/^(\d{1,2})\/(\d{1,2})\//,'$2/$1/'):v).replace(/\((\d+) years old\)/,'($1 anos)');
+  const valor={Jogador:v=>v.replace(/\s*-\s*Pick Player$/,''),'Posição':posicaoDoIngles,'Melhor Pos':posicaoDoIngles,'Valor Estimado':dinheiroDoIngles,'Salário':dinheiroDoIngles,'Data Nasc.':data,Expira:data,
+    Inf:v=>v==='Inj'?'Les':v,Personalidade:fraseDoIngles,'Relação com Imprensa':fraseDoIngles,'Descrição da Imprensa':fraseDoIngles};
+  for(const k of['Pé Preferido','Pé Esquerdo','Pé Direito'])valor[k]=v=>pesDoIngles[v.toLowerCase()]||v;
+  for(const k of colunasEstat)valor[k]=v=>/^\d{1,3}(,\d{3})+$/.test(v)?v.replace(/,/g,'.'):v;
+  linhas[0]=destino;
+  for(const l of corpo)destino.forEach((d,i)=>{if(l[i]&&valor[d])l[i]=valor[d](l[i])});
+}
+
 /* ---------- Leitor ---------- */
 function lerExportacao(texto){
   // DOMParser não executa scripts do ficheiro
@@ -6949,6 +6992,7 @@ function lerExportacao(texto){
   if(!/<\/table\s*>/i.test(texto))throw new Error('O ficheiro está incompleto: a tabela não chega ao fim. Exporta de novo no FM.');
   const linhas=[...tabela.rows].map(tr=>[...tr.cells].map(c=>c.textContent.trim()));
   if(linhas.length>limites_.linhas||linhas[0]?.length>limites_.colunas)throw new Error('A tabela é grande demais para ser um plantel do FM.');
+  doIngles(linhas);
   // cabeçalhos repetidos (ex.: "Imp") ficam "Imp" e "Imp#2"
   const vistos={};
   const cab=(linhas.shift()||[]).map(h=>{vistos[h]=(vistos[h]||0)+1;return vistos[h]>1?h+'#'+vistos[h]:h});

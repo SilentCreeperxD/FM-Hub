@@ -204,6 +204,20 @@ teste('importar duas vezes não duplica; scripts não correm; campos vazios não
   const r=await p.evaluate(()=>[jogadores.size,jogadores.get('1').campos,window.mau]);
   assert.equal(r[0],2);assert.equal(r[1].Pas,'10');assert.equal(r[1]['Imp#2'],'6');assert.equal(r[2],undefined);
 });
+teste('exportação do FM em inglês: dá os mesmos dados que a portuguesa',async p=>{
+  const nb='€82,000 p/w',pares=[['UID','IDU','1','1'],['Inf','Inf','Inj','Les'],['Name','Jogador','Ana Teste - Pick Player','Ana Teste'],['Position','Posição','D/WB (RL), AM (C), ST (C)','D/DA (DE), MO (C), PL (C)'],
+    ['Nat','Nac','POR','POR'],['DoB','Data Nasc.','14/2/2010 (24 years old)','14/2/2010 (24 anos)'],['Club','Clube','Meu','Meu'],['Transfer Value','Valor Estimado','€900K - €3.1M','900m € - 3,1M €'],['Wage','Salário',nb,'82.000 € p/s'],['Expires','Expira','30/6/2037','30/6/2037'],
+    ['Left Foot','Pé Esquerdo','Fairly Strong','Bastante Forte'],['Personality','Personalidade','Model Professional','Profissional Modelo'],['Apps','Jogos','20 (3)','20 (3)'],['Mins','Mins','1,954','1.954'],['Av Rat','Cl Med','6.99','6.99'],['Pas %','% Passe','91%','91%'],['Tck W','Des G','12','12'],
+    ['Cor','Cnt','4','4'],['Cnt','Cnc','15','15'],['Com','Com','3','3'],['Nat','AF','17','17'],['Fla','Imp','9','9'],['Jum','Imp#2','11','11'],['Pos','Pos','8','8'],['1v1','1x1','2','2']];
+  const ler=(k,l=pares)=>p.evaluate(t=>{const r=lerExportacao(t);return[...r.jogadores.values()]},String(html(l.map(x=>x[k]),l.map(x=>x[k+2]))));
+  const[en]=await ler(0),[pt]=await ler(1);assert.deepEqual(en,{...pt,Jogador:'Ana Teste'});
+  assert.equal(await p.evaluate(([a,b])=>valorNum(a)+'|'+valorNum(b),[en['Valor Estimado'],en['Salário']]),'2000000|82000');
+  const datas=await p.evaluate(t=>[...lerExportacao(t).jogadores.values()].map(c=>c.Expira),String(html(['UID','Name','Expires'],['1','Ana','6/30/2037'],['2','Rui','1/5/2036'])));assert.deepEqual(datas,['30/6/2037','5/1/2036']);
+  // "Nat" vazia nas duas colunas: a segunda é a aptidão física; sem UID nem IDU, a mensagem de sempre
+  assert.deepEqual(await p.evaluate(t=>[...lerExportacao(t).colunas],String(html(['Unique ID','Player','Nat','Nat'],['1','Ana','-','-']))),['IDU','Jogador','Nac','AF']);
+  await importar(p,ficheiro('a.html',html(pares.map(x=>x[0]),pares.map(x=>x[2]))),['2035-02-12']);
+  const c=await p.evaluate(()=>jogadores.get('1').campos);assert.equal(c['Posição'],'D/DA (DE), MO (C), PL (C)');assert.equal(c['Cnt'],'4');
+});
 teste('ficheiros da mesma data juntam-se e "-" não apaga',async p=>{
   await importar(p,[ficheiro('a.html',html(['IDU','Jogador','Pas'],['1','Ana','10'])),ficheiro('b.html',html(['IDU','Jogador','Pas','Mins'],['1','Ana','-','900']))],['2035-02-12','2035-02-12']);
   const c=await p.evaluate(()=>jogadores.get('1').campos);assert.equal(c.Pas,'10');assert.equal(c.Mins,'900');
