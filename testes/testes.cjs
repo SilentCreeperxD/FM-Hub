@@ -1246,11 +1246,11 @@ teste('finanças: com muitos meses o gráfico não se enche de pontos e a lista 
 
 teste('finanças: receitas e despesas por época, mês a mês, com o resultado do jogo ao lado quando difere',async p=>{
   const m=(data,r,d,x)=>({id:'f|'+data,tipo:'financas',data,quando:1,receitaMes:r,despesaMes:d,...x});
-  await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#financas'},[m('2034-05-31',9e6,1e6),m('2034-07-31',5e6,2e6),m('2034-12-31',0,0),m('2035-02-07',1e6,1e6),m('2035-02-12',3e6,4e6,{lucroEpoca:5e6,receitas:[['Prémios',3e6]]})]);
+  await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#financas'},[m('2034-05-31',9e6,1e6),m('2034-06-30',1e6,0),m('2034-07-31',4e6,2e6),m('2034-12-31',0,0),m('2035-02-07',1e6,1e6),m('2035-02-12',3e6,4e6,{lucroEpoca:5e6,receitas:[['Prémios',3e6]]})]);
   const s=p.locator('.meses-fin');await s.waitFor();
   assert.match(await s.innerText(),/Receita\s*8 M€\s*Despesa\s*6 M€\s*Resultado\s*2 M€[^]*Fev\. 2035[^]*O jogo dá 5 M€ à época/); // dois registos em fevereiro contam uma vez
-  assert.equal(await s.locator('.alvo-mes').count(),3);
-  await s.locator('.alvo-mes').first().click();assert.match(await s.locator('.mes-fin').innerText(),/Jul\. 2034\s*Receita 5 M€ · Despesa 2 M€/);
+  assert.equal(await s.locator('.alvo-mes').count(),4); // de junho a maio
+  await s.locator('.alvo-mes').nth(1).click();assert.match(await s.locator('.mes-fin').innerText(),/Jul\. 2034\s*Receita 4 M€ · Despesa 2 M€/);
   await s.locator('select').selectOption('2033/34');assert.match(await s.innerText(),/Receita\s*9 M€[^]*Mai\.? ?o? ?2034/i);assert.doesNotMatch(await s.innerText(),/NaN|Infinity|O jogo dá/);
 });
 teste('finanças: salários já assinados por época, quem acaba, e a opção do clube na carta',async p=>{
@@ -1265,7 +1265,8 @@ teste('finanças: salários já assinados por época, quem acaba, e a opção do
 teste('finanças: vendas e compras por época, e tocar numa mostra-a',async p=>{
   const t=(data,sentido,valor)=>({id:data+sentido,tipo:'transferencia',data,sentido,nome:'N'+data,clube:'X',valor,quando:1});
   await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#transferencias'},[t('2034-08-01','entrada','8M €'),t('2034-08-02','saida','2M €'),t('2033-08-01','saida','5M € (9M €)'),t('2034-01-20','entrada','Empréstimo')]);
-  const s=p.locator('.balanco-fin');await s.waitFor();assert.match(await s.innerText(),/2034\/35\s*−6 M€\s*Vendas 2 M€ · Compras 8 M€\s*2033\/34\s*\+5 M€\s*Vendas 5 M€ · Compras 0 €/);
+  const s=p.locator('.balanco-fin');await s.waitFor();assert.match(await s.innerText(),/2034\/35\s*−6 M€\s*Vendas 2 M€ · Compras 8 M€\s*2033\/34\s*\+5 M€\s*Vendas 5 M€ · Compras 0 €/);assert.doesNotMatch(await s.innerText(),/Só há dados/);
+  await p.evaluate(async x=>{await gravar([],[],[],[x]);await mostrar()},t('2033-01-20','saida','1M €'));assert.match(await s.innerText(),/2032\/33\s*\+1 M€\s*Vendas 1 M€ · Compras 0 €\s*Só há dados desde jan\. 2033\./);
   await s.getByRole('button',{name:/2033\/34/}).click();assert.equal(await p.locator('.mercado-fin select').inputValue(),'2033/34');assert.match(await p.locator('.mercado-fin').innerText(),/Saídas\s*5 M€/);
 });
 
