@@ -205,7 +205,7 @@ const voltarColecao=titulo=>el('div',{className:'volta-c'},el('button',{type:'bu
 const argolas=()=>el('span',{className:'argolas',ariaHidden:'true'},...[0,1,2,3].map(()=>el('i')));
 function paginaEstante(){
   partidaDasMolduras();
-  const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},faltaPlantel()));
   const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
   const niveis=new Set([...jogadores.values()].flatMap(j=>{const q=conquistas(j);return[q.nivel[2]?q.nivel[0]:'',...extrasDe(j,q).map(x=>x[0])].filter(Boolean)})).size,donos=donosDasEdicoes(),ganhas=[...donos.values()].filter(l=>l.length).length;
   const capa=(destino,classe,titulo,conta,...dentro)=>{const b=el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
@@ -336,7 +336,7 @@ function folhaDoLivro(f,n){
 }
 let folhasNoLivro=0;
 function desenharLivro(){
-  const v=$('vStamps');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Selos'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  const v=$('vStamps');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Selos'}),faltaPlantel()));
   const folhas=folhasDoLivro(),passo=duasPaginas.matches?2:1,total=folhasNoLivro=folhas.length;
   // uma posição depois da última folha é a contracapa
   const fim=total>0&&paginaDoLivro>=total,ultima=Math.max(0,total-1-(total-1)%passo);

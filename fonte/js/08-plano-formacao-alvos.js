@@ -1,6 +1,9 @@
 /* ---------- Plano do plantel: o que fazer com cada um e quem se segue ---------- */
 const planoDe=id=>notas.get(id)?.plano||{},guardarPlano=async(id,m)=>{await gravar([],[],[{texto:'',...notas.get(id),id,plano:{...planoDe(id),...m},quando:Date.now()}]);await mostrar()};
-const anoEpoca=()=>+epocaDe(ultimaData).slice(0,4),idadeEm=(j,n)=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)+n;
+// sem jogadores importados (só troféus escritos à mão, por exemplo), vale a época mais recente que houver
+const anoEpoca=()=>ultimaData?+epocaDe(ultimaData).slice(0,4):Math.max(0,...historia.map(x=>anoDe(x.epoca)),...[...sairam.values()].map(x=>+epocaDe(x.data).slice(0,4)))||new Date().getFullYear();
+const anoJogo=()=>ultimaData?ultimaData.slice(0,4):String(anoEpoca()+1);
+const idadeEm=(j,n)=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)+n;
 // com contrato no princípio da época daqui a n; sem data de contrato não se sabe
 const ligadoEm=(j,n)=>{const f=valorOrd(expiraDe(j));return!n||(f?f>(anoEpoca()+n)*1e4+701:null)};
 // quem faz bem a posição e é mais novo, do melhor para o pior

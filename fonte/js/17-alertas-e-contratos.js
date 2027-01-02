@@ -9,7 +9,8 @@ function mesesContrato(j){
 const limitesDe=[['contrato','Contrato: avisar a',12,'meses do fim'],['contratoUrgente','Contrato: urgente a',6,'meses do fim'],['minutos','Poucos minutos: abaixo de',25,'% do mais utilizado da equipa'],
   ['salario','Salário: peso acima de',2,'vezes o peso nos minutos'],['nota','Em destaque: nota a partir de',7,''],['notaMin','Em destaque: com pelo menos',900,'minutos']];
 const limite=k=>defs.limites?.[k]??limitesDe.find(x=>x[0]===k)[2];
-const guardarDefs=async m=>{await gravar([],[],[],[{...defs,id:'definicoes',tipo:'definicoes',...m,quando:Date.now()}]);await mostrar()};
+// parte do que está gravado agora: outra janela da app pode ter mudado uma definição entretanto
+const guardarDefs=async m=>{const la=await pedido(db.transaction('historia').objectStore('historia').get('definicoes'));await gravar([],[],[],[{...defs,...la,id:'definicoes',tipo:'definicoes',...m,quando:Date.now()}]);await mostrar()};
 // [nome, ícone, motivo no cartão do jogador, como ler]
 const tiposAlerta={lesao:['Titulares lesionados','cruz','Titular lesionado','Titulares das tuas táticas com "Les" na exportação ou lesionados no save.'],contrato:['Contratos a acabar','epoca','Contrato a acabar','Só os da Equipa A contam como urgentes.'],
   promessa:['Tempo de jogo abaixo do prometido','relogio','Tempo de jogo abaixo do prometido','Compara o tempo de jogo atual com o acordado.'],salario:['Salário alto para o que joga','carteira','Salário alto para o que joga','Só Equipa A. Não conta o motivo: pode ser lesão ou chegada recente.'],destaque:['Emprestados e VIZ (B) em destaque','estrela','Em destaque','Notas de divisões diferentes não valem o mesmo.'],
@@ -89,7 +90,7 @@ function contarContratos(){
 }
 function paginaAlertas(){
   const v=$('vAlertas');
-  if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));
+  if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},faltaPlantel()));
   const todos_=alertas(),l=todos_.filter(a=>!adiado(a)),fora=todos_.filter(adiado),erro=el('p',{className:'mau',role:'status'});
   const mudar=m=>guardarDefs(m).catch(()=>{erro.textContent='Não consegui guardar.'});
   // ao marcar, esquecem-se as marcas de alertas que já não existem

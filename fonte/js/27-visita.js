@@ -120,13 +120,17 @@ function visitar(curta=false){
     const x=alvo(k);
     if(!x)return;
     x.classList.add('visita-aqui');if(!ajuda.hidden)x.classList.add('visita-ajuda');
-    if(!rolar||d.contains(x))return;
+    if(!rolar)return;
+    if(d.contains(x))return x.scrollIntoView({block:'nearest'});
     x.scrollIntoView({block:'center',inline:'nearest'});
     // se o cartão o tapa, sobe-se a página; se mesmo assim tapar, encolhe (a primeira linha de cada passo fica aberta, para se ler o que é)
     const c=d.getBoundingClientRect(),tapa=r=>r.bottom>c.top&&r.top<c.bottom&&r.right>c.left&&r.left<c.right;
     const r=x.getBoundingClientRect();
     if(tapa(r))scrollBy({top:r.bottom-c.top+16,behavior:'instant'});
     if(k&&!pequeno&&tapa(x.getBoundingClientRect())){pequeno=true;pintar()}
+    // com o telemóvel deitado sobra pouco ecrã entre o topo e o cartão: se não se consegue tocar, encolhe também na primeira linha
+    const r2=x.getBoundingClientRect(),e=document.elementFromPoint(r2.x+r2.width/2,r2.y+r2.height/2);
+    if(innerHeight<500&&!deLado.matches&&!pequeno&&!x.contains(e)&&!e?.contains(x)){pequeno=true;pintar();x.scrollIntoView({block:'center',inline:'nearest'})}
   }
   function medir(){
     // no telemóvel o cartão assenta por cima da barra de menus, e a página ganha espaço para rolar até ao fim

@@ -188,10 +188,11 @@ function carreira(j,pr){
 }
 
 const euros=n=>n==null?'-':Math.round(n).toLocaleString('pt-PT',{useGrouping:'always'})+' '+simbolo;
-const curto=n=>(n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M'+simbolo:Math.round(n/1e3)+' mil '+simbolo);
+// a partir de 999 500 o arredondamento já dá um milhão
+const curto=n=>(n>=999500?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M'+simbolo:Math.round(n/1e3)+' mil '+simbolo);
 // "19M € (34M €)" conta 19M: o que está entre parênteses são cláusulas
 const pago=x=>valorNum(x.valor.split('(')[0])||0;
-const epocaDe=d=>{const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${String(a+1).slice(2)}`};
+const epocaDe=d=>{if(!d)return'';const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${String(a+1).slice(2)}`};
 
 // Anel com as transferências de um sentido, da maior (cor viva) para a menor (cor escura); da quarta em diante, o mesmo tom.
 // Cada arco vai até ao fim do anel e o seguinte tapa-o: assim não ficam riscos entre eles
