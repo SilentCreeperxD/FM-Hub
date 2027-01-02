@@ -212,7 +212,7 @@ function mercadoFinancas(){
   const itens=mercado.filter(x=>epocaDe(x.data)===epocaMercado),soma=s=>itens.filter(x=>x.sentido===s).reduce((a,x)=>a+pago(x),0),sai=soma('entrada'),entra=soma('saida');
   const lado=(sentido,titulo,cor)=>{
     const l=itens.filter(x=>x.sentido===sentido).sort((a,b)=>pago(b)-pago(a)||b.data.localeCompare(a.data));
-    return el('div',{},el('h3',{className:cor,textContent:`${titulo} (${l.length})`}),l.length?fitaCartas(l.map((x,i)=>cartaFin(donoDe(x)||{id:'transferencia-'+sentido+i,campos:{Jogador:x.nome}},pago(x)?valorFin(pago(x)):comUnidade(x.valor)||'-',[x.clube,mesAno(+x.data.replaceAll('-',''))].filter(Boolean).join(' · '))),titulo):vazio('Ninguém.'));
+    return el('div',{},el('h3',{className:cor,textContent:`${titulo} (${l.length})`}),l.length?fitaCartas(l.map((x,i)=>cartaFin(donoDe(x)||{id:'transferencia-'+sentido+i,campos:{Jogador:x.nome}},pago(x)?valorFin(pago(x)):comUnidade(x.valor)||'-',[x.clube,mesAno(+x.data.replaceAll('-',''))].filter(Boolean).join('\n'))),titulo):vazio('Ninguém.'));
   };
   return[el('section',{className:'mercado-fin'},el('div',{className:'entre'},el('h2',{textContent:'Transferências'}),sel),
       el('div',{className:'quadros tres'},quadro('Entradas',valorFin(sai)),quadro('Saídas',valorFin(entra)),quadro('Diferença',(entra>sai?'+':'')+valorFin(entra-sai),classeSinal(entra-sai))),
