@@ -2112,13 +2112,13 @@ a.carta-p[role=button]{cursor:pointer}
 .cromos .cartao small{display:block;font-size:11px;color:#6b5330;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cromos .quanto{width:100%;min-width:0}.cromos .quanto b{display:block;font-size:13.5px;line-height:1.3;color:#3a2a14}
 /* Recordes: o teu melhor no meio das marcas reais */
-.top5 .reais{margin:12px 0 0;padding:10px 12px;border:1px solid #b9914a66;border-radius:12px;text-align:left}
-.top5 .reais h3{margin:0 0 4px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
-.top5 .reais ul{list-style:none;margin:0;padding:0}
-.top5 .reais li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px;border-radius:8px}
-.top5 .reais li span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-width:0}
-.top5 .reais li small{opacity:.65}
-.top5 .reais li.meu{background:#f2bd4526;box-shadow:inset 3px 0 0 #f2bd45}
+.reais{margin:12px 0 0;padding:10px 12px;border:1px solid #b9914a66;border-radius:12px;text-align:left}
+.reais h3{margin:0 0 4px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.reais ul{list-style:none;margin:0;padding:0}
+.reais li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px;border-radius:8px}
+.reais li span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-width:0}
+.reais li small{opacity:.65}
+.reais li.meu{background:#f2bd4526;box-shadow:inset 3px 0 0 #f2bd45}
 /* leitura do cromo: letra maior e mais escura, e as iniciais sem a camisola por trás */
 .cromos .cartao strong{font-size:14.5px}.cromos .cartao small{font-size:12.5px;font-weight:600;color:#4d3919}.cromos .quanto b{font-size:15px}
 .cromos .cartao .retrato.sem-foto::before{display:none}
