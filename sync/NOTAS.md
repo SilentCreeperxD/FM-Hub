@@ -376,7 +376,13 @@ Falta ler ou provar no FM24: 4 tipos de cláusula (1, 4, 12, 17; faltam prints d
 - **Identificação da carreira no FM27.** Até à 0.33.0 saía vazia. A data de criação está em `game_info.dat` 30 bytes depois da versão (FM24: 50). É igual em quatro saves de uma carreira, com duas datas de jogo. Falta um save de outra carreira do FM27 para a ver mudar.
 - **Outra carreira.** Com os dois IDs, só eles contam: duas carreiras no mesmo clube já não se confundem. Sem um deles, vale o clube.
 - **Pastas.** `OneDrive*`, os Documentos que o Windows indica (`SHGetKnownFolderPath`) e uma pasta posta à mão na página (`pasta-dos-saves.txt`, ao lado da chave).
-- **Leituras por entregar** (`src/leituras.rs`). O ficheiro novo leva os registos e perfis das datas anteriores que estavam no que substitui, até 12, só com o mesmo ID e a mesma moeda. Datas à frente da nova saem, porque a pessoa voltou atrás no jogo. Da `historia`, só as finais, que o save esquece. Cada data ocupa cerca de 40 KB. Pelo endereço, as mais antigas saem até caber. A app descarta as datas que já tem ou que a pessoa apagou.
+- **Leituras por entregar** (`src/leituras.rs`). O ficheiro novo leva os registos e perfis das datas anteriores que estavam no que substitui, até 24 (12 na 0.34.0), só com o mesmo ID e a mesma moeda. Datas à frente da nova saem, porque a pessoa voltou atrás no jogo. Da `historia`, só as finais, que o save esquece. Cada data ocupa cerca de 40 KB. Pelo endereço, as mais antigas saem até caber. A app descarta as datas que já tem ou que a pessoa apagou.
+
+## Aviso, confirmação e saves antigos (0.35.0, 01/01/2027)
+
+- **`GET /<chave>/novo`** devolve a marca da leitura (hora do save, número de datas e versão do Sync) e a data do jogo. A app compara com a última que recebeu (`fmhub.pcVisto`), ao abrir e de minuto a minuto enquanto o PC responder. Só pergunta com a autorização de rede já dada.
+- **`POST /<chave>/recebido`**, com a marca, depois de a app gravar. A página diz quando e em que aparelho. Pelo endereço (iPhone, Firefox) não há confirmação.
+- **Saves antigos** (`anteriores`, em `main.rs`). Abre até 80 saves; só lê por inteiro os que têm a mesma data de criação da carreira e uma data de jogo que falta. Da `historia` só vêm as finais. Com três saves do FM27 e um do FM24, 4 segundos.
 
 ## FM20 (Sync 0.26.0 e 0.27.0)
 

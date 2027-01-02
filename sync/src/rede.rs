@@ -43,6 +43,9 @@ pub struct Pacote {
     leve: String,
     /// Para a ligação direta: os dados, e de cada imagem só o ID e a versão.
     dados: String,
+    /// O que a app pergunta ao abrir, para saber se há novidades: a marca desta leitura e a data do jogo.
+    novo: String,
+    marca: String,
     imagens: HashMap<String, String>,
 }
 
@@ -51,6 +54,12 @@ impl Pacote {
     pub fn de(json: &[u8]) -> Option<Pacote> {
         let mut v: Value = serde_json::from_slice(json).ok()?;
         let fotos = v["fotos"].as_array_mut().map(std::mem::take).unwrap_or_default();
+        // muda com um save novo, com leituras antigas que se juntem e com uma versão do programa que leia mais
+        let gravado = v["registos"].as_array().into_iter().flatten().filter_map(|r| r["quando"].as_u64()).max().unwrap_or(0);
+        let datas = leituras::datas(&v);
+        let marca = format!("{gravado}.{}.{}", datas.len(), env!("CARGO_PKG_VERSION"));
+        v["marca"] = json!(marca);
+        let novo = json!({"marca": marca, "data": datas.last()}).to_string();
         v["imagens"] = fotos.iter().map(|f| json!([f["id"], f["v"]])).collect();
         let dados = empacotar(v.to_string().as_bytes());
         v["fotos"] = caras::leves(&fotos).into();
@@ -58,7 +67,7 @@ impl Pacote {
         while leve.len() > MAIOR_ENDERECO && leituras::sem_a_mais_antiga(&mut v) {
             leve = empacotar(v.to_string().as_bytes());
         }
-        Some(Pacote { leve, dados, imagens: fotos.iter().filter_map(|f| Some((f["id"].as_str()?.to_string(), f.to_string()))).collect() })
+        Some(Pacote { leve, dados, novo, marca, imagens: fotos.iter().filter_map(|f| Some((f["id"].as_str()?.to_string(), f.to_string()))).collect() })
     }
 
     /// As pedidas, numa lista JSON. O que não houver fica de fora.
@@ -210,6 +219,8 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
         return enviar(&mut l, estado, "text/plain; charset=utf-8", "");
     }
     if let Some((metodo, que)) = pedido_direto(&pedido, chave) {
+        // lê-se sempre o que foi enviado: fechar com ele por ler corta a ligação antes de a resposta chegar
+        let enviado = if metodo == "POST" { corpo(&mut l, &pedido, MAIOR_LISTA) } else { None };
         // só a app pode ler a resposta, e só ela a recebe
         if cabecalho(&pedido, "origin") != Some(origem_da_app()) {
             return enviar(&mut l, "403 Forbidden", "text/plain; charset=utf-8", "");
@@ -219,7 +230,16 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
             (Estado::ALer, ..) => ("503 Service Unavailable", "a ler".into()),
             (Estado::Falhou, ..) => ("503 Service Unavailable", "falhou".into()),
             (Estado::Pronto(p), "GET", "dados") => ("200 OK", p.dados.clone()),
-            (Estado::Pronto(p), "POST", "imagens") => match corpo(&mut l, &pedido, MAIOR_LISTA).and_then(|b| serde_json::from_slice::<Vec<String>>(&b).ok()) {
+            (Estado::Pronto(p), "GET", "novo") => ("200 OK", p.novo.clone()),
+            (Estado::Pronto(p), "POST", "recebido") => {
+                // uma resposta a uma leitura que entretanto já foi substituída não conta
+                if enviado.is_some_and(|b| b == p.marca.as_bytes()) {
+                    let de = l.peer_addr()?.ip();
+                    painel.recebeu(de.is_loopback() || de == aqui.ip());
+                }
+                ("200 OK", String::new())
+            }
+            (Estado::Pronto(p), "POST", "imagens") => match enviado.and_then(|b| serde_json::from_slice::<Vec<String>>(&b).ok()) {
                 Some(ids) => ("200 OK", p.escolher(&ids)),
                 None => ("400 Bad Request", String::new()),
             },
@@ -253,7 +273,7 @@ fn pedido_direto(pedido: &[u8], chave: &str) -> Option<(String, &'static str)> {
     let mut p = linha.split(' ');
     let (metodo, caminho) = (p.next()?, p.next()?);
     let resto = caminho.strip_prefix('/')?.strip_prefix(chave)?;
-    Some((metodo.into(), match resto { "/dados" => "dados", "/imagens" => "imagens", _ => return None }))
+    Some((metodo.into(), match resto { "/dados" => "dados", "/imagens" => "imagens", "/novo" => "novo", "/recebido" => "recebido", _ => return None }))
 }
 
 /// O método e o que vem depois de `/<chave>/receber`.
@@ -380,6 +400,7 @@ mod testes {
         let dados = Dados::default();
         let k = "abcdefghijkmnpqr";
         let painel = Painel::novo("0");
+        let painel_ = painel.clone();
         servir(porta, k.into(), dados.clone(), painel);
         // uma ligação parada não atrasa as outras
         let _parada = TcpStream::connect(("127.0.0.1", n)).unwrap();
@@ -387,7 +408,7 @@ mod testes {
         *dados.lock().unwrap() = Estado::Falhou;
         let r = pedir(n, &format!("/{k}"));
         assert!(r.contains("não foi lido") && r.contains(&format!("{APP}#dados")) && !r.contains("#receber"));
-        *dados.lock().unwrap() = Estado::Pronto(Arc::new(Pacote { leve: "SEGREDO".into(), dados: "DIRETO".into(), imagens: HashMap::from([("7".into(), "{\"id\":\"7\"}".into())]) }));
+        *dados.lock().unwrap() = Estado::Pronto(Arc::new(Pacote { leve: "SEGREDO".into(), dados: "DIRETO".into(), novo: "{}".into(), marca: "1.1".into(), imagens: HashMap::from([("7".into(), "{\"id\":\"7\"}".into())]) }));
         for mau in ["/", "/favicon.ico", "/abcdefghijkmnpqs", "/abcdefghijkmnpqrs", "/abcdefghijkmnpqr?x"] {
             let r = pedir(n, mau);
             assert!(r.starts_with("HTTP/1.1 404") && !r.contains("SEGREDO") && !r.contains(k), "{mau}");
@@ -418,6 +439,14 @@ mod testes {
         let r2 = direto(&format!("GET /{k}/dados"), app, "");
         assert!(r2.ends_with("\r\n\r\nDIRETO") && r2.contains(&format!("Access-Control-Allow-Origin: {app}\r\n")));
         assert!(direto(&format!("POST /{k}/imagens"), app, "[\"7\",\"8\"]").ends_with("\r\n\r\n[{\"id\":\"7\"}]"));
+        assert!(direto(&format!("GET /{k}/novo"), app, "").ends_with("\r\n\r\n{}"));
+        // só conta a leitura atual, e vinda da app
+        let recebeu = || painel_.responder("GET", "/estado").unwrap().1.contains("\"recebeu_pc\":null");
+        direto(&format!("POST /{k}/recebido"), app, "1.0");
+        direto(&format!("POST /{k}/recebido"), "https://mau.example", "1.1");
+        assert!(recebeu());
+        direto(&format!("POST /{k}/recebido"), app, "1.1");
+        assert!(!recebeu());
         assert!(direto(&format!("POST /{k}/imagens"), app, "x").starts_with("HTTP/1.1 400"));
         assert!(direto(&format!("GET /{k}/dados"), "https://mau.example", "").starts_with("HTTP/1.1 403"));
         assert!(direto("GET /abcdefghijkmnpqs/dados", app, "").starts_with("HTTP/1.1 404"));

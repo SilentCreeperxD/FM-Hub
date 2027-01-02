@@ -23,7 +23,7 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
       const q=r.request(),b=q.postData(),o=q.headers().origin;
       const h=http.request({host:'127.0.0.1',port:PORTA,path:u.pathname,method:q.method(),headers:{...o&&{origin:o.replace(pc.ip,'127.0.0.1')},...b!=null&&{'content-length':Buffer.byteLength(b)}}},x=>{let t='';x.setEncoding('utf8').on('data',d=>t+=d).on('end',()=>r.fulfill({status:x.statusCode,headers:{'content-type':x.headers['content-type'],...x.headers['access-control-allow-origin']&&{'access-control-allow-origin':x.headers['access-control-allow-origin']}},body:t.replace('#receber=127.0.0.1:','#receber='+pc.ip+':')}))}).on('error',()=>r.abort('connectionrefused'));h.end(b??undefined)});
   };
-  const desligarTelemovel=()=>c.close(),abrirApp=async()=>{await p.goto('about:blank');await p.goto(APP+'#dados');await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
+  const desligarTelemovel=()=>c.close(),abrirApp=async(onde='#dados')=>{await p.goto('about:blank');await p.goto(APP+onde);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
   const confirmar=async()=>{await p.waitForSelector('.pergunta');
     if(/Onde fica/.test(await p.innerText('.pergunta'))){await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>/Junta-se/.test(document.querySelector('.pergunta')?.innerText))}
     await p.click('.pergunta button:not(.sec)');await p.waitForFunction(()=>/reposta/.test(document.getElementById('msgCopia').textContent))};
@@ -61,7 +61,7 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     fs.writeFileSync(path.join(caras,'config.xml'),`<record><list id="maps"><record from="um" to="graphics/pictures/person/${id}/portrait"/><record from="um" to="graphics/pictures/club/64/logo"/><record from="um" to="graphics/pictures/club/66/logo"/></list></record>`);
     await desligarPC();await ligarPC('192.168.1.9');await ate(()=>/Pronto\./.test(pc.janela),'ler com emblemas');assert.match(pc.janela,/Fotografias encontradas: 1\. Emblemas: 2\./);
     await c.grantPermissions(['local-network-access'],{origin:new URL(APP).origin});await abrirApp();assert.equal(await p.evaluate(()=>autorizacaoPC()),'granted');
-    const pedidos=[],paginas=[],ver=q=>pedidos.push(new URL(q.url()).pathname.split('/')[2]),andou=f=>f===p.mainFrame()&&paginas.push(f.url());p.on('request',q=>q.url().startsWith('http://192')&&ver(q));p.on('framenavigated',andou);
+    const pedidos=[],paginas=[],ver=q=>{const n=new URL(q.url()).pathname.split('/')[2];if(!['novo','recebido'].includes(n))pedidos.push(n)},andou=f=>f===p.mainFrame()&&paginas.push(f.url());p.on('request',q=>q.url().startsWith('http://192')&&ver(q));p.on('framenavigated',andou);
     await botao().click();await confirmar();assert.deepEqual(pedidos,['dados','imagens']);assert.ok(paginas.every(u=>u.startsWith(APP)),'saiu da app');
     assert.deepEqual(await p.evaluate(()=>[...fotos.keys()].sort()),['#e|Outro Clube','#clube',id].sort());
     await p.evaluate(async png=>{await gravar([],[{id:idEmblema,dados:png,quando:Date.now()}]);await mostrar()},png);pedidos.length=0;
@@ -115,6 +115,17 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
     await p.evaluate(async d=>{await guardarDefs({apagadas:{...defs.apagadas,[d]:Date.now()}});await mostrar()},velha);
     await abrirApp();await botao().click();await confirmar();assert.deepEqual(await datas(),[hoje],'uma importação apagada não volta');
     etapa('leituras por entregar chegam juntas, e uma apagada não volta');
+    // 7. com a autorização já dada, a app avisa ao abrir e o PC sabe que os dados chegaram
+    await c.grantPermissions(['local-network-access'],{origin:new URL(APP).origin});
+    const estadoPC=()=>fetch(`http://127.0.0.1:${PORTA}/pc/${chave}/estado`).then(r=>r.json()),faixa=p.locator('#dadosNovos');
+    await p.evaluate(()=>localStorage.setItem('fmhub.pcVisto','antiga'));await abrirApp("#hoje");await faixa.waitFor();assert.match(await faixa.innerText(),/Há dados novos no PC \(\d\d\/\d\d\/\d{4}\)/);
+    await p.screenshot({path:path.join(os.tmpdir(),'faixa.png')});
+    assert.equal((await estadoPC()).recebeu_pc,null);await faixa.getByRole('button',{name:'Ir buscar'}).click();await confirmar();await faixa.waitFor({state:'hidden'});
+    await ate(async()=>(await estadoPC()).recebeu_pc,'o PC saber que chegou');
+    await abrirApp("#hoje");await p.waitForFunction(()=>pcResponde);assert.equal(await faixa.isVisible(),false,'já cá estão');
+    await p.evaluate(()=>localStorage.setItem('fmhub.pcVisto','antiga'));await abrirApp("#hoje");await faixa.getByRole('button',{name:'Agora não'}).click();await abrirApp("#hoje");await p.waitForFunction(()=>pcResponde);assert.equal(await faixa.isVisible(),false,'dispensado');
+    await desligarPC();await p.evaluate(()=>localStorage.setItem('fmhub.pcVisto','antiga'));await abrirApp("#hoje");await p.waitForTimeout(500);assert.equal(await faixa.isVisible(),false,'sem PC não diz nada');
+    etapa('aviso de dados novos ao abrir, e o PC sabe que chegaram');
     assert.deepEqual(erros,[]);console.log('Certo: ligação entre o PC e o telemóvel.');
   }finally{await desligarPC();await c?.close();for(const d of[casa,pasta,perfil])fs.rmSync(d,{recursive:true,force:true})}
 })().catch(e=>{console.error('FALHA',e.message);process.exitCode=1});

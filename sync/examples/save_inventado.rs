@@ -13,5 +13,12 @@ fn main() {
         onde.into_iter().for_each(|o| b[o..o + de.len()].copy_from_slice(para));
     }
     std::fs::write(pasta.join("Outra.fm"), comum::embrulhar(&b)).unwrap();
+    // a mesma carreira um mês antes: 12/01/2030 em vez de 12/02/2030
+    let mut a = comum::base(&p);
+    let (hoje, antes) = ([43u16.to_le_bytes(), 2030u16.to_le_bytes()].concat(), [12u16.to_le_bytes(), 2030u16.to_le_bytes()].concat());
+    let onde: Vec<usize> = a.windows(4).enumerate().filter(|x| x.1 == hoje).map(|x| x.0).collect();
+    assert!(!onde.is_empty(), "a data do jogo mudou de forma");
+    onde.into_iter().for_each(|o| a[o..o + 4].copy_from_slice(&antes));
+    std::fs::write(pasta.join("Antiga.fm"), comum::embrulhar(&a)).unwrap();
     std::fs::write(pasta.join("fmhub-inventada.json"), comum::copia(&[p[0].clone(), p[1].clone(), p[3].clone()])).unwrap();
 }

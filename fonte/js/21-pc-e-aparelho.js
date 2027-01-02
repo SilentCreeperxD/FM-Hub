@@ -37,9 +37,9 @@ async function autorizacaoPC(){
   for(const name of['local-network','local-network-access'])try{return(await navigator.permissions.query({name})).state}catch{}
   return null;
 }
-async function pedirAoPC(pc,que,corpo){
+async function pedirAoPC(pc,que,corpo,limite){
   // enquanto a pessoa não responder ao pedido do navegador, não há pressa
-  const espera=(await autorizacaoPC())==='granted'?10000:90000;
+  const espera=limite||(await autorizacaoPC())==='granted'?10000:90000;
   const r=await fetch(`http://${pc}/${que}`,{targetAddressSpace:'local',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',...corpo&&{method:'POST',body:corpo},signal:AbortSignal.timeout(espera)});
   if(r.status===503)throw claro(await r.text()==='falhou'?'O PC não conseguiu ler o save. Vê o motivo na página do FM HUB Sync.':'O PC ainda está a ler o save. Tenta outra vez daqui a pouco.');
   if(!r.ok)throw Error('resposta '+r.status);
@@ -71,8 +71,37 @@ async function buscarAoPC(pc){
     return msg.append(el('button',{type:'button',className:'sec',textContent:'Abrir a página do PC',onclick:peloEndereco}));
   }
   b.disabled=false;
-  await importarCopia(f,()=>guardarPC(pc));
+  await importarCopia(f,c=>chegaramDoPC(pc,c.marca));
 }
+/* ---------- Há dados novos no PC? ----------
+   Ao abrir a app, e de minuto a minuto enquanto o PC responder. Só com a autorização já dada, para nunca a pedir sozinha; se o PC não estiver lá, não se diz nada. */
+const marcaPC=v=>{try{if(v===undefined)return localStorage.getItem('fmhub.pcVisto');localStorage.setItem('fmhub.pcVisto',v)}catch{return null}};
+function chegaramDoPC(pc,marca){
+  guardarPC(pc);if(!marca)return;
+  marcaPC(marca);$('dadosNovos').hidden=true;
+  // o PC mostra que chegaram. Se não der, os dados já cá estão
+  autorizacaoPC().then(a=>a==='granted'&&pedirAoPC(pc,'recebido',marca)).catch(()=>{});
+}
+let vistoPC=0,pcResponde=false;
+async function verNovidadesPC(){
+  const pc=lerPC(),faixa=$('dadosNovos');
+  if(!pc||document.hidden||!db||emTeste()||Date.now()-vistoPC<20000)return;
+  vistoPC=Date.now();pcResponde=false;
+  try{
+    if(await autorizacaoPC()!=='granted')return;
+    const n=JSON.parse(await pedirAoPC(pc,'novo',null,4000));pcResponde=true;
+    if(typeof n.marca!=='string'||!/^\d{4}-\d\d-\d\d$/.test(n.data)||pc!==lerPC())return;
+    const visto=marcaPC();
+    // de antes de haver marcas: se a data já cá está, não é novidade
+    if(!visto&&[...historias.values()].some(l=>l.some(r=>r.data===n.data)))return marcaPC(n.marca);
+    if(faixa.hidden=visto===n.marca)return;
+    faixa.children[0].textContent=`Há dados novos no PC (${dataPt(n.data)}).`;
+    faixa.children[1].onclick=()=>{location.hash='#dados';setTimeout(()=>{const b=$('buscarPC');if(b&&!b.disabled)b.click()},80)};
+    faixa.children[2].onclick=()=>{marcaPC(n.marca);faixa.hidden=true};
+  }catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verNovidadesPC()});
+setInterval(()=>{if(pcResponde)verNovidadesPC()},60000);
 /* ---------- Ler o código QR do PC com a câmara, sem sair da app (jsQR, em 00d-jsqr.js) ---------- */
 const pcDoCodigo=t=>enderecoPC(/^http:\/\/([^#?]+?)\/?$/.exec((t||'').trim())?.[1]);
 async function lerCodigoPC(){
@@ -107,7 +136,7 @@ async function receber(){
   const k=chegou.lastIndexOf('.'),pc=enderecoPC(chegou.slice(0,k)),msg=$('msgCopia');let f;
   try{if(!pc)throw Error('endereço');f=await descomprimir(chegou.slice(k+1))}
   catch{msg.className='resultado mau';msg.textContent='Os dados do PC não chegaram inteiros. Nada foi alterado. Tenta outra vez.';return msg.scrollIntoView({block:'nearest'})}
-  await importarCopia(f,()=>guardarPC(pc));
+  await importarCopia(f,c=>chegaramDoPC(pc,c.marca));
   // pelo endereço só vieram as imagens que couberam
   if(!lerPC()||!await autorizacaoPC())return;
   let faltam=0;try{faltam=JSON.parse(await f.text()).imagens.filter(([id])=>!fotos.has(id)).length}catch{}
@@ -165,7 +194,7 @@ mostrarPC();
     $('estado').className='';
     db.onversionchange=()=>db.close();
     navigator.storage?.persist?.().catch(()=>{});
-    await mostrar();
+    await mostrar();verNovidadesPC();
     try{if(sessionStorage.getItem(chaveChegada)&&jogadores.size){sessionStorage.removeItem(chaveChegada);abrirNoHoje();navegar()}}catch{}
     try{const r=JSON.parse(sessionStorage.getItem('fmhub.recado'));sessionStorage.removeItem('fmhub.recado');if(r){$(r.onde).className=r.classe;$(r.onde).textContent=r.texto;$(r.onde).scrollIntoView({block:'nearest'})}}catch{}
     if(chegou)await receber();
