@@ -40,18 +40,23 @@ function rankingRecorde(modo,f){
 const valorRecorde=(k,n)=>k==='nota'?dec(n):milhar(n);
 const notaRecorde=(modo,x)=>modo==='e'?epocaDoAno(anoDe(x.c.ano)):[anosNoClube(x.q),modo==='c'&&x.q.falta&&'faltam linhas',modo==='c'&&x.q.soLiga&&'só liga'].filter(Boolean).join(' · ');
 const anosNoClube=q=>q.anos.length?(q.anos.length>1?`${String(q.anos[0])}–${String(q.anos.at(-1)+1).slice(2)}`:epocaDoAno(q.anos[0])):'';
-// Marcas de futebolistas reais, só como texto: quem, quando e quanto. `e` numa época, `c` num só clube
+// Marcas de futebolistas reais, só como texto: quem, quando e quanto. `e` numa época, `c` num só clube, `t` na carreira (com seleção).
+// Contam todas as competições; as assistências de uma época só há de confiança no campeonato e dizem-no. Confirmadas a 1/1/2027.
 const marcasReais={
   e:{golos:[['Messi','2011/12',73],['Gerd Müller','1972/73',67],['Cristiano Ronaldo','2014/15',61]],
     assist:[['Messi','2019/20, só liga',21],['Thomas Müller','2019/20, só liga',21]],
-    semSofrer:[['Čech','2004/05, só liga',24]]},
+    semSofrer:[['Čech','2004/05',28]]},
   c:{golos:[['Messi','Barcelona',672],['Pelé','Santos',643],['Cristiano Ronaldo','Real Madrid',450]],
-    jogos:[['Rogério Ceni','São Paulo',1197],['Giggs','Manchester United',963],['Maldini','Milan',902]]}
+    jogos:[['Rogério Ceni','São Paulo',1197],['Giggs','Manchester United',963],['Maldini','Milan',902]],
+    semSofrer:[['Buffon','Juventus',300]],
+    titulos:[['Messi','Barcelona',35]]},
+  t:{golos:[['Cristiano Ronaldo','até 12/2026',992],['Messi','até 12/2026',937],['Pelé','1956–1977',775]],
+    jogos:[['Fábio','até 12/2026',1461],['Shilton','1966–1997',1387],['Cristiano Ronaldo','até 12/2026',1354]]}
 };
 // O teu melhor no meio das marcas reais, pela ordem dos números
 function comparacaoReal(modo,k,melhor){
   const reais=marcasReais[modo]?.[k];if(!reais||!melhor)return'';
-  const linhas=[...reais.map(([quem,quando,n])=>({quem,quando,n})),{quem:curtoNome(melhor.j),quando:notaRecorde(modo,melhor),n:melhor.n,meu:true}].sort((a,b)=>b.n-a.n||(b.meu?1:0)-(a.meu?1:0));
+  const linhas=[...reais.map(([quem,quando,n])=>({quem,quando,n})),{quem:curtoNome(melhor.j),quando:[notaRecorde(modo,melhor),modo==='t'&&'só liga'].filter(Boolean).join(' · '),n:melhor.n,meu:true}].sort((a,b)=>b.n-a.n||(b.meu?1:0)-(a.meu?1:0));
   return el('section',{className:'reais'},el('h3',{textContent:'Contra a história'}),el('ul',{},...linhas.map(x=>el('li',{className:x.meu?'meu':''},el('span',{},el('strong',{textContent:x.quem}),el('small',{textContent:x.quando})),el('b',{textContent:valorRecorde(k,x.n)})))));
 }
 function abrirTop5(modo,[k,titulo,f]){
@@ -81,6 +86,50 @@ function seccaoRecordes(){
       quadros.length?el('div',{className:'quadros-r'},...quadros):vazio('Ainda não há dados.'));
   };
   pintar();return s;
+}
+
+/* ---------- Épocas contra a história ---------- */
+// Os melhores campeonatos de sempre em cada liga: clube, época, total e jornadas. Confirmados a 1/1/2027
+const epocasReais={
+  POR:{pontos:[['Porto','2021/22',91,34],['Sporting','2023/24',90,34]],v:[['Porto','2021/22',29,34],['Sporting','2023/24',29,34]],gm:[['Sporting','1946/47',123,26]]},
+  ENG:{pontos:[['Manchester City','2017/18',100,38]],v:[['Manchester City','2017/18',32,38]],gm:[['Manchester City','2017/18',106,38]]},
+  ESP:{pontos:[['Real Madrid','2011/12',100,38],['Barcelona','2012/13',100,38]],v:[['Real Madrid','2011/12',32,38],['Barcelona','2012/13',32,38]],gm:[['Real Madrid','2011/12',121,38]]},
+  ITA:{pontos:[['Juventus','2013/14',102,38]],v:[['Juventus','2013/14',33,38]]},
+  GER:{pontos:[['Bayern','2012/13',91,34]],v:[['Bayern','2012/13',29,34]],gm:[['Bayern','2025/26',122,34]]},
+  FRA:{pontos:[['PSG','2015/16',96,38]],v:[['PSG','2015/16',30,38]]}
+};
+// só a primeira divisão: o nome inteiro, para a Serie A do Brasil ou a Bundesliga da Áustria não passarem por estas
+const ligasReais=[['POR',/^(primeira liga( portuguesa)?|liga portugal( bwin| betclic)?)$/],['ENG',/^(english )?premier (league|division)$/],
+  ['ESP',/^(la ?liga( santander| ea sports)?|spanish first division)$/],['ITA',/^(italian )?serie a( tim| enilive)?$/],['GER',/^bundesliga$/],['FRA',/^ligue 1( uber eats| mcdonald'?s)?$/]];
+const ligaReal=nome=>ligasReais.find(x=>x[1].test(simples(nome)))?.[0];
+const invenciveis=[['Arsenal','2003/04'],['Porto','2010/11'],['Leverkusen','2023/24']];
+// Campeonato, taça e Liga dos Campeões na mesma época
+const tripletesReais=[['Celtic','1966/67'],['Ajax','1971/72'],['PSV','1987/88'],['Manchester United','1998/99'],['Barcelona','2008/09'],['Inter','2009/10'],['Bayern','2012/13'],['Barcelona','2014/15'],['Bayern','2019/20'],['Manchester City','2022/23'],['PSG','2024/25']];
+// A tua melhor época de cada liga no meio das marcas, pela média por jogo (as ligas têm jornadas diferentes)
+function quadrosDeEpocas(){
+  const minhas=historia.filter(x=>x.tipo==='epoca'&&!x.apagado&&x.tabela?.jogos>0&&ligaReal(x.nome)),l=[];
+  for(const pais of new Set([...minhas].sort((a,b)=>b.epoca.localeCompare(a.epoca)).map(x=>ligaReal(x.nome))))for(const[k,titulo]of[['pontos','Pontos'],['v','Vitórias'],['gm','Golos']]){
+    const reais=epocasReais[pais][k],meu=minhas.filter(x=>ligaReal(x.nome)===pais&&x.tabela[k]>0).sort((a,b)=>b.tabela[k]/b.tabela.jogos-a.tabela[k]/a.tabela.jogos||b.tabela[k]-a.tabela[k])[0];
+    if(!reais||!meu)continue;
+    const linhas=[...reais.map(([quem,epoca,n,jogos])=>({quem,epoca,n,jogos})),{quem:clubeBase||'O teu clube',epoca:meu.epoca,n:meu.tabela[k],jogos:meu.tabela.jogos,meu:true}]
+      .sort((a,b)=>b.n/b.jogos-a.n/a.jogos||(b.meu?1:0)-(a.meu?1:0));
+    l.push({titulo,liga:liga(meu.nome),linhas});
+  }
+  return l;
+}
+function epocasContraHistoria(){
+  const quadros=quadrosDeEpocas(),titulos=titulosDasEpocas();
+  const semDerrotas=historia.filter(x=>x.tipo==='epoca'&&!x.apagado&&x.tabela?.d===0&&x.tabela.jogos>=20).map(x=>x.epoca);
+  const triplas=[...titulos].filter(([,t])=>t.has('liga')&&t.has('taca')&&t.has('cl')).map(([a])=>epocaDoAno(a));
+  if(!quadros.length&&!semDerrotas.length&&!triplas.length)return null;
+  const linha=(quem,quando,valor,meu)=>el('li',{className:meu?'meu':''},el('span',{},el('strong',{textContent:quem}),el('small',{textContent:quando})),el('b',{textContent:valor}));
+  const mitica=(titulo,minhas,reais)=>minhas.length>0&&el('div',{className:'reais'},el('h3',{textContent:titulo}),el('ul',{},
+    ...[...new Set(minhas)].map(e=>linha(clubeBase||'O teu clube',e,'★',true)),...reais.map(([quem,quando])=>linha(quem,quando,'★'))));
+  return el('section',{className:'epocas-reais'},el('h2',{textContent:'Épocas contra a história'}),
+    ...quadros.map(q=>el('div',{className:'reais'},el('h3',{},el('span',{textContent:q.titulo}),' · ',el('span',{textContent:q.liga})),el('ul',{},
+      ...q.linhas.map(x=>linha(x.quem,`${x.epoca} · ${dec(x.n/x.jogos)} por jogo`,milhar(x.n),x.meu))))),
+    ...[mitica('Sem derrotas',semDerrotas,invenciveis),mitica('Triplete',triplas,tripletesReais)].filter(Boolean),
+    quadros.length>0&&vazio('Campeonatos reais até 2025/26, ordenados pela média por jogo.'));
 }
 
 /* Hall of Fame: quem o fez por merecer entra quando se retira */
