@@ -52,7 +52,7 @@ function destaques(){
     el('a',{className:'mini',href:'#j/'+encodeURIComponent(j.id),title:nomeDe(j)},retrato(j,fotos.get(j.id)),el('span',{},el('strong',{textContent:curtoNome(j)}),el('small',{},...setas(e)))))))]:[];
   const sobem=l.filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
   const descem=l.filter(x=>x.s<0).sort((a,b)=>a.s-b.s).slice(0,3);
-  $('destaques').replaceChildren(el('div',{className:'entre'},el('h2',{textContent:'Evolução dos atributos'}),el('small',{textContent:'até '+dataPt(ate)})),
+  $('destaques').replaceChildren(el('div',{className:'entre'},el('h2',{textContent:'Evolução dos atributos'}),el('small',{textContent:'até '+diaCurto(ate)})),
     sobem.length||descem.length?el('div',{className:'mini-lista'},...grupo('Mais subiram',sobem),...grupo('Mais desceram',descem)):el('small',{textContent:'Sem alterações no total dos atributos.'}));
 }
 
@@ -195,6 +195,8 @@ const salarioCurto=v=>/\d\s*[€£]/.test(v||'')&&valorNum(v)!==null?euros(valor
 function valorCurto(v){
   const s=/£/.test(v||'')?'£':'€';
   const l=[...(v||'').matchAll(/([\d.,]+)\s*(mM|M|m)?/g)].map(([,n,u])=>[n.replace('.',','),{mM:'mil M'+s,M:'M'+s,m:'mil '+s}[u]||s]);
+  // "820.000 €" também se escreve curto
+  if(l.length===1&&l[0][1]===s&&valorNum(v)>=1e4&&valorNum(v)<1e6)return (valorNum(v)/1e3).toLocaleString('pt-PT',{maximumFractionDigits:1})+' mil '+s;
   if(!l.length||l.length>2||l.some(x=>x[1]===s))return v||'';
   const[a,b]=l;
   if(b&&a[1]==='mil '+s&&b[1]==='M'+s){a[0]=String(+(parseFloat(a[0].replace(',','.'))/1000).toFixed(2)).replace('.',',');a[1]='M'+s} // 900 mil a 1,4 M€ -> 0,9–1,4 M€
@@ -340,7 +342,7 @@ function separadores(id,abas,aberta=abaPerfil,rotulo='Secções do perfil',pre='
   return{barra,corpo:el('div',{className:'abas'},...paineis),abrir:n=>abrir(n,true)};
 }
 
-const nomesCurtosAtr={'Concentração':'Concentr.','Determinação':'Determin.','Aptidão física':'Apt. física','Visão de jogo':'Visão jogo','Cabeceamento':'Cabeceam.','Lançamentos longos':'Lanç. longos','Primeiro toque':'1.º toque','Remates de longe':'Remat. longe','Agressividade':'Agressivid.','Imprevisibilidade':'Imprevisib.','Índice de trabalho':'Índ. trab.','Posicionamento':'Posicionam.','Trabalho de equipa':'Trab. equipa','Alcance aéreo':'Alc. aéreo','Comando de área':'Com. área','Excentricidade':'Excentric.','Tendência para socar':'Tend. socar','Tendência para sair da baliza':'Tend. a sair'};
+const nomesCurtosAtr={'Comunicação':'Comunic.','Concentração':'Concentr.','Determinação':'Determin.','Aptidão física':'Apt. física','Visão de jogo':'Visão jogo','Cabeceamento':'Cabeceam.','Lançamentos longos':'Lanç. longos','Primeiro toque':'1.º toque','Remates de longe':'Remat. longe','Agressividade':'Agressivid.','Imprevisibilidade':'Imprevisib.','Índice de trabalho':'Índ. trab.','Posicionamento':'Posicionam.','Trabalho de equipa':'Trab. equipa','Alcance aéreo':'Alc. aéreo','Comando de área':'Com. área','Jogo de mãos':'J. de mãos','Excentricidade':'Excentric.','Tendência para socar':'Tend. socar','Tendência para sair da baliza':'Tend. a sair'};
 function perfil(j){
   const c=j.campos,id=j.id,foto=fotos.get(id);
   const msg=el('p',{role:'status',className:'mau'});
@@ -479,11 +481,12 @@ function perfil(j){
   if(temAtributos){
     const lst=el('div',{className:'atr-col'});
     // nos ecrãs estreitos, o nome que não cabe passa à forma curta (o completo fica no title)
-    new ResizeObserver(()=>{for(const s of lst.querySelectorAll('p span')){s.textContent=s.title;if(s.scrollWidth>s.clientWidth&&nomesCurtosAtr[s.title])s.textContent=nomesCurtosAtr[s.title]}}).observe(lst);
+    const naoCabe=s=>{const r=document.createRange();r.selectNodeContents(s);return r.getBoundingClientRect().width>s.getBoundingClientRect().width+.02};
+    lst.encurtar=()=>{for(const s of lst.querySelectorAll('p span')){s.textContent=s.title;if(naoCabe(s)&&nomesCurtosAtr[s.title])s.textContent=nomesCurtosAtr[s.title]}};new ResizeObserver(lst.encurtar).observe(lst);
     const pintar=()=>{
       const[,ch='',de='']=listaDe(posA);
       const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]),pesoAtributo(ch,de));return el('div',{},
-        el('h3',{},titulo,m!==null&&el('small',{textContent:virgula(m)})),
+        el('h3',{className:titulo.length>10?'longo':''},titulo,m!==null&&el('small',{textContent:virgula(m)})),
         ...l.map(([abr,nome])=>{const v=c[abr],neutro=comportamentos.has(abr);return el('p',{className:lista(ch).includes(abr)?'chave':lista(de).includes(abr)?'desejavel':''},
           el('span',{textContent:nome,title:nome}),el('b',{textContent:v||'–',className:v&&!neutro?cor(Number(v)):''}))}))});
       // o guarda-redes tem quatro grupos: os técnicos, que são poucos, vão por baixo dos físicos
@@ -637,7 +640,7 @@ function encher(alto){
   if(col){
     const linhas=Math.max(...[...col.children].map(d=>d.querySelectorAll('p').length+(d.querySelectorAll('h3').length-1)*1.6));
     const topo=col.parentNode.querySelector('.ecra-topo').offsetHeight,l=limitar((alto-topo-60)/linhas,13,grande?40:29);
-    col.style.setProperty('--la',l.toFixed(2)+'px');
+    col.style.setProperty('--la',l.toFixed(2)+'px');col.encurtar?.();document.fonts?.ready.then(()=>col.encurtar?.()); // a letra mudou: volta a ver o que cabe
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber
   const caber=(caixa,partes,max,altura)=>{
