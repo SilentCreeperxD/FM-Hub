@@ -425,6 +425,7 @@ const INGLES={
 "Dois pés":"Both feet",
 "Descrição da Imprensa":"Media Description",
 "Emprestado":"On loan",
+"Emprest.":"On loan",
 "(por confirmar)":"(to be confirmed)",
 "Lesionado":"Injured",
 "Outras equipas":"Other teams",

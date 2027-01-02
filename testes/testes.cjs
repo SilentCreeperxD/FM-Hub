@@ -561,6 +561,12 @@ teste('atributos: campo sem os de baliza, guarda-redes sem os de campo',async p=
   assert.ok(m.includes('Desarme')&&!m.includes('Reflexos'));assert.ok(g.includes('Reflexos')&&g.includes('Passe')&&!g.includes('Desarme')&&!g.includes('Finalização'));
   assert.deepEqual(await p.evaluate(()=>['1','2'].map(i=>evolucao(i).sobe)),[1,3]);
 });
+teste('tabelas: a seta da ordenação fica ao lado da letra, não por cima',async p=>{
+  await p.evaluate(()=>abrirExemplo());await p.waitForFunction(()=>typeof emExemplo==='undefined'||document.querySelector('#chipTeste'));
+  await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('th[aria-sort] .ord');
+  assert.deepEqual(await p.evaluate(()=>{const c=getComputedStyle(document.querySelector('th[aria-sort] .ord'),'::after');return[c.position,/[↓↑]/.test(c.content)]}),['static',true]);
+});
+
 teste('funções do perfil não se ordenam por nome',async p=>{
   await gravar(p,[est('1',{})]);await comPrints(p,[print('1',{capAtual:3,funcoes:[['Ala',3],['Zé',2]]})]);await p.evaluate(()=>{location.hash='#j/1'});await noMenu(p,'Funções');
   assert.deepEqual(await p.locator('#vPerfil section',{has:p.getByRole('heading',{name:'Funções',exact:true})}).locator('.ordenar button').allTextContents(),['Padrão','Estrelas']);
