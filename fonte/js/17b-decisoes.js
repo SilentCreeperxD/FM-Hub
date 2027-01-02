@@ -13,8 +13,9 @@ function daParaConfirmar(k,id){
 }
 /* Os alertas como eram na importação anterior: volta-se a calcular só com o que se sabia nessa data */
 function alertasEm(data){
+  const feitos=alertasFeitos.get('em '+data);if(feitos)return[...feitos];
   const agora=[jogadores,ultimaData];
-  try{jogadores=atuais([...historias.values()].flat().filter(r=>r.data<=data));ultimaData=data;return alertas()}
+  try{jogadores=atuais([...historias.values()].flat().filter(r=>r.data<=data));ultimaData=data;const l=fazerAlertas();alertasFeitos.set('em '+data,l);return[...l]}
   finally{[jogadores,ultimaData]=agora}
 }
 function continuidade(){

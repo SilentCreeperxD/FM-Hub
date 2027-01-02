@@ -109,7 +109,15 @@ function abrirReforco(i){
 }
 
 /* ---------- Os alvos: uma linha cada, o resto na ficha ---------- */
-const noPlantelComo=x=>{const gente=plantelAtual();return x.idJogador?gente.find(j=>j.id===x.idJogador):gente.find(j=>simples(separarNome(nomeDe(j)).nome)===simples(x.nome))};
+let indicePlantel={};
+function noPlantelComo(x){
+  const de=plantelGuardado();
+  if(indicePlantel.de!==de||indicePlantel.defs!==defs){
+    indicePlantel={de,defs,ids:new Map(de.map(j=>[j.id,j])),nomes:new Map()};
+    for(const j of de){const n=simples(separarNome(nomeDe(j)).nome);if(!indicePlantel.nomes.has(n))indicePlantel.nomes.set(n,j)}
+  }
+  return x.idJogador?indicePlantel.ids.get(x.idJogador):indicePlantel.nomes.get(simples(x.nome));
+}
 const textoDoSave=o=>[valorNum(o.valor)>0&&'Valor de base '+valorCurto(o.valor),valorNum(o.salario)>0&&euros(valorNum(o.salario))+' por semana',o.expira&&'contrato até '+dataCurta(dataPt(o.expira))].filter(Boolean).join(' · ');
 const osMeusNa=pos=>plantelAtual().filter(j=>equipaDe(j).g==='Equipa A').map(j=>avaliar(j,{pos})).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a)).slice(0,3);
 const tens=pos=>{const meus=osMeusNa(pos);return el('small',{},meus.length?'Tens em '+chaves[pos][0]+': ':'Não tens ninguém na Equipa A que faça bem esta posição.',...meus.flatMap((a,i)=>[i?', ':'',ligacao(a.j),[a.j.campos.Idade&&` ${a.j.campos.Idade} anos`,a.valor&&' '+valorCurto(a.j.campos['Valor Estimado'])].filter(Boolean).join(',')]).filter(Boolean))};

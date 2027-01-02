@@ -340,7 +340,14 @@ function acertarLinhas(caixa){
 }
 
 /* ---------- Plantel de agora, salários e contratos ---------- */
-const plantelAtual=()=>[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31);
+// guarda-se até os jogadores ou a data mudarem; cada um recebe uma lista sua, que pode ordenar à vontade
+let plantelFeito={};
+function plantelGuardado(){
+  if(plantelFeito.de!==jogadores||plantelFeito.data!==ultimaData||plantelFeito.n!==jogadores.size)
+    plantelFeito={de:jogadores,data:ultimaData,n:jogadores.size,l:[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31)};
+  return plantelFeito.l;
+}
+const plantelAtual=()=>[...plantelGuardado()];
 const salarioDe=j=>valorNum(j.campos['Salário']);
 const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
 
