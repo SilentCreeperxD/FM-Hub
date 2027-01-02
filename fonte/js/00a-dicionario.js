@@ -2874,6 +2874,8 @@ const INGLES={
 "Datas e valores escrevem-se da mesma maneira em mais ecrãs.":"Dates and values are written the same way on more screens.",
 "O separador Reforços do Plantel. Agora abre-se no Onze, em \"Onde reforçar\".":"The Signings tab in Squad. It now opens from the Line-up, under \"Where to strengthen\".",
 "As cartas do campo já não se tapam, e os nomes compridos passam ao apelido em vez de ficarem cortados.":"Cards on the pitch no longer cover each other, and long names switch to the surname instead of being cut off.",
+"Nos ecrãs largos do computador, a página aproveita mais espaço.":"On wide computer screens, pages make better use of the space.",
+"Letras do campo maiores e botões pequenos mais fáceis de tocar.":"Larger text on the pitch, and small buttons are easier to tap.",
 "No modo claro, as datas dos próximos jogos já se leem.":"In light mode, the dates of upcoming matches are readable again.",
 "Textos sobrepostos na Vitrine do jogador e vários espaços e alinhamentos.":"Overlapping text in the player's Trophy cabinet, plus several spacing and alignment fixes.",
 "Comunic.":"Communic.",
