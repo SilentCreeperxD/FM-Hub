@@ -213,6 +213,7 @@ teste('exportação do FM em inglês: dá os mesmos dados que a portuguesa',asyn
   const[en]=await ler(0),[pt]=await ler(1);assert.deepEqual(en,{...pt,Jogador:'Ana Teste'});
   assert.equal(await p.evaluate(([a,b])=>valorNum(a)+'|'+valorNum(b),[en['Valor Estimado'],en['Salário']]),'2000000|82000');
   const datas=await p.evaluate(t=>[...lerExportacao(t).jogadores.values()].map(c=>c.Expira),String(html(['UID','Name','Expires'],['1','Ana','6/30/2037'],['2','Rui','1/5/2036'])));assert.deepEqual(datas,['30/6/2037','5/1/2036']);
+  assert.deepEqual(await p.evaluate(t=>{const c=lerExportacao(t).jogadores.get('1');return[c.Inf,equipaDe({id:'1',campos:c}).g]},String(html(['UID','Name','Inf'],['1','Ana','Loa']))),['Emp','Loans']);
   // "Nat" vazia nas duas colunas: a segunda é a aptidão física; sem UID nem IDU, a mensagem de sempre
   assert.deepEqual(await p.evaluate(t=>[...lerExportacao(t).colunas],String(html(['Unique ID','Player','Nat','Nat'],['1','Ana','-','-']))),['IDU','Jogador','Nac','AF']);
   await importar(p,ficheiro('a.html',html(pares.map(x=>x[0]),pares.map(x=>x[2]))),['2035-02-12']);

@@ -93,7 +93,7 @@ function doIngles(linhas){
   const americana=datas.some(m=>+m[2]>12)&&!datas.some(m=>+m[1]>12);
   const data=v=>(americana?v.replace(/^(\d{1,2})\/(\d{1,2})\//,'$2/$1/'):v).replace(/\((\d+) years old\)/,'($1 anos)');
   const valor={Jogador:v=>v.replace(/\s*-\s*Pick Player$/,''),'Posição':posicaoDoIngles,'Melhor Pos':posicaoDoIngles,'Valor Estimado':dinheiroDoIngles,'Salário':dinheiroDoIngles,'Data Nasc.':data,Expira:data,
-    Inf:v=>v==='Inj'?'Les':v,Personalidade:fraseDoIngles,'Relação com Imprensa':fraseDoIngles,'Descrição da Imprensa':fraseDoIngles};
+    Inf:v=>({Inj:'Les',Loa:'Emp'})[v]||v,Personalidade:fraseDoIngles,'Relação com Imprensa':fraseDoIngles,'Descrição da Imprensa':fraseDoIngles};
   for(const k of['Pé Preferido','Pé Esquerdo','Pé Direito'])valor[k]=v=>pesDoIngles[v.toLowerCase()]||v;
   for(const k of colunasEstat)valor[k]=v=>/^\d{1,3}(,\d{3})+$/.test(v)?v.replace(/,/g,'.'):v;
   linhas[0]=destino;
