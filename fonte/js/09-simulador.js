@@ -116,28 +116,28 @@ function financas(vista){
 let epocaMeses,mesAberto;
 function mesesDaEpoca(){
   const todos=[...new Map(contas.filter(x=>x.receitaMes!=null&&x.despesaMes!=null).map(x=>[x.data.slice(0,7),x])).values()];if(!todos.length)return;
-  const epocas=[...new Set(todos.map(x=>epocaDe(x.data)))].reverse(),sec=el('section',{className:'meses-fin'});
+  // de junho a maio, como em resultadoPorEpoca: é o mais perto da época do jogo, que fecha a meio de junho
+  const daEpoca=x=>epocaDoAno(+x.data.slice(0,4)-(+x.data.slice(5,7)<6?1:0)),epocas=[...new Set(todos.map(daEpoca))].reverse(),sec=el('section',{className:'meses-fin'});
   const pintar=()=>{
     if(!epocas.includes(epocaMeses))epocaMeses=epocas[0];
-    const l=todos.filter(x=>epocaDe(x.data)===epocaMeses),soma=k=>l.reduce((a,x)=>a+x[k],0),R=soma('receitaMes'),D=soma('despesaMes'),max=Math.max(1,...l.flatMap(x=>[x.receitaMes,x.despesaMes]));
-    const aberto=l.find(x=>x.data.slice(0,7)===mesAberto)||l.at(-1),nomeMes=x=>meses3[+x.data.slice(5,7)-1],W=350,H=140,base=H-20,passo=W/12,alt=v=>Math.max(0,v)/max*(base-8);
-    // doze lugares, de julho a junho: um mês sem dados fica vazio
-    const grupo=x=>{const e=(+x.data.slice(5,7)+5)%12*passo,g=svg('g',{class:'alvo-mes'+(x===aberto?' aberto':''),tabindex:0,role:'button','aria-pressed':String(x===aberto),'aria-label':`${mesAno(+x.data.replaceAll('-',''))}: receita ${inteiro(x.receitaMes)}, despesa ${inteiro(x.despesaMes)}`},
+    const l=todos.filter(x=>daEpoca(x)===epocaMeses),soma=k=>l.reduce((a,x)=>a+x[k],0),R=soma('receitaMes'),D=soma('despesaMes'),max=Math.max(1,...l.flatMap(x=>[x.receitaMes,x.despesaMes]));
+    const aberto=l.find(x=>x.data.slice(0,7)===mesAberto)||l.findLast(x=>x.receitaMes||x.despesaMes)||l.at(-1),nomeMes=x=>meses3[+x.data.slice(5,7)-1],W=350,H=140,base=H-20,passo=W/12,alt=v=>Math.max(0,v)/max*(base-8);
+    // doze lugares, de junho a maio: um mês sem dados fica vazio
+    const grupo=x=>{const e=(+x.data.slice(5,7)+6)%12*passo,g=svg('g',{class:'alvo-mes'+(x===aberto?' aberto':''),tabindex:0,role:'button','aria-pressed':String(x===aberto),'aria-label':`${mesAno(+x.data.replaceAll('-',''))}: receita ${inteiro(x.receitaMes)}, despesa ${inteiro(x.despesaMes)}`},
       svg('rect',{class:'fundo',x:e+1,y:0,width:passo-2,height:H,rx:6}),svg('rect',{class:'no ok',x:e+4,y:base-alt(x.receitaMes),width:10,height:alt(x.receitaMes),rx:2}),svg('rect',{class:'no mau',x:e+passo-14,y:base-alt(x.despesaMes),width:10,height:alt(x.despesaMes),rx:2}),
       svg('text',{x:e+passo/2,y:H-6,'text-anchor':'middle'},nomeMes(x)));
       const abrir=()=>{mesAberto=x.data.slice(0,7);pintar();sec.querySelector('.aberto')?.focus({preventScroll:true})};
       g.onclick=abrir;g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();abrir()}};return g};
     const sel=epocas.length>1&&el('select',{ariaLabel:'Contas da época'},...epocas.map(e=>new Option(e,e,e===epocaMeses,e===epocaMeses)));
     if(sel)sel.onchange=()=>{epocaMeses=sel.value;mesAberto=null;pintar()};
-    // o jogo fecha a época a meio de junho: o resultado dele pode não ser a soma destes meses
     const doJogo=resultadoPorEpoca().find(x=>x.ep===epocaMeses&&!x.cerca)?.lucro,difere=doJogo!=null&&Math.abs(doJogo-(R-D))>Math.max(1e3,Math.abs(doJogo)*.01),maior=Math.max(aberto.receitaMes,aberto.despesaMes);
-    const partes=[['Receita',aberto.receitaMes,'positivo',aberto.receitas],['Despesa',aberto.despesaMes,'negativo',aberto.despesas]].filter(x=>x[3]?.length).map(x=>composicao(...x,maior)),porTipo=gaveta('Ver o mês por tipo',...partes);
+    const partes=[['Receita',aberto.receitaMes,'positivo',aberto.receitas],['Despesa',aberto.despesaMes,'negativo',aberto.despesas]].filter(x=>x[1]&&x[3]?.length).map(x=>composicao(...x,maior)),porTipo=gaveta('Ver o mês por tipo',...partes);
     for(const d of porTipo.querySelectorAll('details'))d.open=true;
     sec.replaceChildren(...[el('div',{className:'entre'},el('h2',{textContent:'Receitas e despesas'}),sel||el('small',{textContent:epocaMeses})),
       el('div',{className:'quadros tres'},quadro('Receita',valorFin(R)),quadro('Despesa',valorFin(D)),quadro('Resultado',valorFin(R-D),classeSinal(R-D))),
       svg('svg',{class:'disp meses',viewBox:`0 0 ${W} ${H}`,role:'group','aria-label':'Receitas e despesas por mês'},svg('line',{class:'eixo',x1:0,x2:W,y1:base,y2:base}),...l.map(grupo)),
       el('div',{className:'mes-fin'},el('h3',{textContent:mesAno(+aberto.data.replaceAll('-',''))}),el('small',{textContent:`Receita ${valorFin(aberto.receitaMes)} · Despesa ${valorFin(aberto.despesaMes)}`}),partes.length>0&&porTipo),
-      difere&&el('small',{className:'pe-grupo',textContent:`O jogo dá ${valorFin(doJogo)} à época, porque não a conta de julho a junho.`})].filter(Boolean));
+      difere&&el('small',{className:'pe-grupo',textContent:`O jogo dá ${valorFin(doJogo)} à época, porque a fecha a meio de junho.`})].filter(Boolean));
   };
   pintar();return sec;
 }
@@ -234,10 +234,12 @@ function plantelTodo(l,carta){
 // vendas e compras de cada época; tocar numa mostra-a em cima
 function balancoMercado(epocas){
   if(epocas.length<2)return;
-  const soma=(ep,s)=>mercado.filter(x=>x.sentido===s&&epocaDe(x.data)===ep).reduce((a,x)=>a+pago(x),0),l=epocas.map(ep=>({ep,v:soma(ep,'saida'),c:soma(ep,'entrada')})),max=Math.max(1,...l.flatMap(x=>[x.v,x.c]));
+  const soma=(ep,s)=>mercado.filter(x=>x.sentido===s&&epocaDe(x.data)===ep).reduce((a,x)=>a+pago(x),0),l=epocas.map(ep=>({ep,v:soma(ep,'saida'),c:soma(ep,'entrada')})),antiga=mercado.reduce((a,x)=>x.data<a?x.data:a,mercado[0].data),max=Math.max(1,...l.flatMap(x=>[x.v,x.c]));
   const barra=(v,cor)=>el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--${cor});width:${v/max*100}%`}));
   const linha=x=>el('li',{},el('button',{type:'button',className:'epoca-fin',ariaPressed:String(x.ep===epocaMercado),onclick:()=>{epocaMercado=x.ep;financas('transferencias');document.querySelector('.mercado-fin')?.scrollIntoView({block:'nearest'})}},
-    el('span',{className:'entre'},el('span',{textContent:x.ep}),el('b',{className:classeSinal(x.v-x.c),textContent:(x.v>x.c?'+':'')+valorFin(x.v-x.c)})),barra(x.v,'positivo'),barra(x.c,'negativo'),el('small',{textContent:`Vendas ${valorFin(x.v)} · Compras ${valorFin(x.c)}`})));
+    el('span',{className:'entre'},el('span',{textContent:x.ep}),el('b',{className:classeSinal(x.v-x.c),textContent:(x.v>x.c?'+':'')+valorFin(x.v-x.c)})),barra(x.v,'positivo'),barra(x.c,'negativo'),el('small',{textContent:`Vendas ${valorFin(x.v)} · Compras ${valorFin(x.c)}`}),
+    // a primeira época pode ter entrado a meio: sem o verão, não é a época toda
+    epocaDe(antiga)===x.ep&&!/-0[78]-/.test(antiga)&&el('small',{className:'parcial',textContent:`Só há dados desde ${mesAno(+antiga.replaceAll('-','')).toLowerCase()}.`})));
   return el('section',{className:'balanco-fin'},el('h2',{textContent:'Transferências por época'}),el('ul',{className:'partes'},...l.slice(0,5).map(linha)),l.length>5&&gaveta('Épocas anteriores',el('ul',{className:'partes'},...l.slice(5).map(linha))));
 }
 function mercadoFinancas(){
