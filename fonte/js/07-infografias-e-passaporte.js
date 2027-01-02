@@ -156,6 +156,7 @@ function passaporte(j){
   const numeros=[[q.jogos,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Ast.'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
   return el('section',{className:'passaporte'},el('h2',{textContent:'Passaporte'}),
     el('p',{className:'resumo-p',textContent:[q.estadias.length?(x=>x.ate?`Saiu do clube em ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`)(q.estadias.at(-1)):'',tempoCartao(q)].filter(Boolean).join(' · ')}),
+    !q.jogos&&!barras.length&&el('small',{className:'sem-jogos-p',textContent:'Ainda sem jogos registados.'}),
     q.jogos>0&&el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t})))),
     barras.length>0&&el('div',{},el('div',{className:'sub',textContent:'Jogos por época'}),el('div',{className:'epocas-p'},...barras),
       el('ul',{className:'mov clubes-p'},...[...clubes.values()].map(c=>{const de=Math.min(...c.anos),ate=Math.max(...c.anos);return el('li',{},el('i',{className:c.nosso?'nosso':cores.get(simples(c.nome))}),el('span',{className:'quem'},el('strong',{textContent:c.nome}),el('small',{textContent:de===ate?epocaDoAno(de):`${epocaDoAno(de)} a ${epocaDoAno(ate)}`})),el('b',{textContent:[plural(c.jogos,'jogo','jogos'),!gr&&!c.semGolos&&plural(c.golos,'golo','golos')].filter(Boolean).join(' · ')}))})),

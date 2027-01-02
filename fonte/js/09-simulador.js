@@ -112,12 +112,41 @@ function financas(vista){
   if(!contas.length&&!mercado.length&&!plantelAtual().some(j=>salarioDe(j)!==null))return $('vFinancas').replaceChildren(semNada('Finanças','Ainda não há dados. Vêm com o FM HUB Sync ou num ficheiro de perfis, em Dados.'));
   $('vFinancas').replaceChildren(...{financas:resumoFinancas,salarios:plantelFinancas,transferencias:mercadoFinancas}[vista]().filter(Boolean));
 }
+// Receitas e despesas de uma época, mês a mês. Tocar num mês mostra as dele
+let epocaMeses,mesAberto;
+function mesesDaEpoca(){
+  const todos=[...new Map(contas.filter(x=>x.receitaMes!=null&&x.despesaMes!=null).map(x=>[x.data.slice(0,7),x])).values()];if(!todos.length)return;
+  const epocas=[...new Set(todos.map(x=>epocaDe(x.data)))].reverse(),sec=el('section',{className:'meses-fin'});
+  const pintar=()=>{
+    if(!epocas.includes(epocaMeses))epocaMeses=epocas[0];
+    const l=todos.filter(x=>epocaDe(x.data)===epocaMeses),soma=k=>l.reduce((a,x)=>a+x[k],0),R=soma('receitaMes'),D=soma('despesaMes'),max=Math.max(1,...l.flatMap(x=>[x.receitaMes,x.despesaMes]));
+    const aberto=l.find(x=>x.data.slice(0,7)===mesAberto)||l.at(-1),nomeMes=x=>meses3[+x.data.slice(5,7)-1],W=350,H=140,base=H-20,passo=W/12,alt=v=>Math.max(0,v)/max*(base-8);
+    // doze lugares, de julho a junho: um mês sem dados fica vazio
+    const grupo=x=>{const e=(+x.data.slice(5,7)+5)%12*passo,g=svg('g',{class:'alvo-mes'+(x===aberto?' aberto':''),tabindex:0,role:'button','aria-pressed':String(x===aberto),'aria-label':`${mesAno(+x.data.replaceAll('-',''))}: receita ${inteiro(x.receitaMes)}, despesa ${inteiro(x.despesaMes)}`},
+      svg('rect',{class:'fundo',x:e+1,y:0,width:passo-2,height:H,rx:6}),svg('rect',{class:'no ok',x:e+4,y:base-alt(x.receitaMes),width:10,height:alt(x.receitaMes),rx:2}),svg('rect',{class:'no mau',x:e+passo-14,y:base-alt(x.despesaMes),width:10,height:alt(x.despesaMes),rx:2}),
+      svg('text',{x:e+passo/2,y:H-6,'text-anchor':'middle'},nomeMes(x)));
+      const abrir=()=>{mesAberto=x.data.slice(0,7);pintar();sec.querySelector('.aberto')?.focus({preventScroll:true})};
+      g.onclick=abrir;g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();abrir()}};return g};
+    const sel=epocas.length>1&&el('select',{ariaLabel:'Contas da época'},...epocas.map(e=>new Option(e,e,e===epocaMeses,e===epocaMeses)));
+    if(sel)sel.onchange=()=>{epocaMeses=sel.value;mesAberto=null;pintar()};
+    // o jogo fecha a época a meio de junho: o resultado dele pode não ser a soma destes meses
+    const doJogo=resultadoPorEpoca().find(x=>x.ep===epocaMeses&&!x.cerca)?.lucro,difere=doJogo!=null&&Math.abs(doJogo-(R-D))>Math.max(1e3,Math.abs(doJogo)*.01),maior=Math.max(aberto.receitaMes,aberto.despesaMes);
+    const partes=[['Receita',aberto.receitaMes,'positivo',aberto.receitas],['Despesa',aberto.despesaMes,'negativo',aberto.despesas]].filter(x=>x[3]?.length).map(x=>composicao(...x,maior)),porTipo=gaveta('Ver o mês por tipo',...partes);
+    for(const d of porTipo.querySelectorAll('details'))d.open=true;
+    sec.replaceChildren(...[el('div',{className:'entre'},el('h2',{textContent:'Receitas e despesas'}),sel||el('small',{textContent:epocaMeses})),
+      el('div',{className:'quadros tres'},quadro('Receita',valorFin(R)),quadro('Despesa',valorFin(D)),quadro('Resultado',valorFin(R-D),classeSinal(R-D))),
+      svg('svg',{class:'disp meses',viewBox:`0 0 ${W} ${H}`,role:'group','aria-label':'Receitas e despesas por mês'},svg('line',{class:'eixo',x1:0,x2:W,y1:base,y2:base}),...l.map(grupo)),
+      el('div',{className:'mes-fin'},el('h3',{textContent:mesAno(+aberto.data.replaceAll('-',''))}),el('small',{textContent:`Receita ${valorFin(aberto.receitaMes)} · Despesa ${valorFin(aberto.despesaMes)}`}),partes.length>0&&porTipo),
+      difere&&el('small',{className:'pe-grupo',textContent:`O jogo dá ${valorFin(doJogo)} à época, porque não a conta de julho a junho.`})].filter(Boolean));
+  };
+  pintar();return sec;
+}
 function resumoFinancas(){
   const f=contas.at(-1),antes=contas.at(-2);
   if(!f)return[el('section',{},el('h2',{textContent:'Contas do clube'}),vazio('Ainda não há contas. '+faltaFin))];
   const epocas=resultadoPorEpoca(),detalhe=el('div',{className:'detalhe-fin'}),escolher=k=>{metricaConta=k;pintar()};
-  const ha=metricasConta.filter(([k])=>contas.some(x=>x[k]!=null));
-  const rotulos={saldo:'Saldo global',lucroMes:'Resultado do mês',lucroEpoca:'Resultado da época',receitaMes:'Receita do mês',despesaMes:'Despesa do mês'};
+  const ha=metricasConta.filter(([k])=>!/^(receita|despesa)Mes$/.test(k)&&contas.some(x=>x[k]!=null));
+  const rotulos={saldo:'Saldo global',lucroMes:'Resultado do mês',lucroEpoca:'Resultado da época'};
   const botoesK=[];
   const botaoK=(k,rotulo,v,classe,texto)=>{const b=quadro(rotulo,texto||valorFin(v),classe,{onclick:()=>escolher(k)});b.dataset.k=k;b.dataset.dica=`${rotulo}: ${inteiro(v)}`;botoesK.push(b);return b};
   // no início do mês o jogo tem tudo a zero: um traço e uma frase, para não parecer que faltam dados
@@ -132,11 +161,9 @@ function resumoFinancas(){
     for(const b of botoesK)b.ariaPressed=String(b.dataset.k===k);
     if(!k)return detalhe.replaceChildren();
     const nome=ha.find(x=>x[0]===k)[1],pts=(barrasConta[k]?mesAMes(k):contas.filter(x=>x[k]!=null)).map(x=>({d:x.data,v:x[k]}));
-    const tipos={receitaMes:['Receita','positivo',f.receitas],despesaMes:['Despesa','negativo',f.despesas]}[k];
     detalhe.replaceChildren(...[el('h3',{textContent:nome}),
       k==='lucroEpoca'&&epocas.length>1&&largE>0?porEpoca():
       pts.length>1?linhaTempo(pts,nome,{barras:barrasConta[k],sinal:true}):vazio('Só há uma data com este valor. A linha aparece quando trouxeres dados de outra data.'),
-      tipos&&tipos[2]?.length>0&&composicao(tipos[0],f[k],tipos[1],tipos[2],f[k]),
       pts.length>1&&!(k==='lucroEpoca'&&epocas.length>1)&&gaveta(`Ver os ${pts.length} valores`,listaValores([...pts].reverse().map(x=>[diaCurto(x.d),inteiro(x.v),x.v]),['','Valor']))].flat().filter(Boolean));
   };
   const u=usoSalarial(f),doPlantel=plantelAtual().reduce((x,j)=>x+(salarioDe(j)||0),0);
@@ -148,6 +175,7 @@ function resumoFinancas(){
       mesVazio&&el('small',{className:'pe-grupo',textContent:'Este mês ainda não tem receitas nem despesas.'}),
       f.saldo!=null&&antes?.saldo!=null&&el('small',{className:'pe-grupo',textContent:f.saldo===antes.saldo?`Saldo igual ao de ${diaCurto(antes.data)}.`:`${f.saldo>antes.saldo?'Mais':'Menos'} ${valorFin(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}.`}),
       detalhe),
+    mesesDaEpoca(),
     f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do FM, de '+diaCurto(f.data)}))),
     el('section',{},el('h2',{textContent:'Orçamentos'}),
       u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários por semana'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota}),doPlantel>0&&f.gastoSalarial!=null&&el('small',{textContent:`São as contas do clube, lidas do FM. Os salários dos jogadores do plantel somam ${inteiro(doPlantel)} por semana.`})),
@@ -175,15 +203,17 @@ function plantelFinancas(){
     el('ul',{className:'partes'},...massa.map(x=>el('li',{},el('div',{className:'entre'},el('span',{textContent:x.ep}),el('b',{textContent:inteiro(x.v)})),
       maxMassa>0&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${x.v/maxMassa*100}%`})),el('small',{textContent:`${x.n===1?'1 jogador':x.n+' jogadores'} · exportação de ${diaCurto(x.data)}`})))),
     vazio('Só conta quem vinha no ficheiro de cada época.'));
-  const plano=planoContratos(),rendimento=salarioRendimento();
+  const opcao=j=>{const v=prints.get(j.id)?.contrato?.clausulas?.find(x=>x[0]==='Opção de prolongar pelo clube')?.[1];return v?'Opção: +'+v:''};
+  const cartaFim=j=>cartaFin(j,salarioDe(j)===null?'-':valorFin(salarioDe(j))+' /s',opcao(j)||[mesAno(valorOrd(expiraDe(j))),pct(j)].filter(Boolean).join(' · '));
+  const rendimento=salarioRendimento();
   return[el('section',{className:'contratos-fin'},el('div',{className:'entre'},el('h2',{textContent:'Contratos a acabar'}),el('small',{textContent:'no fim de '+epocaDoAno(anoEpoca()+p)})),
       el('div',{className:'quadros tres'},quadro('Por semana',comSalario.length?valorFin(total):'-'),quadro('Por ano',comSalario.length?valorFin(total*52):'-'),quadro('A acabar',String(acabam.length))),
       Object.assign(botoes([[0,'Esta época'],[1,'Próxima época']],p,x=>{prazoContratos=x;financas('salarios')},'Prazo'),{className:'filtros fila'}),
-      acabam.length?fitaCartas(acabam.map(carta),'Contratos a acabar'):vazio('Ninguém acaba contrato no fim de '+epocaDoAno(anoEpoca()+p)+'.')),
+      acabam.length?fitaCartas(acabam.map(cartaFim),'Contratos a acabar'):vazio('Ninguém acaba contrato no fim de '+epocaDoAno(anoEpoca()+p)+'.')),
+    ...planoContratos(),
     el('section',{className:'plantel-fin'},el('h2',{textContent:'Plantel'}),plantelTodo(l,carta)),
     el('div',{className:'gavetas-fin'},
       (noTempo||porEpoca)&&gaveta('Salários ao longo das épocas',noTempo,porEpoca),
-      plano.length>0&&gaveta('Quando acabam os contratos',...plano),
       rendimento.length>0&&gaveta('Salário e rendimento',...rendimento))];
 }
 // o plantel em cartas, por equipa, do mais bem pago para o menos: em fila, ou todo à vista
@@ -201,9 +231,18 @@ function plantelTodo(l,carta){
   };
   pintar();return caixa;
 }
+// vendas e compras de cada época; tocar numa mostra-a em cima
+function balancoMercado(epocas){
+  if(epocas.length<2)return;
+  const soma=(ep,s)=>mercado.filter(x=>x.sentido===s&&epocaDe(x.data)===ep).reduce((a,x)=>a+pago(x),0),l=epocas.map(ep=>({ep,v:soma(ep,'saida'),c:soma(ep,'entrada')})),max=Math.max(1,...l.flatMap(x=>[x.v,x.c]));
+  const barra=(v,cor)=>el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--${cor});width:${v/max*100}%`}));
+  const linha=x=>el('li',{},el('button',{type:'button',className:'epoca-fin',ariaPressed:String(x.ep===epocaMercado),onclick:()=>{epocaMercado=x.ep;financas('transferencias');document.querySelector('.mercado-fin')?.scrollIntoView({block:'nearest'})}},
+    el('span',{className:'entre'},el('span',{textContent:x.ep}),el('b',{className:classeSinal(x.v-x.c),textContent:(x.v>x.c?'+':'')+valorFin(x.v-x.c)})),barra(x.v,'positivo'),barra(x.c,'negativo'),el('small',{textContent:`Vendas ${valorFin(x.v)} · Compras ${valorFin(x.c)}`})));
+  return el('section',{className:'balanco-fin'},el('h2',{textContent:'Transferências por época'}),el('ul',{className:'partes'},...l.slice(0,5).map(linha)),l.length>5&&gaveta('Épocas anteriores',el('ul',{className:'partes'},...l.slice(5).map(linha))));
+}
 function mercadoFinancas(){
   const simular=el('section',{},el('h2',{textContent:'Simulador'}),vazio('Experimenta vendas, compras e renovações sem mexer nos dados.'),el('a',{className:'botao sec bloco-fin',href:'#simulador',textContent:'Abrir o Simulador'}));
-  if(!mercado.length)return[el('section',{},el('h2',{textContent:'Transferências'}),vazio('Ainda não há transferências registadas. O FM HUB Sync traz as do FM20 e do FM24, mas ainda não as do FM27. Também podem vir num ficheiro de perfis.')),simular];
+  if(!mercado.length)return[el('section',{},el('h2',{textContent:'Transferências'}),vazio('Ainda não há transferências registadas. O FM HUB Sync traz as da época atual e da anterior. Também podem vir num ficheiro de perfis.')),simular];
   const epocas=[...new Set(mercado.map(x=>epocaDe(x.data)))].sort().reverse();
   if(!epocas.includes(epocaMercado))epocaMercado=epocas[0];
   const sel=el('select',{ariaLabel:'Transferências da época'},...epocas.map(e=>new Option(e,e,e===epocaMercado,e===epocaMercado)));
@@ -211,11 +250,11 @@ function mercadoFinancas(){
   const itens=mercado.filter(x=>epocaDe(x.data)===epocaMercado),soma=s=>itens.filter(x=>x.sentido===s).reduce((a,x)=>a+pago(x),0),sai=soma('entrada'),entra=soma('saida');
   const lado=(sentido,titulo,cor)=>{
     const l=itens.filter(x=>x.sentido===sentido).sort((a,b)=>pago(b)-pago(a)||b.data.localeCompare(a.data));
-    return el('div',{},el('h3',{className:cor,textContent:`${titulo} (${l.length})`}),l.length?fitaCartas(l.map((x,i)=>cartaFin(donoDe(x)||{id:'transferencia-'+sentido+i,campos:{Jogador:x.nome}},pago(x)?valorFin(pago(x)):comUnidade(x.valor)||'-',[x.clube,mesAno(+x.data.replaceAll('-',''))].filter(Boolean).join(' · '))),titulo):vazio('Ninguém.'));
+    return el('div',{},el('h3',{className:cor,textContent:`${titulo} (${l.length})`}),l.length?fitaCartas(l.map((x,i)=>cartaFin(donoDe(x)||{id:'transferencia-'+sentido+i,campos:{Jogador:x.nome}},pago(x)?valorFin(pago(x)):comUnidade(x.valor)||'-',[x.clube,mesAno(+x.data.replaceAll('-',''))].filter(Boolean).join('\n'))),titulo):vazio('Ninguém.'));
   };
   return[el('section',{className:'mercado-fin'},el('div',{className:'entre'},el('h2',{textContent:'Transferências'}),sel),
       el('div',{className:'quadros tres'},quadro('Entradas',valorFin(sai)),quadro('Saídas',valorFin(entra)),quadro('Diferença',(entra>sai?'+':'')+valorFin(entra-sai),classeSinal(entra-sai))),
-      el('div',{className:'lados-fin'},lado('entrada','Entradas','ok'),lado('saida','Saídas','mau'))),simular];
+      el('div',{className:'lados-fin'},lado('entrada','Entradas','ok'),lado('saida','Saídas','mau'))),balancoMercado(epocas),simular];
 }
 
 function graficos(c,gr){

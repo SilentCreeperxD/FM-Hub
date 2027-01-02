@@ -271,7 +271,7 @@ teste('print posterior não muda a posição numa época antiga',async p=>{
 teste('ficheiro só com estatísticas não esconde a evolução',async p=>{
   await gravar(p,[['1','2035-02-12',atributos('10')],['1','2035-03-12',atributos('12')],['1','2035-04-12',{Jogos:'20',Mins:'1800'}]]);
   const r=await p.evaluate(()=>{location.hash='#plantel';destaques();return[evolucao('1').sobe,document.getElementById('destaques').textContent]});
-  assert.equal(r[0],2);assert.match(r[1],/Teste 1/);assert.match(r[1],/12\/03\/2035/);
+  assert.equal(r[0],2);assert.match(r[1],/Teste 1/);assert.match(r[1],/12 mar\. 2035/);
   await p.evaluate(()=>{location.hash='#j/1'});await noTempo(p);await p.waitForSelector('#vPerfil h2:text("Mapa de calor")');
   assert.match(await p.textContent('#vPerfil'),/10 → 12/);
 });
@@ -470,7 +470,7 @@ teste('alertas: limites mudam a lista, o que se marca como lido não volta até 
 });
 teste('finanças: contratos por ano e gráfico que diz quem é ao tocar',async p=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#contratos'});
-  assert.match(await p.textContent('#vFinancas'),/2035: 2 jogadores/);await p.evaluate(()=>{location.hash='#salarios'});await gavetas(p);
+  assert.match(await p.locator('.assinados-fin').innerText(),/Salários já assinados[^]*2034\/35[^]*jogador/);await p.evaluate(()=>{location.hash='#salarios'});await gavetas(p);
   // o balão fecha ao rolar: chega-se ao gráfico antes de tocar
   await p.locator('.disp .alvo[aria-label*="mais"]').last().evaluate(async e=>{e.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200))});
   await p.locator('.disp .alvo[aria-label*="mais"]').last().click();const t=await p.textContent('#balao');assert.match(t,/por semana, nota .*minutos, MED.*\n.*minutos/);assert.match(t,/e mais \d/);assert.ok(await p.isVisible('#balao'));
@@ -485,7 +485,7 @@ teste('finanças: rótulos escritos, orçamento sem percentagem falsa, linha só
   await sub(p,'Resumo');assert.equal(await p.locator('.tempo').count(),0);assert.match(await v(),/Só há uma data/);await sub(p,'Plantel e contratos');await gavetas(p);assert.match(await v(),/2034\/35\s*10\s000 €/);await sub(p,'Resumo');
   await conta([c('f2','2035-03-07',{saldo:-180000000,orcSalarial:100,gastoSalarial:110,aviso:'Risco',receitaMes:200,receitas:[['Prémios',50]],despesaMes:100})]);
   await sub(p,'Resumo');assert.equal(await p.locator('.tempo .no').count(),2);await sub(p,'Resumo');assert.match(await v(),/110,0%[^]*Acima do orçamento em 10 €/);
-  await sub(p,'Resumo');assert.match(await v(),/Mais 6,79 M€ do que em 7 fev/);await p.locator('#vFinancas').getByRole('button',{name:/Receita do mês/}).click();await p.getByText('Ver por tipo').click();assert.match(await v(),/Prémios\s*50 €\s*25,0% do total/);
+  await sub(p,'Resumo');assert.match(await v(),/Mais 6,79 M€ do que em 7 fev/);await p.locator('#vFinancas').getByText('Ver o mês por tipo').click();assert.match(await v(),/Prémios\s*50 €\s*25,0% do total/);
   await conta([{id:'m1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'A',clube:'X',valor:'8.5M €',quando:1},{id:'m2',tipo:'transferencia',data:'2034-08-02',sentido:'saida',nome:'B',clube:'Y',valor:'2M €',quando:1}]);
   await sub(p,'Mercado');assert.match(await v(),/Entradas\s*8,5 M€\s*Saídas\s*2 M€\s*Diferença\s*−6,5 M€/);
 });
@@ -1218,6 +1218,31 @@ teste('finanças: com muitos meses o gráfico não se enche de pontos e a lista 
   await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#evolucao'},l);
   const s=p.locator('#vFinancas');assert.equal(await s.locator('svg.tempo .no').evaluateAll(l=>l.filter(c=>+c.getAttribute('r')>0).length),1);assert.equal(await s.locator('svg.tempo .alvo').count(),30);
   await s.getByText('Ver os 30 valores').click();assert.equal(await s.locator('details[open] li').count(),30);
+});
+
+teste('finanças: receitas e despesas por época, mês a mês, com o resultado do jogo ao lado quando difere',async p=>{
+  const m=(data,r,d,x)=>({id:'f|'+data,tipo:'financas',data,quando:1,receitaMes:r,despesaMes:d,...x});
+  await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#financas'},[m('2034-05-31',9e6,1e6),m('2034-07-31',5e6,2e6),m('2034-12-31',0,0),m('2035-02-07',1e6,1e6),m('2035-02-12',3e6,4e6,{lucroEpoca:5e6,receitas:[['Prémios',3e6]]})]);
+  const s=p.locator('.meses-fin');await s.waitFor();
+  assert.match(await s.innerText(),/Receita\s*8 M€\s*Despesa\s*6 M€\s*Resultado\s*2 M€[^]*Fev\. 2035[^]*O jogo dá 5 M€ à época/); // dois registos em fevereiro contam uma vez
+  assert.equal(await s.locator('.alvo-mes').count(),3);
+  await s.locator('.alvo-mes').first().click();assert.match(await s.locator('.mes-fin').innerText(),/Jul\. 2034\s*Receita 5 M€ · Despesa 2 M€/);
+  await s.locator('select').selectOption('2033/34');assert.match(await s.innerText(),/Receita\s*9 M€[^]*Mai\.? ?o? ?2034/i);assert.doesNotMatch(await s.innerText(),/NaN|Infinity|O jogo dá/);
+});
+teste('finanças: salários já assinados por época, quem acaba, e a opção do clube na carta',async p=>{
+  const j=(i,x)=>est(i,{Jogador:'J'+i,...x});
+  await gravar(p,[j('1',{Expira:'30/6/2035','Salário':'10.000 € p/s'}),j('2',{Expira:'30/6/2036','Salário':'30.000 € p/s'}),j('3',{Expira:'30/6/2036','Salário':'-'}),j('4',{Expira:'-','Salário':'5.000 € p/s'})]);
+  await comPrints(p,[print('1',{contrato:{data:'2035-02-12',inicio:'2032-07-01',premios:[],clausulas:[['Opção de prolongar pelo clube','1 ano']]}})]);
+  await p.evaluate(()=>{location.hash='#salarios'});const s=p.locator('.assinados-fin');await s.waitFor();
+  assert.match(await s.innerText(),/2034\/35\s*40 mil € \/s\s*3 jogadores\s*2035\/36\s*30 mil € \/s\s*2 jogadores · 10 mil € livres/);assert.match(await s.innerText(),/Sem data de contrato: 1\.[^]*Sem salário: 1/);
+  assert.equal(await s.locator('details').count(),2);await s.locator('summary').first().click();assert.match(await s.locator('details[open]').innerText(),/Acabam no fim de 2034\/35:[^]*J1/);
+  assert.match(await p.locator('.contratos-fin .fita-fin').innerText(),/Opção: \+1 ano/);
+});
+teste('finanças: vendas e compras por época, e tocar numa mostra-a',async p=>{
+  const t=(data,sentido,valor)=>({id:data+sentido,tipo:'transferencia',data,sentido,nome:'N'+data,clube:'X',valor,quando:1});
+  await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#transferencias'},[t('2034-08-01','entrada','8M €'),t('2034-08-02','saida','2M €'),t('2033-08-01','saida','5M € (9M €)'),t('2034-01-20','entrada','Empréstimo')]);
+  const s=p.locator('.balanco-fin');await s.waitFor();assert.match(await s.innerText(),/2034\/35\s*−6 M€\s*Vendas 2 M€ · Compras 8 M€\s*2033\/34\s*\+5 M€\s*Vendas 5 M€ · Compras 0 €/);
+  await s.getByRole('button',{name:/2033\/34/}).click();assert.equal(await p.locator('.mercado-fin select').inputValue(),'2033/34');assert.match(await p.locator('.mercado-fin').innerText(),/Saídas\s*5 M€/);
 });
 
 /* ---------- 0.127: a foto no Plantel com a cor da moldura ---------- */
@@ -1956,9 +1981,29 @@ teste('capa do clube: um nome que não cabe passa a inicial, e volta inteiro qua
     const caixa=(id,n)=>el('div',{id,style:'width:110px;font:14px sans-serif;white-space:nowrap;overflow:hidden'},n);
     document.getElementById('vHoje').prepend(caixa('a','Cristiano Ronaldo'),caixa('b','Maximiliano Bartolomeu Vasconcelos'))});
   await p.waitForFunction(()=>document.getElementById('a').textContent==='C. Ronaldo');
-  assert.equal(await p.textContent('#b'),'Maximiliano Bartolomeu Vasconcelos'); // nem com a inicial cabe: fica como estava
+  assert.equal(await p.textContent('#b'),'M. Vasconcelos'); // com a inicial ainda não cabe: fica só o último apelido
+  await p.evaluate(()=>{document.getElementById('b').style.width='40px';dispatchEvent(new Event('resize'))});
+  await p.waitForFunction(()=>document.getElementById('b').textContent==='Maximiliano Bartolomeu Vasconcelos'); // nem assim cabe: fica como estava
   await p.evaluate(()=>{document.getElementById('a').style.width='300px';dispatchEvent(new Event('resize'))});
   await p.waitForFunction(()=>document.getElementById('a').textContent==='Cristiano Ronaldo');
+});
+
+teste('campo: em nenhuma tática uma carta tapa o nome de outra, do telemóvel pequeno ao computador',async p=>{
+  await p.evaluate(()=>abrirExemplo());await p.waitForFunction(()=>jogadores.size>20&&tacticas.length);
+  const taticas={'4-2-3-1':['GR','D-E','D-C','D-C','D-D','M-C','M-C','MO-E','MO-C','MO-D','PL-C'],'4-4-2':['GR','D-E','D-C','D-C','D-D','M-E','M-C','M-C','M-D','PL-C','PL-C'],
+    '4-1-2-1-2':['GR','D-E','D-C','D-C','D-D','MD-C','M-C','M-C','MO-C','PL-C','PL-C'],'3-4-3':['GR','D-C','D-C','D-C','DA-E','MD-C','MD-C','DA-D','MO-E','PL-C','MO-D']};
+  for(const[width,height]of[[360,640],[390,844],[1280,720]]){
+    await p.setViewportSize({width,height});
+    for(const[nome,pos]of Object.entries(taticas)){
+      const mau=await p.evaluate(async pos=>{
+        const t=tacticas[0];t.onze=pos.map(pos=>({pos:pos==='GR'?'GR-C':pos}));oz.tactica=t.id;location.hash='#onze';paginaOnze();await new Promise(r=>setTimeout(r,60));
+        const l=[...document.querySelectorAll('#vOnze .peca')].map(e=>[e.querySelector('b').getBoundingClientRect(),e.getBoundingClientRect()]),campo=document.querySelector('#vOnze .relvado').getBoundingClientRect();
+        const toca=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+        return l.length!==11||l.some(([b,c],i)=>c.top<campo.top||c.bottom>campo.bottom||l.some(([,d],k)=>k!==i&&toca(b,d)));
+      },pos);
+      assert.equal(mau,false,`${nome} a ${width}x${height}`);
+    }
+  }
 });
 
 /* ---------- 0.182: menus novos ---------- */
@@ -2010,9 +2055,10 @@ teste('menus: cada endereço abre o seu ecrã, com a barra e o submenu certos; o
   for(const[v,nome]of[['onzeh','Onze'],['antigos','Antigos']]){await ir(v);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome)}
   // A Caminhada entra pelo Clube
   await ir('hoje');await p.click('#vHoje .atalhos-h .a-gloria');await p.waitForFunction(()=>document.body.dataset.vista==='gloria');
-  // o Onze (com o Plano) e os Reforços (com os Alvos) são abas do Campo; o Museu é do Histórico e a GOAT das Lendas; o Simulador está nas Finanças
-  for(const[v,nome]of[['reforcos','Reforços'],['planeamento','Onze']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome);
+  // o Onze (com o Plano) e os Reforços (com os Alvos) abrem-se no Campo, sem separador; o Museu é do Histórico e a GOAT das Lendas; o Simulador está nas Finanças
+  for(const[v,nome]of[['reforcos','Onze'],['planeamento','Onze']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),nome);
     assert.ok(await p.locator('#abasPlano').isHidden());assert.equal(await p.locator('#v'+v[0].toUpperCase()+v.slice(1)).isVisible(),true,v)}
+  await ir('onze');assert.equal(await p.locator('#submenu .vistas-p button').count(),5);
   for(const[v,s,nome]of[['museu','Histórico','Museu'],['goat','Lendas','GOAT']]){await ir(v);assert.equal(await p.locator('#submenu [aria-pressed=true]').innerText(),s);assert.equal(await p.locator('#abasPlano [aria-selected=true]').innerText(),nome)}
   await ir('gloria');assert.ok(await p.locator('#submenu').isHidden());assert.equal(await p.locator('nav [aria-current]').count(),0);assert.ok(await p.locator('#vLegado').isVisible());
   await ir('onze');await ir('simulador');assert.ok(await p.locator('#vSimulador').isVisible());assert.ok(await p.locator('#abasPlano').isHidden());assert.match(await p.locator('nav [aria-current]').innerText(),/^Finanças/);

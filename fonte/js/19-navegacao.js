@@ -14,12 +14,12 @@ const avisosMenu={};
 function pintarAvisos(){for(const e of document.querySelectorAll('[data-destino]')){const t=avisosMenu[e.dataset.destino];if(t===undefined)delete e.dataset.aviso;else e.dataset.aviso=t}}
 function porAviso(destino,t){if(t===undefined)delete avisosMenu[destino];else avisosMenu[destino]=String(t);pintarAvisos()}
 const filaDe=(m,aberto)=>{const f=botoes(m[2],aberto,x=>{location.hash='#'+x},'Submenu de '+m[1]);f.className='filtros camadas vistas-p';[...f.children].forEach((b,i)=>b.dataset.destino=m[2][i][0]);return f};
-// no telemóvel o Plantel não tem dois níveis: uma linha só com os seis ecrãs
-const seisPlantel=[['plantel','Jogadores'],['onze','Onze'],['reforcos',EM_INGLES?'Signings':'Reforços'],['estatisticas',EM_INGLES?'Stats':'Estatísticas'],['classificacao','Liga'],['jogos',EM_INGLES?'Matches':'Jogos']];
+// no telemóvel o Plantel não tem dois níveis: uma linha só com os cinco ecrãs (os Reforços abrem-se no Onze)
+const ecrasPlantel=[['plantel','Jogadores'],['onze','Onze'],['estatisticas',EM_INGLES?'Stats':'Estatísticas'],['classificacao','Liga'],['jogos',EM_INGLES?'Matches':'Jogos']];
 function filaPlantel(vista){
-  const aqui=abaDe(vista),actual=seisPlantel.some(s=>s[0]===aqui)?aqui:'plantel';
-  const f=botoes(seisPlantel,actual,x=>{location.hash='#'+x},'Submenu de Plantel');
-  f.className='filtros camadas vistas-p seis';[...f.children].forEach((b,i)=>b.dataset.destino=seisPlantel[i][0]);return f;
+  const aqui=abaDe(vista),actual=ecrasPlantel.some(s=>s[0]===aqui)?aqui:'plantel';
+  const f=botoes(ecrasPlantel,actual,x=>{location.hash='#'+x},'Submenu de Plantel');
+  f.className='filtros camadas vistas-p seis';[...f.children].forEach((b,i)=>b.dataset.destino=ecrasPlantel[i][0]);return f;
 }
 function pintarAbas(vista){
   const fila=!(menuDe(vista)?.[0]==='plantel'&&!deLado.matches)&&abasDe(vista);$('abasPlano').hidden=!fila;$('abasPlano').className=fila?'separadores':'';
@@ -28,9 +28,9 @@ function pintarAbas(vista){
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
 // ("Jogos" sozinho já quer dizer jogos feitos por um jogador, e em inglês é outra palavra)
-const abas=[[['onze','Onze'],['reforcos','Reforços']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Hall of Fame'],['onzeh','Onze'],['antigos','Antigos'],['goat','GOAT']]];
-// o Plano das próximas épocas abre-se dentro do Onze
-const abaDe=v=>v==='planeamento'?'onze':v;
+const abas=[[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Hall of Fame'],['onzeh','Onze'],['antigos','Antigos'],['goat','GOAT']]];
+// o Plano das próximas épocas e os Reforços abrem-se dentro do Onze
+const abaDe=v=>v==='planeamento'||v==='reforcos'?'onze':v;
 const abasDe=v=>abas.find(g=>g.some(a=>a[0]===abaDe(v)));
 const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],jogos:['estatisticas','Jogos'],museu:['epocas','Museu'],goat:['lendas','GOAT'],onzeh:['lendas','Onze histórico'],antigos:['lendas','Antigos jogadores'],gloria:['gloria','A Caminhada'],simulador:['transferencias','Simulador']},antigosEnderecos={clube:'epocas',contratos:'salarios',evolucao:'financas',procurar:'reforcos',alvos:'reforcos',plano:'planeamento',calendario:'jogos',resultados:'jogos'};
 // um endereço antigo que hoje é uma parte de outro ecrã leva até essa parte
