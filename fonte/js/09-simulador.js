@@ -1,8 +1,15 @@
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
 let planoAberto='';
-// "8 milhões" por extenso vale o mesmo que "8M"; um número negativo não é um preço
-const lerDinheiro=t=>{t=t.trim();const n=t&&!/^[-−]/.test(t)?valorNum(t.replace(/mil\s+milh(?:ões|oes)/i,'mM').replace(/milh(?:ões|oes|ão|ao)|million/i,'M').replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
-const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M'+simbolo:euros(n);
+// Um valor escrito à mão: "8M", "8 milhões", "50k", "50.000", "50,000", "50 000 €" (como a app o volta a mostrar).
+// Em inglês "5m" são cinco milhões; em português, como no FM, são cinco mil. Um número negativo não é um preço
+function lerDinheiro(t){
+  t=t.trim();if(!t||/^[-−]/.test(t))return null;
+  t=t.replace(/(\d)\s+(?=\d{3}(?!\d))/g,'$1').replace(/\d{1,3}(?:,\d{3})+(?!\d)(?![\d.,]*\s*m)/gi,x=>x.replaceAll(',',''))
+    .replace(/mil\s+milh(?:ões|oes)|billion/i,'mM').replace(/milh(?:ões|oes|ão|ao)|million/i,'M');
+  if(EM_INGLES)t=t.replace(/(\d)\.(\d+)(?=\s*[mk])/gi,'$1,$2').replace(/(\d\s*)m(?:il)?(?![a-z])/i,'$1M');
+  const n=valorNum(t.replace(/k\b/i,'m'));return n!=null&&Number.isFinite(n)?n:null;
+}
+const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:6})+' M'+simbolo:euros(n);
 // Efeito de um plano. O que falta preencher não entra nas contas e vai em `falta`
 function contasDoPlano(c){
   const f=contas.at(-1)||{},aqui=new Map(plantelAtual().map(j=>[j.id,j])),falta=[],r={vendas:0,compras:0,sai:0,entra:0,falta,fora:new Set()};
