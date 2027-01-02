@@ -135,11 +135,13 @@ new ResizeObserver(([e])=>document.documentElement.style.setProperty('--alto-top
 addEventListener('scroll',()=>document.body.classList.toggle('rolado',scrollY>8),{passive:true});
 const filas='.feitos,.fama,.mini-lista,.separadores,.filtros.fila,#quem .filtros,#submenu .vistas-p,.rolar';
 // o esbatido das setas tem a cor do fundo da fila, que muda com o tema
-function corDoEsbatido(caixa,fila){const cor=getComputedStyle(fila).backgroundColor;caixa.style.setProperty('--fade',cor==='rgba(0, 0, 0, 0)'?'var(--painel)':cor)}
-function comSetas(fila){
-  if(fila.comSetas)return;fila.comSetas=true;
-  const caixa=el('div',{className:'fila-caixa'}),fundo=getComputedStyle(fila);
-  corDoEsbatido(caixa,fila);
+const fundoDe=fila=>{const e=getComputedStyle(fila);return{cor:e.backgroundColor,position:e.position,top:e.top,zIndex:e.zIndex}};
+const esbater=(caixa,cor)=>caixa.style.setProperty('--fade',cor==='rgba(0, 0, 0, 0)'?'var(--painel)':cor);
+function corDoEsbatido(caixa,fila){esbater(caixa,fundoDe(fila).cor)}
+function comSetas(fila,fundo){
+  fila.comSetas=true;
+  const caixa=el('div',{className:'fila-caixa'});
+  esbater(caixa,fundo.cor);
   // a barra de separadores fica presa no topo: passa a ser a caixa a prender-se
   if(fundo.position==='sticky'){Object.assign(caixa.style,{position:'sticky',top:fundo.top,zIndex:fundo.zIndex});fila.style.position='static'}
   const seta=(lado,sinal,t,nome)=>el('button',{type:'button',className:'seta-fila '+lado,textContent:t,ariaLabel:nome,tabIndex:-1,hidden:true,onclick:()=>fila.scrollBy({left:sinal*fila.clientWidth*.7,behavior:'smooth'})});
@@ -148,7 +150,8 @@ function comSetas(fila){
   const ver=()=>{e.hidden=fila.scrollLeft<=8;d.hidden=fila.scrollLeft+fila.clientWidth>=fila.scrollWidth-8;caixa.classList.toggle('ha-antes',!e.hidden);caixa.classList.toggle('ha-mais',!d.hidden)};
   fila.addEventListener('scroll',ver,{passive:true});new ResizeObserver(ver).observe(fila);
 }
-new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSetas(f)}).observe(document.body,{childList:true,subtree:true});
+// primeiro lêem-se todas as filas e só depois se mexe nelas: alternar obrigava a recalcular o ecrã por cada uma
+new MutationObserver(()=>{const novas=[...document.querySelectorAll(filas)].filter(f=>!f.comSetas).map(f=>[f,fundoDe(f)]);for(const[f,fundo]of novas)comSetas(f,fundo)}).observe(document.body,{childList:true,subtree:true});
 function deslizar(passo){
   // na Glória o dedo percorre os jogadores que segues
   if(atual==='gloria'){

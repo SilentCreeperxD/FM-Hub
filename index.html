@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-19uGJLsuyM0Y8i3t6TcDTImVmK2uGtWp2O4bzI2Irqg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vPIpldtRTi0AUABKPljpATr7/RySbjMyGiqgAqpL25U='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -6891,8 +6891,12 @@ function atuais(registos){
   const m=new Map();
   for(const r of [...registos].sort((a,b)=>a.data.localeCompare(b.data))){
     const j=m.get(r.id);
-    m.set(r.id,{id:r.id,ultima:r.data,campos:{...(r.campos.Jogos===undefined?j?.campos:semEstat(j?.campos)),...r.campos}});
+    if(!j){m.set(r.id,{id:r.id,ultima:r.data,campos:{...r.campos}});continue}
+    // as estatísticas novas substituem as antigas todas, mesmo as que já não vêm
+    if(r.campos.Jogos!==undefined)for(const k of colunasEstat)delete j.campos[k];
+    j.ultima=r.data;Object.assign(j.campos,r.campos);
   }
+  for(const j of m.values())j.campos={...j.campos};
   return m;
 }
 
@@ -7068,8 +7072,8 @@ function diferencas(a,b){
 }
 // Última data do jogador contra a anterior
 // Um ficheiro só com estatísticas não conta: compara as duas últimas datas com atributos
-const comAtributos=h=>h.filter(r=>Object.keys(nomes).filter(k=>Number(r.campos[k])).length>4);
-const temAtrib=r=>comAtributos([r]).length>0;
+const nomesAtr=Object.keys(nomes),temAtrib=r=>{let n=0;for(const k of nomesAtr)if(Number(r.campos[k])&&++n>4)return true;return false};
+const comAtributos=h=>h.filter(temAtrib);
 function evolucao(id){
   const h=comAtributos(historias.get(id));
   return h.length>1?{...diferencas(h.at(-2).campos,h.at(-1).campos),de:h.at(-2).data,ate:h.at(-1).data}:null;
@@ -7535,7 +7539,11 @@ function perfil(j){
   if(temAtributos){
     const lst=el('div',{className:'atr-col'});
     // nos ecrãs estreitos, o nome que não cabe passa à forma curta (o completo fica no title)
-    new ResizeObserver(()=>{for(const s of lst.querySelectorAll('p span')){s.textContent=s.title;if(s.scrollWidth>s.clientWidth&&nomesCurtosAtr[s.title])s.textContent=nomesCurtosAtr[s.title]}}).observe(lst);
+    new ResizeObserver(()=>{
+      const l=[...lst.querySelectorAll('p span')].filter(s=>nomesCurtosAtr[s.title]);
+      for(const s of l)if(s.textContent!==s.title)s.textContent=s.title;
+      for(const s of l.filter(s=>s.scrollWidth>s.clientWidth))s.textContent=nomesCurtosAtr[s.title];
+    }).observe(lst);
     const pintar=()=>{
       const[,ch='',de='']=listaDe(posA);
       const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]),pesoAtributo(ch,de));return el('div',{},
@@ -7680,6 +7688,15 @@ function ajustarPerfil(){
   fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
   encher(alto);
 }
+// Medir o ecrã é o que mais demora. De n tamanhos, do maior para o menor, encontra o primeiro que cabe sem os
+// experimentar a todos: começa no palpite, afasta-se aos saltos e acerta ao meio. Se nenhum couber, fica o último
+function primeiroQueCabe(n,cabe,palpite=0){
+  let nao=-1,sim=n-1,i=Math.max(0,Math.min(n-1,palpite)),salto=1;
+  if(cabe(i)){sim=i;while(sim-salto>nao){if(cabe(sim-salto)){sim-=salto;salto*=2}else{nao=sim-salto;break}}}
+  else{nao=i;while(nao+salto<sim){if(cabe(nao+salto)){sim=nao+salto;break}nao+=salto;salto*=2}}
+  while(sim-nao>1){const m=(sim+nao)>>1;if(cabe(m))sim=m;else nao=m}
+  return sim;
+}
 // Com a altura decidida, cada quadrado ajusta-se ao que tem
 function encher(alto){
   const{pista,cabeca,fixo,ecras}=ajuste,limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -7697,21 +7714,28 @@ function encher(alto){
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber
   const caber=(caixa,partes,max,altura)=>{
-    const mede=()=>{const a=caixa.style.height;caixa.style.height='auto';const r=caixa.offsetHeight;caixa.style.height=a;return r};
-    let k=Math.min(max,altura/mede());
+    // a altura natural mede-se com a caixa solta; só se volta a prender no fim, para cada tentativa custar uma medição
+    const presa=caixa.style.height,mede=()=>caixa.offsetHeight;
+    caixa.style.height='auto';
+    const ks=[Math.min(max,altura/mede())];while(ks.length<30&&ks.at(-1)>.55)ks.push(ks.at(-1)-.025);
     // ao ampliar, os nomes dos clubes no passaporte também não podem ficar cortados
-    const cortado=()=>k>1&&[...caixa.querySelectorAll('.quem')].some(x=>x.scrollWidth>x.clientWidth+1);
-    for(let i=0;i<30;i++){for(const x of partes)x.style.zoom=k.toFixed(3);if(mede()<=altura-3&&!cortado()||k<=.55)break;k-=.025}
+    const cortado=k=>k>1&&[...caixa.querySelectorAll('.quem')].some(x=>x.scrollWidth>x.clientWidth+1);
+    const ampliar=i=>{for(const x of partes)x.style.zoom=ks[i].toFixed(3)};
+    ampliar(primeiroQueCabe(ks.length,i=>{ampliar(i);return mede()<=altura-3&&!cortado(ks[i])}));
     // o que sobrar no passaporte vai para as barras das épocas (as alturas, não as letras)
     const grafico=caixa.querySelector('.epocas-p');
     if(grafico){
       const barras=[...grafico.querySelectorAll('i')];for(const x of barras)x.dataset.alt??=parseFloat(x.style.height);
+      caixa.style.height=presa;
       const base=grafico.offsetHeight/(Number(grafico.style.zoom)||1); // a altura natural, sem forçar nada
+      caixa.style.height='auto';
       const por=g=>{for(const x of barras)x.style.height=Math.round(x.dataset.alt*g)+'px';
         if(g>1.001)grafico.style.setProperty('height',Math.round(base+82*(g-1))+'px','important');else grafico.style.removeProperty('height')};
-      let g=1;por(g);while(g<2.6&&mede()<=altura-3){g+=.1;por(g)}
-      if(mede()>altura-3)por(Math.max(1,g-.1));
+      // de 2,6 vezes até 1, de décima em décima
+      const gs=Array.from({length:17},(_,i)=>1+(16-i)/10);
+      por(gs[primeiroQueCabe(gs.length,i=>{por(gs[i]);return mede()<=altura-3})]);
     }
+    caixa.style.height=presa;
   };
   // no computador os quadrados enchem-se pelo desenho (pc.css); só se encolhe o que mesmo assim não couber
   if(grande){
@@ -8534,7 +8558,15 @@ function abrirReforco(i){
 }
 
 /* ---------- Os alvos: uma linha cada, o resto na ficha ---------- */
-const noPlantelComo=x=>{const gente=plantelAtual();return x.idJogador?gente.find(j=>j.id===x.idJogador):gente.find(j=>simples(separarNome(nomeDe(j)).nome)===simples(x.nome))};
+let indicePlantel={};
+function noPlantelComo(x){
+  const de=plantelGuardado();
+  if(indicePlantel.de!==de||indicePlantel.defs!==defs){
+    indicePlantel={de,defs,ids:new Map(de.map(j=>[j.id,j])),nomes:new Map()};
+    for(const j of de){const n=simples(separarNome(nomeDe(j)).nome);if(!indicePlantel.nomes.has(n))indicePlantel.nomes.set(n,j)}
+  }
+  return x.idJogador?indicePlantel.ids.get(x.idJogador):indicePlantel.nomes.get(simples(x.nome));
+}
 const textoDoSave=o=>[valorNum(o.valor)>0&&'Valor de base '+valorCurto(o.valor),valorNum(o.salario)>0&&euros(valorNum(o.salario))+' por semana',o.expira&&'contrato até '+dataCurta(dataPt(o.expira))].filter(Boolean).join(' · ');
 const osMeusNa=pos=>plantelAtual().filter(j=>equipaDe(j).g==='Equipa A').map(j=>avaliar(j,{pos})).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a)).slice(0,3);
 const tens=pos=>{const meus=osMeusNa(pos);return el('small',{},meus.length?'Tens em '+chaves[pos][0]+': ':'Não tens ninguém na Equipa A que faça bem esta posição.',...meus.flatMap((a,i)=>[i?', ':'',ligacao(a.j),[a.j.campos.Idade&&` ${a.j.campos.Idade} anos`,a.valor&&' '+valorCurto(a.j.campos['Valor Estimado'])].filter(Boolean).join(',')]).filter(Boolean))};
@@ -8974,8 +9006,8 @@ function epocasDe(x){
   return Array.from({length:ate-de+1},(_,i)=>de+i);
 }
 // As contas que pesam (cartas e lista GOAT) guardam-se até os dados voltarem a ser lidos
-let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null;
-function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null;epocasCalculadas=null}
+let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null,alertasFeitos=new Map();
+function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null;epocasCalculadas=null;alertasFeitos=new Map();plantelFeito={}}
 function conquistas(j){
   let q=contas_j.get(j);if(!q)contas_j.set(j,q=contarConquistasDe(j));return q;
 }
@@ -13804,7 +13836,14 @@ function acertarLinhas(caixa){
 }
 
 /* ---------- Plantel de agora, salários e contratos ---------- */
-const plantelAtual=()=>[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31);
+// guarda-se até os jogadores ou a data mudarem; cada um recebe uma lista sua, que pode ordenar à vontade
+let plantelFeito={};
+function plantelGuardado(){
+  if(plantelFeito.de!==jogadores||plantelFeito.data!==ultimaData||plantelFeito.n!==jogadores.size)
+    plantelFeito={de:jogadores,data:ultimaData,n:jogadores.size,l:[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31)};
+  return plantelFeito.l;
+}
+const plantelAtual=()=>[...plantelGuardado()];
 const salarioDe=j=>valorNum(j.campos['Salário']);
 const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
 
@@ -14224,7 +14263,13 @@ const temposJogo=['estrela','jogador importante','titular regular','jogador do p
 const minutosDe=j=>j.campos.Jogos===undefined?null:nEst(j.campos.Mins)||0; // "-" numa exportação com estatísticas: não jogou
 const milhar=n=>n.toLocaleString('pt-PT',{useGrouping:'always'});
 
+// Um ecrã pede os alertas várias vezes: fazem-se uma vez por data, até os dados voltarem a ser lidos ou mudar a tática ou uma definição
 function alertas(){
+  const f=alertasFeitos.get(ultimaData);
+  if(f&&f.de===jogadores&&f.tacticas===tacticas&&f.defs===defs)return[...f.l];
+  const l=fazerAlertas();alertasFeitos.set(ultimaData,{de:jogadores,tacticas,defs,l});return[...l];
+}
+function fazerAlertas(){
   const l=[],gente=plantelAtual().map(j=>({j,g:equipaDe(j).g,min:minutosDe(j)}));
   const por=(k,x,texto,urg=0)=>l.push({k,j:x.j,g:x.g,texto,urg,chave:k+':'+x.j.id});
   const titulares=new Map();
@@ -14466,8 +14511,9 @@ function daParaConfirmar(k,id){
 }
 /* Os alertas como eram na importação anterior: volta-se a calcular só com o que se sabia nessa data */
 function alertasEm(data){
+  const feitos=alertasFeitos.get('em '+data);if(feitos)return[...feitos];
   const agora=[jogadores,ultimaData];
-  try{jogadores=atuais([...historias.values()].flat().filter(r=>r.data<=data));ultimaData=data;return alertas()}
+  try{jogadores=atuais([...historias.values()].flat().filter(r=>r.data<=data));ultimaData=data;const l=fazerAlertas();alertasFeitos.set('em '+data,l);return[...l]}
   finally{[jogadores,ultimaData]=agora}
 }
 function continuidade(){
@@ -14941,6 +14987,8 @@ function faixaClube(gente){
   f.hidden=false;
 }
 // A capa cabe sempre num ecrã e acaba nos blocos (no computador, na margem): aperta-se primeiro e só depois encolhe (ou cresce)
+let zoomCapa=null,capaVista='';
+const medidasDaCapa=()=>{const r=$('vHoje').getBoundingClientRect();return[r.top+scrollY,r.width,r.height,innerWidth,innerHeight,document.querySelector('nav').offsetHeight].join()};
 function caberCapa(){
   const v=$('vHoje');v.style.zoom='';v.style.height='';v.classList.remove('justa','dupla');
   if(v.hidden||!v.offsetParent)return;
@@ -14955,12 +15003,21 @@ function caberCapa(){
   }
   if(innerWidth>innerHeight&&innerHeight<600)v.classList.add('dupla');
   if(alto()*.92>livre)v.classList.add('justa');
-  let de=.3,ate=1.15;
-  for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
-  v.style.zoom=de;
+  // fica o maior de 256 tamanhos, entre 0,3 e 1,15. Cada medição obriga a redesenhar a capa: a altura medida
+  // diz logo onde procurar a seguir, e chegam três ou quatro em vez de oito
+  const zoom=i=>.3+i*.85/256,perto=z=>Math.floor((z-.3)*256/.85);
+  let cabe=0,passa=256,z=zoomCapa??perto(livre/alto());
+  for(let n=0;passa-cabe>1;n++){
+    z=n>6?(cabe+passa)>>1:Math.max(cabe+1,Math.min(passa-1,z));
+    v.style.zoom=zoom(z);const a=alto(),q=perto(zoom(z)*livre/a);
+    if(a<=livre){cabe=z;z=Math.max(z+1,q)}else{passa=z;z=Math.min(z-1,q)}
+  }
+  v.style.zoom=zoom(zoomCapa=cabe);
+  capaVista=medidasDaCapa();
 }
 addEventListener('resize',caberCapa);
-const capaDepois=porFrame(caberCapa);
+// depois de pintada só se volta a ajustar se alguma medida tiver mudado (um nome encurtado, uma seta que apareceu)
+const capaDepois=porFrame(()=>{if(capaVista!==medidasDaCapa())caberCapa()});
 $('vHoje').addEventListener('load',capaDepois,true);
 function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[seccaoContinuidade(),oQueMudou(),historicoImportacoes()].filter(Boolean))}
 
@@ -15101,11 +15158,13 @@ new ResizeObserver(([e])=>document.documentElement.style.setProperty('--alto-top
 addEventListener('scroll',()=>document.body.classList.toggle('rolado',scrollY>8),{passive:true});
 const filas='.feitos,.fama,.mini-lista,.separadores,.filtros.fila,#quem .filtros,#submenu .vistas-p,.rolar';
 // o esbatido das setas tem a cor do fundo da fila, que muda com o tema
-function corDoEsbatido(caixa,fila){const cor=getComputedStyle(fila).backgroundColor;caixa.style.setProperty('--fade',cor==='rgba(0, 0, 0, 0)'?'var(--painel)':cor)}
-function comSetas(fila){
-  if(fila.comSetas)return;fila.comSetas=true;
-  const caixa=el('div',{className:'fila-caixa'}),fundo=getComputedStyle(fila);
-  corDoEsbatido(caixa,fila);
+const fundoDe=fila=>{const e=getComputedStyle(fila);return{cor:e.backgroundColor,position:e.position,top:e.top,zIndex:e.zIndex}};
+const esbater=(caixa,cor)=>caixa.style.setProperty('--fade',cor==='rgba(0, 0, 0, 0)'?'var(--painel)':cor);
+function corDoEsbatido(caixa,fila){esbater(caixa,fundoDe(fila).cor)}
+function comSetas(fila,fundo){
+  fila.comSetas=true;
+  const caixa=el('div',{className:'fila-caixa'});
+  esbater(caixa,fundo.cor);
   // a barra de separadores fica presa no topo: passa a ser a caixa a prender-se
   if(fundo.position==='sticky'){Object.assign(caixa.style,{position:'sticky',top:fundo.top,zIndex:fundo.zIndex});fila.style.position='static'}
   const seta=(lado,sinal,t,nome)=>el('button',{type:'button',className:'seta-fila '+lado,textContent:t,ariaLabel:nome,tabIndex:-1,hidden:true,onclick:()=>fila.scrollBy({left:sinal*fila.clientWidth*.7,behavior:'smooth'})});
@@ -15114,7 +15173,8 @@ function comSetas(fila){
   const ver=()=>{e.hidden=fila.scrollLeft<=8;d.hidden=fila.scrollLeft+fila.clientWidth>=fila.scrollWidth-8;caixa.classList.toggle('ha-antes',!e.hidden);caixa.classList.toggle('ha-mais',!d.hidden)};
   fila.addEventListener('scroll',ver,{passive:true});new ResizeObserver(ver).observe(fila);
 }
-new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSetas(f)}).observe(document.body,{childList:true,subtree:true});
+// primeiro lêem-se todas as filas e só depois se mexe nelas: alternar obrigava a recalcular o ecrã por cada uma
+new MutationObserver(()=>{const novas=[...document.querySelectorAll(filas)].filter(f=>!f.comSetas).map(f=>[f,fundoDe(f)]);for(const[f,fundo]of novas)comSetas(f,fundo)}).observe(document.body,{childList:true,subtree:true});
 function deslizar(passo){
   // na Glória o dedo percorre os jogadores que segues
   if(atual==='gloria'){

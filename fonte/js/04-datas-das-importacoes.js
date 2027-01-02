@@ -133,8 +133,12 @@ function atuais(registos){
   const m=new Map();
   for(const r of [...registos].sort((a,b)=>a.data.localeCompare(b.data))){
     const j=m.get(r.id);
-    m.set(r.id,{id:r.id,ultima:r.data,campos:{...(r.campos.Jogos===undefined?j?.campos:semEstat(j?.campos)),...r.campos}});
+    if(!j){m.set(r.id,{id:r.id,ultima:r.data,campos:{...r.campos}});continue}
+    // as estatísticas novas substituem as antigas todas, mesmo as que já não vêm
+    if(r.campos.Jogos!==undefined)for(const k of colunasEstat)delete j.campos[k];
+    j.ultima=r.data;Object.assign(j.campos,r.campos);
   }
+  for(const j of m.values())j.campos={...j.campos};
   return m;
 }
 

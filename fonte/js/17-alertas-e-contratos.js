@@ -18,7 +18,13 @@ const temposJogo=['estrela','jogador importante','titular regular','jogador do p
 const minutosDe=j=>j.campos.Jogos===undefined?null:nEst(j.campos.Mins)||0; // "-" numa exportação com estatísticas: não jogou
 const milhar=n=>n.toLocaleString('pt-PT',{useGrouping:'always'});
 
+// Um ecrã pede os alertas várias vezes: fazem-se uma vez por data, até os dados voltarem a ser lidos ou mudar a tática ou uma definição
 function alertas(){
+  const f=alertasFeitos.get(ultimaData);
+  if(f&&f.de===jogadores&&f.tacticas===tacticas&&f.defs===defs)return[...f.l];
+  const l=fazerAlertas();alertasFeitos.set(ultimaData,{de:jogadores,tacticas,defs,l});return[...l];
+}
+function fazerAlertas(){
   const l=[],gente=plantelAtual().map(j=>({j,g:equipaDe(j).g,min:minutosDe(j)}));
   const por=(k,x,texto,urg=0)=>l.push({k,j:x.j,g:x.g,texto,urg,chave:k+':'+x.j.id});
   const titulares=new Map();
