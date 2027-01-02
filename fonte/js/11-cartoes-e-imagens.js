@@ -24,8 +24,8 @@ function epocasDe(x){
   return Array.from({length:ate-de+1},(_,i)=>de+i);
 }
 // As contas que pesam (cartas e lista GOAT) guardam-se até os dados voltarem a ser lidos
-let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null;
-function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null;epocasCalculadas=null}
+let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null,alertasFeitos=new Map();
+function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null;epocasCalculadas=null;alertasFeitos=new Map();plantelFeito={}}
 function conquistas(j){
   let q=contas_j.get(j);if(!q)contas_j.set(j,q=contarConquistasDe(j));return q;
 }

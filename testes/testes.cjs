@@ -561,6 +561,12 @@ teste('atributos: campo sem os de baliza, guarda-redes sem os de campo',async p=
   assert.ok(m.includes('Desarme')&&!m.includes('Reflexos'));assert.ok(g.includes('Reflexos')&&g.includes('Passe')&&!g.includes('Desarme')&&!g.includes('Finalização'));
   assert.deepEqual(await p.evaluate(()=>['1','2'].map(i=>evolucao(i).sobe)),[1,3]);
 });
+teste('tabelas: a seta da ordenação fica ao lado da letra, não por cima',async p=>{
+  await p.evaluate(()=>abrirExemplo());await p.waitForFunction(()=>typeof emExemplo==='undefined'||document.querySelector('#chipTeste'));
+  await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('th[aria-sort] .ord',{state:'attached'});
+  assert.deepEqual(await p.evaluate(()=>{const c=getComputedStyle(document.querySelector('th[aria-sort] .ord'),'::after');return[c.position,/[↓↑]/.test(c.content)]}),['static',true]);
+});
+
 teste('funções do perfil não se ordenam por nome',async p=>{
   await gravar(p,[est('1',{})]);await comPrints(p,[print('1',{capAtual:3,funcoes:[['Ala',3],['Zé',2]]})]);await p.evaluate(()=>{location.hash='#j/1'});await noMenu(p,'Funções');
   assert.deepEqual(await p.locator('#vPerfil section',{has:p.getByRole('heading',{name:'Funções',exact:true})}).locator('.ordenar button').allTextContents(),['Padrão','Estrelas']);
@@ -2294,11 +2300,34 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   await p.evaluate(()=>{location.hash='#j/1'});await noMenu(p,'GOAT');await p.locator('.goat-ficha').getByRole('button',{name:'Fechar'}).click();
   assert.match(await p.evaluate(()=>atalhoGoat(jogadores.get('1')).textContent),/4 100 pts/);
   // quem já não está no plantel sai do filtro do clube
-  assert.deepEqual(await p.evaluate(()=>{const j=jogadores.get('1'),u=j.ultima,ha=()=>[...paginaGoat().querySelectorAll('.goat-lista li span:not(.retrato)')].some(e=>e.textContent===curtoNome(j));goatSoClube=true;const antes=ha();j.ultima='2000-01-01';const depois=ha();j.ultima=u;goatSoClube=false;return[antes,depois]}),[true,false]);
+  assert.deepEqual(await p.evaluate(()=>{const j=jogadores.get('1'),u=j.ultima,ha=()=>[...paginaGoat().querySelectorAll('.goat-lista li span:not(.retrato)')].some(e=>e.textContent===curtoNome(j));goatSoClube=true;const antes=ha();j.ultima='2000-01-01';esquecerContas();const depois=ha();j.ultima=u;esquecerContas();goatSoClube=false;return[antes,depois]}),[true,false]);
   const b=await copia(p);await p.click('.pergunta .sec');const q=await novo();await repor(q,b);
   assert.equal(await q.evaluate(()=>goatDe(jogadores.get('1')).pontos),4100);
 });
 
+teste('desempenho: procurar o tamanho aos saltos dá o mesmo que experimentar todos, com poucas medições',async p=>{
+  const r=await p.evaluate(()=>{const maus=[];let mais=0;
+    for(const n of[1,2,17,30])for(let certo=0;certo<=n;certo++)for(let palpite=0;palpite<n;palpite++){
+      let c=0;const i=primeiroQueCabe(n,k=>{c++;return k>=certo},palpite);mais=Math.max(mais,c);
+      if(i!==Math.min(certo,n-1))maus.push([n,certo,palpite,i]);
+    }
+    return[maus,mais]});
+  assert.deepEqual(r[0],[]);assert.ok(r[1]<=10,'fez '+r[1]+' medições');
+});
+teste('desempenho: o que fica guardado refaz-se quando os dados, um limite ou a equipa mudam',async p=>{
+  const d={'Posição':'PL (C)',Clube:'Teste',Idade:'25','Salário':'€1.000'};
+  await gravar(p,[['1','2035-03-12',{...d,Expira:'30/6/2035'}],['2','2035-03-12',{...d,Expira:'30/6/2040'}]]);
+  const contratos=()=>p.evaluate(()=>alertas().filter(a=>a.k==='contrato').map(a=>a.j.id+':'+a.urg).sort());
+  assert.deepEqual(await contratos(),['1:2']);
+  // cada um recebe a sua lista: estragá-la não estraga a seguinte
+  assert.deepEqual(await p.evaluate(()=>{alertas().length=0;plantelAtual().length=0;return[alertas().length>0,plantelAtual().length,noPlantelComo({nome:'Teste 2'})?.id]}),[true,2,'2']);
+  await p.evaluate(()=>guardarDefs({limites:{contrato:100,contratoUrgente:1}}));await p.waitForFunction(()=>defs.limites?.contrato===100);
+  assert.deepEqual(await contratos(),['1:1','2:1']);
+  // uma importação nova muda os alertas, e os da anterior continuam a ser os dela
+  await gravar(p,[['1','2035-03-20',{...d,Expira:'30/6/2050'}],['2','2035-03-20',{...d,Expira:'30/6/2040'}]]);
+  assert.deepEqual(await contratos(),['2:1']);
+  assert.deepEqual(await p.evaluate(()=>[alertasEm('2035-03-12'),alertasEm('2035-03-12')].map(l=>l.filter(a=>a.k==='contrato').length)),[2,2]);
+});
 teste('GOAT: no clube contam taças e provas continentais, e o jogo de um defesa vale 3 pontos',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1','Posição':'D (C)'})]);
   await comPrints(p,[print('1',{carreira:[{ano:'33/34',equipa:'Outro',jogos:10,golos:1},{ano:'34/35',equipa:'Meu',jogos:30,golos:2}],carreiraTotal:{jogos:40,golos:3},oficiais:[{ano:'34/35',equipa:'Meu',jogos:45,golos:5}]})]);
