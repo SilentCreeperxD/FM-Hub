@@ -35,8 +35,8 @@ function paginaReforcos(){
   const v=$('corpoReforcos');if(!plantelAtual().length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),vazio('Traz primeiro o plantel, em Dados.')));
   const p=planoDaEpoca(reforcos.epoca),{t,n}=p,faltas=p.lugares.map(l=>faltaNo(l,n));
   const relvado=el('div',{className:'relvado obs-campo'},...p.lugares.map((l,i)=>{
-    const a=titularDe(l),[x,y]=sitio(t,l.i),[g,texto]=faltas[i],nome=a?nomeNo(a):l.perdido?'vago':'ninguém',sigla=l.v.sigla&&papelCurto(l.v.sigla)||chaves[l.v.pos][0];
-    return el('button',{type:'button',className:'peca mc',ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`left:${x}%;top:${y}%;--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
+    const a=titularDe(l),[g,texto]=faltas[i],nome=a?nomeNo(a):l.perdido?'vago':'ninguém',sigla=l.v.sigla&&papelCurto(l.v.sigla)||chaves[l.v.pos][0];
+    return el('button',{type:'button',className:'peca mc',ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`${sitio(t,l.i)};--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
       l.perdido?el('i',{className:'vazia perdido',textContent:'!'}):miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{textContent:nome}),el('small',{textContent:sigla}),el('span',{className:'falta g'+g,textContent:texto}));
   }));
   const conta=g=>faltas.filter(f=>f[0]===g).length,urgentes=conta(2),vigiar=conta(1);
