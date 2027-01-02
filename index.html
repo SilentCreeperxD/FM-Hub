@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iM5uP1EVgJWLK4jdvSKM62aiPd7YgdqZDgaovQCdFT4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QpQ5I106UHcW/Nq+k5VEQAuGcRp9QfeNTQGqx9z/NfY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -994,6 +994,10 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .estrada-c .bola-c{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--fundo);z-index:2}.bola-c.fora{opacity:.6}
 .espera-c{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:8px 12px;border:1px solid var(--linha);border-radius:999px;background:var(--fundo)}@media(min-width:1000px){.espera-c{bottom:12px}}.espera-c h3{margin:0;font-size:13px;color:var(--suave)}.espera-c .bola-c{position:relative}
 .ficha-c .topo-g{margin:0 0 12px;text-align:left}
+.fora-c{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--linha);text-align:left}.fora-c strong{display:block;font-size:14px;text-align:left}
+.cresceu-c .antes-depois{list-style:none;margin:0;padding:0}.cresceu-c .antes-depois li{padding:8px 0;border-top:1px solid var(--linha);text-align:left}.cresceu-c .antes-depois li:first-child{border-top:0}.cresceu-c .antes-depois small{color:var(--suave)}
+.subiu-c{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;text-align:left}.subiu-c small{flex-basis:100%;color:var(--suave);text-align:left}.subiu-c>span{display:flex;gap:6px;padding:5px 10px;border-radius:999px;background:var(--fundo);font-size:13px}.subiu-c b{color:var(--teal)}
+.goat-subir .vazio,.goat-subir p{margin:0 0 4px}.goat-ficha .goat-subir{margin:0;padding:0;background:none;border:0}
 .agora-c ul{list-style:none;margin:0;padding:0}.agora-c li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--linha);text-align:left}.agora-c li:first-child{border-top:0}.agora-c li.cumprido b{color:var(--teal)}
 .mapa-c{list-style:none;margin:0;padding:0}.mapa-c>li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;position:relative;padding:0 0 16px;border:0}.mapa-d{margin:0 0 12px;font-size:13px;color:var(--suave);text-align:left}
 .mapa-c>li:not(:last-child)::before{content:'';position:absolute;left:8px;top:22px;bottom:-2px;width:4px;border-radius:2px;background:var(--teal)}
@@ -2390,6 +2394,11 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .resumo-liga b{color:var(--texto);font-size:15px}
 .liga-agora small{display:block;margin-top:8px}
 
+/* Finanças: meses da época, salários assinados e épocas do mercado */
+.meses-fin select{width:auto;margin:0}.meses-fin svg{margin-top:12px}.meses .no.ok{fill:var(--positivo)}.meses .no.mau{fill:var(--negativo)}.alvo-mes{cursor:pointer;outline:none}.alvo-mes .fundo{fill:transparent}.alvo-mes.aberto .fundo{fill:#ffffff12}.alvo-mes:focus-visible .fundo{stroke:var(--teal)}:root[data-tema=claro] .alvo-mes.aberto .fundo{fill:#0000000d}
+.mes-fin h3{margin:10px 0 0;font-size:14px}
+.assinados-fin details{border-top:1px solid var(--linha);padding:2px 0}.assinados-fin h2+details{border-top:0}.assinados-fin summary{display:block;padding:9px 0;cursor:pointer;list-style:none}.assinados-fin summary::-webkit-details-marker{display:none}.assinados-fin summary .entre{display:flex}.assinados-fin summary .trilho,.assinados-fin summary .trilho>span{display:block}.assinados-fin summary .trilho{margin:5px 0 3px}.assinados-fin summary .trilho>span{height:100%;border-radius:0 4px 4px 0;background:var(--cor)}
+.balanco-fin .epoca-fin{display:block;width:100%;min-height:0;margin:0;padding:6px 0;text-align:left;background:none;border:0;box-shadow:none;color:inherit;font:inherit}.epoca-fin .entre{display:flex}.epoca-fin .trilho{margin:4px 0}.epoca-fin[aria-pressed=true] .entre>span{color:var(--teal);font-weight:600}
 .cx-botao[data-cx=nome] svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* Revisão da interface: espaços, alinhamentos e cortes */
 @media(max-width:999px){#vReforcos .obs-campo{--alto-peca:74px}}
@@ -2965,7 +2974,7 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 <button type="button" id="lojas" aria-label="Caminho até às lojas" hidden></button><small id="versaoInicio"></small><a id="perfilInicio" href="#treinador" aria-label="Perfil" hidden></a>
 </div>
 <header class="topo"><div class="marca-app"><svg class="simbolo" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 5h18v18H5zM14 5v18M5 10h4v8H5M23 10h-4v8h4"/><circle cx="14" cy="14" r="3.3" fill="#1c2b3b"/></svg><div><h1><a href="#inicio" title="Menu inicial">FM HUB</a></h1><small id="dataJogo"></small></div></div><div class="busca" id="busca" hidden><input id="buscaTopo" type="search" placeholder="Jogador" aria-label="Procurar jogador" autocomplete="off" enterkeyhint="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21"/></svg><div id="achados" hidden></div></div><div class="atalhos"><button type="button" class="icone" id="abrirMenu" aria-label="Menu" title="Menu" popovertarget="lateral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><b id="pontoDados" hidden></b></button></div></header>
-<aside id="lateral" popover aria-label="Menu"><div class="lateral-topo"><strong>Menu</strong><button type="button" class="icone" id="fecharMenu" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/></svg>Carreiras</a><a href="#treinador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Perfil</a><a href="#dados" id="navDados" data-destino="dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>Dados</a><a href="#definicoes" id="navDefinicoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Definições</a><h2 class="lateral-titulo">Temas</h2><div id="temasCaixa"><div class="lateral-linha"><span id="rotuloTema">Tema claro</span><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></div><div class="lateral-linha"><span>Dinâmico</span><button type="button" id="dinamicoMenu" class="interruptor i-dinamico" role="switch" aria-checked="false" aria-label="Modo dinâmico"></button></div><div class="lateral-linha"><span>Sazonal</span><button type="button" id="temasMenu" class="interruptor i-sazonal" role="switch" aria-checked="true" aria-label="Temas sazonais"></button></div><div class="lateral-linha"><button type="button" id="pessoalNome" aria-expanded="false" aria-controls="pessoalCores">Personalizado</button><button type="button" id="pessoalMenu" class="interruptor i-pessoal" role="switch" aria-checked="false" aria-label="Modo personalizado"></button></div><div id="pessoalCores" hidden></div></div></aside>
+<aside id="lateral" popover aria-label="Menu"><div class="lateral-topo"><strong>Menu</strong><button type="button" class="icone" id="fecharMenu" aria-label="Fechar o menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11H3zM8 8V5h8v3M3 13h18"/></svg>Carreiras</a><a href="#conquistas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v3M9 20h6v-3H9z"/></svg>Conquistas</a><a href="#treinador"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Perfil</a><a href="#dados" id="navDados" data-destino="dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></svg>Dados</a><a href="#definicoes" id="navDefinicoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Definições</a><h2 class="lateral-titulo">Temas</h2><div id="temasCaixa"><div class="lateral-linha"><span id="rotuloTema">Tema claro</span><button type="button" class="tema-alt" role="switch" aria-checked="false" aria-label="Modo claro"><svg class="nuvens" viewBox="0 0 44 37" aria-hidden="true"><path transform="translate(1 1) scale(0.95)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/><path transform="translate(21 17) scale(0.68)" d="M6 18h12a4 4 0 0 0 .5-8A6 6 0 0 0 7 9a4.5 4.5 0 0 0-1 9Z"/></svg><svg class="estrelas" viewBox="0 0 48 37" aria-hidden="true"><path transform="translate(13 13) rotate(0) scale(0.62)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(29 9) rotate(22) scale(0.34)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(26 26) rotate(-18) scale(0.48)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(11 29) rotate(35) scale(0.28)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/><path transform="translate(40 18) rotate(12) scale(0.25)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/></svg><span><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.500 4a8.2 8.2 0 1 0 10.5 10.500z" stroke-linejoin="round"/></svg></span></button></div><div class="lateral-linha"><span>Dinâmico</span><button type="button" id="dinamicoMenu" class="interruptor i-dinamico" role="switch" aria-checked="false" aria-label="Modo dinâmico"></button></div><div class="lateral-linha"><span>Sazonal</span><button type="button" id="temasMenu" class="interruptor i-sazonal" role="switch" aria-checked="true" aria-label="Temas sazonais"></button></div><div class="lateral-linha"><button type="button" id="pessoalNome" aria-expanded="false" aria-controls="pessoalCores">Personalizado</button><button type="button" id="pessoalMenu" class="interruptor i-pessoal" role="switch" aria-checked="false" aria-label="Modo personalizado"></button></div><div id="pessoalCores" hidden></div></div></aside>
 <small id="estado">A verificar…</small>
 <div class="faixa" id="versaoNova" role="status" hidden><span>Há uma versão nova da app.</span><button type="button">Atualizar</button></div>
 <div class="faixa" id="dadosNovos" role="status" hidden><span></span><button type="button">Ir buscar</button><button type="button" class="sec" aria-label="Agora não">×</button></div>
@@ -3120,7 +3129,7 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.326</small>
+<small class="versao">FM HUB, versão 0.328</small>
 </div>
 
 <script>
@@ -3191,7 +3200,35 @@ const INGLES={
 "Fora de casa":"Away from home",
 "Na rotação":"In the rotation",
 "À procura de minutos":"Looking for minutes",
-"Também no {}":"Also at {}",
+"Na Caminhada, cada empréstimo mostra os jogos, golos, assistências e nota.":"In The Journey, each loan shows appearances, goals, assists and rating.",
+"Na Caminhada, o quadro Como cresceu compara a primeira e a última importação do jogador.":"In The Journey, the How they grew panel compares the first and latest import of the player.",
+"No GOAT, a ficha de cada jogador diz quantos pontos faltam para o lugar seguinte e mostra os pontos por época.":"In GOAT, each player’s page says how many points they need for the next place and shows points by season.",
+"As Conquistas voltaram ao menu lateral.":"Achievements are back in the side menu.",
+"Como cresceu":"How they grew",
+"Aparece a partir da segunda importação com este jogador.":"Shows up from the second import with this player.",
+"O que mais subiu":"Biggest improvements",
+"Outro clube":"Another club",
+"Empréstimo":"Loan",
+"Pontos por época":"Points by season",
+"Sem época conhecida":"Season unknown",
+"Faltam {} para o #{}":"{} to go to #{}",
+"Passa {}.":"That passes {}.",
+"Chega um destes:":"Any one of these is enough:",
+"{}× Bola de Ouro":"{}× Ballon d'Or",
+"{}× Bola de Ouro, 2.º":"{}× Ballon d'Or, 2nd",
+"{}× Bola de Ouro, 3.º":"{}× Ballon d'Or, 3rd",
+"{}× Bota de Ouro":"{}× Golden Boot",
+"{}× Prémio de liga":"{}× League award",
+"{}× Champions ou Libertadores":"{}× Champions League or Libertadores",
+"{}× Euro, Copa América ou CAN":"{}× Euros, Copa América or AFCON",
+"{}× Liga Europa e equivalentes":"{}× Europa League or equivalent",
+"{}× Campeonato forte":"{}× Major league title",
+"{}× Taça das Taças":"{}× Cup Winners' Cup",
+"{}× Outro campeonato principal":"{}× Other top-flight title",
+"{}× Taça nacional":"{}× National cup",
+"{}× Outro título de seleção":"{}× Other national team title",
+"{}× Campeonato menor":"{}× Lower league title",
+"{}× Supertaça e mundial de clubes":"{}× Super cup or Club World Cup",
 "Chegar aos {} jogos":"Reach {} games",
 "Jogar pela seleção A":"Play for the senior national team",
 "Ser capitão numa final":"Captain the side in a final",
@@ -4071,7 +4108,37 @@ const INGLES={
 "Ver todos ({})":"See all ({})",
 "Experimenta vendas, compras e renovações sem mexer nos dados.":"Try out sales, signings and renewals without touching the data.",
 "Abrir o Simulador":"Open Simulator",
-"Ainda não há transferências registadas. O FM HUB Sync traz as do FM20 e do FM24, mas ainda não as do FM27. Também podem vir num ficheiro de perfis.":"No transfers recorded yet. FM HUB Sync brings them for FM20 and FM24, but not yet for FM27. They can also come from a profiles file.",
+"Ainda não há transferências registadas. O FM HUB Sync traz as da época atual e da anterior. Também podem vir num ficheiro de perfis.":"No transfers recorded yet. FM HUB Sync brings those from the current and previous seasons. They can also come from a profiles file.",
+"Ainda não há transferências registadas.":"No transfers recorded yet.",
+"O FM HUB Sync traz as da época atual e da anterior.":"FM HUB Sync brings those from the current and previous seasons.",
+"Também podem vir num ficheiro de perfis.":"They can also come from a profiles file.",
+"Receitas e despesas":"Income and spending",
+"Receitas e despesas por mês":"Income and spending by month",
+"Contas da época":"Season accounts",
+"Resultado":"Result",
+"{}: receita {}, despesa {}":"{}: income {}, spending {}",
+"O jogo dá {} à época, porque não a conta de julho a junho.":"The game gives {} for the season, because it does not count it from July to June.",
+"Finanças: receitas e despesas da época, mês a mês.":"Finances: the season's income and spending, month by month.",
+"Finanças: salários já assinados para cada época, e quem acaba contrato.":"Finances: wages already committed for each season, and whose contract ends.",
+"Finanças: vendas e compras por época, no Mercado.":"Finances: sales and purchases by season, in Market.",
+"As cartas de quem acaba contrato dizem se o clube tem opção de prolongar.":"Cards of players whose contract is ending say if the club has an option to extend.",
+"A receita e a despesa do mês passam para o quadro \"Receitas e despesas\".":"The month's income and spending move to the \"Income and spending\" panel.",
+"\"Quando acabam os contratos\" passa a fazer parte dos salários já assinados.":"\"When contracts end\" is now part of the wages already committed.",
+"O Mercado vazio dizia que o FM HUB Sync não trazia as transferências do FM27.":"The empty Market said FM HUB Sync did not bring FM27 transfers.",
+"Já as traz.":"It does.",
+"Ver o mês por tipo":"See the month by type",
+"Receita {}":"Income {}",
+"Despesa {}":"Spending {}",
+"Salários já assinados":"Wages already committed",
+"{} livres":"{} free",
+"Acabam no fim de {}:":"Ending at the end of {}:",
+"Ninguém acaba contrato no fim de {}.":"Nobody's contract ends at the end of {}.",
+"Salários por semana de quem já tem contrato para cada época.":"Weekly wages of those already under contract for each season.",
+"Toca numa para ver quem acaba.":"Tap one to see whose contract ends.",
+"Sem salário: {}.":"No wage: {}.",
+"Opção: +{} ano":"Option: +{} year",
+"Opção: +{} anos":"Option: +{} years",
+"Transferências por época":"Transfers by season",
 "Só os da Equipa A contam como urgentes.":"Only First Team ones count as urgent.",
 "Transferências da época":"Season's transfers",
 "Ninguém.":"Nobody.",
@@ -7976,6 +8043,14 @@ function donoDe(x){
   const l=[...jogadores.values()].filter(j=>simples(nomeFM(j))===simples(x.nome));
   return l.length===1?l[0]:undefined;
 }
+// Primeira e última observação de cada valor, com a data de cada uma: [título, [[valor, data], [valor, data]]]
+function primeiraEUltima(j){
+  const h=historias.get(j.id)||[],atr=gruposPara(j.campos['Posição']).flatMap(g=>g[1]).map(x=>x[0]),mediaAtr=c=>{const v=atr.map(k=>Number(c[k])).filter(Boolean);return v.length===atr.length?virgula(v.reduce((a,b)=>a+b)/v.length):''};
+  const meusPrints=printsTodos.filter(p=>p.id===j.id).sort((a,b)=>a.data.localeCompare(b.data)),pontas=(l,f)=>{const v=l.map(r=>[f(r),r.data]).filter(x=>x[0]&&x[0]!=='-');return v.length>1&&v[0][1]!==v.at(-1)[1]&&[v[0],v.at(-1)]};
+  return[['Idade',pontas(h,r=>r.campos.Idade)],['Valor estimado',pontas(h,r=>valorCurto(r.campos['Valor Estimado']))],['Salário',pontas(h,r=>valorCurto(r.campos['Salário']))],['Média dos atributos',pontas(h,r=>mediaAtr(r.campos))],
+    ['Capacidade',pontas(meusPrints,p=>p.capAtual!=null&&dec1(p.capAtual)+'★')],['Potencial',pontas(meusPrints,p=>p.capPotencial!=null&&dec1(p.capPotencial)+'★')]].filter(x=>x[1]);
+}
+const listaAntesDepois=l=>el('ul',{className:'antes-depois'},...l.map(([t,[a,b]])=>el('li',{},el('span',{textContent:t}),...[a,b].map(x=>el('span',{},el('b',{textContent:x[0]}),el('small',{textContent:diaCurto(x[1])}))))));
 /* ---------- Passaporte: o percurso do jogador, só com o que os dados provam ---------- */
 const epocaDoAno=a=>`${a}/${String(a+1).slice(2)}`;
 function passaporte(j){
@@ -7995,11 +8070,7 @@ function passaporte(j){
   for(const a of q.bolas)marco(a+'-10-31','Bola de Ouro '+a,bolasDoSave(j).includes(a)?'Lida do save':'Registada por ti');
   let fim='';for(const r of h){const f=r.campos.Expira;if(!f||f==='-')continue;if(fim&&f!==fim)marco(r.data,`Contrato: de ${dataCurta(fim)} para ${dataCurta(f)}`,'Visto em '+diaCurto(r.data));fim=f}
   marco(h[0].data,'Primeira vez nos dados');if(j.ultima!==ultimaData)marco(j.ultima,'Última vez nos dados');
-  // primeira e última observação de cada valor, com a data de cada uma
-  const atr=gruposPara(j.campos['Posição']).flatMap(g=>g[1]).map(x=>x[0]),mediaAtr=c=>{const v=atr.map(k=>Number(c[k])).filter(Boolean);return v.length===atr.length?virgula(v.reduce((a,b)=>a+b)/v.length):''};
-  const meusPrints=printsTodos.filter(p=>p.id===j.id).sort((a,b)=>a.data.localeCompare(b.data)),pontas=(l,f)=>{const v=l.map(r=>[f(r),r.data]).filter(x=>x[0]&&x[0]!=='-');return v.length>1&&v[0][1]!==v.at(-1)[1]&&[v[0],v.at(-1)]};
-  const compara=[['Idade',pontas(h,r=>r.campos.Idade)],['Valor estimado',pontas(h,r=>valorCurto(r.campos['Valor Estimado']))],['Salário',pontas(h,r=>valorCurto(r.campos['Salário']))],['Média dos atributos',pontas(h,r=>mediaAtr(r.campos))],
-    ['Capacidade',pontas(meusPrints,p=>p.capAtual!=null&&dec1(p.capAtual)+'★')],['Potencial',pontas(meusPrints,p=>p.capPotencial!=null&&dec1(p.capPotencial)+'★')]].filter(x=>x[1]);
+  const compara=primeiraEUltima(j);
   // da mais recente para a mais antiga; os anos sem nada ficam à vista
   const anos=[...epocas.keys()].sort((a,b)=>b-a),blocos=[],buracos=[];
   anos.forEach((a,i)=>{
@@ -8035,7 +8106,7 @@ function passaporte(j){
       (temFora||q.soLiga)&&el('small',{textContent:q.soLiga?'Há épocas em que só contam os jogos de liga.':'Nos outros clubes contam só os jogos de liga.'})),
     marcos.length>0&&el('div',{},el('div',{className:'sub',textContent:'Marcos'}),el('ul',{className:'mov marcos-p'},...marcos.map(x=>el('li',{className:x.classe?'aro-'+x.classe:''},el('span',{className:'insignia',style:x.classe?'color:var(--m)':''},icone(x.ic)),el('span',{className:'quem'},el('strong',{textContent:x.t}),el('small',{textContent:x.de})))))),
     el('details',{},el('summary',{textContent:'Época a época'}),el('ol',{className:'cronologia'},...blocos),el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm do historial de carreira. As da exportação podem contar outras provas, por isso não se somam.'})),
-    compara.length>0&&el('details',{},el('summary',{textContent:'Primeira e última observação'}),el('ul',{className:'antes-depois'},...compara.map(([t,[a,b]])=>el('li',{},el('span',{textContent:t}),...[a,b].map(x=>el('span',{},el('b',{textContent:x[0]}),el('small',{textContent:diaCurto(x[1])}))))))),
+    compara.length>0&&el('details',{},el('summary',{textContent:'Primeira e última observação'}),listaAntesDepois(compara)),
     faltas.length>0&&el('details',{className:'faltas',open:!q.estadias.length&&!q.linhas.length},el('summary',{textContent:'O que falta saber'}),el('ul',{},...faltas.map(t=>el('li',{textContent:t}))),!q.estadias.length&&registar),
     el('button',{type:'button',className:'sec registos-p',textContent:'Registos do jogador',onclick:()=>abrirRegistos(j.id)}));
 }
@@ -8803,12 +8874,41 @@ function financas(vista){
   if(!contas.length&&!mercado.length&&!plantelAtual().some(j=>salarioDe(j)!==null))return $('vFinancas').replaceChildren(semNada('Finanças','Ainda não há dados. Vêm com o FM HUB Sync ou num ficheiro de perfis, em Dados.'));
   $('vFinancas').replaceChildren(...{financas:resumoFinancas,salarios:plantelFinancas,transferencias:mercadoFinancas}[vista]().filter(Boolean));
 }
+// Receitas e despesas de uma época, mês a mês. Tocar num mês mostra as dele
+let epocaMeses,mesAberto;
+function mesesDaEpoca(){
+  const todos=[...new Map(contas.filter(x=>x.receitaMes!=null&&x.despesaMes!=null).map(x=>[x.data.slice(0,7),x])).values()];if(!todos.length)return;
+  const epocas=[...new Set(todos.map(x=>epocaDe(x.data)))].reverse(),sec=el('section',{className:'meses-fin'});
+  const pintar=()=>{
+    if(!epocas.includes(epocaMeses))epocaMeses=epocas[0];
+    const l=todos.filter(x=>epocaDe(x.data)===epocaMeses),soma=k=>l.reduce((a,x)=>a+x[k],0),R=soma('receitaMes'),D=soma('despesaMes'),max=Math.max(1,...l.flatMap(x=>[x.receitaMes,x.despesaMes]));
+    const aberto=l.find(x=>x.data.slice(0,7)===mesAberto)||l.at(-1),nomeMes=x=>meses3[+x.data.slice(5,7)-1],W=350,H=140,base=H-20,passo=W/12,alt=v=>Math.max(0,v)/max*(base-8);
+    // doze lugares, de julho a junho: um mês sem dados fica vazio
+    const grupo=x=>{const e=(+x.data.slice(5,7)+5)%12*passo,g=svg('g',{class:'alvo-mes'+(x===aberto?' aberto':''),tabindex:0,role:'button','aria-pressed':String(x===aberto),'aria-label':`${mesAno(+x.data.replaceAll('-',''))}: receita ${inteiro(x.receitaMes)}, despesa ${inteiro(x.despesaMes)}`},
+      svg('rect',{class:'fundo',x:e+1,y:0,width:passo-2,height:H,rx:6}),svg('rect',{class:'no ok',x:e+4,y:base-alt(x.receitaMes),width:10,height:alt(x.receitaMes),rx:2}),svg('rect',{class:'no mau',x:e+passo-14,y:base-alt(x.despesaMes),width:10,height:alt(x.despesaMes),rx:2}),
+      svg('text',{x:e+passo/2,y:H-6,'text-anchor':'middle'},nomeMes(x)));
+      const abrir=()=>{mesAberto=x.data.slice(0,7);pintar();sec.querySelector('.aberto')?.focus({preventScroll:true})};
+      g.onclick=abrir;g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();abrir()}};return g};
+    const sel=epocas.length>1&&el('select',{ariaLabel:'Contas da época'},...epocas.map(e=>new Option(e,e,e===epocaMeses,e===epocaMeses)));
+    if(sel)sel.onchange=()=>{epocaMeses=sel.value;mesAberto=null;pintar()};
+    // o jogo fecha a época a meio de junho: o resultado dele pode não ser a soma destes meses
+    const doJogo=resultadoPorEpoca().find(x=>x.ep===epocaMeses&&!x.cerca)?.lucro,difere=doJogo!=null&&Math.abs(doJogo-(R-D))>Math.max(1e3,Math.abs(doJogo)*.01),maior=Math.max(aberto.receitaMes,aberto.despesaMes);
+    const partes=[['Receita',aberto.receitaMes,'positivo',aberto.receitas],['Despesa',aberto.despesaMes,'negativo',aberto.despesas]].filter(x=>x[3]?.length).map(x=>composicao(...x,maior)),porTipo=gaveta('Ver o mês por tipo',...partes);
+    for(const d of porTipo.querySelectorAll('details'))d.open=true;
+    sec.replaceChildren(...[el('div',{className:'entre'},el('h2',{textContent:'Receitas e despesas'}),sel||el('small',{textContent:epocaMeses})),
+      el('div',{className:'quadros tres'},quadro('Receita',valorFin(R)),quadro('Despesa',valorFin(D)),quadro('Resultado',valorFin(R-D),classeSinal(R-D))),
+      svg('svg',{class:'disp meses',viewBox:`0 0 ${W} ${H}`,role:'group','aria-label':'Receitas e despesas por mês'},svg('line',{class:'eixo',x1:0,x2:W,y1:base,y2:base}),...l.map(grupo)),
+      el('div',{className:'mes-fin'},el('h3',{textContent:mesAno(+aberto.data.replaceAll('-',''))}),el('small',{textContent:`Receita ${valorFin(aberto.receitaMes)} · Despesa ${valorFin(aberto.despesaMes)}`}),partes.length>0&&porTipo),
+      difere&&el('small',{className:'pe-grupo',textContent:`O jogo dá ${valorFin(doJogo)} à época, porque não a conta de julho a junho.`})].filter(Boolean));
+  };
+  pintar();return sec;
+}
 function resumoFinancas(){
   const f=contas.at(-1),antes=contas.at(-2);
   if(!f)return[el('section',{},el('h2',{textContent:'Contas do clube'}),vazio('Ainda não há contas. '+faltaFin))];
   const epocas=resultadoPorEpoca(),detalhe=el('div',{className:'detalhe-fin'}),escolher=k=>{metricaConta=k;pintar()};
-  const ha=metricasConta.filter(([k])=>contas.some(x=>x[k]!=null));
-  const rotulos={saldo:'Saldo global',lucroMes:'Resultado do mês',lucroEpoca:'Resultado da época',receitaMes:'Receita do mês',despesaMes:'Despesa do mês'};
+  const ha=metricasConta.filter(([k])=>!/^(receita|despesa)Mes$/.test(k)&&contas.some(x=>x[k]!=null));
+  const rotulos={saldo:'Saldo global',lucroMes:'Resultado do mês',lucroEpoca:'Resultado da época'};
   const botoesK=[];
   const botaoK=(k,rotulo,v,classe,texto)=>{const b=quadro(rotulo,texto||valorFin(v),classe,{onclick:()=>escolher(k)});b.dataset.k=k;b.dataset.dica=`${rotulo}: ${inteiro(v)}`;botoesK.push(b);return b};
   // no início do mês o jogo tem tudo a zero: um traço e uma frase, para não parecer que faltam dados
@@ -8823,11 +8923,9 @@ function resumoFinancas(){
     for(const b of botoesK)b.ariaPressed=String(b.dataset.k===k);
     if(!k)return detalhe.replaceChildren();
     const nome=ha.find(x=>x[0]===k)[1],pts=(barrasConta[k]?mesAMes(k):contas.filter(x=>x[k]!=null)).map(x=>({d:x.data,v:x[k]}));
-    const tipos={receitaMes:['Receita','positivo',f.receitas],despesaMes:['Despesa','negativo',f.despesas]}[k];
     detalhe.replaceChildren(...[el('h3',{textContent:nome}),
       k==='lucroEpoca'&&epocas.length>1&&largE>0?porEpoca():
       pts.length>1?linhaTempo(pts,nome,{barras:barrasConta[k],sinal:true}):vazio('Só há uma data com este valor. A linha aparece quando trouxeres dados de outra data.'),
-      tipos&&tipos[2]?.length>0&&composicao(tipos[0],f[k],tipos[1],tipos[2],f[k]),
       pts.length>1&&!(k==='lucroEpoca'&&epocas.length>1)&&gaveta(`Ver os ${pts.length} valores`,listaValores([...pts].reverse().map(x=>[diaCurto(x.d),inteiro(x.v),x.v]),['','Valor']))].flat().filter(Boolean));
   };
   const u=usoSalarial(f),doPlantel=plantelAtual().reduce((x,j)=>x+(salarioDe(j)||0),0);
@@ -8839,6 +8937,7 @@ function resumoFinancas(){
       mesVazio&&el('small',{className:'pe-grupo',textContent:'Este mês ainda não tem receitas nem despesas.'}),
       f.saldo!=null&&antes?.saldo!=null&&el('small',{className:'pe-grupo',textContent:f.saldo===antes.saldo?`Saldo igual ao de ${diaCurto(antes.data)}.`:`${f.saldo>antes.saldo?'Mais':'Menos'} ${valorFin(Math.abs(f.saldo-antes.saldo))} do que em ${diaCurto(antes.data)}.`}),
       detalhe),
+    mesesDaEpoca(),
     f.aviso&&el('section',{className:'alerta-conta'},el('strong',{textContent:'Aviso do FM'}),el('p',{textContent:f.aviso}),el('div',{className:'entre'},el('small',{textContent:'Texto do FM, de '+diaCurto(f.data)}))),
     el('section',{},el('h2',{textContent:'Orçamentos'}),
       u&&el('div',{className:'uso'},el('div',{className:'entre'},el('strong',{textContent:'Salários por semana'}),u.pct&&el('b',{textContent:u.pct,style:`color:var(--${u.cor})`})),barraUso(u),el('div',{textContent:u.texto}),el('small',{className:u.p>100?'mau':'',textContent:u.nota}),doPlantel>0&&f.gastoSalarial!=null&&el('small',{textContent:`São as contas do clube, lidas do FM. Os salários dos jogadores do plantel somam ${inteiro(doPlantel)} por semana.`})),
@@ -8866,15 +8965,17 @@ function plantelFinancas(){
     el('ul',{className:'partes'},...massa.map(x=>el('li',{},el('div',{className:'entre'},el('span',{textContent:x.ep}),el('b',{textContent:inteiro(x.v)})),
       maxMassa>0&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${x.v/maxMassa*100}%`})),el('small',{textContent:`${x.n===1?'1 jogador':x.n+' jogadores'} · exportação de ${diaCurto(x.data)}`})))),
     vazio('Só conta quem vinha no ficheiro de cada época.'));
-  const plano=planoContratos(),rendimento=salarioRendimento();
+  const opcao=j=>{const v=prints.get(j.id)?.contrato?.clausulas?.find(x=>x[0]==='Opção de prolongar pelo clube')?.[1];return v?'Opção: +'+v:''};
+  const cartaFim=j=>cartaFin(j,salarioDe(j)===null?'-':valorFin(salarioDe(j))+' /s',opcao(j)||[mesAno(valorOrd(expiraDe(j))),pct(j)].filter(Boolean).join(' · '));
+  const rendimento=salarioRendimento();
   return[el('section',{className:'contratos-fin'},el('div',{className:'entre'},el('h2',{textContent:'Contratos a acabar'}),el('small',{textContent:'no fim de '+epocaDoAno(anoEpoca()+p)})),
       el('div',{className:'quadros tres'},quadro('Por semana',comSalario.length?valorFin(total):'-'),quadro('Por ano',comSalario.length?valorFin(total*52):'-'),quadro('A acabar',String(acabam.length))),
       Object.assign(botoes([[0,'Esta época'],[1,'Próxima época']],p,x=>{prazoContratos=x;financas('salarios')},'Prazo'),{className:'filtros fila'}),
-      acabam.length?fitaCartas(acabam.map(carta),'Contratos a acabar'):vazio('Ninguém acaba contrato no fim de '+epocaDoAno(anoEpoca()+p)+'.')),
+      acabam.length?fitaCartas(acabam.map(cartaFim),'Contratos a acabar'):vazio('Ninguém acaba contrato no fim de '+epocaDoAno(anoEpoca()+p)+'.')),
+    ...planoContratos(),
     el('section',{className:'plantel-fin'},el('h2',{textContent:'Plantel'}),plantelTodo(l,carta)),
     el('div',{className:'gavetas-fin'},
       (noTempo||porEpoca)&&gaveta('Salários ao longo das épocas',noTempo,porEpoca),
-      plano.length>0&&gaveta('Quando acabam os contratos',...plano),
       rendimento.length>0&&gaveta('Salário e rendimento',...rendimento))];
 }
 // o plantel em cartas, por equipa, do mais bem pago para o menos: em fila, ou todo à vista
@@ -8892,9 +8993,18 @@ function plantelTodo(l,carta){
   };
   pintar();return caixa;
 }
+// vendas e compras de cada época; tocar numa mostra-a em cima
+function balancoMercado(epocas){
+  if(epocas.length<2)return;
+  const soma=(ep,s)=>mercado.filter(x=>x.sentido===s&&epocaDe(x.data)===ep).reduce((a,x)=>a+pago(x),0),l=epocas.map(ep=>({ep,v:soma(ep,'saida'),c:soma(ep,'entrada')})),max=Math.max(1,...l.flatMap(x=>[x.v,x.c]));
+  const barra=(v,cor)=>el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--${cor});width:${v/max*100}%`}));
+  const linha=x=>el('li',{},el('button',{type:'button',className:'epoca-fin',ariaPressed:String(x.ep===epocaMercado),onclick:()=>{epocaMercado=x.ep;financas('transferencias');document.querySelector('.mercado-fin')?.scrollIntoView({block:'nearest'})}},
+    el('span',{className:'entre'},el('span',{textContent:x.ep}),el('b',{className:classeSinal(x.v-x.c),textContent:(x.v>x.c?'+':'')+valorFin(x.v-x.c)})),barra(x.v,'positivo'),barra(x.c,'negativo'),el('small',{textContent:`Vendas ${valorFin(x.v)} · Compras ${valorFin(x.c)}`})));
+  return el('section',{className:'balanco-fin'},el('h2',{textContent:'Transferências por época'}),el('ul',{className:'partes'},...l.slice(0,5).map(linha)),l.length>5&&gaveta('Épocas anteriores',el('ul',{className:'partes'},...l.slice(5).map(linha))));
+}
 function mercadoFinancas(){
   const simular=el('section',{},el('h2',{textContent:'Simulador'}),vazio('Experimenta vendas, compras e renovações sem mexer nos dados.'),el('a',{className:'botao sec bloco-fin',href:'#simulador',textContent:'Abrir o Simulador'}));
-  if(!mercado.length)return[el('section',{},el('h2',{textContent:'Transferências'}),vazio('Ainda não há transferências registadas. O FM HUB Sync traz as do FM20 e do FM24, mas ainda não as do FM27. Também podem vir num ficheiro de perfis.')),simular];
+  if(!mercado.length)return[el('section',{},el('h2',{textContent:'Transferências'}),vazio('Ainda não há transferências registadas. O FM HUB Sync traz as da época atual e da anterior. Também podem vir num ficheiro de perfis.')),simular];
   const epocas=[...new Set(mercado.map(x=>epocaDe(x.data)))].sort().reverse();
   if(!epocas.includes(epocaMercado))epocaMercado=epocas[0];
   const sel=el('select',{ariaLabel:'Transferências da época'},...epocas.map(e=>new Option(e,e,e===epocaMercado,e===epocaMercado)));
@@ -8906,7 +9016,7 @@ function mercadoFinancas(){
   };
   return[el('section',{className:'mercado-fin'},el('div',{className:'entre'},el('h2',{textContent:'Transferências'}),sel),
       el('div',{className:'quadros tres'},quadro('Entradas',valorFin(sai)),quadro('Saídas',valorFin(entra)),quadro('Diferença',(entra>sai?'+':'')+valorFin(entra-sai),classeSinal(entra-sai))),
-      el('div',{className:'lados-fin'},lado('entrada','Entradas','ok'),lado('saida','Saídas','mau'))),simular];
+      el('div',{className:'lados-fin'},lado('entrada','Entradas','ok'),lado('saida','Saídas','mau'))),balancoMercado(epocas),simular];
 }
 
 function graficos(c,gr){
@@ -10256,7 +10366,7 @@ function momentoC(j,m){
 function epocasCaminhada(j){
   const q=conquistas(j),anos=new Map(),ano=a=>anos.get(a)||anos.set(a,{ano:a,casa:null,fora:[]}).get(a);
   for(const x of q.casa)if(anoDe(x.ano))ano(anoDe(x.ano)).casa=x;
-  for(const x of q.linhas)if(anoDe(x.ano)&&x.jogos>0&&simples(x.equipa)!==simples(clubeBase))ano(anoDe(x.ano)).fora.push(x.equipa);
+  for(const x of q.linhas)if(anoDe(x.ano)&&x.jogos>0&&simples(x.equipa)!==simples(clubeBase))ano(anoDe(x.ano)).fora.push(x);
   const l=[...anos.values()].filter(x=>x.casa?.jogos>0||x.fora.length).sort((a,b)=>a.ano-b.ano);
   const estreia=l.find(x=>x.casa?.jogos>0),golo=l.find(x=>x.casa?.golos>0),melhor=[...l].sort((a,b)=>(b.casa?.jogos||0)-(a.casa?.jogos||0))[0],marcos=patamaresDe(q);
   return l.map(x=>{
@@ -10276,13 +10386,24 @@ function agoraC(j){
   linha('Ser capitão numa final',capitao?'feito':'por fazer',capitao);
   return el('section',{className:'agora-c'},el('h2',{textContent:'Agora'}),el('ul',{},...l));
 }
+// Da primeira à última importação: os valores e os atributos que mais subiram
+function cresceuC(j){
+  const l=primeiraEUltima(j).filter(x=>['Idade','Valor estimado','Média dos atributos'].includes(x[0])),com=comAtributos(historias.get(j.id)||[]);
+  const subiu=com.length>1?Object.entries(diferencas(com[0].campos,com.at(-1).campos).d).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3):[];
+  return el('section',{className:'cresceu-c'},el('h2',{textContent:'Como cresceu'}),l.length?listaAntesDepois(l):vazio('Aparece a partir da segunda importação com este jogador.'),
+    subiu.length>0&&el('p',{className:'subiu-c'},el('small',{textContent:'O que mais subiu'}),...subiu.map(([k,n])=>el('span',{},el('span',{textContent:nomes[k]}),el('b',{textContent:'+'+n})))));
+}
 function mapaC(j){
   const gr=areaDe(j)==='GR',l=epocasCaminhada(j),conta=(n,um,muitos)=>n===1?'1 '+um:`${n} ${muitos}`;
   if(!l.length)return el('section',{className:'mapa-s'},el('h2',{textContent:'Época a época'}),vazio('Ainda não há épocas com jogos nos dados.'));
   const itens=l.flatMap(x=>{
     const idade=idadeNaCaminhada(j,x.ano),marco=x.passou.at(-1);
     const feitos=[conta(x.jogos,'jogo','jogos'),gr?x.casa?.semSofrer>0&&`${x.casa.semSofrer} sem sofrer`:x.casa?.golos>0&&conta(x.casa.golos,'golo','golos'),x.trofeus.length&&conta(x.trofeus.length,'troféu da equipa','troféus da equipa')].filter(Boolean).join(' · ');
-    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{ariaHidden:'true'}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('b',{textContent:epocaDoAno(x.ano)})),idade!=null&&el('small',{textContent:`com ${idade} anos`})||'',el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
+    // nos outros clubes, uma linha por passagem, com o que o historial traz (só a liga)
+    const fora=x.fora.map(f=>{const emprestado=/empr[ée]st/i.test(f.info||'');
+      return el('div',{className:'fora-c'},el('strong',{textContent:f.equipa}),el('small',{textContent:(emprestado?'Empréstimo':'Outro clube')+' · só liga'}),
+        el('p',{textContent:[conta(f.jogos,'jogo','jogos'),gr?f.semSofrer>0&&`${f.semSofrer} sem sofrer`:f.golos>0&&conta(f.golos,'golo','golos'),!gr&&f.assist>0&&conta(f.assist,'assistência','assistências'),f.nota>0&&'nota '+dec(f.nota)].filter(Boolean).join(' · ')}))});
+    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{ariaHidden:'true'}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('b',{textContent:epocaDoAno(x.ano)})),idade!=null&&el('small',{textContent:`com ${idade} anos`})||'',(x.jogos>0||!fora.length)&&el('p',{textContent:feitos})||'',...fora)),
       ...x.passou.map(m=>el('li',{className:'com-momento m-'+m.classe},el('i',{textContent:'★'}),momentoC(j,m)))];
   });
   const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'No Hall of Fame'})));
@@ -10336,7 +10457,7 @@ function percursoGloria(j){
   mais.onclick=()=>{janela.togglePopover();const r=mais.getBoundingClientRect();janela.style.top=r.bottom+6+'px';janela.style.right=document.documentElement.clientWidth-r.right+'px'};
   return[barraTroca(j),
     cartaoC(j,mais,janela),
-    agoraC(j),mapaC(j),
+    agoraC(j),cresceuC(j),mapaC(j),
     el('section',{},el('h2',{textContent:'Lenda mundial'}),el('ol',{className:'caminho-g'},...save)),
     el('a',{className:'voltar-g',href:'#gloria',textContent:'‹ Voltar à estrada'}),
     el('button',{type:'button',className:'sec deixar-g',textContent:'Deixar de seguir',onclick:async()=>{await marcarGloria(j.id,'nao');location.replace('#gloria')}})];
@@ -10398,6 +10519,15 @@ function goatPremio([,nome,lugar]){
   if(/^Bota de Ouro/.test(nome))return'bota';
   return/UEFA|Campeões/.test(nome)?'uefa':/Liga|Premier|Série|Serie|Bundesliga/.test(nome)?'pliga':'';
 }
+const goatPesos=j=>{const area=areaDe(j);return{porJogo:area==='GR'?4:area==='Defesas'?3:2,porGolo:goatPorGolo[area]??4}};
+// troféus do clube nas épocas em que jogou; o campeonato ganho vem como troféu e como 1.º lugar e conta uma vez
+function goatTrofeus(q){
+  const epocas=new Set(q.casa.filter(x=>x.jogos>0&&anoDe(x.ano)).map(x=>epocaDoAno(anoDe(x.ano)))),vistos=new Set();
+  return historia.filter(x=>{
+    if(!(x.tipo==='trofeu'||x.tipo==='epoca'&&x.lugar===1)||!epocas.has(x.epoca))return false;
+    const k=x.epoca+'|'+simples(x.nome);return!vistos.has(k)&&!!vistos.add(k);
+  });
+}
 function goatDe(j){
   let g=goat_j.get(j);if(!g)goat_j.set(j,g=contarGoat(j));return g;
 }
@@ -10406,21 +10536,44 @@ function contarGoat(j){
   const premios=premiosDe(j);premios.forEach(x=>mais(goatPremio(x)));
   // as Bolas de Ouro registadas à mão, sem repetir as que vieram do save
   const doSave=bolasDoSave(j);q.bolas.filter(a=>!doSave.includes(a)).forEach(()=>mais('bdo'));
-  // troféus do clube nas épocas em que jogou; o campeonato ganho vem como troféu e como 1.º lugar e conta uma vez
-  const epocas=new Set(q.casa.filter(x=>x.jogos>0&&anoDe(x.ano)).map(x=>epocaDoAno(anoDe(x.ano)))),vistos=new Set();
-  for(const x of historia){
-    if(!(x.tipo==='trofeu'||x.tipo==='epoca'&&x.lugar===1)||!epocas.has(x.epoca))continue;
-    const k=x.epoca+'|'+simples(x.nome);if(!vistos.has(k)){vistos.add(k);mais(goatTitulo(x.nome))}
-  }
+  for(const x of goatTrofeus(q))mais(goatTitulo(x.nome));
   (notas.get(j.id)?.selecao||[]).forEach(x=>mais(x.t));
   const soma=k=>q.linhas.reduce((a,x)=>a+(x[k]||0),0);
   // no clube contam todos os jogos oficiais; nos outros, o save só tem os da liga
   const jogos=Math.max(soma('jogos'),...printsTodos.filter(p=>p.id===j.id).map(p=>p.carreiraTotal?.jogos||0),sairam.get(j.id)?.carreiraTotal?.jogos||0)+q.alemJogos,golos=Math.max(soma('golos'),q.total||0)+q.alemGolos;
-  const area=areaDe(j),porJogo=area==='GR'?4:area==='Defesas'?3:2,porGolo=goatPorGolo[area]??4;
+  const{porJogo,porGolo}=goatPesos(j);
   const linhas=[...Object.entries(n).map(([k,c])=>[`${c}× ${goatNomes[k]}`,c*goatValor[k]]).sort((a,b)=>b[1]-a[1]),
     ...jogos?[[`${jogos} ${jogos===1?'jogo':'jogos'}`,jogos*porJogo]]:[],...golos&&porGolo?[[`${golos} ${golos===1?'golo':'golos'}`,golos*porGolo]]:[]];
   const teste=emTeste()&&notas.get(j.id)?.goatTeste;if(teste)linhas.push(['Ajuste de teste',teste]);
   return{pontos:linhas.reduce((a,x)=>a+x[1],0),linhas};
+}
+// Os mesmos pontos, época a época: [[ano, pontos], ...]. O que não tem época (ou falta no historial) vai em "resto"
+function goatPorEpoca(j){
+  const q=conquistas(j),anos=new Map(),soma=(a,v)=>v&&a&&anos.set(a,(anos.get(a)||0)+v),{porJogo,porGolo}=goatPesos(j);
+  for(const x of q.linhas)soma(anoDe(x.ano),(x.jogos||0)*porJogo+(x.golos||0)*porGolo);
+  for(const x of q.casa){
+    const liga=k=>q.linhas.filter(y=>simples(y.equipa)===simples(clubeBase)&&anoDe(y.ano)===anoDe(x.ano)).reduce((a,y)=>a+(y[k]||0),0);
+    soma(anoDe(x.ano),Math.max(0,(x.jogos||0)-liga('jogos'))*porJogo+Math.max(0,(x.golos||0)-liga('golos'))*porGolo);
+  }
+  // um prémio ou título de seleção de 2034 é da época 2033/34
+  for(const x of premiosDe(j))soma(x[0]-1,goatValor[goatPremio(x)]);
+  const doSave=bolasDoSave(j);for(const a of q.bolas)if(!doSave.includes(a))soma(a-1,goatValor.bdo);
+  for(const x of notas.get(j.id)?.selecao||[])soma(x.a-1,goatValor[x.t]);
+  for(const x of goatTrofeus(q))soma(anoDe(x.epoca),goatValor[goatTitulo(x.nome)]);
+  const l=[...anos].sort((a,b)=>b[0]-a[0]);
+  return{epocas:l,resto:goatDe(j).pontos-l.reduce((a,x)=>a+x[1],0)};
+}
+// O lugar a seguir e o que chega para lá: exemplos com um só tipo de feito. Empatado fica atrás, por isso é mais um ponto
+function goatSubir(j,lista=goatLista()){
+  const eu=lista.find(x=>x.j?.id===j.id),pontos=eu?.pontos||0,lugar=eu?.lugar||Infinity;
+  if(lugar===1)return null;
+  const alvo=lugar>100?lista[99]:lista[lugar-2],falta=alvo.pontos-pontos+1,{porJogo,porGolo}=goatPesos(j);
+  const liga=ligaAtual?.nome&&goatTitulo(ligaAtual.nome),exemplos=['bdo','cl',...['lf','lp'].includes(liga)?[liga]:[]].map(k=>[Math.ceil(falta/goatValor[k]),goatNomes[k],goatValor[k]]).filter(x=>x[0]<=5).map(([n,nome,v])=>[`${n}× ${nome}`,n*v]);
+  const golos=porGolo&&Math.ceil(falta/porGolo),jogos=Math.ceil(falta/porJogo);
+  if(golos&&golos<=100)exemplos.push([`${golos} ${golos===1?'golo':'golos'}`,golos*porGolo]);
+  else if(jogos<=100)exemplos.push([`${jogos} ${jogos===1?'jogo':'jogos'}`,jogos*porJogo]);
+  if(!exemplos.length)exemplos.push([`${Math.ceil(falta/goatValor.bdo)}× ${goatNomes.bdo}`,Math.ceil(falta/goatValor.bdo)*goatValor.bdo]);
+  return{alvo,falta,lugar:lugar>100?100:lugar-1,exemplos:exemplos.sort((a,b)=>a[1]-b[1]).slice(0,3)};
 }
 // Os reais e os da carreira juntos, por pontos. Em caso de empate, o real fica à frente
 function goatLista(){
@@ -10464,10 +10617,14 @@ function abrirGoat(x){
       if(minhas.some(y=>y.t===t&&y.a===a))return pintar('Esse título já está registado.');
       guardar([...minhas,{t,a}])};
     const tirar=y=>{const nome=selecoes.find(s=>s[0]===y.t)[1],b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${nome} ${y.a}`},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar ${nome} ${y.a}?`,'Apagar'))guardar(minhas.filter(z=>z!==y))};return el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${nome} ${y.a}`})),b)};
-    const aberto=!!d.querySelector('details')?.open||!!erro;
+    const subir=!j.antigo&&goatSubir(j,lista),por=goatPorEpoca(j),epocasAbertas=!!d.querySelector('.goat-epocas')?.open;
+    const aberto=!!d.querySelector('.goat-selecoes')?.open||!!erro;
     d.replaceChildren(...[...topo,...conquistasG(agora.linhas.length?linhas(agora.linhas):vazio('Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.')),
+      subir&&el('section',{className:'goat-subir'},el('h3',{textContent:`Faltam ${pts(subir.falta)} para o #${subir.lugar}`}),
+        vazio(`Passa ${goatNome(subir.alvo)}. Chega um destes:`),linhas(subir.exemplos)),
+      por.epocas.length>0&&el('details',{className:'goat-epocas',open:epocasAbertas},el('summary',{textContent:'Pontos por época'}),linhas([...por.epocas.map(([a,v])=>[epocaDoAno(a),v]),...por.resto?[['Sem época conhecida',por.resto]]:[]])),
       vazio('Só soma o que a app sabe: jogos e golos oficiais no teu clube (nos outros, só os da liga), títulos ganhos no teu clube, prémios lidos do save e o que registares.'),
-      el('details',{open:aberto},el('summary',{textContent:'Registar título de seleção'}),minhas.length>0&&el('ul',{className:'mov'},...minhas.map(tirar)),juntar,erro&&el('small',{className:'mau',role:'alert',textContent:erro})),
+      el('details',{className:'goat-selecoes',open:aberto},el('summary',{textContent:'Registar título de seleção'}),minhas.length>0&&el('ul',{className:'mov'},...minhas.map(tirar)),juntar,erro&&el('small',{className:'mau',role:'alert',textContent:erro})),
       el('div',{className:'accoes'},fechar,!j.antigo&&document.body.dataset.vista!=='perfil'&&el('button',{type:'button',textContent:'Ver perfil',onclick:()=>{d.close();location.hash='#j/'+encodeURIComponent(j.id)}}))].filter(Boolean));
   };
   d.onclose=()=>{d.remove();if(document.body.dataset.vista==='goat')mostrar();else if(!x.real)document.querySelector('.atalho-goat')?.replaceWith(atalhoGoat(pessoa(x.j.id)))};
@@ -14429,18 +14586,23 @@ function definirLimites(){
 }
 
 /* ---------- Contratos e salários ---------- */
+// O que já está assinado em cada época, e quem acaba contrato no fim dela
 function planoContratos(){
-  const l=plantelAtual().filter(j=>valorOrd(expiraDe(j))),total=l.reduce((s,j)=>s+(salarioDe(j)||0),0);
-  if(!l.length)return[];
-  const anos=new Map();
-  for(const j of l){const a=Math.floor(valorOrd(expiraDe(j))/1e4);(anos.get(a)||anos.set(a,[]).get(a)).push(j)}
-  const sem=plantelAtual().length-l.length;
-  return[el('section',{},el('h2',{textContent:'Plano de contratos'}),...[...anos].sort((a,b)=>a[0]-b[0]).map(([ano,js])=>{
-    const s=js.reduce((x,j)=>x+(salarioDe(j)||0),0),semSal=js.filter(j=>salarioDe(j)===null).length;
-    return el('div',{},el('details',{},el('summary',{},`${ano}: ${js.length} ${js.length===1?'jogador':'jogadores'}`,total>0&&el('small',{style:'margin-left:auto',textContent:semSal===js.length?'salário por saber':`${euros(s)} (${Math.round(s/total*100)}%)`+(semSal?` · ${semSal} sem salário`:'')})),
-      el('ul',{},...js.sort((a,b)=>(salarioDe(b)||0)-(salarioDe(a)||0)).map(j=>el('li',{},ligacao(j),el('small',{textContent:[nomeGrupo(equipaDe(j).g),expiraDe(j),salarioDe(j)&&euros(salarioDe(j))].filter(Boolean).join(' · ')}))))),
-      total>0&&semSal<js.length&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${s/total*100}%`})));
-  }),vazio('Ano em que o contrato acaba e salário por semana. O que os clubes dos emprestados pagam não vem na exportação.'+(sem?` Sem data de contrato: ${sem}.`:'')))];
+  const l=plantelAtual().filter(j=>valorOrd(expiraDe(j)));if(!l.length)return[];
+  const sem=plantelAtual().length-l.length,semSal=l.filter(j=>salarioDe(j)===null).length,soma=js=>js.reduce((s,j)=>s+(salarioDe(j)||0),0),total=soma(l),epocas=[];
+  for(let n=0,js=l;js.length&&n<12;n++){
+    const fim=(anoEpoca()+1+n)*1e4+701,ficam=js.filter(j=>valorOrd(expiraDe(j))>=fim);
+    epocas.push({n,js,saem:js.filter(j=>!ficam.includes(j)).sort((a,b)=>(salarioDe(b)||0)-(salarioDe(a)||0))});js=ficam;
+  }
+  const jogadoresN=n=>n===1?'1 jogador':n+' jogadores';
+  return[el('section',{className:'assinados-fin'},el('h2',{textContent:'Salários já assinados'}),...epocas.map(({n,js,saem})=>{
+    const s=soma(js),ep=epocaDoAno(anoEpoca()+n),d=el('details',{open:abertosFin.has('assinados'+ep)},el('summary',{},el('span',{className:'entre'},el('span',{textContent:ep}),total>0&&el('b',{textContent:valorFin(s)+' /s'})),
+        total>0&&el('span',{className:'trilho',ariaHidden:'true'},el('span',{style:`--cor:var(--teal);width:${s/total*100}%`})),
+        el('small',{textContent:[jogadoresN(js.length),n&&total>s&&valorFin(total-s)+' livres'].filter(Boolean).join(' · ')})),
+      el('p',{className:'pe-grupo',textContent:saem.length?`Acabam no fim de ${ep}:`:`Ninguém acaba contrato no fim de ${ep}.`}),
+      saem.length>0&&el('ul',{},...saem.map(j=>el('li',{},ligacao(j),el('small',{textContent:[nomeGrupo(equipaDe(j).g),expiraDe(j),salarioDe(j)&&euros(salarioDe(j))].filter(Boolean).join(' · ')})))));
+    d.ontoggle=()=>d.open?abertosFin.add('assinados'+ep):abertosFin.delete('assinados'+ep);return d;
+  }),vazio('Salários por semana de quem já tem contrato para cada época. Toca numa para ver quem acaba.'+(sem?` Sem data de contrato: ${sem}.`:'')+(semSal?` Sem salário: ${semSal}.`:'')))];
 }
 let areaDisp='',equipasDisp=['Equipa A'];
 function salarioRendimento(){
@@ -15194,7 +15356,7 @@ addEventListener('hashchange',()=>{navegar();const p=ancoras[location.hash.slice
 const verAlvos=()=>{if(location.hash==='#alvos')dispatchEvent(new HashChangeEvent('hashchange'));else location.hash='#alvos'};
 /* ---------- Menu lateral: perfil, dados, definições e modo claro ---------- */
 const lateral=$('lateral');
-$('abrirMenu').addEventListener('click',()=>{for(const a of lateral.querySelectorAll('a')){const v=document.body.dataset.vista;a.toggleAttribute('aria-current',a.getAttribute('href')===location.hash||menuAtual===menuDe(a.hash.slice(1))?.[0]&&!!menuAtual||a.hash==='#treinador'&&v==='conquistas')}});
+$('abrirMenu').addEventListener('click',()=>{for(const a of lateral.querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')===location.hash||menuAtual===menuDe(a.hash.slice(1))?.[0]&&!!menuAtual)});
 // abre e fecha sozinho (toque fora e Esc); fecha também no botão e ao escolher um destino
 lateral.addEventListener('click',e=>{if(e.target.closest('#fecharMenu,a'))lateral.togglePopover(false)});
 
@@ -17640,6 +17802,7 @@ function dadosDeExemplo(){
     prints.push({id:id(i),data:hoje,quando,posicoes:{},funcoes:[],dados:{},stats:[{...parte(estaEpoca,.7),jogos:liga_,comp:'Liga'},{...parte(estaEpoca,.3),jogos:jogosAgora-liga_,comp:'Taças'}],total:estaEpoca,dataStats:hoje,carreira:noClube,oficiais:noClube,dataCarreira:hoje,
       carreiraTotal:{jogos:soma('jogos'),golos:soma('golos')},camisola:String([1,13,2,4,5,15,3,22,6,8,10,20,28,7,11,17,9,19,30,14][i]??40+i),capAtual:estrelas,capPotencial:Math.min(5,estrelas+(idade<20?2:idade<23?1:0)),
       lesao:i===4?{nome:'entorse no tornozelo',desde:'2031-02-28',treino:'2031-03-15',volta:'2031-03-21'}:i===17?{nome:'distensão dos gémeos',desde:'2031-03-06',treino:'2031-04-02',volta:'2031-04-10'}:null,dataLesao:hoje,
+      ...i===15?{contrato:{data:hoje,inicio:'2029-07-01',premios:[],clausulas:[['Opção de prolongar pelo clube','1 ano']]}}:{},
       ...i===16?{premios:[[2029,'Jogador do Ano da Primeira Liga',1],[2030,'Jogador do Ano da Primeira Liga',1],[2030,'Equipa do Ano da Primeira Liga',1]]}:i===10?{premios:[[2030,'Equipa do Ano da Primeira Liga',1]]}:{}});
     if([12,18,22].includes(i))junta({id:'g|'+id(i),tipo:'gloria',idJogador:id(i),estado:'segue'});
   });
@@ -17670,7 +17833,7 @@ function dadosDeExemplo(){
     const r=receitas.reduce((a,x)=>a+x[1],0),g=despesas.reduce((a,x)=>a+x[1],0);saldo+=r-g;
     junta({id:'f|'+data,tipo:'financas',data,saldo,receitaMes:r,despesaMes:g,lucroMes:r-g,lucroEpoca:saldo-9.4e6,lucroUltima:31e5,orcTransf:34e5,orcSalarial:Math.ceil(folha*1.15/1e4)*1e4,gastoSalarial:Math.round(folha*1.04),receitas,despesas});
   });
-  for(const[data,nome,clube,valor,sentido,jogador]of[['2030-07-04','Mateo Ferrusola','Deportivo Almenara','4,2M €','entrada',11],['2030-07-19','Kauê Bentivi','Atlético Paraense do Sul','1,8M €','entrada',14],['2030-08-12','Dragan Mirkovač',clubes[0],'6,75M €','saida'],['2031-01-08','Emil Vasterholm','Norrvik IF','1,2M €','entrada',17],['2031-01-20','Bino Calhandriz',clubes[7],'Empréstimo','saida']])
+  for(const[data,nome,clube,valor,sentido,jogador]of[['2029-07-15','Yannis Delmarque','Olympique des Dunes','2,1M €','entrada',6],['2029-08-20','Ramiro Cortegada',clubes[3],'5,4M €','saida'],['2030-07-04','Mateo Ferrusola','Deportivo Almenara','4,2M €','entrada',11],['2030-07-19','Kauê Bentivi','Atlético Paraense do Sul','1,8M €','entrada',14],['2030-08-12','Dragan Mirkovač',clubes[0],'6,75M €','saida'],['2031-01-08','Emil Vasterholm','Norrvik IF','1,2M €','entrada',17],['2031-01-20','Bino Calhandriz',clubes[7],'Empréstimo','saida']])
     junta({id:`t|${data}|${nome}|${sentido}`,tipo:'transferencia',sentido,data,nome,idJogador:jogador?id(jogador):'',clube,valor});
   junta({id:'s|4-2-3-1',tipo:'tactica',nome:'4-2-3-1',mentalidade:'Positiva',principal:true,onze:[['GR-C','GR','Guarda-Redes','De',0],['D-E','DL','Defesa Lateral','Ap',6],['D-C','DC','Defesa Central','De',3],['D-C','DBI','Defesa Com Bola','De',4],['D-D','DL','Defesa Lateral','Ap',2],['M-C','MC','Médio Centro','De',8,37],['M-C','MC','Médio Centro','Ap',10,63],['MO-E','Ex','Extremo','At',14],['MO-C','AS','Avançado Sombra','At',11],['MO-D','AI','Avançado Interior','Ap',13],['PL-C','PL','Ponta de Lança','At',16]].map(([pos,sigla,papel,tarefa,i,x])=>({pos,sigla,papel,tarefa,titular:id(i),...x?{x}:{}}))});
   junta({id:'decisao-exemplo',tipo:'decisao',criada:hoje,feita:'',prazo:'2031-05-31',estado:'analisar',prioridade:true,jogador:id(3),texto:'Renovar até ao fim da época'});

@@ -332,7 +332,7 @@ function momentoC(j,m){
 function epocasCaminhada(j){
   const q=conquistas(j),anos=new Map(),ano=a=>anos.get(a)||anos.set(a,{ano:a,casa:null,fora:[]}).get(a);
   for(const x of q.casa)if(anoDe(x.ano))ano(anoDe(x.ano)).casa=x;
-  for(const x of q.linhas)if(anoDe(x.ano)&&x.jogos>0&&simples(x.equipa)!==simples(clubeBase))ano(anoDe(x.ano)).fora.push(x.equipa);
+  for(const x of q.linhas)if(anoDe(x.ano)&&x.jogos>0&&simples(x.equipa)!==simples(clubeBase))ano(anoDe(x.ano)).fora.push(x);
   const l=[...anos.values()].filter(x=>x.casa?.jogos>0||x.fora.length).sort((a,b)=>a.ano-b.ano);
   const estreia=l.find(x=>x.casa?.jogos>0),golo=l.find(x=>x.casa?.golos>0),melhor=[...l].sort((a,b)=>(b.casa?.jogos||0)-(a.casa?.jogos||0))[0],marcos=patamaresDe(q);
   return l.map(x=>{
@@ -352,13 +352,24 @@ function agoraC(j){
   linha('Ser capitão numa final',capitao?'feito':'por fazer',capitao);
   return el('section',{className:'agora-c'},el('h2',{textContent:'Agora'}),el('ul',{},...l));
 }
+// Da primeira à última importação: os valores e os atributos que mais subiram
+function cresceuC(j){
+  const l=primeiraEUltima(j).filter(x=>['Idade','Valor estimado','Média dos atributos'].includes(x[0])),com=comAtributos(historias.get(j.id)||[]);
+  const subiu=com.length>1?Object.entries(diferencas(com[0].campos,com.at(-1).campos).d).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3):[];
+  return el('section',{className:'cresceu-c'},el('h2',{textContent:'Como cresceu'}),l.length?listaAntesDepois(l):vazio('Aparece a partir da segunda importação com este jogador.'),
+    subiu.length>0&&el('p',{className:'subiu-c'},el('small',{textContent:'O que mais subiu'}),...subiu.map(([k,n])=>el('span',{},el('span',{textContent:nomes[k]}),el('b',{textContent:'+'+n})))));
+}
 function mapaC(j){
   const gr=areaDe(j)==='GR',l=epocasCaminhada(j),conta=(n,um,muitos)=>n===1?'1 '+um:`${n} ${muitos}`;
   if(!l.length)return el('section',{className:'mapa-s'},el('h2',{textContent:'Época a época'}),vazio('Ainda não há épocas com jogos nos dados.'));
   const itens=l.flatMap(x=>{
     const idade=idadeNaCaminhada(j,x.ano),marco=x.passou.at(-1);
     const feitos=[conta(x.jogos,'jogo','jogos'),gr?x.casa?.semSofrer>0&&`${x.casa.semSofrer} sem sofrer`:x.casa?.golos>0&&conta(x.casa.golos,'golo','golos'),x.trofeus.length&&conta(x.trofeus.length,'troféu da equipa','troféus da equipa')].filter(Boolean).join(' · ');
-    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{ariaHidden:'true'}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('b',{textContent:epocaDoAno(x.ano)})),idade!=null&&el('small',{textContent:`com ${idade} anos`})||'',el('p',{textContent:feitos}),x.fora.length>0&&el('p',{textContent:'Também no '+[...new Set(x.fora)].join(', ')})||'')),
+    // nos outros clubes, uma linha por passagem, com o que o historial traz (só a liga)
+    const fora=x.fora.map(f=>{const emprestado=/empr[ée]st/i.test(f.info||'');
+      return el('div',{className:'fora-c'},el('strong',{textContent:f.equipa}),el('small',{textContent:(emprestado?'Empréstimo':'Outro clube')+' · só liga'}),
+        el('p',{textContent:[conta(f.jogos,'jogo','jogos'),gr?f.semSofrer>0&&`${f.semSofrer} sem sofrer`:f.golos>0&&conta(f.golos,'golo','golos'),!gr&&f.assist>0&&conta(f.assist,'assistência','assistências'),f.nota>0&&'nota '+dec(f.nota)].filter(Boolean).join(' · ')}))});
+    return[el('li',{className:marco?'m-'+marco.classe:''},el('i',{ariaHidden:'true'}),el('div',{},el('h3',{},el('span',{textContent:x.titulo}),el('b',{textContent:epocaDoAno(x.ano)})),idade!=null&&el('small',{textContent:`com ${idade} anos`})||'',(x.jogos>0||!fora.length)&&el('p',{textContent:feitos})||'',...fora)),
       ...x.passou.map(m=>el('li',{className:'com-momento m-'+m.classe},el('i',{textContent:'★'}),momentoC(j,m)))];
   });
   const fim=estaRetirado(j)&&el('li',{className:'fim-c'},el('i',{textContent:'★'}),el('div',{},camisolaRetirada(j),el('strong',{textContent:'No Hall of Fame'})));
@@ -412,7 +423,7 @@ function percursoGloria(j){
   mais.onclick=()=>{janela.togglePopover();const r=mais.getBoundingClientRect();janela.style.top=r.bottom+6+'px';janela.style.right=document.documentElement.clientWidth-r.right+'px'};
   return[barraTroca(j),
     cartaoC(j,mais,janela),
-    agoraC(j),mapaC(j),
+    agoraC(j),cresceuC(j),mapaC(j),
     el('section',{},el('h2',{textContent:'Lenda mundial'}),el('ol',{className:'caminho-g'},...save)),
     el('a',{className:'voltar-g',href:'#gloria',textContent:'‹ Voltar à estrada'}),
     el('button',{type:'button',className:'sec deixar-g',textContent:'Deixar de seguir',onclick:async()=>{await marcarGloria(j.id,'nao');location.replace('#gloria')}})];
