@@ -46,11 +46,29 @@ async function pedirAoPC(pc,que,corpo,limite){
   return r.text();
 }
 // As imagens do PC que não estão cá, ou que mudaram. As que puseste à mão não se tocam
+/* Onde o navegador não deixa falar com o PC daqui, a app tem de sair para a página dele. Se o PC não estiver lá, aparece um erro do navegador:
+   avisa-se na primeira vez e, a quem volta sem dados, diz-se o que fazer. */
+const saidaPC='fmhub.saidaPC';
+async function avisarSaida(){
+  try{if(localStorage.getItem(saidaPC))return true}catch{}
+  if(!await perguntar('Este navegador precisa de abrir a página do teu PC para trazer os dados. Depois voltas aqui sozinho.\nSe aparecer uma página de erro, o PC não respondeu: volta atrás e vê se o FM HUB Sync está aberto.','Continuar'))return false;
+  try{localStorage.setItem(saidaPC,'1')}catch{}
+  return true;
+}
+function irAoPC(pc){try{sessionStorage.setItem(saidaPC,'1')}catch{}location.href='http://'+pc}
+function voltouDoPC(){
+  try{if(!sessionStorage.getItem(saidaPC))return;sessionStorage.removeItem(saidaPC)}catch{return}
+  if(chegou||voltaEnvio)return;
+  const msg=$('msgCopia');location.hash='#dados';msg.className='resultado mau';
+  msg.textContent='Não chegaram dados do PC. Vê se o FM HUB Sync está aberto e no mesmo Wi-Fi, e tenta outra vez. Se o endereço do PC mudou, lê outra vez o código QR.';
+  setTimeout(()=>msg.scrollIntoView({block:'nearest'}),100);
+}
+addEventListener('pageshow',e=>{if(e.persisted){const b=$('buscarPC');if(b)b.disabled=false;voltouDoPC()}});
 const faltamImagens=l=>(Array.isArray(l)?l:[]).filter(([id,v])=>{const f=fotos.get(id);return!f||(f.quando||0)<=1&&f.v!==v}).map(x=>x[0]);
 async function buscarAoPC(pc){
   // sem PC ligado (primeira vez, pelo leitor de código) ainda não há botão
-  const msg=$('msgCopia'),b=$('buscarPC')||{},peloEndereco=()=>{location.href='http://'+pc},estado=await autorizacaoPC();
-  if(!estado||estado==='denied')return peloEndereco();
+  const msg=$('msgCopia'),b=$('buscarPC')||{},peloEndereco=()=>irAoPC(pc),estado=await autorizacaoPC();
+  if(!estado||estado==='denied')return await avisarSaida()&&peloEndereco();
   const diz=(t,c='')=>{msg.className='resultado'+c;msg.textContent=t};
   b.disabled=true;diz('A falar com o PC…');msg.scrollIntoView({block:'nearest'});
   let f;
@@ -187,8 +205,9 @@ mostrarPC();
 
 (async()=>{
   try{
-    const espera=setTimeout(()=>textoPt($('estado'))==='A verificar…'&&aviso(
-      `A base de dados não responde (${location.protocol}). Fecha todos os separadores e o navegador e volta a abrir.`),5000);
+    const espera=setTimeout(()=>{if(textoPt($('estado'))!=='A verificar…')return;
+      aviso('Os dados guardados não respondem. Fecha todos os separadores e o navegador e volta a abrir.');
+      arranqueFalhou('Os dados não respondem','Fecha todos os separadores e o navegador e volta a abrir. Nada foi apagado.')},5000);
     await acharCarreiras();
     db=await abrir().finally(()=>clearTimeout(espera));
     $('estado').className='';
@@ -199,11 +218,14 @@ mostrarPC();
     try{const r=JSON.parse(sessionStorage.getItem('fmhub.recado'));sessionStorage.removeItem('fmhub.recado');if(r){$(r.onde).className=r.classe;$(r.onde).textContent=r.texto;$(r.onde).scrollIntoView({block:'nearest'})}}catch{}
     if(chegou)await receber();
     if(voltaEnvio)await enviado();
+    voltouDoPC();
     if(doTelemovel)esperarTelemovel();
   }catch(e){
     $('estado').className='mau';
-    $('estado').textContent=e?.name==='VersionError'?'Estes dados foram guardados por uma versão mais recente da app. Abre o index.html mais novo.'
-      :`Não consigo guardar dados neste modo (${location.protocol}): ${e?.message||e}`;
+    const[titulo,texto]=e?.name==='VersionError'?['A app está desatualizada','Estes dados foram guardados por uma versão mais recente da app. Atualiza a app.']
+      :db?['Não consegui mostrar os teus dados','Continuam guardados neste aparelho. Guarda uma cópia e tenta outra vez.']
+      :['Este navegador não deixa guardar dados','Se estás numa janela privada, abre o FM HUB numa janela normal.'];
+    $('estado').textContent=titulo+'. '+texto;location.hash='#inicio';arranqueFalhou(titulo,texto,String(e?.message||e));
   }
 })();
 

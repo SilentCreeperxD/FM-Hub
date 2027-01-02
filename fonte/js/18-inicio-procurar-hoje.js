@@ -12,6 +12,8 @@ function passosSync(){
     el('li',{textContent:'Extrai o .zip e abre o fmhub-sync. O programa ainda não é assinado: o Windows pode avisar que não o conhece.'}),
     el('li',{textContent:'No PC, carrega em «Abrir o FM HUB neste PC». No telemóvel, no mesmo Wi-Fi, aponta a câmara ao código QR que aparece no PC.'})));
 }
+// Um ecrã que ainda não tem jogadores: o que falta e o botão para os ir buscar
+const faltaPlantel=()=>el('div',{className:'falta-plantel'},vazio('Ainda não há jogadores.'),el('button',{type:'button',textContent:'Trazer os dados do jogo',onclick:()=>{location.hash='#dados'}}));
 // Sem dados há três caminhos: o FM HUB Sync no PC, a exportação do FM ou uma cópia já feita
 function comecar(){
   const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{if(id==='ficheiro')$('exportacaoFM').open=true;const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
@@ -429,7 +431,7 @@ function blocos(gente){
     bloco('alerta','#alertas','Alertas','Sem alertas',[...ordem.filter(g=>peso(g)>1).map(de),...agora(),...ordem.filter(g=>peso(g)<=1).map(de)]));
 }
 function paginaHoje(){
-  const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
+  const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},el('h2',{textContent:'Falta o plantel'}),vazio('Os registos que já tens ficam guardados. Traz o teu clube para veres o resto.'),comecar()));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   const destaques=emDestaque();
   v.replaceChildren(...[boasVindas(),capaTopo(destaques),atalhosCapa(),destaques,blocos(gente)].filter(Boolean));

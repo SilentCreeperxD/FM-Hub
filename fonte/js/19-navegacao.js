@@ -87,6 +87,13 @@ function pintarMenus(vista){
   // no telemóvel o separador escolhido pode ficar fora do ecrã: vai para o meio da fila
   if(menu)requestAnimationFrame(()=>{const b=$('submenu').querySelector('[aria-pressed=true]'),f=b?.parentElement;if(f){const r=b.getBoundingClientRect(),c=f.getBoundingClientRect();f.scrollLeft+=r.left+r.width/2-c.left-c.width/2}});
 }
+// Um ecrã que não abre não leva os outros atrás: primeiro tira-se o que estiver estragado; se não for disso, diz-se
+function ecraFalhou(e,caixa){
+  if(!aMostrar)return mostrar(); // procura o que esteja estragado e volta a pintar este ecrã
+  caixa.replaceChildren(el('section',{className:'arranque',role:'alert'},el('h2',{textContent:'Não consegui abrir este ecrã'}),el('p',{textContent:'Os teus dados continuam guardados e os outros ecrãs funcionam.'}),
+    el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ir para o Clube',onclick:()=>{location.hash='#hoje'}}),el('button',{type:'button',className:'sec',textContent:'Guardar uma cópia',onclick:()=>$('exportar').click()}))));
+  reportError(e); // fica na consola do navegador, e os testes dão por ele
+}
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
   const m=location.hash.match(/^#j\/([^/]+)(?:\/(.+))?$/),j=m&&jogadores.get(decodeURIComponent(m[1])),pedido=location.hash.slice(1).replace(/^gloria\/.*/,'gloria'),h=antigosEnderecos[pedido]||pedido;
@@ -100,6 +107,8 @@ function navegar(){
   }
   if(atual==='hoje'&&vista!=='hoje')fimChegada();
   if(vista!==atual&&['dados','copias','definicoes'].includes(vista)&&$('msgCopia').classList.contains('ok'))$('msgCopia').textContent='';
+  // o "voltar" do telemóvel muda de ecrã com o tutorial aberto: não fica por cima do outro
+  if(vista!==atual)document.querySelector('dialog.tutorial')?.close();
   // a Caminhada e o GOAT anunciam-se ao abrir
   if(vista!==atual&&(vista==='gloria'||vista==='goat'))tocarSom(vista);
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
@@ -109,8 +118,8 @@ function navegar(){
   for(const v of Object.keys(pintores))$(caixaDe(v)).hidden=caixaDe(v)!==caixa;
   for(const s of document.querySelectorAll('#vDados>[data-sub]'))s.classList.toggle('fora',s.dataset.sub!==vista);
   document.querySelector('dialog.escolha')?.close();if(vista!==atual||j&&j.id!==idPerfil)document.querySelector('dialog.mostra')?.close();
-  if(j)perfil(j);else $('vPerfil').replaceChildren();
-  pintores[vista]?.(vista);
+  try{if(j)perfil(j);else $('vPerfil').replaceChildren();pintores[vista]?.(vista)}
+  catch(e){if(aExperimentar)throw e;ecraFalhou(e,caixa?$(caixa):$('vPerfil'))}
   pintarAvisos();
   esconderBalao();
   if(vista!==atual||j&&j.id!==idPerfil)$('lateral').togglePopover(false); // voltar a pintar o mesmo ecrã não fecha o menu
@@ -280,7 +289,7 @@ $('importar').onclick=async()=>{
     const lidos=[];
     for(const[i,f]of fs.entries()){
       try{
-        verTamanho(f,'html');const l=lerExportacao(await f.text());
+        conhecerFicheiro(f);verTamanho(f,'html');const l=lerExportacao(await f.text());
         if(!l.jogadores.size)throw new Error('Não encontrei jogadores com ID.');
         lidos.push({...l,data:dataDe(i),nome:f.name});
       }catch(e){throw new Error((fs.length>1?f.name+': ':'')+e.message+(fs.length>1?' Não importei nenhum ficheiro.':''))}

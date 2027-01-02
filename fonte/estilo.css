@@ -740,6 +740,8 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 /* Visita guiada: o ecrã fica à vista, escurecido, com um botão iluminado */
 aside.visita{position:fixed;z-index:6;left:8px;right:8px;bottom:80px;display:flex;flex-direction:column;box-sizing:border-box;max-width:460px;max-height:min(46dvh,460px);margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--painel);border:1px solid var(--teal);box-shadow:0 12px 32px rgba(0,0,0,.5);text-align:left}
 @media(min-width:1000px){aside.visita{left:auto;right:20px;bottom:20px;width:360px;max-height:min(70dvh,560px);margin:0}}
+/* os ecrãs que cabem à justa não rolam: durante a visita têm de rolar, senão o cartão tapa o que se pede para tocar */
+@media(max-width:999px){html:has(body.em-visita){overflow:auto!important}body.em-visita:not(.inicio){padding-bottom:calc(var(--visita,0px) + 96px)!important}}
 body.em-visita{padding-bottom:calc(var(--visita,0px) + 96px)}
 .visita .topo{display:flex;align-items:center;gap:6px}.visita .topo>div{flex:1;min-width:0}.visita .topo small{color:var(--suave)}.visita .topo button{flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:none;color:var(--suave);font-size:17px}
 .visita .corpo{overflow:auto;overscroll-behavior:contain;min-height:0}.visita.pequeno .corpo{display:none}
@@ -2418,3 +2420,6 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .pontos-c button::before{content:'';position:absolute;inset:-9px -2px}
 .relvado>.peca.mc.hist b{font-size:10.5px;letter-spacing:-.03em}
 th>.ord{position:relative}th>.ord::after{content:'';position:absolute;inset:-5px -6px}
+/* arranque falhado, ecrã que não abre e ecrãs ainda sem plantel */
+.arranque{text-align:left}.arranque h2{margin-top:0}.arranque small{display:block;margin-top:12px;color:var(--suave);overflow-wrap:anywhere}
+.arranque .accoes{display:flex;flex-wrap:wrap;gap:8px}.falta-plantel button{margin-top:12px}
