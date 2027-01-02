@@ -2007,7 +2007,8 @@ teste('capa do clube: um nome que não cabe passa a inicial, e volta inteiro qua
 });
 
 teste('campo: em nenhuma tática uma carta tapa o nome de outra, do telemóvel pequeno ao computador',async p=>{
-  await p.evaluate(()=>abrirExemplo());await p.waitForFunction(()=>jogadores.size>20&&tacticas.length);
+  await Promise.all([p.waitForEvent('load'),p.evaluate(()=>{abrirExemplo()})]); // recarrega a página: não esperar pelo fim lá dentro
+  await p.waitForFunction(()=>jogadores.size>20&&tacticas.length);
   const taticas={'4-2-3-1':['GR','D-E','D-C','D-C','D-D','M-C','M-C','MO-E','MO-C','MO-D','PL-C'],'4-4-2':['GR','D-E','D-C','D-C','D-D','M-E','M-C','M-C','M-D','PL-C','PL-C'],
     '4-1-2-1-2':['GR','D-E','D-C','D-C','D-D','MD-C','M-C','M-C','MO-C','PL-C','PL-C'],'3-4-3':['GR','D-C','D-C','D-C','DA-E','MD-C','MD-C','DA-D','MO-E','PL-C','MO-D']};
   for(const[width,height]of[[360,640],[390,844],[1280,720]]){
