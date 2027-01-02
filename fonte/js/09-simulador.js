@@ -1,7 +1,15 @@
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
 let planoAberto='';
-const lerDinheiro=t=>{const n=t.trim()?valorNum(t.trim().replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
-const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M'+simbolo:euros(n);
+// Um valor escrito à mão: "8M", "8 milhões", "50k", "50.000", "50,000", "50 000 €" (como a app o volta a mostrar).
+// Em inglês "5m" são cinco milhões; em português, como no FM, são cinco mil. Um número negativo não é um preço
+function lerDinheiro(t){
+  t=t.trim();if(!t||/^[-−]/.test(t))return null;
+  t=t.replace(/(\d)\s+(?=\d{3}(?!\d))/g,'$1').replace(/\d{1,3}(?:,\d{3})+(?!\d)(?![\d.,]*\s*m)/gi,x=>x.replaceAll(',',''))
+    .replace(/mil\s+milh(?:ões|oes)|billion/i,'mM').replace(/milh(?:ões|oes|ão|ao)|million/i,'M');
+  if(EM_INGLES)t=t.replace(/(\d)\.(\d+)(?=\s*[mk])/gi,'$1,$2').replace(/(\d\s*)m(?:il)?(?![a-z])/i,'$1M');
+  const n=valorNum(t.replace(/k\b/i,'m'));return n!=null&&Number.isFinite(n)?n:null;
+}
+const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:6})+' M'+simbolo:euros(n);
 // Efeito de um plano. O que falta preencher não entra nas contas e vai em `falta`
 function contasDoPlano(c){
   const f=contas.at(-1)||{},aqui=new Map(plantelAtual().map(j=>[j.id,j])),falta=[],r={vendas:0,compras:0,sai:0,entra:0,falta,fora:new Set()};
@@ -88,7 +96,7 @@ function simulador(){
 }
 const paginaSimulador=()=>$('vSimulador').replaceChildren(...simulador());
 // valores curtos em todo o menu: 44,7 M€, 375 mil €, 9 310 €
-const valorFin=n=>n==null?'-':Math.abs(n)>=1e6?milhoes(n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil '+simbolo:euros(n).replace('-','−');
+const valorFin=n=>n==null?'-':Math.abs(n)>=999500?milhoes(Math.abs(n)<1e6?Math.sign(n)*1e6:n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil '+simbolo:euros(n).replace('-','−');
 const mesAno=o=>o?`${maiuscula(meses3[Math.floor(o/100)%100-1]||'')} ${Math.floor(o/1e4)}`.trim():'';
 // uma carta por jogador, com um valor e uma linha por baixo
 function cartaFin(j,valor,nota){
