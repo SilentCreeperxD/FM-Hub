@@ -10,7 +10,7 @@
 //! O endereço só responde a quem está numa rede privada e sabe a chave, que vai no código QR.
 
 use crate::painel::Painel;
-use crate::{actualizar, caras, Erro, Resultado};
+use crate::{actualizar, caras, leituras, Erro, Resultado};
 use qrcodegen::{QrCode, QrCodeEcc};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -28,6 +28,8 @@ const LETRAS: &[u8; 32] = b"abcdefghijkmnpqrstuvwxyz23456789";
 const TAMANHO_DA_CHAVE: usize = 16;
 /// Uma parte do envio do telemóvel cabe num endereço do navegador.
 const MAIOR_PARTE: usize = 2_000_000;
+/// O que vai num endereço, com folga para o resto: o Chrome corta aos 2 MB.
+const MAIOR_ENDERECO: usize = 1_950_000;
 /// Uma lista de IDs de imagens.
 const MAIOR_LISTA: usize = 200_000;
 const PACIENCIA: Duration = Duration::from_secs(5);
@@ -41,6 +43,9 @@ pub struct Pacote {
     leve: String,
     /// Para a ligação direta: os dados, e de cada imagem só o ID e a versão.
     dados: String,
+    /// O que a app pergunta ao abrir, para saber se há novidades: a marca desta leitura e a data do jogo.
+    novo: String,
+    marca: String,
     imagens: HashMap<String, String>,
 }
 
@@ -49,11 +54,20 @@ impl Pacote {
     pub fn de(json: &[u8]) -> Option<Pacote> {
         let mut v: Value = serde_json::from_slice(json).ok()?;
         let fotos = v["fotos"].as_array_mut().map(std::mem::take).unwrap_or_default();
+        // muda com um save novo, com leituras antigas que se juntem e com uma versão do programa que leia mais
+        let gravado = v["registos"].as_array().into_iter().flatten().filter_map(|r| r["quando"].as_u64()).max().unwrap_or(0);
+        let datas = leituras::datas(&v);
+        let marca = format!("{gravado}.{}.{}", datas.len(), env!("CARGO_PKG_VERSION"));
+        v["marca"] = json!(marca);
+        let novo = json!({"marca": marca, "data": datas.last()}).to_string();
         v["imagens"] = fotos.iter().map(|f| json!([f["id"], f["v"]])).collect();
         let dados = empacotar(v.to_string().as_bytes());
         v["fotos"] = caras::leves(&fotos).into();
-        let leve = empacotar(v.to_string().as_bytes());
-        Some(Pacote { leve, dados, imagens: fotos.iter().filter_map(|f| Some((f["id"].as_str()?.to_string(), f.to_string()))).collect() })
+        let mut leve = empacotar(v.to_string().as_bytes());
+        while leve.len() > MAIOR_ENDERECO && leituras::sem_a_mais_antiga(&mut v) {
+            leve = empacotar(v.to_string().as_bytes());
+        }
+        Some(Pacote { leve, dados, novo, marca, imagens: fotos.iter().filter_map(|f| Some((f["id"].as_str()?.to_string(), f.to_string()))).collect() })
     }
 
     /// As pedidas, numa lista JSON. O que não houver fica de fora.
@@ -165,6 +179,7 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
         }
         pedido.extend(&bloco[..n]);
     }
+    let en = crate::idioma::pede_ingles(cabecalho(&pedido, "accept-language"));
     if let Some((metodo, caminho)) = pedido_do_pc(&pedido, chave).filter(|_| l.peer_addr().is_ok_and(|a| a.ip().is_loopback())) {
         // outra página aberta no navegador não pode mandar nada, mesmo que saiba a chave
         if metodo == "POST" && cabecalho(&pedido, "origin") != Some(&format!("http://127.0.0.1:{}", aqui.port())) {
@@ -178,7 +193,7 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
             };
             let enviado = enviar(&mut l, estado, "text/plain; charset=utf-8", &texto);
             if r.is_ok() {
-                println!("\nA versão nova abriu noutra janela. Esta fecha-se.");
+                crate::diga!("\nA versão nova abriu noutra janela. Esta fecha-se.");
                 std::process::exit(0);
             }
             return enviado;
@@ -192,7 +207,7 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
     // o telemóvel traz a cópia a seguir ao #: esta página volta a entregá-la, aqui mesmo, ao programa
     if let Some((metodo, resto)) = pedido_de_envio(&pedido, chave) {
         if metodo == "GET" && resto.is_empty() {
-            return enviar(&mut l, "200 OK", "text/html; charset=utf-8", &pagina_de_envio());
+            return enviar(&mut l, "200 OK", "text/html; charset=utf-8", &pagina_de_envio(en));
         }
         // só a página que este programa acabou de servir pode entregar
         if metodo != "POST" || cabecalho(&pedido, "origin") != Some(&format!("http://{aqui}")) {
@@ -204,6 +219,8 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
         return enviar(&mut l, estado, "text/plain; charset=utf-8", "");
     }
     if let Some((metodo, que)) = pedido_direto(&pedido, chave) {
+        // lê-se sempre o que foi enviado: fechar com ele por ler corta a ligação antes de a resposta chegar
+        let enviado = if metodo == "POST" { corpo(&mut l, &pedido, MAIOR_LISTA) } else { None };
         // só a app pode ler a resposta, e só ela a recebe
         if cabecalho(&pedido, "origin") != Some(origem_da_app()) {
             return enviar(&mut l, "403 Forbidden", "text/plain; charset=utf-8", "");
@@ -213,7 +230,16 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
             (Estado::ALer, ..) => ("503 Service Unavailable", "a ler".into()),
             (Estado::Falhou, ..) => ("503 Service Unavailable", "falhou".into()),
             (Estado::Pronto(p), "GET", "dados") => ("200 OK", p.dados.clone()),
-            (Estado::Pronto(p), "POST", "imagens") => match corpo(&mut l, &pedido, MAIOR_LISTA).and_then(|b| serde_json::from_slice::<Vec<String>>(&b).ok()) {
+            (Estado::Pronto(p), "GET", "novo") => ("200 OK", p.novo.clone()),
+            (Estado::Pronto(p), "POST", "recebido") => {
+                // uma resposta a uma leitura que entretanto já foi substituída não conta
+                if enviado.is_some_and(|b| b == p.marca.as_bytes()) {
+                    let de = l.peer_addr()?.ip();
+                    painel.recebeu(de.is_loopback() || de == aqui.ip());
+                }
+                ("200 OK", String::new())
+            }
+            (Estado::Pronto(p), "POST", "imagens") => match enviado.and_then(|b| serde_json::from_slice::<Vec<String>>(&b).ok()) {
                 Some(ids) => ("200 OK", p.escolher(&ids)),
                 None => ("400 Bad Request", String::new()),
             },
@@ -223,14 +249,14 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
     }
     let certo = pedido.starts_with(format!("GET /{chave} HTTP/1.").as_bytes());
     let (estado, pagina) = if !certo {
-        ("404 Not Found", pagina("Nada aqui", "Lê outra vez o código que está na janela do FM HUB Sync.", ""))
+        ("404 Not Found", pagina(en, "Nada aqui", "Lê outra vez o código que está na janela do FM HUB Sync.", ""))
     } else {
         // não se prende o cadeado enquanto se envia
         let d = dados.lock().map(|d| d.clone()).unwrap_or_default();
         ("200 OK", match d {
-            Estado::Pronto(d) => volta(&format!("{APP}#receber={aqui}/{chave}.{}", d.leve)),
-            Estado::Falhou => pagina("O save não foi lido", &format!("Vê o motivo na janela do FM HUB Sync, no PC. Esta página tenta outra vez sozinha. Os dados que já tens não mudaram.</p><p><a href=\"{APP}#dados\">Voltar ao FM HUB</a>"), "<meta http-equiv=\"refresh\" content=\"10\">"),
-            Estado::ALer => pagina("A ler o save", "Os dados ainda não estão prontos. Esta página tenta outra vez sozinha.", "<meta http-equiv=\"refresh\" content=\"3\">"),
+            Estado::Pronto(d) => volta(en, &format!("{APP}#receber={aqui}/{chave}.{}", d.leve)),
+            Estado::Falhou => pagina(en, "O save não foi lido", &format!("Vê o motivo na janela do FM HUB Sync, no PC. Esta página tenta outra vez sozinha. Os dados que já tens não mudaram.</p><p><a href=\"{APP}#dados\">Voltar ao FM HUB</a>"), "<meta http-equiv=\"refresh\" content=\"10\">"),
+            Estado::ALer => pagina(en, "A ler o save", "Os dados ainda não estão prontos. Esta página tenta outra vez sozinha.", "<meta http-equiv=\"refresh\" content=\"3\">"),
         })
     };
     enviar(&mut l, estado, "text/html; charset=utf-8", &pagina)
@@ -247,7 +273,7 @@ fn pedido_direto(pedido: &[u8], chave: &str) -> Option<(String, &'static str)> {
     let mut p = linha.split(' ');
     let (metodo, caminho) = (p.next()?, p.next()?);
     let resto = caminho.strip_prefix('/')?.strip_prefix(chave)?;
-    Some((metodo.into(), match resto { "/dados" => "dados", "/imagens" => "imagens", _ => return None }))
+    Some((metodo.into(), match resto { "/dados" => "dados", "/imagens" => "imagens", "/novo" => "novo", "/recebido" => "recebido", _ => return None }))
 }
 
 /// O método e o que vem depois de `/<chave>/receber`.
@@ -259,9 +285,10 @@ fn pedido_de_envio(pedido: &[u8], chave: &str) -> Option<(String, String)> {
     (resto.is_empty() || resto.starts_with('/')).then(|| (metodo.into(), resto.into()))
 }
 
-fn pagina_de_envio() -> String {
-    pagina("A enviar para o PC", "<span id=\"estado\">Um momento.</span>", "")
-        + &format!("<script>const m=location.hash.slice(1).match(/^(\\d+)\\.(\\d+)\\.([\\w-]+)$/),falhou=()=>{{document.getElementById('estado').textContent='Não chegou. Volta atrás e tenta outra vez.'}};\
+fn pagina_de_envio(en: bool) -> String {
+    let falha = na_lingua("Não chegou. Volta atrás e tenta outra vez.", en).replace('\'', "\\'");
+    pagina(en, "A enviar para o PC", "<span id=\"estado\">Um momento.</span>", "")
+        + &format!("<script>const m=location.hash.slice(1).match(/^(\\d+)\\.(\\d+)\\.([\\w-]+)$/),falhou=()=>{{document.getElementById('estado').textContent='{falha}'}};\
             if(!m)falhou();else fetch(location.pathname+'/'+m[1]+'/'+m[2],{{method:'POST',body:m[3]}}).then(r=>{{if(!r.ok)throw 0;location.replace('{APP}#enviado='+m[1]+'.'+m[2])}}).catch(falhou)</script>")
 }
 
@@ -309,16 +336,28 @@ fn enviar_com(l: &mut TcpStream, estado: &str, tipo: &str, corpo: &str, mais: &s
     l.flush()
 }
 
-fn pagina(titulo: &str, texto: &str, extra: &str) -> String {
+/// Traduz só o texto entre as etiquetas.
+fn na_lingua(t: &str, en: bool) -> String {
+    if !en {
+        return t.into();
+    }
+    t.split_inclusive('>').map(|p| match p.split_once('<') {
+        Some((a, b)) => format!("{}<{b}", crate::idioma::em_ingles(a)),
+        None => crate::idioma::em_ingles(p),
+    }).collect()
+}
+
+fn pagina(en: bool, titulo: &str, texto: &str, extra: &str) -> String {
+    let (titulo, texto, lingua) = (na_lingua(titulo, en), na_lingua(texto, en), if en { "en-GB" } else { "pt-PT" });
     format!(
-        "<!doctype html><html lang=\"pt-PT\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">{extra}<title>FM HUB Sync</title>\
+        "<!doctype html><html lang=\"{lingua}\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">{extra}<title>FM HUB Sync</title>\
          <style>body{{background:#141d2b;color:#e8eef6;font:17px/1.5 system-ui;margin:0;padding:22vh 24px;text-align:center}}h1{{font-size:22px}}a{{color:#35c2a8}}</style><h1>{titulo}</h1><p>{texto}</p>"
     )
 }
 
 /// `destino` só tem letras, algarismos e sinais de endereço: não há nada a escapar.
-fn volta(destino: &str) -> String {
-    pagina("A voltar ao FM HUB", &format!("Se não abrir sozinho, <a href=\"{destino}\">toca aqui</a>."), "") + "<script>location.replace(document.querySelector('a').href)</script>"
+fn volta(en: bool, destino: &str) -> String {
+    pagina(en, "A voltar ao FM HUB", &format!("Se não abrir sozinho, <a href=\"{destino}\">toca aqui</a>."), "") + "<script>location.replace(document.querySelector('a').href)</script>"
 }
 
 /// Comprimido e escrito só com caracteres que podem ir num endereço.
@@ -361,6 +400,7 @@ mod testes {
         let dados = Dados::default();
         let k = "abcdefghijkmnpqr";
         let painel = Painel::novo("0");
+        let painel_ = painel.clone();
         servir(porta, k.into(), dados.clone(), painel);
         // uma ligação parada não atrasa as outras
         let _parada = TcpStream::connect(("127.0.0.1", n)).unwrap();
@@ -368,7 +408,7 @@ mod testes {
         *dados.lock().unwrap() = Estado::Falhou;
         let r = pedir(n, &format!("/{k}"));
         assert!(r.contains("não foi lido") && r.contains(&format!("{APP}#dados")) && !r.contains("#receber"));
-        *dados.lock().unwrap() = Estado::Pronto(Arc::new(Pacote { leve: "SEGREDO".into(), dados: "DIRETO".into(), imagens: HashMap::from([("7".into(), "{\"id\":\"7\"}".into())]) }));
+        *dados.lock().unwrap() = Estado::Pronto(Arc::new(Pacote { leve: "SEGREDO".into(), dados: "DIRETO".into(), novo: "{}".into(), marca: "1.1".into(), imagens: HashMap::from([("7".into(), "{\"id\":\"7\"}".into())]) }));
         for mau in ["/", "/favicon.ico", "/abcdefghijkmnpqs", "/abcdefghijkmnpqrs", "/abcdefghijkmnpqr?x"] {
             let r = pedir(n, mau);
             assert!(r.starts_with("HTTP/1.1 404") && !r.contains("SEGREDO") && !r.contains(k), "{mau}");
@@ -399,6 +439,14 @@ mod testes {
         let r2 = direto(&format!("GET /{k}/dados"), app, "");
         assert!(r2.ends_with("\r\n\r\nDIRETO") && r2.contains(&format!("Access-Control-Allow-Origin: {app}\r\n")));
         assert!(direto(&format!("POST /{k}/imagens"), app, "[\"7\",\"8\"]").ends_with("\r\n\r\n[{\"id\":\"7\"}]"));
+        assert!(direto(&format!("GET /{k}/novo"), app, "").ends_with("\r\n\r\n{}"));
+        // só conta a leitura atual, e vinda da app
+        let recebeu = || painel_.responder("GET", "/estado").unwrap().1.contains("\"recebeu_pc\":null");
+        direto(&format!("POST /{k}/recebido"), app, "1.0");
+        direto(&format!("POST /{k}/recebido"), "https://mau.example", "1.1");
+        assert!(recebeu());
+        direto(&format!("POST /{k}/recebido"), app, "1.1");
+        assert!(!recebeu());
         assert!(direto(&format!("POST /{k}/imagens"), app, "x").starts_with("HTTP/1.1 400"));
         assert!(direto(&format!("GET /{k}/dados"), "https://mau.example", "").starts_with("HTTP/1.1 403"));
         assert!(direto("GET /abcdefghijkmnpqs/dados", app, "").starts_with("HTTP/1.1 404"));

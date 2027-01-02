@@ -37,20 +37,38 @@ async function autorizacaoPC(){
   for(const name of['local-network','local-network-access'])try{return(await navigator.permissions.query({name})).state}catch{}
   return null;
 }
-async function pedirAoPC(pc,que,corpo){
+async function pedirAoPC(pc,que,corpo,limite){
   // enquanto a pessoa não responder ao pedido do navegador, não há pressa
-  const espera=(await autorizacaoPC())==='granted'?10000:90000;
+  const espera=limite||(await autorizacaoPC())==='granted'?10000:90000;
   const r=await fetch(`http://${pc}/${que}`,{targetAddressSpace:'local',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',...corpo&&{method:'POST',body:corpo},signal:AbortSignal.timeout(espera)});
   if(r.status===503)throw claro(await r.text()==='falhou'?'O PC não conseguiu ler o save. Vê o motivo na página do FM HUB Sync.':'O PC ainda está a ler o save. Tenta outra vez daqui a pouco.');
   if(!r.ok)throw Error('resposta '+r.status);
   return r.text();
 }
 // As imagens do PC que não estão cá, ou que mudaram. As que puseste à mão não se tocam
+/* Onde o navegador não deixa falar com o PC daqui, a app tem de sair para a página dele. Se o PC não estiver lá, aparece um erro do navegador:
+   avisa-se na primeira vez e, a quem volta sem dados, diz-se o que fazer. */
+const saidaPC='fmhub.saidaPC';
+async function avisarSaida(){
+  try{if(localStorage.getItem(saidaPC))return true}catch{}
+  if(!await perguntar('Este navegador precisa de abrir a página do teu PC para trazer os dados. Depois voltas aqui sozinho.\nSe aparecer uma página de erro, o PC não respondeu: volta atrás e vê se o FM HUB Sync está aberto.','Continuar'))return false;
+  try{localStorage.setItem(saidaPC,'1')}catch{}
+  return true;
+}
+function irAoPC(pc){try{sessionStorage.setItem(saidaPC,'1')}catch{}location.href='http://'+pc}
+function voltouDoPC(){
+  try{if(!sessionStorage.getItem(saidaPC))return;sessionStorage.removeItem(saidaPC)}catch{return}
+  if(chegou||voltaEnvio)return;
+  const msg=$('msgCopia');location.hash='#dados';msg.className='resultado mau';
+  msg.textContent='Não chegaram dados do PC. Vê se o FM HUB Sync está aberto e no mesmo Wi-Fi, e tenta outra vez. Se o endereço do PC mudou, lê outra vez o código QR.';
+  setTimeout(()=>msg.scrollIntoView({block:'nearest'}),100);
+}
+addEventListener('pageshow',e=>{if(e.persisted){const b=$('buscarPC');if(b)b.disabled=false;voltouDoPC()}});
 const faltamImagens=l=>(Array.isArray(l)?l:[]).filter(([id,v])=>{const f=fotos.get(id);return!f||(f.quando||0)<=1&&f.v!==v}).map(x=>x[0]);
 async function buscarAoPC(pc){
   // sem PC ligado (primeira vez, pelo leitor de código) ainda não há botão
-  const msg=$('msgCopia'),b=$('buscarPC')||{},peloEndereco=()=>{location.href='http://'+pc},estado=await autorizacaoPC();
-  if(!estado||estado==='denied')return peloEndereco();
+  const msg=$('msgCopia'),b=$('buscarPC')||{},peloEndereco=()=>irAoPC(pc),estado=await autorizacaoPC();
+  if(!estado||estado==='denied')return await avisarSaida()&&peloEndereco();
   const diz=(t,c='')=>{msg.className='resultado'+c;msg.textContent=t};
   b.disabled=true;diz('A falar com o PC…');msg.scrollIntoView({block:'nearest'});
   let f;
@@ -71,8 +89,37 @@ async function buscarAoPC(pc){
     return msg.append(el('button',{type:'button',className:'sec',textContent:'Abrir a página do PC',onclick:peloEndereco}));
   }
   b.disabled=false;
-  await importarCopia(f,()=>guardarPC(pc));
+  await importarCopia(f,c=>chegaramDoPC(pc,c.marca));
 }
+/* ---------- Há dados novos no PC? ----------
+   Ao abrir a app, e de minuto a minuto enquanto o PC responder. Só com a autorização já dada, para nunca a pedir sozinha; se o PC não estiver lá, não se diz nada. */
+const marcaPC=v=>{try{if(v===undefined)return localStorage.getItem('fmhub.pcVisto');localStorage.setItem('fmhub.pcVisto',v)}catch{return null}};
+function chegaramDoPC(pc,marca){
+  guardarPC(pc);if(!marca)return;
+  marcaPC(marca);$('dadosNovos').hidden=true;
+  // o PC mostra que chegaram. Se não der, os dados já cá estão
+  autorizacaoPC().then(a=>a==='granted'&&pedirAoPC(pc,'recebido',marca)).catch(()=>{});
+}
+let vistoPC=0,pcResponde=false;
+async function verNovidadesPC(){
+  const pc=lerPC(),faixa=$('dadosNovos');
+  if(!pc||document.hidden||!db||emTeste()||Date.now()-vistoPC<20000)return;
+  vistoPC=Date.now();pcResponde=false;
+  try{
+    if(await autorizacaoPC()!=='granted')return;
+    const n=JSON.parse(await pedirAoPC(pc,'novo',null,4000));pcResponde=true;
+    if(typeof n.marca!=='string'||!/^\d{4}-\d\d-\d\d$/.test(n.data)||pc!==lerPC())return;
+    const visto=marcaPC();
+    // de antes de haver marcas: se a data já cá está, não é novidade
+    if(!visto&&[...historias.values()].some(l=>l.some(r=>r.data===n.data)))return marcaPC(n.marca);
+    if(faixa.hidden=visto===n.marca)return;
+    faixa.children[0].textContent=`Há dados novos no PC (${dataPt(n.data)}).`;
+    faixa.children[1].onclick=()=>{location.hash='#dados';setTimeout(()=>{const b=$('buscarPC');if(b&&!b.disabled)b.click()},80)};
+    faixa.children[2].onclick=()=>{marcaPC(n.marca);faixa.hidden=true};
+  }catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verNovidadesPC()});
+setInterval(()=>{if(pcResponde)verNovidadesPC()},60000);
 /* ---------- Ler o código QR do PC com a câmara, sem sair da app (jsQR, em 00d-jsqr.js) ---------- */
 const pcDoCodigo=t=>enderecoPC(/^http:\/\/([^#?]+?)\/?$/.exec((t||'').trim())?.[1]);
 async function lerCodigoPC(){
@@ -107,7 +154,7 @@ async function receber(){
   const k=chegou.lastIndexOf('.'),pc=enderecoPC(chegou.slice(0,k)),msg=$('msgCopia');let f;
   try{if(!pc)throw Error('endereço');f=await descomprimir(chegou.slice(k+1))}
   catch{msg.className='resultado mau';msg.textContent='Os dados do PC não chegaram inteiros. Nada foi alterado. Tenta outra vez.';return msg.scrollIntoView({block:'nearest'})}
-  await importarCopia(f,()=>guardarPC(pc));
+  await importarCopia(f,c=>chegaramDoPC(pc,c.marca));
   // pelo endereço só vieram as imagens que couberam
   if(!lerPC()||!await autorizacaoPC())return;
   let faltam=0;try{faltam=JSON.parse(await f.text()).imagens.filter(([id])=>!fotos.has(id)).length}catch{}
@@ -158,23 +205,27 @@ mostrarPC();
 
 (async()=>{
   try{
-    const espera=setTimeout(()=>textoPt($('estado'))==='A verificar…'&&aviso(
-      `A base de dados não responde (${location.protocol}). Fecha todos os separadores e o navegador e volta a abrir.`),5000);
+    const espera=setTimeout(()=>{if(textoPt($('estado'))!=='A verificar…')return;
+      aviso('Os dados guardados não respondem. Fecha todos os separadores e o navegador e volta a abrir.');
+      arranqueFalhou('Os dados não respondem','Fecha todos os separadores e o navegador e volta a abrir. Nada foi apagado.')},5000);
     await acharCarreiras();
     db=await abrir().finally(()=>clearTimeout(espera));
     $('estado').className='';
     db.onversionchange=()=>db.close();
     navigator.storage?.persist?.().catch(()=>{});
-    await mostrar();
+    await mostrar();verNovidadesPC();
     try{if(sessionStorage.getItem(chaveChegada)&&jogadores.size){sessionStorage.removeItem(chaveChegada);abrirNoHoje();navegar()}}catch{}
     try{const r=JSON.parse(sessionStorage.getItem('fmhub.recado'));sessionStorage.removeItem('fmhub.recado');if(r){$(r.onde).className=r.classe;$(r.onde).textContent=r.texto;$(r.onde).scrollIntoView({block:'nearest'})}}catch{}
     if(chegou)await receber();
     if(voltaEnvio)await enviado();
+    voltouDoPC();
     if(doTelemovel)esperarTelemovel();
   }catch(e){
     $('estado').className='mau';
-    $('estado').textContent=e?.name==='VersionError'?'Estes dados foram guardados por uma versão mais recente da app. Abre o index.html mais novo.'
-      :`Não consigo guardar dados neste modo (${location.protocol}): ${e?.message||e}`;
+    const[titulo,texto]=e?.name==='VersionError'?['A app está desatualizada','Estes dados foram guardados por uma versão mais recente da app. Atualiza a app.']
+      :db?['Não consegui mostrar os teus dados','Continuam guardados neste aparelho. Guarda uma cópia e tenta outra vez.']
+      :['Este navegador não deixa guardar dados','Se estás numa janela privada, abre o FM HUB numa janela normal.'];
+    $('estado').textContent=titulo+'. '+texto;location.hash='#inicio';arranqueFalhou(titulo,texto,String(e?.message||e));
   }
 })();
 

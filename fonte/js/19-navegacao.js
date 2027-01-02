@@ -14,12 +14,12 @@ const avisosMenu={};
 function pintarAvisos(){for(const e of document.querySelectorAll('[data-destino]')){const t=avisosMenu[e.dataset.destino];if(t===undefined)delete e.dataset.aviso;else e.dataset.aviso=t}}
 function porAviso(destino,t){if(t===undefined)delete avisosMenu[destino];else avisosMenu[destino]=String(t);pintarAvisos()}
 const filaDe=(m,aberto)=>{const f=botoes(m[2],aberto,x=>{location.hash='#'+x},'Submenu de '+m[1]);f.className='filtros camadas vistas-p';[...f.children].forEach((b,i)=>b.dataset.destino=m[2][i][0]);return f};
-// no telemóvel o Plantel não tem dois níveis: uma linha só com os seis ecrãs
-const seisPlantel=[['plantel','Jogadores'],['onze','Onze'],['reforcos',EM_INGLES?'Signings':'Reforços'],['estatisticas',EM_INGLES?'Stats':'Estatísticas'],['classificacao','Liga'],['jogos',EM_INGLES?'Matches':'Jogos']];
+// no telemóvel o Plantel não tem dois níveis: uma linha só com os cinco ecrãs (os Reforços abrem-se no Onze)
+const ecrasPlantel=[['plantel','Jogadores'],['onze','Onze'],['estatisticas',EM_INGLES?'Stats':'Estatísticas'],['classificacao','Liga'],['jogos',EM_INGLES?'Matches':'Jogos']];
 function filaPlantel(vista){
-  const aqui=abaDe(vista),actual=seisPlantel.some(s=>s[0]===aqui)?aqui:'plantel';
-  const f=botoes(seisPlantel,actual,x=>{location.hash='#'+x},'Submenu de Plantel');
-  f.className='filtros camadas vistas-p seis';[...f.children].forEach((b,i)=>b.dataset.destino=seisPlantel[i][0]);return f;
+  const aqui=abaDe(vista),actual=ecrasPlantel.some(s=>s[0]===aqui)?aqui:'plantel';
+  const f=botoes(ecrasPlantel,actual,x=>{location.hash='#'+x},'Submenu de Plantel');
+  f.className='filtros camadas vistas-p seis';[...f.children].forEach((b,i)=>b.dataset.destino=ecrasPlantel[i][0]);return f;
 }
 function pintarAbas(vista){
   const fila=!(menuDe(vista)?.[0]==='plantel'&&!deLado.matches)&&abasDe(vista);$('abasPlano').hidden=!fila;$('abasPlano').className=fila?'separadores':'';
@@ -28,9 +28,9 @@ function pintarAbas(vista){
 // ecrãs que se abrem a partir de um submenu, e endereços de versões anteriores
 // Um submenu pode juntar vários ecrãs: a fila por baixo escolhe entre eles
 // ("Jogos" sozinho já quer dizer jogos feitos por um jogador, e em inglês é outra palavra)
-const abas=[[['onze','Onze'],['reforcos','Reforços']],[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Hall of Fame'],['onzeh','Onze'],['antigos','Antigos'],['goat','GOAT']]];
-// o Plano das próximas épocas abre-se dentro do Onze
-const abaDe=v=>v==='planeamento'?'onze':v;
+const abas=[[['estatisticas','Estatísticas'],['classificacao','Classificação'],['jogos',EM_INGLES?'Matches':'Jogos']],[['epocas','Épocas'],['museu','Museu']],[['lendas','Hall of Fame'],['onzeh','Onze'],['antigos','Antigos'],['goat','GOAT']]];
+// o Plano das próximas épocas e os Reforços abrem-se dentro do Onze
+const abaDe=v=>v==='planeamento'||v==='reforcos'?'onze':v;
 const abasDe=v=>abas.find(g=>g.some(a=>a[0]===abaDe(v)));
 const filhos={comparar:['plantel','Comparar'],criterios:['plantel','Critérios'],formacao:['plantel','Formação'],onze:['onze','Onze'],planeamento:['onze','Planeamento'],reforcos:['onze','Reforços'],estatisticas:['estatisticas','Estatísticas'],classificacao:['estatisticas','Classificação'],jogos:['estatisticas','Jogos'],museu:['epocas','Museu'],goat:['lendas','GOAT'],onzeh:['lendas','Onze histórico'],antigos:['lendas','Antigos jogadores'],gloria:['gloria','A Caminhada'],simulador:['transferencias','Simulador']},antigosEnderecos={clube:'epocas',contratos:'salarios',evolucao:'financas',procurar:'reforcos',alvos:'reforcos',plano:'planeamento',calendario:'jogos',resultados:'jogos'};
 // um endereço antigo que hoje é uma parte de outro ecrã leva até essa parte
@@ -87,6 +87,13 @@ function pintarMenus(vista){
   // no telemóvel o separador escolhido pode ficar fora do ecrã: vai para o meio da fila
   if(menu)requestAnimationFrame(()=>{const b=$('submenu').querySelector('[aria-pressed=true]'),f=b?.parentElement;if(f){const r=b.getBoundingClientRect(),c=f.getBoundingClientRect();f.scrollLeft+=r.left+r.width/2-c.left-c.width/2}});
 }
+// Um ecrã que não abre não leva os outros atrás: primeiro tira-se o que estiver estragado; se não for disso, diz-se
+function ecraFalhou(e,caixa){
+  if(!aMostrar)return mostrar(); // procura o que esteja estragado e volta a pintar este ecrã
+  caixa.replaceChildren(el('section',{className:'arranque',role:'alert'},el('h2',{textContent:'Não consegui abrir este ecrã'}),el('p',{textContent:'Os teus dados continuam guardados e os outros ecrãs funcionam.'}),
+    el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ir para o Clube',onclick:()=>{location.hash='#hoje'}}),el('button',{type:'button',className:'sec',textContent:'Guardar uma cópia',onclick:()=>$('exportar').click()}))));
+  reportError(e); // fica na consola do navegador, e os testes dão por ele
+}
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
   const m=location.hash.match(/^#j\/([^/]+)(?:\/(.+))?$/),j=m&&jogadores.get(decodeURIComponent(m[1])),pedido=location.hash.slice(1).replace(/^gloria\/.*/,'gloria'),h=antigosEnderecos[pedido]||pedido;
@@ -100,6 +107,8 @@ function navegar(){
   }
   if(atual==='hoje'&&vista!=='hoje')fimChegada();
   if(vista!==atual&&['dados','copias','definicoes'].includes(vista)&&$('msgCopia').classList.contains('ok'))$('msgCopia').textContent='';
+  // o "voltar" do telemóvel muda de ecrã com o tutorial aberto: não fica por cima do outro
+  if(vista!==atual)document.querySelector('dialog.tutorial')?.close();
   // a Caminhada e o GOAT anunciam-se ao abrir
   if(vista!==atual&&(vista==='gloria'||vista==='goat'))tocarSom(vista);
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
@@ -109,8 +118,8 @@ function navegar(){
   for(const v of Object.keys(pintores))$(caixaDe(v)).hidden=caixaDe(v)!==caixa;
   for(const s of document.querySelectorAll('#vDados>[data-sub]'))s.classList.toggle('fora',s.dataset.sub!==vista);
   document.querySelector('dialog.escolha')?.close();if(vista!==atual||j&&j.id!==idPerfil)document.querySelector('dialog.mostra')?.close();
-  if(j)perfil(j);else $('vPerfil').replaceChildren();
-  pintores[vista]?.(vista);
+  try{if(j)perfil(j);else $('vPerfil').replaceChildren();pintores[vista]?.(vista)}
+  catch(e){if(aExperimentar)throw e;ecraFalhou(e,caixa?$(caixa):$('vPerfil'))}
   pintarAvisos();
   esconderBalao();
   if(vista!==atual||j&&j.id!==idPerfil)$('lateral').togglePopover(false); // voltar a pintar o mesmo ecrã não fecha o menu
@@ -123,7 +132,7 @@ addEventListener('hashchange',()=>{navegar();const p=ancoras[location.hash.slice
 const verAlvos=()=>{if(location.hash==='#alvos')dispatchEvent(new HashChangeEvent('hashchange'));else location.hash='#alvos'};
 /* ---------- Menu lateral: perfil, dados, definições e modo claro ---------- */
 const lateral=$('lateral');
-$('abrirMenu').addEventListener('click',()=>{for(const a of lateral.querySelectorAll('a')){const v=document.body.dataset.vista;a.toggleAttribute('aria-current',a.getAttribute('href')===location.hash||menuAtual===menuDe(a.hash.slice(1))?.[0]&&!!menuAtual||a.hash==='#treinador'&&v==='conquistas')}});
+$('abrirMenu').addEventListener('click',()=>{for(const a of lateral.querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')===location.hash||menuAtual===menuDe(a.hash.slice(1))?.[0]&&!!menuAtual)});
 // abre e fecha sozinho (toque fora e Esc); fecha também no botão e ao escolher um destino
 lateral.addEventListener('click',e=>{if(e.target.closest('#fecharMenu,a'))lateral.togglePopover(false)});
 
@@ -280,7 +289,7 @@ $('importar').onclick=async()=>{
     const lidos=[];
     for(const[i,f]of fs.entries()){
       try{
-        verTamanho(f,'html');const l=lerExportacao(await f.text());
+        conhecerFicheiro(f);verTamanho(f,'html');const l=lerExportacao(await f.text());
         if(!l.jogadores.size)throw new Error('Não encontrei jogadores com ID.');
         lidos.push({...l,data:dataDe(i),nome:f.name});
       }catch(e){throw new Error((fs.length>1?f.name+': ':'')+e.message+(fs.length>1?' Não importei nenhum ficheiro.':''))}

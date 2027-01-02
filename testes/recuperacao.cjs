@@ -103,10 +103,113 @@ teste('fechar a app a meio de uma gravação: ao voltar, ou está tudo ou nada',
   const n=await p.evaluate(async()=>(await todos('registos')).length);assert.ok(n===6||n===20006,'ficaram '+n);
 });
 
+// mete à força, na base de dados, o que nenhuma importação aceita
+const estragar=(p,loja,x)=>p.evaluate(async([loja,x])=>{const t=db.transaction(loja,'readwrite');t.objectStore(loja).put(x);await feito(t)},[loja,x]);
+const ecras=['hoje','plantel','planeamento','estatisticas','classificacao','jogos','estante','cartas','stamps','molduras','edicoes','conquistas','financas','salarios','transferencias','epocas','museu','gloria','goat','lendas','dados','copias','alertas','comparar','formacao','mudancas','antigos'];
+const percorrer=async p=>{for(const v of ecras){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForTimeout(60);assert.equal(await p.getByText('Não consegui abrir este ecrã').count(),0,v)}};
+
+for(const[loja,x]of[['registos',{id:'zz',data:'2035-03-12',campos:null}],['historia',{id:'h9',tipo:'trofeu'}],['prints',{id:'p1',data:'2035-03-12'}]])
+teste('registo estragado em '+loja+': a app abre, o resto continua à vista e a cópia repõe-se noutro aparelho',async(p,novo,_,abrirEm)=>{
+  await semear(p);await estragar(p,loja,x);await abrirEm(p);await percorrer(p);
+  // o que não deixa nenhum ecrã falhar não incomoda ninguém; o que deixa, avisa-se
+  assert.deepEqual(await p.evaluate(()=>[jogadores.size,notas.get('p1').texto,historia.some(x=>x.nome==='Taça')]),[3,'nota minha',true]);
+  if(loja==='registos')assert.match(await p.textContent('#estragados'),/1 registo está estragado/);
+  const b=await exportar(p),c=JSON.parse(b);assert.deepEqual(c.estragados,{[loja]:[x]});
+  const q=await novo();await q.evaluate(()=>{location.hash='#copias'});await q.setInputFiles('#copia',ficheiro('c.json',b));await q.click('.pergunta button:not(.sec)');
+  await acabou(q,'msgCopia','Cópia reposta');assert.equal(await q.evaluate(()=>jogadores.size),3);
+});
+
+teste('registo estragado entre outros de formato estranho mas legíveis: só o que faz falhar fica de lado',async(p,_,__,abrirEm)=>{
+  await semear(p);for(let i=0;i<9;i++)await estragar(p,'notas',{id:'n'+i}); // sem texto: uma cópia não o aceita, os ecrãs sim
+  const antes=await tudo(p);await estragar(p,'registos',{id:'zz',data:'2035-03-12',campos:null});await abrirEm(p);
+  assert.match(await p.textContent('#estragados'),/^1 registo/);
+  await p.locator('#estragados button').click();await p.getByRole('button',{name:'Retirar os estragados'}).click();await p.getByRole('button',{name:'Retirar',exact:true}).click();
+  await p.locator('#estragados').waitFor({state:'hidden'});assert.deepEqual(await tudo(p),antes);
+});
+teste('registo estragado: retira-se a pedido, e só esse',async(p,_,__,abrirEm)=>{
+  await semear(p);const antes=await tudo(p);await estragar(p,'registos',{id:'zz',data:'2035-03-12',campos:null});await abrirEm(p);
+  await p.locator('#estragados button').click();await p.getByRole('button',{name:'Retirar os estragados'}).click();await p.getByRole('button',{name:'Retirar',exact:true}).click();
+  await p.locator('#estragados').waitFor({state:'hidden'});assert.deepEqual(await tudo(p),antes);
+});
+
+teste('um ecrã com um erro não leva os outros: diz-se e continua-se',async p=>{
+  await semear(p);await p.evaluate(()=>{pintores.museu=()=>{throw Error('falha de teste')};location.hash='#museu'});
+  await p.getByText('Não consegui abrir este ecrã').waitFor();await p.getByRole('button',{name:'Ir para o Clube'}).click();
+  await p.waitForFunction(()=>document.body.dataset.vista==='hoje');await p.getByText('Não consegui abrir este ecrã').waitFor({state:'hidden'});
+});
+
+teste('navegador que não deixa guardar: o ecrã inicial explica e deixa tentar outra vez',async p=>{
+  await p.context().addInitScript(()=>{Object.defineProperty(window,'indexedDB',{value:{open(){throw new DOMException('negado','SecurityError')}}})});
+  await p.reload();await p.getByText('Este navegador não deixa guardar dados',{exact:true}).waitFor();
+  assert.ok(await p.getByRole('button',{name:'Tentar outra vez'}).isVisible());assert.ok(await p.locator('#save').isHidden());
+  assert.equal(await p.getByRole('button',{name:'Guardar uma cópia'}).count(),0);
+});
+
+teste('um troféu antes do plantel: o Museu mostra-o e o Clube leva aos dados',async p=>{
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'t',tipo:'trofeu',epoca:'2033/34',nome:'Taça',notas:'',quando:1}]);await mostrar()});
+  await percorrer(p);await p.evaluate(()=>{location.hash='#museu'});await p.locator('#vLegado').getByText('Taça').first().waitFor();
+  await p.evaluate(()=>{location.hash='#hoje'});await p.locator('#vHoje').getByRole('button',{name:/Receber do PC/}).click();await p.waitForFunction(()=>location.hash==='#dados');
+  await p.evaluate(()=>{location.hash='#estante'});await p.getByRole('button',{name:'Trazer os dados do jogo'}).click();await p.waitForFunction(()=>location.hash==='#dados');
+});
+
+teste('ficheiros trocados: a app diz o que são e onde vão',async p=>{
+  await semear(p);const antes=await tudo(p),json=x=>Buffer.from(JSON.stringify(x));await dados(p);
+  for(const[n,b,diz]of[['a.fm',Buffer.from('x'),'save do FM'],['a.html',Buffer.from('<table>'),'exportação do FM'],['a.json',json({app:'fmclubhub',versao:2}),'versão mais recente'],
+    ['b.json',json({app:'fmclubhub',versao:1,registos:[],fotos:[]}),'não traz dados'],['c.json',json({app:'fmclubhub',versao:1,registos:[{id:'p1'}],fotos:[]}),'não é uma cópia válida']]){
+    await p.evaluate(()=>{document.getElementById('msgCopia').textContent=''});await p.setInputFiles('#copia',ficheiro(n,b));await acabou(p,'msgCopia',diz);
+  }
+  await p.evaluate(()=>{location.hash='#dados';$('exportacaoFM').open=true});await p.fill('#data','2035-04-12');
+  for(const[n,diz]of[['a.fm','save do FM'],['a.json','cópia do FM HUB']]){await p.evaluate(()=>{$('msg').textContent=''});await p.setInputFiles('#ficheiro',ficheiro(n,Buffer.from('x')));await p.click('#importar');await acabou(p,'msg',diz)}
+  assert.deepEqual(await tudo(p),antes);
+});
+
+teste('PC que não responde: avisa antes de sair da app, e no regresso diz o que fazer',async(p,_,__,abrirEm)=>{
+  await p.evaluate(()=>localStorage.setItem('fmhub.pc','127.0.0.1:47199/abcdefgh12345678'));
+  await p.context().addInitScript(()=>{const q=navigator.permissions.query.bind(navigator.permissions);navigator.permissions.query=x=>/^local-network/.test(x.name)?Promise.reject(TypeError('não há')):q(x)});
+  await abrirEm(p);await p.evaluate(()=>{location.hash='#dados'});const endereco=p.url();
+  await p.click('#buscarPC');await p.getByText('o PC não respondeu').waitFor();await p.locator('.pergunta button.sec').click();assert.equal(p.url(),endereco);
+  await p.click('#buscarPC');await Promise.all([p.waitForEvent('requestfailed'),p.locator('.pergunta button:not(.sec)').click()]);
+  await p.waitForURL(u=>!u.href.startsWith(endereco.split('#')[0])).catch(()=>{});await p.goto(endereco);
+  await acabou(p,'msgCopia','Não chegaram dados do PC');assert.ok(await p.locator('#buscarPC').isEnabled());
+  // uma vez dita, não se repete
+  await p.reload();await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…');assert.equal(await p.textContent('#msgCopia'),'');
+});
+
+teste('"Só uma parte": salários, valores, contas, notas e planos só saem se forem escolhidos',async p=>{
+  await p.evaluate(async foto=>{const d=dadosDeExemplo(),id=d.registos[0].id;
+    await gravar(d.registos,[{id,dados:foto,quando:1}],[{id,texto:'SEGREDO nota',quando:1,plano:{estado:'SEGREDO plano'}},{id:'definicoes',texto:'SEGREDO defs',quando:1}],
+      [...d.historia,{id:'pq',tipo:'pesquisa',nome:'SEGREDO pesquisa',criterios:[],quando:1},{id:'al',tipo:'alvo',nome:'SEGREDO alvo',pos:'D-C',quando:1},{id:'tr',tipo:'trofeu',epoca:'2029/30',nome:'Taça',notas:'SEGREDO troféu',quando:1}],d.prints);await mostrar()},foto);
+  const parte=async nomes=>{await dados(p);await p.click('#partilharParte');await p.locator('.pergunta input').first().waitFor();
+    for(const c of await p.locator('.pergunta input[type=checkbox]').all())await c.setChecked(nomes.includes((await c.evaluate(e=>e.parentElement.textContent)).trim()));
+    const[d]=await Promise.all([p.waitForEvent('download'),p.click('.pergunta button:not(.sec)')]);return fs.readFileSync(await d.path(),'utf8')};
+  const t=await parte([]);assert.ok(JSON.parse(t).registos.length);
+  assert.doesNotMatch(t,/SEGREDO/);assert.doesNotMatch(t,/[€£$]/);assert.deepEqual(t.match(/.{0,40}(sal[áa]rio|expira|valor estimado|data:image|"saldo"|"tipo":"(transferencia|financas|decisao|alvo|cenario|pesquisa)").{0,30}/gi)||[],[]);
+  const com=await parte(['Notas, planos, decisões, alvos e pesquisas']);assert.match(com,/SEGREDO nota/);assert.doesNotMatch(com,/[€£$]/);
+});
+
+for(const[w,h]of[[390,844],[360,640],[844,390]])teste(`visita a ${w}x${h}: o que se pede para tocar nunca fica debaixo do cartão`,async p=>{
+  await p.emulateMedia({reducedMotion:'reduce'});await p.setViewportSize({width:w,height:h});await p.evaluate(()=>localStorage.setItem('fmhub.tutoriais','["gloria","goat","estante","planeamento","simulador"]'));
+  await p.evaluate(async()=>{const d=dadosDeExemplo();await gravar(d.registos,d.fotos,d.notas,d.historia,d.prints);await mostrar();location.hash='#hoje'});await p.waitForFunction(()=>document.body.dataset.vista==='hoje');
+  await p.evaluate(()=>visitar());const d=p.locator('aside.visita'),seguinte=d.locator('.accoes button:not(.sec)');let n=0;
+  for(;n<50&&await d.count();n++){
+    await p.waitForTimeout(450);
+    if(await seguinte.isDisabled()){
+      const a=p.locator('.visita-aqui').first(),onde=await d.locator('h2').textContent()+': '+await d.locator('.fazer li.atual').textContent(),tipo=await a.evaluate(e=>e.tagName);
+      // um toque a sério: falha se outra coisa estiver por cima
+      await(tipo==='SELECT'?a.selectOption({index:1}):tipo==='INPUT'?a.fill('5'):a.click({timeout:3000})).catch(()=>{throw Error('não se consegue tocar em '+onde)});
+      await p.waitForTimeout(250);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(x=>x.close()));
+    }
+    await seguinte.click();
+  }
+  assert.equal(await d.count(),0);assert.ok(n>25);
+});
+
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
-  const b=await chromium.launch();let maus=0;
-  for(const[i,[n,f]]of testes.entries()){
+  const b=await chromium.launch();let maus=0,seguinte=0;
+  // para repetir só alguns: node testes/recuperacao.cjs "parte do nome"
+  const escolhidos=testes.filter(([n])=>n.includes(process.argv[2]||''));
+  const correr=async([n,f],i)=>{
     const abertos=[],erros=[],trocar=x=>{trocas['t'+i]=x};
     const abrirEm=async p=>{await p.goto('about:blank');await p.goto(`${base}t${i}/#plantel`);await p.waitForFunction(()=>document.getElementById('estado').textContent!=='A verificar…')};
     // sem service worker: aqui interessa a base de dados, e o index.html servido tem de ser o pedido
@@ -115,6 +218,7 @@ teste('fechar a app a meio de uma gravação: ao voltar, ou está tudo ou nada',
     try{const p=await novo();await f(p,novo,trocar,abrirEm);assert.deepEqual(erros.filter(e=>!/falha/.test(e)),[]);console.log('ok   ',n)}
     catch(e){maus++;console.log('FALHA',n,'\n     ',e.message)}
     for(const c of abertos)await c.close();
-  }
-  await b.close();servidor.close();console.log(maus?`${maus} falharam`:`${testes.length} testes certos`);process.exitCode=maus?1:0;
+  };
+  await Promise.all(Array.from({length:4},async()=>{while(seguinte<escolhidos.length){const i=seguinte++;await correr(escolhidos[i],i)}}));
+  await b.close();servidor.close();console.log(maus?`${maus} falharam`:`${escolhidos.length} testes certos`);process.exitCode=maus?1:0;
 })();

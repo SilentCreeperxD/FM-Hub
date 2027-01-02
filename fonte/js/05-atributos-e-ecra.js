@@ -75,8 +75,33 @@ let sairam=new Map(),antigos=new Map();
 // Classificações e troféus que o Sync leu do save
 const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,ligaAtual=null,calendarioAtual=null;
 const pessoa=id=>jogadores.get(id)||antigos.get(id),deSempre=()=>[...jogadores.values(),...antigos.values()];
+const lojas_=['registos','fotos','notas','historia','prints'];
+const lerTudo=async(ler=todos)=>Object.fromEntries(await Promise.all(lojas_.map(async l=>[l,await ler(l)])));
+/* Um registo estragado não pode fechar a app inteira. Só quando um ecrã falha é que se procura o culpado, entre os que não têm
+   o formato de uma cópia: esse fica de lado, sem se apagar, e o resto aparece. Um formato estranho que não faz mal a nada continua à vista. */
+const estragadosFora=new Set(),chaveRegisto=(loja,x)=>[loja,x?.id,x?.data].join('|');
+let aExperimentar=false,aMostrar=false;
 async function mostrar(){
-  const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(guardados));
+  const tudo=await lerTudo(guardados),sem=fora=>Object.fromEntries(lojas_.map(l=>[l,tudo[l].filter(x=>!fora.has(chaveRegisto(l,x)))]));
+  const abre=fora=>{aExperimentar=true;try{pintarTudo(sem(fora));return true}catch{return false}finally{aExperimentar=false}};
+  if(!abre(estragadosFora)){
+    const suspeitos=Object.entries(separarEstragados(sem(estragadosFora)).fora).flatMap(([l,r])=>r.map(x=>chaveRegisto(l,x))),fora=new Set([...estragadosFora,...suspeitos]);
+    // junta-os de volta às metades, até sobrar só quem faz falhar
+    const testar=l=>{
+      for(const k of l)fora.delete(k);
+      if(abre(fora))return;
+      for(const k of l)fora.add(k);
+      if(l.length===1)return estragadosFora.add(l[0]);
+      testar(l.slice(0,l.length>>1));testar(l.slice(l.length>>1));
+    };
+    if(suspeitos.length&&abre(fora))testar(suspeitos);
+    aMostrar=true;try{pintarTudo(sem(estragadosFora))}finally{aMostrar=false}
+  }
+  const faixa=$('estragados'),n=estragadosFora.size;faixa.hidden=!n;
+  faixa.firstChild.textContent=n===1?'1 registo está estragado e ficou de lado.':`${n} registos estão estragados e ficaram de lado.`;
+  if(n&&document.body.dataset.vista==='hoje')caberCapa(); // com mais uma faixa, a capa volta a medir-se
+}
+function pintarTudo({registos,fotos:f,notas:n,historia:ht,prints:pr}){
   prints=new Map();printsTodos=pr;
   for(const x of pr.sort((a,b)=>a.data.localeCompare(b.data)))prints.set(x.id,juntarPrint(prints.get(x.id)||{},x));
   // antes de tudo o resto: as estrelas estimadas só entram se o utilizador as quiser
@@ -119,7 +144,7 @@ async function mostrar(){
   for(const r of registos)porData[r.data]=(porData[r.data]||0)+1;
   const datas=Object.keys(porData).sort().reverse();
   ultimaData=datas[0];lerEscaloes();
-  $('estado').textContent=datas.length?'':'Ainda não há dados guardados.';
+  $('estado').textContent=datas.length||ht.length||pr.length?'':'Ainda não há dados guardados.';
   $('dataJogo').textContent=datas.length?dataPt(datas[0]):'';$('busca').hidden=!jogadores.size;
   const clubes={};
   for(const j of jogadores.values())if(j.campos.Clube&&j.campos.Clube!=='VIZ')clubes[j.campos.Clube]=(clubes[j.campos.Clube]||0)+1;

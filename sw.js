@@ -1,13 +1,13 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.322',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.333',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.322',obrigatoria:true,
-  adicionado:['No Plantel, o plantel aparece separado por setores, com um botão para veres só os favoritos.'],
-  alterado:['Os menus do Plantel estão numa só linha e a Classificação chama-se agora Liga.','No Onze e nas Estatísticas, o que mudas mais fica à vista e o resto abre em botões. O campo e as tabelas aparecem logo no topo.','Nas cartas, a cor da posição passou para a barra de baixo. A pesquisa por nome está no botão dos filtros.'],
-  removido:['A faixa de Favoritos, que passou a ser o botão da estrela.'],
-  corrigido:['As posições dos jogadores já não aparecem cortadas.']};
+const NOVIDADES={versao:'0.333',obrigatoria:true,
+  adicionado:['Legado, Recordes: as tuas épocas de campeonato ao lado das melhores de sempre em Portugal e nas cinco grandes ligas, com invencíveis e tripletes.','Na carreira toda, os teus jogadores já se comparam com os grandes da história.'],
+  alterado:['Na lista GOAT, as lendas mostram os jogos e golos da carreira toda.','As marcas reais dos jogadores foram atualizadas e contam todas as competições.'],
+  removido:[],
+  corrigido:[]};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
 // A versão nova fica logo activa: basta recarregar ou voltar a abrir a app
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHEIROS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

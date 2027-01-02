@@ -33,9 +33,10 @@ $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('expo
 // A cópia completa, como texto: é a que se guarda em ficheiro e a que se envia para o PC
 async function copiaTexto(){
   if(emTeste())throw claro(emExemplo()?'O clube de exemplo não se exporta.':'A carreira de teste não se exporta.');
-  const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
+  // o que estiver estragado vai à parte, para a cópia se poder repor sem perder nada de vista
+  const{bons:{registos,fotos,notas,historia,prints},fora,n}=separarEstragados(await lerTudo());
   return !registos.length&&!historia.length&&!prints.length?null
-    :JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints});
+    :JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints,...n?{estragados:fora}:{}});
 }
 $('exportar').onclick=async()=>{
   const msg=$('msgCopia');
@@ -50,6 +51,8 @@ $('exportar').onclick=async()=>{
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     msg.className='resultado ok';
     msg.textContent=`Cópia criada: ${a.download}.`;
+    const maus=JSON.parse(texto).estragados,postos=maus?Object.values(maus).flat().length:0;
+    if(postos)msg.append(` ${postos===1?'1 registo estragado vai à parte e não se repõe':`${postos} registos estragados vão à parte e não se repõem`}.`);
     if(!await perguntar(`Foi criado o ficheiro ${a.download}.\nConfirma que está nas transferências. Convém guardá-lo também fora do telemóvel.`,'Está guardado')){
       msg.className='resultado mau';msg.textContent='Cópia por confirmar: o lembrete mantém-se.';return;
     }
@@ -78,7 +81,7 @@ function parteDe({registos,fotos,notas,historia,prints},com){
 $('partilharParte').onclick=async()=>{
   const msg=$('msgCopia');
   try{
-    const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
+    const{registos,fotos,notas,historia,prints}=separarEstragados(await lerTudo()).bons;
     if(!registos.length&&!historia.length&&!prints.length){msg.className='resultado mau';msg.textContent='Ainda não há dados para partilhar.';return}
     const caixas=partesPartilha.map(([k,t,v])=>[k,el('input',{type:'checkbox',checked:v}),t]);
     if(!await perguntar('Vão sempre os nomes, posições, estatísticas, carreiras, táticas, classificações e troféus. O que mais queres pôr no ficheiro?','Criar ficheiro',el('div',{},...caixas.map(([,c,t])=>el('label',{className:'visto'},c,t)),el('small',{textContent:'Quem o receber abre-o no FM HUB, em Dados. Não serve de cópia de segurança.'}))))return;
@@ -119,11 +122,9 @@ async function escolherNomes(nomes_,gente){
 // Os tipos que o historiaOk sabe conferir. Um tipo novo tem de entrar nos dois.
 const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','liga','calendario','gloria','final','retirada','conquistas']);
 const avisoFora=n=>`Dados que esta versão da app não conhece, ficam de fora: ${n}. Atualiza a app e volta a importar.`;
-function lerCopia(texto,escolhas={}){
-  const c=JSON.parse(texto),objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
-  const semDono=resolverNomes(c,escolhas);
-  // um Sync mais novo pode trazer um tipo que esta versão não conhece: fica de fora e o resto entra
-  if(Array.isArray(c?.historia)){const n=c.historia.length;c.historia=c.historia.filter(x=>!(objeto(x)&&typeof x.tipo==='string'&&!tiposHistoria.has(x.tipo)));c.historiaFora=n-c.historia.length}
+const objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
+// O formato de cada registo guardado: serve para conferir uma cópia e para achar o que se estragou neste aparelho
+const formatoDe=(()=>{
   const registoOk=r=>objeto(r)&&typeof r.id==='string'&&r.id&&/^\d{4}-\d\d-\d\d$/.test(r.data)
     &&objeto(r.campos)&&Object.values(r.campos).every(v=>typeof v==='string')&&(r.quando==null||Number.isFinite(r.quando));
   const fotoOk=f=>objeto(f)&&typeof f.id==='string'&&f.id&&typeof f.dados==='string'&&f.dados.startsWith('data:image/');
@@ -177,7 +178,32 @@ function lerCopia(texto,escolhas={}){
     &&(p.lesao==null||objeto(p.lesao)&&(p.lesao.nome==null||texto_(p.lesao.nome))&&[p.lesao.desde,p.lesao.treino,p.lesao.volta].every(d=>d==null||dia(d)))&&(p.dataLesao==null||dia(p.dataLesao))
     &&(p.contrato==null||objeto(p.contrato)&&dia(p.contrato.data)&&dia(p.contrato.inicio)&&[p.contrato.premios,p.contrato.clausulas].every(l=>Array.isArray(l)&&l.every(x=>Array.isArray(x)&&x.length===2&&x.every(texto_))))
     &&(p.atributosChave==null||objeto(p.atributosChave)&&typeof p.atributosChave.papel==='string'&&[p.atributosChave.chave,p.atributosChave.desejavel].every(l=>Array.isArray(l)&&l.every(k=>typeof k==='string')));
-  if(c?.carreira!=null&&!(objeto(c.carreira)&&(c.carreira.id==null||texto_(c.carreira.id))))throw new Error();
+  return{registos:registoOk,fotos:fotoOk,notas:notaOk,historia:historiaOk,prints:printOk};
+})();
+// Separa o que está estragado do resto: {bons, fora}, cada um por loja
+function separarEstragados(tudo){
+  const bons={},fora={};let n=0;
+  for(const[loja,l]of Object.entries(tudo)){
+    // um tipo que esta versão não conhece não está estragado
+    const ok=x=>{try{return loja==='historia'&&objeto(x)&&typeof x.tipo==='string'&&!tiposHistoria.has(x.tipo)||!!formatoDe[loja](x)}catch{return false}};
+    bons[loja]=l.filter(ok);const maus=l.filter(x=>!ok(x));if(maus.length){fora[loja]=maus;n+=maus.length}
+  }
+  return{bons,fora,n};
+}
+// Diz o que é um ficheiro que não é uma cópia, e para onde deve ir
+function conhecerFicheiro(f,paraCopia){
+  if(/\.fm$/i.test(f.name))throw claro('Isso é um save do FM. A app não o lê diretamente: abre-o no FM HUB Sync, no PC, e recebe-o aqui.');
+  if(paraCopia&&/\.html?$/i.test(f.name))throw claro('Isso é uma exportação do FM, não uma cópia. Importa-a em Atualizar, "Importar exportação do FM24".');
+  if(!paraCopia&&/\.json$/i.test(f.name))throw claro('Isso é uma cópia do FM HUB, não uma exportação do FM. Repõe-na em Cópias, "Repor ou importar".');
+}
+function lerCopia(texto,escolhas={}){
+  let c;try{c=JSON.parse(texto)}catch{throw claro(/^\s*\{\s*"app":\s*"fmclubhub"/.test(texto)?'Este ficheiro não é uma cópia válida do FM HUB: está cortado ou estragado. Usa outra cópia, ou volta a trazer os dados do PC.':'Este ficheiro não é uma cópia válida do FM HUB.')}
+  const{registos:registoOk,fotos:fotoOk,notas:notaOk,historia:historiaOk,prints:printOk}=formatoDe;
+  if(c?.app==='fmclubhub'&&c.versao>1)throw claro('Esta cópia foi feita por uma versão mais recente da app. Atualiza a app e tenta outra vez.');
+  const semDono=resolverNomes(c,escolhas);
+  // um Sync mais novo pode trazer um tipo que esta versão não conhece: fica de fora e o resto entra
+  if(Array.isArray(c?.historia)){const n=c.historia.length;c.historia=c.historia.filter(x=>!(objeto(x)&&typeof x.tipo==='string'&&!tiposHistoria.has(x.tipo)));c.historiaFora=n-c.historia.length}
+  if(c?.carreira!=null&&!(objeto(c.carreira)&&(c.carreira.id==null||typeof c.carreira.id==='string')))throw new Error();
   if(c?.app!=='fmclubhub'||c.versao!==1||!Array.isArray(c.registos)||!c.registos.every(registoOk)
     ||!Array.isArray(c.fotos)||!c.fotos.every(fotoOk)
     ||(c.notas!==undefined&&(!Array.isArray(c.notas)||!c.notas.every(notaOk)))
@@ -238,6 +264,11 @@ async function recortarCaras(fotos,diz){
     }catch{} // sem recorte, fica a fotografia como veio
   }
 }
+// O PC manda também as leituras anteriores, que podem não ter cá chegado. As que já cá estão, ou que apagaste, não voltam a entrar
+function soLeiturasNovas(c){
+  const ca=new Set([...historias.values()].flat().map(r=>r.data)),ultima=c.registos.map(r=>r.data).sort().at(-1),nova=r=>r.data===ultima||!ca.has(r.data)&&defs.apagadas?.[r.data]==null;
+  c.registos=c.registos.filter(nova);c.prints=(c.prints||[]).filter(nova);
+}
 // aoGravar corre só depois de confirmar e gravar
 async function importarCopia(f,aoGravar){
   const msg=$('msgCopia');
@@ -247,7 +278,8 @@ async function importarCopia(f,aoGravar){
   msg.scrollIntoView({block:'nearest'});
   let c,onde;
   try{
-    verTamanho(f,'copia');const texto=await f.text();c=lerCopia(texto);
+    conhecerFicheiro(f,true);verTamanho(f,'copia');const texto=await f.text();c=lerCopia(texto);
+    if(!c.semDono.length&&!lojas_.some(k=>c[k]?.length))throw claro(c.fotosFora?'As fotografias deste ficheiro estão num formato que a app não aceita.':c.historiaFora?avisoFora(c.historiaFora):'Este ficheiro não traz dados nenhuns.');
     if(c.semDono.length&&genteCom(c).size){
       const e=await escolherNomes(c.semDono,genteCom(c));
       if(!e){$('copia').value='';msg.textContent='Nada foi alterado.';return}
@@ -259,6 +291,7 @@ async function importarCopia(f,aoGravar){
     onde=await escolherCarreira(idsDe(c),c.registos);
     if(!onde){$('copia').value='';msg.textContent='Nada foi alterado.';return}
     const vazia=nadaGuardado();
+    if(aoGravar)soLeiturasNovas(c);
     const escolhas=escolhasCopia(c);
     if(!await perguntar(resumoCopia(f.name,c),aoGravar?'Guardar':c.registos.length?'Repor':'Juntar',escolhas.extra)){
       await onde.desistir();$('copia').value='';msg.className='resultado';msg.textContent='Nada foi alterado.';return;
@@ -268,7 +301,7 @@ async function importarCopia(f,aoGravar){
     await recortarCaras(c.fotos,t=>{msg.className='resultado';msg.textContent=t});
     const antesDe=await fotografar();
     await gravar(c.registos,c.fotos,c.notas,c.historia,c.prints,escolhas.modo());
-    aoGravar?.();
+    aoGravar?.(c);
     // a carreira fica ligada ao save. Sem "quando" novo, para não passar à frente das definições de uma cópia
     if(novosIds.length){const d=(await todos('historia')).find(x=>x.id==='definicoes');await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:0,...d,carreira:{ids:novosIds}}])}
     // a moeda em que se joga, que o Sync manda em cada ficheiro
@@ -295,3 +328,29 @@ async function importarCopia(f,aoGravar){
   msg.scrollIntoView({block:'nearest'});
 }
 
+
+/* ---------- Registos estragados e arranque falhado ---------- */
+$('estragados').lastChild.onclick=()=>{
+  const d=janela('Registos estragados','fim-visita'),b=(t,f,c='')=>el('button',{type:'button',className:c,textContent:t,onclick:()=>{d.close();f?.()}});
+  d.append(el('h2',{textContent:'Registos estragados'}),el('p',{textContent:'Uma parte dos dados guardados neste aparelho não se consegue ler. O resto está bem e podes usar a app.'}),
+    el('p',{textContent:'Para arrumar: guarda uma cópia, retira os estragados e volta a trazer os dados do PC.'}),
+    el('div',{className:'accoes'},b('Guardar uma cópia',()=>$('exportar').click()),b('Retirar os estragados',retirarEstragados,'sec'),b('Agora não',null,'sec')));
+  abrirJanela(d);
+};
+async function retirarEstragados(){
+  const n=estragadosFora.size;
+  if(!n||!await perguntar(`${n===1?'Apaga-se 1 registo que não se consegue':`Apagam-se ${n} registos que não se conseguem`} ler. O resto não muda.`,'Retirar'))return;
+  try{
+    const tudo=await lerTudo(),t=db.transaction(lojas_,'readwrite');
+    for(const loja of lojas_)for(const x of tudo[loja])if(estragadosFora.has(chaveRegisto(loja,x)))t.objectStore(loja).delete(['registos','prints'].includes(loja)?[x.id,x.data]:x.id);
+    await feito(t);estragadosFora.clear();await mostrar();
+  }catch(e){aviso(dizer(e,'Não consegui retirar os registos estragados.'))}
+}
+// A app não abriu: no ecrã inicial diz-se porquê e o que fazer
+function arranqueFalhou(titulo,texto,detalhe){
+  $('save').hidden=true;document.body.classList.remove('vazia');
+  $('comecar').replaceChildren(el('section',{className:'arranque',role:'alert'},el('h2',{textContent:titulo}),el('p',{textContent:texto}),
+    el('div',{className:'accoes'},el('button',{type:'button',textContent:'Tentar outra vez',onclick:()=>location.reload()}),
+      db?el('button',{type:'button',className:'sec',textContent:'Guardar uma cópia',onclick:()=>$('exportar').click()}):''),
+    detalhe?el('small',{translate:false,textContent:detalhe}):''));
+}

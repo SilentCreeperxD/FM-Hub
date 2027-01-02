@@ -9,6 +9,7 @@ use sha2::{Digest, Sha256};
 use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::time::UNIX_EPOCH;
 
 /// Os saves do FM24 vão de 50 MB a pouco mais de 1 GB.
@@ -69,13 +70,77 @@ impl Save {
 /// Pastas onde o FM guarda as carreiras.
 pub fn pastas_de_saves() -> Vec<PathBuf> {
     let casa = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).map(PathBuf::from).unwrap_or_default();
-    let mut v = vec![];
-    for d in ["Documents", "Documentos", "OneDrive/Documents", "OneDrive/Documentos", "Library/Application Support"] {
-        let Ok(l) = std::fs::read_dir(casa.join(d).join("Sports Interactive")) else { continue };
-        v.extend(l.flatten().filter(|p| p.file_name().to_string_lossy().starts_with("Football Manager")).map(|p| p.path().join("games")).filter(|p| p.is_dir()));
+    // o OneDrive de uma empresa ou escola chama-se "OneDrive - Nome"
+    let nuvens = std::fs::read_dir(&casa).into_iter().flatten().flatten().filter(|p| p.file_name().to_string_lossy().starts_with("OneDrive")).map(|p| p.path());
+    let mut bases: Vec<PathBuf> = nuvens.chain([casa.clone()]).flat_map(|b| [b.join("Documents"), b.join("Documentos")]).collect();
+    bases.push(casa.join("Library/Application Support"));
+    bases.extend(documentos());
+    let mut v: Vec<PathBuf> = bases.iter().flat_map(|b| edicoes(&b.join("Sports Interactive"))).collect();
+    if let Some(p) = PASTA.lock().ok().and_then(|p| p.clone()) {
+        v.extend(saves_em(&p));
     }
     v.sort();
+    // a mesma pasta pode ter dois caminhos
+    let mut vistas = std::collections::HashSet::new();
+    v.retain(|p| vistas.insert(p.canonicalize().unwrap_or_else(|_| p.clone())));
     v
+}
+
+/// A pasta que a pessoa indicou na página, para quem tem os saves noutro sítio.
+static PASTA: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+pub fn indicar_pasta(p: Option<PathBuf>) {
+    if let Ok(mut x) = PASTA.lock() {
+        *x = p;
+    }
+}
+
+/// As pastas `games` de cada edição, dentro da pasta "Sports Interactive".
+fn edicoes(si: &Path) -> Vec<PathBuf> {
+    let l = std::fs::read_dir(si).into_iter().flatten().flatten();
+    l.filter(|p| p.file_name().to_string_lossy().starts_with("Football Manager")).map(|p| p.path().join("games")).filter(|p| p.is_dir()).collect()
+}
+
+/// Onde há saves a partir de uma pasta indicada à mão: pode ser a dos saves, a do jogo ou uma das de cima.
+pub fn saves_em(p: &Path) -> Vec<PathBuf> {
+    let mut v: Vec<PathBuf> = [p.to_path_buf(), p.join("games")].into_iter().filter(|p| p.is_dir()).collect();
+    v.extend(edicoes(p));
+    v.extend(edicoes(&p.join("Sports Interactive")));
+    v
+}
+
+/// Onde o Windows diz que estão os Documentos: podem ter sido mudados para outro disco.
+#[cfg(windows)]
+fn documentos() -> Option<PathBuf> {
+    use std::ffi::c_void;
+    use std::os::windows::ffi::OsStringExt;
+    #[repr(C)]
+    struct Guid(u32, u16, u16, [u8; 8]);
+    #[link(name = "shell32")]
+    extern "system" {
+        fn SHGetKnownFolderPath(id: *const Guid, opcoes: u32, conta: *mut c_void, caminho: *mut *mut u16) -> i32;
+    }
+    #[link(name = "ole32")]
+    extern "system" {
+        fn CoTaskMemFree(p: *mut c_void);
+    }
+    const DOCUMENTOS: Guid = Guid(0xFDD39AD0, 0x238F, 0x46AF, [0xAD, 0xB4, 0x6C, 0x85, 0x48, 0x03, 0x69, 0xC7]);
+    let mut p: *mut u16 = std::ptr::null_mut();
+    // SAFETY: o texto devolvido acaba em zero, e liberta-se sempre, como a função pede
+    unsafe {
+        let certo = SHGetKnownFolderPath(&DOCUMENTOS, 0, std::ptr::null_mut(), &mut p) == 0 && !p.is_null();
+        let r = certo.then(|| {
+            let n = (0..).take_while(|i| *p.add(*i) != 0).count();
+            PathBuf::from(std::ffi::OsString::from_wide(std::slice::from_raw_parts(p, n)))
+        });
+        CoTaskMemFree(p.cast());
+        r
+    }
+}
+
+#[cfg(not(windows))]
+fn documentos() -> Option<PathBuf> {
+    None
 }
 
 /// O save gravado há menos tempo.
@@ -94,5 +159,26 @@ pub fn por_data(pastas: &[PathBuf]) -> Vec<PathBuf> {
         .filter_map(|p| Some((p.metadata().ok()?.modified().ok()?, p)))
         .collect();
     l.sort_by(|a, b| b.cmp(a));
+    l.dedup();
     l.into_iter().map(|x| x.1).collect()
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn de_qualquer_das_pastas_chega_se_aos_saves() {
+        let d = std::env::temp_dir().join(format!("fmhub-pastas-{}", std::process::id()));
+        let jogo = d.join("Sports Interactive").join("Football Manager 27");
+        let games = jogo.join("games");
+        std::fs::create_dir_all(&games).unwrap();
+        std::fs::write(games.join("Ana.fm"), "x").unwrap();
+        for p in [&d, &d.join("Sports Interactive"), &jogo, &games] {
+            assert_eq!(por_data(&saves_em(p)), [games.join("Ana.fm")], "{}", p.display());
+        }
+        assert!(saves_em(&d.join("nada")).is_empty());
+        assert_eq!(por_data(&[games.clone(), games.clone()]).len(), 1, "a mesma pasta duas vezes não repete saves");
+        std::fs::remove_dir_all(d).unwrap();
+    }
 }

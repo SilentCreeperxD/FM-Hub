@@ -1,6 +1,8 @@
 /* ---------- Conquistas do treinador: por carreira, com platina ----------
    Refazem-se a partir dos dados. Só contam feitos das épocas desta carreira (o historial de antes do save fica de fora).
    Guarda-se em "historia" o que já foi avisado, e o que só se vê no plantel de hoje (nunca se perde). */
+// quantas há de cada: "5 comuns" e "1 rara"
+const nomesMetal={1:['Comum','Comuns'],2:['Rara','Raras'],3:['Épica','Épicas'],4:['Platina','Platinas']};
 const metaisConq={1:['Comum',15],2:['Rara',30],3:['Épica',90],4:['Platina',300]};
 const ramosConq=[['titulos','Títulos'],['formacao','Formação'],['lendas','Lendas'],['contas','Contas'],['tempo','Tempo e museu'],['secretas','Secretas']];
 // [id, ramo, nome, o que é preciso, metal, meta da barra, pista das secretas]
@@ -277,7 +279,7 @@ function linhaConq(c){
 function resumoConq(){
   const feitas=obrigatoriasConq.filter(c=>ganhaConq(c[0])),p=Math.round(feitas.length/obrigatoriasConq.length*100),todas=ganhasConq();
   return el('section',{},el('h2',{textContent:`${feitas.length} de ${obrigatoriasConq.length} (${p}%)`}),barraConq(p,100),
-    el('div',{className:'chips-q'},...[1,2,3,4].map(m=>el('span',{},iconeConq(m,m===4?'platina':'trofeu'),el('b',{textContent:`${todas.filter(c=>c[4]===m).length} ${metaisConq[m][0]}`})))),todas.length>feitas.length&&el('small',{className:'extras-q',textContent:`Inclui ${todas.length-feitas.length===1?'1 extra, que não conta':`${todas.length-feitas.length} extras, que não contam`} para a percentagem.`}));
+    el('div',{className:'chips-q'},...[1,2,3,4].map(m=>el('span',{},iconeConq(m,m===4?'platina':'trofeu'),el('b',{textContent:(n=>`${n} ${nomesMetal[m][n===1?0:1]}`)(todas.filter(c=>c[4]===m).length)})))),todas.length>feitas.length&&el('small',{className:'extras-q',textContent:`Inclui ${todas.length-feitas.length===1?'1 extra, que não conta':`${todas.length-feitas.length} extras, que não contam`} para a percentagem.`}));
 }
 // um nó da árvore: toca-se para ver o que é
 function noConq(c){
@@ -336,7 +338,7 @@ const vistasConq={
 };
 function paginaConquistas(){
   const v=$('vConquistas');
-  if(!jogadores.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Conquistas'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  if(!jogadores.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Conquistas'}),faltaPlantel()));
   v.replaceChildren(el('a',{href:'#treinador',className:'voltar-t',textContent:'‹ Perfil'}),el('h2',{textContent:'Conquistas'}),el('p',{className:'frase-conq',textContent:'O que tu alcançaste como treinador nesta carreira.'}),botoes([['lista','Lista'],['arvore','Árvore']],abaConq,x=>{abaConq=x;paginaConquistas()},'Vista das conquistas'),...vistasConq[abaConq]());
 }
 /* ---- o perfil do treinador: junta todas as carreiras ---- */

@@ -1,8 +1,9 @@
 use fmhub_sync::extraccao::{self, Extraccao, Pedido};
+use fmhub_sync::diga;
 use fmhub_sync::hub::{self, Copia};
-use fmhub_sync::painel::{self, Painel};
+use fmhub_sync::painel::{self, Painel, Pedido as NaPagina};
 use fmhub_sync::vigia::{Vigia, Visto, INTERVALO};
-use fmhub_sync::{actualizar, caras, erro, leitura, protegido, rede, Erro, Resultado};
+use fmhub_sync::{actualizar, caras, erro, leitura, leituras, protegido, rede, Erro, Resultado};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -59,10 +60,10 @@ fn main() {
         }
     };
     if let Err(e) = &r {
-        eprintln!("\nNão deu: {e}");
+        eprintln!("{}", fmhub_sync::idioma::texto(format!("\nNão deu: {e}")));
     }
     if l == ["uma-vez"] {
-        println!("\nCarrega em Enter para fechar.");
+        diga!("\nCarrega em Enter para fechar.");
         let _ = std::io::stdin().read_line(&mut String::new());
     }
     std::process::exit(r.is_err() as i32);
@@ -76,6 +77,8 @@ struct Opcoes {
     saida: Option<PathBuf>,
     app: Option<PathBuf>,
     investigar: bool,
+    /// Levar também as leituras que já estavam no ficheiro que se vai substituir.
+    juntar_anteriores: bool,
 }
 
 fn opcoes(l: &[&str]) -> Resultado<Opcoes> {
@@ -110,8 +113,8 @@ fn saves() -> Resultado<()> {
         println!("{}", x.display());
     }
     match leitura::mais_recente(&p) {
-        Some(s) => println!("Mais recente: {}", s.display()),
-        None => println!("Não encontrei saves."),
+        Some(s) => diga!("Mais recente: {}", s.display()),
+        None => diga!("Não encontrei saves."),
     }
     Ok(())
 }
@@ -119,8 +122,8 @@ fn saves() -> Resultado<()> {
 fn info(p: &Path) -> Resultado<()> {
     let s = leitura::abrir(p)?;
     let v = extraccao::versao(&s)?;
-    println!("Título: {}\nCriado com: {}\nGravado com: {}", s.conteudo.title, v.game_version.as_deref().unwrap_or("?"), v.saved_with.as_deref().unwrap_or("?"));
-    println!("Data no jogo: {}\nFicheiros internos: {}\nSHA-256: {}", v.current_date.as_deref().unwrap_or("?"), s.conteudo.entries.len(), s.sha256);
+    diga!("Título: {}\nCriado com: {}\nGravado com: {}", s.conteudo.title, v.game_version.as_deref().unwrap_or("?"), v.saved_with.as_deref().unwrap_or("?"));
+    diga!("Data no jogo: {}\nFicheiros internos: {}\nSHA-256: {}", v.current_date.as_deref().unwrap_or("?"), s.conteudo.entries.len(), s.sha256);
     Ok(())
 }
 
@@ -133,7 +136,7 @@ fn escrever(p: &Path, v: &Value) -> Resultado<()> {
     let a_meio = p.with_extension("json.tmp");
     std::fs::write(&a_meio, v.to_string()).map_err(falha)?;
     std::fs::rename(&a_meio, p).map_err(falha)?;
-    println!("Criado: {}", p.display());
+    diga!("Criado: {}", p.display());
     Ok(())
 }
 
@@ -174,6 +177,7 @@ impl Ligacao {
         let dados = rede::Dados::default();
         let painel = Painel::novo(env!("CARGO_PKG_VERSION"));
         painel.moeda_em(dados_do_programa.join(MOEDA));
+        painel.pasta_em(dados_do_programa.join(PASTA));
         let ficheiro = dados_do_programa.join(CHAVE);
         let inicio = Instant::now();
         let porta = loop {
@@ -190,7 +194,7 @@ impl Ligacao {
             }),
             Err(e) => {
                 if let Some(chave) = ficheiro.exists().then(|| rede::chave(&ficheiro).ok()).flatten().filter(|c| painel::ja_aberto(c, rede::PORTA)) {
-                    println!("O FM HUB Sync já está aberto. Volto a mostrar a página dele.");
+                    diga!("O FM HUB Sync já está aberto. Volto a mostrar a página dele.");
                     painel::abrir_no_navegador(&painel::endereco(&chave, rede::PORTA));
                     return None;
                 }
@@ -198,13 +202,13 @@ impl Ligacao {
             }
         };
         if let Err(e) = &chave {
-            println!("{e}\n");
+            diga!("{e}\n");
         }
         let chave = chave.ok();
         if let Some(chave) = &chave {
             let url = painel::endereco(chave, rede::PORTA);
-            println!("A página do FM HUB Sync abre no navegador. Se não abrir, copia este endereço:\n{url}\n\nDeixa esta janela aberta enquanto jogas. Podes minimizá-la.\n");
-            println!("O Windows pode perguntar se deixas o programa usar a rede. Serve só para o telemóvel vir buscar os dados\npelo Wi-Fi de casa: chega permitir em redes privadas. Se não quiseres, continuas a poder passar o ficheiro.\n");
+            diga!("A página do FM HUB Sync abre no navegador. Se não abrir, copia este endereço:\n{url}\n\nDeixa esta janela aberta enquanto jogas. Podes minimizá-la.\n");
+            diga!("O Windows pode perguntar se deixas o programa usar a rede. Serve só para o telemóvel vir buscar os dados\npelo Wi-Fi de casa: chega permitir em redes privadas. Se não quiseres, continuas a poder passar o ficheiro.\n");
             // a página que pediu a actualização ainda está aberta e liga-se sozinha
             if !depois_de_actualizar {
                 painel::abrir_no_navegador(&url);
@@ -230,7 +234,7 @@ impl Ligacao {
     /// O código mostra-se outra vez assim que o endereço muda, sem esperar pelo save seguinte.
     fn vigiar(&mut self) {
         if self.chave.is_some() && self.morada.mudou(rede::endereco()) {
-            println!("\n----------\n{}", if self.mostrado.is_some() { "O endereço deste PC na rede mudou. O telemóvel tem de ler o código novo." } else { "Este PC já está na rede." });
+            diga!("\n----------\n{}", if self.mostrado.is_some() { "O endereço deste PC na rede mudou. O telemóvel tem de ler o código novo." } else { "Este PC já está na rede." });
             self.mostrar();
         }
     }
@@ -239,18 +243,18 @@ impl Ligacao {
     fn mostrar(&mut self) {
         let Some(chave) = &self.chave else { return };
         let Some(ip) = rede::endereco() else {
-            println!("\nEste PC não parece estar numa rede de casa. Quando estiver, mostro aqui o código.\nPara já, podes passar o ficheiro à mão.");
+            diga!("\nEste PC não parece estar numa rede de casa. Quando estiver, mostro aqui o código.\nPara já, podes passar o ficheiro à mão.");
             return;
         };
         self.morada.mostrou(ip);
         let url = format!("http://{ip}:{}/{chave}", rede::PORTA);
         self.painel.mudar(|v| v.endereco = Some(url.clone()));
         if self.mostrado.as_ref() == Some(&url) {
-            println!("\nNo telemóvel, em Dados, toca em \"Ir buscar ao PC\".");
+            diga!("\nNo telemóvel, em Dados, toca em \"Ir buscar ao PC\".");
             return;
         }
         if let Some(q) = rede::qr(&url) {
-            println!("\nPARA O TELEMÓVEL, no mesmo Wi-Fi: aponta a câmara a este código e abre o endereço.\nSó é preciso uma vez. Depois, no FM HUB, em Dados, toca em \"Ir buscar ao PC\".\n\n{q}\n\n{url}\nNão partilhes este código: quem estiver na tua rede e o tiver pode ver estes dados.");
+            diga!("\nPARA O TELEMÓVEL, no mesmo Wi-Fi: aponta a câmara a este código e abre o endereço.\nSó é preciso uma vez. Depois, no FM HUB, em Dados, toca em \"Ir buscar ao PC\".\n\n{q}\n\n{url}\nNão partilhes este código: quem estiver na tua rede e o tiver pode ver estes dados.");
         }
         self.mostrado = Some(url);
     }
@@ -258,6 +262,9 @@ impl Ligacao {
 
 /// Onde fica a escolha da moeda.
 const MOEDA: &str = "moeda.txt";
+
+/// Onde fica a pasta dos saves indicada na página.
+const PASTA: &str = "pasta-dos-saves.txt";
 
 /// Onde fica escrito de que carreira se está a tratar.
 const CARREIRA: &str = "carreira.json";
@@ -294,9 +301,13 @@ impl Carreira {
         let _ = std::fs::write(pasta.join(CARREIRA), json!({"id": self.id, "clube": self.clube, "ignorar": self.ignorar}).to_string());
     }
 
-    /// Só com o ID e o clube diferentes é que se diz que é outra: quem muda de clube continua na mesma carreira.
+    /// Com os dois IDs, eles é que mandam: quem muda de clube continua na mesma carreira, e duas carreiras podem ser no
+    /// mesmo clube. Se faltar um, vale o clube.
     fn outra(&self, o: &Carreira) -> bool {
-        self.id != o.id && self.clube != o.clube
+        match (&self.id, &o.id) {
+            (Some(a), Some(b)) => a != b,
+            _ => self.clube != o.clube,
+        }
     }
 }
 
@@ -306,19 +317,19 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
         return erro("O ficheiro de saída não pode ser a própria cópia.");
     }
     let copia = o.copia.as_ref().map(|p| std::fs::read_to_string(p).map_err(|e| Erro(format!("Não consigo abrir a cópia: {e}"))).and_then(|t| Copia::ler(&t))).transpose()?;
-    println!("A ler {}. Pode demorar um minuto.", save.display());
+    diga!("A ler {}. Pode demorar um minuto.", save.display());
     let pedido = Pedido { ids: copia.as_ref().map(Copia::ids).unwrap_or_default(), clube: o.clube.clone(), investigar: o.investigar, libras: o.libras };
     let e = extraccao::extrair(&leitura::abrir(save)?, &pedido)?;
     let carreira = Carreira::de(&e);
     if so_desta.is_some_and(|c| c.outra(&carreira)) {
-        println!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, escolhe-o na página do programa.", carreira.clube.as_deref().unwrap_or("sem clube"));
+        diga!("\nEste save é de outra carreira ({}), por isso não mexi no ficheiro.\nSe é essa que queres, escolhe-o na página do programa.", carreira.clube.as_deref().unwrap_or("sem clube"));
         if let Some(p) = painel {
             p.aviso(format!("O save «{}» é de outra carreira e ficou de fora. Se é essa que queres, escolhe-o na lista.", save.file_stem().unwrap_or_default().to_string_lossy()));
         }
         return Ok(None);
     }
     let c = copia.as_ref().map(|x| hub::comparar(&e, x));
-    println!("\n{}\n", hub::resumo(&e, c.as_ref()));
+    diga!("\n{}\n", hub::resumo(&e, c.as_ref()));
     if let Some(p) = &o.saida {
         escrever(p, &json!({"extraccao": e, "comparacao": c}))?;
     }
@@ -329,8 +340,13 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
         if !fontes.is_empty() {
             let clubes = caras::Clubes { nosso: e.clube_uid, nome: e.clube.as_deref(), outros: e.clubes.iter().filter_map(|(n, u)| Some((n.as_str(), (*u)?))).collect() };
             let n = caras::juntar(&mut dados, &clubes, &fontes);
-            println!("Fotografias encontradas: {}. Emblemas: {}. Equipamento do clube: {}.", n.plantel + n.outros, n.emblemas, if n.equipamentos > 0 { "sim" } else { "não" });
+            diga!("Fotografias encontradas: {}. Emblemas: {}. Equipamento do clube: {}.", n.plantel + n.outros, n.emblemas, if n.equipamentos > 0 { "sim" } else { "não" });
             imagens = Some(n);
+        }
+        if o.juntar_anteriores {
+            if let Some(antes) = std::fs::read(p).ok().and_then(|b| serde_json::from_slice(&b).ok()) {
+                leituras::juntar(&mut dados, antes);
+            }
         }
         escrever(p, &dados)?;
     }
@@ -346,7 +362,7 @@ fn extrair(save: &Path, o: &Opcoes, so_desta: Option<&Carreira>, painel: Option<
 
 /// Duplo clique: tudo na pasta do programa, sem perguntas.
 fn automatico(ficar: bool, depois_de_actualizar: bool) -> Resultado<()> {
-    println!("FM HUB Sync {}\nO save só é lido: nada é alterado nem enviado pela internet.\n", env!("CARGO_PKG_VERSION"));
+    diga!("FM HUB Sync {}\nO save só é lido: nada é alterado nem enviado pela internet.\n", env!("CARGO_PKG_VERSION"));
     let pasta = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default();
     let dados = pasta_de_dados(&pasta);
     // instalado pela loja, a pasta do programa não se pode escrever
@@ -367,7 +383,7 @@ fn automatico(ficar: bool, depois_de_actualizar: bool) -> Resultado<()> {
         return r.map(|_| ());
     }
     let carreira = r.unwrap_or_else(|e| {
-        println!("\nNão deu: {e}");
+        diga!("\nNão deu: {e}");
         ligacao.painel.aviso(e.to_string());
         None
     });
@@ -411,14 +427,14 @@ fn ao_abrir(pasta: &Path, dados: &Path, painel: &Painel) -> Resultado<Option<Car
 
 fn da_carreira(saves: &[PathBuf], pasta: &Path, c: &Carreira, painel: &Painel) -> Resultado<Option<Carreira>> {
     let clube = c.clube.as_deref().unwrap_or("da última vez");
-    println!("À procura do save mais recente da tua carreira ({clube}).");
+    diga!("À procura do save mais recente da tua carreira ({clube}).");
     let mut falhou = None;
     for s in saves.iter().take(PROCURAR) {
         match preparar(s, pasta, Some(c), painel) {
             Ok(None) => {}
             // um save estragado não impede de usar o anterior
             Err(e) => {
-                println!("\nNão deu com este: {e}");
+                diga!("\nNão deu com este: {e}");
                 falhou.get_or_insert(e);
             }
             r => return r,
@@ -438,21 +454,71 @@ fn preparar(save: &Path, pasta: &Path, so_desta: Option<&Carreira>, painel: &Pai
         .max()
         .map(|x| x.1);
     match &copia {
-        Some(c) => println!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
-        None => println!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
+        Some(c) => diga!("Vou conferir com a cópia {}.", c.file_name().unwrap_or_default().to_string_lossy()),
+        None => diga!("Sem cópia do FM HUB nesta pasta: vou buscar o plantel inteiro ao save."),
     }
-    let o = Opcoes { copia, app: Some(pasta.join(FICHEIRO)), libras: painel.libras(), ..Default::default() };
+    let o = Opcoes { copia, app: Some(pasta.join(FICHEIRO)), libras: painel.libras(), juntar_anteriores: true, ..Default::default() };
     let c = protegido(|| extrair(save, &o, so_desta, Some(painel)))?;
     if c.is_some() {
-        println!("\nPronto. Junta-se ao que já tens no FM HUB: nada é apagado.\nSe não usares o Wi-Fi, passa o ficheiro {FICHEIRO} para o telemóvel e carrega-o em Dados, como uma cópia.");
+        diga!("\nPronto. Junta-se ao que já tens no FM HUB: nada é apagado.\nSe não usares o Wi-Fi, passa o ficheiro {FICHEIRO} para o telemóvel e carrega-o em Dados, como uma cópia.");
     }
     Ok(c)
+}
+
+/// Quantos saves se abrem à procura de leituras antigas. Para saber de que carreira e data são basta abri-los.
+const ABRIR: usize = 80;
+
+/// Lê os saves mais antigos da carreira em uso e junta as datas que faltam ao ficheiro para a app. Devolve o que dizer.
+fn anteriores(saves: Vec<PathBuf>, pasta: &Path, painel: &Painel) -> Resultado<String> {
+    let ficheiro = pasta.join(FICHEIRO);
+    let mut tudo: Value = std::fs::read(&ficheiro).ok().and_then(|b| serde_json::from_slice(&b).ok()).ok_or_else(|| Erro("Ainda não há uma leitura desta carreira.".into()))?;
+    let Some(id) = tudo["carreira"]["id"].as_str().map(str::to_string) else { return erro("Não consigo confirmar de que carreira são os saves.") };
+    let (mut novas, mut por_ler) = (0, 0);
+    let n = saves.len().min(ABRIR);
+    for (i, save) in saves.iter().take(ABRIR).enumerate() {
+        let datas = leituras::datas(&tudo);
+        if datas.len() > leituras::ANTERIORES {
+            break;
+        }
+        painel.mudar(|v| v.anteriores = format!("A ver os saves: {} de {n}. Datas encontradas: {novas}.", i + 1));
+        let ler = || -> Resultado<Option<Value>> {
+            let s = leitura::abrir(save)?;
+            // só se lê por inteiro o que for da carreira e de uma data que falta
+            let criada = s.interno("game_info.dat").ok().and_then(|b| fmhub_sync::carreira::criacao(&b)).map(|c| format!("-{c:08x}"));
+            let data = extraccao::versao(&s)?.current_date;
+            if !criada.is_some_and(|c| id.ends_with(&c)) || !data.is_some_and(|d| datas.last().is_some_and(|hoje| d < *hoje) && !datas.contains(&d)) {
+                return Ok(None);
+            }
+            let e = extraccao::extrair(&s, &Pedido { libras: painel.libras(), ..Default::default() })?;
+            if e.carreira.as_ref() != Some(&id) { Ok(None) } else { hub::para_a_app(&e, None).map(Some) }
+        };
+        match protegido(ler) {
+            Ok(Some(v)) => {
+                leituras::juntar(&mut tudo, v);
+                novas += leituras::datas(&tudo).len() - datas.len();
+            }
+            Ok(None) => {}
+            Err(_) => por_ler += 1,
+        }
+    }
+    if novas > 0 {
+        escrever(&ficheiro, &tudo)?;
+    }
+    let mut t = match novas {
+        0 => "Não encontrei mais datas desta carreira nos saves deste PC.".to_string(),
+        1 => "Juntei 1 data antiga. No FM HUB, vai buscar os dados ao PC.".to_string(),
+        n => format!("Juntei {n} datas antigas. No FM HUB, vai buscar os dados ao PC."),
+    };
+    if por_ler > 0 {
+        t += &format!(" Saves que não consegui ler: {por_ler}.");
+    }
+    Ok(t)
 }
 
 /// Só acaba quando se fecha a janela. Um save que não se consegue ler nunca estraga o ficheiro já criado.
 fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados: &Path, saves: &dyn Fn() -> Vec<PathBuf>, mut ligacao: Ligacao) -> ! {
     ligacao.mostrar();
-    let aviso = || println!("\nFico à espera: quando gravares o jogo, actualizo os dados sozinho. Para parar, fecha esta janela.");
+    let aviso = || diga!("\nFico à espera: quando gravares o jogo, actualizo os dados sozinho. Para parar, fecha esta janela.");
     aviso();
     let inicio = Instant::now();
     loop {
@@ -461,8 +527,18 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
         let l = saves();
         let recente = l.first().and_then(|p| Visto::de(p));
         ligacao.painel.saves(l);
-        if let Some(save) = escolhido {
-            println!("\n----------\nEscolheste outro save na página.");
+        if escolhido == Some(NaPagina::Anteriores) {
+            let r = protegido(|| anteriores(saves(), pasta, &ligacao.painel));
+            if r.is_ok() {
+                ligacao.actualizar(pasta);
+            }
+            let t = r.unwrap_or_else(|e| e.to_string());
+            diga!("\n{t}");
+            ligacao.painel.mudar(|v| v.anteriores = t);
+            continue;
+        }
+        if let Some(NaPagina::Usar(save)) = escolhido {
+            diga!("\n----------\nEscolheste outro save na página.");
             match preparar(&save, pasta, None, &ligacao.painel) {
                 Ok(Some(c)) => {
                     let c = Carreira { ignorar: leitura::mais_recente(&[pasta.to_path_buf()]).as_deref().and_then(marca), ..c };
@@ -472,7 +548,7 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
                 }
                 Ok(None) => {}
                 Err(e) => {
-                    println!("\nNão deu: {e}");
+                    diga!("\nNão deu: {e}");
                     ligacao.painel.aviso(e.to_string());
                 }
             }
@@ -480,7 +556,7 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
             continue;
         }
         let Some(v) = vigia.olhar(recente, inicio.elapsed()) else { continue };
-        println!("\n----------\nHá um save novo.");
+        diga!("\n----------\nHá um save novo.");
         match preparar(&v.caminho, pasta, carreira.as_ref(), &ligacao.painel) {
             Ok(c) => {
                 if c.is_some() {
@@ -494,15 +570,30 @@ fn esperar(mut vigia: Vigia, mut carreira: Option<Carreira>, pasta: &Path, dados
                 vigia.tratado(v);
             }
             Err(e) => {
-                println!("\nNão deu: {e}");
+                diga!("\nNão deu: {e}");
                 ligacao.painel.aviso(e.to_string());
                 if vigia.falhou(v, inicio.elapsed()) {
-                    println!("Tento outra vez daqui a pouco.");
+                    diga!("Tento outra vez daqui a pouco.");
                     continue;
                 }
-                println!("Não volto a tentar este save. O ficheiro que já estava criado fica como estava.");
+                diga!("Não volto a tentar este save. O ficheiro que já estava criado fica como estava.");
             }
         }
         aviso();
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn duas_carreiras_no_mesmo_clube_nao_se_confundem() {
+        let c = |id: Option<&str>, clube: &str| Carreira { id: id.map(Into::into), clube: Some(clube.into()), ignorar: None };
+        assert!(c(Some("1"), "A").outra(&c(Some("2"), "A")));
+        assert!(!c(Some("1"), "A").outra(&c(Some("1"), "B")), "mudou de clube");
+        // uma carreira do FM27 lembrada por um Sync que ainda não lhe sabia o ID
+        assert!(!c(None, "A").outra(&c(Some("1"), "A")));
+        assert!(c(None, "A").outra(&c(None, "B")) && c(None, "A").outra(&c(Some("1"), "B")));
     }
 }

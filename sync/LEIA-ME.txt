@@ -81,6 +81,17 @@ primeira vez o navegador pergunta se pode falar com aparelhos da tua rede: é o
 teu PC. Nos outros navegadores vai até à página do PC e volta, e só leva as
 imagens que couberem.
 
+SE GRAVARES VÁRIAS VEZES ANTES DE IRES BUSCAR
+O programa guarda até 24 leituras anteriores da mesma carreira, uma por data do
+jogo, e a app recebe as que lhe faltam (precisa da app 0.324).
+
+A app avisa ao abrir quando há dados novos no PC, e a página mostra quando o
+telemóvel os recebeu (Chrome, Edge e Samsung Internet, com a app 0.325).
+
+SAVES ANTIGOS
+"Ler os saves antigos", na página, junta as datas dos teus saves mais antigos da
+mesma carreira, até 24, para a app mostrar a evolução dos jogadores.
+
 SEM WI-FI
 O programa cria também o ficheiro importar-no-FM-HUB.json. Passa-o para o
 telemóvel e, no FM HUB, em Dados, carrega-o como uma cópia.
@@ -89,6 +100,10 @@ O código da página dá acesso aos dados da tua carreira a quem estiver na tua
 rede: não o partilhes. A chave dele e a carreira escolhida ficam na pasta
 %LOCALAPPDATA%\FM HUB Sync, para uma versão nova do programa as encontrar. Para
 trocar o código, fecha o programa e apaga lá chave-do-telemovel.txt.
+
+SAVES NOUTRA PASTA
+O programa procura nos Documentos e no OneDrive. Se os teus saves estão noutro
+sítio, abre "Os teus saves estão noutra pasta?" na página e cola o endereço.
 
 VÁRIAS CARREIRAS
 Na primeira vez, o programa usa o save mais recente. Depois lembra-se dessa

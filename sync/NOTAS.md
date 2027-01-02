@@ -371,6 +371,19 @@ Falta ler ou provar no FM24: 4 tipos de cláusula (1, 4, 12, 17; faltam prints d
 - O ficheiro leva `carreira.moeda = {simbolo, euros_por_libra}`. A app usa o símbolo nos seus totais e converte pela taxa os valores antigos guardados na outra moeda.
 
 
+## Carreiras, pastas e leituras por entregar (0.34.0, 01/01/2027)
+
+- **Identificação da carreira no FM27.** Até à 0.33.0 saía vazia. A data de criação está em `game_info.dat` 30 bytes depois da versão (FM24: 50). É igual em quatro saves de uma carreira, com duas datas de jogo. Falta um save de outra carreira do FM27 para a ver mudar.
+- **Outra carreira.** Com os dois IDs, só eles contam: duas carreiras no mesmo clube já não se confundem. Sem um deles, vale o clube.
+- **Pastas.** `OneDrive*`, os Documentos que o Windows indica (`SHGetKnownFolderPath`) e uma pasta posta à mão na página (`pasta-dos-saves.txt`, ao lado da chave).
+- **Leituras por entregar** (`src/leituras.rs`). O ficheiro novo leva os registos e perfis das datas anteriores que estavam no que substitui, até 24 (12 na 0.34.0), só com o mesmo ID e a mesma moeda. Datas à frente da nova saem, porque a pessoa voltou atrás no jogo. Da `historia`, só as finais, que o save esquece. Cada data ocupa cerca de 40 KB. Pelo endereço, as mais antigas saem até caber. A app descarta as datas que já tem ou que a pessoa apagou.
+
+## Aviso, confirmação e saves antigos (0.35.0, 01/01/2027)
+
+- **`GET /<chave>/novo`** devolve a marca da leitura (hora do save, número de datas e versão do Sync) e a data do jogo. A app compara com a última que recebeu (`fmhub.pcVisto`), ao abrir e de minuto a minuto enquanto o PC responder. Só pergunta com a autorização de rede já dada.
+- **`POST /<chave>/recebido`**, com a marca, depois de a app gravar. A página diz quando e em que aparelho. Pelo endereço (iPhone, Firefox) não há confirmação.
+- **Saves antigos** (`anteriores`, em `main.rs`). Abre até 80 saves; só lê por inteiro os que têm a mesma data de criação da carreira e uma data de jogo que falta. Da `historia` só vêm as finais. Com três saves do FM27 e um do FM24, 4 segundos.
+
 ## FM20 (Sync 0.26.0 e 0.27.0)
 
 Um save 20.4.4, conferido contra ecrãs da mesma data: lista do plantel, três perfis (um guarda-redes), um contrato e as finanças.
@@ -391,3 +404,8 @@ Um save 20.4.4, conferido contra ecrãs da mesma data: lista do plantel, três p
 - **Tabela, calendário e resultados (0.27.0):** `rgman`, como no FM24. O caminho das ligas usa `\`; o marcador dos jogos é 0x14 e há um 0xff a mais depois dos golos da casa; o registo que dá o número da prova é mais curto.
 - **Historial e antigos (0.27.0):** linhas de 96 bytes, com o começo igual ao das do FM24. Conferido com um jogador (sete épocas) e com quatro antigos. As épocas de antes da carreira não vêm.
 - **Por ler:** olheiros e listas preferenciais, prémios, cláusula 27. Da equipa B não saem as estatísticas da época em curso. Antigos sem clube parecem ficar de fora.
+
+## Inglês na janela e no telemóvel (0.36.0, 02/01/2027)
+
+- `src/idioma.rs` traduz a janela preta (`diga!` em vez de `println!`) quando o Windows não está em português, e as páginas do telemóvel pelo `Accept-Language`. Usa também o `EN` de `painel.html`. O relatório fica em português.
+- A página do PC, sem escolha feita, abre na língua do navegador.

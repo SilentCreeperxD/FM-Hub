@@ -88,7 +88,7 @@ function funcoesPrint(pr){
 function estatisticas(pr){
   if(!pr?.stats.length)return null;
   const gr=pr.stats.some(x=>x.sofridos!=null);
-  const cols=[['J','jogos'],...(gr?[['GS','sofridos'],['SG','semSofrer']]:[['G','golos'],['A','assist']]),['MJ','mec'],['AM','am'],['V','verm'],['Nota','nota']];
+  const cols=[[emIngles('J','Apps'),'jogos'],...(gr?[[emIngles('GS','Conc'),'sofridos'],[emIngles('SG','CS'),'semSofrer']]:[[emIngles('G','Gls'),'golos'],[emIngles('A','Ast'),'assist']]),[emIngles('MJ','PoM'),'mec'],[emIngles('AM','Yel'),'am'],[emIngles('V','Red'),'verm'],['Nota','nota']];
   const fila=(nome,x)=>el('tr',{},el('th',{scope:'row',textContent:nome}),...cols.map(([,k])=>el('td',{
     textContent:k==='jogos'?`${x.jogos??'-'}${x.suplente?` (${x.suplente})`:''}`:k==='nota'?x.nota?.toFixed(2).replace('.',',')??'-':x[k]??'-'})));
   return el('section',{},el('h2',{textContent:'Por competição'}),el('div',{className:'rolar'},ordenavel(tabela('stats',
@@ -104,6 +104,14 @@ function donoDe(x){
   const l=[...jogadores.values()].filter(j=>simples(nomeFM(j))===simples(x.nome));
   return l.length===1?l[0]:undefined;
 }
+// Primeira e última observação de cada valor, com a data de cada uma: [título, [[valor, data], [valor, data]]]
+function primeiraEUltima(j){
+  const h=historias.get(j.id)||[],atr=gruposPara(j.campos['Posição']).flatMap(g=>g[1]).map(x=>x[0]),mediaAtr=c=>{const v=atr.map(k=>Number(c[k])).filter(Boolean);return v.length===atr.length?virgula(v.reduce((a,b)=>a+b)/v.length):''};
+  const meusPrints=printsTodos.filter(p=>p.id===j.id).sort((a,b)=>a.data.localeCompare(b.data)),pontas=(l,f)=>{const v=l.map(r=>[f(r),r.data]).filter(x=>x[0]&&x[0]!=='-');return v.length>1&&v[0][1]!==v.at(-1)[1]&&[v[0],v.at(-1)]};
+  return[['Idade',pontas(h,r=>r.campos.Idade)],['Valor estimado',pontas(h,r=>valorCurto(r.campos['Valor Estimado']))],['Salário',pontas(h,r=>valorCurto(r.campos['Salário']))],['Média dos atributos',pontas(h,r=>mediaAtr(r.campos))],
+    ['Capacidade',pontas(meusPrints,p=>p.capAtual!=null&&dec1(p.capAtual)+'★')],['Potencial',pontas(meusPrints,p=>p.capPotencial!=null&&dec1(p.capPotencial)+'★')]].filter(x=>x[1]);
+}
+const listaAntesDepois=l=>el('ul',{className:'antes-depois'},...l.map(([t,[a,b]])=>el('li',{},el('span',{textContent:t}),...[a,b].map(x=>el('span',{},el('b',{textContent:x[0]}),el('small',{textContent:diaCurto(x[1])}))))));
 /* ---------- Passaporte: o percurso do jogador, só com o que os dados provam ---------- */
 const epocaDoAno=a=>`${a}/${String(a+1).slice(2)}`;
 function passaporte(j){
@@ -123,11 +131,7 @@ function passaporte(j){
   for(const a of q.bolas)marco(a+'-10-31','Bola de Ouro '+a,bolasDoSave(j).includes(a)?'Lida do save':'Registada por ti');
   let fim='';for(const r of h){const f=r.campos.Expira;if(!f||f==='-')continue;if(fim&&f!==fim)marco(r.data,`Contrato: de ${dataCurta(fim)} para ${dataCurta(f)}`,'Visto em '+diaCurto(r.data));fim=f}
   marco(h[0].data,'Primeira vez nos dados');if(j.ultima!==ultimaData)marco(j.ultima,'Última vez nos dados');
-  // primeira e última observação de cada valor, com a data de cada uma
-  const atr=gruposPara(j.campos['Posição']).flatMap(g=>g[1]).map(x=>x[0]),mediaAtr=c=>{const v=atr.map(k=>Number(c[k])).filter(Boolean);return v.length===atr.length?virgula(v.reduce((a,b)=>a+b)/v.length):''};
-  const meusPrints=printsTodos.filter(p=>p.id===j.id).sort((a,b)=>a.data.localeCompare(b.data)),pontas=(l,f)=>{const v=l.map(r=>[f(r),r.data]).filter(x=>x[0]&&x[0]!=='-');return v.length>1&&v[0][1]!==v.at(-1)[1]&&[v[0],v.at(-1)]};
-  const compara=[['Idade',pontas(h,r=>r.campos.Idade)],['Valor estimado',pontas(h,r=>valorCurto(r.campos['Valor Estimado']))],['Salário',pontas(h,r=>valorCurto(r.campos['Salário']))],['Média dos atributos',pontas(h,r=>mediaAtr(r.campos))],
-    ['Capacidade',pontas(meusPrints,p=>p.capAtual!=null&&dec1(p.capAtual)+'★')],['Potencial',pontas(meusPrints,p=>p.capPotencial!=null&&dec1(p.capPotencial)+'★')]].filter(x=>x[1]);
+  const compara=primeiraEUltima(j);
   // da mais recente para a mais antiga; os anos sem nada ficam à vista
   const anos=[...epocas.keys()].sort((a,b)=>b-a),blocos=[],buracos=[];
   anos.forEach((a,i)=>{
@@ -156,13 +160,14 @@ function passaporte(j){
   const numeros=[[q.jogos,'Jogos'],gr?[q.semSofrer,'Sem sofrer']:[q.golosClube,'Golos'],!gr&&[q.assistClube,'Ast.'],[q.nota&&dec(q.nota),'Cl. média']].filter(x=>x&&x[0]!=null&&x[0]!==false);
   return el('section',{className:'passaporte'},el('h2',{textContent:'Passaporte'}),
     el('p',{className:'resumo-p',textContent:[q.estadias.length?(x=>x.ate?`Saiu do clube em ${diaCurto(x.ate)}`:`No clube desde ${diaCurto(x.de)}`)(q.estadias.at(-1)):'',tempoCartao(q)].filter(Boolean).join(' · ')}),
+    !q.jogos&&!barras.length&&el('small',{className:'sem-jogos-p',textContent:'Ainda sem jogos registados.'}),
     q.jogos>0&&el('div',{className:'numeros-p'},...numeros.map(([v,t])=>el('div',{},el('b',{textContent:typeof v==='number'?milhar(v)+(q.falta?'+':''):v}),el('small',{textContent:t})))),
     barras.length>0&&el('div',{},el('div',{className:'sub',textContent:'Jogos por época'}),el('div',{className:'epocas-p'},...barras),
       el('ul',{className:'mov clubes-p'},...[...clubes.values()].map(c=>{const de=Math.min(...c.anos),ate=Math.max(...c.anos);return el('li',{},el('i',{className:c.nosso?'nosso':cores.get(simples(c.nome))}),el('span',{className:'quem'},el('strong',{textContent:c.nome}),el('small',{textContent:de===ate?epocaDoAno(de):`${epocaDoAno(de)} a ${epocaDoAno(ate)}`})),el('b',{textContent:[plural(c.jogos,'jogo','jogos'),!gr&&!c.semGolos&&plural(c.golos,'golo','golos')].filter(Boolean).join(' · ')}))})),
       (temFora||q.soLiga)&&el('small',{textContent:q.soLiga?'Há épocas em que só contam os jogos de liga.':'Nos outros clubes contam só os jogos de liga.'})),
     marcos.length>0&&el('div',{},el('div',{className:'sub',textContent:'Marcos'}),el('ul',{className:'mov marcos-p'},...marcos.map(x=>el('li',{className:x.classe?'aro-'+x.classe:''},el('span',{className:'insignia',style:x.classe?'color:var(--m)':''},icone(x.ic)),el('span',{className:'quem'},el('strong',{textContent:x.t}),el('small',{textContent:x.de})))))),
     el('details',{},el('summary',{textContent:'Época a época'}),el('ol',{className:'cronologia'},...blocos),el('small',{className:'pe-grupo',textContent:'As linhas com nome de clube vêm do historial de carreira. As da exportação podem contar outras provas, por isso não se somam.'})),
-    compara.length>0&&el('details',{},el('summary',{textContent:'Primeira e última observação'}),el('ul',{className:'antes-depois'},...compara.map(([t,[a,b]])=>el('li',{},el('span',{textContent:t}),...[a,b].map(x=>el('span',{},el('b',{textContent:x[0]}),el('small',{textContent:diaCurto(x[1])}))))))),
+    compara.length>0&&el('details',{},el('summary',{textContent:'Primeira e última observação'}),listaAntesDepois(compara)),
     faltas.length>0&&el('details',{className:'faltas',open:!q.estadias.length&&!q.linhas.length},el('summary',{textContent:'O que falta saber'}),el('ul',{},...faltas.map(t=>el('li',{textContent:t}))),!q.estadias.length&&registar),
     el('button',{type:'button',className:'sec registos-p',textContent:'Registos do jogador',onclick:()=>abrirRegistos(j.id)}));
 }
@@ -186,7 +191,8 @@ const euros=n=>n==null?'-':Math.round(n).toLocaleString('pt-PT',{useGrouping:'al
 const curto=n=>(n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M'+simbolo:Math.round(n/1e3)+' mil '+simbolo);
 // "19M € (34M €)" conta 19M: o que está entre parênteses são cláusulas
 const pago=x=>valorNum(x.valor.split('(')[0])||0;
-const epocaDe=d=>{const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${String(a+1).slice(2)}`};
+// sem importações ainda não há data: nenhuma época
+const epocaDe=d=>{if(!d)return'';const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${String(a+1).slice(2)}`};
 
 // Anel com as transferências de um sentido, da maior (cor viva) para a menor (cor escura); da quarta em diante, o mesmo tom.
 // Cada arco vai até ao fim do anel e o seguinte tapa-o: assim não ficam riscos entre eles

@@ -26,7 +26,7 @@ function alertas(){
   for(const x of gente){
     if(lesionado(x.j)&&titulares.has(x.j.id))por('lesao',x,[textoLesao(x.j),'Titular em '+[...new Set(titulares.get(x.j.id))].join(' e ')].filter(Boolean).join('. '),2);
     const m=mesesContrato(x.j);
-    if(m!==null&&m<=limite('contrato'))por('contrato',x,`${m<0?'Terminou':'Termina'} em ${expiraDe(x.j)}${m>0?` (${m} ${m===1?'mês':'meses'})`:''}`,x.g!=='Equipa A'?0:m<=limite('contratoUrgente')?2:1); // fora da equipa A fica a acompanhar, para não encher a chegada de urgentes
+    if(m!==null&&m<=limite('contrato'))por('contrato',x,`${m<0?'Terminou':'Termina'} em ${dataCurta(expiraDe(x.j))}${m>0?` (${m} ${m===1?'mês':'meses'})`:''}`,x.g!=='Equipa A'?0:m<=limite('contratoUrgente')?2:1); // fora da equipa A fica a acompanhar, para não encher a chegada de urgentes
     const d=prints.get(x.j.id)?.dados||{},a=temposJogo.indexOf(simples(d['Tempo de jogo actual']||'')),b=temposJogo.indexOf(simples(d['Tempo de jogo acordado']||''));
     if(a>=0&&b>=0&&a>b)por('promessa',x,`É ${d['Tempo de jogo actual']}; o acordado é ${d['Tempo de jogo acordado']}`,1);
   }
@@ -83,7 +83,7 @@ function contarContratos(){
 }
 function paginaAlertas(){
   const v=$('vAlertas');
-  if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));
+  if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},faltaPlantel()));
   const todos_=alertas(),l=todos_.filter(a=>!adiado(a)),fora=todos_.filter(adiado),erro=el('p',{className:'mau',role:'status'});
   const mudar=m=>guardarDefs(m).catch(()=>{erro.textContent='Não consegui guardar.'});
   // ao marcar, esquecem-se as marcas de alertas que já não existem
@@ -118,18 +118,23 @@ function definirLimites(){
 }
 
 /* ---------- Contratos e salários ---------- */
+// O que já está assinado em cada época, e quem acaba contrato no fim dela
 function planoContratos(){
-  const l=plantelAtual().filter(j=>valorOrd(expiraDe(j))),total=l.reduce((s,j)=>s+(salarioDe(j)||0),0);
-  if(!l.length)return[];
-  const anos=new Map();
-  for(const j of l){const a=Math.floor(valorOrd(expiraDe(j))/1e4);(anos.get(a)||anos.set(a,[]).get(a)).push(j)}
-  const sem=plantelAtual().length-l.length;
-  return[el('section',{},el('h2',{textContent:'Plano de contratos'}),...[...anos].sort((a,b)=>a[0]-b[0]).map(([ano,js])=>{
-    const s=js.reduce((x,j)=>x+(salarioDe(j)||0),0),semSal=js.filter(j=>salarioDe(j)===null).length;
-    return el('div',{},el('details',{},el('summary',{},`${ano}: ${js.length} ${js.length===1?'jogador':'jogadores'}`,total>0&&el('small',{style:'margin-left:auto',textContent:semSal===js.length?'salário por saber':`${euros(s)} (${Math.round(s/total*100)}%)`+(semSal?` · ${semSal} sem salário`:'')})),
-      el('ul',{},...js.sort((a,b)=>(salarioDe(b)||0)-(salarioDe(a)||0)).map(j=>el('li',{},ligacao(j),el('small',{textContent:[nomeGrupo(equipaDe(j).g),expiraDe(j),salarioDe(j)&&euros(salarioDe(j))].filter(Boolean).join(' · ')}))))),
-      total>0&&semSal<js.length&&el('div',{className:'trilho',ariaHidden:'true'},el('div',{style:`--cor:var(--teal);width:${s/total*100}%`})));
-  }),vazio('Ano em que o contrato acaba e salário por semana. O que os clubes dos emprestados pagam não vem na exportação.'+(sem?` Sem data de contrato: ${sem}.`:'')))];
+  const l=plantelAtual().filter(j=>valorOrd(expiraDe(j)));if(!l.length)return[];
+  const sem=plantelAtual().length-l.length,semSal=l.filter(j=>salarioDe(j)===null).length,soma=js=>js.reduce((s,j)=>s+(salarioDe(j)||0),0),total=soma(l),epocas=[];
+  for(let n=0,js=l;js.length&&n<12;n++){
+    const fim=(anoEpoca()+1+n)*1e4+701,ficam=js.filter(j=>valorOrd(expiraDe(j))>=fim);
+    epocas.push({n,js,saem:js.filter(j=>!ficam.includes(j)).sort((a,b)=>(salarioDe(b)||0)-(salarioDe(a)||0))});js=ficam;
+  }
+  const jogadoresN=n=>n===1?'1 jogador':n+' jogadores';
+  return[el('section',{className:'assinados-fin'},el('h2',{textContent:'Salários já assinados'}),...epocas.map(({n,js,saem})=>{
+    const s=soma(js),ep=epocaDoAno(anoEpoca()+n),d=el('details',{open:abertosFin.has('assinados'+ep)},el('summary',{},el('span',{className:'entre'},el('span',{textContent:ep}),total>0&&el('b',{textContent:valorFin(s)+' /s'})),
+        total>0&&el('span',{className:'trilho',ariaHidden:'true'},el('span',{style:`--cor:var(--teal);width:${s/total*100}%`})),
+        el('small',{textContent:[jogadoresN(js.length),n&&total>s&&valorFin(total-s)+' livres'].filter(Boolean).join(' · ')})),
+      el('p',{className:'pe-grupo',textContent:saem.length?`Acabam no fim de ${ep}:`:`Ninguém acaba contrato no fim de ${ep}.`}),
+      saem.length>0&&el('ul',{},...saem.map(j=>el('li',{},ligacao(j),el('small',{textContent:[nomeGrupo(equipaDe(j).g),expiraDe(j),salarioDe(j)&&euros(salarioDe(j))].filter(Boolean).join(' · ')})))));
+    d.ontoggle=()=>d.open?abertosFin.add('assinados'+ep):abertosFin.delete('assinados'+ep);return d;
+  }),vazio('Salários por semana de quem já tem contrato para cada época. Toca numa para ver quem acaba.'+(sem?` Sem data de contrato: ${sem}.`:'')+(semSal?` Sem salário: ${semSal}.`:'')))];
 }
 let areaDisp='',equipasDisp=['Equipa A'];
 function salarioRendimento(){

@@ -12,6 +12,8 @@ function passosSync(){
     el('li',{textContent:'Extrai o .zip e abre o fmhub-sync. O programa ainda não é assinado: o Windows pode avisar que não o conhece.'}),
     el('li',{textContent:'No PC, carrega em «Abrir o FM HUB neste PC». No telemóvel, no mesmo Wi-Fi, aponta a câmara ao código QR que aparece no PC.'})));
 }
+// Um ecrã que ainda não tem jogadores: o que falta e o botão para os ir buscar
+const faltaPlantel=()=>el('div',{className:'falta-plantel'},vazio('Ainda não há jogadores.'),el('button',{type:'button',textContent:'Trazer os dados do jogo',onclick:()=>{location.hash='#dados'}}));
 // Sem dados há três caminhos: o FM HUB Sync no PC, a exportação do FM ou uma cópia já feita
 function comecar(){
   const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{if(id==='ficheiro')$('exportacaoFM').open=true;const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
@@ -286,7 +288,7 @@ function lugarAgora(){
 }
 // O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai das divisões e do que se ganhou.
 // É uma conquista: fica no nível mais alto alcançado, mesmo que o clube desça
-const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
+const estatutosClube=['Local','Regional',EM_INGLES?'National':'Nacional','Continental','Mundial'];
 const comoChegar=['','Chegar ao segundo ou ao terceiro escalão','Chegar à primeira divisão ou ganhar a taça','Chegar a uma final continental','Ganhar a Champions ou o Mundial de Clubes'];
 // um símbolo por nível: alfinete, mapa, bandeira, globo e globo com coroa
 const desenhosEstatuto=['<path d="M50 90C30 66 22 54 22 40a28 28 0 0 1 56 0c0 14-8 26-28 50z"/><circle cx="50" cy="40" r="10"/>',
@@ -429,7 +431,7 @@ function blocos(gente){
     bloco('alerta','#alertas','Alertas','Sem alertas',[...ordem.filter(g=>peso(g)>1).map(de),...agora(),...ordem.filter(g=>peso(g)<=1).map(de)]));
 }
 function paginaHoje(){
-  const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
+  const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},el('h2',{textContent:'Falta o plantel'}),vazio('Os registos que já tens ficam guardados. Traz o teu clube para veres o resto.'),comecar()));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   const destaques=emDestaque();
   v.replaceChildren(...[boasVindas(),capaTopo(destaques),atalhosCapa(),destaques,blocos(gente)].filter(Boolean));

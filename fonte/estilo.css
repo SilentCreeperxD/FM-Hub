@@ -229,7 +229,7 @@ h1 a{color:inherit;text-decoration:none}
 .atalhos{display:flex;flex:none;margin-left:auto;margin-right:-11px}
 #vInicio{display:none}
 body.inicio{padding-bottom:0}
-body.inicio>:not(#vInicio,#versaoNova,#estado,#balao,dialog){display:none!important}
+body.inicio>:not(#vInicio,#versaoNova,#dadosNovos,#estado,#balao,dialog){display:none!important}
 body.inicio #vInicio{display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100dvh;padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
 #vInicio .idioma{align-self:flex-end}
 #vInicio .meio{flex:1;width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
@@ -712,7 +712,7 @@ input[type=file]{padding:10px 12px;border-style:dashed}
 body[data-vista=perfil]>:is(.topo,#lembrete){display:none}
 @media(max-width:359px){.grande{width:72px;height:72px;font-size:22px}.cabeca h2{font-size:21px}.kpi b{font-size:18px}.kpi b.longo{font-size:14.5px}}
 /* Os avisos da app vivem em Dados; no símbolo fica um ponto */
-body:not(.inicio,[data-menu=dados],[data-menu=definicoes])>#versaoNova,body:not([data-menu=dados])>#lembrete,body[data-vista=copias]>#lembrete{display:none}
+body:not(.inicio,[data-menu=dados],[data-menu=definicoes])>#versaoNova,body:not(.inicio,[data-menu=hoje])>#dadosNovos,body:not([data-menu=dados])>#lembrete,body[data-vista=copias]>#lembrete{display:none}
 #abrirMenu{position:relative}
 #pontoDados{position:absolute;left:calc(50% + 4px);top:9px;width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 2px var(--fundo);pointer-events:none}
 #pontoDados:not(:empty){left:calc(50% + 2px);top:5px;width:16px;height:16px;color:var(--fundo);font-size:12px;font-weight:800;line-height:16px;text-align:center}
@@ -740,6 +740,8 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 /* Visita guiada: o ecrã fica à vista, escurecido, com um botão iluminado */
 aside.visita{position:fixed;z-index:6;left:8px;right:8px;bottom:80px;display:flex;flex-direction:column;box-sizing:border-box;max-width:460px;max-height:min(46dvh,460px);margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--painel);border:1px solid var(--teal);box-shadow:0 12px 32px rgba(0,0,0,.5);text-align:left}
 @media(min-width:1000px){aside.visita{left:auto;right:20px;bottom:20px;width:360px;max-height:min(70dvh,560px);margin:0}}
+/* os ecrãs que cabem à justa não rolam: durante a visita têm de rolar, senão o cartão tapa o que se pede para tocar */
+@media(max-width:999px){html:has(body.em-visita){overflow:auto!important}body.em-visita:not(.inicio){padding-bottom:calc(var(--visita,0px) + 96px)!important}}
 body.em-visita{padding-bottom:calc(var(--visita,0px) + 96px)}
 .visita .topo{display:flex;align-items:center;gap:6px}.visita .topo>div{flex:1;min-width:0}.visita .topo small{color:var(--suave)}.visita .topo button{flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:none;color:var(--suave);font-size:17px}
 .visita .corpo{overflow:auto;overscroll-behavior:contain;min-height:0}.visita.pequeno .corpo{display:none}
@@ -980,6 +982,10 @@ section.goat{width:100%;max-width:520px;margin-inline:auto;background:#0d0a05;bo
 .estrada-c .bola-c{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--fundo);z-index:2}.bola-c.fora{opacity:.6}
 .espera-c{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0;padding:8px 12px;border:1px solid var(--linha);border-radius:999px;background:var(--fundo)}@media(min-width:1000px){.espera-c{bottom:12px}}.espera-c h3{margin:0;font-size:13px;color:var(--suave)}.espera-c .bola-c{position:relative}
 .ficha-c .topo-g{margin:0 0 12px;text-align:left}
+.fora-c{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--linha);text-align:left}.fora-c strong{display:block;font-size:14px;text-align:left}
+.cresceu-c .antes-depois{list-style:none;margin:0;padding:0}.cresceu-c .antes-depois li{padding:8px 0;border-top:1px solid var(--linha);text-align:left}.cresceu-c .antes-depois li:first-child{border-top:0}.cresceu-c .antes-depois small{color:var(--suave)}
+.subiu-c{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;text-align:left}.subiu-c small{flex-basis:100%;color:var(--suave);text-align:left}.subiu-c>span{display:flex;gap:6px;padding:5px 10px;border-radius:999px;background:var(--fundo);font-size:13px}.subiu-c b{color:var(--teal)}
+.goat-subir .vazio,.goat-subir p{margin:0 0 4px}.goat-ficha .goat-subir{margin:0;padding:0;background:none;border:0}
 .agora-c ul{list-style:none;margin:0;padding:0}.agora-c li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--linha);text-align:left}.agora-c li:first-child{border-top:0}.agora-c li.cumprido b{color:var(--teal)}
 .mapa-c{list-style:none;margin:0;padding:0}.mapa-c>li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;position:relative;padding:0 0 16px;border:0}.mapa-d{margin:0 0 12px;font-size:13px;color:var(--suave);text-align:left}
 .mapa-c>li:not(:last-child)::before{content:'';position:absolute;left:8px;top:22px;bottom:-2px;width:4px;border-radius:2px;background:var(--teal)}
@@ -1976,6 +1982,8 @@ section>.repor{margin-top:0;padding-top:0;border-top:0}
 #vEstante .capa-c strong{font-size:15px;white-space:nowrap}
 #vEstante .capa-c.pasta{padding-left:30px;padding-right:12px}
 .na-estante.arquivo{position:relative}
+.capa-c.livro-m.fancy{border:14px solid;border-color:#6d2143 #5f1a39 #4d152e #5f1a39;border-radius:4px}
+.capa-c.livro-m.fancy::after{inset:5px;border-radius:2px}
 .arquivo .capa-c.livro-t{z-index:1;width:100%;box-sizing:border-box;border-left-width:0}
 .arquivo .seps{position:absolute;top:0;left:0;width:100%;aspect-ratio:3/4}
 .seps i{position:absolute;right:-9px;width:18px;height:17%;border-radius:0 7px 7px 0;background:#d9b362}
@@ -2068,8 +2076,8 @@ dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca){padding-right:44px}
 .escolha-fora i>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* Tutoriais */
 .com-tut{position:relative}
-.tut-q{position:absolute;top:8px;right:8px;z-index:3;width:21px;height:21px;min-height:0;min-width:0;margin:0;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--teal);box-shadow:none;font-size:12.5px;font-weight:700;line-height:1}
-.tut-q::after{content:'';position:absolute;inset:-12px}
+.tut-q{position:absolute;top:6px;right:6px;z-index:3;width:26px;height:26px;min-height:0;min-width:0;margin:0;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--teal);box-shadow:none;font-size:12.5px;font-weight:700;line-height:1}
+.tut-q::after{content:'';position:absolute;inset:-10px}
 #vPlaneamento>.com-tut>.tut-q,#vSimulador>.com-tut>.tut-q{right:50px;top:14px}
 #vSimulador>.resultado-plano>.entre{padding-right:66px}
 #vLegado>.titulo-c.com-tut>.tut-q{right:0;top:4px}
@@ -2295,14 +2303,6 @@ dialog.carta-grande .colecao:has(>.coroa-linha){scale:.9}
 .prova.fechada>.prova-pano{z-index:5;transition:clip-path .28s ease-in,width .28s ease-in}
 .prova .topo-c .nivel{visibility:hidden}
 .prova .prova-confirmar{width:auto}
-/* a cabine do provador na estante, do tamanho dos livros */
-.capa-c.cabine{justify-content:flex-end;overflow:hidden;border:6px solid #7c5716;border-radius:44% 44% 6px 6px / 18% 18% 6px 6px;background:#170a1c;box-shadow:inset 0 0 0 2px #f5d676,0 10px 24px #0007}
-.capa-c.cabine::after{content:'';position:absolute;inset:0 0 auto;width:auto;height:17%;z-index:2;border:0;border-radius:0;background:radial-gradient(circle at 50% 0,#7c1d42 70%,#d9a93e 71% 78%,transparent 79%) 0 0/25% 100% repeat-x}
-.pano-cabine{position:absolute;top:0;bottom:0;left:0;width:50.5%;background:repeating-linear-gradient(90deg,#3a0a1e 0,#7a1c41 7px,#b03a68 10px,#6d1a3b 15px,#3a0a1e 20px);box-shadow:3px 0 8px #0008}
-.pano-cabine.d{left:auto;right:0;transform:scaleX(-1)}
-.coroa-cabine{position:relative;z-index:3;display:grid;place-items:center;width:62%;aspect-ratio:1;margin-block:auto;border-radius:50%;background:#170a1ce6;border:2px solid #f5d676;max-width:86px}
-.coroa-cabine svg{width:70%;height:auto}
-.capa-c.cabine strong{position:relative;z-index:3;margin-bottom:4px;padding:3px 10px;border-radius:5px;background:#170a1ce6;border:1px solid #f5d676;color:#fbefd2}
 /* ---- a cerimónia: cortina fechada, um toque, e abre devagar ---- */
 .prova.festa>.prova-pano{bottom:0}
 .prova.festa.aberta>.prova-pano{transition:clip-path 1.6s cubic-bezier(.6,0,.3,1),width 1.6s cubic-bezier(.6,0,.3,1),z-index 0s linear 1.6s}
@@ -2382,3 +2382,44 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .resumo-liga b{color:var(--texto);font-size:15px}
 .liga-agora small{display:block;margin-top:8px}
 
+/* Finanças: meses da época, salários assinados e épocas do mercado */
+.meses-fin select{width:auto;margin:0}.meses-fin svg{margin-top:12px}.meses .no.ok{fill:var(--positivo)}.meses .no.mau{fill:var(--negativo)}.alvo-mes{cursor:pointer;outline:none}.alvo-mes .fundo{fill:transparent}.alvo-mes.aberto .fundo{fill:#ffffff12}.alvo-mes:focus-visible .fundo{stroke:var(--teal)}:root[data-tema=claro] .alvo-mes.aberto .fundo{fill:#0000000d}
+.mes-fin h3{margin:10px 0 0;font-size:14px}
+.assinados-fin details{border-top:1px solid var(--linha);padding:2px 0}.assinados-fin h2+details{border-top:0}.assinados-fin summary{display:block;padding:9px 0;cursor:pointer;list-style:none}.assinados-fin summary::-webkit-details-marker{display:none}.assinados-fin summary .entre{display:flex}.assinados-fin summary .trilho,.assinados-fin summary .trilho>span{display:block}.assinados-fin summary .trilho{margin:5px 0 3px}.assinados-fin summary .trilho>span{height:100%;border-radius:0 4px 4px 0;background:var(--cor)}
+.balanco-fin .epoca-fin{display:block;width:100%;min-height:0;margin:0;padding:6px 0;text-align:left;background:none;border:0;box-shadow:none;color:inherit;font:inherit}.epoca-fin .entre{display:flex}.epoca-fin .trilho{margin:4px 0}.epoca-fin[aria-pressed=true] .entre>span{color:var(--teal);font-weight:600}
+.cx-botao[data-cx=nome] svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* Revisão da interface: espaços, alinhamentos e cortes */
+@media(max-width:999px){#vReforcos .obs-campo{--alto-peca:74px}}
+/* no campo a carta encolhe com as filas da tática, para nunca tapar a de trás */
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado,.onze-img) .relvado>.peca.mc{height:min(var(--alto-peca,100px),calc((100% - 24px)/var(--filas,5) - 8px))}
+.relvado>.peca.mc :is(.figura,.figura.solta){height:min(64px,calc(100% - 34px))}
+.bolsa .quem-c strong{-webkit-line-clamp:1}
+.peca.mc b:has(>.mau),.obs-campo .peca.mc b{letter-spacing:-.03em}
+.liga-tab tr:first-child>th:nth-child(2){text-align:left}
+#vDados small.so-toque+button,#vSimulador small+button,#vFinancas section>small+.bloco-fin{margin-top:10px}
+#soDesta{display:block;margin-bottom:10px}
+.def>.duas-visitas{margin:0}
+#aparelho li,#estadoDados li{align-items:center}#aparelho li small{margin:0}
+.avaliacao{align-items:flex-start}
+#vPerfil#vPerfil .atr-col h3.longo{font-size:9px;letter-spacing:0}
+#vFinancas .fila-caixa+button,#vFinancas .fita-fin+button{margin-top:12px}
+.fita-fin .um-numero small{white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.sem-jogos-p{display:block;color:var(--suave)}
+.data-j{text-wrap:balance}
+:root[data-tema=claro] .estrelas{-webkit-text-stroke-width:.35px}
+:root[data-tema=claro]:not([data-clube]) .seguintes-j>li{--sobre-cor:#fff}
+@media(max-width:999px){#vPerfil .vitrine-v.duas small{display:block}#vPerfil .fixo-p:not(.tira) .vitrine-v.duas{display:flex}#vPerfil .fixo-p:not(.tira) .vitrine-v.duas li{flex:none}.data-j{font-size:11px}}
+@media(max-width:380px){.goat-meu small{letter-spacing:-.02em}.cartao .quem-e strong{font-size:12px}}
+/* Letras do campo maiores */
+.relvado>.peca.mc b{font-size:11px}.relvado>.peca.mc b:has(>.mau){font-size:10px}.relvado>.peca.mc small{font-size:10px;padding-inline:4px;letter-spacing:-.02em}.relvado>.peca.mc>.falta{font-size:10.5px}
+@media(max-width:999px){.relvado.obs-campo>.peca.mc b{font-size:10px}.relvado.obs-campo>.peca.mc>.falta{font-size:10px}}
+/* Alvos de toque: a área cresce sem mudar o desenho */
+.topo-hoje .factos a,.capa-titulo .partilhar,.pontos-c button{position:relative}
+.topo-hoje .factos a::after,.capa-titulo .partilhar::before{content:'';position:absolute;inset:-9px -4px}
+.capa-titulo .partilhar::before{inset:-10px}
+.pontos-c button::before{content:'';position:absolute;inset:-9px -2px}
+.relvado>.peca.mc.hist b{font-size:10.5px;letter-spacing:-.03em}
+th>.ord{position:relative}th>.ord::after{content:'';position:absolute;inset:-5px -6px}
+/* arranque falhado, ecrã que não abre e ecrãs ainda sem plantel */
+.arranque{text-align:left}.arranque h2{margin-top:0}.arranque small{display:block;margin-top:12px;color:var(--suave);overflow-wrap:anywhere}
+.arranque .accoes{display:flex;flex-wrap:wrap;gap:8px}.falta-plantel button{margin-top:12px}

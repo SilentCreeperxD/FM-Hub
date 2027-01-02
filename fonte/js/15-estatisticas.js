@@ -11,21 +11,21 @@ const golosAss=c=>{const g=nEst(c.Gls),a=nEst(c.Ast);return g===null&&a===null?n
 const por90=(n,c)=>{const m=nEst(c.Mins);return n===null||!m?null:n/m*90};
 // [chave, sigla, explicação, ícone, valor, tipo] — tipo: 'taxa' exige minutos; 'neutro' não tem "melhor"
 const metricas=[
-  ['jogos','J','Jogos (entre parênteses, como suplente)','camisola',jogosDe],
+  ['jogos',emIngles('J','Apps'),'Jogos (entre parênteses, como suplente)','camisola',jogosDe],
   ['min','Min','Minutos jogados','relogio',c=>nEst(c.Mins)],
-  ['golos','G','Golos no clube','bola',c=>nEst(c.Gls)],
-  ['assist','A','Assistências','passe',c=>nEst(c.Ast)],
+  ['golos',emIngles('G','Gls'),'Golos no clube','bola',c=>nEst(c.Gls)],
+  ['assist',emIngles('A','Ast'),'Assistências','passe',c=>nEst(c.Ast)],
   ['ga','G+A','Golos e assistências somados','epoca',golosAss],
   ['nota','Nota','Nota média','estrela',c=>nEst(c['Cl Med']),'taxa'],
   ['ga90','GA/90','Golos e assistências por 90 minutos','epoca',c=>por90(golosAss(c),c),'taxa'],
-  ['mec','MJ','Vezes homem do jogo','taca',c=>nEst(c.HdJ)],
+  ['mec',emIngles('MJ','PoM'),'Vezes homem do jogo','taca',c=>nEst(c.HdJ)],
   ['remates','%Rem','Percentagem de remates (coluna "% Remates")','alvo',c=>nEst(c['% Remates']),'taxa'],
   ['passe','%Pas','Percentagem de passe (coluna "% Passe")','passe',c=>nEst(c['% Passe']),'taxa'],
   ['fnt','Fnt','Fintas por 90 minutos','transf',c=>nEst(c['Fnt/90']),'taxa'],
   ['des','Des','Desarmes ganhos','camisola',c=>nEst(c['Des G'])],
   ['pens','Pen','Penáltis (coluna "Pens")','alvo',c=>nEst(c.Pens),'neutro'],
   ['am','Am','Cartões amarelos','amarelo',c=>nEst(c.Amr),'neutro'],
-  ['verm','V','Cartões vermelhos','amarelo',c=>nEst(c.Vermelhos),'neutro']
+  ['verm',emIngles('V','Red'),'Cartões vermelhos','amarelo',c=>nEst(c.Vermelhos),'neutro']
 ].map(([k,t,n,i,f,tipo])=>({k,t,n,i,f,taxa:tipo==='taxa',neutro:tipo==='neutro'}));
 const metrica=Object.fromEntries(metricas.map(m=>[m.k,m]));
 const mostrarMetrica=(m,c)=>{
@@ -134,6 +134,11 @@ function caixinha(chave,rotulo,fica,...dentro){
   folha.addEventListener('click',e=>{if(!fica&&e.target.closest('button'))caixaAberta=''},true);
   return el('div',{className:'cx'},b,folha);
 }
+// a da pesquisa por nome só tem a lupa
+function caixaDoNome(procura){
+  const c=caixinha('nome','',true,procura),b=c.firstChild;b.ariaLabel='Procurar por nome';
+  b.append(svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},svg('path',{d:'M10.5 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20'})));return c;
+}
 function fecharCaixas(){caixaAberta='';for(const f of document.querySelectorAll('.cx-folha'))f.hidden=true;for(const b of document.querySelectorAll('.cx-botao'))b.ariaExpanded='false'}
 document.addEventListener('pointerdown',e=>{if(caixaAberta&&!e.target.closest('.cx'))fecharCaixas()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&caixaAberta)fecharCaixas()});
@@ -170,7 +175,7 @@ function paginaEstatisticas(){
     const topo=el('div',{className:'filtros-est linha-cx'},sel,
       caixinha('equipa',nomeEq,true,equipasF,vista==='ind'&&est.equipas.length!==1&&el('label',{className:'visto'},juntar,'Juntar as equipas num só ranking'),el('small',{textContent:'Dados até '+diaCurto(ate)})),
       vista==='ind'&&caixinha('posicao',est.setor?siglas[est.setor]:'Posição',false,chipsArea(est.setor,muda('setor'),'Posição')),
-      vista==='ind'&&caixinha('nome','⌕',true,procura));
+      vista==='ind'&&caixaDoNome(procura));
     const f=vista==='an'?vistaAnalise(l):vista==='eq'?vistaEquipa(l):vista==='pos'?vistaPosicoes(l):vistaIndividual(l);
     painel.replaceChildren(topo,...[f].flat().filter(Boolean));
     const lid=painel.querySelector('.lideres')?.closest('section');if(lid)painel.append(lid);
@@ -343,7 +348,7 @@ const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
 /* ---------- Classificação: a liga de agora e onde o clube acabou antes ---------- */
 // a tabela toda, com o clube assinalado. Só vem em importações do FM HUB Sync 0.22 ou mais recente
 const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga-tab',
-  el('tr',{},...[['','Lugar'],['Equipa'],['J','Jogos'],['V','Vitórias'],['E','Empates'],['D','Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
+  el('tr',{},...[['','Lugar'],['Equipa'],[emIngles('J','P'),emIngles('Jogos','Played')],[emIngles('V','W'),'Vitórias'],[emIngles('E','D'),'Empates'],[emIngles('D','L'),'Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
   l.map((x,i)=>{
     const tr=el('tr',{className:x.nossa?'nossa':''}),jogos=jogosDaEquipa(x.nome);
     // tocar numa equipa abre os jogos dela por baixo; fechar tira a linha
@@ -364,7 +369,7 @@ function paginaClassificacao(){
   const agora=el('section',{className:'liga-agora'},t?el('div',{},
     el('p',{className:'resumo-liga'},...[[l.lugar+'.º',''],[t.pontos,' pts'],[t.jogos,' jogos'],[`${t.v}-${t.e}-${t.d}`,''],[`${t.gm}-${t.gs}`,'']].map(([n,r],i)=>el('span',{title:['Lugar','Pontos','Jogos','V-E-D','Golos'][i]},el('b',{textContent:n}),r))),
     toda?.length?el('div',{},tabelaDaLiga(toda)):vazio('A tabela com todas as equipas vem numa importação nova do FM HUB Sync.'),
-    el('small',{textContent:[liga(l.nome),l.epoca,l.data&&'no dia '+dataPt(l.data)].filter(Boolean).join(' · ')}),
+    el('small',{textContent:[liga(l.nome),l.epoca,l.data&&'no dia '+diaCurto(l.data)].filter(Boolean).join(' · ')}),
     toda?.length&&calendarioAtual?.outros?.length&&el('small',{textContent:'Toca numa equipa para veres os jogos dela.'}))
     :vazio('Vem do FM HUB Sync, em Dados.'));
   const velhas=el('section',{},antes.length?el('ul',{className:'mov'},...ateN(antes.map(x=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:liga(x.nome)}),el('small',{textContent:[x.epoca,textoTabela(x.tabela)].filter(Boolean).join(' · ')})),el('b',{textContent:x.lugar+'.º'}))),8)):vazio('Ainda não há classificações.'));
