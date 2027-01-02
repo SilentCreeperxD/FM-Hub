@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6k25NjI0NvDa6n4YJd/aRihU4vLK8fLvKLGy6U/LG1s='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBa7jZHE2YnqIA65w9Ze9g3rSzNed9LCqdBnaccmnjM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2443,7 +2443,7 @@ dialog.com-x>.x-topo+:is(h2,h3){min-height:34px}
 .goat-ficha>.x-topo>button.x-fechar{background:var(--activa)}
 dialog.pergunta.selo-um>h2{color:color-mix(in srgb,var(--cor-s) 62%,#000)}
 .folha-perfil .passaporte{width:auto;max-width:none;margin-inline:0}
-.form-alvo .campos-plano{align-items:end}
+.form-alvo .campos-plano{align-items:end}.form-alvo .campos-plano :is(input,select){margin:4px 0 8px;min-height:44px;box-sizing:border-box}
 .folha-album .filtros.duas:has(>.chip-q)>button:first-child{grid-column:1/span 2}
 .folha-album .filtros.duas:has(>.chip-q)>button:nth-child(2):not(.chip-q){grid-row:1;grid-column:3/span 4;width:fit-content;padding:4px 12px;font-size:14px;white-space:nowrap}
 :root[data-epoca] #vEstante .na-estante small{color:var(--texto);font-weight:600;text-shadow:0 1px 3px #000c,0 0 8px #0009}
@@ -3145,7 +3145,7 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.330</small>
+<small class="versao">FM HUB, versão 0.331</small>
 </div>
 
 <script>
@@ -3831,6 +3831,11 @@ const INGLES={
 "Desisti":"Dropped",
 "Lista sem nome":"Unnamed list",
 "Preço que esperas pagar":"Price you expect to pay",
+"O salário de um alvo já não se estraga ao editar o alvo.":"A target's wage is no longer corrupted when you edit the target.",
+"Os Álbuns e as Edições abrem mesmo sem plantel importado.":"Albums and Editions open even without an imported squad.",
+"O que mudas à mão já não se perde quando o PC tem o relógio adiantado.":"Your manual changes are no longer lost when the PC clock is ahead.",
+"Duas janelas abertas já não apagam as notas e as definições uma da outra.":"Two open windows no longer overwrite each other's notes and settings.",
+"Os preços escritos por extenso, como \"8 milhões\", são bem lidos.":"Prices written in words, such as \"8 million\", are read correctly.",
 "Ex.: 12,5M":"E.g. 12.5M",
 "Salário por semana":"Weekly wage",
 "Ex.: 50.000":"E.g. 50,000",
@@ -7112,13 +7117,21 @@ const dataPt=d=>d.split('-').reverse().join('/');
 /* Ler os registos e os prints é o que mais demora a actualizar o ecrã: ficam em memória até alguém escrever
    numa dessas lojas, neste separador ou noutro. Quem os recebe não os pode alterar. */
 const emMemoria=['registos','prints'],lidos=new Map(),canal=new BroadcastChannel('fmhub');
-canal.onmessage=()=>lidos.clear();
+// outra janela gravou: as notas e as definições relêem-se, para o que se guardar aqui não repor as antigas. O ecrã fica como está
+canal.onmessage=async e=>{
+  if(e.data)lidos.clear();
+  const base=db;if(!base)return;
+  try{const[n,d]=await Promise.all([todos('notas'),pedido(base.transaction('historia').objectStore('historia').get('definicoes'))]);if(db===base){notas=new Map(n.map(x=>[x.id,x]));defs=d||{}}}catch{}
+};
 // toda a escrita passa por aqui, venha de onde vier
 function vigiar(base){
   const transaccao=base.transaction.bind(base);
   base.transaction=(lojas,modo,...resto)=>{
     const t=transaccao(lojas,modo,...resto);
-    if(modo==='readwrite'&&emMemoria.some(l=>[lojas].flat().includes(l))){lidos.clear();t.addEventListener('complete',()=>canal.postMessage(1))}
+    if(modo==='readwrite'){
+      const pesa=emMemoria.some(l=>[lojas].flat().includes(l));if(pesa)lidos.clear();
+      if(pesa||['notas','historia'].some(l=>[lojas].flat().includes(l)))t.addEventListener('complete',()=>canal.postMessage(pesa?1:0));
+    }
     return t;
   };
   lidos.clear(); // outra base de dados: nada do que estava lido serve
@@ -7241,8 +7254,10 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
     };
     for(const[nome,itens]of comDados.filter(x=>x[0]!=='registos')){
       const l=t.objectStore(nome);
-      for(const x of itens)l.get(nome==='prints'?[x.id,x.data]:x.id).onsuccess=e=>{
+      for(const y of itens)l.get(nome==='prints'?[y.id,y.data]:y.id).onsuccess=e=>{
         const a=e.target.result;
+        // o que se acaba de mudar à mão ganha sempre, mesmo que o anterior tenha vindo de um aparelho com o relógio adiantado
+        const x=!copia&&nome!=='prints'&&y.quando>=Date.now()-6e4&&a?.quando>y.quando?{...y,quando:a.quando+1}:y;
         if(nome==='prints'&&a)l.put((x.quando||0)>=(a.quando||0)?juntarPrint(a,x):juntarPrint(x,a));
         // a identificação da carreira nunca se perde, venha a cópia de onde vier
         else if(x.id==='definicoes'){const[y,z]=(x.quando||0)>=(a?.quando||0)?[x,a]:[a,x],c=juntarCarreira(z?.carreira,y.carreira);l.put(c?{...y,carreira:c}:y)}
@@ -8091,14 +8106,14 @@ function perfil(j){
   };
 
   const pr=prints.get(id);
-  const nota=el('textarea',{id:'nota',value:notas.get(id)?.texto||''});
+  let textoLido=notas.get(id)?.texto||'';const nota=el('textarea',{id:'nota',value:textoLido});
   const estadoNota=el('small',{role:'status'});
   let espera;
   const guardarNota=async()=>{
     clearTimeout(espera);
-    if(nota.value===(notas.get(id)?.texto||''))return;
+    if(nota.value===textoLido)return;
     const n={...notas.get(id),id,texto:nota.value,quando:Date.now()};
-    try{await gravar([],[],[n]);notas.set(id,n);estadoNota.textContent='Nota guardada.'}
+    try{await gravar([],[],[n]);notas.set(id,n);textoLido=n.texto;estadoNota.textContent='Nota guardada.'}
     catch(e){estadoNota.textContent=dizer(e,'Não consegui guardar a nota.')}
   };
   nota.oninput=()=>{estadoNota.textContent='';clearTimeout(espera);espera=setTimeout(guardarNota,600)};
@@ -8188,7 +8203,7 @@ function perfil(j){
     const s=v===(eq.manual?eq.g:'');return new Option(t,v,s,s)}));
   escolhaEq.onchange=async()=>{
     clearTimeout(espera);
-    try{await gravar([],[],[{...notas.get(id),id,texto:nota.value,...mudarGrupo(notas.get(id),escolhaEq.value,equipaDe({...j,id:'\0'}).duvida),quando:Date.now()}]);await mostrar()}
+    try{await gravar([],[],[{...notas.get(id),id,texto:nota.value===textoLido?notas.get(id)?.texto||'':nota.value,...mudarGrupo(notas.get(id),escolhaEq.value,equipaDe({...j,id:'\0'}).duvida),quando:Date.now()}]);await mostrar()}
     catch{msg.textContent='Não consegui guardar a equipa.'}
   };
   const semNada=(titulo,texto)=>el('section',{className:'sem-dados'},el('h2',{textContent:titulo}),vazio(texto));
@@ -8664,10 +8679,10 @@ function carreira(j,pr){
 }
 
 const euros=n=>n==null?'-':Math.round(n).toLocaleString('pt-PT',{useGrouping:'always'})+' '+simbolo;
-const curto=n=>(n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M'+simbolo:Math.round(n/1e3)+' mil '+simbolo);
+// a partir de 999 500 o arredondamento já dá um milhão
+const curto=n=>(n>=999500?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M'+simbolo:Math.round(n/1e3)+' mil '+simbolo);
 // "19M € (34M €)" conta 19M: o que está entre parênteses são cláusulas
 const pago=x=>valorNum(x.valor.split('(')[0])||0;
-// sem importações ainda não há data: nenhuma época
 const epocaDe=d=>{if(!d)return'';const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${String(a+1).slice(2)}`};
 
 // Anel com as transferências de um sentido, da maior (cor viva) para a menor (cor escura); da quarta em diante, o mesmo tom.
@@ -8785,7 +8800,10 @@ function massaSalarial(){
 
 /* ---------- Plano do plantel: o que fazer com cada um e quem se segue ---------- */
 const planoDe=id=>notas.get(id)?.plano||{},guardarPlano=async(id,m)=>{await gravar([],[],[{texto:'',...notas.get(id),id,plano:{...planoDe(id),...m},quando:Date.now()}]);await mostrar()};
-const anoEpoca=()=>+epocaDe(ultimaData).slice(0,4),idadeEm=(j,n)=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)+n;
+// sem jogadores importados (só troféus escritos à mão, por exemplo), vale a época mais recente que houver
+const anoEpoca=()=>ultimaData?+epocaDe(ultimaData).slice(0,4):Math.max(0,...historia.map(x=>anoDe(x.epoca)),...[...sairam.values()].map(x=>+epocaDe(x.data).slice(0,4)))||new Date().getFullYear();
+const anoJogo=()=>ultimaData?ultimaData.slice(0,4):String(anoEpoca()+1);
+const idadeEm=(j,n)=>nEst(j.campos.Idade)&&nEst(j.campos.Idade)+n;
 // com contrato no princípio da época daqui a n; sem data de contrato não se sabe
 const ligadoEm=(j,n)=>{const f=valorOrd(expiraDe(j));return!n||(f?f>(anoEpoca()+n)*1e4+701:null)};
 // quem faz bem a posição e é mais novo, do melhor para o pior
@@ -9288,8 +9306,16 @@ function paginaAlvos(){
 }
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
 let planoAberto='';
-const lerDinheiro=t=>{const n=t.trim()?valorNum(t.trim().replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
-const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M'+simbolo:euros(n);
+// Um valor escrito à mão: "8M", "8 milhões", "50k", "50.000", "50,000", "50 000 €" (como a app o volta a mostrar).
+// Em inglês "5m" são cinco milhões; em português, como no FM, são cinco mil. Um número negativo não é um preço
+function lerDinheiro(t){
+  t=t.trim();if(!t||/^[-−]/.test(t))return null;
+  t=t.replace(/(\d)\s+(?=\d{3}(?!\d))/g,'$1').replace(/\d{1,3}(?:,\d{3})+(?!\d)(?![\d.,]*\s*m)/gi,x=>x.replaceAll(',',''))
+    .replace(/mil\s+milh(?:ões|oes)|billion/i,'mM').replace(/milh(?:ões|oes|ão|ao)|million/i,'M');
+  if(EM_INGLES)t=t.replace(/(\d)\.(\d+)(?=\s*[mk])/gi,'$1,$2').replace(/(\d\s*)m(?:il)?(?![a-z])/i,'$1M');
+  const n=valorNum(t.replace(/k\b/i,'m'));return n!=null&&Number.isFinite(n)?n:null;
+}
+const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:6})+' M'+simbolo:euros(n);
 // Efeito de um plano. O que falta preencher não entra nas contas e vai em `falta`
 function contasDoPlano(c){
   const f=contas.at(-1)||{},aqui=new Map(plantelAtual().map(j=>[j.id,j])),falta=[],r={vendas:0,compras:0,sai:0,entra:0,falta,fora:new Set()};
@@ -9376,7 +9402,7 @@ function simulador(){
 }
 const paginaSimulador=()=>$('vSimulador').replaceChildren(...simulador());
 // valores curtos em todo o menu: 44,7 M€, 375 mil €, 9 310 €
-const valorFin=n=>n==null?'-':Math.abs(n)>=1e6?milhoes(n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil '+simbolo:euros(n).replace('-','−');
+const valorFin=n=>n==null?'-':Math.abs(n)>=999500?milhoes(Math.abs(n)<1e6?Math.sign(n)*1e6:n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil '+simbolo:euros(n).replace('-','−');
 const mesAno=o=>o?`${maiuscula(meses3[Math.floor(o/100)%100-1]||'')} ${Math.floor(o/1e4)}`.trim():'';
 // uma carta por jogador, com um valor e uma linha por baixo
 function cartaFin(j,valor,nota){
@@ -10077,10 +10103,10 @@ function abrirRegistos(id,depois){
   const pintar=erro=>{
     const j=pessoa(id),q=conquistas(j),marco=(t,de,...x)=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:t}),el('small',{textContent:de})),...x);
     const guardarBolas=async l=>{try{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',bolas:l,quando:Date.now()}]);await mostrar();depois?.();pintar()}catch{pintar('Não consegui guardar.')}};
-    const ano=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano da Bola de Ouro'});
+    const ano=el('input',{type:'number',inputMode:'numeric',placeholder:anoJogo(),ariaLabel:'Ano da Bola de Ouro'});
     const juntar=el('form',{className:'nova-bola'},ano,el('button',{className:'sec',textContent:'Juntar'}));
     juntar.onsubmit=e=>{e.preventDefault();const a=ano.value.trim();
-      if(!/^\d{4}$/.test(a)||a<'1950'||a>ultimaData.slice(0,4))return pintar(`Escreve um ano com quatro algarismos, até ${ultimaData.slice(0,4)}.`);
+      if(!/^\d{4}$/.test(a)||a<'1950'||a>anoJogo())return pintar(`Escreve um ano com quatro algarismos, até ${anoJogo()}.`);
       if(q.bolas.includes(a))return pintar('Esse ano já está registado.');
       guardarBolas([...notas.get(id)?.bolas||[],a])};
     const tirar=a=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar Bola de Ouro '+a},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a Bola de Ouro de ${a}?`,'Apagar'))guardarBolas((notas.get(id)?.bolas||[]).filter(x=>x!==a))};return b};
@@ -11136,10 +11162,10 @@ function abrirGoat(x){
     }
     const minhas=notas.get(j.id)?.selecao||[];
     const guardar=async l=>{try{await gravar([],[],[{...notas.get(j.id),id:j.id,texto:notas.get(j.id)?.texto||'',selecao:l,quando:Date.now()}]);await mostrar();pintar()}catch{pintar('Não consegui guardar.')}};
-    const tipo=el('select',{ariaLabel:'Título de seleção'},...selecoes.map(([v,t])=>new Option(t,v))),ano=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano do título'});
+    const tipo=el('select',{ariaLabel:'Título de seleção'},...selecoes.map(([v,t])=>new Option(t,v))),ano=el('input',{type:'number',inputMode:'numeric',placeholder:anoJogo(),ariaLabel:'Ano do título'});
     const juntar=el('form',{className:'goat-selecao'},tipo,ano,el('button',{className:'sec',textContent:'Juntar'}));
     juntar.onsubmit=e=>{e.preventDefault();const t=tipo.value,a=ano.value.trim();
-      if(!/^\d{4}$/.test(a)||a<'1950'||a>ultimaData.slice(0,4))return pintar(`Escreve um ano com quatro algarismos, até ${ultimaData.slice(0,4)}.`);
+      if(!/^\d{4}$/.test(a)||a<'1950'||a>anoJogo())return pintar(`Escreve um ano com quatro algarismos, até ${anoJogo()}.`);
       if(minhas.some(y=>y.t===t&&y.a===a))return pintar('Esse título já está registado.');
       guardar([...minhas,{t,a}])};
     const tirar=y=>{const nome=selecoes.find(s=>s[0]===y.t)[1],b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${nome} ${y.a}`},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar ${nome} ${y.a}?`,'Apagar'))guardar(minhas.filter(z=>z!==y))};return el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${nome} ${y.a}`})),b)};
@@ -12465,10 +12491,10 @@ function escolhasNoCartao(id,depois){
 // Os torneios de seleção juntam-se nos registos do jogador
 function torneiosNoRegisto(id,depois){
   const j=pessoa(id);if(!internacionalizacoes(j))return[];
-  const minhas=notas.get(id)?.torneios||[],n=el('select',{ariaLabel:'Grande torneio'},...grandesTorneios.map(t=>new Option(t,t))),a=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano do torneio'}),erro=el('small',{className:'mau',role:'alert'});
+  const minhas=notas.get(id)?.torneios||[],n=el('select',{ariaLabel:'Grande torneio'},...grandesTorneios.map(t=>new Option(t,t))),a=el('input',{type:'number',inputMode:'numeric',placeholder:anoJogo(),ariaLabel:'Ano do torneio'}),erro=el('small',{className:'mau',role:'alert'});
   const f=el('form',{className:'goat-selecao'},n,a,el('button',{className:'sec',textContent:'Juntar'}));
   f.onsubmit=e=>{
-    e.preventDefault();const ano=a.value.trim(),max=String(+ultimaData.slice(0,4)+1);
+    e.preventDefault();const ano=a.value.trim(),max=String(+anoJogo()+1);
     if(!/^\d{4}$/.test(ano)||ano<'1950'||ano>max)return void(erro.textContent=`Escreve um ano com quatro algarismos, até ${max}.`);
     if(minhas.some(x=>x.n===n.value&&x.a===ano))return void(erro.textContent='Esse torneio já está registado.');
     guardarNaCarta(id,{torneios:[...minhas,{n:n.value,a:ano}]},depois);
@@ -15002,7 +15028,8 @@ function mesesContrato(j){
 const limitesDe=[['contrato','Contrato: avisar a',12,'meses do fim'],['contratoUrgente','Contrato: urgente a',6,'meses do fim'],['minutos','Poucos minutos: abaixo de',25,'% do mais utilizado da equipa'],
   ['salario','Salário: peso acima de',2,'vezes o peso nos minutos'],['nota','Em destaque: nota a partir de',7,''],['notaMin','Em destaque: com pelo menos',900,'minutos']];
 const limite=k=>defs.limites?.[k]??limitesDe.find(x=>x[0]===k)[2];
-const guardarDefs=async m=>{await gravar([],[],[],[{...defs,id:'definicoes',tipo:'definicoes',...m,quando:Date.now()}]);await mostrar()};
+// parte do que está gravado agora: outra janela da app pode ter mudado uma definição entretanto
+const guardarDefs=async m=>{const la=await pedido(db.transaction('historia').objectStore('historia').get('definicoes'));await gravar([],[],[],[{...defs,...la,id:'definicoes',tipo:'definicoes',...m,quando:Date.now()}]);await mostrar()};
 // [nome, ícone, motivo no cartão do jogador, como ler]
 const tiposAlerta={lesao:['Titulares lesionados','cruz','Titular lesionado','Titulares das tuas táticas com "Les" na exportação ou lesionados no save.'],contrato:['Contratos a acabar','epoca','Contrato a acabar','Só os da Equipa A contam como urgentes.'],
   promessa:['Tempo de jogo abaixo do prometido','relogio','Tempo de jogo abaixo do prometido','Compara o tempo de jogo atual com o acordado.'],salario:['Salário alto para o que joga','carteira','Salário alto para o que joga','Só Equipa A. Não conta o motivo: pode ser lesão ou chegada recente.'],destaque:['Emprestados e VIZ (B) em destaque','estrela','Em destaque','Notas de divisões diferentes não valem o mesmo.'],
