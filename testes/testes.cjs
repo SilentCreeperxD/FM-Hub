@@ -2468,6 +2468,32 @@ teste('selos De ferro e Cadeado, troféus sem desenhos repetidos e recordes cont
   assert.match(r.reais,/Messi.*73.*70.*Gerd Müller.*67/);
 });
 
+teste('épocas contra a história: só na liga certa, pela média por jogo, e a carreira toda diz que é só liga',async p=>{
+  await gravar(p,[['1','2035-03-12',{Idade:'25',Clube:'Teste'}]]);
+  const r=await p.evaluate(()=>{
+    const tab={equipas:18,jogos:34,v:32,e:2,d:0,gm:90,gs:20,pontos:98},ep=(nome,epoca)=>({id:'e|'+epoca+'|'+nome,tipo:'epoca',epoca,nome,lugar:1,quando:1,tabela:tab});
+    const sem=(historia.length=0,historia.push(ep('Liga Inventada','2030/31')),historia[0].tabela={...tab,d:2},epocasContraHistoria());
+    const outras=['Serie A Betano','Austrian Bundesliga','Liga Portugal 2','Scottish Premiership'].map(ligaReal);
+    historia.length=0;historia.push(ep('Primeira Liga Portuguesa','2034/35'),{id:'t',tipo:'trofeu',epoca:'2034/35',nome:'Taça de Portugal'},{id:'c',tipo:'trofeu',epoca:'2034/35',nome:'Liga dos Campeões'});
+    const linhas=[...epocasContraHistoria().querySelectorAll('.reais')].map(x=>x.textContent);
+    return{sem,outras,linhas,carreira:comparacaoReal('t','golos',{j:jogadores.get('1'),q:{anos:[]},n:995}).textContent};
+  });
+  assert.equal(r.sem,null);assert.deepEqual(r.outras,[undefined,undefined,undefined,undefined]);
+  assert.match(r.linhas[0],/^Pontos.*2034\/35 · 2,88 por jogo98.*Porto.*91.*Sporting.*90/);
+  assert.match(r.linhas[2],/^Golos · Primeira Liga.*Sporting.*123.*2034\/35.*90/);
+  assert.match(r.linhas[3],/^Sem derrotas.*2034\/35.*Arsenal.*Porto.*Leverkusen/);
+  assert.match(r.linhas[4],/^Triplete.*2034\/35.*Celtic.*PSG/);
+  assert.match(r.carreira,/só liga.*995.*Cristiano Ronaldo.*992/);
+});
+
+teste('lista GOAT: a lenda com total mostra a carreira toda; sem ele, o campeonato',async p=>{
+  await gravar(p,[['1','2035-03-12',{Idade:'25',Clube:'Teste'}]]);
+  const ver=nome=>p.evaluate(nome=>{abrirGoat({real:goatReais.find(r=>r[0]===nome),pontos:1});const d=[...document.querySelectorAll('dialog.goat-ficha')].at(-1),t=d.textContent;d.close();return t},nome);
+  assert.match(await ver('Messi'),/1[\s.]?224 jogos e 937 golos na carreira/);
+  assert.match(await ver('Netzer'),/pelo menos 445 jogos e 126 golos na carreira/);
+  assert.deepEqual(await p.evaluate(()=>goatReais.filter(r=>!goatTotais[r[0]]&&!goatMinimos[r[0]]).map(r=>r[0])),[]);
+});
+
 /* ---------- Coleção: stamps ---------- */
 teste('stamps: só o que os dados confirmam, no livro e na carta, com escolha até 4, aviso dos novos e cópia',async(p,novo)=>{
   await gravar(p,['1','2','3','4'].map(i=>est(i,{Jogador:'J'+i,Clube:'Meu','Posição':i==='4'?'GR':'PL (C)'})));
