@@ -355,8 +355,14 @@ function capaTopo(destaques){
     (pos||trofeus.length>0)&&el('div',{className:'capa-feitos'},
       pos?el('a',{href:'#epocas'},el('b',{textContent:pos.lugar+'.º'}),` na ${liga(pos.nome||'Liga')}`):el('span'),
       trofeus.length>0&&el('a',{href:'#museu'},el('b',{textContent:String(trofeus.length)}),trofeus.length===1?' troféu':' troféus')),
+    linhaHistoria(),
     factos,
     semFeitos&&el('div',{className:'capa-vazia'},vazio('A classificação, os troféus e os jogadores em destaque aparecem aqui quando houver dados da época.'),irAtualizar()));
+}
+// Os títulos de antes da carreira: só uma linha, que abre a lista no Legado
+function linhaHistoria(){
+  const n=(historialClube?.provas||[]).reduce((s,p)=>s+p.epocas.length,0);
+  return n>0&&el('a',{className:'capa-historia',href:'#epocas',textContent:n===1?'1 título na história do clube':`${n} títulos na história do clube`,onclick:()=>{historialAberto=true}});
 }
 // Os dois modos com lugar próprio no ecrã inicial
 const desenhoAtalho={gloria:'<path d="M8 21c0-5 9-5 9-9S7 10 7 6.5 11 3 13 3M17 3v5M17 3h4l-1.3 1.7L21 6.5h-4"/>',goat:'<path d="M3 18h18M4 15 3 6l5 4 4-6 4 6 5-4-1 9z"/>'};

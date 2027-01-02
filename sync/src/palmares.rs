@@ -116,6 +116,9 @@ pub struct Palmares {
     pub finais_perdidas: Vec<Trofeu>,
     /// Anos em que começam as épocas numa liga que não sei nomear: podem faltar troféus.
     pub sem_nome: BTreeSet<u16>,
+    /// As classificações em ligas que não reconheço pelos resultados, com o número delas: o nome vem da base do jogo.
+    #[serde(skip)]
+    pub por_nomear: Vec<(u32, Classificacao)>,
     /// As taças que reconheci mas de que não sei qual é a final.
     pub tacas_por_ler: Vec<&'static str>,
 }
@@ -334,10 +337,16 @@ impl Tabelas<'_> {
             if fim > desde && r[13] > 0 && !self.provas.contains_key(&id) {
                 p.sem_nome.insert(fim - 1);
             }
-            let Some(prova) = self.provas.get(&id).filter(|_| fim > desde) else { continue };
-            if r[13] == 0 {
+            if fim <= desde || r[13] == 0 {
                 continue; // as épocas reais, de antes da carreira, não têm os jogos
             }
+            let Some(prova) = self.provas.get(&id) else {
+                let c = classificacao("", fim - 1, r)?;
+                if c.lugar <= c.equipas && c.vitorias as u16 + c.empates as u16 + c.derrotas == c.jogos as u16 {
+                    p.por_nomear.push((id, c));
+                }
+                continue;
+            };
             let podio = self.podios[&id].get(&fim);
             if prova.tipo == Tipo::LigaPorGrupos {
                 // o primeiro de um grupo não é o campeão
@@ -350,19 +359,7 @@ impl Tabelas<'_> {
             if lugar < 3 {
                 ditos.insert((id, fim, lugar));
             }
-            let c = Classificacao {
-                prova: prova.nome,
-                ano: fim - 1,
-                lugar: r[4].checked_add(1)?,
-                equipas: r[5],
-                jogos: r[13],
-                vitorias: r[14],
-                empates: r[15],
-                derrotas: u16_at(r, 16)?,
-                marcados: u16_at(r, 18)?,
-                sofridos: u16_at(r, 20)?,
-                pontos: u16_at(r, 22)?,
-            };
+            let c = classificacao(prova.nome, fim - 1, r)?;
             if c.lugar > c.equipas || c.vitorias as u16 + c.empates as u16 + c.derrotas != c.jogos as u16 {
                 return None;
             }
@@ -421,6 +418,23 @@ impl Tabelas<'_> {
         p.finais_perdidas.sort_by_key(|t| (t.ano, t.prova));
         (provados > 0 || self.do_passado(equipa, linhas)).then_some(p)
     }
+}
+
+/// Uma linha da lista das ligas.
+fn classificacao(prova: &'static str, ano: u16, r: &[u8]) -> Option<Classificacao> {
+    Some(Classificacao {
+        prova,
+        ano,
+        lugar: r[4].checked_add(1)?,
+        equipas: r[5],
+        jogos: r[13],
+        vitorias: r[14],
+        empates: r[15],
+        derrotas: u16_at(r, 16)?,
+        marcados: u16_at(r, 18)?,
+        sofridos: u16_at(r, 20)?,
+        pontos: u16_at(r, 22)?,
+    })
 }
 
 /// `equipa` é a principal do clube, `clube` diz o número do clube de uma equipa e `desde` é o ano em que a carreira começou.

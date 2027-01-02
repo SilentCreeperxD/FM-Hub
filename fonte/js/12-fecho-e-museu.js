@@ -84,7 +84,7 @@ function avisoPalmares(){
 // O que o clube ganhou antes desta carreira: vem do save e não conta para as conquistas de quem joga
 function titulosAntigos(){
   const l=historialClube?.provas||[],n=l.reduce((s,p)=>s+p.epocas.length,0);
-  return n>0&&el('details',{className:'mais-h historial-clube'},el('summary',{textContent:`Palmarés antes desta carreira (${n})`}),
+  return n>0&&el('details',{className:'mais-h historial-clube',open:historialAberto,ontoggle:e=>historialAberto=e.target.open},el('summary',{textContent:`Palmarés antes desta carreira (${n})`}),
     el('ul',{className:'mov'},...l.map(p=>el('li',{className:'registo'},insignia({tipo:'trofeu'}),el('span',{className:'quem'},el('strong',{textContent:liga(p.nome)}),el('small',{textContent:p.epocas.join(' · ')})),el('b',{textContent:p.epocas.length+'×'})))),
     vazio('Os campeonatos e taças que o save guarda. Não contam para as tuas conquistas.'));
 }

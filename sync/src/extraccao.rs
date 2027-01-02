@@ -399,16 +399,19 @@ pub struct Titulos {
     pub antigos: Vec<(String, Vec<String>)>,
     /// Da carreira, nas provas que o palmarés não cobre: prova e ano em que a época começa.
     pub carreira: Vec<(String, u16)>,
+    /// As classificações nas ligas que o palmarés não sabe nomear.
+    pub classificacoes: Vec<(String, palmares::Classificacao)>,
 }
 
 /// `com_palmares` diz se as provas que se reconhecem pelos resultados já vêm no palmarés.
-fn titulos_do_clube(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, com_palmares: bool) -> Option<Titulos> {
+fn titulos_do_clube(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, palmares: Option<&Palmares>) -> Option<Titulos> {
     let (titulos, todas) = palmares::titulos(s, equipa)?;
-    if titulos.is_empty() {
+    let por_nomear = palmares.map(|p| p.por_nomear.as_slice()).unwrap_or_default();
+    if titulos.is_empty() && por_nomear.is_empty() {
         return Some(Titulos::default());
     }
     let reconhecidas = palmares::nomes(s, clube);
-    let quero = titulos.iter().map(|t| t.prova).collect();
+    let quero = titulos.iter().map(|t| t.prova).chain(por_nomear.iter().map(|x| x.0)).collect();
     let da_base = crate::base_do_jogo::nomes_das_provas(27, &todas, &quero);
     if da_base.is_empty() {
         return None;
@@ -418,12 +421,24 @@ fn titulos_do_clube(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, c
     for t in &titulos {
         // os nomes que a app já conhece ficam como estão
         let Some(nome) = reconhecidas.get(&t.prova).copied().or_else(|| da_base.get(&t.prova).map(String::as_str)) else { continue };
+        // os das camadas jovens vêm no número da equipa principal, mas não são do palmarés do clube
+        if nome.contains("Sub-") {
+            continue;
+        }
         if t.antigo {
             let epoca = if t.ano_civil { t.ano.to_string() } else { format!("{}/{:02}", t.ano, (t.ano + 1) % 100) };
             antigos.entry(nome).or_default().insert(epoca);
-        } else if !(com_palmares && reconhecidas.contains_key(&t.prova)) {
+        } else if !(palmares.is_some() && reconhecidas.contains_key(&t.prova)) {
             v.carreira.push((nome.to_string(), t.ano));
         }
+    }
+    for (id, c) in por_nomear {
+        let Some(nome) = da_base.get(id) else { continue };
+        // o jogo nem sempre guarda o campeão da liga nos pódios: o 1.º lugar na tabela também é um título
+        if c.lugar == 1 && !v.carreira.iter().any(|x| &x.0 == nome && x.1 == c.ano) {
+            v.carreira.push((nome.clone(), c.ano));
+        }
+        v.classificacoes.push((nome.clone(), c.clone()));
     }
     v.antigos = antigos.into_iter().map(|(n, e)| (n.to_string(), e.into_iter().collect())).collect();
     // primeiro o que o clube mais ganhou
@@ -1187,7 +1202,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     // no FM27 o jogo começa sempre em 2026
     let desde = if contexto.fm20 { 1 } else if fm27 { 2026 } else { contexto.primeiro_ano };
     let palmares = equipa.filter(|_| desde > 0).and_then(|e| palmares::ler(s, e, &clube_de, desde, fm27));
-    let titulos = equipa.filter(|_| fm27).and_then(|e| titulos_do_clube(s, e, &clube_de, palmares.is_some()));
+    let titulos = equipa.filter(|_| fm27).and_then(|e| titulos_do_clube(s, e, &clube_de, palmares.as_ref()));
     let liga = equipa.and_then(|e| {
         let (ano, mes) = (contexto.hoje.get(..4)?.parse::<u16>().ok()?, contexto.hoje.get(5..7)?.parse::<u8>().ok()?);
         let cruzado = contexto.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro);

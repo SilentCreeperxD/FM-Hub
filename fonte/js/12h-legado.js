@@ -1,5 +1,5 @@
 /* ---------- Épocas: a linha do tempo, com quatro quadros da época escolhida ---------- */
-let epocaEscolhida=0,registosAbertos=false,wrappedDaEpoca=null;
+let epocaEscolhida=0,registosAbertos=false,historialAberto=false,wrappedDaEpoca=null;
 // todas as épocas de que se sabe alguma coisa: registos e carreiras dos jogadores
 function epocasConhecidas(){
   const l=new Map();for(const x of historia)if((x.tipo==='epoca'||x.tipo==='trofeu')&&anoDe(x.epoca))l.set(anoDe(x.epoca),x.epoca);

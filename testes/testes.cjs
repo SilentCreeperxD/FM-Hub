@@ -1958,6 +1958,9 @@ teste('palmarés de antes desta carreira: mostra-se à parte e não conta como t
   await repor(p,Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:[historial]})));
   await p.evaluate(async()=>{location.hash='#epocas';await mostrar()});
   const s=p.locator('#vLegado .historial-clube');assert.match(await s.locator('summary').textContent(),/Palmarés antes desta carreira \(3\)/);
+  await p.evaluate(async()=>{location.hash='#hoje';await mostrar()});
+  const l=p.locator('#vHoje .capa-historia');assert.equal(await l.textContent(),'3 títulos na história do clube');await l.click();
+  await p.waitForFunction(()=>document.querySelector('#vLegado .historial-clube')?.open);await s.locator('summary').click();
   await s.locator('summary').click();assert.match(await s.textContent(),/Liga Inventada1990\/91 · 2001\/022×/);
   assert.equal(await p.evaluate(()=>historia.filter(x=>x.tipo==='trofeu').length),0);
 });

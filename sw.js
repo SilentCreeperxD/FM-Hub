@@ -1,11 +1,11 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.337',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.338',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.337',obrigatoria:true,
-  adicionado:[],
-  alterado:['Na lista GOAT, 45 das lendas têm mais pontos, pela carreira toda. A ordem não muda.'],
+const NOVIDADES={versao:'0.338',obrigatoria:true,
+  adicionado:['No FM27, o campeonato ganho em qualquer país já aparece nos teus troféus, e o ecrã do Clube mostra quantos títulos o clube tem na história. Precisa do FM HUB Sync 0.39.0, no PC onde tens o jogo.'],
+  alterado:[],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];

@@ -735,6 +735,8 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 @media(pointer:fine){.passos-sync .so-telemovel{display:none}}
 .chegada .accoes .sec{flex:none;white-space:nowrap}
 .ir-dados{display:block;width:auto;margin-top:12px;padding-inline:18px}
+/* cabe na folga por cima da faixa dos números, sem o cartão crescer */
+.capa-historia{position:relative;z-index:1;display:block;align-self:flex-end;margin:6px 0 -22px auto;width:max-content;font-size:12px;color:var(--suave);text-decoration:none}
 .capa-vazia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:14px;text-align:center}.capa-vazia small{max-width:36ch}
 .chegada small{display:block;text-align:left}.chegada button{margin-top:12px}.chegada .accoes{display:flex;gap:8px}
 /* Visita guiada: o ecrã fica à vista, escurecido, com um botão iluminado */

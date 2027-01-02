@@ -355,6 +355,10 @@ Um segundo save do mesmo dia já traz o onze (26 escolhidos no bloco da equipa) 
 - `palmares::titulos(save, equipa)` serve para qualquer equipa. Os de antes da carreira vão à app no registo `historial`, que não conta para conquistas.
 - Por ler, e já confirmado que o fmsave 0.26.3 lê nestes saves: equipa técnica (`readers/staff.py`), estádio (`readers/stadiums.py`) e instalações (`readers/facilities.py`).
 
+### 0.39.0 (2/1/2027): campeão fora de Portugal e Inglaterra
+
+Na época da carreira, o jogo nem sempre põe o campeão da liga em `comp_history_dt` (visto num save com a Ligue 1 2026/27 ganha). A lista das ligas do clube tem a linha, com o lugar: sai como classificação e, em 1.º, como troféu. Os títulos das camadas jovens ficam de fora.
+
 ## Emblemas trocados (0.22.1)
 
 O mapa de nome para ID dos clubes usava o `uid` do leitor de origem, que é o do clube anterior. Cada clube levava o emblema de outro, o nosso incluído. Agora usa o da entrada seguinte, e os emblemas dos outros passaram de `#c|nome` para `#e|nome`, para a app largar os errados que já estavam guardados.
