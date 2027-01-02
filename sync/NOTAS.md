@@ -321,7 +321,7 @@ Dois saves da mesma carreira (29/12/2026 e 14/1/2027), com prints.
 - Castigos (`src/castigos.rs`): formato do fmsave. O único caso do clube nestes saves é da equipa B, que não entra na exportação.
 - Historial de antes da carreira: ver a secção seguinte.
 
-### 0.36.0 (2/1/2027): o historial de antes da carreira vem da base de dados do jogo
+### 0.37.0 (2/1/2027): o historial de antes da carreira vem da base de dados do jogo
 
 - Está em `shared/data/database/db/2700/2700_fm` (`pl_hist_index.dat`, `pl_hist_id.dat`, `pl_hist_dt.dat`), na instalação do FM27. Formato no topo de `src/base_do_jogo.rs`. As linhas são as do save com mais 4 bytes no fim. São 648 329 pessoas e 5,7 milhões de linhas.
 - **Conferido** com prints do separador Carreira de três jogadores: anos, clubes, jogos, golos e empréstimos iguais. Os valores de compra podem ser mais baixos do que no ecrã (num deles 15,3 contra 16,25 milhões de libras), como já acontecia no FM24.
@@ -413,3 +413,8 @@ Um save 20.4.4, conferido contra ecrãs da mesma data: lista do plantel, três p
 - **Tabela, calendário e resultados (0.27.0):** `rgman`, como no FM24. O caminho das ligas usa `\`; o marcador dos jogos é 0x14 e há um 0xff a mais depois dos golos da casa; o registo que dá o número da prova é mais curto.
 - **Historial e antigos (0.27.0):** linhas de 96 bytes, com o começo igual ao das do FM24. Conferido com um jogador (sete épocas) e com quatro antigos. As épocas de antes da carreira não vêm.
 - **Por ler:** olheiros e listas preferenciais, prémios, cláusula 27. Da equipa B não saem as estatísticas da época em curso. Antigos sem clube parecem ficar de fora.
+
+## Inglês na janela e no telemóvel (0.36.0, 02/01/2027)
+
+- `src/idioma.rs` traduz a janela preta (`diga!` em vez de `println!`) quando o Windows não está em português, e as páginas do telemóvel pelo `Accept-Language`. Usa também o `EN` de `painel.html`. O relatório fica em português.
+- A página do PC, sem escolha feita, abre na língua do navegador.

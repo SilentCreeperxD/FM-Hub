@@ -128,6 +128,9 @@ teste('idioma: o globo passa a app para inglês britânico sem mexer nos dados, 
   await p.waitForFunction(()=>document.querySelector('#lateral').textContent.includes('Settings'));
   await p.evaluate(()=>{location.hash='#plantel'});await p.waitForFunction(()=>document.body.textContent.includes('Teste 1'));
   assert.deepEqual(await p.evaluate(()=>['Plantel','1 contrato a acabar','Faltam 3 imagens','1,5 M €','12 jogos'].map(traduzir)),['Squad','1 contract ending','3 images missing','€1.5M','12 appearances']);
+  // termos do FM em inglês: papéis, à-vontade, lugares, características, prémios e listas
+  assert.deepEqual(await p.evaluate(()=>['Valor estimado','Ponta de Lança (At): Ana','DBI-De 3,5★','muito à vontade','À vontade','DA-E','MOC','Jogador do Plantel','Extrovertida, Volátil','Tenta Chutar de Primeira; Gere o Ritmo de Jogo','Gere o Ritmo de Jogo','Cláusula de rescisão','3.º na Liga 3','10× Prémio de liga','Jul. 2030','Académico de Viseu','Vitória de Guimarães','Nacional'].map(traduzir)),
+    ['Transfer value','Advanced Forward (At): Ana','BPD-De 3.5★','accomplished','Familiarity','WB (L)','AMC','Squad Player','Outspoken, Volatile','Tries First Time Shots; Dictates Tempo','Dictates Tempo','Minimum fee release clause','3rd in Liga 3','10× League award','Jul 2030','Académico de Viseu','Vitória de Guimarães','Nacional']);
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');
   await p.waitForFunction(()=>document.documentElement.lang!=='en-GB'&&document.querySelector('#lateral').textContent.includes('Definições'));
 });
@@ -200,6 +203,21 @@ teste('importar duas vezes não duplica; scripts não correm; campos vazios não
   await importar(p,ficheiro('b.html',html(cab,['1','Ana','','5','6'])),['2035-03-12']);
   const r=await p.evaluate(()=>[jogadores.size,jogadores.get('1').campos,window.mau]);
   assert.equal(r[0],2);assert.equal(r[1].Pas,'10');assert.equal(r[1]['Imp#2'],'6');assert.equal(r[2],undefined);
+});
+teste('exportação do FM em inglês: dá os mesmos dados que a portuguesa',async p=>{
+  const nb='€82,000 p/w',pares=[['UID','IDU','1','1'],['Inf','Inf','Inj','Les'],['Name','Jogador','Ana Teste - Pick Player','Ana Teste'],['Position','Posição','D/WB (RL), AM (C), ST (C)','D/DA (DE), MO (C), PL (C)'],
+    ['Nat','Nac','POR','POR'],['DoB','Data Nasc.','14/2/2010 (24 years old)','14/2/2010 (24 anos)'],['Club','Clube','Meu','Meu'],['Transfer Value','Valor Estimado','€900K - €3.1M','900m € - 3,1M €'],['Wage','Salário',nb,'82.000 € p/s'],['Expires','Expira','30/6/2037','30/6/2037'],
+    ['Left Foot','Pé Esquerdo','Fairly Strong','Bastante Forte'],['Personality','Personalidade','Model Professional','Profissional Modelo'],['Apps','Jogos','20 (3)','20 (3)'],['Mins','Mins','1,954','1.954'],['Av Rat','Cl Med','6.99','6.99'],['Pas %','% Passe','91%','91%'],['Tck W','Des G','12','12'],
+    ['Cor','Cnt','4','4'],['Cnt','Cnc','15','15'],['Com','Com','3','3'],['Nat','AF','17','17'],['Fla','Imp','9','9'],['Jum','Imp#2','11','11'],['Pos','Pos','8','8'],['1v1','1x1','2','2']];
+  const ler=(k,l=pares)=>p.evaluate(t=>{const r=lerExportacao(t);return[...r.jogadores.values()]},String(html(l.map(x=>x[k]),l.map(x=>x[k+2]))));
+  const[en]=await ler(0),[pt]=await ler(1);assert.deepEqual(en,{...pt,Jogador:'Ana Teste'});
+  assert.equal(await p.evaluate(([a,b])=>valorNum(a)+'|'+valorNum(b),[en['Valor Estimado'],en['Salário']]),'2000000|82000');
+  const datas=await p.evaluate(t=>[...lerExportacao(t).jogadores.values()].map(c=>c.Expira),String(html(['UID','Name','Expires'],['1','Ana','6/30/2037'],['2','Rui','1/5/2036'])));assert.deepEqual(datas,['30/6/2037','5/1/2036']);
+  assert.deepEqual(await p.evaluate(t=>{const c=lerExportacao(t).jogadores.get('1');return[c.Inf,equipaDe({id:'1',campos:c}).g]},String(html(['UID','Name','Inf'],['1','Ana','Loa']))),['Emp','Loans']);
+  // "Nat" vazia nas duas colunas: a segunda é a aptidão física; sem UID nem IDU, a mensagem de sempre
+  assert.deepEqual(await p.evaluate(t=>[...lerExportacao(t).colunas],String(html(['Unique ID','Player','Nat','Nat'],['1','Ana','-','-']))),['IDU','Jogador','Nac','AF']);
+  await importar(p,ficheiro('a.html',html(pares.map(x=>x[0]),pares.map(x=>x[2]))),['2035-02-12']);
+  const c=await p.evaluate(()=>jogadores.get('1').campos);assert.equal(c['Posição'],'D/DA (DE), MO (C), PL (C)');assert.equal(c['Cnt'],'4');
 });
 teste('ficheiros da mesma data juntam-se e "-" não apaga',async p=>{
   await importar(p,[ficheiro('a.html',html(['IDU','Jogador','Pas'],['1','Ana','10'])),ficheiro('b.html',html(['IDU','Jogador','Pas','Mins'],['1','Ana','-','900']))],['2035-02-12','2035-02-12']);
@@ -470,7 +488,7 @@ teste('alertas: limites mudam a lista, o que se marca como lido não volta até 
 });
 teste('finanças: contratos por ano e gráfico que diz quem é ao tocar',async p=>{
   await gravar(p,gente);await p.evaluate(()=>{location.hash='#contratos'});
-  assert.match(await p.textContent('#vFinancas'),/2035: 2 jogadores/);await p.evaluate(()=>{location.hash='#salarios'});await gavetas(p);
+  assert.match(await p.locator('.assinados-fin').innerText(),/Salários já assinados[^]*2034\/35[^]*jogador/);await p.evaluate(()=>{location.hash='#salarios'});await gavetas(p);
   // o balão fecha ao rolar: chega-se ao gráfico antes de tocar
   await p.locator('.disp .alvo[aria-label*="mais"]').last().evaluate(async e=>{e.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200))});
   await p.locator('.disp .alvo[aria-label*="mais"]').last().click();const t=await p.textContent('#balao');assert.match(t,/por semana, nota .*minutos, MED.*\n.*minutos/);assert.match(t,/e mais \d/);assert.ok(await p.isVisible('#balao'));
@@ -485,7 +503,7 @@ teste('finanças: rótulos escritos, orçamento sem percentagem falsa, linha só
   await sub(p,'Resumo');assert.equal(await p.locator('.tempo').count(),0);assert.match(await v(),/Só há uma data/);await sub(p,'Plantel e contratos');await gavetas(p);assert.match(await v(),/2034\/35\s*10\s000 €/);await sub(p,'Resumo');
   await conta([c('f2','2035-03-07',{saldo:-180000000,orcSalarial:100,gastoSalarial:110,aviso:'Risco',receitaMes:200,receitas:[['Prémios',50]],despesaMes:100})]);
   await sub(p,'Resumo');assert.equal(await p.locator('.tempo .no').count(),2);await sub(p,'Resumo');assert.match(await v(),/110,0%[^]*Acima do orçamento em 10 €/);
-  await sub(p,'Resumo');assert.match(await v(),/Mais 6,79 M€ do que em 7 fev/);await p.locator('#vFinancas').getByRole('button',{name:/Receita do mês/}).click();await p.getByText('Ver por tipo').click();assert.match(await v(),/Prémios\s*50 €\s*25,0% do total/);
+  await sub(p,'Resumo');assert.match(await v(),/Mais 6,79 M€ do que em 7 fev/);await p.locator('#vFinancas').getByText('Ver o mês por tipo').click();assert.match(await v(),/Prémios\s*50 €\s*25,0% do total/);
   await conta([{id:'m1',tipo:'transferencia',data:'2034-08-01',sentido:'entrada',nome:'A',clube:'X',valor:'8.5M €',quando:1},{id:'m2',tipo:'transferencia',data:'2034-08-02',sentido:'saida',nome:'B',clube:'Y',valor:'2M €',quando:1}]);
   await sub(p,'Mercado');assert.match(await v(),/Entradas\s*8,5 M€\s*Saídas\s*2 M€\s*Diferença\s*−6,5 M€/);
 });
@@ -1220,6 +1238,31 @@ teste('finanças: com muitos meses o gráfico não se enche de pontos e a lista 
   await s.getByText('Ver os 30 valores').click();assert.equal(await s.locator('details[open] li').count(),30);
 });
 
+teste('finanças: receitas e despesas por época, mês a mês, com o resultado do jogo ao lado quando difere',async p=>{
+  const m=(data,r,d,x)=>({id:'f|'+data,tipo:'financas',data,quando:1,receitaMes:r,despesaMes:d,...x});
+  await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#financas'},[m('2034-05-31',9e6,1e6),m('2034-07-31',5e6,2e6),m('2034-12-31',0,0),m('2035-02-07',1e6,1e6),m('2035-02-12',3e6,4e6,{lucroEpoca:5e6,receitas:[['Prémios',3e6]]})]);
+  const s=p.locator('.meses-fin');await s.waitFor();
+  assert.match(await s.innerText(),/Receita\s*8 M€\s*Despesa\s*6 M€\s*Resultado\s*2 M€[^]*Fev\. 2035[^]*O jogo dá 5 M€ à época/); // dois registos em fevereiro contam uma vez
+  assert.equal(await s.locator('.alvo-mes').count(),3);
+  await s.locator('.alvo-mes').first().click();assert.match(await s.locator('.mes-fin').innerText(),/Jul\. 2034\s*Receita 5 M€ · Despesa 2 M€/);
+  await s.locator('select').selectOption('2033/34');assert.match(await s.innerText(),/Receita\s*9 M€[^]*Mai\.? ?o? ?2034/i);assert.doesNotMatch(await s.innerText(),/NaN|Infinity|O jogo dá/);
+});
+teste('finanças: salários já assinados por época, quem acaba, e a opção do clube na carta',async p=>{
+  const j=(i,x)=>est(i,{Jogador:'J'+i,...x});
+  await gravar(p,[j('1',{Expira:'30/6/2035','Salário':'10.000 € p/s'}),j('2',{Expira:'30/6/2036','Salário':'30.000 € p/s'}),j('3',{Expira:'30/6/2036','Salário':'-'}),j('4',{Expira:'-','Salário':'5.000 € p/s'})]);
+  await comPrints(p,[print('1',{contrato:{data:'2035-02-12',inicio:'2032-07-01',premios:[],clausulas:[['Opção de prolongar pelo clube','1 ano']]}})]);
+  await p.evaluate(()=>{location.hash='#salarios'});const s=p.locator('.assinados-fin');await s.waitFor();
+  assert.match(await s.innerText(),/2034\/35\s*40 mil € \/s\s*3 jogadores\s*2035\/36\s*30 mil € \/s\s*2 jogadores · 10 mil € livres/);assert.match(await s.innerText(),/Sem data de contrato: 1\.[^]*Sem salário: 1/);
+  assert.equal(await s.locator('details').count(),2);await s.locator('summary').first().click();assert.match(await s.locator('details[open]').innerText(),/Acabam no fim de 2034\/35:[^]*J1/);
+  assert.match(await p.locator('.contratos-fin .fita-fin').innerText(),/Opção: \+1 ano/);
+});
+teste('finanças: vendas e compras por época, e tocar numa mostra-a',async p=>{
+  const t=(data,sentido,valor)=>({id:data+sentido,tipo:'transferencia',data,sentido,nome:'N'+data,clube:'X',valor,quando:1});
+  await gravar(p,gente);await p.evaluate(async l=>{await gravar([],[],[],l);await mostrar();location.hash='#transferencias'},[t('2034-08-01','entrada','8M €'),t('2034-08-02','saida','2M €'),t('2033-08-01','saida','5M € (9M €)'),t('2034-01-20','entrada','Empréstimo')]);
+  const s=p.locator('.balanco-fin');await s.waitFor();assert.match(await s.innerText(),/2034\/35\s*−6 M€\s*Vendas 2 M€ · Compras 8 M€\s*2033\/34\s*\+5 M€\s*Vendas 5 M€ · Compras 0 €/);
+  await s.getByRole('button',{name:/2033\/34/}).click();assert.equal(await p.locator('.mercado-fin select').inputValue(),'2033/34');assert.match(await p.locator('.mercado-fin').innerText(),/Saídas\s*5 M€/);
+});
+
 /* ---------- 0.127: a foto no Plantel com a cor da moldura ---------- */
 teste('plantel: o círculo da foto tem a cor da moldura do cartão e é mais espesso; sem moldura fica como era',async p=>{
   await gravar(p,['1','2','3','4','5','6'].map(i=>est(i,{Jogador:'J'+i})));
@@ -1876,7 +1919,7 @@ teste('partilhar só uma parte: sem dinheiro nem notas por defeito, o ficheiro a
   await p.evaluate(async()=>{await gravar([{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Um $9$','Posição':'PL (C)',Fnl:'15',Gls:'7',Jogos:'9','Salário':'10.000 € p/s','Valor Estimado':'5M €',Expira:'30/6/2039'}}],[{id:'1',dados:'data:image/png;base64,AAAA',quando:1}],
     [{id:'1',texto:'segredo',grupo:'Equipa A',plano:{estado:'sair'},favorito:true,quando:5}],
     [{id:'t',tipo:'trofeu',epoca:'2033/34',nome:'Taça',notas:'segredo',quando:5},{id:'f',tipo:'financas',data:'2035-02-12',saldo:5,quando:5},{id:'a',tipo:'alvo',nome:'Alvo',pos:'PL-C',estado:'acompanhar',valor:7654321,quando:5}],
-    [{id:'1',data:'2035-02-12',quando:5,posicoes:{},funcoes:[['Avançado',4]],dataFuncoes:'2035-02-12',dataCarreira:'2035-02-12',stats:[],capAtual:4,dados:{'Salário':'10.000 €','Contrato até':'30/6/2039',Altura:'180 cm'},contrato:{data:'2035-02-12',premios:[['Prémio','1 €']],clausulas:[]},carreira:[{ano:'2033/34',equipa:'Meu',jogos:9,golos:1,info:'9M €'}]}]);location.hash='#copias';await mostrar()});
+    [{id:'1',data:'2035-02-12',quando:5,posicoes:{},funcoes:[['Avançado',4]],dataFuncoes:'2035-02-12',dataCarreira:'2035-02-12',stats:[],capAtual:4,dados:{'Salário':'10.000 €','Contrato até':'30/6/2039',Altura:'180 cm'},contrato:{data:'2035-02-12',inicio:'2034-07-01',premios:[['Prémio','1 €']],clausulas:[]},carreira:[{ano:'2033/34',equipa:'Meu',jogos:9,golos:1,info:'9M €'}]}]);location.hash='#copias';await mostrar()});
   const criar=async(...marcar)=>{await p.click('#partilharParte');for(const m of marcar)await p.locator('.pergunta').getByLabel(m).click();const[d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Criar ficheiro'}).click()]);return fs.readFileSync(await d.path(),'utf8')};
   const t=await criar(),c=JSON.parse(t);assert.doesNotMatch(t,/€|segredo|Alvo|financas|30\/6\/2039|2039|plano|favorito/);
   assert.equal(c.registos[0].campos.Jogador,'Um $9$');assert.deepEqual([c.registos[0].campos.Fnl,c.registos[0].campos.Gls,c.fotos.length,c.notas[0].grupo,c.historia.map(x=>x.tipo),c.prints[0].capAtual,c.prints[0].dados],['15','7',1,'Equipa A',['trofeu'],4,{Altura:'180 cm'}]);
@@ -1964,7 +2007,8 @@ teste('capa do clube: um nome que não cabe passa a inicial, e volta inteiro qua
 });
 
 teste('campo: em nenhuma tática uma carta tapa o nome de outra, do telemóvel pequeno ao computador',async p=>{
-  await p.evaluate(()=>abrirExemplo());await p.waitForFunction(()=>jogadores.size>20&&tacticas.length);
+  await Promise.all([p.waitForEvent('load'),p.evaluate(()=>{abrirExemplo()})]); // recarrega a página: não esperar pelo fim lá dentro
+  await p.waitForFunction(()=>jogadores.size>20&&tacticas.length);
   const taticas={'4-2-3-1':['GR','D-E','D-C','D-C','D-D','M-C','M-C','MO-E','MO-C','MO-D','PL-C'],'4-4-2':['GR','D-E','D-C','D-C','D-D','M-E','M-C','M-C','M-D','PL-C','PL-C'],
     '4-1-2-1-2':['GR','D-E','D-C','D-C','D-D','MD-C','M-C','M-C','MO-C','PL-C','PL-C'],'3-4-3':['GR','D-C','D-C','D-C','DA-E','MD-C','MD-C','DA-D','MO-E','PL-C','MO-D']};
   for(const[width,height]of[[360,640],[390,844],[1280,720]]){
@@ -2010,8 +2054,23 @@ teste('conquistas: só contam feitos desta carreira, o aviso salta uma vez e o p
   // o Perfil está fora do save: sem menus nem pesquisa, só a marca
   for(const s of['body>nav','#busca','#abrirMenu'])assert.equal(await p.locator(s).isVisible(),false,s);assert.ok(await p.locator('.marca-app h1').isVisible());
   await t.getByRole('link',{name:'‹ Menu inicial'}).click();await p.locator('#vInicio').waitFor();await p.evaluate(()=>{location.hash='#hoje'});
-  assert.equal(await p.locator('#lateral a').count(),4);
+  assert.equal(await p.locator('#lateral a').count(),5);
   await p.evaluate(()=>{location.hash='#treinador'});await t.getByRole('link',{name:'Ver as conquistas desta carreira'}).click();await v.waitFor();await v.getByRole('link',{name:'‹ Perfil'}).click();await t.waitFor();
+});
+teste('caminhada e GOAT: números do empréstimo, como cresceu, pontos por época e o que falta',async p=>{
+  const at=v=>Object.fromEntries(['Pas','Téc','Des','Mar','Vel','Cab','Dri','Fnl'].map(k=>[k,String(v)]));
+  await gravar(p,[['1','2034-02-12',{Jogador:'Um-1',Idade:'18',Clube:'Meu','Posição':'M (C)','Valor Estimado':'1M €',...at(8)}],['1','2035-02-12',{Jogador:'Um-1',Idade:'19',Clube:'Meu','Posição':'M (C)','Valor Estimado':'5M €',...at(8),Pas:'12'}]]);
+  await comPrints(p,[print('1',{carreira:[{ano:'33/34',equipa:'Meu',jogos:20,golos:2,assist:1,nota:7},{ano:'34/35',equipa:'Emprestador',jogos:17,golos:1,assist:3,nota:6.92,info:'Empréstimo'}],premios:[[2034,'Bola de Ouro',1]]})]);
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'g|1',tipo:'gloria',idJogador:'1',estado:'segue',quando:1}]);await mostrar();location.hash='#gloria/1'});
+  const v=p.locator('#vLegado');await v.locator('.fora-c').waitFor();
+  assert.equal((await v.locator('.fora-c').innerText()).replace(/\n+/g,'\n'),'Emprestador\nEmpréstimo · só liga\n17 jogos · 1 golo · 3 assistências · nota 6,92');
+  assert.match(await v.locator('.cresceu-c').innerText(),/Valor estimado[^]*1[^]*5[^]*O que mais subiu[^]*\+4/);
+  // as épocas somam o total: 20 jogos a 2 e 2 golos a 6 mais a Bola de Ouro na de 2033/34; 17 jogos e 1 golo na seguinte
+  assert.deepEqual(await p.evaluate(()=>[goatPorEpoca(pessoa('1')),goatDe(pessoa('1')).pontos]),[{epocas:[[2034,40],[2033,2052]],resto:0},2092]);
+  const s=await p.evaluate(()=>{const s=goatSubir(pessoa('1')),l=goatLista();return[s.lugar,s.falta===l[99].pontos-2092+1,s.exemplos.length>0&&s.exemplos.every(x=>x[1]>=s.falta)]});
+  assert.deepEqual(s,[100,true,true]);
+  await p.evaluate(()=>abrirGoat(goatLista().find(x=>x.j?.id==='1')));const d=p.locator('.goat-ficha');
+  assert.match(await d.locator('.goat-subir').innerText(),/para o #100/);await d.locator('.goat-epocas summary').click();assert.match(await d.locator('.goat-epocas').innerText(),/2034\/35[^]*40 pts[^]*2033\/34[^]*2 052 pts/);
 });
 teste('app sem dados: todos os ecrãs abrem sem erros',async p=>{
   for(const v of await p.evaluate(()=>menus.flatMap(m=>m[2].flatMap(s=>abasDe(s[0])?.map(a=>a[0])||s[0])))){await p.evaluate(v=>{location.hash='#'+v},v);await p.waitForFunction(v=>document.body.dataset.vista===v,v)}
@@ -2229,7 +2288,7 @@ teste('GOAT: os reais descem de pontos, os meus entram no lugar que têm no mund
   await v.getByRole('button',{name:'Só o meu clube'}).click();
   const lugar=await p.evaluate(()=>goatLista().find(x=>x.j?.id==='1').lugar);assert.match(await v.locator('.goat-lista li').first().innerText(),new RegExp(lugar>100?'—':'#'+lugar));
   await v.locator('.goat-lista button').first().click();const d=p.locator('.goat-ficha');assert.match(await d.innerText(),/1× Bola de Ouro[^]*2 000 pts/);
-  await d.locator('summary').click();await d.getByLabel('Título de seleção').selectOption('mundial');await d.getByLabel('Ano do título').fill('2030');await d.getByRole('button',{name:'Juntar'}).click();
+  await d.locator('.goat-selecoes summary').click();await d.getByLabel('Título de seleção').selectOption('mundial');await d.getByLabel('Ano do título').fill('2030');await d.getByRole('button',{name:'Juntar'}).click();
   await p.waitForFunction(()=>goatDe(jogadores.get('1')).pontos===4100);assert.match(await d.innerText(),/Mundial de seleções[^]*500 pts/);
   await d.getByRole('button',{name:'Fechar'}).click();
   await p.evaluate(()=>{location.hash='#j/1'});await noMenu(p,'GOAT');await p.locator('.goat-ficha').getByRole('button',{name:'Fechar'}).click();
@@ -2827,6 +2886,8 @@ teste('Por tratar mostra os mesmos avisos do clube que o bloco conta',async p=>{
   await p.evaluate(()=>{location.hash='#alertas'});await p.locator('#vAlertas').getByText('Contratos: 1 a acabar').click();await p.waitForFunction(()=>location.hash==='#salarios');
 });
 
+// só os testes com este texto no nome: node testes/testes.cjs caminhada
+if(process.argv[2])testes.splice(0,testes.length,...testes.filter(([n])=>n.toLowerCase().includes(process.argv[2].toLowerCase())));
 (async()=>{
   await new Promise(r=>servidor.listen(0,r));const base=`http://localhost:${servidor.address().port}/`;
   const b=await chromium.launch();let maus=0,seguinte=0;

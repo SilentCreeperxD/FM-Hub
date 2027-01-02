@@ -2,7 +2,7 @@
 const nomesAte=l=>l.length<3?l.map(curtoNome).join(', '):`${curtoNome(l[0])} e mais ${l.length-1}`;
 const botaoCarta=(j,q,forcar,extra)=>el('button',{type:'button',className:'carta-livro',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q,forcar,extra));
 const lugarVazio=()=>el('span',{className:'carta-vazia',ariaHidden:'true'},'?');
-const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.'));
+const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),faltaPlantel());
 /* As Molduras são um provador: o jogador no palco, as cinco molduras no guarda-roupa.
    É só para ver: a moldura de cada carta escolhe-se no álbum. As setas passam por jogadores com edições diferentes */
 const tonsProva={bronze:['#f3c79a','#a8602c','#e0a06a','#7c421c'],prata:['#ffffff','#8d9aab','#dfe6ee','#6b7686'],ouro:['#fff0b8','#b8892a','#f5d676','#86601a'],
