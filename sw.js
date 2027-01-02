@@ -1,11 +1,11 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.325',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.327',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.325',obrigatoria:true,
-  adicionado:['Quando o PC tiver um save novo, a app avisa ao abrir, com um botão para o ires buscar.','O FM HUB Sync mostra quando o telemóvel recebeu os dados.','No FM HUB Sync, um botão lê os saves antigos da tua carreira e preenche a evolução dos jogadores.'],
-  alterado:['O FM HUB Sync guarda até 24 leituras anteriores por entregar.'],
+const NOVIDADES={versao:'0.327',obrigatoria:true,
+  adicionado:['Na Caminhada, cada empréstimo mostra os jogos, golos, assistências e nota.','Na Caminhada, o quadro Como cresceu compara a primeira e a última importação do jogador.','No GOAT, a ficha de cada jogador diz quantos pontos faltam para o lugar seguinte e mostra os pontos por época.'],
+  alterado:['As Conquistas voltaram ao menu lateral.'],
   removido:[],
   corrigido:[]};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
