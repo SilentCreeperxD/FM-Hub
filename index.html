@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-74wBt0BzE6CL0N+brCb8ukFlBL9ZH+iMQewzOj6S3G4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mpH0/vwF6QvNFglgdM9DGvyy7+4RxlWRaARj8L9Ewak='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -3074,7 +3074,7 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 <li><span><strong>Plantel:</strong> Clube, Posição, Idade, Data Nasc., Valor Estimado, Salário, Expira e Inf.</span></li>
 <li><span><strong>Estatísticas:</strong> Jogos, Mins, Gls, Ast e Cl Med.</span></li>
 <li><span><strong>Atributos:</strong> as colunas de todos os atributos, incluindo as dos guarda-redes.</span></li></ul>
-<small>Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava.</small></details>
+<small>Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava. Com o FM em inglês também dá: UID e Name em vez de IDU e Jogador.</small></details>
 </details>
 <p id="msg" class="resultado" role="status"></p>
 </section>
@@ -3129,7 +3129,7 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.328</small>
+<small class="versao">FM HUB, versão 0.329</small>
 </div>
 
 <script>
@@ -3147,7 +3147,7 @@ const INGLES={
 "São só hipóteses. Podes ter vários planos e compará-los.":"These are only what-ifs. You can keep several plans and compare them.",
 "Os miúdos da formação, a caminho de lendas.":"The youth players, on their way to becoming legends.",
 "Começar a caminhada":"Start the journey",
-"A estrada conta os jogos":"The road counts matches",
+"A estrada conta os jogos":"The road counts appearances",
 "100 Regular, 250 Veterano, 400 Símbolo e 600 Lenda do Clube.":"100 Regular, 250 Veteran, 400 Icon and 600 Club Legend.",
 "Toca num jogador":"Tap a player",
 "Abre o percurso dele, época a época.":"See their path, season by season.",
@@ -3158,7 +3158,7 @@ const INGLES={
 "Os teus jogadores no meio dos maiores de sempre.":"Your players among the greatest of all time.",
 "Ver a lista":"See the list",
 "Tudo vale pontos":"Everything earns points",
-"Prémios, títulos, jogos e golos pelo teu clube.":"Awards, trophies, matches and goals for your club.",
+"Prémios, títulos, jogos e golos pelo teu clube.":"Awards, trophies, appearances and goals for your club.",
 "Chega ao top 100":"Reach the top 100",
 "Vê quanto falta ao teu melhor jogador.":"See how far your best player is.",
 "Toca num nome":"Tap a name",
@@ -3166,13 +3166,13 @@ const INGLES={
 "As cartas do teu clube, que valorizam a cada época.":"Your club's cards, gaining value every season.",
 "Abrir a coleção":"Open the collection",
 "Cada jogador tem uma carta":"Every player has a card",
-"A moldura muda com os jogos pelo clube.":"The frame changes with matches for the club.",
+"A moldura muda com os jogos pelo clube.":"The frame changes with appearances for the club.",
 "Coleciona selos":"Collect stamps",
 "Cada feito vale um selo: Época de sonho, Bola de Ouro, Triplete… Alguns são secretos. Os 4 melhores vão na carta.":"Each feat earns a stamp: Dream season, Ballon d'Or, Treble… Some are secret. The best 4 go on the card.",
 "Há edições especiais":"There are special editions",
 "Aparecem à medida que a carreira evolui.":"They appear as your career unfolds.",
 "Planear as épocas":"Plan the seasons",
-"O teu onze de hoje e dos próximos anos.":"Your XI today and in the years ahead.",
+"O teu onze de hoje e dos próximos anos.":"Your line-up today and in the years ahead.",
 "Planear":"Plan",
 "Escolhe a época":"Pick the season",
 "Quem acaba contrato sai do campo.":"Players whose contract ends leave the pitch.",
@@ -3186,13 +3186,13 @@ const INGLES={
 "Último momento":"Latest moment",
 "Momento":"Moment",
 "{} que segues":"{} you follow",
-"Faltam {} jogos a {}":"{2} needs {1} more games",
+"Faltam {} jogos a {}":"{2} needs {1} more appearances",
 "para chegar a {} ({})":"to reach {} ({})",
 "Por estrear":"Yet to debut",
 "faltam {} para {}":"{} to go for {}",
 "Último momento · {}":"Latest moment · {}",
 "Momento · {}":"Moment · {}",
-"jogos pelo {}":"games for {}",
+"jogos pelo {}":"appearances for {}",
 "A estreia":"The debut",
 "Passa os {}":"Passes {}",
 "O primeiro golo":"First goal",
@@ -3200,6 +3200,8 @@ const INGLES={
 "Fora de casa":"Away from home",
 "Na rotação":"In the rotation",
 "À procura de minutos":"Looking for minutes",
+"Também no {}":"Also at {}",
+"Chegar aos {} jogos":"Reach {} appearances",
 "Na Caminhada, cada empréstimo mostra os jogos, golos, assistências e nota.":"In The Journey, each loan shows appearances, goals, assists and rating.",
 "Na Caminhada, o quadro Como cresceu compara a primeira e a última importação do jogador.":"In The Journey, the How they grew panel compares the first and latest import of the player.",
 "No GOAT, a ficha de cada jogador diz quantos pontos faltam para o lugar seguinte e mostra os pontos por época.":"In GOAT, each player’s page says how many points they need for the next place and shows points by season.",
@@ -3229,17 +3231,16 @@ const INGLES={
 "{}× Outro título de seleção":"{}× Other national team title",
 "{}× Campeonato menor":"{}× Lower league title",
 "{}× Supertaça e mundial de clubes":"{}× Super cup or Club World Cup",
-"Chegar aos {} jogos":"Reach {} games",
 "Jogar pela seleção A":"Play for the senior national team",
 "Ser capitão numa final":"Captain the side in a final",
 "por fazer":"to do",
 "com {} anos":"aged {}",
 "1 troféu da equipa":"1 team trophy",
 "{} troféus da equipa":"{} team trophies",
-"O que fez pelo {} em cada época.":"What he did for {} each season.",
+"O que fez pelo {} em cada época.":"Their record for {} each season.",
 "Lenda Mundial":"World Legend",
 "{} de 4 objetivos de Lenda mundial":"{} of 4 World Legend goals",
-"Ainda não há épocas com jogos nos dados.":"No seasons with games in the data yet.",
+"Ainda não há épocas com jogos nos dados.":"No seasons with appearances in the data yet.",
 "No Hall of Fame":"In the Hall of Fame",
 "‹ Voltar à estrada":"‹ Back to the road",
 "Itália":"Italy",
@@ -3322,9 +3323,9 @@ const INGLES={
 "O ficheiro não tem nenhuma tabela. É a exportação HTML do FM24?":"The file has no table. Is it the FM24 HTML export?",
 "O ficheiro está incompleto: a tabela não chega ao fim. Exporta de novo no FM.":"The file is incomplete: the table does not reach the end. Export it again in FM.",
 "A tabela é grande demais para ser um plantel do FM.":"The table is too big to be an FM squad.",
-"O ficheiro não tem a coluna IDU. Acrescenta-a à vista no FM e exporta de novo.":"The file has no IDU column. Add it to the view in FM and export again.",
+"O ficheiro não tem a coluna IDU. Acrescenta-a à vista no FM e exporta de novo.":"The file has no UID column. Add it to the view in FM and export again.",
 "Jogador":"Player",
-"O ficheiro não tem a coluna Jogador.":"The file has no Player column.",
+"O ficheiro não tem a coluna Jogador.":"The file has no Name column.",
 "A gravação foi interrompida. Nada foi gravado: tenta outra vez.":"Saving was interrupted. Nothing was saved: try again.",
 "importação":"import",
 "história":"history",
@@ -3369,7 +3370,7 @@ const INGLES={
 "Faltam colunas de {}: {}{}.":"Columns for {} are missing: {}{}.",
 "Posição":"Position",
 "Idade":"Age",
-"Valor Estimado":"Estimated Value",
+"Valor Estimado":"Transfer Value",
 "Expira":"Expires",
 "Clube":"Club",
 "Nada muda: estes dados já cá estão.":"Nothing changes: this data is already here.",
@@ -3377,7 +3378,7 @@ const INGLES={
 "jogadores novos":"new players",
 "com atributos a subir":"with rising attributes",
 "com atributos a descer":"with falling attributes",
-"com outro valor estimado":"with a different estimated value",
+"com outro valor estimado":"with a different transfer value",
 "com outro fim de contrato":"with a different contract expiry",
 "com outro clube":"with a different club",
 "O que muda":"What changes",
@@ -3407,12 +3408,12 @@ const INGLES={
 "Jogos":"Apps",
 "Cl Med":"Av Rat",
 "HdJ":"PoM",
-"% Remates":"% Shots",
-"% Passe":"% Pass",
+"% Remates":"Shot %",
+"% Passe":"Pas %",
 "Fnt/90":"Drb/90",
 "Des G":"Tck W",
 "Amr":"Yel",
-"Vermelhos":"Reds",
+"Vermelhos":"Red",
 "Técnicos":"Technical",
 "Cabeceamento":"Heading",
 "Cantos":"Corners",
@@ -3421,10 +3422,10 @@ const INGLES={
 "Finalização":"Finishing",
 "Finta":"Dribbling",
 "Lançamentos longos":"Long Throws",
-"Livres":"Free Kicks",
+"Livres":"Free Kick Taking",
 "Marcação":"Marking",
 "Passe":"Passing",
-"Penáltis":"Penalties",
+"Penáltis":"Penalty Taking",
 "Primeiro toque":"First Touch",
 "Remates de longe":"Long Shots",
 "Técnica":"Technique",
@@ -3441,7 +3442,7 @@ const INGLES={
 "Desbloquear uma conquista deixa de contar como alteração por guardar na cópia.":"Unlocking an achievement no longer counts as a change waiting to be backed up.",
 "Concentr.":"Concentr.",
 "Determin.":"Determin.",
-"Apt. física":"Phys. fitness",
+"Apt. física":"Nat. fitness",
 "Visão jogo":"Vision",
 "Concentração":"Concentration",
 "Decisões":"Decisions",
@@ -3471,8 +3472,8 @@ const INGLES={
 "Lançamentos":"Throwing",
 "Pontapé":"Kicking",
 "Reflexos":"Reflexes",
-"Tendência para socar":"Tendency to Punch",
-"Tendência para sair da baliza":"Rushing Out",
+"Tendência para socar":"Punching (Tendency)",
+"Tendência para sair da baliza":"Rushing Out (Tendency)",
 "Um para um":"One on Ones",
 "Cab":"Hea",
 "Cnt":"Cor",
@@ -3481,8 +3482,8 @@ const INGLES={
 "Fnl":"Fin",
 "Fnt":"Dri",
 "LnçL":"L Th",
-"Liv":"FK",
-"Rem Lo":"L Sh",
+"Liv":"Fre",
+"Rem Lo":"Lon",
 "Exc":"Ecc",
 "Soc":"Pun",
 "Defesas":"Defenders",
@@ -3502,7 +3503,7 @@ const INGLES={
 "Finanças":"Finances",
 "De quando são os dados":"Data dates",
 "O que se sabe do plantel":"What is known about the squad",
-"Valor estimado":"Estimated value",
+"Valor estimado":"Transfer value",
 "Salário":"Wage",
 "Fim de contrato":"Contract expiry",
 "Quem falta ({})":"Who is missing ({})",
@@ -3543,7 +3544,7 @@ const INGLES={
 "Pé direito":"Right foot",
 "Descrição da imprensa":"Media description",
 "Personalidade":"Personality",
-"Relação com a imprensa":"Media handling",
+"Relação com a imprensa":"Media handling style",
 "mil M€":"k M€",
 "mil €":"k €",
 "menos de um mês":"less than a month",
@@ -3692,16 +3693,16 @@ const INGLES={
 ", estimativa":", estimate",
 "Estimativa do Sync":"Sync estimate",
 "GR-C":"GK",
-"DA-E":"D R/L-L",
-"DA-D":"D R/L-R",
-"MD-C":"M C",
-"MO-E":"AM L",
-"MO-C":"AM C",
-"MO-D":"AM R",
-"PL-C":"ST C",
-"muito à vontade":"natural",
-"à vontade":"accomplished",
-"pouco à vontade":"awkward",
+"DA-E":"WB (L)",
+"DA-D":"WB (R)",
+"MD-C":"DM",
+"MO-E":"AM (L)",
+"MO-C":"AM (C)",
+"MO-D":"AM (R)",
+"PL-C":"ST (C)",
+"muito à vontade":"accomplished",
+"à vontade":"competent",
+"pouco à vontade":"unconvincing",
 "joga aqui":"plays here",
 "sem nível conhecido":"level unknown",
 "· posição preferida":"· preferred position",
@@ -3764,10 +3765,10 @@ const INGLES={
 "Equipa":"Team",
 "Para":"To",
 "Saldo global":"Overall balance",
-"Resultado do mês":"Result for the month",
-"Resultado da época":"Result for the season",
+"Resultado do mês":"Profit/loss for the month",
+"Resultado da época":"Profit/loss for the season",
 "Receita do mês":"Income for the month",
-"Despesa do mês":"Spending for the month",
+"Despesa do mês":"Expenditure for the month",
 "Orçamento de transferências":"Transfer budget",
 "A gastar {} por semana":"Spending {} per week",
 "{} por semana":"{} per week",
@@ -4072,7 +4073,7 @@ const INGLES={
 "Ainda não há contas.":"No accounts yet.",
 "Com ≈, é a soma dos meses de junho a maio: o jogo só guarda o valor certo da época atual e da anterior.":"With ≈, it is the sum of the months from June to May: the game only keeps the exact value for the current and previous seasons.",
 "Receita":"Income",
-"Despesa":"Spending",
+"Despesa":"Expenditure",
 "Só há uma data com este valor. A linha aparece quando trouxeres dados de outra data.":"There is only one date with this value. The line appears when you bring in data from another date.",
 "Ver os {} valores":"See the {} values",
 "Transferências":"Transfers",
@@ -4112,23 +4113,23 @@ const INGLES={
 "Ainda não há transferências registadas.":"No transfers recorded yet.",
 "O FM HUB Sync traz as da época atual e da anterior.":"FM HUB Sync brings those from the current and previous seasons.",
 "Também podem vir num ficheiro de perfis.":"They can also come from a profiles file.",
-"Receitas e despesas":"Income and spending",
-"Receitas e despesas por mês":"Income and spending by month",
+"Receitas e despesas":"Income and expenditure",
+"Receitas e despesas por mês":"Income and expenditure by month",
 "Contas da época":"Season accounts",
 "Resultado":"Result",
-"{}: receita {}, despesa {}":"{}: income {}, spending {}",
+"{}: receita {}, despesa {}":"{}: income {}, expenditure {}",
 "O jogo dá {} à época, porque não a conta de julho a junho.":"The game gives {} for the season, because it does not count it from July to June.",
-"Finanças: receitas e despesas da época, mês a mês.":"Finances: the season's income and spending, month by month.",
+"Finanças: receitas e despesas da época, mês a mês.":"Finances: the season's income and expenditure, month by month.",
 "Finanças: salários já assinados para cada época, e quem acaba contrato.":"Finances: wages already committed for each season, and whose contract ends.",
 "Finanças: vendas e compras por época, no Mercado.":"Finances: sales and purchases by season, in Market.",
 "As cartas de quem acaba contrato dizem se o clube tem opção de prolongar.":"Cards of players whose contract is ending say if the club has an option to extend.",
-"A receita e a despesa do mês passam para o quadro \"Receitas e despesas\".":"The month's income and spending move to the \"Income and spending\" panel.",
+"A receita e a despesa do mês passam para o quadro \"Receitas e despesas\".":"The month's income and expenditure move to the \"Income and expenditure\" panel.",
 "\"Quando acabam os contratos\" passa a fazer parte dos salários já assinados.":"\"When contracts end\" is now part of the wages already committed.",
 "O Mercado vazio dizia que o FM HUB Sync não trazia as transferências do FM27.":"The empty Market said FM HUB Sync did not bring FM27 transfers.",
 "Já as traz.":"It does.",
 "Ver o mês por tipo":"See the month by type",
 "Receita {}":"Income {}",
-"Despesa {}":"Spending {}",
+"Despesa {}":"Expenditure {}",
 "Salários já assinados":"Wages already committed",
 "{} livres":"{} free",
 "Acabam no fim de {}:":"Ending at the end of {}:",
@@ -4150,14 +4151,14 @@ const INGLES={
 "{}: {} em 20":"{}: {} out of 20",
 "Exemplo":"Example",
 "Troféu":"Trophy",
-"Sem classificação registada":"No recorded standing",
+"Sem classificação registada":"No recorded league finish",
 "Apagar \"{}\" ({})?":"Delete \"{}\" ({})?",
 "Não consegui apagar.":"Couldn't delete.",
 "Está bem":"OK",
 "Novos":"New",
 "De regresso":"Back again",
 "Deixaram de aparecer":"No longer appearing",
-"Maior valor estimado":"Highest estimated value",
+"Maior valor estimado":"Highest transfer value",
 "Maior subida de atributos entre duas importações":"Biggest attribute rise between two imports",
 "Mais novo registado":"Youngest on record",
 "Mais velho registado":"Oldest on record",
@@ -4318,8 +4319,8 @@ const INGLES={
 "Quem mais jogou nessa época":"Who played most that season",
 "Jogos e números da época inteira, em todas as provas, de quem ainda está nos dados.":"Appearances and numbers for the whole season, in all competitions, for those still in the data.",
 "Sem jogadores dessa época nos dados.":"No players from that season in the data.",
-"O Sync não conseguiu confirmar as classificações e os troféus neste save. Podem faltar aqui.":"Sync couldn't confirm standings and trophies in this save. They may be missing here.",
-"O Sync ainda não reconhece a liga de {}. Podem faltar troféus e classificações.":"Sync doesn't recognise {}'s league yet. Trophies and standings may be missing.",
+"O Sync não conseguiu confirmar as classificações e os troféus neste save. Podem faltar aqui.":"Sync couldn't confirm league tables and trophies in this save. They may be missing here.",
+"O Sync ainda não reconhece a liga de {}. Podem faltar troféus e classificações.":"Sync doesn't recognise {}'s league yet. Trophies and league tables may be missing.",
 "Finais por confirmar no save: {}.":"Finals to be confirmed in the save: {}.",
 "O teu clube":"Your club",
 "{} no plantel":"{} in the squad",
@@ -4331,11 +4332,11 @@ const INGLES={
 "Calculados só com as importações guardadas aqui.":"Calculated only from the imports stored here.",
 "Melhor registo":"Best record",
 "Campeão · 1.º lugar":"Champions · 1st place",
-"Classificações e troféus: ver, editar e apagar":"Standings and trophies: view, edit and delete",
+"Classificações e troféus: ver, editar e apagar":"League finishes and trophies: view, edit and delete",
 "Concluir":"Done",
 "Concluir a edição":"Finish editing",
 "Editar ou apagar registos":"Edit or delete records",
-"Sem troféus nem classificações nas competições que o Sync reconhece no save.":"No trophies or standings in the competitions Sync recognises in the save.",
+"Sem troféus nem classificações nas competições que o Sync reconhece no save.":"No trophies or league finishes in the competitions Sync recognises in the save.",
 "Ainda não há épocas nem troféus registados.":"No seasons or trophies recorded yet.",
 "Registar":"Record",
 "Lendas":"Legends",
@@ -4432,7 +4433,7 @@ const INGLES={
 "O teu melhor":"Your best",
 "Faltam {} para o top 100":"{} short of the top 100",
 "Os dados deste jogador ainda não trazem jogos, golos, prémios nem títulos.":"This player's data has no appearances, goals, awards or titles yet.",
-"Só soma o que a app sabe: jogos e golos oficiais no teu clube (nos outros, só os da liga), títulos ganhos no teu clube, prémios lidos do save e o que registares.":"Only counts what the app knows: competitive games and goals at your club (league only elsewhere), titles won at your club, awards read from the save and what you record.",
+"Só soma o que a app sabe: jogos e golos oficiais no teu clube (nos outros, só os da liga), títulos ganhos no teu clube, prémios lidos do save e o que registares.":"Only counts what the app knows: competitive appearances and goals at your club (league only elsewhere), titles won at your club, awards read from the save and what you record.",
 "Registar título de seleção":"Record national team title",
 "Só o meu clube":"My club only",
 "Que jogadores mostrar":"Which players to show",
@@ -4565,7 +4566,7 @@ const INGLES={
 "Sem troféus nesta época.":"No trophies this season.",
 "Lugar na liga":"League position",
 "{} pontos":"{} points",
-"Sem classificação registada.":"No recorded standing.",
+"Sem classificação registada.":"No recorded league finish.",
 "Recordes batidos":"Records broken",
 "Nenhum nesta época.":"None this season.",
 "1 troféu":"1 trophy",
@@ -4752,9 +4753,8 @@ const INGLES={
 "Ainda não há carreiras com dados.":"No careers with data yet.",
 "Países Baixos":"Netherlands",
 "Outro país":"Other country",
-"Distrital":"Non-league",
+"Distrital":"Regional league",
 "Começar uma carreira":"Start a career",
-"Nacional":"National",
 "Uma época completa":"A full season",
 "Um troféu":"A trophy",
 "5 épocas somadas":"5 seasons in total",
@@ -4836,7 +4836,7 @@ const INGLES={
 "Melhor do que no ano anterior":"Better than last year",
 "Abaixo do ano anterior":"Below last year",
 "Ao nível do ano anterior":"Level with last year",
-"A liga mudou: antes, {}.º na {}.":"The league changed: before, {} in the {}.",
+"A liga mudou: antes, {}.º na {}.":"The league changed: before, {}.º in {}.",
 "Wrapped da época":"Season Wrapped",
 "Ecrã anterior":"Previous screen",
 "Ecrã seguinte":"Next screen",
@@ -4849,8 +4849,8 @@ const INGLES={
 "{} de {} jogos para a moldura seguinte":"{} of {} appearances to the next frame",
 "Jogos sem sofrer":"Clean sheets",
 "Tocar para virar":"Tap to flip",
-"DA (E)":"D (L)",
-"DA (D)":"D (R)",
+"DA (E)":"WB (L)",
+"DA (D)":"WB (R)",
 "MO (C)":"AM (C)",
 "MO (E)":"AM (L)",
 "MO (D)":"AM (R)",
@@ -4882,7 +4882,7 @@ const INGLES={
 "Como mostrar os atributos":"How to show attributes",
 "Função:":"Role:",
 "Função":"Role",
-"À vontade":"Natural",
+"À vontade":"Familiarity",
 "não joga aqui":"doesn't play here",
 "sem perfil":"no profile",
 "Média dos desejáveis":"Average of desirables",
@@ -4903,7 +4903,7 @@ const INGLES={
 "Padrão":"Default",
 "Ordenar":"Sort",
 "muito fraco":"very weak",
-"bastante forte":"quite strong",
+"bastante forte":"fairly strong",
 "muito forte":"very strong",
 "Pé Esquerdo":"Left Foot",
 "Pé Direito":"Right Foot",
@@ -4914,14 +4914,14 @@ const INGLES={
 "Golos e assistências somados":"Goals and assists combined",
 "Golos e assistências por 90 minutos":"Goals and assists per 90 minutes",
 "Vezes homem do jogo":"Times player of the match",
-"Percentagem de remates (coluna \"% Remates\")":"Shot percentage (\"% Remates\" column)",
-"Percentagem de passe (coluna \"% Passe\")":"Pass percentage (\"% Passe\" column)",
+"Percentagem de remates (coluna \"% Remates\")":"Shot percentage (\"Shot %\" column)",
+"Percentagem de passe (coluna \"% Passe\")":"Pass percentage (\"Pas %\" column)",
 "Fintas por 90 minutos":"Dribbles per 90 minutes",
 "Penáltis (coluna \"Pens\")":"Penalties (\"Pens\" column)",
 "Am":"Yel",
 "Cartões amarelos":"Yellow cards",
 "Cartões vermelhos":"Red cards",
-"{}.º em {} ({})":"{}. in {} ({})",
+"{}.º em {} ({})":"{}.º in {} ({})",
 "Sem jogos oficiais registados na exportação.":"No official matches recorded in the export.",
 "{} de {} jogos":"{} of {} appearances",
 "Minutos por jogo":"Minutes per appearance",
@@ -4937,7 +4937,7 @@ const INGLES={
 "Posição escolhida":"Chosen position",
 "Posição Escolhida":"Chosen Position",
 "Pessoa":"Person",
-"Relação com Imprensa":"Media Handling",
+"Relação com Imprensa":"Media Handling Style",
 "País de nascimento":"Country of birth",
 "PdN":"CoB",
 "Satisfação":"Happiness",
@@ -4967,7 +4967,7 @@ const INGLES={
 "Dados e origem":"Data and source",
 "Equipa (por confirmar)":"Team (to be confirmed)",
 "Individuais":"Individual",
-"Ainda não há estatísticas. Importa uma exportação do FM com as colunas Jogos, Mins, Gls, Ast e Cl Med, em Dados.":"No statistics yet. Import an FM export with the Jogos, Mins, Gls, Ast and Cl Med columns, in Data.",
+"Ainda não há estatísticas. Importa uma exportação do FM com as colunas Jogos, Mins, Gls, Ast e Cl Med, em Dados.":"No statistics yet. Import an FM export with the Apps, Mins, Gls, Ast and Av Rat columns, in Data.",
 "Análise":"Analysis",
 "Fim de época":"End of season",
 "Época em curso":"Season in progress",
@@ -4984,9 +4984,9 @@ const INGLES={
 "Melhores:":"Best:",
 "Por grupo de posições":"By position group",
 "Nota e percentagem de passe são médias pesadas pelos minutos. Verde: o grupo com o valor mais alto.":"Rating and pass percentage are averages weighted by minutes. Green: the group with the highest value.",
-"Calculado a partir dos números dos jogadores. O FM não exporta aqui pontos nem classificação.":"Calculated from player numbers. FM doesn't export points or standings here.",
+"Calculado a partir dos números dos jogadores. O FM não exporta aqui pontos nem classificação.":"Calculated from player numbers. FM doesn't export points or league tables here.",
 "Resultados da época":"Season results",
-"Regista classificações e troféus no separador Clube para aparecerem aqui.":"Record standings and trophies in the Club tab so they appear here.",
+"Regista classificações e troféus no separador Clube para aparecerem aqui.":"Record league finishes and trophies in the Club tab so they appear here.",
 "Até 21":"Under 21",
 "30 ou mais":"30 or over",
 "Ataque em {}: {} golos por jogo{}.":"Attack in {}: {} goals per match{}.",
@@ -5025,7 +5025,7 @@ const INGLES={
 "A tabela com todas as equipas vem numa importação nova do FM HUB Sync.":"The table with all teams comes in a new FM HUB Sync import.",
 "Vem do FM HUB Sync, em Dados.":"Comes from FM HUB Sync, in Data.",
 "Épocas anteriores":"Previous seasons",
-"Ainda não há classificações.":"No standings yet.",
+"Ainda não há classificações.":"No league tables yet.",
 "Últimos jogos:":"Recent matches:",
 "Casa":"Home",
 "Fora":"Away",
@@ -5090,7 +5090,7 @@ const INGLES={
 "Jogam pouco":"Playing little",
 "Jogam pouco: menos de {} minutos em {}, em qualquer equipa.":"Playing little: under {} minutes in {}, for any team.",
 "Toca no número para ver só esses.":"Tap the number to see only them.",
-"Jogos de sub-19 e sub-23 podem não entrar.":"Under-19 and under-23 games may be missing.",
+"Jogos de sub-19 e sub-23 podem não entrar.":"Under-19 and under-23 matches may be missing.",
 "Quando a época for a meio, aparece aqui quem joga pouco.":"Once the season is halfway, those playing little show up here.",
 "Primeiro jogo oficial pela equipa principal com {} anos ou menos, da casa ou contratados.":"First official match for the first team aged {} or under, home-grown or signed.",
 "Ainda ninguém. Precisa do historial de carreira, que vem do FM HUB Sync.":"Nobody yet. It needs career history, which comes from FM HUB Sync.",
@@ -5115,7 +5115,7 @@ const INGLES={
 "Cobertura na Equipa A":"First Team cover",
 "Conta quem faz a posição muito à vontade, natural ou segundo a exportação. O mesmo jogador pode contar em várias.":"Counts who plays the position as accomplished, natural or according to the export. The same player can count in several.",
 "Como a app sugere":"How the app suggests",
-"Suplente":"Substitute",
+"Suplente":"Backup",
 "Jovem":"Youngster",
 "Escolher":"Choose",
 "Sugestão da app":"App suggestion",
@@ -5149,10 +5149,10 @@ const INGLES={
 "Notas de divisões diferentes não valem o mesmo.":"Ratings from different divisions aren't worth the same.",
 "Poucos minutos":"Few minutes",
 "Só Equipa A e emprestados. A percentagem é face aos minutos do mais utilizado da equipa. Quem saiu ou voltou há pouco também aparece.":"First Team and loanees only. The percentage is relative to the minutes of the team's most used player. Those who recently left or returned also appear.",
-"jogador importante":"important player",
-"titular regular":"regular starter",
-"jogador do plantel":"squad player",
-"suplente de impacto":"impact substitute",
+"jogador importante":"Important Player",
+"titular regular":"Regular Starter",
+"jogador do plantel":"Squad Player",
+"suplente de impacto":"Impact Sub",
 "Titular em":"Starter in",
 "Terminou":"Ended",
 "Termina":"Ends",
@@ -5237,7 +5237,7 @@ const INGLES={
 "App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.":"Unofficial app, not affiliated with Sports Interactive or SEGA. Football Manager is a trademark of Sports Interactive.",
 "Já usaste a app e guardaste o ficheiro JSON":"You've used the app and saved the JSON file",
 "Como tiro a exportação do FM?":"How do I get the FM export?",
-"No FM, abre o plantel numa vista com as colunas IDU e Jogador.":"In FM, open the squad in a view with the IDU and Jogador columns.",
+"No FM, abre o plantel numa vista com as colunas IDU e Jogador.":"In FM, open the squad in a view with the UID and Name columns.",
 "Carrega em Ctrl+P, escolhe \"Página Web\" e guarda o ficheiro.":"Press Ctrl+P, choose \"Web Page\" and save the file.",
 "Passa o ficheiro para este aparelho e importa-o aqui, com a data do jogo.":"Move the file to this device and import it here, with the in-game date.",
 "Começar":"Start",
@@ -5254,7 +5254,7 @@ const INGLES={
 "Contratos a acabar (A)":"Contracts ending (First)",
 "Meses de contrato":"Months of contract",
 "Salário por semana (milhares €)":"Weekly wage (thousand €)",
-"Valor estimado (milhões €)":"Estimated value (million €)",
+"Valor estimado (milhões €)":"Transfer value (million €)",
 "Capacidade (estrelas)":"Ability (stars)",
 "Potencial (estrelas)":"Potential (stars)",
 "Ninguém cumpre todos os critérios.":"Nobody meets all the criteria.",
@@ -5282,7 +5282,7 @@ const INGLES={
 "Só há uma importação. As mudanças aparecem quando trouxeres outra data.":"There is only one import. Changes appear when you bring in another date.",
 "Nada mudou com esta escolha.":"Nothing changed with this selection.",
 "Nada mudou entre as duas últimas datas.":"Nothing changed between the last two dates.",
-"Valor estimado · 4 M€ → 6 M€":"Estimated value · €4M → €6M",
+"Valor estimado · 4 M€ → 6 M€":"Transfer value · €4M → €6M",
 "Minutos jogados · mais 2 golos":"Minutes played · 2 more goals",
 "O que ficou igual ou não dá para comparar":"What stayed the same or can't be compared",
 "Ideia":"Idea",
@@ -5325,8 +5325,8 @@ const INGLES={
 "Falta":"Needs",
 "ser Lenda do Clube":"to be a Club Legend",
 "A caminho da história":"On the way to history",
-"{}: o teu clube está cá dentro":"{}: your club is in here",
-"O teu clube está cá dentro":"Your club is in here",
+"{}: o teu clube está cá dentro":"{}: your club is all set",
+"O teu clube está cá dentro":"Your club is all set",
 "{}, com dados de {}. Fica tudo neste aparelho.":"{}, with data from {}. It all stays on this device.",
 "Percebido":"Got it",
 "Saldo negativo":"Negative balance",
@@ -5364,8 +5364,8 @@ const INGLES={
 "Atualizar":"Update",
 "Cópias":"Backups",
 "Definições":"Settings",
-"Reforços":"Reinforcements",
-"Classificação":"Standings",
+"Reforços":"Signings",
+"Classificação":"League table",
 "Comparar":"Compare",
 "Critérios":"Criteria",
 "Submenu de":"Submenu of",
@@ -5415,7 +5415,7 @@ const INGLES={
 "Finanças, transferências, salários, valores e contratos":"Finances, transfers, wages, values and contracts",
 "Notas, planos, decisões, alvos e pesquisas":"Notes, plans, decisions, targets and searches",
 "Ainda não há dados para partilhar.":"No data to share yet.",
-"Vão sempre os nomes, posições, estatísticas, carreiras, táticas, classificações e troféus. O que mais queres pôr no ficheiro?":"Names, positions, statistics, careers, tactics, standings and trophies are always included. What else do you want to put in the file?",
+"Vão sempre os nomes, posições, estatísticas, carreiras, táticas, classificações e troféus. O que mais queres pôr no ficheiro?":"Names, positions, statistics, careers, tactics, league tables and trophies are always included. What else do you want to put in the file?",
 "Criar ficheiro":"Create file",
 "Quem o receber abre-o no FM HUB, em Dados. Não serve de cópia de segurança.":"Whoever receives it opens it in FM HUB, in Data. It is not a backup.",
 "Deixar de fora":"Leave out",
@@ -5475,7 +5475,7 @@ const INGLES={
 "Há dados novos no PC ({}).":"There is new data on the PC ({}).",
 "O FM HUB Sync tem de estar aberto no PC, e os dois no mesmo Wi-Fi. Antes de gravar, mostro o que muda. Se o navegador pedir autorização para a rede local, é para falar com o teu PC. Se não der, lê outra vez o código QR do PC: o endereço pode ter mudado.":"FM HUB Sync has to be open on the PC, and both on the same Wi-Fi. Before saving, I show what changes. If the browser asks for permission for the local network, it's to talk to your PC. If it doesn't work, scan the PC QR code again: the address may have changed.",
 "Esquecer este PC":"Forget this PC",
-"Estás no computador: abre o FM HUB Sync e carrega em \"Abrir o FM HUB neste PC\". Para o telemóvel, aponta-lhe a câmara ao código QR.":"You're on the computer: open FM HUB Sync and press \"Abrir o FM HUB neste PC\". For your phone, point its camera at the QR code.",
+"Estás no computador: abre o FM HUB Sync e carrega em \"Abrir o FM HUB neste PC\". Para o telemóvel, aponta-lhe a câmara ao código QR.":"You're on the computer: open FM HUB Sync and press “Open FM HUB on this PC”. For your phone, point its camera at the QR code.",
 "Dados do PC":"PC data",
 "O PC não conseguiu ler o save. Vê o motivo na página do FM HUB Sync.":"The PC couldn't read the save. See why on the FM HUB Sync page.",
 "O PC ainda está a ler o save. Tenta outra vez daqui a pouco.":"The PC is still reading the save. Try again shortly.",
@@ -5491,7 +5491,7 @@ const INGLES={
 "Ainda não há dados para enviar.":"No data to send yet.",
 "A preparar o envio…":"Preparing to send…",
 "Não consegui preparar o envio.":"Couldn't prepare the upload.",
-"Enviado. No PC, na página do FM HUB Sync, carrega em \"Abrir no FM HUB\".":"Sent. On the PC, on the FM HUB Sync page, press \"Abrir no FM HUB\".",
+"Enviado. No PC, na página do FM HUB Sync, carrega em \"Abrir no FM HUB\".":"Sent. On the PC, on the FM HUB Sync page, press “Open in FM HUB”.",
 "Os dados do telemóvel não chegaram inteiros. Nada foi alterado.":"The phone data didn't arrive complete. Nothing was changed.",
 "A verificar…":"Checking…",
 "A base de dados não responde ({}). Fecha todos os separadores e o navegador e volta a abrir.":"The database isn't responding ({}). Close all tabs and the browser and open again.",
@@ -5654,7 +5654,7 @@ const INGLES={
 "Formação: minutos e lançados":"Youth: minutes and debuts",
 "Comparar jogadores":"Compare players",
 "Registo":"Record",
-"Classificação (opcional)":"Standing (optional)",
+"Classificação (opcional)":"League finish (optional)",
 "Notas (opcional)":"Notes (optional)",
 "Carreiras":"Careers",
 "Carreira nova":"New career",
@@ -5664,13 +5664,13 @@ const INGLES={
 "Antes de gravar, mostro o que muda e peço confirmação.":"Before saving, I show what changes and ask for confirmation.",
 "Que colunas deve ter a vista no FM?":"What columns should the FM view have?",
 "Sempre:":"Always:",
-"IDU e Jogador. Sem IDU, não dá para saber quem é quem.":"IDU and Jogador. Without IDU, there's no telling who is who.",
+"IDU e Jogador. Sem IDU, não dá para saber quem é quem.":"UID and Name. Without the UID, there's no telling who is who.",
 "Plantel:":"Squad:",
-"Clube, Posição, Idade, Data Nasc., Valor Estimado, Salário, Expira e Inf.":"Clube, Posição, Idade, Data Nasc., Valor Estimado, Salário, Expira and Inf.",
+"Clube, Posição, Idade, Data Nasc., Valor Estimado, Salário, Expira e Inf.":"Club, Position, Age, DoB, Transfer Value, Wage, Expires and Inf.",
 "Estatísticas:":"Statistics:",
-"Jogos, Mins, Gls, Ast e Cl Med.":"Jogos, Mins, Gls, Ast and Cl Med.",
+"Jogos, Mins, Gls, Ast e Cl Med.":"Apps, Mins, Gls, Ast and Av Rat.",
 "as colunas de todos os atributos, incluindo as dos guarda-redes.":"the columns of all attributes, including goalkeeper ones.",
-"Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava.":"They can come in separate files, with the same date. What isn't included stays as it was.",
+"Podem vir em ficheiros separados, com a mesma data. O que não vier fica como estava. Com o FM em inglês também dá: UID e Name em vez de IDU e Jogador.":"They can come in separate files, with the same date. What isn't included stays as it was. With FM in Portuguese it works too: IDU and Jogador instead of UID and Name.",
 "Cópia de segurança":"Backup",
 "Guardar cópia (JSON)":"Save backup (JSON)",
 "Enviar para o PC":"Send to PC",
@@ -5689,7 +5689,7 @@ const INGLES={
 "Ordenar por {}":"Sort by {}",
 "Ordenado por: {}":"Sorted by: {}",
 "em este ranking":"in this ranking",
-"{}.º em este ranking":"{} in this ranking",
+"{}.º em este ranking":"{}.º in this ranking",
 "Para chegar a {}":"To reach {}",
 "Nível {}":"Level {}",
 "{} pontos de conquistas":"{} achievement points",
@@ -5711,7 +5711,7 @@ const INGLES={
 "Acabam contrato esta época":"Contracts ending this season",
 "(meses do fim)":"(months before the end)",
 "(% do mais utilizado da equipa)":"(% of the team's most used player)",
-"{}.º em {}":"{} in {}",
+"{}.º em {}":"{}.º in {}",
 "Carta de {}":"{}'s card",
 "Carta de {}: {}":"{}'s card: {}",
 "Registos de {}":"{}'s records",
@@ -5806,8 +5806,8 @@ const INGLES={
 "{} jogadores com atributos a subir":"{} players with rising attributes",
 "{} jogador com atributos a descer":"{} player with falling attributes",
 "{} jogadores com atributos a descer":"{} players with falling attributes",
-"{} jogador com outro valor estimado":"{} player with a different estimated value",
-"{} jogadores com outro valor estimado":"{} players with a different estimated value",
+"{} jogador com outro valor estimado":"{} player with a different transfer value",
+"{} jogadores com outro valor estimado":"{} players with a different transfer value",
 "{} jogador com outro fim de contrato":"{} player with a different contract expiry",
 "{} jogadores com outro fim de contrato":"{} players with a different contract expiry",
 "{} jogador com outro clube":"{} player with a different club",
@@ -5834,11 +5834,11 @@ const INGLES={
 "Mental {}":"Mental {}",
 "mais {} golos":"{} more goals",
 "com mais {}":"with {} more",
-"a classificação; duas importações dessa época, para ver quem evoluiu; as contas":"the standings; two imports from that season, to see who developed; the accounts",
-"a classificação; as contas":"the standings; the accounts",
-"{}.º de {} em {}":"{} of {} in {}",
-"{}.º na liga":"{} in the league",
-"{}.º na {}":"{} in the {}",
+"a classificação; duas importações dessa época, para ver quem evoluiu; as contas":"the league table; two imports from that season, to see who developed; the accounts",
+"a classificação; as contas":"the league table; the accounts",
+"{}.º de {} em {}":"{}.º of {} in {}",
+"{}.º na liga":"{}.º in the league",
+"{}.º na {}":"{}.º in {}",
 "na {}":"in the {}",
 "Titular em {}":"Starter in {}",
 "titular em {}":"starter in {}",
@@ -5908,7 +5908,7 @@ const INGLES={
 "Melhor época":"Best season",
 "Quem tem a melhor média numa época pelo clube em cada posição que sabe fazer.":"Who has the best season average for the club in each position they can play.",
 "Quem tem a melhor média em {} em cada posição que sabe fazer.":"Who has the best average in {} in each position they can play.",
-"Contam as épocas com {} ou mais jogos.":"Only seasons with {} or more games count.",
+"Contam as épocas com {} ou mais jogos.":"Only seasons with {} or more appearances count.",
 "Quem tem mais jogos pelo clube em cada posição que sabe fazer.":"Who has the most appearances for the club in each position they can play.",
 "Quem tem mais jogos em {} em cada posição que sabe fazer.":"Who has the most appearances in {} in each position they can play.",
 "Só entra quem está nos teus dados.":"Only players in your data are included.",
@@ -5916,7 +5916,7 @@ const INGLES={
 "Conta com quem já saiu.":"Includes those who have left.",
 "Não é a lista dos titulares de cada jogo.":"It is not the list of starters of each match.",
 "Não há jogadores suficientes para um onze em {}: faltam posições, ou o jogo já apagou quem as fazia.":"Not enough players for a line-up in {}: positions are missing, or the game has already deleted those who played them.",
-"Vão sempre os nomes, posições, estatísticas, carreiras, táticas, classificações e troféus.":"Names, positions, statistics, careers, tactics, standings and trophies are always included.",
+"Vão sempre os nomes, posições, estatísticas, carreiras, táticas, classificações e troféus.":"Names, positions, statistics, careers, tactics, league tables and trophies are always included.",
 "O que mais queres pôr no ficheiro?":"What else do you want to put in the file?",
 "Só conta quem tem historial de carreira: {} de {} jogadores, e {} que já saiu.":"Only counts those with career history: {} of {} players, and {} who has left.",
 "Só conta quem tem historial de carreira: {} de {} jogadores.":"Only counts those with career history: {} of {} players.",
@@ -5928,14 +5928,14 @@ const INGLES={
 "Moldura dos {} jogos, ganha em {}":"{}-appearance frame, earned in {}",
 "Na mesma época: {}":"In the same season: {}",
 "Saldo global por data":"Overall balance by date",
-"Resultado do mês por data":"Monthly result by date",
+"Resultado do mês por data":"Monthly profit/loss by date",
 "Salários por semana por data":"Weekly wages by date",
 "A ler Dados do PC…":"Reading PC data…",
 "Que final!":"What a final!",
 "Columns":"Columns",
 "e mais {}":"and {} more",
 "{} e mais {}.":"{} and {} more.",
-"Bónus por presença":"Appearance bonus",
+"Bónus por presença":"Appearance fee",
 "Editar a carreira {}":"Edit the career {}",
 "Mais de {}":"More than {}",
 "Mínimo ou máximo {}":"Minimum or maximum {}",
@@ -5983,7 +5983,7 @@ const INGLES={
 "Abre {} no PC.":"Open {} on your PC.",
 "Incompleto: falta {}.":"Incomplete: {} missing.",
 "Só se sabe {}% do índice, por isso conta menos na ordem.":"Only {}% of the index is known, so it counts less in the order.",
-"capacidade e potencial e valor estimado":"ability and potential and estimated value",
+"capacidade e potencial e valor estimado":"ability and potential and transfer value",
 "Só com a carreira aberta ({}).":"Only with the career open ({}).",
 "As outras guardam-se à parte.":"The others are stored separately.",
 "Avançado Centro":"Centre Forward",
@@ -5991,18 +5991,18 @@ const INGLES={
 "Guarda-Redes":"Goalkeeper",
 "Defesa Central":"Central Defender",
 "Médio Centro":"Central Midfielder",
-"Lateral":"Full Back",
-"Ala":"Wing Back",
+"Lateral":"Full-Back",
+"Ala":"Wing-Back",
 "Extremo":"Winger",
 "Médio Defensivo":"Defensive Midfielder",
 "Médio Ofensivo":"Attacking Midfielder",
-"Ponta de Lança":"Striker",
+"Ponta de Lança":"Advanced Forward",
 "Novo":"New",
 "Atributos para {}":"Attributes for {}",
 "Faltam colunas de atributos: {} e mais {}.":"Columns for attributes are missing: {} and {} more.",
 "Termina em {} ({} meses)":"Ends on {} ({} months)",
 "({} meses)":"({} months)",
-"A barra com Estatísticas, Classificação, Calendário e Resultados já não acompanha o scroll.":"The bar with Statistics, Standings, Fixtures and Results no longer follows the scroll.",
+"A barra com Estatísticas, Classificação, Calendário e Resultados já não acompanha o scroll.":"The bar with Statistics, League table, Fixtures and Results no longer follows the scroll.",
 "({} ainda não estão aqui)":"({} not here yet)",
 "(só as funções visíveis)":"(visible roles only)",
 "1 nota":"1 note",
@@ -6038,7 +6038,7 @@ const INGLES={
 "Inglês britânico: toca no globo do menu inicial para trocar de idioma.":"British English: tap the globe on the main menu to switch language.",
 "A página do FM HUB Sync no PC também tem inglês.":"The FM HUB Sync page on the PC has English too.",
 "No PC, carrega em «Abrir o FM HUB neste PC». No telemóvel, no mesmo Wi-Fi, aponta a câmara ao código QR que aparece no PC.":"On your PC, press “Open FM HUB on this PC”. On your phone, on the same Wi-Fi, point the camera at the QR code shown on the PC.",
-"Este mês ainda não tem receitas nem despesas.":"No income or spending yet this month.",
+"Este mês ainda não tem receitas nem despesas.":"No income or expenditure yet this month.",
 "Saldo igual ao de {}.":"Balance unchanged since {}.",
 "Mais {} do que em {}.":"{} more than on {}.",
 "Menos {} do que em {}.":"{} less than on {}.",
@@ -6093,7 +6093,7 @@ const INGLES={
 "Lidas do save de {}, {}.":"Read from the save on {}, {}.",
 "O valor de base é o que o save guarda: o preço no jogo pode ser outro.":"The base value is what the save stores: the in-game price may differ.",
 "O Sync ainda não reconhece a liga de {}.":"Sync doesn't recognise {}'s league yet.",
-"Podem faltar troféus e classificações.":"Trophies and standings may be missing.",
+"Podem faltar troféus e classificações.":"Trophies and league tables may be missing.",
 "Estão todos no livro.":"They're all in the book.",
 "{} {} {} antes desta carreira e não {}.":"{} {} {} before this career and doesn't {}.",
 "Conta o próximo a lá chegar.":"The next one to get there counts.",
@@ -6226,12 +6226,12 @@ const INGLES={
 "Filtra por posição":"Filter by position",
 "Toca num jogador para abrir o perfil":"Tap a player to open their profile",
 "No perfil, desliza e vê o menu +":"On the profile, swipe and check the + menu",
-"O teu onze de hoje e das próximas épocas.":"Your eleven today and in the coming seasons.",
+"O teu onze de hoje e das próximas épocas.":"Your line-up today and in the coming seasons.",
 "Escolhe outra época":"Pick another season",
 "Toca numa posição do campo":"Tap a position on the pitch",
 "Os números da época e quem lidera.":"The season's numbers and who leads.",
 "Muda entre Individuais, Posições e Equipa":"Switch between Individual, Positions and Team",
-"Vê a Classificação, por cima":"See the Standings, at the top",
+"Vê a Classificação, por cima":"See the League table, at the top",
 "Abre o Álbum de cartas":"Open the card album",
 "Toca numa carta para a ver em grande":"Tap a card to see it large",
 "No Livro de Selos, toca num selo para saber como se ganha":"In the Stamp Book, tap a stamp to see how to earn it",
@@ -6328,7 +6328,7 @@ const INGLES={
 "Os destaques do Clube ficam alinhados, com ícones em vez de palavras.":"The featured cards on the Club screen are aligned, with icons instead of words.",
 "A carta Internacional tem o fundo de baixo numa cor sólida.":"The International card has a solid colour on its lower half.",
 "No computador, o número das cartas especiais em destaque já não fica cortado.":"On a computer, the number on featured special cards is no longer cut off.",
-"A Revelação e o Reforço passam a ser um só de cada por época, para a melhor média de quem chega ao clube.":"Breakthrough and New Signing now go to just one player each per season: the best average among those who join the club.",
+"A Revelação e o Reforço passam a ser um só de cada por época, para a melhor média de quem chega ao clube.":"Breakthrough and Signing of the Season now go to just one player each per season: the best average among those who join the club.",
 "O sazonal da carta segue o tema que está no ecrã, incluindo os temas fora de época.":"The seasonal look on a card follows the theme on screen, including out-of-season themes.",
 "No livro das Edições, cada carta mostra só o nome, o país, a posição e os selos.":"In the Editions book, each card shows only the name, country, position and badges.",
 "O modo dinâmico pode usar as cores do equipamento principal do teu clube: basta teres um kitpack na pasta graphics do FM.":"Dynamic mode can use the colours of your club's home kit: just have a kit pack in your FM graphics folder.",
@@ -6369,7 +6369,393 @@ const INGLES={
 "Cada prova tem o mesmo nome em toda a app.":"Each competition has the same name throughout the app.",
 "A faixa e o bloco do Clube contam os mesmos avisos.":"The ticker and the Club block count the same notices.",
 "No modo claro, a nota em destaque volta a ler-se.":"In light mode, the featured rating is readable again.",
-"Na visita, o cartão já não tapa o que se toca no Legado.":"In the tour, the card no longer covers what you tap in Legacy."
+"Na visita, o cartão já não tapa o que se toca no Legado.":"In the tour, the card no longer covers what you tap in Legacy.",
+"Fechar":"Close",
+"Reforço do Ano":"Signing of the Season",
+"Melhor Assistente":"Top assister",
+"Dura só esta época":"Lasts this season only",
+"Dura só esta época: {}":"Lasts this season only: {}",
+"Esta edição dura só a época de {}. No fim é renovada e passa para quem a ganhar.":"This edition only lasts the {} season. At the end it is renewed and goes to whoever earns it.",
+"Esta edição dura só a época de {}.":"This edition only lasts the {} season.",
+"No fim é renovada e passa para quem a ganhar.":"At the end it is renewed and goes to whoever earns it.",
+"Lugar {} da lista GOAT, {}":"No. {} on the GOAT list, {}",
+"n.º {} da lista, {}":"no. {} on the list, {}",
+"Pontos GOAT de {}":"{}'s GOAT points",
+"Ver os {}":"See all {}",
+"Ver as {}":"See all {}",
+"Ver mais {}":"See {} more",
+"Ver bloqueadas ({})":"Show locked ({})",
+"Abrir a carreira {}":"Open the career {}",
+"melhor média {} em {}":"best average {} in {}",
+"Inclui {} para a percentagem.":"Includes {} towards the percentage.",
+"até {}":"until {}",
+"Até {}":"Until {}",
+"Para {}":"To {}",
+"Empréstimo - {}":"Loan - {}",
+"Livre":"Free",
+"Transferência Livre":"Free Transfer",
+"Descon.":"Undisclosed",
+"Renovar até ao fim da época":"Renew before the end of the season",
+"Lugar {}":"No. {}",
+"10 jogos":"10 appearances",
+"Melhor Jogador do Mundo da FIFA":"The Best FIFA Men's Player",
+"Melhor Guarda-Redes do Mundo da FIFA":"The Best FIFA Men's Goalkeeper",
+"Melhor Marcador da Primeira Liga":"Primeira Liga Top Goalscorer",
+"Melhor Marcador da Liga dos Campeões":"Champions League Top Goalscorer",
+"Bota de Ouro Europeia":"European Golden Shoe",
+"Jovem do Ano da Primeira Liga":"Primeira Liga Young Player of the Year",
+"Mais assistências da Primeira Liga":"Most assists in the Primeira Liga",
+"Guarda-Redes do Ano da Primeira Liga":"Primeira Liga Goalkeeper of the Year",
+"Troféu Yashin":"Yashin Trophy",
+"Jovem do Ano da Liga dos Campeões":"Champions League Young Player of the Year",
+"Melhor Jogador da Primeira Liga":"Primeira Liga Player of the Year",
+"Melhor Jogador da UEFA":"UEFA Player of the Year",
+"Melhor Jogador da Liga":"League Player of the Year",
+"Prémio UEFA":"UEFA award",
+"Primeira Liga Portuguesa":"Primeira Liga",
+"Segunda Liga Portuguesa":"Liga Portugal 2",
+"Liga 3":"Liga 3",
+"Taça de Portugal":"Taça de Portugal",
+"Taça da Liga":"Taça da Liga",
+"Campeonato de Portugal":"Campeonato de Portugal",
+"CAN":"AFCON",
+"Estrela":"Star Player",
+"Jogador Importante":"Important Player",
+"Titular Regular":"Regular Starter",
+"Jogador do Plantel":"Squad Player",
+"Suplente de Impacto":"Impact Sub",
+"Jogador de Grupo":"Fringe Player",
+"Jogador Secundário":"Fringe Player",
+"Reserva de Emergência":"Emergency Backup",
+"Guarda-redes Titular":"First-Choice Goalkeeper",
+"Prémio de lealdade por pagar":"Loyalty bonus to be paid",
+"Vencer uma competição":"Competition win bonus",
+"Bónus por golo marcado":"Goal bonus",
+"Jogo sem sofrer golos":"Clean sheet bonus",
+"Equipa do ano (divisão)":"Team of the Year bonus (division)",
+"Suplente não utilizado":"Unused substitute fee",
+"Prémio por assistência":"Assist bonus",
+"Cláusula de rescisão":"Minimum fee release clause",
+"Aumento salarial anual":"Yearly wage rise",
+"Percentagem de uma venda futura":"Sell-on fee percentage",
+"Bónus de época por golos":"Seasonal landmark goal bonus",
+"Bónus de época por assistências":"Seasonal landmark assist bonus",
+"Bónus de época por golos e assistências":"Seasonal landmark combined goal and assist bonus",
+"Salário após jogos":"Wage after reaching club career league games",
+"Salário após jogos pela selecção":"Wage after reaching international appearances",
+"Salário após jogos pela seleção":"Wage after reaching international appearances",
+"Redução salarial por descida":"Relegation wage drop",
+"Opção de prolongar pelo clube":"Optional contract extension by club",
+"{} p/s depois de {} jogos":"{} p/w after {} appearances",
+"1 ano":"1 year",
+"Sem clube":"No club",
+"O contrato em vigor é com outro clube":"The current contract is with another club",
+"O contrato é com outro clube":"The contract is with another club",
+"O save não traz um só contrato em vigor com fim marcado":"The save has no single current contract with an end date",
+"Não sei como o jogo mostra este salário":"I don't know how the game shows this wage",
+"Emprestado sem salário a cargo do clube, como no jogo (N/D)":"On loan with no wage paid by the club, as in the game (N/A)",
+"Sem data de fim nem salário, como no jogo (N/D)":"No end date or wage, as in the game (N/A)",
+"Contrato sem data de fim":"Contract with no end date",
+"Não consegui ler o contrato":"I couldn't read the contract",
+"Receitas de Bilheteira":"Gate Receipts",
+"Bilhetes Anuais":"Season Tickets",
+"Receitas Televisivas":"TV Revenue",
+"Salários de Jogadores":"Player Wages",
+"Bónus de Fidelidade":"Loyalty Bonuses",
+"Prémios":"Prize Money",
+"Transferências de Jogadores":"Player Transfers",
+"Patrocínios":"Sponsorship",
+"Não Oficiais":"Non-Competitive",
+"Internacional (selecção)":"International",
+"Internacional (seleção)":"International",
+"(selecção)":"(national team)",
+"(seleção)":"(national team)",
+"U-23":"U23",
+"U-21":"U21",
+"U-19":"U19",
+"U-18":"U18",
+"Muito Forte":"Very Strong",
+"Forte":"Strong",
+"Bastante Forte":"Fairly Strong",
+"Razoável":"Reasonable",
+"Fraco":"Weak",
+"Muito Fraco":"Very Weak",
+"Qualquer":"Either",
+"Só Esquerdo":"Left Only",
+"Só Direito":"Right Only",
+"Esquerdo":"Left",
+"Direito":"Right",
+"Equilibrada":"Balanced",
+"Positiva":"Positive",
+"Cautelosa":"Cautious",
+"Defensiva":"Defensive",
+"Muito Defensiva":"Very Defensive",
+"Atacante":"Attacking",
+"Muito Atacante":"Very Attacking",
+"Guarda-Redes Líbero":"Sweeper Keeper",
+"Defesa Lateral":"Full-Back",
+"Defesa Ala Invertido":"Inverted Wing-Back",
+"Ala Invertido":"Inverted Wing-Back",
+"Ala Completo":"Complete Wing-Back",
+"Lateral invertido":"Inverted Full-Back",
+"Lateral Descomplicado":"No-Nonsense Full-Back",
+"Defesa Central Eficiente":"No-Nonsense Centre-Back",
+"Central Descaído":"Wide Centre-Back",
+"Líbero Avançado":"Libero",
+"Central de Construção":"Ball-Playing Centre-Back",
+"Construtor de Jogo Recuado":"Deep Lying Playmaker",
+"Construtor de Jogo Avançado":"Advanced Playmaker",
+"Trinco":"Anchor",
+"Médio Recuperador de Bolas":"Ball Winning Midfielder",
+"Mezzala":"Mezzala",
+"Carrilero":"Carrilero",
+"Organizador Aberto":"Wide Playmaker",
+"Avançado Interior":"Inside Forward",
+"Avançado Sombra":"Shadow Striker",
+"Avançado Recuado":"Deep Lying Forward",
+"Avançado Completo":"Complete Forward",
+"Ponta-de-Lança":"Advanced Forward",
+"Extremo de Apoio Interior":"Inside Winger",
+"{} passa para {}":"{} moves to {}",
+"Ponta-de-lança":"Striker",
+"Lateral ofensivo":"Attacking full-back",
+"Médio atacante empenhado":"Hard-working attacking midfielder",
+"Prodígio":"Wonderkid",
+"Guarda-redes de classe mundial":"World-class goalkeeper",
+"Guarda-redes instintivo":"Instinctive goalkeeper",
+"Lateral entusiasmante":"Exciting full-back",
+"Defesa central de elite":"Elite central defender",
+"Defesa central":"Central defender",
+"Defesa central entusiasmante":"Exciting central defender",
+"Médio defensivo":"Defensive midfielder",
+"Médio defensivo incansável":"Tireless defensive midfielder",
+"Médio":"Midfielder",
+"Médio de classe mundial":"World-class midfielder",
+"Médio ofensivo":"Attacking midfielder",
+"Extremo de elite":"Elite winger",
+"Ponta-de-lança de elite":"Elite striker",
+"Cidadão Modelo":"Model Citizen",
+"Profissional Modelo":"Model Professional",
+"Profissional":"Professional",
+"Bastante Profissional":"Fairly Professional",
+"Perfeccionista":"Perfectionist",
+"Decidido":"Resolute",
+"Determinado":"Determined",
+"Bastante Determinado":"Fairly Determined",
+"Cheio de Energia":"Spirited",
+"Concentrado":"Driven",
+"Persistente":"Resilient",
+"Líder Nato":"Born Leader",
+"Líder Carismático":"Charismatic Leader",
+"Líder":"Leader",
+"Muito Ambicioso":"Very Ambitious",
+"Ambicioso":"Ambitious",
+"Bastante Ambicioso":"Fairly Ambitious",
+"Pouco Ambicioso":"Unambitious",
+"Alegre":"Jovial",
+"Equilibrado":"Balanced",
+"Temperamental":"Temperamental",
+"Realista":"Realist",
+"Inconstante":"Fickle",
+"Acomodado":"Casual",
+"Leal":"Loyal",
+"Muito Leal":"Very Loyal",
+"Bastante Leal":"Fairly Loyal",
+"Honesto":"Honest",
+"Mercenário":"Mercenary",
+"Mediática":"Media-friendly",
+"Evasiva":"Evasive",
+"Impassível":"Unflappable",
+"Extrovertida":"Outspoken",
+"Volátil":"Volatile",
+"Prudente":"Level-headed",
+"Impaciente":"Short-tempered",
+"Confrontacional":"Confrontational",
+"Reservada":"Reserved",
+"Corre com a Bola pela Direita":"Runs With Ball Down Right",
+"Corre com a Bola pela Esquerda":"Runs With Ball Down Left",
+"Corre com a Bola pelo Meio":"Runs With Ball Through Centre",
+"Entra na Grande Área Adversária":"Gets Into Opposition Area",
+"Explora os Espaços":"Moves Into Channels",
+"Chega à Frente Sempre que Possível":"Gets Forward Whenever Possible",
+"Joga Curto e Simples":"Plays Short Simple Passes",
+"Tenta Desmarcar Colegas Regularmente":"Tries Killer Balls Often",
+"Remates de Longe":"Shoots From Distance",
+"Remata Colocado":"Places Shots",
+"Remata com Efeito":"Curls Ball",
+"Gosta de Fintar o Guarda-Redes":"Likes To Round Keeper",
+"Gosta de Jogar no Limite do Fora-de-Jogo":"Likes To Try To Beat Offside Trap",
+"Usa a Parte de Fora do Pé":"Uses Outside Of Foot",
+"Faz Marcação Cerrada":"Marks Opponent Tightly",
+"Discute com os Árbitros":"Argues With Officials",
+"Vem Atrás Buscar Jogo":"Comes Deep To Get Ball",
+"Procura fazer Tabelinhas":"Plays One-Twos",
+"Gere o Ritmo de Jogo":"Dictates Tempo",
+"Tenta Pontapés de Bicicleta":"Attempts Overhead Kicks",
+"Procura o Passe em vez de Tentar o Golo":"Looks For Pass Rather Than Attempting To Score",
+"Mete a Bola Por um Lado e Vai Buscar Pelo Outro":"Knocks Ball Past Opponent",
+"Coloca a Bola no Pé Esquerdo Antes de ir Para a Finta":"Moves Ball To Left Foot Before Dribble Attempt",
+"Coloca a Bola no Pé Direito Antes de ir Para a Finta":"Moves Ball To Right Foot Before Dribble Attempt",
+"Chega Tarde à Área Adversária":"Arrives Late In Opponent's Area",
+"Tenta Sair com a Bola Controlada":"Tries To Play Way Out Of Trouble",
+"Evita Utilizar Pé Mais Fraco":"Avoids Using Weaker Foot",
+"Tenta Fintar":"Tries Tricks",
+"Tenta Pontapés Livres de Longe":"Tries Long Range Free Kicks",
+"Não faz Entradas de Carrinho":"Does Not Dive Into Tackles",
+"Puxa Pelos Adeptos":"Gets Crowd Going",
+"Tenta Chutar de Primeira":"Tries First Time Shots",
+"Gosta de bater repetidamente o adversário":"Likes To Beat Opponent Repeatedly",
+"Gosta de colocar a bola nos espaços abertos":"Likes To Switch Ball To Other Flank",
+"Corre Frequentemente com a Bola":"Runs With Ball Often",
+"Raramente Corre com a Bola":"Runs With Ball Rarely",
+"Usa Lançamento Longo para Iniciar Contra-Ataques":"Uses Long Throw To Start Counter Attacks",
+"Evita Rematar a Longa Distância":"Refrains From Taking Long Shots",
+"Flecte Para o Centro Desde a Ala Esquerda":"Cuts Inside From Left Wing",
+"Flecte Para o Centro Desde a Ala Direita":"Cuts Inside From Right Wing",
+"Agr":"Agg",
+"Decis":"Dec",
+"Imp":"Fla",
+"In Tr":"Wor",
+"Lid":"Ldr",
+"SB":"OtB",
+"Tr Eq":"Tea",
+"Cnc":"Cnt",
+"Acl":"Acc",
+"AF":"Nat",
+"Eql":"Bal",
+"For":"Str",
+"Imp#2":"Jum",
+"Res":"Sta",
+"Vel":"Pac",
+"Jg Mãos":"Han",
+"Lan":"Thr",
+"Pont":"Kic",
+"TSB":"TRO",
+"1x1":"1v1",
+"Pri":"Fir",
+"Téc":"Tec",
+"Índ. trab.":"Work rate",
+"Alc. aéreo":"Aerial reach",
+"Tend. a sair":"Rushing out",
+"Ataque para cima.":"Attacking upwards.",
+"Ataque para a direita.":"Attacking to the right.",
+"O aro marca a posição preferida.":"The ring marks the preferred position.",
+"sem bola: {}":"out of possession: {}",
+"{} por semana em salários{}":"{} per week in wages{}",
+"O lugar fica vago até escolheres quem entra.":"The spot stays vacant until you pick who comes in.",
+"São as contas do clube, lidas do FM.":"These are the club's accounts, read from FM.",
+"Os salários dos jogadores do plantel somam {} por semana.":"The wages of the players in the squad add up to {} per week.",
+"Muda o estado para Contratado.":"Change the status to Signed.",
+"Se é ele, muda o estado para Contratado.":"If it's the same player, change the status to Signed.",
+"Quem tem a melhor média numa época pelo clube em cada posição que sabe fazer, na tática {}, que é a de agora.":"Who has the best season average for the club in each position they can play, in the {} tactic, which is the current one.",
+"Quem tem a melhor média em {} em cada posição que sabe fazer, na tática {}, que é a de agora.":"Who has the best average in {} in each position they can play, in the {} tactic, which is the current one.",
+"Quem tem mais jogos pelo clube em cada posição que sabe fazer, na tática {}, que é a de agora.":"Who has the most appearances for the club in each position they can play, in the {} tactic, which is the current one.",
+"Quem tem mais jogos em {} em cada posição que sabe fazer, na tática {}, que é a de agora.":"Who has the most appearances in {} in each position they can play, in the {} tactic, which is the current one.",
+"Ainda não há jogadores com jogos e posições para fazer um onze.":"No players with appearances and positions to make a line-up yet.",
+"Ainda não há antigos jogadores.":"No former players yet.",
+"Lendas do Clube":"Club Legends",
+"Mais lendas do clube":"More club legends",
+"De ferro":"Iron man",
+"Uma época com 30 ou mais jogos e sem lesões de 3 semanas ou mais.":"A season with 30 or more appearances and no injuries of 3 weeks or more.",
+"5 jogos seguidos sem sofrer golos.":"5 clean sheets in a row.",
+"100 assistências pelo clube.":"100 assists for the club.",
+"3 Bolas de Ouro ao serviço do clube.":"3 Ballons d'Or while at the club.",
+"Há quem ganhe uma e há quem faça disto hábito.":"Some win one, some make a habit of it.",
+"Com edição":"With edition",
+"Sem moldura":"No frame",
+"Moldura da edição":"Edition frame",
+"Abrir a cortina":"Open the curtain",
+"Ainda não chegou aos {}":"Not yet reached {}",
+"{} de {} molduras":"{} of {} frames",
+"Mais golos do clube na última época. Dura uma época.":"Most goals for the club last season. Lasts one season.",
+"Mais golos do clube na última época.":"Most goals for the club last season.",
+"Dura uma época.":"Lasts one season.",
+"Mais assistências do clube na última época.":"Most assists for the club last season.",
+"O jovem até 21 anos que chegou na última época com a melhor média, com 20 jogos.":"The newcomer aged 21 or under with the best average rating last season, with 20 appearances.",
+"Quem veio de fora na última época com a melhor média, com 20 jogos.":"The signing with the best average rating last season, with 20 appearances.",
+"Só um.":"Only one.",
+"Uma época com 20 jogos aos 33 anos ou mais.":"A season with 20 appearances aged 33 or over.",
+"A moldura muda aos {}, {}, {} e {} jogos pelo clube.":"The frame changes at {}, {}, {} and {} appearances for the club.",
+"Aos {} é Lenda do Clube.":"At {} a player is a Club Legend.",
+"Contra a história":"Against history",
+"Até agora, com dados de {}":"So far, with data from {}",
+"1 extra, que não conta":"1 extra, which doesn't count",
+"{} extras, que não contam":"{} extras, which don't count",
+"{}, {} do que em {}":"{}, {} than in {}",
+"É {}; o acordado é {}":"It is {}; the agreed one is {}",
+"Os teus dados ficam à parte, na tua carreira, e o exemplo apaga-se deste aparelho.":"Your data is kept separately, in your own career, and the example is deleted from this device.",
+"Os dados vão para a carreira {}, e o exemplo apaga-se deste aparelho.":"The data goes to the career {}, and the example is deleted from this device.",
+"Tens aberto o clube de exemplo.":"You have the example club open.",
+"Dados recebidos do PC a":"Data received from PC on",
+"transferência":"transfer",
+"todos novos":"all new",
+"A cópia traz {}.":"The backup brings {}.",
+"Não consigo guardar dados neste modo ({}): {}":"I can't save data in this mode ({}): {}",
+"a {} dos {}":"{} short of {}",
+"o que falta":"what is missing",
+"nível {}":"level {}",
+"sem cores":"no colours",
+"A visita completa passa por {} ecrãs: finanças, simulador, legado e outros.":"The full tour covers {} screens: finances, simulator, legacy and more.",
+"Está sempre nas Definições.":"You can always find it in Settings.",
+"Procura o que está a piscar: «{}».":"Look for what is flashing: “{}”.",
+"Não encontras? Carrega em «Mostra-me» para voltar ao sítio certo.":"Can't find it? Press “Show me” to go back to the right place.",
+"Carrega em «Mostra-me» para voltar ao sítio certo.":"Press “Show me” to go back to the right place.",
+"Não encontras?":"Can't find it?",
+"Mostra-me":"Show me",
+"Estás noutro ecrã.":"You're on another screen.",
+"Estás noutro ecrã. {}":"You're on another screen. {}",
+"Aqui ainda não há nada para experimentar.":"There is nothing to try here yet.",
+"Podes seguir.":"You can move on.",
+"Em destaque: nota a partir de (nota)":"Highlight: rating from (rating)",
+"(nota)":"(rating)",
+"Esta é uma carreira de teste.":"This is a test career.",
+"O ficheiro fica só nela: a tua carreira não é atualizada.":"The file stays only there: your career is not updated.",
+"A carreira de teste não se exporta.":"The test career can't be exported.",
+"Carreira de teste: abrir o modo de programador":"Test career: open developer mode",
+"Só se edita numa carreira de teste, à parte.":"You can only edit in a separate test career.",
+"A tua carreira não muda.":"Your career doesn't change.",
+"Criar cópia da carreira aberta":"Create a copy of the open career",
+"Criar carreira com craques":"Create a career with star players",
+"Criar carreira com jogadores inventados":"Create a career with made-up players",
+"Voltar à minha carreira":"Back to my career",
+"Criar outra com jogadores inventados":"Create another with made-up players",
+"Criar outra com craques":"Create another with star players",
+"Esta carreira não tem jogadores.":"This career has no players.",
+"Golos pela seleção":"International goals",
+"Dados do jogador":"Player data",
+"Guardar dados":"Save data",
+"Guardar atributos":"Save attributes",
+"Pontos a somar (ou a tirar, com -)":"Points to add (or remove, with -)",
+"Prémio":"Award",
+"GOAT: prémios, troféus e pontos":"GOAT: awards, trophies and points",
+"Dar prémio":"Give award",
+"Troféus do clube (contam para quem jogou nessa época)":"Club trophies (they count for those who played that season)",
+"Dar título":"Give title",
+"Estás a segui-lo.":"You are following them.",
+"Não o segues.":"You don't follow them.",
+"desajeitado":"awkward",
+"{}: {}, melhor média {} em {}":"{}: {}, best average {} in {}",
+"{} épocas com troféus":"{} seasons with trophies",
+"Orçamento de transferências por data":"Transfer budget by date",
+"Orçamento salarial por data":"Wage budget by date",
+"Orçamento salarial":"Wage budget",
+"Ganho por: {}":"Earned by: {}",
+"Plantel, depois Estatísticas no topo.":"Squad, then Statistics at the top.",
+"Plantel, depois Estatísticas por baixo, na barra da esquerda.":"Squad, then Statistics below it, in the left bar.",
+"No save de {}: {}":"In the save of {}: {}",
+"Ajuste de teste":"Test adjustment",
+"Precisa de um selo Ultimate":"Needs an Ultimate stamp",
+"Modo de programador":"Developer mode",
+"Desligar o modo de programador":"Turn off developer mode",
+"%Rem":"Shot %",
+"%Pas":"Pas %",
+"V-E-D":"W-D-L",
+"Ast.":"Ast",
+"Podes importar exportações HTML do FM em inglês.":"You can import HTML exports from FM in English.",
+"O FM HUB Sync aparece em inglês quando o Windows ou o navegador não estão em português.":"FM HUB Sync appears in English when Windows or the browser isn't in Portuguese.",
+"A app em inglês usa os termos do Football Manager em inglês.":"The English version uses the terms from Football Manager in English.",
+"Muitos textos que apareciam em português na versão inglesa.":"Many texts that appeared in Portuguese in the English version.",
+"Os nomes de clubes com \"de\" já não são traduzidos.":"Club names containing \"de\" are no longer translated.",
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -6380,6 +6766,9 @@ const EM_INGLES=(()=>{try{
     localStorage.setItem('idioma',(navigator.languages?.length?navigator.languages:[navigator.language||'pt']).some(l=>/^pt\b/i.test(l))?'pt':'en');
   return localStorage.getItem('idioma')==='en';
 }catch{return false}})();
+// siglas de uma ou duas letras: no dicionário confundiam-se com as iniciais dos jogadores
+const emIngles=(pt,en)=>EM_INGLES?en:pt;
+const papelCurto=s=>EM_INGLES?traduzir(s+'-De').replace(/-De$/,''):s;
 const ATRIBUTOS_COM_TEXTO=['aria-label','placeholder','title','data-dica','alt'];
 // texto em português de um elemento, mesmo depois de traduzido: é o que a lógica da app deve ler
 const textoPt=e=>!EM_INGLES?e.textContent:e.nodeType===3?(e.__en===e.nodeValue?e.__pt:e.nodeValue):[...e.childNodes].map(textoPt).join('');
@@ -6387,7 +6776,13 @@ const atributoPt=(e,a)=>{const g=e.__atr?.[a];return g&&g[1]===e.getAttribute(a)
 const traduzir=(()=>{
   const limpa=s=>s.replace(/[ \t\r\n]+/g,' ').trim(),escapa=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const exato=new Map,minusculas=new Map,moldes=[],feitos=new Map;
-  for(const[pt,en]of Object.entries(INGLES)){
+  // textos de várias frases valem também frase a frase, quando as duas línguas têm as mesmas
+  const entradas=Object.entries(INGLES),frasesDe=s=>s.split(/(?<=[.?!])\s+(?=[\p{Lu}\d{])/u);
+  for(const[pt,en]of[...entradas]){
+    const a=frasesDe(pt),b=frasesDe(en);if(a.length<2||a.length!==b.length||/\{\d/.test(en))continue;
+    if(a.every((x,i)=>x.split('{}').length===b[i].split('{}').length))a.forEach((x,i)=>{if(!Object.hasOwn(INGLES,x)&&/\p{L}{3}.* /u.test(x))entradas.push([x,b[i]])});
+  }
+  for(const[pt,en]of entradas){
     if(!pt.includes('{}')){exato.set(pt,en);const m=pt.toLowerCase();if(!minusculas.has(m))minusculas.set(m,en);continue}
     const fixo=pt.replaceAll('{}','');
     if(!/\p{L}{2}|\p{L}.*\p{L}| \p{L} /u.test(fixo))continue;
@@ -6395,11 +6790,12 @@ const traduzir=(()=>{
       chave:pt.split('{}').reduce((a,b)=>b.length>a.length?b:a)});
   }
   moldes.sort((a,b)=>b.peso-a.peso);
+  const ordinais=t=>t.replace(/(\d+)\.º/g,(_,n)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'));
   // números e dinheiro à britânica: 1,5 M € -> €1.5M
   const numeros=s=>{
     let t=s.replace(/(\d),(\d)(?!\d{2}(?!\d))/g,'$1.$2').replace(/(\d)[\u00a0\u202f](?=\d{3}(?!\d))/g,'$1,');
     if(/[€£]/.test(t))t=t.replace(/(\d) (?=\d{3}(?!\d))/g,'$1,').replace(/ p\/s\b/g,' p/w').replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1,').replace(/([+\-−]?)(\d[\d.,]*) ?(mM|M|m|mil M|mil)? ?([€£])/g,(_,s,n,u,c)=>s+c+n+({mM:'bn','mil M':'bn',M:'M',m:'k',mil:'k'}[u]||''));
-    return t.replace(/(\d+)\.º/g,(_,n)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'));
+    return ordinais(t);
   };
   const direto=s=>{
     let r=exato.get(s);if(r!==undefined)return r;
@@ -6410,12 +6806,15 @@ const traduzir=(()=>{
   };
   // posições à maneira do FM em inglês: "D (C)", "DA/MD (E)", "MO (D), PL (C)" e as siglas das cartas
   const funcoesCampo={GR:'GK',D:'D',DA:'WB',MD:'DM',M:'M',MO:'AM',PL:'ST'},lados={D:'R',E:'L',C:'C'};
-  const siglas={'jan.':'Jan','fev.':'Feb','mar.':'Mar','abr.':'Apr',maio:'May','jun.':'Jun','jul.':'Jul','ago.':'Aug','set.':'Sep','out.':'Oct','nov.':'Nov','dez.':'Dec',GR:'GK',PL:'ST',DC:'CB',DD:'RB',DE:'LB',DAE:'LWB',DAD:'RWB',MDC:'CDM',MC:'CM',ME:'LM',MD:'DM',MOC:'CAM',MOE:'LW',MOD:'RW',MED:'MID',ATQ:'ATT'};
+  const siglas={'jan.':'Jan','fev.':'Feb','mar.':'Mar','abr.':'Apr',maio:'May','jun.':'Jun','jul.':'Jul','ago.':'Aug','set.':'Sep','out.':'Oct','nov.':'Nov','dez.':'Dec',GR:'GK',PL:'ST',DC:'DC',DD:'DR',DE:'DL',DAE:'WBL',DAD:'WBR',MDC:'DM',MC:'MC',ME:'ML',MD:'DM',MOC:'AMC',MOE:'AML',MOD:'AMR',AMR:'AMR',MED:'MID',ATQ:'ATT'};
+  // siglas dos papéis da tática com a tarefa: "DBI-De 3.5★" -> "BPD-De 3.5★"
+  const papeisEn={GR:'GK',GRL:'SK',DC:'CD',DL:'FB',Al:'WB',DBI:'BPD',Tri:'A',CJ:'DLP',MC:'CM',Ex:'W',AI:'IF',AS:'SS',PL:'AF',AC:'CF',AvR:'DLF'},tarefasEn={De:'De',Ap:'Su',At:'At',Au:'Au'};
   const posicoes=/^(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?(?:, ?(?:GR|DA|D|MD|MO|M|PL)(?:\/(?:DA|D|MD|MO|M|PL))*(?: \([DEC]+\))?)*$/;
   const posicao=s=>s.replace(/\(([DEC]+)\)|[A-Z]+/g,(x,l)=>l?'('+[...l].map(c=>lados[c]).join('')+')':funcoesCampo[x]??x);
   const mesesEn={jan:'Jan',fev:'Feb',mar:'Mar',abr:'Apr',maio:'May',jun:'Jun',jul:'Jul',ago:'Aug',set:'Sep',out:'Oct',nov:'Nov',dez:'Dec'};
   // "1 set. 2034" -> "1 Sep 2034"; antes de separar frases, para o ponto do mês não contar
-  const datas=s=>s.replace(/(\d{1,2}) (jan|fev|mar|abr|jun|jul|ago|set|out|nov|dez)\./g,(_,d,m)=>d+' '+mesesEn[m]).replace(/(\d{1,2}) maio\b/g,'$1 May');
+  const datas=s=>s.replace(/(\d{1,2}) (jan|fev|mar|abr|jun|jul|ago|set|out|nov|dez)\./g,(_,d,m)=>d+' '+mesesEn[m]).replace(/(\d{1,2}) maio\b/g,'$1 May')
+    .replace(/\b(jan|fev|mar|abr|jun|jul|ago|set|out|nov|dez)\.? (\d{4})\b/gi,(_,m,a)=>mesesEn[m.toLowerCase()]+' '+a).replace(/\bmaio\.? (\d{4})\b/gi,'May $1');
   function parte(s,fundo){
     const corte=datas(s).match(/^(\s*)(.*?)(\s*)$/s),[,antes,meio,depois]=corte;
     if(!meio||!/\p{L}/u.test(meio))return antes+numeros(meio)+depois;
@@ -6425,10 +6824,20 @@ const traduzir=(()=>{
   }
   function corpo(s,fundo){
     if(Object.hasOwn(siglas,s))return siglas[s];
+    // cartas: "PL #9"
+    const comNumero=s.match(/^([A-Z]{1,3}) (#\d+)$/);
+    if(comNumero&&siglas[comNumero[1]])return siglas[comNumero[1]]+' '+comNumero[2];
+    const papel=s.match(/^([A-Z][A-Za-z]{1,2})-(De|Ap|At|Au)(?![\p{L}])(.*)$/u);
+    if(papel&&papeisEn[papel[1]])return papeisEn[papel[1]]+'-'+tarefasEn[papel[2]]+numeros(papel[3]);
+    // "Ponta de Lança (At): Nome"
+    const comTarefa=s.match(/^(.+?) \((De|Ap|At|Au|Co)\)(.*)$/s),nomeDoPapel=comTarefa&&direto(comTarefa[1].replace(/^em /,''));
+    if(nomeDoPapel)return(s.startsWith('em ')?'in ':'')+nomeDoPapel+' ('+(tarefasEn[comTarefa[2]]??comTarefa[2])+')'+(comTarefa[3]&&parte(comTarefa[3],fundo+1));
     if(posicoes.test(s)&&/[ ,\/]|^(DA|MO)$/.test(s))return posicao(s);
     let r=direto(s);if(r!==undefined)return r;
     // as frases do dicionário estão em euros
     if(s.includes('£')){r=direto(s.replace(/£/g,'€'));if(r!==undefined)return r.replace(/€/g,'£')}
+    // listas de coisas conhecidas: "Extrovertida, Volátil", características separadas por ";"
+    for(const sep of ['; ',', ']){const p=s.split(sep);if(p.length>1){const l=p.map(direto);if(l.every(x=>x!==undefined))return l.join(sep);if(sep==='; '&&l.some(x=>x!==undefined))return l.map((x,i)=>x??parte(p[i],fundo+1)).join(sep)}}
     if(fundo>4)return numeros(s);
     // pontuação, setas e números à volta não mudam a frase
     let m=s.match(/^([^\p{L}]+?\s*)(\p{L}.*)$/u);
@@ -6438,12 +6847,17 @@ const traduzir=(()=>{
     // frases seguidas traduzem-se uma a uma
     const frases=s.split(/(?<=[.?!])\s+(?=[\p{Lu}\d])/u);
     if(frases.length>1)return frases.map(x=>parte(x,fundo+1)).join(' ');
+    m=s.match(/^(\d+×) (.+)$/s);
+    if(m)return m[1]+' '+parte(m[2],fundo+1);
     if(s.includes(' · '))return s.split(' · ').map(x=>parte(x,fundo+1)).join(' · ');
     for(const x of moldes){
       if(!s.includes(x.chave))continue;
       const c=x.re.exec(s);if(!c)continue;
+      // "3 de 10" traduz-se; "Vitória de Guimarães" é um nome
+      if(x.peso<5&&!/\d/.test(c[1]??'')&&/^\p{Lu}/u.test(s)&&(direto(c[1]??'')===undefined||/^\p{Lu}/u.test(c[2]??'')))continue;
       let i=0;
-      return x.en.replace(/\{(\d*)\}/g,(_,n)=>parte(c[n?+n:++i]??'',fundo+1));
+      // o ordinal só se sabe depois de o número lá estar: "{}.º" -> "3rd"
+      return ordinais(x.en.replace(/\{(\d*)\}/g,(_,n)=>parte(c[n?+n:++i]??'',fundo+1)));
     }
     for(const sep of [' · ','; ','. ',': ',', ',' — ',' – ',' / ',' + ']){
       const p=s.split(sep);
@@ -6662,6 +7076,49 @@ function verTamanho(f,tipo){
   if(f.size>limites_[tipo]*1048576)throw claro(`O ficheiro tem ${milhar(Math.ceil(f.size/1048576))} MB e o limite é ${limites_[tipo]} MB.`);
 }
 
+/* ---------- Exportações do FM em inglês ---------- */
+// A app guarda tudo com os nomes das colunas em português: uma tabela em inglês traduz-se ao ler, colunas e valores.
+// Várias siglas existem nas duas línguas com outro sentido (Cnt, Com, Pos): só se traduz um ficheiro que tenha UID e não IDU.
+const colunasIngles=Object.fromEntries(('UID:IDU|Unique ID:IDU|Name:Jogador|Player:Jogador|Position:Posição|Age:Idade|DoB:Data Nasc.|Date of Birth:Data Nasc.|Nat:Nac|Club:Clube|Division:Divisão|Based:Baseado Em|'
+  +'Transfer Value:Valor Estimado|Wage:Salário|Salary:Salário|Expires:Expira|Inf:Inf|Height:Altura|Weight:Peso|Personality:Personalidade|Media Handling:Relação com Imprensa|Media Description:Descrição da Imprensa|'
+  +'Preferred Foot:Pé Preferido|Left Foot:Pé Esquerdo|Right Foot:Pé Direito|Best Pos:Melhor Pos|Best Role:Melhor Papel|Caps:Internacionalizações|Int Apps:Internacionalizações|'
+  +'Apps:Jogos|Mins:Mins|Gls:Gls|Ast:Ast|Av Rat:Cl Med|PoM:HdJ|Shot %:% Remates|Pas %:% Passe|Drb/90:Fnt/90|Tck W:Des G|Pens:Pens|Yel:Amr|Red:Vermelhos|'
+  +'Hea:Cab|Cor:Cnt|Cro:Cruz|Tck:Des|Fin:Fnl|Dri:Fnt|L Th:LnçL|Fre:Liv|Mar:Mar|Pas:Pas|Pen:Pen|Fir:Pri|Lon:Rem Lo|Tec:Téc|'
+  +'Agg:Agr|Ant:Ant|Bra:Bra|Cmp:Cmp|Cnt:Cnc|Dec:Decis|Det:Det|Fla:Imp|Wor:In Tr|Ldr:Lid|Pos:Pos|OtB:SB|Tea:Tr Eq|Vis:Vis|'
+  +'Acc:Acl|Agi:Agi|Bal:Eql|Str:For|Jum:Imp#2|Sta:Res|Pac:Vel|Aer:Aer|Cmd:Cmd|Com:Com|Ecc:Exc|Han:Jg Mãos|Thr:Lan|Kic:Pont|Ref:Ref|Pun:Soc|TRO:TSB|1v1:1x1').split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i).toLowerCase(),x.slice(i+1)]}));
+const posicaoDoIngles=t=>t.replace(/\(([RLC]+)\)|[A-Z]+/g,(x,l)=>l?'('+[...l].map(c=>({R:'D',L:'E',C:'C'})[c]).join('')+')':({GK:'GR',WB:'DA',DM:'MD',AM:'MO',ST:'PL'})[x]||x);
+// "€1.5M - €3.1M" -> "1,5M € - 3,1M €"; "£82,000 p/w" -> "82.000 £ p/s"
+const dinheiroDoIngles=t=>t.replace(/([€£$])\s*([\d.,]+)\s*(bn|[KMB])?(?![a-z])/gi,(_,s,n,u)=>n.replace(/[.,]/g,c=>c==='.'?',':'.')+({k:'m',m:'M',b:'mM',bn:'mM'}[(u||'').toLowerCase()]||'')+' '+s).replace(/p\/w/,'p/s');
+const pesDoIngles={'very strong':'Muito Forte',strong:'Forte','fairly strong':'Bastante Forte',reasonable:'Razoável',weak:'Fraco','very weak':'Muito Fraco',left:'Esquerdo','left only':'Só Esquerdo',right:'Direito','right only':'Só Direito',either:'Qualquer'};
+let frasesDoIngles=null; // o dicionário ao contrário, feito só quando é preciso
+function fraseDoIngles(t){
+  if(!frasesDoIngles){frasesDoIngles=new Map();for(const[pt,en]of Object.entries(INGLES))if(!en.includes('{')&&!frasesDoIngles.has(en.toLowerCase()))frasesDoIngles.set(en.toLowerCase(),pt)}
+  return frasesDoIngles.get(t.toLowerCase())||t;
+}
+// Muda a tabela no sítio: linhas[0] são os cabeçalhos
+function doIngles(linhas){
+  const cab=linhas[0]||[],tem=h=>cab.some(x=>x.toLowerCase()===h);
+  if(cab.includes('IDU')||!tem('uid')&&!tem('unique id'))return;
+  const corpo=linhas.slice(1),usados=new Set(),valores=i=>corpo.map(l=>l[i]).filter(v=>v&&v!=='-');
+  const destino=cab.map((h,i)=>{
+    let d=Object.hasOwn(colunasIngles,h.toLowerCase())?colunasIngles[h.toLowerCase()]:'';
+    // "Nat" é a nacionalidade e a aptidão física ao mesmo tempo: decide o que lá está, ou a ordem se vier vazia
+    if(d==='Nac'){const v=valores(i);if(v.length?v.every(x=>/^\d/.test(x)):usados.has('Nac'))d='AF'}
+    if(!d||usados.has(d))return h;
+    usados.add(d);return d;
+  });
+  // datas à americana (mês primeiro): só quando as do ficheiro não deixam dúvida
+  const datas=destino.flatMap((d,i)=>d==='Expira'||d==='Data Nasc.'?valores(i):[]).map(v=>/^(\d{1,2})\/(\d{1,2})\/\d{4}/.exec(v)).filter(Boolean);
+  const americana=datas.some(m=>+m[2]>12)&&!datas.some(m=>+m[1]>12);
+  const data=v=>(americana?v.replace(/^(\d{1,2})\/(\d{1,2})\//,'$2/$1/'):v).replace(/\((\d+) years old\)/,'($1 anos)');
+  const valor={Jogador:v=>v.replace(/\s*-\s*Pick Player$/,''),'Posição':posicaoDoIngles,'Melhor Pos':posicaoDoIngles,'Valor Estimado':dinheiroDoIngles,'Salário':dinheiroDoIngles,'Data Nasc.':data,Expira:data,
+    Inf:v=>({Inj:'Les',Loa:'Emp'})[v]||v,Personalidade:fraseDoIngles,'Relação com Imprensa':fraseDoIngles,'Descrição da Imprensa':fraseDoIngles};
+  for(const k of['Pé Preferido','Pé Esquerdo','Pé Direito'])valor[k]=v=>pesDoIngles[v.toLowerCase()]||v;
+  for(const k of colunasEstat)valor[k]=v=>/^\d{1,3}(,\d{3})+$/.test(v)?v.replace(/,/g,'.'):v;
+  linhas[0]=destino;
+  for(const l of corpo)destino.forEach((d,i)=>{if(l[i]&&valor[d])l[i]=valor[d](l[i])});
+}
+
 /* ---------- Leitor ---------- */
 function lerExportacao(texto){
   // DOMParser não executa scripts do ficheiro
@@ -6671,6 +7128,7 @@ function lerExportacao(texto){
   if(!/<\/table\s*>/i.test(texto))throw new Error('O ficheiro está incompleto: a tabela não chega ao fim. Exporta de novo no FM.');
   const linhas=[...tabela.rows].map(tr=>[...tr.cells].map(c=>c.textContent.trim()));
   if(linhas.length>limites_.linhas||linhas[0]?.length>limites_.colunas)throw new Error('A tabela é grande demais para ser um plantel do FM.');
+  doIngles(linhas);
   // cabeçalhos repetidos (ex.: "Imp") ficam "Imp" e "Imp#2"
   const vistos={};
   const cab=(linhas.shift()||[]).map(h=>{vistos[h]=(vistos[h]||0)+1;return vistos[h]>1?h+'#'+vistos[h]:h});
@@ -8041,7 +8499,7 @@ function funcoesPrint(pr){
 function estatisticas(pr){
   if(!pr?.stats.length)return null;
   const gr=pr.stats.some(x=>x.sofridos!=null);
-  const cols=[['J','jogos'],...(gr?[['GS','sofridos'],['SG','semSofrer']]:[['G','golos'],['A','assist']]),['MJ','mec'],['AM','am'],['V','verm'],['Nota','nota']];
+  const cols=[[emIngles('J','Apps'),'jogos'],...(gr?[[emIngles('GS','Conc'),'sofridos'],[emIngles('SG','CS'),'semSofrer']]:[[emIngles('G','Gls'),'golos'],[emIngles('A','Ast'),'assist']]),[emIngles('MJ','PoM'),'mec'],[emIngles('AM','Yel'),'am'],[emIngles('V','Red'),'verm'],['Nota','nota']];
   const fila=(nome,x)=>el('tr',{},el('th',{scope:'row',textContent:nome}),...cols.map(([,k])=>el('td',{
     textContent:k==='jogos'?`${x.jogos??'-'}${x.suplente?` (${x.suplente})`:''}`:k==='nota'?x.nota?.toFixed(2).replace('.',',')??'-':x[k]??'-'})));
   return el('section',{},el('h2',{textContent:'Por competição'}),el('div',{className:'rolar'},ordenavel(tabela('stats',
@@ -8476,7 +8934,7 @@ function pecaDoPlano(p,l){
   const{t,n}=p,a=plano_.modo==='jovem'?p.jovens[l.i]:plano_.modo==='suplente'?reservaDe(l):titularDe(l),sai=plano_.modo==='titular'&&l.perdido,nome=a?nomeNo(a):sai?'vago':'ninguém';
   const b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),ariaLabel:sai?`${nomePapel(l.v)}: lugar vago, perdes ${curtoNome(sai.j)}`:`${nomePapel(l.v)}: ${nome}`,style:`${sitio(t,l.i)};--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
     sai?el('i',{className:'vazia perdido',textContent:'!'}):miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{},!n&&a?.j&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),el('span',{textContent:nome})),
-    el('small',{textContent:(l.v.sigla||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
+    el('small',{textContent:(l.v.sigla&&(l.v.tarefa?l.v.sigla:papelCurto(l.v.sigla))||chaves[l.v.pos][0])+(l.v.tarefa?'-'+l.v.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
   b.onclick=()=>abrirLugar(l.i);if(sai)b.classList.add('vaga');return b;
 }
 function resumoDoPlano(p){
@@ -8620,7 +9078,7 @@ function paginaReforcos(){
   const v=$('corpoReforcos');if(!plantelAtual().length)return v.replaceChildren(el('section',{},el('h2',{textContent:'Onde reforçar'}),vazio('Traz primeiro o plantel, em Dados.')));
   const p=planoDaEpoca(reforcos.epoca),{t,n}=p,faltas=p.lugares.map(l=>faltaNo(l,n));
   const relvado=el('div',{className:'relvado obs-campo'},...p.lugares.map((l,i)=>{
-    const a=titularDe(l),[g,texto]=faltas[i],nome=a?nomeNo(a):l.perdido?'vago':'ninguém',sigla=l.v.sigla||chaves[l.v.pos][0];
+    const a=titularDe(l),[g,texto]=faltas[i],nome=a?nomeNo(a):l.perdido?'vago':'ninguém',sigla=l.v.sigla&&papelCurto(l.v.sigla)||chaves[l.v.pos][0];
     return el('button',{type:'button',className:'peca mc',ariaLabel:`${sigla}: ${nome}, ${texto}`,style:`${sitio(t,l.i)};--n:${coresFalta[g]}`,onclick:()=>abrirReforco(l.i)},
       l.perdido?el('i',{className:'vazia perdido',textContent:'!'}):miniCarta(a&&(a.j||{campos:{Jogador:a.alvo.nome}})),el('b',{textContent:nome}),el('small',{textContent:sigla}),el('span',{className:'falta g'+g,textContent:texto}));
   }));
@@ -12464,7 +12922,7 @@ function curriculoTotal(){
 // cada grau pede o seu, e só se sobe com todos os anteriores cumpridos: [texto, quanto há, quanto é preciso]
 const grausTreinador=[
   ['Distrital',['#8a5a34','#3a2416'],r=>[['Começar uma carreira',r.lista.length,1]]],
-  ['Nacional',['#2f6d53','#10271f'],r=>[['Uma época completa',r.epocas,1],['Um troféu',r.todos.length,1]]],
+  [EM_INGLES?'National':'Nacional',['#2f6d53','#10271f'],r=>[['Uma época completa',r.epocas,1],['Um troféu',r.todos.length,1]]],
   ['UEFA B',['#1f6557','#0d1a2c'],r=>[['5 épocas somadas',r.epocas,5],['Subir de divisão ou acabar no pódio',+r.subiu,1]]],
   ['UEFA A',['#2a4f8f','#0d1530'],r=>[['Campeão de uma 1.ª divisão',r.de('liga').length,1],['10 épocas somadas',r.epocas,10],['Títulos em 2 países',r.paisesComTitulo.length,2],['Uma prova europeia',+r.europa,1]]],
   ['Pro',['#3b3f4c','#0b0c10'],r=>[['Ganhar a Liga dos Campeões',r.de('champions').length,1],['Campeão em 2 países',r.paisesCampeao.length,2],['20 épocas somadas',r.epocas,20]]],
@@ -13736,21 +14194,21 @@ const golosAss=c=>{const g=nEst(c.Gls),a=nEst(c.Ast);return g===null&&a===null?n
 const por90=(n,c)=>{const m=nEst(c.Mins);return n===null||!m?null:n/m*90};
 // [chave, sigla, explicação, ícone, valor, tipo] — tipo: 'taxa' exige minutos; 'neutro' não tem "melhor"
 const metricas=[
-  ['jogos','J','Jogos (entre parênteses, como suplente)','camisola',jogosDe],
+  ['jogos',emIngles('J','Apps'),'Jogos (entre parênteses, como suplente)','camisola',jogosDe],
   ['min','Min','Minutos jogados','relogio',c=>nEst(c.Mins)],
-  ['golos','G','Golos no clube','bola',c=>nEst(c.Gls)],
-  ['assist','A','Assistências','passe',c=>nEst(c.Ast)],
+  ['golos',emIngles('G','Gls'),'Golos no clube','bola',c=>nEst(c.Gls)],
+  ['assist',emIngles('A','Ast'),'Assistências','passe',c=>nEst(c.Ast)],
   ['ga','G+A','Golos e assistências somados','epoca',golosAss],
   ['nota','Nota','Nota média','estrela',c=>nEst(c['Cl Med']),'taxa'],
   ['ga90','GA/90','Golos e assistências por 90 minutos','epoca',c=>por90(golosAss(c),c),'taxa'],
-  ['mec','MJ','Vezes homem do jogo','taca',c=>nEst(c.HdJ)],
+  ['mec',emIngles('MJ','PoM'),'Vezes homem do jogo','taca',c=>nEst(c.HdJ)],
   ['remates','%Rem','Percentagem de remates (coluna "% Remates")','alvo',c=>nEst(c['% Remates']),'taxa'],
   ['passe','%Pas','Percentagem de passe (coluna "% Passe")','passe',c=>nEst(c['% Passe']),'taxa'],
   ['fnt','Fnt','Fintas por 90 minutos','transf',c=>nEst(c['Fnt/90']),'taxa'],
   ['des','Des','Desarmes ganhos','camisola',c=>nEst(c['Des G'])],
   ['pens','Pen','Penáltis (coluna "Pens")','alvo',c=>nEst(c.Pens),'neutro'],
   ['am','Am','Cartões amarelos','amarelo',c=>nEst(c.Amr),'neutro'],
-  ['verm','V','Cartões vermelhos','amarelo',c=>nEst(c.Vermelhos),'neutro']
+  ['verm',emIngles('V','Red'),'Cartões vermelhos','amarelo',c=>nEst(c.Vermelhos),'neutro']
 ].map(([k,t,n,i,f,tipo])=>({k,t,n,i,f,taxa:tipo==='taxa',neutro:tipo==='neutro'}));
 const metrica=Object.fromEntries(metricas.map(m=>[m.k,m]));
 const mostrarMetrica=(m,c)=>{
@@ -14080,7 +14538,7 @@ const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
 /* ---------- Classificação: a liga de agora e onde o clube acabou antes ---------- */
 // a tabela toda, com o clube assinalado. Só vem em importações do FM HUB Sync 0.22 ou mais recente
 const tabelaDaLiga=l=>el('div',{className:'rolar'},tabela('stats grande-tab liga-tab',
-  el('tr',{},...[['','Lugar'],['Equipa'],['J','Jogos'],['V','Vitórias'],['E','Empates'],['D','Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
+  el('tr',{},...[['','Lugar'],['Equipa'],[emIngles('J','P'),emIngles('Jogos','Played')],[emIngles('V','W'),'Vitórias'],[emIngles('E','D'),'Empates'],[emIngles('D','L'),'Derrotas'],['Golos','Marcados e sofridos'],['Pts','Pontos']].map(([x,t])=>el('th',{textContent:x,title:t||x}))),
   l.map((x,i)=>{
     const tr=el('tr',{className:x.nossa?'nossa':''}),jogos=jogosDaEquipa(x.nome);
     // tocar numa equipa abre os jogos dela por baixo; fechar tira a linha
@@ -14341,7 +14799,7 @@ function paginaOnze(){
     const a=actual[i],b=el('button',{type:'button',className:'peca mc'+(a?.tua?' tua':'')+(a&&a.nivel==null?' desconhecido':''),
       ariaLabel:`${nomePapel(l)}${semBola(l)}: ${a?nomeDe(a.j):'ninguém'}`,style:`${sitio(t,i)};--n:${niveis[a?.nivel]?.[0]||'var(--a-64748b,#64748b)'}`},
       miniCarta(a?.j),el('b',{},a&&lesionado(a.j)&&el('span',{className:'mau',textContent:'✚ '}),a&&castigado(a.j)&&el('span',{className:'mau',textContent:'⊘ '}),el('span',{textContent:a?curtoNome(a.j):'ninguém'})),
-      el('small',{textContent:(l.sigla||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
+      el('small',{textContent:(l.sigla&&(l.tarefa?l.sigla:papelCurto(l.sigla))||chaves[l.pos][0])+(l.tarefa?'-'+l.tarefa:'')+(a?.estr!=null?` ${dec1(a.estr)}★`:'')}));
     b.onclick=()=>a?menuPeca(b,[['Trocar','comparar',()=>escolherLugar(t,i,o)],['Ver carta','vercarta',()=>abrirCartao(a.j.id,true)]]):escolherLugar(t,i,o);return b;
   }));
   const textos={titular:tuas?`${tuas} escolhidos por ti (ponto verde)${tuas<11?`, ${11-tuas} sugeridos`:''}.`:'Todos sugeridos.',
@@ -14411,7 +14869,7 @@ const botaoPartilharOnze=(campo_,legenda)=>el('button',{type:'button',className:
 function escolherLugar(t,i,o){
   const l=t.onze[i],k=oz.camada==='sugestao'?'titular':oz.camada,rotulo={titular:'Titular',suplente:'Suplente',jovem:'Jovem'}[k];
   const agora=o[k][i],sugerido=oz.camada==='sugestao'?o.sugestao[i]:null;
-  const onde=j=>['titular','suplente','jovem'].flatMap(c=>o[c].map((a,n)=>a?.j===j&&`${c} em ${t.onze[n].sigla||chaves[t.onze[n].pos][0]}`)).filter(Boolean)[0];
+  const onde=j=>['titular','suplente','jovem'].flatMap(c=>o[c].map((a,n)=>a?.j===j&&`${c} em ${t.onze[n].sigla&&papelCurto(t.onze[n].sigla)||chaves[t.onze[n].pos][0]}`)).filter(Boolean)[0];
   const lista=plantelAtual().filter(j=>k!=='jovem'||Number(j.campos.Idade)<=idadeJovem).map(j=>avaliar(j,l)).filter(Boolean).sort((a,b)=>pesoDe(b,k==='jovem')-pesoDe(a,k==='jovem'));
   if(agora&&!lista.some(a=>a.j===agora.j))lista.unshift(agora);
   const d=el('dialog',{className:'pergunta escolha trocar'}),fechar=el('button',{type:'button',className:'sec',textContent:'Fechar'});
@@ -15064,7 +15522,7 @@ function lugarAgora(){
 }
 // O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai das divisões e do que se ganhou.
 // É uma conquista: fica no nível mais alto alcançado, mesmo que o clube desça
-const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
+const estatutosClube=['Local','Regional',EM_INGLES?'National':'Nacional','Continental','Mundial'];
 const comoChegar=['','Chegar ao segundo ou ao terceiro escalão','Chegar à primeira divisão ou ganhar a taça','Chegar a uma final continental','Ganhar a Champions ou o Mundial de Clubes'];
 // um símbolo por nível: alfinete, mapa, bandeira, globo e globo com coroa
 const desenhosEstatuto=['<path d="M50 90C30 66 22 54 22 40a28 28 0 0 1 56 0c0 14-8 26-28 50z"/><circle cx="50" cy="40" r="10"/>',

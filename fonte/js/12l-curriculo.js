@@ -51,7 +51,7 @@ function curriculoTotal(){
 // cada grau pede o seu, e só se sobe com todos os anteriores cumpridos: [texto, quanto há, quanto é preciso]
 const grausTreinador=[
   ['Distrital',['#8a5a34','#3a2416'],r=>[['Começar uma carreira',r.lista.length,1]]],
-  ['Nacional',['#2f6d53','#10271f'],r=>[['Uma época completa',r.epocas,1],['Um troféu',r.todos.length,1]]],
+  [EM_INGLES?'National':'Nacional',['#2f6d53','#10271f'],r=>[['Uma época completa',r.epocas,1],['Um troféu',r.todos.length,1]]],
   ['UEFA B',['#1f6557','#0d1a2c'],r=>[['5 épocas somadas',r.epocas,5],['Subir de divisão ou acabar no pódio',+r.subiu,1]]],
   ['UEFA A',['#2a4f8f','#0d1530'],r=>[['Campeão de uma 1.ª divisão',r.de('liga').length,1],['10 épocas somadas',r.epocas,10],['Títulos em 2 países',r.paisesComTitulo.length,2],['Uma prova europeia',+r.europa,1]]],
   ['Pro',['#3b3f4c','#0b0c10'],r=>[['Ganhar a Liga dos Campeões',r.de('champions').length,1],['Campeão em 2 países',r.paisesCampeao.length,2],['20 épocas somadas',r.epocas,20]]],

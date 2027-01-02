@@ -57,6 +57,49 @@ function verTamanho(f,tipo){
   if(f.size>limites_[tipo]*1048576)throw claro(`O ficheiro tem ${milhar(Math.ceil(f.size/1048576))} MB e o limite é ${limites_[tipo]} MB.`);
 }
 
+/* ---------- Exportações do FM em inglês ---------- */
+// A app guarda tudo com os nomes das colunas em português: uma tabela em inglês traduz-se ao ler, colunas e valores.
+// Várias siglas existem nas duas línguas com outro sentido (Cnt, Com, Pos): só se traduz um ficheiro que tenha UID e não IDU.
+const colunasIngles=Object.fromEntries(('UID:IDU|Unique ID:IDU|Name:Jogador|Player:Jogador|Position:Posição|Age:Idade|DoB:Data Nasc.|Date of Birth:Data Nasc.|Nat:Nac|Club:Clube|Division:Divisão|Based:Baseado Em|'
+  +'Transfer Value:Valor Estimado|Wage:Salário|Salary:Salário|Expires:Expira|Inf:Inf|Height:Altura|Weight:Peso|Personality:Personalidade|Media Handling:Relação com Imprensa|Media Description:Descrição da Imprensa|'
+  +'Preferred Foot:Pé Preferido|Left Foot:Pé Esquerdo|Right Foot:Pé Direito|Best Pos:Melhor Pos|Best Role:Melhor Papel|Caps:Internacionalizações|Int Apps:Internacionalizações|'
+  +'Apps:Jogos|Mins:Mins|Gls:Gls|Ast:Ast|Av Rat:Cl Med|PoM:HdJ|Shot %:% Remates|Pas %:% Passe|Drb/90:Fnt/90|Tck W:Des G|Pens:Pens|Yel:Amr|Red:Vermelhos|'
+  +'Hea:Cab|Cor:Cnt|Cro:Cruz|Tck:Des|Fin:Fnl|Dri:Fnt|L Th:LnçL|Fre:Liv|Mar:Mar|Pas:Pas|Pen:Pen|Fir:Pri|Lon:Rem Lo|Tec:Téc|'
+  +'Agg:Agr|Ant:Ant|Bra:Bra|Cmp:Cmp|Cnt:Cnc|Dec:Decis|Det:Det|Fla:Imp|Wor:In Tr|Ldr:Lid|Pos:Pos|OtB:SB|Tea:Tr Eq|Vis:Vis|'
+  +'Acc:Acl|Agi:Agi|Bal:Eql|Str:For|Jum:Imp#2|Sta:Res|Pac:Vel|Aer:Aer|Cmd:Cmd|Com:Com|Ecc:Exc|Han:Jg Mãos|Thr:Lan|Kic:Pont|Ref:Ref|Pun:Soc|TRO:TSB|1v1:1x1').split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i).toLowerCase(),x.slice(i+1)]}));
+const posicaoDoIngles=t=>t.replace(/\(([RLC]+)\)|[A-Z]+/g,(x,l)=>l?'('+[...l].map(c=>({R:'D',L:'E',C:'C'})[c]).join('')+')':({GK:'GR',WB:'DA',DM:'MD',AM:'MO',ST:'PL'})[x]||x);
+// "€1.5M - €3.1M" -> "1,5M € - 3,1M €"; "£82,000 p/w" -> "82.000 £ p/s"
+const dinheiroDoIngles=t=>t.replace(/([€£$])\s*([\d.,]+)\s*(bn|[KMB])?(?![a-z])/gi,(_,s,n,u)=>n.replace(/[.,]/g,c=>c==='.'?',':'.')+({k:'m',m:'M',b:'mM',bn:'mM'}[(u||'').toLowerCase()]||'')+' '+s).replace(/p\/w/,'p/s');
+const pesDoIngles={'very strong':'Muito Forte',strong:'Forte','fairly strong':'Bastante Forte',reasonable:'Razoável',weak:'Fraco','very weak':'Muito Fraco',left:'Esquerdo','left only':'Só Esquerdo',right:'Direito','right only':'Só Direito',either:'Qualquer'};
+let frasesDoIngles=null; // o dicionário ao contrário, feito só quando é preciso
+function fraseDoIngles(t){
+  if(!frasesDoIngles){frasesDoIngles=new Map();for(const[pt,en]of Object.entries(INGLES))if(!en.includes('{')&&!frasesDoIngles.has(en.toLowerCase()))frasesDoIngles.set(en.toLowerCase(),pt)}
+  return frasesDoIngles.get(t.toLowerCase())||t;
+}
+// Muda a tabela no sítio: linhas[0] são os cabeçalhos
+function doIngles(linhas){
+  const cab=linhas[0]||[],tem=h=>cab.some(x=>x.toLowerCase()===h);
+  if(cab.includes('IDU')||!tem('uid')&&!tem('unique id'))return;
+  const corpo=linhas.slice(1),usados=new Set(),valores=i=>corpo.map(l=>l[i]).filter(v=>v&&v!=='-');
+  const destino=cab.map((h,i)=>{
+    let d=Object.hasOwn(colunasIngles,h.toLowerCase())?colunasIngles[h.toLowerCase()]:'';
+    // "Nat" é a nacionalidade e a aptidão física ao mesmo tempo: decide o que lá está, ou a ordem se vier vazia
+    if(d==='Nac'){const v=valores(i);if(v.length?v.every(x=>/^\d/.test(x)):usados.has('Nac'))d='AF'}
+    if(!d||usados.has(d))return h;
+    usados.add(d);return d;
+  });
+  // datas à americana (mês primeiro): só quando as do ficheiro não deixam dúvida
+  const datas=destino.flatMap((d,i)=>d==='Expira'||d==='Data Nasc.'?valores(i):[]).map(v=>/^(\d{1,2})\/(\d{1,2})\/\d{4}/.exec(v)).filter(Boolean);
+  const americana=datas.some(m=>+m[2]>12)&&!datas.some(m=>+m[1]>12);
+  const data=v=>(americana?v.replace(/^(\d{1,2})\/(\d{1,2})\//,'$2/$1/'):v).replace(/\((\d+) years old\)/,'($1 anos)');
+  const valor={Jogador:v=>v.replace(/\s*-\s*Pick Player$/,''),'Posição':posicaoDoIngles,'Melhor Pos':posicaoDoIngles,'Valor Estimado':dinheiroDoIngles,'Salário':dinheiroDoIngles,'Data Nasc.':data,Expira:data,
+    Inf:v=>({Inj:'Les',Loa:'Emp'})[v]||v,Personalidade:fraseDoIngles,'Relação com Imprensa':fraseDoIngles,'Descrição da Imprensa':fraseDoIngles};
+  for(const k of['Pé Preferido','Pé Esquerdo','Pé Direito'])valor[k]=v=>pesDoIngles[v.toLowerCase()]||v;
+  for(const k of colunasEstat)valor[k]=v=>/^\d{1,3}(,\d{3})+$/.test(v)?v.replace(/,/g,'.'):v;
+  linhas[0]=destino;
+  for(const l of corpo)destino.forEach((d,i)=>{if(l[i]&&valor[d])l[i]=valor[d](l[i])});
+}
+
 /* ---------- Leitor ---------- */
 function lerExportacao(texto){
   // DOMParser não executa scripts do ficheiro
@@ -66,6 +109,7 @@ function lerExportacao(texto){
   if(!/<\/table\s*>/i.test(texto))throw new Error('O ficheiro está incompleto: a tabela não chega ao fim. Exporta de novo no FM.');
   const linhas=[...tabela.rows].map(tr=>[...tr.cells].map(c=>c.textContent.trim()));
   if(linhas.length>limites_.linhas||linhas[0]?.length>limites_.colunas)throw new Error('A tabela é grande demais para ser um plantel do FM.');
+  doIngles(linhas);
   // cabeçalhos repetidos (ex.: "Imp") ficam "Imp" e "Imp#2"
   const vistos={};
   const cab=(linhas.shift()||[]).map(h=>{vistos[h]=(vistos[h]||0)+1;return vistos[h]>1?h+'#'+vistos[h]:h});

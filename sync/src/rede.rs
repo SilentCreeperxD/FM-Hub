@@ -179,6 +179,7 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
         }
         pedido.extend(&bloco[..n]);
     }
+    let en = crate::idioma::pede_ingles(cabecalho(&pedido, "accept-language"));
     if let Some((metodo, caminho)) = pedido_do_pc(&pedido, chave).filter(|_| l.peer_addr().is_ok_and(|a| a.ip().is_loopback())) {
         // outra página aberta no navegador não pode mandar nada, mesmo que saiba a chave
         if metodo == "POST" && cabecalho(&pedido, "origin") != Some(&format!("http://127.0.0.1:{}", aqui.port())) {
@@ -192,7 +193,7 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
             };
             let enviado = enviar(&mut l, estado, "text/plain; charset=utf-8", &texto);
             if r.is_ok() {
-                println!("\nA versão nova abriu noutra janela. Esta fecha-se.");
+                crate::diga!("\nA versão nova abriu noutra janela. Esta fecha-se.");
                 std::process::exit(0);
             }
             return enviado;
@@ -206,7 +207,7 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
     // o telemóvel traz a cópia a seguir ao #: esta página volta a entregá-la, aqui mesmo, ao programa
     if let Some((metodo, resto)) = pedido_de_envio(&pedido, chave) {
         if metodo == "GET" && resto.is_empty() {
-            return enviar(&mut l, "200 OK", "text/html; charset=utf-8", &pagina_de_envio());
+            return enviar(&mut l, "200 OK", "text/html; charset=utf-8", &pagina_de_envio(en));
         }
         // só a página que este programa acabou de servir pode entregar
         if metodo != "POST" || cabecalho(&pedido, "origin") != Some(&format!("http://{aqui}")) {
@@ -248,14 +249,14 @@ fn atender(mut l: TcpStream, chave: &str, dados: &Dados, painel: &Painel) -> std
     }
     let certo = pedido.starts_with(format!("GET /{chave} HTTP/1.").as_bytes());
     let (estado, pagina) = if !certo {
-        ("404 Not Found", pagina("Nada aqui", "Lê outra vez o código que está na janela do FM HUB Sync.", ""))
+        ("404 Not Found", pagina(en, "Nada aqui", "Lê outra vez o código que está na janela do FM HUB Sync.", ""))
     } else {
         // não se prende o cadeado enquanto se envia
         let d = dados.lock().map(|d| d.clone()).unwrap_or_default();
         ("200 OK", match d {
-            Estado::Pronto(d) => volta(&format!("{APP}#receber={aqui}/{chave}.{}", d.leve)),
-            Estado::Falhou => pagina("O save não foi lido", &format!("Vê o motivo na janela do FM HUB Sync, no PC. Esta página tenta outra vez sozinha. Os dados que já tens não mudaram.</p><p><a href=\"{APP}#dados\">Voltar ao FM HUB</a>"), "<meta http-equiv=\"refresh\" content=\"10\">"),
-            Estado::ALer => pagina("A ler o save", "Os dados ainda não estão prontos. Esta página tenta outra vez sozinha.", "<meta http-equiv=\"refresh\" content=\"3\">"),
+            Estado::Pronto(d) => volta(en, &format!("{APP}#receber={aqui}/{chave}.{}", d.leve)),
+            Estado::Falhou => pagina(en, "O save não foi lido", &format!("Vê o motivo na janela do FM HUB Sync, no PC. Esta página tenta outra vez sozinha. Os dados que já tens não mudaram.</p><p><a href=\"{APP}#dados\">Voltar ao FM HUB</a>"), "<meta http-equiv=\"refresh\" content=\"10\">"),
+            Estado::ALer => pagina(en, "A ler o save", "Os dados ainda não estão prontos. Esta página tenta outra vez sozinha.", "<meta http-equiv=\"refresh\" content=\"3\">"),
         })
     };
     enviar(&mut l, estado, "text/html; charset=utf-8", &pagina)
@@ -284,9 +285,10 @@ fn pedido_de_envio(pedido: &[u8], chave: &str) -> Option<(String, String)> {
     (resto.is_empty() || resto.starts_with('/')).then(|| (metodo.into(), resto.into()))
 }
 
-fn pagina_de_envio() -> String {
-    pagina("A enviar para o PC", "<span id=\"estado\">Um momento.</span>", "")
-        + &format!("<script>const m=location.hash.slice(1).match(/^(\\d+)\\.(\\d+)\\.([\\w-]+)$/),falhou=()=>{{document.getElementById('estado').textContent='Não chegou. Volta atrás e tenta outra vez.'}};\
+fn pagina_de_envio(en: bool) -> String {
+    let falha = na_lingua("Não chegou. Volta atrás e tenta outra vez.", en).replace('\'', "\\'");
+    pagina(en, "A enviar para o PC", "<span id=\"estado\">Um momento.</span>", "")
+        + &format!("<script>const m=location.hash.slice(1).match(/^(\\d+)\\.(\\d+)\\.([\\w-]+)$/),falhou=()=>{{document.getElementById('estado').textContent='{falha}'}};\
             if(!m)falhou();else fetch(location.pathname+'/'+m[1]+'/'+m[2],{{method:'POST',body:m[3]}}).then(r=>{{if(!r.ok)throw 0;location.replace('{APP}#enviado='+m[1]+'.'+m[2])}}).catch(falhou)</script>")
 }
 
@@ -334,16 +336,28 @@ fn enviar_com(l: &mut TcpStream, estado: &str, tipo: &str, corpo: &str, mais: &s
     l.flush()
 }
 
-fn pagina(titulo: &str, texto: &str, extra: &str) -> String {
+/// Traduz só o texto entre as etiquetas.
+fn na_lingua(t: &str, en: bool) -> String {
+    if !en {
+        return t.into();
+    }
+    t.split_inclusive('>').map(|p| match p.split_once('<') {
+        Some((a, b)) => format!("{}<{b}", crate::idioma::em_ingles(a)),
+        None => crate::idioma::em_ingles(p),
+    }).collect()
+}
+
+fn pagina(en: bool, titulo: &str, texto: &str, extra: &str) -> String {
+    let (titulo, texto, lingua) = (na_lingua(titulo, en), na_lingua(texto, en), if en { "en-GB" } else { "pt-PT" });
     format!(
-        "<!doctype html><html lang=\"pt-PT\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">{extra}<title>FM HUB Sync</title>\
+        "<!doctype html><html lang=\"{lingua}\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">{extra}<title>FM HUB Sync</title>\
          <style>body{{background:#141d2b;color:#e8eef6;font:17px/1.5 system-ui;margin:0;padding:22vh 24px;text-align:center}}h1{{font-size:22px}}a{{color:#35c2a8}}</style><h1>{titulo}</h1><p>{texto}</p>"
     )
 }
 
 /// `destino` só tem letras, algarismos e sinais de endereço: não há nada a escapar.
-fn volta(destino: &str) -> String {
-    pagina("A voltar ao FM HUB", &format!("Se não abrir sozinho, <a href=\"{destino}\">toca aqui</a>."), "") + "<script>location.replace(document.querySelector('a').href)</script>"
+fn volta(en: bool, destino: &str) -> String {
+    pagina(en, "A voltar ao FM HUB", &format!("Se não abrir sozinho, <a href=\"{destino}\">toca aqui</a>."), "") + "<script>location.replace(document.querySelector('a').href)</script>"
 }
 
 /// Comprimido e escrito só com caracteres que podem ir num endereço.

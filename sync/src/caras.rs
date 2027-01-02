@@ -227,7 +227,7 @@ pub fn juntar(app: &mut Value, clubes: &Clubes, origens: &[Origem]) -> Contas {
         } else {
             match FmContainer::open(&o.caminho) {
                 Ok(c) => fontes.push(arquivo(c, &onde, &mut achadas)),
-                Err(e) => println!("Não consegui abrir as imagens do jogo: {e}"),
+                Err(e) => crate::diga!("Não consegui abrir as imagens do jogo: {e}"),
             }
         }
     }
