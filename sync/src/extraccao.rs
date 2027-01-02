@@ -418,6 +418,10 @@ fn titulos_do_clube(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, c
     for t in &titulos {
         // os nomes que a app já conhece ficam como estão
         let Some(nome) = reconhecidas.get(&t.prova).copied().or_else(|| da_base.get(&t.prova).map(String::as_str)) else { continue };
+        // os das camadas jovens vêm no número da equipa principal, mas não são do palmarés do clube
+        if nome.contains("Sub-") {
+            continue;
+        }
         if t.antigo {
             let epoca = if t.ano_civil { t.ano.to_string() } else { format!("{}/{:02}", t.ano, (t.ano + 1) % 100) };
             antigos.entry(nome).or_default().insert(epoca);
