@@ -123,7 +123,7 @@ addEventListener('hashchange',()=>{navegar();const p=ancoras[location.hash.slice
 const verAlvos=()=>{if(location.hash==='#alvos')dispatchEvent(new HashChangeEvent('hashchange'));else location.hash='#alvos'};
 /* ---------- Menu lateral: perfil, dados, definições e modo claro ---------- */
 const lateral=$('lateral');
-$('abrirMenu').addEventListener('click',()=>{for(const a of lateral.querySelectorAll('a')){const v=document.body.dataset.vista;a.toggleAttribute('aria-current',a.getAttribute('href')===location.hash||menuAtual===menuDe(a.hash.slice(1))?.[0]&&!!menuAtual||a.hash==='#treinador'&&v==='conquistas')}});
+$('abrirMenu').addEventListener('click',()=>{for(const a of lateral.querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')===location.hash||menuAtual===menuDe(a.hash.slice(1))?.[0]&&!!menuAtual)});
 // abre e fecha sozinho (toque fora e Esc); fecha também no botão e ao escolher um destino
 lateral.addEventListener('click',e=>{if(e.target.closest('#fecharMenu,a'))lateral.togglePopover(false)});
 
