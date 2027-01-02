@@ -120,4 +120,8 @@ const goatTotais={
   'Ronald Koeman':[763,252],'Benzema':[1032,548],'Salah':[842,418],'Haaland':[486,407],'Scirea':[513,27],
   'Zoff':[956,0],'Passarella':[608,175],'Scholes':[787,169],'Giggs':[1029,180],'Greaves':[803,551],
   'Dani Alves':[1049,75],'Lahm':[765,27],'Puyol':[783,27],
-  'Buffon':[1155,0],'Casillas':[1085,0]};
+  'Buffon':[1155,0],'Casillas':[1085,0],
+  'Xavi':[1078,126],'Roberto Baggio':[699,318],'Rivera':[744,184],'Dalglish':[955,375],'John Charles':[692,339],
+  'Keegan':[807,275],'Rummenigge':[688,338],'Drogba':[794,368],'Beckham':[834,146],'Lampard':[1021,303],
+  'Roberto Carlos':[1124,127],'Neeskens':[602,127],'Gento':[658,190],'Michael Laudrup':[736,202],'Figo':[919,169],
+  'Vieira':[757,63],'Seedorf':[977,146],'Rooney':[883,366],'Raúl':[1046,448]};
