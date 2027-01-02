@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y4Ck4ryQVCWJXiZlzcr0uJ29F1swBX79Yw4V88pDKQ4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-olaHvHdSVZIULDdwAg720tAv/OdAYrhJf54EwCvIb34='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -3145,7 +3145,7 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.335</small>
+<small class="versao">FM HUB, versão 0.337</small>
 </div>
 
 <script>
@@ -4346,6 +4346,10 @@ const INGLES={
 "Sem jogadores dessa época nos dados.":"No players from that season in the data.",
 "O Sync não conseguiu confirmar as classificações e os troféus neste save. Podem faltar aqui.":"Sync couldn't confirm league tables and trophies in this save. They may be missing here.",
 "O Sync ainda não reconhece a liga de {}. Podem faltar troféus e classificações.":"Sync doesn't recognise {}'s league yet. Trophies and league tables may be missing.",
+"O Sync não conseguiu confirmar as classificações neste save.":"Sync couldn't confirm league tables in this save.",
+"O Sync ainda não reconhece a liga de {}. Podem faltar classificações.":"Sync doesn't recognise {}'s league yet. League tables may be missing.",
+"Palmarés antes desta carreira ({})":"Honours before this save ({})",
+"Os campeonatos e taças que o save guarda. Não contam para as tuas conquistas.":"The league titles and cups kept in the save. They don't count towards your achievements.",
 "Finais por confirmar no save: {}.":"Finals to be confirmed in the save: {}.",
 "O teu clube":"Your club",
 "{} no plantel":"{} in the squad",
@@ -6836,6 +6840,8 @@ const INGLES={
 "Se um registo se estragar, a app abre na mesma, avisa e deixa guardar uma cópia ou retirá-lo.":"If a record gets damaged, the app still opens, tells you, and lets you save a backup or remove it.",
 "Um ecrã que falhe já não leva a app toda atrás: diz-se o que aconteceu e os outros continuam.":"A screen that fails no longer takes the whole app down: it says what happened and the others keep working.",
 "Com o PC desligado, a app avisa antes de sair para a página dele e explica o que fazer no regresso.":"With the PC turned off, the app warns you before opening its page and explains what to do when you come back.",
+"No FM27, o clube traz o palmarés completo, em qualquer país: os títulos de antes desta carreira estão em Legado, no Histórico. Precisa do FM HUB Sync 0.38.0, no PC onde tens o jogo.":"In FM27, the club comes with its full honours, in any country: titles from before this save are under Legacy, in History. Needs FM HUB Sync 0.38.0, on the PC where you have the game.",
+"Na lista GOAT, 45 das lendas têm mais pontos, pela carreira toda. A ordem não muda.":"In the GOAT list, 45 legends have more points, based on their whole careers. The order does not change.",
 "No FM27, os jogadores já trazem as épocas de antes da tua carreira: clubes, jogos, golos e empréstimos. Precisa do FM HUB Sync 0.37.0, no PC onde tens o jogo.":"In FM27, players now come with the seasons from before your career: clubs, appearances, goals and loans. Needs FM HUB Sync 0.37.0, on the PC where you have the game.",
 "Um ficheiro trocado, como um save .fm, passa a dizer o que é e onde vai.":"A mixed-up file, such as a .fm save, now says what it is and where it goes.",
 "Sem plantel, os ecrãs têm um botão para trazer os dados do jogo.":"Without a squad, the screens have a button to bring in the game data.",
@@ -7657,7 +7663,7 @@ let retiradas=new Map(),seguidos=new Map(),jogadores=new Map(),historias=new Map
 // Quem já saiu do clube, lido do save: "sairam" são os registos, "antigos" quem deles não está nos jogadores
 let sairam=new Map(),antigos=new Map();
 // Classificações e troféus que o Sync leu do save
-const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,ligaAtual=null,calendarioAtual=null;
+const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,historialClube=null,ligaAtual=null,calendarioAtual=null;
 const pessoa=id=>jogadores.get(id)||antigos.get(id),deSempre=()=>[...jogadores.values(),...antigos.values()];
 const lojas_=['registos','fotos','notas','historia','prints'];
 const lerTudo=async(ler=todos)=>Object.fromEntries(await Promise.all(lojas_.map(async l=>[l,await ler(l)])));
@@ -7696,6 +7702,7 @@ function pintarTudo({registos,fotos:f,notas:n,historia:ht,prints:pr}){
   const mesmoRegisto=x=>[x.tipo,x.epoca,simples(x.nome)].join('|'),aMao=new Set(ht.filter(x=>!x.apagado&&!doSave(x)).map(x=>['epoca','trofeu'].includes(x.tipo)&&mesmoRegisto(x)));
   historia=ht.filter(x=>!x.apagado&&['epoca','trofeu'].includes(x.tipo)&&!(doSave(x)&&aMao.has(mesmoRegisto(x))));
   leituraPalmares=ht.find(x=>x.tipo==='palmares'&&!x.apagado)||null;
+  historialClube=ht.find(x=>x.tipo==='historial'&&!x.apagado)||null;
   ligaAtual=ht.find(x=>x.tipo==='liga'&&!x.apagado)||null;
   calendarioAtual=ht.find(x=>x.tipo==='calendario'&&!x.apagado)||null;
   finais=ht.filter(x=>x.tipo==='final'&&!x.apagado);
@@ -10368,9 +10375,16 @@ function abrirConquista(x){
 // O que o Sync conseguiu ler do palmarés: não ter lido não é o mesmo que não ter ganho
 function avisoPalmares(){
   const x=leituraPalmares;if(!x)return'';
-  if(!x.lido)return'O Sync não conseguiu confirmar as classificações e os troféus neste save. Podem faltar aqui.';
-  return[x.semNome.length&&`O Sync ainda não reconhece a liga de ${x.semNome.join(', ')}. Podem faltar troféus e classificações.`,
+  if(!x.lido)return x.titulos?'O Sync não conseguiu confirmar as classificações neste save.':'O Sync não conseguiu confirmar as classificações e os troféus neste save. Podem faltar aqui.';
+  return[x.semNome.length&&(x.titulos?`O Sync ainda não reconhece a liga de ${x.semNome.join(', ')}. Podem faltar classificações.`:`O Sync ainda não reconhece a liga de ${x.semNome.join(', ')}. Podem faltar troféus e classificações.`),
     x.tacasPorLer.length&&`Finais por confirmar no save: ${x.tacasPorLer.join(', ')}.`].filter(Boolean).join(' ');
+}
+// O que o clube ganhou antes desta carreira: vem do save e não conta para as conquistas de quem joga
+function titulosAntigos(){
+  const l=historialClube?.provas||[],n=l.reduce((s,p)=>s+p.epocas.length,0);
+  return n>0&&el('details',{className:'mais-h historial-clube'},el('summary',{textContent:`Palmarés antes desta carreira (${n})`}),
+    el('ul',{className:'mov'},...l.map(p=>el('li',{className:'registo'},insignia({tipo:'trofeu'}),el('span',{className:'quem'},el('strong',{textContent:liga(p.nome)}),el('small',{textContent:p.epocas.join(' · ')})),el('b',{textContent:p.epocas.length+'×'})))),
+    vazio('Os campeonatos e taças que o save guarda. Não contam para as tuas conquistas.'));
 }
 const registar=(texto,tipo)=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>{limparForm();$('hTipo').value=tipo;formTipo();abrirRegisto()}});
 function legado(vista){
@@ -10406,6 +10420,7 @@ function legado(vista){
     blocos.length>0&&el('div',{className:'accoes-registos'},el('button',{type:'button',className:'sec',textContent:aArrumar?'Concluir':'Editar',ariaPressed:String(aArrumar),ariaLabel:aArrumar?'Concluir a edição':'Editar ou apagar registos',onclick:()=>{aArrumar=!aArrumar;legado('epocas')}})),
     blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'));
   const arquivo=el('section',{className:'registos-h'},el('div',{className:'entre'},registos,registar('Registar','epoca')),
+    titulosAntigos(),
     !blocos.length&&vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
   const vistas={goat:()=>[paginaGoat()],epocas:()=>epocasLargas.matches?[palcoEpocas(),arquivo]:[cab,linhaDoTempo(),arquivo],lendas:()=>parteLendas(hallOfFame(),'Lendas','Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.'),onzeh:()=>parteLendas(seccaoOnzeHistorico(),'Onze histórico','Ainda não há jogadores com jogos e posições para fazer um onze.'),antigos:()=>parteLendas(arquivoAntigos(),'Antigos jogadores','Ainda não há antigos jogadores.'),museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
@@ -16342,7 +16357,7 @@ $('exportar').onclick=async()=>{
 /* ---------- Partilhar só uma parte: um ficheiro para mostrar a alguém, que não serve de cópia ----------
    Só passa o que está escrito aqui. Vai com `quando` a zero no que foi cortado, para nunca tapar os dados completos de quem o abrir. */
 const partesPartilha=[['fotos','Fotografias',true],['atributos','Atributos, estrelas e funções',true],['dinheiro','Finanças, transferências, salários, valores e contratos',false],['pessoal','Notas, planos, decisões, alvos e pesquisas',false]];
-const tiposPartilha={tactica:'',epoca:'',trofeu:'',palmares:'',antigo:'',final:'',financas:'dinheiro',transferencia:'dinheiro',decisao:'pessoal',alvo:'pessoal',observado:'pessoal',cenario:'pessoal',pesquisa:'pessoal'};
+const tiposPartilha={tactica:'',epoca:'',trofeu:'',palmares:'',historial:'',antigo:'',final:'',financas:'dinheiro',transferencia:'dinheiro',decisao:'pessoal',alvo:'pessoal',observado:'pessoal',cenario:'pessoal',pesquisa:'pessoal'};
 const colunasAtributo=new Set(grupos.flatMap(([,l])=>l.map(x=>x[0])));
 const deDinheiro=(k,v)=>/sal[áa]rio|valor|expira|contrat|cl[áa]usula|pre[çc]o|pr[ée]mio|tempo de jogo/i.test(k)||k!=='Jogador'&&/\d.*[€£$]/.test(v);
 function parteDe({registos,fotos,notas,historia,prints},com){
@@ -16397,7 +16412,7 @@ async function escolherNomes(nomes_,gente){
   return Object.fromEntries(listas.filter(x=>x[1].value).map(([n,s])=>[n,s.value]));
 }
 // Os tipos que o historiaOk sabe conferir. Um tipo novo tem de entrar nos dois.
-const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','liga','calendario','gloria','final','retirada','conquistas']);
+const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','historial','liga','calendario','gloria','final','retirada','conquistas']);
 const avisoFora=n=>`Dados que esta versão da app não conhece, ficam de fora: ${n}. Atualiza a app e volta a importar.`;
 const objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
 // O formato de cada registo guardado: serve para conferir uma cópia e para achar o que se estragou neste aparelho
@@ -16440,6 +16455,7 @@ const formatoDe=(()=>{
     x.tipo==='gloria'?texto_(x.idJogador)&&['segue','nao'].includes(x.estado):
     x.tipo==='liga'?texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&typeof x.nome==='string'&&Number.isFinite(x.lugar)&&objeto(x.tabela)&&['jogos','pontos'].every(k=>Number.isFinite(x.tabela[k]))&&(x.classificacao==null||Array.isArray(x.classificacao)&&x.classificacao.every(y=>objeto(y)&&texto_(y.nome)&&['jogos','v','e','d','gm','gs','pontos'].every(k=>Number.isFinite(y[k])))):
     x.tipo==='calendario'?texto_(x.epoca)&&dia(x.data)&&Array.isArray(x.jogos)&&x.jogos.every(y=>objeto(y)&&dia(y.data)&&texto_(y.adversario)&&typeof y.prova==='string'&&(y.lugar==null||Number.isFinite(y.lugar))&&(y.forma==null||typeof y.forma==='string'&&/^[ved]{0,5}$/.test(y.forma))&&(y.golos==null||Array.isArray(y.golos)&&y.golos.length===2&&y.golos.every(Number.isFinite)))&&(x.outros==null||Array.isArray(x.outros)&&x.outros.every(y=>objeto(y)&&dia(y.data)&&texto_(y.casa)&&texto_(y.fora)&&typeof y.prova==='string'&&Array.isArray(y.golos)&&y.golos.length===2&&y.golos.every(Number.isFinite))):
+    x.tipo==='historial'?Array.isArray(x.provas)&&x.provas.every(p=>objeto(p)&&texto_(p.nome)&&Array.isArray(p.epocas)&&p.epocas.every(e=>texto_(e)&&/^\d{4}(\/\d\d)?$/.test(e))):
     x.tipo==='palmares'?typeof x.lido==='boolean'&&[x.semNome,x.tacasPorLer].every(l=>Array.isArray(l)&&l.every(texto_)):
     ['epoca','trofeu'].includes(x.tipo)&&texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&texto_(x.nome)&&(x.tabela==null||objeto(x.tabela)&&['pontos','v','e','d','gm','gs'].every(k=>Number.isFinite(x.tabela[k]))));
   const num=v=>v==null||Number.isFinite(v),estrela=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=5&&v*2%1===0);

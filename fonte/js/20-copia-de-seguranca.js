@@ -65,7 +65,7 @@ $('exportar').onclick=async()=>{
 /* ---------- Partilhar só uma parte: um ficheiro para mostrar a alguém, que não serve de cópia ----------
    Só passa o que está escrito aqui. Vai com `quando` a zero no que foi cortado, para nunca tapar os dados completos de quem o abrir. */
 const partesPartilha=[['fotos','Fotografias',true],['atributos','Atributos, estrelas e funções',true],['dinheiro','Finanças, transferências, salários, valores e contratos',false],['pessoal','Notas, planos, decisões, alvos e pesquisas',false]];
-const tiposPartilha={tactica:'',epoca:'',trofeu:'',palmares:'',antigo:'',final:'',financas:'dinheiro',transferencia:'dinheiro',decisao:'pessoal',alvo:'pessoal',observado:'pessoal',cenario:'pessoal',pesquisa:'pessoal'};
+const tiposPartilha={tactica:'',epoca:'',trofeu:'',palmares:'',historial:'',antigo:'',final:'',financas:'dinheiro',transferencia:'dinheiro',decisao:'pessoal',alvo:'pessoal',observado:'pessoal',cenario:'pessoal',pesquisa:'pessoal'};
 const colunasAtributo=new Set(grupos.flatMap(([,l])=>l.map(x=>x[0])));
 const deDinheiro=(k,v)=>/sal[áa]rio|valor|expira|contrat|cl[áa]usula|pre[çc]o|pr[ée]mio|tempo de jogo/i.test(k)||k!=='Jogador'&&/\d.*[€£$]/.test(v);
 function parteDe({registos,fotos,notas,historia,prints},com){
@@ -120,7 +120,7 @@ async function escolherNomes(nomes_,gente){
   return Object.fromEntries(listas.filter(x=>x[1].value).map(([n,s])=>[n,s.value]));
 }
 // Os tipos que o historiaOk sabe conferir. Um tipo novo tem de entrar nos dois.
-const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','liga','calendario','gloria','final','retirada','conquistas']);
+const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','historial','liga','calendario','gloria','final','retirada','conquistas']);
 const avisoFora=n=>`Dados que esta versão da app não conhece, ficam de fora: ${n}. Atualiza a app e volta a importar.`;
 const objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
 // O formato de cada registo guardado: serve para conferir uma cópia e para achar o que se estragou neste aparelho
@@ -163,6 +163,7 @@ const formatoDe=(()=>{
     x.tipo==='gloria'?texto_(x.idJogador)&&['segue','nao'].includes(x.estado):
     x.tipo==='liga'?texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&typeof x.nome==='string'&&Number.isFinite(x.lugar)&&objeto(x.tabela)&&['jogos','pontos'].every(k=>Number.isFinite(x.tabela[k]))&&(x.classificacao==null||Array.isArray(x.classificacao)&&x.classificacao.every(y=>objeto(y)&&texto_(y.nome)&&['jogos','v','e','d','gm','gs','pontos'].every(k=>Number.isFinite(y[k])))):
     x.tipo==='calendario'?texto_(x.epoca)&&dia(x.data)&&Array.isArray(x.jogos)&&x.jogos.every(y=>objeto(y)&&dia(y.data)&&texto_(y.adversario)&&typeof y.prova==='string'&&(y.lugar==null||Number.isFinite(y.lugar))&&(y.forma==null||typeof y.forma==='string'&&/^[ved]{0,5}$/.test(y.forma))&&(y.golos==null||Array.isArray(y.golos)&&y.golos.length===2&&y.golos.every(Number.isFinite)))&&(x.outros==null||Array.isArray(x.outros)&&x.outros.every(y=>objeto(y)&&dia(y.data)&&texto_(y.casa)&&texto_(y.fora)&&typeof y.prova==='string'&&Array.isArray(y.golos)&&y.golos.length===2&&y.golos.every(Number.isFinite))):
+    x.tipo==='historial'?Array.isArray(x.provas)&&x.provas.every(p=>objeto(p)&&texto_(p.nome)&&Array.isArray(p.epocas)&&p.epocas.every(e=>texto_(e)&&/^\d{4}(\/\d\d)?$/.test(e))):
     x.tipo==='palmares'?typeof x.lido==='boolean'&&[x.semNome,x.tacasPorLer].every(l=>Array.isArray(l)&&l.every(texto_)):
     ['epoca','trofeu'].includes(x.tipo)&&texto_(x.epoca)&&/^\d{4}(\/\d\d)?$/.test(x.epoca)&&texto_(x.nome)&&(x.tabela==null||objeto(x.tabela)&&['pontos','v','e','d','gm','gs'].every(k=>Number.isFinite(x.tabela[k]))));
   const num=v=>v==null||Number.isFinite(v),estrela=v=>v==null||(Number.isFinite(v)&&v>=0&&v<=5&&v*2%1===0);

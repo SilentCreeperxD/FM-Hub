@@ -19,7 +19,7 @@ use crate::estatisticas::apontadas;
 use crate::leitura::Save;
 use fm_save_parser::bytes::{u16_at, u32_at};
 use serde::Serialize;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 const PODIOS: &[u8] = b"\x03\x01tmc.\x03\x00";
 const PODIO: usize = 55;
@@ -187,6 +187,38 @@ fn reconhecer(podios: &Podios, clube: &dyn Fn(u32) -> Option<u32>) -> BTreeMap<u
             l.next().is_none().then_some((*id, prova))
         })
         .collect()
+}
+
+/// Um campeão que o save guarda, de antes da carreira ou dela.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Titulo {
+    /// O número da prova na base do jogo.
+    pub prova: u32,
+    /// O ano em que a época começa; o próprio ano, nas provas de ano civil.
+    pub ano: u16,
+    pub ano_civil: bool,
+    /// De antes da carreira.
+    pub antigo: bool,
+}
+
+/// Os títulos de uma equipa em qualquer país, e os números de todas as provas do save.
+pub fn titulos(s: &Save, equipa: u32) -> Option<(Vec<Titulo>, HashSet<u32>)> {
+    let podios = podios(&s.interno("comp_history_dt.cmt").ok()?)?;
+    Some((titulos_de(&podios, equipa), podios.keys().copied().collect()))
+}
+
+fn titulos_de(podios: &Podios, equipa: u32) -> Vec<Titulo> {
+    let mut v = vec![];
+    for (&prova, epocas) in podios {
+        // os pódios de antes não dizem quando a época começou: valem os da carreira, e à falta deles é de um ano ao outro
+        let ano_civil = epocas.iter().any(|(fim, p)| p.inicio == *fim);
+        for (&fim, p) in epocas.iter().filter(|x| x.1.equipas[0] == equipa) {
+            let ano = if ano_civil { fim } else { fim.saturating_sub(1) };
+            v.push(Titulo { prova, ano, ano_civil, antigo: p.inicio == 0 });
+        }
+    }
+    v.sort_by_key(|t| (t.prova, t.ano));
+    v
 }
 
 /// O nome das provas que se reconhecem, pelo número delas.
@@ -416,6 +448,18 @@ pub fn ler(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, desde: u16
 
 #[cfg(test)]
 mod testes {
+    #[test]
+    fn titulos_de_qualquer_pais_antigos_e_da_carreira() {
+        let p = |inicio, campeao| Podio { inicio, equipas: [campeao, 0, 0] };
+        let podios: Podios = HashMap::from([
+            (1, BTreeMap::from([(2024, p(0, 9)), (2025, p(0, 8)), (2027, p(2026, 9))])),
+            // uma prova de ano civil percebe-se pelos pódios da carreira
+            (2, BTreeMap::from([(2025, p(0, 9)), (2027, p(2027, 8))])),
+        ]);
+        let t = |prova, ano, ano_civil, antigo| Titulo { prova, ano, ano_civil, antigo };
+        assert_eq!(titulos_de(&podios, 9), vec![t(1, 2023, false, true), t(1, 2026, false, false), t(2, 2025, true, true)]);
+    }
+
     #[test]
     fn no_fm20_as_provas_vao_pelo_numero() {
         let mut b = super::PODIOS_FM20.to_vec();

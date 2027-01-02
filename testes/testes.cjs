@@ -1953,6 +1953,14 @@ teste('sem troféus: distingue o que o Sync leu do que não conseguiu ler',async
   await repor(p,c({quando:2,semNome:['2033/34']}));let t=await ver();assert.match(t,/ainda não reconhece a liga de 2033\/34/);assert.match(t,/Ainda não há épocas nem troféus registados/);
   await repor(p,c({quando:3,lido:false}));t=await ver();assert.match(t,/não conseguiu confirmar/);assert.doesNotMatch(t,/Sem troféus nem/);
 });
+teste('palmarés de antes desta carreira: mostra-se à parte e não conta como troféu',async p=>{
+  const historial={id:'historial',tipo:'historial',quando:1,provas:[{nome:'Liga Inventada',epocas:['1990/91','2001/02']},{nome:'Taça Inventada',epocas:['1975']}]};
+  await repor(p,Buffer.from(JSON.stringify({app:'fmclubhub',versao:1,registos:[{id:'1',data:'2035-02-12',campos:{IDU:'1',Jogador:'Ana'}}],fotos:[],historia:[historial]})));
+  await p.evaluate(async()=>{location.hash='#epocas';await mostrar()});
+  const s=p.locator('#vLegado .historial-clube');assert.match(await s.locator('summary').textContent(),/Palmarés antes desta carreira \(3\)/);
+  await s.locator('summary').click();assert.match(await s.textContent(),/Liga Inventada1990\/91 · 2001\/022×/);
+  assert.equal(await p.evaluate(()=>historia.filter(x=>x.tipo==='trofeu').length),0);
+});
 teste('Época: tabela completa e calendário lidos do save',async p=>{
   const eq=(nome,nossa,v,e,d,gm,gs)=>({nome,nossa,jogos:v+e+d,v,e,d,gm,gs,pontos:3*v+e});
   const liga={id:'liga',tipo:'liga',epoca:'2026/27',nome:'Liga Inventada',lugar:2,data:'2026-09-26',quando:5,tabela:{equipas:4,jogos:3,v:2,e:0,d:1,gm:5,gs:3,pontos:6},
