@@ -12,8 +12,8 @@ function diferencas(a,b){
 }
 // Última data do jogador contra a anterior
 // Um ficheiro só com estatísticas não conta: compara as duas últimas datas com atributos
-const comAtributos=h=>h.filter(r=>Object.keys(nomes).filter(k=>Number(r.campos[k])).length>4);
-const temAtrib=r=>comAtributos([r]).length>0;
+const nomesAtr=Object.keys(nomes),temAtrib=r=>{let n=0;for(const k of nomesAtr)if(Number(r.campos[k])&&++n>4)return true;return false};
+const comAtributos=h=>h.filter(temAtrib);
 function evolucao(id){
   const h=comAtributos(historias.get(id));
   return h.length>1?{...diferencas(h.at(-2).campos,h.at(-1).campos),de:h.at(-2).data,ate:h.at(-1).data}:null;
@@ -482,7 +482,11 @@ function perfil(j){
     const lst=el('div',{className:'atr-col'});
     // nos ecrãs estreitos, o nome que não cabe passa à forma curta (o completo fica no title)
     const naoCabe=s=>{const r=document.createRange();r.selectNodeContents(s);return r.getBoundingClientRect().width>s.getBoundingClientRect().width+.02};
-    lst.encurtar=()=>{for(const s of lst.querySelectorAll('p span')){s.textContent=s.title;if(naoCabe(s)&&nomesCurtosAtr[s.title])s.textContent=nomesCurtosAtr[s.title]}};new ResizeObserver(lst.encurtar).observe(lst);
+    lst.encurtar=()=>{
+      const l=[...lst.querySelectorAll('p span')].filter(s=>nomesCurtosAtr[s.title]);
+      for(const s of l)if(s.textContent!==s.title)s.textContent=s.title;
+      for(const s of l.filter(naoCabe))s.textContent=nomesCurtosAtr[s.title];
+    };new ResizeObserver(lst.encurtar).observe(lst);
     const pintar=()=>{
       const[,ch='',de='']=listaDe(posA);
       const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]),pesoAtributo(ch,de));return el('div',{},
@@ -627,6 +631,15 @@ function ajustarPerfil(){
   fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
   encher(alto);
 }
+// Medir o ecrã é o que mais demora. De n tamanhos, do maior para o menor, encontra o primeiro que cabe sem os
+// experimentar a todos: começa no palpite, afasta-se aos saltos e acerta ao meio. Se nenhum couber, fica o último
+function primeiroQueCabe(n,cabe,palpite=0){
+  let nao=-1,sim=n-1,i=Math.max(0,Math.min(n-1,palpite)),salto=1;
+  if(cabe(i)){sim=i;while(sim-salto>nao){if(cabe(sim-salto)){sim-=salto;salto*=2}else{nao=sim-salto;break}}}
+  else{nao=i;while(nao+salto<sim){if(cabe(nao+salto)){sim=nao+salto;break}nao+=salto;salto*=2}}
+  while(sim-nao>1){const m=(sim+nao)>>1;if(cabe(m))sim=m;else nao=m}
+  return sim;
+}
 // Com a altura decidida, cada quadrado ajusta-se ao que tem
 function encher(alto){
   const{pista,cabeca,fixo,ecras}=ajuste,limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -644,21 +657,28 @@ function encher(alto){
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber
   const caber=(caixa,partes,max,altura)=>{
-    const mede=()=>{const a=caixa.style.height;caixa.style.height='auto';const r=caixa.offsetHeight;caixa.style.height=a;return r};
-    let k=Math.min(max,altura/mede());
+    // a altura natural mede-se com a caixa solta; só se volta a prender no fim, para cada tentativa custar uma medição
+    const presa=caixa.style.height,mede=()=>caixa.offsetHeight;
+    caixa.style.height='auto';
+    const ks=[Math.min(max,altura/mede())];while(ks.length<30&&ks.at(-1)>.55)ks.push(ks.at(-1)-.025);
     // ao ampliar, os nomes dos clubes no passaporte também não podem ficar cortados
-    const cortado=()=>k>1&&[...caixa.querySelectorAll('.quem')].some(x=>x.scrollWidth>x.clientWidth+1);
-    for(let i=0;i<30;i++){for(const x of partes)x.style.zoom=k.toFixed(3);if(mede()<=altura-3&&!cortado()||k<=.55)break;k-=.025}
+    const cortado=k=>k>1&&[...caixa.querySelectorAll('.quem')].some(x=>x.scrollWidth>x.clientWidth+1);
+    const ampliar=i=>{for(const x of partes)x.style.zoom=ks[i].toFixed(3)};
+    ampliar(primeiroQueCabe(ks.length,i=>{ampliar(i);return mede()<=altura-3&&!cortado(ks[i])}));
     // o que sobrar no passaporte vai para as barras das épocas (as alturas, não as letras)
     const grafico=caixa.querySelector('.epocas-p');
     if(grafico){
       const barras=[...grafico.querySelectorAll('i')];for(const x of barras)x.dataset.alt??=parseFloat(x.style.height);
+      caixa.style.height=presa;
       const base=grafico.offsetHeight/(Number(grafico.style.zoom)||1); // a altura natural, sem forçar nada
+      caixa.style.height='auto';
       const por=g=>{for(const x of barras)x.style.height=Math.round(x.dataset.alt*g)+'px';
         if(g>1.001)grafico.style.setProperty('height',Math.round(base+82*(g-1))+'px','important');else grafico.style.removeProperty('height')};
-      let g=1;por(g);while(g<2.6&&mede()<=altura-3){g+=.1;por(g)}
-      if(mede()>altura-3)por(Math.max(1,g-.1));
+      // de 2,6 vezes até 1, de décima em décima
+      const gs=Array.from({length:17},(_,i)=>1+(16-i)/10);
+      por(gs[primeiroQueCabe(gs.length,i=>{por(gs[i]);return mede()<=altura-3})]);
     }
+    caixa.style.height=presa;
   };
   // no computador os quadrados enchem-se pelo desenho (pc.css); só se encolhe o que mesmo assim não couber
   if(grande){
