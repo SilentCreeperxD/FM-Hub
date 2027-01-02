@@ -2419,7 +2419,17 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .capa-titulo .partilhar::before{inset:-10px}
 .pontos-c button::before{content:'';position:absolute;inset:-9px -2px}
 .relvado>.peca.mc.hist b{font-size:10.5px;letter-spacing:-.03em}
-th>.ord{position:relative}th>.ord::after{content:'';position:absolute;inset:-5px -6px}
+th>.ord::before{inset:-5px -6px}
 /* arranque falhado, ecrã que não abre e ecrãs ainda sem plantel */
 .arranque{text-align:left}.arranque h2{margin-top:0}.arranque small{display:block;margin-top:12px;color:var(--suave);overflow-wrap:anywhere}
 .arranque .accoes{display:flex;flex-wrap:wrap;gap:8px}.falta-plantel button{margin-top:12px}
+/* Janelas: o X não tapa o texto, colunas certas e títulos legíveis no papel */
+dialog.com-x>.x-topo+:is(h2,h3){min-height:34px}
+.folha-stamp.com-x:not(.selo-um)>.x-topo+h2{padding-inline:44px;min-height:40px}
+.goat-ficha>.x-topo>button.x-fechar{background:var(--activa)}
+dialog.pergunta.selo-um>h2{color:color-mix(in srgb,var(--cor-s) 62%,#000)}
+.folha-perfil .passaporte{width:auto;max-width:none;margin-inline:0}
+.form-alvo .campos-plano{align-items:end}.form-alvo .campos-plano :is(input,select){margin:4px 0 8px;min-height:44px;box-sizing:border-box}
+.folha-album .filtros.duas:has(>.chip-q)>button:first-child{grid-column:1/span 2}
+.folha-album .filtros.duas:has(>.chip-q)>button:nth-child(2):not(.chip-q){grid-row:1;grid-column:3/span 4;width:fit-content;padding:4px 12px;font-size:14px;white-space:nowrap}
+:root[data-epoca] #vEstante .na-estante small{color:var(--texto);font-weight:600;text-shadow:0 1px 3px #000c,0 0 8px #0009}

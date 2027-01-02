@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JvuegXNB3eqEK3YSKYQwCKqtu5ye+BcDfai3U4yJqoE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BnagiRf4zyjwopCzVlI2TvIFhQl3yvCL8v7zkDWiGNc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -2433,10 +2433,20 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .capa-titulo .partilhar::before{inset:-10px}
 .pontos-c button::before{content:'';position:absolute;inset:-9px -2px}
 .relvado>.peca.mc.hist b{font-size:10.5px;letter-spacing:-.03em}
-th>.ord{position:relative}th>.ord::after{content:'';position:absolute;inset:-5px -6px}
+th>.ord::before{inset:-5px -6px}
 /* arranque falhado, ecrã que não abre e ecrãs ainda sem plantel */
 .arranque{text-align:left}.arranque h2{margin-top:0}.arranque small{display:block;margin-top:12px;color:var(--suave);overflow-wrap:anywhere}
 .arranque .accoes{display:flex;flex-wrap:wrap;gap:8px}.falta-plantel button{margin-top:12px}
+/* Janelas: o X não tapa o texto, colunas certas e títulos legíveis no papel */
+dialog.com-x>.x-topo+:is(h2,h3){min-height:34px}
+.folha-stamp.com-x:not(.selo-um)>.x-topo+h2{padding-inline:44px;min-height:40px}
+.goat-ficha>.x-topo>button.x-fechar{background:var(--activa)}
+dialog.pergunta.selo-um>h2{color:color-mix(in srgb,var(--cor-s) 62%,#000)}
+.folha-perfil .passaporte{width:auto;max-width:none;margin-inline:0}
+.form-alvo .campos-plano{align-items:end}.form-alvo .campos-plano :is(input,select){margin:4px 0 8px;min-height:44px;box-sizing:border-box}
+.folha-album .filtros.duas:has(>.chip-q)>button:first-child{grid-column:1/span 2}
+.folha-album .filtros.duas:has(>.chip-q)>button:nth-child(2):not(.chip-q){grid-row:1;grid-column:3/span 4;width:fit-content;padding:4px 12px;font-size:14px;white-space:nowrap}
+:root[data-epoca] #vEstante .na-estante small{color:var(--texto);font-weight:600;text-shadow:0 1px 3px #000c,0 0 8px #0009}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -3135,7 +3145,7 @@ nav :is(#submenu,.sub-aberto) button[data-aviso]::after{flex:none;margin-left:4p
 
 <section data-sub="dados"><h2>Histórico de importações</h2><div id="anular" hidden></div><p id="msgHistorico" class="resultado" role="status"></p><ul id="historico"></ul></section>
 <p class="nao-oficial" data-sub="dados">App não oficial, sem ligação à Sports Interactive nem à SEGA. Football Manager é uma marca da Sports Interactive.</p>
-<small class="versao">FM HUB, versão 0.333</small>
+<small class="versao">FM HUB, versão 0.334</small>
 </div>
 
 <script>
@@ -3567,6 +3577,10 @@ const INGLES={
 "Dois pés":"Both feet",
 "Descrição da Imprensa":"Media Description",
 "Emprestado":"On loan",
+"Emprest.":"On loan",
+"Nas tabelas, a seta da ordenação volta a ficar ao lado da letra da coluna.":"In tables, the sort arrow is back next to the column letter.",
+"O filtro \"Com edição\", as caixas de um alvo novo e o botão de fechar do GOAT ficaram alinhados e legíveis.":"The 'With edition' filter, the new target fields and the GOAT close button are now aligned and readable.",
+"As legendas da estante leem-se em todos os temas sazonais.":"The shelf labels are readable in every seasonal theme.",
 "(por confirmar)":"(to be confirmed)",
 "Lesionado":"Injured",
 "Outras equipas":"Other teams",
@@ -6778,6 +6792,7 @@ const INGLES={
 "Podes importar exportações HTML do FM em inglês.":"You can import HTML exports from FM in English.",
 "O FM HUB Sync aparece em inglês quando o Windows ou o navegador não estão em português.":"FM HUB Sync appears in English when Windows or the browser isn't in Portuguese.",
 "A app em inglês usa os termos do Football Manager em inglês.":"The English version uses the terms from Football Manager in English.",
+"O Clube, a ficha do jogador e os Reforços abrem mais depressa.":"The Club, player profiles and Signings open faster.",
 "Muitos textos que apareciam em português na versão inglesa.":"Many texts that appeared in Portuguese in the English version.",
 "Os nomes de clubes com \"de\" já não são traduzidos.":"Club names containing \"de\" are no longer translated.",
 "Isso é um save do FM. A app não o lê diretamente: abre-o no FM HUB Sync, no PC, e recebe-o aqui.":"That is an FM save. The app can't read it directly: open it in FM HUB Sync on your PC and receive it here.",
@@ -7558,8 +7573,12 @@ function atuais(registos){
   const m=new Map();
   for(const r of [...registos].sort((a,b)=>a.data.localeCompare(b.data))){
     const j=m.get(r.id);
-    m.set(r.id,{id:r.id,ultima:r.data,campos:{...(r.campos.Jogos===undefined?j?.campos:semEstat(j?.campos)),...r.campos}});
+    if(!j){m.set(r.id,{id:r.id,ultima:r.data,campos:{...r.campos}});continue}
+    // as estatísticas novas substituem as antigas todas, mesmo as que já não vêm
+    if(r.campos.Jogos!==undefined)for(const k of colunasEstat)delete j.campos[k];
+    j.ultima=r.data;Object.assign(j.campos,r.campos);
   }
+  for(const j of m.values())j.campos={...j.campos};
   return m;
 }
 
@@ -7760,8 +7779,8 @@ function diferencas(a,b){
 }
 // Última data do jogador contra a anterior
 // Um ficheiro só com estatísticas não conta: compara as duas últimas datas com atributos
-const comAtributos=h=>h.filter(r=>Object.keys(nomes).filter(k=>Number(r.campos[k])).length>4);
-const temAtrib=r=>comAtributos([r]).length>0;
+const nomesAtr=Object.keys(nomes),temAtrib=r=>{let n=0;for(const k of nomesAtr)if(Number(r.campos[k])&&++n>4)return true;return false};
+const comAtributos=h=>h.filter(temAtrib);
 function evolucao(id){
   const h=comAtributos(historias.get(id));
   return h.length>1?{...diferencas(h.at(-2).campos,h.at(-1).campos),de:h.at(-2).data,ate:h.at(-1).data}:null;
@@ -8230,7 +8249,11 @@ function perfil(j){
     const lst=el('div',{className:'atr-col'});
     // nos ecrãs estreitos, o nome que não cabe passa à forma curta (o completo fica no title)
     const naoCabe=s=>{const r=document.createRange();r.selectNodeContents(s);return r.getBoundingClientRect().width>s.getBoundingClientRect().width+.02};
-    lst.encurtar=()=>{for(const s of lst.querySelectorAll('p span')){s.textContent=s.title;if(naoCabe(s)&&nomesCurtosAtr[s.title])s.textContent=nomesCurtosAtr[s.title]}};new ResizeObserver(lst.encurtar).observe(lst);
+    lst.encurtar=()=>{
+      const l=[...lst.querySelectorAll('p span')].filter(s=>nomesCurtosAtr[s.title]);
+      for(const s of l)if(s.textContent!==s.title)s.textContent=s.title;
+      for(const s of l.filter(naoCabe))s.textContent=nomesCurtosAtr[s.title];
+    };new ResizeObserver(lst.encurtar).observe(lst);
     const pintar=()=>{
       const[,ch='',de='']=listaDe(posA);
       const blocos=ordem.map(([titulo,l])=>{const m=media(c,l.map(x=>x[0]),pesoAtributo(ch,de));return el('div',{},
@@ -8375,6 +8398,15 @@ function ajustarPerfil(){
   fixo.style.setProperty('--alto-f',altoF+'px');fixo.style.setProperty('--zoom-f',(altoF/410).toFixed(3));
   encher(alto);
 }
+// Medir o ecrã é o que mais demora. De n tamanhos, do maior para o menor, encontra o primeiro que cabe sem os
+// experimentar a todos: começa no palpite, afasta-se aos saltos e acerta ao meio. Se nenhum couber, fica o último
+function primeiroQueCabe(n,cabe,palpite=0){
+  let nao=-1,sim=n-1,i=Math.max(0,Math.min(n-1,palpite)),salto=1;
+  if(cabe(i)){sim=i;while(sim-salto>nao){if(cabe(sim-salto)){sim-=salto;salto*=2}else{nao=sim-salto;break}}}
+  else{nao=i;while(nao+salto<sim){if(cabe(nao+salto)){sim=nao+salto;break}nao+=salto;salto*=2}}
+  while(sim-nao>1){const m=(sim+nao)>>1;if(cabe(m))sim=m;else nao=m}
+  return sim;
+}
 // Com a altura decidida, cada quadrado ajusta-se ao que tem
 function encher(alto){
   const{pista,cabeca,fixo,ecras}=ajuste,limitar=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -8392,21 +8424,28 @@ function encher(alto){
   }
   // os outros ecrãs ampliam-se ou reduzem-se até caber
   const caber=(caixa,partes,max,altura)=>{
-    const mede=()=>{const a=caixa.style.height;caixa.style.height='auto';const r=caixa.offsetHeight;caixa.style.height=a;return r};
-    let k=Math.min(max,altura/mede());
+    // a altura natural mede-se com a caixa solta; só se volta a prender no fim, para cada tentativa custar uma medição
+    const presa=caixa.style.height,mede=()=>caixa.offsetHeight;
+    caixa.style.height='auto';
+    const ks=[Math.min(max,altura/mede())];while(ks.length<30&&ks.at(-1)>.55)ks.push(ks.at(-1)-.025);
     // ao ampliar, os nomes dos clubes no passaporte também não podem ficar cortados
-    const cortado=()=>k>1&&[...caixa.querySelectorAll('.quem')].some(x=>x.scrollWidth>x.clientWidth+1);
-    for(let i=0;i<30;i++){for(const x of partes)x.style.zoom=k.toFixed(3);if(mede()<=altura-3&&!cortado()||k<=.55)break;k-=.025}
+    const cortado=k=>k>1&&[...caixa.querySelectorAll('.quem')].some(x=>x.scrollWidth>x.clientWidth+1);
+    const ampliar=i=>{for(const x of partes)x.style.zoom=ks[i].toFixed(3)};
+    ampliar(primeiroQueCabe(ks.length,i=>{ampliar(i);return mede()<=altura-3&&!cortado(ks[i])}));
     // o que sobrar no passaporte vai para as barras das épocas (as alturas, não as letras)
     const grafico=caixa.querySelector('.epocas-p');
     if(grafico){
       const barras=[...grafico.querySelectorAll('i')];for(const x of barras)x.dataset.alt??=parseFloat(x.style.height);
+      caixa.style.height=presa;
       const base=grafico.offsetHeight/(Number(grafico.style.zoom)||1); // a altura natural, sem forçar nada
+      caixa.style.height='auto';
       const por=g=>{for(const x of barras)x.style.height=Math.round(x.dataset.alt*g)+'px';
         if(g>1.001)grafico.style.setProperty('height',Math.round(base+82*(g-1))+'px','important');else grafico.style.removeProperty('height')};
-      let g=1;por(g);while(g<2.6&&mede()<=altura-3){g+=.1;por(g)}
-      if(mede()>altura-3)por(Math.max(1,g-.1));
+      // de 2,6 vezes até 1, de décima em décima
+      const gs=Array.from({length:17},(_,i)=>1+(16-i)/10);
+      por(gs[primeiroQueCabe(gs.length,i=>{por(gs[i]);return mede()<=altura-3})]);
     }
+    caixa.style.height=presa;
   };
   // no computador os quadrados enchem-se pelo desenho (pc.css); só se encolhe o que mesmo assim não couber
   if(grande){
@@ -9238,7 +9277,15 @@ function abrirReforco(i){
 }
 
 /* ---------- Os alvos: uma linha cada, o resto na ficha ---------- */
-const noPlantelComo=x=>{const gente=plantelAtual();return x.idJogador?gente.find(j=>j.id===x.idJogador):gente.find(j=>simples(separarNome(nomeDe(j)).nome)===simples(x.nome))};
+let indicePlantel={};
+function noPlantelComo(x){
+  const de=plantelGuardado();
+  if(indicePlantel.de!==de||indicePlantel.defs!==defs){
+    indicePlantel={de,defs,ids:new Map(de.map(j=>[j.id,j])),nomes:new Map()};
+    for(const j of de){const n=simples(separarNome(nomeDe(j)).nome);if(!indicePlantel.nomes.has(n))indicePlantel.nomes.set(n,j)}
+  }
+  return x.idJogador?indicePlantel.ids.get(x.idJogador):indicePlantel.nomes.get(simples(x.nome));
+}
 const textoDoSave=o=>[valorNum(o.valor)>0&&'Valor de base '+valorCurto(o.valor),valorNum(o.salario)>0&&euros(valorNum(o.salario))+' por semana',o.expira&&'contrato até '+dataCurta(dataPt(o.expira))].filter(Boolean).join(' · ');
 const osMeusNa=pos=>plantelAtual().filter(j=>equipaDe(j).g==='Equipa A').map(j=>avaliar(j,{pos})).filter(a=>a?.grau===2).sort((a,b)=>pesoDe(b)-pesoDe(a)).slice(0,3);
 const tens=pos=>{const meus=osMeusNa(pos);return el('small',{},meus.length?'Tens em '+chaves[pos][0]+': ':'Não tens ninguém na Equipa A que faça bem esta posição.',...meus.flatMap((a,i)=>[i?', ':'',ligacao(a.j),[a.j.campos.Idade&&` ${a.j.campos.Idade} anos`,a.valor&&' '+valorCurto(a.j.campos['Valor Estimado'])].filter(Boolean).join(',')]).filter(Boolean))};
@@ -9727,8 +9774,8 @@ function epocasDe(x){
   return Array.from({length:ate-de+1},(_,i)=>de+i);
 }
 // As contas que pesam (cartas e lista GOAT) guardam-se até os dados voltarem a ser lidos
-let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null;
-function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null;epocasCalculadas=null}
+let contas_j=new WeakMap(),goat_j=new WeakMap(),goatFeita=null,alertasFeitos=new Map();
+function esquecerContas(){contas_j=new WeakMap();goat_j=new WeakMap();goatFeita=null;epocasCalculadas=null;alertasFeitos=new Map();plantelFeito={}}
 function conquistas(j){
   let q=contas_j.get(j);if(!q)contas_j.set(j,q=contarConquistasDe(j));return q;
 }
@@ -11783,7 +11830,7 @@ let filtrosAlbum={...semFiltros},ordemAlbum='moldura',inverterAlbum=false;
 // quadrados dos filtros: a cor da moldura, "mais de N" selos e a forma do selo de cada raridade (sem nada dentro)
 const quadrado=(classe,...dentro)=>el('span',{className:'quadrado '+classe},...dentro);
 const chipsRaridade=passa=>[['','Todas'],...niveisStamp.map(([k,nome])=>[k,nome,x=>passa(x,k),{cont:()=>quadrado('',imagemForma(k))}])];
-const nomeEquipa={'Equipa A':'Equipa A','Equipa B':'Equipa B','U-23':'Sub-23','U-21':'Sub-21','U-19':'Sub-19','U-18':'Sub-18','VIZ (B)':'Viz (B)',Loans:'Loan'};
+const nomeEquipa={'Equipa A':'Equipa A','Equipa B':'Equipa B','U-23':'Sub-23','U-21':'Sub-21','U-19':'Sub-19','U-18':'Sub-18','VIZ (B)':'Viz (B)',Loans:'Emprest.'};
 // as quatro equipas pedidas aparecem sempre; as outras só quando há lá alguém
 const equipasDoFiltro=todas=>equipas.filter(g=>['Equipa A','U-23','U-19','Loans'].includes(g)||todas.some(x=>x.equipa===g));
 const opcoesFiltro=todas=>[
@@ -14685,7 +14732,14 @@ function acertarLinhas(caixa){
 }
 
 /* ---------- Plantel de agora, salários e contratos ---------- */
-const plantelAtual=()=>[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31);
+// guarda-se até os jogadores ou a data mudarem; cada um recebe uma lista sua, que pode ordenar à vontade
+let plantelFeito={};
+function plantelGuardado(){
+  if(plantelFeito.de!==jogadores||plantelFeito.data!==ultimaData||plantelFeito.n!==jogadores.size)
+    plantelFeito={de:jogadores,data:ultimaData,n:jogadores.size,l:[...jogadores.values()].filter(j=>(Date.parse(ultimaData)-Date.parse(j.ultima))/864e5<=31)};
+  return plantelFeito.l;
+}
+const plantelAtual=()=>[...plantelGuardado()];
 const salarioDe=j=>valorNum(j.campos['Salário']);
 const expiraDe=j=>j.campos.Expira||prints.get(j.id)?.dados['Contrato até']||'';
 
@@ -15116,7 +15170,13 @@ const temposJogo=['estrela','jogador importante','titular regular','jogador do p
 const minutosDe=j=>j.campos.Jogos===undefined?null:nEst(j.campos.Mins)||0; // "-" numa exportação com estatísticas: não jogou
 const milhar=n=>n.toLocaleString('pt-PT',{useGrouping:'always'});
 
+// Um ecrã pede os alertas várias vezes: fazem-se uma vez por data, até os dados voltarem a ser lidos ou mudar a tática ou uma definição
 function alertas(){
+  const f=alertasFeitos.get(ultimaData);
+  if(f&&f.de===jogadores&&f.tacticas===tacticas&&f.defs===defs)return[...f.l];
+  const l=fazerAlertas();alertasFeitos.set(ultimaData,{de:jogadores,tacticas,defs,l});return[...l];
+}
+function fazerAlertas(){
   const l=[],gente=plantelAtual().map(j=>({j,g:equipaDe(j).g,min:minutosDe(j)}));
   const por=(k,x,texto,urg=0)=>l.push({k,j:x.j,g:x.g,texto,urg,chave:k+':'+x.j.id});
   const titulares=new Map();
@@ -15363,8 +15423,9 @@ function daParaConfirmar(k,id){
 }
 /* Os alertas como eram na importação anterior: volta-se a calcular só com o que se sabia nessa data */
 function alertasEm(data){
+  const feitos=alertasFeitos.get('em '+data);if(feitos)return[...feitos];
   const agora=[jogadores,ultimaData];
-  try{jogadores=atuais([...historias.values()].flat().filter(r=>r.data<=data));ultimaData=data;return alertas()}
+  try{jogadores=atuais([...historias.values()].flat().filter(r=>r.data<=data));ultimaData=data;const l=fazerAlertas();alertasFeitos.set('em '+data,l);return[...l]}
   finally{[jogadores,ultimaData]=agora}
 }
 function continuidade(){
@@ -15840,6 +15901,8 @@ function faixaClube(gente){
   f.hidden=false;
 }
 // A capa cabe sempre num ecrã e acaba nos blocos (no computador, na margem): aperta-se primeiro e só depois encolhe (ou cresce)
+let zoomCapa=null,capaVista='';
+const medidasDaCapa=()=>{const r=$('vHoje').getBoundingClientRect();return[r.top+scrollY,r.width,r.height,innerWidth,innerHeight,document.querySelector('nav').offsetHeight].join()};
 function caberCapa(){
   const v=$('vHoje');v.style.zoom='';v.style.height='';v.classList.remove('justa','dupla');
   if(v.hidden||!v.offsetParent)return;
@@ -15854,12 +15917,21 @@ function caberCapa(){
   }
   if(innerWidth>innerHeight&&innerHeight<600)v.classList.add('dupla');
   if(alto()*.92>livre)v.classList.add('justa');
-  let de=.3,ate=1.15;
-  for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
-  v.style.zoom=de;
+  // fica o maior de 256 tamanhos, entre 0,3 e 1,15. Cada medição obriga a redesenhar a capa: a altura medida
+  // diz logo onde procurar a seguir, e chegam três ou quatro em vez de oito
+  const zoom=i=>.3+i*.85/256,perto=z=>Math.floor((z-.3)*256/.85);
+  let cabe=0,passa=256,z=zoomCapa??perto(livre/alto());
+  for(let n=0;passa-cabe>1;n++){
+    z=n>6?(cabe+passa)>>1:Math.max(cabe+1,Math.min(passa-1,z));
+    v.style.zoom=zoom(z);const a=alto(),q=perto(zoom(z)*livre/a);
+    if(a<=livre){cabe=z;z=Math.max(z+1,q)}else{passa=z;z=Math.min(z-1,q)}
+  }
+  v.style.zoom=zoom(zoomCapa=cabe);
+  capaVista=medidasDaCapa();
 }
 addEventListener('resize',caberCapa);
-const capaDepois=porFrame(caberCapa);
+// depois de pintada só se volta a ajustar se alguma medida tiver mudado (um nome encurtado, uma seta que apareceu)
+const capaDepois=porFrame(()=>{if(capaVista!==medidasDaCapa())caberCapa()});
 $('vHoje').addEventListener('load',capaDepois,true);
 function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[seccaoContinuidade(),oQueMudou(),historicoImportacoes()].filter(Boolean))}
 
@@ -16009,11 +16081,13 @@ new ResizeObserver(([e])=>document.documentElement.style.setProperty('--alto-top
 addEventListener('scroll',()=>document.body.classList.toggle('rolado',scrollY>8),{passive:true});
 const filas='.feitos,.fama,.mini-lista,.separadores,.filtros.fila,#quem .filtros,#submenu .vistas-p,.rolar';
 // o esbatido das setas tem a cor do fundo da fila, que muda com o tema
-function corDoEsbatido(caixa,fila){const cor=getComputedStyle(fila).backgroundColor;caixa.style.setProperty('--fade',cor==='rgba(0, 0, 0, 0)'?'var(--painel)':cor)}
-function comSetas(fila){
-  if(fila.comSetas)return;fila.comSetas=true;
-  const caixa=el('div',{className:'fila-caixa'}),fundo=getComputedStyle(fila);
-  corDoEsbatido(caixa,fila);
+const fundoDe=fila=>{const e=getComputedStyle(fila);return{cor:e.backgroundColor,position:e.position,top:e.top,zIndex:e.zIndex}};
+const esbater=(caixa,cor)=>caixa.style.setProperty('--fade',cor==='rgba(0, 0, 0, 0)'?'var(--painel)':cor);
+function corDoEsbatido(caixa,fila){esbater(caixa,fundoDe(fila).cor)}
+function comSetas(fila,fundo){
+  fila.comSetas=true;
+  const caixa=el('div',{className:'fila-caixa'});
+  esbater(caixa,fundo.cor);
   // a barra de separadores fica presa no topo: passa a ser a caixa a prender-se
   if(fundo.position==='sticky'){Object.assign(caixa.style,{position:'sticky',top:fundo.top,zIndex:fundo.zIndex});fila.style.position='static'}
   const seta=(lado,sinal,t,nome)=>el('button',{type:'button',className:'seta-fila '+lado,textContent:t,ariaLabel:nome,tabIndex:-1,hidden:true,onclick:()=>fila.scrollBy({left:sinal*fila.clientWidth*.7,behavior:'smooth'})});
@@ -16022,7 +16096,8 @@ function comSetas(fila){
   const ver=()=>{e.hidden=fila.scrollLeft<=8;d.hidden=fila.scrollLeft+fila.clientWidth>=fila.scrollWidth-8;caixa.classList.toggle('ha-antes',!e.hidden);caixa.classList.toggle('ha-mais',!d.hidden)};
   fila.addEventListener('scroll',ver,{passive:true});new ResizeObserver(ver).observe(fila);
 }
-new MutationObserver(()=>{for(const f of document.querySelectorAll(filas))comSetas(f)}).observe(document.body,{childList:true,subtree:true});
+// primeiro lêem-se todas as filas e só depois se mexe nelas: alternar obrigava a recalcular o ecrã por cada uma
+new MutationObserver(()=>{const novas=[...document.querySelectorAll(filas)].filter(f=>!f.comSetas).map(f=>[f,fundoDe(f)]);for(const[f,fundo]of novas)comSetas(f,fundo)}).observe(document.body,{childList:true,subtree:true});
 function deslizar(passo){
   // na Glória o dedo percorre os jogadores que segues
   if(atual==='gloria'){
@@ -16626,32 +16701,42 @@ async function mostrarAnular(){
    Não abrevia se dois jogadores ficassem iguais */
 const abreviar=n=>{const p=n.trim().split(/\s+/);return p.length<2||p[0].endsWith('.')?n:p[0][0]+'. '+p.slice(1).join(' ')};
 const maisCurtos=n=>{const p=n.trim().split(/\s+/);return p.length<2||p[0].endsWith('.')?[]:[...new Set([abreviar(n),p[0][0]+'. '+p.at(-1),p.at(-1)])]};
-const cortado=e=>{
-  const x=e.clientWidth?e:e.parentElement;if(!x?.clientWidth)return false;
-  if(x.scrollWidth>x.clientWidth)return true;
-  const s=getComputedStyle(x);
-  if(s.webkitLineClamp>0&&x.scrollHeight>x.clientHeight+4)return true;
-  // um nome partido a meio da palavra também não coube
-  if(s.overflowWrap!=='anywhere')return false;
-  x.style.overflowWrap='normal';const partido=x.scrollWidth>x.clientWidth;x.style.overflowWrap='';
-  return partido;
-};
+// Recebe todos os nomes de uma vez: mexer no ecrã entre duas medições obrigava a recalculá-lo por cada nome
+function cortados(l){
+  const sim=new Set(),porPartir=[];
+  for(const e of l){
+    const x=e.clientWidth?e:e.parentElement;if(!x?.clientWidth)continue;
+    if(x.scrollWidth>x.clientWidth){sim.add(e);continue}
+    const s=getComputedStyle(x);
+    if(s.webkitLineClamp>0&&x.scrollHeight>x.clientHeight+4)sim.add(e);
+    // um nome partido a meio da palavra também não coube
+    else if(s.overflowWrap==='anywhere')porPartir.push([e,x]);
+  }
+  for(const[,x]of porPartir)x.style.overflowWrap='normal';
+  for(const[e,x]of porPartir)if(x.scrollWidth>x.clientWidth)sim.add(e);
+  for(const[,x]of porPartir)x.style.overflowWrap='';
+  return sim;
+}
 function nomesQueCabem(){
   const curtos=new Map(),vezes=new Map();
   for(const j of jogadores.values()){const n=nomeDe(j),c=maisCurtos(n);if(!c.includes(n))vezes.set(n,(vezes.get(n)||0)+1);if(c.length)curtos.set(n,c)}
   for(const l of curtos.values())for(const c of l)vezes.set(c,(vezes.get(c)||0)+1);
   if(!curtos.size)return;
+  const nomes=[];
   for(const e of document.querySelectorAll('strong,b,a,span,small,h2,h3,td,th,div')){
     if(e.childElementCount)continue;
     // volta a tentar com o nome inteiro: a caixa pode ter alargado
     if(e.dataset.inteiro){if(maisCurtos(e.dataset.inteiro).includes(e.textContent))e.textContent=e.dataset.inteiro;delete e.dataset.inteiro}
-    const n=e.textContent,l=curtos.get(n);
-    if(!l||!cortado(e))continue;
-    const serve=l.some(c=>{
-      if(vezes.get(c)>1||!c.includes('.')&&!e.closest('.peca'))return false;
-      e.textContent=c;return !cortado(e);
-    });
-    if(serve){e.dataset.inteiro=n;e.title=n}else e.textContent=n;
+    if(curtos.has(e.textContent))nomes.push(e);
+  }
+  const mau=cortados(nomes);
+  let faltam=nomes.filter(e=>mau.has(e)).map(e=>{const n=e.textContent,peca=e.closest('.peca');return{e,n,l:curtos.get(n).filter(c=>vezes.get(c)<=1&&(c.includes('.')||peca))}});
+  // cada volta experimenta a forma seguinte em todos os que ainda não cabem
+  while(faltam.length){
+    for(const x of faltam)x.e.textContent=x.c=x.l.shift()??x.n;
+    faltam=faltam.filter(x=>x.c!==x.n);
+    const ainda=cortados(faltam.map(x=>x.e));
+    faltam=faltam.filter(x=>{if(ainda.has(x.e))return true;x.e.dataset.inteiro=x.n;x.e.title=x.n});
   }
 }
 let nomesPorVer=0;

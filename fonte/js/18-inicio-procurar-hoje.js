@@ -455,6 +455,8 @@ function faixaClube(gente){
   f.hidden=false;
 }
 // A capa cabe sempre num ecrã e acaba nos blocos (no computador, na margem): aperta-se primeiro e só depois encolhe (ou cresce)
+let zoomCapa=null,capaVista='';
+const medidasDaCapa=()=>{const r=$('vHoje').getBoundingClientRect();return[r.top+scrollY,r.width,r.height,innerWidth,innerHeight,document.querySelector('nav').offsetHeight].join()};
 function caberCapa(){
   const v=$('vHoje');v.style.zoom='';v.style.height='';v.classList.remove('justa','dupla');
   if(v.hidden||!v.offsetParent)return;
@@ -469,12 +471,21 @@ function caberCapa(){
   }
   if(innerWidth>innerHeight&&innerHeight<600)v.classList.add('dupla');
   if(alto()*.92>livre)v.classList.add('justa');
-  let de=.3,ate=1.15;
-  for(let i=0;i<8;i++){const z=(de+ate)/2;v.style.zoom=z;if(alto()<=livre)de=z;else ate=z}
-  v.style.zoom=de;
+  // fica o maior de 256 tamanhos, entre 0,3 e 1,15. Cada medição obriga a redesenhar a capa: a altura medida
+  // diz logo onde procurar a seguir, e chegam três ou quatro em vez de oito
+  const zoom=i=>.3+i*.85/256,perto=z=>Math.floor((z-.3)*256/.85);
+  let cabe=0,passa=256,z=zoomCapa??perto(livre/alto());
+  for(let n=0;passa-cabe>1;n++){
+    z=n>6?(cabe+passa)>>1:Math.max(cabe+1,Math.min(passa-1,z));
+    v.style.zoom=zoom(z);const a=alto(),q=perto(zoom(z)*livre/a);
+    if(a<=livre){cabe=z;z=Math.max(z+1,q)}else{passa=z;z=Math.min(z-1,q)}
+  }
+  v.style.zoom=zoom(zoomCapa=cabe);
+  capaVista=medidasDaCapa();
 }
 addEventListener('resize',caberCapa);
-const capaDepois=porFrame(caberCapa);
+// depois de pintada só se volta a ajustar se alguma medida tiver mudado (um nome encurtado, uma seta que apareceu)
+const capaDepois=porFrame(()=>{if(capaVista!==medidasDaCapa())caberCapa()});
 $('vHoje').addEventListener('load',capaDepois,true);
 function paginaMudancas(){destaques();$('corpoMudancas').replaceChildren(...[seccaoContinuidade(),oQueMudou(),historicoImportacoes()].filter(Boolean))}
 

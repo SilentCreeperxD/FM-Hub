@@ -39,7 +39,7 @@ let filtrosAlbum={...semFiltros},ordemAlbum='moldura',inverterAlbum=false;
 // quadrados dos filtros: a cor da moldura, "mais de N" selos e a forma do selo de cada raridade (sem nada dentro)
 const quadrado=(classe,...dentro)=>el('span',{className:'quadrado '+classe},...dentro);
 const chipsRaridade=passa=>[['','Todas'],...niveisStamp.map(([k,nome])=>[k,nome,x=>passa(x,k),{cont:()=>quadrado('',imagemForma(k))}])];
-const nomeEquipa={'Equipa A':'Equipa A','Equipa B':'Equipa B','U-23':'Sub-23','U-21':'Sub-21','U-19':'Sub-19','U-18':'Sub-18','VIZ (B)':'Viz (B)',Loans:'Loan'};
+const nomeEquipa={'Equipa A':'Equipa A','Equipa B':'Equipa B','U-23':'Sub-23','U-21':'Sub-21','U-19':'Sub-19','U-18':'Sub-18','VIZ (B)':'Viz (B)',Loans:'Emprest.'};
 // as quatro equipas pedidas aparecem sempre; as outras só quando há lá alguém
 const equipasDoFiltro=todas=>equipas.filter(g=>['Equipa A','U-23','U-19','Loans'].includes(g)||todas.some(x=>x.equipa===g));
 const opcoesFiltro=todas=>[
