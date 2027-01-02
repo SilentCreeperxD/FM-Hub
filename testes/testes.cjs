@@ -128,6 +128,9 @@ teste('idioma: o globo passa a app para inglês britânico sem mexer nos dados, 
   await p.waitForFunction(()=>document.querySelector('#lateral').textContent.includes('Settings'));
   await p.evaluate(()=>{location.hash='#plantel'});await p.waitForFunction(()=>document.body.textContent.includes('Teste 1'));
   assert.deepEqual(await p.evaluate(()=>['Plantel','1 contrato a acabar','Faltam 3 imagens','1,5 M €','12 jogos'].map(traduzir)),['Squad','1 contract ending','3 images missing','€1.5M','12 appearances']);
+  // termos do FM em inglês: papéis, à-vontade, lugares, características, prémios e listas
+  assert.deepEqual(await p.evaluate(()=>['Valor estimado','Ponta de Lança (At): Ana','DBI-De 3,5★','muito à vontade','À vontade','DA-E','MOC','Jogador do Plantel','Extrovertida, Volátil','Tenta Chutar de Primeira; Gere o Ritmo de Jogo','Gere o Ritmo de Jogo','Cláusula de rescisão','3.º na Liga 3','10× Prémio de liga','Jul. 2030','Académico de Viseu','Vitória de Guimarães','Nacional'].map(traduzir)),
+    ['Transfer value','Advanced Forward (At): Ana','BPD-De 3.5★','accomplished','Familiarity','WB (L)','AMC','Squad Player','Outspoken, Volatile','Tries First Time Shots; Dictates Tempo','Dictates Tempo','Minimum fee release clause','3rd in Liga 3','10× League award','Jul 2030','Académico de Viseu','Vitória de Guimarães','Nacional']);
   await p.evaluate(()=>{location.hash='#inicio'});await p.click('#idioma');
   await p.waitForFunction(()=>document.documentElement.lang!=='en-GB'&&document.querySelector('#lateral').textContent.includes('Definições'));
 });
@@ -200,6 +203,21 @@ teste('importar duas vezes não duplica; scripts não correm; campos vazios não
   await importar(p,ficheiro('b.html',html(cab,['1','Ana','','5','6'])),['2035-03-12']);
   const r=await p.evaluate(()=>[jogadores.size,jogadores.get('1').campos,window.mau]);
   assert.equal(r[0],2);assert.equal(r[1].Pas,'10');assert.equal(r[1]['Imp#2'],'6');assert.equal(r[2],undefined);
+});
+teste('exportação do FM em inglês: dá os mesmos dados que a portuguesa',async p=>{
+  const nb='€82,000 p/w',pares=[['UID','IDU','1','1'],['Inf','Inf','Inj','Les'],['Name','Jogador','Ana Teste - Pick Player','Ana Teste'],['Position','Posição','D/WB (RL), AM (C), ST (C)','D/DA (DE), MO (C), PL (C)'],
+    ['Nat','Nac','POR','POR'],['DoB','Data Nasc.','14/2/2010 (24 years old)','14/2/2010 (24 anos)'],['Club','Clube','Meu','Meu'],['Transfer Value','Valor Estimado','€900K - €3.1M','900m € - 3,1M €'],['Wage','Salário',nb,'82.000 € p/s'],['Expires','Expira','30/6/2037','30/6/2037'],
+    ['Left Foot','Pé Esquerdo','Fairly Strong','Bastante Forte'],['Personality','Personalidade','Model Professional','Profissional Modelo'],['Apps','Jogos','20 (3)','20 (3)'],['Mins','Mins','1,954','1.954'],['Av Rat','Cl Med','6.99','6.99'],['Pas %','% Passe','91%','91%'],['Tck W','Des G','12','12'],
+    ['Cor','Cnt','4','4'],['Cnt','Cnc','15','15'],['Com','Com','3','3'],['Nat','AF','17','17'],['Fla','Imp','9','9'],['Jum','Imp#2','11','11'],['Pos','Pos','8','8'],['1v1','1x1','2','2']];
+  const ler=(k,l=pares)=>p.evaluate(t=>{const r=lerExportacao(t);return[...r.jogadores.values()]},String(html(l.map(x=>x[k]),l.map(x=>x[k+2]))));
+  const[en]=await ler(0),[pt]=await ler(1);assert.deepEqual(en,{...pt,Jogador:'Ana Teste'});
+  assert.equal(await p.evaluate(([a,b])=>valorNum(a)+'|'+valorNum(b),[en['Valor Estimado'],en['Salário']]),'2000000|82000');
+  const datas=await p.evaluate(t=>[...lerExportacao(t).jogadores.values()].map(c=>c.Expira),String(html(['UID','Name','Expires'],['1','Ana','6/30/2037'],['2','Rui','1/5/2036'])));assert.deepEqual(datas,['30/6/2037','5/1/2036']);
+  assert.deepEqual(await p.evaluate(t=>{const c=lerExportacao(t).jogadores.get('1');return[c.Inf,equipaDe({id:'1',campos:c}).g]},String(html(['UID','Name','Inf'],['1','Ana','Loa']))),['Emp','Loans']);
+  // "Nat" vazia nas duas colunas: a segunda é a aptidão física; sem UID nem IDU, a mensagem de sempre
+  assert.deepEqual(await p.evaluate(t=>[...lerExportacao(t).colunas],String(html(['Unique ID','Player','Nat','Nat'],['1','Ana','-','-']))),['IDU','Jogador','Nac','AF']);
+  await importar(p,ficheiro('a.html',html(pares.map(x=>x[0]),pares.map(x=>x[2]))),['2035-02-12']);
+  const c=await p.evaluate(()=>jogadores.get('1').campos);assert.equal(c['Posição'],'D/DA (DE), MO (C), PL (C)');assert.equal(c['Cnt'],'4');
 });
 teste('ficheiros da mesma data juntam-se e "-" não apaga',async p=>{
   await importar(p,[ficheiro('a.html',html(['IDU','Jogador','Pas'],['1','Ana','10'])),ficheiro('b.html',html(['IDU','Jogador','Pas','Mins'],['1','Ana','-','900']))],['2035-02-12','2035-02-12']);
@@ -1989,7 +2007,8 @@ teste('capa do clube: um nome que não cabe passa a inicial, e volta inteiro qua
 });
 
 teste('campo: em nenhuma tática uma carta tapa o nome de outra, do telemóvel pequeno ao computador',async p=>{
-  await p.evaluate(()=>abrirExemplo());await p.waitForFunction(()=>jogadores.size>20&&tacticas.length);
+  await Promise.all([p.waitForEvent('load'),p.evaluate(()=>{abrirExemplo()})]); // recarrega a página: não esperar pelo fim lá dentro
+  await p.waitForFunction(()=>jogadores.size>20&&tacticas.length);
   const taticas={'4-2-3-1':['GR','D-E','D-C','D-C','D-D','M-C','M-C','MO-E','MO-C','MO-D','PL-C'],'4-4-2':['GR','D-E','D-C','D-C','D-D','M-E','M-C','M-C','M-D','PL-C','PL-C'],
     '4-1-2-1-2':['GR','D-E','D-C','D-C','D-D','MD-C','M-C','M-C','MO-C','PL-C','PL-C'],'3-4-3':['GR','D-C','D-C','D-C','DA-E','MD-C','MD-C','DA-D','MO-E','PL-C','MO-D']};
   for(const[width,height]of[[360,640],[390,844],[1280,720]]){

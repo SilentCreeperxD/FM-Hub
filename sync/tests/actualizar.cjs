@@ -1,11 +1,11 @@
 // O botão "Atualizar" da página do PC: troca o programa verdadeiro por uma versão mais recente, com um site imitado. Correr: node sync/tests/actualizar.cjs
 const {chromium}=require('playwright'),{execFileSync,spawn}=require('child_process'),crypto=require('crypto'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert');
 const sync=path.join(__dirname,'..'),SITE='https://silentcreeperxd.github.io/FM-Hub/',nova=n=>fs.mkdtempSync(path.join(os.tmpdir(),'fmhub-'+n+'-'));
-const cargo=(pasta,alvo,...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(pasta,'Cargo.toml'),...a.slice(1)],{stdio:['ignore','pipe','inherit'],env:{...process.env,CARGO_TARGET_DIR:alvo,CARGO_PROFILE_DEV_STRIP:'true'}});
+const cargo=(pasta,alvo,...a)=>execFileSync('cargo',[a[0],'-q','--manifest-path',path.join(pasta,'Cargo.toml'),...a.slice(1)],{stdio:['ignore','pipe','inherit'],env:{...process.env,LC_ALL:'pt_PT.UTF-8',CARGO_TARGET_DIR:alvo,CARGO_PROFILE_DEV_STRIP:'true'}});
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
   const casa=nova('casa'),pasta=nova('pc'),dados=nova('dados'),copia=nova('fonte'),nome='fmhub-sync'+(process.platform==='win32'?'.exe':''),exe=path.join(pasta,nome);
-  const env={...process.env,HOME:casa,USERPROFILE:casa,LOCALAPPDATA:dados,FMHUB_IP:'192.168.1.9',FMHUB_SEM_NAVEGADOR:'1'};
+  const env={...process.env,LC_ALL:'pt_PT.UTF-8',HOME:casa,USERPROFILE:casa,LOCALAPPDATA:dados,FMHUB_IP:'192.168.1.9',FMHUB_SEM_NAVEGADOR:'1'};
   let processo,janela='',b;const certo=t=>console.log('  certo: '+t);
   const ate=async(f,oque)=>{for(const fim=Date.now()+30000;Date.now()<fim;await espera(100))if(await f())return;throw Error('à espera de: '+oque+'\n'+janela.slice(-800))};
   try{

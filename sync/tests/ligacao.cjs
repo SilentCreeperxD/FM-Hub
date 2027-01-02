@@ -11,7 +11,7 @@ async function ate(f,oque,s=40){for(const fim=Date.now()+s*1000;Date.now()<fim;a
   const casa=nova('casa'),pasta=nova('pc'),perfil=nova('telemovel');
   cargo('run','--example','save_inventado','--',casa);cargo('build');
   const exe='fmhub-sync'+(process.platform==='win32'?'.exe':'');fs.copyFileSync(path.join(sync,'target','debug',exe),path.join(pasta,exe));fs.chmodSync(path.join(pasta,exe),0o755);
-  const ligarPC=async ip=>{pc.ip=ip;pc.janela='';pc.processo=spawn(path.join(pasta,exe),[],{env:{...process.env,HOME:casa,USERPROFILE:casa,FMHUB_IP:ip}});for(const s of['stdout','stderr'])pc.processo[s].on('data',b=>pc.janela+=b);await ate(()=>/Fico à espera/.test(pc.janela),'o programa abrir')};
+  const ligarPC=async ip=>{pc.ip=ip;pc.janela='';pc.processo=spawn(path.join(pasta,exe),[],{env:{...process.env,LC_ALL:'pt_PT.UTF-8',HOME:casa,USERPROFILE:casa,FMHUB_IP:ip}});for(const s of['stdout','stderr'])pc.processo[s].on('data',b=>pc.janela+=b);await ate(()=>/Fico à espera/.test(pc.janela),'o programa abrir')};
   const desligarPC=()=>new Promise(r=>{if(!pc.processo)return r();pc.processo.once('exit',r);pc.processo.kill();pc.processo=null});
   const endereco=()=>pc.janela.match(/http:\/\/[\d.]+:\d+\/[a-z0-9]{16}/)?.[0];
   let c,p;const erros=[];

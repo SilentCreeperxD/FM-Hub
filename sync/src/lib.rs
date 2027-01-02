@@ -23,6 +23,7 @@ pub mod extraccao;
 pub mod financas;
 pub mod hub;
 pub mod identidade;
+pub mod idioma;
 pub mod jogos;
 pub mod jogos_fm20;
 pub mod leitura;

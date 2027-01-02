@@ -288,7 +288,7 @@ function lugarAgora(){
 }
 // O estatuto do clube, no canto do cartão dele. O save não traz a reputação: sai das divisões e do que se ganhou.
 // É uma conquista: fica no nível mais alto alcançado, mesmo que o clube desça
-const estatutosClube=['Local','Regional','Nacional','Continental','Mundial'];
+const estatutosClube=['Local','Regional',EM_INGLES?'National':'Nacional','Continental','Mundial'];
 const comoChegar=['','Chegar ao segundo ou ao terceiro escalão','Chegar à primeira divisão ou ganhar a taça','Chegar a uma final continental','Ganhar a Champions ou o Mundial de Clubes'];
 // um símbolo por nível: alfinete, mapa, bandeira, globo e globo com coroa
 const desenhosEstatuto=['<path d="M50 90C30 66 22 54 22 40a28 28 0 0 1 56 0c0 14-8 26-28 50z"/><circle cx="50" cy="40" r="10"/>',
