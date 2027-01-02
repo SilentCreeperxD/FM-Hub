@@ -45,7 +45,7 @@ pub enum Saida {
     Libras(u32),
 }
 
-fn linha(r: &[u8]) -> Option<Anterior> {
+pub(crate) fn linha(r: &[u8]) -> Option<Anterior> {
     let (tipo, jogos, golos) = (r[4], r[5], r[6]);
     Some(Anterior {
         ano: u16_at(r, 0)?,

@@ -10,6 +10,7 @@
 
 pub mod actualizar;
 pub mod anteriores;
+pub mod base_do_jogo;
 pub mod calendario;
 pub mod caras;
 pub mod carreira;

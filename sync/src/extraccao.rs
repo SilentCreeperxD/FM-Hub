@@ -1,6 +1,7 @@
 //! Do save para uma extracção neutra, sem nada que o jogo esconda.
 
 use crate::anteriores::{self, Anterior};
+use crate::base_do_jogo;
 use crate::calendario;
 use crate::carreira::{self, Treinador};
 use crate::castigos;
@@ -678,7 +679,7 @@ fn id_do_jogo(l: &[clubs::Club], i: usize) -> Option<u32> {
 }
 
 /// Junta no fim as épocas de antes da carreira. O total fica como estava: dessas não se sabem todas as colunas.
-fn com_anteriores(mut h: Historico, idu: u32, x: &Contexto) -> Historico {
+fn com_anteriores(h: Option<Historico>, idu: u32, x: &Contexto) -> Option<Historico> {
     let clube = |id: u32| {
         let c = x.clubes_por_id.get(&id)?;
         let pais = c.nation_index.and_then(|n| pessoa::pais(*x.paises.get(n as usize)?));
@@ -688,9 +689,14 @@ fn com_anteriores(mut h: Historico, idu: u32, x: &Contexto) -> Historico {
     let primeiro_ano = if x.fm27 { 2026 } else { x.primeiro_ano };
     let escrita = Escrita { equipa: &clube, euros_por_libra: x.euros_por_libra, primeiro_ano };
     let mut l: Vec<_> = x.anteriores.get(&idu).into_iter().flat_map(|l| percurso::anteriores(l, &escrita)).collect();
+    if l.is_empty() {
+        return h;
+    }
+    // quem ainda não tem nenhuma linha nesta carreira também traz as de antes
+    let mut h = h.unwrap_or_else(|| Historico { epocas: vec![], oficiais: vec![], total: None });
     l.retain(|a| !h.epocas.iter().any(|e| (&e.ano, &e.equipa) == (&a.ano, &a.equipa)));
     h.epocas.extend(l);
-    h
+    Some(h)
 }
 
 /// No FM20 não há ficheiro de estatísticas: somam-se os jogos que cada ficha traz, pela equipa principal.
@@ -884,7 +890,7 @@ fn converter(p: &Player, idu: u32, investigar: bool, x: &Contexto) -> Jogador {
         camisola: nosso.or(cedido_a_nos).zip(numero).and_then(|(c, n)| contratos::camisola(&x.db[p.db_offset..fim], n, c.equipa, x.fm27, x.fm20)),
         atributos: atributos(p),
         estatisticas: epoca.map(percurso::estatisticas),
-        historico: passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)).map(|h| com_anteriores(h, idu, x)),
+        historico: com_anteriores(passadas(p, fim, epoca, x).and_then(|l| historico(&l, x)), idu, x),
         provisorio: Provisorio {
             entrada_clube: p.joined_club.clone(),
             inicio_contrato: nosso.map(|c| c.renovado.clone()),
@@ -1082,6 +1088,11 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
                 dg.do_clube_sem_identidade += (clube.is_some() && clube_uid(p) == clube) as usize;
             }
         }
+    }
+    if fm27 {
+        // o que já estiver no save vale mais do que a base de dados
+        let faltam = escolhidos.iter().map(|x| x.1).filter(|u| !contexto.anteriores.contains_key(u)).collect();
+        contexto.anteriores.extend(base_do_jogo::anteriores(27, &faltam));
     }
     contexto.historial = estatisticas::historial(s, fm27, contexto.fm20);
     let no_clube: BTreeSet<u32> = escolhidos.iter().filter(|(p, u)| clube_uid(p) == clube || tem_contrato_com(p, *u, &contexto)).map(|x| x.1).collect();

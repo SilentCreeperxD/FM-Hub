@@ -35,9 +35,10 @@ emblemas dos clubes deles (precisa da app 0.255). O programa não traz imagens.
 NO FM27 vêm também as transferências feitas durante a carreira (as que o jogo
 já traz feitas no primeiro dia não), as listas preferenciais, os relatórios dos
 olheiros, os prémios individuais, os castigos do plantel, os capitães, a tática
-(com os papéis com e sem bola) e os troféus que fores ganhando. O historial só
-tem as épocas
-desta carreira. O jogo mostra o valor como um intervalo: aqui vem um só valor,
+(com os papéis com e sem bola) e os troféus que fores ganhando. As épocas de
+antes da carreira leem-se na base de dados do FM27 instalado neste PC (Steam,
+Epic ou Xbox), porque o save não as traz. O programa só a lê. Se o jogo não
+estiver neste PC, vêm só as épocas desta carreira. O jogo mostra o valor como um intervalo: aqui vem um só valor,
 dentro dele ou muito perto.
 
 NO FM20 vêm o plantel com os atributos, os contratos (salários, prémios e
