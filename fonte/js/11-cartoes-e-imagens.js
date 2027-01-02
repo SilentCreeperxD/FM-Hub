@@ -404,10 +404,10 @@ function abrirRegistos(id,depois){
   const pintar=erro=>{
     const j=pessoa(id),q=conquistas(j),marco=(t,de,...x)=>el('li',{},el('span',{className:'quem'},el('strong',{textContent:t}),el('small',{textContent:de})),...x);
     const guardarBolas=async l=>{try{await gravar([],[],[{...notas.get(id),id,texto:notas.get(id)?.texto||'',bolas:l,quando:Date.now()}]);await mostrar();depois?.();pintar()}catch{pintar('Não consegui guardar.')}};
-    const ano=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano da Bola de Ouro'});
+    const ano=el('input',{type:'number',inputMode:'numeric',placeholder:anoJogo(),ariaLabel:'Ano da Bola de Ouro'});
     const juntar=el('form',{className:'nova-bola'},ano,el('button',{className:'sec',textContent:'Juntar'}));
     juntar.onsubmit=e=>{e.preventDefault();const a=ano.value.trim();
-      if(!/^\d{4}$/.test(a)||a<'1950'||a>ultimaData.slice(0,4))return pintar(`Escreve um ano com quatro algarismos, até ${ultimaData.slice(0,4)}.`);
+      if(!/^\d{4}$/.test(a)||a<'1950'||a>anoJogo())return pintar(`Escreve um ano com quatro algarismos, até ${anoJogo()}.`);
       if(q.bolas.includes(a))return pintar('Esse ano já está registado.');
       guardarBolas([...notas.get(id)?.bolas||[],a])};
     const tirar=a=>{const b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:'Apagar Bola de Ouro '+a},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar a Bola de Ouro de ${a}?`,'Apagar'))guardarBolas((notas.get(id)?.bolas||[]).filter(x=>x!==a))};return b};

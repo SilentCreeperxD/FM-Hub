@@ -1,6 +1,7 @@
 /* ---------- Simulador: planos com hipóteses, à parte dos dados ---------- */
 let planoAberto='';
-const lerDinheiro=t=>{const n=t.trim()?valorNum(t.trim().replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
+// "8 milhões" por extenso vale o mesmo que "8M"; um número negativo não é um preço
+const lerDinheiro=t=>{t=t.trim();const n=t&&!/^[-−]/.test(t)?valorNum(t.replace(/mil\s+milh(?:ões|oes)/i,'mM').replace(/milh(?:ões|oes|ão|ao)|million/i,'M').replace(/k\b/i,'m')):null;return n!=null&&Number.isFinite(n)&&n>=0?n:null};
 const mostrarDinheiro=n=>n==null?'':n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:3})+' M'+simbolo:euros(n);
 // Efeito de um plano. O que falta preencher não entra nas contas e vai em `falta`
 function contasDoPlano(c){
@@ -88,7 +89,7 @@ function simulador(){
 }
 const paginaSimulador=()=>$('vSimulador').replaceChildren(...simulador());
 // valores curtos em todo o menu: 44,7 M€, 375 mil €, 9 310 €
-const valorFin=n=>n==null?'-':Math.abs(n)>=1e6?milhoes(n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil '+simbolo:euros(n).replace('-','−');
+const valorFin=n=>n==null?'-':Math.abs(n)>=999500?milhoes(Math.abs(n)<1e6?Math.sign(n)*1e6:n):Math.abs(n)>=1e4?(n<0?'−':'')+Math.round(Math.abs(n)/1e3)+' mil '+simbolo:euros(n).replace('-','−');
 const mesAno=o=>o?`${maiuscula(meses3[Math.floor(o/100)%100-1]||'')} ${Math.floor(o/1e4)}`.trim():'';
 // uma carta por jogador, com um valor e uma linha por baixo
 function cartaFin(j,valor,nota){

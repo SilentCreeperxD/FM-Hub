@@ -639,7 +639,7 @@ teste('clube: registar, editar, cancelar e apagar; troféus agrupados e melhor c
 });
 teste('clube: a moldura muda aos 10, 25, 50 e 100 troféus, e volta atrás se deixarem de ser tantos',async p=>{
   await gravar(p,[est('1',{Jogador:'Um-1'})]);
-  const com=async(de,ate,extra={})=>{await p.evaluate(async([de,ate,extra])=>{const l=[];for(let i=de;i<=ate;i++)l.push({id:'tr'+i,tipo:'trofeu',nome:i%2?'Liga':'Taça',epoca:String(2000+i),notas:'',quando:Date.now(),...extra});await window.gravar([],[],[],l);await mostrar();location.hash='#clube'},[de,ate,extra]);await p.waitForSelector('#vLegado .cabeca');return(await p.locator('#vLegado .cabeca').getAttribute('class')).replace(/^cabeca ?(moldura-cartao )?/,'')};
+  const com=async(de,ate,extra={})=>{await p.evaluate(async([de,ate,extra])=>{const l=[];for(let i=de;i<=ate;i++)l.push({id:'tr'+i,tipo:'trofeu',nome:i%2?'Liga':'Taça',epoca:String(2000+i),notas:'',quando:Date.now(),...extra});await gravar([],[],[],l);await mostrar();location.hash='#clube'},[de,ate,extra]);await p.waitForSelector('#vLegado .cabeca');return(await p.locator('#vLegado .cabeca').getAttribute('class')).replace(/^cabeca ?(moldura-cartao )?/,'')};
   assert.equal(await com(1,9),'');
   for(const[de,ate,classe]of[[10,10,'bronze'],[11,24,'bronze'],[25,25,'prata'],[26,49,'prata'],[50,50,'ouro'],[51,99,'ouro'],[100,100,'lenda']])assert.equal(await com(de,ate),classe,ate+' troféus');
   assert.deepEqual(await p.locator('#kpiTrofeus>*').evaluateAll(l=>l.map(x=>getComputedStyle(x).color)),Array(2).fill('rgb(180, 131, 242)'));
@@ -2804,6 +2804,43 @@ teste('Por tratar mostra os mesmos avisos do clube que o bloco conta',async p=>{
   const n=await p.evaluate(()=>{location.hash='#hoje';paginaHoje();return[document.querySelector('.b-alerta .bloco-lado').getAttribute('aria-label'),document.querySelector('#faixaClube>a').textContent]});
   assert.equal(n[0].replace(/\D/g,''),n[1].replace(/\D/g,''));
   await p.evaluate(()=>{location.hash='#alertas'});await p.locator('#vAlertas').getByText('Contratos: 1 a acabar').click();await p.waitForFunction(()=>location.hash==='#salarios');
+});
+
+teste('sem jogadores importados, só com troféus escritos à mão ou antigos jogadores, todos os ecrãs abrem',async p=>{
+  const abrir=()=>p.evaluate(()=>Object.keys(pintores).flatMap(v=>{history.replaceState(null,'','#'+v);try{navegar();return[]}catch(e){return[v+': '+e.message]}}));
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'t1',tipo:'trofeu',epoca:'2033/34',nome:'Taça Inventada',lugar:null,notas:''},{id:'t2',tipo:'trofeu',epoca:'2034/35',nome:'Taça Inventada',lugar:null,notas:''}]);await mostrar()});
+  assert.deepEqual(await abrir(),[]);
+  assert.deepEqual(await p.evaluate(()=>[anoEpoca(),anoJogo(),sequencia(historia.filter(x=>x.tipo==='trofeu')).length]),[2034,'2035',2]);
+  await p.evaluate(async()=>{await gravar([],[],[],[{id:'a|9',tipo:'antigo',idJogador:'9',nome:'Antigo Inventado',posicao:'PL (C)',data:'2035-03-12',oficiais:[{ano:'2033/34',equipa:'Teste',jogos:10,golos:2}]}]);await mostrar()});
+  assert.deepEqual(await abrir(),[]);
+  // as janelas que pedem um ano também abrem
+  await p.evaluate(()=>abrirGoat({j:pessoa('9'),pontos:0,linhas:[]}));assert.equal(await p.locator('dialog.goat-ficha input[type=number]').getAttribute('placeholder'),'2035');
+});
+
+teste('dinheiro: "8 milhões" são milhões, negativos não entram, e 999 600 não se escreve "1000 mil"',async p=>{
+  const l=await p.evaluate(()=>['8 milhões','1 milhão','1,5 milhoes','2 mil milhões','8 mil','8M','50k','12,5M','50.000','-5','−5','abc',''].map(lerDinheiro));
+  assert.deepEqual(l,[8e6,1e6,1.5e6,2e9,8e3,8e6,5e4,12.5e6,5e4,null,null,null,null]);
+  const v=await p.evaluate(()=>[curto(999499),curto(999500),curto(1e6),valorFin(999600),valorFin(-999600),valorFin(999400)]);
+  assert.deepEqual(v.map(x=>x.replace(/\s/g,' ')),['999 mil €','1 M€','1 M€','1 M€','−1 M€','999 mil €']);
+});
+
+teste('o que se muda à mão fica, mesmo com dados vindos de um relógio adiantado; uma cópia mais antiga não ganha',async p=>{
+  const r=await p.evaluate(async()=>{
+    const x={id:'t1',tipo:'trofeu',epoca:'2034/35',nome:'Do PC',lugar:null,notas:''},nome=async()=>(await todos('historia')).find(y=>y.id==='t1').nome,daqui=Date.now(),l=[];
+    await gravar([],[],[{id:'1',texto:'do PC',quando:daqui+6e5}],[{...x,quando:daqui+6e5}],[],'recente');
+    await gravar([],[],[{id:'1',texto:'à mão',quando:daqui}],[{...x,nome:'À mão',quando:daqui}]);l.push(await nome(),(await todos('notas'))[0].texto);
+    await gravar([],[],[],[{...x,quando:daqui+6e5}],[],'recente');l.push(await nome());
+    await gravar([],[],[],[{id:'definicoes',tipo:'definicoes',quando:daqui+6e5,limites:{contrato:12}}],[],'recente');await mostrar();await guardarDefs({limites:{contrato:3}});l.push(limite('contrato'));
+    return l});
+  assert.deepEqual(r,['À mão','à mão','À mão',3]);
+});
+
+teste('definições: duas janelas abertas não apagam a escolha uma da outra',async(p,novo,c)=>{
+  await gravar(p,[['1','2035-03-12',{Clube:'Teste'}]]);
+  const q=await c.newPage();await q.goto(p.url());await q.waitForFunction(()=>{try{return jogadores.size===1}catch{return false}});
+  await p.evaluate(()=>guardarDefs({limites:{contrato:7}}));await q.evaluate(()=>guardarDefs({nomesFM:true}));
+  const d=await q.evaluate(async()=>(await todos('historia')).find(x=>x.id==='definicoes'));
+  assert.equal(d.limites.contrato,7);assert.equal(d.nomesFM,true);
 });
 
 (async()=>{

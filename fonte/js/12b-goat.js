@@ -84,10 +84,10 @@ function abrirGoat(x){
     }
     const minhas=notas.get(j.id)?.selecao||[];
     const guardar=async l=>{try{await gravar([],[],[{...notas.get(j.id),id:j.id,texto:notas.get(j.id)?.texto||'',selecao:l,quando:Date.now()}]);await mostrar();pintar()}catch{pintar('Não consegui guardar.')}};
-    const tipo=el('select',{ariaLabel:'Título de seleção'},...selecoes.map(([v,t])=>new Option(t,v))),ano=el('input',{type:'number',inputMode:'numeric',placeholder:ultimaData.slice(0,4),ariaLabel:'Ano do título'});
+    const tipo=el('select',{ariaLabel:'Título de seleção'},...selecoes.map(([v,t])=>new Option(t,v))),ano=el('input',{type:'number',inputMode:'numeric',placeholder:anoJogo(),ariaLabel:'Ano do título'});
     const juntar=el('form',{className:'goat-selecao'},tipo,ano,el('button',{className:'sec',textContent:'Juntar'}));
     juntar.onsubmit=e=>{e.preventDefault();const t=tipo.value,a=ano.value.trim();
-      if(!/^\d{4}$/.test(a)||a<'1950'||a>ultimaData.slice(0,4))return pintar(`Escreve um ano com quatro algarismos, até ${ultimaData.slice(0,4)}.`);
+      if(!/^\d{4}$/.test(a)||a<'1950'||a>anoJogo())return pintar(`Escreve um ano com quatro algarismos, até ${anoJogo()}.`);
       if(minhas.some(y=>y.t===t&&y.a===a))return pintar('Esse título já está registado.');
       guardar([...minhas,{t,a}])};
     const tirar=y=>{const nome=selecoes.find(s=>s[0]===y.t)[1],b=el('button',{type:'button',className:'icone',title:'Apagar',ariaLabel:`Apagar ${nome} ${y.a}`},icone('lixo'));b.onclick=async()=>{if(await perguntar(`Apagar ${nome} ${y.a}?`,'Apagar'))guardar(minhas.filter(z=>z!==y))};return el('li',{},el('span',{className:'quem'},el('strong',{textContent:`${nome} ${y.a}`})),b)};

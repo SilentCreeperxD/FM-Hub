@@ -114,8 +114,10 @@ async function gravar(registos,fotos=[],notas=[],historia=[],prints=[],copia='')
     };
     for(const[nome,itens]of comDados.filter(x=>x[0]!=='registos')){
       const l=t.objectStore(nome);
-      for(const x of itens)l.get(nome==='prints'?[x.id,x.data]:x.id).onsuccess=e=>{
+      for(const y of itens)l.get(nome==='prints'?[y.id,y.data]:y.id).onsuccess=e=>{
         const a=e.target.result;
+        // o que se acaba de mudar à mão ganha sempre, mesmo que o anterior tenha vindo de um aparelho com o relógio adiantado
+        const x=!copia&&nome!=='prints'&&y.quando>=Date.now()-6e4&&a?.quando>y.quando?{...y,quando:a.quando+1}:y;
         if(nome==='prints'&&a)l.put((x.quando||0)>=(a.quando||0)?juntarPrint(a,x):juntarPrint(x,a));
         // a identificação da carreira nunca se perde, venha a cópia de onde vier
         else if(x.id==='definicoes'){const[y,z]=(x.quando||0)>=(a?.quando||0)?[x,a]:[a,x],c=juntarCarreira(z?.carreira,y.carreira);l.put(c?{...y,carreira:c}:y)}
