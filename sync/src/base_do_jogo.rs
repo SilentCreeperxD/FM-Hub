@@ -27,10 +27,12 @@ const ZSTD: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
 const TABELA: u32 = 0x8f92_eab1;
 /// Um índice maior do que isto não é o que se conhece. O verdadeiro tem 5 MB.
 const MAIOR_INDICE: u64 = 64 << 20;
+/// Os ficheiros dos nomes e das provas têm cerca de 300 MB depois de abertos.
+const MAIOR_BASE: u64 = 1 << 30;
 
 /// As épocas de antes da carreira de cada um destes jogadores, por IDU. Vazio se o jogo não estiver neste PC ou tiver outro formato.
 pub fn anteriores(edicao: u16, quem: &HashSet<u32>) -> HashMap<u32, Vec<Anterior>> {
-    instalacoes(edicao).iter().filter_map(|p| mais_recente(&p.join("shared/data/database/db"), edicao)).find_map(|p| ler(&p, quem)).unwrap_or_default()
+    instalacoes(edicao).iter().filter_map(|p| mais_recente(&p.join("shared/data/database/db"), edicao, "pl_hist_dt.dat")).find_map(|p| ler(&p, quem)).unwrap_or_default()
 }
 
 /// Onde o jogo pode estar: Steam, Epic e Xbox. `FMHUB_JOGO` serve para o indicar à mão.
@@ -55,9 +57,9 @@ fn instalacoes(edicao: u16) -> Vec<PathBuf> {
 }
 
 /// Cada atualização dos plantéis é uma pasta nova ("2700", "2710"), e o jogo usa a última. As das edições anteriores também lá estão.
-fn mais_recente(db: &Path, edicao: u16) -> Option<PathBuf> {
+fn mais_recente(db: &Path, edicao: u16, com: &str) -> Option<PathBuf> {
     let n = std::fs::read_dir(db).ok()?.flatten().filter_map(|e| e.file_name().to_str()?.parse::<u16>().ok()).filter(|n| n / 100 == edicao);
-    n.map(|n| (n, db.join(n.to_string()).join(format!("{n}_fm")))).filter(|(_, p)| p.join("pl_hist_dt.dat").is_file()).max().map(|x| x.1)
+    n.map(|n| (n, db.join(n.to_string()).join(format!("{n}_fm")))).filter(|(_, p)| p.join(com).is_file()).max().map(|x| x.1)
 }
 
 fn ler(pasta: &Path, quem: &HashSet<u32>) -> Option<HashMap<u32, Vec<Anterior>>> {
@@ -83,6 +85,125 @@ fn ler(pasta: &Path, quem: &HashSet<u32>) -> Option<HashMap<u32, Vec<Anterior>>>
     }
     onde.sort_unstable();
     onde.into_iter().map(|(de, ate, idu)| Some((idu, blocos.ler(de, ate)?.chunks_exact(LINHA).map(linha).collect::<Option<_>>()?))).collect()
+}
+
+/// O nome de cada uma destas provas, pelo número que têm no save. `todas` são os números de todas as provas do save:
+/// servem para achar a tabela delas. Vazio se o jogo não estiver neste PC ou tiver outro formato.
+///
+/// `server_db.dat` tem a tabela das provas (`ff · u32 número · u32 UID · u32 UID · 00 00 00`) e `lang_db.dat` o nome
+/// de cada UID (`u32 UID · 3 × (u32 n · texto · 1 byte)`), língua a língua: fica o português de Portugal, e o inglês
+/// no que ele não tiver.
+pub fn nomes_das_provas(edicao: u16, todas: &HashSet<u32>, quero: &HashSet<u32>) -> HashMap<u32, String> {
+    let pasta = instalacoes(edicao).iter().find_map(|p| mais_recente(&p.join("shared/data/database/db"), edicao, "server_db.dat"));
+    pasta.and_then(|p| provas_da_base(&p, todas, quero)).unwrap_or_default()
+}
+
+fn provas_da_base(pasta: &Path, todas: &HashSet<u32>, quero: &HashSet<u32>) -> Option<HashMap<u32, String>> {
+    let mut onde: HashMap<u32, Vec<(usize, u32)>> = HashMap::new();
+    percorrer(&pasta.join("server_db.dat"), 16, |b, i, pos| {
+        if b[i] != 0xff || b[i + 13..i + 16] != [0, 0, 0] || b[i + 5..i + 9] != b[i + 9..i + 13] {
+            return;
+        }
+        let (Some(n), Some(uid)) = (u32_at(b, i + 1), u32_at(b, i + 5)) else { return };
+        if uid != 0 && uid != u32::MAX && todas.contains(&n) {
+            onde.entry(n).or_default().push((pos, uid));
+        }
+    })?;
+    // há coincidências soltas, e a tabela pode vir repetida: vale o troço seguido com mais números diferentes
+    let tabela = maior_troco(&onde)?;
+    let uids: HashMap<u32, u32> = quero.iter().filter_map(|n| Some((*n, onde.get(n)?.iter().find(|x| tabela.contains(&x.0))?.1))).collect();
+    let pedidos: HashSet<u32> = uids.values().copied().collect();
+    let (mut ingles, mut portugues) = (HashMap::new(), HashMap::new());
+    // os países vêm antes das provas em cada língua: «Polónia» só se escreve assim no português de Portugal
+    let mut pt = None;
+    percorrer(&pasta.join("lang_db.dat"), LONGE, |b, i, pos| {
+        if pt.is_none() && b[i..].starts_with(POLONIA) {
+            pt = Some(pos);
+        }
+        let mapa = match pt {
+            Some(p) if pos - p < SECCAO => &mut portugues,
+            _ if pos < SECCAO => &mut ingles,
+            _ => return,
+        };
+        let Some(uid) = u32_at(b, i).filter(|u| pedidos.contains(u) && !mapa.contains_key(u)) else { return };
+        if let Some(nome) = nome_da_prova(&b[i + 4..]) {
+            mapa.insert(uid, nome);
+        }
+    })?;
+    eprintln!("DBG uids {uids:?} pt {pt:?} {} {}", portugues.len(), ingles.len());
+    Some(uids.into_iter().filter_map(|(n, u)| Some((n, portugues.get(&u).or_else(|| ingles.get(&u))?.clone()))).collect())
+}
+
+/// De onde a onde vai o grupo de registos, sem grandes intervalos, que tem mais números diferentes.
+fn maior_troco(onde: &HashMap<u32, Vec<(usize, u32)>>) -> Option<std::ops::RangeInclusive<usize>> {
+    const INTERVALO: usize = 64 << 10;
+    let mut l: Vec<(usize, u32)> = onde.iter().flat_map(|(n, v)| v.iter().map(move |x| (x.0, *n))).collect();
+    l.sort_unstable();
+    let trocos = l.chunk_by(|a, b| b.0 - a.0 <= INTERVALO);
+    let melhor = trocos.max_by_key(|t| (t.iter().map(|x| x.1).collect::<HashSet<_>>().len(), std::cmp::Reverse(t[0].0)))?;
+    Some(melhor.first()?.0..=melhor.last()?.0)
+}
+
+const POLONIA: &[u8] = b"\x08\x00\x00\x00Pol\xc3\xb3nia";
+/// O que ocupam, numa língua, os nomes até ao fim das provas. No jogo verdadeiro são menos de 2 MB.
+const SECCAO: usize = 8 << 20;
+/// O que um registo de nomes pode ocupar.
+const LONGE: usize = 400;
+
+/// Três textos seguidos (o nome, o curto e a sigla), ou não é um registo de nomes.
+fn nome_da_prova(b: &[u8]) -> Option<String> {
+    let mut o = 0;
+    let mut primeiro = None;
+    for _ in 0..3 {
+        let n = u32_at(b, o)? as usize;
+        let t = std::str::from_utf8(b.get(o + 4..o + 4 + n).filter(|_| (1..=120).contains(&n))?).ok()?;
+        if t.chars().any(char::is_control) {
+            return None;
+        }
+        primeiro.get_or_insert(t);
+        o += 4 + n + 1;
+    }
+    primeiro.map(str::to_string)
+}
+
+/// Passa por um ficheiro grande aos bocados, sem o ter todo em memória: `em` vê cada posição, com pelo menos
+/// `folga` bytes pela frente (menos só no fim).
+fn percorrer(f: &Path, folga: usize, mut em: impl FnMut(&[u8], usize, usize)) -> Option<()> {
+    if std::fs::metadata(f).ok()?.len() > MAIOR_BASE {
+        return None;
+    }
+    let dados = std::fs::read(f).ok()?;
+    // são vários blocos comprimidos, às vezes com um cabeçalho de poucos bytes entre eles
+    let proximo = |b: &[u8]| b.windows(4).position(|w| w == ZSTD);
+    let mut resto = &dados[proximo(dados.get(..64)?)?..];
+    let (mut b, mut antes) = (vec![], 0);
+    loop {
+        let mut d = zstd::stream::read::Decoder::with_buffer(resto).ok()?.single_frame();
+        loop {
+            let lidos = (&mut d).take(4 << 20).read_to_end(&mut b).ok()?;
+            if antes + b.len() > MAIOR_BASE as usize {
+                return None;
+            }
+            for i in 0..b.len().saturating_sub(folga) {
+                em(&b, i, antes + i);
+            }
+            let vistos = b.len().saturating_sub(folga);
+            antes += vistos;
+            b.drain(..vistos);
+            if lidos == 0 {
+                break;
+            }
+        }
+        resto = d.finish();
+        match proximo(resto) {
+            Some(p) => resto = &resto[p..],
+            None => break,
+        }
+    }
+    for i in 0..b.len().saturating_sub(15) {
+        em(&b, i, antes + i);
+    }
+    Some(())
 }
 
 /// Um ficheiro pequeno, aberto todo.
@@ -188,6 +309,39 @@ mod testes {
     }
 
     #[test]
+    fn nomes_das_provas_em_portugues_e_em_ingles_no_que_falta() {
+        let p = std::env::temp_dir().join(format!("fmhub-provas-{}", std::process::id()));
+        std::fs::create_dir_all(&p).unwrap();
+        // dois blocos, com o cabeçalho que o jogo mete entre eles
+        let ficheiro = |f: &str, blocos: &[Vec<u8>]| {
+            let mut d = b"\x03\x01tad.\xa0\x0f\xae\x0e\x0c\x00".to_vec();
+            for b in blocos {
+                d.extend(b"\x02\x01fmf.\x08\x00\x00");
+                d.extend(zstd::bulk::compress(b, 3).unwrap());
+            }
+            std::fs::write(p.join(f), d).unwrap();
+        };
+        let prova = |n: u32, uid: u32| [&[0xff][..], &u32s(&[n, uid, uid]), &[0, 0, 0, 1]].concat();
+        // uma coincidência solta, longe da tabela, não engana
+        let solta = [prova(5, 999), vec![0; 100_000]].concat();
+        ficheiro("server_db.dat", &[solta, [prova(5, 70), prova(6, 71), prova(8, 72), vec![0; 40]].concat()]);
+        let nomes = |uid: u32, nome: &str| {
+            let mut v = u32s(&[uid]);
+            for _ in 0..3 {
+                v.extend(u32s(&[nome.len() as u32]));
+                v.extend(nome.as_bytes());
+                v.push(1);
+            }
+            v
+        };
+        ficheiro("lang_db.dat", &[[nomes(70, "Spanish Cup"), nomes(71, "Dutch Cup")].concat(), [POLONIA.to_vec(), nomes(70, "Taça do Rei"), vec![0; 500]].concat()]);
+        let quero = HashSet::from([5, 6]);
+        let l = provas_da_base(&p, &HashSet::from([5, 6, 8]), &quero).unwrap();
+        assert_eq!(l, HashMap::from([(5, "Taça do Rei".to_string()), (6, "Dutch Cup".to_string())]));
+        std::fs::remove_dir_all(&p).ok();
+    }
+
+    #[test]
     fn le_so_quem_se_pede_na_base_mais_recente() {
         let p = std::env::temp_dir().join(format!("fmhub-base-{}", std::process::id()));
         for v in ["2620", "2700", "2710"] {
@@ -195,9 +349,9 @@ mod testes {
         }
         base(&p.join("2620/2620_fm"));
         base(&p.join("2700/2700_fm"));
-        let pasta = mais_recente(&p, 27).unwrap();
+        let pasta = mais_recente(&p, 27, "pl_hist_dt.dat").unwrap();
         assert!(pasta.ends_with("2700_fm"), "a 2710 não tem os ficheiros");
-        assert_eq!(mais_recente(&p, 24), None);
+        assert_eq!(mais_recente(&p, 24, "pl_hist_dt.dat"), None);
         let m = ler(&pasta, &HashSet::from([900, 12345])).unwrap();
         assert_eq!(m.len(), 1);
         let l: Vec<_> = m[&900].iter().map(|a| (a.ano, a.clube, a.numeros)).collect();

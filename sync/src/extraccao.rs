@@ -392,6 +392,45 @@ pub struct Moeda {
     pub euros_por_libra: Option<f32>,
 }
 
+/// Os campeonatos e taças do clube que o save guarda, com os nomes da base de dados do jogo.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct Titulos {
+    /// De antes da carreira: por prova, os anos, do mais antigo para o mais recente.
+    pub antigos: Vec<(String, Vec<String>)>,
+    /// Da carreira, nas provas que o palmarés não cobre: prova e ano em que a época começa.
+    pub carreira: Vec<(String, u16)>,
+}
+
+/// `com_palmares` diz se as provas que se reconhecem pelos resultados já vêm no palmarés.
+fn titulos_do_clube(s: &Save, equipa: u32, clube: &dyn Fn(u32) -> Option<u32>, com_palmares: bool) -> Option<Titulos> {
+    let (titulos, todas) = palmares::titulos(s, equipa)?;
+    if titulos.is_empty() {
+        return Some(Titulos::default());
+    }
+    let reconhecidas = palmares::nomes(s, clube);
+    let quero = titulos.iter().map(|t| t.prova).collect();
+    let da_base = crate::base_do_jogo::nomes_das_provas(27, &todas, &quero);
+    if da_base.is_empty() {
+        return None;
+    }
+    let mut v = Titulos::default();
+    let mut antigos: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+    for t in &titulos {
+        // os nomes que a app já conhece ficam como estão
+        let Some(nome) = reconhecidas.get(&t.prova).copied().or_else(|| da_base.get(&t.prova).map(String::as_str)) else { continue };
+        if t.antigo {
+            let epoca = if t.ano_civil { t.ano.to_string() } else { format!("{}/{:02}", t.ano, (t.ano + 1) % 100) };
+            antigos.entry(nome).or_default().insert(epoca);
+        } else if !(com_palmares && reconhecidas.contains_key(&t.prova)) {
+            v.carreira.push((nome.to_string(), t.ano));
+        }
+    }
+    v.antigos = antigos.into_iter().map(|(n, e)| (n.to_string(), e.into_iter().collect())).collect();
+    // primeiro o que o clube mais ganhou
+    v.antigos.sort_by(|a, b| b.1.len().cmp(&a.1.len()).then_with(|| a.0.cmp(&b.0)));
+    Some(v)
+}
+
 #[derive(Debug, Serialize)]
 pub struct Extraccao {
     /// A moeda em que o dinheiro foi escrito.
@@ -419,6 +458,8 @@ pub struct Extraccao {
     pub observados: Option<Vec<Observado>>,
     /// Classificações e troféus do clube. `None` se não os consegui provar.
     pub palmares: Option<Palmares>,
+    /// Os títulos do clube em qualquer país, no FM27. `None` sem a base de dados do jogo neste PC.
+    pub titulos: Option<Titulos>,
     /// A liga da época em curso, tal como está no dia do save.
     pub liga: Option<Liga>,
     /// A tabela toda dessa liga. Vazia se não se souber o nome de alguma equipa.
@@ -1146,6 +1187,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
     // no FM27 o jogo começa sempre em 2026
     let desde = if contexto.fm20 { 1 } else if fm27 { 2026 } else { contexto.primeiro_ano };
     let palmares = equipa.filter(|_| desde > 0).and_then(|e| palmares::ler(s, e, &clube_de, desde, fm27));
+    let titulos = equipa.filter(|_| fm27).and_then(|e| titulos_do_clube(s, e, &clube_de, palmares.is_some()));
     let liga = equipa.and_then(|e| {
         let (ano, mes) = (contexto.hoje.get(..4)?.parse::<u16>().ok()?, contexto.hoje.get(5..7)?.parse::<u8>().ok()?);
         let cruzado = contexto.pais_da_equipa(e).is_some_and(pessoa::de_um_ano_ao_outro);
@@ -1229,6 +1271,7 @@ pub fn extrair(s: &Save, pedido: &Pedido) -> Resultado<Extraccao> {
         antigos,
         observados,
         palmares,
+        titulos,
         liga,
         classificacao,
         calendario,

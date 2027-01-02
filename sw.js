@@ -1,10 +1,10 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.335',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.336',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.335',obrigatoria:true,
-  adicionado:['No FM27, os jogadores já trazem as épocas de antes da tua carreira: clubes, jogos, golos e empréstimos. Precisa do FM HUB Sync 0.37.0, no PC onde tens o jogo.'],
+const NOVIDADES={versao:'0.336',obrigatoria:true,
+  adicionado:['No FM27, o clube traz o palmarés completo, em qualquer país: os títulos de antes desta carreira estão em Legado, no Histórico. Precisa do FM HUB Sync 0.38.0, no PC onde tens o jogo.'],
   alterado:[],
   removido:[],
   corrigido:[]};

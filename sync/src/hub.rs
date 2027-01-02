@@ -288,15 +288,22 @@ fn observados(e: &Extraccao, euros: bool) -> impl Iterator<Item = Value> + '_ {
 fn palmares(e: &Extraccao) -> Vec<Value> {
     let epoca = |ano: u16| format!("{ano}/{:02}", (ano + 1) % 100);
     let (sem_nome, tacas) = e.palmares.as_ref().map(|p| (p.sem_nome.iter().map(|a| epoca(*a)).collect(), p.tacas_por_ler.clone())).unwrap_or((vec![], vec![]));
-    let leitura = json!({"id": "palmares", "tipo": "palmares", "lido": e.palmares.is_some(), "semNome": sem_nome, "tacasPorLer": tacas, "quando": e.origem.gravado_em});
-    let Some(p) = &e.palmares else { return vec![leitura] };
+    let leitura = json!({"id": "palmares", "tipo": "palmares", "lido": e.palmares.is_some(), "semNome": sem_nome, "tacasPorLer": tacas, "titulos": e.titulos.is_some(), "quando": e.origem.gravado_em});
+    let trofeu = |nome: &str, ano: u16| json!({"id": format!("p|{ano}|{nome}"), "tipo": "trofeu", "epoca": epoca(ano), "nome": nome, "lugar": null, "notas": "", "quando": 1});
+    // os de antes da carreira vão num registo à parte, para não contarem como ganhos por quem joga
+    let historial = e.titulos.as_ref().map(|t| {
+        let provas: Vec<Value> = t.antigos.iter().map(|(nome, epocas)| json!({"nome": nome, "epocas": epocas})).collect();
+        json!({"id": "historial", "tipo": "historial", "provas": provas, "quando": e.origem.gravado_em})
+    });
+    let fora: Vec<Value> = e.titulos.iter().flat_map(|t| &t.carreira).map(|(nome, ano)| trofeu(nome, *ano)).collect();
+    let Some(p) = &e.palmares else { return fora.into_iter().chain(historial).chain([leitura]).collect() };
     let lugares = p.classificacoes.iter().map(|c| {
         json!({"id": format!("e|{}|{}", c.ano, c.prova), "tipo": "epoca", "epoca": epoca(c.ano), "nome": c.prova, "lugar": c.lugar, "notas": "", "quando": 1,
             "tabela": {"equipas": c.equipas, "jogos": c.jogos, "v": c.vitorias, "e": c.empates, "d": c.derrotas, "gm": c.marcados, "gs": c.sofridos, "pontos": c.pontos}})
     });
-    let trofeus = p.trofeus.iter().map(|t| json!({"id": format!("p|{}|{}", t.ano, t.prova), "tipo": "trofeu", "epoca": epoca(t.ano), "nome": t.prova, "lugar": null, "notas": "", "quando": 1}));
+    let trofeus = p.trofeus.iter().map(|t| trofeu(t.prova, t.ano)).chain(fora);
     let perdidas = p.finais_perdidas.iter().map(|t| json!({"id": format!("e|{}|{}", t.ano, t.prova), "tipo": "epoca", "epoca": epoca(t.ano), "nome": t.prova, "lugar": 2, "notas": "Final perdida", "quando": 1}));
-    lugares.chain(trofeus).chain(perdidas).chain([leitura]).collect()
+    lugares.chain(trofeus).chain(perdidas).chain(historial).chain([leitura]).collect()
 }
 
 /// As provas cujo número na base do FM já vi confirmado num save. Das outras a app diz o nome que já souber.
@@ -688,6 +695,12 @@ pub fn cobertura(e: &Extraccao) -> Vec<Linha> {
         None if fm27 && e.liga.is_some() => linha("Classificações e troféus", true, "A classificação atual da liga vem. Os troféus não os consegui confirmar".into()),
         None => nao("Classificações e troféus", "Não os consegui confirmar, por isso ficam de fora"),
     });
+    if let Some(t) = &e.titulos {
+        let n: usize = t.antigos.iter().map(|x| x.1.len()).sum();
+        l.push(linha("Títulos de antes da carreira", false, format!("{n} lidos")));
+    } else if fm27 {
+        l.push(nao("Títulos de antes da carreira", "Não encontrei o FM27 neste PC"));
+    }
     l.push(match &e.financas {
         Some(f) => linha("Finanças", false, format!("{} meses para trás", f.meses.len())),
         None => nao("Finanças", "Não as encontrei neste save"),

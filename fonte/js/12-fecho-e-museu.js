@@ -77,9 +77,16 @@ function abrirConquista(x){
 // O que o Sync conseguiu ler do palmarés: não ter lido não é o mesmo que não ter ganho
 function avisoPalmares(){
   const x=leituraPalmares;if(!x)return'';
-  if(!x.lido)return'O Sync não conseguiu confirmar as classificações e os troféus neste save. Podem faltar aqui.';
-  return[x.semNome.length&&`O Sync ainda não reconhece a liga de ${x.semNome.join(', ')}. Podem faltar troféus e classificações.`,
+  if(!x.lido)return x.titulos?'O Sync não conseguiu confirmar as classificações neste save.':'O Sync não conseguiu confirmar as classificações e os troféus neste save. Podem faltar aqui.';
+  return[x.semNome.length&&(x.titulos?`O Sync ainda não reconhece a liga de ${x.semNome.join(', ')}. Podem faltar classificações.`:`O Sync ainda não reconhece a liga de ${x.semNome.join(', ')}. Podem faltar troféus e classificações.`),
     x.tacasPorLer.length&&`Finais por confirmar no save: ${x.tacasPorLer.join(', ')}.`].filter(Boolean).join(' ');
+}
+// O que o clube ganhou antes desta carreira: vem do save e não conta para as conquistas de quem joga
+function titulosAntigos(){
+  const l=historialClube?.provas||[],n=l.reduce((s,p)=>s+p.epocas.length,0);
+  return n>0&&el('details',{className:'mais-h historial-clube'},el('summary',{textContent:`Palmarés antes desta carreira (${n})`}),
+    el('ul',{className:'mov'},...l.map(p=>el('li',{className:'registo'},insignia({tipo:'trofeu'}),el('span',{className:'quem'},el('strong',{textContent:liga(p.nome)}),el('small',{textContent:p.epocas.join(' · ')})),el('b',{textContent:p.epocas.length+'×'})))),
+    vazio('Os campeonatos e taças que o save guarda. Não contam para as tuas conquistas.'));
 }
 const registar=(texto,tipo)=>el('button',{type:'button',className:'sec',textContent:texto,onclick:()=>{limparForm();$('hTipo').value=tipo;formTipo();abrirRegisto()}});
 function legado(vista){
@@ -115,6 +122,7 @@ function legado(vista){
     blocos.length>0&&el('div',{className:'accoes-registos'},el('button',{type:'button',className:'sec',textContent:aArrumar?'Concluir':'Editar',ariaPressed:String(aArrumar),ariaLabel:aArrumar?'Concluir a edição':'Editar ou apagar registos',onclick:()=>{aArrumar=!aArrumar;legado('epocas')}})),
     blocos.length?el('ol',{className:'cronologia'},...blocos.map(b=>b.no)):vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'));
   const arquivo=el('section',{className:'registos-h'},el('div',{className:'entre'},registos,registar('Registar','epoca')),
+    titulosAntigos(),
     !blocos.length&&vazio(lidoSemFalhas?'Sem troféus nem classificações nas competições que o Sync reconhece no save.':'Ainda não há épocas nem troféus registados.'),
     aviso&&el('small',{className:'nota aviso-palmares',textContent:aviso}));
   const vistas={goat:()=>[paginaGoat()],epocas:()=>epocasLargas.matches?[palcoEpocas(),arquivo]:[cab,linhaDoTempo(),arquivo],lendas:()=>parteLendas(hallOfFame(),'Lendas','Ainda não há jogos pelo clube para contar. As cartas de todos estão na Coleção.'),onzeh:()=>parteLendas(seccaoOnzeHistorico(),'Onze histórico','Ainda não há jogadores com jogos e posições para fazer um onze.'),antigos:()=>parteLendas(arquivoAntigos(),'Antigos jogadores','Ainda não há antigos jogadores.'),museu:()=>[...museu(),el('section',{className:'registos-h'},registar('Registar troféu','trofeu'))],recordes:()=>abaRecordes};
