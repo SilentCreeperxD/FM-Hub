@@ -562,7 +562,7 @@ teste('atributos: campo sem os de baliza, guarda-redes sem os de campo',async p=
   assert.deepEqual(await p.evaluate(()=>['1','2'].map(i=>evolucao(i).sobe)),[1,3]);
 });
 teste('tabelas: a seta da ordenação fica ao lado da letra, não por cima',async p=>{
-  await p.evaluate(()=>abrirExemplo());await p.waitForFunction(()=>typeof emExemplo==='undefined'||document.querySelector('#chipTeste'));
+  await Promise.all([p.waitForEvent('load'),p.evaluate(()=>{abrirExemplo()})]);await p.waitForFunction(()=>typeof jogadores!=='undefined'&&jogadores.size>20);
   await p.evaluate(()=>{location.hash='#estatisticas'});await p.waitForSelector('th[aria-sort] .ord',{state:'attached'});
   assert.deepEqual(await p.evaluate(()=>{const c=getComputedStyle(document.querySelector('th[aria-sort] .ord'),'::after');return[c.position,/[↓↑]/.test(c.content)]}),['static',true]);
 });
