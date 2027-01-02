@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Só corre o script desta página (pela impressão digital, que os testes confirmam) e nada é pedido nem enviado para fora -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-19uGJLsuyM0Y8i3t6TcDTImVmK2uGtWp2O4bzI2Irqg='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7+izRibXnI8A2bgZeOSeEHu0xM8Rep7RKJpsTP73DgE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://*:47124; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FM HUB</title>
 <meta name="robots" content="noindex">
@@ -754,6 +754,8 @@ nav a{position:relative}nav :is(.seta-menu,.sub-aberto){display:none}nav b{posit
 /* Visita guiada: o ecrã fica à vista, escurecido, com um botão iluminado */
 aside.visita{position:fixed;z-index:6;left:8px;right:8px;bottom:80px;display:flex;flex-direction:column;box-sizing:border-box;max-width:460px;max-height:min(46dvh,460px);margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--painel);border:1px solid var(--teal);box-shadow:0 12px 32px rgba(0,0,0,.5);text-align:left}
 @media(min-width:1000px){aside.visita{left:auto;right:20px;bottom:20px;width:360px;max-height:min(70dvh,560px);margin:0}}
+/* os ecrãs que cabem à justa não rolam: durante a visita têm de rolar, senão o cartão tapa o que se pede para tocar */
+@media(max-width:999px){html:has(body.em-visita){overflow:auto!important}body.em-visita:not(.inicio){padding-bottom:calc(var(--visita,0px) + 96px)!important}}
 body.em-visita{padding-bottom:calc(var(--visita,0px) + 96px)}
 .visita .topo{display:flex;align-items:center;gap:6px}.visita .topo>div{flex:1;min-width:0}.visita .topo small{color:var(--suave)}.visita .topo button{flex:none;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:none;color:var(--suave);font-size:17px}
 .visita .corpo{overflow:auto;overscroll-behavior:contain;min-height:0}.visita.pequeno .corpo{display:none}
@@ -2390,6 +2392,9 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .resumo-liga b{color:var(--texto);font-size:15px}
 .liga-agora small{display:block;margin-top:8px}
 
+/* arranque falhado, ecrã que não abre e ecrãs ainda sem plantel */
+.arranque{text-align:left}.arranque h2{margin-top:0}.arranque small{display:block;margin-top:12px;color:var(--suave);overflow-wrap:anywhere}
+.arranque .accoes{display:flex;flex-wrap:wrap;gap:8px}.falta-plantel button{margin-top:12px}
 /* ---------- Computador (ecrãs a partir de 1000px) ----------
    Só disposição: menus numa coluna à esquerda e os ecrãs em colunas. Junta-se a seguir ao estilo.css.
    Abaixo de 1000px nada disto se aplica, por isso o telemóvel fica como está. */
@@ -2924,6 +2929,7 @@ body[data-vista=hoje]:not(.inicio) #vHoje:not([hidden]){grid-template-columns:re
 <small id="estado">A verificar…</small>
 <div class="faixa" id="versaoNova" role="status" hidden><span>Há uma versão nova da app.</span><button type="button">Atualizar</button></div>
 <div class="faixa" id="dadosNovos" role="status" hidden><span></span><button type="button">Ir buscar</button><button type="button" class="sec" aria-label="Agora não">×</button></div>
+<div class="faixa" id="estragados" role="status" hidden><span></span><button type="button">Ver</button></div>
 <div class="faixa" id="lembrete" role="status" hidden><span></span><button type="button">Guardar</button></div>
 <nav aria-label="Menus"><a href="#hoje" id="navHoje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M9.500 20v-6h5v6"/></svg>Clube<b hidden></b></a><a href="#plantel" id="navPlantel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c2.5.7 4 2.7 4 6"/></svg>Plantel</a><a href="#cartas" id="navColecao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h9a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM4 17V4a1 1 0 0 1 1-1h10M12.5 11l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg>Coleção<b hidden></b></a><a href="#financas" id="navFinancas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h8"/></svg>Finanças<b hidden></b></a><a href="#epocas" id="navLegado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 3 2 5 4 5M17 6h4c0 3-2 5-4 5M12 14v4M8 21h8M9 18h6v3H9z"/></svg>Legado</a></nav>
 <div id="submenu"></div>
@@ -6241,7 +6247,45 @@ const INGLES={
 "Cada prova tem o mesmo nome em toda a app.":"Each competition has the same name throughout the app.",
 "A faixa e o bloco do Clube contam os mesmos avisos.":"The ticker and the Club block count the same notices.",
 "No modo claro, a nota em destaque volta a ler-se.":"In light mode, the featured rating is readable again.",
-"Na visita, o cartão já não tapa o que se toca no Legado.":"In the tour, the card no longer covers what you tap in Legacy."
+"Na visita, o cartão já não tapa o que se toca no Legado.":"In the tour, the card no longer covers what you tap in Legacy.",
+"Isso é um save do FM. A app não o lê diretamente: abre-o no FM HUB Sync, no PC, e recebe-o aqui.":"That is an FM save. The app can't read it directly: open it in FM HUB Sync on your PC and receive it here.",
+"Isso é uma exportação do FM, não uma cópia. Importa-a em Atualizar, \"Importar exportação do FM24\".":"That is an FM export, not a backup. Import it in Update, \"Import FM24 export\".",
+"Isso é uma cópia do FM HUB, não uma exportação do FM. Repõe-na em Cópias, \"Repor ou importar\".":"That is an FM HUB backup, not an FM export. Restore it in Backups, \"Restore or import\".",
+"Este ficheiro não é uma cópia válida do FM HUB: está cortado ou estragado. Usa outra cópia, ou volta a trazer os dados do PC.":"This file is not a valid FM HUB backup: it is cut short or damaged. Use another backup, or bring the data from your PC again.",
+"Esta cópia foi feita por uma versão mais recente da app. Atualiza a app e tenta outra vez.":"This backup was made by a newer version of the app. Update the app and try again.",
+"As fotografias deste ficheiro estão num formato que a app não aceita.":"The photos in this file are in a format the app doesn't accept.",
+"Este ficheiro não traz dados nenhuns.":"This file has no data in it.",
+"1 registo está estragado e ficou de lado.":"1 record is damaged and was set aside.",
+"{} registos estão estragados e ficaram de lado.":"{} records are damaged and were set aside.",
+"Registos estragados":"Damaged records",
+"Uma parte dos dados guardados neste aparelho não se consegue ler. O resto está bem e podes usar a app.":"Some of the data saved on this device can't be read. The rest is fine and you can use the app.",
+"Para arrumar: guarda uma cópia, retira os estragados e volta a trazer os dados do PC.":"To fix it: save a backup, remove the damaged records and bring the data from your PC again.",
+"Guardar uma cópia":"Save a backup",
+"Retirar os estragados":"Remove the damaged ones",
+"Apaga-se 1 registo que não se consegue ler. O resto não muda.":"1 record that can't be read will be deleted. Nothing else changes.",
+"Apagam-se {} registos que não se conseguem ler. O resto não muda.":"{} records that can't be read will be deleted. Nothing else changes.",
+"Não consegui retirar os registos estragados.":"I couldn't remove the damaged records.",
+"Os dados guardados não respondem. Fecha todos os separadores e o navegador e volta a abrir.":"The saved data isn't responding. Close every tab and the browser, then open it again.",
+"Os dados não respondem":"The data isn't responding",
+"Fecha todos os separadores e o navegador e volta a abrir. Nada foi apagado.":"Close every tab and the browser, then open it again. Nothing was deleted.",
+"A app está desatualizada":"The app is out of date",
+"Estes dados foram guardados por uma versão mais recente da app. Atualiza a app.":"This data was saved by a newer version of the app. Update the app.",
+"Não consegui mostrar os teus dados":"I couldn't show your data",
+"Continuam guardados neste aparelho. Guarda uma cópia e tenta outra vez.":"It is still saved on this device. Save a backup and try again.",
+"Este navegador não deixa guardar dados":"This browser doesn't allow data to be saved",
+"Se estás numa janela privada, abre o FM HUB numa janela normal.":"If you are in a private window, open FM HUB in a normal one.",
+"Tentar outra vez":"Try again",
+"Este navegador precisa de abrir a página do teu PC para trazer os dados. Depois voltas aqui sozinho. Se aparecer uma página de erro, o PC não respondeu: volta atrás e vê se o FM HUB Sync está aberto.":"This browser needs to open your PC's page to bring the data. You then come back here automatically.\nIf an error page appears, the PC didn't respond: go back and check that FM HUB Sync is open.",
+"Não chegaram dados do PC. Vê se o FM HUB Sync está aberto e no mesmo Wi-Fi, e tenta outra vez. Se o endereço do PC mudou, lê outra vez o código QR.":"No data arrived from the PC. Check that FM HUB Sync is open and on the same Wi-Fi, then try again. If the PC's address has changed, scan the QR code again.",
+"{} registos estragados vão à parte e não se repõem.":"{} damaged records are kept separately and won't be restored.",
+"1 registo estragado vai à parte e não se repõe.":"1 damaged record is kept separately and won't be restored.",
+"Falta o plantel":"The squad is missing",
+"Os registos que já tens ficam guardados. Traz o teu clube para veres o resto.":"The records you already have stay saved. Bring in your club to see the rest.",
+"Ainda não há jogadores.":"There are no players yet.",
+"Trazer os dados do jogo":"Bring in the game data",
+"Não consegui abrir este ecrã":"I couldn't open this screen",
+"Os teus dados continuam guardados e os outros ecrãs funcionam.":"Your data is still saved and the other screens work.",
+"Ir para o Clube":"Go to Club"
 };
 /* ---------- Idioma ---------- */
 // A app é escrita em português. Em inglês, traduz-se só o que aparece no ecrã (texto, atributos e desenhos):
@@ -6973,8 +7017,32 @@ let sairam=new Map(),antigos=new Map();
 // Classificações e troféus que o Sync leu do save
 const doSave=x=>/^[ep]\|/.test(x.id),taticaDoSave=x=>x.id.startsWith('s|');let noSave=[],leituraPalmares=null,ligaAtual=null,calendarioAtual=null;
 const pessoa=id=>jogadores.get(id)||antigos.get(id),deSempre=()=>[...jogadores.values(),...antigos.values()];
+const lojas_=['registos','fotos','notas','historia','prints'];
+const lerTudo=async(ler=todos)=>Object.fromEntries(await Promise.all(lojas_.map(async l=>[l,await ler(l)])));
+/* Um registo estragado não pode fechar a app inteira. Só quando um ecrã falha é que se procura o culpado, entre os que não têm
+   o formato de uma cópia: esse fica de lado, sem se apagar, e o resto aparece. Um formato estranho que não faz mal a nada continua à vista. */
+const estragadosFora=new Set(),chaveRegisto=(loja,x)=>[loja,x?.id,x?.data].join('|');
+let aExperimentar=false,aMostrar=false;
 async function mostrar(){
-  const[registos,f,n,ht,pr]=await Promise.all(['registos','fotos','notas','historia','prints'].map(guardados));
+  const tudo=await lerTudo(guardados),sem=fora=>Object.fromEntries(lojas_.map(l=>[l,tudo[l].filter(x=>!fora.has(chaveRegisto(l,x)))]));
+  const abre=fora=>{aExperimentar=true;try{pintarTudo(sem(fora));return true}catch{return false}finally{aExperimentar=false}};
+  if(!abre(estragadosFora)){
+    const suspeitos=Object.entries(separarEstragados(sem(estragadosFora)).fora).flatMap(([l,r])=>r.map(x=>chaveRegisto(l,x))),fora=new Set([...estragadosFora,...suspeitos]);
+    // junta-os de volta às metades, até sobrar só quem faz falhar
+    const testar=l=>{
+      for(const k of l)fora.delete(k);
+      if(abre(fora))return;
+      for(const k of l)fora.add(k);
+      if(l.length===1)return estragadosFora.add(l[0]);
+      testar(l.slice(0,l.length>>1));testar(l.slice(l.length>>1));
+    };
+    if(suspeitos.length&&abre(fora))testar(suspeitos);
+    aMostrar=true;try{pintarTudo(sem(estragadosFora))}finally{aMostrar=false}
+  }
+  const faixa=$('estragados'),n=estragadosFora.size;faixa.hidden=!n;
+  faixa.firstChild.textContent=n===1?'1 registo está estragado e ficou de lado.':`${n} registos estão estragados e ficaram de lado.`;
+}
+function pintarTudo({registos,fotos:f,notas:n,historia:ht,prints:pr}){
   prints=new Map();printsTodos=pr;
   for(const x of pr.sort((a,b)=>a.data.localeCompare(b.data)))prints.set(x.id,juntarPrint(prints.get(x.id)||{},x));
   // antes de tudo o resto: as estrelas estimadas só entram se o utilizador as quiser
@@ -7017,7 +7085,7 @@ async function mostrar(){
   for(const r of registos)porData[r.data]=(porData[r.data]||0)+1;
   const datas=Object.keys(porData).sort().reverse();
   ultimaData=datas[0];lerEscaloes();
-  $('estado').textContent=datas.length?'':'Ainda não há dados guardados.';
+  $('estado').textContent=datas.length||ht.length||pr.length?'':'Ainda não há dados guardados.';
   $('dataJogo').textContent=datas.length?dataPt(datas[0]):'';$('busca').hidden=!jogadores.size;
   const clubes={};
   for(const j of jogadores.values())if(j.campos.Clube&&j.campos.Clube!=='VIZ')clubes[j.campos.Clube]=(clubes[j.campos.Clube]||0)+1;
@@ -7984,7 +8052,8 @@ const euros=n=>n==null?'-':Math.round(n).toLocaleString('pt-PT',{useGrouping:'al
 const curto=n=>(n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' M'+simbolo:Math.round(n/1e3)+' mil '+simbolo);
 // "19M € (34M €)" conta 19M: o que está entre parênteses são cláusulas
 const pago=x=>valorNum(x.valor.split('(')[0])||0;
-const epocaDe=d=>{const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${String(a+1).slice(2)}`};
+// sem importações ainda não há data: nenhuma época
+const epocaDe=d=>{if(!d)return'';const a=+d.slice(0,4)-(+d.slice(5,7)<7?1:0);return `${a}/${String(a+1).slice(2)}`};
 
 // Anel com as transferências de um sentido, da maior (cor viva) para a menor (cor escura); da quarta em diante, o mesmo tom.
 // Cada arco vai até ao fim do anel e o seguinte tapa-o: assim não ficam riscos entre eles
@@ -10709,7 +10778,7 @@ const voltarColecao=titulo=>el('div',{className:'volta-c'},el('button',{type:'bu
 const argolas=()=>el('span',{className:'argolas',ariaHidden:'true'},...[0,1,2,3].map(()=>el('i')));
 function paginaEstante(){
   partidaDasMolduras();
-  const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  const v=$('vEstante');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},faltaPlantel()));
   const n=jogadores.size,tem=new Set([...todosOsStamps().values()].flatMap(x=>[...x.g.keys()])).size;
   const niveis=new Set([...jogadores.values()].flatMap(j=>{const q=conquistas(j);return[q.nivel[2]?q.nivel[0]:'',...extrasDe(j,q).map(x=>x[0])].filter(Boolean)})).size,donos=donosDasEdicoes(),ganhas=[...donos.values()].filter(l=>l.length).length;
   const capa=(destino,classe,titulo,conta,...dentro)=>{const b=el('button',{type:'button',className:'na-estante',onclick:()=>{location.hash='#'+destino}},
@@ -10840,7 +10909,7 @@ function folhaDoLivro(f,n){
 }
 let folhasNoLivro=0;
 function desenharLivro(){
-  const v=$('vStamps');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Selos'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  const v=$('vStamps');if(!plantelAtual().length&&!antigos.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Selos'}),faltaPlantel()));
   const folhas=folhasDoLivro(),passo=duasPaginas.matches?2:1,total=folhasNoLivro=folhas.length;
   // uma posição depois da última folha é a contracapa
   const fim=total>0&&paginaDoLivro>=total,ultima=Math.max(0,total-1-(total-1)%passo);
@@ -11119,7 +11188,7 @@ function coleccao(painel){
         ...fim?[contracapa('album',()=>virarAlbum(-1))]:[],
         ...capaDe('#colecao .album-pasta')),
       vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Lenda do Clube. Contam a liga, as taças e as provas continentais. ${com} de ${todas.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)]
-      :[voltarColecao('Álbum de cartas'),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')]);
+      :[voltarColecao('Álbum de cartas'),faltaPlantel()]);
     medirBolsas.disconnect();medirBolsas.observe(album);
     caberNoEcra();
   };
@@ -12137,7 +12206,7 @@ const vistasConq={
 };
 function paginaConquistas(){
   const v=$('vConquistas');
-  if(!jogadores.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Conquistas'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  if(!jogadores.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Conquistas'}),faltaPlantel()));
   v.replaceChildren(el('a',{href:'#treinador',className:'voltar-t',textContent:'‹ Perfil'}),el('h2',{textContent:'Conquistas'}),el('p',{className:'frase-conq',textContent:'O que tu alcançaste como treinador nesta carreira.'}),botoes([['lista','Lista'],['arvore','Árvore']],abaConq,x=>{abaConq=x;paginaConquistas()},'Vista das conquistas'),...vistasConq[abaConq]());
 }
 /* ---- o perfil do treinador: junta todas as carreiras ---- */
@@ -12668,7 +12737,7 @@ function miniCarta(j,antigo){
 const nomesAte=l=>l.length<3?l.map(curtoNome).join(', '):`${curtoNome(l[0])} e mais ${l.length-1}`;
 const botaoCarta=(j,q,forcar,extra)=>el('button',{type:'button',className:'carta-livro',ariaLabel:'Carta de '+nomeDe(j),onclick:()=>abrirCartao(j.id)},cartaoColecao(j,q,forcar,extra));
 const lugarVazio=()=>el('span',{className:'carta-vazia',ariaHidden:'true'},'?');
-const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.'));
+const semJogadores=(v,titulo)=>v.replaceChildren(voltarColecao(titulo),faltaPlantel());
 /* As Molduras são um provador: o jogador no palco, as cinco molduras no guarda-roupa.
    É só para ver: a moldura de cada carta escolhe-se no álbum. As setas passam por jogadores com edições diferentes */
 const tonsProva={bronze:['#f3c79a','#a8602c','#e0a06a','#7c421c'],prata:['#ffffff','#8d9aab','#dfe6ee','#6b7686'],ouro:['#fff0b8','#b8892a','#f5d676','#86601a'],
@@ -14289,7 +14358,7 @@ function contarContratos(){
 }
 function paginaAlertas(){
   const v=$('vAlertas');
-  if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));
+  if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},faltaPlantel()));
   const todos_=alertas(),l=todos_.filter(a=>!adiado(a)),fora=todos_.filter(adiado),erro=el('p',{className:'mau',role:'status'});
   const mudar=m=>guardarDefs(m).catch(()=>{erro.textContent='Não consegui guardar.'});
   // ao marcar, esquecem-se as marcas de alertas que já não existem
@@ -14500,6 +14569,8 @@ function passosSync(){
     el('li',{textContent:'Extrai o .zip e abre o fmhub-sync. O programa ainda não é assinado: o Windows pode avisar que não o conhece.'}),
     el('li',{textContent:'No PC, carrega em «Abrir o FM HUB neste PC». No telemóvel, no mesmo Wi-Fi, aponta a câmara ao código QR que aparece no PC.'})));
 }
+// Um ecrã que ainda não tem jogadores: o que falta e o botão para os ir buscar
+const faltaPlantel=()=>el('div',{className:'falta-plantel'},vazio('Ainda não há jogadores.'),el('button',{type:'button',textContent:'Trazer os dados do jogo',onclick:()=>{location.hash='#dados'}}));
 // Sem dados há três caminhos: o FM HUB Sync no PC, a exportação do FM ou uma cópia já feita
 function comecar(){
   const ir=(id,abrir)=>()=>{location.hash=abrir?'#copias':'#dados';if(abrir)$(id).click();setTimeout(()=>{if(id==='ficheiro')$('exportacaoFM').open=true;const s=$(id).closest('section');mudarPainel(s,false);s.scrollIntoView();$(id).focus({preventScroll:true})},80)};
@@ -14917,7 +14988,7 @@ function blocos(gente){
     bloco('alerta','#alertas','Alertas','Sem alertas',[...ordem.filter(g=>peso(g)>1).map(de),...agora(),...ordem.filter(g=>peso(g)<=1).map(de)]));
 }
 function paginaHoje(){
-  const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));return caberCapa()}
+  const v=$('vHoje');if(!jogadores.size){$('faixaClube').hidden=true;v.replaceChildren(el('section',{},el('h2',{textContent:'Falta o plantel'}),vazio('Os registos que já tens ficam guardados. Traz o teu clube para veres o resto.'),comecar()));return caberCapa()}
   const gente=porJogador(alertas().filter(a=>!adiado(a)));
   const destaques=emDestaque();
   v.replaceChildren(...[boasVindas(),capaTopo(destaques),atalhosCapa(),destaques,blocos(gente)].filter(Boolean));
@@ -15053,6 +15124,13 @@ function pintarMenus(vista){
   // no telemóvel o separador escolhido pode ficar fora do ecrã: vai para o meio da fila
   if(menu)requestAnimationFrame(()=>{const b=$('submenu').querySelector('[aria-pressed=true]'),f=b?.parentElement;if(f){const r=b.getBoundingClientRect(),c=f.getBoundingClientRect();f.scrollLeft+=r.left+r.width/2-c.left-c.width/2}});
 }
+// Um ecrã que não abre não leva os outros atrás: primeiro tira-se o que estiver estragado; se não for disso, diz-se
+function ecraFalhou(e,caixa){
+  if(!aMostrar)return mostrar(); // procura o que esteja estragado e volta a pintar este ecrã
+  caixa.replaceChildren(el('section',{className:'arranque',role:'alert'},el('h2',{textContent:'Não consegui abrir este ecrã'}),el('p',{textContent:'Os teus dados continuam guardados e os outros ecrãs funcionam.'}),
+    el('div',{className:'accoes'},el('button',{type:'button',textContent:'Ir para o Clube',onclick:()=>{location.hash='#hoje'}}),el('button',{type:'button',className:'sec',textContent:'Guardar uma cópia',onclick:()=>$('exportar').click()}))));
+  reportError(e); // fica na consola do navegador, e os testes dão por ele
+}
 function navegar(){
   document.body.classList.toggle('inicio',noInicio());
   const m=location.hash.match(/^#j\/([^/]+)(?:\/(.+))?$/),j=m&&jogadores.get(decodeURIComponent(m[1])),pedido=location.hash.slice(1).replace(/^gloria\/.*/,'gloria'),h=antigosEnderecos[pedido]||pedido;
@@ -15066,6 +15144,8 @@ function navegar(){
   }
   if(atual==='hoje'&&vista!=='hoje')fimChegada();
   if(vista!==atual&&['dados','copias','definicoes'].includes(vista)&&$('msgCopia').classList.contains('ok'))$('msgCopia').textContent='';
+  // o "voltar" do telemóvel muda de ecrã com o tutorial aberto: não fica por cima do outro
+  if(vista!==atual)document.querySelector('dialog.tutorial')?.close();
   // a Caminhada e o GOAT anunciam-se ao abrir
   if(vista!==atual&&(vista==='gloria'||vista==='goat'))tocarSom(vista);
   navegou=true;document.body.dataset.vista=vista;pintarMenus(vista);
@@ -15075,8 +15155,8 @@ function navegar(){
   for(const v of Object.keys(pintores))$(caixaDe(v)).hidden=caixaDe(v)!==caixa;
   for(const s of document.querySelectorAll('#vDados>[data-sub]'))s.classList.toggle('fora',s.dataset.sub!==vista);
   document.querySelector('dialog.escolha')?.close();if(vista!==atual||j&&j.id!==idPerfil)document.querySelector('dialog.mostra')?.close();
-  if(j)perfil(j);else $('vPerfil').replaceChildren();
-  pintores[vista]?.(vista);
+  try{if(j)perfil(j);else $('vPerfil').replaceChildren();pintores[vista]?.(vista)}
+  catch(e){if(aExperimentar)throw e;ecraFalhou(e,caixa?$(caixa):$('vPerfil'))}
   pintarAvisos();
   esconderBalao();
   if(vista!==atual||j&&j.id!==idPerfil)$('lateral').togglePopover(false); // voltar a pintar o mesmo ecrã não fecha o menu
@@ -15246,7 +15326,7 @@ $('importar').onclick=async()=>{
     const lidos=[];
     for(const[i,f]of fs.entries()){
       try{
-        verTamanho(f,'html');const l=lerExportacao(await f.text());
+        conhecerFicheiro(f);verTamanho(f,'html');const l=lerExportacao(await f.text());
         if(!l.jogadores.size)throw new Error('Não encontrei jogadores com ID.');
         lidos.push({...l,data:dataDe(i),nome:f.name});
       }catch(e){throw new Error((fs.length>1?f.name+': ':'')+e.message+(fs.length>1?' Não importei nenhum ficheiro.':''))}
@@ -15328,9 +15408,10 @@ $('lembrete').lastChild.onclick=()=>{location.hash='#copias';mudarPainel($('expo
 // A cópia completa, como texto: é a que se guarda em ficheiro e a que se envia para o PC
 async function copiaTexto(){
   if(emTeste())throw claro(emExemplo()?'O clube de exemplo não se exporta.':'A carreira de teste não se exporta.');
-  const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
+  // o que estiver estragado vai à parte, para a cópia se poder repor sem perder nada de vista
+  const{bons:{registos,fotos,notas,historia,prints},fora,n}=separarEstragados(await lerTudo());
   return !registos.length&&!historia.length&&!prints.length?null
-    :JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints});
+    :JSON.stringify({app:'fmclubhub',versao:1,...idsDaqui().length?{carreira:{id:idsDaqui().at(-1),clube:clubeBase}}:{},registos,fotos,notas,historia,prints,...n?{estragados:fora}:{}});
 }
 $('exportar').onclick=async()=>{
   const msg=$('msgCopia');
@@ -15345,6 +15426,8 @@ $('exportar').onclick=async()=>{
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     msg.className='resultado ok';
     msg.textContent=`Cópia criada: ${a.download}.`;
+    const maus=JSON.parse(texto).estragados,postos=maus?Object.values(maus).flat().length:0;
+    if(postos)msg.append(` ${postos===1?'1 registo estragado vai à parte e não se repõe':`${postos} registos estragados vão à parte e não se repõem`}.`);
     if(!await perguntar(`Foi criado o ficheiro ${a.download}.\nConfirma que está nas transferências. Convém guardá-lo também fora do telemóvel.`,'Está guardado')){
       msg.className='resultado mau';msg.textContent='Cópia por confirmar: o lembrete mantém-se.';return;
     }
@@ -15373,7 +15456,7 @@ function parteDe({registos,fotos,notas,historia,prints},com){
 $('partilharParte').onclick=async()=>{
   const msg=$('msgCopia');
   try{
-    const[registos,fotos,notas,historia,prints]=await Promise.all(['registos','fotos','notas','historia','prints'].map(todos));
+    const{registos,fotos,notas,historia,prints}=separarEstragados(await lerTudo()).bons;
     if(!registos.length&&!historia.length&&!prints.length){msg.className='resultado mau';msg.textContent='Ainda não há dados para partilhar.';return}
     const caixas=partesPartilha.map(([k,t,v])=>[k,el('input',{type:'checkbox',checked:v}),t]);
     if(!await perguntar('Vão sempre os nomes, posições, estatísticas, carreiras, táticas, classificações e troféus. O que mais queres pôr no ficheiro?','Criar ficheiro',el('div',{},...caixas.map(([,c,t])=>el('label',{className:'visto'},c,t)),el('small',{textContent:'Quem o receber abre-o no FM HUB, em Dados. Não serve de cópia de segurança.'}))))return;
@@ -15414,11 +15497,9 @@ async function escolherNomes(nomes_,gente){
 // Os tipos que o historiaOk sabe conferir. Um tipo novo tem de entrar nos dois.
 const tiposHistoria=new Set(['transferencia','financas','definicoes','antigo','observado','alvo','cenario','pesquisa','tactica','decisao','epoca','trofeu','palmares','liga','calendario','gloria','final','retirada','conquistas']);
 const avisoFora=n=>`Dados que esta versão da app não conhece, ficam de fora: ${n}. Atualiza a app e volta a importar.`;
-function lerCopia(texto,escolhas={}){
-  const c=JSON.parse(texto),objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
-  const semDono=resolverNomes(c,escolhas);
-  // um Sync mais novo pode trazer um tipo que esta versão não conhece: fica de fora e o resto entra
-  if(Array.isArray(c?.historia)){const n=c.historia.length;c.historia=c.historia.filter(x=>!(objeto(x)&&typeof x.tipo==='string'&&!tiposHistoria.has(x.tipo)));c.historiaFora=n-c.historia.length}
+const objeto=o=>o&&typeof o==='object'&&!Array.isArray(o);
+// O formato de cada registo guardado: serve para conferir uma cópia e para achar o que se estragou neste aparelho
+const formatoDe=(()=>{
   const registoOk=r=>objeto(r)&&typeof r.id==='string'&&r.id&&/^\d{4}-\d\d-\d\d$/.test(r.data)
     &&objeto(r.campos)&&Object.values(r.campos).every(v=>typeof v==='string')&&(r.quando==null||Number.isFinite(r.quando));
   const fotoOk=f=>objeto(f)&&typeof f.id==='string'&&f.id&&typeof f.dados==='string'&&f.dados.startsWith('data:image/');
@@ -15472,7 +15553,32 @@ function lerCopia(texto,escolhas={}){
     &&(p.lesao==null||objeto(p.lesao)&&(p.lesao.nome==null||texto_(p.lesao.nome))&&[p.lesao.desde,p.lesao.treino,p.lesao.volta].every(d=>d==null||dia(d)))&&(p.dataLesao==null||dia(p.dataLesao))
     &&(p.contrato==null||objeto(p.contrato)&&dia(p.contrato.data)&&dia(p.contrato.inicio)&&[p.contrato.premios,p.contrato.clausulas].every(l=>Array.isArray(l)&&l.every(x=>Array.isArray(x)&&x.length===2&&x.every(texto_))))
     &&(p.atributosChave==null||objeto(p.atributosChave)&&typeof p.atributosChave.papel==='string'&&[p.atributosChave.chave,p.atributosChave.desejavel].every(l=>Array.isArray(l)&&l.every(k=>typeof k==='string')));
-  if(c?.carreira!=null&&!(objeto(c.carreira)&&(c.carreira.id==null||texto_(c.carreira.id))))throw new Error();
+  return{registos:registoOk,fotos:fotoOk,notas:notaOk,historia:historiaOk,prints:printOk};
+})();
+// Separa o que está estragado do resto: {bons, fora}, cada um por loja
+function separarEstragados(tudo){
+  const bons={},fora={};let n=0;
+  for(const[loja,l]of Object.entries(tudo)){
+    // um tipo que esta versão não conhece não está estragado
+    const ok=x=>{try{return loja==='historia'&&objeto(x)&&typeof x.tipo==='string'&&!tiposHistoria.has(x.tipo)||!!formatoDe[loja](x)}catch{return false}};
+    bons[loja]=l.filter(ok);const maus=l.filter(x=>!ok(x));if(maus.length){fora[loja]=maus;n+=maus.length}
+  }
+  return{bons,fora,n};
+}
+// Diz o que é um ficheiro que não é uma cópia, e para onde deve ir
+function conhecerFicheiro(f,paraCopia){
+  if(/\.fm$/i.test(f.name))throw claro('Isso é um save do FM. A app não o lê diretamente: abre-o no FM HUB Sync, no PC, e recebe-o aqui.');
+  if(paraCopia&&/\.html?$/i.test(f.name))throw claro('Isso é uma exportação do FM, não uma cópia. Importa-a em Atualizar, "Importar exportação do FM24".');
+  if(!paraCopia&&/\.json$/i.test(f.name))throw claro('Isso é uma cópia do FM HUB, não uma exportação do FM. Repõe-na em Cópias, "Repor ou importar".');
+}
+function lerCopia(texto,escolhas={}){
+  let c;try{c=JSON.parse(texto)}catch{throw claro(/^\s*\{\s*"app":\s*"fmclubhub"/.test(texto)?'Este ficheiro não é uma cópia válida do FM HUB: está cortado ou estragado. Usa outra cópia, ou volta a trazer os dados do PC.':'Este ficheiro não é uma cópia válida do FM HUB.')}
+  const{registos:registoOk,fotos:fotoOk,notas:notaOk,historia:historiaOk,prints:printOk}=formatoDe;
+  if(c?.app==='fmclubhub'&&c.versao>1)throw claro('Esta cópia foi feita por uma versão mais recente da app. Atualiza a app e tenta outra vez.');
+  const semDono=resolverNomes(c,escolhas);
+  // um Sync mais novo pode trazer um tipo que esta versão não conhece: fica de fora e o resto entra
+  if(Array.isArray(c?.historia)){const n=c.historia.length;c.historia=c.historia.filter(x=>!(objeto(x)&&typeof x.tipo==='string'&&!tiposHistoria.has(x.tipo)));c.historiaFora=n-c.historia.length}
+  if(c?.carreira!=null&&!(objeto(c.carreira)&&(c.carreira.id==null||typeof c.carreira.id==='string')))throw new Error();
   if(c?.app!=='fmclubhub'||c.versao!==1||!Array.isArray(c.registos)||!c.registos.every(registoOk)
     ||!Array.isArray(c.fotos)||!c.fotos.every(fotoOk)
     ||(c.notas!==undefined&&(!Array.isArray(c.notas)||!c.notas.every(notaOk)))
@@ -15547,7 +15653,8 @@ async function importarCopia(f,aoGravar){
   msg.scrollIntoView({block:'nearest'});
   let c,onde;
   try{
-    verTamanho(f,'copia');const texto=await f.text();c=lerCopia(texto);
+    conhecerFicheiro(f,true);verTamanho(f,'copia');const texto=await f.text();c=lerCopia(texto);
+    if(!c.semDono.length&&!lojas_.some(k=>c[k]?.length))throw claro(c.fotosFora?'As fotografias deste ficheiro estão num formato que a app não aceita.':c.historiaFora?avisoFora(c.historiaFora):'Este ficheiro não traz dados nenhuns.');
     if(c.semDono.length&&genteCom(c).size){
       const e=await escolherNomes(c.semDono,genteCom(c));
       if(!e){$('copia').value='';msg.textContent='Nada foi alterado.';return}
@@ -15596,6 +15703,32 @@ async function importarCopia(f,aoGravar){
   msg.scrollIntoView({block:'nearest'});
 }
 
+
+/* ---------- Registos estragados e arranque falhado ---------- */
+$('estragados').lastChild.onclick=()=>{
+  const d=janela('Registos estragados','fim-visita'),b=(t,f,c='')=>el('button',{type:'button',className:c,textContent:t,onclick:()=>{d.close();f?.()}});
+  d.append(el('h2',{textContent:'Registos estragados'}),el('p',{textContent:'Uma parte dos dados guardados neste aparelho não se consegue ler. O resto está bem e podes usar a app.'}),
+    el('p',{textContent:'Para arrumar: guarda uma cópia, retira os estragados e volta a trazer os dados do PC.'}),
+    el('div',{className:'accoes'},b('Guardar uma cópia',()=>$('exportar').click()),b('Retirar os estragados',retirarEstragados,'sec'),b('Agora não',null,'sec')));
+  abrirJanela(d);
+};
+async function retirarEstragados(){
+  const n=estragadosFora.size;
+  if(!n||!await perguntar(`${n===1?'Apaga-se 1 registo que não se consegue':`Apagam-se ${n} registos que não se conseguem`} ler. O resto não muda.`,'Retirar'))return;
+  try{
+    const tudo=await lerTudo(),t=db.transaction(lojas_,'readwrite');
+    for(const loja of lojas_)for(const x of tudo[loja])if(estragadosFora.has(chaveRegisto(loja,x)))t.objectStore(loja).delete(['registos','prints'].includes(loja)?[x.id,x.data]:x.id);
+    await feito(t);estragadosFora.clear();await mostrar();
+  }catch(e){aviso(dizer(e,'Não consegui retirar os registos estragados.'))}
+}
+// A app não abriu: no ecrã inicial diz-se porquê e o que fazer
+function arranqueFalhou(titulo,texto,detalhe){
+  $('save').hidden=true;document.body.classList.remove('vazia');
+  $('comecar').replaceChildren(el('section',{className:'arranque',role:'alert'},el('h2',{textContent:titulo}),el('p',{textContent:texto}),
+    el('div',{className:'accoes'},el('button',{type:'button',textContent:'Tentar outra vez',onclick:()=>location.reload()}),
+      db?el('button',{type:'button',className:'sec',textContent:'Guardar uma cópia',onclick:()=>$('exportar').click()}):''),
+    detalhe?el('small',{translate:false,textContent:detalhe}):''));
+}
 /* ---------- Anular a última importação ----------
    Antes de importar fotografa-se o que há; depois guarda-se só o que a importação mudou, com o valor de antes.
    Fica numa base à parte, só neste aparelho: não entra nas cópias nem conta como carreira. */
@@ -15740,11 +15873,29 @@ async function pedirAoPC(pc,que,corpo,limite){
   return r.text();
 }
 // As imagens do PC que não estão cá, ou que mudaram. As que puseste à mão não se tocam
+/* Onde o navegador não deixa falar com o PC daqui, a app tem de sair para a página dele. Se o PC não estiver lá, aparece um erro do navegador:
+   avisa-se na primeira vez e, a quem volta sem dados, diz-se o que fazer. */
+const saidaPC='fmhub.saidaPC';
+async function avisarSaida(){
+  try{if(localStorage.getItem(saidaPC))return true}catch{}
+  if(!await perguntar('Este navegador precisa de abrir a página do teu PC para trazer os dados. Depois voltas aqui sozinho.\nSe aparecer uma página de erro, o PC não respondeu: volta atrás e vê se o FM HUB Sync está aberto.','Continuar'))return false;
+  try{localStorage.setItem(saidaPC,'1')}catch{}
+  return true;
+}
+function irAoPC(pc){try{sessionStorage.setItem(saidaPC,'1')}catch{}location.href='http://'+pc}
+function voltouDoPC(){
+  try{if(!sessionStorage.getItem(saidaPC))return;sessionStorage.removeItem(saidaPC)}catch{return}
+  if(chegou||voltaEnvio)return;
+  const msg=$('msgCopia');location.hash='#dados';msg.className='resultado mau';
+  msg.textContent='Não chegaram dados do PC. Vê se o FM HUB Sync está aberto e no mesmo Wi-Fi, e tenta outra vez. Se o endereço do PC mudou, lê outra vez o código QR.';
+  setTimeout(()=>msg.scrollIntoView({block:'nearest'}),100);
+}
+addEventListener('pageshow',e=>{if(e.persisted){const b=$('buscarPC');if(b)b.disabled=false;voltouDoPC()}});
 const faltamImagens=l=>(Array.isArray(l)?l:[]).filter(([id,v])=>{const f=fotos.get(id);return!f||(f.quando||0)<=1&&f.v!==v}).map(x=>x[0]);
 async function buscarAoPC(pc){
   // sem PC ligado (primeira vez, pelo leitor de código) ainda não há botão
-  const msg=$('msgCopia'),b=$('buscarPC')||{},peloEndereco=()=>{location.href='http://'+pc},estado=await autorizacaoPC();
-  if(!estado||estado==='denied')return peloEndereco();
+  const msg=$('msgCopia'),b=$('buscarPC')||{},peloEndereco=()=>irAoPC(pc),estado=await autorizacaoPC();
+  if(!estado||estado==='denied')return await avisarSaida()&&peloEndereco();
   const diz=(t,c='')=>{msg.className='resultado'+c;msg.textContent=t};
   b.disabled=true;diz('A falar com o PC…');msg.scrollIntoView({block:'nearest'});
   let f;
@@ -15881,8 +16032,9 @@ mostrarPC();
 
 (async()=>{
   try{
-    const espera=setTimeout(()=>textoPt($('estado'))==='A verificar…'&&aviso(
-      `A base de dados não responde (${location.protocol}). Fecha todos os separadores e o navegador e volta a abrir.`),5000);
+    const espera=setTimeout(()=>{if(textoPt($('estado'))!=='A verificar…')return;
+      aviso('Os dados guardados não respondem. Fecha todos os separadores e o navegador e volta a abrir.');
+      arranqueFalhou('Os dados não respondem','Fecha todos os separadores e o navegador e volta a abrir. Nada foi apagado.')},5000);
     await acharCarreiras();
     db=await abrir().finally(()=>clearTimeout(espera));
     $('estado').className='';
@@ -15893,11 +16045,14 @@ mostrarPC();
     try{const r=JSON.parse(sessionStorage.getItem('fmhub.recado'));sessionStorage.removeItem('fmhub.recado');if(r){$(r.onde).className=r.classe;$(r.onde).textContent=r.texto;$(r.onde).scrollIntoView({block:'nearest'})}}catch{}
     if(chegou)await receber();
     if(voltaEnvio)await enviado();
+    voltouDoPC();
     if(doTelemovel)esperarTelemovel();
   }catch(e){
     $('estado').className='mau';
-    $('estado').textContent=e?.name==='VersionError'?'Estes dados foram guardados por uma versão mais recente da app. Abre o index.html mais novo.'
-      :`Não consigo guardar dados neste modo (${location.protocol}): ${e?.message||e}`;
+    const[titulo,texto]=e?.name==='VersionError'?['A app está desatualizada','Estes dados foram guardados por uma versão mais recente da app. Atualiza a app.']
+      :db?['Não consegui mostrar os teus dados','Continuam guardados neste aparelho. Guarda uma cópia e tenta outra vez.']
+      :['Este navegador não deixa guardar dados','Se estás numa janela privada, abre o FM HUB numa janela normal.'];
+    $('estado').textContent=titulo+'. '+texto;location.hash='#inicio';arranqueFalhou(titulo,texto,String(e?.message||e));
   }
 })();
 
@@ -17322,13 +17477,17 @@ function visitar(curta=false){
     const x=alvo(k);
     if(!x)return;
     x.classList.add('visita-aqui');if(!ajuda.hidden)x.classList.add('visita-ajuda');
-    if(!rolar||d.contains(x))return;
+    if(!rolar)return;
+    if(d.contains(x))return x.scrollIntoView({block:'nearest'});
     x.scrollIntoView({block:'center',inline:'nearest'});
     // se o cartão o tapa, sobe-se a página; se mesmo assim tapar, encolhe (a primeira linha de cada passo fica aberta, para se ler o que é)
     const c=d.getBoundingClientRect(),tapa=r=>r.bottom>c.top&&r.top<c.bottom&&r.right>c.left&&r.left<c.right;
     const r=x.getBoundingClientRect();
     if(tapa(r))scrollBy({top:r.bottom-c.top+16,behavior:'instant'});
     if(k&&!pequeno&&tapa(x.getBoundingClientRect())){pequeno=true;pintar()}
+    // com o telemóvel deitado sobra pouco ecrã entre o topo e o cartão: se não se consegue tocar, encolhe também na primeira linha
+    const r2=x.getBoundingClientRect(),e=document.elementFromPoint(r2.x+r2.width/2,r2.y+r2.height/2);
+    if(innerHeight<500&&!deLado.matches&&!pequeno&&!x.contains(e)&&!e?.contains(x)){pequeno=true;pintar();x.scrollIntoView({block:'center',inline:'nearest'})}
   }
   function medir(){
     // no telemóvel o cartão assenta por cima da barra de menus, e a página ganha espaço para rolar até ao fim

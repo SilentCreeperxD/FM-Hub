@@ -336,7 +336,7 @@ const vistasConq={
 };
 function paginaConquistas(){
   const v=$('vConquistas');
-  if(!jogadores.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Conquistas'}),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')));
+  if(!jogadores.size)return v.replaceChildren(el('section',{},el('h2',{textContent:'Conquistas'}),faltaPlantel()));
   v.replaceChildren(el('a',{href:'#treinador',className:'voltar-t',textContent:'‹ Perfil'}),el('h2',{textContent:'Conquistas'}),el('p',{className:'frase-conq',textContent:'O que tu alcançaste como treinador nesta carreira.'}),botoes([['lista','Lista'],['arvore','Árvore']],abaConq,x=>{abaConq=x;paginaConquistas()},'Vista das conquistas'),...vistasConq[abaConq]());
 }
 /* ---- o perfil do treinador: junta todas as carreiras ---- */

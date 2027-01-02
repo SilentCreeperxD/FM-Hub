@@ -200,7 +200,7 @@ function coleccao(painel){
         ...fim?[contracapa('album',()=>virarAlbum(-1))]:[],
         ...capaDe('#colecao .album-pasta')),
       vazio(`A moldura muda aos ${m[0]}, ${m[1]}, ${m[2]} e ${m[3]} jogos pelo clube. Aos ${m[3]} é Lenda do Clube. Contam a liga, as taças e as provas continentais. ${com} de ${todas.length} jogadores têm historial.${liga?` Em ${liga} há épocas só com os jogos de liga: o ficheiro do FM HUB Sync traz os outros.`:''}`)]
-      :[voltarColecao('Álbum de cartas'),vazio('Ainda não há jogadores. Traz os dados do jogo em Dados.')]);
+      :[voltarColecao('Álbum de cartas'),faltaPlantel()]);
     medirBolsas.disconnect();medirBolsas.observe(album);
     caberNoEcra();
   };

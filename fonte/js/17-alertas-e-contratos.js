@@ -83,7 +83,7 @@ function contarContratos(){
 }
 function paginaAlertas(){
   const v=$('vAlertas');
-  if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},vazio('Traz primeiro os dados do jogo, em Dados.')));
+  if(!jogadores.size)return v.replaceChildren(seccaoDecisoes(),el('section',{},faltaPlantel()));
   const todos_=alertas(),l=todos_.filter(a=>!adiado(a)),fora=todos_.filter(adiado),erro=el('p',{className:'mau',role:'status'});
   const mudar=m=>guardarDefs(m).catch(()=>{erro.textContent='Não consegui guardar.'});
   // ao marcar, esquecem-se as marcas de alertas que já não existem
