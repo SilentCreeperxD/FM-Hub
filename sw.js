@@ -1,11 +1,11 @@
 // Guarda só os ficheiros da app. Os dados do jogo estão na base de dados do telemóvel e não passam por aqui.
 // VERSAO tem de mudar em cada versão publicada (os testes confirmam que é igual à do index.html).
-const VERSAO='0.333',CACHE='fmhub-'+VERSAO;
+const VERSAO='0.334',CACHE='fmhub-'+VERSAO;
 // O que a app mostra antes de atualizar. Reescrever em cada versão (os testes confirmam o número).
 // obrigatoria fica a true em todas as versões, para a janela de atualização aparecer sozinha (decidido a 31/12/2026)
-const NOVIDADES={versao:'0.333',obrigatoria:true,
+const NOVIDADES={versao:'0.334',obrigatoria:true,
   adicionado:[],
-  alterado:[],
+  alterado:['O Clube, a ficha do jogador e os Reforços abrem mais depressa.'],
   removido:[],
   corrigido:['Nas tabelas, a seta da ordenação volta a ficar ao lado da letra da coluna.','O filtro "Com edição", as caixas de um alvo novo e o botão de fechar do GOAT ficaram alinhados e legíveis.','As legendas da estante leem-se em todos os temas sazonais.']};
 const FICHEIROS=['./','privacidade.html','manifest.webmanifest','icone-192.png','icone-512.png','icone-mascara.png'];
