@@ -3618,6 +3618,7 @@ const INGLES={
 "Podes importar exportações HTML do FM em inglês.":"You can import HTML exports from FM in English.",
 "O FM HUB Sync aparece em inglês quando o Windows ou o navegador não estão em português.":"FM HUB Sync appears in English when Windows or the browser isn't in Portuguese.",
 "A app em inglês usa os termos do Football Manager em inglês.":"The English version uses the terms from Football Manager in English.",
+"O Clube, a ficha do jogador e os Reforços abrem mais depressa.":"The Club, player profiles and Signings open faster.",
 "Muitos textos que apareciam em português na versão inglesa.":"Many texts that appeared in Portuguese in the English version.",
 "Os nomes de clubes com \"de\" já não são traduzidos.":"Club names containing \"de\" are no longer translated.",
 };
