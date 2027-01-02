@@ -349,6 +349,12 @@ Dois saves da mesma carreira (29/12/2026 e 14/1/2027), com prints.
 
 Um segundo save do mesmo dia já traz o onze (26 escolhidos no bloco da equipa) e a tática; no primeiro o bloco vinha vazio. Formato no topo de `src/tacticas.rs`. Onze, posições, lados, mentalidade equilibrada e os onze papéis com bola batem com o ecrã. Sem bola não sai: a app só tem um papel por lugar. Outras mentalidades e outros papéis ficam vazios até se verem.
 
+### Palmarés de qualquer país (2/1/2027)
+
+- `comp_history_dt.cmt` traz os pódios reais desde o século XIX (ano de início 0). O número da prova liga-se ao nome pela base do jogo: `server_db.dat` (`ff · u32 número · u32 UID · u32 UID · 00 00 00`) e `lang_db.dat` (`u32 UID · 3 × (u32 n · texto · 1 byte)`, uma secção por língua; a portuguesa reconhece-se por «Polónia»). Código em `src/base_do_jogo.rs`. Num save do FM27, 3603 de 3608 provas ficam com nome.
+- `palmares::titulos(save, equipa)` serve para qualquer equipa. Os de antes da carreira vão à app no registo `historial`, que não conta para conquistas.
+- Por ler, e já confirmado que o fmsave 0.26.3 lê nestes saves: equipa técnica (`readers/staff.py`), estádio (`readers/stadiums.py`) e instalações (`readers/facilities.py`).
+
 ## Emblemas trocados (0.22.1)
 
 O mapa de nome para ID dos clubes usava o `uid` do leitor de origem, que é o do clube anterior. Cada clube levava o emblema de outro, o nosso incluído. Agora usa o da entrada seguinte, e os emblemas dos outros passaram de `#c|nome` para `#e|nome`, para a app largar os errados que já estavam guardados.
