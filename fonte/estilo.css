@@ -2070,8 +2070,8 @@ dialog.com-x>.x-topo+:is(h2,h3,header,.pl-cabeca){padding-right:44px}
 .escolha-fora i>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* Tutoriais */
 .com-tut{position:relative}
-.tut-q{position:absolute;top:8px;right:8px;z-index:3;width:21px;height:21px;min-height:0;min-width:0;margin:0;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--teal);box-shadow:none;font-size:12.5px;font-weight:700;line-height:1}
-.tut-q::after{content:'';position:absolute;inset:-12px}
+.tut-q{position:absolute;top:6px;right:6px;z-index:3;width:26px;height:26px;min-height:0;min-width:0;margin:0;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--teal);box-shadow:none;font-size:12.5px;font-weight:700;line-height:1}
+.tut-q::after{content:'';position:absolute;inset:-10px}
 #vPlaneamento>.com-tut>.tut-q,#vSimulador>.com-tut>.tut-q{right:50px;top:14px}
 #vSimulador>.resultado-plano>.entre{padding-right:66px}
 #vLegado>.titulo-c.com-tut>.tut-q{right:0;top:4px}
@@ -2381,3 +2381,36 @@ section.ranking>[role=status]{display:block;text-align:right;margin-bottom:4px;c
 .mes-fin h3{margin:10px 0 0;font-size:14px}
 .assinados-fin details{border-top:1px solid var(--linha);padding:2px 0}.assinados-fin h2+details{border-top:0}.assinados-fin summary{display:block;padding:9px 0;cursor:pointer;list-style:none}.assinados-fin summary::-webkit-details-marker{display:none}.assinados-fin summary .entre{display:flex}.assinados-fin summary .trilho,.assinados-fin summary .trilho>span{display:block}.assinados-fin summary .trilho{margin:5px 0 3px}.assinados-fin summary .trilho>span{height:100%;border-radius:0 4px 4px 0;background:var(--cor)}
 .balanco-fin .epoca-fin{display:block;width:100%;min-height:0;margin:0;padding:6px 0;text-align:left;background:none;border:0;box-shadow:none;color:inherit;font:inherit}.epoca-fin .entre{display:flex}.epoca-fin .trilho{margin:4px 0}.epoca-fin[aria-pressed=true] .entre>span{color:var(--teal);font-weight:600}
+.cx-botao[data-cx=nome] svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* Revisão da interface: espaços, alinhamentos e cortes */
+@media(max-width:999px){#vReforcos .obs-campo{--alto-peca:74px}}
+/* no campo a carta encolhe com as filas da tática, para nunca tapar a de trás */
+:is(#vOnze,#vPlaneamento,#vReforcos,#vLegado,.onze-img) .relvado>.peca.mc{height:min(var(--alto-peca,100px),calc((100% - 24px)/var(--filas,5) - 8px))}
+.relvado>.peca.mc :is(.figura,.figura.solta){height:min(64px,calc(100% - 34px))}
+.bolsa .quem-c strong{-webkit-line-clamp:1}
+.peca.mc b:has(>.mau),.obs-campo .peca.mc b{letter-spacing:-.03em}
+.liga-tab tr:first-child>th:nth-child(2){text-align:left}
+#vDados small.so-toque+button,#vSimulador small+button,#vFinancas section>small+.bloco-fin{margin-top:10px}
+#soDesta{display:block;margin-bottom:10px}
+.def>.duas-visitas{margin:0}
+#aparelho li,#estadoDados li{align-items:center}#aparelho li small{margin:0}
+.avaliacao{align-items:flex-start}
+#vPerfil#vPerfil .atr-col h3.longo{font-size:9px;letter-spacing:0}
+#vFinancas .fila-caixa+button,#vFinancas .fita-fin+button{margin-top:12px}
+.fita-fin .um-numero small{white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.sem-jogos-p{display:block;color:var(--suave)}
+.data-j{text-wrap:balance}
+:root[data-tema=claro] .estrelas{-webkit-text-stroke-width:.35px}
+:root[data-tema=claro]:not([data-clube]) .seguintes-j>li{--sobre-cor:#fff}
+@media(max-width:999px){#vPerfil .vitrine-v.duas small{display:block}#vPerfil .fixo-p:not(.tira) .vitrine-v.duas{display:flex}#vPerfil .fixo-p:not(.tira) .vitrine-v.duas li{flex:none}.data-j{font-size:11px}}
+@media(max-width:380px){.goat-meu small{letter-spacing:-.02em}.cartao .quem-e strong{font-size:12px}}
+/* Letras do campo maiores */
+.relvado>.peca.mc b{font-size:11px}.relvado>.peca.mc b:has(>.mau){font-size:10px}.relvado>.peca.mc small{font-size:10px;padding-inline:4px;letter-spacing:-.02em}.relvado>.peca.mc>.falta{font-size:10.5px}
+@media(max-width:999px){.relvado.obs-campo>.peca.mc b{font-size:10px}.relvado.obs-campo>.peca.mc>.falta{font-size:10px}}
+/* Alvos de toque: a área cresce sem mudar o desenho */
+.topo-hoje .factos a,.capa-titulo .partilhar,.pontos-c button{position:relative}
+.topo-hoje .factos a::after,.capa-titulo .partilhar::before{content:'';position:absolute;inset:-9px -4px}
+.capa-titulo .partilhar::before{inset:-10px}
+.pontos-c button::before{content:'';position:absolute;inset:-9px -2px}
+.relvado>.peca.mc.hist b{font-size:10.5px;letter-spacing:-.03em}
+th>.ord{position:relative}th>.ord::after{content:'';position:absolute;inset:-5px -6px}
